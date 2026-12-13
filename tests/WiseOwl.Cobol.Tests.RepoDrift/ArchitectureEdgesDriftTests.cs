@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -95,11 +96,25 @@ public sealed class ArchitectureEdgesDriftTests
             + "\n" + NewDependencyAdvice);
     }
 
+    /// <summary>How long the ratchet's replace waits for a reader that holds the edges file open without sharing its
+    /// deletion. On Windows a Python or git reader opens a file so, and a rename over it is refused (access denied) until
+    /// the reader closes it; each such reader reads the whole file and closes it (the WORK REGISTER audit, which the gate
+    /// runs beside the settler, reads it in one call), so the wait ends when the last one closes. The budget bounds only
+    /// a holder that never closes, and stays well inside the settler's own timeout (scripts/gate_host.py
+    /// <c>SETTLE_TIMEOUT_S</c>), so such a holder fails the settler with its own error, never the timeout.</summary>
+    internal static readonly TimeSpan ReplaceBudget = TimeSpan.FromSeconds(60);
+
+    /// <summary>The pause between two tries of a replace a reader refused.</summary>
+    private static readonly TimeSpan ReplacePoll = TimeSpan.FromMilliseconds(25);
+
     /// <summary>THE RATCHET'S ONE WRITE: nothing when the file already holds <paramref name="text"/>, else the whole file
     /// at once (written beside it and moved over it). The gate settles with the ratchet while its audits read the tree
     /// (scripts/settle.py; DESIGN-landing-pipeline.md section 5.3), so a reader beside it reads the old file or the new
-    /// one, never a part, and a ratchet with nothing to lower touches nothing.</summary>
-    internal static bool WriteIfChanged(string path, string text)
+    /// one, never a part, and a ratchet with nothing to lower touches nothing. A replace a reader refuses
+    /// (<see cref="IsHeldOpen"/>) is tried again until <paramref name="budget"/> (default <see cref="ReplaceBudget"/>)
+    /// has passed, <paramref name="waiting"/> called before each pause; past it the refusal is thrown. Nothing is left
+    /// beside the file either way.</summary>
+    internal static bool WriteIfChanged(string path, string text, TimeSpan? budget = null, Action? waiting = null)
     {
         if (File.Exists(path) && File.ReadAllText(path) == text)
         {
@@ -108,9 +123,34 @@ public sealed class ArchitectureEdgesDriftTests
 
         string beside = path + ".ratchet";
         File.WriteAllText(beside, text);
-        File.Move(beside, path, overwrite: true);
-        return true;
+        try
+        {
+            var waited = Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+                    File.Move(beside, path, overwrite: true);
+                    return true;
+                }
+                catch (Exception e) when (IsHeldOpen(e) && waited.Elapsed < (budget ?? ReplaceBudget))
+                {
+                    waiting?.Invoke();
+                    Thread.Sleep(ReplacePoll);
+                }
+            }
+        }
+        finally
+        {
+            File.Delete(beside);   // moved away by a replace; a replace refused past the budget leaves nothing beside
+        }
     }
+
+    /// <summary>A rename over a file another process holds open without sharing its deletion: access denied (what Windows
+    /// answers for a reader that opened it with the C runtime's default share mode), or a sharing or lock
+    /// violation.</summary>
+    private static bool IsHeldOpen(Exception e) =>
+        e is UnauthorizedAccessException || e.HResult is unchecked((int)0x80070020) or unchecked((int)0x80070021);
 
     /// <summary>THE RATCHET'S ONE WRITE (<see cref="WriteIfChanged"/>): a file that already holds the text keeps its
     /// time stamp, and a changed one is replaced whole with nothing left beside it.</summary>
@@ -128,6 +168,47 @@ public sealed class ArchitectureEdgesDriftTests
             Assert.Equal(stamp, File.GetLastWriteTimeUtc(file));
             Assert.True(WriteIfChanged(file, "{ \"census\": \"c\" }\n"));
             Assert.Equal("{ \"census\": \"c\" }\n", File.ReadAllText(file));
+            Assert.Equal(new[] { file }, Directory.GetFiles(dir));
+        }
+        finally
+        {
+            ScratchDirectory.Remove(dir);
+        }
+    }
+
+    /// <summary>THE RATCHET'S WRITE WAITS FOR A READER (<see cref="WriteIfChanged"/>): a reader holding the file open as
+    /// Python's and git's readers do on Windows (sharing reading and writing, never deletion) makes the replace wait, and
+    /// it lands once the reader closes; a holder that outlasts the budget fails the write with its refusal, the file as it
+    /// was and nothing beside it. Elsewhere a rename over a file a reader holds never waits.</summary>
+    [Fact]
+    public void TheRatchetWrite_WaitsForAReaderThatHoldsTheFile_WithinItsBudget()
+    {
+        string dir = ScratchDirectory.Create("edges-ratchet-held-");
+        try
+        {
+            string file = Path.Combine(dir, "architecture-edges.json");
+            File.WriteAllText(file, "{}\n");
+            var reader = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            int waits = 0;
+            Assert.True(WriteIfChanged(file, "{ \"census\": \"c\" }\n", waiting: () => { waits++; reader.Dispose(); }));
+            reader.Dispose();
+            Assert.True(OperatingSystem.IsWindows() ? waits >= 1 : waits == 0, $"the replace waited {waits} time(s)");
+            Assert.Equal("{ \"census\": \"c\" }\n", File.ReadAllText(file));
+            Assert.Equal(new[] { file }, Directory.GetFiles(dir));
+
+            using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    Assert.Throws<UnauthorizedAccessException>(() => WriteIfChanged(file, "{}\n", TimeSpan.Zero));
+                }
+                else
+                {
+                    Assert.True(WriteIfChanged(file, "{}\n", TimeSpan.Zero));
+                }
+            }
+
+            Assert.Equal(OperatingSystem.IsWindows() ? "{ \"census\": \"c\" }\n" : "{}\n", File.ReadAllText(file));
             Assert.Equal(new[] { file }, Directory.GetFiles(dir));
         }
         finally
