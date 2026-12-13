@@ -21,8 +21,8 @@
       *> section MAIN's own entry, GR13); GR5d runs DBG2 immediately
       *> after the execution of each other statement that explicitly
       *> references EL: after MOVE 7 TO EL(1) it shows D2 EL +0001
-      *> (the subscript, GR14), and after DISPLAY EL(1), which itself
-      *> writes 7 first, again.
+      *> (the subscript, GR14), and again after MOVE EL(1) TO OUT-E,
+      *> before the DISPLAY of OUT-E writes 7 edited as  7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85P7035P.
        ENVIRONMENT DIVISION.
@@ -30,6 +30,8 @@
        SOURCE-COMPUTER. X WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  SUB-E PIC +9999.
+       01  OUT-E PIC Z9.
        01  TB.
            05 EL PIC 9 OCCURS 2 TIMES VALUE 0.
        PROCEDURE DIVISION.
@@ -41,10 +43,12 @@
        DBG2 SECTION.
            USE FOR DEBUGGING ON ALL REFERENCES OF EL.
        D2-BODY.
-           DISPLAY "D2 " DEBUG-NAME(1:2) " " DEBUG-SUB-1.
+           MOVE DEBUG-SUB-1 TO SUB-E.
+           DISPLAY "D2 " DEBUG-NAME(1:2) " " SUB-E.
        END DECLARATIVES.
        MAIN SECTION.
        P1.
            MOVE 7 TO EL(1).
-           DISPLAY EL(1).
+           MOVE EL(1) TO OUT-E.
+           DISPLAY OUT-E.
            STOP RUN.

@@ -53,6 +53,7 @@
        FD  FIL.
        01  FIL-REC PIC X(4).
        WORKING-STORAGE SECTION.
+       01  SUB-E PIC +9999.
        01  TBL-GROUP.
            05 TBL PIC 9 OCCURS 3 TIMES VALUE 0.
        PROCEDURE DIVISION.
@@ -61,7 +62,9 @@
            USE FOR DEBUGGING ON PAA PBB TBL.
        D1-BODY.
            DISPLAY "D1 " DEBUG-NAME(1:3).
-           IF DEBUG-NAME(1:3) = "TBL" DISPLAY "SUB " DEBUG-SUB-1.
+           IF DEBUG-NAME(1:3) = "TBL"
+               MOVE DEBUG-SUB-1 TO SUB-E
+               DISPLAY "SUB " SUB-E.
        DBG2 SECTION.
            USE FOR DEBUGGING ON FIL.
        D2-BODY.

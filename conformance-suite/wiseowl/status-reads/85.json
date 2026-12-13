@@ -1446,7 +1446,7 @@
    "verdict": "none"
   },
   "1985-GR-XIV_3_1_4-1": {
-   "inputs": "1f464b75e72b",
+   "inputs": "209e755ee71f",
    "verdict": "none"
   },
   "1985-GR-XIV_3_1_4-1-partly-received": {
@@ -4355,6 +4355,38 @@
   },
   "w85_pb523_linage_margins_on_the_medium_85": {
    "inputs": "c49502a804fe",
+   "verdict": "none"
+  },
+  "w85_pb7035_debugging_sections_legal_forms_names": {
+   "inputs": "5767286cf787",
+   "verdict": "none"
+  },
+  "w85_pb7035_debugging_sum_counter": {
+   "inputs": "a50ede9793f2",
+   "verdict": "none"
+  },
+  "w85_pb7035_disable_each_cd_kind": {
+   "inputs": "ea1126ff935b",
+   "verdict": "none"
+  },
+  "w85_pb7035_enable_each_cd_kind": {
+   "inputs": "de65f065649a",
+   "verdict": "none"
+  },
+  "w85_pb7035_merge_output_procedure_segments": {
+   "inputs": "4dc5b0858468",
+   "verdict": "none"
+  },
+  "w85_pb7035_segment_number_range_and_declaratives": {
+   "inputs": "0768706cdf61",
+   "verdict": "none"
+  },
+  "w85_pb7035_send_formats_both_output_cd_kinds": {
+   "inputs": "a5450baa1938",
+   "verdict": "none"
+  },
+  "w85_pb7035_sort_procedure_segments": {
+   "inputs": "87885c55f474",
    "verdict": "none"
   },
   "w85_pb704_sort_duplicates_in_order_85": {

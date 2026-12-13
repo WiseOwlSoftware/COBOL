@@ -23,6 +23,8 @@
        01  WC-OUTER PIC X(21).
        01  WC-INNER PIC X(21).
        01  NOW-TEXT PIC X(21).
+       01  WC-N PIC 9(14).
+       01  NOW-N PIC 9(14).
        PROCEDURE DIVISION.
        P1.
            MOVE FUNCTION CURRENT-DATE TO NOW-TEXT.
@@ -32,7 +34,9 @@
                DISPLAY "CONTAINED SAME AS CONTAINING"
            ELSE
                DISPLAY "CONTAINED DIFFERS".
-           IF WC-OUTER (1:14) NOT > NOW-TEXT (1:14)
+           MOVE WC-OUTER (1:14) TO WC-N.
+           MOVE NOW-TEXT (1:14) TO NOW-N.
+           IF WC-N NOT > NOW-N
                DISPLAY "COMPILED NOT AFTER RUN"
            ELSE
                DISPLAY "COMPILED AFTER RUN".
