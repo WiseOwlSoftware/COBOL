@@ -16,9 +16,9 @@ train just took is not waited on in the same tick. A tick under a stop, the queu
 THE VERB `step` (DESIGN-landing-pipeline.md section 9.3). Run by hand it is a taker of the landing lane's tick lock
 (`hand_step`), the lock every tick steps this lane inside, so the journals have one writer at a time (section 7.1). It
 waits for the lock as every taker does (`land_lane.take_tick_lock`) and steps inside it; it obeys the stops a tick obeys
-(`land_lane.stop_reason`); and a step that acts journals one hand event (`lane_health.hand_event`). Exit: 0 stepped; 1 nothing
-done and nothing written, a stop standing or the lock held past its wait, each said with who or what. `status` takes no
-lock: it writes nothing.
+(`land_lane.stop_reason`); and a step that acts journals one hand event (`lane_health.hand_event`). Exit: 0 stepped; 1
+nothing done and nothing written, a stop standing or the lock held past its wait, each said with what or who. `status`
+takes no lock: it writes nothing.
 
 THE STATE IS THE JOURNAL (train_state.py). Each train has one append-only journal,
 `<coord>/train-lane/<account>/trains/<train id>.jsonl`; the open train is the newest one not FINISHED or PARKED, and its
@@ -1871,14 +1871,14 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:
 
 def hand_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say, *, clock: Callable[[], float] = time.monotonic,
               sleep: Callable[[float], None] = time.sleep) -> int:
-    """THE VERB `step`: `real_step` by hand, a taker of the landing lane's tick lock as every tick is (DESIGN-landing-pipeline.md
-    section 9.3), so a journal has one writer at a time (section 7.1). It obeys the stops a tick obeys, read by the tick's own
-    reader (`land_lane.stop_reason`): before it takes the lock, so a stop that stands costs no lock, and again inside it, for
-    one written while it waited. A stop is said with its file and the step ends 1 having written nothing. The lock comes by
-    `land_lane.take_tick_lock`, the one take of every tick: at once, or after waiting for its holder up to the bound; a wait
-    that runs out says who holds the lock and ends 1 with nothing written and nothing started. A step that acts journals one
-    hand event first (`lane_health.hand_event`, as every lane verb run by hand does); a refused one journals none. -> the exit
-    status: 0 stepped, 1 not."""
+    """THE VERB `step`: `real_step` by hand, a taker of the landing lane's tick lock as every tick is
+    (DESIGN-landing-pipeline.md section 9.3), so a journal has one writer at a time (section 7.1). It obeys the stops a
+    tick obeys, read by the tick's own reader (`land_lane.stop_reason`): before it takes the lock, so a stop that stands
+    costs no lock, and again inside it, for one written while it waited. A stop is said with its file and the step ends 1
+    having written nothing. The lock comes by `land_lane.take_tick_lock`, the one take of every tick: at once, or after
+    waiting for its holder up to the bound; a wait that runs out says who holds the lock and ends 1 with nothing written
+    and nothing started. A step that acts journals one hand event first (`lane_health.hand_event`, as every lane verb
+    run by hand does); a refused one journals none. -> the exit status: 0 stepped, 1 not."""
     import land_lane  # noqa: PLC0415  (land_lane imports this module the same way: the cycle is broken at the call)
 
     def stopped() -> bool:
