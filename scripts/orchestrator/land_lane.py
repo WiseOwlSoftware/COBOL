@@ -14,9 +14,9 @@ the moment it is ready, while whatever unit runs keeps running (DESIGN-orchestra
 ⛔ WHY: a reviewed branch must not land only when the loop's NEXT `enqueue` unit starts, after the whole wave ends:
 branches stamped Review CLEAN would idle while other groups run, and while an enqueue unit gated and waited on
 the merge queue, no implementer would run. The LANDING DRIVER (landing_driver.py) runs `tick` as its `land`
-step, again within 30 s while a path to main is in flight, for as long as the supervisor lives (which only ensures the
-driver: while a unit runs, between units, through a budget hold and a failure backoff), so a branch lands
-within its own gate and CI time of being ready, and no step waits for a supervisor timer.
+step for each account lane, as that lane's account, again within 30 s while a path to main is in flight, with or
+without a supervisor or a session (DESIGN-landing-pipeline.md section 9.3), so a branch lands within its own gate and
+CI time of being ready, and no step waits for a supervisor timer.
 
 WHAT THIS LANE STILL OWNS: the state machine of a landing, one step per tick: the reaping, the survey (the
 one every other reader takes its rows from), the queue watch, the train lane's step and the landings. Its cadence is the
@@ -60,9 +60,10 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      written to survey-<lane>.json. The survey reads these attempts back (`view`): a branch
      whose newest attempt at its tip STOPPED reads STOPPED, one whose attempt there was ENQUEUED reads ENQUEUED, and
      only a tip no attempt stopped at reads WAITING TO LAND.
-  3. LAUNCH, unless HALT exists or a stop does (the loop's STOP or its fleet stop scratch\\STOP-loop, or the owner's
-     global scratch\\STOP; never STOP-UNIT alone, the soft context cap's signal to the unit; a running
-     `enqueue.py land` finishes either way: it is idempotent). The candidates are the WAITING TO LAND rows in
+  3. LAUNCH, unless HALT exists or a stop addressed to the tick's lane does (`loop_stop`: the owner's global
+     scratch\\STOP, or the loop's STOP or its fleet stop scratch\\STOP-loop for the loop's lane; never STOP-UNIT
+     alone, the soft context cap's signal to the unit; a running `enqueue.py land` finishes either way: it is
+     idempotent). The candidates are the WAITING TO LAND rows in
      survey order, then the branches whose last attempt a script may retry (below) and whose tip is still that
      attempt's end head (a run that committed makes the survey read the branch IN FLIGHT, so a retry is the lane's own
      record, never the survey's), then the branches the enqueue unit re-armed at their current tip (BOUNCED ones
@@ -130,8 +131,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
   5. CLOSE THE TIP (DESIGN-landing-pipeline.md section 8.3, jobs.close_tip), unless a stop or OBSERVE: a branch whose
      pushed tip is past its finished report's head is published, gated when no GREEN gate covers it, and its report's
      head, status and gate line written by the lane; a dead job with no outcome is resumed or parked (jobs.recover).
-`--observe WHY` is the landing driver's OBSERVE mode (section 9.2): the tick reaps, surveys, watches the queue and writes
-its journals, and starts nothing (no landing, no train step, no gate, no agent), as under a stop.
+`--observe WHY` is the landing driver's OBSERVE mode for the tick's lane (sections 9.2 and 9.3): the tick reaps,
+surveys, watches the queue and writes its journals, and starts nothing (no landing, no train step, no gate, no agent),
+as under a stop.
 `status` prints each branch's latest attempt; the enqueue unit reads it (units/enqueue.md step 3), sends each STOPPED
 attempt to a finisher or a reviewer, files the leads of each ENQUEUED one, and then `collect`s them. `agent_work` is
 next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCED branch the lane is neither landing nor
@@ -1506,19 +1508,25 @@ def stop_reason(cdir: pathlib.Path) -> str | None:
     signal to the running UNIT, and a landing is its own process, which adds nothing to the unit's context, so the
     unit's size must not hold finished work."""
     halt = lane_dir(cdir) / coord.LAND_HALT
-    return loop_stop(cdir) or (f"HALT (a run ended QUEUE NOT ACTIVE; `land_lane.py clear-halt`) ({halt})"
-                               if halt.exists() else None)
+    return loop_stop(cdir, owner.mine(cdir)) or (f"HALT (a run ended QUEUE NOT ACTIVE; `land_lane.py clear-halt`) ({halt})"
+                                                 if halt.exists() else None)
 
 
-def loop_stop(cdir: pathlib.Path) -> str | None:
-    """Why no agent of the loop may start: the loop's STOP, its fleet stop `scratch/STOP-loop`, or the owner's global
-    stop (`stop_reason` without HALT, which is the landing's alone). THE one reader of the three: the review lane
-    (review_lane.py) starts no reviewer or finisher under any of them either."""
-    for path, what in ((cdir / "STOP", "the loop's STOP"),
-                       (coord.fleet_stop(cdir / "scratch", "loop"), "the loop's fleet stop"),
-                       (coord.global_stop(str(cdir)), "the owner's global STOP")):
+def loop_stop(cdir: pathlib.Path, lane: str) -> str | None:
+    """Why no agent of the account lane `lane` may start: a stop ADDRESSED to it (DESIGN-landing-pipeline.md section
+    9.3). The owner's global stop addresses every lane. The loop's STOP and its fleet stop `scratch/STOP-loop` address
+    the lane of the supervisor that runs or last ran the loop (coord.loop_lane), and every lane while no supervisor has
+    recorded its lane. `stop_reason` is this without HALT, which is the landing's alone. THE one reader of the three:
+    the review lane (review_lane.py) starts no reviewer or finisher under any of them either, and the landing driver
+    observes a lane under one."""
+    if (g := coord.global_stop(str(cdir))).exists():
+        return f"the owner's global STOP ({g})"
+    loop = coord.loop_lane(cdir)
+    if loop not in (None, lane):
+        return None
+    for path, what in ((cdir / "STOP", "the loop's STOP"), (coord.fleet_stop(cdir / "scratch", "loop"), "the loop's fleet stop")):
         if path.exists():
-            return f"{what} ({path})"
+            return f"{what} ({path})" + ("" if loop else "; no supervisor has recorded its lane, so it stops every lane")
     return None
 
 
@@ -1789,10 +1797,12 @@ class Lane:
         return None if self.survey_at is None else ((now or now_utc()) - self.survey_at).total_seconds() / 60
 
 
-def view(cdir: pathlib.Path) -> Lane:
+def view(cdir: pathlib.Path, lane: str | None = None) -> Lane:
+    """The landing lane as the account lane `lane` sees it (default owner.mine): its own survey file, and the attempts,
+    HALT and re-arms every lane shares."""
     d = lane_dir(cdir)
     try:
-        s = coord.read_json(survey_path(cdir), None)
+        s = coord.read_json(survey_path(cdir, lane), None)
     except ValueError:
         s = None
     at = dt.datetime.fromisoformat(s["at"]) if isinstance(s, dict) and s.get("at") else None

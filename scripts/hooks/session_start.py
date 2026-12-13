@@ -191,13 +191,13 @@ def skills_block(source: str, lane: str) -> str:
 
 
 #: The lanes whose session ensures the landing driver: the two of the coordination directory (DESIGN-landing-pipeline.md
-#: section 9.2: a driver with no live supervisor observes, so a merge-queue bounce is journaled while the loop is stopped).
+#: section 9.3: the one driver serves every account lane and needs no supervisor).
 DRIVER_LANES = ("operator", "mythos")
 
 
 def ensure_driver(lane: str, run=subprocess.run) -> str:
     """`landing_driver.py ensure` for an attended session of a coordinated lane: it starts the driver when none runs
-    (observing when no supervisor holds the loop) and returns at once. Never fails the session: an error is a line."""
+    and returns at once. Never fails the session: an error is a line."""
     if lane not in DRIVER_LANES or os.environ.get("CLAUDE_CODE_REMOTE") == "true":
         return ""
     try:
@@ -241,10 +241,10 @@ def _self_test() -> int:
     seen: list[list[str]] = []
 
     class Done:
-        returncode, stdout, stderr = 0, "driver: started (pid 7, log); no live supervisor holds loop.lock: it observes", ""
+        returncode, stdout, stderr = 0, "driver: started (pid 7, log)", ""
     said = ensure_driver("operator", run=lambda argv, **kw: seen.append(argv) or Done())
-    check("an attended operator session ensures the landing driver, which observes with no supervisor (section 9.2)",
-          len(seen) == 1 and seen[0][-1] == "ensure" and "observes" in said)
+    check("an attended operator session ensures the landing driver and says what `ensure` said (section 9.3)",
+          len(seen) == 1 and seen[0][-1] == "ensure" and "started (pid 7" in said)
     check("a loop agent or a solo session ensures no driver",
           ensure_driver("loop:review-lane", run=lambda argv, **kw: seen.append(argv)) == ""
           and ensure_driver("solo", run=lambda argv, **kw: seen.append(argv)) == "" and len(seen) == 1)

@@ -601,6 +601,24 @@ def loop_state(override: str | None = None) -> tuple[str, str]:
     return "stopped", f"stale {LOOP_LOCK} (PID {pid} is gone, or now names a process that started after the lock)"
 
 
+#: The record of the supervisor that runs, or last ran, the loop of a coordination directory: its account lane, its
+#: {pid, started_at} and the settings its `landing_driver.py ensure` passed for that lane (landing_driver.py writes it;
+#: DESIGN-landing-pipeline.md section 9.3). It outlives the supervisor, so the loop's own STOP and its fleet stop keep
+#: addressing that supervisor's lane after it ends.
+LOOP_SUPERVISOR = pathlib.Path("landing-driver") / "supervisor.json"
+
+
+def loop_lane(cdir: pathlib.Path) -> str | None:
+    """The account lane of the supervisor that runs or last ran the loop in `cdir` (LOOP_SUPERVISOR), or None when no
+    supervisor has recorded one (or the record cannot be read)."""
+    try:
+        rec = read_json(cdir / LOOP_SUPERVISOR, None)
+    except ValueError:
+        return None
+    lane = rec.get("lane") if isinstance(rec, dict) else None
+    return lane if isinstance(lane, str) and lane else None
+
+
 
 def _exited_but_listed_arm() -> list[str]:
     """a Python child that has EXITED while its object is still kept is dead to `process_name` and to

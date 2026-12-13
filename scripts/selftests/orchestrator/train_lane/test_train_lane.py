@@ -1013,13 +1013,10 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
            Path(land_step[1]).name == "land_lane.py" and "tick" in land_step)
 
 
-#: The functions of scripts/orchestrator/*.py allowed to raise SystemExit below `main`: the landing driver's own process
-#: loop (`cycle` and `wait` end the driver, which IS the command), and the library functions the train lane never reaches
-#: that still stop their command with a message. The list is held exact: a function converted to a typed error leaves it,
-#: and a new SystemExit outside `main` fails here (DESIGN-landing-pipeline.md section 7.3).
+#: The functions of scripts/orchestrator/*.py allowed to raise SystemExit below `main`: the library functions the train
+#: lane never reaches that still stop their command with a message. The list is held exact: a function converted to a
+#: typed error leaves it, and a new SystemExit outside `main` fails here (DESIGN-landing-pipeline.md section 7.3).
 EXIT_ALLOWED = {
-    ("landing_driver.py", "cycle"): "the driver's process loop ends the driver",
-    ("landing_driver.py", "wait"): "the driver's process loop ends the driver",
     ("alloc.py", "devlog_top"): "the allocation command's library, not the lanes'",
     ("clusters.py", "load_fix_clusters"): "the planner's library, not the lanes'",
     ("clusters.py", "load_notes"): "the planner's library, not the lanes'",

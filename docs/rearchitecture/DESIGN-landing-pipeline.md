@@ -388,7 +388,8 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 
 A remainder is a new train with its own journal whose `planned` event names its parent; the parent's `finished` is
 written first, so at most one train per account is open, as now. A deadline counts only ticks in which the driver acts
-(section 9.2): a stop file, the quota line and MAIN RED hold a train where it is and fault nothing.
+for the train's lane (sections 9.2 and 9.3): a stop addressed to the lane, its quota line, an account the driver cannot
+act as and MAIN RED hold a train where it is and fault nothing.
 
 **Membership is decided by the merge, before a train exists.** A train whose every member conflicted at its build is a
 train with no outcome: an id, a history line and an hour's hold for nothing built. The planner holds no note
@@ -576,23 +577,59 @@ environment and its pid.
 
 The gate lock and the land lock stay: they order gates and landings inside a lease.
 
-### 9.2 The driver observes while the loop is stopped (W11)
+### 9.2 A lane observes while it cannot act (W11)
 
-The landing driver lives and dies with the supervisor, and under a stop file it does nothing, so a pull request the
-merge queue bounced while the loop was stopped is seen by nobody.
+A pull request the merge queue bounces while a lane is stopped must still be seen, so a lane that may not act still
+reads.
 
-- The driver has two modes. **ACT** is today's. **OBSERVE** runs under a stop file, above the quota line and when no
-  supervisor lives: every tick still reaps, surveys, reads gates back, runs `watch_queue` and writes its journals; it
-  starts no agent, no gate, no train and no landing.
-- `landing_driver.py ensure` needs no live supervisor: the session-start hook and the supervisor both call it,
-  and a driver with no supervisor runs in OBSERVE.
+- Each account lane has two modes in each driver cycle. **ACT** runs its steps. **OBSERVE** runs while a stop addresses
+  the lane, its account's quota is above its line, or the driver cannot act as its account (section 9.3): the lane's tick
+  still reaps, surveys, reads gates back, runs `watch_queue` and writes its journals; it starts no agent, no gate, no
+  train and no landing. No supervisor, session or logon decides a mode.
 - **A bounce is an event.** `watch_queue` appends `bounced` (the pull request, the removal, the class) to the subject's
   landing journal (`<coord>/landing/<branch slug>.jsonl`) for every removal GitHub reports, watched attempt or not, so a
   bounce is recorded once whenever it is first seen, and `lane_health` prints each open one with its age.
   (`land_lane.journal_bounces`, run by every tick right after its survey, in either mode; `cleared` ends an open bounce
-  when the pull request is queued again, pushed past its removal, or gone.) The driver's mode is `landing_driver.mode`,
-  read each cycle; an OBSERVE cycle is the landing tick with `--observe <why>` alone, and `run.json` records the mode and
-  why for `lane_health`'s `driver` figure.
+  when the pull request is queued again, pushed past its removal, or gone.) A lane's mode is `landing_driver.plan_lane`,
+  read each cycle; an OBSERVE lane's steps are its landing tick with `--observe <why>` alone, and `run.json` records each
+  lane's mode, why and cause for `lane_health`'s `driver` figure.
+
+### 9.3 One driver serves every account lane and needs no session (PB7116)
+
+Work stopped reaching main whenever nothing drove a lane: a host restart with nobody logged on, a session that ended, a
+hand loop that finished its list (PB7104 measured holes of 62, 188, 118 and 447 minutes). The driver therefore serves
+every account, acts on its own, and is started by the host.
+
+- **One driver per coordination directory serves every account lane.** Its cycle runs, for each lane of
+  `mailbox.PARTIES` in turn (`operator`, then `mythos`), that lane's steps (`land`, `review`), each a process launched as
+  the lane's account: `landing_driver.lane_account` finds the one row of the account table whose environment
+  `owner.mine` reads as that lane, and `account_env` sets `CLAUDE_CONFIG_DIR` to the row's `child_config_dir` (unset for
+  the default account). Each lane's tick so surveys and acts on its own branches, and the agents it starts spend that
+  account's quota. A lane that no row, or more than one, runs as observes and runs no step. A step record
+  (`steps.jsonl`) and the run record name the lane; `landing_measure.step_gaps` measures the wait between two steps of
+  one lane in one cycle. A lane's paths in flight (`paths`) are its open train and the branches its own survey reads
+  as its own, the attempts and review runs among them.
+- **A lane acts unless something says it cannot**, read each cycle in this order (`plan_lane`); an OBSERVE names its
+  cause (`stop`, `quota`, `account`) and why:
+  1. *A stop addressed to it* (`land_lane.loop_stop(cdir, lane)`, which the landing tick and the review lane read for
+     their own lane too). The owner's global stop addresses every lane. The loop's STOP and its fleet stop address the
+     lane of the supervisor that runs or last ran the loop (`coord.loop_lane`, from `landing-driver/supervisor.json`,
+     which outlives its supervisor), and every lane while no supervisor has recorded one.
+  2. *Its account's quota above its line*: `budget.py` read as that account, at 0 borrowed days unless a live
+     supervisor of that lane passed others. A quota that cannot be read counts as above the line.
+  3. *The driver cannot act as its account* (`can_act`): the account's config directory exists and names a signed-in
+     account, `gh auth status` succeeds and `git ls-remote origin HEAD` answers, both run in the account's environment
+     with every prompt turned off. Checked each cycle, never assumed.
+
+  The agents a lane starts are started exactly as its own tick starts them: the driver adds no permission mode, model
+  or cap.
+- **The supervisor configures; it does not own.** No driver is bound to a supervisor, and none ends with one. The
+  supervisor's `ensure --supervisor-pid $PID` passes `--claude`, `--permission-mode`, `--max-agents`, `--borrow-days`
+  and `--telemetry-dir`; `ensure` records them, with the supervisor and its lane, in `landing-driver/supervisor.json`
+  when that supervisor holds the loop's lock (`configure`), and they are that lane's settings for as long as it holds
+  the lock (`settings_in_force`). `--max-agents 0` (`-ReviewAgents 0`) gives that lane no review step. Every other lane,
+  and every lane whose supervisor is gone, runs on the lanes' own tick defaults at 0 borrowed days. Settings passed
+  without `--supervisor-pid` are refused; `-LandLaneSeconds 0` calls nothing.
 
 ## 10. Observability (W1)
 

@@ -31,12 +31,14 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md. Each iteration, in this
      on STOP also the loop's fleet stop, and only then a kill after the grace period (design 4.3);
      BESIDE the unit, the LANDING DRIVER (landing_driver.py, design 4.9): `landing_driver.py ensure` as
      the unit starts and every -LandLaneSeconds, in the background and never fatal, starts the one detached driver when
-     none runs; the driver runs the landing lane's tick (the merge watch, the train lane, the landings of every branch
+     none runs and records this supervisor's settings for its own account lane; the driver runs, for every account lane,
+     the landing lane's tick (the merge watch, the train lane, the landings of every branch
      WAITING TO LAND) and the REVIEW LANE's (`review_lane.py tick`: one read-only
      reviewer per branch WAITING FOR REVIEW and one finisher per FINDINGS or CONFLICT stop, at most -ReviewAgents at
-     once, charged to the budget) back to back, again within 30 s while a path is in flight; the check runs for as
-     long as the supervisor lives, between units, through a budget hold and a failure backoff too (Step-Lane),
-     and the driver ends with this supervisor; and the PROGRESS line every -ProgressSeconds (progress.py, in
+     once in this supervisor's lane, charged to that account's budget) back to back, again within 30 s while a path is in
+     flight; the check runs for as long as the supervisor lives, between units, through a budget hold and a failure
+     backoff too (Step-Lane), and the driver needs no supervisor: it runs on when this one ends (DESIGN-landing-pipeline.md
+     section 9.3); and the PROGRESS line every -ProgressSeconds (progress.py, in
      the background: groups running, done and reviewed, landings, the oldest waiting item; each new stall posted once
      to the mailbox of the lane that dispatched its group), and past -UnitSoftMinutes the unit gets STOP-UNIT as at the context soft cap (the
      owner's hand-off at about 60 minutes; kb/Work PB3638)
@@ -94,12 +96,14 @@ param(
     [int]$CheckpointSeconds = 300,
     # THE LANDING DRIVER (design section 4.9): for as long as the supervisor lives, `landing_driver.py
     # ensure` every this many seconds, in the background, and once as each unit starts: a dead driver is resumed within
-    # this period. The driver's own cadence is its own (30 s while a path is in flight). 0 starts no driver (a branch then
-    # lands only through an enqueue unit's own `land_lane.py tick`).
+    # this period, and the call records this supervisor's settings for its own account lane. The driver's own cadence is
+    # its own (30 s while a path is in flight), and it serves every account lane with or without a supervisor. 0 starts no
+    # driver from this supervisor and records no settings.
     [int]$LandLaneSeconds = 300,
     # THE REVIEW LANE (design section 4.9.1): the most reviewers and finishers the lane runs at once, each
     # a headless `claude -p --agent` session of its own, started by the landing driver's `review` step right after its
-    # `land` step. 0 gives the driver no review step (the enqueue unit then ticks the lane once, as it ticks the landing lane).
+    # `land` step. 0 gives this supervisor's lane no review step (the enqueue unit then ticks the lane once, as it ticks the
+    # landing lane).
     [int]$ReviewAgents = 3,
     # THE OWNER'S FIX-CYCLE BAR (kb/Work PB3638; design section 4.3): the progress line every this many seconds while a
     # unit runs (0: none), and the unit's hand-off: past this many minutes STOP-UNIT, the soft cap's wind-down (the unit
@@ -273,9 +277,11 @@ function Start-ProgressTick([string]$unit, [datetime]$started, [string]$ref) {
 # runs, `landing_driver.py ensure` every -LandLaneSeconds and as each unit starts, so a killed driver is resumed from the
 # lanes' own on-disk state within one period. NEVER ON THE EVENT LOOP and NEVER FATAL: the call runs as a
 # background process, one at a time (one due while one runs is skipped), its lines said (all but "running"), a failure said
-# and the unit continuing. The driver is bound to THIS supervisor (the pid and started_at of $Lock): it ends once this process
-# exits or a restart's successor takes the lock, and the successor's own call starts one on the adopted code.
-# -ReviewAgents 0 starts a driver with no review step; -LandLaneSeconds 0 starts none.
+# and the unit continuing. The call names THIS supervisor (--supervisor-pid $PID, the pid of $Lock), and `ensure` records
+# its settings (--claude, --permission-mode, --max-agents, --borrow-days, --telemetry-dir) for this supervisor's account
+# lane while it holds the lock; the driver is bound to no supervisor and serves every lane on its own (design section 9.3
+# of DESIGN-landing-pipeline.md). -ReviewAgents 0 gives this supervisor's lane no review step; -LandLaneSeconds 0 calls
+# nothing.
 $script:DriverCall = $null   # the background landing_driver.py ensure in flight: @{ proc; out; err }
 $script:LastDriverCall = [datetime]::MinValue
 
@@ -295,8 +301,8 @@ function Start-DriverCall {
     if (Test-Stop) { return }
     if ($script:DriverCall) { return }   # the previous call still runs: this one is skipped, the next carries it
     $exe, $pre = Resolve-Launch $ClaudeExe
-    $argList = @((Join-Path $Here 'landing_driver.py'), '--coord', $CoordDir, 'ensure', '--repo', $RepoDir, '--permission-mode', $PermissionMode,
-        '--max-agents', "$ReviewAgents", '--borrow-days', "$BorrowDays")
+    $argList = @((Join-Path $Here 'landing_driver.py'), '--coord', $CoordDir, 'ensure', '--repo', $RepoDir, '--supervisor-pid', "$PID",
+        '--permission-mode', $PermissionMode, '--max-agents', "$ReviewAgents", '--borrow-days', "$BorrowDays")
     foreach ($piece in @($exe) + @($pre)) { $argList += "--claude=$piece" }   # the one launch rule: Resolve-Launch
     if ($TelemetryDir) { $argList += @('--telemetry-dir', $TelemetryDir) }
     try { $script:DriverCall = Start-PyBackground $argList }
@@ -305,8 +311,8 @@ function Start-DriverCall {
 
 # THE ONE DRIVER TIMER: every wait and every stretch of the loop calls this, so a dead driver is
 # resumed whether or not an LLM unit runs. It says a finished call, and starts one when -LandLaneSeconds have passed since
-# the last (-Now: at once, as a unit starts). It starts nothing under STOP: the callers check STOP first, and `ensure` itself
-# starts no driver under any stop file.
+# the last (-Now: at once, as a unit starts). It calls nothing under STOP (the callers check STOP first); the driver itself
+# observes every lane a stop addresses, whoever started it.
 # THE HOUSEKEEPING next_unit.py chose (design section 3.2): `prune_worktrees.py --apply` deletes the survey's LANDED
 # branches once idle, and `--abandon` each DECISION branch a kb/Work note records ABANDONED. A script's work between
 # units; a failure is said and the next choice asks again.

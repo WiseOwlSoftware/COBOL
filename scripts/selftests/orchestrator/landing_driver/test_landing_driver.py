@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Cases of landing_driver.py: the driver's cycle runs the landing step and the review step back to back
-(the run record names the step BEFORE it runs), waits FAST_S while a path is in flight and IDLE_S when none is, observes under a
-stop, is ONE per coordination directory (an OS lock a dead process releases, so `ensure` resumes a dead driver and never
-starts a second), measures a wait between steps as a defect, names every path in flight with the step that moves it next
-(`paths`, from the lanes' own records), takes each step transition of a path within one cycle or one FAST_S, and is the
-only thing that runs the lanes for the supervisor (which only ensures it).
+"""Cases of landing_driver.py: the driver's cycle runs, for every account lane in turn, the landing step and the review
+step back to back as that lane's account (the run record names the lane and step BEFORE it runs); each lane acts unless a
+stop addressed to it, its quota or its account says otherwise, and never depends on a supervisor; a supervisor's
+settings apply to its own lane while it holds the loop; the driver waits FAST_S while a lane that acts has a path in
+flight and IDLE_S when none has, is ONE per coordination directory (an OS lock a dead process releases, so `ensure`
+resumes a dead driver and never starts a second), measures a wait between steps as a defect, and names every lane's path
+in flight with the step that moves it next (`paths`, from the lanes' own records). The replay cases rebuild the
+recorded shapes of the restart of 2026-12-12 01:59 PST and of the hand loop that ended when its list had landed.
+Every world the driver touches is a seam here: no real driver, step, agent, quota reading or account check runs.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_driver/test_landing_driver.py"""
 from __future__ import annotations
 
+import contextlib
+import dataclasses
 import datetime as dt
 import json
 import os
@@ -19,19 +24,29 @@ from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 ld = selftest_cases.subject(__file__)   # scripts/orchestrator/landing_driver.py
+import account  # noqa: E402
 import coord  # noqa: E402
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402
-import owner  # noqa: E402
 import review_findings  # noqa: E402
+import train_state  # noqa: E402
 
 ORCH = Path(ld.__file__).resolve().parent
+OPERATOR, MYTHOS = "operator", "mythos"
+DEAD_PID = 2 ** 22 + 12345   # no process has it (detached.py's own self-test reads it dead)
 
 
-def _cdir(supervised: bool = True) -> Path:
-    """A coordination directory; `supervised` plants the loop lock of a live supervisor (this test process)."""
+class Stop(Exception):
+    """Raised by a planted sleep to end a drive that runs more than one cycle."""
+
+
+def _cdir(supervised: bool = False) -> Path:
+    """A coordination directory whose operator-session.json names account 2's config dir (the operator lane, as on the
+    host); `supervised` plants the loop lock of a live supervisor (this test process)."""
     c = scratch_dir("landing-driver-") / "coord"
     c.mkdir()
+    coord.write_json(c / "operator-session.json", {"account": "account2",
+                                                   "config_dir": str(account.by_name("account2").config_dir)})
     if supervised:
         _lock(c, os.getpid())
     return c
@@ -46,73 +61,132 @@ def _lock(c: Path, pid: int) -> dict:
     return held
 
 
-def _sup(c: Path) -> dict:
-    sup = ld.supervisor_of(c)
-    assert sup is not None, "the planted loop lock must read as a live supervisor"
-    return sup
-
-
 class Runner:
-    """A planted process runner: records each step's argv and the run record as the step starts."""
+    """A planted process runner: records each step's lane (read from the account its environment names), its script,
+    the run record's lane and step as the step starts, and its argv."""
 
     def __init__(self, cdir: Path, rc: int = 0):
-        self.cdir, self.rc, self.seen = cdir, rc, []
+        self.cdir, self.rc, self.seen, self.argvs = cdir, rc, [], []
 
-    def __call__(self, argv: list[str], timeout: int) -> tuple[int, str]:
+    def __call__(self, argv: list[str], timeout: int, env) -> tuple[int, str]:
         run = coord.read_json(ld.driver_dir(self.cdir) / ld.RUN, None)
-        self.seen.append((Path(argv[1]).name, run["step"] if run else None))
+        lane = ld.owner.mine(self.cdir, env)
+        self.seen.append((lane, Path(argv[1]).name, (run["lane"], run["step"]) if run else None))
+        self.argvs.append(argv)
         return self.rc, f"ran {Path(argv[1]).name}"
 
-
-def case_010_a_cycle_runs_land_then_review_and_names_each_step_before_it_runs(expect):
-    c = _cdir()
-    r, said = Runner(c), []
-    wait = ld.cycle(c, Path("repo"), ["--max-agents", "1"], "t0", _sup(c), said.append, r)
-    expect.equal("the landing tick, then the review tick, each with the run record already naming its step",
-                 r.seen, [("land_lane.py", "land"), ("review_lane.py", "review")])
-    steps = [(s["step"], s["event"]) for s in landing_measure.read_steps(c)]
-    expect.equal("each step's start and end are recorded in order",
-                 steps, [("land", "start"), ("land", "end"), ("review", "start"), ("review", "end")])
-    expect.equal("nothing in flight: the idle wait", wait, ld.IDLE_S)
-    expect("the run record ends the cycle with no step", coord.read_json(ld.driver_dir(c) / ld.RUN, {})["step"] is None)
+    def scripts(self) -> list[tuple[str, str]]:
+        return [(lane, name) for lane, name, _ in self.seen]
 
 
-def _train_lane(c: Path) -> Path:
-    """The train lane's state of the account this process runs as (train_lane.lane_dir): the driver reads only its own."""
-    d = c / "train-lane" / owner.mine(c)
-    d.mkdir(parents=True)
+def _world(runner=None, quota=None, check=None, sleep=None) -> "ld.World":
+    """A world where nothing real runs: the steps are `runner`'s, every quota reads `go` and every account checks out,
+    unless the case plants otherwise; a sleep ends a drive that would cycle again."""
+    def stop(s: float) -> None:
+        raise Stop()
+    return ld.World(runner=runner or (lambda argv, t, env: (0, "")), quota=quota or (lambda *a: "go"),
+                    check=check or (lambda *a: ""), sleep=sleep or stop)
+
+
+def _drive(c: Path, world, said=None, once=False) -> int | None:
+    """drive() until it returns, or until its planted sleep ends it (None)."""
+    try:
+        return ld.drive(c, Path("repo"), (said.append if said is not None else (lambda s: None)), world=world, once=once)
+    except Stop:
+        return None
+
+
+@contextlib.contextmanager
+def _no_session_env():
+    """The environment of a process no session started: no CLAUDE_CONFIG_DIR and no Claude Code session variables."""
+    saved = {k: v for k, v in os.environ.items() if k == account.ENV or k.startswith(("CLAUDECODE", "CLAUDE_CODE"))}
+    for k in saved:
+        del os.environ[k]
+    try:
+        yield
+    finally:
+        os.environ.update(saved)
+
+
+def _survey(c: Path, lane: str, *rows: tuple[str, str, str], foreign: str = "") -> None:
+    d = land_lane.lane_dir(c)
+    d.mkdir(parents=True, exist_ok=True)
+    coord.write_json(land_lane.survey_path(c, lane), {"at": "2026-12-01T10:00:00+00:00", "rows": [
+        {"name": n, "state": s, "tip": t, "foreign": foreign} for n, s, t in rows]})
+
+
+def _train_lane(c: Path, lane: str = MYTHOS) -> Path:
+    d = c / "train-lane" / lane
+    d.mkdir(parents=True, exist_ok=True)
     return d
 
 
-def case_020_a_path_in_flight_makes_the_driver_cycle_again_within_the_fast_wait(expect):
+def case_010_a_cycle_runs_every_lane_s_steps_as_that_lane_s_account(expect):
+    """Section 9.3 decision 1: one driver serves every account lane; each lane's land and review ticks run as processes
+    of that lane's account (CLAUDE_CONFIG_DIR set to its config dir, or unset for the default account), so each surveys
+    its own branches and its agents spend its own quota."""
     c = _cdir()
-    import train_state  # noqa: PLC0415  (the train's journal: its open train is a path in flight)
+    r, said = Runner(c), []
+    wait = ld.cycle(c, Path("repo"), "t0", said.append, _world(r))
+    expect.equal("the operator's land and review ticks, then the mythos lane's, each with the run record naming its lane "
+                 "and step before it runs",
+                 r.seen, [(OPERATOR, "land_lane.py", (OPERATOR, "land")), (OPERATOR, "review_lane.py", (OPERATOR, "review")),
+                          (MYTHOS, "land_lane.py", (MYTHOS, "land")), (MYTHOS, "review_lane.py", (MYTHOS, "review"))])
+    steps = [(s["lane"], s["step"], s["event"]) for s in landing_measure.read_steps(c)]
+    expect.equal("each step's start and end are recorded with its lane, in order",
+                 steps, [(ln, st, ev) for ln in (OPERATOR, MYTHOS) for st in ("land", "review") for ev in ("start", "end")])
+    expect.equal("nothing in flight: the idle wait", wait, ld.IDLE_S)
+    run = coord.read_json(ld.driver_dir(c) / ld.RUN, {})
+    expect.equal("the run record ends the cycle with no step, and both lanes acting as their own accounts",
+                 (run["step"], {k: (v["mode"], v["account"]) for k, v in run["lanes"].items()}),
+                 (None, {OPERATOR: (ld.ACT, "account2"), MYTHOS: (ld.ACT, "account1")}))
+
+
+def case_020_a_path_in_flight_of_a_lane_that_acts_makes_the_driver_cycle_again_within_the_fast_wait(expect):
+    c = _cdir()
     train_state.append(train_state.journal_path(_train_lane(c), "t"), 0.0, "planned", train="t", members=[["m", "1" * 40]])
-    wait = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, Runner(c))
-    expect.equal("a train cycle in flight: the fast wait, not the supervisor's period", wait, ld.FAST_S)
+    wait = ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(Runner(c)))
+    expect.equal("the mythos lane's train in flight: the fast wait, not the supervisor's period", wait, ld.FAST_S)
     expect("the fast wait is far under the lane period the supervisor ticked at", ld.FAST_S * 4 <= ld.IDLE_S)
+    quota = lambda cd, name, days, tele: "go" if name == "account2" else "hold-day"  # noqa: E731
+    expect.equal("the same train while its lane observes: nothing the driver's next cycle can move, the idle wait",
+                 ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(Runner(c), quota=quota)), ld.IDLE_S)
 
 
 def case_030_a_failed_step_is_said_and_the_next_step_still_runs(expect):
     c = _cdir()
     r, said = Runner(c, rc=3), []
-    ld.cycle(c, Path("repo"), [], "t0", _sup(c), said.append, r)
-    expect.equal("both steps ran though the first failed", len(r.seen), 2)
-    expect("the failure is said with its step", any("step land failed (exit 3)" in s for s in said), said)
+    ld.cycle(c, Path("repo"), "t0", said.append, _world(r))
+    expect.equal("every step ran though each failed", len(r.seen), 4)
+    expect("the failure is said with its lane and step", any("operator: step land failed (exit 3)" in s for s in said), said)
 
 
-def case_040_a_stop_turns_the_driver_to_observe_and_its_cycle_to_the_observing_tick(expect):
-    """DESIGN-landing-pipeline.md section 9.2: under a stop the driver neither ends nor acts: each cycle is the landing
-    tick with --observe alone (it reads, watches the queue and journals; the review step only starts agents)."""
-    c = _cdir()
-    (c / "STOP").write_text("x", encoding="utf-8", newline="\n")
-    r, said, seen = Runner(c), [], []
-    rc = ld.drive(c, Path("repo"), [], _sup(c), said.append, once=True,
-                  runner=lambda argv, t: seen.append(argv) or r(argv, t), quota=lambda: "go")
-    expect.equal("one step ran under the loop's STOP: the landing tick, observing", (r.seen, rc), ([("land_lane.py", "land")], 0))
-    expect("its argv carries --observe and the stop", "--observe" in seen[0] and "STOP" in seen[0][seen[0].index("--observe") + 1])
-    expect("it says it observes", any("OBSERVE" in s for s in said), said)
-    expect("it ended its once-cycle with no run record left", not (ld.driver_dir(c) / ld.RUN).exists())
+def case_040_a_stop_turns_only_the_lanes_it_addresses_to_observe(expect):
+    """Section 9.3 decision 2(a): the owner's global stop addresses every lane; the loop's STOP and its fleet stop
+    address the lane of the supervisor that runs or last ran the loop (its record), and every lane while none has
+    recorded one. A lane under a stop runs the landing tick with --observe alone."""
+    for name, arrange, observing in (
+            ("the owner's global stop", lambda c: coord.global_stop(str(c)), {OPERATOR, MYTHOS}),
+            ("the loop's STOP, no supervisor recorded", lambda c: c / "STOP", {OPERATOR, MYTHOS}),
+            ("the loop's STOP of the operator's supervisor", lambda c: c / "STOP", {OPERATOR}),
+            ("the loop's fleet stop of the operator's supervisor", lambda c: coord.fleet_stop(c / "scratch", "loop"), {OPERATOR})):
+        c = _cdir()
+        if "operator's supervisor" in name:   # its record outlives it: the stop it leaves still addresses its lane
+            (c / coord.LOOP_SUPERVISOR).parent.mkdir(parents=True, exist_ok=True)
+            coord.write_json(c / coord.LOOP_SUPERVISOR, {"lane": OPERATOR, "pid": DEAD_PID, "started_at": "t", "settings": {}})
+        path = arrange(c)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x", encoding="utf-8", newline="\n")
+        r, said = Runner(c), []
+        rc = _drive(c, _world(r), said, once=True)
+        want = [(ln, s) for ln in (OPERATOR, MYTHOS) for s in (("land_lane.py",) if ln in observing else
+                                                                 ("land_lane.py", "review_lane.py"))]
+        expect.equal(f"{name}: only the lanes it addresses observe (the landing tick alone)", (r.scripts(), rc), (want, 0))
+        observed = {ln for (ln, s, _), argv in zip(r.seen, r.argvs) if "--observe" in argv}
+        expect.equal(f"{name}: their tick carries --observe", observed, observing)
+        expect(f"{name}: each observing lane says it observes and why",
+               all(any(f"driver: {ln}: OBSERVE (" in s and "STOP" in s for s in said) for ln in observing), said)
+    expect("the run record is gone once the drive ends", not (ld.driver_dir(c) / ld.RUN).exists())
 
 
 def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(expect):
@@ -122,125 +196,131 @@ def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(exp
     held = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, "planted driver")
     said: list[str] = []
     r = Runner(c)
-    ld.drive(c, Path("repo"), [], _sup(c), said.append, once=True, runner=r)
+    _drive(c, _world(r), said, once=True)
     expect.equal("a second driver finds the lock taken, runs no step and says who holds it", r.seen, [])
     expect("it names the holder", any("planted driver" in s for s in said), said)
-    ld.ensure(c, ["--repo", "r"], said.append, start=lambda argv, log: started.append(argv) or 1)
+    ld.ensure(c, Path("r"), said.append, start=lambda argv, log: started.append(argv) or 1)
     expect.equal("`ensure` starts no second driver beside a live one", started, [])
     held.release()
-    ld.ensure(c, ["--repo", "r"], said.append, start=lambda argv, log: started.append(argv) or 1)
-    expect.equal("with the lock free (the driver died) `ensure` starts one that runs `drive`",
-                 [a[a.index("drive")] for a in started], ["drive"])
-    argv = started[0]
-    expect.equal("it binds the driver to the supervisor holding the loop lock (review R1-1)",
-                 (argv[argv.index("--supervisor-pid") + 1], argv[argv.index("--supervisor-started") + 1]),
-                 (str(os.getpid()), _sup(c)["started_at"]))
+    ld.ensure(c, Path("r"), said.append, start=lambda argv, log: started.append(argv) or 1)
+    expect.equal("with the lock free (the driver died) `ensure` starts one that runs `drive`, bound to nothing",
+                 [(a[a.index("drive")], "--supervisor-pid" in a) for a in started], [("drive", False)])
     r2 = Runner(c)
-    ld.drive(c, Path("repo"), [], _sup(c), said.append, once=True, runner=r2)
-    expect.equal("the resumed driver runs the cycle from the lanes' own state", len(r2.seen), 2)
+    _drive(c, _world(r2), said, once=True)
+    expect.equal("the resumed driver runs the cycle from the lanes' own state", len(r2.seen), 4)
 
 
-def case_060_the_cycle_s_steps_are_the_measure_s_steps_in_its_order(expect):
+def case_060_a_lane_s_steps_are_the_measure_s_steps_in_its_order(expect):
     """The gap rule (landing_measure.step_gaps, its self-test's arm) measures the wait from one step to the next of ONE
-    cycle by the measure's own step names: the driver's cycle must be exactly those, in that order."""
-    expect.equal("the cycle's steps are landing_measure.DRIVER_STEP_NAMES, in order",
+    lane in one cycle by the measure's own step names: each lane's steps must be exactly those, in that order."""
+    expect.equal("a lane's steps are landing_measure.DRIVER_STEP_NAMES, in order",
                  tuple(n for n, _ in ld.cycle_steps(Path("c"), Path("r"), [])), landing_measure.DRIVER_STEP_NAMES)
     c = _cdir()
-    ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, Runner(c))
-    expect.equal("the driver's step records are the measure's, read back by its reader",
-                 [(r["step"], r["event"]) for r in landing_measure.read_steps(c)],
-                 [("land", "start"), ("land", "end"), ("review", "start"), ("review", "end")])
+    ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(Runner(c)))
+    expect.equal("the driver's step records are the measure's, and the measure finds no wait inside a lane",
+                 landing_measure.step_gaps(landing_measure.read_steps(c)), [])
 
 
-def case_070_the_supervisor_starts_the_driver_and_the_cycle_is_the_lanes_own_ticks(expect):
+def case_070_the_supervisor_ensures_the_driver_and_the_cycle_is_the_lanes_own_ticks(expect):
     ps1 = (ORCH / "orchestrate.ps1").read_text(encoding="utf-8")
-    expect("the supervisor's lane step ensures the driver, in the background", "'landing_driver.py'" in ps1
-           and "'ensure'" in ps1 and "Start-DriverCall" in ps1)
+    expect("the supervisor's lane step ensures the driver, in the background, naming itself", "'landing_driver.py'" in ps1
+           and "'ensure'" in ps1 and "Start-DriverCall" in ps1 and "'--supervisor-pid', \"$PID\"" in ps1)
     expect("the supervisor ticks no lane itself: the driver is the one thing that runs them (no step waits for its timer)",
            "'land_lane.py'" not in ps1 and "'review_lane.py'" not in ps1 and "Wait-LaneTick" not in ps1)
     steps = dict(ld.cycle_steps(Path("c"), Path("r"), []))
-    expect.equal("the cycle's steps are the landing lane's tick and the review lane's tick",
-                 [Path(steps[k][1]).name for k in ("land", "review")], ["land_lane.py", "review_lane.py"])
-    expect("the driver ends under every stop the lanes honour: it reads land_lane.loop_stop", land_lane.loop_stop(_cdir()) is None)
+    expect.equal("a lane's steps are the landing lane's tick and the review lane's tick, from the adopted checkout",
+                 [Path(steps[k][1]).relative_to(Path("r")).as_posix() for k in ("land", "review")],
+                 ["scripts/orchestrator/land_lane.py", "scripts/orchestrator/review_lane.py"])
+    expect("no stop stands in a fresh directory, for either lane",
+           land_lane.loop_stop(_cdir(), OPERATOR) is None and land_lane.loop_stop(_cdir(), MYTHOS) is None)
 
 
-def case_080_the_driver_observes_when_its_supervisor_exits_and_ends_when_another_takes_the_loop(expect):
-    """A supervisor that exits without a stop file (its circuit breaker, an owner question, -MaxUnits, Ctrl+C) leaves no
-    driver ACTING on the lanes: its driver observes (section 9.2); and a restarted supervisor's driver replaces the old
-    one (new code, new -ReviewAgents)."""
+def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(expect):
+    """Section 9.3 decision 3: what the supervisor's `ensure` passes is its own lane's settings, recorded with it and in
+    force while it holds the loop; the other lane, and every lane once the supervisor is gone, runs on the tick
+    defaults at 0 borrowed days; no lane's mode depends on the supervisor."""
+    c = _cdir(supervised=True)
+    said: list[str] = []
+    s = ld.Settings(("claude-x",), "bypassPermissions", 0, 2, "tele")
+    saved = os.environ.get(account.ENV)
+    os.environ[account.ENV] = str(account.by_name("account2").config_dir)   # the supervisor exports its account
+    try:
+        ld.ensure(c, Path("r"), said.append, supervisor_pid=os.getpid(), settings=s, start=lambda argv, log: 7)
+        again: list[str] = []
+        ld.ensure(c, Path("r"), again.append, supervisor_pid=os.getpid(), settings=s, start=lambda argv, log: 7)
+    finally:
+        if saved is None:
+            os.environ.pop(account.ENV, None)
+        else:
+            os.environ[account.ENV] = saved
+    expect("the supervisor's settings are recorded for its own lane, said once",
+           any("lane operator runs on the settings of supervisor pid" in x for x in said)
+           and not any("runs on the settings" in x for x in again), (said, again))
+    asked: list[tuple[str, int, object]] = []
+
+    def quota(cd, name, days, tele):
+        asked.append((name, days, tele))
+        return "go"
+    r = Runner(c)
+    ld.cycle(c, Path("repo"), "t0", lambda x: None, _world(r, quota=quota))
+    expect.equal("in force: the operator lane has no review step (--max-agents 0) and reads its quota at the supervisor's "
+                 "2 borrowed days; the mythos lane runs on the defaults",
+                 (r.scripts(), asked), ([(OPERATOR, "land_lane.py"), (MYTHOS, "land_lane.py"), (MYTHOS, "review_lane.py")],
+                                        [("account2", 2, "tele"), ("account1", 0, None)]))
+    expect("the mythos review tick gets no supervisor's arguments", "--max-agents" not in r.argvs[-1], r.argvs[-1])
+    (c / coord.LOOP_LOCK).unlink()   # the supervisor exits (its circuit breaker, an owner question, Ctrl+C)
+    r2, said2 = Runner(c), []
+    asked.clear()
+    ld.cycle(c, Path("repo"), "t0", said2.append, _world(r2, quota=quota))
+    expect.equal("with the supervisor gone both lanes still ACT, on the tick defaults at 0 borrowed days",
+                 (r2.scripts(), asked, any("OBSERVE" in x for x in said2)),
+                 ([(ln, s) for ln in (OPERATOR, MYTHOS) for s in ("land_lane.py", "review_lane.py")],
+                  [("account2", 0, None), ("account1", 0, None)], False))
+    other = _cdir()
+    expect("a supervisor that does not hold the loop's lock records nothing",
+           "not recorded" in ld.configure(other, os.getpid(), s) and not (other / coord.LOOP_SUPERVISOR).exists())
+
+
+def case_087_each_lane_s_quota_line_is_its_own(expect):
+    """Section 9.3 decision 2(b): a quota above its line turns only its own lane to OBSERVE, naming the decision; a
+    quota that cannot be read starts nothing that spends."""
     c = _cdir()
-    sup = _sup(c)
-    (c / coord.LOOP_LOCK).unlink()
     r, said = Runner(c), []
-    rc = ld.drive(c, Path("repo"), [], sup, said.append, once=True, runner=r, quota=lambda: "go")
-    expect.equal("the supervisor's lock is gone: only the observing landing tick ran", (r.seen, rc), ([("land_lane.py", "land")], 0))
-    expect("it says its supervisor ended and it observes", any("OBSERVE" in s and "ended" in s for s in said), said)
-    _lock(c, os.getppid())   # a successor (Restart-Supervisor's child, or a new start) holds the loop now
-    r, said = Runner(c), []
-    rc = ld.drive(c, Path("repo"), [], sup, said.append, runner=r, sleep=lambda s: None)
-    expect.equal("another supervisor holds the loop: the old driver runs no step", (r.seen, rc), ([], 0))
-    expect("it names the other supervisor", any("another supervisor" in s for s in said), said)
-    expect.equal("the successor's driver is bound to the successor", ld.supervisor_of(c)["pid"], os.getppid())
-    stale = _cdir(supervised=False)
-    (stale / coord.LOOP_LOCK).write_text(json.dumps({"pid": 2 ** 22 + 12345, "started_at": "t"}), encoding="utf-8",
-                                         newline="\n")
-    expect("a lock whose supervisor PID is gone turns the driver to OBSERVE too",
-           "is gone" in (ld.supervisor_gone(stale, {"pid": 2 ** 22 + 12345, "started_at": "t"}) or ""))
+    ld.cycle(c, Path("repo"), "t0", said.append,
+             _world(r, quota=lambda cd, name, days, tele: "hold-day" if name == "account1" else "go"))
+    expect.equal("account 1 above its line: the mythos lane observes, the operator lane acts",
+                 r.scripts(), [(OPERATOR, "land_lane.py"), (OPERATOR, "review_lane.py"), (MYTHOS, "land_lane.py")])
+    expect("it says why", any("driver: mythos: OBSERVE (account1's quota is above the line (hold-day))" in s for s in said), said)
 
-
-def case_085_ensure_without_a_live_supervisor_starts_an_observing_driver_bound_to_none(expect):
-    """Section 9.2: `ensure` needs no live supervisor (the session-start hook calls it too); the driver it starts is bound
-    to no supervisor and observes, and the first supervisor to take the loop ends it (its own `ensure` starts the one
-    that acts)."""
-    for name, c in (("no loop lock", _cdir(supervised=False)), ("a stale loop lock", _cdir(supervised=False))):
-        if name == "a stale loop lock":
-            (c / coord.LOOP_LOCK).write_text(json.dumps({"pid": 2 ** 22 + 12345}), encoding="utf-8", newline="\n")
-        started, said = [], []
-        ld.ensure(c, ["--repo", "r"], said.append, start=lambda argv, log: started.append(argv) or 1)
-        expect.equal(f"{name}: one driver started, bound to no supervisor",
-                     [("--supervisor-pid" in a, "drive" in a) for a in started], [(False, True)])
-        expect(f"{name}: it says the driver observes", any("observes" in s for s in said), said)
-    c = _cdir(supervised=False)
-    expect.equal("a driver bound to none runs on while no supervisor holds the loop", ld.end_reason(c, None), None)
-    _lock(c, os.getpid())
-    expect("the first supervisor to hold the loop ends it", "another supervisor" in (ld.end_reason(c, None) or ""))
-    expect.equal("and a driver bound to that supervisor runs on", ld.end_reason(c, _sup(c)), None)
-    stop = _cdir()
-    (stop / "STOP").write_text("x", encoding="utf-8", newline="\n")
-    started = []
-    ld.ensure(stop, ["--repo", "r"], lambda s: None, start=lambda argv, log: started.append(argv) or 1)
-    expect.equal("under a stop `ensure` starts the driver too: it observes", len(started), 1)
-
-
-def case_087_the_quota_line_turns_the_driver_to_observe(expect):
-    c = _cdir()
-    expect.equal("under the line with a live supervisor and no stop: ACT", ld.mode(c, _sup(c), lambda: "go")[0], ld.ACT)
-    expect.equal("above the line: OBSERVE, naming the decision", ld.mode(c, _sup(c), lambda: "hold-day"),
-                 (ld.OBSERVE, "the quota is above the line (hold-day)"))
-
-    def unreadable():
+    def unreadable(*a):
         raise OSError("no telemetry")
-    expect.equal("an unreadable quota observes: nothing that spends starts", ld.mode(c, _sup(c), unreadable)[0], ld.OBSERVE)
+    plan = ld.plan_lane(c, Path("repo"), MYTHOS, ld.lane_account(c), None, unreadable, lambda *a: "")
+    expect.equal("an unreadable quota observes: nothing that spends starts", (plan.mode, plan.cause), (ld.OBSERVE, ld.QUOTA))
 
 
-def case_090_the_wait_between_cycles_ends_within_a_poll_of_another_supervisor_taking_the_loop(expect):
+def case_090_a_lane_the_driver_cannot_act_as_observes_and_says_why(expect):
+    """Section 9.3 decision 2(c): an account whose config directory is missing, or that `gh` or the remote refuse,
+    is checked, never assumed; its lane observes and says why while the other lane acts. A lane no account runs as runs
+    no step at all."""
+    gone = account.Account("account9", scratch_dir("landing-driver-acct-") / "missing", True, {}, {})
+    expect("the real check names a config directory that does not exist (before any command runs)",
+           "config directory" in ld.can_act(Path("repo"), gone, {}) and "does not exist" in ld.can_act(Path("repo"), gone, {}))
     c = _cdir()
-    sup, slept = _sup(c), []
-
-    def sleep(s: float) -> None:
-        slept.append(s)
-        _lock(c, os.getppid())   # a successor takes the loop during the idle wait
-
-    rc = ld.drive(c, Path("repo"), [], sup, lambda s: None, runner=Runner(c), sleep=sleep)
-    expect.equal("one POLL_S slice of the IDLE_S wait, then the driver ends", (slept, rc), ([ld.POLL_S], 0))
-    expect("POLL_S is far under the idle wait", ld.POLL_S * 10 <= ld.IDLE_S)
-
-
-def _survey(c: Path, *rows: tuple[str, str, str]) -> None:
-    d = land_lane.lane_dir(c)
-    d.mkdir(parents=True, exist_ok=True)
-    coord.write_json(land_lane.survey_path(c), {"at": "2026-12-01T10:00:00+00:00",
-                                            "rows": [{"name": n, "state": s, "tip": t} for n, s, t in rows]})
+    r, said = Runner(c), []
+    check = lambda repo, acct, env: "`gh auth status` failed (exit 1)" if acct.name == "account2" else ""  # noqa: E731
+    ld.cycle(c, Path("repo"), "t0", said.append, _world(r, check=check))
+    expect.equal("account 2 refused: the operator lane observes (its landing tick alone), the mythos lane acts",
+                 r.scripts(), [(OPERATOR, "land_lane.py"), (MYTHOS, "land_lane.py"), (MYTHOS, "review_lane.py")])
+    expect("it says which check failed", any("operator: OBSERVE (cannot act as account2: `gh auth status` failed" in s
+                                             for s in said), said)
+    run = coord.read_json(ld.driver_dir(c) / ld.RUN, {})
+    expect.equal("the run record names the cause", run["lanes"][OPERATOR]["cause"], ld.ACCOUNT)
+    (c / "operator-session.json").unlink()   # no operator recorded: both accounts read as the mythos lane
+    r2, said2 = Runner(c), []
+    ld.cycle(c, Path("repo"), "t0", said2.append, _world(r2))
+    expect.equal("no account runs as the operator lane and two as mythos: neither lane runs a step", r2.seen, [])
+    expect("each says why", any("operator: OBSERVE (cannot act as lane operator: no account" in s for s in said2)
+           and any("mythos: OBSERVE (cannot act as lane mythos: more than one account" in s for s in said2), said2)
 
 
 def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
@@ -248,30 +328,31 @@ def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
     wait for the operator, so they keep the driver at IDLE_S; work the driver's cycle (or a running step) advances keeps
     it at FAST_S."""
     c = _cdir()
-    _survey(c, ("s", "STOPPED", "a" * 40), ("n", "NOT QUEUED", "b" * 40), ("h", "WAITING FOR REVIEW", "c" * 40))
+    _survey(c, MYTHOS, ("s", "STOPPED", "a" * 40), ("n", "NOT QUEUED", "b" * 40), ("h", "WAITING FOR REVIEW", "c" * 40),
+            ("q", "ENQUEUED", "e" * 40), ("r", "IN FLIGHT", "f" * 40))
     holds = c / coord.REVIEW_LANE_DIR / coord.REVIEW_LANE_HOLDS
     holds.mkdir(parents=True)
     coord.write_json(holds / "h.json", {"branch": "h", "head": "c" * 40, "why": "round cap"})
     atts = land_lane.lane_dir(c) / land_lane.ATTEMPTS
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-n.json", {"branch": "n", "id": "1", "rc": 0, "watch": {"state": land_lane.ALERTED}})
-    expect.equal("operator-held rows only: nothing in flight", ld.paths(c), [])
+    expect.equal("operator-held rows only: nothing in flight", ld.paths(c, MYTHOS), [])
     coord.write_json(holds / "h.json", {"branch": "h", "head": "c" * 40, "why": "round cap", "collected": True})
     expect.equal("a collected hold gives the branch back to the review lane",
-                 [(x.path, x.step) for x in ld.paths(c)], [("h", "review")])
+                 [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("h", "review")])
     coord.write_json(holds / "h.json", {"branch": "h", "head": "c" * 40, "why": "round cap"})
     coord.write_json(atts / "000002-q.json", {"branch": "q", "id": "2", "rc": 0, "watch": {"state": land_lane.IN_QUEUE}})
-    expect.equal("a queue watch not yet ended is in flight", [(x.path, x.step) for x in ld.paths(c)], [("q", "merge watch")])
+    expect.equal("a queue watch not yet ended is in flight", [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("q", "merge watch")])
     (atts / "000002-q.json").unlink()
     runs = c / coord.REVIEW_LANE_DIR / "runs"
     runs.mkdir(parents=True)
     coord.write_json(runs / "000001-r.json", {"branch": "r", "id": "1", "kind": "review"})
-    expect.equal("a reviewer still running is in flight", [(x.path, x.step) for x in ld.paths(c)], [("r", "review")])
+    expect.equal("a reviewer still running is in flight", [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("r", "review")])
     (runs / "000001-r.json").unlink()
-    _survey(c, ("s", "STOPPED", "a" * 40), ("w", "READY", "d" * 40))
-    expect.equal("a READY branch the train lane builds next is in flight", [(x.path, x.step) for x in ld.paths(c)],
+    _survey(c, MYTHOS, ("s", "STOPPED", "a" * 40), ("w", "READY", "d" * 40))
+    expect.equal("a READY branch the train lane builds next is in flight", [(x.path, x.step) for x in ld.paths(c, MYTHOS)],
                  [("w", "build")])
-    expect.equal("a path's line names it, its head and its step", ld.paths(c)[0].line(),
+    expect.equal("a path's line names it, its head and its step", ld.paths(c, MYTHOS)[0].line(),
                  "w @ dddddddddd: build (the survey reads READY)")
 
 
@@ -286,11 +367,11 @@ def _findings(c: Path, branch: str, head: str) -> Path:
     return fp
 
 
-def case_110_every_path_in_flight_is_named_once_with_the_step_that_moves_it_next(expect):
-    """THE PATH RECORDS (module doc): each lane's own per-path record, read into one list the run record carries after
-    every cycle and `status` prints; a train's members are its path, never listed again from the survey."""
+def case_110_every_path_of_a_lane_is_named_once_with_the_step_that_moves_it_next(expect):
+    """THE PATH RECORDS (module doc): each lane's own per-path record, read into one list per lane that the run record
+    carries after every cycle and `status` prints; a train's members are its path, never listed again from the survey;
+    an attempt or a review run (which carry no lane) is the path of the lane whose survey reads its branch as its own."""
     c = _cdir()
-    import train_state  # noqa: PLC0415  (the train's journal: its open train is a path in flight)
     jp = train_state.journal_path(_train_lane(c), "T1")
     train_state.append(jp, 0.0, "planned", train="T1", members=[["m1", "1" * 40], ["m2", "2" * 40]])
     train_state.append(jp, 0.0, "built", subject="T1", branch="train-T1", worktree="w", head="e" * 40, base="b",
@@ -298,21 +379,30 @@ def case_110_every_path_in_flight_is_named_once_with_the_step_that_moves_it_next
     atts = land_lane.lane_dir(c) / land_lane.ATTEMPTS
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-y.json", {"branch": "y", "id": "1", "head": "f" * 40})   # no rc: running
+    coord.write_json(atts / "000002-o.json", {"branch": "o", "id": "2", "head": "6" * 40})   # the operator's, running
     runs = c / coord.REVIEW_LANE_DIR / "runs"
     runs.mkdir(parents=True)
     coord.write_json(runs / "000001-z.json", {"branch": "z", "id": "1", "kind": "conflict", "head": "1" * 40})
-    _survey(c, ("m1", "READY", "2" * 40), ("x", "WAITING TO LAND", "3" * 40), ("y", "WAITING TO LAND", "f" * 40),
-            ("b", "BOUNCED", "4" * 40), ("s", "STOPPED", "5" * 40))
-    got = [(x.path, x.step, x.head[:1]) for x in ld.paths(c)]
-    expect.equal("one entry per path, each at the step its own record names", got,
+    _survey(c, MYTHOS, ("m1", "READY", "2" * 40), ("x", "WAITING TO LAND", "3" * 40), ("y", "WAITING TO LAND", "f" * 40),
+            ("b", "BOUNCED", "4" * 40), ("s", "STOPPED", "5" * 40), ("z", "STOPPED", "1" * 40))
+    rows = coord.read_json(land_lane.survey_path(c, MYTHOS), {})
+    rows["rows"].append({"name": "o", "state": "IN FLIGHT", "tip": "6" * 40, "foreign": "OTHER ACCOUNT"})
+    coord.write_json(land_lane.survey_path(c, MYTHOS), rows)
+    _survey(c, OPERATOR, ("o", "WAITING TO LAND", "6" * 40))
+    got = [(x.path, x.step, x.head[:1]) for x in ld.paths(c, MYTHOS)]
+    expect.equal("one entry per path of the lane, each at the step its own record names; the operator's attempt is not "
+                 "the mythos lane's", got,
                  [("train T1", "gate", "e"), ("y", "land", "f"), ("z", "finish", "1"), ("x", "land", "3"), ("b", "finish", "4")])
-    ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, Runner(c))
+    expect.equal("the operator's own attempt is its lane's one path: the mythos lane's attempt and finisher are not",
+                 [(x.path, x.step) for x in ld.paths(c, OPERATOR)], [("o", "land")])
+    ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(Runner(c)))
     run = coord.read_json(ld.driver_dir(c) / ld.RUN, {})
-    expect.equal("the run record names every path in flight after the cycle, with its step and head",
-                 [(x["path"], x["step"], x["head"][:1]) for x in run.get("paths", [])], got)
+    expect.equal("the run record names every path in flight of each lane after the cycle, with its step and head",
+                 [(x["path"], x["step"], x["head"][:1]) for x in run["lanes"][MYTHOS].get("paths", [])], got)
     said: list[str] = []
     ld.status(c, said.append)
-    expect("status prints the paths in flight, one line each", "paths in flight: 5" in said
+    expect("status prints each lane's mode and paths, one line each", any(s.startswith("mythos: ACT; paths in flight: 5")
+                                                                         for s in said)
            and any(s.strip().startswith("train T1 @ eeeeeeeeee: gate") for s in said), said)
 
 
@@ -324,7 +414,7 @@ def case_120_findings_and_conflict_finishers_due_are_paths_in_flight_by_the_revi
     fp = _findings(c, "F", "a" * 40)
     d = land_lane.lane_dir(c)
     d.mkdir(parents=True, exist_ok=True)
-    coord.write_json(land_lane.survey_path(c), {"at": "2026-12-01T10:00:00+00:00", "rows": [
+    coord.write_json(land_lane.survey_path(c, MYTHOS), {"at": "2026-12-01T10:00:00+00:00", "rows": [
         {"name": "F", "state": "DECISION", "tip": "a" * 40, "findings_file": str(fp), "worktree": "w", "report": "r.md"},
         {"name": "K", "state": "STOPPED", "tip": "b" * 40, "worktree": "w2"}]})
     atts = d / land_lane.ATTEMPTS
@@ -332,41 +422,31 @@ def case_120_findings_and_conflict_finishers_due_are_paths_in_flight_by_the_revi
     coord.write_json(atts / "000001-K.json", {"branch": "K", "id": "1", "rc": land_lane.EXIT_CONFLICT, "head": "9" * 40,
                                               "end_head": "b" * 40})
     expect.equal("a FINDINGS verdict and a CONFLICT stop: each a path whose next step is its finisher",
-                 [(x.path, x.step) for x in ld.paths(c)], [("F", "finish"), ("K", "finish")])
+                 [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("F", "finish"), ("K", "finish")])
     runs = c / coord.REVIEW_LANE_DIR / "runs"
     runs.mkdir(parents=True)
     coord.write_json(runs / "000001-K.json", {"branch": "K", "id": "1", "kind": "conflict", "head": "b" * 40, "rc": 0,
                                               "ended": "2026-12-01T10:05:00+00:00"})
     expect.equal("a conflict finisher that already ran at this head: the CONFLICT stop waits for the operator",
-                 [(x.path, x.step) for x in ld.paths(c)], [("F", "finish")])
-
-
-def case_130_minus_review_agents_0_gives_the_driver_no_review_step(expect):
-    steps = [n for n, _ in ld.cycle_steps(Path("c"), Path("r"), [], review=False)]
-    expect.equal("-ReviewAgents 0 (review False): the landing step only", steps, ["land"])
-    c = _cdir()
-    r = Runner(c)
-    ld.drive(c, Path("repo"), [], _sup(c), lambda s: None, once=True, runner=r, review=False)
-    expect.equal("a driver started so runs no review lane tick", [n for n, _ in r.seen], ["land_lane.py"])
-    src = Path(ld.__file__).read_text(encoding="utf-8")
-    expect("`drive` is started with the review step only when the supervisor gives it agents",
-           "review=a.max_agents > 0" in src)
+                 [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("F", "finish")])
 
 
 def case_140_a_released_train_is_reviewed_in_the_same_cycle_and_a_clean_review_landed_in_the_next(expect):
     """The step transitions a path takes through the driver's own cycle: the land step's train lane releases a GREEN train
-    (its branch reads WAITING FOR REVIEW) and the review step of the SAME cycle, the same driver, reads that survey; a
+    (its branch reads WAITING FOR REVIEW) and the review step of the SAME lane in the SAME cycle reads that survey; a
     reviewer still running keeps the driver at FAST_S, so its CLEAN verdict (WAITING TO LAND) is landed by the next cycle's
     land step within FAST_S, never a supervisor period."""
     c = _cdir()
     seen: list[tuple[str, list[str]]] = []
 
-    def runner(argv: list[str], timeout: int) -> tuple[int, str]:
+    def runner(argv: list[str], timeout: int, env) -> tuple[int, str]:
+        if ld.owner.mine(c, env) != MYTHOS:
+            return 0, ""
         name = Path(argv[1]).name
-        survey = coord.read_json(land_lane.survey_path(c), {"rows": []})
+        survey = coord.read_json(land_lane.survey_path(c, MYTHOS), {"rows": []})
         seen.append((name, [f"{r['name']}={r['state']}" for r in survey["rows"]]))
         if name == "land_lane.py" and len(seen) == 1:      # cycle 1: the train lane's step released train T (GREEN)
-            _survey(c, ("train-T", "WAITING FOR REVIEW", "a" * 40))
+            _survey(c, MYTHOS, ("train-T", "WAITING FOR REVIEW", "a" * 40))
         elif name == "review_lane.py" and len(seen) == 2:  # the review lane starts the ONE reviewer
             runs = c / coord.REVIEW_LANE_DIR / "runs"
             runs.mkdir(parents=True, exist_ok=True)
@@ -375,15 +455,15 @@ def case_140_a_released_train_is_reviewed_in_the_same_cycle_and_a_clean_review_l
             coord.write_json(c / coord.REVIEW_LANE_DIR / "runs" / "000001-T.json",
                              {"branch": "train-T", "id": "1", "kind": "review", "head": "a" * 40, "rc": 0,
                               "ended": "2026-12-01T10:05:00+00:00", "verdict": "CLEAN"})
-            _survey(c, ("train-T", "WAITING TO LAND", "a" * 40))
+            _survey(c, MYTHOS, ("train-T", "WAITING TO LAND", "a" * 40))
         return 0, ""
-    wait1 = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, runner)
+    wait1 = ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(runner))
     expect.equal("GREEN -> review: the review step of the same cycle reads the released branch", seen[1],
                  ("review_lane.py", ["train-T=WAITING FOR REVIEW"]))
     expect.equal("a reviewer running: the driver cycles again within FAST_S", wait1, ld.FAST_S)
-    wait2 = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, runner)
+    wait2 = ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(runner))
     expect.equal("CLEAN -> enqueue: the branch WAITING TO LAND is the next land step's, still within FAST_S",
-                 ([(x.path, x.step) for x in ld.paths(c)], wait2), ([("train-T", "land")], ld.FAST_S))
+                 ([(x.path, x.step) for x in ld.paths(c, MYTHOS)], wait2), ([("train-T", "land")], ld.FAST_S))
 
 
 def case_150_a_lane_record_the_reader_cannot_read_is_said_and_read_as_a_path_in_flight(expect):
@@ -392,12 +472,11 @@ def case_150_a_lane_record_the_reader_cannot_read_is_said_and_read_as_a_path_in_
     c = _cdir()
     d = land_lane.lane_dir(c)
     d.mkdir(parents=True, exist_ok=True)
-    coord.write_json(land_lane.survey_path(c), {"at": "2026-12-01T10:00:00+00:00", "rows": [{"state": "READY", "tip": "a"}]})
+    coord.write_json(land_lane.survey_path(c, MYTHOS), {"at": "2026-12-01T10:00:00+00:00", "rows": [{"state": "READY", "tip": "a"}]})
     said: list[str] = []
-    wait = ld.cycle(c, Path("repo"), [], "t0", _sup(c), said.append, Runner(c))
+    wait = ld.cycle(c, Path("repo"), "t0", said.append, _world(Runner(c)))
     expect.equal("an unreadable record: the fast wait", wait, ld.FAST_S)
-    expect("it is said with its cause", any("could not be read (KeyError" in s for s in said), said)
-
+    expect("it is said with its lane and cause", any("mythos: the paths in flight could not be read (KeyError" in s for s in said), said)
 
 
 def case_160_a_wake_ends_the_idle_wait_within_a_poll_and_starts_the_next_cycle(expect):
@@ -411,12 +490,11 @@ def case_160_a_wake_ends_the_idle_wait_within_a_poll_and_starts_the_next_cycle(e
         if len(slept) == 1:
             ld.wake(c, "w9 A DONE bA", said.append)   # the wave's return lands during the first slice of the idle wait
         else:
-            _lock(c, os.getppid())   # after the second cycle: a successor takes the loop, which ends the drive
+            raise Stop()
 
-    rc = ld.drive(c, Path("repo"), [], _sup(c), said.append, runner=runner, sleep=sleep)
-    expect.equal("one POLL_S slice of the idle wait, the woken cycle, then its own wait ended by a successor",
-                 (slept, [n for n, _ in runner.seen], rc),
-                 ([ld.POLL_S, ld.POLL_S], ["land_lane.py", "review_lane.py"] * 2, 0))
+    _drive(c, _world(runner, sleep=sleep), said)
+    expect.equal("one POLL_S slice of the idle wait, then the woken cycle, then its own wait",
+                 (slept, len(runner.seen)), ([ld.POLL_S, ld.POLL_S], 8))
     expect("the wake is said with the path it names", any("woken (w9 A DONE bA)" in s for s in said), said)
     expect("wake says the running driver takes it", any("its next cycle starts within" in s for s in said), said)
 
@@ -426,26 +504,115 @@ def case_170_a_wake_during_a_cycle_leaves_no_wait_after_it_and_wake_alone_starts
     said: list[str] = []
 
     class WakingRunner(Runner):
-        def __call__(self, argv: list[str], timeout: int) -> tuple[int, str]:
+        def __call__(self, argv: list[str], timeout: int, env) -> tuple[int, str]:
             if not self.seen:
                 ld.wake(c, "w9 B READY bB", said.append)   # a path that started after the cycle's survey read the tree
-            return super().__call__(argv, timeout)
+            return super().__call__(argv, timeout, env)
 
     slept: list[float] = []
 
     def sleep(s: float) -> None:
         slept.append(s)
-        _lock(c, os.getppid())   # a successor takes the loop: the drive ends
+        raise Stop()
 
     runner = WakingRunner(c)
-    ld.drive(c, Path("repo"), [], _sup(c), said.append, runner=runner, sleep=sleep)
-    expect.equal("the wake inside cycle 1 starts cycle 2 with no wait between them", len(runner.seen), 4)
+    _drive(c, _world(runner, sleep=sleep), said)
+    expect.equal("the wake inside cycle 1 starts cycle 2 with no wait between them", len(runner.seen), 8)
     expect.equal("only cycle 2's own wait slept", slept, [ld.POLL_S])
     bare, out = _cdir(), []
     ld.wake(bare, "w9 C DONE bC", out.append)
-    expect("with no driver, wake writes its record, starts nothing and names the supervisor's ensure",
+    expect("with no driver, wake writes its record, starts nothing and names `ensure`",
            (ld.driver_dir(bare) / ld.WAKE).exists() and not (ld.driver_dir(bare) / ld.RUN).exists()
-           and any("none runs; the supervisor's `ensure` starts one" in s for s in out), out)
+           and any("none runs; the next `ensure` starts one" in s for s in out), out)
+
+
+# ── the replays ───────────────────────────────────────────────────────────────────────────────────────────────────────
+#: The restart of 2026-12-12 01:59 PST (09:59Z; host_restarts.py: MoUsoCoreWorker.exe asked for it): the records the
+#: lanes held then, in their recorded shapes. Train 20261212T074209Z had been bisected to its subset -b1, whose GREEN
+#: release the lane refused at 09:46:16Z and re-gated (history.jsonl: `regate`): a gate in flight whose holder the
+#: restart killed. Its branch train-20261212T074209Z-b1 had a CLEAN review (run 000784, ended 09:56:01Z): WAITING TO
+#: LAND. The reviewer of worktree-agent-a9f7e34c6e0652367 (run 000783, started 09:47:36Z) was in flight on the operator
+#: lane: a run whose runner the restart killed. No supervisor, no session: nothing ran for 7 h 23 min.
+RESTART_TRAIN = "20261212T074209Z-b1"
+RESTART_REVIEWED = "worktree-agent-a9f7e34c6e0652367"
+
+
+def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_first_cycle_acts_for_both_lanes(expect):
+    """Section 9.3: after a host restart with no logon (no supervisor, no session variables), `ensure` (the scheduled
+    task's call) starts the driver, and its first cycle ACTS for both lanes on the records the restart left: the
+    train whose gate died, the branch waiting to land, the review whose runner died."""
+    c = _cdir()
+    jp = train_state.journal_path(_train_lane(c, MYTHOS), RESTART_TRAIN)
+    t = dt.datetime(2026, 12, 12, 9, 46, 16, tzinfo=dt.timezone.utc).timestamp()
+    train_state.append(jp, t - 3900, "planned", train=RESTART_TRAIN, members=[["worktree-wf_6973dfb2-66e-1", "c2254ec230" * 4]],
+                       base="b")
+    train_state.append(jp, t - 3890, "built", subject=RESTART_TRAIN, branch=f"train-{RESTART_TRAIN}", worktree="w",
+                       head="c2254ec23022f7265258fb095dd4d804d905658a", base="b", merged=["worktree-wf_6973dfb2-66e-1"], dropped={})
+    train_state.append(jp, t, "gate-launched", subject=RESTART_TRAIN, **{"try": 2}, pid=DEAD_PID, launched=t, worktree="w",
+                       head="c2254ec23022f7265258fb095dd4d804d905658a", members=["worktree-wf_6973dfb2-66e-1"])
+    _survey(c, MYTHOS, (f"train-{RESTART_TRAIN}", "WAITING TO LAND", "c2254ec23022f7265258fb095dd4d804d905658a"))
+    _survey(c, OPERATOR, (RESTART_REVIEWED, "WAITING FOR REVIEW", "4feecba67ad46251488a55796573be79469f25c7"))
+    runs = c / coord.REVIEW_LANE_DIR / "runs"
+    runs.mkdir(parents=True)
+    coord.write_json(runs / f"000783-20261212T094736Z-review-{RESTART_REVIEWED}.json",
+                     {"id": f"000783-20261212T094736Z-review-{RESTART_REVIEWED}", "kind": "review", "branch": RESTART_REVIEWED,
+                      "head": "4feecba67ad46251488a55796573be79469f25c7", "started": "2026-12-12T09:47:36+00:00",
+                      "pid": DEAD_PID, "collected": False})
+    started: list[list[str]] = []
+    with _no_session_env():
+        ld.ensure(c, Path("repo"), lambda s: None, start=lambda argv, log: started.append(argv) or 4242)
+        r, said = Runner(c), []
+        wait = ld.cycle(c, Path("repo"), "t0", said.append, _world(r))
+    expect.equal("`ensure` with no supervisor and no session starts one driver", [a[a.index("drive")] for a in started], ["drive"])
+    run = coord.read_json(ld.driver_dir(c) / ld.RUN, {})
+    expect.equal("its first cycle ACTS for both lanes", {k: v["mode"] for k, v in run["lanes"].items()},
+                 {OPERATOR: ld.ACT, MYTHOS: ld.ACT})
+    expect.equal("both lanes' land and review ticks ran, none observing",
+                 (r.scripts(), [a for a in r.argvs if "--observe" in a]),
+                 ([(ln, s) for ln in (OPERATOR, MYTHOS) for s in ("land_lane.py", "review_lane.py")], []))
+    expect.equal("the records the restart left are each lane's paths in flight, and the driver cycles again within FAST_S",
+                 ({k: [(p["path"], p["step"]) for p in v["paths"]] for k, v in run["lanes"].items()}, wait),
+                 ({OPERATOR: [(RESTART_REVIEWED, "review")],
+                   MYTHOS: [(f"train {RESTART_TRAIN}", "gate"), (f"train-{RESTART_TRAIN}", "land")]}, ld.FAST_S))
+
+
+#: The hand loop of account 1 (`scratch/acct1-pre/lanes-loop.sh`) ticked the lanes every 180 s over a fixed list of
+#: branches and exited 0 on `all landed`; its log's last line before the hole of 188 minutes on 2026-12-12, 10:06 to
+#: 13:14 PST, is `all landed`. A branch that read READY after that waited for a person to start the loop again.
+LIST_LANDED = ("w20262477a-lanes", "w20262477b-gate", "w20262477c-pins")
+LATE_READY = "worktree-wf_20261212T1806Z-1"
+
+
+def case_210_replay_the_list_that_landed_20261212T1806Z_a_branch_ready_after_it_is_carried_by_the_next_cycle(expect):
+    """Section 9.3: the driver has no list to finish. With every earlier branch LANDED it waits IDLE_S and cycles again;
+    a branch that reads READY during that wait is the next cycle's, acted on (not observed)."""
+    c = _cdir()
+    _survey(c, MYTHOS, *[(b, "LANDED", "a" * 40) for b in LIST_LANDED])
+    r, slept, said = Runner(c), [], []
+
+    def sleep(s: float) -> None:
+        slept.append(s)
+        if len(slept) == 1:   # 18:06Z: the list has landed; a branch reads READY during the idle wait
+            _survey(c, MYTHOS, *[(b, "LANDED", "a" * 40) for b in LIST_LANDED], (LATE_READY, "READY", "b" * 40))
+        elif sum(slept) >= ld.IDLE_S + ld.POLL_S:
+            raise Stop()
+
+    _drive(c, _world(r, sleep=sleep), said)
+    mythos = [argv for (ln, name, _), argv in zip(r.seen, r.argvs) if ln == MYTHOS and name == "land_lane.py"]
+    expect.equal("the driver did not end with its list: a second cycle's mythos land tick ran, acting, within IDLE_S",
+                 (len(mythos), ["--observe" in a for a in mythos], sum(slept[:-1]) <= ld.IDLE_S), (2, [False, False], True))
+    run = coord.read_json(ld.driver_dir(c) / ld.RUN, None)
+    expect("the drive ended (its run record is gone)", run is None, run)
+    expect.equal("the late branch is that cycle's path in flight", [(p.path, p.step) for p in ld.paths(c, MYTHOS)],
+                 [(LATE_READY, "build")])
+
+
+def case_220_a_world_with_nothing_planted_is_the_real_one(expect):
+    """The seams default to the real world (main's `drive` passes none): the real runner, quota reading, account check
+    and sleep, so no self-test default can leak into a running driver."""
+    w = ld.World()
+    expect.equal("the real world's members", (w.runner, w.quota, w.check), (ld._run, ld.quota_decision, ld.can_act))
+    expect("a planted world replaces each", dataclasses.replace(w, check=len).check is len)
 
 
 if __name__ == "__main__":
