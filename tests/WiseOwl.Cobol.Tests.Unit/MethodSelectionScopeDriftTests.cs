@@ -132,8 +132,10 @@ public sealed class MethodSelectionScopeDriftTests
         // The selector rides on the method's ModuleStack frame: installed on the frame, handed back to the
         // invoker by the frame's pop, so no method saves or restores it by hand.
         string cs = Emit(Src);
-        Assert.Contains("__ms.InstallSelector(new NonfatalSelectorFn(", MethodBody(cs, "OWNS"));
-        Assert.Contains("__ms.InstallSelector(NonfatalSelectorFn.None);", MethodBody(cs, "SIBLING"));
+        // the argument converts to the parameter's interface explicitly: an argument is no typed target (DESIGN-emit-tree B2)
+        const string install = "__ms.InstallSelector((global::WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector)(";
+        Assert.Contains(install + "new NonfatalSelectorFn(", MethodBody(cs, "OWNS"));
+        Assert.Contains(install + "global::WiseOwl.Cobol.Runtime.Exceptions.NonfatalSelectorFn.None));", MethodBody(cs, "SIBLING"));
         Assert.DoesNotContain("NonfatalDispatcher", cs);
         int pushes = Regex.Matches(cs, @"__ms\.Push\(").Count, pops = Regex.Matches(cs, @"__ms\.Pop\(\);").Count;
         Assert.True(pushes >= 2);
