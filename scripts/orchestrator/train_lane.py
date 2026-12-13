@@ -13,10 +13,12 @@ tick in which the driver acts, under its tick lock and after its stops, BEFORE i
 train just took is not waited on in the same tick. A tick under a stop, the queue's HALT or the driver's OBSERVE runs
 `observe` instead (OBSERVE below): it starts nothing, and a gate already running is read back when it ends.
 
-THE TICK LOCK (DESIGN-landing-pipeline.md section 9.3). `step` run by hand is a taker of the landing lane's tick lock
+THE VERB `step` (DESIGN-landing-pipeline.md section 9.3). Run by hand it is a taker of the landing lane's tick lock
 (`hand_step`), the lock every tick steps this lane inside, so the journals have one writer at a time (section 7.1). It
-waits for the lock as every taker does (`land_lane.take_tick_lock`) and steps inside it; a wait that runs out says who holds
-the lock, writes and starts nothing, and exits 1. `status` takes no lock: it writes nothing.
+waits for the lock as every taker does (`land_lane.take_tick_lock`) and steps inside it; it obeys the stops a tick obeys
+(`land_lane.stop_reason`); and a step that acts journals one hand event (`lane_health.hand_event`). Exit: 0 stepped; 1 nothing
+done and nothing written, a stop standing or the lock held past its wait, each said with who or what. `status` takes no
+lock: it writes nothing.
 
 THE STATE IS THE JOURNAL (train_state.py). Each train has one append-only journal,
 `<coord>/train-lane/<account>/trains/<train id>.jsonl`; the open train is the newest one not FINISHED or PARKED, and its
@@ -1864,17 +1866,33 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:
 
 def hand_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say, *, clock: Callable[[], float] = time.monotonic,
               sleep: Callable[[float], None] = time.sleep) -> int:
-    """THE VERB `step`: `real_step` by hand, inside the landing lane's tick lock (DESIGN-landing-pipeline.md section 9.3),
-    so a journal has one writer at a time (section 7.1). The lock comes by `land_lane.take_tick_lock`, the one take of
-    every tick: at once, or after waiting for its holder up to the bound; a wait that runs out says who holds the lock
-    and ends 1 with nothing written and nothing started. -> the exit status: 0 stepped, 1 not."""
+    """THE VERB `step`: `real_step` by hand, a taker of the landing lane's tick lock as every tick is (DESIGN-landing-pipeline.md
+    section 9.3), so a journal has one writer at a time (section 7.1). It obeys the stops a tick obeys, read by the tick's own
+    reader (`land_lane.stop_reason`): before it takes the lock, so a stop that stands costs no lock, and again inside it, for
+    one written while it waited. A stop is said with its file and the step ends 1 having written nothing. The lock comes by
+    `land_lane.take_tick_lock`, the one take of every tick: at once, or after waiting for its holder up to the bound; a wait
+    that runs out says who holds the lock and ends 1 with nothing written and nothing started. A step that acts journals one
+    hand event first (`lane_health.hand_event`, as every lane verb run by hand does); a refused one journals none. -> the exit
+    status: 0 stepped, 1 not."""
     import land_lane  # noqa: PLC0415  (land_lane imports this module the same way: the cycle is broken at the call)
+
+    def stopped() -> bool:
+        stood = land_lane.stop_reason(cdir)
+        if stood:
+            say(f"train lane: {stood}: nothing done (a step by hand obeys the stops a tick does)")
+        return bool(stood)
+    if stopped():
+        return 1
     lock = land_lane.take_tick_lock(land_lane.lane_dir(cdir) / land_lane.TICK_LOCK,
                                     f"train_lane.py step (pid {os.getpid()}, {land_lane.now_utc():%Y-%m-%d %H:%M:%S}Z)",
                                     "train lane", say, clock=clock, sleep=sleep)
     if lock is None:
         return 1
     with lock:
+        if stopped():
+            return 1
+        import lane_health  # noqa: PLC0415  (lane_health imports this module: the cycle is broken at the call)
+        lane_health.hand_event(cdir, "train_lane.py step")
         real_step(cdir, repo, say)
     return 0
 
@@ -1911,7 +1929,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
     sub = ap.add_subparsers(dest="verb", required=True)
     sub.add_parser("step", help="one tick of the train lane (every landing-lane tick runs it), inside the landing lane's "
-                                "tick lock: it waits for the lock, and exits 1 doing nothing when its holder keeps it")
+                                "tick lock: it obeys the stops a tick does, waits for the lock, and exits 1 doing nothing "
+                                "when a stop stands or the lock's holder keeps it")
     sub.add_parser("status", help="the open train, the hold and the last trains (reads only)")
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
