@@ -944,7 +944,7 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
                  tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
 
 
-def case_106_a_green_record_names_what_it_observed_only_the_second_time(expect):
+def case_106_a_green_from_a_second_observation_waits_for_its_defect(expect):
     """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1), read from real gate records: a
     NOT RUN [unobserved] is no verdict (the lane gates the same tree again); a GREEN whose record observed and passed a
     case an earlier gate of the tree could not observe is GREEN and names it (`again`), with its run and its host's

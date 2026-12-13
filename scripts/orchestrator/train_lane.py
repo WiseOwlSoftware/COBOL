@@ -584,6 +584,21 @@ def unobserved_line(ev: dict[str, Any]) -> str:
             f"{', '.join(ev.get('members') or []) or 'none'}")
 
 
+def unobserved_events(cdir: pathlib.Path) -> list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]]:
+    """THE JOURNAL OF UNOBSERVED CASES (DESIGN-landing-pipeline.md section 3.1): every `unobserved` event of every
+    account's train journals under `cdir`, each as (its journal, the event, its train's `planned` event: the base and
+    the members' tips its gates ran on), oldest train first. The train journals are the record; no second file copies
+    it. A journal line that is not an event raises ts.JournalError."""
+    root = cdir / LANE_DIR
+    lanes = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    out: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]] = []
+    for path in sorted((p for lane in lanes for p in ts.journals(lane)), key=lambda p: p.name):
+        events = ts.read(path)
+        planned = next((e for e in events if e["event"] == "planned"), {})
+        out += [(path, e, planned) for e in events if e["event"] == "unobserved"]
+    return out
+
+
 def after_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     """RELEASED: the train is recorded green and ends; a GREEN subset moves the bisection on."""
     if st.bisect is None:

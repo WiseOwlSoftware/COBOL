@@ -1088,7 +1088,9 @@ longest first by the committed weights file. The growth trigger reads the
   for a lost host: the exclusive stage, the preflight and the verdict). A GREEN writes each case and host its carried runs
   could not judge to `observed_again` (a host by `gate_verdict.host_case`: `<assembly> host died`, `<assembly> host
   hung`), and the train lane holds the release (`train_lane.hold_release`, `unfiled_flakes`) until an open kb/Work
-  defect names each in `flaky_cases` (`work.open_flaky_cases`).
+  defect names each in `flaky_cases` (`work.open_flaky_cases`); `work.py check` refuses closing that defect while a
+  train on a base that carries its close journals the case `unobserved` (`work.unobserved_since_fix`,
+  DESIGN-landing-pipeline.md section 3.1).
 
 #### 3.14.4 Soundness: the population check — ONE tool for every whole-assembly run
 
