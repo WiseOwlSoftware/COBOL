@@ -292,6 +292,7 @@ def case_050_each_accounts_landing_lane_lands_only_its_own(expect):
         started.append(json.loads(Path(argv[-1]).read_text(encoding="utf-8"))["branch"])
         return next(pids)
     effects = land_lane.WatchEffects(rerun=lambda *a: (True, ""), requeue=lambda *a: (True, ""), alert=lambda *a: None,
+                                     close=lambda *a: (True, ""),
                                      measure=lambda *a: None, red_facts=lambda *a: land_lane.RedFacts(unobserved="planted"),
                                      measure_red=lambda *a: None, open_causes=lambda: {}, cause_note=lambda cases: "PB0")
     land_lane.tick(cdir, d, survey=lambda repo, c: (dicts, order, {}), start=start, alive=lambda a: False,

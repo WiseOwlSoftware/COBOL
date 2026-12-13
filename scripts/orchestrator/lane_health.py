@@ -29,6 +29,12 @@ its journal alone.
 THE HAND EVENT. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py build`,
 `release` or `record`, `land_lane.py rearm` or `clear-halt`) appends one line to `<coord>/landing/hand.jsonl`
 (`hand_event`): the lanes count what an operator did for them.
+
+THE PULL REQUEST OF A TRAIN THAT IS OVER. Each one the landing lane's last tick to act could not close
+(land_lane.close_shelved_trains, DESIGN-landing-pipeline.md section 7.4) is read from that lane's record
+(`<coord>/land-lane/unclosed-prs.json`, coord.LAND_UNCLOSED), never from GitHub, and always prints ⛔ with its branch,
+its train's shelved report and GitHub's answer: while it is open it owns the DEVLOG entry it adds, and a landing that
+carries that entry waits on it.
 """
 from __future__ import annotations
 
@@ -176,6 +182,20 @@ def hand_count(cdir: pathlib.Path, now: float) -> int:
     return n
 
 
+def unclosed_prs(cdir: pathlib.Path) -> list[str]:
+    """Each pull request of a train that is over that the landing lane's last tick to act could not close (module doc),
+    as `#<n> <branch> (<shelved report>): <GitHub's answer>`; a record that cannot be read is one entry saying so."""
+    path = cdir / coord.LAND_LANE_DIR / coord.LAND_UNCLOSED
+    try:
+        rec = coord.read_json(path, {})
+    except ValueError as exc:
+        return [f"its record {path} cannot be read ({exc})"]
+    if not isinstance(rec, dict):
+        return [f"its record {path} holds no table"]
+    return [f"#{n} {u.get('branch')} ({u.get('report')}): {u.get('detail')}" if isinstance(u, dict) else f"#{n}: {u}"
+            for n, u in sorted(rec.items())]
+
+
 def driver_state(cdir: pathlib.Path, now: float) -> str:
     rec = coord.read_json(cdir / DRIVER_RUN, None)
     if not isinstance(rec, dict) or not rec.get("at"):
@@ -202,6 +222,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
     """One line per account (module doc), ⛔ and the subjects behind each figure past its threshold."""
     root = cdir / "train-lane"
     hands = hand_count(cdir, now)
+    unclosed = unclosed_prs(cdir)
     driver = driver_state(cdir, now)
     flow = flow_figures(cdir)
     out = []
@@ -228,6 +249,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
             past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
+        if unclosed:
+            past.append("pull request of a train that is over NOT closed: " + "; ".join(unclosed))
         if driver != "ACT" and h.stalled:
             past.append(f"driver {driver} while {h.stalled}")
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())

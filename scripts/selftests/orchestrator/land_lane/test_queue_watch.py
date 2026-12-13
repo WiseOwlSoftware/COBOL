@@ -344,6 +344,7 @@ def case_016_a_remedy_github_does_not_answer_gh_s_timeout_is(expect):
         rerun=lambda repo, run: enqueue.rerun_check(repo, run, gh=silent),
         requeue=lambda repo, number, head: enqueue.requeue(repo, number, head, gh=silent,
                                                            state=lambda: (ruleset.ACTIVE, "x")),
+        close=lambda repo, number, comment: ll.close_pull_request(repo, number, comment, gh=silent),
         alert=lambda subject, body, ref: recorded.append(("alert", subject)),
         measure=lambda number, b, read, cause, act, ok: recorded.append(("measure", number, read, act, ok)),
         red_facts=lambda att, pr_: RedFacts(unobserved="not asked: no bounce here"),
