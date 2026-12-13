@@ -853,9 +853,12 @@ def _iso(t: str) -> dt.datetime | None:
 #                 host-resource signature in the run); in a red with a test red beside them those cases
 #                 are set apart and the rest classified
 #   RUNNER        every red case ran GREEN in that record, or the record is a lane's that runs no compiler test (the
-#                 inert or the tooling lane, lane_classification.TEST_FREE_LANES: no compiler test reads the change):
+#                 inert or the tooling lane, lane_classification.TEST_FREE_LANES: no compiler test reads the change),
+#                 or the record is a suite-lane one and the red case is none of the rows it ran:
 #                 a Linux, Release, host or runner difference, or a flake
-#   GENUINE       a red case the record lists but did not run (skipped on Windows): the merge group ran it first
+#   GENUINE       a red case the record lists but did not run (skipped on Windows): the merge group ran it first; or,
+#                 for a SUITE-lane record (lane_classification.suite_lane: it ran only the suite rows of the cases the
+#                 change adds or extends), a red case among those rows: the branch's own case is red
 #   MERGE         a red case not in the record at all: main brought it, or the merged tree made it
 #   UNCLASSIFIED  the run's results or the record could not be read
 # INFRA and RUNNER are re-queued ONCE by the lane (enqueue.requeue, the only file that queues), no agent woken, and filed
@@ -929,6 +932,7 @@ class RedFacts:
     record: str = ""                      # the GREEN gate run that measured the queued head ("" when there is none)
     no_record: str = ""                   # why there is none (the record's own reason, or that its results are gone)
     test_free: str = ""                   # that record's lane when it runs no compiler test (inert, tooling)
+    suite: bool = False                   # that record is the suite lane's: `listed` is only the changed cases' rows
     passed: frozenset[str] = frozenset()  # the cases the record ran and passed
     listed: frozenset[str] = frozenset()  # every case the record lists, run or skipped
     exhausted: frozenset[str] = frozenset()  # the red cases that are the runner's host running out
@@ -963,6 +967,12 @@ def classify_red(f: RedFacts) -> tuple[str, str]:
     if f.test_free:
         return lm.RUNNER, (f"{len(f.failed)} case(s) failed ({some(f.failed)}), and the branch's gate {f.record} is the "
                            f"{f.test_free} lane's: no compiler test reads its change")
+    if f.suite:
+        if own := f.failed & f.listed:
+            return lm.GENUINE, (f"{len(own)} red case(s) are rows of the cases the branch adds, which its suite-lane gate "
+                                f"{f.record} ran ({some(own)}): the branch's own case is red")
+        return lm.RUNNER, (f"{len(f.failed)} case(s) failed ({some(f.failed)}), none of them a row of the branch's own "
+                           f"cases, and the branch's gate {f.record} is the suite lane's: it ran only those rows")
     if skipped := (f.failed & f.listed) - f.passed:
         return lm.GENUINE, (f"{len(skipped)} red case(s) the branch's gate {f.record} listed but did not run "
                             f"({some(skipped)}): the merge group ran them first")
@@ -1077,17 +1087,21 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     measured = measuring[0] if measuring else proof.run
     if rec.get("lane") in lane_classification.TEST_FREE_LANES:
         return dataclasses.replace(facts, record=measured.name, test_free=str(rec["lane"]))
+    suite = rec.get("lane") == "suite"
     trx = sorted(t for m in measuring for t in m.glob("*.trx"))
     if not trx:
         return dataclasses.replace(facts, no_record=f"the gate run {measured.name} that measured the head keeps no test "
-                                                    "results (pruned, or a reused run's source is gone)")
+                                                    "results (pruned, or a reused run's source is gone)"
+                                                    + ("; a suite-lane run keeps the trx of its changed cases' rows"
+                                                       if suite else ""))
     try:
         cases = [tp.read_trx(p) for p in trx]
     except tp.UnreadableTrx as e:
         return dataclasses.replace(facts, no_record=f"a trx of the gate run {measured.name} is unreadable: {e}")
     listed = frozenset(n for c in cases for n in c.definitions)
     passed = frozenset(n for c in cases for n, k in c.definitions.items() if k > c.skipped[n])
-    return dataclasses.replace(facts, record=measured.name, listed=facts.listed | listed, passed=facts.passed | passed)
+    return dataclasses.replace(facts, record=measured.name, listed=facts.listed | listed, passed=facts.passed | passed,
+                              suite=suite)
 
 
 def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset[str] = frozenset(),

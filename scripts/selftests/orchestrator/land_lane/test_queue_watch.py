@@ -405,13 +405,17 @@ def case_017_classify_red_results_unread_or_no_record_is_uncl(expect):
                             test_free="tooling"),
         "skipped": dataclasses.replace(rec_, failed=frozenset({"A.Pass", "A.Skip"})),
         "absent": dataclasses.replace(rec_, failed=frozenset({"A.Pass", "B.New"})),
-        "ran green": dataclasses.replace(rec_, failed=frozenset({"A.Pass"}))}.items()}
+        "ran green": dataclasses.replace(rec_, failed=frozenset({"A.Pass"})),
+        "suite own": dataclasses.replace(rec_, failed=frozenset({"A.Pass", "B.New"}), suite=True),
+        "suite other": dataclasses.replace(rec_, failed=frozenset({"B.New"}), suite=True)}.items()}
     expect("classify_red: results unread or no record is UNCLASSIFIED; a timed-out run or one where no test failed is "
            "INFRA; red cases that all ran GREEN in the record, or an inert or a tooling-lane record, are RUNNER; a red case the record "
-           "listed but did not run is GENUINE; one the record lacks is MERGE (kb/Work PB4271, PB4331)",
+           "listed but did not run is GENUINE; one the record lacks is MERGE (kb/Work PB4271, PB4331); against a "
+           "suite-lane record, which ran only the branch's own cases' rows, a red among those rows is GENUINE and any "
+           "other red RUNNER, never MERGE",
            cls_of == {"unobserved": lm.UNCLASSIFIED, "timed out": lm.INFRA, "no test failed": lm.INFRA,
                       "no record": lm.UNCLASSIFIED, "inert": lm.RUNNER, "tooling": lm.RUNNER, "skipped": lm.GENUINE, "absent": lm.MERGE,
-                      "ran green": lm.RUNNER}, str(cls_of))
+                      "ran green": lm.RUNNER, "suite own": lm.GENUINE, "suite other": lm.RUNNER}, str(cls_of))
     host = dataclasses.replace(rec_, failed=frozenset({"A.Pass", "A.Skip"}), exhausted=frozenset({"A.Pass", "A.Skip"}),
                                resources="commit limit exhausted")
     part = dataclasses.replace(host, exhausted=frozenset({"A.Skip"}))
@@ -541,6 +545,37 @@ def case_019_red_facts_a_composed_verdict_is_read_through_eve(expect):
            "population (kb/Work PB5099)",
            composed.record == retry_run.name and composed.listed == {"A.Pass", "A.Retried"}
            and classify_red(composed)[0] == lm.RUNNER, str(composed))
+
+
+def case_019a_red_facts_a_suite_lane_record_classifies_on_its_cases(expect):
+    global bounce_dir
+
+    # A SUITE-LANE record: its gate ran only the Conformance suite rows of the cases the branch adds or
+    # extends, its trx `suite-cases.trx`; a bounce reads those rows, never UNCLASSIFIED for a record "with no results".
+    wt = root / "wt-w18s"
+    run_dir = wt / gate_runs.RUN_ROOT / "000001-20261031T000000Z"
+    run_dir.mkdir(parents=True)
+    (run_dir / "verdict.json").write_text(json.dumps({
+        "schema": gate_runs.RECORD_SCHEMA, "verdict": "GREEN", "line": "=== planted ===", "exit_code": 0, "head": "h18",
+        "tree": "T", "head_tree": "T", "tree_end": "T", "lane": "suite"}), encoding="utf-8", newline="\n")
+    own = 'C.ConformanceSuiteTests_P3.SuiteTest_IsNoWorseThanItsVerdictAllows(edition: "85", id: "new-case")'
+    tp.synthetic_trx(run_dir / "suite-cases.trx", [(own, ["Passed"])])
+    att = {"branch": "w18s", "worktree": str(wt), "end_head": "h18"}
+    bounce_dir = wt / gate_host.CI_BOUNCE_RESULTS
+    plant_bounce(893, [(own, ["Failed"]), ("U.Other", ["Passed"])])
+    own_red = red_facts(att, pr18, fetch)
+    plant_bounce(893, [("U.Census", ["Failed"])])
+    other_red = red_facts(att, pr18, fetch)
+    (run_dir / "suite-cases.trx").unlink()
+    pruned = red_facts(att, pr18, fetch)
+    expect("red_facts: a suite-lane record is read through the trx of the rows it ran: a red among them is GENUINE (the "
+           "branch's own case), any other red RUNNER, never MERGE; a suite-lane record whose trx is gone is said, "
+           "UNCLASSIFIED",
+           own_red.suite and own_red.record == run_dir.name and own_red.listed == {own}
+           and classify_red(own_red)[0] == lm.GENUINE and classify_red(other_red)[0] == lm.RUNNER
+           and "suite lane" in classify_red(other_red)[1]
+           and classify_red(pruned)[0] == lm.UNCLASSIFIED and "suite-lane run keeps" in pruned.no_record,
+           f"{own_red} {other_red} {pruned}")
 
 
 def case_020_queue_watch_an_infra_red_is_re_queued_once_by_th(expect):
