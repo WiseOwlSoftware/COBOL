@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Tests.BuildGraph — the tests that START A BUILD (kb/Work PB7075; docs/rearchitecture/DESIGN-landing-pipeline.md
+    section 3.2). A test that runs `dotnet build`, `publish`, `msbuild` or `pack` proves a property of the build graph, which only
+    a build file can change, and it pays a nested build. So it lives here, in a target of its own (scripts/build_targets.json,
+    target `build-graph`) keyed to the build files and run in the gate's EXCLUSIVE stage: after the solution build, alone, with
+    every gate slot held, and only when its key moved. NoBuildInThePopulationDriftTests (RepoDrift) refuses such a test in any
+    other test project.
+    It references the product only because the linked shared harness (tests/_shared/) compiles against the runtime, the
+    listing and the front end; no test here calls the compiler.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>
