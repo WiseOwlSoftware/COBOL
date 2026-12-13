@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Cases of settle.py (DESIGN-landing-pipeline.md section 5.3): after a planted clean merge the settler commits one `settle:` commit equal to a fresh
-computation on the merged tree; a second run changes nothing; a settler that writes outside its files, or fails, has its
-writes put back; a merge in progress or an uncommitted path refuses; the table may hold no settler that writes a source
-file or may grow.
+computation on the merged tree; a second run changes nothing; a settler that writes outside its files, fails, or adds an
+entry has its writes put back; a merge in progress, an uncommitted path, main and a detached HEAD refuse; the commit
+waits for the caller's word; the table may hold no settler that writes a source file or may grow, and its edges row is
+the drift test's own ratchet command over the build of the target that reads the file; the edges file's identity
+excuses a fall and nothing else; and the design's merge (both branches lower a count 18 to 17, the tree holds 16) is
+settled to 16.
 Run: python scripts/self_tests.py --only scripts/selftests/settle/test_settle.py"""
 from __future__ import annotations
 
 import json
+import os
+import re
 import sys
 
 import selftest_cases
@@ -16,28 +21,37 @@ from standard_streams import ensure_utf8
 st = selftest_cases.subject(__file__)   # scripts/settle.py
 
 #: A planted settler: the baseline lists, per source, the tokens `BAD-<n>` the source still holds; it drops the ones
-#: gone and refuses (exit 1) to add one, the shape of audit_code_citations.write_baseline.
-SETTLER = """import json, pathlib, re, sys
+#: gone and refuses (exit 1) to add one, the shape of audit_code_citations.write_baseline. `--stray` also writes a source;
+#: `--grow` adds a token the source does not hold and exits 0 (a command that grows its file); `--when-set` writes nothing
+#: unless the environment carries PLANTED_SETTLE=1.
+SETTLER = """import json, os, pathlib, re, sys
 root = pathlib.Path('.')
 base = root / 'baseline'
+if '--when-set' in sys.argv and os.environ.get('PLANTED_SETTLE') != '1':
+    sys.exit(0)
 for f in sorted(base.glob('*.json')):
     src = root / 'src' / f.name[:-len('.json')]
     held = set(re.findall(r'BAD-[0-9]+', src.read_text() if src.exists() else ''))
     listed = json.loads(f.read_text())
     if held - set(listed):
         print('REFUSED: a new failure', sorted(held - set(listed))); sys.exit(1)
-    keep = [t for t in listed if t in held]
+    keep = [t for t in listed if t in held] + (['BAD-99'] if '--grow' in sys.argv else [])
     if keep != listed:
         if keep: f.write_text(json.dumps(keep) + '\\n')
         else: f.unlink()
-if len(sys.argv) > 1 and sys.argv[1] == '--stray':
+if '--stray' in sys.argv:
     (root / 'src' / 'stray.txt').write_text('a settler wrote a source')
 """
 
 
+def _tokens(doc: object) -> list:
+    """The planted baseline's entries: its tokens (an absent file holds none)."""
+    return [] if doc is None else list(doc)
+
+
 def _merged_world(name: str):
-    """A scratch repository whose `main` merges two branches clean: each repairs one failure in its own source and
-    leaves the baseline the other's base had, so the merged baseline lists both repaired failures."""
+    """A scratch repository whose work branch `train` merges two branches clean: each repairs one failure in its own
+    source and leaves the baseline the other's base had, so the merged baseline lists both repaired failures."""
     isolate()
     root = scratch_dir(f"settle-{name}-")
     repo = ScratchRepo.init(root / "repo")
@@ -50,15 +64,20 @@ def _merged_world(name: str):
     repo.git("checkout", "-q", "-b", "two")
     repo.commit("repair BAD-3", {"src/b.txt": "fixed\n"})
     repo.git("checkout", "-q", "main")
+    repo.git("checkout", "-q", "-b", "train")
     repo.git("merge", "-q", "--no-ff", "-m", "merge one", "one")
     repo.git("merge", "-q", "--no-ff", "-m", "merge two", "two")
     return repo
 
 
-PLANTED_DICT = (st.Settler("planted", ("settler.py",), ("baseline/",), "a baseline of entries by citation",
-                           lambda e: (e["citation"], e["kind"])),)
-PLANTED = (st.Settler("planted", ("settler.py",), ("baseline/",), "drops a token the source no longer holds; refuses one it does not list",
-                      lambda e: e),)
+def _planted(name: str, *args: str) -> tuple:
+    return (st.Settler(name, (st.PYTHON, "settler.py", *args), ("baseline/",),
+                       "drops a token the source no longer holds; refuses one it does not list", _tokens),)
+
+
+PLANTED = _planted("planted")
+PLANTED_DICT = (st.Settler("planted", (st.PYTHON, "settler.py"), ("baseline/",), "a baseline of entries by citation",
+                           st.citation_entries),)
 
 
 def case_a_clean_merge_settled_once(expect):
@@ -79,59 +98,129 @@ def case_a_clean_merge_settled_once(expect):
            again.commit is None and again.ran == ["planted"] and repo.git("rev-parse", "HEAD") == out.commit, str(said))
 
 
-def case_b_outside_and_failed_put_back(expect):
+def case_b_outside_failed_and_grown_put_back(expect):
     repo = _merged_world("outside")
     head = repo.git("rev-parse", "HEAD")
-    stray = (st.Settler("stray", ("settler.py", "--stray"), ("baseline/",), "planted", lambda e: e),)
-    out = st.run(repo.path, settlers=stray, say=lambda s: None)
+    out = st.run(repo.path, settlers=_planted("stray", "--stray"), say=lambda s: None)
     expect("a settler that writes outside its files has every write put back and commits nothing",
            out.commit is None and "stray" in out.failed and "outside" in out.failed["stray"]
            and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(out))
+    grown = st.run(repo.path, settlers=_planted("grow", "--grow"), say=lambda s: None)
+    expect("a command that exits 0 having ADDED an entry to its file is put back and commits nothing: a settler only "
+           "shrinks, whatever its command does",
+           grown.commit is None and "added an entry to baseline/a.txt.json" in grown.failed.get("grow", "")
+           and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(grown))
     repo.commit("a new failure", {"src/a.txt": "BAD-1 BAD-2 BAD-9\n"})
     head = repo.git("rev-parse", "HEAD")
-    grew = st.run(repo.path, settlers=PLANTED, say=lambda s: None)
+    refused = st.run(repo.path, settlers=PLANTED, say=lambda s: None)
     expect("a settler that refuses to add an entry fails, writes nothing and the gate judges the tree as merged",
-           grew.commit is None and "planted" in grew.failed and "exit 1" in grew.failed["planted"]
-           and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(grew))
+           refused.commit is None and "planted" in refused.failed and "exit 1" in refused.failed["planted"]
+           and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(refused))
 
 
-def case_c_never_beside_a_conflict(expect):
+def case_c_never_beside_a_conflict_nor_on_main(expect):
     repo = _merged_world("conflict")
     repo.git("checkout", "-q", "-b", "left")
     repo.commit("left", {"src/a.txt": "left\n"})
-    repo.git("checkout", "-q", "main")
+    repo.git("checkout", "-q", "train")
     repo.commit("right", {"src/a.txt": "right\n"})
     repo.run("merge", "left")
-    try:
-        st.run(repo.path, settlers=PLANTED, say=lambda s: None)
-        expect("a merge in progress (a conflict) refuses: a settler never resolves one", False)
-    except st.SettleError as e:
-        expect("a merge in progress (a conflict) refuses: a settler never resolves one", "merge in progress" in str(e))
+
+    def refusal() -> str:
+        try:
+            st.run(repo.path, settlers=PLANTED, say=lambda s: None)
+        except st.SettleError as e:
+            return str(e)
+        return ""
+
+    expect("a merge in progress (a conflict) refuses: a settler never resolves one", "merge in progress" in refusal())
     repo.git("merge", "--abort")
     (repo.path / "src" / "a.txt").write_text("uncommitted\n", newline="\n")
-    try:
-        st.run(repo.path, settlers=PLANTED, say=lambda s: None)
-        expect("an uncommitted path refuses", False)
-    except st.SettleError as e:
-        expect("an uncommitted path refuses", "uncommitted" in str(e))
+    expect("an uncommitted path refuses", "uncommitted" in refusal())
+    repo.git("checkout", "-q", "--", "src/a.txt")
+    repo.git("checkout", "-q", "main")
+    expect("main checked out refuses: a settle commit rides a branch of work", "main checked out" in refusal())
+    repo.git("checkout", "-q", "--detach", "train")
+    expect("a detached HEAD refuses", "detached HEAD" in refusal())
+    repo.git("checkout", "-q", "train")
+    expect("each refusal left the tree as it was", not st.changed_paths(repo.path))
 
 
-def case_d_the_table(expect):
+def case_d_the_commit_waits_for_the_callers_word(expect):
+    """`may_commit` (the gate's wait for the audits of the head it began with): asked once, only when a settler changed
+    something; an answer puts every write back. The command runs under the environment and the keywords handed to
+    `run` (the gate's scrubbed environment, its slot's `spawn`)."""
+    repo = _merged_world("word")
+    head = repo.git("rev-parse", "HEAD")
+    asked: list[str] = []
+    when_set = _planted("planted", "--when-set")
+    unset = st.run(repo.path, settlers=when_set, say=lambda s: None, env=_base_env(),
+                   may_commit=lambda: asked.append("unset") or None)
+    expect("a settler that changes nothing commits nothing, and the caller is never asked",
+           unset.commit is None and unset.ran == ["planted"] and asked == [], str(unset))
+    spawned: list[dict] = []
+
+    def spawn(**kw) -> dict:
+        spawned.append(kw)
+        return kw
+
+    refused = st.run(repo.path, settlers=when_set, say=lambda s: None, env={"PLANTED_SETTLE": "1", **_base_env()},
+                     spawn=spawn, may_commit=lambda: asked.append("refused") or "the audits at the head are RED")
+    expect("the command ran under the environment handed to `run`, through its `spawn`, and its change asked the caller "
+           "once; the caller's answer put every write back and committed nothing",
+           refused.commit is None and refused.failed.get("commit") == "the audits at the head are RED"
+           and asked == ["refused"] and spawned and spawned[0]["env"].get("PLANTED_SETTLE") == "1"
+           and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(refused))
+    done = st.run(repo.path, settlers=when_set, say=lambda s: None, env={"PLANTED_SETTLE": "1", **_base_env()},
+                  may_commit=lambda: None)
+    expect("the caller's None lets the commit through", done.commit is not None and "commit" not in done.failed, str(done))
+
+
+def _base_env() -> dict:
+    """The environment a planted command needs to start (this process's, less the planted switch)."""
+    return {k: v for k, v in os.environ.items() if k != "PLANTED_SETTLE"}
+
+
+def case_e_the_table(expect):
     expect("the real table holds no settler that writes a source file or may grow", st.table_findings() == [],
            str(st.table_findings()))
-    bad = (st.Settler("src", ("x.py",), ("scripts/x.py",), "p", lambda e: e),
-           st.Settler("grow", ("x.py", "--grow"), ("d/",), "p", lambda e: e),
-           st.Settler("none", ("x.py",), (), " ", lambda e: e), st.Settler("anon", ("x.py",), ("d/",), "p", None))
+    bad = (st.Settler("src", (st.PYTHON, "x.py"), ("scripts/x.py",), "p", _tokens),
+           st.Settler("grow", (st.PYTHON, "x.py", "--grow"), ("d/",), "p", _tokens),
+           st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None),
+           st.Settler("unread", ("dotnet", "test"), ("docs/unread.json",), "p", _tokens, built="RepoDrift"),
+           st.Settler("nobody", ("dotnet", "test"), ("docs/rearchitecture/architecture-edges.json",), "p", _tokens,
+                      built="NoSuchAssembly"))
     found = st.table_findings(bad)
     expect("a settler that writes source, runs with --grow, names no file, carries no proof or names no entry identity "
-           "is refused", len(found) == 5 and any("source" in f for f in found) and any("--grow" in f for f in found)
-           and any("identity" in f for f in found), str(found))
+           "is refused; so is a built one whose file the target of its build does not read, or whose build is no "
+           "test target's", len(found) == 7 and any("source" in f for f in found) and any("--grow" in f for f in found)
+           and any("identity" in f for f in found) and any("docs/unread.json" in f and "repo-drift" in f for f in found)
+           and any("NoSuchAssembly" in f for f in found), str(found))
     expect("RuntimeAbi.pin has no settler: its counters are decisions",
            not any("RuntimeAbi" in w for s in st.SETTLERS for w in s.writes))
+    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
+    expect("a merge runs only the settlers that read the tree alone; the gate runs the edges ratchet when it tests "
+           "RepoDrift, and no settler for a target that reads no settled file",
+           edges not in st.MERGED and all(s.built is None for s in st.MERGED) and st.MERGED
+           and st.built_for(["Unit", "RepoDrift"]) == (edges,) and st.built_for(["Unit", "Conformance"]) == ())
 
 
+def case_f_the_edges_row_is_the_drift_tests_ratchet(expect):
+    """The edges row's command is ArchitectureEdgesDriftTests.RatchetCommand, the one spelling a person runs: its
+    variables and words, read from the C# source."""
+    import pathlib  # noqa: PLC0415
+    cs = (pathlib.Path(st.__file__).resolve().parents[1] / "tests" / "WiseOwl.Cobol.Tests.RepoDrift"
+          / "ArchitectureEdgesDriftTests.cs").read_text(encoding="utf-8")
+    m = re.search(r"RatchetCommand =\s*(.*?);", cs, re.S)
+    command = "".join(re.findall(r'"([^"]*)"', m.group(1))) if m else ""
+    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
+    spelled = " ".join([*(f"{k}={v}" for k, v in edges.env), *edges.argv])
+    expect("the edges settler runs the drift test's RatchetCommand, word for word, over the RepoDrift build",
+           command != "" and spelled == command and edges.built == "RepoDrift"
+           and edges.writes == ("docs/rearchitecture/architecture-edges.json",), f"{spelled!r} vs {command!r}")
 
-def case_e_review_excuses_only_a_settled_shrink(expect):
+
+def case_g_review_excuses_only_a_settled_shrink(expect):
     """settled_commit (prune_worktrees.mechanical's excuse): the settlers' subject AND every change a shrink of a
     settler's file. A grown baseline under the settlers' subject, a shrink under another subject, a new file with
     entries, a path no settler owns and content that is not a list of entries are all read by a reviewer."""
@@ -170,7 +259,7 @@ def case_e_review_excuses_only_a_settled_shrink(expect):
            and not judged("settle: planted", {"baseline/a.txt.json": json.dumps([entry(1, "A"), entry(4, "A"), entry(2, "B")]) + "\n"}))
 
 
-def case_f_the_citation_identity_is_the_audit_key(expect):
+def case_h_the_citation_identity_is_the_audit_key(expect):
     """The citation baseline's settler identifies an entry as audit_code_citations does (Resolved.key less the file
     its baseline file's path names), so the shrink the review excuses is the shrink the audit measures."""
     import importlib  # noqa: PLC0415
@@ -181,8 +270,126 @@ def case_f_the_citation_identity_is_the_audit_key(expect):
     resolved = acc.Resolved(file="src/a.cs", line=7, citation="<citation>", kind="<kind>", message="m",
                             suggestion=None, edition=2023)
     entry = {"line": resolved.line, "citation": resolved.citation, "kind": resolved.kind, "reason": "r"}
+    (identity,) = s.entries([entry])
     expect("the settler's entry identity is audit_code_citations.Resolved.key without the file",
-           (resolved.file, *s.entry(entry)) == resolved.key(), f"{s.entry(entry)} vs {resolved.key()}")
+           (resolved.file, *identity) == resolved.key(), f"{identity} vs {resolved.key()}")
+
+
+EDGES = "docs/rearchitecture/architecture-edges.json"
+
+
+def _pair(i: int, removers=("PB1",)) -> dict:
+    return {"from": f"A.Low.T{i:02}", "to": f"A.High.U{i:02}", "removedBy": list(removers)}
+
+
+def _row(pairs: list[dict], uses: int | None = None, plan: str = "PB1 moves the low types up") -> dict:
+    return {"from": "A.Low", "to": "A.High", "uses": len(pairs) if uses is None else uses, "walkUses": len(pairs),
+            "removedBy": sorted({n for p in pairs for n in p["removedBy"]}), "plan": plan, "pairs": pairs}
+
+
+def _edges(rows: list[dict], census: str = "c1", allowed: list | None = None) -> dict:
+    """A planted architecture edges file of the real one's shape (its keys in its order)."""
+    return {"schema": 1, "rule": "a layer depends only on the layers below it", "census": census,
+            "layers": [{"id": "Low", "namespaces": ["A.Low.*"]}, {"id": "High", "namespaces": ["A.High.*"]}],
+            "compositionRoots": [], "excluded": [], "allowed": allowed or [], "tolerated": rows, "assemblies": {}}
+
+
+def _text(doc: dict) -> bytes:
+    return (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+
+
+def case_i_the_edges_identity_excuses_a_fall_and_nothing_else(expect):
+    """The edges settler's identity (settle.edges_entries): a pair deleted with its remover, a count lowered, a row
+    deleted and the file keyed to a newer census are shrinks; a pair, a row, a remover or a raised count added, a plan or
+    a layer rule changed, the file deleted or created, are growth, which `run` puts back and review reads."""
+    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
+    three = _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))])])
+    fell = _edges([_row([_pair(1), _pair(2)])], census="c2")
+    other = {**_row([_pair(4)]), "from": "A.Low.Sub", "to": "A.High"}
+
+    def shrinks(after: dict | None, before: dict | None = three) -> bool:
+        return st.shrinks(edges, None if before is None else _text(before), None if after is None else _text(after))
+
+    expect("a fall is a shrink: a pair the walk lost deleted with its remover, walkUses and uses lowered, the file keyed "
+           "to the newer census", shrinks(fell))
+    expect("the census key alone moving is no growth: it is the tree's newest record, which the census drift test checks",
+           shrinks({**three, "census": "c9"}))
+    expect("a row deleted (zero in both observers) is a shrink", shrinks(_edges([]), _edges([_row([_pair(1)]), other])))
+    grown = {
+        "a pair added": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",)), _pair(4)])]),
+        "a remover added to a pair": _edges([_row([_pair(1, ("PB1", "PB3")), _pair(2), _pair(3, ("PB2",))])]),
+        "a raised count": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))], uses=4)]),
+        "a changed plan": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))], plan="PB9 moves them")]),
+        "a layer rule changed": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))])], allowed=[["Low", "High"]]),
+        "a row added": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))]), other]),
+        "the file deleted": None,
+    }
+    expect("growth is no shrink: " + ", ".join(grown), not any(shrinks(doc) for doc in grown.values()),
+           str([k for k, doc in grown.items() if shrinks(doc)]))
+    expect("the file created is no shrink, and a negative count is no count", not shrinks(three, None)
+           and not shrinks(_edges([{**_row([_pair(1)]), "uses": -1}])))
+
+
+#: THE DESIGN'S MERGE (DESIGN-landing-pipeline.md section 5.3): a row of 18 walked pairs; branch `one` removes the code
+#: of pair 3 and ratchets (walkUses 18 to 17), branch `two` removes pair 15's and ratchets (18 to 17). Git merges the two
+#: clean: walkUses reads 17 (one edit both made) over 16 pairs, a pin nobody mis-edited that the drift test refuses. The
+#: planted ratchet stands in for ArchitectureEdges.Ratchet over the built tree's walk (`walked.json`): it keeps the pairs
+#: the walk still measures and lowers walkUses to them; it writes nothing when nothing falls.
+RATCHET = """import json, pathlib
+root = pathlib.Path('.')
+path = root / 'docs' / 'rearchitecture' / 'architecture-edges.json'
+edges = json.loads(path.read_text())
+walked = json.loads((root / 'walked.json').read_text())
+rows = []
+for row in edges['tolerated']:
+    still = {tuple(p) for p in walked.get(row['from'] + ' -> ' + row['to'], [])}
+    kept = [p for p in row['pairs'] if (p['from'], p['to']) in still]
+    if not kept and row['uses'] == 0:
+        continue
+    removers = sorted({n for p in kept for n in p['removedBy']}) if kept else row['removedBy']
+    rows.append({**row, 'walkUses': min(row['walkUses'], len(kept)), 'pairs': kept, 'removedBy': removers})
+text = json.dumps({**edges, 'tolerated': rows}, indent=2) + '\\n'
+if text != path.read_text():
+    path.write_text(text)
+"""
+
+
+def case_j_the_designs_merge_is_settled(expect):
+    isolate()
+    repo = ScratchRepo.init(scratch_dir("settle-edges-") / "repo")
+    pairs = [_pair(i) for i in range(1, 19)]
+
+    def tree(kept: list[dict], walk_uses: int) -> dict:
+        row = {**_row(kept, uses=18), "walkUses": walk_uses}
+        return {EDGES: _text(_edges([row])).decode("utf-8"),
+                "walked.json": json.dumps({"A.Low -> A.High": [[p["from"], p["to"]] for p in kept]}, indent=2) + "\n"}
+
+    repo.commit("base", {"ratchet.py": RATCHET, **tree(pairs, 18)})
+    for branch, gone in (("one", 3), ("two", 15)):
+        repo.git("checkout", "-q", "-b", branch, "main")
+        repo.commit(f"remove pair {gone}; ratchet", tree([p for p in pairs if p != _pair(gone)], 17))
+    repo.git("checkout", "-q", "-b", "train", "main")
+    repo.git("merge", "-q", "--no-ff", "-m", "merge one", "one")
+    repo.git("merge", "-q", "--no-ff", "-m", "merge two", "two")
+    merged = json.loads((repo.path / EDGES).read_text(encoding="utf-8"))["tolerated"][0]
+    expect("git merges the two clean into a wrong value: walkUses 17 over the 16 pairs the tree holds",
+           merged["walkUses"] == 17 and len(merged["pairs"]) == 16, str((merged["walkUses"], len(merged["pairs"]))))
+    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
+    planted = (st.Settler("architecture-edges", (st.PYTHON, "ratchet.py"), edges.writes, edges.proof, edges.entries,
+                          built=edges.built),)
+    head = repo.git("rev-parse", "HEAD")
+    out = st.run(repo.path, settlers=planted, say=lambda s: None)
+    settled = json.loads((repo.path / EDGES).read_text(encoding="utf-8"))["tolerated"][0]
+    walked = json.loads((repo.path / "walked.json").read_text(encoding="utf-8"))["A.Low -> A.High"]
+    expect("the settler lowers walkUses to 16 in one `settle:` commit over the merge, equal to a fresh count of the walk",
+           out.commit is not None and repo.git("rev-parse", "HEAD^") == head and settled["walkUses"] == 16
+           and settled["walkUses"] == len(settled["pairs"]) == len(walked)
+           and repo.git("show", "--name-only", "--format=", "HEAD").split() == [EDGES], str(out))
+    expect("review excuses the commit: the edges file only fell, by the edges identity",
+           st.settled_commit(repo.path, out.commit, head, repo.git("log", "-1", "--format=%s"), [EDGES]))
+    again = st.run(repo.path, settlers=planted, say=lambda s: None)
+    expect("a second run changes nothing and commits nothing", again.commit is None and not again.failed
+           and repo.git("rev-parse", "HEAD") == out.commit, str(again))
 
 
 if __name__ == "__main__":

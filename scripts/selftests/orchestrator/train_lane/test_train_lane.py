@@ -626,11 +626,11 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     root = d / "wt" / "TestResults" / "build-local"
     now = time.time()
 
-    def run(n: int, at: float, verdict: str) -> None:
+    def run(n: int, at: float, verdict: str, **heads: str) -> None:
         r = root / f"{n:06d}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(at))}"
         r.mkdir(parents=True)
         (r / "verdict.json").write_text(json.dumps({"verdict": verdict, "line": f"=== BUILD-LOCAL GATE: {verdict} ===",
-                                                    "head": head}), encoding="utf-8", newline="\n")
+                                                    "head": head, **heads}), encoding="utf-8", newline="\n")
     run(1, now - 900, "NOT RUN [interpreter] — no python")     # the previous launch's record, at the same head
     g = {"worktree": str(d / "wt"), "head": head, "launched": now - 30, "pid": None}
     expect.equal("a relaunch whose run has no record yet is starting, never the previous launch's NOT RUN",
@@ -648,6 +648,9 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")
     expect.equal("this launch's HUNG record is HUNG, its own verdict class (kb/Work PB6487)", tl.gate_outcome(g, now)[0], "HUNG")
+    run(5, now - 1, "GREEN — 72000 passed", head="1" * 40, settled_from=head)
+    expect.equal("a record of the settle commit the gate made over the train's head is this launch's (its settled_from "
+                 "is the head): GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     expect.equal("a record of another head is not this train's",
                  tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
 

@@ -1017,12 +1017,18 @@ longest first by the committed weights file. The growth trigger reads the
 - **The listings** (`dotnet test --list-tests`, scrubbed, one per assembly, kept as `<run>/listing-<assembly>.txt`) run
   BESIDE the hosts, and so do, when the change touches a script, the self-tests that read the built assemblies
   (`self_tests.py --built`); both are joined after the hosts.
+- **The built settlers** (`Gate._settle`, DESIGN-landing-pipeline.md section 5.3) run after the build and before any test
+  host when the gate tests a target whose build a settler reads (the edges ratchet over the RepoDrift build), from
+  `product_clear_env` with the settler's own variable. What one lowered is committed as the one `settle:` commit once the
+  audits begun at the first head are GREEN, and the gate measures that commit: its head, trees, keys and audits are fixed
+  again there.
 - **The threads**: xunit's default `maxParallelThreads`, the processor count, measured best (§3.13); no
   `xunit.runner.json` caps it. The test hosts run Server GC.
-- **The record** (`verdict.json`, schema 5): the verdict, its line and exit code, the measured head and trees, the base,
+- **The record** (`verdict.json`, schema 5): the verdict, its line and exit code, the measured head and trees, the head
+  a settle commit was made over (`settled_from`), the base,
   the toolchain, the slot, the lane, whether tooling was touched, the first classes, each host's exit, wall and finish,
   the timings (`slot_wait_s`, `slot_taken_s` (seconds from the gate's start to its slot, so the run directory's UTC stamp
-  plus it is WHEN the slot was taken), `build_s`, `tests_s`, `first_red_s`, `wall_s`, the waits beside),
+  plus it is WHEN the slot was taken), `build_s`, `settle_s`, `tests_s`, `first_red_s`, `wall_s`, the waits beside),
   `assembly_wall_s`,
   `effective_concurrency` and each population's counts.
 - **A gate that measured nothing ends `NOT RUN [<cause>]`**, never GREEN and never RED. `gate_verdict.NOT_RUN_CAUSES` is the ONE table

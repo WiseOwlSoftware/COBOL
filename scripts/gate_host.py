@@ -18,7 +18,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Sequence
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -33,6 +33,7 @@ from gate_slot import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one
 import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG
+import settle  # noqa: E402  — THE settlers: the built ones run over the gate's build (DESIGN-landing-pipeline.md section 5.3)
 from test_population import (GATED_ASSEMBLIES, PopulationError, UnreadableTrx, list_population,  # noqa: E402
                              passed_cases, red_cases, scrubbed_env)
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
@@ -70,6 +71,9 @@ GATE_CONFIGURATION = "Debug"
 #: which no gated target reads (the oracle host and the four test projects are in it). `GateBuildDriftTests` of the host
 #: self-test pins it to the solution.
 GATE_BUILD = "WiseOwl.Cobol.Gate.slnf"
+#: How long one built settler may run (`Host.settle`): it is one test of one built assembly, so one past this is stuck,
+#: and is NOT SETTLED (its writes put back, the tree judged as merged).
+SETTLE_TIMEOUT_S = 900
 #: The target whose in-process suite rows (ConformanceSuiteTests) the suite lane runs its changed cases through
 #: (`Host.suite_cases`), as the merge group runs them, and the stem of that host's trx and log in the run directory.
 SUITE_ASSEMBLY = "Conformance"
@@ -642,6 +646,15 @@ class Host:
         Benchmarks project, which no gated target reads (about 10 s of every gate's build)."""
         return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
+
+    def settle(self, spawn: Spawn, settlers: Sequence[settle.Settler], say: Callable[[str], None],
+               may_commit: Callable[[], str | None]) -> settle.Settled:
+        """THE BUILT SETTLERS over this worktree's build (`settle.run`; DESIGN-landing-pipeline.md section 5.3): each command
+        in the slot (`spawn`) under the environment every test host starts from (`product_clear_env`, so no operator
+        variable, such as the edges what-if, reaches it) with its own variables added; `may_commit` is asked before their
+        one commit. SettleError when the worktree is none a settler may commit in."""
+        return settle.run(self.repo, settlers=settlers, say=say, spawn=spawn, may_commit=may_commit,
+                          env={**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en"}, timeout_s=SETTLE_TIMEOUT_S)
 
     def suite_cases(self, base: str | None, tree: str | None, run: Path, handed: dict[str, str], spawn: Spawn,
                     say: Callable[[str], None]) -> tuple[bool, str]:

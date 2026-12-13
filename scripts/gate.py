@@ -132,6 +132,7 @@ from gate_legs import Legs  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
 import worktree_lease  # noqa: E402  — THE worktree lease (DESIGN-landing-pipeline.md section 9.1)
+import settle  # noqa: E402  — THE settlers: the built ones run after the build (DESIGN-landing-pipeline.md section 5.3)
 import process_job  # noqa: E402  — THE opt-out of power throttling for the gate's whole tree
 import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says
 
@@ -548,6 +549,55 @@ class Gate:
         return self._finish(out, run, "GREEN", f"SUITE LANE: {lane.reason}; the audits are GREEN, and {line}; no "
                             f"slot or whole population ran · toolchain {out.toolchain} (run {run.name})", 0)
 
+    def _settle(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str],
+                carry: Carry | None) -> tuple[Outcome | None, list[str], Carry | None]:
+        """⭐ THE BUILT SETTLERS (DESIGN-landing-pipeline.md section 5.3), after the build and before any test host: each
+        settler whose command reads the build of a target this gate tests (`settle.built_for`: the edges ratchet, when
+        RepoDrift is in `todo`) runs over the built tree, and what it lowered is committed as the one `settle:` commit.
+        THE GATE SETTLES BEFORE IT FIXES THE HEAD IT MEASURES: the commit waits for the audits started at the head the gate
+        began with, and a RED one puts the settle back (the gate then ends RED on it, at the tree as merged); after the
+        commit the head, its trees, every target's key, the targets to test and the passes carried are fixed again at the
+        settle commit, the audits run again there, and the record names the head the gate began with (`settled_from`).
+        A settler that fails, or a worktree no settler may commit in (`settle.SettleError`), leaves the tree as merged,
+        which the drift stage judges. Returns (an end of the gate or None, the targets to test, the passes carried)."""
+        settlers = settle.built_for(todo)
+        if not settlers or self._audits_known_red(out):
+            return None, todo, carry
+        began = out.head
+
+        def audits_at_start() -> str | None:
+            """Before the commit: the audits of the head the gate began with, waited for; None (commit) when GREEN."""
+            for _, future in [b for b in out.beside if b[0] == "audits"]:
+                future.exception()   # waits; an audit phase that raised has set its own red (`_audits`)
+            return (f"the audits at {str(began)[:12]} are RED ({'; '.join(out.audit_reds)}), so the tree stays as merged"
+                    if out.audit_reds else None)
+
+        t = time.monotonic()
+        try:
+            settled = self.host.settle(spawn, settlers, lambda s: self.say(f"build-local: {s}"), audits_at_start)
+        except settle.SettleError as e:
+            self.say(f"build-local: settle: not run ({e}); the gate measures the tree as merged")
+            return None, todo, carry
+        finally:
+            out.timings["settle_s"] = round(time.monotonic() - t, 1)
+        if settled.commit is None:
+            return None, todo, carry
+        self._join_beside(out)   # the audits of the head the gate began with, GREEN: their output is printed here
+        out.settled_from, out.head = began, self.host.head()
+        out.head_tree, out.tree = self.host.head_tree(), self.host.measured_tree()
+        self.say(f"build-local: the gate measures the settle commit {str(out.head)[:12]} over {str(began)[:12]}, whose "
+                 "audits were GREEN: its keys are fixed again there, and the audits run again there")
+        self._beside(out, "audits", lambda: self._audits(out, bool(out.tooling)))
+        if (failed := self.generations.generate(out, self.passes.facets(str(out.toolchain)))) is not None:
+            self._join_beside(out)
+            return self._finish(out, run, "RED", f"GENERATED TARGET RED — {failed.kind}: {failed.text} — at the settle "
+                                f"commit; no test host ran (run {run.name})", 1), todo, carry
+        for asm in [a for a, u in out.up_to_date.items() if out.keys.get(a) != u["key"]]:
+            self.say(f"build-local: {asm} is no longer UP TO DATE: the settle commit moved its key")
+            del out.up_to_date[asm]
+        todo = [asm for asm in GATED_ASSEMBLIES if asm not in out.up_to_date]
+        return None, todo, self.passes.carry(run, out, todo)
+
     def _tested(self, out: Outcome, run: Path, slot: Slot, started: float, carry: Carry | None,
                 todo: list[str]) -> Outcome:
         """The build, the populations of the targets in `todo` (less what `carry` already passed), the post-build
@@ -560,6 +610,9 @@ class Gate:
         if not self.host.build(spawn):
             return self._finish(out, run, "BUILD FAILED", "the solution did not build (see above)", 1)
         out.timings["build_s"] = round(time.monotonic() - t, 1)
+        end, todo, carry = self._settle(out, run, spawn, todo, carry)
+        if end is not None:
+            return end
         if self._audits_known_red(out):
             return self._audit_red(out, run, "an audit was RED before any test host started: NO TEST RAN")
         # The listings (the population each host's trx is checked against) and, when the change touches tooling, the
@@ -807,7 +860,7 @@ class Gate:
     def _record(self, out: Outcome, run: Path) -> dict:
         return {"schema": RECORD_SCHEMA, "verdict": out.verdict, "line": out.line, "exit_code": out.exit_code,
                 "head": out.head, "tree": out.tree, "tree_end": out.tree_end, "base": out.base,
-                "head_tree": out.head_tree, "toolchain": out.toolchain,
+                "head_tree": out.head_tree, "settled_from": out.settled_from, "toolchain": out.toolchain,
                 "reused_from": out.reused_from, "reused_detail": out.reused_detail, "reasons": out.reasons,
                 "composed_from": out.composed_from, "carried": out.carried,
                 "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
