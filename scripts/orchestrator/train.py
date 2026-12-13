@@ -973,7 +973,8 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     """The train `build` already made (section 7.3: a build that completed is the result, never an error): its branch, its
     worktree and a report naming it exist -> (the branch, the members of `ready` its report lists, its dropped), or None.
     A branch or a worktree of the train with no report is a build that died midway: both are removed, so the build starts
-    again from its base. Only the train's own names are touched (`train-<id>` and its worktree)."""
+    again from its base. Only the train's own names are touched (`train-<id>` and its worktree); the worktree's own
+    lease (`unlease_own`) is given back before git removes it."""
     branch = f"{TRAIN_PREFIX}{train_id}"
     has_branch = tip_of(branch) is not None
     report = next((r for s in ("", PENDING, SHELVED) if (r := report_of(train_id, reports_dir, s)) is not None), None)
@@ -983,6 +984,7 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
         drops = text.split("## Dropped to the next train", 1)[1].split("\n## ", 1)[0] if "## Dropped" in text else ""
         return branch, [r for r in ready if r.branch in named], dict(DROPPED_LINE.findall(drops))
     if worktree.is_dir():
+        unlease_own(worktree, train_id)
         rc, out = git("worktree", "remove", "--force", str(worktree))
         if rc:
             raise TrainError(TrainError.GIT, f"the half-built train's worktree {worktree} could not be removed: {out}")
@@ -993,11 +995,24 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
+def unlease_own(worktree: pathlib.Path, train_id: str) -> None:
+    """Give back the train's own lease on its worktree (worktree_lease: kind `train`, its holder the train id), the lock
+    a worktree the lane built is born with (DESIGN-landing-pipeline.md section 9.1): git removes no locked worktree."""
+    import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease)
+    try:
+        lease = worktree_lease.Lease.parse(worktree_lease.read_reason(worktree))
+    except worktree_lease.NotLinked:
+        return
+    if lease is not None and (lease.kind, lease.holder) == ("train", train_id):
+        worktree_lease.surrender(worktree, lease.id)
+
+
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
           reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
           mark: Callable[[Ready, str], None] | None = None,
           base: str | None = None,
-          settle: Callable[[pathlib.Path], object] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
+          settle: Callable[[pathlib.Path], object] | None = None,
+          lock: str | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """ENSURE the train branch `train-<id>` is built (DESIGN-landing-pipeline.md section 7.3): a train already built is
     adopted (`adopt`); otherwise make it in `worktree` from `base` (the base `select` merged onto; default origin/main),
     merge `ready` into it in order (a merge `select` proved clean that conflicts here is TrainError CONFLICT: the base
@@ -1008,7 +1023,8 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     a new report covers a new tip and the wave planner plans its finisher), the train is rebuilt from its base without it
     and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
     A red no member explains is left to the gate. The train lane's build (train_lane.real_effects) and the `build` verb
-    both come here."""
+    both come here; the lane passes `lock`, its lease's reason (worktree_lease.mint), so the worktree is born leased to
+    the train (DESIGN-landing-pipeline.md section 9.1)."""
     mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
     train_owner(ready)   # one account's branches, or nothing is built
     if (done := adopt(train_id, worktree, reports_dir, ready)) is not None:
@@ -1016,7 +1032,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     branch = f"{TRAIN_PREFIX}{train_id}"
     if base is None:
         _, base = git("rev-parse", "origin/main")
-    rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
+    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), "-b", branch, str(worktree), base)
     if rc:
         raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
     dropped: dict[str, str] = {}

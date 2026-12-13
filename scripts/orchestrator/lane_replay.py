@@ -19,6 +19,13 @@ gates: no git, no gate and no agent. Two uses, both run by its self-test
 
 A KILL is `Killed`, a KeyboardInterrupt: the guard lets it through as the host lets a killed process die, so the tick
 ends with nothing journaled. SystemExit and OSError are what the guard journals as `fault`.
+
+THE LEASES (DESIGN-landing-pipeline.md section 9.1). The world keeps each worktree's lease as the lock would: the lane's
+take resumes its holder's own live lease, takes over one of another boot (a host restart, `reboots`) and is refused by
+another holder's live one; a planted SECOND STARTER (`starters`: a finisher, a hand dispatch) tries the same take at its
+tick, and holds the worktree or is refused. A gate or probe started while a second starter holds its worktree is
+counted (`beside`): the two-takers harm, which the take must make impossible. The outcome carries the leases left held,
+so the sweep requires every crash to leave none behind.
 """
 from __future__ import annotations
 
@@ -95,7 +102,10 @@ class World:
     `shelve_fail`, of shelves (OSError). `stale`: {branch: conflict} the merge calls stale. `waits`: {branch: member} the
     merge calls conflicting only with that member when it is chosen. A released train's members land (no live train
     carries them) LAND_S after the release. `closed_faults`: the lane-fault keys a closed note carries; `filed`: the
-    checks an open kb/Work defect names."""
+    checks an open kb/Work defect names. `reboots`: the ticks at which the host restarts (every lease then held is
+    another boot's); `starters`: [{at, worktree, holder, for}] a second starter that tries to take the worktree of the
+    first train's subject `worktree` (`train`, a subset's suffix, or `probe`) at tick `at` and, when the take is its,
+    holds it `for` ticks (module doc, THE LEASES)."""
 
     def __init__(self, root: pathlib.Path, ready: Iterable[str], *, red: Iterable[str] = (), verdicts: dict[str, str] | None = None,
                  build_fail: dict[str, int] | None = None, drop: dict[str, dict[str, str]] | None = None,
@@ -105,7 +115,8 @@ class World:
                  account: str = "mythos", main_red: Iterable[str] = (), main_moves: int | None = None,
                  merge_only: dict[str, list[str]] | None = None, flaky: dict[str, int] | None = None,
                  unobserved: int = 0, filed: Iterable[str] = (), population: dict[str, list[str]] | None = None,
-                 findings: dict[str, list[str]] | None = None, paths: dict[str, list[str]] | None = None):
+                 findings: dict[str, list[str]] | None = None, paths: dict[str, list[str]] | None = None,
+                 reboots: Iterable[int] = (), starters: list[dict[str, Any]] | None = None):
         self.root, self.cdir, self.account = root, root / "coord", account
         self.cdir.mkdir(parents=True, exist_ok=True)
         rdir = root / "reports"
@@ -153,6 +164,16 @@ class World:
         self.paths = {k: list(v) for k, v in (paths or {}).items()}
         self.probes: dict[str, dict[str, Any]] = {}     # answer file -> the probe request: one run per answer file
         self.answers: dict[str, dict[str, str]] = {}    # answer file -> its answers, fixed when first read
+        self.probe_wt = str(root / "wt" / "lane-probe")
+        self.worktrees: set[str] = set()                # the worktrees standing (a build or a probe creates one)
+        self.leases: dict[str, tuple[str, str, int]] = {}   # worktree -> (holder, lease id, boot): the locks
+        self.boot = 0
+        self.lease_n = 0
+        self.reboots = sorted(set(reboots))
+        self.starters = [dict(x, took=None, done=False, refused=0, whys=[]) for x in (starters or [])]
+        self.stolen: list[tuple[str, str, str]] = []    # (worktree, the stale lease's holder, its taker)
+        self.beside: list[str] = []                     # gates and probes started while a second starter held the worktree
+        self.presented: list[tuple[str, str | None]] = []   # (worktree, lease) each gate launch presented
 
     # ── the effects ──
     def now(self) -> float:
@@ -186,7 +207,10 @@ class World:
         return out
 
     def _probe(self, req: dict[str, Any], answer: pathlib.Path) -> int:
+        if str(answer) not in self.probes:
+            self._beside(self.probe_wt)
         self.probes.setdefault(str(answer), dict(req))
+        self.worktrees.add(self.probe_wt)
         return 7000 + list(self.probes).index(str(answer))
 
     def _probe_answer(self, p: dict[str, Any], now: float) -> tuple[str, dict[str, str], str]:
@@ -202,10 +226,12 @@ class World:
         return "DONE", dict(self.answers[key]), "planted probe"
 
     def _build_control(self, sid: str, base: str) -> dict[str, Any]:
+        wt = str(self.root / "wt" / sid)
+        lease = self._take(wt, sid)
+        self.worktrees.add(wt)
         self.members.setdefault(sid, [])
         self.dropped.setdefault(sid, {})
-        return {"branch": None, "worktree": str(self.root / "wt" / sid), "head": base, "base": base, "merged": [],
-                "dropped": {}}
+        return {"branch": None, "worktree": wt, "head": base, "base": base, "merged": [], "dropped": {}, "lease": lease}
 
     def _select(self, ready: list[train.Ready], n: int) -> train.Selection:
         chosen: list[train.Ready] = []
@@ -224,6 +250,7 @@ class World:
         return {m for s in self.released if self.t < self.lands_at.get(s, 0.0) for m in self.members.get(s, [])}
 
     def _build(self, sid: str, members: list[list[str]], base: str) -> dict[str, Any]:
+        wt = str(self.root / "wt" / sid)
         if sid not in self.members:
             if self.build_fail.get(self.suffix(sid), 0) > 0:
                 self.build_fail[self.suffix(sid)] -= 1
@@ -232,12 +259,82 @@ class World:
             self.members[sid] = [m[0] for m in members if m[0] not in dropped]
             self.dropped[sid] = dropped
             self.gone |= set(dropped)     # the pre-check's drop marks its member SPLIT
-        return {"branch": f"train-{sid}", "worktree": str(self.root / "wt" / sid), "head": "c0ffee" + sid, "base": base,
-                "merged": list(self.members[sid]), "dropped": dict(self.dropped.get(sid, {}))}
+        lease = self._take(wt, sid)
+        self.worktrees.add(wt)
+        return {"branch": f"train-{sid}", "worktree": wt, "head": "c0ffee" + sid, "base": base,
+                "merged": list(self.members[sid]), "dropped": dict(self.dropped.get(sid, {})), "lease": lease}
 
-    def _launch(self, wt: str, log: pathlib.Path) -> int:
+    def _launch(self, wt: str, log: pathlib.Path, lease: str | None) -> int:
+        self._beside(wt)
         self.launches.append((wt, self.t))
+        self.presented.append((wt, lease))
         return 4000 + len(self.launches)
+
+    # ── the leases (module doc, THE LEASES) ──
+    def _take(self, wt: str, holder: str) -> str:
+        """The take as the lock answers it: the holder's own live lease resumed, one of another boot taken over (`stolen`),
+        another holder's live lease LeaseHeld, naming it."""
+        held = self.leases.get(wt)
+        if held is not None and held[2] == self.boot:
+            if held[0] == holder:
+                return held[1]
+            raise tl.worktree_lease.LeaseHeld(f"{wt} is held by a lease {held[1]} held by {held[0]}")
+        if held is not None:
+            self.stolen.append((wt, held[0], holder))
+        self.lease_n += 1
+        self.leases[wt] = (holder, f"L-{self.lease_n}", self.boot)
+        return self.leases[wt][1]
+
+    def _lease(self, wt: str, holder: str, why: str) -> str | None:
+        return self._take(wt, holder) if wt in self.worktrees else None
+
+    def _unlease(self, wt: str, lease_id: str) -> bool:
+        if self.leases.get(wt, ("", "", 0))[1] == lease_id:
+            del self.leases[wt]
+        return True
+
+    def _lane_leases(self) -> list[str]:
+        """The worktrees whose lease the lane holds (a second starter's are not the lane's)."""
+        return [wt for wt, (holder, _, _) in self.leases.items() if holder not in {x["holder"] for x in self.starters}]
+
+    def _beside(self, wt: str) -> None:
+        """A gate or probe starts in `wt`: counted when a second starter holds it (module doc)."""
+        if any(x["took"] is not None and not x["done"] and self._starter_wt(x) == wt
+               and self.leases.get(wt, ("",))[0] == x["holder"] for x in self.starters):
+            self.beside.append(wt)
+
+    def _starter_wt(self, x: dict[str, Any]) -> str | None:
+        if x["worktree"] == "probe":
+            return self.probe_wt
+        trains = ts.history(self.lane())
+        if not trains:
+            return None
+        tid = trains[0].train
+        return str(self.root / "wt" / (tid if x["worktree"] == "train" else f"{tid}-{x['worktree']}"))
+
+    def _moves(self) -> None:
+        """What happens beside the lane at this tick: a host restart, a second starter's lease ending, a second starter's
+        take (module doc)."""
+        k = int((self.t - EPOCH) // TICK_S)
+        if k in self.reboots:
+            self.boot += 1
+        for x in self.starters:
+            wt = self._starter_wt(x)
+            if x["done"] or wt is None or k < int(x["at"]):
+                continue
+            if x["took"] is not None:
+                if k >= x["took"] + int(x.get("for", 1)):
+                    if self.leases.get(wt, ("",))[0] == x["holder"]:
+                        del self.leases[wt]
+                    x["done"] = True
+                continue
+            try:
+                self._take(wt, x["holder"])
+                self.worktrees.add(wt)
+                x["took"] = k
+            except tl.worktree_lease.LeaseHeld as exc:
+                x["refused"] += 1
+                x["whys"].append(str(exc))
 
     def _outcome(self, g: dict[str, Any], now: float) -> tuple[str, str, dict[str, list[str]]]:
         n = sum(1 for w, _ in self.launches if w == g["worktree"])     # the gate read is the worktree's latest
@@ -305,22 +402,28 @@ class World:
                "mark": self._mark, "record": self._record, "notify": lambda s, b: self.notes.append(s),
                "lane_fault_closed": lambda k: k in self.closed_faults, "probe": self._probe,
                "probe_answer": self._probe_answer, "build_control": self._build_control, "main_head": self.head,
-               "flake_filed": lambda c: c in self.filed, "changed": self._changed}
-        return tl.Effects(**{k: wrap(k, v) for k, v in raw.items()}, account=self.account, now=self.now)
+               "flake_filed": lambda c: c in self.filed, "changed": self._changed, "lease": self._lease,
+               "unlease": self._unlease}
+        return tl.Effects(**{k: wrap(k, v) for k, v in raw.items()}, probe_worktree=self.probe_wt, account=self.account,
+                          now=self.now)
 
     # ── running ──
     def tick(self) -> None:
+        self._moves()
         try:
             tl.step(self.cdir, self.effects(), self.said.append)
         except Killed as exc:
             self.said.append(f"(killed: {exc})")
 
     def run(self, ticks: int = TICKS) -> None:
-        """Tick up to `ticks` times, stopping once no train is open and no READY branch is left."""
+        """Tick up to `ticks` times, stopping once nothing is left to happen: no train open, no READY branch, no lease
+        the lane still holds (an ended train's is given back by the next tick's planner), and no second starter still to
+        take or to give back its worktree."""
         for _ in range(ticks):
             self.tick()
             self.t += TICK_S
-            if tl.open_train(self.cdir, self.account) is None and not self._ready():
+            if (tl.open_train(self.cdir, self.account) is None and not self._ready() and not self._lane_leases()
+                    and all(x["done"] for x in self.starters)):
                 return
 
     def lane(self) -> pathlib.Path:
@@ -339,7 +442,8 @@ class World:
                 "probes": sorted((r.get("target"), tuple(r.get("members") or []), r.get("base"), tuple(r["checks"]))
                                  for r in self.probes.values()),
                 "main_red": (tl.lane_dir(self.cdir, self.account) / tl.MAIN_RED).is_file(),
-                "finished": sorted((st.outcome or "none", st.phase) for st in ts.history(self.lane()))}
+                "finished": sorted((st.outcome or "none", st.phase) for st in ts.history(self.lane())),
+                "leases": sorted(ms(pathlib.Path(wt).name) for wt in self._lane_leases())}
 
     def fault_runs(self) -> int:
         """The longest run of `fault` events in one phase of any journal."""
@@ -377,6 +481,8 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "waits": {"ready": ["a", "b"], "waits": {"b": "a"}},
     "refused": {"ready": ["a", "b"], "paths": {"a": ["src/A.cs"], "b": ["conformance-suite/cases/1-B/b.cob"]},
                 "findings": {"b": ["audit::POINTS RECORD 85", "REFUSED cases/1-B/b.cob:4: planted"]}},
+    "leased-elsewhere": {"ready": ["a"], "verdicts": {"train#1": "NONE"}, "reboots": [1],
+                         "starters": [{"at": 1, "worktree": "train", "holder": "review-lane F1", "for": 2}]},
 }
 
 
@@ -388,7 +494,8 @@ def world(root: pathlib.Path, scenario: dict[str, Any]) -> World:
                  n=int(scenario.get("n", 20)), main_red=scenario.get("main_red", ()), main_moves=scenario.get("main_moves"),
                  merge_only=scenario.get("merge_only"), flaky=scenario.get("flaky"),
                  unobserved=int(scenario.get("unobserved", 0)), filed=scenario.get("filed", ()),
-                 population=scenario.get("population"), findings=scenario.get("findings"), paths=scenario.get("paths"))
+                 population=scenario.get("population"), findings=scenario.get("findings"), paths=scenario.get("paths"),
+                 reboots=scenario.get("reboots", ()), starters=scenario.get("starters"))
 
 
 def calls(root: pathlib.Path, scenario: dict[str, Any]) -> set[tuple[str, str]]:
@@ -471,7 +578,8 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
               members=spec.get("members"), released=spec.get("released", ()), refuse_release=int(spec.get("refuse_release", 0)),
               account=spec.get("account", "mythos"), stale=spec.get("stale"), main_red=spec.get("main_red", ()),
               main_moves=spec.get("main_moves"), merge_only=spec.get("merge_only"), flaky=spec.get("flaky"),
-              n=int(spec.get("n", 20)), findings=spec.get("findings"), paths=spec.get("paths"))
+              n=int(spec.get("n", 20)), findings=spec.get("findings"), paths=spec.get("paths"),
+              reboots=spec.get("reboots", ()), starters=spec.get("starters"))
     for wt in spec.get("launched", []):
         w.launches.append((str(root / "wt" / wt), EPOCH - 1))
     t = EPOCH - 100
@@ -483,6 +591,11 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
                   "base": "base", "dropped": {}, **ev}
         if kind == "gate-launched":
             ev = {"worktree": str(root / "wt" / ev["subject"]), "head": "c0ffee" + ev["subject"], "launched": EPOCH - 1, **ev}
+        if kind == "leased":
+            ev = {"worktree": str(root / "wt" / ev["subject"]), "holder": ev["subject"], **ev}
+            w.leases[ev["worktree"]] = (ev["holder"], ev["lease"], w.boot)
+        if kind == "built":
+            w.worktrees.add(ev["worktree"])
         t += 1
         ts.append(ts.journal_path(w.lane(), spec["train"]), t, kind, **ev)
     if crash := spec.get("crash"):
@@ -529,6 +642,21 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
     for branch in exp.get("planned_again", []):
         if not any(branch in [m[0] for m in s.members] for s in ts.history(w.lane()) if s.train != tid):
             out.append(f"{branch} rode no later train: the park held the lane")
+    if "refused" in exp and names.count("lease-refused") != exp["refused"]:
+        out.append(f"{names.count('lease-refused')} `lease-refused` event(s) in its journal, expected {exp['refused']}")
+    if "beside" in exp and len(w.beside) != exp["beside"]:
+        out.append(f"{len(w.beside)} gate(s) or probe(s) started beside a second starter ({w.beside}), expected "
+                   f"{exp['beside']}")
+    for what, got in (("starters_refused", sum(x["refused"] for x in w.starters)),
+                      ("starters_took", sum(1 for x in w.starters if x["took"] is not None)), ("stolen", len(w.stolen))):
+        if what in exp and got != exp[what]:
+            out.append(f"{what}: {got}, expected {exp[what]}")
+    for x in w.starters:
+        holder = tl.lane_holder(w.account) if x["worktree"] == "probe" else tid
+        out += [f"{x['holder']} was refused by {why!r}, which does not name the lane's holder {holder}"
+                for why in x["whys"] if holder not in why]
+    if "leases_left" in exp and w.outcome()["leases"] != exp["leases_left"]:
+        out.append(f"the lane's leases left held: {w.outcome()['leases']}, expected {exp['leases_left']}")
     return out
 
 

@@ -60,6 +60,17 @@ THE GUARD. A step that raises (a TrainError, an OSError, a SystemExit from anyth
 ends the tick; the landings go on. FAULT_MAX faults in a row in one phase PARK the train (`parked`, terminal): its pending
 report is shelved, the account told, and the next tick plans the next train. A member parked twice at the same phase with
 the same error type rides no train until a kb/Work note carrying that `lane_fault` key is closed.
+THE LEASE (DESIGN-landing-pipeline.md section 9.1). Every act of the lane in a worktree is done under the worktree's
+lease (scripts/worktree_lease.py), kind `train`: the build creates its worktree born leased to the subject it builds (the
+train, a subset, the base's control) or takes the one standing (`fx.build` reports the lease), and the gate and the probe
+take theirs first (`take_lease`): the subject's, and the lane's own (`lane_holder`) for the account's probe worktree,
+which every train of the lane probes in. Each take is journaled `leased`, and the lease is held across the train's phases.
+After a crash the lane re-reads it by its holder (section 7.3): its own is resumed. Another holder's live lease refuses
+the take: journaled `lease-refused` once, said, and the train waits on it (LeaseWait), never a fault and never a steal. A
+gate the lane starts presents the lease (WISEOWL_COBOL_LEASE) and nests its own over it; so does a probe (`--lease`). The
+lease is given back (`unleased`) when its subject is released (the worktree is the review and landing lanes' from then
+on), and every lease a train holds when it ends (FINISHED, PARKED) is given back by the planner, the step after
+(`unlease_ended`).
 
 `STARTED_BY` names, for each command a refusal, wait or train report tells an operator to run, the function of this lane
 that runs it: the drift test (scripts/selftests/orchestrator/train_lane) holds every such command to a starter reached
@@ -75,7 +86,7 @@ import json
 import pathlib
 import sys
 import time
-from typing import Any, Callable
+from typing import Any, Callable, NoReturn
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -84,6 +95,7 @@ import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
+import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -133,6 +145,11 @@ class Fault(Exception):
     """A step that could not do its work and has no typed error of its own (a step that made no progress)."""
 
 
+class LeaseWait(Exception):
+    """Another holder's live lease refused the step's take (`lease_refused`, journaled once): the train waits on it, and
+    the tick ends with no fault."""
+
+
 def lane_dir(cdir: pathlib.Path, account: str) -> pathlib.Path:
     """The train lane's state of ONE account lane (`owner.mine`): its journals and its hold. A train carries only its own
     account's branches (`train.ready_branches`), so only that account's driver steps, bisects or records it."""
@@ -152,9 +169,9 @@ class Effects:
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
     select: Callable[[list[train.Ready], int], train.Selection]   # membership by the merge (train.select)
-    build: Callable[[str, list[list[str]], str], dict[str, Any]]  # (id, [[branch, tip]], base) -> {branch, worktree, head, base, merged, dropped}
+    build: Callable[[str, list[list[str]], str], dict[str, Any]]  # (id, [[branch, tip]], base) -> {branch, worktree, head, base, merged, dropped, lease}
     record_built: Callable[[str, int, dict[str, Any]], None]      # (train id, N, the built record): landing_measure, an upsert
-    launch: Callable[[str, pathlib.Path], int]                    # (worktree, log) -> the gate launcher's pid
+    launch: Callable[[str, pathlib.Path, str | None], int]        # (worktree, log, the train's lease) -> the gate launcher's pid
     gate_since: Callable[[dict[str, Any], float], bool]           # a gate of {worktree, head} running, or recorded, since t
     outcome: Callable[[dict[str, Any], float], tuple[str, str, dict[str, list[str]]]]   # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail, `gate_checks`)
     hang: Callable[[dict[str, Any]], list[dict[str, Any]]]        # a HUNG gate's `hung` records
@@ -170,6 +187,9 @@ class Effects:
     main_head: Callable[[], str]                                  # origin/main's head now
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
+    lease: Callable[[str, str, str], str | None]                  # (worktree, holder, why) -> its lease id, taken or resumed (section 7.3); None: no worktree there; worktree_lease.LeaseHeld: another holder's
+    unlease: Callable[[str, str], bool]                           # (worktree, lease id) -> given back, or in the lock no more (False: under a gate or probe still running)
+    probe_worktree: str                                           # the account's probe worktree, where scripts/probe.py runs
     account: str                                                  # the account lane whose train this is (`lane_dir`)
     now: Callable[[], float] = time.time
 
@@ -178,17 +198,17 @@ class Effects:
 #: case holds each step's source to its row.
 PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     "plan": ("shelve", "ready", "carried", "size", "docs_only", "select", "mark", "lane_fault_closed", "main_head",
-             "probe", "probe_answer"),
+             "probe", "probe_answer", "unlease"),
     ts.PLANNED: ("build", "record_built", "build_control"),
     ts.NOT_BUILT: ("notify",),
-    ts.BUILT: ("gate_since", "launch", "shelve"),
+    ts.BUILT: ("gate_since", "launch", "shelve", "lease"),
     ts.GATING: ("outcome", "hang"),
     ts.GREEN: ("release",),
-    ts.RELEASED: ("record", "ready"),
-    ts.RED: ("shelve", "ready", "probe", "flake_filed", "changed"),
+    ts.RELEASED: ("record", "ready", "unlease"),
+    ts.RED: ("shelve", "ready", "probe", "flake_filed", "changed", "lease"),
     ts.PROBING: ("probe_answer",),
-    ts.UNJUDGED: ("gate_since", "launch", "notify"),
-    ts.HELD: ("gate_since", "launch"),
+    ts.UNJUDGED: ("gate_since", "launch", "notify", "lease"),
+    ts.HELD: ("gate_since", "launch", "lease"),
     ts.LOCATED: ("ready", "mark", "notify", "record"),
     ts.PARKED: ("shelve", "notify"),
 }
@@ -249,6 +269,8 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
                 raise Fault(f"the {st.phase} step made no progress")
         except KeyboardInterrupt:
             raise
+        except LeaseWait:
+            return
         except BaseException as exc:  # noqa: BLE001  (the guard: journaled as a fault, never the tick's end)
             _append(lane, st, fx, "fault", phase=st.phase, type=type(exc).__name__, text=str(exc)[:500])
             say(f"train lane: {st.subject}: {st.phase} faulted ({type(exc).__name__}: {exc}); fault {st.faults + 1} of "
@@ -262,6 +284,7 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     """No open train: open one when READY branches wait and waiting longer buys nothing (module doc); -> whether one opened."""
     t = fx.now()
     reshelve_parked(lane, fx, say)
+    unlease_ended(lane, fx, say)
     if ensure_remainder(lane, fx, say):
         return True
     if main_red_stands(lane, fx, say):
@@ -432,7 +455,8 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
 
 def ensure_built(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     """PLANNED: the train (or the bisection's subset, or the base's control) built, adopted when it already is
-    (`train.build`)."""
+    (`train.build`), in its worktree's lease: the build creates the worktree born leased or takes the one standing, and
+    reports it (`leased`); another holder's live lease there refuses it (`lease_refused`)."""
     members = [m for m in st.members if m[0] in st.subject_members]
     try:
         built = (fx.build_control(st.subject, st.base) if is_control(st) else fx.build(st.subject, members, st.base))
@@ -440,8 +464,13 @@ def ensure_built(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> boo
         _append(lane, st, fx, "build-failed", subject=st.subject, kind=exc.kind, why=str(exc)[:500])
         say(f"train lane: {st.subject} was not built ({exc})")
         return True
+    except worktree_lease.LeaseHeld as exc:
+        lease_refused(lane, st, fx, say, None, exc)
     if st.subject == st.train:
         fx.record_built(st.train, st.n, built)
+    if built.get("lease") and (st.leases.get(str(built["worktree"])) != built["lease"] or st.refused is not None):
+        _append(lane, st, fx, "leased", subject=st.subject, worktree=built["worktree"], lease=built["lease"],
+                holder=st.subject)
     _append(lane, st, fx, "built", subject=st.subject, **built)
     say(f"train lane: {st.subject} built: {len(built['merged'])} member(s), {len(built['dropped'])} dropped")
     return True
@@ -479,21 +508,23 @@ def ensure_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool
 
 
 def launch_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, k: int) -> bool:
-    """Launch try `k` of the subject's gate, unless a gate of its worktree runs or recorded since the phase began (that
-    gate is this launch: a crash after the launch and before its event)."""
+    """Launch try `k` of the subject's gate under the worktree's lease (`take_lease`: a gate running under the train's
+    own lease leaves it the train's; another holder's refuses the launch), unless a gate of its worktree runs or recorded
+    since the phase began (that gate is this launch: a crash after the launch and before its event)."""
     built = st.built or {}
     ref = {"worktree": built["worktree"], "head": built["head"]}
     log = pathlib.Path(str(lane.parent.parent / "logs" / f"train-lane-{st.subject}-gate{k}.log"))
+    lease = take_lease(lane, st, fx, say, str(built["worktree"]), st.subject, f"the train lane's gate of {st.subject}")
     fields = {"subject": st.subject, "try": k, "worktree": built["worktree"], "head": built["head"],
               "base": built.get("base"), "branch": built.get("branch"), "members": list(built.get("merged") or []),
-              "log": str(log)}
+              "log": str(log), "lease": lease}
     if fx.gate_since(ref, st.entered):
         _append(lane, st, fx, "gate-launched", pid=None, launched=st.entered, adopted=True, **fields)
         say(f"train lane: {st.subject}: a gate of {built['worktree']} already runs or ran since {now_iso(st.entered)}: "
             "that is this launch")
         return True
     log.parent.mkdir(parents=True, exist_ok=True)
-    pid = fx.launch(built["worktree"], log)
+    pid = fx.launch(built["worktree"], log, lease)
     _append(lane, st, fx, "gate-launched", pid=pid, launched=fx.now(), **fields)
     say(f"train lane: {st.subject}: `{GATE_COMMAND}` started in {built['worktree']} (try {k}, pid {pid}, {log})")
     return True
@@ -530,7 +561,9 @@ def ensure_released(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> 
 
 
 def after_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """RELEASED: the train is recorded green and ends; a GREEN subset moves the bisection on."""
+    """RELEASED: the train is recorded green and ends; a GREEN subset moves the bisection on. The released subject's
+    worktree is the review and landing lanes' from its release: its lease is given back first."""
+    give_back(lane, st, fx, say, [str((st.built or {}).get("worktree"))])
     if st.bisect is None:
         finish(lane, st, fx, say, "green")
         return True
@@ -641,12 +674,15 @@ def path_offenders(st: ts.State, red: dict[str, Any], members: list[str], fx: Ef
 
 def launch_probe(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, ask: dict[str, Any]) -> bool:
     """The probe the search asks (scripts/probe.py, detached): the base with `ask`'s members merged at the tips the train
-    merged, running exactly `ask`'s checks. `fx.probe` is an ensure on the answer file, so a crash after the launch and
-    before its event finds the same probe."""
+    merged, running exactly `ask`'s checks, in the account's probe worktree under the lane's lease (`take_lease`; the
+    probe nests its own over it). `fx.probe` is an ensure on the answer file, so a crash after the launch and before its
+    event finds the same probe."""
     tips = {b: tip for b, tip in st.members}
     k = len(st.probes) + 1
+    lease = take_lease(lane, st, fx, say, fx.probe_worktree, lane_holder(fx.account),
+                       f"the train lane's probes of {st.train}")
     req = {"subject": st.train, "target": ask["target"], "members": list(ask["members"]), "base": st.base,
-           "merge": [[m, tips.get(m, "")] for m in ask["members"]], "checks": list(ask["checks"])}
+           "merge": [[m, tips.get(m, "")] for m in ask["members"]], "checks": list(ask["checks"]), "lease": lease}
     answer = lane / PROBES / f"{st.train}-p{k}.json"
     pid = fx.probe(req, answer)
     _append(lane, st, fx, "probe-launched", pid=pid, launched=fx.now(), answer=str(answer), **req)
@@ -827,6 +863,78 @@ def park(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> None:
     say(f"train lane: train {st.train} PARKED at {st.phase} after {st.faults} faults ({fault.get('type')})")
 
 
+# ── the lease (module doc, THE LEASE) ──────────────────────────────────────────────────────────────────────────────
+#: The newest train journals the planner reads for the leases an ended train holds (`unlease_ended`).
+ENDED_SCAN = 20
+
+
+def lane_holder(account: str) -> str:
+    """The holder of the leases the lane holds for itself, not for one subject: the account's probe worktree, which every
+    train of the lane probes in (a lease of the lane's is any of its trains' own, section 7.3)."""
+    return f"train-lane {account}"
+
+
+def take_lease(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, worktree: str, holder: str, why: str) -> str | None:
+    """THE TAKE before an act in `worktree` -> the lease id, taken or resumed (section 7.3: a lease of this holder is the
+    train's own), journaled `leased` when the journal holds another or stands on a refusal; None when no worktree stands
+    there (its act creates it, or it was removed: the lease went with it, journaled `unleased`). Another holder's live
+    lease refuses it (`lease_refused`)."""
+    try:
+        lease = fx.lease(worktree, holder, why)
+    except worktree_lease.LeaseHeld as exc:
+        lease_refused(lane, st, fx, say, worktree, exc)
+    if lease is None:
+        if worktree in st.leases:
+            _append(lane, st, fx, "unleased", subject=st.subject, worktree=worktree, lease=st.leases.pop(worktree),
+                    gone=True)
+        return None
+    if st.leases.get(worktree) != lease or st.refused is not None:
+        _append(lane, st, fx, "leased", subject=st.subject, worktree=worktree, lease=lease, holder=holder)
+        st.leases[worktree] = lease
+        st.refused = None
+    return lease
+
+
+def lease_refused(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, worktree: str | None,
+                  exc: worktree_lease.LeaseHeld) -> NoReturn:
+    """Another holder's live lease refused the take: journaled `lease-refused` once (a refusal the journal already stands
+    on is not journaled again), said, and the train waits on it: LeaseWait ends the tick with no fault. That lease ends
+    when its holder releases it or its heartbeat goes stale; the lane never takes it over."""
+    text = str(exc)[:500]
+    if st.refused != text:
+        _append(lane, st, fx, "lease-refused", subject=st.subject, **({"worktree": worktree} if worktree else {}),
+                text=text)
+    say(f"train lane: {st.subject}: the take was refused and the train waits: {text}")
+    raise LeaseWait(text)
+
+
+def give_back(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, worktrees: list[str] | None = None) -> None:
+    """Give back the leases the train holds (`fx.unlease`), each journaled `unleased`: those of `worktrees`, else every
+    one. A lease under a gate or a probe still running stays held in the journal: that holder writes it back when it
+    ends, and the planner gives it back then (`unlease_ended`)."""
+    for wt, lease in list(st.leases.items()):
+        if worktrees is not None and wt not in worktrees:
+            continue
+        if fx.unlease(wt, lease):
+            _append(lane, st, fx, "unleased", subject=st.subject, worktree=wt, lease=lease)
+            st.leases.pop(wt, None)
+        else:
+            say(f"train lane: train {st.train}: its lease {lease} of {wt} lies under a gate or a probe still running; "
+                "it is given back once that ends")
+
+
+def unlease_ended(lane: pathlib.Path, fx: Effects, say: Say) -> None:
+    """THE LEASES AN ENDED TRAIN HOLDS, given back by the planner (it runs the step after every end, FINISHED or
+    PARKED, and before it plans): the newest ENDED_SCAN journals are read and each lease their ended trains hold is given
+    back (`give_back`), journaled `unleased` in its train's journal. An ensure: a lease the lock holds no more (taken
+    over, or its worktree removed) is journaled given back; one under a gate or a probe still running waits for the next
+    plan."""
+    for path in ts.journals(lane)[-ENDED_SCAN:]:
+        st = ts.fold(ts.read(path))
+        if st is not None and st.terminal and st.leases:
+            give_back(lane, st, fx, say)
+
+
 #: The step that leaves each non-terminal phase (section 7.2), and the phases that may wait without a fault.
 STEPS: dict[str, Callable[[pathlib.Path, ts.State, Effects, Say], bool]] = {
     ts.PLANNED: ensure_built, ts.NOT_BUILT: end_unbuilt, ts.BUILT: ensure_gate, ts.GATING: read_gate,
@@ -950,11 +1058,14 @@ def gate_hangs(g: dict[str, Any]) -> list[dict[str, Any]]:
     return [h for h in hung if isinstance(h, dict)] if isinstance(hung, list) else []
 
 
-def launch_detached_gate(worktree: str, log: pathlib.Path) -> int:
-    """GATE_COMMAND in `worktree`, a GATE_CLASS gate, started detached (scripts/detached.py: it outlives the tick)."""
+def launch_detached_gate(worktree: str, log: pathlib.Path, lease: str | None) -> int:
+    """GATE_COMMAND in `worktree`, a GATE_CLASS gate under the train's lease `lease` (its id in the gate's environment,
+    worktree_lease.PRESENT_ENV: the gate nests its own lease over it, section 9.1), started detached (scripts/detached.py:
+    it outlives the tick)."""
     from detached import spawn_detached  # noqa: PLC0415
     import gate_slot  # noqa: PLC0415  (scripts/: the class variable the gate's ticket is read from)
-    command = (f"$env:{gate_slot.CLASS_ENV} = '{GATE_CLASS}'; & ./scripts/build-local.ps1 -Priority BelowNormal; "
+    present = f"$env:{worktree_lease.PRESENT_ENV} = '{lease}'; " if lease else ""
+    command = (f"$env:{gate_slot.CLASS_ENV} = '{GATE_CLASS}'; {present}& ./scripts/build-local.ps1 -Priority BelowNormal; "
                "exit $LASTEXITCODE")
     return spawn_detached(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command], log, cwd=worktree)
 
@@ -998,6 +1109,25 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     import reports as reports_mod  # noqa: PLC0415
     rdir = coord.reports_dir(str(cdir))
     account = owner.mine(cdir)
+    worktrees = repo / ".claude" / "worktrees"
+    probe_wt = worktrees / f"lane-probe-{account}"
+
+    def worktree_of(sid: str) -> pathlib.Path:
+        return worktrees / f"{train.TRAIN_PREFIX}{sid}"
+
+    def lease(worktree: str, holder: str, why: str) -> str | None:
+        try:
+            return worktree_lease.own(worktree, "train", holder, why, coord_dir=cdir).id
+        except worktree_lease.NotLinked:
+            return None
+
+    def leased(wt: pathlib.Path, sid: str, why: str) -> worktree_lease.Lease:
+        """The subject's lease of its worktree: resumed or taken where the worktree stands (worktree_lease.LeaseHeld:
+        another holder's), minted where the build creates it born leased."""
+        try:
+            return worktree_lease.own(wt, "train", sid, why, coord_dir=cdir)
+        except worktree_lease.NotLinked:
+            return worktree_lease.mint("train", sid, why)
 
     def reps() -> list:
         return reports_mod.load_reports(rdir, cdir)
@@ -1023,17 +1153,23 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 if (rep := train.newest_by_branch(reps()).get(b)) is not None]
 
     def build(sid: str, branches: list[list[str]], base: str) -> dict[str, Any]:
-        wt = repo / ".claude" / "worktrees" / f"{train.TRAIN_PREFIX}{sid}"
-        if (done := train.adopt(sid, wt, rdir, members_of(branches))) is not None:
-            branch, merged, dropped = done
-        else:
-            members = train.resolve_members([(b, tip) for b, tip in branches], reps(), account, train.tip_of)
-            wave = max(m.report.wave for m in members)
-            k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
-            branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base)
+        wt = worktree_of(sid)
+        why = f"the train lane's build of {sid}"
+        held = leased(wt, sid, why)
+        try:
+            if (done := train.adopt(sid, wt, rdir, members_of(branches))) is not None:
+                branch, merged, dropped = done
+            else:
+                members = train.resolve_members([(b, tip) for b, tip in branches], reps(), account, train.tip_of)
+                wave = max(m.report.wave for m in members)
+                k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
+                branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lock=held.reason())
+        except train.TrainError:
+            train.unlease_own(wt, sid)   # a build that failed holds nothing: its train ends (NOT_BUILT)
+            raise
         _, head = train.git("rev-parse", "HEAD", cwd=wt)
         return {"branch": branch, "worktree": str(wt), "head": head, "base": base,
-                "merged": [m.branch for m in merged], "dropped": dropped}
+                "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
 
     def mark(branch: str, section: str, why: str) -> None:
         rep = train.newest_by_branch(reports_mod.load_reports(rdir, None)).get(branch)
@@ -1047,16 +1183,23 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def build_control(sid: str, base: str) -> dict[str, Any]:
         """The base's own worktree for its whole-population gate (section 4 step 4): detached at `base`, no report, no
-        member; an ensure (a worktree already at `base` is adopted)."""
-        wt = repo / ".claude" / "worktrees" / f"{train.TRAIN_PREFIX}{sid}"
-        if not (wt / ".git").exists():
-            rc, out = train.git("worktree", "add", "--detach", str(wt), base)
-            if rc:
-                raise train.TrainError(train.TrainError.GIT, f"git worktree add {wt} at {base[:12]} failed: {out}")
-        _, head = train.git("rev-parse", "HEAD", cwd=wt)
-        if not same_commit(head, base):
-            raise train.TrainError(train.TrainError.GIT, f"{wt} holds {head[:12]}, not the base {base[:12]}")
-        return {"branch": None, "worktree": str(wt), "head": head, "base": base, "merged": [], "dropped": {}}
+        member, born leased to the control; an ensure (a worktree already at `base` is adopted under its lease)."""
+        wt = worktree_of(sid)
+        why = f"the train lane's control of {sid}"
+        held = leased(wt, sid, why)
+        try:
+            if not (wt / ".git").exists():
+                rc, out = train.git("worktree", "add", "--detach", "--lock", "--reason", held.reason(), str(wt), base)
+                if rc:
+                    raise train.TrainError(train.TrainError.GIT, f"git worktree add {wt} at {base[:12]} failed: {out}")
+            _, head = train.git("rev-parse", "HEAD", cwd=wt)
+            if not same_commit(head, base):
+                raise train.TrainError(train.TrainError.GIT, f"{wt} holds {head[:12]}, not the base {base[:12]}")
+        except train.TrainError:
+            train.unlease_own(wt, sid)
+            raise
+        return {"branch": None, "worktree": str(wt), "head": head, "base": base, "merged": [], "dropped": {},
+                "lease": leased(wt, sid, why).id}
 
     def main_head() -> str:
         _, head = train.git("rev-parse", "origin/main")
@@ -1076,9 +1219,11 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         mark=mark,
         record=lambda tid, outcome, gates: (train.record_outcome(cdir, tid, outcome, gates, rdir), None)[1],
         notify=notify, lane_fault_closed=lambda key: lane_fault_closed(key, repo),
-        probe=lambda req, answer: probe_mod.launch(repo / ".claude" / "worktrees" / f"lane-probe-{account}", req, answer),
+        probe=lambda req, answer: probe_mod.launch(probe_wt, req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
-        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since, account=account)
+        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since, lease=lease,
+        unlease=lambda wt, lease_id: worktree_lease.surrender(wt, lease_id), probe_worktree=str(probe_wt),
+        account=account)
 
 
 def adopt_cycle(cdir: pathlib.Path, account: str, now: float, say: Say) -> None:

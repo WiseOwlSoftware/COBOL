@@ -134,6 +134,43 @@ def case_025_select_and_build_over_a_real_repository(expect):
         tr.REPO = saved
 
 
+def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_before_git_removes_it(expect):
+    """THE LEASE (DESIGN-landing-pipeline.md section 9.1): the lane's build passes its lease's reason (`lock`), so the
+    worktree is created locked to the train with no moment unlocked; a half-built worktree locked to the train is
+    removed (git removes no locked worktree: `adopt` gives the train's own lease back first), and one another holder
+    holds is never removed."""
+    import worktree_lease as wl
+    d = scratch_dir("train-born-leased-")
+    repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}})
+    base = repo.git("rev-parse", "origin/main")
+    saved = tr.REPO
+    tr.REPO = repo.path
+    try:
+        born = wl.mint("train", "T1", "the train lane's build of T1")
+        tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=born.reason())
+        expect.equal("the built worktree is born leased: its lock is the lease the lane minted",
+                     wl.Lease.parse(wl.read_reason(d / "wt")), born)
+        half = wl.mint("train", "T2", "the train lane's build of T2")
+        repo.git("worktree", "add", "-q", "--lock", "--reason", half.reason(), "-b", "train-T2", str(d / "wt2"), base)
+        again = wl.mint("train", "T2", "the train lane's build of T2, again")
+        tr.build(ms, "T2", d / "wt2", 1, 2, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=again.reason())
+        expect.equal("a half-built worktree locked to its own train is given back, removed and built again, born leased",
+                     ((d / "wt2/src/A.cs").read_text(), tr.pending_report("T2", rdir).is_file(),
+                      wl.Lease.parse(wl.read_reason(d / "wt2"))), ("a1\n", True, again))
+        other = wl.mint("hand", "operator", "looking at the half-built train")
+        repo.git("worktree", "add", "-q", "--lock", "--reason", other.reason(), "-b", "train-T3", str(d / "wt3"), base)
+        try:
+            tr.build(ms, "T3", d / "wt3", 1, 3, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
+            kind = None
+        except tr.TrainError as exc:
+            kind = exc.kind
+        expect.equal("a half-built worktree another holder holds is not removed: TrainError GIT, its lease untouched",
+                     (kind, wl.Lease.parse(wl.read_reason(d / "wt3"))), ("GIT", other))
+        wl.release(d / "wt3", other.id)
+    finally:
+        tr.REPO = saved
+
+
 def case_030_a_red_train_is_bisected_by_halves_to_one_branch(expect):
     members = [f"b{i}" for i in range(8)]
     for red in members:
@@ -602,7 +639,8 @@ def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
     expect("ONE build path: the train lane's real build is `train.build` with its defaults, so the loop's trains run the real "
            "pre-check (`gate_audits`) and the real drop (`mark_red`), never a planted or skipped one",
            params["audits"].default is tr.gate_audits and params["mark"].default is None
-           and "train.build(members, sid, wt, wave, k, rdir, base=base)" in lane_src and "audits=" not in lane_src)
+           and "train.build(members, sid, wt, wave, k, rdir, base=base, lock=held.reason())" in lane_src
+           and "audits=" not in lane_src)
     (d / "two").mkdir()
     repo2, rdir2, ms2 = _scratch_train(d / "two", {"b-x": {"src/A.cs": "a1\n"}})
     unexplained = tr.AuditRun(tr.AUDITS_VERDICT + "RED — WORK REGISTER RED ===", ("WORK REGISTER",),

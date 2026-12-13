@@ -87,6 +87,13 @@ class World:
         self.probes: dict[str, dict] = {}    # answer file -> request
         self.controls: list[str] = []        # the base controls built
         self.filed: set[str] = set()         # checks an open kb/Work defect names
+        self.worktrees: set[str] = set()     # the worktrees standing (a build or a probe creates one)
+        self.leases: dict[str, tuple[str, str]] = {}   # worktree -> (holder, id): the train leases the locks hold
+        self.foreign: dict[str, str] = {}    # worktree -> another holder's live lease standing there
+        self.nested: set[str] = set()        # worktrees whose train lease lies under a gate or probe still running
+        self.presented: list[tuple[str, str | None]] = []   # (worktree, lease) each gate launch presented
+        self.lease_n = 0
+        self.probe_wt = str(self.d / "lane-probe-operator")
 
     def now(self) -> float:
         self.t += 1
@@ -109,12 +116,36 @@ class World:
             stale = {b: why for b, why in self.stale.items() if b in [r.branch for r in ready]}
             return train.Selection(self.head, tuple(chosen[:n]), stale, waits, {})
 
+        def lease(wt, holder, why):
+            if wt in self.foreign:
+                raise tl.worktree_lease.LeaseHeld(f"{wt} is held by {self.foreign[wt]}")
+            if wt not in self.worktrees:
+                return None
+            held = self.leases.get(wt)
+            if held is not None and held[0] != holder:
+                raise tl.worktree_lease.LeaseHeld(f"{wt} is held by a train lease {held[1]} held by {held[0]}")
+            if held is None:
+                self.lease_n += 1
+                held = self.leases[wt] = (holder, f"L-{self.lease_n}")
+            return held[1]
+
+        def unlease(wt, lease_id):
+            if wt in self.nested:
+                return False
+            if self.leases.get(wt, ("", ""))[1] == lease_id:
+                del self.leases[wt]
+            return True
+
         def build(sid, members, base):
+            wt = str(self.d / sid)
+            if wt in self.foreign:
+                raise tl.worktree_lease.LeaseHeld(f"{wt} is held by {self.foreign[wt]}")
             if sid not in self.members:
                 self.built.append((sid, [m[0] for m in members]))
                 self.members[sid] = [m[0] for m in members]
-            return {"branch": f"train-{sid}", "worktree": str(self.d / sid), "head": "c0ffee" + sid, "base": base,
-                    "merged": list(self.members[sid]), "dropped": {}}
+            self.worktrees.add(wt)
+            return {"branch": f"train-{sid}", "worktree": wt, "head": "c0ffee" + sid, "base": base,
+                    "merged": list(self.members[sid]), "dropped": {}, "lease": lease(wt, sid, "build")}
 
         def outcome(g, now):
             if self.verdicts:
@@ -125,6 +156,7 @@ class World:
 
         def probe(req, answer):
             self.probes.setdefault(str(answer), req)
+            self.worktrees.add(self.probe_wt)
             return 7000 + list(self.probes).index(str(answer))
 
         def probe_answer(p, now):
@@ -133,9 +165,14 @@ class World:
             return "DONE", {c: train.FAIL if c in fails else train.PASS for c in req["checks"]}, "planted"
 
         def build_control(sid, base):
+            wt = str(self.d / sid)
+            if wt in self.foreign:
+                raise tl.worktree_lease.LeaseHeld(f"{wt} is held by {self.foreign[wt]}")
             if sid not in self.controls:
                 self.controls.append(sid)
-            return {"branch": None, "worktree": str(self.d / sid), "head": base, "base": base, "merged": [], "dropped": {}}
+            self.worktrees.add(wt)
+            return {"branch": None, "worktree": wt, "head": base, "base": base, "merged": [], "dropped": {},
+                    "lease": lease(wt, sid, "control")}
 
         def release(sid):
             if self.refuse_release:
@@ -155,9 +192,10 @@ class World:
                 self.sections[branch] = section
                 self.gone.add(branch)
 
-        def launch(wt, log):
+        def launch(wt, log, lease):
             self.launched.append(wt)
             self.launch_times.append((wt, self.t))
+            self.presented.append((wt, lease))
             return 4242
 
         def record(tid, outcome_, gates):
@@ -172,7 +210,8 @@ class World:
             outcome=outcome, hang=lambda g: list(self.hangs), release=release, shelve=shelve, mark=mark, record=record,
             notify=lambda subject, body: self.notes.append(subject), lane_fault_closed=lambda k: k in self.closed_faults,
             probe=probe, probe_answer=probe_answer, build_control=build_control, main_head=lambda: self.head,
-            flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], account=self.account, now=self.now)
+            flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], lease=lease, unlease=unlease,
+            probe_worktree=self.probe_wt, account=self.account, now=self.now)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
@@ -212,14 +251,15 @@ def case_030_two_ready_branches_form_a_train_and_start_its_one_gate(expect):
     w = World(["b-a", "b-b"], age_min=0)
     w.step()
     st = w.open()
-    expect.equal("two READY branches: the train is planned, built of both, recorded with the N in force, and ONE gate "
-                 "started; its journal says so in order",
+    expect.equal("two READY branches: the train is planned, built of both (its worktree born leased to it), recorded "
+                 "with the N in force, and ONE gate started; its journal says so in order",
                  (len(w.built), w.built[0][1], list(w.built_records.values()), len(w.launched), st.phase,
-                  w.events(st.train)), (1, ["b-a", "b-b"], [(20, 2)], 1, ts.GATING, ["planned", "built", "gate-launched"]))
+                  w.events(st.train)),
+                 (1, ["b-a", "b-b"], [(20, 2)], 1, ts.GATING, ["planned", "leased", "built", "gate-launched"]))
     w.verdicts = ["RUNNING"]
     w.step()
     expect.equal("while its gate runs, a tick changes nothing", (len(w.built), len(w.launched), w.open().phase,
-                                                                 len(w.events(st.train))), (1, 1, ts.GATING, 3))
+                                                                 len(w.events(st.train))), (1, 1, ts.GATING, 4))
 
 
 def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
@@ -323,10 +363,10 @@ def case_050_a_green_train_is_released_and_recorded(expect):
     w = World(["b-a", "b-b", "b-c"])
     steps = w.run_out()
     tid = w.built[0][0]
-    expect.equal("GREEN: released (the review and landing lanes take it), recorded green with no bisect gate, the train "
-                 "finished",
-                 (steps, w.released, w.records, w.shelved, w.marked, w.open(), w.events(tid)[-3:]),
-                 (1, [tid], [(tid, "green", 0)], [], [], None, ["gate-read", "released", "finished"]))
+    expect.equal("GREEN: released (the review and landing lanes take it, its worktree's lease given back to them), "
+                 "recorded green with no bisect gate, the train finished",
+                 (steps, w.released, w.records, w.shelved, w.marked, w.open(), w.events(tid)[-4:]),
+                 (1, [tid], [(tid, "green", 0)], [], [], None, ["gate-read", "released", "unleased", "finished"]))
 
 
 def case_059_the_other_accounts_driver_never_steps_a_red_train(expect):
@@ -582,9 +622,9 @@ def case_080_a_release_the_gate_record_refuses_faults_then_parks_without_holding
     w.step(3)
     tid = w.built[0][0]
     expect.equal(f"FAULT_MAX ({tl.FAULT_MAX}) faults in a row park the train: its report shelved, the account told, the "
-                 "journal ended",
-                 (w.events(tid)[-1], w.shelved, any("PARKED" in n for n in w.notes), w.open() is None or w.open().train != tid),
-                 ("parked", [tid], True, True))
+                 "journal ended (its lease given back by the planner the step after)",
+                 (w.events(tid)[-2:], w.shelved, any("PARKED" in n for n in w.notes), w.open() is None or w.open().train != tid),
+                 (["parked", "unleased"], [tid], True, True))
     w.refuse_release = False
     w.run_out()
     expect.equal("a park never holds the lane: its member is READY again and the next train carries it",
@@ -604,8 +644,8 @@ def case_082_a_parked_train_whose_shelve_keeps_failing_never_stops_the_planner(e
     w.effects = failing
     w.step(4)
     tid = w.built[0][0]
-    expect.equal("the park's own shelve failed: the train is PARKED with the shelve error and nothing shelved",
-                 (w.events(tid)[-1], w.shelved), ("parked", []))
+    expect.equal("the park's own shelve failed: the train is PARKED with the shelve error and nothing shelved (its lease "
+                 "given back by the planner)", (w.events(tid)[-2:], w.shelved), (["parked", "unleased"], []))
     w.refuse_release = False
     w.readies.append(train.Ready("b-new", w.readies[0].report, "7" * 12, "operator"))
     w.gone.add("b-a")                       # the unshelved pending report still carries b-a (train.live_trains)
@@ -1124,7 +1164,7 @@ def case_150_each_phase_step_calls_only_the_effects_its_row_names(expect):
             return set()
         seen.add(fn.__name__)
         src = inspect.getsource(fn)
-        out = set(re.findall(r"fx\.([a-z_]+)", src)) - {"now", "account"}
+        out = set(re.findall(r"fx\.([a-z_]+)", src)) - {"now", "account", "probe_worktree"}
         for name in _calls(fn) & {n for n in dir(tl) if inspect.isfunction(getattr(tl, n))} - {"step"}:
             if getattr(tl, name).__module__ == tl.__name__:
                 out |= effects_of(getattr(tl, name), seen)
@@ -1136,6 +1176,218 @@ def case_150_each_phase_step_calls_only_the_effects_its_row_names(expect):
     expect.equal("the park's row", sorted(effects_of(tl.park)), sorted(tl.PHASE_EFFECTS[ts.PARKED]))
     expect.equal("every non-terminal phase has a step, and only those", sorted(tl.STEPS),
                  sorted(p for p in ts.PHASES if p not in ts.TERMINAL))
+
+
+# ── the lease (DESIGN-landing-pipeline.md section 9.1) ────────────────────────────────────────────────────────────
+def _journal(w: World, tid: str) -> list[dict]:
+    return ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid))
+
+
+def case_160_every_act_is_done_under_the_subject_s_lease_held_across_its_phases(expect):
+    w = World(["b-a", "b-b"])
+    w.verdicts = ["RUNNING"]
+    w.step(2)
+    tid = w.built[0][0]
+    wt = str(w.d / tid)
+    ev = _journal(w, tid)
+    leased = [e for e in ev if e["event"] == "leased"]
+    expect.equal("the build is leased to the train before `built`, its gate presents that lease, and while the gate "
+                 "runs the lease stays held",
+                 ([e["event"] for e in ev], [(e["worktree"], e["holder"]) for e in leased], w.presented,
+                  [e.get("lease") for e in ev if e["event"] == "gate-launched"], w.leases),
+                 (["planned", "leased", "built", "gate-launched"], [(wt, tid)], [(wt, leased[0]["lease"])],
+                  [leased[0]["lease"]], {wt: (tid, leased[0]["lease"])}))
+    w.run_out()
+    ev = _journal(w, tid)
+    expect.equal("the release hands the worktree over: `unleased` right after `released`, and nothing stays leased",
+                 ([e["event"] for e in ev][-3:], next(e["lease"] for e in ev if e["event"] == "unleased"), w.leases),
+                 (["released", "unleased", "finished"], leased[0]["lease"], {}))
+
+
+def case_161_a_red_train_holds_each_worktree_it_acts_in_until_it_ends_then_the_planner_gives_them_back(expect):
+    w = World(["b-a", "b-b", "b-c", "b-d"], red={"b-c"})
+    w.run_out()
+    tid = w.built[0][0]
+    ev = _journal(w, tid)
+    names = [e["event"] for e in ev]
+    leased = {e["worktree"]: e["holder"] for e in ev if e["event"] == "leased"}
+    given = [e["worktree"] for e in ev[names.index("finished"):] if e["event"] == "unleased"]
+    probed = [r.get("lease") for r in w.probes.values() if r["subject"] == tid]
+    expect.equal("the train's worktree is the train's, the probe worktree the lane's (the first probe creates it, the "
+                 "next ones run under the lane's lease)",
+                 (leased, probed[0], len(set(probed[1:])), probed[1] == next(
+                     e["lease"] for e in ev if e["event"] == "leased" and e["worktree"] == w.probe_wt)),
+                 ({str(w.d / tid): tid, w.probe_wt: tl.lane_holder("operator")}, None, 1, True))
+    expect.equal("the RED train held both until it ended; the planner gave each back the step after its end, and no "
+                 "train holds a lease when the lane is idle",
+                 (sorted(given), w.leases, w.marked), (sorted(leased), {}, ["b-c"]))
+
+
+def case_162_a_lane_killed_between_its_take_and_its_act_resumes_under_the_same_lease(expect):
+    w = World(["b-a", "b-b", "b-c", "b-d"], red={"b-c"})
+    w.worktrees.add(w.probe_wt)            # the probe worktree stands: the first probe's take is a new lease
+    real = w.effects
+    killed: list[str] = []
+
+    def killing() -> "tl.Effects":
+        fx = real()
+        take = fx.lease
+
+        def lease(wt, holder, why):
+            got = take(wt, holder, why)
+            if wt == w.probe_wt and not killed:
+                killed.append(got)
+                raise KeyboardInterrupt("killed after the take, before its event and its probe")
+            return got
+        fx.lease = lease
+        return fx
+    w.effects = killing
+    for _ in range(20):
+        try:
+            w.step()
+        except KeyboardInterrupt:
+            continue
+        if w.open() is None:
+            break
+    tid = w.built[0][0]
+    ev = _journal(w, tid)
+    probe_leases = [e["lease"] for e in ev if e["event"] == "leased" and e["worktree"] == w.probe_wt]
+    expect.equal("the kill came after the take; the next tick resumed that lease (its own, by its holder): one `leased`, "
+                 "the same id every probe presented, never refused, and the search ended as with no kill",
+                 (len(killed), probe_leases, {r.get("lease") for r in w.probes.values()},
+                  "lease-refused" in [e["event"] for e in ev], w.marked),
+                 (1, killed, set(killed), False, ["b-c"]))
+
+
+def case_163_another_holder_s_lease_is_journaled_once_and_waited_on_never_taken(expect):
+    w = World(["b-a"])
+    w.verdicts = ["NONE"]
+    w.step()                                           # built and gated; the next tick reads no verdict: UNJUDGED
+    tid = w.built[0][0]
+    wt = str(w.d / tid)
+    first = w.leases[wt][1]
+    del w.leases[wt]                                   # a host restart freed it, and a finisher took the worktree
+    w.foreign[wt] = "a job lease L-F1 held by review-lane F1 since 2026-12-12T23:40:00+00:00 (a findings finisher)"
+    w.step(4)
+    ev = _journal(w, tid)
+    names = [e["event"] for e in ev]
+    expect.equal("the regate's take is refused: journaled once over four ticks, said, no gate started beside the "
+                 "finisher, no fault; the train waits in UNJUDGED",
+                 (names.count("lease-refused"), "L-F1" in next(e["text"] for e in ev if e["event"] == "lease-refused"),
+                  len(w.launched), "fault" in names, w.open().phase, any("waits" in s for s in w.said)),
+                 (1, True, 1, False, ts.UNJUDGED, True))
+    del w.foreign[wt]
+    w.run_out()
+    ev = _journal(w, tid)
+    second = [e["lease"] for e in ev if e["event"] == "leased"][-1]
+    expect.equal("once the finisher's lease ends, the lane takes the worktree anew and gates it under that lease; GREEN, "
+                 "released, given back",
+                 (second != first, w.presented[-1], w.released, w.leases), (True, (wt, second), [tid], {}))
+    b = World(["b-a"])
+    real = b.effects
+    refusals = [2]
+
+    def held() -> "tl.Effects":
+        fx = real()
+        build = fx.build
+
+        def refusing(sid, members, base):
+            if refusals[0] > 0:
+                refusals[0] -= 1
+                raise tl.worktree_lease.LeaseHeld(f"{b.d / sid} is held by a hand lease L-H1 held by operator")
+            return build(sid, members, base)
+        fx.build = refusing
+        return fx
+    b.effects = held
+    b.step(2)
+    st = b.open()
+    expect.equal("a build whose worktree another holder holds is refused at its take: journaled once, PLANNED, no fault",
+                 (b.events(st.train).count("lease-refused"), st.phase, st.faults, b.built), (1, ts.PLANNED, 0, []))
+    b.run_out()
+    expect.equal("then built once the holder is gone", (len(b.built), b.released), (1, [b.built[0][0]]))
+
+
+def case_164_a_parked_train_s_lease_is_given_back_by_the_planner(expect):
+    w = World(["b-a"])
+    w.refuse_release = True
+    w.step(5)
+    tid = w.built[0][0]
+    names = w.events(tid)
+    expect.equal("PARKED holding its worktree's lease: the planner gives it back the step after the park",
+                 (names[names.index("parked"):][:2], str(w.d / tid) in w.leases), (["parked", "unleased"], False))
+
+
+def case_165_a_lease_under_a_gate_still_running_is_given_back_once_it_ends(expect):
+    w = World(["b-a"])
+    w.step()
+    tid = w.built[0][0]
+    wt = str(w.d / tid)
+    w.nested.add(wt)                                   # the gate's own lease still lies over the train's
+    w.step()
+    names = w.events(tid)
+    expect.equal("the release cannot give back a lease under a gate still running: the train finishes holding it, and "
+                 "says so", (names[-2:], wt in w.leases, any("still running" in s for s in w.said)),
+                 (["released", "finished"], True, True))
+    w.step()
+    expect.equal("while that gate runs the planner leaves it", (w.events(tid)[-1], wt in w.leases), ("finished", True))
+    w.nested.discard(wt)
+    w.step()
+    expect.equal("once it ends the planner gives it back", (w.events(tid)[-1], wt in w.leases), ("unleased", False))
+
+
+def case_166_the_real_effects_take_present_and_give_back_the_lease(expect):
+    import worktree_lease as wl
+    import detached
+    d = scratch_dir("train-lane-lease-")
+    repo = ScratchRepo.init(d / "repo")
+    repo.commit("base", {"src/A.cs": "a\n"})
+    base = repo.git("rev-parse", "HEAD")
+    cdir = d / "coord"
+    cdir.mkdir()
+    saved = (train.REPO, os.environ.get("CLAUDE_CONFIG_DIR"))
+    train.REPO = repo.path
+    try:
+        fx = tl.real_effects(cdir, repo.path, lambda line: None)
+        built = fx.build_control("T1-c", base)
+        wt = built["worktree"]
+        expect.equal("the control's worktree is created born leased to its subject, kind train, and the lease reported",
+                     ((lease := wl.Lease.parse(wl.read_reason(wt))) is not None and (lease.kind, lease.holder, lease.id),
+                      fx.lease(wt, "T1-c", "the gate")), (("train", "T1-c", built["lease"]), built["lease"]))
+        again = fx.build_control("T1-c", base)
+        expect.equal("an ensure: built again, the worktree and its lease are adopted", again["lease"], built["lease"])
+        try:
+            fx.lease(wt, "T2", "another train")
+            expect("another holder's take is refused", False)
+        except wl.LeaseHeld as e:
+            expect("another holder's take is refused, naming the holder", "T1-c" in str(e), str(e))
+        expect.equal("given back: the worktree is unlocked; the probe worktree is the account's; a path that is no "
+                     "worktree holds nothing",
+                     (fx.unlease(wt, built["lease"]), wl.read_reason(wt), fx.probe_worktree,
+                      fx.lease(str(d / "nowhere"), "T1", "x")),
+                     (True, None, str(repo.path / ".claude" / "worktrees" / "lane-probe-mythos"), None))
+        stale = wl.Lease("L-old", "train", "T1-c", (wl.boot_time() or 0) - 86400, "2026-12-12T09:00:00+00:00",
+                         "before the host restarted", {})
+        repo.git("worktree", "lock", "--reason", stale.reason(), wt)
+        taken = fx.lease(wt, "T1-c", "after the restart")
+        ev = [__import__("json").loads(ln) for ln in (cdir / "landing" / "leases.jsonl").read_text().splitlines()]
+        expect.equal("after a host restart its own lease is another boot's: taken over, journaled lease-stolen in the "
+                     "coordination directory's lease journal",
+                     (taken != "L-old", [(e["event"], e["holder"], "L-old" in e["stale"]) for e in ev]),
+                     (True, [("lease-stolen", "T1-c", True)]))
+        fx.unlease(wt, taken)
+    finally:
+        train.REPO = saved[0]
+    seen: list[list[str]] = []
+    spawn = detached.spawn_detached
+    detached.spawn_detached = lambda argv, log, cwd=None: seen.append(argv) or 4242
+    try:
+        tl.launch_detached_gate("wt", d / "gate.log", "L-abc")
+        tl.launch_detached_gate("wt", d / "gate.log", None)
+    finally:
+        detached.spawn_detached = spawn
+    expect.equal("the gate the lane starts presents the train's lease in its environment, before build-local runs",
+                 [f"$env:{wl.PRESENT_ENV} = 'L-abc'; & ./scripts/build-local.ps1" in argv[-1] for argv in seen],
+                 [True, False])
 
 
 if __name__ == "__main__":
