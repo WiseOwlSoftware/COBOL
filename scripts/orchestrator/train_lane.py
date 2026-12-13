@@ -376,12 +376,17 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
 def unheld(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[train.Ready]:
     """The READY branches a train may carry, and those the lane may stamp: the one filter of both lists the lane starts
     work from (`real_effects`' `ready` and `unstamped`; a stamp runs the audits and the preflight in a gate slot, so it
-    is a starter). One the landing lane's survey reads HELD (landing_states.held over land_lane.view, the survey the
-    tick this step runs in wrote: DESIGN-landing-pipeline.md section 7.5) rides none and gets no stamp while the
-    better-evidenced branch carrying its note goes on, and is said (`real_effects` says it once per tick)."""
+    is a starter), by the landing lane's survey (land_lane.view, the survey the tick this step runs in wrote). One it
+    reads HELD (landing_states.held: DESIGN-landing-pipeline.md section 7.5) rides none and gets no stamp while the
+    better-evidenced branch carrying its note goes on, and one a hand integration carries
+    (landing_states.integration_carried: section 6.2) rides none and gets no stamp while that integration stands, since
+    the integration lands it. Each is said (`real_effects` says it once per tick)."""
     import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
     import landing_states  # noqa: PLC0415
-    held = landing_states.held(land_lane.view(cdir).rows)
+    rows = land_lane.view(cdir).rows
+    held = {**{b: f"contained in {i} (a hand integration), which lands it"
+               for b, i in landing_states.integration_carried(rows).items()},
+            **landing_states.held(rows)}
     for r in ready:
         if r.branch in held:
             say(f"train lane: {r.branch}: rides no train: {held[r.branch]}")
