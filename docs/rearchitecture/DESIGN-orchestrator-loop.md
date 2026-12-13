@@ -682,6 +682,17 @@ the wait ends and no further call starts), and `landing_rules.py --self-test` ho
 A run that commits (main merged in, the DEVLOG stamp) makes the survey read the branch IN FLIGHT, so a retry is driven
 by the lane's own attempt record, never by the survey.
 
+The attempt's log has two writers: `enqueue.py land` and, after it, the runner's own end lines. The launcher opens the
+log for the runner, and the runner opens it again for `enqueue.py land`, both through `detached.open_shared_log`, the one
+opener of a log a process shares with its children: the operating system's own append (on Windows a handle whose only
+write access is `FILE_APPEND_DATA`; on POSIX `O_APPEND`), so every handle to the log, inherited or not, writes at its
+end. On Windows the C runtime's `ab` is not enough: it seeks to the end only before the writes of its own descriptor,
+so a runner printing through the handle it inherited from the launcher writes at that handle's own file pointer, over
+the head of enqueue's output, which the lanes read (a refused train's evidence is the refusing check's lines of the
+log). No write lands over another's bytes; two writers' lines can still interleave between writes. The review lane's
+runner opens its run's log the same way, and `run_probe.py` its `stderr.txt`, which takes its own timeout line after the
+tree's output.
+
 A run that ends CONFLICT (exit 4) leaves its finisher a CONFLICT BRIEF: no file-set partition removes
 every merge conflict (a declared set is a prediction), so the lane cuts what the conflict costs the finisher. The runner,
 after recording the outcome, writes `<coord>/land-lane/conflicts/<id>.md` (`land_lane.conflict_brief`): the files the
