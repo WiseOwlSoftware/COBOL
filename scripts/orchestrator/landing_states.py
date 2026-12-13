@@ -60,26 +60,33 @@ STATES: dict[str, State] = {
     "READY": State("train lane `plan`", "a train carries it", 2 * TICK_MIN, "the lone bound builds the train"),
     "in a train": State("the train's journal (train_lane.py)", "`finished`, `parked`, or named",
                         None, "section 7.3: a fault, then a park"),
-    "WAITING FOR REVIEW": State("review lane `launch` (a review job)", "the stamp at the tip", 90,
-                                "the job's recovery (jobs.recover)"),
-    "FINDINGS": State("review lane (a finisher job)", "the tip moves and the lane closes the job", 240,
-                      "the job's recovery (jobs.recover)"),
+    "WAITING FOR REVIEW": State("review lane `launch` (a reviewer job)", "the stamp at the tip", 90,
+                                "its runner ends it (ENDED STALLED: jobs.run_job); one that ended with no verdict at "
+                                "the tip is started again, and ATTEMPT_LIMIT such ends are a hold "
+                                "(review_lane.plan_review); one dead with no end is resumed (jobs.recover), and "
+                                "PARKED it is a hold"),
+    "FINDINGS": State("review lane (a findings finisher job)", "the tip moves and the lane closes it (section 8.3)",
+                      240, "the finisher's recovery (resumed dead: jobs.recover; started once more when it ended at "
+                           "an unchanged head: review_lane.plan_findings), then a hold, which hands the branch back to "
+                           "the planner"),
     "WAITING TO LAND": State("landing lane `launch`", "an attempt at the tip", 2 * TICK_MIN, "relaunch"),
     "STOPPED": State("review lane (a finisher job from the attempt's brief: exit 4 CONFLICT, exit 6 REFUSAL; a train's "
-                     "branch as any other's, never dissolved for its stop)", "the tip moves and the lane closes the job",
-                     240, "the finisher's recovery (a CONFLICT one that ends at the head it found is a hold; a REFUSAL "
-                          "one runs once more first: review_lane.plan_stop), then a hold; a released train's REFUSAL "
-                          "hold PARKS the train (train.park_released): each member that takes the train's own commits "
-                          "is TURNED BACK under `## Train PARKED`, and a later train carries the others"),
+                     "branch as any other's, never dissolved for its stop)", "the tip moves and the lane closes it",
+                     240, "the finisher's recovery (resumed dead: jobs.recover; a CONFLICT one that ends at the "
+                          "head it found is a hold; a REFUSAL one runs once more first: review_lane.plan_stop), then a "
+                          "hold; a released train's REFUSAL hold PARKS the train (train.park_released): each member "
+                          "that takes the train's own commits is TURNED BACK under `## Train PARKED`, and a later "
+                          "train carries the others"),
     "ENQUEUED": State("landing lane `watch_queue`", "merged, or a bounce", None,
                       "the queue's own state is read each tick"),
     "NOT QUEUED": State("landing lane `requeue`", "`enqueue.py land` at the tip", 2 * TICK_MIN, "relaunch once, then PARKED"),
     "BOUNCED": State("landing lane `classify_bounce` (a PIPELINE_CLASSES red is re-queued once per landing and "
                      "once per cause); a watch that ended at a red is a BOUNCE stop (land_lane.bounce_stop): review "
                      "lane (a finisher job from the watch's own record; a train's branch as any other's), or, HELD for "
-                     "its cause's fix, the operator's alert; a DIRTY or foreseen conflict: the conflict finisher's", "merged, or the tip moves and the lane closes the job",
-                     240, "the finisher's recovery (once more at an unchanged head: review_lane.plan_stop), then a BOUNCE "
-                          "hold, which parks nothing: the train stays a train for the operator"),
+                     "its cause's fix, the operator's alert; a DIRTY or foreseen conflict: the conflict finisher's", "merged, or the tip moves and the lane closes it",
+                     240, "the finisher's recovery (resumed dead: jobs.recover; once more at an unchanged head: "
+                          "review_lane.plan_stop), then a BOUNCE hold, which parks nothing: the train stays a train "
+                          "for the operator"),
     "the tip is past the report's head": State("landing lane `close_tip` (jobs.py, section 8.3)",
                                                "the lane's head line covers the tip", 0, "immediate: no agent is asked"),
     TURNED_BACK: State("review lane (a finisher job from the lane's own brief: `jobs.turn_back` START)",

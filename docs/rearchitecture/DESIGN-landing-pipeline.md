@@ -292,8 +292,8 @@ few minutes, one remainder gate, against the measured 3.6 gates per partly relea
 `<coord>/train-lane/<account>/main-red.json` (the base, the checks, the probe's log), builds no train while it stands,
 tells the account's lane, and `lane_health` prints ⛔. The record clears when a probe of the checks at a newer
 `origin/main` passes (tried when `main` moves); a record whose control named no check a probe can ask clears when
-`main` moves, since nothing can be probed and the new base gets its own control from the next red train. The fix is the account's (`--fix-first`) where jobs (section 8) are not built; where they are, the lane
-dispatches a finisher job for `main` itself. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay
+`main` moves, since nothing can be probed and the new base gets its own control from the next red train. The fix is the account's (`--fix-first`): no lane starts a finisher for `main` (a `main` job is one a hand
+registers, section 8.1). A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay
 the oldest READY branches, so the first train planned when the record clears carries them on the new `main` (a remainder
 built on the red base would only fail again). The record's probe at a newer head that observes nothing PROBE_TRIES times
 moves its base to that head, as a FAIL does.
@@ -501,13 +501,13 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 |---|---|---|---|
 | READY | train lane `plan` | a train carries it | the lone bound builds the train |
 | in a train | the train's journal | `finished`, `parked`, or named | section 7.3 |
-| WAITING FOR REVIEW | review lane `launch` (a review job) | the stamp at the tip | the job's recovery (section 8) |
-| FINDINGS | review lane (a finisher job) | the tip moves and the lane closes the job | the job's recovery |
+| WAITING FOR REVIEW | review lane `launch` (a reviewer job) | the stamp at the tip | its runner ends it (ENDED STALLED); one that ended with no verdict at the tip is started again, and `ATTEMPT_LIMIT` such ends are a hold (`review_lane.plan_review`); one dead with no end is resumed (section 8.2), and PARKED it is a hold |
+| FINDINGS | review lane (a findings finisher job) | the tip moves and the lane closes it (section 8.3) | the finisher's recovery (resumed dead, section 8.2; started once more when it ended at an unchanged head: `review_lane.plan_findings`), then a hold, which hands the branch back to the planner |
 | WAITING TO LAND | landing lane `launch` | an attempt at the tip | relaunch |
-| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes the job | the finisher's recovery (a conflict finisher that ends at the head it found is a hold; a refusal finisher runs once more first: `review_lane.plan_stop`), then a hold; a released train's refusal hold PARKS the train (`train.park_released`): each member that takes the train's own commits is TURNED BACK under `## Train PARKED`, and a later train carries the others |
+| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes it | the finisher's recovery (resumed dead, section 8.2; a conflict finisher that ends at the head it found is a hold; a refusal finisher runs once more first: `review_lane.plan_stop`), then a hold; a released train's refusal hold PARKS the train (`train.park_released`): each member that takes the train's own commits is TURNED BACK under `## Train PARKED`, and a later train carries the others |
 | ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
 | NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
-| BOUNCED | landing lane `classify_bounce`: a red of a pipeline class (INFRA, RUNNER) is re-queued once per landing and once per cause, a red check's included; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher job from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes the job, or merged | the finisher's recovery (once more at an unchanged head: `review_lane.plan_stop`), then a bounce hold, which parks nothing: the train stays a train for the operator |
+| BOUNCED | landing lane `classify_bounce`: a red of a pipeline class (INFRA, RUNNER) is re-queued once per landing and once per cause, a red check's included; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher job from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes it, or merged | the finisher's recovery (resumed dead, section 8.2; once more at an unchanged head: `review_lane.plan_stop`), then a bounce hold, which parks nothing: the train stays a train for the operator |
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
 | TURNED BACK | review lane (a finisher job from the lane's own brief) | its job returns DONE and `close_tip` writes READY at the tip | the job's recovery (8.2), then PARKED; so is a branch with no worktree to start the job in, and the third turn-back of one report (`TURN_BACK_MAX`) |
 | HELD | landing lane `step_held` (7.5: no agent, no gate, no train) | the branch holding it lands (the lane abandons it), or is parked or abandoned first (it goes on) | the holding branch's own deadlines |
@@ -634,7 +634,9 @@ branches carrying one note exist anyway, which one goes on is decided by `landin
 recorded evidence, never by a unit's reading. The order, first difference wins:
 
 1. a review stamp CLEAN that covers the tip;
-2. a GREEN gate record at the tip (`enqueue.tested_locally`);
+2. a GREEN gate record at the tip (`enqueue.tested_locally` against origin/main, its default base, the one reading
+   `close_tip` makes too: a record of an earlier commit counts only when every commit since is main's or
+   register-only; `prune_worktrees.green_at_tip`);
 3. a finished report (DONE) whose head covers the tip, then a READY stamp (5.2);
 4. the older report.
 
@@ -714,23 +716,26 @@ the operator; a FINISH that pushed past the head and ended BLOCKED is closed for
 
 ### 8.1 The job record
 
-Every agent a lane starts (a reviewer, a conflict, refusal, findings, bounce or main finisher, a turned-back branch's
-finisher, the finisher of a red gate at the lane's close), the `decide` unit's finisher of a parked branch (7.5), and
-the enqueue unit's finisher of a landing stop (role `stop`, `units/enqueue.md` step 4), is a job:
-`<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
-runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
-There is one shape for every role, the review lane's own included (roles `reviewer`, `conflict`, `refusal`, `bounce`,
-`findings`). `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id; `beat`; `finish`, the agent's
-DONE or BLOCKED with its prose and the worktree and branch it actually worked in; `update`, the one writer of a field
-after the registration, which re-reads the record under its lock). The record names the account that registered it
-(`owner.mine`): only that account's jobs step resumes it, as each account's lanes act only on their own branches. A job
-that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane starts: `jobs.launch` writes the
-prompt beside the record and starts `jobs.py run` detached, for the first start (`jobs.start_registered`, `jobs.py
-start <id>`) and every resume alike. A job binds its agent to its subject by REGISTRATION, never by a prompt's text: the
-dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by
-hand) naming its scratch directory, and `progress.py` reads that directory's acts and the job's heartbeat as the
-group's, so a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded
-(the recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
+A job is `<coord>/jobs/<id>.json`: the subject, the role, the worktree and its lease, the brief, the head at the start,
+the runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
+There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id;
+`beat`; `finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually worked in;
+`update`, the one writer of a field after the registration, which re-reads the record under its lock). The record names
+the account that registered it (`owner.mine`): only that account's jobs step resumes it, as each account's lanes act
+only on their own branches. A job that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane
+starts and resumes: `jobs.launch` writes the prompt beside the record and starts `jobs.py run` detached, for the first
+start (`jobs.start_registered`, `jobs.py start <id>`) and every resume alike. Every agent a lane starts is such a job:
+the review lane's reviewer and its conflict, refusal, bounce and findings finishers (roles `reviewer`, `conflict`,
+`refusal`, `bounce`, `findings`: `review_lane.launch`), a turned-back branch's finisher (7.4), a red gate's at the
+lane's close (8.3), the `decide` unit's of a parked branch (7.5) and the enqueue unit's of a landing stop (role `stop`,
+`units/enqueue.md` step 4). A finisher a hand registers with its agent (`jobs.py register --agent`) is one too, and
+returns through `finish`: one of a review lane role is not the review lane's (`review_lane.agents` reads only the jobs
+whose exit is their result), and no lane starts a `main` finisher. A job binds its agent to its subject by REGISTRATION, never by a prompt's text: the dispatch
+registers an implementer job for each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by hand) naming
+its scratch directory and no command (the dispatch starts its agent; the lane neither starts nor resumes it), and
+`progress.py` reads that directory's acts and the job's heartbeat as the group's, so a group whose job is alive is never
+NOT STARTED, wherever its scratch sits and however its prompt is worded (the recorded case: a wave's three
+hand-dispatched groups, reported NOT STARTED while they worked).
 
 **One field rule.** A fact a rule or a reader reads after the start is a field of the job, never of a record beside it:
 a review's `round` and its `findings` file; and, for a job whose exit is its result (`ends_at_exit`: the review lane's,
@@ -780,8 +785,8 @@ job dead with no outcome after a start is the lane's to recover, in the tick tha
    The lease passes to the new runner.
 3. After the last resume fails, the subject is PARKED with the job's logs.
 
-A dead conflict finisher that committed its merge of `main` is therefore resumed at that commit by the lane within one
-tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
+A job whose agent died after a commit (a merge of `main`, a fix) is therefore resumed at that commit by the lane within
+one tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
 command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and resumes the agent's
 session (`jobs.agent_argv`: the `--session-id` the lane gave the first start becomes `--resume`, else the session the
 agent reported). A job past its deadline is ended by its runner (8.1): one whose exit is its result is ENDED
@@ -825,14 +830,20 @@ read is said, never closed in silence. For each, `close_tip` runs:
    takes no lock, and its agent commits in the worktree while it runs, so the close never publishes or gates a
    finisher's half-done commit beside it.
 2. The tree is clean and the tip is pushed (`publish`, as now).
-3. A GREEN gate record covers the tip (`enqueue.tested_locally`). If none does, the lane gates the worktree itself, the
-   way it gates a train (a detached gate, read back). A RED gate registers a finisher job (`jobs.RealClose.finisher`,
-   role `red-gate`, one per tip: `red-<branch>-<tip12>`) with the finisher's command and, as its brief, the lane's
-   record of the red gate (`jobs.red_gate_record`: the gate's line, its run and log, the red cases of its trx files);
-   the review lane's START starts it (8.2), and its DONE is closed like any finisher's, the pushed head gated. A DONE
-   at a tip whose gate is still RED, or a RED with `RED_GATE_MAX` (2) red-gate jobs of the branch open, parks the
-   branch instead (the job PARKED: `ended_short`). A turned-back subject skips this step: its gate line reads that the
-   next train gates it.
+3. A GREEN gate record covers the tip (`enqueue.tested_locally` against origin/main, its default base, as the rule of
+   evidence reads it: a record of an earlier commit covers the tip only when every commit since is main's or
+   register-only, and where origin/main cannot be read none does). If none does, the lane gates the worktree itself,
+   the way it gates a train (a detached gate, read back). A RED gate registers a finisher job
+   (`jobs.RealClose.finisher`, role `red-gate`, one per tip: `red-<branch>-<tip12>`) with the finisher's command and,
+   as its brief, the lane's record of the red gate (`jobs.red_gate_record`: the gate's line, its run and log, the red
+   cases of its trx files); the review lane's START starts it (8.2), and its DONE is closed like any finisher's, the
+   pushed head gated. No finisher is asked again where the tip's reds were asked already (its job ended, or a later
+   job's DONE left that tip RED) or `RED_GATE_MAX` (2) red-gate jobs were asked since the lane last closed the branch
+   (`jobs.red_since_close`): the DONE that left the gate RED is PARKED instead, the job the close answers (the tip's
+   own, a later red gate's, a `decide` job's), so the branch is parked (`ended_short`), the `decide` unit's. The
+   close's FINISHER line says which: the job registered, the job that has the reds with no result yet, the job
+   PARKED, or the job that ended short. A turned-back subject skips this step: its gate line reads that the next train
+   gates it.
 4. The lane writes the report: `**HEAD:**` the tip, `Status: DONE` (READY for a turned-back subject, in every header
    status line its turn-back wrote SPLIT), the gate's line, `## Commits since <old head>` from
    `git log`, and the job's prose under `## Finisher`. It commits nothing in the branch for this: the report lives in the
@@ -879,7 +890,8 @@ environment and its pid.
 - **Alive.** A lease is alive while its heartbeat is fresh: a job's runner writes it each poll (8.1), an implementer's
   is its dispatch ledger entry's own heartbeat, a gate's and a landing's are their locks. A lease with a stale heartbeat
   or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host restart therefore
-  frees every lease and leaves every job dead with no outcome, which section 8.2 recovers.
+  frees every lease and leaves every job dead with no outcome: section 8.2 resumes each that carries its agent's
+  command, the review lane's reviewer and finishers among them.
 
 The gate lock and the land lock stay: they order gates and landings inside a lease.
 
@@ -1122,7 +1134,10 @@ The driver therefore serves every account, acts on its own, and is started by th
   answer each effect gives on each tick, where a crash is injected, and what must hold at the end (a terminal state
   within K ticks; events that must and must not appear). The first incidents are the recorded ones: the train released
   and then killed before its state was written (it must finish green with no second gate); a conflict finisher dead
-  after its merge commit (it must be resumed, then closed with the lane's head); two takers of one worktree (the second
+  after its merge commit (a job of the review lane: it must be resumed at that commit within one tick,
+  `scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py`; and a tip past the report's head that no job has is
+  closed with the lane's head, never parked, `scripts/selftests/orchestrator/jobs/test_decide.py`);
+  two takers of one worktree (the second
   must be refused); a finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review);
   a bounce while the driver observes (it must be journaled and printed); a gate that ended while the driver did not act
   (`gate-ended-while-the-driver-did-not-act-20261212T074209Z.json`: the gate ended at 08:24:39Z and the first acting
