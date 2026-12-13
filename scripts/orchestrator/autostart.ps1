@@ -9,8 +9,10 @@ Replaces an older launcher under %LOCALAPPDATA% (an interactive `claude` session
 session-only cron job). The supervisor needs no cron: it owns its own timing (budget.py holds until the session reset or until
 the next pacing day, the weekly reset time plus 5 minutes) and every unit is a fresh session chained by a handoff file, so a reboot loses at most the unit that was running.
 
-Order: wait for the desktop, honour the STOP file, fast-forward the checkout when it is clean, run orchestrate.ps1 in THIS window
-(so the owner can watch it), and print what its exit code means. -DryRun prints each step and starts nothing.
+Order: wait for the desktop, ensure the landing driver (`landing_driver.py ensure`, whatever stop stands: the driver serves
+every account lane and observes a lane a stop addresses; DESIGN-landing-pipeline.md section 9.3), honour the STOP file,
+fast-forward the checkout when it is clean, run orchestrate.ps1 in THIS window (so the owner can watch it), and print what
+its exit code means. -DryRun prints each step and starts nothing.
 #>
 [CmdletBinding()]
 param(
@@ -34,6 +36,15 @@ if ($DelaySeconds -gt 0 -and -not $DryRun) {
     Start-Sleep -Seconds $DelaySeconds
 }
 New-Item -ItemType Directory -Force -Path $CoordDir | Out-Null
+
+# THE LANDING DRIVER, by its one starter (`ensure`: a running driver is left as it is). Before the STOP check: a loop's
+# STOP addresses only its own lane, and the driver observes that lane rather than leave every lane undriven.
+$Driver = Join-Path (Join-Path $RepoDir 'scripts') 'orchestrator/landing_driver.py'
+if ($DryRun) { Say "DRY RUN: python $Driver --coord $CoordDir ensure --repo $RepoDir" }
+else {
+    $out = & python $Driver --coord $CoordDir ensure --repo $RepoDir 2>&1
+    Say "$(($out | Select-Object -Last 1))"
+}
 
 if (Test-Path $Stop) {
     Say "STOP is present ($Stop): not starting. Delete it to let the loop run."
