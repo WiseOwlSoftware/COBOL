@@ -1,4 +1,4 @@
-## The worktree lease, the pin settlers and the drift stage (PB7079, PB7083, PB7078)
+## Entry 4725 — 2026-12-12 18:06 PST — The worktree lease, the pin settlers and the drift stage (PB7079, PB7083, PB7078)
 
 Wave 20262477 group C, three landing-pipeline notes from DESIGN-landing-pipeline.md, each partial with an addendum.
 
@@ -40,3 +40,4 @@ blocks without `ensure_utf8()` and one kb/Work id over the orchestrator's ratche
 files), enqueue, review_lane, prune_worktrees, settle, train, audit_code_citations, buildgraph, preflight, ready.
 `RegistryShapeDriftTests` 3/3, `NameTableOwnershipDriftTests` 9/9. `audit_code_citations.py --check`: 0 findings over the
 per-source baseline.
+
