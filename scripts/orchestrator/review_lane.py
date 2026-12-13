@@ -32,7 +32,8 @@ and no second survey is taken. In order:
      re-armed, `land_lane.py rearm`); a finisher that moved the head is published or held (`publish`: origin must hold its end
      head); a branch waiting on the lane with no agent and no hold for IDLE_ALERT_MIN is a STALL (`stalled`:
      said and mailed once per head); a review that ended with no verdict at its head just counts toward ATTEMPT_LIMIT.
-  2. Stops and the budget: under the loop's STOP, its fleet stop or the owner's global stop (land_lane.loop_stop), or when
+  2. Stops and the budget: under a stop addressed to the tick's lane (land_lane.loop_stop: the owner's global stop, or the
+     loop's STOP or its fleet stop for the loop's lane), or when
      budget.py's decision is not `go`, no agent starts (a running one is stopped by its own runner on a stop file, or
      finishes). The landing lane spends no tokens and ticks through a budget hold; this lane spends the loop's.
   3. LAUNCH, at most MAX_AGENTS runs alive at once (reviewers and finishers share the cap), the CONFLICT finishers first
@@ -772,7 +773,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             row = named.get(h["branch"])
             if row is None or not same_commit(row["tip"], h["head"]):
                 pathlib.Path(h["_path"]).unlink(missing_ok=True)
-        why = land_lane.loop_stop(cdir)
+        why = land_lane.loop_stop(cdir, owner.mine(cdir))
         if why:
             say(f"review lane: {why}: no agent starts")
             return 0
@@ -881,7 +882,7 @@ def run_agent(path: pathlib.Path) -> int:
         while proc.poll() is None:
             if time.monotonic() - began > float(rec.get("ceiling_min", CEILING_MIN[rec["kind"]])) * 60:
                 outcome = "STALLED"
-            elif land_lane.loop_stop(cdir):
+            elif land_lane.loop_stop(cdir, owner.mine(cdir)):
                 outcome = "STOPPED"
             if outcome:
                 kill_tree(proc.pid)
