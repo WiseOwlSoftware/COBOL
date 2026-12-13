@@ -4,7 +4,7 @@ STOPPED row): a released train that a landing check refuses is STOPPED like any 
 Each of the three recorded refusals is replayed from its landing attempt's record and log (`REFUSALS`): the runner
 records the stop and leaves the train's report and its members' reports as they are; the review lane's next tick starts
 ONE refusal finisher on the TRAIN's branch, briefed by the refusing check's own lines, and collects the attempt; the tick
-after starts none. Under a stop and above the quota line no finisher
+after starts none, and the driver in OBSERVE runs no review step. Under a stop and above the quota line no finisher
 starts. The stop's recovery exhausted (two finishers that ended with the head unchanged) holds the branch and PARKS the
 train, and the planner offers its members to the next train. A finisher that moves the head is published and its new tip
 reviewed.
@@ -183,6 +183,12 @@ def _replay(attempt: str) -> list[tuple[str, bool, str]]:
     again = w.tick()
     out.append((f"{attempt}: the tick after it starts none, and the train and its members' reports still stand",
                 again == [] and w.untouched(), f"{again} {w.said}"))
+    mode = landing_driver.mode(w.c, None, lambda: "go")
+    steps = landing_driver.cycle_steps(w.c, Path("repo"), [], True, mode[1])
+    out.append((f"{attempt}: in OBSERVE the driver's cycle is the observing landing tick alone: no review step starts a "
+                "finisher",
+                (mode[0], [n for n, _ in steps], "--observe" in steps[0][1]) == (landing_driver.OBSERVE, ["land"], True),
+                f"{mode} {steps}"))
     return out
 
 

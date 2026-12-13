@@ -774,8 +774,8 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
 def path_offenders(lines: Iterable[str], paths: dict[str, Iterable[str]]) -> dict[str, tuple[str, str]]:
     """{member: (the path, the first line naming it)} — each member a line of a CHECK's finding names a path of
     (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash
-    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`), the
-    search's first step (`locate`'s `offenders`) and a refusal at enqueue (`refuse`)."""
+    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and
+    the train lane's search, whose first step (`train_lane.path_offenders`) hands `locate` its `offenders`."""
     out: dict[str, tuple[str, str]] = {}
     for line in lines:
         tokens = path_tokens(line)
