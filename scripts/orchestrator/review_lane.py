@@ -131,7 +131,7 @@ import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts)
 import review_findings  # noqa: E402  (the one reader of the findings files)
-from detached import kill_tree, spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
+from detached import kill_tree, open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
 from gate_slot import ExclusiveLock  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -873,7 +873,7 @@ def run_agent(path: pathlib.Path) -> int:
     cdir = path.resolve().parents[2]   # <coord>/review-lane/runs/<id>.json
     outcome = None
     env = {**os.environ, "COBOL_COORD_DIR": str(cdir), coord.LOOP_UNIT_ENV: LANE_UNIT}
-    with open(rec["prompt"], "rb") as prompt, open(rec["log"], "ab") as log:
+    with open(rec["prompt"], "rb") as prompt, open_shared_log(rec["log"]) as log:
         # its own session on POSIX: kill_tree's tree there is the process group, which the agent must lead
         proc = subprocess.Popen(rec["argv"], cwd=rec.get("cwd") or None, stdin=prompt, stdout=log, stderr=subprocess.STDOUT,
                                 env=env, start_new_session=os.name != "nt")

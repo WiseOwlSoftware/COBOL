@@ -156,7 +156,7 @@ from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
                      EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, refusing_output)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
-from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
+from detached import open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -1614,7 +1614,7 @@ def run_attempt(path: pathlib.Path) -> int:
     if not isinstance(rec, dict):
         print(f"land lane: {path} is not an attempt record")
         return 2
-    with open(rec["log"], "ab") as log:
+    with open_shared_log(rec["log"]) as log:
         rc = subprocess.run(rec["argv"], cwd=rec.get("cwd") or None, stdin=subprocess.DEVNULL, stdout=log,
                             stderr=subprocess.STDOUT).returncode
     current = update({**rec, "_path": str(path)},
