@@ -170,6 +170,29 @@ def case_08_post_build_self_test_terminated_from_outside_is_named(expect):
         == [None, None, None, None, None, 1, 15, 15, None])
 
 
+def case_09_suite_lane_runs_audits_generator_and_added_cases(expect):
+    root, sink, gate, said = fixtures.world()
+    o, h = gate("suite-lane", plant={"suite-lane"})
+    rec = json.loads(run_dirs(root / "suite-lane" / "runs")[-1].joinpath(VERDICT_FILE).read_text(encoding="utf-8"))
+    expect("a change in the SUITE LANE runs the audits, the generated suite and the added cases on it, and ends GREEN with no "
+        "fetch, slot, gate build or test host, its record saying `lane: suite`",
+        o.verdict == "GREEN" and o.exit_code == 0 and "SUITE LANE:" in o.line and h.audited and h.events == ["suite"]
+        and not h.built and h.slots_taken == 0 and not o.runs and o.lane == "suite" and rec["lane"] == "suite"
+        and h.suite_seen is not None and h.suite_seen.name == "suite", f"{o.line} {h.events} {h.suite_seen}")
+
+
+def case_10_suite_lane_red_on_an_added_case_or_an_audit(expect):
+    root, sink, gate, said = fixtures.world()
+    o, h = gate("suite-red", plant={"suite-lane", "suite-red"})
+    expect("an added case that fails makes the suite lane RED, its harness verdict on the line",
+        o.verdict == "RED" and o.exit_code == 1 and "SUITE LANE RED" in o.line and "CONFORMANCE RUN: RED" in o.line
+        and o.lane == "suite", o.line)
+    o, h = gate("suite-audit", plant={"suite-lane", "audit"})
+    expect("a red audit makes the suite lane RED before any case runs",
+        o.verdict == "RED" and o.exit_code == 1 and h.events == [] and o.lane == "suite" and "RENDERED VIEWS RED" in o.line,
+        f"{o.line} {h.events}")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
