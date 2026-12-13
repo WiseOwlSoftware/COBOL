@@ -1,4 +1,4 @@
-## The train lane's state machine: one journal per train, ensures, typed errors, a guard and a replay harness
+## Entry 4729 — 2026-12-12 22:02 PST — The train lane's state machine: one journal per train, ensures, typed errors, a guard and a replay harness
 
 **PB7066.** Train 20261212T074209Z wedged the mythos train lane for 9 h 16 min: its bisection's subset was released,
 the step died before `write_cycle`, the next tick read GREEN again, the release refused, the lane re-gated a released
@@ -47,3 +47,4 @@ offered again as soon as that member's train finished, before it landed, so it r
 the planner now holds it while a live train carries the member, at the tip the wait was journaled at. And
 `flow_numbers.train_figures` and `merge_times` read the train journals; the retired `history.jsonl` serves only older
 trains, so the trains-with-no-outcome figure counts every new train.
+
