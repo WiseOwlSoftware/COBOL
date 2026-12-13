@@ -223,7 +223,9 @@ holds. The unit of observation is the child's tree.
   process of it runs: on Windows the wait holds a `SYNCHRONIZE` handle to every process the job lists, opened before a
   kill, and the tree has ended when the list holds no process it has not seen signaled, because Windows drops a process
   from the list before it closes that process's handles (`scripts/process_job.py` measured it, 18 kills of 50); on Linux
-  when the group holds no live process. The observer waits for the root and then for the tree within the budget. A tree
+  when the group holds no live process, which `kill(-group, 0)` answering `ESRCH` says with no read of `/proc` (the common
+  end), and a group seen empty is never read or signaled again, because its id may then lead another process's group.
+  The observer waits for the root and then for the tree within the budget. A tree
   still alive at the budget is killed and the attempt is `TimedOut`, its detail "its tree had used X s of processor time;
   N live process(es): process <id> (<name>), …"; a process of the tree still alive `KillWaitMs` after the kill makes it
   `SurvivedKill`, which names every survivor (`SurvivingTree`) for the retry to wait for by id. The retry's directory

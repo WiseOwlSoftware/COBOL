@@ -38,11 +38,11 @@ line 48; the test shows a kill by parent leaving the orphan alive first);
 processor time swapped for the root's, the file and processor-time witnesses fail on Windows (`FileNotFoundException`; the
 tree read 0.03 s of 0.5 s); the launcher sweep, replayed over the base revision's sources, finds 5 offenders.
 
-**Ran.** Windows (Debug): Unit, the eight classes that use the changed instruments, 112 of 112; RepoDrift, thirteen
-classes (the sweeps, both generator tests, the msbuild tool runs, `ArchReviewFleetDriftTests` with node), 56 of 56. Linux
-(WSL Ubuntu, a clone at the branch head): Debug, Unit six classes 88 of 88, RepoDrift the same thirteen 56 of 56,
-Conformance `MessagingProcessTests` and `ChildSlotCrossLanguageTests` 27 of 27; Release, Unit four classes 67 of 67 and
-RepoDrift four 11 of 11.
+**Ran**, at the branch's last code change (`56b4cb3f33`). Windows (Debug): Unit, the eight classes that use the changed
+instruments, 112 of 112; RepoDrift, fourteen classes (the sweeps, both generator tests, the msbuild tool runs,
+`ArchReviewFleetDriftTests` with node, `GateLegDriftTests` over the targets file), 61 of 61. Linux (WSL Ubuntu, a clone at
+that commit), Debug and Release each: Unit six classes 88 of 88, RepoDrift the same fourteen 61 of 61; Debug, Conformance
+`MessagingProcessTests` and `ChildSlotCrossLanguageTests` 27 of 27. Windows Release was not run.
 
 **Left, and why.**
 - The acceptance reading: `lane_measure.py` over the gates after this lands, file-in-use gates 3 (2.2 h) to 0 and every
