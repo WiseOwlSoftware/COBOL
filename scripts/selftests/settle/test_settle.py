@@ -55,7 +55,10 @@ def _merged_world(name: str):
     return repo
 
 
-PLANTED = (st.Settler("planted", ("settler.py",), ("baseline/",), "drops a token the source no longer holds; refuses one it does not list"),)
+PLANTED_DICT = (st.Settler("planted", ("settler.py",), ("baseline/",), "a baseline of entries by citation",
+                           lambda e: (e["citation"], e["kind"])),)
+PLANTED = (st.Settler("planted", ("settler.py",), ("baseline/",), "drops a token the source no longer holds; refuses one it does not list",
+                      lambda e: e),)
 
 
 def case_a_clean_merge_settled_once(expect):
@@ -79,7 +82,7 @@ def case_a_clean_merge_settled_once(expect):
 def case_b_outside_and_failed_put_back(expect):
     repo = _merged_world("outside")
     head = repo.git("rev-parse", "HEAD")
-    stray = (st.Settler("stray", ("settler.py", "--stray"), ("baseline/",), "planted"),)
+    stray = (st.Settler("stray", ("settler.py", "--stray"), ("baseline/",), "planted", lambda e: e),)
     out = st.run(repo.path, settlers=stray, say=lambda s: None)
     expect("a settler that writes outside its files has every write put back and commits nothing",
            out.commit is None and "stray" in out.failed and "outside" in out.failed["stray"]
@@ -116,13 +119,70 @@ def case_c_never_beside_a_conflict(expect):
 def case_d_the_table(expect):
     expect("the real table holds no settler that writes a source file or may grow", st.table_findings() == [],
            str(st.table_findings()))
-    bad = (st.Settler("src", ("x.py",), ("scripts/x.py",), "p"), st.Settler("grow", ("x.py", "--grow"), ("d/",), "p"),
-           st.Settler("none", ("x.py",), (), " "))
+    bad = (st.Settler("src", ("x.py",), ("scripts/x.py",), "p", lambda e: e),
+           st.Settler("grow", ("x.py", "--grow"), ("d/",), "p", lambda e: e),
+           st.Settler("none", ("x.py",), (), " ", lambda e: e), st.Settler("anon", ("x.py",), ("d/",), "p", None))
     found = st.table_findings(bad)
-    expect("a settler that writes source, runs with --grow, names no file or carries no proof is refused",
-           len(found) == 4 and any("source" in f for f in found) and any("--grow" in f for f in found), str(found))
+    expect("a settler that writes source, runs with --grow, names no file, carries no proof or names no entry identity "
+           "is refused", len(found) == 5 and any("source" in f for f in found) and any("--grow" in f for f in found)
+           and any("identity" in f for f in found), str(found))
     expect("RuntimeAbi.pin has no settler: its counters are decisions",
            not any("RuntimeAbi" in w for s in st.SETTLERS for w in s.writes))
+
+
+
+def case_e_review_excuses_only_a_settled_shrink(expect):
+    """settled_commit (prune_worktrees.mechanical's excuse): the settlers' subject AND every change a shrink of a
+    settler's file. A grown baseline under the settlers' subject, a shrink under another subject, a new file with
+    entries, a path no settler owns and content that is not a list of entries are all read by a reviewer."""
+    isolate()
+    repo = ScratchRepo.init(scratch_dir("settle-excuse-") / "repo")
+    entry = lambda line, cit: {"line": line, "citation": cit, "kind": "k", "reason": "r"}   # noqa: E731
+    two = json.dumps([entry(1, "A"), entry(2, "B")]) + "\n"
+    repo.commit("base", {"baseline/a.txt.json": two, "src/a.txt": "x\n"})
+
+    def judged(subject: str, files: dict) -> bool:
+        before = repo.git("rev-parse", "HEAD")
+        repo.commit(subject, files)
+        after = repo.git("rev-parse", "HEAD")
+        ok = st.settled_commit(repo.path, after, before, subject, sorted(files), settlers=PLANTED_DICT)
+        repo.git("reset", "-q", "--hard", before)
+        return ok
+
+    one_moved = json.dumps([entry(7, "B")]) + "\n"
+    grown = json.dumps([entry(1, "A"), entry(2, "B"), entry(3, "C")]) + "\n"
+    expect("the settlers' subject over a shrink (an entry dropped, a line moved) is excused",
+           judged("settle: planted", {"baseline/a.txt.json": one_moved}))
+    expect("the settlers' subject over a GROWN baseline is not excused",
+           not judged("settle: planted", {"baseline/a.txt.json": grown}))
+    expect("a shrink under any other subject is not excused",
+           not judged("baseline: drop B", {"baseline/a.txt.json": one_moved}))
+    expect("a new baseline file holding an entry is growth",
+           not judged("settle: planted", {"baseline/b.txt.json": json.dumps([entry(1, "A")]) + "\n"}))
+    expect("a new baseline file holding no entry is no growth",
+           judged("settle: planted", {"baseline/b.txt.json": "[]\n"}))
+    expect("a change beside a path no settler owns is not excused",
+           not judged("settle: planted", {"baseline/a.txt.json": one_moved, "src/a.txt": "y\n"}))
+    expect("content that is not a list of entries is not excused",
+           not judged("settle: planted", {"baseline/a.txt.json": json.dumps({"count": 1}) + "\n"}))
+    expect("an entry the baseline listed twice, listed twice again, is no growth; a third is",
+           judged("settle: planted", {"baseline/a.txt.json": json.dumps([entry(5, "A"), entry(6, "B")]) + "\n"})
+           and not judged("settle: planted", {"baseline/a.txt.json": json.dumps([entry(1, "A"), entry(4, "A"), entry(2, "B")]) + "\n"}))
+
+
+def case_f_the_citation_identity_is_the_audit_key(expect):
+    """The citation baseline's settler identifies an entry as audit_code_citations does (Resolved.key less the file
+    its baseline file's path names), so the shrink the review excuses is the shrink the audit measures."""
+    import importlib  # noqa: PLC0415
+    import pathlib  # noqa: PLC0415
+    sys.path.insert(0, str(pathlib.Path(st.__file__).resolve().parent / "spec"))
+    acc = importlib.import_module("audit_code_citations")
+    s = next(x for x in st.SETTLERS if any(w.startswith("scripts/spec/data/cite-resolve-baseline") for w in x.writes))
+    resolved = acc.Resolved(file="src/a.cs", line=7, citation="<citation>", kind="<kind>", message="m",
+                            suggestion=None, edition=2023)
+    entry = {"line": resolved.line, "citation": resolved.citation, "kind": resolved.kind, "reason": "r"}
+    expect("the settler's entry identity is audit_code_citations.Resolved.key without the file",
+           (resolved.file, *s.entry(entry)) == resolved.key(), f"{s.entry(entry)} vs {resolved.key()}")
 
 
 if __name__ == "__main__":

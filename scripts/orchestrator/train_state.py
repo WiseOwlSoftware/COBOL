@@ -5,27 +5,31 @@ A train's state is one append-only journal, `<coord>/train-lane/<account>/trains
 account's landing driver, inside the landing lane's tick lock (train_lane.py). Each line is one event with a sequence
 number; a torn last line (a writer killed mid-write) is ignored. The state is the fold of the journal (`fold`): there is
 no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
-of the planner) go to `<coord>/train-lane/<account>/lane.jsonl`.
+of the planner) go to `<coord>/train-lane/<account>/lane.jsonl`. THE JOURNAL OF UNOBSERVED CASES (`unobserved_events`,
+DESIGN-landing-pipeline.md section 3.1) is every account's `unobserved` events, read here, so `work.py check` reads it
+with no lane code.
 
 THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the step that leaves each:
   PLANNED   `planned` (the members and the tips `select` merged, the base), or `bisect` (a subset of a red train)
   NOT_BUILT `build-failed`: the build refused (a typed TrainError); the train ends, held unless the base merely moved
   BUILT     `built`
   GATING    `gate-launched`
-  GREEN     `gate-read` GREEN
-  RED       `gate-read` RED or HUNG; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
+  GREEN     `gate-read` GREEN; `unobserved` keeps it there, the evidence of each case a carried run could not judge
+            (DESIGN-landing-pipeline.md section 3.1), until a defect names each and the release is made
+  RED       `gate-read` RED; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
             `control` (the base's whole-population gate read) return the search to it
   PROBING   `probe-launched`: a probe of the failed checks runs (section 4)
-  UNJUDGED  `gate-read` NONE (no verdict about the train), or HUNG of the base's control (a sample, gated again)
+  UNJUDGED  `gate-read` NONE or HUNG (no verdict about the subject: a hang of the train, a half or the base's control
+            is a sample, never a test red and never MAIN RED)
   RELEASED  `released`
   LOCATED   `located`: the search ended (members named, MAIN RED, a flake, or nobody)
   HELD      `held`: gated again from try 1 once the hold ends; no deadline runs while it lasts
   PARKED    `parked`: terminal; FAULT_MAX faults in one phase
   FINISHED  `finished`: terminal
-A `fault` changes no phase: it counts. `marked`, `notified` and `flake` record an effect done, so a repeated step skips
-it. THE LEASES (DESIGN-landing-pipeline.md section 9.1): `leased` (a worktree's lease the train holds, its id),
-`unleased` (given back, or gone with its worktree) and `lease-refused` (another holder's live lease refused the take; the
-train waits on it, and the same refusal is journaled once) enter no phase either.
+A `fault` changes no phase: it counts. `marked`, `notified`, `flake` and `unobserved` record an effect done, so a
+repeated step skips it. THE LEASES (DESIGN-landing-pipeline.md section 9.1): `leased` (a worktree's lease the train
+holds, its id), `unleased` (given back, or gone with its worktree) and `lease-refused` (another holder's live lease
+refused the take; the train waits on it, and the same refusal is journaled once) enter no phase either.
 """
 from __future__ import annotations
 
@@ -35,6 +39,8 @@ import pathlib
 import time
 from typing import Any, Iterable
 
+#: The coordination directory's train lane: one directory per account lane, each holding its JOURNALS and LANE_JOURNAL.
+LANES = "train-lane"
 JOURNALS = "trains"
 LANE_JOURNAL = "lane.jsonl"
 
@@ -49,9 +55,9 @@ ENTERS = {"planned": PLANNED, "bisect": PLANNED, "build-failed": NOT_BUILT, "bui
           "released": RELEASED, "located": LOCATED, "held": HELD, "parked": PARKED, "finished": FINISHED,
           "probe-launched": PROBING, "probe": RED, "control": RED}
 #: The gate-read classes and the phase each enters.
-READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": RED, "NONE": UNJUDGED}
+READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": UNJUDGED, "NONE": UNJUDGED}
 #: Events that record an effect done inside a phase, entering none.
-WITHIN = ("shelved", "marked", "notified", "fault", "flake", "leased", "unleased", "lease-refused")
+WITHIN = ("shelved", "marked", "notified", "fault", "flake", "unobserved", "leased", "unleased", "lease-refused")
 EVENTS = (*ENTERS, "gate-read", *WITHIN)
 
 
@@ -154,7 +160,9 @@ class State:
     bisect_gates: int = 0
     located: dict[str, Any] | None = None
     train_built: dict[str, Any] | None = None   # the train's own `built` (a subset's never overwrites it)
-    red_read: dict[str, Any] | None = None      # the train's own RED or HUNG `gate-read`: the search's failed checks
+    red_read: dict[str, Any] | None = None      # the train's own RED `gate-read`: the search's failed checks
+    lost_reads: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # the subject's UNJUDGED `gate-read`s
+    unobserved: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)   # case -> its `unobserved`, this read
     probe: dict[str, Any] | None = None         # the probe in flight (`probe-launched`)
     probes: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # each probe's answers, in order
     control: dict[str, Any] | None = None       # the base's whole-population gate, read (`control`)
@@ -202,6 +210,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.bisect_gates = int(ev.get("gate_no") or st.bisect_gates + 1)
             st.subject, st.subject_members = ev["subset"], list(ev["ask"])
             st.built = st.gate = st.read = None
+            st.lost_reads = []
         elif kind == "built":
             st.built = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
             if ev.get("subject") == st.train:
@@ -213,8 +222,11 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.held_until = None
         elif kind == "gate-read":
             st.read = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
-            if ev.get("subject") == st.train and ev.get("class") in ("RED", "HUNG"):
+            st.unobserved = {}
+            if ev.get("subject") == st.train and ev.get("class") == "RED":
                 st.red_read = st.read
+            if READ_PHASE.get(str(ev.get("class"))) == UNJUDGED:
+                st.lost_reads.append(st.read)
         elif kind == "probe-launched":
             st.probe = {k: v for k, v in ev.items() if k not in ("seq", "at", "event")}
         elif kind == "probe":
@@ -225,6 +237,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.control = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
             st.bisect, st.subject, st.subject_members = None, st.train, [m[0] for m in st.members]
             st.built, st.read, st.gate = st.train_built, st.red_read, None
+            st.lost_reads = []
         elif kind == "flake":
             st.flake = list(ev.get("checks") or [])
         elif kind == "released":
@@ -238,6 +251,8 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.marked.add(ev["branch"])
         elif kind == "notified":
             st.notified.add(ev["key"])
+        elif kind == "unobserved":
+            st.unobserved[str(ev.get("case"))] = {k: v for k, v in ev.items() if k not in ("seq", "at", "event")}
         elif kind == "held":
             st.held_until = float(ev["until"])
         elif kind == "parked":
@@ -253,10 +268,6 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         elif kind == "lease-refused":
             st.refused = str(ev.get("text"))
         phase = READ_PHASE.get(str(ev.get("class"))) if kind == "gate-read" else ENTERS.get(kind)
-        if kind == "gate-read" and ev.get("class") == "HUNG" and st.bisect is not None and st.bisect.get("control"):
-            # the base's control is a whole-population gate of main, and a hang is a sample, not its verdict
-            # (DESIGN-landing-pipeline.md section 4, step 4): gated again as a gate with no verdict is, never MAIN RED
-            phase = UNJUDGED
         if kind == "fault":
             st.faults += 1
             st.last_fault = {k: ev.get(k) for k in ("phase", "type", "text")}
@@ -271,6 +282,31 @@ def journals(lane: pathlib.Path) -> list[pathlib.Path]:
     """Every train journal of the lane, oldest train first (a train id is its UTC build time)."""
     d = journal_dir(lane)
     return sorted(d.glob("*.jsonl")) if d.is_dir() else []
+
+
+def unobserved_events(cdir: pathlib.Path) -> list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]]:
+    """THE JOURNAL OF UNOBSERVED CASES (DESIGN-landing-pipeline.md section 3.1): every `unobserved` event of every
+    account lane's train journals under the coordination directory `cdir`, each as (its journal, the event, its train's
+    `planned` event: the base and the members' tips its gates ran on), oldest train first. The train journals are the
+    record; no second file copies it. A journal line that is not an event raises JournalError."""
+    root = cdir / LANES
+    lanes = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    out: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]] = []
+    for path in sorted((p for lane in lanes for p in journals(lane)), key=lambda p: p.name):
+        events = read(path)
+        planned = next((e for e in events if e["event"] == "planned"), {})
+        out += [(path, e, planned) for e in events if e["event"] == "unobserved"]
+    return out
+
+
+def unobserved_line(ev: dict[str, Any]) -> str:
+    """One `unobserved` event in words: the case, the runs that could not judge it and the one that passed it, each with
+    its host's reading, and the members (what the lane's notice, lane_health and `work.py check` print)."""
+    def run(e: dict[str, Any]) -> str:
+        return str(e.get("run") or e.get("detail") or "a run") + (f" ({e['host']})" if e.get("host") else "")
+    lost = ", ".join(run(e) for e in ev.get("lost") or []) or "an earlier run"
+    return (f"{ev.get('case')}: not judged in {lost}; observed and passed in {run(ev.get('observed') or {})}; members "
+            f"{', '.join(ev.get('members') or []) or 'none'}")
 
 
 def open_train(lane: pathlib.Path) -> State | None:

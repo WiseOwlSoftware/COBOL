@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of landing_driver.py: the driver's cycle runs the landing step and the review step back to back
-(the run record names the step BEFORE it runs), waits FAST_S while a path is in flight and IDLE_S when none is, ends under a
+(the run record names the step BEFORE it runs), waits FAST_S while a path is in flight and IDLE_S when none is, observes under a
 stop, is ONE per coordination directory (an OS lock a dead process releases, so `ensure` resumes a dead driver and never
 starts a second), measures a wait between steps as a defect, names every path in flight with the step that moves it next
 (`paths`, from the lanes' own records), takes each step transition of a path within one cycle or one FAST_S, and is the
@@ -101,13 +101,18 @@ def case_030_a_failed_step_is_said_and_the_next_step_still_runs(expect):
     expect("the failure is said with its step", any("step land failed (exit 3)" in s for s in said), said)
 
 
-def case_040_a_stop_ends_the_driver_and_starts_no_step(expect):
+def case_040_a_stop_turns_the_driver_to_observe_and_its_cycle_to_the_observing_tick(expect):
+    """DESIGN-landing-pipeline.md section 9.2: under a stop the driver neither ends nor acts: each cycle is the landing
+    tick with --observe alone (it reads, watches the queue and journals; the review step only starts agents)."""
     c = _cdir()
     (c / "STOP").write_text("x", encoding="utf-8", newline="\n")
-    r, said = Runner(c), []
-    rc = ld.drive(c, Path("repo"), [], _sup(c), said.append, runner=r, sleep=lambda s: None)
-    expect.equal("no step ran under the loop's STOP and the driver returned 0", (r.seen, rc), ([], 0))
-    expect("it ended with no run record left", not (ld.driver_dir(c) / ld.RUN).exists())
+    r, said, seen = Runner(c), [], []
+    rc = ld.drive(c, Path("repo"), [], _sup(c), said.append, once=True,
+                  runner=lambda argv, t: seen.append(argv) or r(argv, t), quota=lambda: "go")
+    expect.equal("one step ran under the loop's STOP: the landing tick, observing", (r.seen, rc), ([("land_lane.py", "land")], 0))
+    expect("its argv carries --observe and the stop", "--observe" in seen[0] and "STOP" in seen[0][seen[0].index("--observe") + 1])
+    expect("it says it observes", any("OBSERVE" in s for s in said), said)
+    expect("it ended its once-cycle with no run record left", not (ld.driver_dir(c) / ld.RUN).exists())
 
 
 def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(expect):
@@ -159,17 +164,17 @@ def case_070_the_supervisor_starts_the_driver_and_the_cycle_is_the_lanes_own_tic
     expect("the driver ends under every stop the lanes honour: it reads land_lane.loop_stop", land_lane.loop_stop(_cdir()) is None)
 
 
-def case_080_the_driver_ends_when_its_supervisor_exits_or_another_takes_the_loop(expect):
-    """A supervisor that exits without a stop file (its circuit breaker, an
-    owner question, -MaxUnits, Ctrl+C) leaves no driver running the lanes, and a restarted supervisor's driver replaces
-    the old one (new code, new -ReviewAgents)."""
+def case_080_the_driver_observes_when_its_supervisor_exits_and_ends_when_another_takes_the_loop(expect):
+    """A supervisor that exits without a stop file (its circuit breaker, an owner question, -MaxUnits, Ctrl+C) leaves no
+    driver ACTING on the lanes: its driver observes (section 9.2); and a restarted supervisor's driver replaces the old
+    one (new code, new -ReviewAgents)."""
     c = _cdir()
     sup = _sup(c)
     (c / coord.LOOP_LOCK).unlink()
     r, said = Runner(c), []
-    rc = ld.drive(c, Path("repo"), [], sup, said.append, runner=r, sleep=lambda s: None)
-    expect.equal("the supervisor's lock is gone: no step ran and the driver returned 0", (r.seen, rc), ([], 0))
-    expect("it says its supervisor ended", any("supervisor" in s and "ended" in s for s in said), said)
+    rc = ld.drive(c, Path("repo"), [], sup, said.append, once=True, runner=r, quota=lambda: "go")
+    expect.equal("the supervisor's lock is gone: only the observing landing tick ran", (r.seen, rc), ([("land_lane.py", "land")], 0))
+    expect("it says its supervisor ended and it observes", any("OBSERVE" in s and "ended" in s for s in said), said)
     _lock(c, os.getppid())   # a successor (Restart-Supervisor's child, or a new start) holds the loop now
     r, said = Runner(c), []
     rc = ld.drive(c, Path("repo"), [], sup, said.append, runner=r, sleep=lambda s: None)
@@ -179,27 +184,52 @@ def case_080_the_driver_ends_when_its_supervisor_exits_or_another_takes_the_loop
     stale = _cdir(supervised=False)
     (stale / coord.LOOP_LOCK).write_text(json.dumps({"pid": 2 ** 22 + 12345, "started_at": "t"}), encoding="utf-8",
                                          newline="\n")
-    expect("a lock whose supervisor PID is gone ends the driver too",
+    expect("a lock whose supervisor PID is gone turns the driver to OBSERVE too",
            "is gone" in (ld.supervisor_gone(stale, {"pid": 2 ** 22 + 12345, "started_at": "t"}) or ""))
 
 
-def case_085_ensure_starts_no_driver_without_a_live_supervisor(expect):
+def case_085_ensure_without_a_live_supervisor_starts_an_observing_driver_bound_to_none(expect):
+    """Section 9.2: `ensure` needs no live supervisor (the session-start hook calls it too); the driver it starts is bound
+    to no supervisor and observes, and the first supervisor to take the loop ends it (its own `ensure` starts the one
+    that acts)."""
     for name, c in (("no loop lock", _cdir(supervised=False)), ("a stale loop lock", _cdir(supervised=False))):
         if name == "a stale loop lock":
             (c / coord.LOOP_LOCK).write_text(json.dumps({"pid": 2 ** 22 + 12345}), encoding="utf-8", newline="\n")
         started, said = [], []
         ld.ensure(c, ["--repo", "r"], said.append, start=lambda argv, log: started.append(argv) or 1)
-        expect.equal(f"{name}: no driver started", started, [])
-        expect(f"{name}: it says why", any("no live supervisor" in s for s in said), said)
+        expect.equal(f"{name}: one driver started, bound to no supervisor",
+                     [("--supervisor-pid" in a, "drive" in a) for a in started], [(False, True)])
+        expect(f"{name}: it says the driver observes", any("observes" in s for s in said), said)
+    c = _cdir(supervised=False)
+    expect.equal("a driver bound to none runs on while no supervisor holds the loop", ld.end_reason(c, None), None)
+    _lock(c, os.getpid())
+    expect("the first supervisor to hold the loop ends it", "another supervisor" in (ld.end_reason(c, None) or ""))
+    expect.equal("and a driver bound to that supervisor runs on", ld.end_reason(c, _sup(c)), None)
+    stop = _cdir()
+    (stop / "STOP").write_text("x", encoding="utf-8", newline="\n")
+    started = []
+    ld.ensure(stop, ["--repo", "r"], lambda s: None, start=lambda argv, log: started.append(argv) or 1)
+    expect.equal("under a stop `ensure` starts the driver too: it observes", len(started), 1)
 
 
-def case_090_the_wait_between_cycles_ends_within_a_poll_of_the_supervisor_exit(expect):
+def case_087_the_quota_line_turns_the_driver_to_observe(expect):
+    c = _cdir()
+    expect.equal("under the line with a live supervisor and no stop: ACT", ld.mode(c, _sup(c), lambda: "go")[0], ld.ACT)
+    expect.equal("above the line: OBSERVE, naming the decision", ld.mode(c, _sup(c), lambda: "hold-day"),
+                 (ld.OBSERVE, "the quota is above the line (hold-day)"))
+
+    def unreadable():
+        raise OSError("no telemetry")
+    expect.equal("an unreadable quota observes: nothing that spends starts", ld.mode(c, _sup(c), unreadable)[0], ld.OBSERVE)
+
+
+def case_090_the_wait_between_cycles_ends_within_a_poll_of_another_supervisor_taking_the_loop(expect):
     c = _cdir()
     sup, slept = _sup(c), []
 
     def sleep(s: float) -> None:
         slept.append(s)
-        (c / coord.LOOP_LOCK).unlink(missing_ok=True)   # the supervisor exits during the idle wait
+        _lock(c, os.getppid())   # a successor takes the loop during the idle wait
 
     rc = ld.drive(c, Path("repo"), [], sup, lambda s: None, runner=Runner(c), sleep=sleep)
     expect.equal("one POLL_S slice of the IDLE_S wait, then the driver ends", (slept, rc), ([ld.POLL_S], 0))
@@ -381,10 +411,10 @@ def case_160_a_wake_ends_the_idle_wait_within_a_poll_and_starts_the_next_cycle(e
         if len(slept) == 1:
             ld.wake(c, "w9 A DONE bA", said.append)   # the wave's return lands during the first slice of the idle wait
         else:
-            (c / "STOP").write_text("x", encoding="utf-8", newline="\n")   # after the second cycle: end the drive
+            _lock(c, os.getppid())   # after the second cycle: a successor takes the loop, which ends the drive
 
     rc = ld.drive(c, Path("repo"), [], _sup(c), said.append, runner=runner, sleep=sleep)
-    expect.equal("one POLL_S slice of the idle wait, the woken cycle, then its own wait ended by the stop",
+    expect.equal("one POLL_S slice of the idle wait, the woken cycle, then its own wait ended by a successor",
                  (slept, [n for n, _ in runner.seen], rc),
                  ([ld.POLL_S, ld.POLL_S], ["land_lane.py", "review_lane.py"] * 2, 0))
     expect("the wake is said with the path it names", any("woken (w9 A DONE bA)" in s for s in said), said)
@@ -405,7 +435,7 @@ def case_170_a_wake_during_a_cycle_leaves_no_wait_after_it_and_wake_alone_starts
 
     def sleep(s: float) -> None:
         slept.append(s)
-        (c / "STOP").write_text("x", encoding="utf-8", newline="\n")
+        _lock(c, os.getppid())   # a successor takes the loop: the drive ends
 
     runner = WakingRunner(c)
     ld.drive(c, Path("repo"), [], _sup(c), said.append, runner=runner, sleep=sleep)
