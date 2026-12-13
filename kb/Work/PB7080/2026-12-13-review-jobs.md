@@ -17,6 +17,10 @@ in the same change, and the run records on the live directory are adopted once b
 - 8.3, one reader: `landing_driver.paths`, `review_lane.stalled`, `agent_work`, `status` and `jobs.RealClose.live`
   (its `holder`: any job of the subject with no result) read jobs; `RealClose.review_run` is deleted.
 - 8.1, adoption: `review_lane.adopt_runs` in each review tick and in the jobs step.
+- Merged whole: `pb7080-jobs-findings` (the review's findings R1-1 to R1-3, `2026-12-13-jobs-findings.md`), its
+  `green_at_tip` fix and its cases kept. Where its tree said the review lane's agents are runs (the 7.4 table and
+  `landing_states.STATES`, 8.1 to 8.3, 9.1, section 11) the text says jobs, and `RealClose.finisher` writes its PARKED
+  through `jobs.update`.
 
 **Decisions where the design was silent (each written into the section named).**
 - The field rule: a fact a rule or reader reads after the start is a job field (`round`, `findings`, and for an
