@@ -702,7 +702,7 @@ The driver therefore serves every account, acts on its own, and is started by th
   A train of the window that is older than the lane's journals is taken from `lane_measure.py`'s reading of the retired
   record and counted with the journals' trains, so a lane that ran never prints as one that did not:
 
-  `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
+  `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0.0 trains with no outcome per 100 built · 0 notes on two branches (3 h old) · driver ACT`
 
   Each figure has a threshold in `model_rules.json` `lane_health`, and a figure past it prints the line with ⛔ and the
   subjects behind it:
@@ -718,10 +718,21 @@ The driver therefore serves every account, acts on its own, and is started by th
   | faults, 24 h; a parked subject | any |
   | MAIN RED standing; a bounce open | any, with its age |
   | hand events, 24 h | over 2 |
-  | trains with no outcome per 100 built; notes carried by two live branches (both read from `flow_numbers.py`, which owns them: never computed a second time here) | past its threshold there |
+  | trains with no outcome per 100 built; notes carried by two live branches (both asked of `flow_numbers.py`, which owns them: never computed a second time here) | none: `flow_numbers.py` and `model_rules.json` define no threshold for them, so the line prints both and ⛔ never names them |
   | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.3) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, or a row of its own survey) is not terminal |
 
   The thresholds are the acceptance measures of the workstreams (section 12): a lane inside them prints one plain line.
+
+- **The two flow figures are asked of their owner at every print.** `lane_health.flow_figures` calls
+  `flow_numbers.train_figures` over the line's own window, 7 days (the call `flow_numbers.py` makes for its sixth number,
+  over the trains of every lane of both accounts), and `flow_numbers.kept_duplicates`, the last full reading of duplicate
+  work, with its age on the line (`(3 h old)`). The full reading is about half a minute of git: only
+  `python scripts/orchestrator/flow_numbers.py` takes it, and the line never runs it. The first call reads the journals and
+  the retired record, as `account_health` does, and the second reads one file: both take well under a second on the
+  coordination directory, so the line asks them directly. A figure its owner cannot measure (no train record, no train
+  built in the window, no reading kept, a reading that cannot be read) prints its words, `UNMEASURED` and the owner's
+  reason in brackets, never a bare `UNMEASURED` and never a number. The window is `WINDOW_DAYS`, which `account_health`'s
+  default and the `7d` of the line also read.
 
 ## 11. The replay harness (W7)
 

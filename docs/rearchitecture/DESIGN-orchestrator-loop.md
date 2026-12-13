@@ -2805,7 +2805,9 @@ loss in them, or is retired.
 An input that cannot be read prints `UNMEASURED` and the reason (git failing, the planner refusing or printing no plan, no
 telemetry file for the window, no landing carrying a gate figure, no compiler note landed); no figure falls back to a
 default; the per-100 figure of number 5 alone is UNMEASURED when no landed note gives its denominator. A planner change or a hold deletion is judged against numbers 5 and 6 as well as the first four. The planner takes about a minute, so a full run keeps its waiting figure in `<coord>/flow-numbers.json`, and
-`--brief`, the one line the session probe prints (`flow : ...`), reads that file and prints its age. Cases:
+`--brief`, the one line the session probe prints (`flow : ...`), reads that file and prints its age. The lanes' health line (`lane_health.py`, DESIGN-landing-pipeline.md section 10) prints
+numbers 5 and 6 by asking `kept_duplicates` (number 5 as the last full reading's, with its age) and `train_figures`, so it
+and `--brief` read each of the two one way. Cases:
 `scripts/selftests/orchestrator/flow_numbers/`.
 
 **The id ratchet.** Each kb/Work id in the orchestrator's code is a rule restated where it is applied. The number of
