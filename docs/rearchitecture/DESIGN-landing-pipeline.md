@@ -182,14 +182,25 @@ Bisection answers "which member" by gating halves through the whole population. 
 train's gate named, and it has three possible answers the halves cannot tell apart: a member, `main`, or nobody.
 
 **The probe** (`scripts/probe.py`; a targeted helper like `preflight.py`, not a gate shape: it writes no gate record and
-nothing carries from it). `probe.run(worktree, commit, checks)` checks the commit out in a probe worktree, builds with the
-gate's incremental build, runs exactly the named checks (test cases through the gate's own host and retry file; a named
-audit through `gate.py --audits-only`) inside a gate slot of the `landing` class, and answers per check PASS, FAIL,
-UNOBSERVED or NOT RUN. One probe worktree per account is reused, so each build is incremental over the last.
+nothing carries from it). `probe.run(worktree, base, merge, checks)` checks the base out in a probe worktree
+(`.claude/worktrees/lane-probe-<account>`), merges the tips in order, builds with the gate's incremental build, runs
+exactly the named checks (test cases through the gate's own host and retry file; a named audit through `gate.py
+--audits-only`) inside a gate slot of the `landing` class, and answers per check PASS, FAIL, UNOBSERVED or NOT RUN (a merge
+that conflicts or a build that fails: NOT RUN). One probe worktree per account is reused, so each build is incremental
+over the last. The lane starts it detached and reads its answer file (`probe.launch`, an ensure on that file, and
+`probe.answer`; a probe dead with no answer answers nothing). A check is spelled `<assembly>::<case>` or
+`audit::<NAME>`: the train's gate read gives them (`train_lane.gate_checks`: each failed case of the run's trx files, the
+preflight's included, and each red audit, at most MAX_CHECKS).
 
 **The search** (`train.locate`, pure; the lane runs its probes). F is the set of failed checks of the train's RED gate
 (FAILED cases, UNJUDGED TWICE cases and hosts, red audits no path explained); B the train's base; M its members in merge order.
 
+0. **The red's paths.** The gate read journals the FINDINGS, the lines its verdict itemizes under its first (a
+   generator's `REFUSED cases/<dir>/<file>.cob:4: ...`; `train_lane.gate_checks`). Each member one of them names a path
+   of, against B (`train.path_offenders`: the path itself, its absolute spelling such as a CI log's
+   `/home/runner/work/COBOL/COBOL/.githooks/pre-commit`, or its spelling relative to its top-level directory, as
+   generate.py prints a case of `conformance-suite/`), is named at once with that line, with no probe and no gate; the
+   members not named ride the remainder. A HUNG gate is a sample and skips this step.
 1. **Control.** Probe B with F. Each check that fails at B is `main`'s: it leaves F and enters the MAIN RED record
    (below). The result is cached by (B, check) for every train built on B.
 2. **Each member alone.** For each member, a train of one included, probe B merged with that member, with the F that is
@@ -198,22 +209,29 @@ UNOBSERVED or NOT RUN. One probe worktree per account is reused, so each build i
 3. **The merge.** If F is not explained (some check passed at B and with every member alone), probe the prefixes of M
    in merge order, by halves, to the shortest prefix that fails: its last member is named "red beside" the members before
    it, which are not blamed.
-4. **Red only in the population.** If no probe fails a check of F, the red needs the whole population beside it (an
-   order, a shared resource), and a probe cannot be its control. The control is then a whole-population gate of B itself,
-   once per base (its record is cached by B's tree, and the gate of the train that made B answers it when that record
-   covers B's tree). RED on a check of F there: MAIN RED. GREEN: the train's own gate against it is a full control. A
-   train of one names its member; a longer train is searched by halves with whole-population gates, the one case that
-   still pays them, and `lane_health` counts each.
+4. **Red only in the population.** If no probe fails a check of F (or F is empty: a red that named no check, or a HUNG
+   gate, which is a sample a probe cannot answer), the red needs the whole population beside it (an order, a shared
+   resource), and a probe cannot be its control. The control is then a whole-population gate of B itself (`<id>-c`, a
+   worktree detached at B with no member), once per base: its reading is cached in `<lane>/controls/<B>.json` for every
+   train built on B. RED there: MAIN RED. GREEN: the train's own gate against it is a full control. A train of one names
+   its member (a HUNG one is gated again alone first); a longer train is searched by halves with whole-population gates,
+   the one case that still pays them, and `lane_measure` counts each (`-b<k>` and `-c` are its attribution gates).
+   When probes named somebody or MAIN RED, a check of F they did not reproduce is not searched further: it is said in
+   the `located` event, and the remainder's one gate tests it again.
 5. **Unreproduced.** When the halves of step 4 are all GREEN, nothing reproduced the red and nobody is named. The lane
    journals `flake` with the check; the green halves are released as trains, and the check must be named by an open
-   kb/Work defect (`flaky_cases`, as in 3.1) before a later train that fails it the same way is searched again.
+   kb/Work defect (`flake_filed`: an open defect note that names the case or audit) before a later train that fails it the
+   same way is searched again: until then such a train is located as a recurring flake, naming nobody, and the planner
+   holds HOLD_MIN.
 
 An UNOBSERVED or NOT RUN probe answers nothing and is taken again once; a second one sends the search to step 4.
 A probe counts as a reproduction only on a check of F: a different red in a probe is journaled and decides nothing here
 (the subset red on another case that the bisection counted as a reproduction).
 
-**After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`, as now). The
-members not named are built as the remainder train and gated once; that gate is the only whole-population gate a red
+**After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`, as now); a
+named member that is not READY (a newer report covers a new tip) is not marked. The members not named are built as the
+remainder train and gated once (the parent's `finished` names it, and `ensure_remainder` writes its `planned`, at once or
+on the planner's next pass after a crash between the two); that gate is the only whole-population gate a red
 train adds when a probe reproduces the red. Expected cost of a red train of n members: its red gate, 1 + n probes of a
 few minutes, one remainder gate, against the measured 3.6 gates per partly released train.
 
@@ -221,8 +239,10 @@ few minutes, one remainder gate, against the measured 3.6 gates per partly relea
 `<coord>/train-lane/<account>/main-red.json` (the base, the checks, the probe's log), builds no train while it stands,
 tells the account's lane, and `lane_health` prints ⛔. The record clears when a probe of the checks at a newer
 `origin/main` passes (tried when `main` moves). The fix is the account's (`--fix-first`) where jobs (section 8) are not built; where they are, the lane
-dispatches a finisher job for `main` itself. A train already LOCATED keeps its place: its remainder waits in the phase
-HELD (section 7.2) and is built when the record clears.
+dispatches a finisher job for `main` itself. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay
+the oldest READY branches, so the first train planned when the record clears carries them on the new `main` (a remainder
+built on the red base would only fail again). The record's probe at a newer head that observes nothing PROBE_TRIES times
+moves its base to that head, as a FAIL does.
 
 ## 5. Pins, the preflight and READY
 
@@ -339,8 +359,9 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 | GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
 | RELEASED | `released` | `ensure_recorded` | `finished` green | 2 ticks; fault |
 | UNJUDGED | `gate-read` NOT RUN, HUNG or NONE | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
-| RED | `gate-read` RED (UNJUDGED TWICE included) | `ensure_shelved`, then `locate` | `probe` events; `located` (named, main, remainder, flake) | a probe that neither ends nor dies: fault |
-| LOCATED | `located` | `ensure_marked` for each named member, `ensure_main_red`, then `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
+| RED | `gate-read` RED (UNJUDGED TWICE included) or HUNG; `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, flake) | 2 ticks; fault |
+| PROBING | `probe-launched` (target, members, checks, the answer file) | `read_probe` | `probe` (an answer per asked check) | PROBE_MAX_S; then fault: a probe that neither ends nor dies |
+| LOCATED | `located` | `ensure_marked`: each named member marked, MAIN RED written (`main-red.json`, notified `main-red`), a `flake` journaled, then `finish` and `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
 | HELD | `held` (the hold, MAIN RED, or the driver in OBSERVE) | the step the train was in, when the cause clears | the cause's end | none: no deadline runs while a train is HELD |
 | PARKED | `parked` (why) | none: terminal for the lane | | ⛔ in `lane_health` until a later train carries its members green |
 | FINISHED | `finished` | none: terminal | | |
