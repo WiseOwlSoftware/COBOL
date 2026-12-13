@@ -27,20 +27,23 @@ workstream (W1 to W11, section 12).
 
 ### 0.1 The order of what is left
 
-The workstreams are built in the order of the hours a branch spends between READY and `main` (the measurement is
-kb/Work PB7104, the decision PB7114), not of gate-hours: more of that time passes with no lane process running on the
-branch than with one. Two items are in no workstream and come first, because every workstream is code a lane runs and
-a lane nothing drives runs none of it.
+The workstreams are built in the order of the hours a branch spends between READY and `main` (decision kb/Work
+PB7114, which names the measurement and the note of each item), not of gate-hours: more of that time passes with no
+lane process running on the branch than with one, and the unlanded work waits in a state only a person leaves. Three
+items are in no workstream and come first, because every workstream is code a lane runs: a lane nothing drives runs
+none of it, and a state nothing owns ends it.
 
 | Order | Item | What it removes | Size | Where |
 |---|---|---|---|---|
-| 1 | A driver for every account, alive without a supervisor, that ACTs: `ensure` from the session-start hook and from the other account's driver each cycle; ACT while the account is under its quota line and no stop file stands; `main` adopted before each cycle; no shell loop ticks a lane | the hours in which nothing ticks an account's lanes; merged lane code that is not the code running | one landing | `landing_driver.py`, `scripts/hooks/session_start.py`, `orchestrate.ps1`; extends section 9.2 once W11 is BUILT |
-| 2 | A tick waits for the tick lock, bounded, in place of giving up at once | the ticks of one account that do nothing while the other account's step holds the lock | one small landing | `land_lane.py`, `review_lane.py` `tick` |
-| 3 | W9, W11 | a dead or finished finisher nobody closes; a bounce nobody sees | as section 12 | sections 8, 9.2 |
-| 4 | W8, with `conformance-suite/wiseowl/points-inputs.json` among its registries; W5; W10 | conflicts at the landing in derived registries; drift reds after the population | as section 12 | sections 5, 9.1 |
-| 5 | W3 | whole-population gates spent naming the member of a red a probe shows in minutes | as section 12 | section 4 |
-| 6 | W2, W4, W6 | a non-observation called a red | as section 12 | section 3 |
-| 7 | The conflict finisher's hour, measured by phase from the job records of W9 before it is designed | the largest block of agent time on a landing | a measurement, then one landing | section 8 |
+| 1 | A driver for every account, started at boot, that ACTs without a supervisor: `ensure` from a task that runs at startup, from the session-start hook and from the other account's driver each cycle; ACT while the account is under its quota line and no stop file stands; `main` adopted before each cycle; no shell loop ticks a lane | the hours in which nothing ticks an account's lanes (an unattended restart of the host, a session that ended); merged lane code that is not the code running | one landing | `landing_driver.py`, `install-autostart.ps1`, `scripts/hooks/session_start.py`, `orchestrate.ps1`; extends section 9.2 once W11 is BUILT |
+| 2 | A branch the train lane turns back (dropped at the build for a merge conflict, or named red) is in the state TURNED BACK, whose owner step is a finisher job the lane starts from its own brief; DECISION keeps one meaning, a subject a lane parked | unlanded branches that wait for a person to dispatch their finisher | one landing | `landing_states.py`, `prune_worktrees.py`, `review_lane.py`; extends sections 7.4 and 8 once W9 is BUILT |
+| 3 | A tick waits for the tick lock, bounded, in place of giving up at once | the ticks of one account that do nothing while the other account's step holds the lock | one small landing | `land_lane.py`, `review_lane.py` `tick` |
+| 4 | W9, W11 | a dead or finished finisher nobody closes; a bounce nobody sees | as section 12 | sections 8, 9.2 |
+| 5 | W8, with `conformance-suite/wiseowl/points-inputs.json` among its registries; W5; W10 | conflicts at the landing in derived registries; drift reds after the population | as section 12 | sections 5, 9.1 |
+| 6 | W3 | whole-population gates spent naming the member of a red a probe shows in minutes | as section 12 | section 4 |
+| 7 | W2, W4, W6 | a non-observation called a red | as section 12 | section 3 |
+| 8 | The health line's flow figures are asked of `flow_numbers.py`, and a driver that is not running stops the line while any subject is not terminal | two figures of section 10 that cannot report | one small landing | `lane_health.py` `flow_figures`, `lines` |
+| 9 | The conflict finisher's hour, measured by phase from the job records of W9 before it is designed | the largest block of agent time on a landing | a measurement, then one landing | section 8 |
 
 ## 1. The measured basis
 
