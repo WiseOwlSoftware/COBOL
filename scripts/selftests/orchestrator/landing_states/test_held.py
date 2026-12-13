@@ -205,7 +205,7 @@ def case_020_every_starter_asks_and_starts_nothing_on_a_held_branch(expect):
         coord.write_json(land_lane.survey_path(ca), {"at": T0.isoformat(timespec="seconds"), "rows": rows,
                                                      "landing_order": []})
         started[arm] = []
-        review_lane.tick(ca, REPO, budget=lambda: "go", alive=lambda r: False,
+        review_lane.tick(ca, REPO, budget=lambda: "go",
                          start=lambda argv, log, arm=arm: started[arm].append(argv) or 61000 + len(started[arm]),
                          tip={r["worktree"]: r["tip"] for r in rows}.get,
                          argv_for=lambda k: ["claude", "-p", "--agent", review_lane.ROLE[k]],

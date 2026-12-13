@@ -43,8 +43,12 @@ ONE GATE, ONE SHAPE (kb/Work PB3022; DESIGN-test-build-ci.md §3.17.3), in this 
   4. the gate slot, always after the lock, so no two gates can wait on each other in a cycle; then the solution build;
   4a. THE PREFLIGHT: the classes scripts/build_targets.json declares
      whose red means a derived or pinned file is stale (a snapshot, the runtime ABI pin, a measured file), one host per
-     declaring assembly, concurrently, beside the listings (`Legs.preflight`). A red one ENDS THE GATE RED at once,
-     `RED — PREFLIGHT RED: <assembly> <case> …`, and the whole population does not run; a green one leaves step 5 to run
+     declaring assembly, concurrently, beside the listings (`Legs.preflight`). Its failed cases are classed by THE TABLE
+     the population's are (DESIGN-landing-pipeline.md section 3.1). A test red ENDS THE GATE RED at once,
+     `RED — PREFLIGHT RED: <assembly> <case> …`, and the whole population does not run; a preflight that judged no red
+     but could not judge a case (its host exhausted, the harness unable to observe it, a host that hung or died) ENDS
+     THE GATE there too, as that loss (`_lost`: `NOT RUN [host-exhausted]`, `NOT RUN [unobserved]`, HUNG,
+     `NOT RUN [host-died]`), its cases recorded for the next gate of the tree; a green one leaves step 5 to run
      the population less its cases, which the population check reads from the preflight's own trx, so no case runs
      twice. It needs the build, so it runs inside the slot, after the build (the slot rations the build);
   5. the gated assemblies' WHOLE populations CONCURRENTLY, each one `dotnet test` host started on the built dll in a scrubbed
@@ -111,7 +115,7 @@ import time
 import traceback
 from collections import Counter
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -121,14 +125,13 @@ from gate_slot import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import AUDITS_VERDICT, audit_shape_main  # noqa: E402
-from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, PREFLIGHT_PREFIX, VERDICT, Outcome, host_case  # noqa: E402
+from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, PREFLIGHT_PREFIX, UNOBSERVED_MARK, VERDICT, Outcome, classed, host_case, unjudged_named, unobserved_named  # noqa: E402
 from gate_host import BESIDE, CAPTURE_CPU, SUITE_ASSEMBLY, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
 from gate_reuse import Carry, PassCarry, hang_names  # noqa: E402
 import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
-from test_population import UnreadableTrx, failed_texts  # noqa: E402
 from gate_generated import Generations  # noqa: E402
-from gate_legs import Legs  # noqa: E402
+from gate_legs import Legs, host_judgement, red_stems  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
 import worktree_lease  # noqa: E402  — THE worktree lease (DESIGN-landing-pipeline.md section 9.1)
@@ -139,9 +142,15 @@ import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice
 
 #: The cases a gate could not judge because the host ran out, one `<assembly>: <case>` per line.
 UNJUDGED_FILE = "unjudged.txt"
-#: ⛔ THE MARK OF A NON-OBSERVATION in a failed case's text (DESIGN-landing-pipeline.md section 3.1): the harness's own exception type
-#: (tests/_shared/ProcessObserver.cs), which it throws only after its own attempts, and which says the child never finished.
-UNOBSERVED_MARK = "HarnessNonObservationException"
+
+
+class Reds(NamedTuple):
+    """A gate's red hosts read by THE TABLE of DESIGN-landing-pipeline.md section 3.1 (`Gate._judged_reds`)."""
+    judged: host_resources.Judgement   #: the run's one judgement of its red hosts (`gate_legs.host_judgement`)
+    reds: list[str]                    #: the test reds and what was lost twice, each a reason of the verdict line
+    whole: set[str]                    #: the red hosts wholly the host's that could not run, by file stem
+    hung: set[str]                     #: the hosts of `out.runs` the watchdog killed
+    died: set[str]                     #: the hosts of `out.runs` that DIED with no FAILED case
 
 
 class Gate:
@@ -686,15 +695,20 @@ class Gate:
             # the tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes (`PassCarry.carry`)
             out.tree_end = self.host.measured_tree()
             out.keys_end = self.passes.end_keys(out)
+            # the reds beside its own (an exclusive stage's, a case lost twice), then what it could not judge, named apart
+            red = self._judged_reds(out, run)
+            apart = "".join(f"; {w}" for w in [*(r for r in red.reds if not r.startswith(f"{PREFLIGHT} RED: ")),
+                                               *self._losses(out, run, red.judged, red.whole)])
             return self._finish(out, run, "RED", f"{PREFLIGHT} RED: {'; '.join(pre_reds)} — fail-fast: a derived or "
                                 f"pinned file is stale; the whole population did NOT run (preflight "
                                 f"{out.timings.get('preflight_s', 0):.1f} s; kb/Work PB5872){'; ' + '; '.join(out.reasons) if out.reasons else ''}"
-                                f" · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
+                                f"{apart} · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
         if self.host.hosts_live.stopped_any():
             return self._audit_red(out, run, "an audit that ran beside the preflight was RED and STOPPED its hosts: NO "
                                    "POPULATION RAN")
-        if out.hung or any(s.startswith(PREFLIGHT_PREFIX) for s in out.died):
-            # a preflight host HUNG or DIED: the population would run behind the same code
+        if out.preflight.get("verdict") not in (None, "GREEN"):
+            # the preflight LOST ITS OBSERVATION (`Legs.preflight`'s verdict): a host of it HUNG or DIED, or its failed cases
+            # are all UNJUDGED (host) or UNOBSERVED; the population would run behind the same code
             for future in listed.values():
                 future.exception()
             return self._lost(out, run, f"in the {PREFLIGHT}")
@@ -833,29 +847,9 @@ class Gate:
                      f"{str(out.differential.get('harness'))[:12]} (program differential, kb/Work PB4333)" if differential else "")
                   + (f" · {out.slot}" if out.slot else "")
                   + (f" · toolchain {out.toolchain}" if out.toolchain else "") + f" ({first}; run {run.name})")
-        # ⛔ THE HOST'S RED IS NOT A TEST RED (scripts/host_resources.py): a red host whose every red case
-        # shows a host-resource signature (or whose log does, when it could not run) is the host running out, so its
-        # cases are UNJUDGED: a verdict of NOT RUN [host-exhausted] when nothing else is red, and named apart from the
-        # test reds when something is. Nothing is re-run here (a flake is never retried inside the run, CLAUDE.md).
-        judged, texts = self._host_judgement(out, run)
-        host_reds = {r.asm for r in out.runs if r.red and judged.host_is_the_hosts(r.asm)}
-        # ⛔ A HUNG HOST IS NO RED OF ITS OWN: the watchdog killed it, so its red and its unmeasured
-        # population are the hang's, named once by `_hangs`; every other red is still the change's.
-        hung = {r.asm for r in out.runs if r.hung}
-        # ⛔ A NON-OBSERVATION IS NO RED OF ITS OWN (DESIGN-landing-pipeline.md section 3.1): a host whose every failed case the harness could not
-        # observe learned nothing about the tree; a case unobserved again after a carried run's non-observation is RED.
-        unobserved_hosts, twice = self._unobserved(out, run, judged, texts, host_reds | hung)
-        # ⛔ A HOST THAT DIED IS NO RED OF ITS OWN (DESIGN-landing-pipeline.md section 3.1): vstest's run was aborted under
-        # it, so the cases it did not report were never judged; a death beside a failed case that is a test red stays RED.
-        died = {r.asm for r in out.runs if r.died and r.asm not in host_reds | hung
-                and all(UNOBSERVED_MARK in t for t in texts.get(r.asm, {}).values())}
-        again = self._twice(out, judged, twice)
-        reds = [f"{r.asm} RED" for r in out.runs if r.red and r.asm not in host_reds | hung | unobserved_hosts | died]
-        reds = [again] + reds if again else reds
-        # A preflight red ends the gate before the population (`_tested`); its cases are read by the population check as
-        # ran, so this keeps any path that reaches here past one from counting a failed case GREEN.
-        reds += [f"{PREFLIGHT} RED: {r}" for r in out.preflight.get("reasons") or []]
-        whole = judged.whole_host & host_reds
+        # The red hosts by THE TABLE (`_judged_reds`). Nothing is re-run here (a flake is never retried inside the run,
+        # CLAUDE.md).
+        judged, reds, whole, hung, died = self._judged_reds(out, run)
         lost = whole | hung | died   # hosts whose unmeasured population is their loss, named once by its own words
         problems = (reds + [r for r in out.reasons if not any(r.startswith(f"{a} POPULATION ") for a in lost)]
                     + [f"{a} POPULATION NOT EXACT" for a in pops if pops[a].defective and a not in lost])
@@ -887,22 +881,69 @@ class Gate:
             "open kb/Work defect names each in `flaky_cases` (DESIGN-landing-pipeline.md section 3.1)" if again_n else ""), 0)
 
     def _lost(self, out: Outcome, run: Path, where: str) -> Outcome:
-        """The gate's end at a stage a host of which HUNG or DIED before the whole population ran (`where`: the exclusive
-        stage, the preflight): RED — UNJUDGED TWICE when a carried run lost that host the same way (`_twice`), else HUNG
-        (exit 1) or NOT RUN [host-died] (exit 2). The tree and keys at the end are measured, so the next gate of the
-        same tree carries this one's loss (`PassCarry.carry`)."""
+        """THE GATE'S END AT A STAGE THAT LOST ITS OBSERVATION before the whole population ran (`where`: the exclusive
+        stage, the preflight): a host of it HUNG or DIED, or the preflight's failed cases are all unjudged by THE TABLE of
+        DESIGN-landing-pipeline.md section 3.1 (`gate_verdict.classed`: UNJUDGED (host) or UNOBSERVED). RED when a red
+        stands beside the loss (`_judged_reds`: a case or host lost twice, a red host of an earlier stage; an audit's or
+        the corpus's reason), else what was lost, in `_verdict`'s order: HUNG (exit 1), NOT RUN [host-exhausted],
+        [host-died] or [unobserved] (exit 2). Every loss is named (`_losses`). The tree and keys at the end are measured,
+        so the next gate of the same tree carries this one's loss (`PassCarry.carry`)."""
         self._join_beside(out)
         out.tree_end = self.host.measured_tree()
         out.keys_end = self.passes.end_keys(out)
-        judged, _ = self._host_judgement(out, run)
-        again = self._twice(out, judged, {})
-        words = "; ".join([*([self._hangs(out)] if out.hung else []), *([self._deaths(out)] if out.died else [])])
+        red = self._judged_reds(out, run)
+        words = "; ".join(self._losses(out, run, red.judged, red.whole))
         tail = f" — {where}: the whole population did NOT run · {out.slot} · toolchain {out.toolchain} (run {run.name})"
-        if again:
-            return self._finish(out, run, "RED", f"{again}; {words}{tail}", 1)
+        if problems := red.reds + out.reasons:
+            return self._finish(out, run, "RED", f"{'; '.join(problems)}; {words}{tail}", 1)
         if out.hung:
             return self._finish(out, run, HUNG, words + tail, 1)
-        return self._finish(out, run, NOT_RUN_CAUSES["host-died"].verdict, words + tail, 2)
+        if red.judged.exhausted:
+            return self._finish(out, run, NOT_RUN_CAUSES["host-exhausted"].verdict, words + tail, 2)
+        if out.died:
+            return self._finish(out, run, NOT_RUN_CAUSES["host-died"].verdict, words + tail, 2)
+        return self._finish(out, run, NOT_RUN_CAUSES["unobserved"].verdict, words + tail, 2)
+
+    def _judged_reds(self, out: Outcome, run: Path) -> Reds:
+        """THE GATE'S RED HOSTS BY THE TABLE (DESIGN-landing-pipeline.md section 3.1), for each end that reads them: the
+        verdict (`_verdict`), a stage that lost its observation (`_lost`) and the preflight's red. Over the run's one
+        judgement of every red host so far (`gate_legs.host_judgement` over `red_stems`), a red host of `out.runs` (the
+        population's, the exclusive stage's) is `<assembly> RED` unless a class of the table takes its red; so is what was
+        lost twice (`_twice`), and each preflight red reason is `PREFLIGHT RED: <reason>`. Records the UNOBSERVED cases of
+        `out.runs` (`_unobserved`)."""
+        stems = red_stems(out)
+        judged, texts = host_judgement(run, stems)
+        # ⛔ THE HOST'S RED IS NOT A TEST RED (scripts/host_resources.py): a red host whose every red case
+        # shows a host-resource signature (or whose log does, when it could not run) is the host running out, so its
+        # cases are UNJUDGED: a verdict of NOT RUN [host-exhausted] when nothing else is red, and named apart from the
+        # test reds when something is.
+        host_reds = {s for s in stems if judged.host_is_the_hosts(s)}
+        # ⛔ A HUNG HOST IS NO RED OF ITS OWN: the watchdog killed it, so its red and its unmeasured
+        # population are the hang's, named once by `_hangs`; every other red is still the change's.
+        hung = {r.asm for r in out.runs if r.hung}
+        # ⛔ A NON-OBSERVATION IS NO RED OF ITS OWN (DESIGN-landing-pipeline.md section 3.1): a host whose every failed case the harness could not
+        # observe learned nothing about the tree; a case unobserved again after a carried run's non-observation is RED.
+        unobserved_hosts = self._unobserved(out, run, judged, texts, host_reds | hung)
+        # ⛔ A HOST THAT DIED IS NO RED OF ITS OWN (DESIGN-landing-pipeline.md section 3.1): vstest's run was aborted under
+        # it, so the cases it did not report were never judged; a death beside a failed case that is a test red stays RED.
+        died = {r.asm for r in out.runs if r.died and r.asm not in host_reds | hung
+                and all(UNOBSERVED_MARK in t for t in texts.get(r.asm, {}).values())}
+        again = self._twice(out, judged)
+        reds = [f"{r.asm} RED" for r in out.runs if r.red and r.asm not in host_reds | hung | unobserved_hosts | died]
+        reds = [again] + reds if again else reds
+        # A preflight red ends the gate before the population (`_tested`); its cases are read by the population check as
+        # ran, so this keeps any path that reaches here past one from counting a failed case GREEN.
+        reds += [f"{PREFLIGHT} RED: {r}" for r in out.preflight.get("reasons") or []]
+        return Reds(judged, reds, judged.whole_host & host_reds, hung, died)
+
+    @staticmethod
+    def _losses(out: Outcome, run: Path, judged: host_resources.Judgement, whole: set[str]) -> list[str]:
+        """The words for what a gate could not judge, each named apart from any red (DESIGN-landing-pipeline.md section
+        3.1): its hangs (`_hangs`), the cases the host left unjudged (`_unjudged`, which records them), its deaths
+        (`_deaths`) and its UNOBSERVED cases (`_unobserved_words`)."""
+        host = Gate._unjudged(out, run, judged, whole)
+        return [*([Gate._hangs(out)] if out.hung else []), *([host] if host else []),
+                *([Gate._deaths(out)] if out.died else []), *([Gate._unobserved_words(out)] if out.unobserved else [])]
 
     @staticmethod
     def _hangs(out: Outcome) -> str:
@@ -926,37 +967,34 @@ class Gate:
 
     @staticmethod
     def _unobserved(out: Outcome, run: Path, judged: host_resources.Judgement, texts: dict[str, dict[str, str]],
-                    excluded: set[str]) -> tuple[set[str], dict[str, list[str]]]:
-        """THE UNOBSERVED CLASS (DESIGN-landing-pipeline.md section 3.1): per red host outside `excluded`
-        (the host's own reds and the hung hosts), the failed cases no host-resource signature took (`judged.genuine`, all
-        of them when the host did not run out) whose text carries UNOBSERVED_MARK, into `out.unobserved`. Returns the
-        hosts whose red is wholly unobserved (every failed case is, and the trx accounts for the red: no case went
-        unreported) and, per assembly, the cases unobserved here that a carried run left unobserved too (`twice`)."""
+                    excluded: set[str]) -> set[str]:
+        """THE UNOBSERVED CLASS (DESIGN-landing-pipeline.md section 3.1): per red host of `out.runs` outside `excluded`
+        (the host's own reds and the hung hosts), its UNOBSERVED cases by the table (`gate_verdict.classed`), into
+        `out.unobserved`. Returns the hosts whose red is wholly unobserved: no failed case of it is FAILED, and the trx
+        accounts for the red (no case went unreported)."""
         whole: set[str] = set()
         for r in out.runs:
             if not r.red or r.asm in excluded:
                 continue
-            failed = judged.genuine.get(r.asm, ()) if judged.exhausted else tuple(sorted(texts.get(r.asm, {})))
-            cases = [c for c in failed if UNOBSERVED_MARK in texts.get(r.asm, {}).get(c, "")]
-            if not cases:
+            cases = classed(r.asm, texts.get(r.asm, {}), judged)
+            if not cases.unobserved:
                 continue
-            out.unobserved[r.asm] = cases
-            if len(cases) == len(failed) and PassCarry.red_explained(run, r.asm):
+            out.unobserved[r.asm] = list(cases.unobserved)
+            if not cases.failed and PassCarry.red_explained(run, r.asm):
                 whole.add(r.asm)
-        twice = {a: [c for c in cs if c in set(out.unobserved_before.get(a, ()))] for a, cs in out.unobserved.items()}
-        return whole, {a: cs for a, cs in twice.items() if cs and not judged.exhausted}
+        return whole
 
     @staticmethod
-    def _twice(out: Outcome, judged: host_resources.Judgement, unobserved: dict[str, list[str]]) -> str:
+    def _twice(out: Outcome, judged: host_resources.Judgement) -> str:
         """THE ARM RED — UNJUDGED TWICE (DESIGN-landing-pipeline.md section 3.1), "" when nothing is lost twice: a case
-        UNOBSERVED in a carried run of this tree and again here (`unobserved`, `_unobserved`'s), a host HUNG again in a
-        name a carried run's hang named (`hang_names`), and a host that DIED again; each only in a run whose host shows no
-        resource signature (`judged`)."""
+        UNOBSERVED in a carried run of this tree and again here (`out.unobserved`: the preflight's reading,
+        `Legs.preflight`, and `_unobserved`'s), a host HUNG again in a name a carried run's hang named (`hang_names`), and
+        a host that DIED again; each only in a run whose host shows no resource signature (`judged`)."""
         if judged.exhausted:
             return ""
         hung = [(str(h.get("name")), sorted(names & set(out.hung_before.get(asm, ()))))
                 for h in out.hung for asm, names in [hang_names(h)]]
-        names = [f"{a}: {c}" for a, cs in unobserved.items() for c in cs]
+        names = [f"{a}: {c}" for a, cs in out.unobserved.items() for c in cs if c in set(out.unobserved_before.get(a, ()))]
         parts = ([f"{len(names):,} case(s) the harness could not observe in a carried run of this tree and could not "
                   f"observe again here ({', '.join(names[:3])}{' …' if len(names) > 3 else ''})"] if names else [])
         parts += [f"{stem} HUNG again in {', '.join(again[:3])}, which a carried run's hang named"
@@ -968,32 +1006,9 @@ class Gate:
 
     @staticmethod
     def _unobserved_words(out: Outcome) -> str:
-        """The NOT RUN [unobserved] verdict's words: how many cases, the first few, and what follows."""
-        names = [f"{a}: {c}" for a, cs in out.unobserved.items() for c in cs]
-        return (f"UNOBSERVED: {len(names):,} case(s) the harness could not observe ({', '.join(names[:3])}"
-                f"{' …' if len(names) > 3 else ''}), never passed and no test red: gate the same tree again, which runs "
-                "only what this gate did not pass; a case unobserved again is RED — UNJUDGED TWICE (DESIGN-landing-pipeline.md section 3.1)")
-
-    @staticmethod
-    def _host_judgement(out: Outcome, run: Path) -> tuple[host_resources.Judgement, dict[str, dict[str, str]]]:
-        """The run's red hosts judged against the host (`host_resources.judge`): each one's failed cases' texts, whether
-        its trx accounts for its red (`PassCarry.red_explained`), and its log; with each red host's failed cases' texts.
-        A host is named by its file stem: an assembly's population host, or its preflight's (`preflight-<assembly>`), red
-        only in a gate that ended at the preflight. A trx that cannot be read gives no texts: its red stays a test red,
-        and the population check names the file."""
-        hosts = []
-        stems = [r.asm for r in out.runs if r.red] + [str(p["name"]) for p in out.preflight.get("runs") or []
-                                                      if isinstance(p, dict) and p.get("red") and p.get("name")]
-        for stem in stems:
-            trx, log = run / f"{stem}.trx", run / f"{stem}.log"
-            try:
-                failures = failed_texts([trx]) if trx.is_file() else {}
-            except UnreadableTrx:
-                failures = {}
-            hosts.append(host_resources.HostEvidence(
-                stem, True, PassCarry.red_explained(run, stem), failures,
-                log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""))
-        return host_resources.judge(hosts), {h.asm: h.failures for h in hosts}
+        """The NOT RUN [unobserved] verdict's words (`gate_verdict.unobserved_named`) and what follows."""
+        return (f"{unobserved_named(out.unobserved)}: gate the same tree again, which runs only what this gate did not "
+                "pass; a case unobserved again is RED — UNJUDGED TWICE (DESIGN-landing-pipeline.md section 3.1)")
 
     @staticmethod
     def _unjudged(out: Outcome, run: Path, judged: host_resources.Judgement, whole: set[str]) -> str:
@@ -1005,12 +1020,8 @@ class Gate:
         out.unjudged = {a: list(c) for a, c in judged.unjudged.items()} | {a: ["*"] for a in whole}
         names = [f"{a}: {c}" for a, cs in out.unjudged.items() for c in cs]
         (run / UNJUDGED_FILE).write_text("".join(f"{n}\n" for n in names), encoding="utf-8", newline="\n")
-        some = ", ".join(n.split(": ", 1)[1] for n in names[:3])
-        hosts = f"; the whole of {', '.join(sorted(whole))} (its host could not run)" if whole else ""
-        return (f"HOST EXHAUSTED ({judged.named()}): {judged.unjudged_count():,} case(s) UNJUDGED{hosts} ({some}"
-                f"{' …' if len(names) > 3 else ''}; every one in {run.name}/{UNJUDGED_FILE}), never passed and no test "
-                f"red: wait for the host ({host_resources.wait_hint(judged.resources)}) and gate again, which runs only "
-                "what this gate did not pass (kb/Work PB5697, PB5099, PB6643)")
+        return (f"{unjudged_named(judged, out.unjudged, f'; every one in {run.name}/{UNJUDGED_FILE}')} and gate again, "
+                "which runs only what this gate did not pass (kb/Work PB5697, PB5099, PB6643)")
 
     def _record(self, out: Outcome, run: Path) -> dict:
         return {"schema": RECORD_SCHEMA, "verdict": out.verdict, "line": out.line, "exit_code": out.exit_code,
