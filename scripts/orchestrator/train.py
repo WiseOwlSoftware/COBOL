@@ -296,20 +296,44 @@ def branch_docs_only(ready: Ready) -> bool:
     return docs_only(_changed_since("origin/main", ready.tip))
 
 
+def possible_partners(rows: Sequence[Mapping[str, Any]], ready: Iterable[str], tip: str, account: str,
+                      shares: Callable[[str, str], bool]) -> list[str]:
+    """THE BRANCHES THAT COULD STILL JOIN A LONE READY BRANCH'S TRAIN, the ones `train_due` waits for, from the rows of
+    the landing tick's survey (land_lane.survey_path): the name of each row, in the survey's order, that
+      1. the lane's `account` owns (its `owner`: never another account's, never one whose owner cannot be read);
+      2. reads IN FLIGHT by its own work, with no `carrier` (a branch contained in another one or replayed by it lands
+         through that branch and cannot turn READY by itself);
+      3. holds no READY report (`ready`: the lone branch itself, a READY branch `select` left out as stale or waiting on
+         a chosen member, and a member a live train carries are no partners);
+      4. shares no unlanded commit with the lone branch at `tip` (`shares(tip, its tip)` is False: the merge base of the
+         two is on main). A branch that shares unlanded work with it is built on it, or it on that branch, and lands
+         after it or through it, never beside it.
+    `shares` is asked only of the rows the first three admit."""
+    held = set(ready)
+    return [str(r["name"]) for r in rows
+            if r.get("owner") == account and r.get("state") == "IN FLIGHT" and not r.get("carrier")
+            and r.get("name") not in held and not shares(tip, str(r.get("tip") or ""))]
+
+
 def train_due(ready: Sequence[Ready], n: int, oldest_min: float, rules: Mapping[str, Any],
-              is_docs_only: Callable[[Ready], bool]) -> str | None:
+              is_docs_only: Callable[[Ready], bool], partners: Sequence[str] | None) -> str | None:
     """THE ONE RULE OF WHEN A TRAIN IS BUILT -> why it is due now, or None (it waits). Every train costs one whole-population
     gate however many branches it carries, so a train is built when it pays for that gate:
       * `n` READY branches (the measured train size) fill it;
       * two or more READY branches form a train, docs-only branches among them: they ride one landing with the rest;
-      * ONE READY branch goes only after it has waited `train.lone_wait_min` (`train.docs_lone_wait_min` when its diff is
-        docs and kb only: it carries no code risk and has more to gain from a batch), so a lone branch never waits forever."""
+      * ONE READY branch waits only while a branch of its account could join its train (`partners`, `possible_partners`).
+        With none it goes at once: waiting buys nothing. With some it goes once it has waited `train.lone_wait_min`
+        (`train.docs_lone_wait_min` when its diff is docs and kb only: it carries no code risk and has more to gain from a
+        batch), so a lone branch never waits forever. `partners` None (the survey was not read) is the bound alone: an
+        unknown never shortens the wait and never lengthens it."""
     if len(ready) >= n:
         return f"{len(ready)} READY branch(es) fill N={n}"
     if len(ready) >= 2:
         return f"{len(ready)} READY branches form a train"
     if not ready:
         return None
+    if partners is not None and not partners:
+        return f"the one READY branch has waited {oldest_min:.0f} min and no branch of its account could join its train"
     docs = is_docs_only(ready[0])
     bound = float(rules["docs_lone_wait_min" if docs else "lone_wait_min"])
     if oldest_min >= bound:

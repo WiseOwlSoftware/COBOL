@@ -10,6 +10,7 @@ Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train_la
 from __future__ import annotations
 
 import ast
+import datetime as dt
 import inspect
 import os
 import re
@@ -45,10 +46,13 @@ def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str
 
 class World:
     """Planted effects, each an ENSURE as the real ones are: READY branches, a merge that may call a branch stale or
-    waiting, a gate whose verdict is RED exactly when it holds a red member, and a clock that moves a second per read."""
+    waiting, a gate whose verdict is RED exactly when it holds a red member, and a clock that moves a second per read.
+    `survey`: the rows of the landing tick's survey (None: it was not read); `shared`: the pairs of tips that share a
+    commit off main; `tips`: a READY branch's tip when it is not the planted one."""
 
     def __init__(self, names: list[str], red: set[str] = frozenset(), n: int = 20, docs: frozenset[str] = frozenset(), age_min: float = 30 * 24 * 60,
-                 account: str = "operator", cdir: Path | None = None):
+                 account: str = "operator", cdir: Path | None = None, survey: list[dict] | None = None,
+                 shared: frozenset[tuple[str, str]] = frozenset(), tips: dict[str, str] | None = None):
         self.d = scratch_dir("train-lane-")
         self.account = account
         self.cdir = cdir if cdir is not None else self.d / "coord"
@@ -56,10 +60,15 @@ class World:
         self.t = time.time()
         self.readies = []
         for i, b in enumerate(names):
-            rep = _report(self.d, 1, chr(ord("a") + i), f"PB{i + 1}", "READY", b, f"{i + 1}" * 12)
+            tip = (tips or {}).get(b, f"{i + 1}" * 12)
+            rep = _report(self.d, 1, chr(ord("a") + i), f"PB{i + 1}", "READY", b, tip)
             # the report's age is set on the lane's own clock: a shifted clock (the clock proof) moves both
             os.utime(rep.path, (self.t - age_min * 60, self.t - age_min * 60))
-            self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12, "operator"))
+            self.readies.append(train.Ready(b, rep, tip, "operator"))
+        self.survey = survey
+        self.shared = set(shared)
+        self.survey_reads = 0
+        self.shares_asked: list[tuple[str, str]] = []
         self.red, self.n, self.docs = set(red), n, set(docs)
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
         self.landed: set[str] = set()        # members whose released train is on main (no live train carries them)
@@ -168,6 +177,14 @@ class World:
         def record(tid, outcome_, gates):
             self.records = [r for r in self.records if r[0] != tid] + [(tid, outcome_, gates)]
 
+        def survey():
+            self.survey_reads += 1
+            return (list(self.survey), "") if self.survey is not None else (None, "planted: no survey")
+
+        def shares(base, a, b):
+            self.shares_asked.append((a, b))
+            return (a, b) in self.shared or (b, a) in self.shared
+
         return tl.Effects(
             ready=lambda: [r for r in self.readies if r.branch not in self.gone],
             carried=lambda: {m for s in self.released for m in self.members[s]} - self.landed,
@@ -179,7 +196,8 @@ class World:
             mark=mark, record=record,
             notify=lambda subject, body: self.notes.append(subject), lane_fault_closed=lambda k: k in self.closed_faults,
             probe=probe, probe_answer=probe_answer, build_control=build_control, main_head=lambda: self.head,
-            flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], account=self.account, now=self.now)
+            flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], survey=survey, shares=shares,
+            account=self.account, now=self.now)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
@@ -199,6 +217,16 @@ class World:
 
     def events(self, tid: str) -> list[str]:
         return [e["event"] for e in ts.read(ts.journal_path(tl.lane_dir(self.cdir, self.account), tid))]
+
+    def planned(self) -> dict | None:
+        """The `planned` event of the world's first train, or None when the lane planned none."""
+        paths = ts.journals(tl.lane_dir(self.cdir, self.account))
+        return ts.read(paths[0])[0] if paths else None
+
+
+def _row(name: str, owner: str = "operator", tip: str = "", carrier: str = "", state: str = "IN FLIGHT") -> dict:
+    """A row of the landing tick's survey as land_lane.row_dicts writes it, the fields the partner rule reads."""
+    return {"name": name, "state": state, "owner": owner, "tip": tip or f"tip-{name}", "carrier": carrier}
 
 
 def case_010_nothing_ready_plans_nothing(expect):
@@ -242,10 +270,207 @@ def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
     expect("the docs-only bound is longer than the code bound, both finite", 0 < lone < docs, (lone, docs))
 
 
+#: The tips the lone READY branch and the one other branch of its account in flight had: the second built on the first.
+JOBS_TIP_20261213T182238Z = "f98ea1e0b077cb82e31a9555900312468fa92608"
+PINS_TIP_20261213T182238Z = "1f115cc15884aff09c755210f89a034a27c9f9f0"
+#: The rows of the landing tick's survey that planned this train (account `mythos`): every row it read IN FLIGHT but the
+#: report-less branches of no owner whose names carry note ids, which read as the two `fin-` rows do. (name, owner, tip,
+#: carrier): the carrier is the branch each row's recorded `why` says replays it, which land_lane.row_dicts writes.
+SURVEY_20261213T182238Z = [_row(name, owner, tip, carrier) for name, owner, tip, carrier in (
+    ("fin-w20262477c-pins", "", "520392e883be63b297792eb302d32d7a8dbcfbed", ""),
+    ("fin-w20262486c-jobs", "", "f98ea1e0b077cb82e31a9555900312468fa92608", ""),
+    ("train-20261213T013219Z", "", "d577edf7aa2975b98e13de91f4266d97bb8bd19e", "train-20261213T053532Z"),
+    ("train-20261213T013219Z-b1", "", "b1c8f1fb10192a50fdc3ceaab92b0678b3b6bcf5", "train-20261213T053532Z"),
+    ("train-20261213T013219Z-b3", "", "ebb1de027a51822012976e0553faa120cfe1322a", "train-20261213T053532Z"),
+    ("train-20261213T035157Z", "", "c39ff0d3d716b82ee5f9d29c4355309e90893238", "train-20261213T053532Z"),
+    ("train-20261213T035157Z-b1", "", "aebace19eb49902c861eef8d89848f403854e4ef", "train-20261213T053532Z"),
+    ("w20262477c-pins", "mythos", PINS_TIP_20261213T182238Z, ""),
+    ("w20262486c-jobs", "mythos", JOBS_TIP_20261213T182238Z, ""),
+    ("worktree-wf_b67b516c-edd-1", "mythos", "9b2d2e12d45ea8c2807958ac026175c080691c09", "worktree-wf_e452c09f-b96-2"),
+    ("worktree-wf_b67b516c-edd-2", "mythos", "5f5c67e6ebc422005fbdf7550589ff5020ab3c47", "train-20261213T053532Z"),
+    ("worktree-wf_b67b516c-edd-5", "mythos", "95cd2eca231642a734a7d10a314ca8981457860b", "train-20261213T053532Z"),
+    ("(detached) pin-r2-be8b678b3", "", "", ""))]
+#: The `why` of this train's `planned` event, as its journal recorded it.
+WHY_20261213T182238Z = "the one READY branch has waited 41 min (train.lone_wait_min 40)"
+
+
+def case_041_the_lone_wait_of_train_20261213T182238Z_is_due_at_once(expect):
+    """The recorded lone wait: `w20262486c-jobs` READY; the one other branch of its account in flight, `w20262477c-pins`,
+    built on it (they share an unlanded commit); three more of its account in flight only as another branch replays them;
+    every other row of no owner. The bound alone waited 41 minutes for a partner nothing could provide."""
+    jobs = "w20262486c-jobs"
+    w = World([jobs], account="mythos", age_min=0, survey=SURVEY_20261213T182238Z,
+              shared=frozenset({(JOBS_TIP_20261213T182238Z, PINS_TIP_20261213T182238Z)}),
+              tips={jobs: JOBS_TIP_20261213T182238Z})
+    w.step()
+    planned = w.planned() or {}
+    expect.equal("read with its survey, the lone branch's train is planned at the first tick after READY: no branch of "
+                 "its account could join, and its planned event says so and names no partner",
+                 (planned.get("members"), planned.get("why"), planned.get("partners"), w.built[0][1] if w.built else None),
+                 ([[jobs, JOBS_TIP_20261213T182238Z]],
+                  "the one READY branch has waited 0 min and no branch of its account could join its train", [], [jobs]))
+    expect.equal("the ancestry is asked of pins alone: rules 1 to 3 leave no other row (no owner, a carrier, READY)",
+                 w.shares_asked, [(JOBS_TIP_20261213T182238Z, PINS_TIP_20261213T182238Z)])
+    unread = World([jobs], account="mythos", age_min=0, tips={jobs: JOBS_TIP_20261213T182238Z})
+    unread.step()
+    expect.equal("the bound alone, the rule that planned the recorded train (the survey unread), waits at minute 0",
+                 (unread.built, unread.open()), ([], None))
+    rules = {"lone_wait_min": 40, "docs_lone_wait_min": 120}
+    expect.equal("at the recorded figures (READY 41 min, train.lone_wait_min 40) the bound alone gives the recorded why",
+                 train.train_due(w.readies, 20, 41, rules, lambda r: False, None), WHY_20261213T182238Z)
+
+
+def case_042_a_branch_that_could_join_holds_a_lone_branch_to_its_bound(expect):
+    lone = tl.coord.rules()["train"]["lone_wait_min"]
+    rows = [_row("b-a", tip="1" * 12), _row("b-p")]
+    w = World(["b-a"], age_min=5, survey=rows)
+    w.step()
+    expect.equal("an independent branch of the account in flight by its own work could join: the young lone branch waits",
+                 (w.built, w.open()), ([], None))
+    expect("the waiting line names the branch it waits for",
+           any("1 branch(es) of the account could join: b-p" in s for s in w.said), w.said)
+    w = World(["b-a"], age_min=lone + 1, survey=rows)
+    w.step()
+    planned = w.planned() or {}
+    expect.equal("past train.lone_wait_min it goes on the bound, and its planned event names the partner it waited for",
+                 (planned.get("why"), planned.get("partners")),
+                 (f"the one READY branch has waited {lone + 1} min (train.lone_wait_min {lone})", ["b-p"]))
+    many = World(["b-a"], age_min=5, survey=[_row(f"b-p{i}") for i in range(5)])
+    many.step()
+    expect("five possible partners: the line names three, then the count",
+           any("5 branch(es) of the account could join: b-p0, b-p1, b-p2 and 2 more" in s for s in many.said), many.said)
+    two = World(["b-a", "b-b"], age_min=0, survey=rows)
+    two.step()
+    expect.equal("two READY branches form a train as before: no survey read, no partners on the planned event",
+                 (two.built[0][1] if two.built else None, two.survey_reads, "partners" in (two.planned() or {})),
+                 (["b-a", "b-b"], 0, False))
+
+
+def case_043_a_branch_that_cannot_join_holds_nobody(expect):
+    def due_at_once(label: str, w: World, member: str = "b-a") -> None:
+        w.step()
+        planned = w.planned() or {}
+        expect.equal(label + ": the young lone branch's train is planned at once, naming no partner",
+                     (w.built[0][1] if w.built else None, planned.get("partners"),
+                      "no branch of its account could join" in str(planned.get("why"))), ([member], [], True))
+    due_at_once("a branch of the other account, and one whose owner cannot be read",
+                World(["b-a"], age_min=5, survey=[_row("b-x", owner="mythos"), _row("b-u", owner="")]))
+    due_at_once("a branch in flight only through its carrier (contained in it or replayed by it)",
+                World(["b-a"], age_min=5, survey=[_row("b-c", carrier="train-x")]))
+    due_at_once("a branch of the account nobody works on (a DECISION)",
+                World(["b-a"], age_min=5, survey=[_row("b-d", state="DECISION")]))
+    waits = World(["b-a", "b-clash"], age_min=5, survey=[_row("b-a"), _row("b-clash")])
+    waits.waits = {"b-clash": "b-a"}
+    due_at_once("a READY branch the selection left out, waiting on the chosen member", waits)
+    stale = World(["b-old", "b-a"], age_min=5, survey=[_row("b-old"), _row("b-a")])
+    stale.stale = {"b-old": "its merge conflicts in src/C.cs"}
+    due_at_once("a READY branch the selection left out as stale against main", stale)
+    carried = World(["b-a"], age_min=5, survey=[_row("b-m")])
+    carried.members, carried.released = {"T0": ["b-m"]}, ["T0"]
+    due_at_once("a member a live train carries (it lands with that train)", carried)
+    due_at_once("a branch that shares an unlanded commit with the lone one (built on it, or it on that branch)",
+                World(["b-a"], age_min=5, survey=[_row("b-s")], shared=frozenset({("1" * 12, "tip-b-s")})))
+
+
+def case_044_an_unread_survey_leaves_the_bound_and_says_so(expect):
+    lone = tl.coord.rules()["train"]["lone_wait_min"]
+    w = World(["b-a"], age_min=5)
+    w.step()
+    expect.equal("the survey unread: the young lone branch waits its bound, as with a partner", (w.built, w.open()),
+                 ([], None))
+    expect("the waiting line says the survey was not read, why, and that the bound applies",
+           any("the survey was not read (planted: no survey): the bound applies" in s for s in w.said), w.said)
+    w = World(["b-a"], age_min=lone + 1)
+    w.step()
+    planned = w.planned() or {}
+    expect.equal("past the bound it goes, its planned event recording that no partner was known (null)",
+                 (planned.get("why"), "partners" in planned, planned.get("partners")),
+                 (f"the one READY branch has waited {lone + 1} min (train.lone_wait_min {lone})", True, None))
+
+
+def case_0450_the_lane_reads_the_survey_its_tick_wrote(expect):
+    import prune_worktrees  # noqa: PLC0415  (scripts/: the survey's rows, as land_lane imports it)
+    d = scratch_dir("train-lane-survey-")
+    cdir = d / "coord"
+    cdir.mkdir()
+    expect.equal("no survey: not read, and said why", tl.tick_survey(cdir), (None, "the landing lane has no survey it can read"))
+    path = land_lane.survey_path(cdir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [_row("b-p")]
+
+    def write(at: object, rows_: object) -> tuple:
+        tl.coord.write_json(path, {"at": at, "rows": rows_, "landing_order": []})
+        return tl.tick_survey(cdir)
+    now = land_lane.now_utc()
+    expect.equal("the survey of this tick: its rows", write(now.isoformat(timespec="seconds"), rows), (rows, ""))
+    old = write((now - dt.timedelta(minutes=land_lane.SURVEY_MAX_AGE_MIN + 5)).isoformat(timespec="seconds"), rows)
+    expect("a survey older than land_lane.SURVEY_MAX_AGE_MIN is not read, and the reason says how old",
+           old[0] is None and f"{land_lane.SURVEY_MAX_AGE_MIN + 5} min old" in old[1], old)
+    bad_at = write("not a time", rows)
+    number_at = write(5, rows)
+    naive_at = write(now.replace(tzinfo=None).isoformat(timespec="seconds"), rows)
+    bad_rows = write(now.isoformat(timespec="seconds"), ["b-p"])
+    path.write_text("{not json", encoding="utf-8", newline="\n")
+    torn = tl.tick_survey(cdir)
+    unreadable = (None, "the landing lane's survey is unreadable")
+    expect.equal("a survey that is no JSON (the view reads it as none), whose time is no time (a word, a number, a time "
+                 "with no zone), or whose rows are no rows is not read, and the planner does not fault",
+                 [(got[0], got[1].split(":")[0]) for got in (torn, bad_at, number_at, naive_at, bad_rows)],
+                 [(None, "the landing lane has no survey it can read"), unreadable, unreadable, unreadable,
+                  (None, "the landing lane's survey holds rows that are no survey rows")])
+    carried = prune_worktrees.Row("b-c", "UNLANDED", [], [], 1, None, None, 0, 5.0, "", None, "IN FLIGHT", tip="c1",
+                                  carrier="train-x", owner="operator")
+    own = prune_worktrees.Row("b-o", "UNLANDED", [], [], 1, None, None, 0, 5.0, "", None, "IN FLIGHT", tip="o1",
+                              owner="operator")
+    dicts = land_lane.row_dicts([carried, own], None, cdir)
+    expect.equal("the survey's row carries the branch it lands through (land_lane.row_dicts), and the partner rule reads it",
+                 ([x["carrier"] for x in dicts], train.possible_partners(dicts, [], "l1", "operator", lambda a, b: False)),
+                 (["train-x", ""], ["b-o"]))
+
+
+def case_0451_two_tips_share_an_unlanded_commit_when_a_merge_base_is_off_main(expect):
+    d = scratch_dir("train-lane-shares-")
+    repo = ScratchRepo.init(d / "repo")
+    repo.commit("base", {"a.txt": "a\n"})
+    main = repo.git("rev-parse", "main")
+    for name, start in (("lone", "main"), ("stacked", "lone"), ("beside", "main")):
+        repo.git("checkout", "-q", "-b", name, start)
+        repo.commit(name, {f"{name}.txt": f"{name}\n"})
+    repo.git("checkout", "-q", "main")
+    tip = {b: repo.git("rev-parse", b) for b in ("lone", "stacked", "beside")}
+
+    def shares(base: str, a: str, b: str) -> bool:
+        return tl.shares_unlanded(base, a, b, repo.path)
+    expect.equal("a branch built on the lone one shares its unlanded commit; one cut from main beside it shares none; a "
+                 "commit git does not know answers nothing, so the row stays a possible partner",
+                 (shares(main, tip["lone"], tip["stacked"]), shares(main, tip["lone"], tip["beside"]),
+                  shares(main, tip["lone"], "0" * 40)), (True, False, False))
+    repo.git("merge", "-q", "--no-ff", "-m", "land lone", "lone")
+    expect.equal("once the lone branch's commit is on main, the branch built on it shares nothing unlanded with it",
+                 shares(repo.git("rev-parse", "main"), tip["lone"], tip["stacked"]), False)
+
+
 def case_045_a_full_train_builds_at_once(expect):
     w = World(["b-a", "b-b", "b-c"], n=3, age_min=0)
     w.step()
     expect.equal("N READY branches fill the train", (len(w.built), "fill N=3" in w.open().why), (1, True))
+
+
+def case_046_a_docs_only_lone_branch_waits_only_for_a_branch_that_could_join_too(expect):
+    lone = tl.coord.rules()["train"]["lone_wait_min"]
+    docs = tl.coord.rules()["train"]["docs_lone_wait_min"]
+    w = World(["b-doc"], docs=frozenset({"b-doc"}), age_min=5, survey=[_row("b-doc")])
+    w.step()
+    expect.equal("a docs-only lone branch with no possible partner goes at once: no batch can form either",
+                 (w.built[0][1] if w.built else None, (w.planned() or {}).get("partners")), (["b-doc"], []))
+    w = World(["b-doc"], docs=frozenset({"b-doc"}), age_min=lone + 1, survey=[_row("b-p")])
+    w.step()
+    expect.equal("with one, it waits its own bound, past the code bound", (w.built, w.open()), ([], None))
+    w = World(["b-doc"], docs=frozenset({"b-doc"}), age_min=docs + 1, survey=[_row("b-p")])
+    w.step()
+    expect.equal("past train.docs_lone_wait_min it goes on that bound",
+                 (w.planned() or {}).get("why"),
+                 f"the one READY branch has waited {docs + 1} min (docs-only, train.docs_lone_wait_min {docs})")
 
 
 def case_047_docs_only_branches_batch_into_one_landing(expect):

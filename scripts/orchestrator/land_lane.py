@@ -633,6 +633,10 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              # the owning account: OTHER ACCOUNT or OWNER UNKNOWN rows keep the state they read for
              # their owner here, which the lanes' passed-over lines name
              "owner": r.owner, "foreign": r.foreign, "own_state": r.own_state,
+             # the branch it lands THROUGH (prune_worktrees.contained: contained in it or replayed by it), '' when it
+             # lands by itself: its IN FLIGHT is its carrier's, so it is no partner a lone READY branch waits for
+             # (train.possible_partners)
+             "carrier": r.carrier,
              "report": str(r.report.path) if r.report else None,
              # what the lane's close of a tip past the report's head reads (jobs.subjects, section 8.3)
              "report_head": r.report.head if r.report else None,
