@@ -390,66 +390,62 @@ def case_105_a_member_at_a_new_tip_rides_the_next_train_and_a_parked_train_carri
     d = scratch_dir("train-parked-")
     saved, tr.REPO = tr.REPO, ScratchRepo.init(d / "repo").path   # the park's git reads this world, never the checkout
     try:
-        _parked_carries_nothing(expect, d)
+        a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
+        b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
+        ms = [tr.Ready("b-a", a, "11111119", "operator"), tr.Ready("b-b", b, "22222229", "operator")]
+        name, text = tr.train_report("T8", "train-T8", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
+        released = d / name[:-len(tr.PENDING)]
+        released.write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8", newline="\n")
+        pending_name, pending_text = tr.train_report("T9", "train-T9", str(d / "wt9"), "f" * 40, "9" * 40, 1, "PB2", 2,
+                                                     [ms[1]], {})
+        pending = d / pending_name
+        pending.write_text(pending_text, encoding="utf-8", newline="\n")
+        tips = {"b-a": "11111119", "b-b": "22222229", "train-T8": "e" * 40}
+        expect.equal("a released, unlanded train carries its members at the tips it merged",
+                     tr.live_trains(d, tips.get, lambda br: False), {"b-a": "T8", "b-b": "T8"})
+        _report(d, 2, "a", "PB1", "READY", "b-a", "aaaa1111")   # A's agent went on: a newer READY report at a new head
+        tips["b-a"] = "aaaa1111f"
+        ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
+                                           tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
+        expect.equal("a member whose tip is no longer the one the train merged is not carried: its newer READY rides the next "
+                     "train, and the member still at its merged tip stays carried",
+                     ([r.branch for r in ready], sorted(refused)), (["b-a"], ["b-b"]))
+        members = {q: q.read_text(encoding="utf-8") for q in sorted(d.glob("w[12][ab]-PB*-report.md"))}
+        shelved = tr.park_released("train-T8", "2 refusal finishers ended at eeeeeeeeeeee with the head unchanged", d)
+        parked = shelved.read_text(encoding="utf-8") if shelved else ""
+        expect.equal("a released train PARKED is shelved under `## Parked` with the reason; its gate stays in its report",
+                     (shelved and shelved.name, released.exists(), parked.endswith(
+                         f"{tr.PARKED_SECTION}\n2 refusal finishers ended at eeeeeeeeeeee with the head unchanged\n"),
+                      "GREEN: run 3" in parked),
+                     (released.name + tr.SHELVED, False, True, True))
+        ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
+                                           tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
+        expect.equal("... so it carries nothing: the planner offers every member to the next train (b-a at its newer READY, b-b "
+                     "at the tip the train merged), and no member's own report is touched",
+                     (tr.live_trains(d, tips.get, lambda br: False), sorted(r.branch for r in ready), sorted(refused),
+                      all(q.read_text(encoding="utf-8") == s for q, s in members.items()), len(members)),
+                     ({}, ["b-a", "b-b"], [], True, 3))
+        expect.equal("parking is an ensure: a train already parked, a branch with no train report and a train still being "
+                     "gated (a pending report) park nothing",
+                     (tr.park_released("train-T8", "again", d), tr.park_released("b-a", "x", d),
+                      tr.park_released("train-T9", "x", d), pending.is_file()),
+                     (None, None, None, True))
+
+
+    # ── a parked train's own commits (DESIGN-landing-pipeline.md section 7.4, SHELVED) ──────────────────────────────────
+    #: THE RECORDED PARK (landing attempt 001666-20261213T081048Z-train-20261213T002418Z): a train of one member whose review
+    #: finisher (two commits) and bounce finisher (three) committed on the train after its build. The train was dissolved
+    #: and the member offered at the tip the train merged: the five commits were on no member's branch and not on main, so
+    #: deleting the train's branch deleted them.
+    PARKED_ONE = {"train": "20261213T002418Z", "member": "w20262477c-pins", "files": {"scripts/pins.py": "pins = 1\n"},
+                  "after": [("R1-1: the pin reader names the pinned file", {"scripts/pins.py": "pins = 2\n"}),
+                            ("R1-1: the pin reader's test", {"scripts/test_pins.py": "t = 1\n"}),
+                            ("the hooks keep their file modes", {".githooks/pre-commit": "#!/bin/sh\n"}),
+                            ("the hooks' mode check", {"scripts/test_hooks.py": "h = 1\n"}),
+                            ("a Sites line", {"docs/SITES.md": "s\n"})]}
+    PARK_WHY = "2 refusal finishers ended at the head unchanged"
     finally:
         tr.REPO = saved
-
-
-def _parked_carries_nothing(expect, d: Path) -> None:
-    a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
-    b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
-    ms = [tr.Ready("b-a", a, "11111119", "operator"), tr.Ready("b-b", b, "22222229", "operator")]
-    name, text = tr.train_report("T8", "train-T8", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
-    released = d / name[:-len(tr.PENDING)]
-    released.write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8", newline="\n")
-    pending_name, pending_text = tr.train_report("T9", "train-T9", str(d / "wt9"), "f" * 40, "9" * 40, 1, "PB2", 2,
-                                                 [ms[1]], {})
-    pending = d / pending_name
-    pending.write_text(pending_text, encoding="utf-8", newline="\n")
-    tips = {"b-a": "11111119", "b-b": "22222229", "train-T8": "e" * 40}
-    expect.equal("a released, unlanded train carries its members at the tips it merged",
-                 tr.live_trains(d, tips.get, lambda br: False), {"b-a": "T8", "b-b": "T8"})
-    _report(d, 2, "a", "PB1", "READY", "b-a", "aaaa1111")   # A's agent went on: a newer READY report at a new head
-    tips["b-a"] = "aaaa1111f"
-    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
-                                       tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
-    expect.equal("a member whose tip is no longer the one the train merged is not carried: its newer READY rides the next "
-                 "train, and the member still at its merged tip stays carried",
-                 ([r.branch for r in ready], sorted(refused)), (["b-a"], ["b-b"]))
-    members = {q: q.read_text(encoding="utf-8") for q in sorted(d.glob("w[12][ab]-PB*-report.md"))}
-    shelved = tr.park_released("train-T8", "2 refusal finishers ended at eeeeeeeeeeee with the head unchanged", d)
-    parked = shelved.read_text(encoding="utf-8") if shelved else ""
-    expect.equal("a released train PARKED is shelved under `## Parked` with the reason; its gate stays in its report",
-                 (shelved and shelved.name, released.exists(), parked.endswith(
-                     f"{tr.PARKED_SECTION}\n2 refusal finishers ended at eeeeeeeeeeee with the head unchanged\n"),
-                  "GREEN: run 3" in parked),
-                 (released.name + tr.SHELVED, False, True, True))
-    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
-                                       tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
-    expect.equal("... so it carries nothing: the planner offers every member to the next train (b-a at its newer READY, b-b "
-                 "at the tip the train merged), and no member's own report is touched",
-                 (tr.live_trains(d, tips.get, lambda br: False), sorted(r.branch for r in ready), sorted(refused),
-                  all(q.read_text(encoding="utf-8") == s for q, s in members.items()), len(members)),
-                 ({}, ["b-a", "b-b"], [], True, 3))
-    expect.equal("parking is an ensure: a train already parked, a branch with no train report and a train still being "
-                 "gated (a pending report) park nothing",
-                 (tr.park_released("train-T8", "again", d), tr.park_released("b-a", "x", d),
-                  tr.park_released("train-T9", "x", d), pending.is_file()),
-                 (None, None, None, True))
-
-
-# ── a parked train's own commits (DESIGN-landing-pipeline.md section 7.4, SHELVED) ──────────────────────────────────
-#: THE RECORDED PARK (landing attempt 001666-20261213T081048Z-train-20261213T002418Z): a train of one member whose review
-#: finisher (two commits) and bounce finisher (three) committed on the train after its build. The train was dissolved
-#: and the member offered at the tip the train merged: the five commits were on no member's branch and not on main, so
-#: deleting the train's branch deleted them.
-PARKED_ONE = {"train": "20261213T002418Z", "member": "w20262477c-pins", "files": {"scripts/pins.py": "pins = 1\n"},
-              "after": [("R1-1: the pin reader names the pinned file", {"scripts/pins.py": "pins = 2\n"}),
-                        ("R1-1: the pin reader's test", {"scripts/test_pins.py": "t = 1\n"}),
-                        ("the hooks keep their file modes", {".githooks/pre-commit": "#!/bin/sh\n"}),
-                        ("the hooks' mode check", {"scripts/test_hooks.py": "h = 1\n"}),
-                        ("a Sites line", {"docs/SITES.md": "s\n"})]}
-PARK_WHY = "2 refusal finishers ended at the head unchanged"
 
 
 def _parked_world(tag: str, train_id: str, members: dict[str, dict[str, str]],
