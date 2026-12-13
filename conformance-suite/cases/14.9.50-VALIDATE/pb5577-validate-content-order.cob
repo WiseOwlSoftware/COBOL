@@ -2,7 +2,7 @@
       *> id: pb5577-validate-content-order
       *> rules: [GR-14.9.50.4-4, GR-14.9.50.4-6, GR-14.9.50.4-7,
       *>    GR-13.18.63.4-24, GR-8.4.3.2.4-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

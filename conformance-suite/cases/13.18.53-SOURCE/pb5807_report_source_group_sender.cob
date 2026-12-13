@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5807_report_source_group_sender
       *> rules: [SR-13.18.53.3-2, GR-13.18.53.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5807 - a report SOURCE clause whose identifier-1 is a GROUP item.  Identifier-1 "specifies the sending data

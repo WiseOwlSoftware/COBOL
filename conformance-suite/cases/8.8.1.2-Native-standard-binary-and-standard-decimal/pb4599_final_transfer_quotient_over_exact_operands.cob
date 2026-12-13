@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4599_final_transfer_quotient_over_exact_operands
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

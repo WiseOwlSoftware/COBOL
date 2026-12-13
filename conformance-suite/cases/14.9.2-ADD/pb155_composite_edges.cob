@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb155_composite_edges
       *> rules: [SR-14.9.2.3-1, SR-14.9.12.3-4]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

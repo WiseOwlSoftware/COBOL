@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5079-reset-higher-control
       *> rules: [SR-13.18.54.3-8]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5079 - the legal side of the RESET level rule: FINAL is the highest control, so RESET ON FINAL in the control

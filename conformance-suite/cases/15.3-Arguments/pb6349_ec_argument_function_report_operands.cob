@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6349_ec_argument_function_report_operands
 *> rules: [AR-15.3-14, GR-14.9.16.4-1, GR-14.9.46.4-3, GR-13.18.53.4-2, GR-13.18.54.4-3, GR-13.18.41.4-2, GR-13.18.12.4-3]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

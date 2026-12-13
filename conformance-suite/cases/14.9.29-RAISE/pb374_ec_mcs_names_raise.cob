@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb374_ec_mcs_names_raise
 *> rules: [GR-14.9.29.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

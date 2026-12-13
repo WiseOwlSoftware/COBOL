@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3564_aligned_table_of_one_occurrence
 *> rules: [GR-13.18.1.4-1, GR-13.18.1.4-2, GR-13.18.29.4-1, GR-14.9.25.4-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

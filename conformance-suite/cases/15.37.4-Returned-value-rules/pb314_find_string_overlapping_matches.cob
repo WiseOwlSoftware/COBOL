@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb314_find_string_overlapping_matches
 *> rules: [RV-15.37.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

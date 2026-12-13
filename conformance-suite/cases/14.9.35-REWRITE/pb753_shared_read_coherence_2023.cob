@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb753_shared_read_coherence_2023
 *> rules: [GR-14.9.35.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

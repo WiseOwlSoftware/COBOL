@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5171-currency-sign-twice
       *> rules: [FMT-12.3.7.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

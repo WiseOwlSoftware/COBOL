@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4278-hyphen-inside-a-word
       *> rules: [SR-8.3.5-1, SR-8.3.3.3.2-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB4278 - ISO 8.3.5 1): "The COBOL character space is

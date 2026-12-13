@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb434_finally_exit_perform_admitted
 *> rules: [GR-14.9.28.4-16]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1215_method_local_storage_options_initialize
 *> rules: [GR-13.6.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

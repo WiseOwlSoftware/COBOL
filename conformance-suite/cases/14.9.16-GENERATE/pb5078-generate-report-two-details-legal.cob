@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5078-generate-report-two-details-legal
       *> rules: [SR-14.9.16.3-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

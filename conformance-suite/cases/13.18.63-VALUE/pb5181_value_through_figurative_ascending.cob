@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5181_value_through_figurative_ascending
       *> rules: [SR-13.18.63.3-26]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5181 - the legal side. §2023:13.18.63.3 SR26 (cite.py --check OK):

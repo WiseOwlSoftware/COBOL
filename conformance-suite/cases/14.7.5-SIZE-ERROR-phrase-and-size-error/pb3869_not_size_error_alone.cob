@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3869_not_size_error_alone
       *> rules: [GR-14.7.5-L2.3, GR-14.7.5-L3.4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

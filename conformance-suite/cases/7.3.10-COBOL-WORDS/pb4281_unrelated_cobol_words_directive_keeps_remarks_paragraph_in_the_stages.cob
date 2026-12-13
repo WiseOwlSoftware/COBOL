@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4281_unrelated_cobol_words_directive_keeps_remarks_paragraph_in_the_stages
       *> rules: [GR-7.3.10.4-2, GR-7.2.4.4-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> files: [PB4281UB.cpy]
       *> source-format: fixed
       *> portable: unverified

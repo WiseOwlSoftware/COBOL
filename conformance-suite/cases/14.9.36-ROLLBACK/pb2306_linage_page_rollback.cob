@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2306_linage_page_rollback
 *> rules: [GR-14.9.36.4-3, GR-9.1.18.2-p1, GR-13.18.34.4-4, GR-13.18.34.4-7, GR-14.9.51.4-26]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

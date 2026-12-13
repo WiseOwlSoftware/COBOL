@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5127_detail_use_computes_source_before_rolled_addition
       *> rules: [GR-14.9.49.4-9, GR-13.18.54.4-7]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

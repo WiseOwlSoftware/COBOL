@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3682_global_typedef_picture_less_group_usage
 *> rules: [GR-13.18.58.4-3, GR-13.18.60.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

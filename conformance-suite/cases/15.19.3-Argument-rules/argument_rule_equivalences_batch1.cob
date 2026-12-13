@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: argument_rule_equivalences_batch1
 *> rules: [AR-15.19.3-2, AR-15.19.3-6, AR-15.25.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

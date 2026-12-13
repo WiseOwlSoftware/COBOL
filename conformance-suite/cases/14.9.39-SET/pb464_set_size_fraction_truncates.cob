@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb464_set_size_fraction_truncates
 *> rules: [GR-14.9.39.4-37]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
