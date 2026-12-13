@@ -30,7 +30,7 @@ finisher is due.
 THE TICK follows the landing lane's (the landing driver runs it right after its `land` step), because it reads
 the survey that tick wrote (`<coord>/land-lane/survey-<this account's lane>.json`; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
 and no second survey is taken. In order:
-  1. ADOPT the run records the lane kept before its agents were jobs, once each (`adopt_runs`). Every ENDED job of
+  1. ADOPT each run record (the record of an agent that is not a job) as its job, once (`adopt_runs`). Every ENDED job of
      the lane is JUDGED once: a CONFLICT finisher that ended with its branch's head unchanged, or that its recovery
      PARKED at the head the branch still stands at, is a HOLD (the enqueue unit decides: a stop resolved with no commit
      is re-armed, `land_lane.py rearm`); a finisher that moved the head is published or held (`publish`: origin must hold
@@ -135,7 +135,7 @@ ENDED). Each agent's prompt names its OWN scratch directory, created before it s
 STATE: each agent is a job, `<coord>/jobs/<id>.json` (jobs.py), <id> = `<n>-<UTC stamp>-<kind>-<slug>` (n: the NUMBER,
 one past every job of the lane's, taken under the tick lock), its brief `<coord>/jobs/<id>-brief.md`, the prompt of each
 start beside it and a log per start in `<coord>/logs/`. Under `<coord>/review-lane/`:
-  runs/<id>.json    a run record the lane kept before its agents were jobs: `adopt_runs` turns each into its job once
+  runs/<id>.json    a run record, the record of an agent that is not a job: `adopt_runs` turns each into its job once
                     and removes it, and nothing else reads it
   prompts/<id>.md   those runs' prompts: an adopted job's brief
   holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected
@@ -209,7 +209,7 @@ FINISHERS = frozenset(ROLE) - {REVIEW, TURN_BACK}
 JOB_ROLE = {REVIEW: "reviewer", CONFLICT: "conflict", FINDINGS: "findings", REFUSAL: jobs.REFUSAL, BOUNCE: "bounce"}
 KIND = {role: kind for kind, role in JOB_ROLE.items()}
 #: The section 7.4 state whose owner step each kind's job is: its row's deadline is the job's (`deadline_min`), so
-#: landing_states.STATES holds the one copy of each kind's ceiling.
+#: landing_states.STATES holds the one copy of each kind's deadline.
 STATE_OF = {REVIEW: "WAITING FOR REVIEW", FINDINGS: "FINDINGS", CONFLICT: "STOPPED", REFUSAL: "STOPPED",
             BOUNCE: "BOUNCED"}
 #: The landing exit whose STOPPED attempt each stop finisher takes (DESIGN-landing-pipeline.md section 7.4).
