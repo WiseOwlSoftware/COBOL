@@ -578,6 +578,7 @@ WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRerunRecords(string! name, long ev
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
 WiseOwl.Cobol.Runtime.IO.FileRegistry.SelectedRecordIsNational(string! name, string! internalImage) -> bool
 WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
+WiseOwl.Cobol.Runtime.IO.FileRegistryKey
 WiseOwl.Cobol.Runtime.IO.HostFaultClassifier
 WiseOwl.Cobol.Runtime.IO.IoAreaSizing
 WiseOwl.Cobol.Runtime.IO.KeySegment
@@ -1328,6 +1329,12 @@ const WiseOwl.Cobol.Runtime.DebugItem.MaxSubscriptLevels = 3 -> int
 const WiseOwl.Cobol.Runtime.DebugItem.MinContentsWidth = 30 -> int
 const WiseOwl.Cobol.Runtime.ElementReturn.Returned = -2147483648 -> int
 const WiseOwl.Cobol.Runtime.IO.CobolReport.NoPageWidth = 2147483647 -> int
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.ExternalFileBand = "::EXT::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.ExternalRecordAreaPrefix = "FD::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.FactoryFileBand = "::FACT::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.InstanceFileBand = "::INST::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.Separator = "::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.SortFileBand = "::SORT::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileStatusCode.RecordIdentificationFailure = "45" -> string!
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.BySelectWhen = -1 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.NoSelection = -1 -> int
@@ -1775,6 +1782,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolSort.TerminateAfterActivation(string? termi
 static WiseOwl.Cobol.Runtime.IO.CobolSort.UseProcedureExited(object! useScope) -> bool
 static WiseOwl.Cobol.Runtime.IO.FileLockPosture.AdmitsAnotherRunUnit(System.IO.FileShare share) -> bool
 static WiseOwl.Cobol.Runtime.IO.FileLockPosture.WhenOwedWritesAreAdmitted(WiseOwl.Cobol.Runtime.IO.FileSharing sharing) -> System.IO.FileShare
+static WiseOwl.Cobol.Runtime.IO.FileRegistryKey.IsExternal(string! key) -> bool
 static WiseOwl.Cobol.Runtime.IO.KeySegment.operator !=(WiseOwl.Cobol.Runtime.IO.KeySegment left, WiseOwl.Cobol.Runtime.IO.KeySegment right) -> bool
 static WiseOwl.Cobol.Runtime.IO.KeySegment.operator ==(WiseOwl.Cobol.Runtime.IO.KeySegment left, WiseOwl.Cobol.Runtime.IO.KeySegment right) -> bool
 static WiseOwl.Cobol.Runtime.IO.RecordFormat.ByStatementOperand(WiseOwl.Cobol.Runtime.IO.RecordFormatKinds kinds, string![]! entryKeys, WiseOwl.Cobol.Runtime.IO.RecordPlan![]! plans, char[]? codeSetToNative = null) -> WiseOwl.Cobol.Runtime.IO.RecordFormat!

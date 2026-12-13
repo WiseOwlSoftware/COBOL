@@ -181,12 +181,12 @@ public sealed class FileRegistry
     /// instance, or a unit-scoped RECURSIVE unit after run-unit start/CANCEL reset its static guard),
     /// where "not ... in any open mode" (action 3) is exactly a fresh connector; anything the
     /// replacement displaces is closed first (<see cref="CloseDisplaced"/>). An EXTERNAL connector (the
-    /// <c>"::EXT::"</c> key band) is ONE per run unit shared by every describing program (ISO §2023:13.18.22.4
+    /// <see cref="FileRegistryKey.ExternalFileBand"/> key band) is ONE per run unit shared by every describing program (ISO §2023:13.18.22.4
     /// GR4a) — a later describer keeps the existing live connector (IC227A).</summary>
     public void Register(string cobolName, string assignTarget, int recordWidth, bool lineSequential,
         bool optional, int varyMin, int varyMax, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false)
     {
-        if (cobolName.StartsWith("::EXT::", StringComparison.Ordinal) && _files.TryGetValue(cobolName, out var existing))
+        if (FileRegistryKey.IsExternal(cobolName) && _files.TryGetValue(cobolName, out var existing))
         {
             // the run-unit EXTERNAL connector already exists (§2023:13.18.22.4 GR4a); it is a print file when ANY describing program writes ADVANCING to it
             if (printFile && existing is SequentialConnector shared) shared.AdvancingDeclared = true;
@@ -207,7 +207,7 @@ public sealed class FileRegistry
     public void RegisterReport(string cobolName, string assignTarget, int lineWidth, bool optional,
         string? selectName = null, int edition = 2023)
     {
-        if (cobolName.StartsWith("::EXT::", StringComparison.Ordinal) && _files.ContainsKey(cobolName))
+        if (FileRegistryKey.IsExternal(cobolName) && _files.ContainsKey(cobolName))
             return;   // the run-unit EXTERNAL connector already exists (§2023:13.18.22.4 GR4a)
         CloseDisplaced(cobolName);
         // lineSequential: false is deliberate for EVERY report file, whatever ORGANIZATION it names (docs/CONFORMANCE.md
@@ -251,8 +251,8 @@ public sealed class FileRegistry
     /// <summary>The part of a registry key after its emit-side bands — the fallback display name only.</summary>
     private static string KeyTail(string key)
     {
-        int sep = key.LastIndexOf("::", StringComparison.Ordinal);
-        string tail = sep >= 0 ? key[(sep + 2)..] : key;
+        int sep = key.LastIndexOf(FileRegistryKey.Separator, StringComparison.Ordinal);
+        string tail = sep >= 0 ? key[(sep + FileRegistryKey.Separator.Length)..] : key;
         int hash = tail.IndexOf('#');
         return hash > 0 ? tail[..hash] : tail;
     }
@@ -263,7 +263,7 @@ public sealed class FileRegistry
         int accessMode, int relativeKeyDigits, int varyMin, int varyMax, string? selectName = null,
         int edition = 2023)
     {
-        if (cobolName.StartsWith("::EXT::", StringComparison.Ordinal) && _files.ContainsKey(cobolName))
+        if (FileRegistryKey.IsExternal(cobolName) && _files.ContainsKey(cobolName))
             return;   // §2023:13.18.22.4 GR4a
         CloseDisplaced(cobolName);
         _files[cobolName] = new RelativeConnector(CobolFile.ResolveHostPath(assignTarget), recordWidth,
@@ -280,7 +280,7 @@ public sealed class FileRegistry
         int accessMode, KeySegment[] primeKey, int varyMin, int varyMax, CobolCollation? primeCollation = null,
         string? selectName = null, int edition = 2023)
     {
-        if (cobolName.StartsWith("::EXT::", StringComparison.Ordinal) && _files.ContainsKey(cobolName))
+        if (FileRegistryKey.IsExternal(cobolName) && _files.ContainsKey(cobolName))
         {
             // §2023:13.18.22.4 GR4a: the connector exists; this describer's alternate keys are the same keys
             // (§2023:12.4.5.3 GR1, refused when they differ), so its AddAlternateKey calls must not append them again.

@@ -199,7 +199,7 @@ public sealed class RepositorySchemaDriftTests
     [Fact]
     public void TheProvider_ReadsTheBuildTheLocatorJudged()
     {
-        string provider = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "MetadataRepositoryProvider.cs"));
+        string provider = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Repository", "RepositoryIndexCache.cs"));
         Assert.Contains("else if (index.Mvid != entry.Mvid)", provider, StringComparison.Ordinal);
         Assert.Contains("RepositoryLocator.FindInFile(entry.Path, entry.Unit.Kind, entry.Unit.ExternalizedName, replacedBuild: entry.Mvid)", provider, StringComparison.Ordinal);
         Assert.Contains("new RepositoryEntryOrigin(read.Path, read.Mvid,", provider, StringComparison.Ordinal);

@@ -15,7 +15,7 @@ public enum OoSymbolOrigin
     Standard,
 
     /// <summary>A class another compilation group published in an assembly of the external repository (ISO §2023:8.13), built by
-    /// <c>MetadataRepositoryProvider.Class</c> from its record: reached by identity, never emitted.</summary>
+    /// <c>ImportedOoSymbols.Class</c> from its record: reached by identity, never emitted.</summary>
     Imported,
 
     /// <summary>A METHOD the compiler built from other source of the group — a PROPERTY clause's accessor (ISO §2023:13.18.42): emitted like a
@@ -39,7 +39,7 @@ public sealed record SuperEntryOverride(OoClassSymbol Containing, ExternalizedMe
 
 /// <summary>The assembly an imported class or interface was taken from (DESIGN-external-repository §10.1): its file, its
 /// module version id and the CLR namespace its types live in (<c>Cobol.&lt;assembly&gt;</c>, §2023:4.5), which is how
-/// <c>MetadataRepositoryProvider.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace (REPO-6) — and its
+/// <c>ImportedOoSymbols.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace (REPO-6) — and its
 /// assembly simple name, which is how another assembly's <c>AssemblyRef</c> table names it (<c>ExpansionPlacementPass</c>: an existing expansion
 /// serves a compilation only when it is compiled against the assemblies that compilation's classes live in; ISO §2023:9.3.12).</summary>
 public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrNamespace, string AssemblyName);
@@ -89,7 +89,7 @@ public sealed class OoClassSymbol
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>). A <see cref="OoSymbolOrigin.Source"/> class is built by
     /// <c>OoClassTableBuilder.Build</c>, which records its CLASS-ID definition and what made it an expansion in the bind session's
     /// <c>SourceMap</c> (no parse context rides a symbol); the others are built by <see cref="OoStandardClasses"/> and
-    /// <c>MetadataRepositoryProvider</c>.</summary>
+    /// <c>ImportedOoSymbols</c>.</summary>
     public OoSymbolOrigin Origin { get; }
 
     /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> class was taken from (DESIGN-external-repository
@@ -107,7 +107,7 @@ public sealed class OoClassSymbol
     /// <summary>The superclasses the INHERITS clause names, RESOLVED, in the order written (§2002:9.3.9: a subclass "inherits from
     /// one or more classes"). A name that resolved to nothing, a FINAL class (§2023:11.3.3 SR5) and a link on a
     /// cycle (SR4) are not here. Written by the table that builds the class (<c>OoClassTableBuilder.Build</c>,
-    /// <c>MetadataRepositoryProvider</c>) and read through <see cref="Lineage"/>.</summary>
+    /// <c>ImportedOoSymbols</c>) and read through <see cref="Lineage"/>.</summary>
     public IReadOnlyList<OoClassSymbol> Superclasses => _superclasses;
     private readonly List<OoClassSymbol> _superclasses = [];
 
