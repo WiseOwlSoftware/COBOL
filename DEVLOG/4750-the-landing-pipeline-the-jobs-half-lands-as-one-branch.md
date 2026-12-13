@@ -1,4 +1,4 @@
-## The landing pipeline: the jobs half lands as one branch
+## Entry 4750 — 2026-12-13 12:57 PST — The landing pipeline: the jobs half lands as one branch
 
 Eleven branches of the landing pipeline's build (docs/rearchitecture/DESIGN-landing-pipeline.md) land here as one
 branch, `acct1-pipeline-1`, with one local gate and one merge-queue run. The owner ordered it: the build had been
@@ -521,3 +521,4 @@ from before the lane's last close. After a close a new RED got no finisher, and 
 **The design and the note.** DESIGN-landing-pipeline.md (7.4, 7.5, 8.1 to 8.3, 9.1, 11), `jobs.py`'s module text and
 `landing_states.STATES` now say what is built. The review lane's reviewer and finishers are runs, not jobs, and they
 recover by the review lane's own rule. kb/Work PB7080 reads `half`, with an addendum that names that as the part left.
+
