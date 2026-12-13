@@ -1,0 +1,9 @@
+Z LC  1
+A NOT EOP
+A LC  3
+B EOP
+B LC  5
+C LC  1
+D NOT EOP
+D LC  2
+Q STATUS 00
