@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5103_inspect_identifier_sizes_match
       *> rules: [SR-14.9.22.3-6, SR-14.9.22.3-7, SR-14.9.22.3-9]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5103, PB5089. The identifier forms of INSPECT's

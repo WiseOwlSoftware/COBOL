@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: send-group-holding-tag
       *> rules: [GR-14.9.38.4-4, GR-14.9.38.4-5, GR-14.9.38.4-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed
       *> portable: unverified

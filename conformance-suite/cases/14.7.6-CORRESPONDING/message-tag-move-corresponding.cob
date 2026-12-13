@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: message-tag-move-corresponding
 *> rules: [GR-14.7.6-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4359_numval_c_anycase_2002
 *> rules: [FMT-15.68.2, FMT-15.94.2, AR-15.68.3-4, AR-15.94.3-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

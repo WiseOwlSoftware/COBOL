@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_time_fraction_max_digits
 *> rules: [DOC-A.1-202]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

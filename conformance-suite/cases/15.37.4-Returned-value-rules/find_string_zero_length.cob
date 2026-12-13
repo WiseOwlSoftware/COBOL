@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: find_string_zero_length
 *> rules: [RV-15.37.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

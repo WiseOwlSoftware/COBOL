@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3830_call_on_overflow_2023
       *> rules: [GR-14.5.3.3-4]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

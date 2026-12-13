@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5762-call-by-reference-subscript-bound-2023
 *> rules: [GR-14.9.4.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -8,5 +8,6 @@
  "notes": "LANDED 2026-08-18 (kb/Work PB63 — the exception surface: the FD screen, the SELECT-spelled name on the connector, the one access-recording path, the r2b procedure field and element name, the MODULE-NAME determinations). `FUNCTION EXCEPTION-STATUS` as an INSPECT subject (golden TALLY=2 — EC-USER-L's two hyphens) and as an INITIALIZE … REPLACING sending operand (INI=[EC-USER-L]).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:EXCEPTION-STATUS"
 }

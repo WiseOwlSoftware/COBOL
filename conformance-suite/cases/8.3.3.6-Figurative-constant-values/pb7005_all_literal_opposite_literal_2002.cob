@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7005_all_literal_opposite_literal_2002
       *> rules: [GR-8.3.3.6.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

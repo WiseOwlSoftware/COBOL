@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2073_property_of_function_by_content_omitted
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

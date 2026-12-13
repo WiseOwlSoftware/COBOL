@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: declined_ec_flow_sibling_still_legal
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

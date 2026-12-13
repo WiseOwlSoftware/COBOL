@@ -409,7 +409,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             if (sc is null || !scopeToMethod.TryGetValue(sc, out var m)) continue;   // a program-unit handler (no method)
             if (m.Binding!.HandlerCount != 0)
                 throw new InvalidOperationException(
-                    $"Format-3 handler contiguity invariant violated: method '{m.Name}' has a non-contiguous handler run "
+                    $"Format-3 handler contiguity invariant violated: method '{m.DisplayName}' has a non-contiguous handler run "
                     + "(design SSOT §9.10 assumes per-method handler pc-ranges are appended consecutively)");
             m.Binding!.HandlerStartPc = handlerBase + start;
             m.Binding!.HandlerCount = k - start;

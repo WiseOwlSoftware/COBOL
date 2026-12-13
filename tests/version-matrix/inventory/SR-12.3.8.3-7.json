@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB759.md landed w46i3. The interface-specifier twin of SR4, same Validate arm: PB759IPUT and PB759BOX are declared in the same paragraph as PB759IPUT-BOX in both PB759PUTTER and PB759M.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:repository-paragraph-2002"
 }

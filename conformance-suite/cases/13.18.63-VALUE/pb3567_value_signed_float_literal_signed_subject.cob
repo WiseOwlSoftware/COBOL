@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3567_value_signed_float_literal_signed_subject
       *> rules: [SR-13.18.63.3-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -314,7 +314,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 ctx.Refs.ResolveForItem(dref, cond.Parent) is var parentAnswer && parentAnswer.Place is { } parent
                     ? new BoundCondition88(parent, cond,
                         ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, dref.Start.Line))
-                    : Unresolved(parentAnswer, $"condition-name '{cond.Name}' (unresolvable conditional variable)"));
+                    : Unresolved(parentAnswer, $"condition-name '{cond.DisplayName}' (unresolvable conditional variable)"));
         // A switch-status condition-name — asked AFTER level-88 because a level-88 of the spelling in a nearer element is
         // the §2023:8.4.6.1 own item that a CONTAINER's switch name yields to; a switch declared in the SAME element as a
         // level-88 of the spelling never gets here, ConditionOf having refused the pair as non-unique (§2023:8.4.2.2.1).

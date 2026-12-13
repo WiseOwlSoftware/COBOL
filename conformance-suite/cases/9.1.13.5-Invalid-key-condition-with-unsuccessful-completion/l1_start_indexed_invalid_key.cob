@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_start_indexed_invalid_key
       *> rules: [GR-9.1.13.5-3, GR-14.9.41.4-17]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

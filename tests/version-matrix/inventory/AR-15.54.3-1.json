@@ -7,5 +7,6 @@
  "editions": "2014,2023",
  "notes": "kb/Work PB64 T4: class numeric at bind ('n' — a fractional value is legal); the §7.3.17 standard-numeric-time-form RANGE is the ONE exact Int128 screen FORMATTED-TIME uses (EC-ARGUMENT-FUNCTION; LEAP-SECOND ON admits 86400).",
  "sets-exception": "yes",
- "sets-exception-by": "in standard numeric time form"
+ "sets-exception-by": "in standard numeric time form",
+ "facility": "function:LOCALE-TIME-FROM-SECONDS"
 }

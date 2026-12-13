@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_rewrite_alt_key_suppress
 *> rules: [GR-14.9.35.4-24]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

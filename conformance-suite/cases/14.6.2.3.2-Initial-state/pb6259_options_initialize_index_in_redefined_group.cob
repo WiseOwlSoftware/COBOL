@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6259_options_initialize_index_in_redefined_group
 *> rules: [GR-14.6.2.3.2-1, GR-11.9.10.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

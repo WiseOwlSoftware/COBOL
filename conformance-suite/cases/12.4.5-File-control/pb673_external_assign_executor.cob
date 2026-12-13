@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb673_external_assign_executor
 *> rules: [GR-12.4.5.3-3, GR-14.9.27.4-26]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

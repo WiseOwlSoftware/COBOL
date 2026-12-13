@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: compute-alphanumeric-receiver
       *> rules: [SR-14.9.8.3-1]
-      *> flag: {kind: syntax, at: [85, 2002, 2014, 2023]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: compute-numeric-receiver
       *> source-format: fixed
       *>---

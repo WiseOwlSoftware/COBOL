@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1241_file_section_dynamic_length_value_ignored
 *> rules: [GR-13.4.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

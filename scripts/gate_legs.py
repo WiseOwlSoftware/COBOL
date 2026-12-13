@@ -5,6 +5,7 @@ and concurrency the record reports. `Legs` is built over the `Generations` it ha
 from __future__ import annotations
 
 import concurrent.futures
+import re
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_slot import Heartbeat  # noqa: E402
 from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, not_passed, read_trx, red_cases, red_classes  # noqa: E402
-from gate_verdict import PREFLIGHT_PREFIX, HostRun, Outcome  # noqa: E402
+from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT_PREFIX, HostRun, Outcome  # noqa: E402
 from gate_host import CI_BOUNCE_RESULTS, Host, Spawn, host_env  # noqa: E402
 from gate_reuse import Carry  # noqa: E402
 from gate_generated import Generations  # noqa: E402
@@ -36,6 +37,19 @@ def in_classes(name: str, classes: tuple[str, ...] | list[str]) -> bool:
     return any(name.startswith(c + ".") for c in classes)
 
 
+#: ⛔ A TEST HOST THAT DIED (DESIGN-landing-pipeline.md section 3.1, the evidence table's UNJUDGED (not run) row): vstest's
+#: own words when the test host process ended under its run, `The active test run was aborted. Reason: Test host process
+#: crashed : …`, followed by `Test Run Aborted.`; its trx lacks every listed case it had not reported. Matched without
+#: regard to case: vstest spells it `Test Run` too.
+HOST_DIED = re.compile(r"The active test run was aborted\b.*", re.IGNORECASE)
+
+
+def host_died(log: str) -> str | None:
+    """THE DEATH OF A HOST, read from its log: the line saying vstest's run was aborted under it (HOST_DIED), or None."""
+    m = HOST_DIED.search(log)
+    return m.group(0).strip() if m else None
+
+
 class PreflightReading(NamedTuple):
     """What one assembly's preflight host's trx says (`read_preflight`)."""
     ran: int                  #: the cases it ran
@@ -44,11 +58,12 @@ class PreflightReading(NamedTuple):
     red_classes: list[str]    #: the declared classes with a failed case or no case
 
 
-def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, hung: bool, log: str) -> PreflightReading:
+def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, lost: bool, log: str) -> PreflightReading:
     """THE PREFLIGHT'S RED RULES, in one place: the gate (`Legs.preflight`) and `scripts/preflight.py`
     both read a host's trx through it. RED is a failed case, a host red with no failed case, a trx that cannot be read, or a
-    declared class that ran no case (a stale declaration fails loudly). A HUNG host with no failed case is no red of the
-    preflight: what it did not run it did not refuse. `log`: the host's log name, for the reason."""
+    declared class that ran no case (a stale declaration fails loudly). A host LOST under the run (`lost`: it HUNG, or it
+    DIED, `host_died`) with no failed case is no red of the preflight: what it did not run it did not refuse. `log`: the
+    host's log name, for the reason."""
     try:
         ran = read_trx(trx).definitions if trx.is_file() else Counter()
         failed = sorted(red_cases([trx])) if trx.is_file() else []
@@ -58,7 +73,7 @@ def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool
     red_classes = [c for c in classes if any(in_classes(n, (c,)) for n in failed)]
     if failed:
         reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
-    elif hung:
+    elif lost:
         return PreflightReading(sum(ran.values()), failed, [], [])
     elif host_red:
         reds.append(f"{asm}: its preflight host ended red with no red case ({log})")
@@ -78,6 +93,13 @@ class Legs:
         `heartbeat_poll_s`; the self-test steps it."""
         self.host, self.say, self.generations = host, say, generations
         self.heartbeat, self.heartbeat_poll_s = heartbeat, heartbeat_poll_s
+        #: The run's tracked-file list every host is handed (`list_tracked`, DESIGN-landing-pipeline.md section 3.3); None until it is written.
+        self.tracked: Path | None = None
+
+    def list_tracked(self, run: Path) -> None:
+        """Write the run's tracked-file list once, before any test host starts (`Host.tracked_files`), and hand it to
+        every host this gate starts from then on (`run_hosts`, `gate_host.host_env`)."""
+        self.tracked = self.host.tracked_files(run)
 
     def plan(self, out: Outcome, run: Path, listings: dict[str, Counter], carry: Carry | None,
              todo: list[str], preflight: dict[str, tuple[str, ...]] | None = None) -> dict[str, Path | None]:
@@ -116,7 +138,8 @@ class Legs:
                      + " case(s), so the population runs the rest: "
                      + ", ".join(f"{a} {to_run[a]:,} to run" for a in todo) + " (kb/Work PB5872)")
         if any(carried.values()):
-            out.carried, out.composed_from = {a: c for a, c in carried.items() if c}, carry.runs
+            # merged: the exclusive stage plans its assemblies before the population plans the rest (`exclusive`)
+            out.carried, out.composed_from = {**out.carried, **{a: c for a, c in carried.items() if c}}, carry.runs
             whence = (f"earlier runs of this worktree passed cases at these targets' keys (runs {', '.join(carry.runs)})"
                       if carry.runs else "no earlier run of this worktree is carried")
             self.say(f"build-local: {whence}, and the program differential carries the Conformance cases byte-identical "
@@ -214,7 +237,7 @@ class Legs:
                 return asm, None, 0.0, time.monotonic() - hosts_started
             # one observation log per ASSEMBLY (buildgraph.observation_log): its preflight host and its population host
             # run one after the other and append to it, so the hand-off check after the hosts reads both
-            env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm))
+            env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm), self.tracked)
             t = time.monotonic()
             rc = self.host.run_host(asm, run, env, spawn, f"{prefix}{asm}", self.say)
             finished.append(asm)   # at the host's own return, not at pool.map's submission-order yield
@@ -257,9 +280,57 @@ class Legs:
             hang = self.host.hangs.get(f"{prefix}{asm}")   # killed by the hang watchdog
             if hang is not None:
                 out.hung.append(hang.record())
-            runs.append(HostRun(asm, rc, rep.returncode != 0 or hang is not None, round(wall, 1), round(fin, 1),
-                                hang.record() if hang is not None else None, self.host.cpu.get(f"{prefix}{asm}")))
+            red = rep.returncode != 0 or hang is not None
+            # a red host the watchdog did not kill, whose log says vstest's run was aborted under it, DIED (`host_died`)
+            died = host_died(self._log_text(run / f"{prefix}{asm}.log")) if red and hang is None else None
+            if died is not None:
+                out.died[f"{prefix}{asm}"] = died
+            runs.append(HostRun(asm, rc, red, round(wall, 1), round(fin, 1), hang.record() if hang is not None else None,
+                                self.host.cpu.get(f"{prefix}{asm}"), died))
         return runs
+
+    @staticmethod
+    def _log_text(log: Path) -> str:
+        """A host's log, "" when it wrote none."""
+        try:
+            return log.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+
+    def exclusive(self, out: Outcome, run: Path, spawn: Spawn, asms: list[str], carry: Carry | None,
+                  slot) -> dict[str, concurrent.futures.Future]:
+        """⛔ THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2): the assemblies `asms` whose
+        tests start a build (`"stage": "exclusive"` in scripts/build_targets.json), after the solution build and before the
+        preflight, ONE AT A TIME, with every gate slot held (`slot` widened through `Host.widen_slot` and narrowed again
+        whatever happens) and no other host of this gate started: a nested build never waits on a host loaded by a
+        population. Each is listed, then runs what `carry` did not pass (`plan`); its run joins `out.runs` and is read by
+        the population check and the verdict as any host's. Returns each one's listing as a finished future, the shape
+        `pool_listings` hands `listings`. Records `exclusive_s`."""
+        if not asms:
+            return {}
+        started = time.monotonic()
+        listed: dict[str, concurrent.futures.Future] = {}
+        self.host.widen_slot(slot, self.say)
+        try:
+            for asm in asms:
+                future: concurrent.futures.Future = concurrent.futures.Future()
+                try:
+                    future.set_result(self.host.listing(asm, spawn, self.generations.handed(asm)))
+                except PopulationError as e:
+                    future.set_exception(e)
+                    listed[asm] = future
+                    continue   # the population check names it UNMEASURED: no listing, no host
+                listed[asm] = future
+                plan = self.plan(out, run, {asm: future.result()[0]}, carry, [asm])
+                if asm in plan:
+                    self.say(f"build-local: exclusive stage: {asm}, alone, every gate slot held (DESIGN-landing-pipeline.md section 3.2)")
+                    out.runs += self.run_hosts(out, run, None, spawn, time.monotonic(), {asm: plan[asm]})
+                if out.hung:
+                    break   # a hung build-starter: the gate ends HUNG (`Gate._tested`), the rest does not run
+        finally:
+            self.host.narrow_slot(slot)
+        out.timings["exclusive_s"] = round(time.monotonic() - started, 1)
+        return listed
 
     def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None) -> list[str]:
         """THE PREFLIGHT (owner: "why ... are we waiting for a known red to appear, then handle
@@ -295,12 +366,13 @@ class Legs:
         for asm, classes in declared.items():
             trx = run / f"{PREFLIGHT_PREFIX}{asm}.trx"
             host = next((r for r in runs if r.asm == asm), None)
-            read = read_preflight(asm, classes, trx, host is None or host.red, host is not None and bool(host.hung),
-                                  f"{PREFLIGHT_PREFIX}{asm}.log")
+            read = read_preflight(asm, classes, trx, host is None or host.red,
+                                  host is not None and bool(host.hung or host.died), f"{PREFLIGHT_PREFIX}{asm}.log")
             record["cases"][asm] = read.ran
             record["red"] += [f"{asm}: {c}" for c in read.failed]
             reds += read.reds
-        record["verdict"], record["reasons"] = ("RED" if reds else "HUNG" if out.hung else "GREEN"), reds
+        record["verdict"], record["reasons"] = ("RED" if reds else "HUNG" if out.hung else NOT_RUN_CAUSES["host-died"].verdict
+                                                if any(r.died for r in runs) else "GREEN"), reds
         out.preflight = record
         if reds:
             out.timings["first_red_s"] = round(min((r.finished_s for r in runs if r.red), default=out.timings["preflight_s"]), 1)

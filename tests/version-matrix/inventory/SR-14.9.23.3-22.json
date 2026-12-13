@@ -7,5 +7,6 @@
  "editions": "2014,2023",
  "notes": "SR22 makes identifier-4 a receiving operand, and §13.18.15.3 SR2 then bars a CONSTANT RECORD item: RETURNING KA is rejected with COBOL1548 on the resolved and universal arms",
  "restricts": "no",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:invoke-2002"
 }

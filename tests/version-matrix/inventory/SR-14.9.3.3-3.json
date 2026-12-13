@@ -8,5 +8,6 @@
  "notes": "SR3's category test on BOTH §14.9.3.2 operand arms: a numeric RETURNING receiver on the CHARACTERS arm and a §13.18.60.4 GR24 program-pointer (sibling category) on the based arm, each rejected.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:allocate-2002"
 }

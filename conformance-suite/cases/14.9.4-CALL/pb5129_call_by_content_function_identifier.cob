@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5129_call_by_content_function_identifier
       *> rules: [GR-14.9.4.4-8, FMT-14.9.4.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB5129 - from ISO/IEC 1989:2002 a function-identifier is

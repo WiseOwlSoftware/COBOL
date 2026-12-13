@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6277-own-report-name-beside-container-global-report-sum-counter
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB6277. The container P77O declares the GLOBAL report

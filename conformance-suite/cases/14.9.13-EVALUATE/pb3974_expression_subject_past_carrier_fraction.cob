@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3974_expression_subject_past_carrier_fraction
       *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB3974 (branch review round 1, R1-1) - AN ARITHMETIC-EXPRESSION SELECTION

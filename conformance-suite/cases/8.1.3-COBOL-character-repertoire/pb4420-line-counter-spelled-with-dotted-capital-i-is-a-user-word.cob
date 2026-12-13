@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4420-line-counter-spelled-with-dotted-capital-i-is-a-user-word
       *> rules: [GR-8.1.3.2-4, SR-8.4.2.3.3-8]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

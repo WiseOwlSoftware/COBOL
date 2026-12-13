@@ -2843,6 +2843,16 @@ lowercase with Annex C. Three pieces, each in one place:
   the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). A data
   item's own name inside a diagnostic about it is `DataItem.DisplayName` (`DisplayNameOrMember` where a FILLER is named by its CLR member), a file's is `FileModel.DisplayName`, and a REDEFINES target is
   `DataItem.RedefinesTargetDisplayName` (from `RedefinesTargetWritten`); a message never interpolates `CobolName` (`DiagnosticItemNameDriftTests`).
+  A program-name or user-function-name is `BoundUnit.WrittenName` beside the comparison `BoundUnit.Name`: the program's symbol-table
+  entry and every diagnostic that names the unit print it, the end-marker screen (`EndMarkerPass`) quotes its names through
+  `WrittenSource`, and the listing's page heading and program map take each source unit's name written (`SourceUnitFacts`). A
+  program-prototype-name, a function-prototype-name, a configuration-section name, an object-class-name, an interface-name, a
+  parameter-name and a CAPACITY register (`OccursSpec.CapacityNameWritten`) enter the symbol table with their written spelling too.
+  The program map's `AS` line is the externalized name, the run-time key, and keeps the edition spelling. A diagnostic names a
+  condition-name, a report-name, a cd-name, an index-name, an object-class-name, an interface-name and a method-name by its
+  `DisplayName` (`Condition88`, `ReportModel`, `CommunicationDescription`, `IndexDeclaration`, `OoClassSymbol`, `OoInterfaceSymbol`,
+  `OoMethodSymbol`, whose `SourceName` reads it: the written
+  spelling where the declaring token carried one); `Name` stays the comparison spelling every lookup, qualification and key reads.
   A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
   is source text too, so it is written in the same spelling when it is formed (`ExternalizedNames.FormInEdition`,
   `OoBinder.OoMethodNameOf`); a name held in a data item is formed by the same function, which the
