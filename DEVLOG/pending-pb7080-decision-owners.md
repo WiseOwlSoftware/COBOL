@@ -29,3 +29,21 @@ the row a unit just answered is no longer put to the operator (`jobs/test_decide
 **The finisher's return (8.3).** The finisher brief, the `cobol-finisher` definition, MANDATORY-PRACTICES P2 and the
 workstream skill no longer tell a finisher to write the report's header: it returns through `jobs.py finish`, and at
 its turn cap with its gate running it pushes and returns DONE while the landing lane waits for that gate.
+
+**The review's findings (Part A).** A FINISH that pushed past the report's head and ended BLOCKED had its tip closed
+DONE with an older finisher's prose: a branch whose newest finisher job ended short of DONE is now closed for nobody
+and read parked, and a close writes only the prose of the job it answers. A hold recorded while its branch was unheld
+let that branch win the next survey, and three surveys left two branches holding each other: a recorded branch cannot
+win. A branch a live job has is never held or abandoned under its agent; the queue watch re-queues no held branch. A
+RED gate at the lane's close registered a job with no command that nobody started: it is a `red-gate` finisher job with
+the lane's record of the red cases, the review lane starts any registered job its registrar did not start within two
+minutes, and a second red parks the branch. A turned-back branch with no worktree is parked, said; the third turn-back
+of one report parks it; an undecodable report byte or a vanished heading no longer ends the review tick. The enqueue
+unit's finisher of a landing stop is a job (role `stop`).
+
+**Shelved trains and their own commits (PB7117, PB7131).** Three train branches whose reports were shelved at enqueue
+read DECISION, nobody's: a train whose report is shelved now reads SHELVED and the housekeeping deletes its branch. But
+train 20261213T002418Z, parked, held five commits its finishers made after its build that were on no member's branch:
+a park now turns back each member that takes such commits (`## Train PARKED`: one member merges the train's branch,
+several cherry-pick the commits that change their paths), before the report is shelved, and the train's branch is kept
+until no member's report takes them (`train/test_train.py`).

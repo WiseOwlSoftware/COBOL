@@ -672,6 +672,8 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              # the job that has the branch now (jobs.holding), whatever its state: no hold weighs it, and a hold
              # recorded before stands while it has it (step_held)
              "job": r.job,
+             # of a SHELVED train's branch: the members still taking its own commits, so housekeeping keeps it
+             "takers": list(r.takers),
              # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it
              "finisher": prune_worktrees.finisher_answers(r),
              # a subject the lane parked (DECISION's one meaning, section 7.4): the `decide` unit's and the operator's

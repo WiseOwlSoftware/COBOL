@@ -290,6 +290,41 @@ def case_050_a_parked_turn_back_is_the_decide_unit_s_decision(expect):
     expect.equal("... and the review lane starts no job for it", review_lane.turn_back_starts(dicts, [], T0), [])
 
 
+def case_060_a_resumed_job_resumes_the_session_the_lane_gave_it(expect):
+    j = _job("tb-x-1", "x")
+    j.argv = ["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1", "--verbose"]
+    first = jobs.agent_argv(j)
+    j.resumes = 1
+    expect.equal("the first start opens the session the lane named; a resume resumes it, in its place",
+                 (first, jobs.agent_argv(j)),
+                 (["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1", "--verbose"],
+                  ["claude", "-p", "--agent", "cobol-finisher", "--resume", "S1", "--verbose"]))
+
+
+def case_070_a_lane_s_turn_back_is_an_ensure_and_a_report_written_ready_again_turns_back_again(expect):
+    c, inc, path = _plant("dropped-at-build-20261213T005509Z")
+    rep = reports.parse_report(path)
+    train.turn_split(rep, reports.MERGE_CONFLICT, "again")
+    expect.equal("turning back a SPLIT whose newest turn-back is the same heading changes nothing",
+                 reports.turn_backs(path.read_text(encoding="utf-8")), [reports.MERGE_CONFLICT])
+    reports.write_lane_head(path, FIXED, inc["head"], jobs.TRAIN_GATES, [], "merged main", status="READY")
+    train.turn_split(reports.parse_report(path), reports.MERGE_CONFLICT, "its merge conflicts in a.cs")
+    again = reports.parse_report(path)
+    expect.equal("a report the lane wrote READY that a train turns back again is SPLIT under a second turn-back, at the "
+                 "lane's head: a new job of its own",
+                 (again.status, again.turned_back, again.turn_backs, again.head),
+                 ("SPLIT", reports.MERGE_CONFLICT, 2, FIXED))
+    expect("a heading outside the lanes' vocabulary is refused",
+           _raises(lambda: train.turn_split(again, "## Something else", "x")))
+
+
+def _raises(fn) -> bool:
+    try:
+        fn()
+    except ValueError:
+        return True
+    return False
+
 def case_080_the_third_turn_back_of_one_report_parks_the_branch_with_its_records(expect):
     b, t = "wt-b", T0.timestamp()
     heads = ["a" * 40, "b" * 40, "c" * 40]
@@ -345,42 +380,6 @@ def case_100_a_report_that_cannot_be_read_is_named_never_the_tick_s_end(expect):
     rc = _tick(c2, inc2, dicts2, started2, said2)
     expect.equal("a report rewritten since the survey, no longer carrying its turn-back, starts nothing and is named: "
                  "the tick goes on", (started2, rc != 0, any("no longer carries" in s for s in said2)), ([], True, True))
-
-
-def case_060_a_resumed_job_resumes_the_session_the_lane_gave_it(expect):
-    j = _job("tb-x-1", "x")
-    j.argv = ["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1", "--verbose"]
-    first = jobs.agent_argv(j)
-    j.resumes = 1
-    expect.equal("the first start opens the session the lane named; a resume resumes it, in its place",
-                 (first, jobs.agent_argv(j)),
-                 (["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1", "--verbose"],
-                  ["claude", "-p", "--agent", "cobol-finisher", "--resume", "S1", "--verbose"]))
-
-
-def case_070_a_lane_s_turn_back_is_an_ensure_and_a_report_written_ready_again_turns_back_again(expect):
-    c, inc, path = _plant("dropped-at-build-20261213T005509Z")
-    rep = reports.parse_report(path)
-    train.turn_split(rep, reports.MERGE_CONFLICT, "again")
-    expect.equal("turning back a SPLIT whose newest turn-back is the same heading changes nothing",
-                 reports.turn_backs(path.read_text(encoding="utf-8")), [reports.MERGE_CONFLICT])
-    reports.write_lane_head(path, FIXED, inc["head"], jobs.TRAIN_GATES, [], "merged main", status="READY")
-    train.turn_split(reports.parse_report(path), reports.MERGE_CONFLICT, "its merge conflicts in a.cs")
-    again = reports.parse_report(path)
-    expect.equal("a report the lane wrote READY that a train turns back again is SPLIT under a second turn-back, at the "
-                 "lane's head: a new job of its own",
-                 (again.status, again.turned_back, again.turn_backs, again.head),
-                 ("SPLIT", reports.MERGE_CONFLICT, 2, FIXED))
-    expect("a heading outside the lanes' vocabulary is refused",
-           _raises(lambda: train.turn_split(again, "## Something else", "x")))
-
-
-def _raises(fn) -> bool:
-    try:
-        fn()
-    except ValueError:
-        return True
-    return False
 
 
 if __name__ == "__main__":

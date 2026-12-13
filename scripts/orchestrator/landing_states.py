@@ -69,7 +69,8 @@ STATES: dict[str, State] = {
                      "branch as any other's, never dissolved for its stop)", "the tip moves and the lane closes the job",
                      240, "the finisher's recovery (a CONFLICT one that ends at the head it found is a hold; a REFUSAL "
                           "one runs once more first: review_lane.plan_stop), then a hold; a released train's REFUSAL "
-                          "hold PARKS the train (train.park_released): a later train carries its members"),
+                          "hold PARKS the train (train.park_released): each member that takes the train's own commits "
+                          "is TURNED BACK under `## Train PARKED`, and a later train carries the others"),
     "ENQUEUED": State("landing lane `watch_queue`", "merged, or a bounce", None,
                       "the queue's own state is read each tick"),
     "NOT QUEUED": State("landing lane `requeue`", "`enqueue.py land` at the tip", 2 * TICK_MIN, "relaunch once, then PARKED"),
@@ -83,7 +84,8 @@ STATES: dict[str, State] = {
                                                "the lane's head line covers the tip", 0, "immediate: no agent is asked"),
     TURNED_BACK: State("review lane (a finisher job from the lane's own brief: `jobs.turn_back` START)",
                        "its job returns DONE and `close_tip` writes READY at the tip", 240,
-                       "the job's recovery (jobs.recover), then DECISION: the lane parked it"),
+                       "the job's recovery (jobs.recover), then DECISION: the lane parked it; so is a branch with no "
+                       "worktree to start the job in, and the TURN_BACK_MAX-th turn-back of one report"),
     HELD: State("landing lane `step_held` (section 7.5: no agent, no gate, no train while the branch that holds it goes "
                 "on)", "the branch holding it lands (the lane abandons it, both evidence rows in the record), or is "
                 "parked or abandoned first (it goes on)", None, "the holding branch's own deadlines"),
@@ -94,7 +96,8 @@ STATES: dict[str, State] = {
     "OWNER UNKNOWN": State("the operator (owner.py names why it cannot be read)", "an owner the branch's report names",
                            None, "⛔ every probe"),
     "LANDED": State("none: terminal", "", None, "", terminal=True),
-    SHELVED: State("none: terminal (`prune_worktrees.py --apply`, the chooser's housekeeping, removes it once idle)", "",
+    SHELVED: State("none: terminal (`prune_worktrees.py --apply`, the chooser's housekeeping, removes it once idle and "
+                   "no member's report takes its own commits: until then the members' finisher jobs take them)", "",
                    None, "", terminal=True),
 }
 

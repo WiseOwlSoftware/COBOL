@@ -653,12 +653,18 @@ def findings_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path) -
 def turn_back_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, conflict: str) -> str:
     """THE BRIEF the lane writes for a TURNED BACK branch's finisher job (DESIGN-landing-pipeline.md section 7.4), from
     the lane's own record: the turn-back section a lane appended to the report (`r['section']`, verbatim: the train,
-    the base, the files in conflict or the checks and the gate run that showed them) and, for a merge conflict, the
+    the base, the files in conflict or the checks and the gate run that showed them, or a parked train's own commits
+    and how the branch takes them) and, for a merge conflict, the
     conflict brief against origin/main (`conflict`). The agent returns through `jobs.py finish`; the lane writes the
     report's status and head (section 8.3)."""
     merge = r["turned_back"] == reports_mod.MERGE_CONFLICT
     task = ("Merge origin/main into the branch and resolve every conflict at its root (the conflict brief below names "
             "the files and both sides). " if merge else
+            "Bring the parked train's own commits into the branch as the record says (its `**take:**`: merge the "
+            "train's head, or cherry-pick each listed commit, oldest first), then merge origin/main, resolving every "
+            "conflict at its root; run the tests of the paths they change and the audits (`python scripts/gate.py "
+            "--audits-only`) until they pass. Every listed commit must be in the head you push: the train's branch is "
+            "deleted once your report no longer takes them. " if r["turned_back"] == reports_mod.TRAIN_PARKED else
             "Fix what the record names at its root: re-run the checks it names, and the audits "
             "(`python scripts/gate.py --audits-only`), until they pass. ")
     return (AUTH + f"You are the TURN-BACK FINISHER for branch {r['branch']} (DESIGN-landing-pipeline.md section 7.4): "

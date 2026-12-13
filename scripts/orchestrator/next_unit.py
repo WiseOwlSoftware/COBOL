@@ -287,7 +287,8 @@ class Triage:
                            # unit's FINISH): the job's until it returns, neither held nor asked
     lane_closes: list[str] = dataclasses.field(default_factory=list)   # finished branches whose tip is past the
                            # report's head (prune_worktrees.lane_closes): the landing lane closes them (section 8.3)
-    shelved: int = 0       # SHELVED rows (a train that is over): `prune_worktrees.py --apply` deletes each once idle
+    shelved: int = 0       # SHELVED rows (a train that is over) no member still takes commits from: `prune_worktrees.py
+                           # --apply` deletes each once idle
 
 
 def row_key(row: dict) -> str:
@@ -362,7 +363,7 @@ def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]]
         else:
             out["decide"].append(row_key(r))
     return Triage(**out, landed=sum(r.get("state") == "LANDED" for r in own),
-                  shelved=sum(r.get("state") == "SHELVED" for r in own))
+                  shelved=sum(r.get("state") == "SHELVED" and not r.get("takers") for r in own))
 
 
 def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Path,

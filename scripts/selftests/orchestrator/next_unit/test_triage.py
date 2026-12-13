@@ -159,6 +159,10 @@ def case_060_the_choice_and_the_housekeeping(expect):
                         set(), lambda names: {}, jobs_have=lambda names: {})
     expect.equal("a train that is over (SHELVED) is housekeeping's: removed by `--apply`, never a decide unit's row",
                  (nu.housekeeping(shelved), shelved.decide), ({"landed": 0, "shelved": 2, "abandon": []}, []))
+    kept = nu.triage([{"name": "train-1", "state": "SHELVED", "takers": ["w1a-branch"]}], set(), lambda names: {},
+                     jobs_have=lambda names: {})
+    expect.equal("... but not one whose own commits a member still takes: `--apply` keeps it, so nothing is run for it",
+                 nu.housekeeping(kept), {})
 
 
 def case_070_the_planner_continues_rule_has_one_home(expect):
