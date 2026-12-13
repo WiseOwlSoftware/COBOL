@@ -1,0 +1,9 @@
+OK   MAX of alphabetic items
+OK   MIN of alphabetic items
+OK   alphabetic arguments, alphanumeric type
+OK   alphabetic literal, its size
+OK   MIN size of the selected argument
+OK   MAX of alphanumeric items
+OK   MIN of alphanumeric items
+OK   MIN is an alphanumeric sending item
+PASS
