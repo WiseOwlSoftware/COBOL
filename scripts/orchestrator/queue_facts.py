@@ -296,7 +296,8 @@ FAILED_RUNS = ('failure', 'timed_out')
 RESULTS_PATTERN = 'test-results-*'
 BOUNCE_SOURCE = 'SOURCE.txt'
 #: THE FAILED JOBS' LOG of the bounce's run (`gh run view <run> --log-failed`), written beside its test results: the reds
-#: no test result holds (an audit, a self-test, any job that prints `=== <NAME>: RED`) are read from it (`failed_steps`).
+#: no test result holds (an audit, a self-test, any check that prints a red verdict line, RED_VERDICT) are read from
+#: it (`failed_steps`).
 FAILED_LOG = 'FAILED-LOG.txt'
 #: The sibling directory a download lands in before it replaces the results directory.
 STAGING_SUFFIX = '.fetching'
@@ -405,9 +406,9 @@ def failed_log(dest: pathlib.Path) -> str | None:
 @dataclasses.dataclass(frozen=True)
 class FailedStep:
     """One failed step of a failed job, as `gh run view --log-failed` prints it (`failed_steps`): the job's and the
-    step's names, the RED verdict lines it printed (`=== <NAME>: RED ...` at the start of a line, never an indented
-    inner verdict) by NAME, and the self-tests it ran RED (`self-test <path>: RED ...`, scripts/self_tests.py's line per
-    test)."""
+    step's names, the red verdict lines it printed (RED_VERDICT: `=== <name>: RED ...`, REFUSED, FAIL or HANG, at the
+    start of a line, never an indented inner verdict) by name, and the self-tests it ran RED (`self-test <path>: RED
+    ...`, scripts/self_tests.py's line per test)."""
     job: str
     step: str
     verdicts: tuple[str, ...] = ()
@@ -416,9 +417,15 @@ class FailedStep:
 
 #: A line of `--log-failed`: `<job>\t<step>\t<ISO time> <message>`.
 LOG_LINE = re.compile(r'^(?P<job>[^\t]*)\t(?P<step>[^\t]*)\t﻿?(?:\d{4}-\d\d-\d\dT[\d:.]+Z ?)?(?P<msg>.*)$')
-#: A check's RED verdict line (the gate's and its audits' `=== <NAME>: RED`, self_tests.py's `=== SELF-TESTS: RED`): an
-#: upper-case name at the start of the message, so an indented per-test line (`    === scripts/x.py: FAIL ...`) is none.
-RED_VERDICT = re.compile(r'^=== (?P<name>[A-Z][A-Z0-9 .\-]*?): (?:RED|HANG)\b')
+#: The heads of a check's red verdict, as the checks CI runs print them: the gate's and its audits' RED (a population
+#: check's RED/INCOMPLETE too) and HANG, devlog.py's REFUSED, a script self-test's FAIL or FAILED. A check that could not
+#: run (ERROR, NOT RUN, UNMEASURED) decided nothing, so it is no red verdict.
+RED_HEADS = ('RED', 'HANG', 'REFUSED', 'FAILED', 'FAIL')
+#: A check's red verdict line, `=== <name>: <red head>` at the very start of the message: the name is whatever the check
+#: calls itself (`SELF-TESTS`, `DEVLOG CHECK`, test_population.py's `POPULATION Unit (Linux shards)`), so a lower-case or
+#: parenthesized label is read as well as an upper-case one; an indented per-test line (`    === scripts/x.py: FAIL`)
+#: does not start the message and is none.
+RED_VERDICT = re.compile(r'^=== (?P<name>[^\s:][^:]*?): (?:' + '|'.join(RED_HEADS) + r')\b')
 #: self_tests.py's line for a self-test that did not pass: `self-test <path>[ <args>]: RED (exit N) in Ts` (or HANG).
 SELF_TEST_RED = re.compile(r'^self-test (?P<path>\S+)(?: [^:]*)?: (?:RED|HANG)\b')
 
@@ -798,6 +805,31 @@ def self_test() -> int:
                failed_steps(red_log) == (FailedStep('audits (selftests)', 'Script self-tests', ('SELF-TESTS',),
                                                     ('scripts/a/test_x.py',)), FailedStep('ci-gate', 'Verdict')),
                str(failed_steps(red_log)))
+        # The checks CI runs outside the gate's audits print their own verdict words and labels: a red one is a red.
+        other_log = ("ci-gate\tThe shards' union (test_population.py check)\t2026-12-13T02:47:01.0Z === POPULATION Unit "
+                     "(Linux shards): RED — 3 NEVER RAN — 10/13 cases ran ===\n"
+                     "ci-gate\tThe shards' union (test_population.py check)\t2026-12-13T02:47:01.1Z === POPULATION Unit "
+                     "(Windows shards): RED/INCOMPLETE — 2 NOT RUN (the run stopped early) ===\n"
+                     "ci-gate\tThe shards' union (test_population.py check)\t2026-12-13T02:47:01.2Z === POPULATION Conf "
+                     "(Linux shards): EXACT — 9/9 cases ran ===\n"
+                     "audits (citations)\tDEVLOG — one new entry (devlog.py check)\t2026-12-13T02:37:10.0Z === DEVLOG "
+                     "CHECK: REFUSED (1 reason(s)) ===\n"
+                     "audits (citations)\tDEVLOG — one new entry (devlog.py check)\t2026-12-13T02:37:10.1Z === DEVLOG "
+                     "CHECK: NOT RUN (the range could not be read) ===\n"
+                     "audits (r2)\tArch subsystems (r2_subsystems.py --check)\t2026-12-13T02:37:11.0Z === R2 "
+                     "SUBSYSTEMS: FAIL (not a partition) ===\n"
+                     "ci-gate\tPopulation\t2026-12-13T02:47:02.0Z === POPULATION Unit: ERROR — the check could "
+                     "not run ===\n")
+        expect("failed_steps reads every red verdict CI's checks print, whatever their label's case: a population "
+               "check's RED and RED/INCOMPLETE, devlog.py's REFUSED, a FAIL; a GREEN-like word (EXACT) and a check "
+               "that could not run (NOT RUN, ERROR) are none",
+               failed_steps(other_log) == (
+                   FailedStep('ci-gate', "The shards' union (test_population.py check)",
+                              ('POPULATION Unit (Linux shards)', 'POPULATION Unit (Windows shards)')),
+                   FailedStep('audits (citations)', 'DEVLOG — one new entry (devlog.py check)', ('DEVLOG CHECK',)),
+                   FailedStep('audits (r2)', 'Arch subsystems (r2_subsystems.py --check)', ('R2 SUBSYSTEMS',)),
+                   FailedStep('ci-gate', 'Population')),
+               str(failed_steps(other_log)))
     # THE COMMITS THE QUEUE IS TESTING: CI's supersede job keeps exactly these runs.
     def queue_gh(queue: object, rc: int = 0) -> Gh:
         def gh(args: list[str]) -> tuple[int, str, str]:
