@@ -39,4 +39,10 @@ reading shows the steal of 2026-12-13 06:35Z: a gate took over the lease of the 
 20261213T002418Z, after the earlier gate's process died holding it. The hand takes the lease command journals carried
 their time in `at` alone, and `hand_count` read only `t`, so none had ever been counted.
 
+**With the observing tick.** A tick in which the driver does not act (PB7081) takes no lease, hands none over and gives
+none back. A lease the train holds when the driver turns to OBSERVE stays the train's, its gate running on under it, and
+the first acting tick resumes it. For a train that will be gated again, that tick's words name the take before the
+second gate and the wait a refused take makes. In the replay world the host and the second starters move at every
+tick, acting or observing.
+
 Left: the job runner's take (`jobs.py`, PB7080), built with the job record on another branch.
