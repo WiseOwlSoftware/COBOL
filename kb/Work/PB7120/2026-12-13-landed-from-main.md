@@ -20,9 +20,12 @@ origin/main pb7120-refused-train-stays`).
   lines, and a second edit of them on main would make pull request #2765 conflict: a bounced pull request that is also
   DIRTY gets the conflict finisher, whose brief carries nothing of the red, and the red would return.
 
-**Checked before the landing.** The merged tree of this branch and the train's head, and of this branch and the jobs
-branch, each merge with no conflict, and the lanes' self-tests are GREEN on each merged tree (the commands and their
-verdict lines are in the landing's DEVLOG entry).
+**Checked before the landing.** This branch merged with the train's head (trial commit d22b5f30c7): no conflict, and
+`python scripts/self_tests.py` on the merged tree reads `=== SELF-TESTS: GREEN — 279 ran in 836s`. Merged with the
+jobs branch (675b9a3cd4): no conflict, and the lanes' and the jobs' self-tests read `=== SELF-TESTS: GREEN — 11 ran in
+26s`. On Linux (a clone under WSL at ce5eacf607) the changed self-tests read `=== SELF-TESTS: GREEN — 8 ran in 4s`.
+Read only against the live coordination directory, `review_lane.stop_cause` reads `train-20261213T083925Z` as a bounce
+stop whose plan is "a bounce finisher", and no other row as a stop.
 
 **At the landing.** Account 1's lanes run from the main checkout, which the attended session fast-forwards
 (`python scripts/orchestrator/adopt_main.py adopt`). The review lane's next tick after that reads #2765 as a BOUNCE stop
