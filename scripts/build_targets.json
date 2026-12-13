@@ -179,7 +179,6 @@
           "conformance-suite/baselines/": ["uncarried", "run.py's and check_tree's per-compiler baselines: no carried theory reads them"],
           "conformance-suite/measurements/": ["uncarried", "run.py's and check_tree's measured results per compiler: no carried theory reads them"],
           "conformance-suite/wiseowl/points/": ["uncarried", "the points records (harness/points.py): no carried theory reads them"],
-          "conformance-suite/wiseowl/points-inputs.json": ["uncarried", "the points tool's inputs (harness/points.py): no carried theory reads it"],
           "conformance-suite/wiseowl/status-reads/": ["uncarried", "the status-read records (harness/status_reads.py): no carried theory reads them"],
           "conformance-suite/measured-scope.json": ["uncarried", "read by the generator (completeness.load_measured), so it reaches a case only through the manifest"],
           "conformance-suite/implementor-defined.json": ["uncarried", "read by the generator (load_implementor_defined), so it reaches a case only through its manifest entry"],

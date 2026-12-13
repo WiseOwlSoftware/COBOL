@@ -229,7 +229,8 @@ class Report:
         """The gate a GATE-PENDING report's agent handed over at its turn cap, read from its run
         directory (`gate_runs.resolve_run`: a relative name is the report's WORKTREE's run, never the reader's
         checkout's) through the gate's ONE reader (`gate_runs.watch`, no wait): GREEN — its verdict record is GREEN
-        (exit 0) for this report's HEAD and measured that commit's own tree, unchanged while it ran (the measured tree
+        (exit 0) for this report's HEAD (`answers_for`: its head, or a settle commit made over it) and measured the
+        commit it names as its head, its own tree, unchanged while it ran (the measured tree
         leaves out coord.NEVER_WORK, so the harness's edit of its tracked settings file is no difference); RUNNING — no
         verdict yet and the gate holds its worktree's gate lock (or has taken none yet); ENDED — any other end (RED, NOT
         RUN, BUSY, a gate that DIED, a GREEN of another head or tree), or no run named: a finisher's work. NONE for any other
@@ -244,11 +245,12 @@ class Report:
         if code == gate_runs.AWAIT_PENDING_EXIT:
             return "RUNNING"
         rec = gate_runs.read_record(run) if code == 0 else None
-        if not rec or not same_commit(str(rec.get("head") or ""), self.head):
+        # the commit is the report's worktree's; one since pruned leaves it in the object store this checkout shares
+        wheres = ([self.worktree] if self.worktree and pathlib.Path(self.worktree).is_dir() else []) + [str(REPO)]
+        if not rec or not answers_for(rec, self.head, wheres[0]):
             return "ENDED"
         committed = None
-        # the commit is the report's worktree's; one since pruned leaves it in the object store this checkout shares
-        for where in ([self.worktree] if self.worktree and pathlib.Path(self.worktree).is_dir() else []) + [str(REPO)]:
+        for where in wheres:
             p = subprocess.run(["git", "-C", where, "rev-parse", "--verify", "--quiet", f"{rec['head']}^{{tree}}"],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
             if p.returncode == 0 and p.stdout.strip():
@@ -260,6 +262,19 @@ class Report:
 def same_commit(a: str | None, b: str | None) -> bool:
     """Two shas name one commit: equal, or one an abbreviation of the other (a report writes 9 or 12 characters)."""
     return bool(a) and bool(b) and (a.startswith(b) or b.startswith(a))
+
+
+def answers_for(rec: dict, head: str, repo: pathlib.Path | str) -> bool:
+    """THE HEADS A GATE RECORD ANSWERS FOR (DESIGN-landing-pipeline.md section 5.3): a gate launched at `head` answers
+    with a record that measured it, that began there and whose built settlers committed over it (`settled_from`), or
+    that measured a commit `head` reaches through settle commits alone (`settle.settled_over`, read in `repo`): a try
+    that settled and ended without a verdict leaves its worktree at the settle commit, and the next try measures that
+    commit with nothing left to settle."""
+    measured = str(rec.get("head") or "")
+    if same_commit(measured, head) or same_commit(str(rec.get("settled_from") or ""), head):
+        return True
+    import settle  # noqa: PLC0415  (scripts/: the settle commit's one definition)
+    return bool(measured) and settle.settled_over(repo, head, measured)
 
 
 def header_lines(lines: list[str]) -> list[str]:
