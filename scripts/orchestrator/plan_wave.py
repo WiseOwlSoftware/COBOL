@@ -178,6 +178,7 @@ import alloc  # noqa: E402
 import coord  # noqa: E402
 import gate_slot  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders)
 import group_sizes  # noqa: E402  (a campaign's measured group size)
+import landing_states  # noqa: E402  (the question every starter asks of the survey: a held branch, a carried one)
 import measured_params  # noqa: E402  (the measured pack cap of the fix lane's groups, kb/Work PB6357)
 import owner as owner_mod  # noqa: E402  (the dispatching account, written into the groups file)
 import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocked_by:)
@@ -221,7 +222,8 @@ class PlanState:
     half_clusters: list[dict[str, Any]]
     reports: list[Report]
     classify: Callable[[str], str]
-    unlanded: dict[str, list[str]]          # plan_held narrows it to the leads of branches no other branch replays
+    unlanded: dict[str, list[str]]          # plan_held narrows it to the leads of branches no other branch replays and
+                                            # no hand integration carries
     rules: dict[str, Any]
     budget_points: float
     max_groups: int | None
@@ -251,6 +253,10 @@ class PlanState:
     # {branch: why}: the branches the rule of evidence holds (landing_states.held over the survey, DESIGN-landing-pipeline.md
     # section 7.5): another live branch carries the note with better evidence, so no finisher is planned over one
     evidence_held: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    # {branch: the hand integration that carries it} (landing_states.integration_carried over the survey,
+    # DESIGN-landing-pipeline.md section 6.2): the integration answers what the branch owes, so plan_held keeps the
+    # branch off every arm and each note it holds waits naming the integration
+    integration_carried: Mapping[str, str] = dataclasses.field(default_factory=dict)
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
@@ -331,7 +337,8 @@ class PlanState:
 def plan_held(s: PlanState) -> None:
     """THE STAGE THE REPORTS AND THE LEDGER DECIDE: which notes are the planner's (the leads), each lead's newest
     report, and what that report says: awaiting landing, a finisher to plan, or waiting (the branch is being finished, a
-    stale stamp, a carrier's review answers it, a gate still runs, the branch is replayed elsewhere, the drain); then
+    stale stamp, a carrier's review answers it, a gate still runs, the branch is replayed elsewhere, the drain, a
+    hand integration carries it); then
     one finisher per branch, the notes riding on a replaying branch, the dispatch holds, the branch-as-unit holds and
     the frontier-model hold."""
     # THE LEADS THE REPORTS DECIDE: every open note the fix lane sees, and the lead of a live FINDINGS report that the
@@ -373,23 +380,49 @@ def plan_held(s: PlanState) -> None:
             if i in s.leads:
                 s.newest[i] = r
 
+    def unstarted(nid: str, r: Report, cls: str) -> bool:
+        """A FINISHED REPORT HOLDS ONLY THE NOTES ITS BRANCH CARRIES: its lead, each note its commit subjects name
+        (inflight.unlanded_branch_notes) and each it flips to a terminal status (add_closed_notes). A note the dispatch
+        group listed that neither names was never started on the branch, so no hold, wait or finisher of the report's
+        belongs to it: it is the cluster arms' to plan, as for a landed branch (the loop below)."""
+        return (cls not in LANDED_CLASSES and not unfinished(r) and nid != r.lead and nid not in r.closed
+                and nid not in carries.get(r.branch or "", ()))
+
+    def cls_of(r: Report) -> str:
+        return s.classify(r.branch) if r.branch else "ABSENT"
+
     undecided: list[str] = []   # leads whose newest report's branch is landed or gone and took no arm below
     replayed_to: dict[str, tuple[Report, str]] = {}   # note -> (its newest report, the branch that replays its branch)
     waiting = s.waiting
+    # A BRANCH A HAND INTEGRATION CARRIES IS THE INTEGRATION'S (DESIGN-landing-pipeline.md section 6.2): it lands the
+    # branch and answers what the branch owes, whatever would make a finisher due (an unfinished report, a gate that
+    # ended short, review findings at its tip, commits past its report's head naming a note), so ONE TEST, HERE, keeps
+    # the branch off every arm below and off plan_finishers: never a check per arm. Each note the branch holds waits
+    # with one line naming the integration: a note whose newest report is the branch's (not one its finished report
+    # never started: `unstarted`), and a note its commit subjects name that no live branch's report decides (no report,
+    # or its newest report's branch landed or gone, or that report never started it). The branch leaves the unlanded
+    # branches, so no finisher, rider, awaiting entry or judgment row comes from it. Once the integration lands or is
+    # abandoned, the survey reads the branch carried no more and every arm reads it again.
+    kept: dict[str, str] = {}   # note -> the carried branch that holds it
     for nid, r in s.newest.items():
-        cls = s.classify(r.branch) if r.branch else "ABSENT"
+        if r.branch in s.integration_carried and not unstarted(nid, r, cls_of(r)):
+            kept[nid] = r.branch
+    for b in [b for b in s.unlanded if b in s.integration_carried]:
+        for i in s.unlanded.pop(b):
+            if (r := s.newest.get(i)) is None or (cls := cls_of(r)) in LANDED_CLASSES or unstarted(i, r, cls):
+                kept.setdefault(i, b)
+    for nid, b in kept.items():
+        waiting[nid] = f"{b}: {landing_states.carried_why(s.integration_carried[b])} and answers what it owes"
+        s.newest.pop(nid, None)
+    for nid, r in s.newest.items():
+        cls = cls_of(r)
         # A SPLIT or NOT STARTED report is unfinished whatever its branch's state: the landing lane lands only DONE
         # branches (land_lane.py), so holding an unlanded SPLIT branch for one stranded it. Its
         # finisher cherry-picks the branch's commits (finisher_pred's UNLANDED arm). A DONE report that names a
         # note NOT started still lands first: the landing lane lands its finished work.
         # A DONE branch whose review stamp says FINDINGS is unfinished too (kb/Work PB3027): the enqueue unit never fixes
         # a review finding, so its finisher answers them (finisher_pred's review arm).
-        if (cls not in LANDED_CLASSES and not unfinished(r) and nid != r.lead and nid not in r.closed
-                and nid not in carries.get(r.branch or "", ())):
-            # A FINISHED REPORT HOLDS ONLY THE NOTES ITS BRANCH CARRIES: its lead, each note its commit subjects name
-            # (inflight.unlanded_branch_notes) and each it flips to a terminal status (add_closed_notes). A note the
-            # dispatch group listed that neither names was never started on the branch, so no hold, wait or finisher
-            # of the report's belongs to it: it is the cluster arms' to plan, as for a landed branch (the loop below).
+        if unstarted(nid, r, cls):
             undecided.append(nid)
         elif s.stamped(r, cls) and r.branch in s.owned:
             # THE BRANCH IS BEING FINISHED: the survey reads it IN FLIGHT by its own lifecycle (a live
@@ -1045,7 +1078,8 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          answered: Callable[[Report], str | None] | None = None,
          group_size: tuple[int, str] | None = None,
          lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None,
-         pack_cap: int | None = None, evidence_held: Mapping[str, str] | None = None) -> dict[str, Any]:
+         pack_cap: int | None = None, evidence_held: Mapping[str, str] | None = None,
+         integration_carried: Mapping[str, str] | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -1106,13 +1140,18 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
 
     `evidence_held` ({branch: why}, landing_states.held over the survey): the branches the rule of evidence holds
     (DESIGN-landing-pipeline.md section 7.5). Every note of such a branch's unit waits, naming the branch that holds it,
-    as a foreign branch's does: no finisher is planned over a held branch."""
+    as a foreign branch's does: no finisher is planned over a held branch.
+
+    `integration_carried` ({branch: the hand integration that carries it}, landing_states.integration_carried over the
+    survey, DESIGN-landing-pipeline.md section 6.2): no arm plans from a carried branch (plan_held's one test, before
+    them all); each note it holds waits, naming the integration, which answers what the branch owes before it lands."""
 
     s = PlanState(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points, max_groups,
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), pack_cap, dict(evidence_held or {}))
+                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), pack_cap, dict(evidence_held or {}),
+                  dict(integration_carried or {}))
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1395,6 +1434,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     review_covers = report_covers = None
     lane_findings: set[str] = set()
     evidence_held: dict[str, str] = {}
+    integration_carried: dict[str, str] = {}
     if not a.no_branches:   # the branch survey's lifecycle state of every branch: THE lifecycle rule (O10), pull
         # requests included (ENQUEUED and BOUNCED are read from them), exactly as the landing lane reads it
         import prune_worktrees  # noqa: PLC0415
@@ -1405,8 +1445,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         foreign = prune_worktrees.foreign_rows(rows)
         owned |= set(foreign)
         lane_findings = {r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir)}
-        import landing_states  # noqa: PLC0415  (the held loser: the question every starter asks of the survey)
         evidence_held = landing_states.held(rows)
+        integration_carried = landing_states.integration_carried(rows)   # what a hand integration answers (6.2)
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules
 
         def review_covers(rep: Report) -> bool:
@@ -1429,7 +1469,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              held=held_by_dispatch(cdir, reports, terminal, owner_mod.mine(cdir)), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
-             lane_findings=lane_findings, foreign=foreign, pack_cap=pack, evidence_held=evidence_held)
+             lane_findings=lane_findings, foreign=foreign, pack_cap=pack, evidence_held=evidence_held,
+             integration_carried=integration_carried)
     waiting.update(p["waiting"])
     waiting.update({i: collision_wait(hits) for i, hits in parked.items()})
     p["collided"].update({i: [hit for _, hit in hits] for i, hits in parked.items()})
