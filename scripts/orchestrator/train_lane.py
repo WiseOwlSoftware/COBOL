@@ -39,16 +39,18 @@ THE PHASES:
   GREEN     `train.release_train` (an ensure): `released`. The review lane reviews the ONE train branch and the landing
             lane lands it.
   RELEASED  the train: recorded green, `finished`. A bisection subset: the search goes on (`train.bisect_next`).
-  RED       (and HUNG) the report shelved (`shelved`), then THE SEARCH (`train.locate`, DESIGN-landing-pipeline.md section
-            4): PROBES of the failed checks (scripts/probe.py) at the base, with each member alone, then on prefixes of
-            the merge (`probe-launched`, then `probe` with the answers); only when no probe reproduces the red, the base's
+  RED       the report shelved (`shelved`), then THE SEARCH (`train.locate`, DESIGN-landing-pipeline.md section 4):
+            PROBES of the failed checks (scripts/probe.py) at the base, with each member alone, then on prefixes of the
+            merge (`probe-launched`, then `probe` with the answers); only when no probe reproduces the red, the base's
             own whole-population gate (`<id>-c`, cached per base in `controls/`), and then halves of the train gated whole
-            (`bisect`, `<id>-b<k>`). A check that fails at the base is MAIN RED. A HUNG train, or a red that names no
-            check, starts at the base's gate: a hang is a sample, so a member is named only by a gate holding it that fails
-            again. The code on the hung stacks goes to the journal as evidence and clears nobody.
+            (`bisect`, `<id>-b<k>`). A check that fails at the base is MAIN RED. A red that names no check (a host lost
+            twice, RED — UNJUDGED TWICE) starts at the base's gate.
   PROBING   the probe read back: RUNNING waits (PROBE_MAX_S, then a fault); otherwise `probe` with its answers.
-  UNJUDGED  a gate that gave no verdict (it died, NOT RUN, BUSY) is gated again (GATE_TRIES launches); then the train is
-            HELD HOLD_MIN, kept with its worktree, and gated again from try 1.
+  UNJUDGED  a gate that gave no verdict about the train (NOT RUN, BUSY, its gate dead, or HUNG: a hang is a sample, never
+            a test red) is gated again in the same worktree (GATE_TRIES launches), where the pass carry runs only what it
+            could not judge and the gate reds a host lost the same way twice (section 3.1); then the train is HELD
+            HOLD_MIN, kept with its worktree and its members, and gated again from try 1. The code on hung stacks goes to
+            the journal as evidence and clears nobody.
   LOCATED   each named member's report turns SPLIT with the evidence (`marked`); MAIN RED writes `main-red.json`
             (notified `main-red`); a red nothing reproduced is a `flake`; the account is told, the train recorded red and
             `finished`, carrying the REMAINDER (the members neither named nor released) when a member was named: its
@@ -536,7 +538,7 @@ def control_path(lane: pathlib.Path, base: str) -> pathlib.Path:
 
 
 def read_control(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """The base's gate read (GREEN, RED or HUNG): cached by the base for every train built on it, then journaled as
+    """The base's gate read (GREEN or RED): cached by the base for every train built on it, then journaled as
     `control`, which returns the search to the train."""
     read = st.read or {}
     result = {"class": str(read.get("class")), "failed": list(read.get("checks") or read.get("failed") or []),
@@ -549,8 +551,8 @@ def read_control(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> boo
 
 
 def locate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """RED (and HUNG): the subject's report shelved, then the search's next step (`search`); the base's control gate is
-    read instead (it has no report)."""
+    """RED: the subject's report shelved, then the search's next step (`search`); the base's control gate is read
+    instead (it has no report)."""
     read = st.read or {}
     if is_control(st):
         return read_control(lane, st, fx, say)
@@ -580,18 +582,16 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     red = st.red_read or st.read or {}
     F = [str(c) for c in red.get("checks") or []]
     members = list((st.train_built or st.built or {}).get("merged") or st.subject_members)
-    sample = red.get("class") == "HUNG"
     first = st.control is None and not st.probes
-    offenders = path_offenders(st, red, members, fx) if first and not sample else {}
-    if F and not sample and first and not offenders:
+    offenders = path_offenders(st, red, members, fx) if first else {}
+    if F and first and not offenders:
         past = ts.flaked(h for h in ts.history(lane) if h.train != st.train)
         if set(F) <= past and not all(fx.flake_filed(c) for c in F):
             _append(lane, st, fx, "located", red=None, named={}, main=[], flake=F, recurrent=True, unreproduced=True,
                     why=f"{', '.join(F)} flaked in an earlier train and no open kb/Work defect names it: this train is "
                         "not searched (DESIGN-landing-pipeline.md section 4, step 5)")
             return True
-    nxt = train.locate(F, members, st.probes, st.control, probe_first=not sample, confirmed=not sample,
-                       offenders=offenders)
+    nxt = train.locate(F, members, st.probes, st.control, offenders=offenders)
     if "probe" in nxt:
         return launch_probe(lane, st, fx, say, nxt["probe"])
     if "control" in nxt:
@@ -605,7 +605,7 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
         say(f"train lane: train {st.train}: no probe reproduced its red; the base {st.base[:12]} is gated whole as {sub}")
         return True
     if "halves" in nxt:
-        start = {"members": members, "lo": 0, "hi": len(members), "confirmed": not sample}
+        start = {"members": members, "lo": 0, "hi": len(members)}
         return next_subset(lane, st, fx, say, train.bisect_next(start, None))
     loc = nxt["located"]
     named = {m: list(c) for m, c in loc["named"].items()}
@@ -685,7 +685,9 @@ def next_subset(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, state: 
 
 
 def regate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """UNJUDGED: gated again until GATE_TRIES launches; then HELD HOLD_MIN with the train kept."""
+    """UNJUDGED (NONE or HUNG): gated again in the same worktree until GATE_TRIES launches, so the pass carry runs only
+    what the gates could not judge; then HELD HOLD_MIN with the train kept, never shelved, parked or replanned
+    (DESIGN-landing-pipeline.md section 3.1: a second run that is itself host-exhausted counts for nothing)."""
     k = st.gate_launches
     if k < GATE_TRIES:
         say(f"train lane: {st.subject}: its gate gave no verdict ({(st.read or {}).get('detail')}); gated again")
@@ -727,7 +729,7 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
             return True
         evidence = [f"{p.get('target')} {', '.join(p.get('members') or []) or 'the base'}: "
                     + ", ".join(f"{c} {a}" for c, a in (p.get("answers") or {}).items()) for p in st.probes]
-        why = (f"train {st.train}'s gate failed (RED or HUNG){': ' + ', '.join(checks) if checks else ''}, and "
+        why = (f"train {st.train}'s gate failed (RED){': ' + ', '.join(checks) if checks else ''}, and "
                f"{loc.get('why')}" + (f" (it was merged after {', '.join(beside[red])}, which are not blamed)"
                                       if beside.get(red) else "")
                + (f". The probes: {'; '.join(evidence)}" if evidence else "")

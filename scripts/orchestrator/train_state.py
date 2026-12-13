@@ -13,10 +13,10 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
   BUILT     `built`
   GATING    `gate-launched`
   GREEN     `gate-read` GREEN
-  RED       `gate-read` RED or HUNG; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
+  RED       `gate-read` RED; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
             `control` (the base's whole-population gate read) return the search to it
   PROBING   `probe-launched`: a probe of the failed checks runs (section 4)
-  UNJUDGED  `gate-read` NONE (no verdict about the train)
+  UNJUDGED  `gate-read` NONE or HUNG (no verdict about the train: a hang is a sample, never a test red)
   RELEASED  `released`
   LOCATED   `located`: the search ended (members named, MAIN RED, a flake, or nobody)
   HELD      `held`: gated again from try 1 once the hold ends; no deadline runs while it lasts
@@ -47,7 +47,7 @@ ENTERS = {"planned": PLANNED, "bisect": PLANNED, "build-failed": NOT_BUILT, "bui
           "released": RELEASED, "located": LOCATED, "held": HELD, "parked": PARKED, "finished": FINISHED,
           "probe-launched": PROBING, "probe": RED, "control": RED}
 #: The gate-read classes and the phase each enters.
-READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": RED, "NONE": UNJUDGED}
+READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": UNJUDGED, "NONE": UNJUDGED}
 #: Events that record an effect done inside a phase, entering none.
 WITHIN = ("shelved", "marked", "notified", "fault", "flake")
 EVENTS = (*ENTERS, "gate-read", *WITHIN)
@@ -152,7 +152,7 @@ class State:
     bisect_gates: int = 0
     located: dict[str, Any] | None = None
     train_built: dict[str, Any] | None = None   # the train's own `built` (a subset's never overwrites it)
-    red_read: dict[str, Any] | None = None      # the train's own RED or HUNG `gate-read`: the search's failed checks
+    red_read: dict[str, Any] | None = None      # the train's own RED `gate-read`: the search's failed checks
     probe: dict[str, Any] | None = None         # the probe in flight (`probe-launched`)
     probes: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # each probe's answers, in order
     control: dict[str, Any] | None = None       # the base's whole-population gate, read (`control`)
@@ -209,7 +209,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.held_until = None
         elif kind == "gate-read":
             st.read = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
-            if ev.get("subject") == st.train and ev.get("class") in ("RED", "HUNG"):
+            if ev.get("subject") == st.train and ev.get("class") == "RED":
                 st.red_read = st.read
         elif kind == "probe-launched":
             st.probe = {k: v for k, v in ev.items() if k not in ("seq", "at", "event")}
