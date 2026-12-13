@@ -1600,6 +1600,17 @@ replacing it: rollback copies, which nothing calls. `test_autostart.ps1` proves 
 an unrelated one stays, the idempotent re-install, the uninstall, that the driver is ensured before the supervisor and under
 STOP too, and that STOP and a waiting owner question stop the start, all in temp directories.
 
+The landing driver does not wait for a logon or for this entry: the host starts it. `scripts/orchestrator/install-driver-task.ps1`
+(run once by the owner, from an elevated PowerShell) registers the scheduled task `\WiseOwl\COBOL landing driver`, whose
+action runs the main checkout's `landing_driver.py ensure` under `pythonw.exe` at startup, at logon and every 5 minutes, with
+no execution time limit, a new instance ignored, a missed start run when the host is next available, and no idle, battery or
+network condition (DESIGN-landing-pipeline.md section 9.3). `-LogonType` is `Interactive` (the default: no credential stored;
+nothing runs until a logon), `S4U` (runs with nobody logged on and stores no password, but without the user's stored secrets,
+so each lane observes until a logon) or `Password` (runs with nobody logged on and every secret; Task Scheduler stores the
+password). `-WhatIf` prints the task's definition and registers nothing; `-Remove` unregisters it. `test_install_driver_task.ps1`
+checks the `-WhatIf` definition of each logon type and the help, with every cmdlet and program that could register, start,
+stop or remove a task shadowed by a tripwire. The supervisor's own start stays this Startup entry (D2).
+
 ## 10b. Starting an ATTENDED session (and the context-full restart)
 
 The loop is headless and never needs an interactive session, but the owner works with one, and a session cannot start its own

@@ -663,6 +663,18 @@ The driver therefore serves every account, acts on its own, and is started by th
   any subject of that lane is not terminal: an open train of its journals, or a row of its own survey whose state
   `landing_states` does not mark terminal (a row of another account is not its own). A stop is a person's decision,
   so a lane stopped on purpose is no alarm. A lane with a survey and no train journal still has its line.
+- **The host starts it.** `install-driver-task.ps1 [-LogonType Interactive|S4U|Password] [-Remove] [-WhatIf]` registers
+  the scheduled task `\WiseOwl\COBOL landing driver` and is the owner's to run (elevated: only an administrator may
+  create a boot trigger); it registers nothing unless run. Its action runs the main checkout's `landing_driver.py ensure`
+  under `pythonw.exe`, with `ensure` idempotent under the driver's lock. Its triggers are at startup, at logon and every
+  5 minutes. Its settings are: no execution time limit (the driver lives in the task's job), a new instance ignored,
+  a missed start run when the host is next available, and no idle, battery or network condition. The logon type decides
+  what runs with nobody logged on:
+  - `Interactive` (the default) stores no credential, and nothing runs before a logon.
+  - `S4U` runs, but without the user's stored secrets, so each lane observes on `can_act` until a logon.
+  - `Password` runs with every secret, and Task Scheduler stores the password.
+
+  `-WhatIf` prints the task's XML, which `test_install_driver_task.ps1` checks.
 
 ## 10. Observability (W1)
 
