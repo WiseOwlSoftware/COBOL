@@ -122,7 +122,7 @@ def _quiet(wt: Path) -> None:
     wl._replace(wl.lock_path(wt), dataclasses.replace(lease, taken=when).reason())
     for f in lease.heartbeat.get("files", []):
         Path(f).parent.mkdir(parents=True, exist_ok=True)
-        Path(f).write_text("", encoding="utf-8")
+        Path(f).write_text("", encoding="utf-8", newline="\n")
         os.utime(f, (old, old))
 
 
@@ -420,7 +420,7 @@ def case_100_the_close_names_another_holder_s_live_lease_and_reads_a_busy_gate_a
         (runs / name).mkdir(parents=True)
         line = f"=== BUILD-LOCAL GATE: {verdict} — the planted run {name}"
         (runs / name / gate_runs.VERDICT_FILE).write_text(json.dumps({"verdict": verdict, "line": line, "head": tip,
-                                                                       "exit_code": rc}), encoding="utf-8")
+                                                                       "exit_code": rc}), encoding="utf-8", newline="\n")
         if verdict == "BUSY":
             busy = fx.gate(str(wt), tip)
     red = fx.gate(str(wt), tip)
