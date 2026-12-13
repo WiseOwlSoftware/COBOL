@@ -25,6 +25,26 @@ workstream (W1 to W11, section 12).
 | The worktree lease | 9.1 | W10 | designed |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (the note's addendum) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 
+### 0.1 The order of what is left
+
+The workstreams are built in the order of the hours a branch spends between READY and `main` (decision kb/Work
+PB7114, which names the measurement and the note of each item), not of gate-hours: more of that time passes with no
+lane process running on the branch than with one, and the unlanded work waits in a state only a person leaves. Three
+items are in no workstream and come first, because every workstream is code a lane runs: a lane nothing drives runs
+none of it, and a state nothing owns ends it.
+
+| Order | Item | What it removes | Size | Where |
+|---|---|---|---|---|
+| 1 | A driver for every account, started at boot, that ACTs without a supervisor: `ensure` from a task that runs at startup, from the session-start hook and from the other account's driver each cycle; ACT while the account is under its quota line and no stop file stands; `main` adopted before each cycle; no shell loop ticks a lane | the hours in which nothing ticks an account's lanes (an unattended restart of the host, a session that ended); merged lane code that is not the code running | one landing | `landing_driver.py`, `install-autostart.ps1`, `scripts/hooks/session_start.py`, `orchestrate.ps1`; extends section 9.2 once W11 is BUILT |
+| 2 | A branch the train lane turns back (dropped at the build for a merge conflict, or named red) is in the state TURNED BACK, whose owner step is a finisher job the lane starts from its own brief; DECISION keeps one meaning, a subject a lane parked | unlanded branches that wait for a person to dispatch their finisher | one landing | `landing_states.py`, `prune_worktrees.py`, `review_lane.py`; extends sections 7.4 and 8 once W9 is BUILT |
+| 3 | A tick waits for the tick lock, bounded, in place of giving up at once | the ticks of one account that do nothing while the other account's step holds the lock | one small landing | `land_lane.py`, `review_lane.py` `tick` |
+| 4 | W9, W11 | a dead or finished finisher nobody closes; a bounce nobody sees | as section 12 | sections 8, 9.2 |
+| 5 | W8, with `conformance-suite/wiseowl/points-inputs.json` among its registries; W5; W10 | conflicts at the landing in derived registries; drift reds after the population | as section 12 | sections 5, 9.1 |
+| 6 | W3 | whole-population gates spent naming the member of a red a probe shows in minutes | as section 12 | section 4 |
+| 7 | W2, W4, W6 | a non-observation called a red | as section 12 | section 3 |
+| 8 | The health line's flow figures are asked of `flow_numbers.py`, and a driver that is not running stops the line while any subject is not terminal | two figures of section 10 that cannot report | one small landing | `lane_health.py` `flow_figures`, `lines` |
+| 9 | The conflict finisher's hour, measured by phase from the job records of W9 before it is designed | the largest block of agent time on a landing | a measurement, then one landing | section 8 |
+
 ## 1. The measured basis
 
 The measurement (kb/Work PB7073; its scripts become `scripts/orchestrator/lane_measure.py`, section 10) read one account's
@@ -563,7 +583,9 @@ merge queue bounced while the loop was stopped is seen by nobody.
   world of journals and logs and holds the two readings equal.
 - **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
   `session_probe.py` shows it as `lanes  :` in every session (the figures whose events a later workstream adds, the
-  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events):
+  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events).
+  A train of the window that is older than the lane's journals is taken from `lane_measure.py`'s reading of the retired
+  record and counted with the journals' trains, so a lane that ran never prints as one that did not:
 
   `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
 

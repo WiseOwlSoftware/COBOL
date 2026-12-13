@@ -56,10 +56,12 @@ import dataclasses
 import datetime as dt
 import json
 import pathlib
+import subprocess
 import sys
 from typing import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))
@@ -519,6 +521,56 @@ def raise_stall(cdir: pathlib.Path, history: list[dict]) -> None:
         print(f"next_unit: loop stall named in the {to} inbox ({path.name})", file=sys.stderr)
 
 
+#: THE STALL BACK-OFF: a named stall alone did not stop the loop choosing the same no-op unit again (six campaign units
+#: in 30 minutes, each re-running the planner and dispatching nothing). While `stall` holds, the loop chooses a unit only
+#: when something the choice reads has changed since the last one: main's commit (the register lives there), the
+#: register directory and the dispatch ledger (`stall_inputs`). Unchanged, the choice is `idle`, which the supervisor
+#: waits out and asks again; changed, one unit runs, and if it too is a no-op the hold takes the new inputs. An
+#: operator's steer is an order and is never held.
+STALL_HOLD = "stall-hold.json"
+
+
+def stall_inputs(cdir: pathlib.Path, work_dir: pathlib.Path) -> str:
+    """One value for what a choice reads: main's commit, the register's files (name, size, modification time) and the
+    dispatch ledger's bytes."""
+    import hashlib  # noqa: PLC0415  (only the stall back-off needs it)
+    h = hashlib.sha256()
+    for ref in ("refs/remotes/origin/main", "HEAD"):
+        r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", ref], capture_output=True, text=True)
+        h.update(f"{ref}={r.stdout.strip()}\n".encode())
+    if work_dir.is_dir():
+        for p in sorted(work_dir.rglob("*.md")):
+            st = p.stat()
+            h.update(f"{p.relative_to(work_dir).as_posix()}:{st.st_size}:{st.st_mtime_ns}\n".encode())
+    ledger = cdir / coord.DISPATCH_LEDGER
+    h.update(ledger.read_bytes() if ledger.is_file() else b"no ledger")
+    return h.hexdigest()
+
+
+def hold_for_stall(cdir: pathlib.Path, history: list[dict], inputs: str, now: dt.datetime) -> dict | None:
+    """The `idle` choice that holds a stalled loop (STALL_HOLD above), or None when the loop may choose. Keeps
+    `<coord>/stall-hold.json` (the inputs the hold was taken at, and since when); a loop not stalled has none."""
+    path = cdir / STALL_HOLD
+    what = stall(history)
+    if not what:
+        path.unlink(missing_ok=True)
+        return None
+    try:
+        hold = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        hold = None
+    if isinstance(hold, dict) and hold.get("inputs") == inputs:
+        return {"unit": "idle", "reason": f"stall back-off: {what}; nothing the choice reads has changed since "
+                f"{hold.get('since', '?')[:16]} (main, the register, the dispatch ledger), so the loop chooses again "
+                "when one does"}
+    first = not isinstance(hold, dict)
+    coord.write_json(path, {"inputs": inputs, "since": now.isoformat()})
+    if first:
+        return {"unit": "idle", "reason": f"stall back-off: {what}; the loop chooses again when main, the register or "
+                "the dispatch ledger changes"}
+    return None
+
+
 #: The queued landing attempts an enqueue unit was chosen for (land_lane.snapshot), in the coordination directory,
 #: with the identity of the handoff the choice was made after (`handoff_identity`).
 ENQUEUE_SNAPSHOT = "enqueue-queued.json"
@@ -582,8 +634,12 @@ def main(argv: list[str] | None = None) -> int:
     cdir = coord.coord_dir(a.coord)
     identity = handoff_identity(a.handoff)
     pending = settle_enqueue_snapshot(handoff, identity, cdir)
-    raise_stall(cdir, unit_history(cdir))
+    history = unit_history(cdir)
+    raise_stall(cdir, history)
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
+    if operator is None and (held := hold_for_stall(cdir, history, stall_inputs(cdir, pathlib.Path(a.work)), now)):
+        print(json.dumps(held))
+        return 0
     # The planner is asked of the real register only: `--work` is a fixture register the planner cannot read.
     planner = planner_over(cdir) if pathlib.Path(a.work) == work.WORK else None
     choice = choose(handoff, cdir, now, a.cluster, pathlib.Path(a.work), operator, planner)
