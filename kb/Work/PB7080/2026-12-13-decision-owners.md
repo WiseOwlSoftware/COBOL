@@ -19,9 +19,10 @@ run records are not (another branch's change).
   writes status, head, gate line and prose. Its turn-cap handoff is DONE at the pushed head, the lane waiting for the
   running gate.
 
-**Sites.** `scripts/orchestrator/reports.py` (`TURN_BACKS`, `turn_backs`, `Report.turned_back`, `unfinished`,
-`write_lane_head`), `scripts/orchestrator/train.py` (`turn_split`, `mark_red`), `scripts/orchestrator/train_lane.py`
-(the turn-back's record, `unheld`), `scripts/prune_worktrees.py` (`lifecycle`, `STATES`, `FOREIGN_OVER`, `parked`,
+**Sites.** `scripts/orchestrator/reports.py` (`TURN_BACKS`, `turn_backs`, `Report`, `unfinished`,
+`write_lane_head`), `scripts/orchestrator/train.py` (`turn_split`, `mark_red`),
+`scripts/orchestrator/train_lane.py` (`unheld`: the turn-back's record),
+`scripts/prune_worktrees.py` (`lifecycle`, `STATES`, `FOREIGN_OVER`, `parked`,
 `lane_closes`, `finisher_answers`, `job_rows`, `hold_rows`, `notes_carried`, `abandon_records`, `survey`),
 `scripts/orchestrator/landing_states.py` (`STATES`, `holds`, `held`, `hold_step`, `abandon_text`, `abandons`, `UNHELD`),
 `scripts/orchestrator/jobs.py` (`turn_back`, `launch`, `run_job`, `close_tip`, `close_job`, `holding`, `subjects`,
@@ -29,7 +30,7 @@ run records are not (another branch's change).
 `scripts/orchestrator/review_lane.py` (`start_turn_back`, `turn_back_starts`, `turn_back_prompt`, `claude_argv`,
 `tick`), `scripts/orchestrator/land_lane.py` (`step_held`, `abandon`, `abandon_command`, `fresh_rows`, `row_dicts`),
 `scripts/orchestrator/next_unit.py` (`Triage`, `triage`, `survey_triage`, `decide_choice`),
-`scripts/orchestrator/plan_wave.py` (`plan_held`), `scripts/orchestrator/inflight.py`,
+`scripts/orchestrator/plan_wave.py` (`plan_held`), `scripts/orchestrator/inflight.py` (`IDLE_STATES`),
 `scripts/orchestrator/landing_driver.py` (`PATH_STATES`, `STEP_OF`), `scripts/orchestrator/units/decide.md`,
 `.claude/skills/workstream/templates/finisher-brief.md`, `.claude/agents/cobol-finisher.md`,
 `.claude/skills/workstream/templates/MANDATORY-PRACTICES.md` (P2), `.claude/skills/workstream/SKILL.md`,

@@ -9,12 +9,18 @@
     python scripts/orchestrator/jobs.py list                                   # every job and whether it is alive
     python scripts/orchestrator/jobs.py decide <branch> --brief F [--model M]  # the `decide` unit's FINISH (7.5)
 
-THE JOB RECORD (8.1). Every agent a lane or a dispatch starts (an implementer, a reviewer, a conflict, findings, bounce
-or main finisher) is one file, `<coord>/jobs/<id>.json`: the subject (a dispatch group's slug, or a branch), the role,
-the worktree and branch the agent actually works in, its scratch directory, the brief, the head at the start, the
-runner's pid, the agent's session id, a heartbeat, the resumes so far and the outcome. A job binds its agent to its
-subject by REGISTRATION: whoever starts the agent registers the job, so nothing reads the subject back out of the
-agent's prompt (a prompt that named no dispatch spec left three running groups NOT STARTED, `progress.py`).
+THE JOB RECORD (8.1). A job is one file, `<coord>/jobs/<id>.json`: the subject (a dispatch group's slug, or a branch),
+the role, the worktree and branch the agent actually works in, its scratch directory, the brief, the head at the start,
+the runner's pid, the agent's session id, a heartbeat, the resumes so far and the outcome. The agents that are jobs the
+lane starts and resumes (they carry the agent's command, `argv`): a red gate's finisher (`RealClose.finisher`), a
+turned-back branch's finisher (the review lane's `start_turn_back`), the `decide` unit's finisher (`start_decided`) and
+any agent registered with `jobs.py register --agent` (the enqueue unit's finisher of a landing stop). A dispatch's
+implementer is a job with no command: the dispatch registers it to bind its group and starts its agent itself, and the
+lane neither starts nor resumes it.
+The review lane's own runs (its reviewer, and its conflict, refusal, findings and bounce finishers) are no jobs: they
+are the review lane's run records, which `recover` does not reach. A job binds its agent to its subject by
+REGISTRATION: whoever starts the agent registers the job, so nothing reads the subject back out of the agent's prompt
+(a prompt that named no dispatch spec left three running groups NOT STARTED, `progress.py`).
 
 ALIVE, DEAD, RESUMED (8.2). A job is alive while it has no outcome, its runner's pid (when it has one) is alive, and its
 last act (`last_act`: the heartbeat, and the newest file of its scratch directory, where an implementer's every
@@ -53,7 +59,8 @@ resumed; or a review-lane run of the subject that has not ended: a reviewer, or 
 run); the worktree brought to the branch's pushed tip when an agent pushed from elsewhere (fast-forward only, a clean
 tree); the tip published; a GREEN gate record at the tip (the lane gates the worktree when none covers it; a RED gate
 registers a finisher job with the reds and the gate's log, which the review lane starts, and parks the branch instead
-when that tip's job returned DONE or RED_GATE_MAX are open); then the lane writes the report
+when that tip's reds have been asked already or RED_GATE_MAX have been asked since the lane last closed it: the DONE
+that left it RED is PARKED; the close's line says which); then the lane writes the report
 (`reports.write_lane_head`) with the prose of the job its close answers, and of no other. The subject is then WAITING
 FOR REVIEW by the survey's own rule; a turned-back subject is written READY, ungated and with no stamp at the new head:
 the train lane stamps it (DESIGN-landing-pipeline.md section 5.2), then a train carries it. A branch whose newest job
@@ -484,7 +491,7 @@ class CloseEffects(Protocol):
     def launch_gate(self, worktree: str) -> int: ...
     def commits(self, worktree: str, since: str, tip: str) -> list[str]: ...
     def write(self, s: Subject, tip: str, gate_line: str, commits: list[str], prose: str, status: str) -> None: ...
-    def finisher(self, s: Subject, tip: str, gate_line: str) -> None: ...
+    def finisher(self, s: Subject, tip: str, gate_line: str) -> str: ...  # what became of the reds, the close's words
     def prose(self, s: Subject) -> str: ...                        # the prose of the job the close answers (`Subject.job`)
 
 
@@ -507,6 +514,16 @@ def red_gate_id(branch: str, tip: str) -> str:
     """The finisher job of a tip whose gate at the lane's close is RED (8.3): one per tip, so a fix the gate finds red
     again at its new tip gets a new one."""
     return f"red-{coord_slug(branch)}-{tip[:12]}"
+
+
+def red_since_close(branch: str, jobs: Iterable[Job]) -> list[Job]:
+    """The branch's red-gate jobs since the lane last closed it (8.3), the ones RED_GATE_MAX bounds: those started after
+    its newest finisher job the lane closed (`Job.closed`). A close answers one job (`close_job`), so a red-gate job
+    whose DONE a later red gate took over is never closed itself; the close after it ends its count all the same.
+    `jobs` in start order (`load`)."""
+    mine = [j for j in jobs if j.subject == branch and j.role in FINISHER_ROLES]
+    last_close = max((i for i, j in enumerate(mine) if j.closed), default=-1)
+    return [j for j in mine[last_close + 1:] if j.role == RED_GATE]
 
 
 def red_gate_record(gate_line: str, run: pathlib.Path | None) -> str:
@@ -582,8 +599,7 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
         pid = fx.launch_gate(s.worktree)
         return Close("GATING", f"no GREEN gate covers {tip[:12]}: the lane gates it (pid {pid})", tip)
     if state == "RED":
-        fx.finisher(s, tip, line)
-        return Close("FINISHER", f"the gate of {tip[:12]} is RED: a finisher job takes the reds ({line})", tip)
+        return Close("FINISHER", f"the gate of {tip[:12]} is RED ({line}): {fx.finisher(s, tip, line)}", tip)
     fx.write(s, tip, line, fx.commits(s.worktree, s.report_head, tip), fx.prose(s), "DONE")
     return Close("CLOSED", f"the lane wrote the report's head {tip[:12]}, Status DONE and the gate's line", tip)
 
@@ -658,8 +674,7 @@ class RealClose:
         import enqueue  # noqa: PLC0415  (THE evidence a landing reads: tested_locally)
         if busy := enqueue.gate_busy(pathlib.Path(worktree)):
             return "RUNNING", busy
-        rc, base = self._git(worktree, "merge-base", tip, "refs/remotes/origin/main")
-        t = enqueue.tested_locally(pathlib.Path(worktree), tip, base if rc == 0 else tip)
+        t = enqueue.tested_locally(pathlib.Path(worktree), tip)
         if t.ok:
             return "GREEN", t.text
         import gate_runs  # noqa: PLC0415  (scripts/: the run store)
@@ -688,24 +703,37 @@ class RealClose:
                                 branch=s.branch if moved else None, worktree=s.worktree if moved else None, status=status)
         self.say(f"jobs: {s.branch}: the lane wrote the report's head {tip[:12]} ({status}, {gate_line[:80]})")
 
-    def finisher(self, s: Subject, tip: str, gate_line: str) -> None:
-        """A RED gate at the close (8.3): the finisher job of the tip, registered with the lane's own record as its
-        brief (`red_gate_record`: the gate's line, its run directory and log, and the red cases of its results) and the
-        finisher's command, for the review lane's START (`due`). An ENSURE on `red_gate_id`. The tip's job that returned
-        DONE with its gate still RED, or a branch with RED_GATE_MAX such jobs open, is PARKED instead (`ended_short`):
-        the branch is the `decide` unit's."""
-        jid = red_gate_id(s.branch, tip)
-        open_reds = [j for j in load(self.cdir) if j.subject == s.branch and j.role == RED_GATE and not j.closed]
-        if (old := next((j for j in open_reds if j.id == jid), None)) is not None or len(open_reds) >= RED_GATE_MAX:
-            last = old or open_reds[-1]
-            if last.outcome == "DONE" or old is None:
-                # its DONE left the tip's gate RED (or the bound is reached): the lane parks the branch, never asks again
-                last.outcome, last.why = "PARKED", (
-                    f"the gate of {tip[:12]} is RED after it returned DONE" if old is not None else
-                    f"{len(open_reds)} finisher jobs of red gates and the gate of {tip[:12]} is RED again")
-                save(self.cdir, last)
-                self.say(f"jobs: {s.branch}: red-gate job {last.id} PARKED: {last.why}")
-            return
+    def finisher(self, s: Subject, tip: str, gate_line: str) -> str:
+        """A RED gate at the close (8.3) -> what became of the reds, the words of the close's FINISHER line. The
+        finisher job of the tip, registered with the lane's own record as its brief (`red_gate_record`: the gate's line,
+        its run directory and log, and the red cases of its results) and the finisher's command, for the review lane's
+        START (`due`): an ENSURE on `red_gate_id`, so the tip's job with no result keeps the reds. The red-gate jobs
+        that count are the branch's since the lane last closed it (`red_since_close`). No finisher is asked again where
+        the tip's reds have been asked already or RED_GATE_MAX of them are counted: the DONE that left the gate RED is
+        PARKED instead, the job this close answers (`Subject.job`: the tip's own job, a later red gate's, a `decide`
+        job's) or, where it answers none, the tip's job or the newest counted one; the branch is then the `decide`
+        unit's (`ended_short`: its newest finisher job ended short)."""
+        jid, lane_jobs = red_gate_id(s.branch, tip), load(self.cdir)
+        reds = red_since_close(s.branch, lane_jobs)
+        old = next((j for j in lane_jobs if j.id == jid), None)
+        if old is not None or len(reds) >= RED_GATE_MAX:
+            asked = get(self.cdir, s.job) if s.job else None
+            last = old if old is not None and old.outcome is None else asked or old or reds[-1]
+            if last.outcome is None:
+                return f"its finisher job {last.id} has no result yet: " + (
+                    "its agent runs, or the jobs step resumes it" if started(last) else "the review lane starts it")
+            if last.outcome != "DONE":
+                return (f"its {last.role} job {last.id} ended {last.outcome}" + (f" ({last.why})" if last.why else "")
+                        + ": no finisher is asked again at this tip")
+            last.outcome, last.why = "PARKED", (
+                f"the gate of {tip[:12]} is RED after it returned DONE" if old is None or old.id == last.id else
+                f"the gate of {tip[:12]} is RED after it returned DONE, and the tip's reds were asked of {old.id}")
+            if old is None:
+                last.why = f"{len(reds)} finisher jobs of red gates since the lane's last close, and {last.why}"
+            save(self.cdir, last)
+            parked = ended_short(s.branch, load(self.cdir)) is not None
+            return (f"its {last.role} job {last.id} PARKED ({last.why}): no finisher is asked again"
+                    + ("; the branch is parked, the `decide` unit's" if parked else ""))
         import gate_runs  # noqa: PLC0415  (scripts/: the run store the gate wrote)
         import review_lane  # noqa: PLC0415  (the lane prompts' own lines, and the one headless command of an agent)
         runs = gate_runs.run_dirs(pathlib.Path(s.worktree) / gate_runs.RUN_ROOT)
@@ -723,7 +751,7 @@ class RealClose:
                  argv=review_lane.claude_argv(["claude"], "cobol-finisher", "bypassPermissions"), cwd=str(self.repo),
                  # one start runs at most a finisher's deadline, the one a turned-back branch's job runs to
                  deadline_min=STATES[TURNED_BACK].deadline_min)
-        self.say(f"jobs: {s.branch}: the gate of {tip[:12]} is RED: finisher job {jid} registered, for the review lane")
+        return f"finisher job {jid} registered with them: the review lane starts it once {DUE_GRACE_S} s have passed"
 
     def prose(self, s: Subject) -> str:
         job = get(self.cdir, s.job) if s.job else None
