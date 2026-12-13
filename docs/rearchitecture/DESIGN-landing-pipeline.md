@@ -535,8 +535,9 @@ reaches it first. One in the merge queue is left and said; the queue's outcome i
 the tick's landings holds it (HALT, a stop file, OBSERVE: section 9.2): nothing is closed and each one is said, and
 facts GitHub did not give close nothing. A close that fails is said on every tick and tried again on the next, and the
 tick that acts writes the closes that failed to `<coord>/land-lane/unclosed-prs.json`, which `lane_health` prints with
-⛔ (section 10). The recorded case: a released train's refusal shelved its report and made its one member READY again,
-and its pull request stayed open for hours, owning the stamped entry that the member's own pending entry is titled by.
+⛔ (section 10). The recorded case: a released train of one member ended with its report shelved and the member READY
+again, and its pull request stayed open for hours, owning the stamped entry that the member's own pending entry is
+titled by; `close_shelved_trains` closes it on the first tick.
 
 **A bounced branch is the review lane's.** The landing lane's queue watch classifies each merge-group red that removes a
 pull request it queued (`classify_bounce`) and re-queues a red of a pipeline class once. Every other end of the watch
