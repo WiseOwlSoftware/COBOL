@@ -310,6 +310,42 @@ def case_28_an_edited_case_a_harness_or_the_compiler_is_not_the_suite_lane(expec
                  [None] * 7)
 
 
+def case_29_a_sidecar_beside_an_existing_case_runs_its_folder(expect):
+    sidecar = {"conformance-suite/cases/7.3.15-FLAG-14/pb1374_flag14_defaults.2002.out": "A",
+               "conformance-suite/cases/7.3.15-FLAG-14/copy1.cpy": "A", "kb/Work/PB7092.md": "A"}
+    expect.equal("a change that adds only sidecars (an edition's `.out`, a copybook) beside an existing case is the suite "
+                 "lane, and the cases it runs are those of the folder the sidecars join; a slice runs its added cases' "
+                 "folder once",
+                 (lane_classification.suite_lane(real, sidecar).name, lane_classification.suite_case_folders(sidecar),
+                  lane_classification.suite_case_folders(SLICE)),
+                 ("suite", ["conformance-suite/cases/7.3.15-FLAG-14"],
+                  ["conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT"]))
+
+
+def case_30_a_new_refusal_case_s_diagnostics_are_the_suite_lane_s(expect):
+    new = "conformance-suite/cases/XIII.3@1985-SORT/pb1_sort_using_random_flagged_85.cob"
+    expect.equal("the expected diagnostics of a case the change ADDS are the suite lane's; of a case it does not add, they "
+                 "are not, and the refusal names the path",
+                 (lane_classification.suite_lane(real, {**SLICE, new: "A",
+                     "conformance-suite/wiseowl/diagnostics/pb1_sort_using_random_flagged_85.json": "A"}) is not None,
+                  lane_classification.suite_refusal(real, {**SLICE,
+                     "conformance-suite/wiseowl/diagnostics/pb1_other_case_85.json": "A"})),
+                 (True, "conformance-suite/wiseowl/diagnostics/pb1_other_case_85.json is the expected diagnostics of a case "
+                        "it does not add"))
+
+
+def case_31_the_refusal_names_the_first_path_that_keeps_a_slice_out(expect):
+    expect.equal("a slice with an edited existing case, an edited C# test or a stray file is told which path keeps it out, "
+                 "never a record the lane allows",
+                 [lane_classification.suite_refusal(real, {**SLICE, extra: st}) for extra, st in (
+                     ("conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-1.cob", "M"),
+                     ("tests/WiseOwl.Cobol.Tests.Conformance/WindowsPseudoConsole.cs", "M"),
+                     ("i1.tmp", "A"))],
+                 ["it edits an existing case file, conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-1.cob",
+                  "tests/WiseOwl.Cobol.Tests.Conformance/WindowsPseudoConsole.cs is neither an added case, its record, nor inert",
+                  "i1.tmp is neither an added case, its record, nor inert"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
