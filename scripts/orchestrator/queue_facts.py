@@ -657,7 +657,7 @@ def self_test() -> int:
                                                   'conclusion': concl, 'created_at': f'2026-10-24T10:{rid % 60:02d}:00Z'}
 
     def bounce_gh(runs: list[dict], *, pr: str = '547', download_rc: int = 0, runs_rc: int = 0,
-                  asked: list[list[str]] | None = None, partial: bool = False) -> Gh:
+                  asked: list[list[str]] | None = None, partial: bool = False, log: str = '') -> Gh:
         def gh(args: list[str]) -> tuple[int, str, str]:
             if asked is not None:
                 asked.append(list(args))
@@ -667,6 +667,8 @@ def self_test() -> int:
                 return 0, pr + '\n', ''
             if args[0] == 'api':
                 return (0, json.dumps({'workflow_runs': runs}), '') if runs_rc == 0 else (1, '', 'HTTP 502')
+            if args[:2] == ['run', 'view'] and '--log-failed' in args:
+                return (0, log, '') if log else (1, '', 'unrouted')
             if args[:2] == ['run', 'download']:
                 if download_rc:
                     if partial:   # gh wrote one artifact before it died
@@ -775,6 +777,27 @@ def self_test() -> int:
                "branches or malformed items",
                bounce_run(runs, 547)['id'] == 800 and bounce_run(runs, 5)['id'] == 900 and bounce_run(runs, 9) is None
                and bounce_run([None, {}, 'x', {'head_branch': 'main'}], 547) is None, str(bounce_run(runs, 547)))
+        # THE FAILED JOBS' LOG beside the results (kb/Work PB7089): a red audit or self-test holds no test result.
+        red_log = ('audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.5Z self-test scripts/a/test_x.py: RED (exit 1) in 0.2s\n'
+                   'audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.6Z     === scripts/a/test_x.py: FAIL (1 case) ===\n'
+                   'audits (selftests)\tScript self-tests\t2026-12-13T02:39:55.9Z === SELF-TESTS: RED — 1 of 2 failed ===\n'
+                   'ci-gate\tVerdict\t2026-12-13T02:47:05.4Z ##[error]ci-gate FAILS — audits=failure\n')
+        with_log = pathlib.Path(tmp) / 'with-log'
+        fetch_bounce_results('fix', with_log, bounce_gh(runs, log=red_log))
+        no_log = pathlib.Path(tmp) / 'no-log'
+        fetch_bounce_results('fix', no_log, bounce_gh(runs))
+        unlogged = failed_log(no_log)
+        fetch_bounce_results('fix', no_log, bounce_gh(runs, log=red_log))
+        expect("a bounce's failed jobs' log is written beside its results (FAILED_LOG); a gh that cannot give it writes "
+               "none (failed_log None: a red check cannot be told from a died job), and a later fetch of the same run "
+               "asks for the log alone",
+               failed_log(with_log) == red_log and unlogged is None and failed_log(no_log) == red_log,
+               f'{failed_log(with_log)!r} {unlogged!r}')
+        expect("failed_steps: each failed step with its RED verdict names and RED self-tests; an indented per-test "
+               "verdict and ci-gate's error line are none",
+               failed_steps(red_log) == (FailedStep('audits (selftests)', 'Script self-tests', ('SELF-TESTS',),
+                                                    ('scripts/a/test_x.py',)), FailedStep('ci-gate', 'Verdict')),
+               str(failed_steps(red_log)))
     # THE COMMITS THE QUEUE IS TESTING: CI's supersede job keeps exactly these runs.
     def queue_gh(queue: object, rc: int = 0) -> Gh:
         def gh(args: list[str]) -> tuple[int, str, str]:
