@@ -13,13 +13,13 @@ workstream (W1 to W11, section 12).
 
 | Part | Section | Workstream | State |
 |---|---|---|---|
-| The lane journal, the lane-health line and the measurement | 10 | W1 | designed |
+| The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the figures of W2 to W6, W10 and W11 arrive with their events) |
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | designed |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | designed |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | designed |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | designed |
-| The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | designed |
+| The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | designed |
 | The worktree lease | 9.1 | W10 | designed |
@@ -329,7 +329,8 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 
 | Phase | Entered by event | The step that leaves it | Leaves on | Deadline, and then |
 |---|---|---|---|---|
-| PLANNED | `planned` (id, members, why) | `ensure_built` | `built` (branch, head, base, merged, dropped); `build-failed` | 2 ticks; fault |
+| PLANNED | `planned` (id, members and the tips `select` merged, base, why), or `bisect` (a subset) | `ensure_built` | `built` (branch, head, base, merged, dropped); `build-failed` | 2 ticks; fault |
+| NOT_BUILT | `build-failed` (the TrainError's kind) | `end_unbuilt` | `finished` with no outcome (the planner held HOLD_MIN unless the kind is CONFLICT); a subset: `located`, naming nobody | 2 ticks; fault |
 | BUILT | `built` | `ensure_gate` (try k) | `gate-launched` (pid, log, try) | 2 ticks; fault |
 | GATING | `gate-launched` | `read_gate` | `gate-read` (run, class, minutes, checks) | the gate lock's holder dead and no record: `gate-read` class NONE |
 | GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
@@ -376,12 +377,14 @@ the two) returns the train to `select`, and is no drop.
   `turn_split` return when the report already carries their section; `release` and `shelve` return the report already
   released or shelved.
 - **Typed errors.** `train.py`'s functions raise `TrainError` (`MISSING`, `MALFORMED`, `NOT_GREEN`, `MIXED_OWNERS`,
-  `CONFLICT`, `NOT_READY`); its `main` turns one into an exit code. The self-test `no_exit_in_library` parses
+  `CONFLICT`, `NOT_READY`, `GIT`); its `main` turns one into an exit code. The self-test `no_exit_in_library` parses
   `scripts/orchestrator/*.py` and fails on a `raise SystemExit` or `sys.exit` outside a function named `main` or listed
   as a command verb.
 - **The tick's guard.** `land_lane.step_trains` catches `BaseException` less `KeyboardInterrupt` and journals `fault`
   (phase, error type, text). The landings of the tick go on. The same phase faulting FAULT_MAX (3) acting ticks running
-  parks the train: `ensure_parked` shelves a report still pending, tells the account's lane, and ends the journal. Only
+  parks the train: `ensure_parked` shelves a report still pending, tells the account's lane, and ends the journal
+  whatever those answer (a shelve that failed there is finished by the planner before it plans, `reshelve_parked`, so
+  the pending report never keeps carrying the members: the case the sweep found). Only
   a fault parks: a gate with no verdict holds (the UNJUDGED row), and a held train faults nothing. The members of a
   parked train are READY again unless the train was released, in which case it is the landing lane's. A park never holds
   the lane: the next tick plans the next train. Members parked twice at the same phase with the same error are not
@@ -526,10 +529,13 @@ merge queue bounced while the loop was stopped is seen by nobody.
   are events. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
   `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
 - **`scripts/orchestrator/lane_measure.py`** is the measurement of kb/Work PB7073 as a command: it reads the journals
-  (and, for trains older than the journal, the gate logs) and prints the tables of section 1. Its self-test plants a
+  (and, for trains older than the journal, the retired `history.jsonl` with the gate logs) and prints the tables of
+  section 1. Over the recorded logs to the train in flight at the export it prints 204 trains built, 128 green, 73 red,
+  275 gates, 111.6 gate-hours (54.6 not green) and 65 subset gates: the baseline. Its self-test plants a
   world of journals and logs and holds the two readings equal.
 - **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
-  `session_probe.py` shows it as `lanes  :` in every session:
+  `session_probe.py` shows it as `lanes  :` in every session (the figures whose events a later workstream adds, the
+  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events):
 
   `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
 
@@ -557,7 +563,8 @@ merge queue bounced while the loop was stopped is seen by nobody.
 `scripts/selftests/orchestrator/lane_replay/` runs the lanes against planted worlds through their effects tables
 (`train_lane.Effects`; the landing and review lanes' `effects`), no git, no gate and no agent.
 
-- **Incidents.** `incidents/<name>.json` holds a recorded failure: the world at its start (journals, reports), the
+- **Incidents.** `scripts/orchestrator/testdata/lane_replay/<name>.json` holds a recorded failure (the harness is
+  `scripts/orchestrator/lane_replay.py`, its self-test `scripts/selftests/orchestrator/lane_replay/`): the world at its start (journals, reports), the
   answer each effect gives on each tick, where a crash is injected, and what must hold at the end (a terminal state
   within K ticks; events that must and must not appear). The first incidents are the recorded ones: the train released
   and then killed before its state was written (it must finish green with no second gate); a conflict finisher dead

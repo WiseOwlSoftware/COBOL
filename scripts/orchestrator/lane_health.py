@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""lane_health.py — THE LANES' HEALTH LINE (docs/rearchitecture/DESIGN-landing-pipeline.md section 10).
+
+    python scripts/orchestrator/lane_health.py            # one line per account; the session probe prints it as `lanes  :`
+    python scripts/orchestrator/lane_health.py --json     # the figures
+
+It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl`, train_state.py), the hand events
+(`<coord>/landing/hand.jsonl`, `hand_event`) and the landing driver's run record, and prints for each account the last 7
+days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours, parked
+trains, trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; and
+the driver. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
+and the subjects behind it. A lane inside every threshold prints one plain line.
+
+Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
+its `trains_no_outcome` `per_100_built` and its `duplicate_work` `notes`) and never computed here: trains with no outcome
+per 100 built, and notes carried by two live branches. A reading that carries neither prints it UNMEASURED.
+
+THE HAND EVENT. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py build`,
+`release` or `record`, `land_lane.py rearm` or `clear-halt`) appends one line to `<coord>/landing/hand.jsonl`
+(`hand_event`): the lanes count what an operator did for them.
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import datetime as dt
+import json
+import os
+import pathlib
+import sys
+import time
+from typing import Any
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+import coord  # noqa: E402
+import train_state as ts  # noqa: E402
+from standard_streams import ensure_utf8  # noqa: E402
+
+ACTOR_ENV = "COBOL_LANE_ACTOR"
+HAND = pathlib.Path("landing") / "hand.jsonl"
+DRIVER_RUN = pathlib.Path("landing-driver") / "run.json"
+FLOW_CACHE = "flow-numbers.json"
+#: The flow_numbers.py reading's (section, field) of the two figures it owns, and their words on the line.
+FLOW_KEYS = {("trains_no_outcome", "per_100_built"): "trains with no outcome per 100 built",
+             ("duplicate_work", "notes"): "notes on two branches"}
+#: A driver whose run record is older than this is not running.
+DRIVER_STALE_S = 15 * 60
+DAY = 86400.0
+WAITS = (ts.GATING, ts.HELD)
+
+
+def hand_event(cdir: pathlib.Path, command: str, now: float | None = None) -> None:
+    """Journal a lane verb run by hand (module doc): nothing when the driver's ACTOR_ENV is set. Never fatal."""
+    if os.environ.get(ACTOR_ENV):
+        return
+    path = cdir / HAND
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        t = time.time() if now is None else now
+        with path.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps({"at": ts.now_iso(t), "t": t, "command": command, "pid": os.getpid()}) + "\n")
+    except OSError:
+        pass
+
+
+@dataclasses.dataclass
+class Health:
+    """One account's figures over the window (module doc)."""
+    account: str
+    trains: int = 0
+    red: int = 0
+    gate_min: float = 0.0
+    wasted_min: float = 0.0
+    faults_24h: int = 0
+    parked: list[str] = dataclasses.field(default_factory=list)
+    held_twice: list[str] = dataclasses.field(default_factory=list)
+    stalled_min: float = 0.0
+    stalled: str = ""
+
+    @property
+    def red_pct(self) -> float:
+        return 100.0 * self.red / self.trains if self.trains else 0.0
+
+    @property
+    def wasted_pct(self) -> float:
+        return 100.0 * self.wasted_min / self.gate_min if self.gate_min else 0.0
+
+
+def account_health(lane: pathlib.Path, now: float, days: float = 7) -> Health:
+    """The figures of one account's train journals over the last `days` (module doc)."""
+    h = Health(lane.name)
+    since = now - days * DAY
+    for path in ts.journals(lane):
+        events = ts.read(path)
+        if not events or float(events[-1].get("t") or 0) < since:
+            continue
+        st = ts.fold(events)
+        if st is None:
+            continue
+        planned = float(events[0].get("t") or 0)
+        if planned >= since:
+            h.trains += 1
+            h.red += st.outcome == "red"
+        for ev in events:
+            t = float(ev.get("t") or 0)
+            if ev["event"] == "gate-read" and t >= since:
+                h.gate_min += float(ev.get("minutes") or 0)
+                if ev.get("class") != "GREEN":
+                    h.wasted_min += float(ev.get("minutes") or 0)
+            if ev["event"] == "fault" and t >= now - DAY:
+                h.faults_24h += 1
+        if st.phase == ts.PARKED and planned >= since:
+            h.parked.append(st.train)
+        if sum(1 for ev in events if ev["event"] == "held") >= 2:
+            h.held_twice.append(st.train)
+        if not st.terminal and st.phase not in WAITS and (age := (now - st.entered) / 60) > h.stalled_min:
+            h.stalled_min, h.stalled = age, f"{st.train} in {st.phase}"
+    return h
+
+
+def hand_count(cdir: pathlib.Path, now: float) -> int:
+    path = cdir / HAND
+    n = 0
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        try:
+            n += float(json.loads(line).get("t") or 0) >= now - DAY
+        except ValueError:
+            continue
+    return n
+
+
+def driver_state(cdir: pathlib.Path, now: float) -> str:
+    rec = coord.read_json(cdir / DRIVER_RUN, None)
+    if not isinstance(rec, dict) or not rec.get("at"):
+        return "STOPPED (no run record)"
+    at = dt.datetime.fromisoformat(str(rec["at"]).replace("Z", "+00:00")).timestamp()
+    if now - at > DRIVER_STALE_S:
+        return f"STOPPED ({(now - at) / 60:.0f} min since its last step)"
+    return "ACT"
+
+
+def flow_figures(cdir: pathlib.Path) -> dict[tuple[str, str], Any]:
+    """The two figures flow_numbers.py owns, from its last reading; None (printed UNMEASURED) where it carries none."""
+    reading = coord.read_json(cdir / FLOW_CACHE, None)
+    reading = reading if isinstance(reading, dict) else {}
+    out: dict[tuple[str, str], Any] = {}
+    for section, field in FLOW_KEYS:
+        sec = reading.get(section)
+        v = sec.get(field) if isinstance(sec, dict) else None
+        out[(section, field)] = round(v, 1) if isinstance(v, float) else v
+    return out
+
+
+def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
+    """One line per account (module doc), ⛔ and the subjects behind each figure past its threshold."""
+    root = cdir / "train-lane"
+    hands = hand_count(cdir, now)
+    driver = driver_state(cdir, now)
+    flow = flow_figures(cdir)
+    out = []
+    for lane in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
+        h = account_health(lane, now)
+        past: list[str] = []
+        if h.trains and h.red_pct > rules["red_rate_pct"]:
+            past.append(f"red rate {h.red_pct:.0f} % > {rules['red_rate_pct']} %")
+        if h.gate_min and h.wasted_pct > rules["wasted_pct"]:
+            past.append(f"gate-hours not green {h.wasted_pct:.0f} % > {rules['wasted_pct']} %")
+        if h.faults_24h > rules["faults_24h"]:
+            past.append(f"{h.faults_24h} fault(s) in 24 h")
+        if h.parked:
+            past.append("parked: " + ", ".join(h.parked))
+        if h.held_twice:
+            past.append("held twice: " + ", ".join(h.held_twice))
+        if h.stalled_min > rules["stalled_min"]:
+            past.append(f"stalled {h.stalled_min:.0f} min: {h.stalled}")
+        if hands > rules["hand_24h"]:
+            past.append(f"{hands} hand events in 24 h")
+        if driver != "ACT" and h.stalled:
+            past.append(f"driver {driver} while {h.stalled}")
+        flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
+        text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
+                f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
+                f"{hands} hand · stalled max {h.stalled_min:.0f} min · {flow_txt} · driver {driver}")
+        out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
+    return out or ["no train lane journal yet"]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+    cdir = coord.coord_dir(a.coord)
+    now = time.time()
+    rules = coord.rules()["lane_health"]
+    if a.json:
+        root = cdir / "train-lane"
+        print(json.dumps({p.name: dataclasses.asdict(account_health(p, now)) for p in sorted(root.iterdir()) if p.is_dir()}
+                         if root.is_dir() else {}, indent=1))
+        return 0
+    for line in lines(cdir, now, rules):
+        print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(main())
