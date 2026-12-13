@@ -1056,7 +1056,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         try:
             (settle or (lambda w: settlers.run(w, say=say)))(wt)
         except settlers.SettleError as e:
-            say(f"enqueue: settle not run ({e})")
+            say(f"enqueue: settle: not settled ({e})")
     if branch == "main":
         return end(2, "REFUSED — main is not a branch to land")
     if wt is None or not wt.is_dir():

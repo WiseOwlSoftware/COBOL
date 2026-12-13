@@ -1094,6 +1094,45 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
                  train.shelve_train("T1", "again", rdir), out)
 
 
+def case_1050_a_try_after_a_settle_reads_the_settle_commit_it_measured(expect):
+    """A try whose gate settled the train's head and ended with no verdict leaves the worktree at the settle commit; the
+    next try is launched at the train's built head, measures the settle commit with nothing left to settle and records
+    no `settled_from`. Its GREEN is the train's (`reports.answers_for`), so the lane releases the tip instead of
+    reading NONE past the start grace, holding the train and launching try 1 again for ever; a commit over the head
+    that changes a file no settler owns answers for nothing, whatever its subject."""
+    import json
+    d = scratch_dir("train-lane-settled-try-")
+    baseline = "scripts/spec/data/cite-resolve-baseline/x.cs.json"
+    entry = {"citation": "§2023:1.2", "kind": "RESOLVE"}
+    now = time.time()
+
+    def train_worktree(name: str, settle: dict[str, str]) -> tuple[ScratchRepo, str, str]:
+        wt = ScratchRepo.init(d / name)
+        wt.commit("the train's merges", {"a.txt": "a\n", baseline: json.dumps([entry, {**entry, "citation": "§2023:3.4"}])})
+        built = wt.git("rev-parse", "HEAD")
+        wt.commit("settle: citation-baseline", settle)
+        return wt, built, wt.git("rev-parse", "HEAD")
+
+    def run(wt: ScratchRepo, n: int, at: float, verdict: str, **fields: str) -> None:
+        r = wt.path / "TestResults" / "build-local" / f"{n:06d}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(at))}"
+        r.mkdir(parents=True)
+        (r / "verdict.json").write_text(json.dumps({"verdict": verdict, "line": f"=== BUILD-LOCAL GATE: {verdict} ===",
+                                                    **fields}), encoding="utf-8", newline="\n")
+    wt, built, settled = train_worktree("wt", {baseline: json.dumps([entry])})
+    run(wt, 1, now - 1000, "NOT RUN [host] — the test host died", head=settled, settled_from=built)
+    try1 = {"worktree": str(wt.path), "head": built, "launched": now - 1200, "pid": None}
+    try2 = {**try1, "launched": now - tl.START_GRACE_S - 100}
+    expect.equal("try 1: its settle commit's NOT RUN is no verdict", tl.gate_outcome(try1, now)[0], "NONE")
+    run(wt, 2, now - 10, "GREEN — 72000 passed", head=settled)
+    state, detail, _checks = tl.gate_outcome(try2, now)
+    expect("try 2, launched at the built head and read past the start grace, reads the GREEN it measured at the settle "
+           "commit (no settled_from)", state == "GREEN" and "000002" in detail, detail)
+    hand, hand_built, hand_tip = train_worktree("hand", {baseline: json.dumps([entry]), "a.txt": "edited\n"})
+    run(hand, 1, now - 10, "GREEN — 72000 passed", head=hand_tip)
+    expect.equal("a GREEN of a commit over the head that also changes a file no settler owns is not the train's",
+                 tl.gate_outcome({**try2, "worktree": str(hand.path), "head": hand_built}, now)[0], "NONE")
+
+
 def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     import json
     d = scratch_dir("train-lane-outcome-")
@@ -1103,11 +1142,11 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     root = d / "wt" / "TestResults" / "build-local"
     now = time.time()
 
-    def run(n: int, at: float, verdict: str) -> None:
+    def run(n: int, at: float, verdict: str, **heads: str) -> None:
         r = root / f"{n:06d}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(at))}"
         r.mkdir(parents=True)
         (r / "verdict.json").write_text(json.dumps({"verdict": verdict, "line": f"=== BUILD-LOCAL GATE: {verdict} ===",
-                                                    "head": head}), encoding="utf-8", newline="\n")
+                                                    "head": head, **heads}), encoding="utf-8", newline="\n")
     run(1, now - 900, "NOT RUN [interpreter] — no python")     # the previous launch's record, at the same head
     g = {"worktree": str(d / "wt"), "head": head, "launched": now - 30, "pid": None}
     expect.equal("a relaunch whose run has no record yet is starting, never the previous launch's NOT RUN",
@@ -1125,6 +1164,9 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")
     expect.equal("this launch's HUNG record is HUNG, its own verdict class (kb/Work PB6487)", tl.gate_outcome(g, now)[0], "HUNG")
+    run(5, now - 1, "GREEN — 72000 passed", head="1" * 40, settled_from=head)
+    expect.equal("a record of the settle commit the gate made over the train's head is this launch's (its settled_from "
+                 "is the head): GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     expect.equal("a record of another head is not this train's",
                  tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
 

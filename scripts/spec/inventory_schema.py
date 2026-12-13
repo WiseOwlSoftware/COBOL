@@ -108,8 +108,6 @@ class Tree:
             return self
         held = self.files or {}
         asked = [rel for rel in dict.fromkeys(rels) if rel not in held]
-        if not asked:
-            return self if self.files is not None else Tree(self.root, self.rev, {})
         ids = git_batch.path_ids(self.root, self.rev, asked) or {}   # trees only: no blob fetched
         data = dict(git_batch.blobs(self.root, ids.values()))
         return Tree(self.root, self.rev, {**held, **{rel: data[ids[rel]].decode("utf-8") if rel in ids else None
