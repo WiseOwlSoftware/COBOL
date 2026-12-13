@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The recorded incidents the jobs and landing-states cases replay (DESIGN-landing-pipeline.md sections 8 and 9.2):
 each is what the lane's records and the operator's mail showed, keyed by name, the facts a case plants. No case lives
-here; the data lives outside scripts/orchestrator, whose cited note ids only go down (id_ratchet.py)."""
+here; the data lives outside scripts/orchestrator, whose cited note ids only go down (id_ratchet.py). `REVIEW_LANE`
+holds the review lane's runs the replays of its agents as jobs plant (test_review_lane_jobs.py)."""
 from __future__ import annotations
 
 INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull request #2746 (train-20261213T002418Z) was removed from the merge '
@@ -107,8 +108,8 @@ INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull req
                                                            "read a clean tree one commit past the report's head with "
                                                            'nothing alive on it: it would have published the '
                                                            "finisher's commit and started a gate in its worktree beside "
-                                                           'it. The close waits for an agent of either registry '
-                                                           '(section 8.3).',
+                                                           'it. The close waits for a job with no result on the '
+                                                           "branch, the review lane's agents included (section 8.3).",
                                                     'recorded': 'E:/COBOL-coord/review-lane/runs/'
                                                                 '000846-20261213T161333Z-bounce-train-20261213T083925Z.json',
                                                     'run': {'id': '000001-20261213T161333Z-bounce-b1',
@@ -192,4 +193,166 @@ TURN_BACKS: dict[str, dict] = {
         'gate_log': r'E:\COBOL-coord\logs\train-lane-20261213T013219Z-b3-gate1.log',
         'idle_h': 12.4,
         'control': 'DECISION'},
+    'stamp-red-20261213T013219Z': {
+        'why': "The train lane's READY stamp of the same member found its head red: the gate's audits on its tree, "
+               'POINTS RECORD 85 (generate.py refuses the tree), as the lane replay of train 20261213T013219Z records '
+               'the stamp\'s answer; the stamp turned its READY report SPLIT under the stamp\'s heading, the section '
+               'the one train_lane.ensure_stamp writes from that answer at the member\'s head.',
+        'recorded': 'scripts/orchestrator/testdata/lane_replay/stamp-red-refused-generation-20261213T013219Z.json, '
+                    'the stamp answer of worktree-wf_b67b516c-edd-5',
+        'report': 'w20262476d-PB2-report.md',
+        'branch': 'worktree-wf_b67b516c-edd-5',
+        'worktree': r'E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5',
+        'base': '17e1dc2a65',
+        'head': '95cd2eca231642a734a7d10a314ca8981457860b',
+        'first_line': 'SPLIT\n# PB2 — implementer report',
+        'status_line': '**Status:** SPLIT · **account:** `mythos` · **turns:** ~75 of 400 · **worktree:** '
+                       r'`E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5` · **branch:** `worktree-wf_b67b516c-edd-5` · '
+                       '**base:** `17e1dc2a65` · **HEAD:** `95cd2eca231642a734a7d10a314ca8981457860b`',
+        'heading': '## Ready stamp RED at 95cd2eca2316',
+        'section': "The train lane's READY stamp (`ready.py stamp`) ran at `95cd2eca2316` in "
+                   r'E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5 and is not GREEN: === GATE AUDITS: RED — POINTS '
+                   "RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; fix it before READY: "
+                   "the train's gate would be RED on it ===.\n"
+                   '- POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===\n'
+                   '- POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run '
+                   '`generate.py --check` and fix it first ===\n'
+                   r'The stamp journal: E:\COBOL-coord\train-lane\mythos\stamps\worktree-wf_b67b516c-edd-5.jsonl. No '
+                   'train carries a report that is not stamped: fix it at its root; the lane writes READY at the new '
+                   'head when its finisher job closes, and stamps it.',
+        'reds': ["=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) "
+                 "in 32.0s; fix it before READY: the train's gate would be RED on it ===",
+                 'POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===',
+                 'POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` '
+                 'and fix it first ==='],
+        'idle_h': 12.4,
+        'control': 'DECISION'},
+}
+
+
+#: The review lane's runs the replays of its agents as jobs plant (test_review_lane_jobs.py): each `why` is what the
+#: records showed; ids and branch names reduced, the recorded times, exits and commit subjects kept. A head written
+#: shorter than 40 characters is that text repeated to 40 (the case's `_h`).
+REVIEW_LANE: dict[str, dict] = {
+    'conflict-finisher-dead-after-its-merge-20261212': {
+        'why': "Conflict finishers 000781 (started 09:11:32Z on 2026-12-12) and 000782 (09:13:53Z) each committed a "
+               "merge of main (09:13:38Z and 09:18:26Z) and then died with their runners when the host restarted; "
+               "the review lane read each run DIED at 17:23:18Z, its head moved by that merge, pushed the head as it "
+               "stood and started nothing at it again: a run record had no recovery. As a job, the jobs step resumes "
+               "the finisher at its merge commit within one tick, under the lane's preamble.",
+        'recorded': 'E:/COBOL-coord/review-lane/runs/000781-20261212T091132Z-conflict-worktree-agent-'
+                    'ae2fcb22f9da60a07.json and 000782-20261212T091353Z-conflict-worktree-agent-afc4e6dd76d48f49d.json',
+        'run': {'id': '000781-20261212T091132Z-conflict-a1', 'kind': 'conflict', 'branch': 'a1', 'round': 0,
+                'ceiling_min': 240, 'started': '2026-12-12T09:11:32+00:00', 'outcome': 'DIED',
+                'ended': '2026-12-12T17:23:18+00:00', 'published': 'pushed by the lane'},
+        'merge_subject': "Merge origin/main: inventory rows keep main's notes/code-locations plus this branch's "
+                         "facility field",
+        'brief': 'THE CONFLICT BRIEF of a1: inventory rows conflict with main',
+    },
+    'reviewer-dead-with-no-verdict': {
+        'why': "A reviewer whose runner dies with the host (the restart that cut off finishers 000781 and 000782) "
+               "leaves no verdict. The review lane read such a run DIED and started the round again from nothing, "
+               "the dead agent's session and what it recorded left behind. As a job it is resumed in its own session "
+               "(RESUME_MAX starts), then parked: the lane holds the branch and starts no third agent.",
+        'recorded': 'E:/COBOL-coord/review-lane/runs/000848-20261213T185933Z-review-train-20261213T182238Z.json '
+                    '(the shape of a round-1 review of a train branch: its kind, round and 90 min ceiling)',
+        'run': {'kind': 'review', 'branch': 'train-20261213T182238Z', 'round': 1, 'ceiling_min': 90},
+    },
+    'review-ended-with-no-verdict-twice': {
+        'why': "Reviewers 000022 and 000023 each ended exit 4294967295 with no verdict (03:38:58Z on 2026-10-31). "
+               "Two such ends at one head exhaust a review's attempts (ATTEMPT_LIMIT): the lane holds the branch "
+               "for the enqueue unit, read from the jobs alone.",
+        'recorded': 'E:/COBOL-coord/review-lane/runs/000022-20261031T031706Z-review-worktree-wf_34371f8b-c21-2.json '
+                    'and 000023-20261031T033639Z-review-worktree-wf_34371f8b-c21-6.json',
+        'runs': [{'id': '000022-20261031T031706Z-review-c21', 'started': '2026-10-31T03:17:06+00:00'},
+                 {'id': '000023-20261031T033639Z-review-c21', 'started': '2026-10-31T03:36:39+00:00'}],
+        'branch': 'c21',
+        'head': 'c21',
+        'rc': 4294967295,
+        'ended': '2026-10-31T03:38:58+00:00',
+    },
+    'adoption-20261213': {
+        'why': "The live directory's run records when the review lane's agents became jobs: ended runs of every "
+               "kind (a conflict finisher read DIED, a bounce finisher whose head origin holds, two reviewers "
+               "ended STALLED and held, a conflict finisher a loop stop ended, a refusal finisher ended with the "
+               "head unchanged, a review that found FINDINGS) and two runs with no end, a findings finisher and a "
+               "reviewer, under their own runners. Adopted once, each is a job: the live ones stay alive under "
+               "those runners, the ended ones are ended jobs, no record is left, and every reader gives the "
+               "answers the run-record readers gave (`pinned`, from that code over this directory).",
+        'at': '2026-12-13T20:30:00+00:00',
+        # [run id, kind, branch, head, end fields or None for a run with no end, more fields]
+        'runs': [
+            ['000781-20261212T091132Z-conflict-a1', 'conflict', 'a1', '78a25529fd7b789192a07469148268b9cdef8886',
+             {'outcome': 'DIED', 'ended': '2026-12-12T17:23:18+00:00',
+              'end_head': 'a21bb42d09365e9daf00827a82d3522d519e3681', 'verdict': None,
+              'published': 'pushed by the lane', 'judged': True}, {'round': 0}],
+            ['000846-20261213T161333Z-bounce-b1', 'bounce', 'b1', 'b0',
+             {'rc': 0, 'ended': '2026-12-13T16:31:36+00:00', 'end_head': 'b1', 'verdict': None, 'published': 'PUSHED',
+              'judged': True}, {'round': 0}],
+            ['000847-20261213T163539Z-review-d1', 'review', 'd1', 'd1',
+             {'rc': 1, 'outcome': 'STALLED', 'ended': '2026-12-13T18:05:39+00:00', 'end_head': 'd1', 'verdict': None,
+              'judged': True}, {'round': 1}],
+            ['000848-20261213T180600Z-review-d1', 'review', 'd1', 'd1',
+             {'rc': 1, 'outcome': 'STALLED', 'ended': '2026-12-13T19:36:00+00:00', 'end_head': 'd1', 'verdict': None,
+              'judged': True}, {'round': 1}],
+            ['000849-20261213T182000Z-conflict-e1', 'conflict', 'e1', 'e1',
+             {'rc': 1, 'outcome': 'STOPPED', 'ended': '2026-12-13T18:30:00+00:00', 'end_head': 'e1', 'verdict': None,
+              'judged': True}, {'round': 0}],
+            ['000850-20261213T183000Z-refusal-f1', 'refusal', 'f1', 'f1',
+             {'rc': 0, 'ended': '2026-12-13T19:00:00+00:00', 'end_head': 'f1', 'verdict': None, 'judged': True},
+             {'round': 0}],
+            ['000851-20261213T185933Z-review-c1', 'review', 'c1', 'c1',
+             {'rc': 0, 'ended': '2026-12-13T19:03:40+00:00', 'end_head': 'c1', 'verdict': 'FINDINGS', 'judged': True},
+             {'round': 1}],
+            ['000852-20261213T190409Z-findings-c1', 'findings', 'c1', 'c1', None, {'round': 1}],
+            ['000853-20261213T192500Z-review-g1', 'review', 'g1', '91', None, {'round': 1}],
+        ],
+        # [branch, survey state, tip] of the survey the records stand beside, read a minute before `at`
+        'rows': [['b1', 'WAITING FOR REVIEW', 'b1'], ['c1', 'DECISION', 'c1'], ['d1', 'WAITING FOR REVIEW', 'd1'],
+                 ['e1', 'STOPPED', 'e1'], ['f1', 'STOPPED', 'f1'], ['g1', 'WAITING FOR REVIEW', '91'],
+                 ['h1', 'WAITING TO LAND', 'a1']],
+        # what landing_driver.paths, review_lane.agent_work, review_lane.status_lines and the stall detector (at `at`
+        # and IDLE_ALERT_MIN + 1 minutes later) said over the run records, the scratch root read <root>
+        'pinned': {
+            'paths': [['c1', 'finish', 'c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1', 'a review lane findings agent runs'],
+                      ['g1', 'review', '9191919191919191919191919191919191919191', 'a review lane review agent runs'],
+                      ['b1', 'review', 'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1', 'the survey reads WAITING FOR REVIEW'],
+                      ['e1', 'finish', 'e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1',
+                       'the landing stopped CONFLICT (exit 4): === ENQUEUE: CONFLICT (e1)'],
+                      ['f1', 'finish', 'f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1',
+                       'the landing was refused (exit 6): === ENQUEUE: REFUSED (f1)'],
+                      ['h1', 'land', 'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1', 'the survey reads WAITING TO LAND']],
+            'agent_work': ['review lane holds: d1 (2 reviewers ended with no verdict)'],
+            'status': [
+                '=== REVIEW LANE: 2 running \u00b7 1 held \u00b7 last tick 2 min ago ===',
+                'HOLD             d1 @d1d1d1d1d1d1: 2 reviewers ended with no verdict (findings file '
+                '<root>/coord/scratch/review-d1.jsonl)',
+                'CONFLICT         a1 @78a25529fd7b round 0: DIED '
+                '(<root>/coord/logs/review-lane-000781-20261212T091132Z-conflict-a1.log)',
+                'BOUNCE           b1 @b0b0b0b0b0b0 round 0: exit 0 '
+                '(<root>/coord/logs/review-lane-000846-20261213T161333Z-bounce-b1.log)',
+                'REVIEW           d1 @d1d1d1d1d1d1 round 1: STALLED '
+                '(<root>/coord/logs/review-lane-000848-20261213T180600Z-review-d1.log)',
+                'CONFLICT         e1 @e1e1e1e1e1e1 round 0: STOPPED '
+                '(<root>/coord/logs/review-lane-000849-20261213T182000Z-conflict-e1.log)',
+                'REFUSAL          f1 @f1f1f1f1f1f1 round 0: exit 0 '
+                '(<root>/coord/logs/review-lane-000850-20261213T183000Z-refusal-f1.log)',
+                'REVIEW           c1 @c1c1c1c1c1c1 round 1: exit 0 \u2192 FINDINGS '
+                '(<root>/coord/logs/review-lane-000851-20261213T185933Z-review-c1.log)',
+                'FINDINGS         c1 @c1c1c1c1c1c1 round 1: RUNNING '
+                '(<root>/coord/logs/review-lane-000852-20261213T190409Z-findings-c1.log)',
+                'REVIEW           g1 @919191919191 round 1: RUNNING '
+                '(<root>/coord/logs/review-lane-000853-20261213T192500Z-review-g1.log)'],
+            'stall': [
+                'review lane: STALLED \u2014 b1 at b1b1b1b1b1b1 has read WAITING FOR REVIEW for 61 min (over 60) with no '
+                'review-lane agent running and no hold: nothing is working on it; read `review_lane.py status` and '
+                '`land_lane.py status`',
+                'review lane: STALLED \u2014 e1 at e1e1e1e1e1e1 has read STOPPED for 61 min (over 60) with no '
+                'review-lane agent running and no hold: nothing is working on it; read `review_lane.py status` and '
+                '`land_lane.py status`',
+                'review lane: STALLED \u2014 f1 at f1f1f1f1f1f1 has read STOPPED for 61 min (over 60) with no '
+                'review-lane agent running and no hold: nothing is working on it; read `review_lane.py status` and '
+                '`land_lane.py status`'],
+        },
+    },
 }

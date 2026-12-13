@@ -169,7 +169,8 @@ LANE_SKILLS = {
 }
 
 
-#: The loop's agent sessions that are not units: review_lane.py marks each one it starts with its LANE_UNIT.
+#: The loop's agent sessions that are not units: the job runner (jobs.run_job) marks the agent of every job a lane or a
+#: unit starts with jobs.LANE_UNIT.
 LANE_AGENT_UNITS = ("review-lane",)
 
 
@@ -234,10 +235,10 @@ def _self_test() -> int:
     check("a wave unit loads session-start then workstream, and arms no watcher",
           "`session-start` first" in wave and "`workstream`" in wave and "Arm no inbox watcher" in wave)
     sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
-    import review_lane
-    agent = skills_block("startup", f"loop:{review_lane.LANE_UNIT}")
-    check("a review-lane agent (the unit type its runner exports) loads no skill and arms no watcher (kb/Work PB4070)",
-          review_lane.LANE_UNIT in LANE_AGENT_UNITS and "invoke no skill" in agent and "Arm no inbox watcher" in agent
+    import jobs
+    agent = skills_block("startup", f"loop:{jobs.LANE_UNIT}")
+    check("a job's agent (the unit type the job runner exports) loads no skill and arms no watcher (kb/Work PB4070)",
+          jobs.LANE_UNIT in LANE_AGENT_UNITS and "invoke no skill" in agent and "Arm no inbox watcher" in agent
           and "`session-start` first" not in agent)
     check("a solo session has no mailbox to watch", "watcher" not in skills_block("startup", "solo"))
     check("an unreadable lane falls back without a watcher claim", "mailbox.py status" in skills_block("resume", "bogus"))
