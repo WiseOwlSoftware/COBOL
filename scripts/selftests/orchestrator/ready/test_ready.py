@@ -4,12 +4,17 @@ that Report.stamped reads, a later stamp replaces it; a red check, a run that pr
 that is not the report's, or a report that is not READY writes nothing; a commit after the stamp leaves the report
 unstamped. The train lane's form (`lane_stamp`) runs under the worktree's lease and a gate slot, in the report's own
 worktree or else in the lane's stamp worktree, waits for a lease another holder keeps, answers RED with the red audits'
-findings, and is read back by its answer file and its process (`answer`, `launch`). The checks are planted runners and
+findings, and is read back by its answer file and its process (`answer`, `launch`). A check that did not judge the
+head (the recorded preflight's NOT RUN [host-exhausted], a run that printed no verdict line) stamps nothing and turns
+nothing back: the stamp is REFUSED, the train lane's round starts it again and then parks it, its account told once,
+the report READY throughout; a RED beside it is RED and names it after the red line. The checks are planted runners and
 the holds a planted Host, so no gate, preflight, lease or slot of the machine runs.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/ready/test_ready.py"""
 from __future__ import annotations
 
+import dataclasses
 import json
+import pathlib
 import subprocess
 import sys
 
@@ -457,6 +462,174 @@ def case_l_the_real_host_creates_the_stamp_worktree_as_the_probe_creates_its_own
                got is not None and head_of(absent) is None, got)
     finally:
         probe.REPO = saved
+
+
+# ── a check that did not judge the head ────────────────────────────────────────────────────────────────────────────
+#: The run of the audits that died before its verdict line.
+AUDITS_DIED = "gate audits: full lane ...\nTraceback (most recent call last):\n  ...\nMemoryError\n"
+RED_PREFLIGHT = "=== PREFLIGHT: RED - 1 of 9 class(es) red: X ===\n"
+
+
+def _recorded_not_run() -> str:
+    """The verdict line scripts/preflight.py prints over a recorded preflight host's trx and log
+    (scripts/testdata/gate/000002-20261213T180817Z): the drift stage's four failed cases, each explained by the host's
+    starved-child signature, so the run judged nothing. Printed by preflight.py itself, so the line is the shape it
+    prints, never a copy."""
+    import preflight  # noqa: PLC0415  (scripts/)
+    recorded = pathlib.Path(preflight.__file__).resolve().parent / "testdata" / "gate" / "000002-20261213T180817Z"
+
+    def host(asm, env, results):
+        for suffix in (".trx", ".log"):
+            (results / f"preflight-{asm}{suffix}").write_text(
+                (recorded / f"preflight-RepoDrift{suffix}").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        return 1
+    declared = {"RepoDrift": ("WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests",
+                              "WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests")}
+    return preflight.preflight(declared, scratch_dir("ready-recorded-preflight-"), host, lambda: True, None,
+                               lambda line: None)[1] + "\n"
+
+
+def _lane_round(name: str, runner, ticks: int) -> list[dict]:
+    """THE TRAIN LANE'S ROUND over one READY report whose stamps run the checks through `runner`: each tick runs the
+    lane's two stamp steps in their order (train_lane.STAMP_STEPS) over the effects of their rows; each stamp the lane
+    starts runs whole in this process as the detached one does (`ready.main`, its holds a planted Host), and is read back
+    by `ready.answer`; the mark is the real one (`train.mark_red`). Returns, after each tick: the round's journal, the
+    stamps' answers, the report's status and turn-back headings, its stamp, and the account's notices."""
+    import train  # noqa: PLC0415
+    import train_lane as tl  # noqa: PLC0415
+    import train_state as ts  # noqa: PLC0415
+    repo, report, fallback = _lane(name)
+    tip = repo.git("rev-parse", "HEAD")
+    lane = tl.lane_dir(report.parent / "coord", "operator")
+    lane.mkdir(parents=True)
+    host = _Host(repo, runner=runner)
+    answers, notes = [], []
+    clock = [1_797_000_000.0]
+
+    def unstamped():
+        rep = rd.reports.parse_report(report)
+        return [train.Ready(rep.branch, rep, tip, "operator")] if rep.unstamped else []
+
+    def stamp(req, answer):
+        answer.parent.mkdir(parents=True, exist_ok=True)
+        real = rd.real_host
+        rd.real_host = lambda say, lock: host.host()
+        try:
+            rd.main(["stamp", req["report"], "--answer", str(answer), "--fallback", str(fallback)])
+        finally:
+            rd.real_host = real
+        answers.append(json.loads(answer.read_text(encoding="utf-8")))
+        return 9000 + len(answers)
+
+    def now():
+        clock[0] += 1
+        return clock[0]
+
+    used = {"unstamped": unstamped, "stamp": stamp, "stamp_answer": rd.answer, "now": now,
+            "mark": lambda branch, heading, why: train.mark_red(rd.reports.parse_report(report), why, heading),
+            "notify": lambda subject, body: notes.append(subject)}
+
+    def unused(field):
+        def call(*args):
+            raise AssertionError(f"the stamp steps call no `{field}`")
+        return call
+    fx = tl.Effects(**{f.name: used.get(f.name, unused(f.name)) for f in dataclasses.fields(tl.Effects)
+                       if f.name not in ("probe_worktree", "account")}, probe_worktree="", account="operator")
+    after = []
+    for _ in range(ticks):
+        for step in tl.STAMP_STEPS.values():
+            step(lane, fx, lambda line: None)
+        rep = rd.reports.parse_report(report)
+        after.append({"journal": [e["event"] for e in ts.read(ts.stamp_path(lane, rep.branch))],
+                      "answers": [a["verdict"] for a in answers], "status": rep.status,
+                      "turn_backs": rd.reports.turn_backs(report.read_text(encoding="utf-8")), "stamped": rep.stamped,
+                      "notes": list(notes), "branch": rep.branch})
+    return after
+
+
+def _hand_stamp(name: str, runner) -> tuple[str, str]:
+    """The hand form's stamp of a READY report whose checks run through `runner` -> (what it raised, its text)."""
+    repo, report = _world(f"{name}-hand")
+    try:
+        rd.stamp(report, runner=runner, say=lambda s: None)
+    except rd.Refused as exc:
+        return type(exc).__name__, str(exc)
+    return "nothing", ""
+
+
+#: A round whose checks judge nothing, after its second tick: (the answers, the journal, the report's status, its
+#: turn-back headings, whether it is stamped, the notices); after its fourth: (the journal, the notices, the status, the
+#: turn-back headings).
+def _second_tick(tick: dict) -> tuple:
+    return tick["answers"], tick["journal"], tick["status"], tick["turn_backs"], tick["stamped"], tick["notes"]
+
+
+def _fourth_tick(tick: dict) -> tuple:
+    return tick["journal"], tick["notes"], tick["status"], tick["turn_backs"]
+
+
+#: The round's journal once two stamps refused: PARKED and its account told.
+PARKED_JOURNAL = ["stamping", "stamp-refused", "stamping", "stamp-refused", "parked", "notified"]
+
+
+def case_m_a_preflight_that_did_not_judge_the_head_stamps_nothing_and_turns_nothing_back(expect):
+    """DESIGN-landing-pipeline.md section 5.2: GREEN audits beside the recorded preflight's NOT RUN [host-exhausted]: the
+    stamp refuses and is no Red; the lane's round starts its second stamp with the report READY, then parks it and
+    tells its account once, and the report is never turned back."""
+    recorded = _recorded_not_run()
+    expect("the recorded preflight's line is its NOT RUN [host-exhausted], no verdict either way",
+           recorded.startswith("=== PREFLIGHT: NOT RUN [host-exhausted] - HOST EXHAUSTED (processor time exhausted): 4 "
+                               "case(s) UNJUDGED") and "no verdict, red or green" in recorded, recorded)
+    runner = _runner(preflight=recorded)
+    expect.equal("the stamp refuses, and the refusal is no Red: no check is red, the stamp is run again",
+                 _hand_stamp("not-run", runner),
+                 ("Refused", f"not stamped: {recorded.strip()}: no check is red, the stamp is run again"))
+    ticks = _lane_round("lane-not-run", runner, 4)
+    expect.equal("the lane's form answers REFUSED; at the next tick the round's second stamp is started, the report READY "
+                 "with no stamp and never SPLIT", _second_tick(ticks[1]),
+                 ([rd.REFUSED, rd.REFUSED], ["stamping", "stamp-refused", "stamping"], "READY", [], False, []))
+    expect.equal("a second such answer PARKS the round and tells its account once (a tick after the park tells nobody "
+                 "again); the report stays READY and is never turned back", _fourth_tick(ticks[3]),
+                 (PARKED_JOURNAL, [f"Train lane: the READY stamp of {ticks[3]['branch']} PARKED"], "READY", []))
+
+
+def case_n_a_check_that_printed_no_verdict_line_stamps_nothing_and_turns_nothing_back(expect):
+    """DESIGN-landing-pipeline.md section 5.2: the audits died before their verdict line, beside a GREEN preflight: the
+    same as a check that read NOT RUN."""
+    runner = _runner(audits=AUDITS_DIED)
+    expect.equal("the stamp refuses, and the refusal is no Red: no check is red, the stamp is run again",
+                 _hand_stamp("died", runner),
+                 ("Refused", "not stamped: === GATE AUDITS: printed no verdict line (the run died): no check is red, the "
+                             "stamp is run again"))
+    ticks = _lane_round("lane-died", runner, 4)
+    expect.equal("the lane's form answers REFUSED; at the next tick the round's second stamp is started, the report READY "
+                 "with no stamp and never SPLIT", _second_tick(ticks[1]),
+                 ([rd.REFUSED, rd.REFUSED], ["stamping", "stamp-refused", "stamping"], "READY", [], False, []))
+    expect.equal("a second such answer PARKS the round and tells its account once; the report stays READY and is never "
+                 "turned back", _fourth_tick(ticks[3]),
+                 (PARKED_JOURNAL, [f"Train lane: the READY stamp of {ticks[3]['branch']} PARKED"], "READY", []))
+
+
+def case_o_a_red_beside_a_check_that_did_not_judge_is_red_and_names_both(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a red is never hidden by a loss beside it."""
+    repo, report = _world("red-beside-died")
+    before = report.read_text(encoding="utf-8")
+    try:
+        rd.stamp(report, runner=_runner(audits=AUDITS_DIED, preflight=RED_PREFLIGHT), say=lambda s: None)
+        raised = None
+    except rd.Refused as exc:
+        raised = exc
+    reds = [RED_PREFLIGHT.strip(), "not judged: === GATE AUDITS: printed no verdict line (the run died)"]
+    expect.equal("a RED preflight beside audits that died: Red, its reds the RED line, then the audits named as not "
+                 "judged; no audit finding is read from a run that judged nothing",
+                 (type(raised).__name__, getattr(raised, "reds", None), getattr(raised, "findings", None)),
+                 ("Red", reds, []))
+    expect("and nothing is written to the report", report.read_text(encoding="utf-8") == before)
+    repo, report, fallback = _lane("lane-red-beside-died")
+    got = rd.lane_stamp(report, fallback, _Host(repo, runner=_runner(audits=AUDITS_DIED, preflight=RED_PREFLIGHT)).host(),
+                        say=lambda s: None)
+    expect.equal("the lane's form answers RED with the same reds", (got["verdict"], got["reds"], got["findings"]),
+                 (rd.RED, reds, []))
 
 
 if __name__ == "__main__":

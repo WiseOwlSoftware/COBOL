@@ -8,11 +8,12 @@ reading its `duplicate_reading` keeps) and never computed here, and one it canno
 being stamped is counted and is no stall, a stamp parked in the window is a stop, and the stamps' faults are faults;
 the drift stage's median is a figure and a stop past its threshold; a hand event is journaled only without the
 driver's actor mark; the driver figure is each lane's own, and a lane nobody drives stops the line while it has work,
-a stamp that runs among it; the line names the one command that registers the host's task while it is not
-registered; a train the driver's OBSERVE holds prints as held, never as stalled or a fault, and a held release under
-that hold still prints ⛔ with its case; a lease stolen in the last 24 hours prints a line of its own, with its holder
-and its taker, and a hand take of a lease is counted; beside an OBSERVE hold, a stamp parked, a stamp that runs and a
-stolen lease, every figure and every stop prints once.
+a stamp that runs among it, one subject with its branch's survey row (the fix of `main` among them, beside the MAIN
+RED stop that names who has it); the line names the one command that registers
+the host's task while it is not registered; a train the driver's OBSERVE holds prints as held, never as stalled or a
+fault, and a held release under that hold still prints ⛔ with its case; a lease stolen in the last 24 hours prints a
+line of its own, with its holder and its taker, and a hand take of a lease is counted; beside an OBSERVE hold, a stamp
+parked, a stamp that runs and a stolen lease, every figure and every stop prints once.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
@@ -230,8 +231,8 @@ def case_027_a_branch_being_stamped_is_no_stall_and_a_parked_stamp_is_a_stop(exp
     line = lh.lines(cdir, NOW, RULES)[0]
     expect.equal("a branch whose stamp has run 300 minutes is counted stamping: no stall and no stop",
                  (line.startswith("⛔"), "· 1 stamping ·" in line, "stalled max 0 min" in line), (False, True, True))
-    expect.equal("its figures name it with its try and its age", lh.account_health(cdir, "mythos", NOW).stamping,
-                 ["b-stamping (try 1, 300 min)"])
+    expect.equal("its figures name it, by its branch, with its try and its age",
+                 lh.account_health(cdir, "mythos", NOW).stamping, {"b-stamping": "b-stamping (try 1, 300 min)"})
     parked = ts.stamp_path(lane, "b/parked")
     for k in (1, 2):
         _stamping(parked, NOW - 900 + k, "2" * 12, k)
@@ -480,6 +481,60 @@ def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobod
     ts.append(ts.journal_path(lane, "S9"), NOW - 9 * DAYS, "planned", train="S9", members=[["b", "1" * 12]], base="b")
     expect("an open train is a subject however old", "while 1 subject(s) of this lane are not terminal: train S9 in "
            "PLANNED" in _line(cdir, "mythos"), _line(cdir, "mythos"))
+
+
+def case_051_a_branch_being_stamped_is_one_subject_of_the_drivers_stop(expect):
+    """Section 10: a subject is one branch. While the driver does not run, a branch whose stamp runs is a subject of the
+    stop, and the survey reads the same branch READY: the stamp's entry stands for its row (it says more), so the stop
+    counts and names the branch once beside the lane's other waiting row. A driver that reads the stamp back makes the
+    stamp no subject, and the branch is named by its row."""
+    import landing_driver as ld
+    cdir = scratch_dir("lane-health-one-subject-")
+    _stamping(ts.stamp_path(cdir / "train-lane" / "mythos", "b"), NOW - 120, "4" * 12, 1)
+    _survey(cdir, "mythos", ("b", "READY"), ("o1", "WAITING FOR REVIEW"))
+    window = fn.train_figures(cdir, END - dt.timedelta(days=lh.WINDOW_DAYS), END)
+    flow = (f"trains with no outcome per 100 built {fn.why_unmeasured(window)} · notes on two branches "
+            f"{fn.why_unmeasured(fn.kept_duplicates(cdir, END))}")
+    figures = ("mythos 7d: 0 trains, 0 red (0 %) · wasted 0.0 of 0.0 gate-h (0 %) · 0 unobserved · 0 faults 24h, 0 parked · "
+               "drift stage UNMEASURED (no gate in the window) · 0 hand · stalled max 0 min · 0 bounce(s) open · 1 stamping · "
+               f"{flow} · driver ")
+    expect.equal("no driver runs: b, being stamped and READY in the survey, is one subject, named by its stamp; the stop "
+                 "names 2 subjects", lh.lines(cdir, NOW, RULES),
+                 [f"⛔ {figures}NOT RUNNING (no run record) — driver NOT RUNNING (no run record) while 2 subject(s) of this "
+                  "lane are not terminal: stamp b (try 1, 2 min), o1 WAITING FOR REVIEW"])
+    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA, "why": "the quota is above the line"}
+    _run(cdir, lanes={"mythos": quota})
+    expect.equal("a driver that observes on its quota reads the stamp back: the stamp is no subject, and b is named by its "
+                 "survey row", lh.lines(cdir, NOW, RULES),
+                 [f"⛔ {figures}OBSERVE (quota: the quota is above the line) — driver OBSERVE (quota: the quota is above the "
+                  "line) while 2 subject(s) of this lane are not terminal: b READY, o1 WAITING FOR REVIEW"])
+
+
+def case_052_main_red_and_the_drivers_stop_each_name_the_fix_once(expect):
+    """Sections 4.1 and 10 together: while no driver runs, the fix of `main`, closed by its job, READY in the survey and
+    being stamped, is one subject of the driver's stop, named once by its stamp; the MAIN RED stop beside it is a stop
+    of its own, which names who has the red: the job and the branch its fix rides."""
+    cdir = scratch_dir("lane-health-main-red-one-subject-")
+    lane = cdir / "train-lane" / "mythos"
+    base, tip = "abcdef123456789", "c" * 40
+    jid, branch = jobs.main_id(base), jobs.main_branch(base)
+    _stamping(ts.stamp_path(lane, branch), NOW - 120, "4" * 12, 1)
+    _survey(cdir, "mythos", (branch, "READY"))
+    lh.coord.write_json(lane / lh.MAIN_RED, {"base": base, "checks": ["Unit::T.Main"], "train": "R9"})
+    jobs.save(cdir, jobs.Job(jid, branch, jobs.MAIN, NOW - 3600, NOW - 1800, worktree="wt", branch=branch, pid=1,
+                             outcome="DONE", closed=tip, argv=["claude"], account="mythos"))
+    window = fn.train_figures(cdir, END - dt.timedelta(days=lh.WINDOW_DAYS), END)
+    flow = (f"trains with no outcome per 100 built {fn.why_unmeasured(window)} · notes on two branches "
+            f"{fn.why_unmeasured(fn.kept_duplicates(cdir, END))}")
+    figures = ("mythos 7d: 0 trains, 0 red (0 %) · wasted 0.0 of 0.0 gate-h (0 %) · 0 unobserved · 0 faults 24h, 0 parked · "
+               "drift stage UNMEASURED (no gate in the window) · 0 hand · stalled max 0 min · 0 bounce(s) open · 1 stamping · "
+               f"{flow} · driver ")
+    expect.equal("the MAIN RED stop names the job and the branch its fix rides; the driver's stop counts the fix being "
+                 "stamped and READY as one subject and names it once, by its stamp", lh.lines(cdir, NOW, RULES),
+                 [f"⛔ {figures}NOT RUNNING (no run record) — MAIN RED at abcdef123456: Unit::T.Main (no train is planned "
+                  f"but its fix; RIDES: job {jid} (main) is closed at cccccccccccc: {branch} rides the train the lane plans "
+                  f"for it alone); driver NOT RUNNING (no run record) while 1 subject(s) of this lane are not terminal: "
+                  f"stamp {branch} (try 1, 2 min)"])
 
 
 #: The lease journal's recorded steal (`<coord>/landing/leases.jsonl`, 2026-12-13T06:35:19Z): in the worktree of train
