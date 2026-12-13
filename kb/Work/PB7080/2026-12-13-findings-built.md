@@ -28,7 +28,10 @@
   `test_turn_back.py` `case_080`.
 - **F11.** `reports.read_text` is the one reader of a report's text. A report that is missing its heading is named,
   never raised into the tick. Case: `test_turn_back.py` `case_100`.
-- **F2, F10.** These are Part B's, and this branch does not change them.
+- **F2, F10.** These are Part B's, and this branch does not change them. The jobs head this branch merges
+  (`f98ea1e0b0`, through `pb7081-observe-train`) answers F10's close: `jobs.RealClose.live` waits for a review-lane
+  run of the subject that has not ended (`RealClose.review_run`, `test_jobs.py` `case_065`), beside this branch's
+  wait for a job with no result.
 - **The left items.**
   - `units/enqueue.md` step 4 starts the finisher of a landing stop as a job (role `stop`).
   - The mailbox text that `orchestrate.ps1` sends for a held row names `jobs.py decide`.
@@ -37,5 +40,5 @@
 **Witness.** Each replay fails, on the code before this branch, on a behaviour check before any missing name.
 
 **Left (Part B).** The review lane's runs become jobs under the worktree lease. This covers F2 (the finisher's
-result and its judge) and F10 (`RealClose.live` reading the lane's run records), together with `finisher_prompt` and
-`findings_prompt`. The lane's conflict, refusal, findings and bounce finishers then become jobs as well.
+result and its judge) and F10 (the close's wait on the lane's run records, `RealClose.review_run`, which the runs as
+jobs replace), together with `finisher_prompt` and `findings_prompt`. The lane's conflict, refusal, findings and bounce finishers then become jobs as well.
