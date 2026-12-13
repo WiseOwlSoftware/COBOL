@@ -219,7 +219,7 @@ def case_030_neither_observe_nor_a_stop_nor_the_quota_line_registers_a_job(expec
     started, said = [], []
     _tick(c, inc, dicts, started, said, budget=lambda: "hold-day")
     expect.equal("above the quota line the review lane starts none", (jobs.load(c), started), ([], []))
-    coord.global_stop(str(c)).write_text("stop\n", encoding="utf-8")
+    coord.global_stop(str(c)).write_text("stop\n", encoding="utf-8", newline="\n")
     _tick(c, inc, dicts, started, said)
     expect.equal("under a stop the review lane starts none", (jobs.load(c), started), ([], []))
     coord.global_stop(str(c)).unlink()
