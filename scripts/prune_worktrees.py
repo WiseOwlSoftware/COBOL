@@ -1842,7 +1842,7 @@ def abandon_refused(r: Row, rows: list[Row], owner_words: str | None, green: Cal
 def notes_carried(row: Row) -> tuple[str, ...]:
     """The notes a branch carries, as the rule of evidence compares branches (DESIGN-landing-pipeline.md section 7.5):
     its report's lead while that note is open, or with no report the open notes its commits name (`named`): a landed
-    note is no longer work two branches compete for. A train carries none: its members were each weighed before they
+    note is work two branches cannot compete for. A train carries none: its members were each weighed before they
     rode (the train lane asks `landing_states.held`), and its name or its report's lead is one member's, never the
     train's own."""
     from train import TRAIN_PREFIX  # noqa: PLC0415  (scripts/orchestrator: it imports enqueue, as the survey does)
