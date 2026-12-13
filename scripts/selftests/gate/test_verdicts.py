@@ -267,6 +267,9 @@ def case_13_the_host_death_of_train_20261129T182540Z_is_unjudged_and_red_only_th
            "[host-exhausted] naming the death, never UNJUDGED TWICE",
            starved.verdict == "NOT RUN [host-exhausted]" and "UNJUDGED TWICE:" not in starved.line
            and "Unit's test host DIED" in starved.line, starved.line)
+    after, _ = regate(d, plant={"died-Unit"})
+    expect("its death is still handed forward: the gate after the hold, on a clean host, dead again, is RED — UNJUDGED "
+           "TWICE", after.verdict == "RED" and "UNJUDGED TWICE: Unit's test host DIED again" in after.line, after.line)
 
 
 if __name__ == "__main__":

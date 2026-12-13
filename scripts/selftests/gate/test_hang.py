@@ -156,11 +156,15 @@ def case_06_a_host_hung_again_in_a_test_the_first_hang_named_is_unjudged_twice(e
            "record's observed_again holds it for the release rule",
            passed.verdict == "GREEN" and passed.observed_again == {"Unit": [TEST]}
            and f"OBSERVED AND PASSED here ({TEST})" in passed.line and h3.hosts_run == ["Unit"], passed.line)
-    (_, _), (starved, _) = _regate(root, "exhausted", [{"hang-Unit", "red"}, {"hang-Unit", "exhausted-pagefile-quota"}])
+    (_, _), (starved, _), (after, _) = _regate(root, "exhausted", [{"hang-Unit", "red"},
+                                                                   {"hang-Unit", "exhausted-pagefile-quota"}, {"hang-Unit"}])
     expect("a host HUNG again in a run whose host shows a resource signature counts for nothing: HUNG, naming the host's "
            "exhaustion, never UNJUDGED TWICE",
            starved.verdict == HUNG and "UNJUDGED TWICE:" not in starved.line and "HOST EXHAUSTED" in starved.line,
            starved.line)
+    expect("its hang is still handed forward: the gate after the hold, on a clean host, HUNG again in the named test, is "
+           "RED — UNJUDGED TWICE",
+           after.verdict == "RED" and f"UNJUDGED TWICE: Unit HUNG again in {TEST}" in after.line, after.line)
 
 
 def case_07_the_preflight_hang_of_train_20261208T121621Z_twice_is_unjudged_twice(expect):
