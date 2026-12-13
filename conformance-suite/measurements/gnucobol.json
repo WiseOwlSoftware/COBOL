@@ -2094,7 +2094,23 @@
         "pb994_sort_merge_keyed_using_giving": "FAIL",
         "pb995_sort_merge_record_size_ranges": "FAIL",
         "qualified_unique_match": "PASS",
-        "w73a_separator_context_conforming": "PASS"
+        "w73a_separator_context_conforming": "PASS",
+        "w85_pb7035_alter_within_independent_segment": "PASS",
+        "w85_pb7035_cd_entry_legal_forms": "FAIL",
+        "w85_pb7035_debugging_all_procedures_legal_forms": "FAIL",
+        "w85_pb7035_debugging_sections_legal_forms_names": "FAIL",
+        "w85_pb7035_debugging_sum_counter": "FAIL",
+        "w85_pb7035_disable_each_cd_kind": "FAIL",
+        "w85_pb7035_enable_each_cd_kind": "FAIL",
+        "w85_pb7035_merge_output_procedure_segments": "PASS",
+        "w85_pb7035_numval_decimal_point_comma": "PASS",
+        "w85_pb7035_random_both_forms_first_reference": "PASS",
+        "w85_pb7035_segment_limit_1": "PASS",
+        "w85_pb7035_segment_limit_49": "PASS",
+        "w85_pb7035_segment_number_range_and_declaratives": "PASS",
+        "w85_pb7035_send_formats_both_output_cd_kinds": "FAIL",
+        "w85_pb7035_sort_procedure_segments": "PASS",
+        "w85_pb7035_when_compiled_contained_program": "PASS"
       },
       "failures": {
         "1985-FMT-IV_4_3_8_5_2": {"bucket": "compile: COMMUNICATION SECTION is not implemented [-Wpending]", "cause": "non-portable-test"},
@@ -2634,7 +2650,14 @@
         "pb873_signed_argument_image_carried_formal": {"bucket": "output: 14.2-Procedure-division-structure", "cause": "non-portable-test"},
         "pb957_next_group_control_85": {"bucket": "output: 13.18.37-NEXT-GROUP", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.10.6 GR4"},
         "pb994_sort_merge_keyed_using_giving": {"bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§1985:XI.4.4.4 GR12"},
-        "pb995_sort_merge_record_size_ranges": {"bucket": "output: 14.9.24-MERGE", "cause": "non-portable-test"}
+        "pb995_sort_merge_record_size_ranges": {"bucket": "output: 14.9.24-MERGE", "cause": "non-portable-test"},
+        "w85_pb7035_cd_entry_legal_forms": {"bucket": "compile: COMMUNICATION SECTION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "\u00a71985:XIV.2.2.3"},
+        "w85_pb7035_debugging_all_procedures_legal_forms": {"bucket": "output: XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "\u00a71985:XV.3.2.4 GR4"},
+        "w85_pb7035_debugging_sections_legal_forms_names": {"bucket": "output: XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "\u00a71985:XV.3.2.4 GR3"},
+        "w85_pb7035_debugging_sum_counter": {"bucket": "output: XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "\u00a71985:XV.3.2.4 GR5"},
+        "w85_pb7035_disable_each_cd_kind": {"bucket": "compile: COMMUNICATION SECTION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "\u00a71985:XIV.3.2.4 GR3"},
+        "w85_pb7035_enable_each_cd_kind": {"bucket": "compile: COMMUNICATION SECTION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "\u00a71985:XIV.3.3.4 GR2"},
+        "w85_pb7035_send_formats_both_output_cd_kinds": {"bucket": "compile: COMMUNICATION SECTION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "\u00a71985:XIV.3.6.4 GR4"}
       }
     },
     "2002": {
