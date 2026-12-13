@@ -111,7 +111,7 @@ class Accounts:
         """The owner of the branch `rep` (a reports.Report or IndexedReport) describes (module doc, steps 1 to 4)."""
         if rep.account:
             if rep.account in mailbox.PARTIES:
-                return Owner(rep.account, f"its report says so ({rep.path.name})")
+                return Owner(rep.account, f"its report {rep.path.name} says so")
             return Owner(None, f"its report's account field names `{rep.account}`, which is no account lane "
                                f"({', '.join(mailbox.PARTIES)})")
         if members and rep.members:
