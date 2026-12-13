@@ -149,8 +149,8 @@ def case_004_the_runner_s_own_line_follows_enqueue_s_whole_in_the_log(expect):
     gate_line = (f"enqueue: {head[:12]} is covered by the GREEN local gate run 000003-20261213T000455Z at {head[:12]}; the "
                  "merge with main is the merge queue's to test (the landing gates nothing)")
     said = verdict_line.render("NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request", "w9d")
-    child = [sys.executable, "-c", "import sys; sys.stdout.reconfigure(encoding='utf-8'); "
-             f"print({gate_line!r}); print({said!r}); raise SystemExit(6)"]
+    out = f"{gate_line}\n{said}\n".encode("utf-8")   # enqueue's own lines in UTF-8, written as the bytes they are
+    child = [sys.executable, "-c", f"import sys; sys.stdout.buffer.write({out!r}); sys.stdout.buffer.flush(); raise SystemExit(6)"]
     r = {"name": "w9d", "state": "WAITING TO LAND", "tip": head, "worktree": str(wt), "why": "", "lead": None}
     tick(c, root, survey=lambda repo, cdir: ([r], ["w9d"], None), argv_for=lambda row: child, say=lambda s: None)
     wait_runners(c)

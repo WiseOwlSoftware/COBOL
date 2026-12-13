@@ -27,8 +27,13 @@ section 4.9, after the landing lane's decision table.
   exit 6). On the base the log reads `['land lane: attempt 000001-…-w9d ended exit 6: NO ENTRY — …', 'st (the landing
   gates nothing)', '=== ENQUEUE: NO ENTRY — … (w9d) ===']`, the incident's shape; now enqueue's two lines whole, then
   the runner's.
-- Nine self-tests over the changed code GREEN: the four above plus `test_tick.py`, `review_lane.py --self-test`,
-  `test_run_probe.py`, the gate's `test_await.py` and `test_driver.py`, `test_landing_driver.py`, `test_train_lane.py`.
+- The review lane's runner has no self-test of its detached shape (its self-test runs `run_agent` in its own process),
+  so a scratch probe ran `review_lane.py run` through `spawn_detached` over a planted record whose agent prints two long
+  lines: on the base's scripts the runner's end line lands at offset 0 over the agent's first line; now the agent's
+  lines whole, then the runner's.
+- The two self-test files above and seven more over the changed code are GREEN: `test_tick.py`,
+  `review_lane.py --self-test`, `test_run_probe.py`, the gate's `test_await.py` and `test_driver.py`,
+  `test_landing_driver.py`, `test_train_lane.py`. `detached.py --self-test` passes on Linux too (WSL2, Python 3.14).
 
 **Left.** The logs already written (attempts 001657, 001658 and 001666) keep their lost heads. A sibling with another
 trigger is PB7126: two appenders through the C runtime's own append (a seek, then a write) overwrite each other, the
