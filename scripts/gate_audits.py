@@ -104,6 +104,9 @@ AUDITS = (
     # no two tracked paths (or directories above them) differ only in letter case, which a case-insensitive
     # checkout folds into one and Linux keeps apart. A fact about the committed tree's names, an audit like CONFLICT MARKERS.
     ("CASE COLLISIONS", ["scripts/case_collisions.py", "--check"]),
+    # kb/Work PB7091: every tracked file under `.githooks/` is 100755 in the index, the mode Linux git needs to run a hook
+    # (Windows ignores the mode, so a 100644 hook passes the local gate and is skipped on Linux). A fact about the committed tree.
+    ("HOOK MODES", ["scripts/hook_modes.py", "--check"]),
     # the public-API baselines list no symbol twice (RS0025 fails the Release build on one) and every
     # Unshipped one is in ordinal order, the one order that lets plain git merge two branches' new symbols; the module's `--write`
     # is the fixer. A byte-level fact about the committed tree, an audit like CONFLICT MARKERS.
@@ -165,7 +168,7 @@ AUDIT_GROUPS = {
     "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
                 "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
-             "CONFLICT MARKERS", "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
+             "CONFLICT MARKERS", "CASE COLLISIONS", "HOOK MODES", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
              "COMMENT HISTORY ADDED",
              "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
 }
