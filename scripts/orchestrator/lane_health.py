@@ -27,9 +27,9 @@ not registered, one more line says so with the one command that registers it (la
 
 Two figures belong to flow_numbers.py, which owns them, and are asked of it at every print, never computed here and never
 read from a file of this module's own shape: trains with no outcome per 100 built (`train_figures`, over the same window as
-the line) and notes carried by two live branches (`kept_duplicates`: the last full reading of its duplicate work, which is
-half a minute of git, with its age on the line). A figure its owner cannot measure prints UNMEASURED and the reason the
-owner gives, never a number.
+the line) and notes carried by two live branches (`kept_duplicates`: the last full reading of its duplicate work, with its
+age on the line; a full reading is half a minute of git, so the line never takes one). A figure its owner cannot measure
+prints UNMEASURED and the reason the owner gives, never a number.
 
 THE TRAINS OLDER THAN THE JOURNALS. A window that reaches back past a lane's first journal holds trains only the lane's
 retired record names (`history.jsonl` and their gate logs). They are trains of the window like any other: lane_measure.py,

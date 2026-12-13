@@ -17,7 +17,7 @@ A kept file that cannot be read (not JSON, no `at` or `duplicate_work`, an `at` 
 file; before, it raised out of `--brief`.
 
 **Cost (the brief's item 3), measured read only on `E:\COBOL-coord`.** `train_figures` 0.004 to 0.037 s (786 and 8 retired
-events and 1 journal); `kept_duplicates` under 1 ms; importing `flow_numbers` 0.15 to 0.19 s once per process. Inside
+events and 1 journal); `kept_duplicates` under 1 ms; importing `flow_numbers` 0.10 to 0.19 s once per process (0.59 s on the first, cold run). Inside
 `lines()`, `flow_figures` is 0.196 s cold and 0.005 to 0.017 s warm of a 0.7 to 2.1 s line, which the host's load sets.
 Neither call approaches a second, so the line asks them directly and keeps nothing of its own.
 
