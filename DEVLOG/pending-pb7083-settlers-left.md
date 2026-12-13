@@ -6,7 +6,8 @@ the 72 hours measured.
 **The built settler.** `scripts/settle.py`'s table gains the edges ratchet's row: `ArchitectureEdgesDriftTests`'
 `RatchetCommand` word for word, over the RepoDrift build, its entries every row, plan, remover, pair and counted use.
 The settlers that read the tree alone stay where they ran (`train.build`, `enqueue.land`); a built one runs in the gate
-(`Gate._settle`), right after the build, when its target is not up to date. The gate settles before it fixes the head
+(`Gate._settle`), right after the build and before the tracked-file list and the exclusive stage, when its target is
+not up to date. The gate settles before it fixes the head
 it measures: when the settler changed something it waits for the audits begun at the first head (a RED one puts the
 writes back and ends the gate RED at the tree as merged), commits `settle: architecture-edges`, fixes the head, the
 trees and every key again at the settle commit, tests a target whose key moved, runs the audits again, and records
@@ -17,6 +18,11 @@ narrows it, and a settler whose command is a filtered `dotnet test` first asks t
 (`filter_population.check`) whether its filter names a test: vstest answers a dead filter with a passing run of no
 test, which would read as nothing to settle. The gate's own audits found both holes (`test_population.py`, RED at
 9caebdadbd). The real settler over this tree, guard included: "settle: nothing to settle (architecture-edges)", 6.2 s.
+
+**The review excuse of a settle commit.** The branch review (R1-1) found that `prune_worktrees.mechanical` excused a
+settle commit by its paths alone, so a baseline grown by hand under any subject passed as settled.
+`settle.settled_commit` also requires the `settle:` subject and proves from the commit's own blobs that no file gained
+an entry (each settler names its entry identity); a grown `settle:` commit waits for review.
 
 **PIN GROWTH.** "The file only shrinks" is a gate audit (`scripts/pin_growth.py`, base-scoped) over the one
 declaration `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`, which `RegistryShapeDriftTests` also reads: each declared
