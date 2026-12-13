@@ -3,6 +3,10 @@
   "source": "scripts/shard_weights.py generate: the median over 6 observation(s) (a run on one OS) of merge-group run(s) 48195227656, 48195607384, 48196068218; WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests_P* on the Linux leg only",
   "default_seconds": 0.2,
   "assemblies": {
+    "BuildGraph": {
+      "WiseOwl.Cobol.Tests.BuildGraph.AnalyzerBuildsOnceDriftTests": 64.4,
+      "WiseOwl.Cobol.Tests.BuildGraph.GateLegDriftTests": 0.2
+    },
     "Characterization": {
       "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests": 2.0,
       "WiseOwl.Cobol.Tests.Characterization.EmittedCSharpSnapshotTests": 4.8,
@@ -422,7 +426,6 @@
       "WiseOwl.Cobol.Tests.Conformance.ZeroLengthLiteralMoveTests": 2.5
     },
     "RepoDrift": {
-      "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests": 64.4,
       "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerWiringDriftTests": 6.6,
       "WiseOwl.Cobol.Tests.RepoDrift.AnnexA2UndefinedListDriftTests": 0.6,
       "WiseOwl.Cobol.Tests.RepoDrift.ArchCensusDriftTests": 0.7,
