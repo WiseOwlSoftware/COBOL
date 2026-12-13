@@ -2,107 +2,70 @@
  "rule-id": "1985-SR-XI.4.1.3-4",
  "rule-digest": "b9dcddd33ccc",
  "read": {
-  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
-  "slice": "1985-p6720-c",
+  "pin": "013a8862d609bb3e1868e03462b18bb24d0dfd50",
+  "slice": "1985-r3e452",
   "sources": {
-   "reader": "1d459faee6355d5006b60eafc8b385b346a078b1681fe4238a3e6a9e2b214ade",
-   "refuter": "c46d9877bdac67bc747ab9adf6787a6f67e2e372e0b09d268935634bbf13f438"
+   "reader": "753c41d9ac2fcfec7e23573dd7638084f75cdf41f7ff1611303aeeabf4ed8c9d",
+   "refuter": "e852096b207fe2cdce824a0434def9bb53a1abb2326b87888a5b36a98c462dce"
   },
   "imported": {
-   "reader": "143eaefac6acc97370631dcfabac99dfce422ff8aa6bbb8146076712dbf084db",
-   "refuter": "a14cc9c48bc1c543699629bdd32ddf081b06ce829d2cb94a94ba218b273d0805"
+   "reader": "8ceb7724020d755d8da91a1dff073c36ce5bf3b1250319873f036bbc195e9853",
+   "refuter": "b6ec3dbe0780fc7ee5e8caad7ae97a6ac4be51ea4bd660768e18a513b039a15e"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XI.4.1.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 every MERGE KEY data-name must be (a) an item described in a record of the SD file-name-1, (b) optionally qualified, (c) not a group containing a variable occurrence (ODO) item, (d) described in any one of the SD's record descriptions, its character positions taken as the key in every record, (e) neither described with nor subordinate to an OCCURS clause, and (f) when the SD's records are variable length, within the first x character positions, x the minimum record size; violations of a, c, e and f must be refused and the legal forms must merge on the key positions.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRootOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Clause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#OffsetInRecord; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#HoldsRecord; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+  "requirement": "At --std 85 each MERGE KEY data-name must (a) be described in a record of the merge file (qualification allowed, b), (c) not be a group holding a variable occurrence item, (d) need be in only one record description, its positions taken as the key in all records, (e) not have or be subordinate to an OCCURS, and (f) for a file with variable length records lie within the first x positions, x the minimum record size; violations are refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Root; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Clause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#OffsetInRecord; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#HoldsRecord; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SpecifiedMinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Violation",
-    "switches": "edition.Year < 2002 chooses the 1985 sentence of c) for the ODO-group refusal; the shapes a 2002+ variable-length group or dynamic-length item would add cannot be written at 85. The decision (refuse) is the same arm",
+    "switches": "edition.Year < 2002 selects the 1985 sentence c) for a group holding an ODO table (2002+ quote d)); the OCCURS, class and index arms ask the same predicate, only the quoted text and letters differ (Occurs/MinimumSize give e)/f) at 85)",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Clause",
-    "switches": "EditionInfo.Cite names §1985:XI.4.1.3 SR4 and the 1985 letters (e, f) in COBOL1757/COBOL0874; message only",
+    "switches": "citation designator only (§1985:XI.4.4.3 SR4 / §1985:XI.4.1.3 SR4 vs ISO §2023)",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape",
-    "switches": "SubscriptedClauseOperands is not asked by the sort-key caller (admitsSubscript2002 false), so a subscript is refused at every edition; the 1985 sentence is quoted at 85",
+    "switches": "message text of the subscript refusal (OperandSubscriptRule per edition); the refusal itself is edition-free",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
-    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize (2002 on) sets BoundsEnforced for a Format 3 RECORD CONTAINS i TO j; at 85 it is false, so FileModel.RecordSizeRange takes the smallest record at its maximum (§1985:VII.3.8.4 GR14/GR15) as the minimum record size f) compares against, where 2002+ takes integer-4",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize: at 85 a format 3 RECORD CONTAINS i4 TO i5 has BoundsEnforced false",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SpecifiedMinRecordSize",
+    "switches": "BoundsEnforced false (85 format 3): x = min(integer-4, smallest record described); otherwise the stated integer-2/integer-4",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "read SortAddFileKeys, SortKeyAdmission, FileModel.RecordSizeRange/VaryMin/ImpliesVariableFormat and BindRecordClause; grep for Cite, CiteRule, Year, DialectBehavior, SubscriptedClauseOperands on the path.",
-  "behaviour-differs-by-edition": "yes, for f) under a Format 3 RECORD CONTAINS i TO j clause only: at 85 the minimum record size is the smallest record description (GR14 makes the record descriptions define each size), at 2002+ it is integer-4. The a), c), d), e) tests and the explicit RECORD VARYING arm are the same code at every edition.",
-  "witnesses-cover": "part: the witness covers d) (a key described only in the SD's second record); not exercised by it: a) WORKING-STORAGE and FD-record keys, b) qualification, c) ODO groups and an ODO record, e) OCCURS and subscripted keys, f) under RECORD VARYING, the implied record type and Format 3, signed numeric keys at run time",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 85 the class sub-rule (boolean/pointer/object) has no text but those classes do not exist at 85; the group-with-ODO refusal quotes 1985 c); a format 3 RECORD CONTAINS clause does not bind record sizes, so x is the smaller of integer-4 and the smallest record described",
+  "witnesses-cover": "part: pb1173 covers d) (a key in the second record description); a, c, e, f refusals and qualification are not witnessed there",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/mk-run.cob",
-    "printed": "AAXX -050 / BBYY -050 / CCXX -050 / DDXX +000 / AAYY +007 / BBXX +007",
-    "expected": "MERGE USING two files on ASCENDING S-AMT OF S-REC (qualified, signed) then S-KEY2, which is described only in the second 01 (d): merged algebraically by amount, then by the first two characters"
+    "file": "E:/COBOL-coord/scratch/reread85-r3-e452c09f/out/work-1985-r3e452/mergepos-001/mergepos.cob",
+    "printed": "MERGE MW ON ASCENDING KEY MK OF MB (key in the second record description) USING I1 I2 GIVING O1: p1 aa / q1 bb / p2 cc / q2 dd",
+    "expected": "merged by the key at positions 4..5 in every record (b, d)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-ok-plain.cob; merge-ok-second.cob; merge-ok-grp-occ.cob; merge-ok-ren.cob",
-    "printed": "EXIT 0 for each",
-    "expected": "accepted: qualified elementary keys, a key and a group in the second record, a group that CONTAINS a fixed OCCURS (e bars only an entry with or under OCCURS), a level-66 RENAMES of the record"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-bad-ws.cob",
-    "printed": "error COBOL1757: SORT/MERGE key 'WS-K' is not described in a record of 'SRT' (§1985:XI.4.1.3 SR4 a))",
-    "expected": "refused (a)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-bad-fd.cob",
-    "printed": "error COBOL1757: SORT/MERGE key 'IN-REC' is not described in a record of 'SRT' (§1985:XI.4.1.3 SR4 a))",
-    "expected": "refused (a): the USING file's record is not a record of file-name-1"
+    "file": "E:/COBOL-coord/scratch/reread85-r3-e452c09f/out/work-1985-r3e452/mergeneg-001/mergeneg.cob",
+    "printed": "COBOL1757 a) I1R (FD record), a) WK; e) MT with OCCURS; c) MO group holding ODO; COBOL0874 f) VK2 at 3..4 with VARYING FROM 2; VK1 at 1..2 admitted (only the unrelated SR7 repeated-file error)",
+    "expected": "a, c, e, f refusals; legal key within minimum admitted"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-bad-odo-grp.cob; merge-bad-rec-odo.cob",
-    "printed": "error COBOL1757: MERGE key 'S-ODO-G' / 'S-REC' is an occurs-depending group item ...: \"The data items identified by key data-names must not be group items that contain variable occurrence data items\" (§1985:XI.4.1.3 SR4 c))",
-    "expected": "refused (c)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-bad-occ.cob; merge-bad-odo-elem.cob",
-    "printed": "error COBOL1757: MERGE key 'S-T' / 'S-O' is described with an OCCURS clause: \"None of the data items ... contains an OCCURS clause\" (§1985:XI.4.1.3 SR4 e))",
-    "expected": "refused (e)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-bad-occ-sub.cob",
-    "printed": "error COBOL2024: SORT/MERGE key 'S-T (1)' is written with a subscript ... (§1985:III.2 p69) ... (§1985:XI.4.1.3 SR4e)",
-    "expected": "refused: a key data-name is not subscripted, and e) bars the table element"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-var-ok.cob",
-    "printed": "EXIT 0",
-    "expected": "RECORD IS VARYING FROM 10: keys at positions 1-4 and 9-10 are within 10 (f)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-var-bad.cob",
-    "printed": "error COBOL0874: SORT/MERGE key 'S-N' occupies character positions 9..10 of the record, but 'SRT' describes variable-length records with minimum size 9 ... (§1985:XI.4.1.3 SR4 f))",
-    "expected": "refused (f)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/merge-imp-bad.cob; merge-fmt3-ok.cob",
-    "printed": "EXIT 0 for each",
-    "expected": "no RECORD clause over an ODO record: the implementor's record type (§1985:II.2.1.4.3) is fixed in this compiler, so f) does not apply; Format 3 (implementor-defined, GR13): keys within the smallest record accepted"
+    "file": "E:/COBOL-coord/scratch/reread85-r3-e452c09f/out/work-1985-r3e452/sortvar-001/sortvar.cob",
+    "printed": "the same f) arm (SortAddFileKeys, shared by SORT and MERGE) refuses B2K/C2K past the minimum",
+    "expected": "f)"
    }
   ],
   "citations": [
@@ -111,15 +74,15 @@
     "check": "OK  §1985:XI.4.1.3 SR4  (4.1.3 Syntax Rules)  the text is in SR4"
    },
    {
-    "cite": "§1985:II.2.1.4.3",
-    "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
+    "cite": "§1985:VII.3.8.4 GR14",
+    "check": "OK  §1985:VII.3.8.4 GR14  (3.8.4 General Rules)  the text is in GR14"
    },
    {
-    "cite": "§1985:VII.3.8.4 GR13",
-    "check": "OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13"
+    "cite": "§1985:II.2.1.4.3",
+    "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
    }
   ],
-  "notes": "MERGE shares SortAddFileKeys and SortKeyAdmission with SORT; every lettered refusal probed (a, c, e, f) is refused under the 1985 citation and every legal form compiles, and the run-time merge orders on a key described only in the second record. An SD with an ODO record and no RECORD clause is treated as fixed length (implementor-defined, §1985:II.2.1.4.3; docs/CONFORMANCE.md D-FRA), which the run-time confirms: a key beyond the ODO extent travels with the record (sk-odo-run.cob, SORT twin), so f) correctly does not fire there. 'Records associated with file-name-1' is read as the SD's own record descriptions, so an FD record that shares a SAME RECORD AREA is not one.",
+  "notes": "SORT and MERGE share SortAddFileKeys and the one SortKeyAdmission predicate; MERGE passes SortKeyRules.Merge so every refusal cites §1985:XI.4.1.3 SR4 with 1985's letters. The record-membership test is FileModel.HoldsRecord(item.Root), so a key qualified into any record of the SD passes and any other record fails. An SD with differing record descriptions and no RECORD clause is fixed-length by the documented §1985:II.2.1.4.3 choice (docs/conformance/7/DOC-A.1-147.md), so f) does not apply to it. Seed RecordLayout.cs#KeyWindowOf does not exist; KeyWindowOf is in Model/FileKeyMatching.cs.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -131,17 +94,17 @@
  },
  "refuter": {
   "rule-id": "1985-SR-XI.4.1.3-4",
-  "refutation": "UPHELD",
-  "classes": "a,b,c",
-  "evidence": "Read SortMergePhraseBinder.cs#SortAddFileKeys, SortKeyAdmission.cs#Violation, FileModel.cs#RecordSizeRange (at 85 a Format 3 clause sizes each record at its maximum, x = the smallest record). Probes at --std 85: mg-occsub (key S-E subordinate to an OCCURS group, written without a subscript) refused COBOL1757 'subordinate to S-TAB ... (§1985:XI.4.1.3 SR4 e))'; mg-f3-bad (RECORD CONTAINS 12 TO 20, key at 15..20) refused COBOL0874 minimum size 12 (f); mg-f2-from (RECORD IS VARYING FROM 5 TO 20, key at 5..8) refused COBOL0874 minimum size 5, so integer-2 is x (§1985:VII.3.8.4 GR4); mg-fileq (KEY S-Q OF SRT, key in the second 01 qualified by the SD file-name) compiles. Reading noted: under Format 3 with integer-4 below the smallest record (so-f3-low twin) the compiler takes x from the record descriptions, which is what §1985:VII.3.8.4 GR14 says ('the size of each data record is completely defined in the record description entry'). cite.py: OK §1985:XI.4.1.3 SR4; OK §1985:VII.3.8.4 GR4; OK §1985:VII.3.8.4 GR14; OK §1985:II.2.1.4.3.",
-  "edition-sites-missed": [],
-  "corrected": ""
+  "refutation": "DOUBTFUL",
+  "classes": "a,b,c,e",
+  "evidence": "mergef3-001: MERGE M2 (RECORD CONTAINS 8 TO 10 over records of 5 and 10) ON ASCENDING KEY B2K at 6..7 -> COBOL0874 'minimum size 5' (§1985:XI.4.1.3 SR4 f)). DOUBTFUL on sub-rule f only; a-e hold. Reading: for an SD with RECORD CONTAINS integer-4 TO integer-5 whose integer-4 disagrees with the smallest record described, SR4f's 'minimum record size specified for the file' is either integer-4 ('specified') or the smallest record (GR14 'the size of each data record is completely defined in the record description entry'). The compiler takes min(integer-4, smallest record) (FileModel.SpecifiedMinRecordSize, BoundsEnforced false), which is neither reading: it refuses source each consistent reading admits in one direction. Probes at --std 85: integer-4 8 over records 5/10, key 6..7 -> COBOL0874 'minimum size 5' (admitted under the 'specified' reading); integer-4 3 over records 5/10, key 4..5 -> COBOL0874 'minimum size 3' (admitted under the GR14 reading). Not OVERTURNED because such source contradicts GR14's first sentence ('integer-4 ... refer to the minimum number of characters in the smallest size data record'), so neither program is decisively conforming, and docs/conformance/3/D-85-FORMAT3-KEY-MINIMUM.md records the min() choice with GnuCOBOL concurrence (cobc -std=cobol85 refuses integer-4 above the smallest record outright). That determination names only the indexed-key rows (1985-SR-IX.2.7.3-4, 1985-SR-IX.2.5.3-5), not this SORT/MERGE row; the SortMergePhraseBinder comment attributes the 'smaller of' to GR14 itself, which GR14 does not say. §1985:XI.4.1.3 SR4 'where x equals the minimum record size specified for the file' (cite.py --check: OK); §1985:VII.3.8.4 GR14 (cite.py --check: OK).",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SpecifiedMinRecordSize: min(integer-4, smallest record) for format 3 at 85"
+  ],
+  "corrected": "CONFORMS under the recorded D-85-FORMAT3-KEY-MINIMUM reading; that determination should name 1985-SR-XI.4.1.3-4 and 1985-SR-XI.4.4.3-4."
  },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
-   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
-   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
-  }
- ]
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "The refuter's DOUBTFUL rests on sub-rule f's x for a format 3 RECORD clause whose integer-4 disagrees with the smallest record described. The 1985 text leaves that choice (§1985:XI.4.4.3 SR4 and §1985:XI.4.1.3 SR4 'where x equals the minimum record size specified for the file' against §1985:VII.3.8.4 GR14 'the size of each data record is completely defined in the record description entry'), and D-85-FORMAT3-KEY-MINIMUM records the smaller of the two, which GnuCOBOL also takes; the compiler measures the key with that x (FileModel.SpecifiedMinRecordSize). Every other sub-rule probed conforms at --std 85 (reader and refuter, pin 013a8862d6). Ruled by the operator, account 2, owner of 1985 work.",
+  "ref": "docs/conformance/3/D-85-FORMAT3-KEY-MINIMUM.md"
+ }
 }
