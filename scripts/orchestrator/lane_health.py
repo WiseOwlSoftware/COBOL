@@ -9,11 +9,14 @@ It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl
 days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours (a
 train's own `fault` events and the planner's, `plan-fault` and `reshelve-fault` of the lane journal), parked trains, parked
 trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice; the cases a gate observed
-only the second time (`unobserved` events, DESIGN-landing-pipeline.md section 3.1); the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
-driver; and MAIN RED (`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans
-no train) and a release held for such a case (an open train the lane held in GREEN, its notice sent under
-`train_lane.held_key`, until a defect names it; printed with the case and its evidence, `train_state.unobserved_line`),
-which always print ⛔. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
+only the second time (`unobserved` events, DESIGN-landing-pipeline.md section 3.1); the longest an open train has sat in
+a phase that is not a wait; hand events in 24 hours; the open bounces (a branch whose landing journal,
+`<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section 9.2), each with its age; the driver, with its mode
+(ACT, or OBSERVE and why: section 9.2); and MAIN RED (`main-red.json`, train_lane.py: a check of a red train failed at
+its base alone, so the lane plans no train) and a release held for such a case (an open train the lane held in GREEN,
+its notice sent under `train_lane.held_key`, until a defect names it; printed with the case and its evidence,
+`train_state.unobserved_line`), which always print ⛔. Each figure has a threshold in `model_rules.json` `lane_health`;
+a figure past it prints the line with ⛔
 and the subjects behind it. A lane inside every threshold prints one plain line.
 
 Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
@@ -52,7 +55,8 @@ from train_lane import MAIN_RED, held_key  # noqa: E402  (MAIN RED stops the lin
 from standard_streams import ensure_utf8  # noqa: E402
 
 ACTOR_ENV = "COBOL_LANE_ACTOR"
-HAND = pathlib.Path("landing") / "hand.jsonl"
+LANDING = pathlib.Path("landing")
+HAND = LANDING / "hand.jsonl"
 DRIVER_RUN = pathlib.Path("landing-driver") / "run.json"
 FLOW_CACHE = "flow-numbers.json"
 #: The flow_numbers.py reading's (section, field) of the two figures it owns, and their words on the line.
@@ -183,7 +187,27 @@ def driver_state(cdir: pathlib.Path, now: float) -> str:
     at = dt.datetime.fromisoformat(str(rec["at"]).replace("Z", "+00:00")).timestamp()
     if now - at > DRIVER_STALE_S:
         return f"STOPPED ({(now - at) / 60:.0f} min since its last step)"
+    if rec.get("mode") == "OBSERVE":
+        return f"OBSERVE ({rec.get('why') or 'no reason recorded'})"
     return "ACT"
+
+
+def open_bounces(cdir: pathlib.Path, now: float) -> list[tuple[str, int, float]]:
+    """[(branch, pull request, minutes since it was journaled)] of every landing journal whose last bounce event is
+    `bounced` (land_lane.journal_bounces writes them), oldest first."""
+    out = []
+    for path in sorted((cdir / LANDING).glob("*.jsonl")) if (cdir / LANDING).is_dir() else []:
+        last = None
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(ev, dict) and ev.get("event") in ("bounced", "cleared"):
+                last = ev
+        if last and last["event"] == "bounced":
+            out.append((str(last.get("branch")), int(last.get("pr") or 0), (now - float(last.get("t") or now)) / 60))
+    return sorted(out, key=lambda b: -b[2])
 
 
 def flow_figures(cdir: pathlib.Path) -> dict[tuple[str, str], Any]:
@@ -203,6 +227,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
     root = cdir / "train-lane"
     hands = hand_count(cdir, now)
     driver = driver_state(cdir, now)
+    bounces = open_bounces(cdir, now)
     flow = flow_figures(cdir)
     out = []
     for lane in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
@@ -230,11 +255,14 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
         if driver != "ACT" and h.stalled:
             past.append(f"driver {driver} while {h.stalled}")
+        if bounces:
+            past.append("bounce open: " + ", ".join(f"{b} #{n} {m:.0f} min" for b, n, m in bounces))
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
         text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
                 f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.unobserved} unobserved · "
                 f"{h.faults_24h} faults 24h, {len(h.parked)} parked · "
-                f"{hands} hand · stalled max {h.stalled_min:.0f} min · {flow_txt} · driver {driver}")
+                f"{hands} hand · stalled max {h.stalled_min:.0f} min · {len(bounces)} bounce(s) open · {flow_txt} · "
+                f"driver {driver}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
     return out or ["no train lane journal yet"]
 

@@ -1767,6 +1767,20 @@ def abandon_records(branches: list[str], work_dir: pathlib.Path) -> dict[str, st
     return found
 
 
+def abandon_refused(r: Row, rows: list[Row], owner_words: str | None, green: Callable[[Row], bool]) -> str | None:
+    """landing_states.abandon_refusal for the row `r` against every other live row whose report carries the same lead
+    note (DESIGN-landing-pipeline.md section 7.5)."""
+    import landing_states  # noqa: PLC0415  (the one rule of evidence)
+    if r.report is None:
+        return None
+    live = [x for x in rows if x is not r and x.report is not None and x.report.lead == r.report.lead
+            and x.state != 'LANDED']
+    if not live:
+        return None
+    return landing_states.abandon_refusal(landing_states.row_evidence(r, green),
+                                          [landing_states.row_evidence(x, green) for x in live], owner_words)
+
+
 def prune_stale_remote_refs(*, repo=REPO, say: Callable[[str], None] = print) -> int:
     """Drop the remote-tracking refs whose branch is gone from origin (`git remote prune origin`), so that
     `refs/remotes/origin/*` says what origin holds before drop_remote reads it. GitHub deletes a merged
@@ -1813,12 +1827,23 @@ def delete_origin(branch: str, *, expect: str = '', repo=REPO, say: Callable[[st
     return res.returncode == 0
 
 
+def green_at_tip(row: Row) -> bool:
+    """A GREEN local gate record covers the row's tip (enqueue.tested_locally, the evidence a landing reads)."""
+    if not row.worktree or not row.tip:
+        return False
+    import enqueue  # noqa: PLC0415  (it imports this module back, lazily)
+    return enqueue.tested_locally(pathlib.Path(row.worktree), row.tip, row.tip).ok
+
+
 def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: list[str] = (), min_age: int = 180,
-          work_dir: pathlib.Path = REPO / 'kb' / 'Work', say: Callable[[str], None] = print) -> int:
+          work_dir: pathlib.Path = REPO / 'kb' / 'Work', say: Callable[[str], None] = print, owner_words: str | None = None,
+          green: Callable[[Row], bool] = green_at_tip) -> int:
     """Remove the LANDED rows; with --include-locked also a landed, clean, idle worktree that is IN FLIGHT only because
     it was locked by hand (no pid); and each branch named by --abandon that is a clean, idle DECISION row whose kb/Work
-    note records the decision to abandon it (abandon_record). Nothing is archived: the classification IS the protection
-    (a bundle serves no use and wastes disk space).
+    note records the decision to abandon it (abandon_record), unless the rule of evidence (landing_states.prefer,
+    DESIGN-landing-pipeline.md section 7.5) ranks it above a live branch carrying the same lead note and no owner's
+    words (`owner_words`, --owner) were passed. Nothing is archived: the classification IS the protection (a bundle
+    serves no use and wastes disk space).
     Returns the count removed."""
     def hand_locked(r: Row) -> bool:
         return r.lock == '' and r.content in LANDED_CONTENT and not r.dirty and r.age_min >= min_age
@@ -1842,6 +1867,8 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
         elif not (note := abandon_record(b, work_dir)):
             say(f'not abandoned: no kb/Work note records the decision to abandon {b} (a line where the word ABANDONED '
                 f'directly follows its name, with the reason); record it there first')
+        elif refusal := abandon_refused(r, rows, owner_words, green):
+            say(f'not abandoned: {refusal}')
         else:
             say(f'abandoning {b}: decision recorded in kb/Work/{note}.md')
             doomed.append(r)
@@ -1887,6 +1914,8 @@ def main(argv=None):
     ap.add_argument('--apply', action='store_true', help='remove the LANDED rows (and each --abandon branch)')
     ap.add_argument('--abandon', action='append', default=[], metavar='BRANCH',
                     help='with --apply: also remove this DECISION branch, once a kb/Work note records it ABANDONED')
+    ap.add_argument('--owner', metavar='WORDS', help="with --abandon: the owner's words that abandon a branch the rule of "
+                                                     "evidence ranks above another carrying its note (section 7.5)")
     ap.add_argument('--include-locked', action='store_true', help='also take a LANDED worktree locked by hand (no pid)')
     ap.add_argument('--min-age', type=int, default=180, help='a branch touched in the last N minutes is IN FLIGHT (default 180)')
     ap.add_argument('--stale-hours', type=float, default=24,
@@ -1927,7 +1956,7 @@ def main(argv=None):
             print('dry run: nothing removed. --apply removes the LANDED rows; --apply --abandon <branch> a DECISION row '
                   'whose kb/Work note records it ABANDONED.')
         return 0
-    apply(rows, include_locked=a.include_locked, abandon=a.abandon, min_age=a.min_age)
+    apply(rows, include_locked=a.include_locked, abandon=a.abandon, min_age=a.min_age, owner_words=a.owner)
     return 0
 
 
