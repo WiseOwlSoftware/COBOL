@@ -213,7 +213,7 @@ def _watch(wt: pathlib.Path, head: str, branch: str, number: int, fetch: Any) ->
         cause_note=lambda cases: "")
     w: dict = {}
     classify_bounce({**att, "_path": str(path)}, w, _pr(number, head), branch, effects, lambda s: None,
-                    dt.datetime(2026, 12, 13, 11, 0, tzinfo=dt.timezone.utc))
+                    dt.datetime(2026, 12, 13, 11, 0, tzinfo=dt.timezone.utc), None)
     return w, done
 
 

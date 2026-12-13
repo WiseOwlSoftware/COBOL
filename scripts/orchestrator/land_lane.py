@@ -9,6 +9,8 @@ the moment it is ready, while whatever unit runs keeps running (DESIGN-orchestra
     python scripts/orchestrator/land_lane.py rearm <branch> --why T the enqueue unit: land it again at its CURRENT tip
     python scripts/orchestrator/land_lane.py clear-halt             the operator: the merge queue is ACTIVE again
     python scripts/orchestrator/land_lane.py conflict-brief <branch> the brief its CONFLICT finisher starts from
+    python scripts/orchestrator/land_lane.py abandon <branch> --why T --by WHO [--owner WORDS]
+                                                                    the one writer of an abandon record (section 7.5)
     python scripts/orchestrator/land_lane.py run <attempt file>     (the detached runner `tick` starts; not by hand)
 
 ⛔ WHY: a reviewed branch must not land only when the loop's NEXT `enqueue` unit starts, after the whole wave ends:
@@ -53,6 +55,14 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       newest report. `conflict-brief <branch>` prints it, or computes one now (a DIRTY bounce).
   HALT                written when a run ends QUEUE NOT ACTIVE (exit 8): no attempt starts until the operator runs
                       `clear-halt`; the operator is named through the mailbox.
+  held/<branch>.json  this lane's record of a branch the survey read HELD (DESIGN-landing-pipeline.md section 7.5: the
+                      branch that holds it, the note both carry, both evidence rows, the account): the survey keeps the
+                      branch HELD while the record stands, whatever the order says later (prune_worktrees.hold_rows),
+                      so the hold lasts until the winner's fate is read (`step_held`).
+  abandoned/<branch>.md  an ABANDON RECORD, written only by `abandon` (the one writer, the lane's and the `decide`
+                      unit's): the branch, who abandoned it and why, and the evidence rows the decision read.
+                      land_lane.abandon_record_of reads it: the survey then reads the branch DECISION, the planner
+                      plans nothing from it, and `prune_worktrees.py --apply --abandon` removes it.
   tick.lock           an OS lock: one tick at a time. THE TICK LOCK'S WAIT (DESIGN-landing-pipeline.md section 9.3,
                       `take_tick_lock`, every lane's tick): a tick that finds it held waits for it up to
                       TICK_LOCK_WAIT_S, then runs; only a wait that runs out ends `nothing done`, saying how long it
@@ -63,7 +73,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
   2. SURVEY: `git fetch`, then `prune_worktrees.live_survey` and its landing order (the most harmful lead first),
      written to survey-<lane>.json. The survey reads these attempts back (`view`): a branch
      whose newest attempt at its tip STOPPED reads STOPPED, one whose attempt there was ENQUEUED reads ENQUEUED, and
-     only a tip no attempt stopped at reads WAITING TO LAND.
+     only a tip no attempt stopped at reads WAITING TO LAND. Then THE HELD BRANCHES (`step_held`, every mode): each
+     HELD row is recorded, and a record whose branch reads HELD no more is dropped; in ACT, every branch whose winner
+     landed is abandoned through `abandon`, both evidence rows in its record.
   3. LAUNCH, unless HALT exists or a stop addressed to the tick's lane does (`loop_stop`: the owner's global
      scratch\\STOP, or the loop's STOP or its fleet stop scratch\\STOP-loop for the loop's lane; never STOP-UNIT
      alone, the soft context cap's signal to the unit; a running `enqueue.py land` finishes either way: it is
@@ -138,6 +150,8 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      is appended once as `bounced` to the branch's landing journal (`<coord>/landing/<branch slug>.jsonl`,
      `journal_bounces`), under a stop and in OBSERVE too, and `cleared` when the pull request is queued again, pushed
      past or gone; lane_health.py prints each open one with its age.
+  A branch the survey reads HELD starts nothing here: no landing, no retry, no re-arm (landing_states.held, the
+     question every starter asks).
   5. CLOSE THE TIP (DESIGN-landing-pipeline.md section 8.3, jobs.close_tip), unless a stop or OBSERVE: a branch whose
      pushed tip is past its finished report's head is published, gated when no GREEN gate covers it, and its report's
      head, status and gate line written by the lane; a dead job with no outcome is resumed or parked (jobs.recover).
@@ -174,7 +188,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import landing_states  # noqa: E402  (the held loser and the rule of evidence: DESIGN-landing-pipeline.md section 7.5)
 import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own)
+import sharedfile  # noqa: E402  (scripts/: a text file written whole or not at all)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
                      EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
@@ -186,6 +202,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 ATTEMPTS = "attempts"
 SURVEY_PREFIX = "survey-"
 REARM = "rearm"
+HELD = "held"            # this lane's records of the branches the survey reads HELD (step_held)
+ABANDONED = "abandoned"  # the abandon records (`abandon`, the one writer)
 TICK_LOCK = "tick.lock"
 #: THE TICK LOCK'S WAIT (DESIGN-landing-pipeline.md section 9.3, `take_tick_lock`): how long a tick that finds a lane's
 #: tick lock held waits for it before it ends `nothing done`. Both accounts' ticks take the one lock of each lane. Over
@@ -658,9 +676,27 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              # commits of the tip that no report describes, mechanical ones aside (prune_worktrees.report_since)
              "past_head": bool(r.report_since),
              "finished": bool(r.report and r.report.finished),
+             # the turn-back a TURNED BACK row's finisher job answers, and how many the report carries: its job's id
+             # (jobs.turn_back_id) and the brief the review lane writes read them
+             "turned_back": r.report.turned_back if r.report else None,
+             "turn_backs": r.report.turn_backs if r.report else 0,
              "findings_file": prune_worktrees.lane_findings_file(r, cdir),
+             # the rule of evidence (section 7.5): the notes it carries, its evidence when another live branch carries
+             # one of them, the hold that holds it (its winner, the note, both evidence rows, the lane's step) and the
+             # abandon record that ended it; `abandon` and `step_held` read them
+             "carries": list(prune_worktrees.notes_carried(r)),
+             "evidence": dataclasses.asdict(r.evidence) if r.evidence else None,
+             "hold": dataclasses.asdict(r.hold) if r.hold else None,
+             "abandoned": r.abandoned,
+             # the job that has the branch now (jobs.holding), whatever its state: no hold weighs it, and a hold
+             # recorded before stands while it has it (step_held)
+             "job": r.job,
+             # of a SHELVED train's branch: the members still taking its own commits, so housekeeping keeps it
+             "takers": list(r.takers),
              # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it
              "finisher": prune_worktrees.finisher_answers(r),
+             # a subject the lane parked (DECISION's one meaning, section 7.4): the `decide` unit's and the operator's
+             "parked": prune_worktrees.parked(r),
              # GitHub cannot create the pull request's merge commit (DIRTY), or the queue's simulation finds its head
              # conflicting with an entry ahead of it (foreseen): a CONFLICT finisher's, as an exit 4 is
              "conflicts": bool(prs and r.name in prs and prs[r.name].conflicts) or bool(r.foreseen),
@@ -1701,7 +1737,9 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
                 now: dt.datetime | None = None) -> None:
     """Read each branch's latest attempt that ended ENQUEUED (exit 0) and whose watch has not ended (WATCH_DONE; a
     pull request in the queue is read again on every tick), and act on a stalled read (watch_step).
-    Unobserved facts (None) read nothing; a stop (`held`) lets it read but not act."""
+    Unobserved facts (None) read nothing; a stop (`held`) lets it read but not act, and so does the rule of evidence
+    for a branch the survey reads HELD (section 7.5: no rerun, re-queue or alert; a bounce of it is classified and
+    recorded, never re-queued: `classify_bounce`)."""
     now = now or now_utc()
     if prs is None:
         if any(finished(a[-1]) and classify(a[-1]) == DONE and (a[-1].get("watch") or {}).get("state") not in WATCH_DONE
@@ -1714,6 +1752,7 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
     # lifecycle): its pull request is merged, not closed by hand.
     states = {r["name"]: "LANDED" if r.get("content") in prune_worktrees.LANDED_CONTENT else r.get("state")
               for r in rows}
+    evidence_held = landing_states.held(rows)   # section 7.5: a held branch is re-queued by nobody
     for branch, atts in branches.items():
         att = atts[-1]
         if not finished(att) or classify(att) != DONE:
@@ -1727,7 +1766,10 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
             say(f"land lane: {branch}: queue watch: {step.why} — NOT acted on: {held}")
             continue
         if step.act == CLASSIFY:
-            classify_bounce(att, w, pr, branch, effects, say, now)
+            classify_bounce(att, w, pr, branch, effects, say, now, evidence_held.get(branch))
+            continue
+        if step.act and (hold := evidence_held.get(branch)):
+            say(f"land lane: {branch}: queue watch: {step.why} — NOT acted on: the survey reads it HELD ({hold})")
             continue
         w.update(state=step.state, why=step.why, pr=pr.number if pr else (w.get("pr") or att.get("pr")),
                  at=now.isoformat(timespec="seconds"))
@@ -1829,13 +1871,14 @@ def _append(path: pathlib.Path, ev: dict[str, Any]) -> None:
 
 
 def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str, effects: WatchEffects, say: Say,
-                    now: dt.datetime) -> None:
+                    now: dt.datetime, hold: str | None) -> None:
     """A merge-group red, classified and acted on (the class section above): its facts read
     (`effects.red_facts`), its class decided (`classify_red`), the watch's step taken (`bounce_step`): an INFRA or
     RUNNER red is re-queued once (`effects.requeue`, enqueue.requeue: a refused or failed re-queue ends the watch
     BOUNCED, the finisher's, never silence), every other ends it BOUNCED with its class. Each red is recorded on the
     watch (`reds`, which `bounce_step` reads to re-queue a landing once) and in landing_measure.py's record, its cases
-    (its trx red cases and its red checks) the causes it opens or meets."""
+    (its trx red cases and its red checks) the causes it opens or meets. A branch the survey reads HELD (`hold`: why,
+    section 7.5) is never re-queued: its watch ends BOUNCED saying so, and the hold's end decides it."""
     import landing_measure as lm  # noqa: PLC0415  (the record's vocabulary of acts)
     facts = effects.red_facts(att, pr)
     cls, why = classify_red(facts)
@@ -1855,6 +1898,10 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
                       f"--fix-first \"<kb/Work note> run {facts.run}\"`, or by `land_lane.py release-hold <case> --reason "
                       f"...`. Then land {branch} again (`land_lane.py rearm {branch} --why ...`).", att["log"])
     ok, detail = True, ""
+    if step.act == REQUEUE_BOUNCE and hold:
+        step = WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({pr.bounced}) — {cls}: {why}; NOT re-queued: the "
+                               f"survey reads it HELD ({hold})", red=cls)
+        act = "finisher"
     if step.act == REQUEUE_BOUNCE:
         ok, detail = effects.requeue(pr.repo, pr.number, pr.head)
         if not ok:
@@ -1940,10 +1987,11 @@ def candidates(rows: list[dict[str, Any]], order: list[str], branches: dict[str,
     named = {r["name"]: r for r in rows}
     out = [named[n] for n in order if n in named and named[n]["state"] == "WAITING TO LAND"]
     seen = {r["name"] for r in out}
+    held = landing_states.held(rows)   # section 7.5: a held branch is retried by nobody
     for branch, atts in branches.items():
         r = named.get(branch)
         last = atts[-1]
-        if branch in seen or r is None or not finished(last) or classify(last) not in RETRYABLE:
+        if branch in seen or branch in held or r is None or not finished(last) or classify(last) not in RETRYABLE:
             continue
         if r["state"] in ("STOPPED", "BOUNCED", *QUEUE_OWNED, *owner.FOREIGN_STATES) \
                 or r["tip"] != last.get("end_head") or not r["worktree"]:
@@ -2043,6 +2091,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         effects = effects or real_effects(cdir, say, repo)
         watch_queue(cdir, branches, rows, prs, effects, why, say, now)
         watch_holds(cdir, branches, effects, say, now)   # the hold's age alarm and a refused jump's alert (kb/Work PB5483)
+        step_held(cdir, rows, say, act=not why)   # recorded in every mode, so a hold outlasts its winner's row
         if why:
             observe_trains(cdir, repo, why, observer, say)
             say(f"land lane: {why}: no landing starts (a running one finishes)")
@@ -2128,6 +2177,146 @@ def step_jobs(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]]
         say(f"jobs: the step failed ({type(exc).__name__}: {exc}); the landings go on")
 
 
+# ── the held loser (DESIGN-landing-pipeline.md section 7.5) ──────────────────────────────────────────────────────────
+def held_records(cdir: pathlib.Path, unreadable: list[str] | None = None) -> dict[str, dict[str, Any]]:
+    """{branch: this lane's record of its hold, its file as `_path`} (`step_held` writes them, either account's): what
+    prune_worktrees.hold_rows keeps HELD while it stands. A file that is no record is left out, and named in
+    `unreadable`."""
+    out: dict[str, dict[str, Any]] = {}
+    for p in sorted((lane_dir(cdir) / HELD).glob("*.json")):
+        try:
+            rec = coord.read_json(p, None)
+        except ValueError:
+            rec = None
+        if isinstance(rec, dict) and all(isinstance(rec.get(k), str) for k in ("branch", "winner", "note")):
+            out[rec["branch"]] = {**rec, "_path": str(p)}
+        elif unreadable is not None:
+            unreadable.append(str(p))
+    return out
+
+
+def abandon_record_of(cdir: pathlib.Path, branch: str) -> pathlib.Path | None:
+    """This lane's abandon record of `branch` (`abandon` writes it), or None: the file of the branch's slug, whose first
+    line names that branch (landing_states.abandons), so two branches of one slug never read each other's record."""
+    p = lane_dir(cdir) / ABANDONED / f"{slug(branch)}.md"
+    try:
+        text = p.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return None
+    return p if landing_states.abandons(text, branch) else None
+
+
+def evidence_of(row: dict[str, Any]) -> landing_states.Evidence | None:
+    """The Evidence the survey recorded on a row (`row_dicts`), or None when no other live branch carries its notes."""
+    ev = row.get("evidence")
+    return landing_states.Evidence(**ev) if isinstance(ev, dict) else None
+
+
+def abandon(cdir: pathlib.Path, branch: str, why: str, rows: list[dict[str, Any]], *, by: str,
+            owner_words: str | None = None, together: frozenset[str] = frozenset(),
+            evidence_rows: list[str] | None = None) -> str | None:
+    """THE ONE WRITER OF AN ABANDON RECORD (DESIGN-landing-pipeline.md section 7.5), the lane's (`step_held`) and the
+    `decide` unit's (`land_lane.py abandon`): `<coord>/land-lane/abandoned/<branch>.md`. It asks the rule of evidence
+    first, over the survey's `rows`: a branch `prefer` ranks above a live branch carrying one of its notes (not LANDED,
+    not abandoned, not one of `together`, the branches abandoned with it because the branch holding them landed) is
+    refused, unless the owner's words are passed. Another account's branch is refused: each account abandons its own.
+    `evidence_rows`: the rows the record carries (a hold's two; by default the branch's and each live carrier's).
+    -> the refusal, or None once the record is written."""
+    row = next((r for r in rows if r.get("name") == branch), None)
+    if row is None:
+        return f"{branch} is in no row of the landing lane's survey"
+    if row.get("foreign"):
+        return f"{branch} reads {row.get('state')} ({row.get('why')}): its own account abandons it"
+    notes = set(row.get("carries") or ())
+    live = [e for x in rows if x.get("name") != branch and x.get("name") not in together
+            and notes & set(x.get("carries") or ()) and x.get("state") != "LANDED" and not x.get("abandoned")
+            and (e := evidence_of(x)) is not None]
+    mine = evidence_of(row)
+    if mine is not None and (refusal := landing_states.abandon_refusal(mine, live, owner_words)):
+        return refusal
+    said = why + (f" (the owner's words: {owner_words})" if owner_words else "")
+    shown = evidence_rows if evidence_rows is not None else [e.row() for e in ([mine] if mine else []) + live]
+    (lane_dir(cdir) / ABANDONED).mkdir(parents=True, exist_ok=True)
+    sharedfile.replace_text(lane_dir(cdir) / ABANDONED / f"{slug(branch)}.md",
+                            landing_states.abandon_text(branch, by, said, shown))
+    return None
+
+
+def step_held(cdir: pathlib.Path, rows: list[dict[str, Any]], say: Say, act: bool) -> None:
+    """THE HELD BRANCHES' STEP (section 7.5), this account's, never fatal: each row the survey reads HELD
+    (prune_worktrees.hold_rows) is recorded under `held/`, so its hold stands until the fate of the branch holding it
+    is read, whatever the order says later; a record whose branch reads HELD no more is dropped (its winner was parked,
+    abandoned or is gone with the note open: it goes on), but one an agent or the queue has (UNHELD, or a job that has
+    it: the row's `job`) is kept. With `act`
+    (no stop, not OBSERVE) every branch whose winner landed (its hold's step ABANDON) is abandoned through `abandon`,
+    together with the others that winner held, its record carrying both evidence rows."""
+    try:
+        mine = owner.mine(cdir)
+        d = lane_dir(cdir) / HELD
+        d.mkdir(parents=True, exist_ok=True)
+        recorded = {b: r for b, r in held_records(cdir).items() if r.get("account") == mine}
+
+        def path_of(b: str) -> pathlib.Path:
+            return pathlib.Path(recorded[b]["_path"]) if b in recorded else d / f"{slug(b)}.json"
+        held = {r["name"]: r for r in rows if r.get("state") == landing_states.HELD and isinstance(r.get("hold"), dict)}
+        for b, r in sorted(held.items()):
+            h = r["hold"]
+            if recorded.get(b, {}).get("winner") != h["winner"]:
+                coord.write_json(path_of(b), {"branch": b, "winner": h["winner"], "note": h["note"],
+                                              "rows": list(h["rows"]), "account": mine,
+                                              "at": now_utc().isoformat(timespec="seconds")})
+                say(f"land lane: {b}: HELD by {h['winner']}, which carries {h['note']} with better evidence (section "
+                    f"7.5): {h['rows'][0]}; {h['rows'][1]}")
+        state = {r.get("name"): r.get("state") for r in rows}
+        working = {r.get("name") for r in rows if r.get("job")}
+        for b, rec in sorted(recorded.items()):
+            if b not in held and state.get(b) not in landing_states.UNHELD and b not in working:
+                path_of(b).unlink(missing_ok=True)
+                say(f"land lane: {b}: held by {rec['winner']} no more: it reads {state.get(b) or 'no survey row'}")
+        landed = [r for r in held.values() if r["hold"]["step"] == landing_states.ABANDON]
+        together = frozenset(r["name"] for r in landed)
+        for r in landed if act else ():
+            h = r["hold"]
+            refusal = abandon(cdir, r["name"], f"`{h['winner']}` carried {h['note']} with better evidence, and landed",
+                              rows, by="the landing lane", together=together, evidence_rows=list(h["rows"]))
+            if refusal:
+                say(f"land lane: {r['name']}: its winner {h['winner']} landed, but it is not abandoned: {refusal}")
+                continue
+            path_of(r['name']).unlink(missing_ok=True)
+            say(f"land lane: {r['name']}: ABANDONED, {h['winner']} landed with {h['note']} "
+                f"({ABANDONED}/{slug(r['name'])}.md); `prune_worktrees.py --apply --abandon` removes it")
+    except (OSError, ValueError, KeyError) as exc:
+        say(f"land lane: the held branches' step failed ({type(exc).__name__}: {exc}); the tick goes on")
+
+
+def fresh_rows(cdir: pathlib.Path, now: dt.datetime | None = None) -> tuple[list[dict[str, Any]], str]:
+    """This lane's survey rows when the survey is fresh (SURVEY_MAX_AGE_MIN), else ([], why): a command that acts on a
+    branch as the survey reads it reads the branches as they are (`abandon_command`, `jobs.py decide`)."""
+    lane = view(cdir)
+    age = lane.survey_age_min(now)
+    if age is None or age > SURVEY_MAX_AGE_MIN:
+        return [], ("the landing lane's survey is " + ("missing" if age is None else f"{age:.0f} min old")
+                    + f" (over {SURVEY_MAX_AGE_MIN}); run again after its tick")
+    return lane.rows, ""
+
+
+def abandon_command(cdir: pathlib.Path, branch: str, why: str, by: str, owner_words: str | None,
+                    now: dt.datetime | None = None, say: Say = print) -> int:
+    """`abandon <branch>`: the one writer over this lane's survey, which must be fresh (`fresh_rows`): the rule of
+    evidence reads the branches as they are. -> 0 written, 1 refused."""
+    rows, stale = fresh_rows(cdir, now)
+    if stale:
+        say(f"land lane: {branch} not abandoned: {stale}")
+        return 1
+    refusal = abandon(cdir, branch, why, rows, by=by, owner_words=owner_words)
+    if refusal:
+        say(f"land lane: {branch} not abandoned: {refusal}")
+        return 1
+    say(f"land lane: {branch} ABANDONED ({lane_dir(cdir) / ABANDONED / (slug(branch) + '.md')}); "
+        "`prune_worktrees.py --apply --abandon` removes it")
+    return 0
+
+
 # ── the runner ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def run_attempt(path: pathlib.Path) -> int:
     """Run the attempt's argv to completion, its output appended to the attempt's log (handed over explicitly: a
@@ -2178,6 +2367,7 @@ class Lane:
     halt: str | None
     unreadable: list[str]                      # attempt and re-arm files that are not records
     rearms: dict[str, dict[str, Any]]          # the enqueue unit's pending re-arms, by branch
+    held: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)   # the held records (step_held), by branch
 
     def survey_age_min(self, now: dt.datetime | None = None) -> float | None:
         return None if self.survey_at is None else ((now or now_utc()) - self.survey_at).total_seconds() / 60
@@ -2196,7 +2386,8 @@ def view(cdir: pathlib.Path, lane: str | None = None) -> Lane:
     latest = [(atts[-1], effective(atts)) for atts in by_branch(attempts(cdir, unreadable)).values()]
     halt = (d / coord.LAND_HALT).read_text(encoding="utf-8").strip() if (d / coord.LAND_HALT).exists() else None
     pending = rearms(cdir, unreadable)
-    return Lane(at, (s or {}).get("rows", []) if isinstance(s, dict) else [], latest, halt, unreadable, pending)
+    return Lane(at, (s or {}).get("rows", []) if isinstance(s, dict) else [], latest, halt, unreadable, pending,
+                held_records(cdir, unreadable))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -2291,6 +2482,8 @@ def rearm_hold(rec: dict[str, Any], row: dict[str, Any] | None) -> str:
     worktree arm)."""
     if row is None:
         return "the branch is not in the last survey; the next tick drops the re-arm"
+    if why := landing_states.held([row]).get(row["name"]):
+        return f"the survey reads it HELD, so the next tick does NOT land it: {why}"
     if row.get("state") in owner.FOREIGN_STATES:
         return (f"the survey reads it {row['state']} (kb/Work PB6759): this account's lane never lands it, so the next "
                 f"tick does NOT land it: {row.get('why')}")
@@ -2425,6 +2618,13 @@ def main(argv: list[str] | None = None) -> int:
     cb = sub.add_parser("conflict-brief", help="the brief a CONFLICT finisher starts from (kb/Work PB3640): the "
                                                "conflicted files, main's commits on them, their notes and reports")
     cb.add_argument("branch")
+    ab = sub.add_parser("abandon", help="the one writer of an abandon record (DESIGN-landing-pipeline.md section 7.5), "
+                                        "over this lane's survey; refused for a branch the rule of evidence ranks above "
+                                        "a live branch carrying its note, unless --owner")
+    ab.add_argument("branch")
+    ab.add_argument("--why", required=True, help="why it is abandoned (what reached main, what is not worth finishing)")
+    ab.add_argument("--by", required=True, help="who abandons it (the `decide` unit, the operator)")
+    ab.add_argument("--owner", metavar="WORDS", help="the owner's words, which abandon a branch the rule ranks first")
     ru = sub.add_parser("run", help=argparse.SUPPRESS)
     ru.add_argument("attempt", type=pathlib.Path)
     a = ap.parse_args(argv)
@@ -2443,9 +2643,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.verb == "collect":
         return collect(cdir, a.branches)
-    if a.verb in ("rearm", "clear-halt"):
+    if a.verb in ("rearm", "clear-halt", "abandon"):
         import lane_health  # noqa: PLC0415  (a lane verb run by hand is journaled: DESIGN-landing-pipeline.md 10)
-        lane_health.hand_event(cdir, f"land_lane.py {a.verb}" + (f" {a.branch}" if a.verb == "rearm" else ""))
+        lane_health.hand_event(cdir, f"land_lane.py {a.verb}" + (f" {a.branch}" if a.verb != "clear-halt" else ""))
+    if a.verb == "abandon":
+        return abandon_command(cdir, a.branch, a.why, a.by, a.owner)
     if a.verb == "rearm":
         return rearm(cdir, a.branch, a.why)
     if a.verb == "clear-halt":

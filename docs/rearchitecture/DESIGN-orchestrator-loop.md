@@ -139,7 +139,7 @@ one session.
 | `wave` | Opus (the orchestrator's judgment; the implementers are routed per group by `model_rules.json`) | no DECISION row needs a judgment, nothing pending to land, and the budget says `go` | its Workflow returned (it starts no lander: the landing lane lands each DONE branch reviewed CLEAN while the wave runs, section 4.9), the ledger refreshed (`python scripts/spec/gen_ledger.py`, `references/landing.md`) and the handoff written |
 | `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note the planner can plan and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
 | `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 4: a branch WAITING FOR REVIEW, or BOUNCED and no lane's, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`; the ENQUEUED ones the unit was chosen for are collected by next_unit.py once it ends `done`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
-| `decide` | Sonnet | `next_unit.py` finds a DECISION row of the landing lane's survey that no script and no finisher decides, and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has acted on every row it was given, each answer changing the row's state: LAND (`enqueue.py land`), FINISH (one `cobol-finisher` dispatched), ABANDON (recorded in the lead note's kb/Work addendum and landed), or an owner question; handed off with `next_unit` null; its prompt is `units/decide.md` |
+| `decide` | Sonnet | `next_unit.py` finds a PARKED row of the landing lane's survey (a DECISION row no script, finisher, lane step or job owns: the survey's `parked`), and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has acted on every row it was given, each answer changing the row's state: LAND (`enqueue.py land`), FINISH (a finisher job of the lane, `jobs.py decide`, which the lane closes when it returns DONE; DESIGN-landing-pipeline.md section 7.5), ABANDON (`land_lane.py abandon`, the one writer of an abandon record), or an owner question; handed off with `next_unit` null; its prompt is `units/decide.md` |
 | `owner-question` | none | a handoff carries `owner_question` | immediately: the supervisor appends the question to `OWNER-QUESTIONS.md` and STOPS; it never guesses and never starts a session for it |
 
 Fable is never selected: the supervisor refuses any model name other than `opus` and `sonnet` (owner decision:
@@ -193,18 +193,22 @@ lost agent work exceeds that cost. Open decision D3.
    operator is the one actor that sees the whole machine (the loop, the attended landings, the owner's answers).
    `orchestrate.ps1 -Unit` is a steer like any other (section 4.8).
 1. The handoff carries `owner_question` → `owner-question` (stop).
-2. DECISION rows that need a judgment → `decide`, naming them in `decision_rows` as `branch@tip`. The rows are the
+2. PARKED rows → `decide`, naming them in `decision_rows` as `branch@tip`. The rows are the
    landing lane's current survey (`land_lane.view`, younger than `land_lane.SURVEY_MAX_AGE_MIN`; with no current
    survey no row is read and the choice says so in `survey`), sorted by `next_unit.triage`, the one reading of it:
-   another account's row is never classed; a row a kb/Work note records ABANDONED is the housekeeping's (below); a
+   another account's row is never classed; a row an abandon record ends (the landing lane's, or a kb/Work note's line)
+   is the housekeeping's (below); a
    row a finisher answers (`prune_worktrees.finisher_answers`: review FINDINGS at its tip, or a branch the planner
    continues, `reports.planner_continues`: an unfinished report, `reports.unfinished`, the planner's own rule, whose
-   lead note is still open, or no report and commit subjects naming an open note) asks nothing; a row that a `decide`
+   lead note is still open, or no report and commit subjects naming an open note) asks nothing; nor does a row a job
+   has (`jobs.holding`, read from the job records: the `decide` unit's FINISH) or one the survey does not read
+   `parked` (a finished branch whose tip is past its report's head, which the landing lane closes:
+   DESIGN-landing-pipeline.md sections 7.4 and 8.3); a row that a `decide`
    unit which ended `done` was given at the same tip (`units.jsonl` `decision_rows`) is HELD: every answer of that
-   unit changes the row's state (LAND runs `enqueue.py land`, FINISH dispatches a finisher, ABANDON lands the record),
-   so a row still DECISION at that tip is a failed answer; the choice names it in `held`, the supervisor says it at
-   every choice and puts it to the operator through the mailbox once per row (`Send-Held`), and no unit is asked about
-   it again at that tip; every other DECISION row is asked. A commit on
+   unit changes the row's state (LAND runs `enqueue.py land`, FINISH starts a job that has the row until the lane
+   closes it, ABANDON writes the record), so a row still DECISION at that tip is a failed answer; the choice names it
+   in `held`, the supervisor says it at every choice and puts it to the operator through the mailbox once per row (`Send-Held`), and no unit is asked about
+   it again at that tip; every other PARKED row is asked. A commit on
    the branch makes it a new question. A failed or killed decide unit answered nothing, so its rows are asked again.
    This rule outranks a handoff's named unit: units name `wave` in nearly every handoff, and a judgment owed on a
    branch must not wait behind them. A unit never names `decide` (`handoff.schema.json`); the operator may steer one.
@@ -250,11 +254,12 @@ lanes take a finished one, and the main checkout's edits are the attended sessio
 checkout and says so). An LLM session spent on any of them only rebuilds the state a script already reads.
 
 **The housekeeping.** Every choice but an owner question carries `housekeeping`, from the same triage:
-`{landed: N, abandon: [branch, ...]}` when the survey holds LANDED rows or DECISION rows a kb/Work note records
-ABANDONED, else `{}`. The supervisor runs `prune_worktrees.py --apply --brief --no-fetch [--abandon B ...]` before the
-unit starts (`Invoke-Housekeeping`): prune keeps a LANDED row touched within `--min-age`, refuses a dirty or
-unrecorded abandon, and says each; a housekeeping that fails is said and the next choice asks again. A dry run says
-what it would run.
+`{landed: N, shelved: N, abandon: [branch, ...]}` when the survey holds LANDED rows, SHELVED rows (a train that is over;
+one whose own commits a member still takes is kept and not counted: DESIGN-landing-pipeline.md section 7.4) or
+DECISION rows a kb/Work note records ABANDONED, else `{}`. The supervisor runs `prune_worktrees.py --apply --brief
+--no-fetch [--abandon B ...]` before the unit starts (`Invoke-Housekeeping`): prune keeps a LANDED or SHELVED row
+touched within `--min-age`, refuses a dirty or unrecorded abandon, and says each; a housekeeping that fails is said and
+the next choice asks again. A dry run says what it would run.
 
 A stale ledger page is not a reason for a unit either: a headless unit cannot publish it (section 14).
 
@@ -884,8 +889,9 @@ lines of its log (`review_lane.refusal_brief` over `enqueue.refusing_output`) an
 runner as a reviewer. The lane collects the exit-6 attempt when it starts the finisher. Its commits make the branch
 WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. A finisher that ends with the head
 unchanged is started once more; the second is a REFUSAL hold (`plan_stop`), and a released train's branch is PARKED
-with it (`review_lane.park_train`, `train.park_released`: the report shelved under `## Parked`, so the next train
-carries its members).
+with it (`review_lane.park_train`, `train.park_released`: each member that takes the train's own commits turned back
+under `## Train PARKED`, then the report shelved under `## Parked`, so the next train carries the other members;
+DESIGN-landing-pipeline.md section 7.4).
 
 **The bounce finisher.** A pull request the landing lane queued whose queue watch ended at a merge-group red the lane
 does not re-queue (a BOUNCE stop, `land_lane.bounce_stop`: the survey reads it BOUNCED, not DIRTY and with no foreseen
@@ -2613,10 +2619,14 @@ code forces a different arrow, the design follows the code and records why:
                            inflight, clusters ← branch_survey
                            review_coverage, branch_lifecycle, branch_survey, prune_worktrees ← plan_wave
                            coord ← landing_verdict ← land_checks, land_tree, land_evidence, land_queue ← enqueue
-                           coord ← landing_verdict, lane_state ← conflict_brief, lane_decide, lane_bounce ← lane_watch ← lane_status ← land_lane
+                           coord ← landing_verdict, lane_state ← conflict_brief, lane_decide, lane_bounce ← lane_watch ← lane_status ← land_lane ← review_lane
+                           coord ← reports ← review_lane
 
 A module whose split has not landed STANDS FOR the modules its split creates (`SPLITS`): its own imports are that split's
 to check, and an import of it is allowed wherever an import of one of those modules is. A declared module must exist, and a split is all or nothing (once one module of a split exists, every one does).
+The review lane reads the report reader beside the landing lane's survey: it starts a turned-back branch's finisher from
+the report's own turn-back record, whose headings are the report reader's (`reports.TURN_BACKS`;
+DESIGN-landing-pipeline.md section 7.4).
 
 ### 16.11 What each document says
 
@@ -2713,8 +2723,10 @@ announces each check, and stops at the first refusal) up to enqueue's own refusa
 PASSING check's lines never count, since landing_check.py's in-flight overlap warnings name paths the refusal does not
 concern. Its commits are gated, reviewed and landed as any finisher's. Only the stop's recovery exhausted (two
 finishers that ended with the head unchanged) ends the train short of main: the REFUSAL hold PARKS it
-(`train.park_released`: the released report shelved `.red` under `## Parked`), so `live_trains` carries none of its
-members and each rides the next train. A member whose tip differs from the tip a live train merged is never carried by
+(`train.park_released`: each member that takes the train's own commits, made on it after its build, turned back under
+`## Train PARKED`, then the released report shelved `.red` under `## Parked`), so `live_trains` carries none of its
+members and each other member rides the next train; the train's branch is deleted only once no member takes its
+commits (DESIGN-landing-pipeline.md section 7.4). A member whose tip differs from the tip a live train merged is never carried by
 it (`live_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)

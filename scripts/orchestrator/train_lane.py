@@ -100,7 +100,7 @@ import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
-from reports import same_commit  # noqa: E402
+from reports import GATE_RED, MERGE_CONFLICT, same_commit  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
 from standard_streams import ensure_utf8  # noqa: E402
 
 HOLD = "hold.json"
@@ -163,7 +163,7 @@ def now_iso(t: float) -> str:
 class Effects:
     """What the lane reads and does outside its journal; `real_effects` is the loop's, a self-test plants each. Every
     effect that changes the world is an ENSURE (module doc): called twice, it does its work once."""
-    ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, oldest first
+    ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, `unheld`, oldest first
     carried: Callable[[], set[str]]                               # the members a live train carries (train.live_trains)
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
@@ -281,6 +281,19 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
             return
 
 
+def unheld(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[train.Ready]:
+    """The READY branches a train may carry: one the landing lane's survey reads HELD (landing_states.held over
+    land_lane.view, the survey the tick this step runs in wrote: DESIGN-landing-pipeline.md section 7.5) rides none while
+    the better-evidenced branch carrying its note goes on, and is said."""
+    import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
+    import landing_states  # noqa: PLC0415
+    held = landing_states.held(land_lane.view(cdir).rows)
+    for r in ready:
+        if r.branch in held:
+            say(f"train lane: {r.branch}: rides no train: {held[r.branch]}")
+    return [r for r in ready if r.branch not in held]
+
+
 def end_hold(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> None:
     """The driver acts again: the OBSERVE hold's end (`hold-ended`, with the phase the train goes on from and how long
     the hold lasted), journaled once; the fold returns the train to that phase."""
@@ -364,11 +377,13 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     n, _ = fx.size()
     sel = fx.select(ready, n)
     for branch, conflict in sel.stale.items():
-        fx.mark(branch, train.MERGE_CONFLICT_SECTION,
+        fx.mark(branch, MERGE_CONFLICT,
                 f"`train.select` merged this branch onto main ({sel.base[:12]}) and {conflict}: it is stale against main. "
-                "Merge main, resolve the conflict, and report READY at the new head; then it rides the next train.")
+                "Merge main and resolve the conflict; the lane writes READY at the new head when its finisher job closes, "
+                "and it rides the next train.")
         ts.lane_event(lane, t, "stale", branch=branch, base=sel.base, conflict=conflict)
-        say(f"train lane: {branch}: stale against main ({conflict}); its report is SPLIT (its finisher merges main)")
+        say(f"train lane: {branch}: stale against main ({conflict}); its report is SPLIT: TURNED BACK, the lane's "
+            "finisher job merges main")
     tips = {r.branch: r.tip for r in ready}
     last_wait = {e["branch"]: (e.get("member"), e.get("tip")) for e in ts.lane_events(lane) if e.get("event") == "waits-on"}
     for branch, member in sel.waits.items():
@@ -894,8 +909,9 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
                f"{loc.get('why')}" + (f" (it was merged after {', '.join(beside[red])}, which are not blamed)"
                                       if beside.get(red) else "")
                + (f". The probes: {'; '.join(evidence)}" if evidence else "")
-               + f". The journal: {journal}. Fix it at its root and report again; it rides the next train (kb/Work PB6398).")
-        fx.mark(red, train.GATE_RED_SECTION, why)
+               + f". The journal: {journal}. Fix it at its root; the lane writes READY at the new head when its finisher "
+                 "job closes, and it rides the next train (kb/Work PB6398).")
+        fx.mark(red, GATE_RED, why)
         _append(lane, st, fx, "marked", branch=red)
         return True
     main = list(loc.get("main") or [])
@@ -1212,7 +1228,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                                             accounts=owner.Accounts.read(cdir, rs, account))
         for line in foreign_skips(refused):
             say(line)
-        return got
+        return unheld(got, cdir, say)
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
         _, base = train.git("rev-parse", "origin/main")

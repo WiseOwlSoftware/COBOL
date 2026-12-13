@@ -101,6 +101,41 @@ ACCOUNT_FIELD = re.compile(r"(?im)(?:^|·)[ \t]*\**account:\**[ \t]*`?([A-Za-z0-
 LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
 
 
+#: THE LANES' TURN-BACKS (docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4, TURNED BACK): the headings
+#: `train.turn_split`, and nothing else, appends when a lane turns a READY report SPLIT. MERGE_CONFLICT: `train.select`
+#: merged the branch onto main and it conflicts (train_lane.plan); GATE_RED: a red train's search named it
+#: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build);
+#: TRAIN_PARKED: the lane parked a released train with commits of its own, which this member takes (`train.park_released`:
+#: the section names the train's branch, PARKED_TRAIN_FIELD, its head and the commits). A refusal at enqueue turns no
+#: member back: the refused train stays a train, STOPPED, and the review lane's refusal finisher fixes the train's branch
+#: (section 7.4). A SPLIT report whose newest turn-back is one of these is the lanes' subject, never an implementer's own
+#: SPLIT: `Report.turned_back`.
+MERGE_CONFLICT = "## Train merge CONFLICT"
+GATE_RED = "## Train gate RED"
+AUDIT_RED = "## Train audits RED"
+TRAIN_PARKED = "## Train PARKED"
+TURN_BACKS = (MERGE_CONFLICT, GATE_RED, AUDIT_RED, TRAIN_PARKED)
+#: The train a `## Train PARKED` section names, on the section's first line (`train.park_released` writes it).
+PARKED_TRAIN_FIELD = re.compile(r"^\*\*train:\*\* `([^`]+)`", re.M)
+
+
+def turn_backs(text: str) -> list[str]:
+    """The turn-back headings (TURN_BACKS) a report's text carries, oldest first: each is a whole line."""
+    return [line for line in text.splitlines() if line in TURN_BACKS]
+
+
+def parked_train(text: str) -> str | None:
+    """The train branch whose commits a report takes: the PARKED_TRAIN_FIELD of its NEWEST turn-back section when that
+    section is TRAIN_PARKED, else None."""
+    lines = text.splitlines()
+    at = [i for i, line in enumerate(lines) if line in TURN_BACKS]
+    if not at or lines[at[-1]] != TRAIN_PARKED:
+        return None
+    end = next((i for i in range(at[-1] + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    m = PARKED_TRAIN_FIELD.search("\n".join(lines[at[-1] + 1:end]))
+    return m.group(1) if m else None
+
+
 #: The header's LEAD NOTE field (`**Lead:** <note id>`), which names the note the report's branch carries when the file
 #: name's note is another (a branch cut to finish a landed note's follow-up is named for the landed note). It wins over
 #: the file name: the survey reads "superseded" from the lead, and the lead must be the branch's own.
@@ -183,6 +218,9 @@ class Report:
     account: str | None = None    # the header's ACCOUNT field as written, None when it has none
     members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
     closed: tuple[str, ...] = ()   # the notes its unlanded branch flips to a terminal status (add_closed_notes), () until read
+    turned_back: str | None = None  # a SPLIT report's newest turn-back heading (TURN_BACKS): a lane turned it back
+    turn_backs: int = 0            # the turn-back headings the report carries: the lane's finisher job is one per turn-back
+    parked_by: str | None = None   # a SPLIT report turned back under TRAIN_PARKED: the train branch whose commits it takes
 
     @property
     def ready(self) -> bool:
@@ -256,11 +294,17 @@ def status_line(header: list[str]) -> tuple[int, str] | None:
                 None)
 
 
+def read_text(path: pathlib.Path) -> str:
+    """THE ONE READER OF A REPORT'S TEXT: UTF-8, a byte that does not decode read as U+FFFD (an agent's report is never
+    refused for one), so only an OSError (a report gone or locked) escapes it."""
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
 def parse_report(p: pathlib.Path) -> Report | None:
     m = coord.REPORT_NAME.match(p.name)
     if not m:
         return None
-    full = p.read_text(encoding="utf-8", errors="replace")
+    full = read_text(p)
     header = header_lines(full.splitlines())
     text = "\n".join(header)
     status = s[1] if (s := status_line(header)) else ""
@@ -282,38 +326,49 @@ def parse_report(p: pathlib.Path) -> Report | None:
     lane = LANE_LINE.search(unstamped)
     head = (lane.group("head") if lane else None) or header_sha(HEAD, unstamped) or (review.sha if review else None)
     lead = (ld.group(1) if (ld := LEAD_FIELD.search(unstamped)) else None) or m.group("lead")
+    backs = turn_backs(full)
     return Report(p, int(m.group("wave")), f"w{m.group('wave')}{m.group('letter')}", lead, status,
                   [lead],
                   b.group(1) if b else None, w.group(1) if w else None,
                   head, review, header_sha(BASE, unstamped),
                   (g.group(1) if (g := GATE_RUN.search(unstamped)) else None),
                   (a.group(1) if (a := ACCOUNT_FIELD.search(unstamped)) else None),
-                  tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else ())
+                  tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else (),
+                  turned_back=backs[-1] if backs and status == "SPLIT" else None, turn_backs=len(backs),
+                  parked_by=parked_train(full) if status == "SPLIT" else None)
 
 
 LANE_STATUSES = ("DONE", "READY", "SPLIT", "DISCHARGED", "BLOCKED", "NOT STARTED", "GATE-PENDING")
 
 
 def write_lane_head(path: pathlib.Path, tip: str, old_head: str, gate_line: str, commits: list[str], prose: str = "", *,
-                    branch: str | None = None, worktree: str | None = None, now: float | None = None) -> None:
+                    branch: str | None = None, worktree: str | None = None, now: float | None = None,
+                    status: str = "DONE") -> None:
     """THE LANE WRITES THE REPORT'S HEAD (docs/rearchitecture/DESIGN-landing-pipeline.md section 8.3, rule 7). The
-    report's status line becomes `DONE` (a bare status word on the first line is replaced, else `DONE` is put above
-    the header), the LANE_LINE under it names `tip` and the gate's line, and `## Commits since <old head>` (from git,
-    newest first) and `## Finisher` (the job's prose) are appended. `branch` and `worktree` rewrite the header's fields
-    when the finishing job worked on another branch or in another worktree than the report named. An ENSURE: a report
-    whose lane line already names `tip` is left as it is."""
-    text = path.read_text(encoding="utf-8", errors="replace")
-    lane = LANE_LINE.search("\n".join(header_lines(text.splitlines())))
-    if lane and same_commit(lane.group("head"), tip):
+    report's status line becomes `status` (a bare status word on the first line is replaced, else the word is put above
+    the header): DONE, or READY for a subject a lane turned back, which the next train gates. The LANE_LINE under it
+    names `tip` and the gate's line, and `## Commits since <old head>` (from git, newest first) and `## Finisher` (the
+    job's prose) are appended. `branch` and `worktree` rewrite the header's fields when the finishing job worked on
+    another branch or in another worktree than the report named. An ENSURE: a report whose lane line already names `tip`
+    and whose status is `status` is left as it is."""
+    if status not in ("DONE", "READY"):
+        raise ValueError(f"the lane writes DONE or READY, never {status!r}")
+    text = read_text(path)
+    header = header_lines(text.splitlines())
+    lane = LANE_LINE.search("\n".join(header))
+    if lane and same_commit(lane.group("head"), tip) and (s := status_line(header)) and s[1] == status:
         return
     lines = [line for line in text.splitlines() if not LANE_LINE.match(line)]
     if lines and lines[0].strip().upper() in LANE_STATUSES:
-        lines[0] = "DONE"
+        lines[0] = status
     else:
-        lines.insert(0, "DONE")
+        lines.insert(0, status)
     at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() if now is None else now))
     lines.insert(1, f"**Lane:** head `{tip}` · gate: {' '.join(gate_line.split())[:200]} · closed {at}")
     for i in range(len(header_lines(lines))):
+        if status == "READY" and STATUS_WORD.match(lines[i].strip()):
+            # the inverse of a lane's turn-back (train.turn_split): each header status line it turned SPLIT reads READY
+            lines[i] = re.sub(r"\bSPLIT\b", "READY", lines[i], count=1)
         if branch:
             lines[i] = BRANCH_FIELD.sub(lambda m: m.group(0).replace(m.group(1), branch), lines[i])
         if worktree:
@@ -419,6 +474,9 @@ class IndexedReport:
     wave: int = 0                   # Report.wave: the wave its name carries
     account: str | None = None      # Report.account: the header's ACCOUNT field
     members: tuple[str, ...] = ()   # Report.members: a train report's member branches
+    turned_back: str | None = None  # Report.turned_back: the newest turn-back heading of a SPLIT report a lane turned back
+    turn_backs: int = 0             # Report.turn_backs: how many turn-back headings it carries
+    parked_by: str | None = None    # Report.parked_by: the parked train whose commits it takes
 
     @property
     def name(self) -> str:
@@ -434,8 +492,9 @@ class IndexedReport:
 def unfinished(r: Report) -> bool:
     """A report whose work stopped short: SPLIT or NOT STARTED, or a GATE-PENDING one whose gate is running or ended
     other than GREEN. The planner continues its branch (plan_wave's finisher arm); the branch survey reads the same
-    answer through IndexedReport.unfinished (planner_continues)."""
-    return r.status in FINISH_STATUSES or r.gate_state in ("RUNNING", "ENDED")
+    answer through IndexedReport.unfinished (planner_continues). A report a lane turned back (`turned_back`) did not stop
+    short: the lane's own finisher job continues it (DESIGN-landing-pipeline.md section 7.4), never the planner."""
+    return (r.status in FINISH_STATUSES and not r.turned_back) or r.gate_state in ("RUNNING", "ENDED")
 
 
 def planner_continues(report: IndexedReport | None, open_named: tuple[str, ...]) -> bool:
@@ -457,9 +516,10 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
         return []
     out = []
     for r in load_reports(reports_dir):
-        header = header_lines(r.path.read_text(encoding='utf-8', errors='replace').splitlines())
+        header = header_lines(read_text(r.path).splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
-                                 r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members))
+                                 r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members,
+                                 r.turned_back, r.turn_backs, r.parked_by))
     return out
 
 
