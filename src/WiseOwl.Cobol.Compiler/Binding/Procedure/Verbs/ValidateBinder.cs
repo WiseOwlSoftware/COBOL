@@ -596,14 +596,35 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         ClauseOperands? operands = null;
         if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
         if (!TryHoldDefault(item, operands?.DefaultSender, operand, out var held)) return ReferenceRead.Refusal;
-        if (refMod is null) return ReferenceRead.Default(established, held.Held);
-        // The same reference modification of the default: a subset of the default value as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
-        if (ctx.Refs.RefMods.RefModView(held.Temp, held.Held, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength)) is not { } slice)
+        if (SelectionOf(item, read, established, held.Held, operand) is not { } selected) return ReferenceRead.Refusal;
+        if (refMod is null) return ReferenceRead.Default(selected.Place, selected.Select);
+        // The same reference modification of the selection: a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
+        if (ctx.Refs.RefMods.RefModView(selected.Temp, selected.Place, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength)) is not { } slice)
         {
             Unbuilt(operand.Written, $"{phrase} reads a reference modification of '{name}', whose default value this stage cannot view that way");
             return ReferenceRead.Refusal;
         }
-        return ReferenceRead.Default(established, slice);
+        return ReferenceRead.Default(slice, selected.Select);
+    }
+
+    /// <summary>The value one reference to <paramref name="item"/> reads (§2002:13.16.16.3 GR1, <see cref="ValidateDefaultReads"/>): a temporary of
+    /// the item's description, and the step that fills it each time the reference is read, with the default value <paramref name="held"/> where
+    /// <paramref name="established"/> holds and with the content at <paramref name="read"/> otherwise. Both moves copy exactly: the temporary has the
+    /// item's description, and the content is moved only where no default is established, so it is valid on format. The step is an evaluation of
+    /// the condition's operand (<see cref="OperandEvaluationWindow.OperandSteps"/>). Null, reported, when the temporary cannot be held.</summary>
+    private (DataItem Temp, Place Place, IReadOnlyList<BoundStatement> Select)? SelectionOf(DataItem item, Place read, BoundCondition established,
+        Place held, Operand operand)
+    {
+        var temp = ctx.Data.Temps.Create(item, "__VALSEL-", "__valsel", item.DisplayName);
+        if (ctx.Refs.Places.ResolveItem(temp) is not { } place)
+        {
+            Unbuilt(operand.Written, $"the value a condition reads of '{item.DisplayName}' has a storage form this stage cannot hold");
+            return null;
+        }
+        var move = ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true };
+        return (temp, place, host.Window.OperandSteps([new BoundIf(established,
+            [host.Move.BindMoveOf(new BoundFieldOperand(held), [place], move)],
+            [host.Move.BindMoveOf(new BoundFieldOperand(read), [place], move)])]));
     }
 
     /// <summary>Stage four's test of one element (§2002:14.8.46.3 GR6d): true when it is invalid on relation, the condition-1 of each of its entry's
