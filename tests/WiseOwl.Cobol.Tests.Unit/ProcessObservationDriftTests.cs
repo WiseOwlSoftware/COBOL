@@ -1,7 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -567,7 +571,9 @@ public sealed class ProcessObservationDriftTests
     /// is not refused, the child's join is not refused, and both processes are in the tree's job, because the child was put
     /// in it before it ran an instruction and the tree's job lets nothing break away. That it had run nothing is read, not
     /// inferred: when it is put in the job, every thread of it is suspended (<see cref="ChildTree.AtBirth"/>), which a child
-    /// started running fails whether or not it wins the race this time. A job assigned after the start loses that race with
+    /// started running fails whether or not it wins the race this time. The suspension is read as the thread's own count of
+    /// it (<see cref="Suspensions"/>), which the same thread reads 0 of once the tree has resumed it and it has spoken. A job
+    /// assigned after the start loses that race with
     /// ERROR_ACCESS_DENIED: the five gate reds of <c>ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm</c>
     /// (node running <c>test_wf_r2_review.mjs</c>, whose first statement spawns python), and 25 refusals in 40 starts when
     /// a probe held the assignment back up to 100 ms. On Linux there is no job, and the child and what it starts are in the
@@ -580,13 +586,11 @@ public sealed class ProcessObservationDriftTests
         {
             // Before the look is set: the interpreter is found by a run of its own, which is a birth too.
             ProcessStartInfo psi = Python(Script(dir, "job.py", JoinsAJobOfItsOwnThenStartsAChild));
-            var atBirth = new List<string>();
+            var atBirth = new List<(int Thread, int Suspensions)>();
             ChildTree.AtBirth.Value = born =>
             {
-                foreach (ProcessThread thread in born.Threads)
-                    atBirth.Add(thread.ThreadState == System.Diagnostics.ThreadState.Wait
-                        ? $"thread {thread.Id}: {thread.ThreadState}, {thread.WaitReason}"
-                        : $"thread {thread.Id}: {thread.ThreadState}");
+                if (!OperatingSystem.IsWindows()) return;               // only a Windows root is looked at
+                foreach (ProcessThread thread in born.Threads) atBirth.Add((thread.Id, Suspensions(thread.Id)));
             };
             LiveProcess started;
             try { started = LiveProcess.Start(psi); }
@@ -595,11 +599,14 @@ public sealed class ProcessObservationDriftTests
             if (OperatingSystem.IsWindows())
             {
                 Assert.NotEmpty(atBirth);
-                Assert.All(atBirth, thread => Assert.EndsWith(": Wait, Suspended", thread, StringComparison.Ordinal));
+                Assert.All(atBirth, thread => Assert.True(thread.Suspensions > 0,
+                    $"thread {thread.Thread} of the root was under no suspension when the root was put in its tree's job"));
             }
 
             string said = root.ExpectLine();
             Assert.StartsWith(OperatingSystem.IsWindows() ? "JOINED " : "NOJOB ", said, StringComparison.Ordinal);
+            // The reading tells a suspended thread from a running one: the root's first thread has run, since it has spoken.
+            if (OperatingSystem.IsWindows()) Assert.Equal(0, Suspensions(atBirth[0].Thread));
             using HeldProcess child = Held(int.Parse(said[(said.LastIndexOf(' ') + 1)..], CultureInfo.InvariantCulture));
             IReadOnlyList<TreeMember> members = root.Tree.Live();
             Assert.Contains(members, m => m.Id == root.Id);
@@ -1006,6 +1013,34 @@ public sealed class ProcessObservationDriftTests
     /// <summary>Hold process <paramref name="id"/>, which a witness has just seen running and which ends only with its tree.</summary>
     private static HeldProcess Held(int id) => ChildTree.Hold(id)
         ?? throw new Xunit.Sdk.XunitException($"process {id} ended before it was held: it ends only with its tree, so nothing is proven");
+
+    /// <summary>How many suspensions thread <paramref name="id"/> is under: the count a suspension of this witness's own
+    /// finds there, which its resume takes back before it returns. The count is the suspension itself, held from the
+    /// thread's creation by one created suspended. The scheduler's state of the thread is not the suspension: such a thread
+    /// takes its suspension on its first turn on a processor, so it reads Ready, not "Wait, Suspended", for as long as a host
+    /// with no processor free keeps it waiting for that turn (the Unit leg of gate run <c>000001-20261213T201343Z</c> read
+    /// <c>thread 208848: Ready</c> on a host 97 % busy).</summary>
+    [SupportedOSPlatform("windows")]
+    private static int Suspensions(int id)
+    {
+        const uint SuspendResume = 0x0002, Failed = 0xFFFFFFFF;
+        using SafeWaitHandle thread = OpenThread(SuspendResume, false, id);
+        if (thread.IsInvalid) throw new Win32Exception(Marshal.GetLastPInvokeError(), $"OpenThread({id}) failed");
+        uint found = SuspendThread(thread);
+        if (found == Failed) throw new Win32Exception(Marshal.GetLastPInvokeError(), $"SuspendThread({id}) failed");
+        if (ResumeThread(thread) == Failed) throw new Win32Exception(Marshal.GetLastPInvokeError(), $"ResumeThread({id}) failed");
+        return checked((int)found);
+    }
+
+    // DllImport, not LibraryImport: the generated stub needs AllowUnsafeBlocks, which no test project sets.
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern SafeWaitHandle OpenThread(uint access, bool inheritHandle, int threadId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint SuspendThread(SafeWaitHandle thread);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint ResumeThread(SafeWaitHandle thread);
 
     /// <summary>Wait for a process held while it ran to exit after its tree's kill or release. A killed process can outlive
     /// any wait inside a blocking system call, so one still alive <paramref name="ms"/> later is what the observer's retry
