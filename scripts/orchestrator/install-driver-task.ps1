@@ -33,6 +33,11 @@ The task's settings:
 Registering needs an elevated PowerShell: only an administrator may create a task with a boot trigger. -Remove
 unregisters the task. -WhatIf prints the task's definition (the XML Task Scheduler is given) and registers or removes
 nothing. Running it again replaces the task with the same definition.
+
+Nothing else registers, changes or removes the task: no lane, hook, `ensure` or test does. While it is not registered,
+the lanes' health line and `landing_driver.py status` print the one line to run, elevated, from the repository root
+(landing_driver.INSTALL_COMMAND):
+  pwsh -NoProfile -File scripts\orchestrator\install-driver-task.ps1 -LogonType Password
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -42,8 +47,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$TaskPath = '\WiseOwl\'
-$TaskName = 'COBOL landing driver'
 #: How often the task runs `ensure` (an ISO 8601 duration, Task Scheduler's form).
 $Every = 'PT5M'
 #: Task Scheduler's name of each logon type.
@@ -54,13 +57,14 @@ function Test-Elevated {
     return ([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-function Get-MainCheckout([string]$Python) {
-    # account.main_checkout: THE rule (gate_slot.git_common_dir is the one reader of the git common dir).
+function Get-DriverFacts([string]$Python) {
+    # The main checkout (account.main_checkout: THE rule; gate_slot.git_common_dir is the one reader of the git common
+    # dir) and the task's name (landing_driver.TASK, the name the health line and `landing_driver.py status` ask about).
     $orchestrator = $PSScriptRoot
     $here = Split-Path (Split-Path $orchestrator -Parent) -Parent
-    $main = & $Python -c 'import pathlib, sys; sys.path[:0] = [sys.argv[1]]; import account; print(account.main_checkout(pathlib.Path(sys.argv[2])))' $orchestrator $here
-    if ($LASTEXITCODE -ne 0 -or -not $main) { throw "account.main_checkout of $here failed (exit $LASTEXITCODE)" }
-    return ([string]$main).Trim()
+    $facts = @(& $Python -c 'import pathlib, sys; sys.path[:0] = [sys.argv[1]]; import account, landing_driver; print(account.main_checkout(pathlib.Path(sys.argv[2]))); print(landing_driver.TASK)' $orchestrator $here)
+    if ($LASTEXITCODE -ne 0 -or $facts.Count -ne 2) { throw "reading the main checkout and the task's name failed (exit $LASTEXITCODE): $facts" }
+    return @{ Main = ([string]$facts[0]).Trim(); Task = ([string]$facts[1]).Trim() }
 }
 
 function New-DriverTaskXml([string]$Pythonw, [string]$Main, [string]$User, [string]$Logon, [string]$Start) {
@@ -127,6 +131,11 @@ function New-DriverTaskXml([string]$Pythonw, [string]$Main, [string]$User, [stri
 "@
 }
 
+$python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+$facts = Get-DriverFacts $python
+$TaskPath = $facts.Task.Substring(0, $facts.Task.LastIndexOf('\') + 1)
+$TaskName = $facts.Task.Substring($facts.Task.LastIndexOf('\') + 1)
+
 if ($Remove) {
     if ($WhatIfPreference) { Write-Output "WHAT IF: would remove the scheduled task $TaskPath$TaskName" }
     if ($PSCmdlet.ShouldProcess("$TaskPath$TaskName", 'unregister the scheduled task')) {
@@ -140,10 +149,9 @@ if ($Remove) {
     return
 }
 
-$python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $pythonw = Join-Path (Split-Path $python -Parent) 'pythonw.exe'
 if (-not (Test-Path -LiteralPath $pythonw)) { throw "no pythonw.exe beside ${python}: the task's action runs the windowless interpreter" }
-$main = Get-MainCheckout $python
+$main = $facts.Main
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 $xml = New-DriverTaskXml $pythonw $main $user $Principal[$LogonType] ((Get-Date).ToString("yyyy-MM-dd'T'HH:mm:00"))
 

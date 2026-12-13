@@ -125,6 +125,11 @@ STEP_TIMEOUT_S = 1800
 CHECK_TIMEOUT_S = 120
 #: How often the driver's wait re-reads the wake record.
 POLL_S = 5
+#: The host's scheduled task whose action runs `ensure` (module doc, ONE DRIVER): install-driver-task.ps1 registers it
+#: under this name, which it reads from here.
+TASK = "\\WiseOwl\\COBOL landing driver"
+#: The one line that registers it: the owner runs it once, elevated, from the repository root (section 9.3).
+INSTALL_COMMAND = "pwsh -NoProfile -File scripts\\orchestrator\\install-driver-task.ps1 -LogonType Password"
 #: The hand-over record a successor writes (module doc, THE DRIVER FOLLOWS MAIN): {pid, of, at}.
 HANDOVER = "handover.json"
 #: How long a driver waits for its successor's record, and a successor for its predecessor's exit.
@@ -734,9 +739,35 @@ def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervis
     return 0
 
 
-def status(cdir: pathlib.Path, say: Say = print) -> int:
-    """The run record (the driver, its step, each lane's mode) and every lane's paths in flight now, read from the lanes'
-    own records (`paths`), so the answer is current whether or not a driver runs."""
+def task_registered(run: Callable[..., Any] = subprocess.run) -> bool | None:
+    """Whether the host's scheduled task (TASK) is registered, asked of `schtasks /Query`, which reads and changes
+    nothing; None where it cannot be asked (no schtasks: not Windows). Nothing in the lanes registers, changes or
+    removes the task: only a person running install-driver-task.ps1 does."""
+    exe = shutil.which("schtasks")
+    if exe is None:
+        return None
+    try:
+        p = run([exe, "/Query", "/TN", TASK], capture_output=True, text=True, timeout=CHECK_TIMEOUT_S,
+                stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return p.returncode == 0
+
+
+def task_line(registered: bool | None) -> str:
+    """The line an operator sees while the host's task is not registered (the health line and `status` print it), with
+    the one command that registers it; "" while it is registered or cannot be asked."""
+    if registered is not False:
+        return ""
+    return (f"⛔ driver task {TASK} is not registered, so the host starts no driver: run, elevated, from the repository "
+            f"root: {INSTALL_COMMAND}")
+
+
+def status(cdir: pathlib.Path, say: Say = print, registered: Callable[[], bool | None] = task_registered) -> int:
+    """The host's task (`task_line`), the run record (the driver, its step, each lane's mode) and every lane's paths in
+    flight now, read from the lanes' own records (`paths`), so the answer is current whether or not a driver runs."""
+    task = registered()
+    say(task_line(task) or f"driver task {TASK}: {'registered' if task else 'cannot be asked here (no schtasks)'}")
     run = coord.read_json(driver_dir(cdir) / RUN, None)
     say(f"driver: {'no run record (not running)' if not run else json.dumps({k: v for k, v in run.items() if k != 'lanes'})}")
     for lane in LANES:

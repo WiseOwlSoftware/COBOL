@@ -916,6 +916,51 @@ def case_270_a_successor_or_an_adoption_that_fails_leaves_the_old_driver_driving
                   len(r.seen)), (1, 8))
 
 
+def case_280_the_host_s_task_is_only_asked_about_and_its_one_install_line_is_printed_while_it_is_missing(expect):
+    """Section 9.3: nothing in the lanes registers, changes or removes the host's scheduled task; a person running
+    install-driver-task.ps1 does. The driver only asks (`schtasks /Query`), and while the task is not registered `status`
+    (and the health line) print the one line to run, elevated, from the repository root, the line the installer's help
+    carries."""
+    import shutil
+    calls = []
+
+    def planted(rc=0, exc=None):
+        def run(argv, **kw):
+            calls.append(argv)
+            if exc:
+                raise exc
+            return subprocess.CompletedProcess(argv, rc, "", "")
+        return run
+    if shutil.which("schtasks") is None:
+        expect.equal("with no schtasks the task cannot be asked, and nothing runs", (ld.task_registered(planted()), calls), (None, []))
+    else:
+        got = [ld.task_registered(planted(0)), ld.task_registered(planted(1)), ld.task_registered(planted(exc=OSError("x")))]
+        expect.equal("registered, not registered, cannot be asked", got, [True, False, None])
+        expect.equal("each is a query of the task's name and nothing else", {tuple(a[1:]) for a in calls},
+                     {("/Query", "/TN", ld.TASK)})
+    line = ld.task_line(False)
+    expect("while it is not registered the line names the task and the one command, elevated, from the repository root",
+           line.startswith("⛔ ") and ld.TASK in line and f"run, elevated, from the repository root: {ld.INSTALL_COMMAND}" in line, line)
+    expect.equal("while it is registered, or cannot be asked, there is no line", (ld.task_line(True), ld.task_line(None)), ("", ""))
+    said = []
+    ld.status(_cdir(), said.append, registered=lambda: False)
+    expect.equal("`status` prints it first", said[0], line)
+    said = []
+    ld.status(_cdir(), said.append, registered=lambda: True)
+    expect.equal("... and says a registered task is registered", said[0], f"driver task {ld.TASK}: registered")
+    root = ORCH.parent.parent
+    expect("the installer's help carries the same line", ld.INSTALL_COMMAND in (ORCH / "install-driver-task.ps1").read_text(encoding="utf-8"))
+    changes = r"(Register|Unregister|Set|Enable|Disable|Start|Stop|New)-ScheduledTask|schtasks(\.exe)?\W+/(Create|Delete|Change|Run|End)"
+    import re
+    tracked = subprocess.run(["git", "-C", str(root), "ls-files", "scripts", ".claude", ".github"], capture_output=True,
+                             text=True, encoding="utf-8", check=True).stdout.split()
+    found = sorted(f for f in tracked if f.endswith((".py", ".ps1", ".psm1", ".sh", ".cmd", ".bat", ".yml", ".json"))
+                   and Path(f).name not in ("install-driver-task.ps1", "test_install_driver_task.ps1")
+                   and (root / f).is_file() and re.search(changes, (root / f).read_text(encoding="utf-8", errors="replace")))
+    expect.equal("no script but the installer (and its test's tripwires) names a command that changes a scheduled task",
+                 found, [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -22,7 +22,8 @@ its pid and start, never a probe of the driver's lock), a live driver that has w
 longest step, an idle wait and a hand-over together, or a driver that does not serve the lane. A driver that is not
 running, or a lane that observes for any cause but a stop, prints ⛔ while ANY subject of that lane is not terminal: an
 open train of its journals, or a row of its own survey whose state landing_states does not mark terminal. A stop is a
-person's decision, so a lane stopped on purpose is no alarm.
+person's decision, so a lane stopped on purpose is no alarm. After the lanes' lines, while the host's scheduled task is
+not registered, one more line says so with the one command that registers it (landing_driver.task_line).
 
 Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
 its `trains_no_outcome` `per_100_built` and its `duplicate_work` `notes`) and never computed here: trains with no outcome
@@ -336,6 +337,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     for line in lines(cdir, now, rules):
         print(line)
+    import landing_driver as ld  # noqa: PLC0415  (the host's task: the driver owns its name and its install line)
+    if task := ld.task_line(ld.task_registered()):
+        print(task)
     return 0
 
 
