@@ -8,5 +8,6 @@
  "notes": "kb/Work PB64 T4: FUNCTION LOCALE-DATE ( argument-1 [ locale-name-1 ] ). Was NOT-IMPLEMENTED.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:LOCALE-DATE"
 }

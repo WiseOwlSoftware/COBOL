@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1542_code_set_line_sequential
       *> rules: [DOC-A.1-115, DOC-A.1-187]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

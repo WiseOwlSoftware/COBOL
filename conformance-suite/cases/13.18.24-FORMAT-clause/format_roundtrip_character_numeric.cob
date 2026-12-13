@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: format_roundtrip_character_numeric
 *> rules: [GR-13.18.24.4-1, GR-13.18.24.4-3, GR-13.18.24.4-4, GR-13.18.24.4-6, GR-13.18.24.4-7, GR-13.18.24.4-8, GR-13.18.24.4-9, GR-13.18.24.4-11, DOC-A.1-84, FMT-13.18.24.2, GR-13.18.24.4-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

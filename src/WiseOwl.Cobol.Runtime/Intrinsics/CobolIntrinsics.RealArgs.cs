@@ -123,7 +123,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double SumReal(params ReadOnlySpan<double> xs)
     {
-        RequireArguments(xs.Length, "SUM");
+        IntrinsicArguments.RequireArguments(xs.Length, "SUM");
         double t = 0;
         foreach (double x in xs) t += x;
         return ListInRange(t, xs, nonzero: false, "SUM");
@@ -133,7 +133,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RangeReal(params ReadOnlySpan<double> xs)
     {
-        RequireArguments(xs.Length, "RANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
         return ListInRange(MaxReal(xs) - MinReal(xs), xs, nonzero: false, "RANGE");
     }
 
@@ -142,7 +142,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MedianReal(params ReadOnlySpan<double> xs)
     {
-        RequireArguments(xs.Length, "MEDIAN");
+        IntrinsicArguments.RequireArguments(xs.Length, "MEDIAN");
         double[] s = [.. xs];
         Array.Sort(s);
         int m = s.Length / 2;
@@ -153,7 +153,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MidrangeReal(params ReadOnlySpan<double> xs)
     {
-        RequireArguments(xs.Length, "MIDRANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
         return HalfSumInRange(MaxReal(xs), MinReal(xs), xs, "MIDRANGE");
     }
 
@@ -161,7 +161,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MeanReal(params ReadOnlySpan<double> xs)
     {
-        RequireArguments(xs.Length, "MEAN");
+        IntrinsicArguments.RequireArguments(xs.Length, "MEAN");
         double t = 0;
         foreach (double x in xs) t += x;
         _ = ListInRange(t, xs, nonzero: false, "MEAN");                  // the EAE's sum, then its quotient

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4999-token-cut-at-margin-r
       *> rules: [DOC-A.1-158]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

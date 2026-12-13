@@ -58,28 +58,18 @@ public sealed class GrammarDiagramGeneratorDriftTests
 
         var psi = new ProcessStartInfo("pwsh", $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Check")
         {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
             WorkingDirectory = TestRepo.Root,
         };
         PointTempAt(psi, temp);
 
-        int exitCode;
-        string stdout, stderr;
-        using (var p = Process.Start(psi)!)
-        {
-            // Both streams drained, each on a thread of its own (StreamPump), so neither pipe can fill and stall
-            // the child while the pool is busy with other tests.
-            var outText = new System.Text.StringBuilder();
-            var errText = new System.Text.StringBuilder();
-            await Task.WhenAll(StreamPump.Into(p.StandardOutput, outText, "diagrams stdout"),
-                               StreamPump.Into(p.StandardError, errText, "diagrams stderr"));
-            stdout = outText.ToString();
-            stderr = errText.ToString();
-            await p.WaitForExitAsync(); // both streams are at EOF; no clock decides this test (kb/Work PB3022)
-            exitCode = p.ExitCode;
-        }
+        // The generator runs rr.war under java once per default parser fragment, one after another, so its budget is one
+        // unit for itself and one per java run; the observer drains both streams and returns once pwsh and every java it
+        // started have ended.
+        int fragments = DefaultFragmentCount(File.ReadAllText(script));
+        var run = ProcessObserver.ObserveOrThrow(psi, budget: ObservationBudget.ForChildren(fragments, parallel: 1,
+            $"gen-grammar-diagrams.ps1 -Check, one rr.war java run per parser fragment ({fragments}), one after another"));
+        int exitCode = run.ExitCode;
+        string stdout = run.Stdout, stderr = run.Stderr;
         HolderReport held = holder.Stop();
         ScratchDirectory.Remove(temp);
 
@@ -156,6 +146,17 @@ public sealed class GrammarDiagramGeneratorDriftTests
     {
         Match m = Regex.Match(stdout, @"^generated (?<n>[1-9]\d*) grammar-diagram note\(s\) into (?<dir>.+?)\r?$", RegexOptions.Multiline);
         return m.Success ? m.Groups["dir"].Value : null;
+    }
+
+    /// <summary>How many parser fragments the generator renders when it is not told which: the names its
+    /// <c>$Fragments</c> parameter lists by default, read from the script so the budget follows the list.</summary>
+    private static int DefaultFragmentCount(string script)
+    {
+        Match list = Regex.Match(script, @"\[string\[\]\]\$Fragments\s*=\s*@\((?<names>[^)]*)\)");
+        Assert.True(list.Success, "gen-grammar-diagrams.ps1 declares no default $Fragments list where this test reads it");
+        int count = Regex.Matches(list.Groups["names"].Value, "'[A-Za-z]+'").Count;
+        Assert.True(count > 0, $"gen-grammar-diagrams.ps1's default $Fragments list names no fragment: {list.Value}");
+        return count;
     }
 
     private static bool IsUnder(string path, string directory)

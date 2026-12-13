@@ -18,6 +18,15 @@ public sealed class OoInterfaceSymbol
     }
 
     public string Name { get; }
+
+    /// <summary><see cref="Name"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
+    /// for a standard or imported interface, which no word of this group declares.</summary>
+    public string? WrittenName { get; init; }
+
+    /// <summary>The name a diagnostic prints: <see cref="WrittenName"/> when the declaring token wrote the word otherwise than its
+    /// comparison spelling <see cref="Name"/> (a 2002 stand-in), else <see cref="Name"/>.</summary>
+    public string DisplayName => WrittenName ?? Name;
+
     /// <summary>The name externalized to the operating environment (ISO §2023:11.6.4 GR1: "literal-1, if
     /// specified, is the name of the interface that is externalized to the operating environment"), from
     /// the INTERFACE-ID <c>AS literal-1</c>; else <see cref="Name"/>. An interface-name is only ever

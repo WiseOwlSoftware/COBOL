@@ -464,7 +464,7 @@ internal static class PlaceRenderer
 
     /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
     /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2). The path renderer's root and the
-    /// statement-local hoist of a cell root (<c>PlaceIdentification.FreezeView</c>) both read it, so the two cannot reach
+    /// statement-local hoist of a cell root (<c>ItemIdentification.Freeze</c>) both read it, so the two cannot reach
     /// different storage.</summary>
     internal static string RootStorage(RootFieldSegment root) => root.MemberClrName;
 
@@ -1383,7 +1383,7 @@ internal static class PlaceRenderer
 
     /// <summary>The ranges of a <see cref="TableAllPlace"/>'s enumerated levels, outermost first, each a C# lambda over the index vector
     /// (<c>v =&gt; (long)(count)</c>), so a nested dynamic-capacity table's capacity reads the OUTER occurrence's: the one spelling the
-    /// two enumerations of the place share — a table(ALL) argument list (<c>CobolTable.AllArgs</c>) and a whole table's storage image
+    /// two enumerations of the place share — a table(ALL) argument list (<c>IntrinsicArguments.AllArgs</c>) and a whole table's storage image
     /// (<c>CobolTable.AllImage</c>).</summary>
     public static IEnumerable<string> AllCountLambdas(TableAllPlace all)
     {

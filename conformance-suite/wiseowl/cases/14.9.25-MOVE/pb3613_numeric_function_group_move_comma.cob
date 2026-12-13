@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3613_numeric_function_group_move_comma
       *> rules: [GR-14.9.25.4-4, GR-14.9.25.4-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

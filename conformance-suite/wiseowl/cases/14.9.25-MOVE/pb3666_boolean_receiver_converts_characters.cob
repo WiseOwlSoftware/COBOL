@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3666_boolean_receiver_converts_characters
 *> rules: [GR-14.9.25.4-6, GR-13.18.32.4-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

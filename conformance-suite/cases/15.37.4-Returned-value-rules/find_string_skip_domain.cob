@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: find_string_skip_domain
 *> rules: [RV-15.37.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

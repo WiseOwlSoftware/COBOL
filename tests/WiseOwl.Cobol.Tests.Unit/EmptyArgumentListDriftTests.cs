@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>The rule.</b> ISO <b>§2023:15.3</b> — "The evaluation of an ALL subscript shall result in at least one
 /// argument, otherwise the result of the reference to the function-identifier is undefined" — plus each
 /// function's own <c>MinArgs</c>. A variadic statistical body therefore has NO defined answer over an empty
-/// list, and the one place that says so is <c>CobolIntrinsics.RequireArguments</c>, which raises
+/// list, and the one place that says so is <c>IntrinsicArguments.RequireArguments</c>, which raises
 /// EC-ARGUMENT-FUNCTION and terminates the reference.</para>
 ///
 /// <para><b>What went wrong.</b> The two VARIANCE carriers DISAGREED about the case and neither was right:
@@ -85,7 +85,7 @@ public sealed class EmptyArgumentListDriftTests
             + string.Join(Environment.NewLine, offenders.Select(o => "    " + o))
             + $"{Environment.NewLine}The standard defines no value over an empty list, so a body that returns "
             + "one is a wrong answer its carrier's twin does not share. Call "
-            + "CobolIntrinsics.RequireArguments(xs.Length, \"<FUNCTION>\") instead. See kb/Work/PB257.");
+            + "IntrinsicArguments.RequireArguments(xs.Length, \"<FUNCTION>\") instead. See kb/Work/PB257.");
     }
 
     /// <summary>⛔ THE WATCHDOG MUST BE SHOWN TO BITE (feedback: a passing check proves nothing if it never
@@ -168,7 +168,7 @@ public sealed class EmptyArgumentListDriftTests
         // "no offenders" about nothing (feedback_verdict_evidence_invariant). Three carriers × the ten
         // statistical functions plus the two PRESENT-VALUE bodies is thirty-odd; twenty is the floor.
         string kernel = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.Selection.cs"));
-        Assert.Matches(@"int ExtremeIndex<TOrder>\([^)]*\)[^{]*\{\s*RequireArguments\(order\.Count, function\);", kernel);
+        Assert.Matches(@"int ExtremeIndex<TOrder>\([^)]*\)[^{]*\{\s*IntrinsicArguments\.RequireArguments\(order\.Count, function\);", kernel);
         Assert.True(measured >= 20,
             $"only {measured} variadic numeric intrinsic body(ies) were measured — the scan found nothing to "
             + "check, which is not the same as finding nothing wrong");
@@ -176,7 +176,7 @@ public sealed class EmptyArgumentListDriftTests
             $"{offenders.Count} variadic numeric intrinsic body(ies) do not assert the §2023:15.3 at-least-one-"
             + $"argument invariant at their own entry:{Environment.NewLine}"
             + string.Join(Environment.NewLine, offenders.Select(o => "    " + o))
-            + $"{Environment.NewLine}Call CobolIntrinsics.RequireArguments(<array>.Length, \"<FUNCTION>\") as "
+            + $"{Environment.NewLine}Call IntrinsicArguments.RequireArguments(<array>.Length, \"<FUNCTION>\") as "
             + "the body's first statement — delegating bodies included, because a forwarding exemption is a "
             + "list and this rule has none. See kb/Work/PB257.");
     }

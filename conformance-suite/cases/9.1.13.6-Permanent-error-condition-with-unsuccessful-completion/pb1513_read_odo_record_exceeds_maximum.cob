@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1513_read_odo_record_exceeds_maximum
 *> rules: [GR-9.1.13.6-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

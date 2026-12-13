@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb807_display_directive_operands
       *> rules: [FMT-7.3.12.2, DOC-A.1-53]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

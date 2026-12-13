@@ -52,8 +52,8 @@ public sealed class PlaceTreeTests
         var maker = b.Load(b.LocalAt(b.NewLocal("make", new GenericInstance(RuntimeRefs.Types.Func_2, [new PrimitiveType(Primitive.Int32), dec]))));
         var fill = b.Call(new MethodInstance(RuntimeRefs.CobolTable.Fill, [dec]), null, b.Constant(new PrimitiveType(Primitive.Int32), 3), maker);
         Assert.Equal("CobolTable.Fill<decimal>(3, make)", CSharpExprPrinter.OutsideAnyType.Print(fill));
-        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.AllArgs, [dec])));
-        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.ArgConcat, [dec])));
+        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.IntrinsicArguments.AllArgs, [dec])));
+        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.IntrinsicArguments.ArgConcat, [dec])));
         Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence, [dec])));
         Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32, [dec])));
     }

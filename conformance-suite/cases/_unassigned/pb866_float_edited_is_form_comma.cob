@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb866_float_edited_is_form_comma
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

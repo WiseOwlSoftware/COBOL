@@ -211,8 +211,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
 - **A VIOLATION THAT HAS NO RESULT TO RETURN ENDS THE RUN UNIT, AND WITH CHECKING OFF IT NAMES NO CONDITION.**
   Four sites cannot fall back to a lenient value when checking is off — a reference modification outside its item
   (`RefModViolation`), a dereference of NULL (`DataPtrNullViolation`) or of an invalid address (`BoundPtrViolation`), and an
-  ALL subscript over no occurrence (`ArgumentFunctionViolation`, behind `CobolTable.RequireOccurrences` and
-  `CobolIntrinsics.RequireArguments`). Each is its `…Error` helper (the raise when enabled) followed by the ONE shared stop,
+  ALL subscript over no occurrence (`ArgumentFunctionViolation`, behind `IntrinsicArguments.RequireOccurrences` and
+  `IntrinsicArguments.RequireArguments`). Each is its `…Error` helper (the raise when enabled) followed by the ONE shared stop,
   `UncheckedAbort`, a `CobolImplementorFatalException`: §2023:14.6.13.1.1 says that with checking not enabled "no exception
   condition is raised", and a `CobolFatalException` carrying the name would be selected by the emitted guard of an enclosing or
   activating statement that enables it (`catch … when (EcName == …)`), which would set the last exception status and run a USE

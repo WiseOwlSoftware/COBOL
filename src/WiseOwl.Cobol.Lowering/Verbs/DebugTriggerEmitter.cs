@@ -32,9 +32,9 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     private LoopFires? _loop;
     private PhraseFlags? _phrases;
     private IReadOnlyDictionary<DebugFire, string> _stored = new Dictionary<DebugFire, string>();
-    /// <summary>The statement locals each frozen reference of the statement now being emitted was identified into, by the place the statement holds
-    /// (reference identity): what <see cref="IdentifiedAtStore"/> identifies a receiver into again at its store.</summary>
-    private IReadOnlyDictionary<Place, IReadOnlyList<string>> _identified = new Dictionary<Place, IReadOnlyList<string>>();
+    /// <summary>What the binder made of each reference of the statement now being emitted that its fires describe (<see cref="BoundDebugTriggered.Identifications"/>), by the place the
+    /// statement holds (reference identity): what <see cref="IdentifiedAtStore"/> and <see cref="IdentifyAgain"/> read.</summary>
+    private IReadOnlyDictionary<Place, DebugIdentification> _identified = new Dictionary<Place, DebugIdentification>();
     private int _line;
     /// <summary>The after-statement fires of the statements now being emitted, innermost first: what a nested transfer of control must run first.</summary>
     private readonly Stack<(IReadOnlyList<DebugFire> Fires, int Line, PhraseFlags Flags)> _owedAfter = new();
@@ -79,7 +79,10 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         var (savedIo, savedAction, savedLoop, savedPhrases, savedLine, savedStored) = (_beforeIo, _afterAction, _loop, _phrases, _line, _stored);
         var savedIdentified = _identified;
         _line = n.SourceLine;
-        var fires = IdentifiedOnce(n.Fires);
+        _identified = n.Identifications.ToDictionary<DebugIdentification, Place>(i => i.Written, (IEqualityComparer<Place>)ReferenceEqualityComparer.Instance!);
+        // The references the fires describe are identified once, before anything of the statement runs (the binder's step, rendered).
+        if (n.Identify is { } identify) PlaceIdentification.Declare(ctx, Tree.EmitFamily.Debugging, identify, ctx.Writer.Line);
+        var fires = n.Fires;
         var phraseIndices = fires.Where(f => f.Phrases is not null).SelectMany(f => f.Phrases!).Distinct().Order().ToList();
         var flags = PhraseFlags.None;
         if (phraseIndices.Count > 0)
@@ -150,57 +153,14 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
 
     private static List<DebugFire> Of(IReadOnlyList<DebugFire> fires, DebugWhen when) => fires.Where(f => f.When == when).ToList();
 
-    /// <summary>⛔ THE REFERENCE A FIRE DESCRIBES IS IDENTIFIED ONCE, WHEN THE STATEMENT BEGINS. A subscript is "evaluated only once as the first operation of
-    /// the execution of that statement" (§1985:IV.4.3.8), and DEBUG-SUB-n and DEBUG-CONTENTS describe "the occurrence number of each level" of that reference
-    /// (§1985:XV.3.2.4 GR14) and the content of the item it names "at the time that control passes to the debugging section" (§1985:XV.3.2.4 GR24). A <see cref="Place"/> renders its subscripts at each point of use, so a fire that
-    /// runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the NEW SUB names; each data fire's place is therefore frozen into statement locals
-    /// before anything of the statement runs (<see cref="PlaceIdentification.FreezeIntoLocals"/>: the statement locals of <see cref="PlaceIdentification.Hoister"/>,
-    /// each declared as a node where it builds). Not frozen: a place the binder already
-    /// identified (<see cref="ItemIdentification.HoldsUnidentifiedFragment"/>: INSPECT, STRING, UNSTRING, CALL and RECEIVE, whose <c>BoundIdentify</c> runs
-    /// inside the statement this wrapper encloses and declares the locals the place reads, so the fire reads the statement's own identification and a
-    /// second freeze here would read those locals before they exist), a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
-    /// statement that references the item, so its own subscripts are read then), a fire guarded by a phrase (the phrase may never be evaluated, and
-    /// identifying its operands first could raise an exception the statement would not), and a fire with no data place (file-name, cd-name, counter register).
-    /// <para>⛔ A RECEIVER ITS STATEMENT IDENTIFIES AT ITS STORE IS IDENTIFIED AGAIN THERE, INTO THE SAME LOCALS. The statement-start rule
-    /// holds "unless otherwise specified by the rules for a statement" (§1985:IV.4.3.8), and MOVE ("Any length evaluation or subscripting associated with
-    /// identifier-2 is evaluated immediately before the data is moved to the respective data item", §1985:VI.6.19.4 GR2), the arithmetic statements with
-    /// several results (§1985:VI.6.4.6 GR2), DIVIDE's REMAINDER (§1985:VI.6.11.4 GR4) and SET (§1985:VI.6.23.4 GR3d) specify otherwise: <c>MOVE 3 TO SUB TE
-    /// (SUB)</c> stores TE (3), and its section must say so. Those verbs' emitters render each receiver's store through
-    /// <see cref="IdentifiedAtStore"/>, which assigns the locals frozen here where the store evaluates the subscript, so the store and the section share one
-    /// identification; a path that never reached the store (a size error raised by the initial evaluation) keeps the statement-start one.</para></summary>
-    private IReadOnlyList<DebugFire> IdentifiedOnce(IReadOnlyList<DebugFire> fires)
-    {
-        var identified = new Dictionary<Place, IReadOnlyList<string>>(ReferenceEqualityComparer.Instance);
-        _identified = identified;
-        if (!fires.Any(Identifiable)) return fires;
-        // One freeze per reference the statement holds: every fire through it describes the one identification.
-        var frozen = new Dictionary<Place, Place>(ReferenceEqualityComparer.Instance);
-        return [.. fires.Select(f => Identifiable(f) ? f with { Referenced = Frozen(f.Referenced!) } : f)];
-
-        Place Frozen(Place referenced)
-        {
-            if (frozen.TryGetValue(referenced, out var place)) return place;
-            var locals = new List<string>();
-            // Each local is a node where its fragment builds, declared to the unit's PlaceTree, so the store that identifies the receiver again builds too.
-            place = PlaceIdentification.FreezeIntoLocals(ctx, Tree.EmitFamily.Debugging, referenced, locals);
-            identified[referenced] = locals;
-            return frozen[referenced] = place;
-        }
-
-        static bool Identifiable(DebugFire f) =>
-            f is { Referenced: not null, Phrases: null, Contents: DebugContents.Referenced }
-            && f.Referenced.Undecorated is MemberPlace or DynTablePlace
-            && f.Target.Kind is DebugTargetKind.DataName or DebugTargetKind.AllReferences
-            && f.When is not (DebugWhen.LoopInit or DebugWhen.LoopAugment or DebugWhen.LoopTest)
-            && ItemIdentification.HoldsUnidentifiedFragment(f.Referenced);
-    }
-
     /// <summary>The place a verb whose rules identify <paramref name="receiver"/> immediately before its store renders that store through: when a debugging
     /// section of the statement now being emitted describes the receiver, the receiver with each subscript assigned into the locals the section reads
-    /// (<see cref="PlaceIdentification.IdentifyInto"/>; <see cref="IdentifiedOnce"/>), else <paramref name="receiver"/> itself. It emits nothing, so a
-    /// verb asks it wherever it renders the store.</summary>
+    /// (<see cref="DebugIdentification.AtStore"/>, built by the binder), else <paramref name="receiver"/> itself. It emits nothing, so a
+    /// verb asks it wherever it renders the store. The statement-start identification those locals hold is the binder's
+    /// (<see cref="BoundDebugTriggered.Identify"/>), whose rules are <c>DebugTriggerIdentification</c>'s: a receiver its statement identifies at its store is identified there
+    /// again, "unless otherwise specified by the rules for a statement" (§1985:IV.4.3.8).</summary>
     public Place IdentifiedAtStore(Place receiver) =>
-        _identified.TryGetValue(receiver, out var locals) && locals.Count > 0 ? PlaceIdentification.IdentifyInto(receiver, locals) : receiver;
+        _identified.TryGetValue(receiver, out var identification) ? identification.AtStore : receiver;
 
     /// <summary>Emits the identification of <paramref name="written"/> again, into the locals a debugging section of the statement now being emitted
     /// reads, where an implicit statement of its own begins — the INITIALIZE of one identifier-1 (§2023:14.9.20.4 GR3: "the same as if a separate
@@ -208,8 +168,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// the written reference <see cref="IdentifiedAtStore"/> keys on. Emits nothing when no section describes it.</summary>
     public void IdentifyAgain(Place written)
     {
-        if (!_identified.TryGetValue(written, out var locals) || locals.Count == 0) return;
-        foreach (var statement in PlaceIdentification.IdentifyAgain(written, locals))
+        if (!_identified.TryGetValue(written, out var identification)) return;
+        foreach (var statement in PlaceIdentification.Declarations(identification.Again))
             ctx.Writer.Line(statement + "   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)");
     }
 

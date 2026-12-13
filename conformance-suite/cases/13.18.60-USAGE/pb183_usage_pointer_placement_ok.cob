@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb183_usage_pointer_placement_ok
 *> rules: [SR-13.18.60.3-14]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

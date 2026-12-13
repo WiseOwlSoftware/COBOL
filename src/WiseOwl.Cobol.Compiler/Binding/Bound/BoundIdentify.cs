@@ -17,5 +17,10 @@ public sealed record IdentifiedFragment(MethodLocal Local, Position? Value, Root
 /// within a statement are evaluated in left to right order as the first operation of the execution of that statement"). The
 /// statement's own places were rewritten by the binder to read the locals, so every reader of the bound tree before the backend sees
 /// the identified places, and a backend only renders the step. The binder registers it as a pre-op of the statement
-/// (<c>ProcedureBindState.PendingPreOps</c>), after every operand's own pre-ops.</summary>
-public sealed record BoundIdentify(IReadOnlyList<IdentifiedFragment> Fragments) : BoundStatement;
+/// (<c>ProcedureBindState.PendingPreOps</c>), after every operand's own pre-ops.
+///
+/// <para>⛔ <paramref name="Again"/> IS THE SAME STEP RUN A SECOND TIME, as an ASSIGNMENT into locals an earlier step of the statement declared: a rule that
+/// identifies an item again at a point of its own (INITIALIZE's implicit statement per identifier-1, §2023:14.9.20.4 GR3: "the same as if a separate
+/// INITIALIZE statement had been written for each identifier-1 in the same order") re-evaluates each fragment into the local the statement-start step
+/// holds it in, so a reader of the identified place afterwards (a debugging section's DEBUG-SUB-n and DEBUG-CONTENTS) describes the occurrence it identified.</para></summary>
+public sealed record BoundIdentify(IReadOnlyList<IdentifiedFragment> Fragments, bool Again = false) : BoundStatement;

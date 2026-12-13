@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_data_not_finite
 *> rules: [GR-14.6.13.1.3-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

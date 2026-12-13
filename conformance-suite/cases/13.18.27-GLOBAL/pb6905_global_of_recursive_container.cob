@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6905_global_of_recursive_container
       *> rules: [GR-13.18.27.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

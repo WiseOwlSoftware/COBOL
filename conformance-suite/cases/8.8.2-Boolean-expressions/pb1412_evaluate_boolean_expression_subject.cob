@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1412_evaluate_boolean_expression_subject
 *> rules: [GR-8.8.2-8, GR-14.9.13.4-3, FMT-14.9.13.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

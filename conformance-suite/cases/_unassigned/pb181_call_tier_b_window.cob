@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb181_call_tier_b_window
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

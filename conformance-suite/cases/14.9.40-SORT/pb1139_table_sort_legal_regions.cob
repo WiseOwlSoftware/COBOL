@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1139_table_sort_legal_regions
 *> rules: [SR-14.9.40.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

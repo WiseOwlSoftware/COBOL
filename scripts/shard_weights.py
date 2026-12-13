@@ -45,14 +45,14 @@ which no regeneration changes (a Unit share dealt alone can sit at 1.50x with ev
 So the OS of a run whose shards together ran fewer than every assembly the weights file names is PARTIAL: it is left
 out, and the verdict line names it. A window that read shard runs and measured no (run, OS), every one partial or of
 one shard, is UNMEASURED (exit 2), however the assemblies were covered across runs, and so is a run whose
-`test-results-*` artifacts hold no trx (a report that measured nothing is never a green). A weights file that names an assembly no shard of the window ran at all is
+shard artifacts (`test-results-<OS>-shard-<k>`) hold no trx (a report that measured nothing is never a green). A weights file that names an assembly no shard of the window ran at all is
 UNMEASURED (exit 2): the file deals load to an assembly that does not run, which a regeneration repairs, and a report
 that called every run partial would never measure again. A shard's assemblies are the test assembly keys of the classes its
 trx ran (`class_seconds`, the reader `generate` keys the weights by).
 
 Only a merge-group run whose conclusion is `success` is read: a red run's shards were
-cut short or retried, so their times are not the work's. A run with no `test-results-*` artifact (an inert change skips
-the matrix) is not a shard run and is not counted. A window with no shard run is `NOT MEASURED` and exits 0: nothing
+cut short or retried, so their times are not the work's. A run with no shard artifact (an inert or a tooling change
+skips the matrix; a self-test job's verdict file is no shard) is not a shard run and is not counted. A window with no shard run is `NOT MEASURED` and exits 0: nothing
 landed, so nothing divided. A run whose artifacts cannot be read or downloaded is `UNMEASURED` and exits 2: a report that
 cannot see is never a green. Artifacts live 14 days (.github/actions/upload-results), so `--hours` beyond 336 reads nothing.
 
@@ -73,6 +73,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import fnmatch
 import json
 import re
 import statistics
@@ -99,6 +100,9 @@ UNWEIGHTED_LIMIT = 0.10
 
 #: The artifact prefix every test job's results carry: `test-results-<OS>-<job>`.
 ARTIFACT_PREFIX = "test-results-"
+#: A test SHARD's artifact (`test-results-<OS>-shard-<k>`, the pattern ci-gate downloads): the self-test jobs upload
+#: their verdict files under ARTIFACT_PREFIX too (scripts/self_tests.py, THE VERDICT FILE), and those hold no trx.
+SHARD_ARTIFACTS = ARTIFACT_PREFIX + "*-shard-*"
 
 #: The window the nightly reads, and the workflow and event whose runs are the shards.
 DEFAULT_HOURS = 24
@@ -338,8 +342,8 @@ def measure_window(hours: int, max_runs: int = MAX_RUNS, gh: Gh = _gh, now: date
     """`read` (the shard walls, by default) of the window's newest `max_runs` successful merge-group runs that ran the
     matrix: run id -> what `read` made of the run's download. Each run is downloaded into a scratch directory of its own
     that is deleted before the next, so disk holds one run at a time. A run whose download fails raises `GhError` (the
-    day is then UNMEASURED); a run with no `test-results-*` artifact (an inert change) is not a shard run and does not
-    count toward `max_runs`."""
+    day is then UNMEASURED); a run with no shard artifact (an inert or a tooling change) is not a shard run and does
+    not count toward `max_runs`."""
     listing = gh(["run", "list", "--workflow", WORKFLOW, "--event", EVENT, "--status", "success",
                   "--limit", "100", "--json", "databaseId,createdAt,conclusion"])
     runs: dict[str, T] = {}
@@ -362,10 +366,11 @@ def measure_window(hours: int, max_runs: int = MAX_RUNS, gh: Gh = _gh, now: date
 
 
 def _refuse_shards_without_trx(run_id: str, run_dir: Path, found: object) -> None:
-    """A run that uploaded `test-results-*` artifacts and yielded nothing to read ran shards whose times are lost: a
-    ValueError naming it (UNMEASURED), never an inert run quietly left out."""
-    if not found and any(p.is_dir() and p.name.startswith(ARTIFACT_PREFIX) for p in run_dir.iterdir()):
-        raise ValueError(f"run {run_id}: its {ARTIFACT_PREFIX}* artifacts hold no trx, so its shards cannot be measured")
+    """A run that uploaded SHARD artifacts (SHARD_ARTIFACTS) and yielded nothing to read ran shards whose times are lost:
+    a ValueError naming it (UNMEASURED), never an inert run quietly left out. A tooling run's self-test verdict files
+    are no shard: a run with only those ran no shard."""
+    if not found and any(p.is_dir() and fnmatch.fnmatch(p.name, SHARD_ARTIFACTS) for p in run_dir.iterdir()):
+        raise ValueError(f"run {run_id}: its {SHARD_ARTIFACTS} artifacts hold no trx, so its shards cannot be measured")
 
 
 def gather(root: Path) -> dict[str, dict[str, Shard]]:
@@ -691,6 +696,12 @@ def self_test() -> int:
         line, code = report(lost, 24, THRESHOLD, repo=dealt_repo)
         check("a run whose shard artifacts hold no trx is UNMEASURED and named, never an inert run left out (R1-1)",
               (code, "UNMEASURED" in line, "run 8:" in line), (2, True, True))
+        tooling = Path(scratch) / "tooling"
+        (tooling / "9" / "test-results-Linux-audits-selftests").mkdir(parents=True)
+        (tooling / "9" / "test-results-Linux-audits-selftests" / "self-tests.linux.default.json").write_text(
+            "{}", encoding="utf-8", newline="\n")
+        check("a run whose only artifacts are self-test verdict files ran no shard: it is no shard run, never UNMEASURED",
+              gather(tooling), {})
         line, code = report(replay, 24, THRESHOLD, repo=Path(scratch) / "no-repo")
         check("no weights file is UNMEASURED: a spread needs the population it is over", (code, "UNMEASURED" in line), (2, True))
 

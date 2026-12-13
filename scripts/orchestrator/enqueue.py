@@ -226,6 +226,7 @@ import coord  # noqa: E402
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 import gate_slot  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
+import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
 import git_merge  # noqa: E402  (scripts/: the one merge of main into a branch, plain git, PB5110)
 import train  # noqa: E402  (the READY branches waiting for a train: the solo landing's refusal, kb/Work PB6357)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
@@ -243,7 +244,11 @@ EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land 
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
 EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
-EXIT_REFUSED = 6   # a landing check refused the branch (DEVLOG, register, diagnostic prefix, retired names, code reads; NO ENTRY): a finisher's stop; a refused TRAIN releases its members (train.refuse)
+#: A landing check refused the branch (`CHECKS`: DEVLOG, register, diagnostic prefix, retired names, code reads, edges,
+#: comment history, the conformance suite), or the DEVLOG stamp left no single entry to title it (NO ENTRY, DEVLOG STAMP
+#: FAILED): the branch is STOPPED, a train's as any other's (its report, its members' and its gate stay as they are), and
+#: the review lane's refusal finisher takes it, briefed by the refusing check's own lines (`refusing_output`).
+EXIT_REFUSED = 6
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
 #: THE LAND LOCK: `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
@@ -346,7 +351,8 @@ def refusing_output(log: str) -> list[str]:
     """The lines of a landing's log that the REFUSING check printed: those after the last `CHECK_MARK` line (`run_checks`
     stops at the first refusal, so the last check announced is the one that refused) up to enqueue's own `⛔ enqueue:`
     line. Never a line of a check that passed (its warnings name paths a refusal does not concern). A log with no mark
-    (written before the mark existed) yields none: a refusal then blames by its verdict line alone (`train.refuse`)."""
+    yields none (NO ENTRY and DEVLOG STAMP FAILED refuse before any check runs): the refusal's brief is then its verdict
+    line alone (review_lane.refusal_brief)."""
     lines = log.splitlines()
     marks = [i for i, ln in enumerate(lines) if ln.startswith(CHECK_MARK)]
     if not marks:
@@ -916,7 +922,7 @@ def gate_busy(wt: pathlib.Path) -> str:
     return f"the gate run {starting[-1].name} of this worktree is starting" if starting else ""
 
 
-def tested_locally(wt: pathlib.Path, head: str, base: str) -> Tested:
+def tested_locally(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> Tested:
     """THE EVIDENCE A LANDING READS INSTEAD OF A GATE (kb/Work PB3612; module doc, step 3): the worktree's gate
     runs (`TestResults/build-local/*/verdict.json`, newest first, written by gate.py) must hold one that
       * read GREEN, by the gate driver's one reader, with exit 0;
@@ -924,6 +930,11 @@ def tested_locally(wt: pathlib.Path, head: str, base: str) -> Tested:
         edits tested something no commit carries);
       * has a head that COVERS `head`: it IS `head`, or every later commit is main's, a clean merge of main or
         register-only (DEVLOG and kb/Work notes; `prune_worktrees.unreviewed_since`, the one coverage rule the review gate reads too).
+    `base` is what "main's" means, the base the coverage rule reads: origin/main (`git_batch.BASE`, the rule's own
+    default), so a reader that holds only a branch's tip (the rule of evidence, `prune_worktrees.green_at_tip`; the
+    lane's close, `jobs.RealClose.gate`) passes none. A caller passes another only for a branch built on another commit
+    of main, which it names (a train's base). Never the tip itself: no commit of a tip lies beyond the tip, so every
+    GREEN record of an ancestor would cover it.
     The newest run is not special: a REUSED answer is a run too, and a later RED does not unrecord an earlier GREEN of
     the same head. A run with no verdict file is no record (`gate_busy`, asked first, has told a gate still running or
     starting from one that died). There is no Linux half to require: CI's merge group runs the whole

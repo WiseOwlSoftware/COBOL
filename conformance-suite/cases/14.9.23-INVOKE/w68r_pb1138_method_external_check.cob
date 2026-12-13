@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w68r_pb1138_method_external_check
 *> rules: [GR-14.9.23.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

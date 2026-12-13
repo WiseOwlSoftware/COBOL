@@ -639,7 +639,7 @@ public static partial class CobolIntrinsics
         // ⛔ r3's ANTECEDENT IS SYNTACTIC — "When no argument-2 is specified" (§2023:15.96.3 AR3) — and an EMPTY
         // `chars` array IS exactly that syntactic fact, which is why it may be decided here: IntrinsicRenderer's
         // "Trim" arm emits no `chars` at all for the one-argument form, and the table(ALL) lane cannot deliver an
-        // empty list (CobolTable.AllArgs raises EC-ARGUMENT-FUNCTION on an enumeration over no occurrences).
+        // empty list (IntrinsicArguments.AllArgs raises EC-ARGUMENT-FUNCTION on an enumeration over no occurrences).
         // Nothing else reaches this branch. r3 a) and b) are ONE fold because the typed-native model stores a
         // national item as UTF-16 code units, one per national character position, so the national space IS
         // U+0020 and a separate constant would be a second mechanism (AR-15.96.3-3).

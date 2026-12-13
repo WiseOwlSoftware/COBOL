@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb167_sdidi_exponentiation
 *> rules: [GR-8.8.1.5.4-2, GR-8.8.1.5.4-3, RV-15.4.1-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

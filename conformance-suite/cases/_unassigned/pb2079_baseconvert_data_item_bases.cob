@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2079_baseconvert_data_item_bases
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

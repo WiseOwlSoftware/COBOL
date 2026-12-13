@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb574_typedef_dynamic_length_composes
 *> rules: [SR-13.18.63.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2639_binary_minvalue_unsigned_magnitude
 *> rules: [GR-14.9.25.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

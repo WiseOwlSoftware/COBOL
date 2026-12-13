@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb640_call_argument_landing_checked_2023
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

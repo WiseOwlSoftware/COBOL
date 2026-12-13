@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3990_report_source_rounded_edited
       *> rules: [GR-13.18.53.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

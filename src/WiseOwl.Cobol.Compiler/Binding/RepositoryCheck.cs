@@ -60,7 +60,7 @@ internal static class RepositoryCheck
                 if (previous) space.Inputs.RecordRepositoryRead();
                 using var _ = session.Edition.At(session.Sources.NameOf(unit));
                 session.Edition.Warning(DiagnosticCatalog.RepositorySignatureDiffers,
-                    $"the {kind}{(unit.IsPrototype ? " prototype" : "")} {unit.Name} AS \"{unit.ExternalizedName}\" differs from "
+                    $"the {kind}{(unit.IsPrototype ? " prototype" : "")} {unit.WrittenName} AS \"{unit.ExternalizedName}\" differs from "
                     + $"{(record.Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? "the prototype" : "the definition")} "
                     + $"{source} records, first in {difference}: callers compiled against that entry are checked at run time "
                     + "by ISO §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments positionally otherwise; "

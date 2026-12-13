@@ -481,7 +481,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double PresentValue(double discountBase, params ReadOnlySpan<double> amounts)
     {
-        RequireArguments(amounts.Length, "PRESENT-VALUE");
+        IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
         // §2023:15.74.3 AR2 (rate > −1) is the argument-domain screen's (DomainScaled / DomainDecAdmitted):
         // a legal rate just above −1 converts to −1.0, and a test here would raise on it.
         double pv = 0;
@@ -508,7 +508,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(params ReadOnlySpan<double> xs)
     {
-        RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
+        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
         double mean = 0;
         foreach (double x in xs) mean += x;
         mean /= xs.Length;
@@ -534,7 +534,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(params ReadOnlySpan<double> xs)
     {
-        RequireArguments(xs.Length, "STANDARD-DEVIATION");
+        IntrinsicArguments.RequireArguments(xs.Length, "STANDARD-DEVIATION");
         return Sqrt(Variance(xs));
     }
 
@@ -558,7 +558,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
-        RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
+        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
         return NarrowResult(VarianceExact(mode, xs), "VARIANCE");
     }
 
@@ -568,7 +568,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
-        RequireArguments(xs.Length, "STANDARD-DEVIATION");
+        IntrinsicArguments.RequireArguments(xs.Length, "STANDARD-DEVIATION");
         return NarrowResult(StdDevExact(mode, xs), "STANDARD-DEVIATION");
     }
 
@@ -580,7 +580,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double PresentValue(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {
-        RequireArguments(amounts.Length, "PRESENT-VALUE");
+        IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
         return NarrowResult(PresentValueExact(mode, rate, amounts), "PRESENT-VALUE");
     }
 

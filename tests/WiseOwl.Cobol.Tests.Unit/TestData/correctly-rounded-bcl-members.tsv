@@ -136,6 +136,7 @@ System.Span`1::Void .ctor(T[])	a text, span, array, tuple, nullable or exception
 System.Span`1::Void .ctor(Void*, Int32)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.String::Char get_Chars(Int32)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.String::Int32 get_Length()	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
+System.String::System.String Concat(System.String, System.String, System.String, System.String)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.String::System.String Concat(System.String, System.String, System.String)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.String::System.String Concat(System.String, System.String)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.String::System.String Substring(Int32)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none

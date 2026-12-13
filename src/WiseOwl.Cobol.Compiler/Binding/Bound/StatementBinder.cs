@@ -409,7 +409,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             if (sc is null || !scopeToMethod.TryGetValue(sc, out var m)) continue;   // a program-unit handler (no method)
             if (m.Binding!.HandlerCount != 0)
                 throw new InvalidOperationException(
-                    $"Format-3 handler contiguity invariant violated: method '{m.Name}' has a non-contiguous handler run "
+                    $"Format-3 handler contiguity invariant violated: method '{m.DisplayName}' has a non-contiguous handler run "
                     + "(design SSOT §9.10 assumes per-method handler pc-ranges are appended consecutively)");
             m.Binding!.HandlerStartPc = handlerBase + start;
             m.Binding!.HandlerCount = k - start;
@@ -556,8 +556,12 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // is no part of the statement's checked scope. No node when no target is referenced, so a program without one binds as before.
         var bound = EcNames.EcWrap(s, core);
         if (!_inDebuggingSection && Ctx.Table.DebugTargets is { Count: > 0 } debugTargets
-            && DebugTriggerPlanner.Plan(core, debugTargets) is { Count: > 0 } fires)
-            bound = new BoundDebugTriggered(bound, fires, Ctx.SourceLine(s)) { At = core.At };
+            && DebugTriggerPlanner.Plan(core, debugTargets) is { Count: > 0 } planned)
+        {
+            // The references the fires describe are identified once, when the statement begins (§1985:IV.4.3.8): the binder's identification point, ahead of everything the node encloses.
+            var (fires, identify, identifications) = DebugTriggerIdentification.Identify(data, planned);
+            bound = new BoundDebugTriggered(bound, fires, Ctx.SourceLine(s)) { At = core.At, Identify = identify, Identifications = identifications };
+        }
         // DESIGN-listing.md section 6.9: the outermost node is the one the backend meets first, so it carries where the statement is written.
         // A node the verb binder returned from a nested statement keeps that statement's own.
         bound.Span ??= SpanOf(s);

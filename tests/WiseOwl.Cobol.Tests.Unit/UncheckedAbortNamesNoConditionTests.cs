@@ -70,21 +70,21 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
             e => throw e.ArgumentFunctionViolation("empty argument list"));
 
     /// <summary>The three callers of the shared path outside the engine, through the ambient run unit: the reference-modification
-    /// evaluator (<c>CobolString.RefMod</c>), the table(ALL) enumeration (<c>CobolTable.RequireOccurrences</c>) and the variadic
-    /// intrinsic bodies (<c>CobolIntrinsics.RequireArguments</c>). Unchecked, none names a condition; the status stays unset.</summary>
+    /// evaluator (<c>CobolString.RefMod</c>), the table(ALL) enumeration (<c>IntrinsicArguments.RequireOccurrences</c>) and the variadic
+    /// intrinsic bodies (<c>IntrinsicArguments.RequireArguments</c>). Unchecked, none names a condition; the status stays unset.</summary>
     [Fact]
     public void TheCallersOfTheSharedPath_AreUncheckedByDefault_AndSetNothing()
     {
         Assert.Contains(RefMod, Assert.Throws<CobolImplementorFatalException>(() => CobolString.RefMod("AB", 1, 5)).Message);
-        Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => CobolTable.RequireOccurrences(0)).Message);
-        Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => CobolIntrinsics.RequireArguments(0, "SUM")).Message);
+        Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => IntrinsicArguments.RequireOccurrences(0)).Message);
+        Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).Message);
         Assert.Null(ExceptionState.LastName);
 
         ExceptionState.ArgumentFunctionChecking = true;
         try
         {
-            Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => CobolTable.RequireOccurrences(0)).EcName);
-            Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => CobolIntrinsics.RequireArguments(0, "SUM")).EcName);
+            Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireOccurrences(0)).EcName);
+            Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).EcName);
             Assert.Equal(ArgumentFunction, ExceptionState.LastName);
         }
         finally { ExceptionState.ArgumentFunctionChecking = false; }

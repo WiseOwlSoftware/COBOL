@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4297_1985_words_user_defined_from_2002
       *> rules: [SR-8.3.2.1-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

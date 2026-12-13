@@ -141,7 +141,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec SumDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "SUM");
+        IntrinsicArguments.RequireArguments(xs.Length, "SUM");
         CobolDec s = xs[0];
         for (int i = 1; i < xs.Length; i++) s = ar.Add(s, xs[i]);
         return s;
@@ -151,7 +151,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec RangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "RANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
         return ar.Sub(MaxDec(xs), MinDec(xs));
     }
 
@@ -159,7 +159,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec MeanDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "MEAN");
+        IntrinsicArguments.RequireArguments(xs.Length, "MEAN");
         return ar.Div(SumDec(ar, xs), CobolDec.From(xs.Length, 0));
     }
 
@@ -167,7 +167,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec MidrangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "MIDRANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
         return ar.Div(ar.Add(MaxDec(xs), MinDec(xs)), CobolDec.From(2, 0));
     }
 
@@ -175,7 +175,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec MedianDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "MEDIAN");
+        IntrinsicArguments.RequireArguments(xs.Length, "MEDIAN");
         var sorted = xs.ToArray();
         Array.Sort(sorted, CobolDec.Compare);
         int n = sorted.Length;
@@ -191,7 +191,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec VarianceDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
+        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
         CobolDec mean = MeanDec(ar, xs);
         CobolDec acc = CobolDec.From(0, 0);
         foreach (CobolDec x in xs)
@@ -242,7 +242,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec StdDevDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "STANDARD-DEVIATION");
+        IntrinsicArguments.RequireArguments(xs.Length, "STANDARD-DEVIATION");
         return SqrtDec(ar, VarianceDec(ar, xs));
     }   // evaluated in SDIDI form end to end (not through
         // Math.Sqrt in binary64, ~16 digits).
@@ -279,7 +279,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec PresentValueDec(DecArithmetic ar, CobolDec rate, params ReadOnlySpan<CobolDec> amounts)
     {
-        RequireArguments(amounts.Length, "PRESENT-VALUE");
+        IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
         if (CobolDec.Compare(rate, CobolDec.From(-1, 0)) <= 0)
             return CobolDec.From(PresentValueDomain(rate.ToDouble()), 0);
         CobolDec baseFactor = ar.Add(CobolDec.From(1, 0), rate);

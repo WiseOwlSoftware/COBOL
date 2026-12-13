@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb725_push_pop_display
 *> rules: [GR-7.3.12.4-1, GR-7.3.12.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -29,10 +29,13 @@ def case_00_the_candidates_are_the_marked_tests_accepted_at_85(expect):
         "cases/F/b.cob": FIXED_HEAD.format(id="b", accept="[85]") + "body\n",
         "cases/F/c.cob": HEAD.format(id="c", accept="[2002]") + "body\n",
         "cases/F/d.cob": HEAD.format(id="d", accept="[85]").replace("*> portable: unverified\n", "") + "body\n",
+        "cases/F/e.cob": HEAD.format(id="e", accept="{from: 85}") + "body\n",
+        "cases/F/f.cob": HEAD.format(id="f", accept="{from: 2002}") + "body\n",
     })
     got = [p.name for p in T.candidates(root / "cases", ["F"])]
-    expect.equal("a marked test accepted at 85 is a candidate, in either column layout; the other three are not",
-                 got, ["a.cob", "b.cob"])
+    expect.equal("a marked test accepted at 85 is a candidate, in either column layout and either spelling of its editions "
+                 "([85, ...] or {from: 85}, design section 3.5); the others are not",
+                 got, ["a.cob", "b.cob", "e.cob"])
     expect.equal("the mark's removal takes its one line and nothing else",
                  T.strip_mark(HEAD.format(id="a", accept="[85]") + "body\n"),
                  HEAD.format(id="a", accept="[85]").replace("*> portable: unverified\n", "") + "body\n")

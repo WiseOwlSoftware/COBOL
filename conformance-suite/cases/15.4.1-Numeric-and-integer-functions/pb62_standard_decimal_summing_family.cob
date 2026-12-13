@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb62_standard_decimal_summing_family
 *> rules: [RV-15.4.1-L2.1, RV-15.60.4-1, RV-15.88.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

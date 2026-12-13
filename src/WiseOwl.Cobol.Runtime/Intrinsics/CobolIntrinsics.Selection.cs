@@ -32,10 +32,10 @@ public static partial class CobolIntrinsics
 
     /// <summary>The 0-based position of the greatest (<paramref name="max"/>) or least argument under
     /// <paramref name="order"/>, the LEFTMOST on a tie (a later argument replaces the selection only when it is strictly
-    /// greater, or strictly less). An empty list is the §2023:15.3 assertion <see cref="RequireArguments"/> raises.</summary>
+    /// greater, or strictly less). An empty list is the §2023:15.3 assertion <see cref="IntrinsicArguments.RequireArguments"/> raises.</summary>
     internal static int ExtremeIndex<TOrder>(in TOrder order, bool max, string function) where TOrder : struct, ISelectionOrder, allows ref struct
     {
-        RequireArguments(order.Count, function);
+        IntrinsicArguments.RequireArguments(order.Count, function);
         int best = 0;
         for (int i = 1; i < order.Count; i++)
         {

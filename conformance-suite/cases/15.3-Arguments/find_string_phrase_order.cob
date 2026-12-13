@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: find_string_phrase_order
 *> rules: [AR-15.3-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

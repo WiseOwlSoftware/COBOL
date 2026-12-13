@@ -845,7 +845,7 @@ public sealed record OdoGroupPlace(
 /// ordinal, outermost first) and every fixed subscript its own typed position; <see cref="Counts"/> gives each ALL level's RANGE, outermost first — a fixed OCCURS count, an OCCURS
 /// DEPENDING table's data-name-1 value ("the range of values is determined by the object of the OCCURS DEPENDING ON
 /// clause") or a dynamic-capacity table's current capacity ("from 1 to the current capacity of the table"). The two
-/// runtime ranges are why this is a PLACE the backend ENUMERATES (<c>CobolTable.AllArgs</c>) rather than a
+/// runtime ranges are why this is a PLACE the backend ENUMERATES (<c>IntrinsicArguments.AllArgs</c>) rather than a
 /// bind-time expansion into N operands: the count is a runtime value, and a nested dynamic table's capacity even
 /// depends on the outer index (its <see cref="AllCount.Capacity"/> place carries the outer index variable).</para>
 /// <para>A decorator over the element so every STATIC classifier (class, category, usage, width, the §2023:15.3 argument

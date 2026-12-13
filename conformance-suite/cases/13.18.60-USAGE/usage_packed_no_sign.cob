@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: usage_packed_no_sign
 *> rules: [GR-13.18.60.4-11]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

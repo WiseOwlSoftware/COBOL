@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1004_gr14_implicit_push_pop_all
 *> rules: [GR-7.3.23.3-1, GR-14.9.28.4-14]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

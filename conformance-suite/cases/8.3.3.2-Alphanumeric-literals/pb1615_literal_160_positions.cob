@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1615_literal_160_positions
       *> rules: [SR-8.3.3.2.3-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB1615 - the alphanumeric literal LENGTH bound is

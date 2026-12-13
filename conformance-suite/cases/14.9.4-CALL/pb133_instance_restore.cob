@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb133_instance_restore
 *> rules: [GR-14.9.4.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

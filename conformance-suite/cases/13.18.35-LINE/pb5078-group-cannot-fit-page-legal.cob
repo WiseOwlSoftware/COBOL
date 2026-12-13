@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5078-group-cannot-fit-page-legal
       *> rules: [GR-13.18.35.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

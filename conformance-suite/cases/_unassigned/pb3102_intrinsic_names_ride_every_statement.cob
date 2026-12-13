@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3102_intrinsic_names_ride_every_statement
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

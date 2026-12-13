@@ -2,85 +2,89 @@
  "rule-id": "1989-RV-A.2.25.4-2",
  "rule-digest": "b3613e529c35",
  "read": {
-  "pin": "d77571151bfc10ec6bd98abded49dce0af3aa121",
-  "slice": "1985-249",
+  "pin": "5a392cab7de6b0d507ce886330f53a8e2e8f2160",
+  "slice": "1985-reread-d",
   "sources": {
-   "reader": "6eb66f9f889d7242ea39e5090dbda99f0fbadef0b7b44878fe149e24de12ea90",
-   "refuter": "187bb748f0c1836ccbc0e25a60ceeb0e5bf8d80c8a5dc9184eb54aa82f0dcc43"
+   "reader": "10c4479640da056f9905ce9301e61f47094f0a2e7dc4784f8e2616bee55ce06a",
+   "refuter": "dd9a54646492f103fcf86e1d0fb375f656d4b0818bcbe338d61d7cf1eee630f1"
   },
   "imported": {
-   "reader": "451bf155259cc2aec1c637f0159cf3dd8b4c70177caf86bb361086820e590950",
-   "refuter": "64f18f5483f2bea84c7b1e3fabcb61c5650b77decc093fc26309e49b7f7ff58a"
+   "reader": "a3fc3e997f0187212e5703dcf58991aa48bdcb43e0b81e11dd02a6c1ec4d7c92",
+   "refuter": "978742dd733f289f65115e6f42386e769e40de5f7e386aa096e982db73922fc8"
   }
  },
  "reader": {
   "rule-id": "1989-RV-A.2.25.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 an odd count of argument-1 occurrences returns a value with at least half the occurrences >= and at least half <= it, and an even count returns the arithmetic mean of the two middle occurrences, for every count an argument list or an ALL/ODO expansion yields.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#Median; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#MedianScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Wide.cs#MedianWide; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#MedianDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#MedianReal; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#AllArgs",
+  "requirement": "At 1985 FUNCTION MEDIAN over an odd number of argument-1 occurrences must return a value with at least half the occurrences >= and at least half <= it (the middle one), and over an even number must return the arithmetic mean of the two middle occurrences, the count including every occurrence an ALL subscript (fixed or OCCURS DEPENDING ON) stands for.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#MedianScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#Median; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#MedianReal; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#ArgConcat; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#RequireOccurrences; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#RequireArguments",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
-    "switches": "the catalog window IntroducedIn 85 against ctx.Edition.DialectLevel (not-yet-introduced refusal); MEDIAN passes at 85",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt",
+    "switches": "the function's edition window (row introduced at 85, the X3.23a-1989 amendment applied in place); in force at --std 85",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ScreenIdentifierPlacement",
-    "switches": "construct numeric-function-identifier-operand-2002: at 85 a numeric function written as an identifier operand (DISPLAY/MOVE) is refused per 1985 IV.4.3.8.3.3 SR4; not consulted inside an arithmetic expression",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+    "switches": "only the citation text of the COBOL1504 arity refusal (EditionInfo.CiteRule: §1985:IV.4.3.8.3.3 SR1 at 85); the arity check itself is edition-free",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StandardArgument",
+    "switches": "IntrinsicCarrierRules.RoundsStandardArgument by DialectLevel, reached only under STANDARD arithmetic (StandardIntermediate), which 1985 has not; 1985 takes the native lane, the same lane --std 2023 takes without an ARITHMETIC clause",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#EditionRule",
+    "switches": "the cited rule in a run-time message (§1989:A.2.2 p5 at a COBOL-85 activation) read by IntrinsicArguments.EmptyArgumentList; and IsCobol85 makes ArgumentError terminate at once (undefined result, §1989:A.2.2 p3) on the empty-ALL path; the non-empty value path consults no edition",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of Edition|DialectLevel|CobolVersion|ConstructRegistry|DialectBehavior over FunctionValueLane.cs, IntrinsicCarrierRules.cs, IntrinsicRenderer.cs, NumericRenderer.cs, FunctionDeviceText.cs, CobolTable.cs and the runtime Median bodies: the only hit (IntrinsicCarrierRules.RoundsStandardArgument, DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic) concerns integer arguments under STANDARD arithmetic, absent at 85; lane choice and the Median bodies are edition-free",
-  "behaviour-differs-by-edition": "no: the value MEDIAN returns comes from the same lane and runtime body at 85 and 2023 (med1.cob prints identical lines at both); only the placement of a numeric function as an identifier operand differs (refused at 85 per SR4), which is another rule",
-  "witnesses-cover": "part: g85_bf05_06 covers odd and even literal lists, duplicates and a fixed-table ALL with and without a trailing literal; not exercised there: ODO-varied parity of one table, negatives, mixed usages and scales in the even mean, the 18-digit even mean",
+  "edition-search": "grep for EditionContext/EditionInfo/DialectLevel/CobolVersion/IsCobol85/DialectBehavior in IntrinsicArguments.cs, CobolIntrinsics.{Exact,ExactValue,Float,Dec,Wide,RealArgs}.cs, IntrinsicRenderer.cs, IntrinsicCarrierBodies.cs and IntrinsicBinder.TryBindAllArgument: the value bodies (MedianScaled/MedianExact/Variance/VarianceExact/TryVariance) and AllArgs/ArgConcat consult no edition; generated code at --std 85 and --std 2023 calls the same bodies (MedianScaled + AllArgs + ArgConcat; Variance(CobolRounding, CobolExact[]) + AllArgs + ArgConcat) and printed identical output",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf05_06 covers the written-literal forms; even counts over ODO and multi-dimensional ALL tables, mixed scales and extreme values are not exercised",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med1.cob",
-    "printed": "ODO4 00004.500000; ODO5 00007.000000; ODO1 00010.000000; ODO6 00004.500000; ODOS 5 (CNT=3 as both ODO object and argument, then receiving)",
-    "expected": "TE(ALL) over the ODO count: (2+7)/2=4.5; 7; 10; (2+7)/2=4.5; median(10 -3.5 7 3)=(3+7)/2=5"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/op1985/d/probes/src/med1.cob",
+    "printed": "EVEN4 00002.5000; EVEN2 00001.5000; MIXSC 00000.3750; ODO4 00005.6250; 2D 00003.0000; COL3 -00000.5000; BIGPAIR 00000.0000; BIGBIG 00999.9999",
+    "expected": "(2+3)/2; (1+2)/2; (0+.75)/2; (3.25+8)/2; (2+4)/2; (-3+2)/2; 0; 999999999999999999/10^15"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med2.cob",
-    "printed": "2ALL 00003.500000; 1ALL 00005.000000; COLA 00002.500000",
-    "expected": "CEL(ALL ALL)=1..6 -> 3.5; CEL(2 ALL)=4 5 6 -> 5; CEL(ALL 1)=1 4 -> 2.5 (A.2.2 row-major ALL expansion)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med5.cob",
-    "printed": "abnormal run-unit termination: EC-ARGUMENT-FUNCTION (fatal): a table(ALL) intrinsic argument ranged over no occurrences",
-    "expected": "ODO count 0: A.2.2 the result of the reference to the function-identifier is undefined; a fatal stop is within undefined"
+    "file": "E:/COBOL-coord/scratch/op1985/d/probes/src/med1.cob",
+    "printed": "ODO5 00003.2500; ODO4 00005.6250; ODO1 00010.0000; ODO6+1 00008.0000 (run E:/COBOL-coord/scratch/op1985/d/probes/runs/med1-002)",
+    "expected": "middle of the current ODO occurrences: 3.25; (3.25+8)/2=5.625; 10; 8"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med4.cob",
-    "printed": "COBOL1627 for PIC X item, numeric-edited item and nonnumeric literal arguments; COBOL1504 + COBOL0900 for the empty list ()",
-    "expected": "A.2.25.3 AR1 argument-1 class numeric; the general format requires at least one argument"
+    "file": "E:/COBOL-coord/scratch/op1985/d/probes/src/medref.cob",
+    "printed": "COBOL1504 MEDIAN () at least 1 argument (§1985:IV.4.3.8.3.3 SR1); COBOL1627 alphanumeric / numeric-edited / nonnumeric literal argument (§1989:A.2.25.3)",
+    "expected": "argument-1 class numeric, at least one argument"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/op1985/d/probes/src/medodo0.cob",
+    "printed": "BEFORE then abnormal run-unit termination: a table(ALL) intrinsic argument ranged over no occurrences (§1989:A.2.2 p5) ... undefined (§1989:A.2.2 p3)",
+    "expected": "an ALL subscript over zero occurrences: result undefined (§1989:A.2.2 p5); terminating is within latitude"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med3.cob",
-    "printed": "--std 85: COBOL0900 for DISPLAY FUNCTION MEDIAN and MOVE FUNCTION MEDIAN (SR4); --std 2023: runs, prints 00000002.5",
-    "expected": "1985 IV.4.3.8.3.3 SR4: numeric function only in an arithmetic expression; 2002 and later admit it"
+    "file": "E:/COBOL-coord/scratch/op1985/d/probes/src/med1.cob",
+    "printed": "--std 2023 run prints the same 20 lines as --std 85; generated code at 85 calls MedianScaled, AllArgs, ArgConcat",
+    "expected": "no edition arm for the value"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med1.cob",
-    "printed": "MIX3 00000.000300; MIX2 -00006.124850; EXPR -00000.999700; TINY 00000.000001; INAE 00005.500000",
-    "expected": "COMP-3 -12.25, COMP 7, PPP-scaled .0003 -> middle .0003; even mean (-12.25+.0003)/2=-6.12485; arithmetic-expression arguments 8,-24.5,-.9997 -> -.9997; 1.5E-6 truncated to 6 places; MEDIAN inside an expression 1.5*3+1=5.5"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med2.cob",
-    "printed": "FIGZ 00000.000000; COND OK",
-    "expected": "ZERO 4 ZEROS (figurative ZERO is an arithmetic expression, 1985 VI.6.2.1) -> 0; MEDIAN(1 2 3 4)=2.5 in a relation condition"
+    "file": "E:/COBOL-coord/scratch/op1985/d/probes/src/med1.cob",
+    "printed": "USAGES 00000.0000 (SV9(5) .00001, COMP-3 -12.5, COMP 7); MIXSC 00000.3750; 2D 00003.0000; ROW2 00004.0000; COL3 -00000.5000",
+    "expected": "median .00001 (truncated into -9(5).9(4)); .375; (2+4)/2=3; 4; (-3+2)/2=-0.5"
    },
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-249/med1.cob",
-    "printed": "BIGE 99999999999999998.5; BIGO 99999999999999999.0; BIGZ 00000000000000000.0; ZERO 00000.000000; NEG4 -00002.500000; SELF 5; DUP4 00003.000000",
-    "expected": "18-digit even mean 999999999999999998.5 (no overflow; the high digit is truncated by the 17-integer-digit receiver); odd max; mean of -max and +max is 0; all zero; negatives -2.5; COMPUTE I = MEDIAN(I 5 9) with I=1 -> 5; duplicates 1 3 3 3 -> 3"
+    "file": "E:/COBOL-coord/scratch/op1985/d/probes/src/med1.cob",
+    "printed": "ZEROS 00000.0000; BIGPAIR 00000.0000; BIGBIG 00999.9999 (S9(18) max twice /10^15); TIE -00003.0000; SELFN 03 (COMPUTE N = MEDIAN(DV(ALL)) with N the ODO object)",
+    "expected": "0; mean of +-999999999999999999 = 0; 999.999999999999999; -3; 3.25 truncated to 03"
    }
   ],
   "citations": [
@@ -97,19 +101,11 @@
     "check": "OK  §1989:A.2.25.4 RV3  (2.25.4 Returned Values)  the text is in RV3"
    },
    {
-    "cite": "§1989:A.2.2",
-    "check": "OK  §1989:A.2.2  (2.2 ARGUMENTS**)  the text is in the clause; it lies in AR4"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.3.3 SR4",
-    "check": "OK  §1985:IV.4.3.8.3.3 SR4  (4.3.8.3.3 Syntax Rules)  the text is in SR4"
-   },
-   {
-    "cite": "§1985:VI.6.2.1",
-    "check": "OK  §1985:VI.6.2.1  (6.2.1 Definition of an Arithmetic Expression)  the text is in the clause"
+    "cite": "§1989:A.2.2 p5",
+    "check": "OK  §1989:A.2.2 p5  (2.2 ARGUMENTS**)  the text is in p5"
    }
   ],
-  "notes": "Witness g85_bf05_06 matches its golden at --std 85. The even branch forms (b+c)/2 exactly ((b+c)x5 at scale+1 in MedianScaled and MedianWide; HalfSum in ExactValue Median), so 999999999999999999 and 999999999999999998 average to ...998.5 with no overflow; parity is decided at run time, so one ALL reference over an ODO table gives the mean at counts 4 and 6 and the middle at 1 and 5.",
+  "notes": "MedianScaled returns sorted[mid]*10 for an odd count and (sorted[mid-1]+sorted[mid])*5 for an even count at scale common+1, so the mean of the two middles is exact with no rounding; the count is the AllArgs/ArgConcat list length, so an ODO table contributes its current occurrences (ODO4 vs ODO5 probe). Overflow of the scale bump goes to SizeEscape (not reached by an S9(18) pair, which printed correctly).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -122,21 +118,11 @@
  "refuter": {
   "rule-id": "1989-RV-A.2.25.4-2",
   "refutation": "UPHELD",
-  "classes": "a,c,d,f",
-  "evidence": "Even branch of CobolIntrinsics.ExactValue.cs#Median: exact HalfSum of two fixed-point middles; binary64 mean only when a MIDDLE is binary64. Probes r1-002 at --std 85: EVFX MEDIAN(.1 .5 SQRT(100) 0)=.300000 (binary64 outside the middle pair does not taint the exact mean), EVMX MEDIAN(.1 SQRT(.25) 0 10)=.300000, EVRR MEDIAN(SQRT(.01) SQRT(.25))=.300000, T18E MEDIAN(SV9(18) 1e-18, 2e-18)=.000000000000000001 (1.5e-18 truncated by receiver), BGTE MEDIAN(999999999999999999 1e-18) integer part 499999999999999999 and BGTF the same minus 499999999999999999 = .500000000000000000 (37-digit exact mean, no overflow), BGT4 4 args across +-max and 1e-18/2e-18 -> mean of the 2 tiny middles, PSCE MEDIAN(SPPP9 .0001, S9P(3) 5000)=2500.000050, MZER (-0 0 1 -1) -> 0, ROUN COMPUTE ROUNDED PIC 9 = MEDIAN(1 2) -> 2 and TRUN -> 1 (the 1.5 is carried, not cut), c4 TE(ALL) TE(ALL) 10 occurrences -> 4. DIV MEDIAN(1/3 2/3)=.499999 matches plain COMPUTE (1/3+2/3)/2 = .499999 (d1-001): arithmetic-expression arguments' intermediate precision is implementor latitude per A.2.3 GR2, not a MEDIAN defect. Run-time parity over ODO was covered by the reader (ODO4/5/1/6) and the reader's med5 count-0 fatal is within A.2.2 'the result of the reference to the function-identifier is undefined'. cite.py: OK §1989:A.2.25.4 RV2 'the arithmetic mean of the values referenced by the two middle occurrences'; OK §1989:A.2.3 (GR2); OK §1989:A.2.2 (AR1).",
-  "edition-sites-missed": [],
+  "classes": "a,b,c,d,f",
+  "evidence": "All 20 code-location and edition-consulted path#Member sites resolve in the tree (a declaration or call of the member found in each named file: IntrinsicArguments.cs AllArgs, ArgConcat, RequireOccurrences, RequireArguments; CobolIntrinsics.Exact.cs MedianScaled; ExactValue.cs Median, VarianceExact, TryVariance, VarianceBig; RealArgs.cs MedianReal; Float.cs Variance, NarrowResult; IntrinsicRenderer.cs RenderNum, RenderFloat, StandardArgument; IntrinsicBinder.cs BindFunctionResult, TryBindAllArgument; IntrinsicCatalog.cs IsDefinedAt, Build; ExceptionState.cs EditionRule). Read IntrinsicArguments.cs: AllArgs calls RequireOccurrences; RequireOccurrences and RequireArguments both throw the one private EmptyArgumentList, which calls ExceptionState.ArgumentFunctionViolation. Odd and even counts over the enumerated list: rmed1.cob at --std 85 (runs/rmed1-001, exit 0), forms the reader did not try: 3-D table with mixed ALL and literal subscripts L3(ALL 2 ALL) = 28.5 (even count, mean of -4 and 61), L3(2 ALL 1) = 29, L3(ALL ALL ALL) plus written 1000 (13 values) = 16; qualified Q OF G1(ALL) = 1.5; expression arguments MEDIAN(1/3 2/3 1/7) = .333333333 and MEDIAN(1/3 2/3) = .499999999 (the expressions' implementor-defined intermediate precision, not the median rule); wide scale MEDIAN(.000000001 99999999) = 49999999.500000000; nested MEDIAN(MEDIAN(1 2) 7 -1) = 1.5; 2-D ODO OC(ALL ALL) at N=3 = 3.5 and column OC(ALL 2) at N=2 = 3; every value equals the hand computation (S99 truncation of 101 and 124 accounted for). Empty-ALL raise path: rmed0.cob MEDIAN(5 A(ALL) 3) with ODO count 0 at --std 85 printed BEFORE then 'abnormal run-unit termination: a table(ALL) intrinsic argument ranged over no occurrences ... (§1989:A.2.2 p5); at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated' (runs/rmed0-001, exit 1; no exception condition is named at 85, which has none); the same program with >>TURN EC-ARGUMENT-FUNCTION CHECKING ON at --std 2023 printed 'EC-ARGUMENT-FUNCTION (fatal): a table(ALL) intrinsic argument ranged over no occurrences ... (ISO §2023:15.3)' (runs/rmed0t-003). class c at --std 85 (compile-only): MEDIAN(1.5E2 3) COBOL0900 floating literal requires COBOL-2002; VARIANCE(FL) with USAGE FLOAT-LONG COBOL0900; MEDIAN(N\"12\" 3) COBOL0900 and COBOL1627; MEDIAN(BL) with BINARY-LONG COBOL0900; >>TURN EC-ARGUMENT-FUNCTION COBOL0900 at 85. class b: MOVE T(ALL) TO X COBOL2363 (§1985:IV.4.3.8.2.3 SR7); MOD(T(ALL) 3) and INTEGER(T(ALL)) COBOL1645; MEDIAN(X(ALL)) on a non-table COBOL1543; VARIANCE(TA(ALL)) over an alphanumeric table COBOL1627. cite.py: OK §1989:A.2.2 p5 'The evaluation of an ALL subscript must result in at least one argument'; OK §1989:A.2.2 p5 'the effect is as if each table element associated with that subscript position were specified'; OK §1989:A.2.2 p3 'then the result of such a reference is undefined'; OK §1989:A.2.25.4 RV2. MedianScaled returns sorted[mid]*10 for an odd count and (sorted[mid-1]+sorted[mid])*5 for an even count at scale+1, with RequireArguments at entry.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError: the IsCobol85 switch that terminates (CobolImplementorFatalException, no condition) at 85 against FatalIfEnabled EC-ARGUMENT-FUNCTION later; the reader describes this behaviour but files it under #EditionRule, which switches only the cited text; no verdict change"
+  ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
-   "digest": "28ddff6258ebb1a845614212ab3d6c02d0ad8fd1332762a835016fe95df812b6"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
-   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
-  }
- ]
+ }
 }

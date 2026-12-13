@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: select_when_record_name_write_by_edition
 *> rules: [GR-13.18.51.4-2, GR-13.18.51.4-4, GR-9.1.13.7-5]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

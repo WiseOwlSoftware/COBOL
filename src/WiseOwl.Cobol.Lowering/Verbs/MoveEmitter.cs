@@ -100,7 +100,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         }
         // The elementary alphanumeric to alphanumeric store (kb/Work PB6871), the fixed-point numeric store into a native carrier (kb/Work PB6872, which states why
         // each other numeric shape keeps its text) and the group move (kb/Work PB6873) are emit-tree nodes, and so is a receiver identified again at its store into the
-        // locals a debugging section reads (their declarations are PlaceTree's where they built, PlaceIdentification.FreezeIntoLocals). An overlap prefill is a node before
+        // locals a debugging section reads (their declarations are PlaceTree's where they built, PlaceIdentification.Declare). An overlap prefill is a node before
         // the store it prepares (TryOverlapPrefill), and an in-place kind is the whole store's node (TryInPlaceStore); every other store keeps the text.
         if (m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None } && TryNode(identified, source, kind, senderFirst) is { } node)
             ctx.Writer.Node(node);

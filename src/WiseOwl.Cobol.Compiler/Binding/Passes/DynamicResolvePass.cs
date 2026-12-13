@@ -144,6 +144,7 @@ internal sealed class DynamicResolvePass : IBindPass
                 Level = 49,
                 ClrName = NamingConvention.CapacityRegisterName(item.ClrName),
                 CobolName = spec.CapacityName,
+                WrittenName = spec.CapacityNameWritten,
                 Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
                 Parent = item.Parent,
                 Uid = binder.TakeUid(),
@@ -174,7 +175,7 @@ internal sealed class DynamicResolvePass : IBindPass
             var methodScope = method?.DataScope;
             if (binder.Symbols.DuplicatesCapacityRegister(methodScope, capName, item))
             {
-                binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{capName}' on '{subject}': data-name-3 is implicitly "
+                binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{reg.DisplayName}' on '{subject}': data-name-3 is implicitly "
                     + "defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name or "
                     + "CAPACITY register (ISO §2023:13.18.38.3 SR30)");
                 continue;
