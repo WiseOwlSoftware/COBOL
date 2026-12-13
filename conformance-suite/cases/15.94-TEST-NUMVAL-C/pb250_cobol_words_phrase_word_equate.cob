@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb250_cobol_words_phrase_word_equate
 *> rules: [FMT-15.94.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

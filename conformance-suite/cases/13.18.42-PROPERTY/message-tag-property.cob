@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: message-tag-property
 *> rules: [GR-13.18.42.4-1, GR-13.18.42.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

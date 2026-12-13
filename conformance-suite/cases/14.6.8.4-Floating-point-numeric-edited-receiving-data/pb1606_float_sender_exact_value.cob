@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1606_float_sender_exact_value
 *> rules: [GR-14.6.8.4-1, GR-14.7.4.3-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

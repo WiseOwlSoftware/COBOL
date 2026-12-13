@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1629_type_table_at_seven_subscripts_is_legal
 *> rules: [SR-13.18.38.3-10]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

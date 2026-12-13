@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4113_value_comp5_container_range
 *> rules: [SR-13.18.63.3-2, DOC-A.1-208]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

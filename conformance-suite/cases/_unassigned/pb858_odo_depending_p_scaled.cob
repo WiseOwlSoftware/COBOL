@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb858_odo_depending_p_scaled
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

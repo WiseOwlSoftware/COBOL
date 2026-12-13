@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb69_native_power_past_the_carrier
 *> rules: [DOC-A.1-179]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

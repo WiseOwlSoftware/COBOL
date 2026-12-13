@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w70c_pb1268_dynamic_table_bound_subscript
 *> rules: [GR-13.18.38.4-14]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

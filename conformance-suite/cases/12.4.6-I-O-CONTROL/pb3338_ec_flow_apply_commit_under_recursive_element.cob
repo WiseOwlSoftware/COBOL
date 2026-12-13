@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3338_ec_flow_apply_commit_under_recursive_element
 *> rules: [GR-12.4.6.3.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

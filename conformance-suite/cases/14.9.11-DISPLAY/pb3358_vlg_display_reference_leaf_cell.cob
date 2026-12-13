@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3358_vlg_display_reference_leaf_cell
 *> rules: [GR-14.9.11.4-7, DOC-A.1-57, DOC-A.1-214]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

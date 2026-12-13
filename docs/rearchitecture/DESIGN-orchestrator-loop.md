@@ -1453,8 +1453,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   `conformance-suite`, whose only code is its harness. A
   group's declared set, the one the partition checks, is its notes' declared sets (files and members) plus its
   primary file, which adds the file and never a member
-  (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. The clusters holding one dependent's blockers MERGE when they share a depth and fit the cap, so the dependent
-  can follow one chain. Ranking puts the tier first
+  (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. Clusters never merge for a dependent: blockers that share no member stay their own groups, and a dependent whose
+  blockers sit in different groups waits, with its reason, for a later wave (a shared file decides nothing; only a shared member is one change). Ranking puts the tier first
   (a cluster's is its lowest note's, and `clusters.lift_tiers` lowers a blocker's cluster to the tier of every cluster
   that waits on it, so a dependent is never lettered before its blockers' groups), then depth, then rows and harm; a
   fix-lane cluster carries no tier and depth 0, so its rank is unchanged. Everything else is the fix lane's mechanism: awaiting landing, finishers, model

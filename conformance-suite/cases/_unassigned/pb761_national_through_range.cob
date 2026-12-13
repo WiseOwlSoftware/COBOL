@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb761_national_through_range
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5069_external_entries_agree
       *> rules: [GR-12.4.5.3-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5069 - every edition requires the file control entries of the run unit that describe one external

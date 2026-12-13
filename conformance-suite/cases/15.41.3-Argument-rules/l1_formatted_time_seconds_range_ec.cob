@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_formatted_time_seconds_range_ec
       *> rules: [AR-15.41.3-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

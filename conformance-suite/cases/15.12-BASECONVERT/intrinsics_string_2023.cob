@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: intrinsics_string_2023
 *> rules: [FMT-15.12.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

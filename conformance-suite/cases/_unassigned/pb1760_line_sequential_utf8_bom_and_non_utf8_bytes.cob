@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1760_line_sequential_utf8_bom_and_non_utf8_bytes
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

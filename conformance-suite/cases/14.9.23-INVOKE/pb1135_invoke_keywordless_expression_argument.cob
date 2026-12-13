@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1135_invoke_keywordless_expression_argument
 *> rules: [GR-14.9.23.4-6, FMT-14.9.23.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

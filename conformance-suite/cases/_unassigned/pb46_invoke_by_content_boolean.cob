@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb46_invoke_by_content_boolean
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

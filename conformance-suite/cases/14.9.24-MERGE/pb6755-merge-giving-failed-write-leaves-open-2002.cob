@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6755-merge-giving-failed-write-leaves-open-2002
       *> rules: [GR-14.9.24.4-12]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

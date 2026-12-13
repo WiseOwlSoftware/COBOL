@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: turn-location-unspecified
       *> rules: [GR-7.3.25.4-7, RV-15.30.3-1, DOC-A.1-204]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> implementor-defined: [204]
       *> constructs: [turn-directive-2002]
       *> source-format: fixed

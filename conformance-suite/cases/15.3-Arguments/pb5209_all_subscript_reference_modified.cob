@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5209_all_subscript_reference_modified
       *> rules: [AR-15.3-14, SR-8.4.2.3.3-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

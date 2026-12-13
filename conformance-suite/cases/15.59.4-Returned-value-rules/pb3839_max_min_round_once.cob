@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3839_max_min_round_once
 *> rules: [RV-15.59.4-1, RV-15.63.4-1, GR-14.7.4.3-3, GR-14.7.4.3-5, GR-14.7.4.3-8, GR-14.7.4.3-9, GR-14.7.4.3-10]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

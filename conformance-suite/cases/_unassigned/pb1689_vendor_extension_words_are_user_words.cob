@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1689_vendor_extension_words_are_user_words
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c33_terminate_single_in_exc_perform
       *> rules: [SR-14.9.46.3-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

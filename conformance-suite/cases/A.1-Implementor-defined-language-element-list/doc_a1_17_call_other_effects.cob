@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: doc_a1_17_call_other_effects
 *> rules: [DOC-A.1-17]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

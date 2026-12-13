@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5733_external_alternate_keys_agree
       *> rules: [GR-12.4.5.3-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5733 - 2023:12.4.5.3 GR1: "all file control entries in the run unit that reference this file

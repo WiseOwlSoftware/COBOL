@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1663_inspect_hexadecimal_alphanumeric_literal
 *> rules: [GR-8.3.3.2.4-2, SR-14.9.22.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

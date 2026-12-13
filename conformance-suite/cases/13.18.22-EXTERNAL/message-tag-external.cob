@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: message-tag-external
 *> rules: [SR-13.18.22.3-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

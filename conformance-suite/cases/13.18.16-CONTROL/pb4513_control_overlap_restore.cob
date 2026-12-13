@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4513_control_overlap_restore
       *> rules: [SR-13.18.16.3-6, GR-13.18.16.4-4, GR-14.9.46.4-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5786_own_data_item_beside_container_global_file_record
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5786 review R1-1, the legal reverse side of pb5786_own_data_item_hides_container_global_file_name - ISO

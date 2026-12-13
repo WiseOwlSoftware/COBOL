@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4743-receive-syntax-rules-accepted
       *> rules: [FMT-14.9.31.2, SR-14.9.31.3-1, SR-14.9.31.3-2, SR-14.9.31.3-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

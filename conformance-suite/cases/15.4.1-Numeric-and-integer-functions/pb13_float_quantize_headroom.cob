@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb13_float_quantize_headroom
 *> rules: [RV-15.4.1-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

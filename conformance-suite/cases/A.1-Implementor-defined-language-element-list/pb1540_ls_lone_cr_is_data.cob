@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1540_ls_lone_cr_is_data
       *> rules: [DOC-A.1-114, DOC-A.1-146]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

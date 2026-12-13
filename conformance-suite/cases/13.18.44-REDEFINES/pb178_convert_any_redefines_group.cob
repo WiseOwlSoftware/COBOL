@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb178_convert_any_redefines_group
 *> rules: [GR-13.18.44.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

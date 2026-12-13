@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3018_native_dec_lane_wide_binary_operand_signed_and_unsigned_agree
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

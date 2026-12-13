@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5811_read_odo_past_maximum_by_edition
       *> rules: [GR-9.1.13.6-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

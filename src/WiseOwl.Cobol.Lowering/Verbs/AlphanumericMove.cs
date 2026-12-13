@@ -15,10 +15,10 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// (§2023:14.9.25.4 GR6: "When an alphanumeric, alphanumeric-edited, national, or national-edited data item is a receiving operand, alignment and any necessary space
 /// filling shall take place as defined in 14.6.8", right-justified for a JUSTIFIED receiver, §2023:13.18.32.4 GR2), built from
 /// <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for the runtime call, with no hole and no text of its own.
-/// <para><b>What it converts.</b> An elementary receiver of category alphanumeric or national that is not edited, not DYNAMIC LENGTH and not ANY LENGTH (those take
-/// <see cref="ReceivingStore.Characters"/>'s other arms), a national group receiving as its as-if elementary item (§2023:13.18.29.4 GR2b), and a sender that is an elementary
-/// alphanumeric or national data item, a literal, an <c>ALL literal</c> or a figurative constant, each with the character image <see cref="OperandText.AsString"/> gives it.
-/// A reference-modified receiver takes the slice's own store (<see cref="TryBuildSlice"/>). Every other MOVE (an ordinary group, a numeric or edited or boolean receiver, a decorated place, an overlapping store, a frozen identification, a place <see cref="PlaceTree"/> has no tree for) is refused here and keeps
+/// <para><b>What it converts.</b> An elementary receiver of category alphanumeric or national that is not edited, a national group receiving as its as-if elementary item
+/// (§2023:13.18.29.4 GR2b), and a sender that is an elementary alphanumeric or national data item, a literal, an <c>ALL literal</c> or a figurative constant, each with the
+/// character image <see cref="OperandText.AsString"/> gives it. A reference-modified receiver takes the slice's own store (<see cref="TryBuildSlice"/>), and a DYNAMIC LENGTH
+/// or ANY LENGTH receiver its run-time width's (<see cref="TryBuildRunTimeWidth"/>). Every other MOVE (an ordinary group, a numeric or edited or boolean receiver, a decorated place, an overlapping store, a frozen identification, a place <see cref="PlaceTree"/> has no tree for) is refused here and keeps
 /// <see cref="MoveEmitter"/>'s text, so a refusal is the unconverted path and never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the sending value is evaluated
 /// into a local first (<see cref="PlaceIdentification.SenderFirst"/>'s rule, stated here as a block of a local and a store), and otherwise the order is unobservable.</para>
@@ -39,6 +39,7 @@ internal static class AlphanumericMove
         statement = null;
         if (ctx.Tree is not { } tree || !IsSender(sender)) return false;
         if (target is RefModPlace slice) return TryBuildSlice(tree, slice, sender, senderFirst, out statement);
+        if (IsRunTimeWidthReceiver(target)) return TryBuildRunTimeWidth(tree, target, sender, senderFirst, out statement);
         if (!IsReceiver(target)) return false;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
@@ -75,6 +76,48 @@ internal static class AlphanumericMove
                 return false;
         }
     }
+
+    /// <summary>The store of <paramref name="sender"/> into a dynamic-length or ANY LENGTH receiver (<c>ElementaryMoveConverter.ConvertSource</c>'s two arms of a run-time width):
+    /// a dynamic-length receiver takes the sending characters whole as its new content (§2023:14.9.25.4 GR8; §2023:8.5.1.10.4: "the new value becomes the content of the
+    /// item"), <see cref="ReceivingStore.DynamicCharacters"/>; an ANY LENGTH receiver is n repetitions of its picture symbol, n its carrier's current length
+    /// (§2023:13.18.2.4 GR1b), so the characters are fitted to that length (§2023:14.9.25.4 GR6) and a figurative constant fills it (§2023:8.3.3.6.4 GR2). The stored value,
+    /// width read included, is the sending value GR1 evaluates first, as the text's is. An <c>ALL literal</c>, and a figurative constant into a dynamic-length item, keep
+    /// the text. False when a place has no tree.</summary>
+    private static bool TryBuildRunTimeWidth(TreeEmission tree, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        var b = tree.Builder;
+        var places = tree.Places;
+        using var family = b.Family(EmitFamily.Move);
+        var item = target.Item;
+        EmitExpr? characters = sender switch
+        {
+            BoundStringLiteral s => b.Constant(StringType, s.Value),
+            BoundFieldOperand field when places.TryRead(field.Place, out var read) && read.Type is PrimitiveType { Kind: Primitive.String } => read,
+            _ => null,
+        };
+        EmitExpr? value = null;
+        if (item.IsDynamicLength)
+        {
+            if (characters is not null) value = ReceivingStore.DynamicCharacters(b, item, characters);
+        }
+        else if (PlaceTree.TryBuild(() => ReceivingStore.AnyLengthWidth(b, places, target), out var width))
+        {
+            value = sender is BoundFigurative f ? b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, item)), width)
+                : characters is not null ? Fit(b, characters, width, item.Justified)
+                : null;
+        }
+        if (value is null) return false;
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, value, StringType, v => places.TryWrite(target, v, out var store) ? store : null);
+        return statement is not null;
+    }
+
+    /// <summary>An elementary alphanumeric or national receiving item, not edited and not stored as its image, whose width is a run-time value: a dynamic-length item
+    /// (§2023:8.5.1.10) or an ANY LENGTH one (§2023:13.18.2). <see cref="TryBuildRunTimeWidth"/> stores it.</summary>
+    private static bool IsRunTimeWidthReceiver(Place target) =>
+        target is MemberPlace or DynTablePlace
+        && target.Item is { IsGroup: false, StoreAsImage: false } item && (item.IsDynamicLength || item.IsAnyLength)
+        && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: false };
 
     /// <summary>An elementary alphanumeric or national receiving item of a fixed width whose store is the plain fit (<c>ReceivingStore.Characters</c>' fixed-width arm, the one
     /// store of both categories): no editing, no dynamic or ANY LENGTH, no stored image. A national group receives as the elementary national item of its as-if PICTURE N(m)
@@ -128,6 +171,10 @@ internal static class AlphanumericMove
     /// <summary>⛔ THE ONE NODE OF THE ALPHANUMERIC FIT (§2023:14.9.25.4 GR6; §2023:13.18.32.4 GR2): <c>CobolString.Store</c> of <paramref name="characters"/> to
     /// <paramref name="width"/> positions, right-justified when <paramref name="justified"/>. A group move is "treated exactly as if it were an alphanumeric to alphanumeric
     /// elementary move" (§2023:14.9.25.4 GR4), so <see cref="GroupMove"/> fits its image through this one too.</summary>
-    internal static EmitExpr Fit(EmitBuilder b, EmitExpr characters, int width, bool justified) =>
-        b.Call(Store, null, characters, b.Constant(IntType, width), b.Constant(BoolType, justified), b.Constant(CharType, ' '));
+    internal static EmitExpr Fit(EmitBuilder b, EmitExpr characters, int width, bool justified) => Fit(b, characters, b.Constant(IntType, width), justified);
+
+    /// <summary><see cref="Fit(EmitBuilder, EmitExpr, int, bool)"/> to a <paramref name="width"/> known only at execution (an <c>int</c>): an ANY LENGTH receiver's carrier length
+    /// (§2023:13.18.2.4 GR1b) or a reference-modified receiver's bytes (§2023:8.4.3.3.4 GR6).</summary>
+    internal static EmitExpr Fit(EmitBuilder b, EmitExpr characters, EmitExpr width, bool justified) =>
+        b.Call(Store, null, characters, width, b.Constant(BoolType, justified), b.Constant(CharType, ' '));
 }

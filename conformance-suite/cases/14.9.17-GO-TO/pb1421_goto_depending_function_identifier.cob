@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1421_goto_depending_function_identifier
       *> rules: [SR-14.9.17.3-1, SR-14.9.51.3-14, FMT-14.9.17.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5412_from_part_of_the_record_area
       *> rules: [GR-14.9.51.4-5]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5412 - the LEGAL side of 1985:VII.4.7.3 SR1 ("Record-
