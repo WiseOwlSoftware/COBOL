@@ -1047,11 +1047,11 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     if slug:
         return 'IN FLIGHT', f'dispatch ledger: group {slug} is still in flight'
     fresh = row.age_min < min_age
-    touched = f'touched {row.age_min:.0f} min ago (under --min-age {min_age})'
+    touched = f'changed {row.age_min:.0f} min ago, too recent to judge'
     if row.content == 'DETACHED':
         return ('IN FLIGHT', touched) if fresh else (
             'DECISION', f'detached worktree at {row.last_commit}, idle {row.age_min / 60:.1f} h'
-            + (f', {row.dirty} uncommitted path(s)' if row.dirty else '') + ': remove it when no fleet reads it')
+            + (f', {plural(row.dirty, "uncommitted path")}' if row.dirty else '') + ': remove it when no fleet reads it')
     # LANDED is "its work is on main", so it needs a branch that HAD work: LANDED content (not an ancestor, yet merging it
     # changes nothing) always did, and a MERGED tip off main's own line is a commit a pull request brought in. A MERGED tip ON
     # that line (a branch cut from main a moment ago, or fast-forwarded to it) carries nothing, so the age alone keeps it
@@ -1104,15 +1104,20 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     return 'DECISION', evidence(row)
 
 
+def plural(n: int, noun: str) -> str:
+    """`1 commit`, `3 commits`: the count with its noun in the right number."""
+    return f'{n} {noun}' + ('' if n == 1 else 's')
+
+
 def evidence(row: Row) -> str:
-    ev = [row.content + (f' ({len(row.absent)} added file(s) absent from main, e.g. {row.absent[0]})' if row.absent else '')
+    ev = [row.content + (f' ({plural(len(row.absent), "added file")} not on main, e.g. {row.absent[0]})' if row.absent else '')
           + (f' (names not on main: {" ".join(row.lost[:5])})' if row.content == 'CHECK' else ''),
-          f'{row.ahead} commit(s) ahead', f'idle {row.age_min / 60:.1f} h', f'last: {row.last_commit}']
+          f'{plural(row.ahead, "commit")} ahead', f'idle {row.age_min / 60:.1f} h', f'last: {row.last_commit}']
     if row.origin:
         ev.insert(0, 'a branch of origin' + (' that origin moved on past its local branch' if row.name.startswith('origin/')
                                              else ' with no local branch') + ' (kb/Work PB3413)')
     if row.dirty:
-        ev.append(f'{row.dirty} uncommitted path(s) in its worktree')
+        ev.append(f'{plural(row.dirty, "uncommitted path")} in its worktree')
     if row.lock is not None:
         ev.append(f'stale lock ({row.lock})')
     rep = row.report
@@ -1424,12 +1429,11 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
         c = next((c for c in carriers if c.tip != r.tip and r.tip in graph.beyond(c.tip)), None)
         if c:
             r.state, r.carrier = 'IN FLIGHT', c.name
-            r.why = f'contained in {c.name} ({c.state}): its work lands through that branch; ' + evidence(r)
+            r.why = f'contained in {c.name} ({c.state}), which lands its work; ' + evidence(r)
         elif r.name in replayable and (rp := replay.get(r.name)) and rp.carrier:
             r.state, r.carrier = 'IN FLIGHT', rp.carrier
-            r.why = (f'replayed by {rp.carrier} ({by_name[rp.carrier].state}): every commit of it is on that branch, '
-                     f'patch-equivalent or identical, so its work lands through it and the planner plans no finisher '
-                     f'of its own (kb/Work PB3170, PB3652); ' + evidence(r))
+            r.why = (f'every commit is also on {rp.carrier} ({by_name[rp.carrier].state}), which lands them; '
+                     + evidence(r))
 
 
 def survey_replays(rows: list[Row], reports: list[IndexedReport], graph: Ancestry,
@@ -1817,7 +1821,7 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
         if r.content == 'DETACHED':
             continue
         if r.state == 'LANDED' and r.age_min < min_age:   # the age guards the deletion: an agent may still use the worktree
-            say(f'LANDED, kept: {r.name} touched {r.age_min:.0f} min ago (under --min-age {min_age})')
+            say(f'LANDED, kept: {r.name} changed {r.age_min:.0f} min ago, too recent to remove')
         elif r.state == 'LANDED' or (include_locked and r.state == 'IN FLIGHT' and hand_locked(r)):
             doomed.append(r)
     by_name = {r.name: r for r in rows}
@@ -2592,7 +2596,7 @@ def self_test() -> int:
               and not rows['merged-own'].on_main_line
               and all(rows[b].on_main_line for b in ('merged', 'merged-bare', 'merged-ff')),
               'the fixture: three merged branches touched a minute ago; only merged-own has a commit of its own')
-        check('idle 180 min' in rows['merged-own'].why and 'touched' in rows['merged-own'].why,
+        check('idle 180 min' in rows['merged-own'].why and 'changed' in rows['merged-own'].why,
               f'a fresh LANDED row says why --apply keeps it: {rows["merged-own"].why}')
         check(not any(rows[b].why.startswith('MERGED') for b in ('merged-bare', 'merged-ff')),
               'a merged branch with no commit of its own reads by its age, not by "its work is on main"')
@@ -2665,7 +2669,7 @@ def self_test() -> int:
               f'its lead: {[(g.kind, g.notes) for g in unseen_plan["groups"]]}')
         check('contained in succ' in rows['pred'].why, f'a predecessor lands through its successor: {rows["pred"].why}')
         # the survey reads the planner's own carrier rule (replay_view) and ancestry for a SPLIT branch too
-        check((rows['rp-pred'].carrier, 'replayed by rp-succ (DECISION)' in rows['rp-pred'].why,
+        check((rows['rp-pred'].carrier, 'also on rp-succ (DECISION)' in rows['rp-pred'].why,
                rows['rp-succ'].carrier, rows['rp-part'].carrier, rows['rp-partc'].carrier, rows['rp-gone'].carrier)
               == ('rp-succ', True, '', '', '', ''),
               f'a SPLIT branch another SPLIT branch replays by cherry-pick is carried, not a decision; a partly '
@@ -3158,7 +3162,7 @@ def self_test() -> int:
         check(not any('gh-readonly-queue' in name for name in rows),
               f'the merge queue\'s own branches are no one\'s work and get no row: {sorted(rows)}')
         check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked', 'picked-stamped'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
-        check('merged-own' in left and any('LANDED, kept: merged-own touched' in l for l in out),
+        check('merged-own' in left and any('LANDED, kept: merged-own changed' in l for l in out),
               f'--apply keeps a LANDED branch touched inside --min-age, and says so (kb/Work PB3609): {out}')
         check({b for b, s in want.items() if s != 'LANDED' and b != 'orphan' and not b.startswith('(')
                and not rows[b].origin} <= left,
