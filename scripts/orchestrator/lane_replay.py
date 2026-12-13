@@ -41,6 +41,8 @@ import train_state as ts  # noqa: E402
 EPOCH = 1_797_000_000.0
 TICK_S = 600
 TICKS = 40
+#: A released train's members land this long after the release (the review and the merge queue).
+LAND_S = 2 * TICK_S
 KINDS = ("SystemExit", "OSError", "kill")
 WHENS = ("before", "after")
 PLAN = "plan"
@@ -81,11 +83,14 @@ class World:
     `verdicts`: {"<subset suffix or 'train'>#<launch n>": RED|GREEN|HUNG|NONE|RUNNING}; any other gate is RED when it holds
     a member of `red`, else GREEN. `build_fail`: {suffix: times the build refuses (TrainError GIT)}. `drop`: {suffix:
     {member: why}} a subset's pre-check drops. `refuse_release`: the number of releases refused (TrainError NOT_GREEN); `shelve_fail`, of shelves (OSError).
-    `stale`: {branch: conflict} the merge calls stale. `closed_faults`: the lane-fault keys a closed note carries."""
+    `stale`: {branch: conflict} the merge calls stale. `waits`: {branch: member} the merge calls conflicting only with that
+    member when it is chosen. A released train's members land (no live train carries them) LAND_S after the release.
+    `closed_faults`: the lane-fault keys a closed note carries."""
 
     def __init__(self, root: pathlib.Path, ready: Iterable[str], *, red: Iterable[str] = (), verdicts: dict[str, str] | None = None,
                  build_fail: dict[str, int] | None = None, drop: dict[str, dict[str, str]] | None = None,
-                 refuse_release: int = 0, shelve_fail: int = 0, stale: dict[str, str] | None = None, closed_faults: Iterable[str] = (),
+                 refuse_release: int = 0, shelve_fail: int = 0, stale: dict[str, str] | None = None,
+                 waits: dict[str, str] | None = None, closed_faults: Iterable[str] = (),
                  members: dict[str, list[str]] | None = None, released: Iterable[str] = (), n: int = 20,
                  account: str = "mythos"):
         self.root, self.cdir, self.account = root, root / "coord", account
@@ -110,6 +115,8 @@ class World:
         self.refuse_release = refuse_release
         self.shelve_fail = shelve_fail
         self.stale = dict(stale or {})
+        self.waits = dict(waits or {})
+        self.lands_at: dict[str, float] = {}
         self.closed_faults = set(closed_faults)
         self.members: dict[str, list[str]] = {k: list(v) for k, v in (members or {}).items()}
         self.dropped: dict[str, dict[str, str]] = {}
@@ -136,9 +143,20 @@ class World:
         return [r for r in self.readies if r.branch not in self.gone]
 
     def _select(self, ready: list[train.Ready], n: int) -> train.Selection:
-        chosen = [r for r in ready if r.branch not in self.stale][:n]
-        return train.Selection("base", tuple(chosen), {b: c for b, c in self.stale.items() if b in {r.branch for r in ready}},
-                               {}, {})
+        chosen: list[train.Ready] = []
+        waits: dict[str, str] = {}
+        for r in ready:
+            if r.branch in self.stale:
+                continue
+            if self.waits.get(r.branch) in {c.branch for c in chosen}:
+                waits[r.branch] = self.waits[r.branch]
+                continue
+            chosen.append(r)
+        return train.Selection("base", tuple(chosen[:n]),
+                               {b: c for b, c in self.stale.items() if b in {r.branch for r in ready}}, waits, {})
+
+    def _carried(self) -> set[str]:
+        return {m for s in self.released if self.t < self.lands_at.get(s, 0.0) for m in self.members.get(s, [])}
 
     def _build(self, sid: str, members: list[list[str]], base: str) -> dict[str, Any]:
         if sid not in self.members:
@@ -171,6 +189,7 @@ class World:
                 self.refuse_release -= 1
                 raise train.TrainError(train.TrainError.NOT_GREEN, f"NOT RELEASED: {sid}: planted refusal")
             self.released.append(sid)
+            self.lands_at[sid] = self.t + LAND_S
             self.gone |= set(self.members[sid])
         return f"report-{sid}.md"
 
@@ -207,7 +226,7 @@ class World:
                     inj.fire()
                 return out
             return call
-        raw = {"ready": self._ready, "size": lambda: (self.n, "planted"), "docs_only": lambda r: False, "select": self._select,
+        raw = {"ready": self._ready, "carried": self._carried, "size": lambda: (self.n, "planted"), "docs_only": lambda r: False, "select": self._select,
                "build": self._build, "record_built": lambda tid, n, built: None, "launch": self._launch,
                "gate_since": lambda ref, since: any(w == ref["worktree"] and t >= since for w, t in self.launches),
                "outcome": self._outcome, "hang": lambda g: [{"tests": ["T.hung"], "paths": ["src/"]}], "release": self._release, "shelve": self._shelve,
@@ -274,6 +293,7 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "park-unshelved": {"ready": ["a"], "refuse_release": tl.FAULT_MAX, "shelve_fail": 1},
     "parked-twice": {"ready": ["a"], "refuse_release": 2 * tl.FAULT_MAX, "closed_faults": ["GREEN:TrainError"]},
     "stale": {"ready": ["a", "b", "c"], "stale": {"c": "its merge conflicts in src/C.cs"}},
+    "waits": {"ready": ["a", "b"], "waits": {"b": "a"}},
 }
 
 
@@ -281,7 +301,7 @@ def world(root: pathlib.Path, scenario: dict[str, Any]) -> World:
     return World(root, scenario["ready"], red=scenario.get("red", ()), verdicts=scenario.get("verdicts"),
                  build_fail=scenario.get("build_fail"), drop=scenario.get("drop"),
                  refuse_release=int(scenario.get("refuse_release", 0)), shelve_fail=int(scenario.get("shelve_fail", 0)),
-                 stale=scenario.get("stale"),
+                 stale=scenario.get("stale"), waits=scenario.get("waits"),
                  closed_faults=scenario.get("closed_faults", ()))
 
 

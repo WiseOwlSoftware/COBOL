@@ -86,6 +86,25 @@ def case_020_each_threshold_prints_its_stop_and_subject(expect):
            "driver STOPPED" in lh.lines(cdir2, NOW, RULES)[0] and "while S2 in PLANNED" in lh.lines(cdir2, NOW, RULES)[0])
 
 
+def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):
+    cdir, lane = _world()
+    _train(lane, "G0", NOW - 3600)
+    _train(lane, "P2", NOW - 9 * DAYS, outcome=None, extra=[("parked", {"phase": "RED", "type": "OSError", "text": "x",
+                                                                       "errors": ["shelve: OSError: x"]})])
+    for k in range(3):                                                  # the planner's faults, a day after the park
+        ts.lane_event(lane, NOW - 60 * (k + 1), "reshelve-fault", train="P2", type="OSError", text="x")
+    ts.lane_event(lane, NOW - 30, "plan-fault", type="TrainError", text="y")
+    ts.lane_event(lane, NOW - 2 * 86400, "plan-fault", type="TrainError", text="old")
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("the lane journal's plan-fault and reshelve-fault events of the last 24 hours are faults, an older one is not",
+           line.startswith("⛔ ") and "4 fault(s) in 24 h" in line, line)
+    expect("a parked train whose report the planner still cannot shelve is named, however old its park",
+           "parked and unshelved (its members stay carried): P2" in line, line)
+
+
+DAYS = 86400.0
+
+
 def case_030_a_hand_event_is_journaled_only_without_the_drivers_mark(expect):
     cdir = scratch_dir("lane-health-hand-")
     saved = os.environ.pop(lh.ACTOR_ENV, None)
