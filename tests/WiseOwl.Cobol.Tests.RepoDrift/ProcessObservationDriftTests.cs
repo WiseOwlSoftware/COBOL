@@ -8,27 +8,45 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// Keeps the child-process observer collapsed to ONE implementation across every test source (plan §11 A12;
-/// DESIGN-test-build-ci.md §3.10): no test source runs a program under a private timeout, and every run of a compiled
-/// program names its run directory. These sweeps read every C# source under <c>tests/</c>, so they run here (kb/Work
-/// PB5230); the observer's own behaviour, proven rather than assumed, is Unit's <c>ProcessObservationDriftTests</c>.
+/// DESIGN-test-build-ci.md §3.10; DESIGN-landing-pipeline.md §3.3): every child a test starts is started by the one
+/// launcher, <see cref="ChildTree"/>, through the two instruments, and every run of a compiled program names its run
+/// directory. These sweeps read every C# source under <c>tests/</c>, so they run here (kb/Work PB5230); the observer's own
+/// behaviour and the launcher's witnesses, proven rather than assumed, are Unit's <c>ProcessObservationDriftTests</c>.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ProcessObservationDriftTests
 {
-    /// <summary>The tell: a test source that both starts a process AND imposes its own bounded wait. Either
-    /// half alone stays legal — a generator drift test that shells out to <c>pwsh</c> and waits is answering a
-    /// different question than "what did the program under test print".</summary>
-    private const string Launch = "Process.Start(";
+    /// <summary>This sweep's own source, which quotes the calls it forbids.</summary>
+    private const string ThisSource = "tests/WiseOwl.Cobol.Tests.RepoDrift/ProcessObservationDriftTests.cs";
 
-    /// <summary>
-    /// A BOUNDED wait is <c>WaitForExit(</c> with any argument; the argument-less <c>WaitForExit()</c> blocks
-    /// until the child really exits and fabricates nothing, so it is not the defect.
-    /// <para>⚠ The first draft of this test carried a hand-written list of numeric prefixes
-    /// (<c>WaitForExit(1</c>, <c>WaitForExit(3</c>, …), which would have blessed <c>WaitForExit(45000)</c>
-    /// silently — a hand-maintained list where a predicate belongs (CLAUDE.md rule 5). The regex IS the rule.</para>
-    /// </summary>
-    private static readonly System.Text.RegularExpressions.Regex BoundedWait =
-        new(@"WaitForExit\s*\(\s*[^)\s]", System.Text.RegularExpressions.RegexOptions.Compiled);
+    /// <summary>A start of a process by the runtime: <c>Process</c>'s and <c>SafeProcessHandle</c>'s starts and runs, the
+    /// start-arguments callbacks, and a <c>new Process</c> whose <c>Start</c> follows.</summary>
+    private static readonly System.Text.RegularExpressions.Regex RuntimeStart = new(
+        @"\b(?:Process|SafeProcessHandle|WindowsProcessStartArguments|UnixProcessStartArguments)\s*\.\s*(?:Start|Run|RunAndCaptureText|StartAndForget)\s*\("
+        + @"|\bnew\s+Process\s*[({]",
+        System.Text.RegularExpressions.RegexOptions.NonBacktracking);
+
+    /// <summary>A start of a tree by the launcher.</summary>
+    private static readonly System.Text.RegularExpressions.Regex TreeStart =
+        new(@"\bChildTree\s*\.\s*Start\s*\(", System.Text.RegularExpressions.RegexOptions.NonBacktracking);
+
+    /// <summary>The test sources that may start a process by the runtime, each for its reason. A new one is a deliberate edit
+    /// here, and a named one that starts none is a red (a stale name blesses the next start silently).</summary>
+    private static readonly Dictionary<string, string> MayStartAProcess = new(StringComparer.Ordinal)
+    {
+        ["tests/_shared/ChildTree.cs"] = "the launcher itself",
+        ["tests/WiseOwl.Cobol.Tests.Unit/Store/CommitRollbackRuntimeTests.cs"] =
+            "the store's fork churn: the runtime's own start, which inherits every inheritable handle, is the hazard the store's handles are tested against",
+        ["tests/WiseOwl.Cobol.Tests.RepoDrift/CompileWorkerDriftTests.cs"] = "its sweep's cases quote process starts as text",
+    };
+
+    /// <summary>The test sources that may start a tree: the two instruments, and the launcher's witnesses.</summary>
+    private static readonly Dictionary<string, string> MayStartATree = new(StringComparer.Ordinal)
+    {
+        ["tests/_shared/ProcessObserver.cs"] = "the observer of a child that runs to its end",
+        ["tests/_shared/LiveProcess.cs"] = "the live child a test talks to",
+        ["tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs"] = "the launcher's witnesses",
+    };
 
     // The observer itself and this test (which must quote the needles). Each is named individually, so that a new exemption is
     // a deliberate edit here, not a silent inheritance.
@@ -45,26 +63,49 @@ public sealed class ProcessObservationDriftTests
         TrackedTree.Files(TestSourceScope).Select(rel => TestRepo.At(rel.Split('/')))
             .Where(f => !Exempt.Contains(Path.GetFileName(f)));
 
+    /// <summary>
+    /// ⛔ NO CHILD IS STARTED OUTSIDE THE LAUNCHER. Every committed C# source under <c>tests/</c> (<see cref="TrackedTree"/>)
+    /// is read for a start of a process by the runtime (<see cref="RuntimeStart"/>) and a start of a tree
+    /// (<see cref="TreeStart"/>). A process starts only in <c>ChildTree.Start</c>, the launcher, and a tree only in the two
+    /// instruments (<c>ProcessObserver</c>, <c>LiveProcess</c>) and the launcher's witnesses. A child started any other way is
+    /// in no tree: its processor time is not the observation's, a kill of it leaves its descendants running and holding its
+    /// files, and a wait on it returns while they still write; a private wait on it hands a caller partial output, which a
+    /// golden then reports as a value mismatch (plan §11 A12).
+    /// </summary>
     [Fact]
-    public void NoTestSource_RunsAProgramUnderItsOwnTimeout()
+    public void NoTestSource_StartsAChildOutsideTheLauncher()
     {
         var offenders = new List<string>();
-        foreach (string file in TestSources())
+        foreach (string source in TrackedTree.Files(TestSourceScope).Where(s => s != ThisSource))
         {
-            string body = File.ReadAllText(file);
-            if (!body.Contains(Launch, StringComparison.Ordinal)) continue;
-            var wait = BoundedWait.Match(body);
-            if (wait.Success)
-                offenders.Add($"{Path.GetRelativePath(TestRepo.Root, file)}  ({Launch} … {wait.Value}…)");
+            string body = File.ReadAllText(TestRepo.At(source.Split('/')));
+            if (!MayStartAProcess.ContainsKey(source) && RuntimeStart.Match(body) is { Success: true } process)
+                offenders.Add($"{source}  ({process.Value}…: a process started outside the launcher, ChildTree.Start)");
+            if (!MayStartATree.ContainsKey(source) && TreeStart.Match(body) is { Success: true } tree)
+                offenders.Add($"{source}  ({tree.Value}…: a tree started outside ProcessObserver and LiveProcess)");
         }
-
         Assert.True(offenders.Count == 0,
-            $"{offenders.Count} test source(s) run a child process under a private timeout instead of "
-            + $"WiseOwl.Cobol.Tests.Shared.ProcessObserver:{Environment.NewLine}"
+            $"{offenders.Count} test source(s) start a child outside the one launcher:{Environment.NewLine}"
             + string.Join(Environment.NewLine, offenders.Select(o => "    " + o))
-            + $"{Environment.NewLine}A private timeout returns PARTIAL OUTPUT on expiry, which the caller then "
-            + "compares against a golden — a contention timeout reported as a value mismatch (plan §11 A12). "
-            + "Use ProcessObserver.ObserveOrThrow — see tests/_shared/ProcessObserver.cs.");
+            + $"{Environment.NewLine}Observe a child that runs to its end with ProcessObserver.ObserveOrThrow, and talk to a live one "
+            + "through LiveProcess; both start it as the root of a tree of its own (tests/_shared/ChildTree.cs).");
+
+        foreach (var (source, why) in MayStartAProcess)
+            Assert.True(RuntimeStart.IsMatch(File.ReadAllText(TestRepo.At(source.Split('/')))),
+                $"{source} is named as a source that may start a process ({why}) and starts none: remove the name");
+        foreach (var (source, why) in MayStartATree)
+            Assert.True(TreeStart.IsMatch(File.ReadAllText(TestRepo.At(source.Split('/')))),
+                $"{source} is named as a source that may start a tree ({why}) and starts none: remove the name");
+
+        // The patterns catch the shapes they forbid and pass the instruments' own calls.
+        Assert.Matches(RuntimeStart, "using var p = Process.Start(psi)!;");
+        Assert.Matches(RuntimeStart, "using var child = System.Diagnostics.Process.Start(new ProcessStartInfo(\"cmd.exe\"));");
+        Assert.Matches(RuntimeStart, "var p = new Process { StartInfo = psi };");
+        Assert.Matches(RuntimeStart, "using var handle = SafeProcessHandle.Start(psi);");
+        Assert.Matches(RuntimeStart, "var text = Process.RunAndCaptureText(psi);");
+        Assert.DoesNotMatch(RuntimeStart, "using var live = LiveProcess.Start(psi);");
+        Assert.DoesNotMatch(RuntimeStart, "var run = ProcessObserver.ObserveOrThrow(psi);");
+        Assert.Matches(TreeStart, "using var tree = ChildTree.Start(psi);");
     }
 
     /// <summary>
