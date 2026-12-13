@@ -371,7 +371,9 @@ def unheld(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[train
     import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
     import landing_states  # noqa: PLC0415
     rows = land_lane.view(cdir).rows
-    held = {**landing_states.integration_carried(rows), **landing_states.held(rows)}
+    held = {**{b: f"contained in {i} (a hand integration), which lands it"
+               for b, i in landing_states.integration_carried(rows).items()},
+            **landing_states.held(rows)}
     for r in ready:
         if r.branch in held:
             say(f"train lane: {r.branch}: rides no train: {held[r.branch]}")

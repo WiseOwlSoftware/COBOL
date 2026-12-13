@@ -23,8 +23,17 @@ first, then a train that lists the READY branch, then an integration, then the r
 other name still carries nothing, so a successor in flight never holds its READY predecessor.
 
 **What the train lane reads.** The train lane reads READY branches from the reports, so the survey alone does not stop
-it. `train_lane.unheld` now also drops a READY branch the landing tick's survey reads as carried by an integration
-(`landing_states.integration_carried`), and says so.
+it. `train_lane.unheld`, the one filter of both lists the lane starts work from, also drops a READY branch the landing
+tick's survey reads as carried by an integration (`landing_states.integration_carried`), and says so once per tick. The
+branch rides no train and gets no stamp: a stamp of a branch that rides no train is a heavy run for nothing. A stamp
+already running when the branch became carried is read back as a held branch's is: a RED round stays unmarked until the
+branch is listed again, then turns its report back.
+
+**What the planner reads.** One owner per subject: what a carried branch owes is its carrier's. The integration answers
+a part's open review findings before it lands, so `plan_wave`'s FINDINGS arm plans no finisher for a branch an
+integration carries, read as `unheld` reads it, and says why: `<branch>: review FINDINGS at its tip;
+integration-<slug> carries it and answers them`. An operator who keeps an idle integration holds its worktree with the
+operator's hold, which reads IN FLIGHT.
 
 **The release.** Once the integration's content is on main, what it carried reads LANDED by content. Once a record
 abandons it (the landing lane's record or a kb/Work note's line), what it carried returns to its own lifecycle: the
@@ -40,7 +49,12 @@ control that reads the same graph with no name declaring an integration, which i
 - THE CONTROL: the same graph under the name `acct1-pipeline-all` carries nothing.
 - THE RELEASE: abandoned by either record, both return to READY and WAITING FOR REVIEW; landed, all four read LANDED.
 
-**Left.** A carried READY report with no stamp at its HEAD is still stamped once, because the stamp reads the reports.
-GREEN leaves it carried, and RED leaves a SPLIT the integration still carries. The idle integration's own DECISION is
-read as any DECISION. The live integration `acct1-pipeline-all` is not named `integration-<slug>`, so this rule does not
+`test_train_lane.py` case_252 replays the stamp: carried, no stamp and the line said once; abandoned, the stamp starts;
+a RED answered while carried turns the report back once it is abandoned. `test_planner.py` case_030b replays the
+planner: a FINDINGS branch an integration carries gets no finisher, its control plans one, and the abandon plans it
+again.
+
+**Left.** The idle integration's own DECISION is read as any DECISION. Only the planner's FINDINGS arm asks whether an
+integration carries a branch; whether its last arm plans a finisher for an unfinished part an integration carries is
+not yet replayed. The live integration `acct1-pipeline-all` is not named `integration-<slug>`, so this rule does not
 read it until the operator names an integration so.
