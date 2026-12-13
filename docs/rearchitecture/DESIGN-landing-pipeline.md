@@ -718,24 +718,24 @@ the operator; a FINISH that pushed past the head and ended BLOCKED is closed for
 
 A job is `<coord>/jobs/<id>.json`: the subject, the role, the worktree and its lease, the brief, the head at the start,
 the runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
-There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id;
-`beat`; `finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually worked in;
-`update`, the one writer of a field after the registration, which re-reads the record under its lock). The record names
-the account that registered it (`owner.mine`): only that account's jobs step resumes it, as each account's lanes act
-only on their own branches. A job that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane
-starts and resumes: `jobs.launch` writes the prompt beside the record and starts `jobs.py run` detached, for the first
-start (`jobs.start_registered`, `jobs.py start <id>`) and every resume alike. Every agent a lane starts is such a job:
-the review lane's reviewer and its conflict, refusal, bounce and findings finishers (roles `reviewer`, `conflict`,
+There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id; `beat`;
+`finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually worked in; `update`, the
+one writer of a field after the registration, which re-reads the record under its lock). The record names the account
+that registered it (`owner.mine`): only that account's jobs step resumes it, as each account's lanes act only on their
+own branches. A job that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane starts and resumes:
+`jobs.launch` writes the prompt beside the record and starts `jobs.py run` detached, for the first start
+(`jobs.start_registered`, `jobs.py start <id>`) and every resume alike. Every agent a lane starts is such a job: the
+review lane's reviewer and its conflict, refusal, bounce and findings finishers (roles `reviewer`, `conflict`,
 `refusal`, `bounce`, `findings`: `review_lane.launch`), a turned-back branch's finisher (7.4), a red gate's at the
 lane's close (8.3), the `decide` unit's of a parked branch (7.5) and the enqueue unit's of a landing stop (role `stop`,
 `units/enqueue.md` step 4). A finisher a hand registers with its agent (`jobs.py register --agent`) is one too, and
 returns through `finish`: one of a review lane role is not the review lane's (`review_lane.agents` reads only the jobs
-whose exit is their result), and no lane starts a `main` finisher. A job binds its agent to its subject by REGISTRATION, never by a prompt's text: the dispatch
-registers an implementer job for each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by hand) naming
-its scratch directory and no command (the dispatch starts its agent; the lane neither starts nor resumes it), and
-`progress.py` reads that directory's acts and the job's heartbeat as the group's, so a group whose job is alive is never
-NOT STARTED, wherever its scratch sits and however its prompt is worded (the recorded case: a wave's three
-hand-dispatched groups, reported NOT STARTED while they worked).
+whose exit is their result), and no lane starts a `main` finisher. A job binds its agent to its subject by REGISTRATION,
+never by a prompt's text: the dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`,
+or `jobs.py register` by hand) naming its scratch directory and no command (the dispatch starts its agent; the lane
+neither starts nor resumes it), and `progress.py` reads that directory's acts and the job's heartbeat as the group's, so
+a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded (the
+recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
 
 **One field rule.** A fact a rule or a reader reads after the start is a field of the job, never of a record beside it:
 a review's `round` and its `findings` file; and, for a job whose exit is its result (`ends_at_exit`: the review lane's,
@@ -745,14 +745,14 @@ dead) and the lane's marks of an ended job (`published`, `judged`). Such a job e
 judges it, and no close answers it. An input only the prompt reads (the report, the previous head, the label, a
 restart) stays in the brief.
 
-**One runner.** `jobs.py run` (`jobs.run_job`) is the runner of every job: it runs the agent's command with the prompt on
-stdin and the loop-session mark of every agent the loop starts (`COBOL_LOOP_UNIT` = `jobs.LANE_UNIT`: the agent answers
-no inbox, arms no watcher and loads no skill), beats the heartbeat each poll and records the end (`jobs.end_start`). It
-holds the one copy of the deadline rule: an agent still running `deadline_min` after its start is ended, and a job whose
-exit is its result is then ENDED with `end` STALLED; any other is left with no result, for its recovery (8.2). A lane
-job's deadline is its state's row of section 7.4 (`landing_states.STATES`, read by `review_lane.deadline_min`): 90
-minutes for a reviewer, 240 for a finisher. A loop stop ends the agent of a job whose exit is its result (`end`
-STOPPED, and its lane starts it again); any other job's agent runs on to its result.
+**One runner.** `jobs.py run` (`jobs.run_job`) is the runner of every job: it runs the agent's command with the prompt
+on stdin and the loop-session mark of every agent the loop starts (`COBOL_LOOP_UNIT` = `jobs.LANE_UNIT`: the agent
+answers no inbox, arms no watcher and loads no skill), beats the heartbeat each poll and records the end
+(`jobs.end_start`). It holds the one copy of the deadline rule: an agent still running `deadline_min` after its start is
+ended, and a job whose exit is its result is then ENDED with `end` STALLED; any other is left with no result, for its
+recovery (8.2). A lane job's deadline is its state's row of section 7.4 (`landing_states.STATES`, read by
+`review_lane.deadline_min`): 90 minutes for a reviewer, 240 for a finisher. A loop stop ends the agent of a job whose
+exit is its result (`end` STOPPED, and its lane starts it again); any other job's agent runs on to its result.
 
 **The review lane's run records are adopted once.** A run record (`review-lane/runs/<id>.json`) is the review lane's
 record of an agent that is not a job, with a runner of its own (`review_lane.py run <record>`, a verb this code does not
@@ -824,11 +824,11 @@ The job a close answers is the subject's newest finisher job when it returned DO
 its prose alone is the report's `## Finisher`, and the lane marks it closed. A subject whose worktree or tip cannot be
 read is said, never closed in silence. For each, `close_tip` runs:
 
-1. No job has the subject and no lease is held: otherwise wait for it. The close waits for the newest job of the
-   subject (on its branch, on the branch its report names, or in its worktree) without a result that is alive or that
-   the lane starts or resumes (`jobs.RealClose.holder`, read by `RealClose.live`): a reviewer, or a finisher of any lane,
-   takes no lock, and its agent commits in the worktree while it runs, so the close never publishes or gates a
-   finisher's half-done commit beside it.
+1. No job has the subject and no lease is held: otherwise wait for it. The close waits for the newest job of the subject
+   (on its branch, on the branch its report names, or in its worktree) without a result that is alive or that the lane
+   starts or resumes (`jobs.RealClose.holder`, read by `RealClose.live`): a reviewer, or a finisher of any lane, takes
+   no lock, and its agent commits in the worktree while it runs, so the close never publishes or gates a finisher's
+   half-done commit beside it.
 2. The tree is clean and the tip is pushed (`publish`, as now).
 3. A GREEN gate record covers the tip (`enqueue.tested_locally` against origin/main, its default base, as the rule of
    evidence reads it: a record of an earlier commit covers the tip only when every commit since is main's or
