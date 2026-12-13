@@ -766,10 +766,12 @@ fix), or an UNREVIEWED exit 11 whose tip step 2's reviewer has since stamped CLE
 
 **The landing runs no gate**: it reads the branch's own gate record, and the merge group is the first
 run of the merged tree. **Every merge-queue red is classified** before anyone is blamed: the queue
-watch compares the failed run's red cases with that record, re-queues a red of a pipeline class
-(`landing_measure.PIPELINE_CLASSES`) once with no agent, and leaves any other red, or a second red, BOUNCED: a BOUNCE
-stop, whose ONE finisher the review lane starts from the watch's record (4.9.1), or, HELD for its cause's fix, the
-operator's alert (`land_lane.py`, the class section above `watch_step`; `landing_measure.py` records each).
+watch compares the failed run's red cases, its trx red cases and its red checks (a self-test file, an audit or another
+check step that failed, read from the run's failed jobs and the self-tests' verdict files: DESIGN-test-build-ci.md
+§3.17.2 step 4), with that record, re-queues a red of a pipeline class (`landing_measure.PIPELINE_CLASSES`) once
+with no agent, and leaves any other red, or a second red, BOUNCED: a BOUNCE stop, whose ONE finisher the review
+lane starts from the watch's record (4.9.1), or, HELD for its cause's fix, the operator's alert (`land_lane.py`,
+the class section above `watch_step`; `landing_measure.py` records each).
 
 **Measured** by `landing_measure.py summary`: DONE -> enqueued -> merged per pull request.
 
