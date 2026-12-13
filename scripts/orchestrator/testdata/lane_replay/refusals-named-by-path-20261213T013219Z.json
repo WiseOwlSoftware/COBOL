@@ -1,0 +1,65 @@
+{
+  "why": "Train 20261213T013219Z (account mythos): four members, its gate RED with POINTS RECORD 85 and a GenerationFailed verdict whose lines itemize two generator refusals, each a path relative to conformance-suite/ of a case one member added. The old search spent 3 bisection gates to name worktree-wf_b67b516c-edd-5 and left worktree-wf_a12e6688-8e0-1 for the next train, which spent 2 more (20261213T035157Z). Read for its paths (step 0), the red names both members at once: no probe, no gate; the other two ride the remainder.",
+  "train": "20261213T013219Z",
+  "account": "mythos",
+  "ready": [
+    "w20262477a-lanes",
+    "worktree-wf_b67b516c-edd-5",
+    "worktree-wf_a12e6688-8e0-1",
+    "worktree-wf_e452c09f-b96-1"
+  ],
+  "n": 4,
+  "ticks": 10,
+  "findings": {
+    "worktree-wf_b67b516c-edd-5": [
+      "audit::POINTS RECORD 85",
+      "REFUSED cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob:4: accept lists every edition from 2023 on: write {from: 2023}"
+    ],
+    "worktree-wf_a12e6688-8e0-1": [
+      "audit::POINTS RECORD 85",
+      "REFUSED cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob:5: accept lists every edition from 2002 on: write {from: 2002}"
+    ]
+  },
+  "paths": {
+    "worktree-wf_b67b516c-edd-5": [
+      "conformance-suite/cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob",
+      "kb/Work/edd-5.md"
+    ],
+    "worktree-wf_a12e6688-8e0-1": [
+      "conformance-suite/cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob",
+      "kb/Work/8e0-1.md"
+    ],
+    "w20262477a-lanes": [
+      "scripts/orchestrator/lanes.py"
+    ],
+    "worktree-wf_e452c09f-b96-1": [
+      "scripts/orchestrator/b96-1.py"
+    ]
+  },
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": [
+      "located",
+      "marked",
+      "finished"
+    ],
+    "not_events": [
+      "bisect",
+      "probe-launched",
+      "control",
+      "fault"
+    ],
+    "marked": [
+      "worktree-wf_a12e6688-8e0-1",
+      "worktree-wf_b67b516c-edd-5"
+    ],
+    "attribution_gates": 0,
+    "probes": 0,
+    "main_red": false,
+    "planned_again": [
+      "w20262477a-lanes",
+      "worktree-wf_e452c09f-b96-1"
+    ]
+  }
+}
