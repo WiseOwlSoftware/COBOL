@@ -100,6 +100,10 @@ class World:
     """The planted world of one account's train lane (module doc). Every effect is an ENSURE as the real ones are, except
     `launch`, which starts a gate every time it is called: a lane that launches twice launches two gates.
 
+    The survey holds one branch of the account in flight by its own work, sharing no commit with any READY branch, so a
+    lone READY branch has a possible partner and waits its bound (`train.possible_partners`), which every report, a month
+    old, has passed.
+
     `verdicts`: {"<subset suffix or 'train'>#<launch n>": RED|GREEN|HUNG|NONE|RUNNING}; any other gate is RED exactly
     when a check fails on its member set (`failing`). THE CHECKS (DESIGN-landing-pipeline.md section 4), each seen the
     same way by a whole gate and by a probe unless said: `red` members each fail `Unit::<member>.red`; `main_red` checks
@@ -347,6 +351,8 @@ class World:
                "lane_fault_closed": lambda k: k in self.closed_faults, "probe": self._probe,
                "probe_answer": self._probe_answer, "build_control": self._build_control, "main_head": self.head,
                "flake_filed": lambda c: c in self.filed, "changed": self._changed,
+               "survey": lambda: ([{"name": "in-flight", "state": "IN FLIGHT", "owner": self.account, "tip": "f" * 12}], ""),
+               "shares": lambda base, a, b: False,
                "unfiled": lambda cases, wt: [c for c in cases if self.t < self.filed_at.get(c, float("inf"))]}
         return tl.Effects(**{k: wrap(k, v) for k, v in raw.items()}, account=self.account, now=self.now)
 

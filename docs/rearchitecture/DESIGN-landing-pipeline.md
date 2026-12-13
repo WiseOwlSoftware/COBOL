@@ -495,7 +495,8 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
 ## 6. The train shape
 
 The train stands as section 17 of the loop's design has it: N measured, two READY branches build a train at once, a
-lone branch waits its bound. What changes is what a red costs and who it blames:
+lone branch waits its bound while a branch of its account could join its train (6.1). What changes is what a red costs
+and who it blames:
 
 | | As measured | With sections 3 to 5 and 7.4 |
 |---|---|---|
@@ -507,6 +508,33 @@ lone branch waits its bound. What changes is what a red costs and who it blames:
 
 `measured_params.train_n` keeps moving N by the red rate; a `NOT RUN` train is no sample, as now, and a MAIN RED train is
 none either.
+
+### 6.1 The lone branch's wait
+
+A lone READY branch waits for a partner so that two branches share one gate (`model_rules.json` `train.wait_source`), and
+it waits only while a partner could come: with none, the wait buys nothing and costs the whole bound, once per branch of a
+serial build. `train.possible_partners`, a pure function, names the branches that could join its train from the rows of
+the survey the landing tick wrote in the same tick (`land_lane.survey_path`; the tick writes it before it steps the train
+lane), read through the lane's `survey` effect (`train_lane.tick_survey`). A possible partner is a row that:
+
+1. the lane's account owns: another account's branch rides that account's train, and a branch whose owner cannot be read
+   is no partner;
+2. reads IN FLIGHT by its own work, with no `carrier`: `land_lane.row_dicts` writes the branch a row lands through
+   (`prune_worktrees.contained`: contained in it or replayed by it), and such a row is in flight only as its carrier is;
+3. holds no READY report: the lone branch itself, a READY branch `select` left out as stale or as waiting on the chosen
+   member, and a member a live train carries hold their reports already and join no new train;
+4. shares no unlanded commit with the lone branch (`train_lane.shares_unlanded`: a merge base of the two tips is not on
+   `main`): a branch built on the lone branch, or one the lone branch is built on, lands after it or with it. An ancestry
+   question git cannot answer counts as sharing nothing, so the row stays a partner.
+
+The ancestry is asked only of the rows the first three admit. `train.train_due` takes the partners: with none the one
+READY branch is due at once, docs-only or not ("no branch of its account could join its train"); with some, its bound
+applies (`train.lone_wait_min`, or `train.docs_lone_wait_min` for a docs-only diff). A survey that is missing, unreadable
+or older than `land_lane.SURVEY_MAX_AGE_MIN` answers unknown: the bound applies, so an unknown never shortens the wait
+and never lengthens it. The lane's waiting line names the partners (three, then a count) or says why the survey was not
+read. The `planned` event of a train of one carries `partners` (the list, null when the survey was unread), so the
+journals count the lone trains that waited for a partner that could not come. Two chosen branches are due already: the
+partners are asked of a train of one only.
 
 ## 7. The train lane's state machine (W7)
 
@@ -522,7 +550,7 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 
 | Phase | Entered by event | The step that leaves it | Leaves on | Deadline, and then |
 |---|---|---|---|---|
-| PLANNED | `planned` (id, members and the tips `select` merged, base, why), or `bisect` (a subset) | `ensure_built` | `built` (branch, head, base, merged, dropped); `build-failed` | 2 ticks; fault |
+| PLANNED | `planned` (id, members and the tips `select` merged, base, why; a train of one, its `partners`, section 6.1), or `bisect` (a subset) | `ensure_built` | `built` (branch, head, base, merged, dropped); `build-failed` | 2 ticks; fault |
 | NOT_BUILT | `build-failed` (the TrainError's kind) | `end_unbuilt` | `finished` with no outcome (the planner held HOLD_MIN unless the kind is CONFLICT); a subset: `located`, naming nobody | 2 ticks; fault |
 | BUILT | `built` | `ensure_gate` (try k) | `gate-launched` (pid, log, try) | 2 ticks; fault |
 | GATING | `gate-launched` | `read_gate` | `gate-read` (run, class, minutes, checks) | the gate lock's holder dead and no record: `gate-read` class NONE |

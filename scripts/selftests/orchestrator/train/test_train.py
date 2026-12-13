@@ -135,6 +135,43 @@ def case_025_select_and_build_over_a_real_repository(expect):
         tr.REPO = saved
 
 
+def case_027_a_lone_ready_branch_waits_only_for_a_branch_that_could_join(expect):
+    """`possible_partners`, one row per rule, over rows shaped as land_lane.row_dicts writes them, and `train_due` over
+    its answer: no partner, the one READY branch is due at once (docs-only too); some, its bound; unknown, the bound."""
+    def row(name: str, owner: str = "operator", state: str = "IN FLIGHT", carrier: str = "") -> dict:
+        return {"name": name, "state": state, "owner": owner, "tip": f"tip-{name}", "carrier": carrier}
+    rows = [row("lone"), row("other-account", owner="mythos"), row("owner-unknown", owner=""),
+            row("decision", state="DECISION"), row("carried", carrier="train-x"), row("ready-left-out"),
+            row("stacked"), row("independent")]
+    asked: list[tuple[str, str]] = []
+
+    def shares(a: str, b: str) -> bool:
+        asked.append((a, b))
+        return b == "tip-stacked"
+    expect.equal("of the rows, only the branch of the account in flight by its own work, holding no READY report and "
+                 "sharing no unlanded commit with the lone branch could join its train",
+                 tr.possible_partners(rows, ["lone", "ready-left-out"], "tip-lone", "operator", shares), ["independent"])
+    expect.equal("the ancestry is asked only of the rows the first three rules admit, each against the lone branch's tip",
+                 asked, [("tip-lone", "tip-stacked"), ("tip-lone", "tip-independent")])
+    a, b = _ready("b-a"), _ready("b-b")
+    rules = {"lone_wait_min": 40, "docs_lone_wait_min": 120}
+    code, docs, unread = (lambda r: False), (lambda r: True), (lambda r: 1 / 0)
+    none = "the one READY branch has waited 0 min and no branch of its account could join its train"
+    expect.equal("no possible partner: due at once, docs-only or not (its diff is not even read)",
+                 (tr.train_due([a], 20, 0, rules, code, []), tr.train_due([a], 20, 0, rules, unread, [])), (none, none))
+    expect.equal("a possible partner: the bound, train.lone_wait_min for code and train.docs_lone_wait_min for docs only",
+                 (tr.train_due([a], 20, 39, rules, code, ["x"]), tr.train_due([a], 20, 41, rules, code, ["x"]),
+                  tr.train_due([a], 20, 41, rules, docs, ["x"]), tr.train_due([a], 20, 121, rules, docs, ["x"])),
+                 (None, "the one READY branch has waited 41 min (train.lone_wait_min 40)", None,
+                  "the one READY branch has waited 121 min (docs-only, train.docs_lone_wait_min 120)"))
+    expect.equal("the survey unread (None): the bound alone, as with a partner",
+                 (tr.train_due([a], 20, 39, rules, code, None), tr.train_due([a], 20, 41, rules, code, None)),
+                 (None, "the one READY branch has waited 41 min (train.lone_wait_min 40)"))
+    expect.equal("two READY branches form a train and N fill one, whatever the partners",
+                 (tr.train_due([a, b], 20, 0, rules, code, None), tr.train_due([a], 1, 0, rules, code, ["x"])),
+                 ("2 READY branches form a train", "1 READY branch(es) fill N=1"))
+
+
 def case_030_a_red_train_is_bisected_by_halves_to_one_branch(expect):
     members = [f"b{i}" for i in range(8)]
     for red in members:
