@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Estimate the weekly and 5-hour-session quota from local telemetry, anchored on the latest owner-meter reading.
 
-    python scripts/orchestrator/budget.py [--json] [--now ISO] [--account NAME]
+    python scripts/orchestrator/budget.py [--json] [--now ISO] [--account NAME] [--coord DIR] [--telemetry-dir DIR]
     python scripts/orchestrator/budget.py --record --weekly 52 --session 31 --session-reset 2026-10-04T17:00:00-07:00
 
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 8. Output (JSON with --json):
@@ -416,8 +416,8 @@ def current(account: str | None = None, now: dt.datetime | None = None, coord_di
             telemetry_dir: str | pathlib.Path = usage_report.DIR) -> dict[str, Any]:
     """The estimate for the account `account` names (None: the one CLAUDE_CONFIG_DIR selects) at `now` (None: now), at
     the days the owner's grant in force for that account borrows (`grant_in_force`, module doc THE OWNER'S GRANT),
-    exactly as `budget.py --json` prints it; what another tool that sizes work against the quota calls (kb/Work
-    `r2_cost.py`). Raises accounts.UnknownAccount for an account model_rules.json does not name."""
+    exactly as `budget.py --json` prints it; what another tool that sizes work against the quota calls
+    (`r2_cost.py`). Raises accounts.UnknownAccount for an account model_rules.json does not name."""
     now = now or dt.datetime.now(dt.timezone.utc)
     rules = coord.rules()
     acct = accounts.resolve(account, rules)
