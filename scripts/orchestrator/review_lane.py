@@ -699,8 +699,8 @@ def main_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, evide
     """THE BRIEF the lane writes for the finisher job of `main` (DESIGN-landing-pipeline.md section 4.1), from the train
     lane's MAIN RED record: the checks that fail at the base as the probe spells them (`r['checks']`), the lane's
     evidence from the red train's journal (`evidence`, train_lane.main_red_evidence), and the task. The agent returns
-    through `jobs.py finish`; the lane writes the branch's first report, READY at its pushed head (section 8.3), the train
-    lane stamps it (section 5.2), and the train of the branch alone is its gate."""
+    through `jobs.py finish`; the lane writes the branch's first report, READY at its pushed head (section 8.3), the
+    train lane stamps it (section 5.2), and the train of the branch alone is its gate."""
     checks = "\n".join(f"- {c}" for c in r["checks"])
     return (AUTH + f"You are the FINISHER of `main` itself (DESIGN-landing-pipeline.md section 4.1): the train lane found "
             f"checks that fail at origin/main {r['base']} alone (MAIN RED), so it plans no train but the one that "

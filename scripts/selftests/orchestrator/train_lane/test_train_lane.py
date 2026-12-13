@@ -310,7 +310,8 @@ class World:
             mark=mark, record=record,
             notify=notify, lane_fault_closed=lambda k: k in self.closed_faults,
             probe=probe, probe_answer=probe_answer, build_control=build_control, main_head=lambda: self.head,
-            on_main=lambda commit: commit in self.main_has, flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], survey=survey, shares=shares,
+            on_main=lambda commit: commit in self.main_has,
+            flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], survey=survey, shares=shares,
             lease=lease, unlease=unlease, probe_worktree=self.probe_wt, unstamped=unstamped, stamp=stamp,
             stamp_answer=stamp_answer,
             account=self.account, now=self.now)
@@ -1119,9 +1120,9 @@ def case_0777_a_fix_the_turn_back_rule_parked_is_told_to_the_account_once_and_th
     w = _main_red_world()
     lane = tl.lane_dir(w.cdir, w.account)
     _main_job(w)                           # closed at FIX_TIP: its branch rode its train, which turned it back
-    again = jobs.Job(jobs.turn_back_id(FIX, FIX_TIP, 1), FIX, jobs.TURN_BACK, w.t + 1, w.t + 1, worktree=str(w.d / "fix"),
-                     branch=FIX, head=FIX_TIP, pid=1, outcome="DONE", closed=FIX_TIP, argv=["claude"],
-                     account=w.account, why="planted")
+    again = jobs.Job(jobs.turn_back_id(FIX, FIX_TIP, 1), FIX, jobs.TURN_BACK, w.t + 1, w.t + 1,
+                     worktree=str(w.d / "fix"), branch=FIX, head=FIX_TIP, pid=1, outcome="DONE", closed=FIX_TIP,
+                     argv=["claude"], account=w.account, why="planted")
     jobs.save(w.cdir, again)               # its turn-back finisher returned DONE with the head unchanged, closed READY
     w.survey = [{"name": FIX, "state": "DECISION", "owner": w.account, "tip": FIX_TIP, "report_head": FIX_TIP,
                  "turned_back": reports.GATE_RED, "turn_backs": 2}]   # and a train turned it back again
