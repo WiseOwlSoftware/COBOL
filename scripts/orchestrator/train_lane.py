@@ -9,8 +9,9 @@ DESIGN-orchestrator-loop.md section 17.6). Deterministic, no model.
 
 WHY. READY branches land only in trains: `enqueue.py land` refuses a non-train branch while a READY branch waits
 (exit 18, TRAIN WAITING), and the landing lane retries it only once none waits. So `land_lane.py tick` runs `step` every
-tick, under its tick lock and after its stops (a stop or the queue's HALT starts nothing here either; a gate already
-running finishes), BEFORE it decides its landings, so a branch that a train just took is not waited on in the same tick.
+tick in which the driver acts, under its tick lock and after its stops, BEFORE it decides its landings, so a branch that a
+train just took is not waited on in the same tick. A tick under a stop, the queue's HALT or the driver's OBSERVE runs
+`observe` instead (OBSERVE below): it starts nothing, and a gate already running is read back when it ends.
 
 THE STATE IS THE JOURNAL (train_state.py). Each train has one append-only journal,
 `<coord>/train-lane/<account>/trains/<train id>.jsonl`; the open train is the newest one not FINISHED or PARKED, and its
@@ -35,20 +36,27 @@ THE PHASES:
   NOT_BUILT the train ends (`finished`, no outcome): held HOLD_MIN unless the base merely moved (CONFLICT); a bisection
             subset that could not be built ends the search naming nobody.
   BUILT     ONE gate of the train's worktree (GATE_COMMAND, a GATE_CLASS gate, started DETACHED): `gate-launched`.
-  GATING    the gate read back from its own records: RUNNING waits; otherwise `gate-read` with its class.
+  GATING    the gate read back from its own records: RUNNING waits; otherwise `gate-read` with its class, its run and
+            its host's reading.
   GREEN     `train.release_train` (an ensure): `released`. The review lane reviews the ONE train branch and the landing
-            lane lands it.
+            lane lands it. A GREEN composed from a second observation (DESIGN-landing-pipeline.md section 3.1: its gate
+            observed and passed a case or host a carried run of the tree could not judge) journals `unobserved` for
+            each, with both runs, the members and the host readings, and is released only once an open kb/Work defect
+            names each in `flaky_cases`: until then it waits in GREEN and the account is told once.
   RELEASED  the train: recorded green, `finished`. A bisection subset: the search goes on (`train.bisect_next`).
-  RED       (and HUNG) the report shelved (`shelved`), then THE SEARCH (`train.locate`, DESIGN-landing-pipeline.md section
-            4): PROBES of the failed checks (scripts/probe.py) at the base, with each member alone, then on prefixes of
-            the merge (`probe-launched`, then `probe` with the answers); only when no probe reproduces the red, the base's
+  RED       the report shelved (`shelved`), then THE SEARCH (`train.locate`, DESIGN-landing-pipeline.md section 4):
+            PROBES of the failed checks (scripts/probe.py) at the base, with each member alone, then on prefixes of the
+            merge (`probe-launched`, then `probe` with the answers); only when no probe reproduces the red, the base's
             own whole-population gate (`<id>-c`, cached per base in `controls/`), and then halves of the train gated whole
-            (`bisect`, `<id>-b<k>`). A check that fails at the base is MAIN RED. A HUNG train, or a red that names no
-            check, starts at the base's gate: a hang is a sample, so a member is named only by a gate holding it that fails
-            again. The code on the hung stacks goes to the journal as evidence and clears nobody.
-  PROBING   the probe read back: RUNNING waits (PROBE_MAX_S, then a fault); otherwise `probe` with its answers.
-  UNJUDGED  a gate that gave no verdict (it died, NOT RUN, BUSY) is gated again (GATE_TRIES launches); then the train is
-            HELD HOLD_MIN, kept with its worktree, and gated again from try 1.
+            (`bisect`, `<id>-b<k>`). A check that fails at the base is MAIN RED. A red that names no check (a host lost
+            twice, RED — UNJUDGED TWICE) starts at the base's gate.
+  PROBING   the probe read back: RUNNING waits (PROBE_MAX_S of the driver's acting time, then a fault); otherwise
+            `probe` with its answers.
+  UNJUDGED  a gate that gave no verdict about the train (NOT RUN, BUSY, its gate dead, or HUNG: a hang is a sample, never
+            a test red, and the base's control's hang is never MAIN RED) is gated again in the same worktree
+            (GATE_TRIES launches), where the pass carry runs only what it could not judge and the gate reds a host lost
+            the same way twice (section 3.1); then the train is HELD HOLD_MIN, kept with its worktree and its members,
+            and gated again from try 1. The code on hung stacks goes to the journal as evidence and clears nobody.
   LOCATED   each named member's report turns SPLIT with the evidence (`marked`); MAIN RED writes `main-red.json`
             (notified `main-red`); a red nothing reproduced is a `flake`; the account is told, the train recorded red and
             `finished`, carrying the REMAINDER (the members neither named nor released) when a member was named: its
@@ -59,6 +67,15 @@ THE GUARD. A step that raises (a TrainError, an OSError, a SystemExit from anyth
 ends the tick; the landings go on. FAULT_MAX faults in a row in one phase PARK the train (`parked`, terminal): its pending
 report is shelved, the account told, and the next tick plans the next train. A member parked twice at the same phase with
 the same error type rides no train until a kb/Work note carrying that `lane_fault` key is closed.
+OBSERVE (DESIGN-landing-pipeline.md section 9.2). A tick in which the driver does not act runs `observe`, the step's
+read-only half: the open train is HELD (`held` with cause OBSERVE and the tick's why, one event per hold: an ensure), and
+the read its phase begins with (OBSERVE_READS: GATING's `read_gate`, PROBING's `read_probe`) runs over `observed`
+effects, which refuse every effect but the reads (PHASE_EFFECTS[OBSERVE]): a gate or a probe that ended is journaled by
+the first tick that reads it, acting or not. What the acting tick does with that read (a release, the record of a second
+observation and its held release, a second gate or a hold, a shelve and a search) the observing tick neither does nor
+journals: it says it (OBSERVE_NEXT). Nothing starts, no deadline runs (`State.acting_s`) and no fault is journaled: a read
+that fails is said, and the next acting tick meets it in its own step. The first acting tick journals `hold-ended`, and
+the train goes on from the phase under the hold.
 
 `STARTED_BY` names, for each command a refusal, wait or train report tells an operator to run, the function of this lane
 that runs it: the drift test (scripts/selftests/orchestrator/train_lane) holds every such command to a starter reached
@@ -86,7 +103,6 @@ import train_state as ts  # noqa: E402
 from reports import same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
-LANE_DIR = "train-lane"
 HOLD = "hold.json"
 #: The file the lane kept its cycle in before the journal; `adopt_cycle` turns one into a journal once.
 LEGACY_CYCLE = "cycle.json"
@@ -103,7 +119,8 @@ HOLD_MIN = 60
 FAULT_MAX = 3
 #: Steps one tick runs at most (a phase that waits ends the tick first).
 MAX_STEPS = 16
-#: A probe running longer than this is a fault (section 7.3: no wait without an end).
+#: A probe running longer than this, counted in ticks in which the driver acts (`State.acting_s`), is a fault (section
+#: 7.3: no wait without an end).
 PROBE_MAX_S = 90 * 60
 #: The lane's MAIN RED record (DESIGN-landing-pipeline.md section 4) and its cache of the base's whole-population gates.
 MAIN_RED = "main-red.json"
@@ -135,7 +152,7 @@ class Fault(Exception):
 def lane_dir(cdir: pathlib.Path, account: str) -> pathlib.Path:
     """The train lane's state of ONE account lane (`owner.mine`): its journals and its hold. A train carries only its own
     account's branches (`train.ready_branches`), so only that account's driver steps, bisects or records it."""
-    return cdir / LANE_DIR / account
+    return cdir / ts.LANES / account
 
 
 def now_iso(t: float) -> str:
@@ -155,8 +172,9 @@ class Effects:
     record_built: Callable[[str, int, dict[str, Any]], None]      # (train id, N, the built record): landing_measure, an upsert
     launch: Callable[[str, pathlib.Path], int]                    # (worktree, log) -> the gate launcher's pid
     gate_since: Callable[[dict[str, Any], float], bool]           # a gate of {worktree, head} running, or recorded, since t
-    outcome: Callable[[dict[str, Any], float], tuple[str, str, dict[str, list[str]]]]   # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail, `gate_checks`)
+    outcome: Callable[[dict[str, Any], float], tuple[str, str, dict[str, Any]]]   # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail, `gate_checks` with its run, host and `again`)
     hang: Callable[[dict[str, Any]], list[dict[str, Any]]]        # a HUNG gate's `hung` records
+    unfiled: Callable[[list[str], str], list[str]]                # (cases, worktree) -> those no open defect names in `flaky_cases`
     release: Callable[[str], str]                                 # id -> the released report's name (ensure)
     shelve: Callable[[str, str], None]                            # (id, why): its pending report becomes .red (ensure)
     mark: Callable[[str, str, str], None]                         # (branch, section, why): its READY report SPLIT (ensure)
@@ -174,15 +192,17 @@ class Effects:
 
 
 #: The effects each phase's step may call: the replay harness sweeps a crash before and after each one, and the drift
-#: case holds each step's source to its row.
+#: case holds each step's source to its row. The OBSERVE row is the observing half's (`observe`): the reads of
+#: OBSERVE_READS, and the only effects `observed` lets through.
 PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     "plan": ("shelve", "ready", "carried", "size", "docs_only", "select", "mark", "lane_fault_closed", "main_head",
              "probe", "probe_answer"),
+    ts.OBSERVE: ("outcome", "hang", "probe_answer"),
     ts.PLANNED: ("build", "record_built", "build_control"),
     ts.NOT_BUILT: ("notify",),
     ts.BUILT: ("gate_since", "launch", "shelve"),
     ts.GATING: ("outcome", "hang"),
-    ts.GREEN: ("release",),
+    ts.GREEN: ("unfiled", "notify", "release"),
     ts.RELEASED: ("record", "ready"),
     ts.RED: ("shelve", "ready", "probe", "flake_filed", "changed"),
     ts.PROBING: ("probe_answer",),
@@ -221,7 +241,8 @@ def _append(lane: pathlib.Path, st: ts.State, fx: Effects, event: str, **fields:
 
 # ── the tick ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
-    """One tick of the train lane (module doc). The landing lane's tick calls it under its tick lock, after its stops.
+    """One tick of the train lane (module doc), a tick in which the driver acts. The landing lane's tick calls it under
+    its tick lock, after its stops. An OBSERVE hold ends first (`end_hold`), and the train goes on from the phase under it.
     THE GUARD: every step runs inside it; anything a step raises but KeyboardInterrupt is journaled `fault` and ends this
     tick, and FAULT_MAX in a row in one phase park the train."""
     lane = lane_dir(cdir, fx.account)
@@ -239,6 +260,9 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
                 say(f"train lane: the planner failed ({type(exc).__name__}: {exc}); journaled, the landings go on")
                 return
             continue
+        if st.hold is not None:
+            end_hold(lane, st, fx, say)
+            continue
         if st.faults >= FAULT_MAX:
             park(lane, st, fx, say)
             continue
@@ -255,6 +279,63 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
             return
         if not moved or st.phase in LAUNCHING:
             return
+
+
+def end_hold(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> None:
+    """The driver acts again: the OBSERVE hold's end (`hold-ended`, with the phase the train goes on from and how long
+    the hold lasted), journaled once; the fold returns the train to that phase."""
+    hold = st.hold or {}
+    t = fx.now()
+    minutes = round((t - float(hold.get("since") or t)) / 60, 1)
+    _append(lane, st, fx, ts.HOLD_ENDED, cause=hold.get("cause"), why=hold.get("why"), phase=st.held_phase,
+            held_min=minutes)
+    say(f"train lane: {st.subject}: the driver acts again after {minutes} min held ({hold.get('why')}); on from "
+        f"{st.held_phase}")
+
+
+def observe(cdir: pathlib.Path, fx: Effects, why: str, say: Say) -> None:
+    """THE OBSERVING HALF of a tick (module doc, OBSERVE): what a tick in which the driver does not act runs instead of
+    `step`. The open train is HELD for `why` (`held`, cause OBSERVE: one event per hold, an ensure), and the read the
+    phase under the hold begins with (OBSERVE_READS) runs over `observed` effects, so a gate or a probe that ended is
+    journaled by this tick. It plans, builds, launches, releases, shelves, locates and probes nothing, and journals
+    nothing of what the acting tick does with the read: it says it (`acting_next`). No deadline runs and no fault is
+    journaled: a read that fails is said, and the next acting tick meets it in its own step. A train about to be parked
+    (FAULT_MAX faults) is read by that acting tick alone."""
+    lane = lane_dir(cdir, fx.account)
+    st = ts.open_train(lane)
+    if st is None:
+        return
+    if st.hold is None:
+        _append(lane, st, fx, "held", cause=ts.OBSERVE, why=why)
+        say(f"train lane: {st.subject}: HELD in {st.phase} while the driver does not act ({why})")
+        st = ts.open_train(lane)
+        if st is None or st.hold is None:
+            return
+    read = OBSERVE_READS.get(st.held_phase)
+    if read is None or st.faults >= FAULT_MAX:
+        return
+    try:
+        moved = read(lane, st, observed(fx), say)
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001  (an observing tick counts no fault: said, and the acting tick meets it)
+        say(f"train lane: {st.subject}: the observing read of {st.held_phase} failed ({type(exc).__name__}: {exc}); "
+            "no fault is counted while the driver does not act")
+        return
+    if moved and (after := ts.open_train(lane)) is not None:
+        say(f"train lane: {after.subject}: read back while the driver does not act ({why}); the first acting tick "
+            f"{acting_next(after)}")
+
+
+def observed(fx: Effects) -> Effects:
+    """`fx` with every effect but the observing half's reads (PHASE_EFFECTS[OBSERVE]) refused: a read that reached one
+    would start work in a tick in which the driver does not act."""
+    def refused(name: str) -> Callable[..., Any]:
+        def call(*_a: Any) -> Any:
+            raise Fault(f"`{name}` called while the driver does not act: an observing tick starts nothing")
+        return call
+    return dataclasses.replace(fx, **{f.name: refused(f.name) for f in dataclasses.fields(Effects)
+                                      if f.name not in (*PHASE_EFFECTS[ts.OBSERVE], "account", "now")})
 
 
 def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
@@ -377,17 +458,27 @@ def ensure_remainder(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
 def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     """MAIN RED STOPS THE LINE (DESIGN-landing-pipeline.md section 4): while `main-red.json` stands no train is planned.
     When origin/main moves past its base, the checks are probed there; all PASS clears the record, a FAIL moves its base
-    to the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. -> whether it
-    still stands."""
+    to the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. A record with no
+    check (a RED control that named none a probe can ask) clears when origin/main moves: nothing can be probed, and the
+    new base gets its own control from the next red train. -> whether it still stands."""
     path = lane / MAIN_RED
     rec = coord.read_json(path, None)
     if not isinstance(rec, dict):
         return False
     head = fx.main_head()
     if same_commit(head, str(rec.get("base") or "")):
-        say(f"train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]} ({', '.join(rec.get('checks') or [])}): no train is "
-            "planned until origin/main moves and a probe of these checks passes there")
+        say(f"train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]} "
+            f"({', '.join(rec.get('checks') or []) or 'its own gate, naming no check'}): no train is planned until "
+            "origin/main moves" + (" and a probe of these checks passes there" if rec.get("checks") else ""))
         return True
+    if not rec.get("checks"):
+        # a RED control that named no check a probe can ask: no probe can clear it, and the new head is a new base
+        # whose own control decides the next red train
+        path.unlink(missing_ok=True)
+        ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=[], was=rec.get("base"))
+        say(f"train lane: MAIN RED cleared: origin/main moved to {head[:12]}; the red at {str(rec.get('base'))[:12]} "
+            "named no check a probe can ask, so a red train on the new base gates its own control")
+        return False
     probe = rec.get("probe")
     if not isinstance(probe, dict) or not same_commit(str(probe.get("base")), head):
         req = {"subject": f"main-{head[:12]}", "target": train.BASE, "members": [], "base": head, "merge": [],
@@ -503,19 +594,81 @@ def read_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     _append(lane, st, fx, "gate-read", subject=st.subject, **{"class": state}, detail=detail,
             minutes=round((fx.now() - float(g.get("launched") or fx.now())) / 60, 1), members=g.get("members") or [],
             failed=checks.get("failed") or [], unjudged=checks.get("unjudged") or [], checks=checks.get("checks") or [],
-            findings=checks.get("findings") or [], **extra)
+            findings=checks.get("findings") or [], run=checks.get("run"), host=checks.get("host"),
+            again=checks.get("again") or [], **extra)
     say(f"train lane: {st.subject}: {state} ({detail})" + (f" in {', '.join(extra['tests'])}" if extra else ""))
     return True
 
 
 def ensure_released(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """GREEN: the subject released (an ensure: a release already made is returned); the base's control is read instead."""
+    """GREEN: the subject released (an ensure: a release already made is returned); the base's control is read instead.
+    A GREEN composed from a second observation is journaled first (`journal_unobserved`) and released only through
+    `hold_release`."""
+    again = observed_again(st)
+    if missing := [c for c in again if c not in st.unobserved]:
+        return journal_unobserved(lane, st, fx, say, missing)
     if is_control(st):
         return read_control(lane, st, fx, say)
+    if again and (held := hold_release(lane, st, fx, say, again)) is not None:
+        return held
     name = fx.release(st.subject)
     _append(lane, st, fx, "released", subject=st.subject, report=name)
     say(f"train lane: {st.subject} GREEN: released as {name}; the review lane reviews it, the landing lane lands it")
     return True
+
+
+def observed_again(st: ts.State) -> list[str]:
+    """The cases and hosts the subject's GREEN gate observed and passed after a carried run of the tree could not judge
+    them (its `gate-read`'s `again`, DESIGN-landing-pipeline.md section 3.1): a GREEN composed from a second observation."""
+    return [str(c) for c in (st.read or {}).get("again") or []]
+
+
+def journal_unobserved(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, cases: list[str]) -> bool:
+    """THE RECORD OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): one `unobserved` event per case or
+    host the GREEN gate observed and passed after a carried run of the same tree could not judge it, carrying the runs
+    that could not (the subject's UNJUDGED reads) and the run that did, each with its host's reading, and the members.
+    The base's control journals its own the same way: the events are the record `work.py check` reads."""
+    read = st.read or {}
+
+    def evidence(r: dict[str, Any]) -> dict[str, Any]:
+        return {k: r.get(k) for k in ("run", "class", "detail", "host") if r.get(k) is not None}
+    for case in cases:
+        _append(lane, st, fx, "unobserved", subject=st.subject, case=case, lost=[evidence(r) for r in st.lost_reads],
+                observed=evidence(read), members=list(read.get("members") or st.subject_members))
+    say(f"train lane: {st.subject}: GREEN composed from a second observation of {', '.join(cases[:3])}"
+        f"{' …' if len(cases) > 3 else ''}: journaled `unobserved`")
+    return True
+
+
+def held_key(st: ts.State) -> str:
+    """The `notified` key of a held release (`hold_release`), one per GREEN read: the account is told once, and
+    lane_health tells a held release from a GREEN the lane has not yet released. An OBSERVE hold over the GREEN keeps its
+    read's key (`State.held_entered`)."""
+    return f"unobserved-{st.subject}-{st.held_entered}"
+
+
+def hold_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, again: list[str]) -> bool | None:
+    """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): None when an open kb/Work
+    defect names every case of `again` in `flaky_cases` (`fx.unfiled`), and the release goes on; else the account told
+    once for this read (`notified`), and the train waits in GREEN (False), said every tick: a flake is a defect, never a
+    retry, so an unmeasured case names no member and is never forgotten."""
+    unfiled = fx.unfiled(again, str((st.built or {}).get("worktree") or ""))
+    if not unfiled:
+        return None
+    key = held_key(st)
+    if key not in st.notified:
+        fx.notify(f"Train lane: ⛔ {st.subject}'s release is HELD for {len(unfiled)} case(s) observed only the second time",
+                  f"{st.subject} ({', '.join(st.subject_members)}) is GREEN, composed from a second observation "
+                  "(DESIGN-landing-pipeline.md section 3.1). It is released once an open kb/Work defect names each case "
+                  "in its `flaky_cases` frontmatter (a host as `<assembly> host died` or `<assembly> host hung`):\n"
+                  + "\n".join(f"- {ts.unobserved_line(st.unobserved.get(c) or {'case': c})}" for c in unfiled)
+                  + f"\nThe journal: {ts.journal_path(lane, st.train)}. Fix the flake at its root; the defect covers every "
+                    "later train while it is open.")
+        _append(lane, st, fx, "notified", key=key)
+        return True
+    say(f"train lane: ⛔ {st.subject} GREEN, its release HELD until an open kb/Work defect names in `flaky_cases` "
+        f"{', '.join(unfiled[:3])}{' …' if len(unfiled) > 3 else ''} (observed only the second time)")
+    return False
 
 
 def after_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
@@ -536,11 +689,15 @@ def control_path(lane: pathlib.Path, base: str) -> pathlib.Path:
 
 
 def read_control(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """The base's gate read (GREEN, RED or HUNG): cached by the base for every train built on it, then journaled as
-    `control`, which returns the search to the train."""
+    """The base's gate read: GREEN or RED is cached by the base for every train built on it, then journaled as `control`,
+    which returns the search to the train. Its `failed` are the read's CHECKS alone, in probe.py's spelling: MAIN RED
+    probes them at every newer origin/main, so a gate's `reasons` (a leg, a points record) never enter it. A HUNG control
+    never reaches here: it is a sample, not the base's verdict (DESIGN-landing-pipeline.md section 4, step 4), so its
+    `gate-read` enters UNJUDGED (`train_state.READ_PHASE`) and it is gated again (`regate`), never cached and never MAIN
+    RED."""
     read = st.read or {}
-    result = {"class": str(read.get("class")), "failed": list(read.get("checks") or read.get("failed") or []),
-              "detail": read.get("detail"), "base": st.base}
+    result = {"class": str(read.get("class")), "failed": [str(c) for c in read.get("checks") or []],
+              "reasons": list(read.get("failed") or []), "detail": read.get("detail"), "base": st.base}
     control_path(lane, st.base).parent.mkdir(parents=True, exist_ok=True)
     coord.write_json(control_path(lane, st.base), result)
     _append(lane, st, fx, "control", **result)
@@ -549,8 +706,8 @@ def read_control(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> boo
 
 
 def locate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """RED (and HUNG): the subject's report shelved, then the search's next step (`search`); the base's control gate is
-    read instead (it has no report)."""
+    """RED: the subject's report shelved, then the search's next step (`search`); the base's control gate is read
+    instead (it has no report)."""
     read = st.read or {}
     if is_control(st):
         return read_control(lane, st, fx, say)
@@ -580,18 +737,16 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     red = st.red_read or st.read or {}
     F = [str(c) for c in red.get("checks") or []]
     members = list((st.train_built or st.built or {}).get("merged") or st.subject_members)
-    sample = red.get("class") == "HUNG"
     first = st.control is None and not st.probes
-    offenders = path_offenders(st, red, members, fx) if first and not sample else {}
-    if F and not sample and first and not offenders:
+    offenders = path_offenders(st, red, members, fx) if first else {}
+    if F and first and not offenders:
         past = ts.flaked(h for h in ts.history(lane) if h.train != st.train)
         if set(F) <= past and not all(fx.flake_filed(c) for c in F):
             _append(lane, st, fx, "located", red=None, named={}, main=[], flake=F, recurrent=True, unreproduced=True,
                     why=f"{', '.join(F)} flaked in an earlier train and no open kb/Work defect names it: this train is "
                         "not searched (DESIGN-landing-pipeline.md section 4, step 5)")
             return True
-    nxt = train.locate(F, members, st.probes, st.control, probe_first=not sample, confirmed=not sample,
-                       offenders=offenders)
+    nxt = train.locate(F, members, st.probes, st.control, offenders=offenders)
     if "probe" in nxt:
         return launch_probe(lane, st, fx, say, nxt["probe"])
     if "control" in nxt:
@@ -605,12 +760,12 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
         say(f"train lane: train {st.train}: no probe reproduced its red; the base {st.base[:12]} is gated whole as {sub}")
         return True
     if "halves" in nxt:
-        start = {"members": members, "lo": 0, "hi": len(members), "confirmed": not sample}
+        start = {"members": members, "lo": 0, "hi": len(members)}
         return next_subset(lane, st, fx, say, train.bisect_next(start, None))
     loc = nxt["located"]
     named = {m: list(c) for m, c in loc["named"].items()}
     _append(lane, st, fx, "located", red=next(iter(named), None), named=named, beside=loc["beside"], main=loc["main"],
-            flake=[], unreproduced=False, why=loc["why"])
+            main_red=bool(loc.get("main_red")), flake=[], unreproduced=False, why=loc["why"])
     say(f"train lane: train {st.train}: located: {loc['why']}")
     return True
 
@@ -642,12 +797,12 @@ def launch_probe(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, ask: d
 
 
 def read_probe(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """PROBING: the probe read back; RUNNING waits up to PROBE_MAX_S (then a fault: no wait without an end); otherwise
-    `probe` with an answer for each asked check (a check it did not answer is UNOBSERVED)."""
+    """PROBING: the probe read back; RUNNING waits up to PROBE_MAX_S of the driver's acting time (then a fault: no wait
+    without an end); otherwise `probe` with an answer for each asked check (a check it did not answer is UNOBSERVED)."""
     p = st.probe or {}
     state, answers, detail = fx.probe_answer(p, fx.now())
     if state == "RUNNING":
-        if fx.now() - float(p.get("launched") or 0) > PROBE_MAX_S:
+        if st.acting_s(fx.now()) > PROBE_MAX_S:
             raise Fault(f"the probe {p.get('answer')} ran past {PROBE_MAX_S // 60} min ({detail})")
         say(f"train lane: train {st.train}: its probe runs ({detail})")
         return False
@@ -684,10 +839,18 @@ def next_subset(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, state: 
     return True
 
 
+def gates_again(st: ts.State) -> bool:
+    """UNJUDGED's choice (`regate`): True while fewer than GATE_TRIES gates of the subject launched, and it is gated
+    again; False once they are spent, and it is held HOLD_MIN first."""
+    return st.gate_launches < GATE_TRIES
+
+
 def regate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """UNJUDGED: gated again until GATE_TRIES launches; then HELD HOLD_MIN with the train kept."""
+    """UNJUDGED (NONE or HUNG): gated again in the same worktree until GATE_TRIES launches, so the pass carry runs only
+    what the gates could not judge; then HELD HOLD_MIN with the train kept, never shelved, parked or replanned
+    (DESIGN-landing-pipeline.md section 3.1: a second run that is itself host-exhausted counts for nothing)."""
     k = st.gate_launches
-    if k < GATE_TRIES:
+    if gates_again(st):
         say(f"train lane: {st.subject}: its gate gave no verdict ({(st.read or {}).get('detail')}); gated again")
         return launch_gate(lane, st, fx, say, k + 1)
     until = st.entered + HOLD_MIN * 60
@@ -727,7 +890,7 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
             return True
         evidence = [f"{p.get('target')} {', '.join(p.get('members') or []) or 'the base'}: "
                     + ", ".join(f"{c} {a}" for c, a in (p.get("answers") or {}).items()) for p in st.probes]
-        why = (f"train {st.train}'s gate failed (RED or HUNG){': ' + ', '.join(checks) if checks else ''}, and "
+        why = (f"train {st.train}'s gate failed (RED){': ' + ', '.join(checks) if checks else ''}, and "
                f"{loc.get('why')}" + (f" (it was merged after {', '.join(beside[red])}, which are not blamed)"
                                       if beside.get(red) else "")
                + (f". The probes: {'; '.join(evidence)}" if evidence else "")
@@ -736,13 +899,18 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
         _append(lane, st, fx, "marked", branch=red)
         return True
     main = list(loc.get("main") or [])
-    if main and not any(e == "main-red" for e in st.notified):
+    main_red = bool(main) or bool(loc.get("main_red"))
+    if main_red and not any(e == "main-red" for e in st.notified):
         coord.write_json(lane / MAIN_RED, {"base": st.base, "checks": main, "train": st.train, "journal": str(journal),
                                            "at": now_iso(fx.now()), "tries": 0})
         fx.notify(f"Train lane: ⛔ MAIN RED at {st.base[:12]}",
-                  f"train {st.train}'s red reproduces on its base alone: {', '.join(main)} fail at origin/main "
-                  f"{st.base[:12]} ({loc.get('why')}). Every train would fail them, so the lane plans none until main "
-                  f"moves and a probe of these checks passes there. Fix main (--fix-first). The journal: {journal}.")
+                  f"train {st.train}'s red reproduces on its base alone: "
+                  + (f"{', '.join(main)} fail at origin/main {st.base[:12]} ({loc.get('why')}). Every train would fail "
+                     "them, so the lane plans none until main moves and a probe of these checks passes there."
+                     if main else
+                     f"origin/main {st.base[:12]}'s own gate is red ({loc.get('why')}). The lane plans no train until "
+                     "main moves; the next red train's control then decides the new base.")
+                  + f" Fix main (--fix-first). The journal: {journal}.")
         _append(lane, st, fx, "notified", key="main-red")
         return True
     flake = list(loc.get("flake") or [])
@@ -769,7 +937,7 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
     merged = set((st.train_built or {}).get("merged") or [])
     rest = [m for m in st.members if m[0] in merged and m[0] not in gone]
     remainder = None
-    if named and rest and not main:
+    if named and rest and not main_red:
         remainder = {"train": new_train_id(lane, max(fx.now(), ts.stamp_time(st.train) + 1)), "members": rest}
     finish(lane, st, fx, say, "red", red=next(iter(named), None), remainder=remainder)
     ensure_remainder(lane, fx, say)
@@ -808,15 +976,59 @@ def park(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> None:
     say(f"train lane: train {st.train} PARKED at {st.phase} after {st.faults} faults ({fault.get('type')})")
 
 
-#: The step that leaves each non-terminal phase (section 7.2), and the phases that may wait without a fault.
+#: The step that leaves each non-terminal phase (section 7.2), and the phases that may wait without a fault (GREEN while
+#: its release is held for a defect, `hold_release`).
 STEPS: dict[str, Callable[[pathlib.Path, ts.State, Effects, Say], bool]] = {
     ts.PLANNED: ensure_built, ts.NOT_BUILT: end_unbuilt, ts.BUILT: ensure_gate, ts.GATING: read_gate,
     ts.GREEN: ensure_released, ts.RELEASED: after_release, ts.RED: locate, ts.PROBING: read_probe, ts.UNJUDGED: regate,
     ts.HELD: resume, ts.LOCATED: ensure_marked,
 }
-WAITING = (ts.GATING, ts.HELD, ts.PROBING)
+WAITING = (ts.GATING, ts.GREEN, ts.HELD, ts.PROBING)
 #: The phases whose step launches a gate: the tick ends after one, since a gate just launched has nothing to read.
 LAUNCHING = (ts.BUILT, ts.UNJUDGED, ts.HELD)
+#: THE OBSERVING HALF's reads (`observe`): the phases whose step begins with a read of work already running, and that
+#: read. Every other phase's step starts work, so a tick in which the driver does not act reads nothing there.
+OBSERVE_READS: dict[str, Callable[[pathlib.Path, ts.State, Effects, Say], bool]] = {
+    ts.GATING: read_gate, ts.PROBING: read_probe,
+}
+
+
+def next_green(st: ts.State) -> str:
+    """GREEN's step (`ensure_released`) in words."""
+    again = observed_again(st)
+    first = f"journals `unobserved` for {', '.join(again)}, then " if again else ""
+    if is_control(st):
+        return first + "records the base's own gate GREEN, and the search goes on over the train"
+    if again:
+        return first + "releases it once an open kb/Work defect names each in `flaky_cases`, the account told once until then"
+    return "releases it"
+
+
+def next_red(st: ts.State) -> str:
+    """RED's step (`locate`) in words."""
+    if is_control(st):
+        return "records the base's own gate RED, and the search goes on over the train"
+    if st.subject not in st.shelved:
+        return "shelves its report and searches its red (DESIGN-landing-pipeline.md section 4)"
+    return "goes on with the search of its red (DESIGN-landing-pipeline.md section 4)"
+
+
+def next_unjudged(st: ts.State) -> str:
+    """UNJUDGED's step (`regate`) in words."""
+    if gates_again(st):
+        return f"gates it again in the same worktree (try {st.gate_launches + 1} of {GATE_TRIES})"
+    return f"holds it {HOLD_MIN} min, the train kept, then gates it again from try 1"
+
+
+#: What the first acting tick does with each phase an observing read can leave a train in (READ_PHASE, and RED after a
+#: probe's answers), in words: the observing tick says it and does none of it (section 9.2). The drift case holds its
+#: phases to those the reads of OBSERVE_READS enter.
+OBSERVE_NEXT: dict[str, Callable[[ts.State], str]] = {ts.GREEN: next_green, ts.RED: next_red, ts.UNJUDGED: next_unjudged}
+
+
+def acting_next(st: ts.State) -> str:
+    """What the first tick in which the driver acts does with a train an observing read left in `st.held_phase`."""
+    return OBSERVE_NEXT[st.held_phase](st)
 
 
 # ── the loop's effects ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -852,7 +1064,10 @@ def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[st
     from test_population import UnreadableTrx, red_cases  # noqa: PLC0415
     unjudged = rec.get("unjudged") or {}
     checks: list[str] = []
-    for trx in sorted(run.glob("*.trx")) if run is not None and run.is_dir() else []:
+    # Ordered by assembly, then file name, as ordinal strings: a Path sorts case-insensitively on Windows and
+    # case-sensitively on Linux, and the checks' order (cut at MAX_CHECKS) must be one on both hosts.
+    trxs = run.glob("*.trx") if run is not None and run.is_dir() else []
+    for trx in sorted(trxs, key=lambda p: (p.stem.removeprefix("preflight-"), p.name)):
         asm = trx.stem.removeprefix("preflight-")
         try:
             checks += [probe.check_of(asm, c) for c in sorted(red_cases([trx])) if c]
@@ -868,10 +1083,11 @@ def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[st
             "checks": list(dict.fromkeys(checks))[:MAX_CHECKS]}
 
 
-def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str, dict[str, list[str]]]:
+def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str, dict[str, Any]]:
     """The train's gate, read back from the gate's own records: RUNNING while the worktree's gate lock is held or the
     launch is young or its launcher lives; then this launch's newest record at the gated head, or NONE; with the
-    record's `gate_checks`."""
+    record's `gate_checks`, its run, its host's reading (`host_reading`) and, of a GREEN, the cases and hosts it
+    observed and passed after a carried run could not judge them (`again`, the record's `observed_again`)."""
     import enqueue  # noqa: PLC0415  (the gate lock's one reader: gate_busy)
     import gate_runs  # noqa: PLC0415  (scripts/: the run store)
     import gate_verdict  # noqa: PLC0415  (scripts/: the one reader of a verdict)
@@ -883,12 +1099,11 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str, dict[str, lis
         run, rec = found
         text = str(rec.get("verdict", ""))
         reading = gate_verdict.read_verdict(text)
-        checks = gate_checks(rec, run)
+        checks: dict[str, Any] = {**gate_checks(rec, run), "run": run.name, "host": host_reading(rec)}
         if reading == gate_verdict.GREEN_READING:
-            if unfiled := unfiled_flakes(rec, wt):
-                return "RUNNING", (f"run {run.name}: GREEN, its release HELD (DESIGN-landing-pipeline.md section 3.1): {', '.join(unfiled[:3])} "
-                                   f"{'…' if len(unfiled) > 3 else ''}unobserved in an earlier gate of this tree and observed "
-                                   "only here; file a kb/Work defect naming each in `flaky_cases`"), checks
+            again = rec.get("observed_again")
+            checks["again"] = sorted({str(c) for cs in again.values() if isinstance(cs, list) for c in cs}) if isinstance(
+                again, dict) else []
             return "GREEN", f"run {run.name}: {text[:120]}", checks
         if reading == gate_verdict.RED_READING:
             return "RED", f"run {run.name}: {text[:160]}", checks
@@ -908,12 +1123,19 @@ def gate_since(ref: dict[str, Any], since: float) -> bool:
     return bool(wt.is_dir() and (enqueue.gate_busy(wt) or launch_record({**ref, "launched": since}, time.time())))
 
 
-def unfiled_flakes(rec: dict[str, Any], worktree: pathlib.Path) -> list[str]:
-    """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): the cases a GREEN
-    gate record observed and passed after an earlier gate of the same tree could not observe them (`observed_again`)
-    that no open kb/Work defect names in `flaky_cases`, in the lane's register or the train's. Empty: the GREEN releases."""
-    again = rec.get("observed_again")
-    cases = sorted({str(c) for cs in again.values() if isinstance(cs, list) for c in cs}) if isinstance(again, dict) else []
+def host_reading(rec: dict[str, Any]) -> str:
+    """A gate run's host, as its record read it (scripts/host_resources.py): the resources a signature named, or none,
+    and the slot-held tree's peak commit."""
+    exhausted = [str(r) for r in rec.get("exhausted") or []]
+    peak = rec.get("peak_commit_bytes")
+    return "; ".join([f"exhausted: {', '.join(exhausted)}" if exhausted else "no resource signature",
+                      *([f"peak commit {peak / 2 ** 30:.1f} GiB"] if isinstance(peak, (int, float)) else [])])
+
+
+def unfiled_flakes(cases: list[str], worktree: pathlib.Path) -> list[str]:
+    """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): of `cases` (a GREEN gate's
+    `observed_again`), those no open kb/Work defect names in `flaky_cases`, in the lane's register or the gated
+    worktree's. Empty: the GREEN releases."""
     if not cases:
         return []
     import work  # noqa: PLC0415  (scripts/spec: the register's one reader)
@@ -1049,6 +1271,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         size=lambda: measured_params.train_n(coord.rules()["train"], measured_params.read(cdir / measured_params.TRAIN_FILE)),
         docs_only=train.branch_docs_only, select=select, build=build, record_built=record_built,
         launch=launch_detached_gate, gate_since=gate_since, outcome=gate_outcome, hang=gate_hangs,
+        unfiled=lambda cases, wt: unfiled_flakes(cases, pathlib.Path(wt)),
         release=lambda sid: train.release_train(sid, rdir).name,
         shelve=lambda sid, why: (train.shelve_train(sid, why, rdir), None)[1],
         mark=mark,
@@ -1098,6 +1321,11 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:
     fx = real_effects(cdir, repo, say)
     adopt_cycle(cdir, fx.account, fx.now(), say)
     step(cdir, fx, say)
+
+
+def real_observe(cdir: pathlib.Path, repo: pathlib.Path, why: str, say: Say) -> None:
+    """`observe` with the loop's effects: what `land_lane.tick` calls in a tick in which the driver does not act."""
+    observe(cdir, real_effects(cdir, repo, say), why, say)
 
 
 def status(cdir: pathlib.Path, say: Say) -> int:

@@ -3,7 +3,7 @@
 Work reached main only while something drove its lane. When the host restarted itself for a Windows update with
 nobody logged on, no lane of either account ran for 7 h 23 min. Account 1's lanes were ticked by a shell loop that
 a session started by hand, and the loop exited once its list of branches had landed. The driver ran only for the
-supervisor that held the loop's lock, and it ended with that supervisor. DESIGN-landing-pipeline.md section 9.3
+supervisor that held the loop's lock, and it ended with that supervisor. DESIGN-landing-pipeline.md section 9.4
 holds the seven decisions that close this, each built against a recorded incident replayed as a self-test that
 fails on the code before it.
 
@@ -73,5 +73,18 @@ was verified in the code first, and each fix has a case that fails on a copy wit
 
 A step now runs in the host's environment, never in the session's that started the driver: `CLAUDECODE` and the
 session's `CLAUDE_CODE_*` names are dropped, and the host's own `CLAUDE_CODE_*` settings are put back.
+
+**Merged with the observing train lane.** The branch carries pb7081-observe-train, whose section 9.3 is the tick lock's
+wait, so the driver's section is 9.4. The two meet in four places:
+- the health line keeps one driver rule per lane, and a train an OBSERVE hold holds is one of the lane's subjects;
+- the observing tick holds the open train for any cause the lane observes (a stop addressed to it, HALT, its quota
+  line, an account the driver cannot act as);
+- the tests of the refusal and bounce finishers ask the driver for one lane's paths, and plant the loop's fleet stop
+  as its live supervisor writes it (a fleet stop whose writer has ended is removed by its first reader);
+- a log the launcher opens may begin with its own line, when the caller's job refused breakaway
+  (`detached.REFUSED_NOTE`), so the shared-log cases read the target's lines after it.
+
+Every log the driver shares now opens through `detached.open_shared_log`, as does the jobs runner's log, which it hands
+to its agent.
 
 The seven scripts whose help never parses are filed as PB7129.

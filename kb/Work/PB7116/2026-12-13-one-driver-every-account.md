@@ -1,6 +1,6 @@
 # PB7116 — built on branch pb7116-driver-every-account: one driver for every account lane, which needs no session; the owner's task and the cutover left
 
-**What landed.** `docs/rearchitecture/DESIGN-landing-pipeline.md` section 9.3 replaces this note's plan of one driver
+**What landed.** `docs/rearchitecture/DESIGN-landing-pipeline.md` section 9.4 replaces this note's plan of one driver
 per account with the briefing session's seven decisions, each built with its design text in the same commit.
 
 1. **One driver serves every account lane.** The cycle runs each lane of `mailbox.PARTIES` in turn. Each lane's
@@ -71,10 +71,13 @@ fails on a copy of the branch with that fix undone (the controls):
 7. **An unread start commit read as current.** It counts as changed once HEAD reads, and is said once while HEAD
    cannot be read. Case 265.
 8. **A driver older than this code holds the lock.** `ensure`, `status` and the health line name it and what ends
-   it (`older_driver`); section 9.3's cutover says live worktrees merge main. Cases 235 and `test_lane_health.py`
+   it (`older_driver`); section 9.4's cutover says live worktrees merge main. Cases 235 and `test_lane_health.py`
    case 050.
 9. **`ensure`'s log line lay under the driver's first line** (an inherited handle writes at its own offset). The
-   line is written before the launch. Case 230's replay launches for real.
+   line is written before the launch. Case 230's replay launches for real. Every log the driver shares (`ensure`'s
+   line, the moved streams of finding 10) opens through `detached.open_shared_log`, the one opener PB7122 built, and so
+   does the one other runner that hands its log to a child, `jobs.run_job` (its sibling). Cases 230, 290 and
+   `test_jobs.py` case 110.
 10. **pythonw has no stderr.** `streams_to_log` points stdout and stderr at the driver's log. Case 290.
 11. **`except OSError` in the launcher was too broad.** Only `REFUSED_BREAKAWAY` (error 5) is the refusal; any other
    error raises. Case: `detached.py --self-test`, "its log says no refused breakaway".
@@ -102,12 +105,13 @@ driver a session started runs its steps as the scheduled task's would. Case 205.
 - `scripts/orchestrator/coord.py` (`LOOP_SUPERVISOR`, `LOOP_LAST`, `FLEET_STOP_WRITER`, `loop_lane`, `loop_addresses`,
   `loop_fleet_stop`);
 - `scripts/orchestrator/owner.py` (`main`);
+- `scripts/orchestrator/jobs.py` (`run_job`);
 - `scripts/orchestrator/orchestrate.ps1` (`Start-DriverCall`, `Take-Lock`, `Release-Lock`, `Write-FleetStop`,
   `Remove-OwnFleetStop`, `Restart-Supervisor`);
 - `scripts/orchestrator/autostart.ps1` (whole: a script with no functions, whose order gains the `ensure` call);
 - `scripts/orchestrator/install-driver-task.ps1` (whole: a new script);
 - `scripts/hooks/session_start.py` (`ensure_driver`);
-- `docs/rearchitecture/DESIGN-landing-pipeline.md` (sections 7.2, 9.2, 9.3, 10);
+- `docs/rearchitecture/DESIGN-landing-pipeline.md` (sections 7.2, 9.2, 9.4, 10);
 - `docs/rearchitecture/DESIGN-orchestrator-loop.md` (sections 2, 4, 4.6, 4.9, 4.9.1, 4.9.2, 4.10, 10a).
 
 **Witnesses.** Each replay fails on the code before it.

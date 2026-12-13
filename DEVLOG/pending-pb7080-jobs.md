@@ -40,6 +40,12 @@ nothing" behaviour); the quota case is new.
 **Left** (addenda kb/Work/PB7080/2026-12-13-left.md and PB7081/2026-12-13-left.md): the review lane's runs as job
 records, the held loser of 7.5, the finisher brief and the `decide` unit; the train lane's gate read-back in OBSERVE.
 
+**Joined with the train and PB7120's stop finishers.** The branch merged `train-20261213T083925Z`, which it conflicts
+with, so it is ready when the train lands. Three things PB7120 left for this branch are done on the merged tree
+(kb/Work/PB7120/2026-12-13-joined-the-jobs-branch.md): the STOPPED and BOUNCED rows of `STATES` and of section 7.4 name
+the stop finishers' owners and `review_lane.plan_stop`'s recovery; `test_refused_train.py` checks that the driver in
+OBSERVE runs the observing landing tick alone; and `train.path_offenders`' docstring names its real callers.
+
 **Self-review.** Architecture: one job record, one rule of evidence (`prefer`), one bounce writer, one mode reader; the
 review lane keeps its own recovery until its runs move (no second recovery of one run). Duplication: `close_tip` reuses
 `review_lane.push_tip`, `enqueue.tested_locally`, `enqueue.gate_busy` and `train_lane.launch_detached_gate`; the quota is

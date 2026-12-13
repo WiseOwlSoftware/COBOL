@@ -607,7 +607,7 @@ def loop_state(override: str | None = None) -> tuple[str, str]:
 
 #: The settings of the supervisor that holds the loop: its account lane (the lane its lock names), its {pid,
 #: started_at} and the settings its `landing_driver.py ensure` passed for that lane (landing_driver.py configure writes
-#: it; DESIGN-landing-pipeline.md section 9.3). In force only while that supervisor holds the loop's lock.
+#: it; DESIGN-landing-pipeline.md section 9.4). In force only while that supervisor holds the loop's lock.
 LOOP_SUPERVISOR = pathlib.Path("landing-driver") / "supervisor.json"
 
 

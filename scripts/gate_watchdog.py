@@ -173,7 +173,8 @@ def _method(frame: str) -> str:
 def module_paths(modules: list[str], repo: Path) -> list[str]:
     """The repository directories the `modules` are built from (`src/<module>/` or `tests/<module>/`), each with a slash,
     and `tests/_shared/` when a test assembly is among them (every test project links it): the paths a train member's
-    diff must touch to reach the hang (train_lane.py `locate`, a HUNG train). A module with no project directory names nothing."""
+    diff must touch to reach the hang, the evidence the train lane journals with a HUNG gate (train_lane.py `read_gate`).
+    A module with no project directory names nothing."""
     paths: list[str] = []
     for m in modules:
         for root in ("src", "tests"):

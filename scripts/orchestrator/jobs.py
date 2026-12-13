@@ -22,10 +22,11 @@ times; after that the subject is PARKED with the job's logs.
 
 THE LANE CLOSES A JOB AND WRITES THE HEAD (8.3). An agent returns a result (`finish`: DONE or BLOCKED, and prose) and
 never edits a field a lane decides by. For every subject whose pushed tip is past its report's head, whoever moved it,
-`close_tip` runs: no live job; the worktree brought to the branch's pushed tip when an agent pushed from elsewhere
-(fast-forward only, a clean tree); the tip published; a GREEN gate record at the tip (the lane gates the worktree when
-none covers it; a RED gate starts a finisher job); then the lane writes the report (`reports.write_lane_head`). The
-subject is then WAITING FOR REVIEW by the survey's own rule.
+`close_tip` runs: no live agent of either registry (a job, or a review-lane run of the subject that has not ended: the
+review lane's reviewers and finishers are its runs, not jobs); the worktree brought to the branch's pushed tip when an
+agent pushed from elsewhere (fast-forward only, a clean tree); the tip published; a GREEN gate record at the tip (the
+lane gates the worktree when none covers it; a RED gate starts a finisher job); then the lane writes the report
+(`reports.write_lane_head`). The subject is then WAITING FOR REVIEW by the survey's own rule.
 
 Every function is an ENSURE over effects the caller hands in (`CloseEffects`, `RecoverEffects`): the replays drive
 them with planted worlds (`scripts/selftests/orchestrator/jobs/`).
@@ -265,7 +266,7 @@ class Subject:
 
 
 class CloseEffects(Protocol):
-    def live(self, s: Subject) -> str | None: ...                 # a live job or lease on the subject: why, else None
+    def live(self, s: Subject) -> str | None: ...                 # a live job, review-lane run or lease on the subject: why, else None
     def clean(self, worktree: str) -> bool: ...
     def pushed(self, branch: str) -> str | None: ...              # origin's head of the branch, None when it has none
     def ancestor(self, older: str, newer: str) -> bool: ...
@@ -333,6 +334,7 @@ class RealClose:
         self.cdir, self.repo, self.say = cdir, repo, say
         self.now = time.time() if now is None else now
         self._origin: dict[str, str] | None = None
+        self._runs: list[dict[str, Any]] | None = None
 
     @staticmethod
     def _git(where: str | pathlib.Path, *args: str) -> tuple[int, str]:
@@ -348,10 +350,26 @@ class RealClose:
         job = for_subject(self.cdir, s.branch)
         if job is not None and alive(job, self.now):
             return f"job {job.id} ({job.role}) is alive"
+        if run := self.review_run(s):
+            return (f"review-lane run {run['id']} ({run['kind']}) on {run['branch']} has not ended (started "
+                    f"{run.get('started')}): its agent may still commit in the worktree")
         locked = pathlib.Path(s.worktree)
         import prune_worktrees  # noqa: PLC0415  (the worktree's git directory, read with no git process)
         lock = prune_worktrees.worktree_git_dir(str(locked)) / "locked"
         return f"the worktree is locked ({lock})" if lock.is_file() else None
+
+    def review_run(self, s: Subject) -> dict[str, Any] | None:
+        """The review lane's run on the subject that has not ended (8.3: an agent of either registry holds the close), or
+        None: a run of the subject's branch, of the branch its report names, or in its worktree, with no exit code and
+        not reaped DIED (`review_lane.finished`: its reaper writes the end of a run whose runner is gone, so a run
+        counts until the review lane has decided it). The runs are read once per step, through their one reader."""
+        if self._runs is None:
+            import review_lane  # noqa: PLC0415  (its run records' one reader, and the end of a run)
+            self._runs = [r for r in review_lane.runs(self.cdir) if not review_lane.finished(r)]
+        names = {s.branch, s.report_branch} - {""}
+        here = os.path.normcase(os.path.abspath(s.worktree))
+        return next((r for r in self._runs if r["branch"] in names or (
+            r.get("worktree") and os.path.normcase(os.path.abspath(str(r["worktree"]))) == here)), None)
 
     def clean(self, worktree: str) -> bool:
         rc, out = self._git(worktree, "status", "--porcelain", "--untracked-files=no")
@@ -444,8 +462,10 @@ POLL_S = 30.0
 def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     """THE RUNNER of a job the lane starts (`RealRecover.start`): the agent's argv (with `--resume <session>` when the
     job knows its agent's session) on the prompt, its output in the job's newest log, a heartbeat every POLL_S. The
+    runner shares that log with its agent, so it opens the agent's handle with `detached.open_shared_log`. The
     agent's result is its own `finish`; a runner that ends with none leaves the job dead, for `recover`."""
     import subprocess  # noqa: PLC0415
+    from detached import open_shared_log  # noqa: PLC0415  (scripts/: THE one opener of a log a process shares)
     job = get(cdir, job_id)
     if job is None or not job.argv:
         print(f"jobs: {job_id}: no job with a command to run")
@@ -453,7 +473,7 @@ def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     argv = [*job.argv, *(["--resume", job.session] if job.session else [])]
     log = pathlib.Path(job.logs[-1]) if job.logs else cdir / "logs" / f"job-{job_id}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
-    with open(prompt, "rb") as stdin, open(log, "ab") as out:
+    with open(prompt, "rb") as stdin, open_shared_log(log) as out:
         proc = subprocess.Popen(argv, cwd=job.cwd or None, stdin=stdin, stdout=out, stderr=subprocess.STDOUT,
                                 env={**os.environ, "COBOL_COORD_DIR": str(cdir)})
         while proc.poll() is None:

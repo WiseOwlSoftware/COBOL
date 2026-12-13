@@ -159,7 +159,7 @@ def _train_lane(c: Path, lane: str = MYTHOS) -> Path:
 
 
 def case_010_a_cycle_runs_every_lane_s_steps_as_that_lane_s_account(expect):
-    """Section 9.3 decision 1: one driver serves every account lane; each lane's land and review ticks run as processes
+    """Section 9.4 decision 1: one driver serves every account lane; each lane's land and review ticks run as processes
     of that lane's account (CLAUDE_CONFIG_DIR set to its config dir, or unset for the default account), so each surveys
     its own branches and its agents spend its own quota."""
     c = _cdir()
@@ -205,7 +205,7 @@ def _person_stop(path: Path) -> None:
 
 
 def case_040_a_stop_turns_only_the_lanes_it_addresses_to_observe(expect):
-    """Section 9.3 decision 2(a): the owner's global stop addresses every lane; the loop's STOP and its fleet stop
+    """Section 9.4 decision 2(a): the owner's global stop addresses every lane; the loop's STOP and its fleet stop
     address the lane of the supervisor that runs or last ran the loop (the lane its lock names, kept when it ends), and
     every lane while none has recorded one. A STOP a person wrote stands until a person clears it; the fleet stop is the
     supervisor's own and ends with it. A lane under a stop runs the landing tick with --observe alone, and its line names
@@ -331,7 +331,7 @@ def case_070_the_supervisor_ensures_the_driver_and_the_cycle_is_the_lanes_own_ti
 
 
 def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(expect):
-    """Section 9.3 decision 3: what the supervisor's `ensure` passes is its own lane's settings, recorded with it and in
+    """Section 9.4 decision 3: what the supervisor's `ensure` passes is its own lane's settings, recorded with it and in
     force while it holds the loop; the other lane, and every lane once the supervisor is gone, runs on the tick
     defaults at 0 borrowed days; no lane's mode depends on the supervisor. Its lane is the one its lock names (Take-Lock
     records it), never the environment of the `ensure` that passes the settings: here that environment is the other
@@ -382,7 +382,7 @@ def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(e
 
 
 def case_087_each_lane_s_quota_line_is_its_own(expect):
-    """Section 9.3 decision 2(b): a quota above its line turns only its own lane to OBSERVE, naming the decision; a
+    """Section 9.4 decision 2(b): a quota above its line turns only its own lane to OBSERVE, naming the decision; a
     quota that cannot be read starts nothing that spends."""
     c = _cdir()
     r, said = Runner(c), []
@@ -399,7 +399,7 @@ def case_087_each_lane_s_quota_line_is_its_own(expect):
 
 
 def case_090_a_lane_the_driver_cannot_act_as_observes_and_says_why(expect):
-    """Section 9.3 decision 2(c): an account whose config directory is missing, or that `gh` or the remote refuse,
+    """Section 9.4 decision 2(c): an account whose config directory is missing, or that `gh` or the remote refuse,
     is checked, never assumed; its lane observes and says why while the other lane acts. A lane no account runs as runs
     no step at all."""
     gone = account.Account("account9", scratch_dir("landing-driver-acct-") / "missing", True, {}, {})
@@ -424,7 +424,7 @@ def case_090_a_lane_the_driver_cannot_act_as_observes_and_says_why(expect):
 
 
 def case_095_replay_a_lane_that_cannot_act_the_health_line_stops_on_it_while_a_subject_waits(expect):
-    """Section 9.3 decisions 2 and 6, the replay of a lane nobody drives: one account with no config directory (the
+    """Section 9.4 decisions 2 and 6, the replay of a lane nobody drives: one account with no config directory (the
     real check), then one account whose quota is above its line. That lane observes and says why, the other acts, and
     the health line (lane_health.py, over the run record this cycle wrote) prints ⛔ for the observing lane while a row
     of its own waits, and a plain line saying ACT for the lane that acts."""
@@ -729,7 +729,7 @@ def _launched(c: Path, repo: Path, out: Path) -> tuple[dict, list[str]]:
 
 
 def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_first_cycle_acts_for_both_lanes(expect):
-    """Section 9.3: after a host restart with no logon (no supervisor, no session variables), `ensure` (the scheduled
+    """Section 9.4: after a host restart with no logon (no supervisor, no session variables), `ensure` (the scheduled
     task's call) starts the driver, and its first cycle ACTS for both lanes on the records the restart left: the
     train whose gate died, the branch waiting to land, the finishers whose runners died. The last arm launches for real:
     the driver `ensure` launches is a process that drives."""
@@ -820,7 +820,7 @@ LATE_READY = "worktree-wf_20261211T1806Z-1"
 
 
 def case_210_replay_the_list_that_landed_20261211T1806Z_a_branch_ready_after_it_is_carried_by_the_next_cycle(expect):
-    """Section 9.3: the driver has no list to finish. With every earlier branch LANDED it waits IDLE_S and cycles again;
+    """Section 9.4: the driver has no list to finish. With every earlier branch LANDED it waits IDLE_S and cycles again;
     a branch that reads READY during that wait is the next cycle's, acted on (not observed)."""
     c = _cdir()
     _survey(c, MYTHOS, *[(b, "LANDED", "a" * 40) for b in LIST_LANDED])
@@ -856,17 +856,37 @@ def case_220_a_world_with_nothing_planted_is_the_real_one(expect):
     expect.equal("a checkout it loaded nothing from names nothing", ld._own_files(scratch_dir("landing-driver-own-")), ())
 
 
+@contextlib.contextmanager
+def _shared_log_opens():
+    """While entered, each path the one opener of a log a process shares (detached.open_shared_log) opens is appended
+    to the list it yields, and the opener opens as it does."""
+    real, paths = ld.detached.open_shared_log, []
+
+    def opener(path):
+        paths.append(Path(path))
+        return real(path)
+    ld.detached.open_shared_log = opener
+    try:
+        yield paths
+    finally:
+        ld.detached.open_shared_log = real
+
+
 def case_230_ensure_from_a_worktree_starts_the_main_checkout_s_driver_in_that_checkout(expect):
-    """Section 9.3 decision 4: `ensure` is the one way the driver starts, from whatever checkout it is called: a session
+    """Section 9.4 decision 4: `ensure` is the one way the driver starts, from whatever checkout it is called: a session
     in a worktree starts the MAIN checkout's driver, on the main checkout, never the worktree's code; the start is a line
-    of the driver's log, written before the launch. The replay launches for real: the driver writes to the log through
-    the handle it inherits from the launch, at that handle's own offset (Windows), so a line `ensure` wrote after the
-    launch lay under the driver's first line; written before it, both stand whole."""
+    of the driver's log, written before the launch through the one opener of a shared log. The replay launches for real
+    (the incident: a line `ensure` wrote after the launch lay under the driver's first line, which the driver wrote
+    through the handle it inherited, at that handle's own offset): the start and the driver's first line both stand
+    whole, in that order."""
     main, out = _stub_main("wt")
     wt = main.worktree(main.path / ".claude" / "worktrees" / "w1", branch="w1")
     c = _cdir()
     seen: list[tuple[list[str], Path, object]] = []
-    ld.ensure(c, wt.path, lambda s: None, start=lambda argv, log, cwd=None: seen.append((argv, log, cwd)) or 99)
+    with _shared_log_opens() as opened:
+        ld.ensure(c, wt.path, lambda s: None, start=lambda argv, log, cwd=None: seen.append((argv, log, cwd)) or 99)
+    expect.equal("the start's line goes through the one opener of a log a process shares (detached.open_shared_log)",
+                 opened, [ld.log_path(c)])
     argv, log, cwd = seen[0]
     real = main.path.resolve()
     expect.equal("the driver started is main's, with main as its repository and its working directory",
@@ -883,7 +903,7 @@ def case_230_ensure_from_a_worktree_starts_the_main_checkout_s_driver_in_that_ch
 
 
 def case_235_a_running_driver_older_than_this_code_is_named_with_what_ends_it(expect):
-    """Section 9.3, at the cutover: a running driver older than this code (its run record names no lanes) holds the
+    """Section 9.4, at the cutover: a running driver older than this code (its run record names no lanes) holds the
     driver's lock, so `ensure` starts none of this code's; `ensure` and `status` name it and what ends it. The record of
     this code's driver, or of an older one that has ended, names nothing."""
     from gate_slot import ExclusiveLock
@@ -942,7 +962,7 @@ CALLER = ("import datetime as dt, json, os, pathlib, sys, time\n"
 
 
 def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_next_ensure_finds_the_same_one(expect):
-    """Section 9.3 decisions 3 and 4: the caller of `ensure` (here a supervisor, the caller the driver was bound to)
+    """Section 9.4 decisions 3 and 4: the caller of `ensure` (here a supervisor, the caller the driver was bound to)
     ends; the driver it started does not, its lanes still ACT on the tick defaults, and a second `ensure` while it lives
     starts no other: one driver, the same pid."""
     import detached
@@ -1033,7 +1053,7 @@ def _two_cycles(c: Path, handover: list[float] | None = None):
 
 
 def case_250_main_moves_and_ci_succeeded_the_next_cycle_runs_the_adopted_code(expect):
-    """Section 9.3 decision 5: with no live supervisor the driver adopts main between cycles (adopt_main.adopt, the
+    """Section 9.4 decision 5: with no live supervisor the driver adopts main between cycles (adopt_main.adopt, the
     AVAILABLE and STABLE rule), and the next cycle's steps run the adopted lane code; while a live supervisor holds the
     loop, adoption stays the supervisor's and the driver moves nothing."""
     import adopt_main
@@ -1054,7 +1074,7 @@ def case_250_main_moves_and_ci_succeeded_the_next_cycle_runs_the_adopted_code(ex
 
 
 def case_260_the_driver_s_own_code_changed_exactly_one_successor_takes_over(expect):
-    """Section 9.3 decision 5: an adoption that changes the driver's own code hands over: one successor starts on the
+    """Section 9.4 decision 5: an adoption that changes the driver's own code hands over: one successor starts on the
     adopted code (`drive --successor-of <pid>`), records the hand-over, and the old driver ends with its lock released,
     never left behind; the successor takes the lock once its predecessor has released it, and a second successor that
     finds the lock still taken after HANDOVER_S ends: never two drivers. The lock is the predecessor's liveness, never
@@ -1103,7 +1123,7 @@ def case_260_the_driver_s_own_code_changed_exactly_one_successor_takes_over(expe
 
 
 def case_265_a_driver_that_could_not_read_the_commit_it_started_on_counts_its_own_code_as_changed(expect):
-    """Section 9.3 decision 5: the commit the driver started on is read as it starts (`World.head`). One that could not
+    """Section 9.4 decision 5: the commit the driver started on is read as it starts (`World.head`). One that could not
     be read ("") is never taken as current: HEAD is read again after every cycle, and once it reads, the driver's own code
     counts as changed and it hands over to a successor that knows its commit; while HEAD cannot be read, that is said
     once and the driver drives on."""
@@ -1128,7 +1148,7 @@ def case_265_a_driver_that_could_not_read_the_commit_it_started_on_counts_its_ow
 
 
 def case_270_a_successor_or_an_adoption_that_fails_leaves_the_old_driver_driving(expect):
-    """Section 9.3 decision 5: a successor that does not start, or never records the hand-over, leaves the old driver
+    """Section 9.4 decision 5: a successor that does not start, or never records the hand-over, leaves the old driver
     driving, said, and is not started again every cycle at the same commit; an adoption that fails is said and the
     cycles go on."""
     import adopt_main
@@ -1165,7 +1185,7 @@ def case_270_a_successor_or_an_adoption_that_fails_leaves_the_old_driver_driving
 
 
 def case_280_the_host_s_task_is_only_asked_about_and_its_one_install_line_is_printed_while_it_is_missing(expect):
-    """Section 9.3: nothing in the lanes registers, changes or removes the host's scheduled task; a person running
+    """Section 9.4: nothing in the lanes registers, changes or removes the host's scheduled task; a person running
     install-driver-task.ps1 does. The driver only asks (`schtasks /Query`), and while the task is not registered `status`
     (and the health line) print the one line to run, elevated, from the repository root, the line the installer's help
     carries."""
@@ -1230,7 +1250,8 @@ NO_STREAMS = ("import runpy, sys\n"
 
 def case_290_with_no_stderr_what_ends_the_driver_is_read_in_its_log(expect):
     """Under pythonw.exe sys.stdout and sys.stderr are None, so what a verb says, an argument error and the traceback of
-    an exception that ends it would go nowhere: `main` points both at the driver's log (`streams_to_log`)."""
+    an exception that ends it would go nowhere: `main` points both at the driver's log (`streams_to_log`), opened by the
+    one opener of a log a process shares."""
     for what, args, block, want in (
             ("an exception that ends it (a file where its directory goes)", ["ensure"], True, "FileExistsError"),
             ("an argument error", ["no-such-verb"], False, "invalid choice: 'no-such-verb'")):
@@ -1244,6 +1265,23 @@ def case_290_with_no_stderr_what_ends_the_driver_is_read_in_its_log(expect):
         text = log.read_text(encoding="utf-8") if log.exists() else ""
         expect(f"REPLAY: {what}: the process fails, and the driver's log says why", p.returncode != 0 and want in text,
                (p.returncode, text[-600:], p.stderr[-300:]))
+    c = _cdir()
+    out, err, moved = sys.stdout, sys.stderr, None
+    try:
+        with _shared_log_opens() as opened:
+            sys.stderr = None
+            ld.streams_to_log(["--coord", str(c), "status"])
+            moved = sys.stdout
+            print("a line through the moved streams")
+    finally:
+        sys.stdout, sys.stderr = out, err
+        if moved is not None and moved is not out:
+            moved.close()
+    log = ld.log_path(c)
+    expect("the moved streams are the one opener's of a log a process shares (detached.open_shared_log), line by line",
+           opened == [log] and moved is not out
+           and log.read_text(encoding="utf-8") == "a line through the moved streams\n",
+           (opened, log.read_text(encoding="utf-8") if log.exists() else None))
 
 
 if __name__ == "__main__":

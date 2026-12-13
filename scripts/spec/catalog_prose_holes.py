@@ -422,8 +422,8 @@ READERS: dict[int, Reader] = {
 def holes(edition: int, root: pathlib.Path = REPO) -> Holes:
     """THE MEASUREMENT of `edition` in the tree at `root`: `NotMeasured` for an edition no reader here reads."""
     if edition not in READERS:
-        raise NotMeasured(f"catalog prose holes are measured for {sorted(READERS)} only: the {edition} transcription is "
-                          "read by no reader of this tool (catalog_prose_holes.READERS)")
+        read = " and ".join(", ".join(map(str, sorted(READERS))).rsplit(", ", 1))
+        raise NotMeasured(f"this check reads only the {read} texts")
     reader = READERS[edition]
     rows = json.loads((root / reader.catalog).read_text(encoding="utf-8"))["rules"]
     walked = reader.walk(spec_pdf.markdown(edition, root).read_text(encoding="utf-8").splitlines(), rows, root)
