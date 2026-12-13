@@ -430,6 +430,8 @@ def case_018_red_facts_results_of_an_older_bounce_are_never_t(expect):
         (bounce_dir / queue_facts.BOUNCE_SOURCE).write_text(
             f"GitHub Actions run 9001 (merge group of pull request #{number}, {conclusion}, x); planted\n",
             encoding="utf-8", newline="\n")
+        (bounce_dir / queue_facts.BOUNCE_JOBS).write_text(json.dumps({"run": 9001, "jobs": []}), encoding="utf-8",
+                                                          newline="\n")   # its failed jobs: no check step among them
         tp.synthetic_trx(bounce_dir / "test-results-unit" / "u.trx", cases, messages=messages)
     att18 = {"branch": "w18", "worktree": str(wt18), "end_head": "h18"}
     pr18 = queue_facts.PullRequest(893, "u", "h18", False, "", "BLOCKED", "FAILED_CHECKS at 2026-10-31T10:00:00Z",
