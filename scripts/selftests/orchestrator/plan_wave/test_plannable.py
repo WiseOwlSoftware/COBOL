@@ -78,7 +78,7 @@ def case_050_a_planner_run_that_fails_raises_plan_unavailable(expect):
     try:
         pw.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 2, "⛔ this checkout is behind the commit\n", "")
         try:
-            pw.plannable_cluster("PB9600")
+            pw.plannable_cluster("PB9600", pathlib.Path("E:/coord-x"))
             raised = None
         except pw.PlanUnavailable as e:
             raised = str(e)
@@ -86,6 +86,24 @@ def case_050_a_planner_run_that_fails_raises_plan_unavailable(expect):
         pw.subprocess.run = real
     expect("a failed run is a PlanUnavailable naming the exit code and the planner's last line, never an empty plan",
            raised is not None and "exited 2" in raised and "behind the commit" in raised, repr(raised))
+
+
+def case_060_the_planner_run_reads_the_callers_coordination_directory(expect):
+    real, seen = pw.subprocess.run, []
+    try:
+        def fake(argv, **k):
+            seen.append(argv)
+            return subprocess.CompletedProcess(argv, 2, "no plan\n", "")
+        pw.subprocess.run = fake
+        try:
+            pw.plannable_cluster("PB9600", pathlib.Path("E:/coord-x"))
+        except pw.PlanUnavailable:
+            pass
+    finally:
+        pw.subprocess.run = real
+    argv = [str(x) for x in seen[0]] if seen else []
+    expect("the planner run is given the chooser's --coord, so both read one dispatch ledger and one set of reports",
+           "--coord" in argv and argv[argv.index("--coord") + 1] == str(pathlib.Path("E:/coord-x")), repr(argv))
 
 
 if __name__ == "__main__":
