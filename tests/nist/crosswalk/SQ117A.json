@@ -109,14 +109,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 02) executes OPEN INPUT SQ-FS9 (line 525); READ SQ-FS9 (line 529); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 02) executes OPEN INPUT SQ-FS9 (line 525); READ SQ-FS9 (line 529); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "WRTE-TEST-GF-03",
@@ -137,14 +136,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 03, reaching back to WRITE-TEST-GF-02, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 529, 575); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 03, reaching back to WRITE-TEST-GF-02, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 529, 575); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "WRTE-TEST-GF-04",
@@ -165,14 +163,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 04, reaching back to WRITE-TEST-GF-03, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 575, 623); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 04, reaching back to WRITE-TEST-GF-03, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 575, 623); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "WRTE-TEST-GF-05",
@@ -193,14 +190,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 05, reaching back to WRITE-TEST-GF-04, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 623, 669); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 05, reaching back to WRITE-TEST-GF-04, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 623, 669); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "WRTE-TEST-GF-06",
@@ -221,14 +217,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 06, reaching back to WRITE-TEST-GF-05, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 669, 711); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 06, reaching back to WRITE-TEST-GF-05, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 669, 711); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "WRTE-TEST-GF-07",
@@ -249,14 +244,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 07, reaching back to WRITE-TEST-GF-06, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 711, 753); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 07, reaching back to WRITE-TEST-GF-06, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 711, 753); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "SEQ-TEST-022",
@@ -277,7 +271,6 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
@@ -295,7 +288,7 @@
     "1985-GR-VII.4.2.4-7",
     "1985-GR-VII.4.2.4-8"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test SEQ 022, reaching back to WRITE-TEST-GF-07, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 753, 795); CLOSE SQ-FS9 (line 812); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SEQ 022, reaching back to WRITE-TEST-GF-07, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS9 (lines 753, 795); CLOSE SQ-FS9 (line 812); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   }
  ]
 }
