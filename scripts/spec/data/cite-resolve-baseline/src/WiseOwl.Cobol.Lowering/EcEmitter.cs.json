@@ -1,0 +1,32 @@
+[
+ {
+  "line": 87,
+  "citation": "§2023:14.6.13.1.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 111,
+  "citation": "§2023:14.6.13.1.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 226,
+  "citation": "§2023:14.9.33.4 GR2",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 751,
+  "citation": "§2023:14.6.13.1.2",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1064,
+  "citation": "§2023:14.6.13.1.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ }
+]

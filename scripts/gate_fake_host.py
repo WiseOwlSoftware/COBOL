@@ -497,7 +497,8 @@ class FakeHost(Host):
             (run / f"{stem}.log").write_text(died_log(asm, stem, len(cases) - 1), encoding="utf-8", newline="\n")
             return 1
         red = (asm == "Conformance" and "red" in self.plant) or (
-            stem != asm and "preflight-red" in self.plant and asm == "Characterization")
+            stem != asm and "preflight-red" in self.plant and asm == "Characterization") or (
+            stem != asm and "drift-red" in self.plant and asm == "RepoDrift")   # a red drift-stage case (DESIGN-landing-pipeline.md section 5.1)
         if red:
             cases[0] = (cases[0][0], ["Failed"])
         messages = self._exhaustion(asm)   # failed cases whose texts are the host's, or a genuine one

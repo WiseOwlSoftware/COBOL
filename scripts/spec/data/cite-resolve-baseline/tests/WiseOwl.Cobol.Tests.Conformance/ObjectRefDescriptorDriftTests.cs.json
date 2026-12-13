@@ -1,0 +1,8 @@
+[
+ {
+  "line": 77,
+  "citation": "§2023:13.18.60.4 GR22",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ }
+]

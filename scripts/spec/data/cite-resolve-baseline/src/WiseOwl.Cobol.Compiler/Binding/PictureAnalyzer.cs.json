@@ -1,0 +1,14 @@
+[
+ {
+  "line": 1369,
+  "citation": "§2023:13.18.40.3 SR12",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ },
+ {
+  "line": 1423,
+  "citation": "§2023:13.18.40.4 GR13",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ }
+]
