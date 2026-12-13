@@ -303,8 +303,7 @@ exits; it starts nothing and, past a hold, says what it would run after it), `-C
 seam pointing at a fake that emits canned stream-json, not a wrapper; a `.ps1` or `.cmd` is launched through its
 shell), `-CoordDir`, `-RepoDir` (default the repository containing the script), `-MaxContextTokens` (the SOFT
 context cap, default 200000) and `-HardContextTokens` (the HARD cap, default 500000; section 4.3), `-MaxUnits` (default unlimited), `-PermissionMode` (default `bypassPermissions`), `-GraceMinutes` (default 30; a `wave` or `campaign`
-unit gets three times this, because a lander train must be allowed to finish), `-BorrowDays` (passed to
-`budget.py`), `-Unit` (the first unit: written as the operator's steer through `steer.ps1`, section 4.8; a dry run writes it into its own directory under the coordination directory, section 4.8), `-Cluster <lead>[,<lead>...]` (the campaign lanes, section 9.1: comma-separated because `pwsh -File` passes `-Cluster A,B` as one string; each validated at start), `-ConfigDir` (the Claude account the loop spends, section 2.1: default `account.py`'s resolution of `CLAUDE_CONFIG_DIR`; an unknown dir exits 2 before anything starts; every child runs with exactly that account's `CLAUDE_CONFIG_DIR`, unset for the default account; the log header and every `units.jsonl` line name the account), `-Watch` (section 13), `-Python`, and the
+unit gets three times this, because a lander train must be allowed to finish), `-Unit` (the first unit: written as the operator's steer through `steer.ps1`, section 4.8; a dry run writes it into its own directory under the coordination directory, section 4.8), `-Cluster <lead>[,<lead>...]` (the campaign lanes, section 9.1: comma-separated because `pwsh -File` passes `-Cluster A,B` as one string; each validated at start), `-ConfigDir` (the Claude account the loop spends, section 2.1: default `account.py`'s resolution of `CLAUDE_CONFIG_DIR`; an unknown dir exits 2 before anything starts; every child runs with exactly that account's `CLAUDE_CONFIG_DIR`, unset for the default account; the log header and every `units.jsonl` line name the account), `-Watch` (section 13), `-Python`, and the
 test seams `-TelemetryDir` (passed to `budget.py`), `-WorkDir` (the register `next_unit.py` and `work.py` read for `-Cluster`), `-IdleCloseSeconds` (default 20, section 4.6), `-CheckpointSeconds` (default 300, section 5.1), `-LandLaneSeconds` (default 300: how often the supervisor ensures the landing driver; 0 starts none, section 4.9) and `-FastFailSeconds` (default 120; a unit under it fails only without a `done` handoff) and `-BackoffBaseSeconds`
 (default 60), `-GhExe` (the GitHub CLI `adopt_main.py` asks for CI's state of main; a test seam, section 4.10) and the restart's carried counters `-CarryFailures` and `-CarryRan` (set by the supervisor re-executing itself, never by hand, section 4.10). Exit codes: 0 stopped (`STOP`, `-MaxUnits`, `stop-week`, `-DryRun`), 3 another instance runs,
 4 circuit breaker, 5 an owner question is waiting, 2 `-Cluster` names no cluster any kb/Work note names (or `-Unit campaign` without `-Cluster`).
@@ -337,8 +336,9 @@ Each iteration, in this order:
    deterministic checks.
 6. **Run it**: `claude -p <prompt> --model <unit model> --permission-mode <mode> --permission-prompts none
    --output-format stream-json --verbose --session-id <fresh GUID>` from the repository root. The prompt is `units/common.md` followed by `units/<unit>.md` (`units/wave.md` for a `campaign` unit), with the substitutions `{COORD}`,
-   `{HANDOFF}`, `{STOP_UNIT}`, `{PREV_HANDOFF}`, `{SCRATCH}`, `{FLEET_STOP}`, `{GLOBAL_STOP}` (section 4.6), `{TASKS_DIR}`, `{CLUSTER_ARG}` (` --cluster <lead>` for a `campaign` unit, empty otherwise) and `{BORROW_DAYS}` (the supervisor's `-BorrowDays`, so the
-   `wave` unit's `plan_wave.py --from-budget` sees the same allowance the supervisor's gate used). The stream goes to `logs\<time>-<unit>.jsonl`,
+   `{HANDOFF}`, `{STOP_UNIT}`, `{PREV_HANDOFF}`, `{SCRATCH}`, `{FLEET_STOP}`, `{GLOBAL_STOP}` (section 4.6), `{TASKS_DIR}`, `{CLUSTER_ARG}` (` --cluster <lead>` for a `campaign` unit, empty otherwise). No
+   substitution carries borrowed days: the `wave` unit's `plan_wave.py --from-budget` reads the owner's grant from the
+   coordination directory, as the supervisor's gate does (section 8), so both see the same allowance. The stream goes to `logs\<time>-<unit>.jsonl`,
    stderr to `logs\<time>-<unit>.stderr.txt`.
    While it runs, the supervisor reads every `assistant` event's `usage` (counting each message id once: the
    stream repeats a call's usage on each content block) and keeps the running context estimate =
@@ -1002,8 +1002,8 @@ settings are recorded for its own lane (the lane its lock names) while it holds 
 by `coord.lock_held`, so a reused PID is no supervisor), and the session-start hook (`scripts/hooks/session_start.py`), `autostart.ps1` (10a) and
 the host's scheduled task (`install-driver-task.ps1`) call it too, each the main checkout's. Each cycle
 reads each lane's mode (`landing_driver.plan_lane`): ACT unless a stop addresses the lane (`land_lane.loop_stop`), its
-account's quota is above its line (`budget.py` as that account, at 0 borrowed days unless its live supervisor passed
-others) or the driver cannot act as its account (`can_act`); otherwise OBSERVE, whose steps are the lane's landing tick
+account's quota is above its line (`budget.py` as that account, at the owner's grant in force for it: section 8 and
+DESIGN-landing-pipeline.md section 9.5) or the driver cannot act as its account (`can_act`); otherwise OBSERVE, whose steps are the lane's landing tick
 with `--observe <why>` alone: it reaps, surveys, watches the merge queue and journals every bounce (4.9), and starts no
 agent, gate, train or landing. A supervisor's exit changes no lane's mode and ends no driver. `run.json` carries each
 lane's mode, why and cause.
@@ -1071,10 +1071,15 @@ owed) restarts the supervisor too. When one differs, the supervisor re-executes
 `orchestrate.ps1` from the checkout, still between units: it releases the lock, runs the successor with its own arguments
 (`-Unit`, consumed at start, excepted; `-Cluster` as the lanes still running) plus the counters it keeps in memory
 (`-CarryFailures`, `-CarryRan`: the circuit breaker and `-MaxUnits` survive),
-and exits with the successor's exit code. The handoff files, the operator's steer and the unit log are on disk and need no
-carrying. A landing-lane attempt already running is detached and finishes on the code it started with; the successor's
-first tick supervises it. A dry run adopts nothing. The landing driver follows main the same way with its own files (the
-modules it has loaded from the checkout) and hands its lock to a successor on the adopted code
+and exits with the successor's exit code. The successor is handed only the arguments its own param block declares
+(read by `Get-Command`, never run): an argument the adopted script declares no parameter for, as when a landing
+deletes a parameter the running supervisor holds from its launch, is said (`not carried to the adopted supervisor, which
+declares no such parameter: -Name value`) and not carried, because an advanced script refuses an unknown parameter
+and never starts, and the lock is already released. A script that declares no parameter takes every argument. The
+handoff files, the operator's steer and the unit log are on disk and need no carrying. A landing-lane attempt already
+running is detached and finishes on the code it started with; the successor's first tick supervises it. A dry run adopts
+nothing. The landing driver follows main the same way with its own files (the modules it has loaded from the checkout)
+and hands its lock to a successor on the adopted code
 (DESIGN-landing-pipeline.md section 9.4).
 
 **The planners refuse a stale checkout.** The adopted commit is the floor: `plan_wave.py` calls
@@ -1088,7 +1093,8 @@ untracked file, ahead, diverged, off main, a dry run, the guard, a missing GitHu
 second adoption while the adopter's lock is held) and
 `test_orchestrate_adopt.ps1` (the supervisor against a scratch origin and a fake `-GhExe`: a stable landing adopted between
 units, a red main kept with the unit still running, a landing that changed the supervisor restarting it with its
-arguments, counters and lock, and a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
+arguments, counters and lock, an argument the adopted supervisor declares no parameter for said and not carried, and
+a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
 CURRENT commit and never for a KEPT one or a dry run).
 
 ## 5. The handoff (`handoff.schema.json`)
@@ -1188,7 +1194,7 @@ turn it on (open decision D5), because it changes the landing contract.
 
 ## 8. The budget estimator (`budget.py`)
 
-`python scripts/orchestrator/budget.py [--json] [--borrow-days N] [--now ISO]` and
+`python scripts/orchestrator/budget.py [--json] [--now ISO] [--account NAME] [--coord DIR]` and
 `python scripts/orchestrator/budget.py --record --weekly W --session S --session-reset ISO` (appends a reading).
 
 - **One account.** Every estimate is one account's (section 2.1): the account `account.py` resolves from
@@ -1214,25 +1220,32 @@ turn it on (open decision D5), because it changes the landing contract.
   Because the meter shows whole percents, the week had not reached the next percent by then, so the estimate is at most
   the figure + 1 + the points spent after `seen_at`. Without the bound, a calibration that over-counts adds up while
   the figure stands for hours and the estimate runs past the meter, stopping work with quota unspent. The budget line says "still shown <age> ago" when the bound applies.
-- **Allowance** = day N × 14.3 % (day 1 starts at the account's weekly reset), plus `--borrow-days` days the owner
-  allowed for that run (none stands, kb/Work PB5357: an account above its day line holds until the
-  line passes its reading, and spends its remainder by the late evening before its own reset), capped at the weekly cap (`weekly_cap_pct`, 97 by the owner's instruction, kb/Work R69 §6).
+- **Allowance** = (day N + the days of the owner's grant in force for the account) × 14.3 % (day 1 starts at the
+  account's weekly reset), capped at the weekly cap (`weekly_cap_pct`, 97 by the owner's instruction, kb/Work R69 §6).
+  The plan's line is borrow 0 (kb/Work PB5357: an account above its day line holds until the line passes its
+  reading, and spends its remainder by the late evening before its own reset). The owner's grant, recorded with an
+  expiry in `<coord>/quota-grants.json` by `landing_driver.py grant`, is the one statement of borrowed days
+  (`budget.grant_in_force`; DESIGN-landing-pipeline.md section 9.5): no argument of the supervisor, a unit, the
+  planner or a review tool carries any. The output names the grant in force, or the expired newest one, or what is
+  wrong with the grants file, and the plan's line beside the allowance in force (`plan_allowance_pct`).
 - **The quota in force** is `Account.quota_at(now)`: the shared quota, the account row's `quota` keys, then each of
   the row's `quota_overrides` whose window holds `now` (`from` <= now < `until`). An override is the owner's dated
   special case: it carries the keys it sets and `_source`, the owner's words. `account.py` refuses an entry with no
   source, no quota key, an unknown key or a time without a zone. It lapses by itself at its `until`, so taking it
   back needs no second change. Every reader of the quota asks `quota_at`: the supervisor's budget check, the wave
   planner's headroom (`plan_wave.py --from-budget`) and a unit's own `budget.py` call. So an override lands once
-  and governs them all at their next call, with no loop restart and no argument threaded through the prompts. `-BorrowDays` and `-OverrideHold` stay per-run arguments, but neither lifts the cap: a
-  `stop-week` ends the loop under both.
+  and governs them all at their next call, with no loop restart and no argument threaded through the prompts. The
+  owner's grant reaches them the same way. `-OverrideHold` stays a per-run argument, but neither it nor a grant lifts
+  the cap: a `stop-week` ends the loop under both.
 - **Session estimate** = the anchor's session % (when its `session_reset` is still in the future) plus points since
   the anchor × `session_pct_per_weekly_pct`; after the reset it starts from 0 at the reset.
 - **Decision**: `stop-week` when weekly ≥ the cap; `hold-day` when weekly ≥ the allowance; `hold-session` when the
   session estimate ≥ the soft stop (97 %); else `go`. The hard stop (99 %) is reported as `session_hard_stop_pct`
   (the supervisor does not yet act on it inside a unit; the soft stop before each unit is the guard). `resume_at`
   names when a hold ends.
-- Output: `{weekly_est_pct, allowance_pct, headroom_pct, session_est_pct, decision, resume_at, week_start, day,
-  account, telemetry_account, unstamped_readings, anchor, spend}`.
+- Output: `{weekly_est_pct, allowance_pct, plan_allowance_pct, headroom_pct, session_est_pct, decision, resume_at,
+  week_start, day, borrow_days, grant, grant_expired, grant_problem, grant_note, account, telemetry_account,
+  unstamped_readings, anchor, spend}`.
 
 The estimate drifts from the meter between readings; each status line measurement re-anchors it. A reading refits nothing
 automatically: the constants change only by an explicit edit of `model_rules.json` with its date and source (open

@@ -1267,8 +1267,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
                     "and past every number handed out)")
     b = ap.add_mutually_exclusive_group()
     b.add_argument("--budget-points", type=float, help="weekly points this wave may spend")
-    b.add_argument("--from-budget", action="store_true", help="use budget.py's headroom_pct")
-    ap.add_argument("--borrow-days", type=int, default=0, help="with --from-budget")
+    b.add_argument("--from-budget", action="store_true", help="use budget.py's headroom_pct (at the owner's grant in "
+                                                               "force for the running account, read from --coord)")
     ap.add_argument("--scratch", help="where groups.json, the specs and the args go (required without --dry-run)")
     ap.add_argument("--reports", help="the reports directory (default coord.reports_dir(), <coord>/scratch/reports, "
                                       "whatever --scratch is: kb/Work PB2980)")
@@ -1343,7 +1343,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     rules = coord.rules()
     cdir = coord.coord_dir(a.coord)
     if a.from_budget:
-        out = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--borrow-days", str(a.borrow_days)],
+        out = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--coord", str(cdir)],
                              capture_output=True, text=True, encoding="utf-8", check=True).stdout
         budget_points = max(0.0, json.loads(out)["headroom_pct"])
     else:
