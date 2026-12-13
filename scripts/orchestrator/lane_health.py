@@ -73,6 +73,12 @@ THE PULL REQUEST OF A TRAIN THAT IS OVER. Each one the landing lane's last tick 
 its train's shelved report and GitHub's answer: while it is open it owns the DEVLOG entry it adds, and a landing that
 carries that entry waits on it.
 
+THE OWNER'S GRANT (DESIGN-landing-pipeline.md section 9.5). A lane's line ends with the owner's grant in force for the
+account that runs as the lane, in its words (`borrowing 3 days by the owner's grant until <expiry>, set by <who>:
+"<the owner's words>"`), read from the record (`<coord>/quota-grants.json`, budget.grant_in_force), never from the
+driver's run record, so the line is right with no driver running (`lane_grants`). A grants file budget.py cannot read
+is a stop: ⛔ `GRANT FILE PROBLEM:` and what is wrong.
+
 THE LEASES (DESIGN-landing-pipeline.md section 9.1). The lease journal (`<coord>/landing/leases.jsonl`) holds each
 `lease-stolen` event (a holder died holding a worktree's lease and the next taker took it over) and each hand take. When
 the last 24 hours hold a stolen lease, one more line follows the accounts', always with ⛔: the stolen leases and the
@@ -89,7 +95,7 @@ import pathlib
 import statistics
 import sys
 import time
-from typing import Any
+from typing import Any, Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -449,19 +455,41 @@ def flow_figures(cdir: pathlib.Path, now: float) -> list[str]:
     return [f"{words} {fn.why_unmeasured(fig)}" if fn.UNMEASURED in fig else text(fig) for words, fig, text in figures]
 
 
+def lane_grants(cdir: pathlib.Path, now: float) -> Callable[[str], tuple[str, str]]:
+    """lane -> (the owner's grant in force at `now` for the account that runs as the lane, in its words, or ""; what is
+    wrong with the grants file, in its words, or ""), read from the record (budget.grant_in_force), never from the
+    driver's run record, so the answer is right with no driver running (THE OWNER'S GRANT). A lane that no one account
+    runs as (landing_driver.lane_account) has no grant to read."""
+    import budget  # noqa: PLC0415  (the record's one reader)
+    import landing_driver as ld  # noqa: PLC0415  (which account runs as a lane: the driver's rule)
+    accounts, at = ld.lane_account(cdir), dt.datetime.fromtimestamp(now, dt.timezone.utc)
+
+    def of(lane: str) -> tuple[str, str]:
+        acct, _missing = accounts(lane)
+        if acct is None:
+            return "", ""
+        g = budget.grant_in_force(cdir, acct.name, at)
+        return (g.words() if g.grant else ""), (g.words() if g.problem else "")
+    return of
+
+
 def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
     """One line per account (module doc), ⛔ and the subjects behind each figure past its threshold."""
     hands = hand_count(cdir, now)
     unclosed = unclosed_prs(cdir)
     bounces = open_bounces(cdir, now)
     flow = flow_figures(cdir, now)
+    grants = lane_grants(cdir, now)
     out = []
     for name in lanes_of(cdir):
         lane = cdir / "train-lane" / name
         h = account_health(cdir, name, now)
         driver = driver_state(cdir, now, name)
         drift = drift_stage(cdir, name, now)
+        grant, grant_problem = grants(name)
         past: list[str] = []
+        if grant_problem:
+            past.append(grant_problem)
         if h.trains and h.red_pct > rules["red_rate_pct"]:
             past.append(f"red rate {h.red_pct:.0f} % > {rules['red_rate_pct']} %")
         if h.gate_min and h.wasted_pct > rules["wasted_pct"]:
@@ -502,7 +530,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
                 f"{h.faults_24h} faults 24h, {len(h.parked)} parked · "
                 f"{drift.words()} · "
                 f"{hands} hand · stalled max {h.stalled_min:.0f} min · " + (f"held {h.held} · " if h.held else "")
-                + f"{len(bounces)} bounce(s) open · {len(h.stamping)} stamping · {flow_txt} · driver {driver.text}")
+                + f"{len(bounces)} bounce(s) open · {len(h.stamping)} stamping · {flow_txt} · driver {driver.text}"
+                + (f" · {grant}" if grant else ""))
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
     leases = lease_line(cdir, now)
     return (out or ["no train lane journal yet"]) + ([leases] if leases else [])
@@ -517,8 +546,10 @@ def main(argv: list[str] | None = None) -> int:
     now = time.time()
     rules = coord.rules()["lane_health"]
     if a.json:
+        grants = lane_grants(cdir, now)
         print(json.dumps({name: {**dataclasses.asdict(account_health(cdir, name, now)),
                                  "driver": dataclasses.asdict(driver_state(cdir, now, name)),
+                                 "grant": dict(zip(("in_force", "problem"), grants(name))),
                                  "waiting_rows": waiting_rows(cdir, name),
                                  "drift_stage": dataclasses.asdict(drift_stage(cdir, name, now))}
                           for name in lanes_of(cdir)}, indent=1))

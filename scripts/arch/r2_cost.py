@@ -25,8 +25,9 @@ the transcripts record them. They become weekly points at the Opus rate (every R
 
 THE ROOM (`budget.py`'s estimate for the running account): the session's is the soft stop less the session spent
 less `--session-reserve` (what other work running beside the batch, such as the orchestrator loop, will spend); the
-week's is the headroom of the allowance (`--borrow-days` raises it, never assumed: it is 0 unless the owner
-granted days for that run); a fresh session window holds the soft stop less the reserve.
+week's is the headroom of the allowance in force (the owner's grant in force for the account raises it, read by
+`budget.py` from the coordination directory; the plan's line is borrow 0); a fresh session window holds the soft
+stop less the reserve.
 
 THE SPLIT. The shards, in the order given (the operator orders them, the small ones first), are packed greedily:
 the first part into the room left now (or, when not even its first shard fits now, into the next window), each
@@ -37,8 +38,8 @@ window is its own part, marked so.
 Usage:
     python scripts/arch/r2_cost.py --measure <batch dir> <workflow subagent dir>...   # the batch's record, as JSON
     python scripts/arch/r2_cost.py --self-test
-The estimate itself is printed by `r2_inputs.py --batch` and `r2_collect.py --launch` (their `--budget-json`,
-`--borrow-days` and `--session-reserve` come from `add_budget_args` here).
+The estimate itself is printed by `r2_inputs.py --batch` and `r2_collect.py --launch` (their `--budget-json`
+and `--session-reserve` come from `add_budget_args` here).
 """
 from __future__ import annotations
 
@@ -127,8 +128,6 @@ def points(tokens: float, rl: dict) -> tuple[float, float]:
 def add_budget_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--budget-json", type=Path, help="a budget.py --json output to size against (a test seam); "
                                                      "default: budget.py's estimate for the running account now")
-    ap.add_argument("--borrow-days", type=int, default=0,
-                    help="days of later weekly allowance the owner allowed (budget.py's; never assumed)")
     ap.add_argument("--session-reserve", type=float, default=0.0,
                     help="session points kept for other work running beside the batch (the orchestrator loop)")
 
@@ -138,7 +137,7 @@ def budget_from(a) -> dict:
         return json.loads(a.budget_json.read_text(encoding="utf-8"))
     sys.path.insert(0, str(ORCH))
     import budget  # noqa: E402
-    return budget.current(borrow_days=a.borrow_days)
+    return budget.current()
 
 
 def room(b: dict, reserve: float) -> dict:
