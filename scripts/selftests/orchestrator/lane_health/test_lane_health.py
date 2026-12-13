@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
 threshold prints ⛔ with the subject behind it, and MAIN RED and a held release (its case and evidence) always do; the two figures flow_numbers.py owns are read from its reading, never
-computed; a hand event is journaled only without the driver's actor mark.
+computed; a branch being stamped is counted and is no stall, a stamp parked in the window is a stop, and the stamps'
+faults are faults; a hand event is journaled only without the driver's actor mark.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
@@ -14,10 +15,11 @@ from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 lh = selftest_cases.subject(__file__)   # scripts/orchestrator/lane_health.py
+import train_lane as tl  # noqa: E402
 import train_state as ts  # noqa: E402
 
 NOW = 1_797_000_000.0
-RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2}
+RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2, "drift_stage_min": 6}
 
 
 def _train(lane, tid, t, outcome="green", gate_class="GREEN", minutes=60.0, extra=()):
@@ -111,6 +113,41 @@ def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):
 DAYS = 86400.0
 
 
+def _stamping(path, t, head, k):
+    ts.append(path, t, "stamping", head=head, pid=7, answer=f"a-{k}.json", launched=t, report="r.md", **{"try": k})
+
+
+def case_027_a_branch_being_stamped_is_no_stall_and_a_parked_stamp_is_a_stop(expect):
+    cdir, lane = _world()
+    _train(lane, "G0", NOW - 3600)
+    _stamping(ts.stamp_path(lane, "b-stamping"), NOW - 300 * 60, "1" * 12, 1)
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect.equal("a branch whose stamp has run 300 minutes is counted stamping: no stall and no stop",
+                 (line.startswith("⛔"), "· 1 stamping ·" in line, "stalled max 0 min" in line), (False, True, True))
+    expect.equal("its figures name it with its try and its age", lh.account_health(cdir, "mythos", NOW).stamping,
+                 ["b-stamping (try 1, 300 min)"])
+    parked = ts.stamp_path(lane, "b/parked")
+    for k in (1, 2):
+        _stamping(parked, NOW - 900 + k, "2" * 12, k)
+        ts.append(parked, NOW - 800 + k, "stamp-died", head="2" * 12, why="the stamp ended with no answer")
+    ts.append(parked, NOW - 700, "fault", head="2" * 12, phase="stamp", type="OSError", text="x")
+    ts.append(parked, NOW - 600, "parked", head="2" * 12, why="2 stamps started and none left it stamped", tries=2)
+    old = ts.stamp_path(lane, "b-old")
+    _stamping(old, NOW - 9 * DAYS, "3" * 12, 1)
+    ts.append(old, NOW - 9 * DAYS + 60, "parked", head="3" * 12, why="x", tries=1)
+    ts.lane_event(lane, NOW - 60, "stamp-fault", type="OSError", text="the reports could not be read")
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect.equal("a stamp the lane parked in the window is a stop naming its branch, one parked before it is not; a stamp "
+                 "journal's fault and the lane journal's stamp-fault are faults of the 24 hours",
+                 (line.startswith("⛔ "), "stamp parked: b/parked" in line, "b-old" in line, "2 fault(s) in 24 h" in line),
+                 (True, True, False, True))
+    cdir2, lane2 = _world(driver_age_s=3600)
+    _stamping(ts.stamp_path(lane2, "b"), NOW - 120, "4" * 12, 1)
+    line = lh.lines(cdir2, NOW, RULES)[0]
+    expect("a stopped driver while a stamp runs is a stop: nobody reads the stamp back",
+           line.startswith("⛔ ") and "driver STOPPED" in line and "while 1 stamping" in line, line)
+
+
 def case_027_a_held_release_prints_its_case_and_evidence_and_is_no_stall(expect):
     """DESIGN-landing-pipeline.md sections 3.1 and 10: an open train waiting in GREEN for a defect that names a case its
     gate observed only the second time prints ⛔ with the case, both runs with their host readings and the members, and
@@ -148,6 +185,51 @@ def case_027_a_held_release_prints_its_case_and_evidence_and_is_no_stall(expect)
            line)
     expect("a GREEN the lane never held prints no hold, and two hours in GREEN unreleased is a stall",
            "release HELD" not in other and "stalled" in other and "G2 in GREEN" in other, other)
+
+
+def _gated(lane, tid, t, timings):
+    """A green train whose gate wrote a record with `timings`, read back into its gate-read as the train lane reads a
+    record (train_lane.gate_checks)."""
+    evidence = tl.gate_checks({"verdict": "GREEN — planted", "reasons": [], "timings": timings})
+    jp = ts.journal_path(lane, tid)
+    ts.append(jp, t, "planned", train=tid, members=[["b", "1" * 12]], base="b")
+    ts.append(jp, t + 3, "gate-read", subject=tid, **{"class": "GREEN"}, detail="d", minutes=30.0, members=["b"],
+              drift_stage_s=evidence["drift_stage_s"])
+    ts.append(jp, t + 50, "finished", outcome="green", bisect_gates=0, red=None)
+
+
+def case_028_the_drift_stage_s_median_wall_time_is_a_figure_and_a_stop_past_six_minutes(expect):
+    """DESIGN-landing-pipeline.md sections 5.1 and 10: the median, over each account's window, of the drift stage's
+    seconds its gates' records hold; ⛔ past `drift_stage_min` naming the gates past it; UNMEASURED with the reason."""
+    cdir, lane = _world()
+    for k, s in enumerate((280.0, 300.0, 335.0)):                       # median 300 s: 5.0 min
+        _gated(lane, f"D{k}", NOW - 3600 * (k + 2), {"preflight_s": s + 2, "drift_stage_s": s})
+    _gated(lane, "D9", NOW - 9 * DAYS, {"drift_stage_s": 900.0})       # before the window
+    slow = cdir / "train-lane" / "operator"
+    for k, s in enumerate((340.0, 400.0, 450.0)):                       # median 400 s: 6.7 min
+        _gated(slow, f"E{k}", NOW - 3600 * (k + 2), {"drift_stage_s": s})
+    spare = cdir / "train-lane" / "spare"
+    _gated(spare, "F0", NOW - 7200, {"preflight_s": 3.1})               # its gate ran no drift stage
+    _train(spare, "F1", NOW - 3600)                                     # a gate-read that carries no stage figure at all
+    (cdir / "train-lane" / "quiet").mkdir()
+    got = {ln.removeprefix("⛔ ").split(" ", 1)[0]: ln for ln in lh.lines(cdir, NOW, RULES)}
+    expect.equal("a median at or under 6 minutes is a figure of the line and stops nothing; a gate before the window is "
+                 "not one of its gates",
+                 (got["mythos"].startswith("⛔"), "· drift stage median 5.0 min (3 gate(s)) ·" in got["mythos"]), (False, True))
+    expect("a median past 6 minutes is a stop naming the gates past it, the slowest first, and no gate under it",
+           got["operator"].startswith("⛔ ") and "drift stage median 6.7 min > 6 min: E2 7.5 min, E1 6.7 min" in got["operator"]
+           and "E0" not in got["operator"], got["operator"])
+    expect.equal("a window whose gates recorded no drift stage, and one with no gate, print it UNMEASURED with the reason "
+                 "and stop nothing",
+                 ("drift stage UNMEASURED (none of the window's 2 gate(s) recorded the stage)" in got["spare"],
+                  "drift stage UNMEASURED (no gate in the window)" in got["quiet"], got["spare"][0], got["quiet"][0]),
+                 (True, True, "s", "q"))
+    many = lh.DriftStage(7, [(f"G{k}", 420.0 + 10 * k) for k in range(7)], 7.5)
+    expect.equal("the stop names at most DRIFT_NAMED gates and counts the rest",
+                 many.past(6), "drift stage median 7.5 min > 6 min: G6 8.0 min, G5 7.8 min, G4 7.7 min, G3 7.5 min, "
+                               "G2 7.3 min and 2 more")
+    expect.equal("the figures carry it", lh.drift_stage(cdir, "operator", NOW),
+                 lh.DriftStage(3, [("E0", 340.0), ("E1", 400.0), ("E2", 450.0)], 6.7))
 
 
 def case_030_a_hand_event_is_journaled_only_without_the_drivers_mark(expect):

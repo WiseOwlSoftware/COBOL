@@ -17,10 +17,12 @@ functions by hand (a train the operator builds is carried like the lane's: `live
 WHY. An implementer's whole-population gate (~12 minutes, ~29.5 k Conformance and ~43 k Unit cases), its review, its
 merge-queue run, its DEVLOG entry and its ledger publish are PER-LANDING costs that do not scale with the size of the fix
 (sixteen single-mechanism groups would each pay all of them). So an implementer runs only its targeted
-tests and the cheap audits and reports `READY` (reports.Report.ready: its branch is complete, its goldens pass, the
-whole population has NOT run). This script collects the READY branches into a train.
+tests and the cheap audits and reports `READY` (reports.Report.ready: its branch is complete, its goldens pass, its
+READY stamp, `ready.py stamp`, proves the gate's audits and the preflight GREEN at its HEAD, and the whole population
+has NOT run). This script collects the READY branches into a train; a READY report with no stamp at its HEAD waits for
+the train lane to stamp it (`unstamped_branches`, train_lane.ensure_stamps).
 
-THE TRAIN. `plan` reads every fix-lane report; the newest of each branch that says READY, whose HEAD is the branch tip
+THE TRAIN. `plan` reads every fix-lane report; the newest of each branch that is READY, whose HEAD is the branch tip
 (an agent resumed after its report describes no commit), whose tip is not yet on main and which no live train carries
 (`live_trains`: a train whose report, pending or released, names it and whose branch exists unlanded), is a READY branch
 when THIS account owns it (owner.py: each account trains, reviews and lands its own branches; another
@@ -162,19 +164,41 @@ def newest_by_branch(reports: Sequence[Report]) -> dict[str, Report]:
     return out
 
 
+#: Why a READY report with no stamp at its HEAD is no READY branch yet (`ready_branches`' second value).
+UNSTAMPED = "READY with no ready-check at its HEAD: the train lane stamps it (ready.py stamp), then a train carries it"
+
+
 def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
                    carried: Mapping[str, str] | None = None, *,
                    accounts: owner_mod.Accounts) -> tuple[list[Ready], dict[str, str]]:
     """-> (the READY branches, oldest report first; {branch: why a READY report is no READY branch}). A branch is READY
-    when its newest report says READY, this account owns it (`accounts`, owner.Accounts: never another account's branch,
-    and never one whose owner cannot be read), the branch exists, its tip is the report's HEAD and is not
-    on main, and no live train carries it (`carried`: {member: train id}, `live_trains`). A READY report of another
-    account, with no readable owner, whose branch moved on (a resumed agent) or that a train carries is listed in the
-    second value with its reason, never silently dropped; one whose work landed is not waiting."""
+    when its newest report is (`Report.ready`: it says READY and its READY stamp is at its HEAD), this account owns it
+    (`accounts`, owner.Accounts: never another account's branch, and never one whose owner cannot be read), the branch
+    exists, its tip is the report's HEAD and is not on main, and no live train carries it (`carried`: {member: train id},
+    `live_trains`). A READY report of another account, with no readable owner, whose branch moved on (a resumed agent),
+    that a train carries or that has no stamp at its HEAD (UNSTAMPED, `unstamped_branches`) is listed in the second value
+    with its reason, never silently dropped; one whose work landed is not waiting."""
+    ready, unstamped, refused = _readiness(reports, tip_of, landed, carried, accounts)
+    return ready, {**refused, **{u.branch: UNSTAMPED for u in unstamped}}
+
+
+def unstamped_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
+                       carried: Mapping[str, str] | None = None, *, accounts: owner_mod.Accounts) -> list[Ready]:
+    """The branches READY in all but the stamp, oldest report first: every rule of `ready_branches` holds, and the newest
+    report says READY with no READY stamp at its HEAD (`Report.unstamped`). The train lane stamps each one
+    (train_lane.ensure_stamps); a GREEN stamp makes it a READY branch, a red one turns its report SPLIT."""
+    return _readiness(reports, tip_of, landed, carried, accounts)[1]
+
+
+def _readiness(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
+               carried: Mapping[str, str] | None,
+               accounts: owner_mod.Accounts) -> tuple[list[Ready], list[Ready], dict[str, str]]:
+    """The one reading of `ready_branches` and `unstamped_branches`: (stamped, unstamped, refused)."""
     ready: list[Ready] = []
+    unstamped: list[Ready] = []
     refused: dict[str, str] = {}
     for branch, rep in newest_by_branch(reports).items():
-        if not rep.ready:
+        if not (rep.ready or rep.unstamped):
             continue
         if foreign := accounts.foreign(rep):
             refused[branch] = f"{foreign[0]}: {foreign[1]}"
@@ -190,8 +214,9 @@ def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None
         elif not rep.head or not same_commit(rep.head, tip):
             refused[branch] = f"the report's HEAD {(rep.head or 'none')[:12]} is not the branch tip {tip[:12]}: it describes no commit of it"
         else:
-            ready.append(Ready(branch, rep, tip, accounts.mine))
-    return sorted(ready, key=lambda r: report_order(r.report)), refused
+            (ready if rep.ready else unstamped).append(Ready(branch, rep, tip, accounts.mine))
+    return (sorted(ready, key=lambda r: report_order(r.report)), sorted(unstamped, key=lambda r: report_order(r.report)),
+            refused)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -487,12 +512,14 @@ def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None]
                   excluding: Iterable[str] = (), carried: Mapping[str, str] | None = None, *,
                   accounts: owner_mod.Accounts) -> list[str]:
     """This account's READY branches waiting for a train (`ready_branches`: another account's wait for that account's
-    train, which a landing of this one can never ride), not counting `excluding` (the branch being
+    train, which a landing of this one can never ride), the ones the train lane stamps first among them
+    (`unstamped_branches`: a train carries each once its stamp is GREEN), not counting `excluding` (the branch being
     landed), any `inside(branch)` (a member the branch being landed already contains: it lands with that branch) or any a
     live train carries (`carried`, `live_trains`): a branch inside a train being gated or landed waits for no train."""
-    ready, _ = ready_branches(reports, tip_of, landed, carried, accounts=accounts)
+    ready, unstamped, _ = _readiness(reports, tip_of, landed, carried, accounts)
     skip = set(excluding)
-    return [r.branch for r in ready if r.branch not in skip and not inside(r.branch)]
+    return [r.branch for r in sorted([*ready, *unstamped], key=lambda r: report_order(r.report))
+            if r.branch not in skip and not inside(r.branch)]
 
 
 def is_train(branch: str, reports: Sequence[Report]) -> bool:
@@ -886,6 +913,9 @@ GATE_RED_SECTION = "Train gate RED"
 AUDIT_RED_SECTION = "Train audits RED"
 #: A member whose merge into the train conflicts (build's _merge_members).
 MERGE_CONFLICT_SECTION = "Train merge CONFLICT"
+#: A READY report whose stamp the train lane ran and found red (train_lane.ensure_stamps): `## Ready stamp RED at <head>`,
+#: the head it names making the section one per head.
+STAMP_RED_SECTION = "Ready stamp RED"
 
 
 def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
