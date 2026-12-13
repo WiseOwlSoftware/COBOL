@@ -191,7 +191,7 @@ TICK_LOCK = "tick.lock"
 TICK_LOCK_WAIT_S = 90.0
 #: How often a waiting tick tries the lock again.
 TICK_LOCK_POLL_S = 1.0
-EXIT_STATE = 2          # enqueue.py: usage or state, among them "main moved under every catch-up merge"
+EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved under every catch-up merge"
 #: The exits the lane retries at the same head once what they wait on is free (wait_free asks): nothing is wrong with
 #: the branch, so neither is ever the enqueue unit's(a held gate lock was read as a red).
 WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it until its verdict is written)",
