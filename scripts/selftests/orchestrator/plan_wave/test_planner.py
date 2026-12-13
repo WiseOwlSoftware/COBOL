@@ -4106,7 +4106,7 @@ def case_224_block(expect):
         expect.equal(f"PB3653 {mode}: a SPLIT branch whose worktree a live agent LOCKS gets no finisher for any of its notes",
               [g.notes for g in lk["groups"] if {"PB301", "PB303"} & set(g.notes)], [])
         expect.equal(f"PB3653 {mode}: ... each note waits naming the branch and the lock",
-              [("locked by a live agent (claude agent wf_un-1 (pid 4242))" in lk["waiting"].get(i, "")
+              [("locked by a live agent, claude agent wf_un-1 (pid 4242)" in lk["waiting"].get(i, "")
                 and LK in lk["waiting"].get(i, "")) for i in ("PB301", "PB303")], [True, True])
         # An operator's HOLD (a lock reason beginning HELD) holds the unit too, but is named as a hold with its
         # setter, age and reason, never as a live agent
@@ -4135,12 +4135,12 @@ def case_224_pb6759_another_accounts_branch_gets_no_finisher(expect):
     # A SPLIT branch another account owns (prune_worktrees.foreign_rows) is held like a locked one: each
     # account finishes its own branches, and the hold names why
     LK = "worktree-wf_un-1"
-    why = "OTHER ACCOUNT: account lane `mythos` owns it (its report's account field (w1053b-PB301-report.md))"
+    why = "OTHER ACCOUNT: the `mythos` account runs it, not this account (its report w1053b-PB301-report.md says so)"
     fo = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
                  foreign={LK: why})
     expect.equal("PB6759: another account's SPLIT branch gets no finisher, and each note waits naming that account's ownership",
                  ([g.notes for g in fo["groups"] if {"PB301", "PB303"} & set(g.notes)],
-                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` owns it" in fo["waiting"].get(i, ""))
+                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` account runs it" in fo["waiting"].get(i, ""))
                    for i in ("PB301", "PB303")]), ([], [True, True]))
     expect.equal("PB6759: a foreign entry for another branch holds nothing here",
                  [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
@@ -4612,6 +4612,25 @@ def case_245_pb7087_a_replayed_branch_still_holds_its_carried_notes(expect):
     expect.equal("PB7087: ... and no finisher continues the carrier; only the untouched notes are planned",
                  ([g.continues for g in p["groups"] if g.continues], sorted(n for g in p["groups"] for n in g.notes)),
                  ([], ["PB9303", "PB9304"]))
+
+
+def case_246_a_dispatch_that_continues_a_branch_in_place_never_holds_it(expect):
+    # A finisher that continues a branch IN PLACE (it pushes to the branch it continues; its report names that branch) is
+    # that branch's own landing: the chain rule held train-20261213T002418Z IN FLIGHT behind itself for 45 minutes after its
+    # CLEAN review, with no other link to land it.
+    def rows(branch):
+        rep = prune.IndexedReport(TMP / "w9500a-PB1-report.md", "DONE", "PB1", False, 600.0, finished=True)
+        return [prune.Row("train-x", "UNLANDED", [], [], 3, "E:/w/train", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "train-x" else None),
+                prune.Row("worktree-next", "UNLANDED", [], [], 3, "E:/w/next", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "worktree-next" else None)]
+    chain = [prune.ChainRecord("w9500a", ("PB1",), ("train-x",), ())]
+    in_place, onto = rows("train-x"), rows("worktree-next")
+    prune.chain_links(in_place, chain)
+    prune.chain_links(onto, chain)
+    expect.equal("a dispatch continuing a branch in place leaves it WAITING TO LAND; one that continued it onto another "
+                 "branch holds it IN FLIGHT for that branch's landing",
+                 (in_place[0].state, onto[0].state), ("WAITING TO LAND", "IN FLIGHT"))
 
 
 if __name__ == "__main__":

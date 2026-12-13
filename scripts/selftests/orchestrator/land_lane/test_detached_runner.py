@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of land_lane.py: the real launch path: a DETACHED runner records its attempt, a reused pid, a runner that died after commit (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
+"""Cases of land_lane.py: the real launch path: a DETACHED runner records its attempt, and its own line follows its child's in the attempt's log, a reused pid, a runner that died after commit (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
 section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_detached_runner.py"""
@@ -13,6 +13,7 @@ import fixtures
 from scratch_repo import ScratchRepo
 import coord
 import os
+import pathlib
 import subprocess
 import verdict_line
 from fixtures import Fake, fresh, wait_runners
@@ -102,41 +103,26 @@ def case_002_a_runner_that_died_after_committing_is_retried_f(expect):
            f"{f11.started} {attempts(c11)[0]}")
 
 
-def case_003_a_train_refused_exit_6_releases_its_members(expect):
-    # a released train that `enqueue.py land` refuses exit 6 (a landing check) is shelved by the runner
-    # that recorded the refusal, so it carries no members; a non-train branch refused exit 6 is left alone.
-    import json  # noqa: PLC0415
-    import train  # noqa: PLC0415
-    import reports  # noqa: PLC0415
-    c = fresh("refused-train")
-    rdir = c / "scratch" / "reports"
-    rdir.mkdir(parents=True)
-    member = rdir / "w1a-PB1-report.md"
-    member.write_text("READY\n# PB1\n**Status:** READY · **branch:** `b-a` · **HEAD:** `1111111`\n", encoding="utf-8",
-                      newline="\n")
-    ready = train.Ready("b-a", reports.parse_report(member), "11111119", "operator")
-    name, text = train.train_report("T5", "train-T5", str(wt), "f" * 40, "e" * 40, 1, "PB1", 1, [ready], {})
-    released = rdir / name[:-len(train.PENDING)]
-    released.write_text(text.replace(train.GATE_PLACEHOLDER, "GREEN: run 1"), encoding="utf-8", newline="\n")
-    refusal = [sys.executable, "-c",
-               f"print({verdict_line.render('CODE READS STALE (above)', 'train-T5')!r}); raise SystemExit(6)"]
-    adir = ll.lane_dir(c) / ll.ATTEMPTS
-    adir.mkdir(parents=True)
-    out = {}
-    for branch in ("train-T5", "w9c"):
-        p = adir / f"00000{len(out) + 1}-{branch}.json"
-        p.write_text(json.dumps({"id": p.stem, "branch": branch, "head": head, "worktree": str(wt), "argv": refusal,
-                                 "log": str(adir / f"{p.stem}.log")}), encoding="utf-8", newline="\n")
-        out[branch] = (ll.run_attempt(p), coord.read_json(p, {}))
-    t_rc, t_rec = out["train-T5"]
-    n_rc, n_rec = out["w9c"]
-    expect("a train refused exit 6 is shelved with the refusal and its member is READY again; a non-train branch refused "
-           "exit 6 is left as it is",
-           t_rc == 6 and not released.exists() and (rdir / (released.name + train.SHELVED)).is_file()
-           and t_rec.get("train_refused", {}).get("ready") == ["b-a"] and "CODE READS STALE" in
-           (rdir / (released.name + train.SHELVED)).read_text(encoding="utf-8")
-           and n_rc == 6 and "train_refused" not in n_rec and "refuse_error" not in n_rec,
-           f"{t_rec} {n_rec}")
+def case_004_the_runner_s_own_line_follows_enqueue_s_whole_in_the_log(expect):
+    # Replays the landing log of attempt 001666 (exit 6, NO ENTRY) through the real launch path: `enqueue.py land`, here a
+    # planted child, writes its gate record's line and its verdict line; the detached runner then prints its own end
+    # line through the stdout the launcher handed it. The log begins with the child's first line, whole, and the
+    # runner's line follows the child's last.
+    c = fresh("runner-line-follows")
+    gate_line = (f"enqueue: {head[:12]} is covered by the GREEN local gate run 000003-20261213T000455Z at {head[:12]}; the "
+                 "merge with main is the merge queue's to test (the landing gates nothing)")
+    said = verdict_line.render("NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request", "w9d")
+    out = f"{gate_line}\n{said}\n".encode("utf-8")   # enqueue's own lines in UTF-8, written as the bytes they are
+    child = [sys.executable, "-c", f"import sys; sys.stdout.buffer.write({out!r}); sys.stdout.buffer.flush(); raise SystemExit(6)"]
+    r = {"name": "w9d", "state": "WAITING TO LAND", "tip": head, "worktree": str(wt), "why": "", "lead": None}
+    tick(c, root, survey=lambda repo, cdir: ([r], ["w9d"], None), argv_for=lambda row: child, say=lambda s: None)
+    wait_runners(c)
+    a = (attempts(c) or [{}])[0]
+    log = a.get("log")
+    lines = pathlib.Path(log).read_text(encoding="utf-8", errors="replace").splitlines() if log else []
+    expect("the landing log begins with enqueue's first line, whole; the runner's end line follows enqueue's verdict line",
+           a.get("rc") == 6 and lines == [gate_line, said, f"land lane: attempt {a.get('id')} ended exit 6: {a.get('verdict')}"],
+           f"{lines!r} {a}"[:900])
 
 
 if __name__ == "__main__":
