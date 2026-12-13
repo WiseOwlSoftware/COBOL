@@ -25,7 +25,13 @@ its journal alone.
 
 THE HAND EVENT. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py build`,
 `release` or `record`, `land_lane.py rearm` or `clear-halt`) appends one line to `<coord>/landing/hand.jsonl`
-(`hand_event`): the lanes count what an operator did for them.
+(`hand_event`): the lanes count what an operator did for them. A hand take of a worktree's lease is one too
+(scripts/worktree_lease.py writes it there, its time in `at`).
+
+THE LEASES (DESIGN-landing-pipeline.md section 9.1). The lease journal (`<coord>/landing/leases.jsonl`) holds each
+`lease-stolen` event (a holder died holding a worktree's lease and the next taker took it over) and each hand take. When
+the last 24 hours hold a stolen lease, one more line follows the accounts', always with ⛔: the stolen leases and the
+hand takes counted, and each stolen lease with its holder (the stale lease) and its taker. None stolen, no line.
 """
 from __future__ import annotations
 
@@ -50,6 +56,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 ACTOR_ENV = "COBOL_LANE_ACTOR"
 HAND = pathlib.Path("landing") / "hand.jsonl"
+LEASES = pathlib.Path("landing") / "leases.jsonl"
 DRIVER_RUN = pathlib.Path("landing-driver") / "run.json"
 FLOW_CACHE = "flow-numbers.json"
 #: The flow_numbers.py reading's (section, field) of the two figures it owns, and their words on the line.
@@ -155,15 +162,55 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7
     return h
 
 
+def event_time(ev: dict[str, Any]) -> float:
+    """An event's time: its `t`, else its ISO `at` (the lease journal's writer, worktree_lease.journal, writes only `at`);
+    0 when it carries neither."""
+    if ev.get("t") is not None:
+        return float(ev["t"])
+    try:
+        return dt.datetime.fromisoformat(str(ev.get("at")).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0.0
+
+
 def hand_count(cdir: pathlib.Path, now: float) -> int:
     path = cdir / HAND
     n = 0
     for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
         try:
-            n += float(json.loads(line).get("t") or 0) >= now - DAY
+            n += event_time(json.loads(line)) >= now - DAY
         except ValueError:
             continue
     return n
+
+
+def lease_events(cdir: pathlib.Path, now: float) -> tuple[list[dict[str, Any]], int]:
+    """The lease journal's last 24 hours (module doc, THE LEASES) -> (each `lease-stolen` event, the hand takes)."""
+    path = cdir / LEASES
+    stolen: list[dict[str, Any]] = []
+    hands = 0
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict) or event_time(ev) < now - DAY:
+            continue
+        if ev.get("event") == "lease-stolen":
+            stolen.append(ev)
+        hands += ev.get("event") == "hand"
+    return stolen, hands
+
+
+def lease_line(cdir: pathlib.Path, now: float) -> str | None:
+    """The leases' line (module doc, THE LEASES), or None when no lease was stolen in the last 24 hours."""
+    stolen, hands = lease_events(cdir, now)
+    if not stolen:
+        return None
+    each = "; ".join(f"{pathlib.PureWindowsPath(str(ev.get('worktree'))).name}: {ev.get('stale')} → taken by "
+                     f"{ev.get('kind')} {ev.get('holder')}" for ev in stolen)
+    return f"⛔ leases 24h: {len(stolen)} stolen, {hands} hand take(s) — {each}"
+
 
 
 def driver_state(cdir: pathlib.Path, now: float) -> str:
@@ -223,7 +270,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
                 f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
                 f"{hands} hand · stalled max {h.stalled_min:.0f} min · {flow_txt} · driver {driver}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
-    return out or ["no train lane journal yet"]
+    leases = lease_line(cdir, now)
+    return (out or ["no train lane journal yet"]) + ([leases] if leases else [])
 
 
 def main(argv: list[str] | None = None) -> int:
