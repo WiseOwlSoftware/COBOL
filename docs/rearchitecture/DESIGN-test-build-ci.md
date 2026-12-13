@@ -2760,7 +2760,8 @@ one-file-per-entry DEVLOG stand.
    did not pass, which
    `queue_facts` (GitHub's one reader) keeps beside the results as `JOBS.json` from the run's jobs API
    (`bounce_jobs`), and the self-tests' verdict files (§3.14.10) downloaded with them. A check is named ONE way
-   (`land_lane.check_name`): `selftest::<repository path>`, `audit::<the audit's name in gate_audits.AUDITS>`,
+   (`probe.check_of`, the spelling the train lane's search names a red gate's checks with:
+   DESIGN-landing-pipeline.md section 4): `selftest::<repository path>`, `audit::<the audit's name in gate_audits.AUDITS>`,
    `step::<job>: <step>` for a check only CI runs, and `selftest::<job>` for a failed self-test step whose files could
    not be read. A failed step is MACHINERY or a CHECK, told apart by the workflow it ran under (`land_lane.step_kind`
    over `ci_workflow.py`, the job placed by its shown name): machinery is an action of `MACHINERY_ACTIONS` (checkout,

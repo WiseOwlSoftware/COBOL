@@ -241,7 +241,10 @@ that conflicts or a build that fails: NOT RUN). One probe worktree per account i
 over the last. The lane starts it detached and reads its answer file (`probe.launch`, an ensure on that file, and
 `probe.answer`; a probe dead with no answer answers nothing). A check is spelled `<assembly>::<case>` or
 `audit::<NAME>`: the train's gate read gives them (`train_lane.gate_checks`: each failed case of the run's trx files, the
-preflight's included, and each red audit, at most MAX_CHECKS).
+preflight's included, and each red audit, at most MAX_CHECKS). The spelling is one function for every reader of a red
+(`probe.check_of`): the landing lane names a merge-group run's red checks with it, `selftest::<repository path>` and
+`step::<job>: <step>` beside the audits (DESIGN-test-build-ci.md section 3.17.2 step 4). The probe runs test cases and
+audits; a self-test or a CI step handed to it is answered UNOBSERVED (`probe.hosted` starts no host for one).
 
 **The search** (`train.locate`, pure; the lane runs its probes). F is the set of failed checks of the train's RED gate
 (FAILED cases, UNJUDGED TWICE cases and hosts, red audits no path explained); B the train's base; M its members in merge order.
