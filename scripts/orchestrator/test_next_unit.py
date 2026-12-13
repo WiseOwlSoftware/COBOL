@@ -182,7 +182,7 @@ check("enqueue_chains ends a run at the history's end", len(next_unit.enqueue_ch
 # THE STALL BACK-OFF, on the stall of record: six campaign units in 30 minutes, each done in under 300 s and dispatching
 # nothing, the stall named and the same unit chosen again.
 spin = [{**timed("campaign", 30 - 5 * i, 4), "handoff_outcome": "done",
-         "reason": "campaign PB3160: 11 ready note(s): PB7024, PB7026"} for i in range(6)]
+         "reason": "campaign PB1: 11 ready note(s)"} for i in range(6)]
 sdir = coord("stall-hold", spin)
 first = next_unit.hold_for_stall(sdir, spin, "inputs-1", NOW)
 check("a stall holds the loop at once: the choice is idle, naming the back-off", (first or {}).get("unit"), "idle")
