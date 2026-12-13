@@ -264,6 +264,13 @@ public sealed class RedefinesClass
     /// for ordinary (stored / external-cell / addressable-cell) classes.</summary>
     public string? BasedPointerField { get; set; }
 
+    /// <summary>For the class of an AREA formal parameter (ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the
+    /// formal parameter occupies the same storage area as the argument"): the formal whose argument area the class is laid over,
+    /// whose carrier <see cref="BasedPointerField"/> is; null for every other class. Set with that field by the one claim
+    /// (<c>PtrBindBasedAndAddressablesPass</c>), so which formal owns the pointer is a reference, never a comparison of member
+    /// names (<see cref="FormalCarrier.IsAreaFormal"/>).</summary>
+    public DataItem? AreaFormal { get; set; }
+
     /// <summary>The loud-reject reason when <see cref="Tier"/> is <see cref="RedefinesTier.Rejected"/>, else null.
     /// Written ONLY through <see cref="Classify"/> (P5.11d).</summary>
     public string? RejectReason { get; private set; }

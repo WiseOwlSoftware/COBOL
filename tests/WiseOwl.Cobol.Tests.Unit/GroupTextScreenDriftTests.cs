@@ -67,7 +67,7 @@ public sealed class GroupTextScreenDriftTests
     /// </summary>
     private static readonly Dictionary<string, Dictionary<string, string>> WrittenSourceOnlyFusedWalks = new(StringComparer.Ordinal)
     {
-        ["BinderDriver.cs: [tree]"] = new(StringComparer.Ordinal)
+        ["ValidationSchedule.cs: [tree]"] = new(StringComparer.Ordinal)
         {
             ["LevelNumberPass"] = "a level-number outside its section's set " + PreBind,
             ["AreaPlacementPass"] = "COBOL-85's areas A and B are where the user's fixed-form lines begin; it " + PreBind,

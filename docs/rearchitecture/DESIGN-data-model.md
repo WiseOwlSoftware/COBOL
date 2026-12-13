@@ -618,7 +618,7 @@ type described with STRONG is refused; a pointer restricted to a weak type, or u
 ⛔ **A leaf of a strong record has NO address at all** (§2023:8.4.3.11.3 SR2: its
 address is not "unrestricted and legal"). `StrongTypeModel.IsStrongGroup` is true of a GROUP only, so
 only the group's own address is a restricted data-pointer (§2023:8.4.3.11.4 GR2). The operand rules of
-`ADDRESS OF identifier-1` live in ONE screen, `AddressOfOperandScreen`, reached from `PtrBinder.BindDataAddress` —
+`ADDRESS OF identifier-1` live in ONE screen, `AddressOfOperandScreen`, reached from `AddressIdentifierBinder.BindDataAddress` —
 therefore from every surface (SET sender, CALL / INVOKE argument, relation operand): SR1 second sentence (object /
 factory working-storage and file section → COBOL2784; and, at COBOL 2002, an operand in the
 communication section, the fifth data section §2002:8.4.2.11.2 SR1 does not list → COBOL2785), SR2/SR3/SR6 (object reference, leaf of a
