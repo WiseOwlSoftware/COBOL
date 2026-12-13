@@ -132,6 +132,9 @@ from gate_legs import Legs  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
 import process_job  # noqa: E402  — THE opt-out of power throttling for the gate's whole tree
+
+#: The generated target that holds the conformance suite (scripts/build_targets.json): the suite lane runs its added cases.
+SUITE_TARGET = "conformance-suite"
 import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says
 
 
@@ -387,6 +390,19 @@ class Gate:
                 return self._audit_red(out, run, "the tooling lane runs the audits and the script self-tests, and one is "
                                        "RED: NO TEST RAN")
             return self._tooling(out, run, lane)
+        if lane.name == "suite":
+            # ⭐ THE SUITE LANE (lane_classification.suite_lane): the change only adds conformance cases and their records.
+            # The audits (the generator's refusals, the points records and the coverage among them), the generated
+            # suite, and the added cases on the built compiler are the gate, with no slot and no whole population: the
+            # merge group's whole population is the net, as for every lane.
+            self._join_beside(out)
+            if out.audit_reds:
+                return self._audit_red(out, run, "the suite lane runs the audits, the generator and the added cases, and "
+                                       "an audit is RED: NO TEST RAN")
+            if (failed := self.generations.generate(out, self.passes.facets(tools))) is not None:
+                return self._finish(out, run, "RED", f"GENERATED TARGET RED — {failed.kind}: {failed.text} — the added "
+                                    f"cases did not run (run {run.name})", 1)
+            return self._suite(out, run, lane)
         # ⭐ THE PRINTER LANES (kb/Work PB6855; plan r2 F6; scripts/printer_lanes.py): a diff under a printer's own code runs that
         # printer over the programs it may take. What each triggered lane selected goes on the verdict line (`_finish`), so a
         # lane that selects nothing says so; a lane the gate cannot run (a family reached its floor before the per-program run
@@ -503,6 +519,16 @@ class Gate:
         return self._finish(out, run, "GREEN", f"TOOLING LANE (kb/Work PB4395): {lane.reason}; the audits and the script "
                             f"self-tests are GREEN, and no build or test host ran · toolchain {out.toolchain} "
                             f"(run {run.name})", 0)
+
+    def _suite(self, out: Outcome, run: Path, lane: lane_classification.Lane) -> Outcome:
+        """THE SUITE LANE's end: the compiler built and the ADDED cases run on it (`Host.suite_cases`) over the suite this
+        gate generated; the audits were joined, GREEN, before this."""
+        ok, line = self.host.suite_cases(out.base, out.tree, run, self.generations.directory(SUITE_TARGET), _no_slot)
+        out.tree_end = self.host.measured_tree()
+        if not ok:
+            return self._finish(out, run, "RED", f"SUITE LANE RED — {line} (run {run.name})", 1)
+        return self._finish(out, run, "GREEN", f"SUITE LANE: {lane.reason}; the audits are GREEN, and {line}; no "
+                            f"slot or whole population ran · toolchain {out.toolchain} (run {run.name})", 0)
 
     def _tested(self, out: Outcome, run: Path, slot: Slot, started: float, carry: Carry | None,
                 todo: list[str]) -> Outcome:
