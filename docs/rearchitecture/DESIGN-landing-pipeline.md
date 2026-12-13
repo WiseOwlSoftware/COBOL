@@ -21,9 +21,9 @@ workstream (W1 to W11, section 12).
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs, the held loser of 7.5, the finisher brief and the `decide` unit (kb/Work/PB7080/2026-12-13-left.md) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs, the held loser of 7.5, the finisher brief and the `decide` unit (the note's addendum) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
 | The worktree lease | 9.1 | W10 | designed |
-| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (kb/Work/PB7081/2026-12-13-left.md) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
+| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (the note's addendum) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 
 ## 1. The measured basis
 
@@ -457,7 +457,7 @@ branch it actually worked in). A job binds its agent to its subject by REGISTRAT
 dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by
 hand) naming its scratch directory, and `progress.py` reads that directory's acts and the job's heartbeat as the
 group's, so a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded
-(the recorded case: wave 20262477's three hand-dispatched groups, reported NOT STARTED while they worked).
+(the recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
 
 ### 8.2 Alive, dead, resumed
 

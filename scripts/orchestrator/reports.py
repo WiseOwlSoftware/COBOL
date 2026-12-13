@@ -101,7 +101,7 @@ ACCOUNT_FIELD = re.compile(r"(?im)(?:^|·)[ \t]*\**account:\**[ \t]*`?([A-Za-z0-
 LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
 
 
-#: The header's LEAD NOTE field (`**Lead:** PB1234`), which names the note the report's branch carries when the file
+#: The header's LEAD NOTE field (`**Lead:** <note id>`), which names the note the report's branch carries when the file
 #: name's note is another (a branch cut to finish a landed note's follow-up is named for the landed note). It wins over
 #: the file name: the survey reads "superseded" from the lead, and the lead must be the branch's own.
 LEAD_FIELD = re.compile(r"(?im)(?:^|·)[ \t]*\**lead(?: note)?:\**[ \t]*`?(PB\d+)\b")
