@@ -12,8 +12,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// identifier, in order, so the binder emits one node per identifier-1 in a <c>BoundImplicitSeries</c>). <see cref="Written"/> is identifier-1 as
 /// the statement wrote it — the one operand the statement explicitly references; <see cref="Steps"/> are "the elements of the operand"
 /// (GR2: the operand and every subordinate item except those of class index, object or pointer), in definition order, each carrying the
-/// tests of the stages that apply to it (GR4), a table's elements inside the loop over its occurrences (GR7 b).</summary>
-public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps) : BoundStatement, IBoundImplicitOperands
+/// tests of the stages that apply to it (GR4), a table's elements inside the loop over its occurrences (GR7 b). <see cref="Defaults"/> are the
+/// default values the later stages read (<see cref="ValidateDefault"/>), each established once, ahead of stage one.</summary>
+public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps, IReadOnlyList<ValidateDefault> Defaults) : BoundStatement, IBoundImplicitOperands
 {
     /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,
     /// not a property: a derived answer, which no generated walk reads (the value walk reads <see cref="Steps"/>).</summary>
@@ -34,6 +35,14 @@ public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> St
     }
 }
 
+/// <summary>The default value of one element of the operand (§2002:13.16.16.3 GR2, GR3), held in a temporary of the element's description
+/// (<see cref="Held"/>): "The data item itself remains unchanged", so a later stage that reads the default reads the temporary. <see cref="FromClause"/>
+/// moves the DEFAULT clause's literal or identifier there, <see cref="Initialize"/> gives it the implicit INITIALIZE value (GR3, and DEFAULT NONE, GR4);
+/// exactly one is present. The value does not depend on the occurrence, so one temporary serves every occurrence of a table's element, and it is
+/// filled once, ahead of stage one, where nothing of the statement has run yet: stage one establishes it where GR1's circumstance holds, which
+/// each reader asks per occurrence.</summary>
+public sealed record ValidateDefault(Place Held, BoundMove? FromClause, BoundInitialize? Initialize);
+
 /// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension. A <c>[BoundNode]</c> CONTAINER root:
 /// the generated <c>IValidateStepVisitor&lt;T&gt;</c> is the one dispatch over its leaves, and the generated value walk reads
 /// each element's test through it.</summary>
@@ -47,10 +56,8 @@ public closed record ValidateStep
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
 /// checked for compatibility with the PICTURE, SIGN, and USAGE clauses, as applicable"), true when the content is valid for the item's description;
 /// null for an element every content suits (an alphanumeric item, a group). Only an element with a stage to take part in is bound.
-/// <para>An element whose entry wrote a DESTINATION clause (§2002:13.16.17) carries stage two. Stage one establishes its default value
-/// in the statement's default temporary: <see cref="DefaultFromClause"/> moves the DEFAULT clause's literal or identifier there (§2002:13.16.16.3
-/// GR2), <see cref="DefaultInitialize"/> gives it the implicit INITIALIZE value (GR3), and neither is present for DEFAULT NONE, whose default is
-/// never moved (GR4). <see cref="DefaultApplies"/> is GR1's circumstance, read per occurrence: the
+/// <para>An element whose entry wrote a DESTINATION clause (§2002:13.16.17) carries stage two, reading its default value from the statement's
+/// <see cref="ValidateDefault"/> of the element. <see cref="DefaultApplies"/> is §2002:13.16.16.3 GR1's circumstance, read per occurrence: the
 /// element is invalid on format, or is a display or national item, an alphanumeric group or a national group that contains all spaces.
 /// <see cref="FromActual"/> moves the item's content to every identifier-1 of the clause in the order written (§2002:13.16.17.3 GR2, GR6) and
 /// <see cref="FromDefault"/> its default value (GR3); with DEFAULT NONE and a default established the receivers are unchanged (GR4).</para>
@@ -63,9 +70,12 @@ public closed record ValidateStep
 /// its entry's INVALID clauses joined by OR (GR6d: "as though a single INVALID clause had been specified using a condition made by writing each of
 /// the original conditions in parentheses joined by the logical connector OR"). It takes effect only when the element's indicator is still valid
 /// (§2002:13.16.29.3 GR2), so the emitter asks <see cref="FormatValid"/> and <see cref="ContentValid"/> first. Null for an element with no INVALID
-/// clause.</para></summary>
+/// clause.</para>
+/// <para>A WHEN phrase's condition in <see cref="ContentValid"/> and each condition in <see cref="RelationInvalid"/> read, for a reference to an element
+/// of the operand, the default value of <see cref="BoundValidate.Defaults"/> where §2002:13.16.16.3 GR1's circumstance holds for the occurrence the
+/// reference names (<c>ValidateDefaultReads</c>).</para></summary>
 public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
-    BoundMove? DefaultFromClause = null, BoundInitialize? DefaultInitialize = null, BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
+    BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
     IReadOnlyList<BoundMove>? FromDefault = null, BoundCondition? ContentValid = null, BoundCondition? RelationInvalid = null) : ValidateStep
 {
     /// <summary>True when the element takes part in stage two (input distribution, §2002:14.8.46.3 GR6b).</summary>
