@@ -707,22 +707,22 @@ def case_030_pb3404_a_carried_findings_branch_whose_c(expect):
 
 
 def case_030b_a_findings_branch_a_hand_integration_carries_is_the_integration_s_to_answer(expect):
-    # ONE OWNER PER SUBJECT (DESIGN-landing-pipeline.md section 6.2): PB79's branch, its review FINDINGS at its tip, is
+    # ONE OWNER PER SUBJECT (DESIGN-landing-pipeline.md section 6.2): the unseen lead's branch, FINDINGS at its tip, is
     # merged into the hand integration `integration-all`, whatever the integration's own state. The survey reads it
     # carried (prune_worktrees.contained), and the planner reads that as train_lane.unheld does
     # (landing_states.integration_carried): no finisher, the note waiting with why. CONTROL: the same plan with no
-    # integration read plans PB79's finisher. Abandoned (the landing lane's record), the integration carries nothing and
+    # integration read plans the lead's finisher. Abandoned (the landing lane's record), the integration carries nothing and
     # the finisher is planned again.
     import land_lane  # noqa: PLC0415
     import landing_states  # noqa: PLC0415
     rep79 = next(r for r in report_index(DR, lambda _i: False) if r.lead == "PB79")
-    graph = git_batch.Ancestry.of({"7070707aa": ("6060606ff",), "6060606ff": ()})   # the integration merged PB79's tip
+    graph = git_batch.Ancestry.of({"7070707aa": ("6060606ff",), "6060606ff": ()})   # the integration merged the lead's tip
     cdir = TMP / "coord-integration"
     record = land_lane.lane_dir(cdir) / land_lane.ABANDONED / f"{land_lane.slug('integration-all')}.md"
 
     def plan79(read_integration: bool = True) -> tuple:
-        """The survey's two rows through contained(), then the plan: (PB79's row state, what the planner reads as
-        integration-carried, PB79 planned, PB79's waiting reason)."""
+        """The survey's two rows through contained(), then the plan: (the lead's row state, what the planner reads as
+        integration-carried, the lead planned, its waiting reason)."""
         rows = [prune_worktrees.Row("worktree-wf_dr-5", "UNLANDED", [], [], 1, None, None, 0, 999.0, "", report=rep79,
                                     state="DECISION", tip="6060606ff"),
                 prune_worktrees.Row("integration-all", "UNLANDED", [], [], 2, None, None, 0, 999.0, "",
