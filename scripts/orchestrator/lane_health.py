@@ -496,8 +496,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
-            try:
-                rows = survey_rows(cdir, name)   # the fix's row: a train that turned it back makes it the turn-back rule's
+            try:   # the fix's row: while a train has it turned back, its state is the turn-back rule's
+                rows = survey_rows(cdir, name)
             except ValueError:
                 rows = None                      # unread: the job records alone answer
             # who has it: the one rule, never a second record

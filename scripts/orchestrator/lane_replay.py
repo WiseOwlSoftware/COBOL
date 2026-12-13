@@ -120,8 +120,9 @@ class World:
     fail at the base until main moves (`main_moves`: the tick at which origin/main's head becomes `moved`, where they
     pass), and `main_job` plants the finisher job of that red (jobs.main_id of the base) ended so, which the planner's
     rule of who has the red reads (DESIGN-landing-pipeline.md section 4.1): a DONE one closed, its fix READY nowhere and
-    never on main (`on_main` holds no commit); `merge_only`: {check: [members]} fails only with all of them merged; `flaky`: {check: k} fails the whole gate of
-    each of the first k trains and never a probe or a subset (a red only the population shows); `population`: {check:
+    never on main (`on_main` holds no commit); `merge_only`: {check: [members]} fails only with all of them merged;
+    `flaky`: {check: k} fails the whole gate of each of the first k trains and never a probe or a subset (a red only the
+    population shows); `population`: {check:
     [members]} fails every whole-population gate holding them and never a probe; `unobserved`: the first
     probes that answer UNOBSERVED; `findings`: {member: [check, line]} fails the check wherever the member is merged, and a
     gate holding it itemizes the line under its verdict (a generator's `REFUSED <path>: ...`); `paths`: {member: [the

@@ -500,10 +500,10 @@ def main_red(rec: dict[str, Any], jobs: Iterable[Job], now: float, mine: str,
     record's base (`main_id`), else a `main` job that started and has no result: never a second job beside a live one.
     Its state is its branch's newest finisher job's (a turn-back's, once a train turned the fix back), and while the
     fix's report stands turned back, the turn-back rule's (`turn_back`, section 7.4), read from the fix's row of the
-    landing lane's survey (`rows`, land_lane.row_dicts: `turned_back`, `report_head`, `turn_backs`): PARKED once that rule
-    parks it, WAIT while the review lane has yet to start its finisher job. Rows that are not read, or hold no row of the
-    fix, leave the job records alone to answer; they never change a START. `mine` is the reading account (owner.mine):
-    another account's job is THEIRS, whatever its state."""
+    landing lane's survey (`rows`, land_lane.row_dicts: `turned_back`, `report_head`, `turn_backs`): PARKED once that
+    rule parks it, WAIT while the review lane has yet to start its finisher job. Rows that are not read, or hold no row
+    of the fix, leave the job records alone to answer; they never change a START. `mine` is the reading account
+    (owner.mine): another account's job is THEIRS, whatever its state."""
     base = str(rec.get("base") or "")
     if not rec.get("checks"):
         return MainRed("NONE", "", "", "the record names no check a probe can ask, so no finisher is told what to fix: "

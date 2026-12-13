@@ -249,7 +249,7 @@ class Effects:
     probe_answer: Callable[[dict[str, Any], float], tuple[str, dict[str, str], str]]   # the launched probe -> (RUNNING|DONE, answers, detail)
     build_control: Callable[[str, str], dict[str, Any]]           # (subject, base) -> the base's own worktree, as `build` answers
     main_head: Callable[[], str]                                  # origin/main's head now
-    on_main: Callable[[str], bool]                                # origin/main holds this commit (False: git cannot tell)
+    on_main: Callable[[str], bool]                                # origin/main holds the commit (False: unknown)
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
     survey: Callable[[], tuple[list[dict[str, Any]] | None, str]]  # this tick's survey rows (`tick_survey`), or (None, why they were not read)
@@ -604,10 +604,11 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
     and this tick's survey, whose row of a fix a train turned back makes it the turn-back rule's), which the waiting
     line says: the record names the job that has it (`job`, written here once one does, and kept when the base moves
     until its fix has gone to main, `fix_landed`), and a job that ended short, or a fix the turn-back rule parked, is
-    told to the account once (`main-red-told` in the lane journal). When origin/main moves past its base, the checks are probed there; all PASS
-    clears the record, a FAIL moves its base to the new head (main is still red), a probe that observes nothing
-    PROBE_TRIES times does the same. A record with no check (a RED control that named none a probe can ask) clears when
-    origin/main moves: nothing can be probed, and the new base gets its own control from the next red train.
+    told to the account once (`main-red-told` in the lane journal). When origin/main moves past its base, the checks are
+    probed there; all PASS clears the record, a FAIL moves its base to the new head (main is still red), a probe that
+    observes nothing PROBE_TRIES times does the same. A record with no check (a RED control that named none a probe can
+    ask) clears when origin/main moves: nothing can be probed, and the new base gets its own control from the next red
+    train.
     -> (the record, who has it) while it stands, else None."""
     path = lane / MAIN_RED
     rec = coord.read_json(path, None)
