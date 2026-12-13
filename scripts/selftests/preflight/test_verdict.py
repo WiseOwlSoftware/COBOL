@@ -3,15 +3,18 @@
 passing is GREEN, an empty declaration and a declared class that ran no case fail loudly, a failed build is RED, and the host
 environment is the gate's own, so a WISEOWL_COBOL_UPDATE_* switch in the caller's environment can never make it GREEN. The
 hosts are planted runners that write a trx, so no dotnet runs. A change the Conformance target reads also runs its classes outside the
-two suite theories, read from the listing after the build."""
+two suite theories, read from the listing after the build. A run whose failed cases the gate's table leaves unjudged is
+NOT RUN, never RED or GREEN."""
 import os
 import sys
+from pathlib import Path
 
 import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 pf = selftest_cases.subject(__file__)   # scripts/preflight.py
+from test_population import failed_texts  # noqa: E402
 
 NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 DECLARED = {"Unit": ("N.SnapshotTests", "N.PinTests")}
@@ -221,6 +224,42 @@ def case_11_the_listed_classes_run_after_the_build_and_a_red_one_is_named(expect
     listed = []
     rc, line = _go(declared, _runner({}), build=lambda: False, after_build=lambda: listed.append(1) or {})
     expect("a failed build lists nothing", rc == 1 and not listed, line)
+
+
+def case_12_a_run_whose_failures_are_all_unjudged_is_not_run_and_names_them(expect):
+    """DESIGN-landing-pipeline.md section 3.1, the gate's table: the recorded preflight host's four failures (its trx
+    and log, scripts/testdata/gate/) are the host's, the starved-child signature explaining each, so the run is NOT RUN
+    [host-exhausted] with the gate's words, exit 2, never RED; with the host 58 % busy they are UNOBSERVED, NOT RUN
+    [unobserved]; beside a FAILED case the run is RED on it alone, the others named apart."""
+    recorded = Path(__file__).resolve().parents[2] / "testdata" / "gate" / "000002-20261213T180817Z"
+    declared = {"RepoDrift": ("WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests",
+                              "WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests")}
+    failed = sorted(failed_texts([recorded / "preflight-RepoDrift.trx"]))
+
+    def host(edit):
+        """The recorded host: its trx and log written as recorded, each through `edit`, and its exit code, 1."""
+        def run(asm, env, results):
+            for suffix in (".trx", ".log"):
+                text = (recorded / f"preflight-RepoDrift{suffix}").read_text(encoding="utf-8")
+                (results / f"preflight-{asm}{suffix}").write_text(edit(text), encoding="utf-8", newline="\n")
+            return 1
+        return run
+
+    rc, line = _go(declared, host(lambda t: t))
+    expect("the recorded run: NOT RUN [host-exhausted], exit 2, naming the processor time and the four, and to run it again",
+           rc == 2 and line.startswith("=== PREFLIGHT: NOT RUN [host-exhausted] - HOST EXHAUSTED (processor time exhausted): "
+                                       "4 case(s) UNJUDGED (WiseOwl.Cobol.Tests.RepoDrift.") and "run it again" in line
+           and "RED" not in line, line)
+    rc, line = _go(declared, host(lambda t: t.replace("100 % busy", "58 % busy")))
+    expect("at 58 % busy: NOT RUN [unobserved], exit 2, in the gate's words",
+           rc == 2 and line.startswith("=== PREFLIGHT: NOT RUN [unobserved] - UNOBSERVED: 4 case(s) the harness could not "
+                                       "observe (RepoDrift: ") and "never passed and no test red" in line, line)
+    message = "<Message>WiseOwl.Cobol.Tests.Shared.HarnessNonObservationException"
+    rc, line = _go(declared, host(lambda t: t.replace("100 % busy", "58 % busy").replace(
+        message, "<Message>Assert.Equal() Failure: Values differ", 1)))
+    expect("a FAILED case beside the others: RED on it alone, exit 1, the three UNOBSERVED named apart",
+           rc == 1 and line.startswith("=== PREFLIGHT: RED - 1 of 2 class(es) red: ") and "UNOBSERVED: 3 case(s)" in line,
+           line)
 
 
 if __name__ == "__main__":

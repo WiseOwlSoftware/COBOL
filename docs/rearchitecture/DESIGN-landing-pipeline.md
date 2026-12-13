@@ -108,7 +108,12 @@ busy. The measured non-observations at 52 to 64 % busy have no row, so they are 
 The question "why was it not observed" has no reliable answer on this host, and the verdict does not need one.
 
 **The rule.** The gate classifies each failed case of a host's trx, and each host, by its evidence (`Gate._verdict`:
-`host_resources.judge` reads the signatures, the watchdog names a hang, `gate_legs.host_died` a death):
+`host_resources.judge` reads the signatures, the watchdog names a hang, `gate_legs.host_died` a death). The rows are
+asked in order, so a signature takes a case first: a non-observation on a host 90 % busy in both attempts is UNJUDGED
+(host), one with the processors to spare UNOBSERVED. One function applies the first two rows and FAILED to a host's
+failed cases (`gate_verdict.classed`), over the run's one judgement of its red hosts (`gate_legs.host_judgement`), for
+every stage that reads them: the population's verdict (`Gate._unobserved`), the preflight's (`gate_legs.read_preflight`,
+in the gate and in `scripts/preflight.py`). No stage has a classifier of its own:
 
 | Evidence | Class | Verdict when it is the only kind |
 |---|---|---|
@@ -120,10 +125,18 @@ The question "why was it not observed" has no reliable answer on this host, and 
 A host DIED when it is red, the watchdog did not kill it, and its log carries vstest's `The active test run was aborted`
 (`gate_legs.HOST_DIED`, vstest's words when a test host process crashes, its trx short of the listing); the third
 row is its class when its failed cases are none or all UNOBSERVED. A preflight host that hangs or dies ends the gate at
-the preflight (`Gate._lost`), as a preflight red ends it RED. A gate with one FAILED case is RED and names the unjudged
-cases and lost hosts apart, as it does for host exhaustion. The record keeps one map per class: `unobserved` (by
-assembly, the cases), `unjudged` (the host's, also written to `<run>/unjudged.txt`), `hung` (the watchdog's records) and
-`died` (by host file stem, the log's line). Nothing is run again inside the gate.
+the preflight (`Gate._lost`), as a preflight red ends it RED, and so does a preflight whose failed cases are all
+UNJUDGED (host) or UNOBSERVED: `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]` (exit 2), naming the cases, the
+stage and that the whole population did not run. Its record holds them as the population's would (`unjudged` by host
+file stem, `preflight-<assembly>`; `unobserved` by assembly) with its tree and keys at the end, so the next gate of the
+tree carries the preflight's passes and runs the rest: the unjudged cases and the population. `Gate._lost` reads the red
+hosts as `Gate._verdict` does (`Gate._judged_reds`), so a red beside the loss (an exclusive stage's test red, a case
+lost twice, an audit's or the corpus's reason) ends it RED with the loss named apart. `scripts/preflight.py` prints the
+gate's verdict and words (`gate_verdict.unjudged_named`, `unobserved_named`), exit 2: no verdict, run it again. A gate
+with one FAILED case is RED and names the unjudged cases and lost hosts apart, as it does for host exhaustion. The
+record keeps one map per class: `unobserved` (by assembly, the cases), `unjudged` (the host's, also written to
+`<run>/unjudged.txt`), `hung` (the watchdog's records) and `died` (by host file stem, the log's line). Nothing is run
+again inside the gate.
 
 **The second observation.** The train lane answers every `NOT RUN [unobserved|host-exhausted|host-died]` and `HUNG` the
 same way: it gates the same tree again, in the same worktree. What that gate runs is the pass carry's rule
@@ -317,8 +330,9 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
   (`RepositoryRoundTripCorpusTests`). The stage's hosts run at once, one per assembly, on every processor, so its wall
   time is minutes (the heaviest class bounds it), with no budget a new class can break: an unmeasured class runs in the
   stage like any other. A red stage ends the gate RED as a preflight red does, naming the case, and the population does
-  not run; a green one leaves the population to run less the stage's cases (the population check reads both trx files,
-  as it does for the preflight).
+  not run; a stage whose failed cases the table of section 3.1 leaves unjudged ends it there as no verdict,
+  `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`; a green one leaves the population to run less the stage's cases
+  (the population check reads both trx files, as it does for the preflight).
 - `buildgraph.DRIFT_STAGE_EXCLUDED` leaves two classes to the population, each with why: the build-spawning
   `AnalyzerBuildsOnceDriftTests` (section 3.2) and `BothRunnersVerdictDriftTests`, the suite's in-process judgement,
   which pins no file and weighs 1,107 s of the layer's measured class time.
