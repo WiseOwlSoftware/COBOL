@@ -3595,7 +3595,7 @@ def self_test() -> int:
         land_lane.lane_dir(rcoord).mkdir(parents=True, exist_ok=True)
         rat = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
         coord.write_json(land_lane.survey_path(rcoord), {'at': rat, 'rows': land_lane.row_dicts(rrows, None, rcoord)})
-        rpaths = landing_driver.paths(rcoord)
+        rpaths = landing_driver.paths(rcoord, owner_mod.mine(rcoord))
         check([(p.path, p.step) for p in rpaths] == [('ready-tip', 'build')],
               f'the landing driver names the READY branch with the step build, and no branch no lane takes: '
               f'{[p.line() for p in rpaths]}')

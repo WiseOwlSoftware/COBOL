@@ -54,12 +54,12 @@ the tools it runs). Contents:
 | `alloc.json` | `alloc.py` | the highest value reserved so far per kind |
 | `alloc.lock` | `alloc.py` (through `coord.locked`) | the allocator's lock (atomic create; stale after 60 s) |
 | `readings.json` | `budget.py --record` (the owner, by hand) | owner-meter readings, a list of `{noted_at, account, weekly_pct, session_pct, session_reset}`; each account reads only its own (section 8) |
-| `orchestrate.lock` | the supervisor | one instance only: `{pid, started_at, host}` |
+| `orchestrate.lock` | the supervisor | one instance only: `{pid, started_at, host, lane}`, `lane` the supervisor's account lane (`owner.py --lane`), recorded as it takes the loop; as it ends the supervisor moves it to `orchestrate.last.json`, so the loop's STOP and fleet stop keep addressing the lane that last ran the loop (`coord.loop_lane`) |
 | `STOP` | the owner (`stop.ps1`) | closes work down as soon as possible without losing any: a running unit is wound down (below), then the loop ends; `stop.ps1 -Clear` removes it |
 | `checkpoint.json` | the supervisor (`checkpoint.py`) | the running unit's frequent handoff (section 5.1); moved to `logs\` when the unit ends, so a survivor means the supervisor died |
 | `milestones.jsonl` | the running unit's model | one line per milestone; moved to `logs\` when the unit ends |
 | `STOP-UNIT` | the supervisor | asks the running unit to start no new step, launch no fleet (`dispatch_guard.py` refuses one in a loop unit) and hand off once its current step ends (section 4.3); created for either context cap and for `STOP`. A signal to the UNIT only: the landing lane does not read it, so the soft cap holds no landing |
-| `scratch\STOP-loop` | the supervisor | the LOOP's fleet stop (section 4.6), created with `STOP-UNIT` for `STOP` and for the HARD context cap only, never for the soft cap (section 4.3): every implementer and lander the loop dispatched checkpoints, commits and returns `SPLIT`; removed at the start of the next unit. The landing lane starts no attempt while it exists (section 4.9) |
+| `scratch\STOP-loop` | the supervisor | the LOOP's fleet stop (section 4.6), created with `STOP-UNIT` for `STOP` and for the HARD context cap only, never for the soft cap (section 4.3): every implementer and lander the loop dispatched checkpoints, commits and returns `SPLIT`. It records its writer (`{writer, pid, started_at, why}`) and ends with that supervisor: removed as the supervisor ends and at the start of the next unit, and by any reader that finds its writer ended (`coord.loop_fleet_stop`). The landing lane starts no attempt while it exists (section 4.9) |
 | `scratch\STOP` | the owner (`stop.ps1 -Global`) | the GLOBAL stop (section 4.6): every agent of every session obeys it, and the loop ends; nothing but the owner's `stop.ps1 -Clear -Global` removes it |
 | `handoff.json` | the running unit | its handoff (section 5); the supervisor archives it beside the unit's log (`logs\<time>-<unit>.handoff.json`, or `.handoff.invalid.json`) and REMOVES it when the unit ends. One present when a unit STARTS was written by no unit of this run (a hand edit): the supervisor archives it as `logs\<time>-<unit>.handoff.orphan.json` and says so; it steers nothing (section 4.8) |
 | `handoff.last.json` | the supervisor | the newest VALID handoff of the WORK chain, which the next unit reads and `next_unit.py` decides from: a unit's own, one the supervisor synthesized for a dead unit (section 5.1), or the operator's steer once its unit starts (section 4.8). |
@@ -311,11 +311,13 @@ test seams `-TelemetryDir` (passed to `budget.py`), `-WorkDir` (the register `ne
 
 Each iteration, in this order:
 
-1. **Single instance.** `orchestrate.lock` is created atomically holding the PID. An existing lock whose PID is a
+1. **Single instance.** `orchestrate.lock` is created atomically holding the PID, its start and the supervisor's
+   account lane (`owner.py --lane`). An existing lock whose PID is a
    live process that started no later than the lock's `started_at` refuses the start (exit 3); a lock whose PID is gone,
    or names a process that started after the lock (a reused id: Windows hands an exited supervisor's PID to the next
    process), is stale and is taken over. `LoopLock.psm1` holds the rule for `orchestrate.ps1` and `stop.ps1`, and
-   `coord.lock_held` for the Python readers.
+   `coord.lock_held` for the Python readers. As the supervisor ends, or hands the loop to its restart, it moves the lock
+   to `orchestrate.last.json`, so the lane that last ran the loop outlives it (`coord.loop_lane`).
 2. **STOP.** `STOP` in the coordination directory (or the owner's global `scratch\STOP`) ends the loop (exit 0), and it does so ASAP WITHOUT LOSING WORK
    (owner decision: "close down work asap when needed without losing any"). Between units the loop ends at once;
    a hold or a backoff is interrupted within a minute; a RUNNING unit is wound down by the supervisor itself, not left
@@ -549,8 +551,10 @@ name it. One session's stop must never abort another session's work, so a stop i
 - **The check.** `check_practices.py` refuses a template without the `{global_stop}`/`{stop_file}` placeholders, a
   rendered spec that does not name a `scratch\STOP` and a `STOP-<scope>` file, and a groups file whose `stop_file` is
   not a `STOP-<scope>` file; MANDATORY-PRACTICES P3 states the rule and the agent definitions repeat it.
-- **Clearing.** The supervisor removes only `STOP-loop` at a unit's start; `stop.ps1 -Clear` removes the loop's files,
-  and only `-Clear -Global` removes the global one.
+- **Clearing.** A stop a person wrote stands until a person clears it: `stop.ps1 -Clear` removes the loop's files, and
+  only `-Clear -Global` removes the global one. `STOP-loop` is the supervisor's own and ends with it: it records its
+  writer, the supervisor removes it at a unit's start and as it ends, and a reader that finds its writer ended removes
+  it (`coord.loop_fleet_stop`).
 
 ### 4.7 No landing lease: GitHub's merge queue orders main (kb/Work PB3023)
 
@@ -616,14 +620,15 @@ the loop: the landing driver (section 4.9.2), whose `land` step is `python scrip
 tick --repo <repo>`, again within 30 s while a path to main is in flight. The supervisor ticks no lane itself (a step would wait up to one `-LandLaneSeconds` period for the supervisor's timer, once per step of a path). Its one
 timer, `Step-Lane`, starts `landing_driver.py ensure` as a BACKGROUND process (`Start-DriverCall` through
 `Start-PyBackground`, never on its event loop and never fatal, the checkpoint's pattern, section 5.1) as
-each unit starts and every `-LandLaneSeconds` (300 by default; 0 starts no driver): a driver that died is resumed within
-one period. **The timer is not bound to a unit**: `Step-Lane` runs from every place the supervisor waits or
+each unit starts and every `-LandLaneSeconds` (300 by default; 0 calls nothing): a driver that died is resumed within
+one period, and the call records the supervisor's settings for its own account lane. **The timer is not bound to a unit**: `Step-Lane` runs from every place the supervisor waits or
 loops, while a unit runs (`Invoke-Unit`), between units (the top of the loop, before the adoption and the budget read),
 through a budget hold (`Wait-Until`, which sleeps no longer than the time to the next call) and through a failure backoff
 (the same `Wait-Until`). `Wait-Until` checks STOP before it steps the timer, so no call starts once the loop's STOP or the
-owner's global stop exists, and the driver starts nothing under any stop file (step 3): it OBSERVES (4.9.2;
-DESIGN-landing-pipeline.md section 9.2), and so it does above the quota line and with no supervisor. The supervisor's
-exits (STOP, the circuit breaker's 4, an owner question's 5, `-MaxUnits`) turn its driver to OBSERVE within one cycle,
+owner's global stop exists, and the driver starts nothing in a lane a stop addresses (step 3): that lane OBSERVES (4.9.2;
+DESIGN-landing-pipeline.md sections 9.2 and 9.4), and so it does above its account's quota line and when the driver cannot
+act as its account. The driver needs no supervisor: the supervisor's exits (STOP, the circuit breaker's 4, an owner
+question's 5, `-MaxUnits`) end no driver and change no lane's mode, save that its stop addresses its own lane,
 the landings it already started run on, detached, and every removal the merge queue makes is journaled as `bounced` in
 `<coord>/landing/<branch slug>.jsonl` (`land_lane.journal_bounces`), watched attempt or not; `lane_health.py` prints each
 open bounce with its age. The tick's step 5 closes every tip past its finished report's head (`jobs.close_tip`,
@@ -791,20 +796,22 @@ until a reviewer is dispatched, and the loop's `enqueue` unit runs only between 
 last hours. The review is a model's work, so it cannot be a script step like the
 landing; it can be a script that STARTS the model, which is what the landing lane does with `enqueue.py`.
 
-**What runs.** Right after each `land` step, the landing driver (section 4.9.2) runs its `review` step, `python
-scripts/orchestrator/review_lane.py --coord <coord> tick --repo <repo> --max-agents <-ReviewAgents> --permission-mode
-<mode> --claude=<piece>...` (the supervisor hands the driver those arguments through `landing_driver.py ensure`), a
+**What runs.** Right after each lane's `land` step, the landing driver (section 4.9.2) runs that lane's `review` step,
+`python scripts/orchestrator/review_lane.py --coord <coord> tick --repo <repo>` as the lane's account, with the
+arguments its supervisor passed (`--max-agents <-ReviewAgents> --permission-mode <mode> --claude=<piece>...`, recorded
+through `landing_driver.py ensure`) while that supervisor holds the loop, else the tick's own defaults; a
 process of its own, one at a time under `tick.lock`. It follows the landing tick because it reads the survey that tick
 wrote (`land-lane/survey-<lane>.json` of this account, whose rows carry the report path and `conflicts`): no second survey, and
 a survey older than `land_lane.SURVEY_MAX_AGE_MIN` (30 minutes; the one threshold, `agent_work` reads it too) launches
 nothing and is not recorded as a tick (`last-tick.json`), so `agent_work` still reports the lane as not ticking. `-ReviewAgents 0`
-(default 3) gives the driver no review step, and `-LandLaneSeconds 0` starts no driver; the enqueue unit then takes the
+(default 3) gives the supervisor's lane no review step, and `-LandLaneSeconds 0` calls nothing; the enqueue unit then takes the
 survey (`land_lane.py tick`) before it ticks the review lane. The tick:
 
 1. REAPS the runs whose detached runner is gone without an exit code (DIED) and JUDGES each finished run once.
-2. Starts nothing under the loop's STOP, its fleet stop or the owner's global stop (`land_lane.loop_stop`, the same
-   three the landing lane obeys) or when `budget.py` does not say `go`: the landing costs no tokens and ticks through a
-   budget hold; a reviewer or finisher spends the loop's account (`CLAUDE_CONFIG_DIR` is the supervisor's, inherited).
+2. Starts nothing under a stop addressed to its lane (`land_lane.loop_stop`: the owner's global stop, or the loop's STOP
+   or its fleet stop for the loop's lane, the same rule the landing lane obeys) or when `budget.py` does not say `go`:
+   the landing costs no tokens and ticks through a budget hold; a reviewer or finisher spends the tick's account (the
+   driver runs each lane's tick with that account's `CLAUDE_CONFIG_DIR`).
 3. LAUNCHES, at most `-ReviewAgents` alive at once, conflict finishers first, then refusal and bounce finishers, findings finishers and reviews in survey order. Only this account's rows are candidates: an OTHER ACCOUNT or OWNER UNKNOWN row is neither reviewed nor
    given a finisher, and the tick says once each such WAITING FOR REVIEW, STOPPED or BOUNCED row it passes over
    (`owner.passed_over`). A launch
@@ -922,8 +929,8 @@ required check that failed before the queue took the pull request) stay its step
 
 **Tests.** `review_lane.py --self-test` (discovered and run by `scripts/self_tests.py` in every gate and in CI) drives
 the tick over planted surveys and stubbed spawn/liveness/budget collaborators, and the runner over a stub agent;
-`test_orchestrate_lane.ps1` proves the supervisor hands the driver the review lane's arguments, `--max-agents 0` at
-`-ReviewAgents 0`, and `test_landing_driver.py` that the driver then runs no review step;
+`test_orchestrate_lane.ps1` proves the supervisor names itself and hands the driver the review lane's arguments,
+`--max-agents 0` at `-ReviewAgents 0`, and `test_landing_driver.py` that its lane then runs no review step;
 `scripts/self_test_arms.py` holds the supervisor's chaining and the enqueue unit's step 2 (its `WIRING`) and the
 self-test arms.
 
@@ -932,11 +939,12 @@ self-test arms.
 The owner's rule: each path to main runs sequentially, each step started when the previous ends, never when a
 timer or another process next notices. The lanes of 4.9, 4.9.1 and 17.6 are state machines that each advance one step per
 tick (the landing lane's tick runs the merge watch, the train lane's `step` and the landings; the review lane's tick starts
-the ONE reviewer or finisher of a branch). **One detached driver process per coordination directory** owns their cadence,
-and nothing else runs them for the loop (the supervisor only ensures the driver, 4.9): `landing-driver/driver.lock`, an OS
-lock a dead process releases, makes it one; it runs the cycle `land` then `review` (no `review` at `-ReviewAgents 0`), each
-step a process of its own, and cycles again after FAST_S (30 s) while a path is in flight and after IDLE_S (300 s)
-otherwise. So a gate that ends is released, its train reviewed in the same cycle, its findings answered by a finisher, its
+the ONE reviewer or finisher of a branch). **One detached driver process per coordination directory** owns their cadence
+for every account lane, and nothing else runs them for the loop (the supervisor only ensures the driver, 4.9):
+`landing-driver/driver.lock`, an OS lock a dead process releases, makes it one; its cycle runs, for each account lane,
+`land` then `review` (no `review` in a lane whose supervisor passed `-ReviewAgents 0`), each step a process of its own
+launched as that lane's account (DESIGN-landing-pipeline.md section 9.4), and cycles again after FAST_S (30 s) while a
+lane that acts has a path in flight and after IDLE_S (300 s) otherwise. So a gate that ends is released, its train reviewed in the same cycle, its findings answered by a finisher, its
 new head gated again (round k+1) and its clean review landed, each within one FAST_S of the step before, never one
 supervisor period per step. `test_landing_driver.py` takes a path through those transitions (GREEN -> review in the same
 cycle, a reviewer running -> FAST_S, CLEAN -> the next `land` step; FINDINGS and CONFLICT -> their finisher).
@@ -945,38 +953,37 @@ cycle, a reviewer running -> FAST_S, CLEAN -> the next `land` step; FINDINGS and
 coordination directory instead, because the paths share what serializes them anyway (one gate slot pool, one train
 cycle at a time, one `-ReviewAgents` cap) and because each lane already keeps a record PER PATH that names its step and its
 head: a train's journal, a landing's attempt, a reviewer's or finisher's run, the survey row of a branch. Per-path
-processes would duplicate those records and race on the same locks. `landing_driver.paths` reads them into one list, a
+processes would duplicate those records and race on the same locks. `landing_driver.paths` reads them, for one account
+lane (its open train and the branches its own survey reads as its own), into one list, a
 `PathStep` per path (its branch or `train <id>`, the step that moves it next: `gate`, `land`, `review`, `finish`, `merge
 watch` or `build`, its head, and why), each path named once (a train's members are its path). A path is in flight when a
 step of it runs outside the driver (a train cycle, a landing attempt, a reviewer or finisher, a queue watch that has not
 ended MERGED, LEFT or ALERTED), when the review lane's own rules start its finisher next (`conflict_cause` and
 `plan_conflict`, `stop_cause` and `plan_stop`, `plan_findings`: a FINDINGS branch reads DECISION, a CONFLICT or
-REFUSAL stop STOPPED, a BOUNCE stop BOUNCED), or when the next cycle can
-advance it (a branch READY, WAITING FOR REVIEW, WAITING TO LAND, or BOUNCED with no BOUNCE stop). A branch only the
-operator can move (STOPPED or BOUNCED with no finisher due, a watch that has ALERTED, an uncollected review lane hold at
-its tip) is none: polling it every 30 s
-would move nothing. `run.json` names the driver, its pid and the step it is in (written before the step runs) and, after
-each cycle, every path in flight; `landing_driver.py status` prints them. A killed driver costs one step: the supervisor's
-next `ensure` starts a new one, which resumes each path at the step its own lane record names.
+REFUSAL stop STOPPED, a BOUNCE stop BOUNCED), or when the next cycle can advance it (a branch READY, WAITING FOR REVIEW,
+WAITING TO LAND, or BOUNCED with no BOUNCE stop). A branch only the operator can move (STOPPED or BOUNCED with no
+finisher due, a watch that has ALERTED, an uncollected review lane hold at its tip) is none: polling it every 30 s would
+move nothing. `run.json` names the driver, its pid, the lane and step it is in (written before the step runs), each
+lane's mode and, after each cycle, each lane's paths in flight; `landing_driver.py status` prints them. A killed driver
+costs one step: the next `ensure` starts a new one, which resumes each path at the step its own lane record names.
 
 **The measure.** Every step's start and end is a line of `landing-driver/steps.jsonl`, written and read by
 `landing_measure.py` (`record_step`, `read_steps`, `step_gaps`; the driver imports it, never the reverse, since `land_lane`
 imports it too). `landing_measure.py summary` prints the steps recorded and every wait above a minute between two steps of
-one cycle as a DEFECT line (a wait between cycles is the driver's by design); `landing_measure.py gaps` prints only those.
+one lane in one cycle as a DEFECT line (a wait between cycles is the driver's by design); `landing_measure.py gaps`
+prints only those.
 
-**The driver acts or observes (DESIGN-landing-pipeline.md section 9.2).** `ensure` needs no live supervisor: the
-supervisor calls it every lane period and the session-start hook (`scripts/hooks/session_start.py`, an attended operator
-or Mythos session) calls it too. It binds the driver to the supervisor holding the loop lock (`orchestrate.lock`, judged
-by `coord.lock_held`, so a reused PID is no supervisor), passing its pid and `started_at` to `drive`, or to none. Each
-cycle reads the driver's mode (`landing_driver.mode`): ACT while its own supervisor holds the lock, no stop stands
-(`land_lane.loop_stop`) and the quota's decision is `go` (`budget.py` at the supervisor's `--borrow-days`); otherwise
-OBSERVE, whose cycle is the landing tick with `--observe <why>` alone: it reaps, surveys, watches the merge queue and
-journals every bounce (4.9), and starts no agent, gate, train or landing. The driver ends, before each step and within
-POLL_S (5 s) of its wait, only once the lock names another live supervisor (Restart-Supervisor's successor, a new start
-with other `-LandLaneSeconds` or `-ReviewAgents`, or the first supervisor after an observing driver), whose own `ensure`
-starts a driver on the adopted code with its arguments. So no driver starts reviewers, finishers or landings with no
-supervisor alive, and none goes blind while the loop is stopped. `run.json` carries the mode and why; `lane_health.py`
-prints `driver OBSERVE (<why>)`.
+**Each lane acts or observes (DESIGN-landing-pipeline.md sections 9.2 and 9.4).** `ensure` needs no live supervisor,
+and no driver is bound to one: the supervisor calls it every lane period, naming itself (`--supervisor-pid`) so its
+settings are recorded for its own lane (the lane its lock names) while it holds the loop lock (`orchestrate.lock`, judged
+by `coord.lock_held`, so a reused PID is no supervisor), and the session-start hook (`scripts/hooks/session_start.py`), `autostart.ps1` (10a) and
+the host's scheduled task (`install-driver-task.ps1`) call it too, each the main checkout's. Each cycle
+reads each lane's mode (`landing_driver.plan_lane`): ACT unless a stop addresses the lane (`land_lane.loop_stop`), its
+account's quota is above its line (`budget.py` as that account, at 0 borrowed days unless its live supervisor passed
+others) or the driver cannot act as its account (`can_act`); otherwise OBSERVE, whose steps are the lane's landing tick
+with `--observe <why>` alone: it reaps, surveys, watches the merge queue and journals every bounce (4.9), and starts no
+agent, gate, train or landing. A supervisor's exit changes no lane's mode and ends no driver. `run.json` carries each
+lane's mode, why and cause.
 
 **The supervisor's git work shares no ref with the driver's ticks.** The `land` step's survey fetches the shared
 `refs/remotes/origin/main` at any moment a path is in flight, so the supervisor's adoption (4.10) and its ledger check
@@ -992,8 +999,8 @@ DONE. The wave (`wf_rolling_wave.js`) reviews nothing and answers no findings: f
 wait re-reads that record every POLL_S and starts its next cycle once it changed after the cycle before began
 (`wake_mark`, read before each cycle, so a wake during a cycle leaves no wait after it). A branch returned to an idle
 driver is therefore built (READY: the train lane) or reviewed (DONE: the review lane) within 5 s, not after the rest of
-an IDLE_S. `wake` starts no driver (the supervisor's `ensure` is the one caller bound to the loop's lock); with none
-running it says so, and the supervisor's next `ensure` starts one whose first cycle reads the branch. A wake that fails is
+an IDLE_S. `wake` starts no driver (`ensure` is the one way a driver starts); with none
+running it says so, and the next `ensure` starts one whose first cycle reads the branch. A wake that fails is
 logged by the wave and costs only the idle wait. A same-file successor starts once its predecessor's result is in
 (no review loop to wait for) and merges that branch; the survey's own rules order the two (`contained`,
 `carrying_findings`). The wave returns `staged` (READY, the train's) and `handed` (DONE or DISCHARGED, the review lane's).
@@ -1010,8 +1017,11 @@ take effect until someone fast-forwarded the checkout and restarted the supervis
 picks up landed changes itself. We should adopt efficiency improvements as soon as they are available and stable."
 
 **One routine owns it**, `scripts/orchestrator/adopt_main.py adopt`. The supervisor calls it at the top of every iteration,
-BETWEEN units (no unit runs, so no tree a unit reads moves under it; a hold that ends loops back through it), and
-`autostart.ps1` calls it before the supervisor starts. It runs beside the
+BETWEEN units (no unit runs, so no tree a unit reads moves under it; a hold that ends loops back through it),
+`autostart.ps1` calls it before the supervisor starts, and the landing driver calls it between its cycles while no live
+supervisor holds the loop's lock (DESIGN-landing-pipeline.md section 9.4). Two adoptions never run at once: `adopt` holds
+the OS lock `<coord>/adopt-main.lock` for its whole decision, and one that finds it held keeps the checkout and names the
+holder. It runs beside the
 landing driver's ticks (4.9.2), whose survey fetches the checkout's shared ref at any moment a path is in flight, so it
 shares no ref with them (the ledger check after each unit, `ledger_state.py owed`, fetches into
 its own ref for the same reason). It fetches origin's `main` into
@@ -1040,7 +1050,9 @@ owed) restarts the supervisor too. When one differs, the supervisor re-executes
 (`-CarryFailures`, `-CarryRan`: the circuit breaker and `-MaxUnits` survive),
 and exits with the successor's exit code. The handoff files, the operator's steer and the unit log are on disk and need no
 carrying. A landing-lane attempt already running is detached and finishes on the code it started with; the successor's
-first tick supervises it. A dry run adopts nothing.
+first tick supervises it. A dry run adopts nothing. The landing driver follows main the same way with its own files (the
+modules it has loaded from the checkout) and hands its lock to a successor on the adopted code
+(DESIGN-landing-pipeline.md section 9.4).
 
 **The planners refuse a stale checkout.** The adopted commit is the floor: `plan_wave.py` calls
 `adopt_main.require_current` and, when its checkout does not contain the adopted commit, prints both shas and exits 2
@@ -1049,7 +1061,8 @@ adopted commit and not `origin/main`, because a red main is deliberately not ado
 
 **Tests.** `test_adopt_main.py` (a scratch repository and its bare origin: adopted, current, red / pending / unrecorded /
 unreadable / garbled CI, a green re-run of a red run, the restart trigger, a tracked modification, the settings file, an
-untracked file, ahead, diverged, off main, a dry run, the guard, a missing GitHub CLI, and `plan_wave.py` refusing) and
+untracked file, ahead, diverged, off main, a dry run, the guard, a missing GitHub CLI, `plan_wave.py` refusing, and a
+second adoption while the adopter's lock is held) and
 `test_orchestrate_adopt.ps1` (the supervisor against a scratch origin and a fake `-GhExe`: a stable landing adopted between
 units, a red main kept with the unit still running, a landing that changed the supervisor restarting it with its
 arguments, counters and lock, and a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
@@ -1621,7 +1634,9 @@ and the terminals mode (13.2). The prototype has never run a real session; the o
 
 The reboot path is one Startup entry, `wiseowl-cobol-autoresume.cmd`, written by `scripts/orchestrator/install-autostart.ps1` (run once
 by the owner; `-DryRun` shows the file, `-Uninstall` removes it). It opens a Windows Terminal window `cobol-supervisor` in the repo
-and runs `scripts/orchestrator/autostart.ps1`, which lives in git: wait 25 s for the desktop, honour a `STOP` file and a waiting
+and runs `scripts/orchestrator/autostart.ps1`, which lives in git: wait 25 s for the desktop, ensure the landing driver
+(`landing_driver.py ensure`, before the STOP check: a loop's STOP addresses only its own lane, which the driver then
+observes; DESIGN-landing-pipeline.md section 9.4), honour a `STOP` file and a waiting
 `OWNER-QUESTIONS.md`, adopt `origin/main` into the checkout (`adopt_main.py`, section 4.10: the routine the supervisor runs between its units), then run
 `orchestrate.ps1 -Watch` in that window so the owner can watch it, and print what the exit code means.
 
@@ -1633,8 +1648,19 @@ branch survey and the planner pick them up). EXACTLY ONE entry starts the loop: 
 `orchestrator/autostart.ps1` (an entry written under an earlier name before kb/Work PB3837 retired the product's old names)
 to `%LOCALAPPDATA%\WiseOwl.Cobol\replaced\`, and copies there an entry under its own name that does not start the loop before
 replacing it: rollback copies, which nothing calls. `test_autostart.ps1` proves the install, that the earlier entry is moved and
-an unrelated one stays, the idempotent re-install, the uninstall, and that STOP and a waiting owner question stop the start, all
-in temp directories.
+an unrelated one stays, the idempotent re-install, the uninstall, that the driver is ensured before the supervisor and under
+STOP too, and that STOP and a waiting owner question stop the start, all in temp directories.
+
+The landing driver does not wait for a logon or for this entry: the host starts it. `scripts/orchestrator/install-driver-task.ps1`
+(run once by the owner, from an elevated PowerShell) registers the scheduled task `\WiseOwl\COBOL landing driver`, whose
+action runs the main checkout's `landing_driver.py ensure` under `pythonw.exe` at startup, at logon and every 5 minutes, with
+no execution time limit, a new instance ignored, a missed start run when the host is next available, and no idle, battery or
+network condition (DESIGN-landing-pipeline.md section 9.4). `-LogonType` is `Interactive` (the default: no credential stored;
+nothing runs until a logon), `S4U` (runs with nobody logged on and stores no password, but without the user's stored secrets,
+so each lane observes until a logon) or `Password` (runs with nobody logged on and every secret; Task Scheduler stores the
+password). `-WhatIf` prints the task's definition and registers nothing; `-Remove` unregisters it. `test_install_driver_task.ps1`
+checks the `-WhatIf` definition of each logon type and the help, with every cmdlet and program that could register, start,
+stop or remove a task shadowed by a tripwire. The supervisor's own start stays this Startup entry (D2).
 
 ## 10b. Starting an ATTENDED session (and the context-full restart)
 

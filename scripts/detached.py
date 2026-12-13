@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """detached.py — THE ONE WAY a script starts a process that must OUTLIVE ITS CALLER.
 
-    from detached import spawn_detached
+    from detached import spawn_detached, run_bounded
     pid = spawn_detached([sys.executable, "tool.py", ...], log_path, cwd=repo)
+    p = run_bounded(["git", "fetch", ...], 120, cwd=repo)      # its opposite: below
     python scripts/detached.py --self-test
 
 Two callers need it: the loop's landing lane starts each `enqueue.py land` so that a supervisor tick that ends does not
@@ -17,13 +18,24 @@ THE MECHANISM, both platforms: a short-lived LAUNCHER (this file, `--launch`) st
 the target's parent is gone before anyone walks the caller's tree, and no walk from the caller reaches it.
   * Windows: the target gets CREATE_NO_WINDOW (a new console with no window, which every descendant inherits; never
     DETACHED_PROCESS, under which each console program it starts — git, pwsh, dotnet — opens a console WINDOW of its own
-    that takes the desktop's focus) and CREATE_NEW_PROCESS_GROUP (no Ctrl+C from the caller's console),
-    and CREATE_BREAKAWAY_FROM_JOB where the caller's job allows it (a job that refuses breakaway keeps it: a job kill
-    still ends it, and that is said in the launcher's answer).
+    that takes the desktop's focus) and CREATE_NEW_PROCESS_GROUP (no Ctrl+C or Ctrl+Break from the caller's console,
+    and no console close: the target's console is its own), and CREATE_BREAKAWAY_FROM_JOB where the caller's job allows
+    it. A job that refuses breakaway keeps the target: the job's end ends it (a job that kills on close, when its last
+    handle closes; Task Scheduler's job of a task, when the task is ended or stopped), and the launcher says so in the
+    answer and in the target's log. A windowless interpreter (`pythonw.exe`, a GUI program, to which CREATE_NO_WINDOW
+    gives no console) is replaced by its console twin (`console_interpreter`), for the launcher and for the target, so a
+    caller that runs under pythonw (a scheduled task's action) still starts a target that owns a console.
   * POSIX: the target starts a new session (no signal to the caller's process group reaches it) and is re-parented to
     init when the launcher exits.
 The target's stdin is the null device and its stdout and stderr are APPENDED to `log`, opened by `open_shared_log`, the
-one opener of a log a process shares with its children: a runner that hands its log to a child opens it there too."""
+one opener of a log a process shares with its children: a runner that hands its log to a child opens it there too.
+
+ITS OPPOSITE, A CHILD THAT MUST NOT OUTLIVE ITS DEADLINE, is `run_bounded`: THE ONE BOUNDED WAIT on a child whose output
+the caller reads (the landing driver's steps and account checks, adopt_main's git and gh). At the deadline it kills the
+child's whole tree (`kill_tree`) before it reads the pipes again, and that read is bounded too. subprocess.run(timeout=)
+kills the child alone, so a grandchild that inherited its pipes (git's git-remote-https on a stalled read) lives on, and
+on Windows run then reads those pipes with no limit: the caller would wait for as long as the grandchild lived. Every
+such child runs UNATTENDED."""
 from __future__ import annotations
 
 import io
@@ -34,10 +46,24 @@ import signal
 import subprocess
 import sys
 import time
+from typing import Mapping
 from standard_streams import ensure_utf8
 
 #: The launcher's one answer line: `DETACHED <json>` with the target's pid and whether it left the caller's job.
 ANSWER = "DETACHED "
+#: Windows' answer to CREATE_BREAKAWAY_FROM_JOB in a job that refuses breakaway (ERROR_ACCESS_DENIED). Any other error
+#: of that launch (a program or a working directory that is not there) is that error, never a refusal.
+REFUSED_BREAKAWAY = 5
+#: The launcher's own line in the target's log when the caller's job refused breakaway (module doc). It is the one line
+#: of the log that is not the target's, and it is always the first: the launcher writes it before the target starts.
+REFUSED_NOTE = "detached.py: the caller's job refused breakaway"
+#: What every child a script waits on unattended runs with (`run_bounded`): no prompt waits for a person (git's, the Git
+#: Credential Manager's, the GitHub CLI's), and git ends an HTTP transfer slower than GIT_HTTP_LOW_SPEED_LIMIT bytes a
+#: second for GIT_HTTP_LOW_SPEED_TIME seconds itself, so a stalled read fails long before its caller's deadline.
+UNATTENDED = {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GH_PROMPT_DISABLED": "1",
+              "GIT_HTTP_LOW_SPEED_LIMIT": "1000", "GIT_HTTP_LOW_SPEED_TIME": "60"}
+#: How long `run_bounded` reads the pipes of a tree it killed: they close as the tree dies.
+KILLED_READ_S = 10
 
 
 def open_shared_log(path: str | os.PathLike) -> io.BufferedWriter:
@@ -94,7 +120,12 @@ def _launch(spec: dict) -> int:
             base = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
             try:
                 p = subprocess.Popen(spec["argv"], creationflags=base | subprocess.CREATE_BREAKAWAY_FROM_JOB, **kw)
-            except OSError:  # the caller's job refuses breakaway: the target stays in it
+            except OSError as exc:
+                if getattr(exc, "winerror", None) != REFUSED_BREAKAWAY:
+                    raise
+                out.write(f"{REFUSED_NOTE}, so {spec['argv'][0]} stays in it and ends when that job ends\n"
+                          .encode("utf-8"))
+                out.flush()
                 p = subprocess.Popen(spec["argv"], creationflags=base, **kw)
                 left_job = False
         else:
@@ -103,12 +134,24 @@ def _launch(spec: dict) -> int:
     return 0
 
 
+def console_interpreter(exe: str) -> str:
+    """The console twin of a windowless Windows Python (`pythonw.exe` -> the `python.exe` beside it; module doc), else
+    `exe` itself: a twin that is not there leaves `exe` as it is."""
+    p = pathlib.Path(exe)
+    if os.name == "nt" and p.name.lower().startswith("pythonw"):
+        twin = p.with_name("python" + p.name[len("pythonw"):])
+        if twin.is_file():
+            return str(twin)
+    return exe
+
+
 def spawn_detached(argv: list[str], log: pathlib.Path, cwd: str | os.PathLike | None = None) -> int:
     """Start `argv` DETACHED from the caller (module doc), its output appended to `log`; returns its pid. Raises
     OSError when the launcher gives no pid (the target did not start)."""
-    spec = {"argv": [str(a) for a in argv], "log": str(log), "cwd": str(cwd) if cwd is not None else None}
+    spec = {"argv": [console_interpreter(str(argv[0]))] + [str(a) for a in argv[1:]], "log": str(log),
+            "cwd": str(cwd) if cwd is not None else None}
     flags = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
-    p = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--launch", json.dumps(spec)],
+    p = subprocess.run([console_interpreter(sys.executable), str(pathlib.Path(__file__).resolve()), "--launch", json.dumps(spec)],
                        stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        **flags)
     line = next((ln for ln in p.stdout.splitlines() if ln.startswith(ANSWER)), None)
@@ -183,6 +226,27 @@ def kill_tree(pid: int) -> None:
                                 "(kb/Work PB4072)") from None
 
 
+def run_bounded(argv: list[str], timeout: float, *, cwd: str | os.PathLike | None = None,
+                env: "Mapping[str, str] | None" = None) -> subprocess.CompletedProcess:
+    """Run `argv` UNATTENDED (in `env`, else this process's environment, with UNATTENDED over it) and wait for it at
+    most `timeout` seconds (module doc, ITS OPPOSITE): its exit code, stdout and stderr, each read whole. At the deadline
+    its whole tree is killed (`kill_tree`; it leads a process group of its own on POSIX), what its pipes still hold is
+    read for at most KILLED_READ_S, and subprocess.TimeoutExpired is raised. A program that cannot start raises OSError."""
+    p = subprocess.Popen([str(a) for a in argv], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, encoding="utf-8", errors="replace", cwd=cwd,
+                         env={**(os.environ if env is None else env), **UNATTENDED}, start_new_session=os.name != "nt")
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        kill_tree(p.pid)
+        try:
+            p.communicate(timeout=KILLED_READ_S)
+        except subprocess.TimeoutExpired:
+            pass   # a process outside the tree still holds a pipe: its reader threads are left to it, never the caller
+        raise subprocess.TimeoutExpired(p.args, timeout) from None
+    return subprocess.CompletedProcess(p.args, p.returncode, out, err)
+
+
 def _wait_for(predicate, what: str, limit_s: float = 120.0) -> None:
     """Wait for `predicate`; a hang guard, never a verdict: the arm that needs it names `what` it never saw."""
     t = time.monotonic()
@@ -190,6 +254,177 @@ def _wait_for(predicate, what: str, limit_s: float = 120.0) -> None:
         if time.monotonic() - t > limit_s:
             raise TimeoutError(f"never saw {what}")
         time.sleep(0.05)
+
+
+#: The self-test's console probe: one line naming the target's interpreter, its console's code page (0: it owns no
+#: console) and whether that console has a visible window.
+CONSOLE_PROBE = ("import ctypes, os, sys; k = ctypes.windll.kernel32; u = ctypes.windll.user32; h = k.GetConsoleWindow(); "
+                 "print('console-cp', k.GetConsoleCP(), 'visible', 1 if (h and u.IsWindowVisible(h)) else 0, 'exe', "
+                 "os.path.basename(sys.executable), flush=True)")
+
+
+def _probe_words(log: pathlib.Path) -> list[str]:
+    """The words of the console probe's line in `log` (a line the launcher wrote before it is not the probe's)."""
+    def line() -> str | None:
+        text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+        return next((ln for ln in text.splitlines() if ln.startswith("console-cp")), None)
+    _wait_for(lambda: line() is not None, f"the console probe's line in {log}")
+    return (line() or "").split()
+
+
+def _windows_caller_arms(root: pathlib.Path, expect) -> None:
+    """The self-test's arms 6 to 8 (Windows): a detached target and the end of its caller's job, of its caller's
+    console, and a caller that runs under the windowless interpreter (module doc)."""
+    import ctypes  # noqa: PLC0415
+    from ctypes import wintypes  # noqa: PLC0415
+    import process_job as pj  # noqa: PLC0415  (scripts/: THE definitions of the Job object calls and structures)
+    here = str(pathlib.Path(__file__).resolve().parent)
+    kill_on_close, breakaway_ok = pj._JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, pj._JOB_OBJECT_LIMIT_BREAKAWAY_OK
+
+    def job_with(flags: int):
+        job = pj._k32.CreateJobObjectW(None, None)
+        pj._check(job)
+        info = pj._EXTENDED_LIMIT()
+        info.BasicLimitInformation.LimitFlags = flags
+        pj._check(pj._k32.SetInformationJobObject(job, pj._JobObjectExtendedLimitInformation, ctypes.byref(info),
+                                                  ctypes.sizeof(info)))
+        return job
+
+    def target_src(name: str) -> str:
+        """A target that records its pid, waits for its release file, then says it outlived what ended."""
+        mark, release = root / f"{name}.pid", root / f"{name}.release"
+        return ("import os, pathlib, time\n"
+                f"tmp = pathlib.Path({str(mark)!r} + '.tmp')\n"
+                "tmp.write_text(str(os.getpid()), encoding='utf-8')\n"
+                f"os.replace(tmp, {str(mark)!r})\n"
+                f"r = pathlib.Path({str(release)!r})\n"
+                "while not r.exists(): time.sleep(0.05)\n"
+                f"print('outlived: {name}', flush=True)\n")
+
+    def outcome(name: str, log: pathlib.Path, pid: int) -> bool:
+        """Release the target `name`; True once it says it outlived, False once it is gone without saying so."""
+        (root / f"{name}.release").touch()
+        said = lambda: f"outlived: {name}" in (log.read_text(encoding="utf-8", errors="replace") if log.exists() else "")  # noqa: E731
+        _wait_for(lambda: said() or not pid_alive(pid), f"{name}'s target to say it outlived, or to be gone")
+        return said()
+
+    # 6. THE CALLER'S JOB. A caller joins a job of the shape under test, starts a target, and exits. A session host's job
+    #    (Windows Terminal's, the Claude Code host's: kills on close, allows breakaway): the target breaks away and
+    #    outlives the job's close, unless a job further up refuses breakaway, which the launcher then says in its log
+    #    (a self-test run inside the gate's own job is such a case) and the target ends with the job. Task Scheduler's job
+    #    of a task (no limit, no breakaway): the target stays in it, says so, outlives its caller's exit, and ends when
+    #    the task is ended (TerminateJobObject). A job that kills on close and refuses breakaway: the target says so and
+    #    ends with the job (the limit no launch can pass).
+    for name, flags, ends_by in (("session-host", kill_on_close | breakaway_ok, "close"),
+                                 ("task-scheduler", 0, "terminate"),
+                                 ("kill-no-breakaway", kill_on_close, "close")):
+        log, go, gone = root / f"{name}.log", root / f"{name}.go", root / f"{name}.exit"
+        caller_src = ("import pathlib, sys, time\n"
+                      f"sys.path.insert(0, {here!r})\n"
+                      "from detached import spawn_detached\n"
+                      f"while not pathlib.Path({str(go)!r}).exists(): time.sleep(0.05)\n"
+                      f"spawn_detached([sys.executable, '-c', {target_src(name)!r}], pathlib.Path({str(log)!r}))\n"
+                      f"while not pathlib.Path({str(gone)!r}).exists(): time.sleep(0.05)\n")
+        job = job_with(flags)
+        caller = subprocess.Popen([sys.executable, "-c", caller_src], stdin=subprocess.DEVNULL)
+        target = None
+        try:
+            pj._check(pj._k32.AssignProcessToJobObject(job, wintypes.HANDLE(int(caller._handle))))
+            go.touch()
+            _wait_for((root / f"{name}.pid").exists, f"{name}'s target pid file")
+            target = int((root / f"{name}.pid").read_text(encoding="utf-8"))
+            gone.touch()
+            caller.wait()
+            kept = REFUSED_NOTE in log.read_text(encoding="utf-8", errors="replace")
+            alive_after_caller = pid_alive(target)
+            if ends_by == "terminate":
+                pj._check(pj._k32.TerminateJobObject(job, 1))
+            pj._k32.CloseHandle(job)
+            job = None
+            survived = outcome(name, log, target)
+        finally:
+            if job is not None:
+                pj._k32.CloseHandle(job)
+            if caller.poll() is None:
+                caller.kill()
+            if target is not None and pid_alive(target):
+                kill_tree(target)
+        if name == "session-host":
+            expect(f"a session host's job: the target outlives the job's close (it broke away), or says in its log that "
+                   f"a job kept it and ends with it [{'kept, said' if kept else 'broke away'}]",
+                   alive_after_caller and survived != kept, f"kept {kept}, survived {survived}")
+        elif name == "task-scheduler":
+            expect("Task Scheduler's job: the target says the job kept it, outlives its caller's exit, and ends when the "
+                   "task is ended", kept and alive_after_caller and not survived,
+                   f"kept {kept}, alive after the caller {alive_after_caller}, survived the end {survived}")
+        else:
+            expect("a job that kills on close and refuses breakaway: the target says the job kept it and ends with it",
+                   kept and not survived, f"kept {kept}, survived {survived}")
+
+    # 7. THE CALLER'S CONSOLE. A caller with a console of its own starts a control child, which shares that console, and
+    #    a detached target, then sends Ctrl+Break to every process of its console (as a closing console signals them):
+    #    the caller and its control child end, the target, in a console and a process group of its own, does not. The
+    #    caller signals only once its console's processes are itself and its child, so nothing else is reached.
+    log7, pids7, unsafe = root / "console-end.log", root / "console-end.pids", root / "console-end.unsafe"
+    caller_src = ("import ctypes, os, pathlib, subprocess, sys, time\n"
+                  f"sys.path.insert(0, {here!r})\n"
+                  "from detached import spawn_detached\n"
+                  "control = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
+                  f"spawn_detached([sys.executable, '-c', {target_src('console-end')!r}], pathlib.Path({str(log7)!r}))\n"
+                  f"while not pathlib.Path({str(root / 'console-end.pid')!r}).exists(): time.sleep(0.05)\n"
+                  "k = ctypes.windll.kernel32\n"
+                  "ids = (ctypes.c_uint * 64)()\n"
+                  "n = k.GetConsoleProcessList(ids, 64)\n"
+                  "attached = sorted(ids[:n])\n"
+                  f"pathlib.Path({str(pids7)!r}).write_text(str(control.pid), encoding='utf-8')\n"
+                  "if attached != sorted([os.getpid(), control.pid]):\n"
+                  f"    pathlib.Path({str(unsafe)!r}).write_text(repr(attached), encoding='utf-8')\n"
+                  "    control.kill()\n"
+                  "    sys.exit(3)\n"
+                  "k.GenerateConsoleCtrlEvent(1, 0)\n"
+                  "time.sleep(600)\n")
+    caller = subprocess.Popen([sys.executable, "-c", caller_src], stdin=subprocess.DEVNULL,
+                              creationflags=subprocess.CREATE_NO_WINDOW)
+    target = control = None
+    try:
+        caller_rc = caller.wait()
+        _wait_for(pids7.exists, "the console caller's control pid")
+        control = int(pids7.read_text(encoding="utf-8"))
+        target = int((root / "console-end.pid").read_text(encoding="utf-8"))
+        _wait_for(lambda: not pid_alive(control), "the control child's end")
+        alive = pid_alive(target)
+        survived = outcome("console-end", log7, target)
+    finally:
+        if caller.poll() is None:
+            caller.kill()
+        for pid in (control, target):
+            if pid is not None and pid_alive(pid):
+                kill_tree(pid)
+    expect("a console's end (Ctrl+Break to every process of the caller's console) ends the caller and its control child, "
+           "never the detached target", not unsafe.exists() and caller_rc != 3 and alive and survived,
+           f"unsafe {unsafe.read_text(encoding='utf-8') if unsafe.exists() else None}, caller exit {caller_rc}, "
+           f"target alive {alive}, survived {survived}")
+
+    # 8. A WINDOWLESS CALLER. A caller under pythonw.exe (a scheduled task's action) starts a target: the launcher and the
+    #    target run under the console twin (`console_interpreter`), so the target owns a console with no window, and
+    #    nothing it starts opens one. Under pythonw itself it would own no console (code page 0).
+    pythonw = pathlib.Path(sys.executable).with_name("pythonw.exe")
+    expect("a windowless interpreter sits beside this python (pythonw.exe)", pythonw.is_file(), str(pythonw))
+    if pythonw.is_file():
+        log8 = root / "windowless-caller.log"
+        subprocess.run([str(pythonw), "-c", f"import pathlib, sys; sys.path.insert(0, {here!r}); "
+                        "from detached import spawn_detached, CONSOLE_PROBE; "
+                        f"spawn_detached([sys.executable, '-c', CONSOLE_PROBE], pathlib.Path({str(log8)!r}))"],
+                       stdin=subprocess.DEVNULL, check=True)
+        words = _probe_words(log8)
+        expect("a caller under pythonw starts a target under python.exe that owns a console with no visible window",
+               words[:6:2] == ["console-cp", "visible", "exe"] and words[1] != "0" and words[3] == "0"
+               and words[5].lower() == "python.exe", " ".join(words))
+        twin = console_interpreter(str(pythonw))
+        expect("console_interpreter maps pythonw.exe to the python.exe beside it, and leaves python.exe and a missing "
+               "twin as they are", pathlib.Path(twin).name.lower() == "python.exe" and pathlib.Path(twin).parent == pythonw.parent
+               and console_interpreter(sys.executable) == sys.executable
+               and console_interpreter(str(root / "pythonw.exe")) == str(root / "pythonw.exe"), twin)
 
 
 def self_test() -> int:
@@ -254,27 +489,29 @@ def self_test() -> int:
                f"alive {alive_after_kill}; log {log.read_text(encoding='utf-8', errors='replace')!r}")
         survivor = None
 
-        # 2. a target that cannot start is the caller's error, never a pid of nothing
+        # 2. a target that cannot start is the caller's error, never a pid of nothing, and never read as a job that
+        #    refused breakaway: only ERROR_ACCESS_DENIED is that refusal (REFUSED_BREAKAWAY), so its log says none
+        never = root / "never.log"
         try:
-            spawn_detached([str(root / "no-such-program.exe")], root / "never.log")
+            spawn_detached([str(root / "no-such-program.exe")], never)
             refused = False
         except OSError:
             refused = True
         expect("a target that cannot start raises OSError (the launcher's answer is missing)", refused)
+        said = never.read_text(encoding="utf-8", errors="replace") if never.exists() else ""
+        expect("... and its log says no refused breakaway: the launch failed, the job refused nothing",
+               REFUSED_NOTE not in said, said)
 
         # 3. a launch opens no window: the target OWNS a console with no visible window, so every
         #    console program it starts (enqueue.py, git, pwsh, dotnet) shares it. Under DETACHED_PROCESS the target has
         #    no console (code page 0), and each program it starts gets a console of its own, a window that takes focus.
         if os.name == "nt":
             log3 = root / "console-probe.log"
-            spawn_detached([sys.executable, "-c", "import ctypes; k = ctypes.windll.kernel32; u = ctypes.windll.user32; "
-                            "h = k.GetConsoleWindow(); print('console-cp', k.GetConsoleCP(), 'visible', "
-                            "1 if (h and u.IsWindowVisible(h)) else 0, flush=True)"], log3)
-            _wait_for(lambda: "console-cp" in (log3.read_text(encoding="utf-8", errors="replace")
-                                               if log3.exists() else ""), "the console probe's line")
-            words = log3.read_text(encoding="utf-8", errors="replace").split()
+            spawn_detached([sys.executable, "-c", CONSOLE_PROBE], log3)
+            words = _probe_words(log3)
             expect("a detached target owns a console with no visible window, so nothing it starts opens a window",
                    words[:4:2] == ["console-cp", "visible"] and words[1] != "0" and words[3] == "0", " ".join(words))
+            _windows_caller_arms(root, expect)
 
         # 4. kill_tree reaches the whole tree of a process that leads its own group, and never passes silently over one
         #    that leads none: POSIX only, where the tree is the process group.
@@ -363,7 +600,9 @@ def self_test() -> int:
             log6 = root / f"shared-{name}.log"
             pid6 = spawn_detached([sys.executable, "-c", head + body, str(log6)], log6)
             _wait_for(lambda: not pid_alive(pid6), f"the exit of the runner that prints {name} its child's lines")
-            shared[name] = log6.read_text(encoding="utf-8", errors="replace").splitlines()
+            lines6 = log6.read_text(encoding="utf-8", errors="replace").splitlines()
+            # the launcher's own line, there when this run's job refused breakaway (REFUSED_NOTE), is always the first
+            shared[name] = lines6[1:] if lines6[:1] and lines6[0].startswith(REFUSED_NOTE) else lines6
         expect("a detached runner's own line, printed once its child ended, follows the child's two lines, whole and in "
                "order (the landing runner's log)",
                shared["after"] == [one, two, "RUNNER: the child ended"], repr(shared["after"])[:400])
@@ -385,6 +624,37 @@ def self_test() -> int:
         expect("the opener creates a log and appends to what it holds; a directory that does not exist raises "
                "FileNotFoundError naming the path", kept.read_bytes() == b"first\nsecond\n" and missing == "named",
                f"{kept.read_bytes()!r} {missing}")
+
+        # 8. a bounded wait kills the child's WHOLE TREE at its deadline (run_bounded): here a grandchild that inherited
+        #    the child's pipes and outlives it, as git's git-remote-https does on a stalled read. subprocess.run(timeout=)
+        #    kills the child alone, so the grandchild finishes its sleep and writes its mark (and on Windows run waits for
+        #    it). A deadline that came before the grandchild started proves nothing, so it is lengthened until one did:
+        #    no time limit decides the verdict.
+        gpid, gdone = root / "grandchild.pid", root / "grandchild.done"
+        grandchild = ("import os, pathlib, time\n"
+                      f"tmp = pathlib.Path({str(gpid)!r} + '.tmp')\n"
+                      "tmp.write_text(str(os.getpid()), encoding='utf-8')\n"
+                      f"os.replace(tmp, {str(gpid)!r})\n"
+                      "time.sleep(60)\n"
+                      f"pathlib.Path({str(gdone)!r}).write_text('finished', encoding='utf-8')\n")
+        child = f"import subprocess, sys\nsubprocess.Popen([sys.executable, '-c', {grandchild!r}]).wait()\n"
+        timed_out, limit = False, 4
+        while not gpid.exists() and limit <= 64:
+            try:
+                run_bounded([sys.executable, "-c", child], limit)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+            limit *= 4
+        grand = int(gpid.read_text(encoding="utf-8"))
+        _wait_for(lambda: not pid_alive(grand), "the grandchild's end")
+        expect("a bounded wait kills the whole tree at its deadline: the grandchild holding the child's pipes never "
+               "finishes, and the wait raises TimeoutExpired", timed_out and not gdone.exists(),
+               f"timed out {timed_out}; the grandchild finished {gdone.exists()}")
+        p = run_bounded([sys.executable, "-c", "import os, sys; print(os.environ['GIT_TERMINAL_PROMPT']); "
+                         "print('to stderr', file=sys.stderr); sys.exit(3)"], 60)
+        expect("a child that ends in time gives its exit code, stdout and stderr apart, and runs UNATTENDED",
+               (p.returncode, p.stdout.strip(), p.stderr.strip()) == (3, UNATTENDED["GIT_TERMINAL_PROMPT"], "to stderr"),
+               repr(p))
     finally:
         if survivor is not None and pid_alive(survivor):
             kill_tree(survivor)

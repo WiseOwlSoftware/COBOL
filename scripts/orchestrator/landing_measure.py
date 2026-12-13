@@ -400,13 +400,14 @@ def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
 
 # ── the landing driver's steps ──────────────────────────────────────────────────────────────────
 #: The landing driver (landing_driver.py) records the start and the end of every step it runs, one JSON line each
-#: ({at, step, event: start|end, rc}), in `<coord>/landing-driver/steps.jsonl`: the measure of the owner's rule that each
+#: ({at, step, event: start|end, lane, rc}: `lane` the account lane the step ran for), in
+#: `<coord>/landing-driver/steps.jsonl`: the measure of the owner's rule that each
 #: step of a path to main starts when the previous one ends (kb/Work PB6579). Its writer and its reader live HERE, beside
 #: the landing records, so `summary` prints the waits with the landings (landing_driver imports this; never the reverse).
 DRIVER_DIR = "landing-driver"
 DRIVER_STEPS = "steps.jsonl"
-#: The driver's cycle, in order (landing_driver.cycle_steps names exactly these): a wait is measured only from one step
-#: to the next of ONE cycle; between cycles the driver waits by design (FAST_S, IDLE_S).
+#: A lane's steps in the driver's cycle, in order (landing_driver.cycle_steps names exactly these): a wait is measured
+#: only from one step to the next of ONE lane in ONE cycle; between cycles the driver waits by design (FAST_S, IDLE_S).
 DRIVER_STEP_NAMES = ("land", "review")
 #: A wait between one step's end and the next step's start above this many minutes is a defect.
 GAP_MIN = 1.0
@@ -435,17 +436,19 @@ def read_steps(cdir: pathlib.Path) -> list[dict]:
 
 
 def step_gaps(recs: list[dict], since: dt.datetime | None = None, limit_min: float = GAP_MIN) -> list[str]:
-    """Each wait between a step's end and the NEXT step of its cycle's start above `limit_min`: a DEFECT line each."""
+    """Each wait between a step's end and the start of the NEXT step of its lane's cycle above `limit_min`: a DEFECT
+    line each. A step of another lane is never the next one (the driver runs each account lane's steps in turn)."""
     lines = []
     for a, b in zip(recs, recs[1:]):
         if a.get("event") != "end" or b.get("event") != "start" or a.get("step") not in DRIVER_STEP_NAMES \
-                or b.get("step") not in DRIVER_STEP_NAMES \
+                or b.get("step") not in DRIVER_STEP_NAMES or a.get("lane") != b.get("lane") \
                 or DRIVER_STEP_NAMES.index(b["step"]) != DRIVER_STEP_NAMES.index(a["step"]) + 1 \
                 or (since and iso_time(a["at"]) < since):
             continue
         minutes = _minutes(a["at"], b["at"])
         if minutes > limit_min:
-            lines.append(f"DEFECT: {minutes:.1f} min between the end of {a['step']} ({a['at']}) and the start of {b['step']}")
+            lines.append(f"DEFECT: {minutes:.1f} min between the end of {a['step']} ({a['at']}) and the start of {b['step']}"
+                         + (f" (lane {a['lane']})" if a.get("lane") else ""))
     return lines
 
 
@@ -1549,6 +1552,15 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             and unmeasured == ["landing driver: no step recorded (UNMEASURED)"]
             and summ[0].startswith("landing driver: 3 step(s) recorded; 1 wait(s)") and summ[1:] == got):
         fails.append(f"{driver_arm}: gaps={got} since={late} unmeasured={unmeasured} summary={summ}")
+    # Two account lanes in one cycle: a lane's land is followed by its OWN review; another lane's review that starts
+    # after a lane observed (no review step of its own) is no wait of the first lane's.
+    lanes = [{"at": f"{z}11:00:00+00:00", "step": "land", "event": "end", "lane": "operator"},
+             {"at": f"{z}11:03:00+00:00", "step": "review", "event": "start", "lane": "mythos"},
+             {"at": f"{z}11:04:00+00:00", "step": "land", "event": "end", "lane": "mythos"},
+             {"at": f"{z}11:06:00+00:00", "step": "review", "event": "start", "lane": "mythos"}]
+    per_lane = step_gaps(lanes)
+    if per_lane != ["DEFECT: 2.0 min between the end of land (" + f"{z}11:04:00+00:00" + ") and the start of review (lane mythos)"]:
+        fails.append(f"{driver_arm}: two lanes' steps: {per_lane}")
     landings = [{"pr": 1, "enqueued": f"{z}09:00:00+00:00", "merged": f"{z}10:00:00+00:00", "bounce_causes": ["conflict"]},
                 {"pr": 2, "enqueued": f"{z}09:00:00+00:00", "merged": f"{z}10:00:00+00:00", "bounce_causes": []},
                 {"pr": 3, "enqueued": f"{z}09:00:00+00:00", "merged": None, "bounce_causes": ["conflict"]},

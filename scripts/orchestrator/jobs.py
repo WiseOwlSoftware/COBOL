@@ -803,10 +803,12 @@ def agent_argv(job: Job) -> list[str]:
 
 def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     """THE RUNNER of a job the lane starts (`launch`): the agent's command (`agent_argv`) on the prompt, its output in the
-    job's newest log, a heartbeat every POLL_S. The agent's result is its own `finish`; a runner that ends with none
-    leaves the job dead, for `recover`. An agent still running `deadline_min` after this start is ended (its process
-    tree) and the job's `why` says so: past its deadline a job is recovered, then PARKED (8.2)."""
+    job's newest log, a heartbeat every POLL_S. The runner shares that log with its agent, so it opens the agent's handle
+    with `detached.open_shared_log`. The agent's result is its own `finish`; a runner that ends with none leaves the job
+    dead, for `recover`. An agent still running `deadline_min` after this start is ended (its process tree) and the
+    job's `why` says so: past its deadline a job is recovered, then PARKED (8.2)."""
     import subprocess  # noqa: PLC0415
+    from detached import open_shared_log  # noqa: PLC0415  (scripts/: THE one opener of a log a process shares)
     job = get(cdir, job_id)
     if job is None or not job.argv:
         print(f"jobs: {job_id}: no job with a command to run")
@@ -814,7 +816,7 @@ def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     log = pathlib.Path(job.logs[-1]) if job.logs else cdir / "logs" / f"job-{job_id}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    with open(prompt, "rb") as stdin, open(log, "ab") as out:
+    with open(prompt, "rb") as stdin, open_shared_log(log) as out:
         proc = subprocess.Popen(agent_argv(job), cwd=job.cwd or None, stdin=stdin, stdout=out, stderr=subprocess.STDOUT,
                                 env={**os.environ, "COBOL_COORD_DIR": str(cdir)})
         while proc.poll() is None:

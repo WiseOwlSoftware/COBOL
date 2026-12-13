@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""landing_driver.py — THE LANDING DRIVER(decided in PB6579): one detached process that takes the loop's
-landing work from READY to merged, each step started when the previous one ends, never when a supervisor's 300 s timer
-next fires.
+"""landing_driver.py — THE LANDING DRIVER (decided in PB6579): one detached process per coordination directory that
+takes the landing work of EVERY ACCOUNT LANE from READY to merged, each step started when the previous one ends, never
+when a supervisor's 300 s timer next fires, and that needs no supervisor and no session to do it.
 
-    python scripts/orchestrator/landing_driver.py drive  --supervisor-pid P --supervisor-started T [--repo R] ... # detached
-    python scripts/orchestrator/landing_driver.py ensure [same arguments]   # start the driver when none runs (the supervisor)
+    python scripts/orchestrator/landing_driver.py ensure [--repo R] [--supervisor-pid P SETTINGS]  # start it when none runs
+    python scripts/orchestrator/landing_driver.py drive [--repo R] [--successor-of PID]   # the driver itself, detached
     python scripts/orchestrator/landing_driver.py wake --why TEXT           # a new path: the driver's next cycle starts now (the wave)
-    python scripts/orchestrator/landing_driver.py status                    # the run record, the paths in flight, the last steps
+    python scripts/orchestrator/landing_driver.py status                    # the run record, each lane's mode and paths, the last steps
     python scripts/orchestrator/landing_measure.py gaps [--since ISO]       # waits between steps above a minute (its measure)
+SETTINGS, a supervisor's for its own lane: --claude=PIECE ... --permission-mode M --max-agents N --borrow-days D
+[--telemetry-dir T] (`--max-agents 0`: that lane has no review step).
 
 WHY. The rule: "Each path to main should run sequentially, not wait indefinitely for some random
 other process to detect its waiting and pick it up". The lanes (land_lane.py, review_lane.py, train_lane.py) are
@@ -16,78 +18,102 @@ ended one second after a tick wait 299 s for the release, the review that follow
 third: a path of eight steps would pay its waits eight times (measured DONE -> clean p90 215 min).
 
 THE DRIVER keeps those state machines and is the ONLY thing that runs them for the loop: the supervisor ticks no lane
-(orchestrate.ps1 Step-Lane only runs `ensure`). Its CYCLE is the steps of a path, in order, each a process of its own (so
-each runs the code on disk now, and a step that fails is said and the cycle goes on):
+(orchestrate.ps1 Step-Lane only runs `ensure`). Its CYCLE runs, for each ACCOUNT LANE in turn (mailbox.PARTIES:
+`operator`, `mythos`), that lane's steps, each a process of its own launched AS the lane's account (`lane_account`:
+CLAUDE_CONFIG_DIR set to the account's `child_config_dir`, or unset for the default account), so each lane's tick surveys
+and acts on its own branches (owner.mine) and every agent it starts spends that account's quota. Each step runs the code
+on disk now, and a step that fails is said and the cycle goes on:
   1. `land`    `land_lane.py tick`: reap, survey, the queue watch (the merge watch, bounces to the finisher), the train
                lane's step (build, gate, release on GREEN, bisection on RED), the landings (`enqueue.py land` at once on a
                clean review);
   2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS,
                CONFLICT, REFUSAL or BOUNCE stop (a finisher's new head is a new READY report, so the next cycle gates it:
-               round k+1). A supervisor run with -ReviewAgents 0 starts a driver with no review step (`cycle_steps`).
-After a cycle the driver waits only while it must: FAST_S when a path is in flight (`paths`: a step of it runs outside
-the driver, or the driver's next cycle can advance it), IDLE_S when nothing is. A step that ends GREEN or a gate that
-finishes is therefore picked up within FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED
-landing, a queue watch that has ALERTED, a bounce HELD for its cause's fix, a review lane hold at its tip) is no path in
-flight: polling it every FAST_S moves nothing.
+               round k+1). A lane whose supervisor passed `--max-agents 0` (-ReviewAgents 0) has no review step
+               (`cycle_steps`).
+A step record (steps.jsonl) and the run record name the lane. After a cycle the driver waits only while it must: FAST_S
+when a lane that acts has a path in flight (`paths`: a step of it runs outside the driver, or the driver's next cycle
+can advance it), IDLE_S when none has. A step that ends GREEN or a gate that finishes is therefore picked up within
+FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED landing, a queue watch that has
+ALERTED, a bounce HELD for its cause's fix, a review lane hold at its tip) is no path in flight: polling it every FAST_S
+moves nothing.
 
-A NEW PATH WAKES THE DRIVER(the rolling wave's hand-off). A path starts when an implementer returns READY or
+EACH LANE ACTS OR OBSERVES (docs/rearchitecture/DESIGN-landing-pipeline.md section 9.4), decided for each lane at the
+start of each cycle (`plan_lane`). A lane ACTS unless
+  a stop addressed to it stands (`land_lane.loop_stop`: the owner's global stop addresses every lane; the loop's own
+    STOP and its fleet stop address the lane of the supervisor that runs or last ran the loop, coord.loop_lane);
+  its account's quota is above its line (budget.py read AS that account, at the borrowed days a live supervisor of that
+    lane passed, else 0); or
+  the driver cannot act as its account (`can_act`: its config directory names a signed-in account, `gh auth status`
+    succeeds and `git ls-remote origin` answers, each run in that account's environment: checked, never assumed).
+Then it OBSERVES and says why: its cycle is the landing tick with `--observe <why>` alone, which reaps, surveys, watches
+the merge queue and writes the journals (a bounce among them) and starts no agent, no gate, no train and no landing;
+the review step, which only starts agents, is left out. A lane no account of the table runs as runs no step. No mode
+depends on a supervisor, a session or a logon: a lane's agents start exactly as its own tick starts them.
+
+THE SUPERVISOR CONFIGURES, IT DOES NOT OWN. A supervisor's `ensure` names it (`--supervisor-pid`) and passes its
+settings; `ensure` records them with that supervisor and its lane (`configure`, coord.LOOP_SUPERVISOR), and they are that
+lane's settings for as long as that supervisor holds the loop's lock (`settings_in_force`). Without one, a lane runs on
+the lanes' own tick defaults (0 borrowed days). No driver is bound to a supervisor: one that exits, restarts or never ran
+changes no lane's mode. `-LandLaneSeconds 0` starts no driver and records nothing.
+
+A NEW PATH WAKES THE DRIVER (the rolling wave's hand-off). A path starts when an implementer returns READY or
 DONE. The rolling wave reviews nothing itself (wf_rolling_wave.js): for that return it runs `wake`, which writes
 `landing-driver/wake.json`. The driver's wait re-reads that record every POLL_S and starts its next cycle once the record
 changed after the cycle before began (`wake_mark`), so a branch returned to an idle driver is built or reviewed within
-POLL_S, not after the rest of an IDLE_S. `wake` starts no driver: that is the supervisor's `ensure`, the one caller bound to
-the loop's lock.
+POLL_S, not after the rest of an IDLE_S. `wake` starts no driver: that is `ensure`'s.
 
-TWO MODES (docs/rearchitecture/DESIGN-landing-pipeline.md section 9.2). The driver ACTS (the cycle above) while a live
-supervisor holds the loop's lock (`coord.LOOP_LOCK`, judged by `coord.lock_held`), no stop file stands
-(`land_lane.loop_stop`) and the quota is under the line (`budget.py`'s decision is `go` at the supervisor's
---borrow-days). Otherwise it OBSERVES (`mode`): each cycle is the landing lane's tick with `--observe <why>` alone, which
-reaps, surveys, watches the merge queue and writes the journals (a bounce among them) and starts no agent, no gate, no
-train and no landing; the review step, which only starts agents, is left out. So a pull request the queue removes while
-the loop is stopped is journaled within one cycle. `ensure` needs no live supervisor: the session-start hook and the
-supervisor both call it, and a driver started with none observes.
-A DRIVER IS BOUND TO ONE SUPERVISOR, or to none. `ensure` names the supervisor holding the loop's lock ({pid,
-started_at}) to `drive`, or none. The driver ends, before each step and within POLL_S of its wait, once the lock names
-another live supervisor than its own (a restart: Restart-Supervisor's successor, one the operator started with other
--LandLaneSeconds or -ReviewAgents, or the first supervisor after an observing driver), so that supervisor's own `ensure`
-starts a driver on the adopted code with its own arguments. Its own supervisor exiting (its circuit breaker, an owner
-question, -MaxUnits, Ctrl+C) turns it to OBSERVE: no driver acts unattended, and none goes blind.
+THE DRIVER FOLLOWS MAIN (`follow_main`, between cycles). While no live supervisor holds the loop's lock, the driver
+adopts main itself (adopt_main.adopt: the AVAILABLE and STABLE rule, under its one-adopter lock); while one does, the
+supervisor adopts between its units and the driver does not. Each step runs the lane code of the checkout as it is, so
+an adoption reaches the steps at the next cycle. The driver's own code is every module it has loaded from the checkout
+(`_own_files`, read from the process): when the checkout's HEAD has changed one of them since the driver started (an
+adoption, the supervisor's or a hand fast-forward alike), it HANDS OVER: it starts a successor on the adopted code
+(`drive --successor-of <pid>`, `hand_over`), which records the hand-over (`handover.json`), waits for its predecessor's
+exit and takes the driver's lock (`take_over`); the predecessor ends once the record names its successor, its lock
+released as it exits, never left behind. A successor that does not start or record within HANDOVER_S leaves the old
+driver driving, said, and is not started again at the same commit; the lock makes two drivers impossible either way.
 
 ONE DRIVER, RESUMED WHEN DEAD. `<coord>/landing-driver/driver.lock` is an OS lock (gate_slot.ExclusiveLock) the driver holds
 for its life: a second `drive` finds it taken and ends, and a killed driver's lock is released by the OS, so `ensure` (what
 the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (a train's journal, the
-attempt records, the review runs): a killed driver costs one step. `run.json` names the driver, its pid and the step it is
-in, written BEFORE the step starts; `steps.jsonl` records the start and end of every step (landing_measure.record_step,
-the measure's one writer), which `landing_measure.py gaps` and `summary` read.
+attempt records, the review runs): a killed driver costs one step. `run.json` names the driver, its pid, each lane's mode
+and the step it is in, written BEFORE the step starts; `steps.jsonl` records the start and end of every step
+(landing_measure.record_step, the measure's one writer), which `landing_measure.py gaps` and `summary` read.
 
 THE PATH RECORDS. The driver is one process per coordination directory, not one per path: the paths share one gate slot
-pool, one train cycle and one review-agent cap, and each lane already keeps a record PER PATH that names its step and head
-(a train's journal, a landing's attempt, a reviewer's or finisher's run, a survey row). `paths` reads them into one
-list, a `PathStep` per path (its branch or train, the step that moves it next, its head, why), which `run.json` carries
-after every cycle and `status` prints: what each path waits on, and that a dead driver's successor resumes each at the
-step its own record names. An operator's or the enqueue unit's own `land_lane.py tick` still works beside the driver: each
-lane's tick lock makes a tick that meets the driver's step wait for it, up to the lock's bound (`land_lane.take_tick_lock`),
-and say so. Under any stop (`land_lane.loop_stop`:
-the loop's STOP, its fleet stop, the owner's global stop) the driver observes, and the ticks start no work under them either.
+pool, and each lane already keeps a record PER PATH that names its step and head (a train's journal, a landing's attempt,
+a reviewer's or finisher's run, a survey row). `paths` reads them, for one account lane, into one list, a `PathStep` per
+path (its branch or train, the step that moves it next, its head, why), which `run.json` carries for each lane after
+every cycle and `status` prints: what each path waits on, and that a dead driver's successor resumes each at the step its
+own record names. An operator's or the enqueue unit's own `land_lane.py tick` still works beside the driver: each lane's
+tick lock makes a tick that meets the driver's step wait for it, up to the lock's bound (`land_lane.take_tick_lock`), and
+say so.
 """
 from __future__ import annotations
 
 import argparse
 import dataclasses
 import datetime as dt
+import io
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+import account  # noqa: E402  (THE account table: the account a lane's steps run as)
 import coord  # noqa: E402
+import detached  # noqa: E402  (THE one bounded wait on a child, the driver's launch, the opener of a shared log)
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402  (the step records' one writer and reader)
+import mailbox  # noqa: E402  (PARTIES: the account lanes)
+import owner  # noqa: E402  (mine: THE lane of an environment)
 from standard_streams import ensure_utf8  # noqa: E402
 
 DRIVER_DIR = landing_measure.DRIVER_DIR   # the step records sit beside the run record
@@ -100,9 +126,24 @@ FAST_S = 30
 IDLE_S = 300
 #: A step that outlasts this is killed (its lane's own tick is a minute or two; a hung one must not stop the driver).
 STEP_TIMEOUT_S = 1800
-#: How often the driver's wait re-reads its end condition (another supervisor took the loop).
+#: A check of an account (`can_act`) that outlasts this is a failed check.
+CHECK_TIMEOUT_S = 120
+#: How often the driver's wait re-reads the wake record.
 POLL_S = 5
+#: The host's scheduled task whose action runs `ensure` (module doc, ONE DRIVER): install-driver-task.ps1 registers it
+#: under this name, which it reads from here.
+TASK = "\\WiseOwl\\COBOL landing driver"
+#: The one line that registers it: the owner runs it once, elevated, from the repository root (section 9.4).
+INSTALL_COMMAND = "pwsh -NoProfile -File scripts\\orchestrator\\install-driver-task.ps1 -LogonType Password"
+#: The hand-over record a successor writes (module doc, THE DRIVER FOLLOWS MAIN): {pid, of, at}.
+HANDOVER = "handover.json"
+#: How long a driver waits for its successor's record, and a successor for its predecessor's exit.
+HANDOVER_S = 120
 ACT, OBSERVE = "ACT", "OBSERVE"
+#: Why a lane observes (module doc, EACH LANE ACTS OR OBSERVES): a stop addressed to it, its quota, or its account.
+STOP, QUOTA, ACCOUNT = "stop", "quota", "account"
+#: The account lanes the driver serves, in the order its cycle runs them.
+LANES = mailbox.PARTIES
 
 #: The survey states whose next step the driver's own cycle starts (the train lane builds a READY branch, the landing lane
 #: lands a WAITING TO LAND one, the review lane reviews or finishes the other three: a TURNED BACK one through its
@@ -112,17 +153,27 @@ ACT, OBSERVE = "ACT", "OBSERVE"
 #: review lane's bounce finisher is due: a held one, or one whose finisher already ran at its head, is the operator's.
 PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED", "TURNED BACK")
 
-#: The cycle's steps, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES), whose gap rule
-#: reads only the wait from one to the next within a cycle.
+#: A lane's steps in the cycle, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES),
+#: whose gap rule reads only the wait from one to the next of one lane within a cycle.
 STEP_NAMES = landing_measure.DRIVER_STEP_NAMES
 
 Say = Callable[[str], None]
-#: One step of the cycle: (name, argv builder). The argv is run as its own process.
+#: One step of the cycle: (name, argv). The argv is run as its own process.
 Step = tuple[str, list[str]]
+#: Runs one step: (argv, timeout in seconds, environment) -> (exit code, output).
+Runner = Callable[[list[str], int, Mapping[str, str]], tuple[int, str]]
+#: Reads a quota: (coordination directory, account name, borrowed days, telemetry directory or None) -> budget.py's decision.
+Quota = Callable[[pathlib.Path, str, int, str | None], str]
+#: Checks an account: (repository, account, its environment) -> why the driver cannot act as it, "" when it can.
+Check = Callable[[pathlib.Path, account.Account, Mapping[str, str]], str]
 
 
 def driver_dir(cdir: pathlib.Path) -> pathlib.Path:
     return cdir / DRIVER_DIR
+
+
+def log_path(cdir: pathlib.Path) -> pathlib.Path:
+    return cdir / "logs" / "landing-driver.log"
 
 
 def now_iso(t: float | None = None) -> str:
@@ -131,15 +182,15 @@ def now_iso(t: float | None = None) -> str:
 
 def cycle_steps(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], review: bool = True,
                 observe: str | None = None) -> list[Step]:
-    """THE CYCLE (module doc): the steps of a path, in order. `lane_args` is what the review lane's tick is given beside
-    its repository (the supervisor's `--claude`, `--permission-mode`, `--max-agents`, `--borrow-days`, `--telemetry-dir`);
-    `review` False (the supervisor's -ReviewAgents 0) leaves the review step out. `observe` (why the driver observes)
-    makes the cycle the landing tick in OBSERVE alone (module doc, TWO MODES)."""
-    py = sys.executable
-    steps: list[Step] = [("land", [py, str(HERE / "land_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo),
+    """ONE LANE'S STEPS of the cycle (module doc), in order, from the lane code of the checkout `repo` (the checkout the
+    driver adopts). `lane_args` is what the review lane's tick is given beside its repository (a live supervisor's
+    settings for the lane: `Settings.review_args`; none: the tick's own defaults); `review` False (`--max-agents 0`)
+    leaves the review step out. `observe` (why the lane observes) makes the steps the landing tick in OBSERVE alone."""
+    py, lanes = sys.executable, repo / "scripts" / "orchestrator"
+    steps: list[Step] = [("land", [py, str(lanes / "land_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo),
                                    *(["--observe", observe] if observe else [])])]
     if review and not observe:
-        steps.append(("review", [py, str(HERE / "review_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo),
+        steps.append(("review", [py, str(lanes / "review_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo),
                                  *lane_args]))
     return steps
 
@@ -164,16 +215,16 @@ STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": 
            "TURNED BACK": "finish"}
 
 
-def paths(cdir: pathlib.Path) -> list[PathStep]:
-    """Every path in flight now, one PathStep each (module doc, THE PATH RECORDS), read from the lanes' own records: the
-    train cycle, a landing attempt running, a reviewer or finisher running, a queue watch not yet ended (merged, left or
-    ALERTED), a CONFLICT, REFUSAL or BOUNCE stop or FINDINGS verdict whose finisher the review lane starts next, and a
-    branch in a PATH_STATES survey state, less a BOUNCE stop whose finisher is not due (held for its cause's fix, or its
-    finisher ran at its head); a branch an uncollected review lane hold at its tip gives to the operator is none. A path
-    the first of those already names is not listed again from a later one. Empty: nothing is in flight (the driver
-    waits IDLE_S)."""
+def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
+    """Every path of the account lane `lane` in flight now, one PathStep each (module doc, THE PATH RECORDS), read from
+    the lanes' own records: the lane's open train, a landing attempt running, a reviewer or finisher running, a queue
+    watch not yet ended (merged, left or ALERTED), a CONFLICT, REFUSAL or BOUNCE stop or FINDINGS verdict whose finisher
+    the review lane starts next, and a branch in a PATH_STATES state of the lane's own survey, less a BOUNCE stop whose
+    finisher is not due (held for its cause's fix, or its finisher ran at its head); a branch an uncollected review lane
+    hold at its tip gives to the operator is none. The attempts and the review runs carry no lane, so each is the path of
+    the lane whose survey reads its branch as its own (a branch that survey does not name is no path of the lane). A path
+    the first of those already names is not listed again from a later one. Empty: nothing of the lane is in flight."""
     import review_lane  # noqa: PLC0415  (imports train: only the cadence needs them)
-    import owner  # noqa: PLC0415  (the train in flight is this account's own)
     import train_lane  # noqa: PLC0415
     out: list[PathStep] = []
     seen: set[str] = set()
@@ -182,14 +233,17 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         if not seen.intersection(names or (p.path,)):
             out.append(p)
         seen.update(names or (p.path,))
-    st = train_lane.open_train(cdir, owner.mine(cdir))
+    st = train_lane.open_train(cdir, lane)
     if st is not None:
         members = [m[0] for m in st.members]
         sub = f", bisecting ({st.subject})" if st.bisect is not None else ""
         add(PathStep(f"train {st.train}", "gate", str((st.gate or st.built or {}).get("head") or ""),
                      f"the train lane's open train: {st.phase}, {len(members)} member(s){sub}"), f"train {st.train}", *members)
-    lane, rs = land_lane.view(cdir), review_lane.view(cdir).runs
-    for a, cls in lane.latest:
+    view = land_lane.view(cdir, lane)
+    own = {str(r["name"]) for r in view.rows if not r.get("foreign")}
+    latest = [(a, cls) for a, cls in view.latest if str(a.get("branch")) in own]
+    rs = [r for r in review_lane.view(cdir).runs if str(r.get("branch")) in own]
+    for a, cls in latest:
         if cls == "running":
             add(PathStep(str(a["branch"]), "land", str(a.get("head") or ""), "a landing attempt runs"))
     for r in rs:
@@ -197,13 +251,15 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
             kind = str(r.get("kind") or "review")
             add(PathStep(str(r.get("branch")), "review" if kind == "review" else "finish", str(r.get("head") or ""),
                          f"a review lane {kind} agent runs"))
-    for a, cls in lane.latest:
+    for a, cls in latest:
         if cls == land_lane.DONE and (a.get("watch") or {}).get("state") not in land_lane.WATCH_DONE:
             add(PathStep(str(a["branch"]), "merge watch", str(a.get("end_head") or a.get("head") or ""),
                          f"enqueued, the queue watch reads {(a.get('watch') or {}).get('state') or 'nothing yet'}"))
     held = [(h["branch"], str(h.get("head") or "")) for h in coord.review_lane_holds(cdir) if not h.get("collected")]
     atts = land_lane.by_branch(land_lane.attempts(cdir))
-    for r in lane.rows:
+    for r in view.rows:
+        if r.get("foreign"):
+            continue
         state, tip = r.get("state"), str(r.get("tip") or "")
         if any(b == r["name"] and review_lane.same_commit(head, tip) for b, head in held):
             continue
@@ -225,132 +281,351 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
     return out
 
 
-def supervisor_of(cdir: pathlib.Path) -> dict[str, Any] | None:
-    """The supervisor holding the loop's lock now ({pid, started_at}), or None when none does (no lock, a stale one)."""
+# ── the supervisor's settings ────────────────────────────────────────────────────────────────────────────────────────
+@dataclasses.dataclass(frozen=True)
+class Settings:
+    """What a supervisor's `ensure` passed for its own lane (module doc, THE SUPERVISOR CONFIGURES): the review tick's
+    `--claude` pieces, `--permission-mode` and `--max-agents` (0: no review step), and the borrowed days and telemetry
+    directory both the review tick and the lane's quota reading use."""
+    claude: tuple[str, ...] = ()
+    permission_mode: str = "bypassPermissions"
+    max_agents: int = 3
+    borrow_days: int = 0
+    telemetry_dir: str | None = None
+
+    def review_args(self) -> list[str]:
+        return ([f"--claude={c}" for c in self.claude] + ["--permission-mode", self.permission_mode, "--max-agents",
+                str(self.max_agents), "--borrow-days", str(self.borrow_days)]
+                + (["--telemetry-dir", self.telemetry_dir] if self.telemetry_dir else []))
+
+
+def _loop_lock(cdir: pathlib.Path) -> dict[str, Any] | None:
+    """The loop's lock as written ({pid, started_at, host}), or None when there is none or it cannot be read."""
     try:
         held = json.loads((cdir / coord.LOOP_LOCK).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return None
-    if not isinstance(held, dict) or not coord.lock_held(held):
+    return held if isinstance(held, dict) else None
+
+
+def supervisor_of(cdir: pathlib.Path) -> dict[str, Any] | None:
+    """The supervisor holding the loop's lock now ({pid, started_at}), or None when none does (no lock, a stale one)."""
+    held = _loop_lock(cdir)
+    if held is None or not coord.lock_held(held):
         return None
     return {"pid": held.get("pid"), "started_at": held.get("started_at")}
 
 
-def supervisor_gone(cdir: pathlib.Path, sup: dict[str, Any]) -> str | None:
-    """Why the driver's supervisor `sup` does not run the loop (the driver observes), or None while it does. A lock
-    caught mid-write (unreadable) proves nothing and reads as still held, as `coord.loop_state` reads it."""
+def configure(cdir: pathlib.Path, supervisor_pid: int, settings: Settings) -> str:
+    """Record `settings` as the lane settings of the supervisor `supervisor_pid` (module doc, THE SUPERVISOR CONFIGURES):
+    its lane is the one its lock names (orchestrate.ps1 Take-Lock records it as it takes the loop; coord.loop_lane), never
+    the environment of the `ensure` that passes them. Only the supervisor holding the loop's lock configures; -> the
+    line that says what was recorded or why nothing was, and "" when the record already says it (a supervisor calls
+    every lane period)."""
+    sup = supervisor_of(cdir)
+    if sup is None or sup.get("pid") != supervisor_pid:
+        return (f"driver: supervisor pid {supervisor_pid} does not hold the loop's lock ({coord.LOOP_LOCK} names "
+                f"{sup.get('pid') if sup else 'no live supervisor'}): its settings are not recorded")
+    lane = coord.loop_lane(cdir)
+    if lane is None:
+        return (f"driver: the loop's lock ({coord.LOOP_LOCK}) of supervisor pid {supervisor_pid} names no lane (a "
+                "supervisor older than this code): its settings are not recorded until it restarts")
+    rec = {"lane": lane, "pid": supervisor_pid, "started_at": sup["started_at"],
+           "settings": dataclasses.asdict(settings)}
     try:
-        held = json.loads((cdir / coord.LOOP_LOCK).read_text(encoding="utf-8-sig"))
-    except FileNotFoundError:
-        return f"its supervisor (PID {sup.get('pid')}) ended: no {coord.LOOP_LOCK}"
-    except (OSError, ValueError):
-        return None
-    if not isinstance(held, dict) or (held.get("pid"), held.get("started_at")) != (sup.get("pid"), sup.get("started_at")):
-        named = held.get("pid") if isinstance(held, dict) else "?"
-        return f"{coord.LOOP_LOCK} now names another supervisor (PID {named}), which starts its own driver"
-    if not coord.lock_held(held):
-        return f"its supervisor (PID {sup.get('pid')}) is gone"
-    return None
+        old = coord.read_json(cdir / coord.LOOP_SUPERVISOR, None)
+    except ValueError:
+        old = None
+    if isinstance(old, dict) and {k: old.get(k) for k in rec} == json.loads(json.dumps(rec)):
+        return ""
+    (cdir / coord.LOOP_SUPERVISOR).parent.mkdir(parents=True, exist_ok=True)
+    coord.write_json(cdir / coord.LOOP_SUPERVISOR, {**rec, "at": now_iso()})
+    return f"driver: lane {rec['lane']} runs on the settings of supervisor pid {supervisor_pid} while it holds the loop"
 
 
-def end_reason(cdir: pathlib.Path, sup: dict[str, Any] | None) -> str | None:
-    """Why the driver ends now: the loop's lock names a live supervisor other than its own `sup` (None: a driver bound
-    to no supervisor), whose `ensure` starts the driver that acts for it (module doc)."""
-    held = supervisor_of(cdir)
-    if held is None or (sup is not None and (held.get("pid"), held.get("started_at")) == (sup.get("pid"), sup.get("started_at"))):
-        return None
-    return f"{coord.LOOP_LOCK} now names another supervisor (PID {held.get('pid')}), which starts its own driver"
-
-
-Quota = Callable[[], str]
-
-
-def quota_decision(lane_args: list[str]) -> str:
-    """budget.py's decision at the supervisor's --borrow-days and --telemetry-dir (the review lane's own reading)."""
-    import review_lane  # noqa: PLC0415  (budget_decision: the one reading of the quota a lane makes)
-    days = int(lane_args[lane_args.index("--borrow-days") + 1]) if "--borrow-days" in lane_args else 0
-    tele = lane_args[lane_args.index("--telemetry-dir") + 1] if "--telemetry-dir" in lane_args else None
-    return review_lane.budget_decision(days, tele)
-
-
-def mode(cdir: pathlib.Path, sup: dict[str, Any] | None, quota: Quota) -> tuple[str, str]:
-    """(ACT or OBSERVE, why) for this cycle (module doc, TWO MODES): OBSERVE under a stop, with no live supervisor of
-    its own, or above the quota line (a budget that cannot be read is above it: nothing that spends starts)."""
-    if why := land_lane.loop_stop(cdir):
-        return OBSERVE, why
-    if sup is None:
-        return OBSERVE, "no supervisor runs the loop"
-    if gone := supervisor_gone(cdir, sup):
-        return OBSERVE, gone
+def settings_in_force(cdir: pathlib.Path) -> tuple[str, int, Settings] | None:
+    """(lane, supervisor pid, settings) of the recorded supervisor while it holds the loop's lock; None when no record
+    is in force (none, unreadable, or its supervisor does not hold the loop's lock): every lane then runs on the tick
+    defaults."""
     try:
-        decision = quota()
+        rec = coord.read_json(cdir / coord.LOOP_SUPERVISOR, None)
+    except ValueError:
+        return None
+    sup = supervisor_of(cdir)
+    if not isinstance(rec, dict) or sup is None or (rec.get("pid"), rec.get("started_at")) != (sup["pid"], sup["started_at"]):
+        return None
+    try:
+        s = rec["settings"]
+        return str(rec["lane"]), int(rec["pid"]), Settings(tuple(s.get("claude") or ()), str(s["permission_mode"]),
+                                                           int(s["max_agents"]), int(s["borrow_days"]), s.get("telemetry_dir"))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+
+# ── one lane's mode ──────────────────────────────────────────────────────────────────────────────────────────────────
+#: What a Claude Code session exports to the processes it starts, beside every CLAUDE_CODE_* name (SESSION_PREFIX): its
+#: identity, its messaging bridge and its settings for that one session. A step never runs with them (`step_env`).
+SESSION_VARS = ("CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "AI_AGENT")
+SESSION_PREFIX = "CLAUDE_CODE_"
+#: Where Windows keeps the persistent environment a process the host starts gets: the machine's, then the user's.
+HOST_ENV_KEYS = (("HKEY_LOCAL_MACHINE", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+                 ("HKEY_CURRENT_USER", "Environment"))
+
+
+def host_env() -> dict[str, str]:
+    """The host's persistent environment for this user, as a process the host starts (the scheduled task) gets it: on
+    Windows the machine's variables, then the user's, from the registry (HOST_ENV_KEYS), their %NAME% expanded; {}
+    where there is none to read (POSIX, an unreadable key)."""
+    if os.name != "nt":
+        return {}
+    import winreg  # noqa: PLC0415  (Windows only)
+    out: dict[str, str] = {}
+    for root, key in HOST_ENV_KEYS:
+        try:
+            with winreg.OpenKey(getattr(winreg, root), key) as k:
+                for i in range(winreg.QueryInfoKey(k)[1]):
+                    name, value, kind = winreg.EnumValue(k, i)
+                    out[name.upper()] = (winreg.ExpandEnvironmentStrings(str(value)) if kind == winreg.REG_EXPAND_SZ
+                                         else str(value))
+        except OSError:
+            continue
+    return out
+
+
+def step_env(base: Mapping[str, str], host: Mapping[str, str]) -> dict[str, str]:
+    """A STEP'S ENVIRONMENT (module doc): `base` (the driver's own) without what a Claude Code session exports
+    (SESSION_VARS and every SESSION_PREFIX name), with the host's own SESSION_PREFIX settings (`host`, host_env) put
+    back. A driver that a session's `ensure` started inherits that session's identity and bridge; its steps, and every
+    agent they start, run in the environment the host's task would give them instead."""
+    env = {k: v for k, v in base.items() if k.upper() not in SESSION_VARS and not k.upper().startswith(SESSION_PREFIX)}
+    env.update({k: v for k, v in host.items() if k.upper().startswith(SESSION_PREFIX)})
+    return env
+
+
+def account_env(acct: account.Account, base: Mapping[str, str] | None = None,
+                host: Mapping[str, str] | None = None) -> dict[str, str]:
+    """The environment a step runs as `acct` in: `base` (this process's) as `step_env` leaves it beside `host` (None:
+    host_env), with CLAUDE_CONFIG_DIR set to the account's `child_config_dir`, or removed for the default account
+    (account.Account.child_config_dir)."""
+    env = step_env(os.environ if base is None else base, host_env() if host is None else host)
+    if acct.child_config_dir:
+        env[account.ENV] = acct.child_config_dir
+    else:
+        env.pop(account.ENV, None)
+    return env
+
+
+def lane_account(cdir: pathlib.Path) -> Callable[[str], tuple[account.Account | None, str]]:
+    """lane -> (the account of model_rules.json whose environment the lane rule (owner.mine) reads as that lane, "") or
+    (None, why) when no account or more than one does, or the table cannot be read."""
+    try:
+        rules = coord.rules()
+        accts = [account.by_name(row["name"], rules) for row in rules["accounts"]["list"]]
+    except (account.UnknownAccount, KeyError, TypeError, ValueError, OSError) as exc:
+        return lambda lane: (None, f"the account table cannot be read ({type(exc).__name__}: {exc})")
+    by_lane: dict[str, list[account.Account]] = {}
+    for a in accts:
+        by_lane.setdefault(owner.mine(cdir, account_env(a, {}, {})), []).append(a)
+
+    def of(lane: str) -> tuple[account.Account | None, str]:
+        found = by_lane.get(lane, [])
+        if len(found) == 1:
+            return found[0], ""
+        return None, (f"{'no account' if not found else 'more than one account (' + ', '.join(a.name for a in found) + ')'}"
+                      f" of model_rules.json runs as lane {lane} (operator-session.json names the operator's)")
+    return of
+
+
+@dataclasses.dataclass(frozen=True)
+class LanePlan:
+    """One lane's part of a cycle (module doc, EACH LANE ACTS OR OBSERVES): its mode, why and the cause of an OBSERVE
+    (STOP, QUOTA, ACCOUNT), the account its steps run as and their environment (None: no account to run them as, so no
+    step runs), the review tick's arguments and whether it has a review step, and the supervisor whose settings are in
+    force for it."""
+    lane: str
+    mode: str
+    why: str = ""
+    cause: str = ""
+    account: str = ""
+    env: Mapping[str, str] | None = None
+    args: tuple[str, ...] = ()
+    review: bool = True
+    supervisor: int | None = None
+
+    def record(self) -> dict[str, Any]:
+        """The lane's entry in the run record, which lane_health.py reads."""
+        return {"mode": self.mode, **({"why": self.why, "cause": self.cause} if self.mode == OBSERVE else {}),
+                "account": self.account, **({"supervisor": self.supervisor} if self.supervisor else {})}
+
+
+def plan_lane(cdir: pathlib.Path, repo: pathlib.Path, lane: str, accounts: Callable[[str], tuple[account.Account | None, str]],
+              in_force: tuple[str, int, Settings] | None, quota: Quota, check: Check) -> LanePlan:
+    """`lane`'s mode for this cycle (module doc): a stop addressed to it, then its account, its quota (a budget that
+    cannot be read is above the line: nothing that spends starts), then whether the driver can act as its account."""
+    acct, missing = accounts(lane)
+    s = in_force[2] if in_force and in_force[0] == lane else None
+    base = {"lane": lane, "account": acct.name if acct else "", "env": account_env(acct) if acct else None,
+            "args": tuple(s.review_args()) if s else (), "review": s.max_agents > 0 if s else True,
+            "supervisor": in_force[1] if s else None}
+    if why := land_lane.loop_stop(cdir, lane):
+        return LanePlan(mode=OBSERVE, why=why, cause=STOP, **base)
+    if acct is None:
+        return LanePlan(mode=OBSERVE, why=f"cannot act as lane {lane}: {missing}", cause=ACCOUNT, **base)
+    try:
+        decision = quota(cdir, acct.name, s.borrow_days if s else 0, s.telemetry_dir if s else None)
     except Exception as exc:  # noqa: BLE001  (an estimate that cannot be read starts nothing that spends)
-        return OBSERVE, f"the quota could not be read ({type(exc).__name__}: {exc})"
+        return LanePlan(mode=OBSERVE, why=f"{acct.name}'s quota could not be read ({type(exc).__name__}: {exc})",
+                        cause=QUOTA, **base)
     if decision != "go":
-        return OBSERVE, f"the quota is above the line ({decision})"
-    return ACT, ""
+        return LanePlan(mode=OBSERVE, why=f"{acct.name}'s quota is above the line ({decision})", cause=QUOTA, **base)
+    if why := check(repo, acct, base["env"]):
+        return LanePlan(mode=OBSERVE, why=f"cannot act as {acct.name}: {why}", cause=ACCOUNT, **base)
+    return LanePlan(mode=ACT, **base)
 
 
-def write_run(cdir: pathlib.Path, step: str | None, started: str, flight: list[PathStep] | None = None,
-              driving: tuple[str, str] = (ACT, "")) -> None:
-    """The run record: the driver, its mode and why, the step it is in (None between cycles) and, after a cycle, every
-    path in flight."""
+def quota_decision(cdir: pathlib.Path, account_name: str, borrow_days: int, telemetry_dir: str | None) -> str:
+    """budget.py's decision for the account `account_name` (its own table row and live reading), at `borrow_days`."""
+    import budget  # noqa: PLC0415  (it reads the telemetry sink: only a cycle that plans a lane asks)
+    return str(budget.current(account=account_name, borrow_days=borrow_days, coord_dir=str(cdir),
+                              **({"telemetry_dir": telemetry_dir} if telemetry_dir else {}))["decision"])
+
+
+def can_act(repo: pathlib.Path, acct: account.Account, env: Mapping[str, str]) -> str:
+    """Why the driver cannot act as `acct` now, "" when it can: the account's config directory exists and its global
+    config names a signed-in account, `gh auth status` succeeds and `git ls-remote origin` answers, both run in the
+    account's environment `env` UNATTENDED and bounded (detached.run_bounded: every prompt off, a stalled transfer ended
+    by git itself, the whole tree killed at CHECK_TIMEOUT_S): an unattended check fails, never waits."""
+    if not acct.config_dir.is_dir():
+        return f"its config directory {acct.config_dir} does not exist"
+    if not acct.uuid:
+        return f"{acct.global_config} names no signed-in account"
+    gh = shutil.which("gh", path=env.get("PATH"))
+    if gh is None:
+        return "the GitHub CLI (gh) is not on its PATH"
+    for argv, what in (([gh, "auth", "status", "--hostname", "github.com"], "`gh auth status`"),
+                       (["git", "-C", str(repo), "ls-remote", "--exit-code", "origin", "HEAD"], "`git ls-remote origin HEAD`")):
+        try:
+            p = detached.run_bounded(argv, CHECK_TIMEOUT_S, env=env)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return f"{what} could not run ({type(exc).__name__}: {exc})"
+        if p.returncode != 0:
+            said = " ".join(((p.stderr or "") + (p.stdout or "")).split())[:200]
+            return f"{what} failed (exit {p.returncode}{': ' + said if said else ''})"
+    return ""
+
+
+# ── the cycle ────────────────────────────────────────────────────────────────────────────────────────────────────────
+def write_run(cdir: pathlib.Path, started: str, lanes: dict[str, dict[str, Any]], step: str | None = None,
+              lane: str | None = None) -> None:
+    """The run record: the driver (pid, started), each lane's mode and why (LanePlan.record) and, after a cycle, its
+    paths in flight, and the lane and step it is in (None between cycles)."""
     driver_dir(cdir).mkdir(parents=True, exist_ok=True)
-    rec: dict[str, Any] = {"pid": os.getpid(), "started": started, "step": step, "at": now_iso(), "mode": driving[0],
-                           **({"why": driving[1]} if driving[1] else {})}
-    if flight is not None:
-        rec["paths"] = [dataclasses.asdict(p) for p in flight]
-    coord.write_json(driver_dir(cdir) / RUN, rec)
+    coord.write_json(driver_dir(cdir) / RUN, {"pid": os.getpid(), "started": started, "at": now_iso(), "lane": lane,
+                                             "step": step, "lanes": lanes})
 
 
-def run_step(cdir: pathlib.Path, name: str, argv: list[str], say: Say,
-             runner: Callable[[list[str], int], tuple[int, str]] | None = None) -> int:
-    """One step as a process of its own: its start is recorded (run.json, steps.jsonl) BEFORE it runs, its end after."""
-    run = runner or _run
-    landing_measure.record_step(cdir, name, "start")
+def run_step(cdir: pathlib.Path, lane: str, name: str, argv: list[str], env: Mapping[str, str], say: Say,
+             runner: Runner) -> int:
+    """One step of one lane as a process of its own, in that lane's environment: its start is recorded (run.json,
+    steps.jsonl) BEFORE it runs, its end after."""
+    landing_measure.record_step(cdir, name, "start", lane=lane)
     try:
-        rc, out = run(argv, STEP_TIMEOUT_S)
+        rc, out = runner(argv, STEP_TIMEOUT_S, env)
     except (OSError, subprocess.SubprocessError) as exc:
         rc, out = 1, f"{type(exc).__name__}: {exc}"
-    landing_measure.record_step(cdir, name, "end", rc=rc)
+    landing_measure.record_step(cdir, name, "end", lane=lane, rc=rc)
     for line in out.splitlines():
-        say(f"driver: {name}: {line}")
+        say(f"driver: {lane}: {name}: {line}")
     if rc:
-        say(f"driver: step {name} failed (exit {rc}); the cycle goes on")
+        say(f"driver: {lane}: step {name} failed (exit {rc}); the cycle goes on")
     return rc
 
 
-def _run(argv: list[str], timeout: int) -> tuple[int, str]:
-    p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
-                       stdin=subprocess.DEVNULL)
+def _run(argv: list[str], timeout: int, env: Mapping[str, str]) -> tuple[int, str]:
+    """A step as a process of its own (`Runner`), unattended and bounded (detached.run_bounded: its whole tree is
+    killed at `timeout`); -> its exit code and its stdout, then its stderr."""
+    p = detached.run_bounded(argv, timeout, env=env)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
-def cycle(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], started: str, sup: dict[str, Any] | None,
-          say: Say, runner: Callable[[list[str], int], tuple[int, str]] | None = None, review: bool = True,
-          quota: Quota | None = None) -> float:
-    """One pass over the steps of this cycle's mode (`mode`); -> the seconds to wait before the next (FAST_S while a path
-    is in flight and the driver acts, else IDLE_S). Before each step it ends the driver (SystemExit 0) once another
-    supervisor holds the loop (`end_reason`). After the steps the run record names every path in flight (`paths`)."""
-    driving = mode(cdir, sup, quota or (lambda: "go"))
-    if driving[0] == OBSERVE:
-        say(f"driver: OBSERVE ({driving[1]}): reads and journals, starts nothing")
-    for name, argv in cycle_steps(cdir, repo, lane_args, review, driving[1] if driving[0] == OBSERVE else None):
-        if why := end_reason(cdir, sup):
-            say(f"driver: {why}: the driver ends")
-            raise SystemExit(0)
-        write_run(cdir, name, started, driving=driving)
-        run_step(cdir, name, argv, say, runner)
+def _adopt(repo: pathlib.Path, cdir: pathlib.Path) -> Any:
+    import adopt_main  # noqa: PLC0415  (THE one adoption: AVAILABLE and STABLE, under its one-adopter lock)
+    return adopt_main.adopt(repo, cdir)
+
+
+def _head(repo: pathlib.Path) -> str:
+    """The checkout's HEAD commit, "" when it cannot be read."""
     try:
-        flight = paths(cdir)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        # A lane record the reader cannot read (a survey row missing a field, a record caught mid-write) must neither end
-        # the driver nor slow it to IDLE_S: it is said, and an unknown is treated as a path in flight.
-        say(f"driver: the paths in flight could not be read ({type(exc).__name__}: {exc}); the next cycle in {FAST_S} s")
-        write_run(cdir, None, started, driving=driving)
-        return FAST_S
-    write_run(cdir, None, started, flight, driving)
-    return FAST_S if flight and driving[0] == ACT else IDLE_S
+        p = detached.run_bounded(["git", "-C", str(repo), "rev-parse", "HEAD"], CHECK_TIMEOUT_S)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return p.stdout.strip() if p.returncode == 0 else ""
+
+
+def _own_files(repo: pathlib.Path) -> tuple[str, ...]:
+    """The driver's own code (module doc, THE DRIVER FOLLOWS MAIN): the source of every module this process has loaded
+    from the checkout `repo`, as repository paths. Read from the process, never listed by hand, so a module the driver
+    comes to import is followed with no edit here."""
+    root, out = repo.resolve(), set()
+    for m in list(sys.modules.values()):
+        f = getattr(m, "__file__", None)
+        if not f:
+            continue
+        try:
+            out.add(pathlib.Path(f).resolve().relative_to(root).as_posix())
+        except ValueError:
+            continue
+    return tuple(sorted(out))
+
+
+@dataclasses.dataclass(frozen=True)
+class World:
+    """What the driver does to the world, each one a seam the self-test replaces: run a step, read a quota, check an
+    account, sleep, adopt main (`adopt_main.adopt`), read the checkout's HEAD, name the driver's own files
+    (`own_files`) and start a successor (`start`: (argv, log, cwd) -> pid; None: detached.spawn_detached)."""
+    runner: Runner = _run
+    quota: Quota = quota_decision
+    check: Check = can_act
+    sleep: Callable[[float], None] = time.sleep
+    adopt: Callable[[pathlib.Path, pathlib.Path], Any] = _adopt
+    head: Callable[[pathlib.Path], str] = _head
+    own: Callable[[pathlib.Path], tuple[str, ...]] = _own_files
+    start: Callable[..., int] | None = None
+
+
+def cycle(cdir: pathlib.Path, repo: pathlib.Path, started: str, say: Say, world: World) -> float:
+    """One pass over every account lane (module doc): each lane planned (`plan_lane`), then each lane's steps in its
+    own environment; -> the seconds to wait before the next (FAST_S while a lane that acts has a path in flight, or a
+    lane's records cannot be read, else IDLE_S). After the steps the run record names every lane's paths in flight."""
+    accounts, in_force = lane_account(cdir), settings_in_force(cdir)
+    plans = [plan_lane(cdir, repo, lane, accounts, in_force, world.quota, world.check) for lane in LANES]
+    lanes = {p.lane: p.record() for p in plans}
+    for p in plans:
+        if p.mode == OBSERVE:
+            say(f"driver: {p.lane}: OBSERVE ({p.why}): "
+                + ("reads and journals, starts nothing" if p.env is not None else "no account to run its steps as: no step runs"))
+    for p in plans:
+        if p.env is None:
+            continue
+        for name, argv in cycle_steps(cdir, repo, list(p.args), p.review, p.why if p.mode == OBSERVE else None):
+            write_run(cdir, started, lanes, name, p.lane)
+            run_step(cdir, p.lane, name, argv, p.env, say, world.runner)
+    fast = False
+    for p in plans:
+        try:
+            flight = paths(cdir, p.lane)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            # A lane record the reader cannot read (a survey row missing a field, a record caught mid-write) must neither
+            # end the driver nor slow it to IDLE_S: it is said, and an unknown is treated as a path in flight.
+            say(f"driver: {p.lane}: the paths in flight could not be read ({type(exc).__name__}: {exc}); "
+                f"the next cycle in {FAST_S} s")
+            lanes[p.lane]["paths_unread"] = f"{type(exc).__name__}: {exc}"
+            fast = True
+            continue
+        lanes[p.lane]["paths"] = [dataclasses.asdict(x) for x in flight]
+        fast = fast or (bool(flight) and p.mode == ACT)
+    write_run(cdir, started, lanes)
+    return FAST_S if fast else IDLE_S
 
 
 def wake_mark(cdir: pathlib.Path) -> int | None:
@@ -361,32 +636,41 @@ def wake_mark(cdir: pathlib.Path) -> int | None:
         return None
 
 
+def run_record(cdir: pathlib.Path) -> dict[str, Any] | None:
+    """The run record as written (`write_run`), or None when there is none or it cannot be read."""
+    try:
+        run = coord.read_json(driver_dir(cdir) / RUN, None)
+    except ValueError:
+        return None
+    return run if isinstance(run, dict) else None
+
+
+def running(cdir: pathlib.Path) -> dict[str, Any] | None:
+    """The run record of the driver that runs now, or None when none does: its process is judged by coord.lock_held (its
+    pid and its start), never by the pid alone, and nothing here takes the driver's lock (`drive` waits on it)."""
+    run = run_record(cdir)
+    return run if run is not None and coord.lock_held({"pid": run.get("pid"), "started_at": run.get("started")}) else None
+
+
 def wake(cdir: pathlib.Path, why: str, say: Say = print) -> int:
     """A new path (module doc, A NEW PATH WAKES THE DRIVER): the running driver's wait ends within POLL_S and its next
-    cycle starts. Starts no driver; says whether one runs, so the caller's log shows who takes the path."""
-    from gate_slot import ExclusiveLock  # noqa: PLC0415
+    cycle starts. Starts no driver and takes no lock; says whether one runs (`running`), so the caller's log shows who
+    takes the path."""
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     coord.write_json(d / WAKE, {"at": now_iso(), "why": why, "pid": os.getpid()})
-    probe = ExclusiveLock.try_take(d / LOCK, "landing_driver.py wake")
-    if probe is None:
-        say(f"driver: woken ({why}); its next cycle starts within {POLL_S} s ({ExclusiveLock.holder(d / LOCK)})")
+    if (run := running(cdir)) is not None:
+        say(f"driver: woken ({why}); its next cycle starts within {POLL_S} s (pid {run.get('pid')})")
     else:
-        probe.release()
-        say(f"driver: none runs; the supervisor's `ensure` starts one, whose first cycle reads this path ({why})")
+        say(f"driver: none runs; the next `ensure` starts one, whose first cycle reads this path ({why})")
     return 0
 
 
-def wait(cdir: pathlib.Path, seconds: float, sup: dict[str, Any] | None, say: Say, sleep: Callable[[float], None],
-         mark: int | None = None) -> None:
-    """The wait between cycles, re-reading the end condition every POLL_S: another supervisor taking the loop ends the
-    driver within POLL_S, never after a whole IDLE_S; and a wake record that changed after `mark` (`wake_mark`, read
-    before the cycle began) ends the wait, so the next cycle starts at once."""
+def wait(cdir: pathlib.Path, seconds: float, say: Say, sleep: Callable[[float], None], mark: int | None = None) -> None:
+    """The wait between cycles, in POLL_S slices: a wake record that changed after `mark` (`wake_mark`, read before the
+    cycle began) ends it, so the next cycle starts at once."""
     left = seconds
     while left > 0:
-        if why := end_reason(cdir, sup):
-            say(f"driver: {why}: the driver ends")
-            raise SystemExit(0)
         if wake_mark(cdir) != mark:
             rec = coord.read_json(driver_dir(cdir) / WAKE, None) or {}
             say(f"driver: woken ({rec.get('why') or 'no reason given'}): the next cycle starts now")
@@ -395,90 +679,250 @@ def wait(cdir: pathlib.Path, seconds: float, sup: dict[str, Any] | None, say: Sa
         left -= POLL_S
 
 
-def drive(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], sup: dict[str, Any] | None, say: Say = print, *,
-          once: bool = False, runner: Callable[[list[str], int], tuple[int, str]] | None = None,
-          sleep: Callable[[float], None] = time.sleep, review: bool = True, quota: Quota | None = None) -> int:
-    """THE DRIVER (module doc), bound to the supervisor `sup` (the {pid, started_at} of the loop lock `ensure` read), or
-    to none (it observes until a supervisor takes the loop, then ends). `once` runs a single cycle (a self-test seam);
-    `review` False runs no review step (-ReviewAgents 0); `quota` is the quota's reading (`quota_decision`, which `main`
-    passes; None reads none, a self-test seam)."""
+def follow_main(cdir: pathlib.Path, repo: pathlib.Path, loaded: str, say: Say, world: World,
+                seen: dict[str, str]) -> bool:
+    """Between two cycles (module doc, THE DRIVER FOLLOWS MAIN): adopt main while no live supervisor holds the loop's
+    lock (its adoption line said when it changes), then hand over when the checkout's HEAD has changed the driver's own
+    code since it loaded `loaded`, however the checkout moved; -> True once a successor took over (the driver ends).
+    A `loaded` that is unknown ("": HEAD could not be read when the driver started) is never current: it is read again
+    here, and once HEAD reads, the driver's code counts as changed and it hands over to a successor that knows its
+    commit; until then that is said once. `seen` keeps the last adoption line said, the commit a successor already failed
+    at (tried again once main moves) and whether an unreadable HEAD was said."""
+    import adopt_main  # noqa: PLC0415  (supervisor_files_changed: the one reading of what a move changed)
+    if supervisor_of(cdir) is None:
+        try:
+            line = str(world.adopt(repo, cdir).line)
+        except (OSError, subprocess.SubprocessError) as exc:   # as a step's (run_step): said, and the driver goes on
+            line = f"adopt main failed ({type(exc).__name__}: {exc}); the checkout stays as it is"
+        if line != seen.get("adopt"):
+            say(f"driver: {line}")
+            seen["adopt"] = line
+    now = world.head(repo)
+    if not loaded and not now:
+        if not seen.get("unread"):
+            say(f"driver: the HEAD of {repo} cannot be read, so the commit this driver started on is unknown and it "
+                "cannot tell whether its own code changed: it drives on and reads HEAD again after every cycle")
+            seen["unread"] = "said"
+        return False
+    changed = (("?",) if not loaded else adopt_main.supervisor_files_changed(repo, loaded, now, files=world.own(repo)))
+    if not changed or seen.get("failed") == now:
+        return False
+    say("driver: " + (f"the commit it started on is unknown (?..{now[:9]}), so its own code counts as changed" if not loaded
+                      else f"its own code changed since it started ({', '.join(changed)}; {loaded[:9]}..{now[:9]})")
+        + ": it hands over to a successor on that code")
+    if hand_over(cdir, repo, say, world):
+        return True
+    seen["failed"] = now
+    return False
+
+
+def hand_over(cdir: pathlib.Path, repo: pathlib.Path, say: Say, world: World) -> bool:
+    """The predecessor's half of the hand-over (module doc): start `drive --successor-of <this pid>` on the checkout,
+    then wait up to HANDOVER_S for the successor's record naming this driver; -> True once it does (this driver then
+    ends, and its lock is the successor's next). A successor that does not start or record leaves this one driving."""
+    d = driver_dir(cdir)
+    (d / HANDOVER).unlink(missing_ok=True)
+    argv = [sys.executable, str(repo / "scripts" / "orchestrator" / "landing_driver.py"), "--coord", str(cdir), "drive",
+            "--repo", str(repo), "--successor-of", str(os.getpid())]
+    try:
+        pid = (world.start or detached.spawn_detached)(argv, log_path(cdir), cwd=repo)
+    except OSError as exc:
+        say(f"driver: its successor did not start ({exc}); it drives on, on the code it started with")
+        return False
+    for _ in range(HANDOVER_S):
+        try:
+            rec = coord.read_json(d / HANDOVER, None)
+        except ValueError:
+            rec = None
+        if isinstance(rec, dict) and rec.get("of") == os.getpid():
+            say(f"driver: handed over to pid {rec.get('pid')}; it ends")
+            return True
+        world.sleep(1)
+    say(f"driver: its successor (pid {pid}) recorded no hand-over in {HANDOVER_S} s; it drives on, on the code it "
+        "started with")
+    return False
+
+
+def take_over(cdir: pathlib.Path, predecessor: int) -> None:
+    """The successor's half of the hand-over (module doc): record it ({pid, of, at}). The predecessor ends once it reads
+    the record, and its lock, released as it exits, is the successor's to take (`take_lock`): the lock is the
+    predecessor's liveness, never its pid, which the system may have handed to another process."""
+    coord.write_json(driver_dir(cdir) / HANDOVER, {"pid": os.getpid(), "of": predecessor, "at": now_iso()})
+
+
+def take_lock(cdir: pathlib.Path, world: World) -> Any:
+    """The driver's lock (gate_slot.ExclusiveLock), tried every second for up to HANDOVER_S (module doc, ONE DRIVER):
+    a successor waits there for its predecessor's exit, and a fresh driver outwaits an `ensure` that holds it for the
+    instant of its probe; None when another driver still holds it after that."""
+    from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
+    for waited in range(HANDOVER_S + 1):
+        lock = ExclusiveLock.try_take(driver_dir(cdir) / LOCK, f"landing_driver.py drive (pid {os.getpid()}, {now_iso()})")
+        if lock is not None or waited == HANDOVER_S:
+            return lock
+        world.sleep(1)
+    return None
+
+
+def drive(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, world: World | None = None,
+          once: bool = False, successor_of: int | None = None) -> int:
+    """THE DRIVER (module doc): one cycle after another for as long as it lives, following main between cycles
+    (`follow_main`). `successor_of` is the driver it takes over from (`take_over`). `once` runs a single cycle (a
+    self-test seam); `world` is what it does to the world (World; None: the real one)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
     import lane_health  # noqa: PLC0415  (the actor mark: a lane verb the driver's steps run is no hand event)
+    world = world or World()
     os.environ[lane_health.ACTOR_ENV] = "landing-driver"
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
-    lock = ExclusiveLock.try_take(d / LOCK, f"landing_driver.py drive (pid {os.getpid()}, {now_iso()})")
+    if successor_of is not None:
+        take_over(cdir, successor_of)
+    lock = take_lock(cdir, world)
     if lock is None:
-        say(f"driver: another driver runs ({ExclusiveLock.holder(d / LOCK)}); nothing done")
+        say(f"driver: another driver runs ({ExclusiveLock.holder(d / LOCK)}) {HANDOVER_S} s after it first tried the "
+            "lock; nothing done")
         return 0
-    started = now_iso()
+    started, loaded, seen = now_iso(), world.head(repo), {}
+    say(f"driver: pid {os.getpid()} drives {cdir} from {repo}"
+        + (f", the successor of pid {successor_of}" if successor_of is not None else ""))
     with lock:
+        write_run(cdir, started, {})   # `wake`, `ensure` and `status` see this driver before its first cycle's record
         try:
             while True:
                 mark = wake_mark(cdir)   # a wake during the cycle names a path its steps may have missed: no wait
-                pause = cycle(cdir, repo, lane_args, started, sup, say, runner, review, quota)
-                if once:
+                pause = cycle(cdir, repo, started, say, world)
+                if once or follow_main(cdir, repo, loaded, say, world, seen):
                     return 0
-                wait(cdir, pause, sup, say, sleep, mark)
-        except SystemExit as exc:
-            return int(exc.code or 0)
+                wait(cdir, pause, say, world.sleep, mark)
         finally:
             (d / RUN).unlink(missing_ok=True)
 
 
-def ensure(cdir: pathlib.Path, argv_tail: list[str], say: Say = print,
-           start: Callable[[list[str], pathlib.Path], int] | None = None) -> int:
-    """Start the driver when none runs (the supervisor's call each lane period and the session-start hook's: a dead
-    driver is resumed here, from the lanes' own state), bound to the supervisor holding the loop's lock, or to none, when
-    it observes (module doc, TWO MODES: a stop or no supervisor makes it observe, never go blind)."""
+def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervisor_pid: int | None = None,
+           settings: Settings | None = None, start: Callable[..., int] | None = None) -> int:
+    """Start the driver when none runs: THE one way it starts (module doc, ONE DRIVER), whoever calls (the supervisor,
+    the session-start hook, autostart.ps1, the scheduled task of install-driver-task.ps1). A supervisor's call
+    (`supervisor_pid`) first records its `settings` for its lane (`configure`), whether or not a driver runs: the running
+    driver reads them at its next cycle. The driver started is the MAIN checkout's (account.main_checkout of `repo`: a
+    call from a worktree starts main's code, never the worktree's), in that checkout, detached from the caller
+    (detached.spawn_detached: it outlives a caller that ends, its session's end and its console's). Its start is a line
+    of its log, written BEFORE the launch through the one opener of a shared log (detached.open_shared_log; the
+    driver's own first line, after it, names its pid). Idempotent under the
+    driver's OS lock: a dead driver is resumed here, from the lanes' own state; a driver that runs but is older than this
+    code is named, with what ends it (`older_driver`). `start` (argv, log, cwd) -> pid is the launch (a self-test seam;
+    None: spawn_detached)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415
-    from detached import spawn_detached  # noqa: PLC0415
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
-    sup = supervisor_of(cdir)
+    if supervisor_pid is not None and (line := configure(cdir, supervisor_pid, settings or Settings())):
+        say(line)
     probe = ExclusiveLock.try_take(d / LOCK, "landing_driver.py ensure")
     if probe is None:
         say(f"driver: running ({ExclusiveLock.holder(d / LOCK)})")
+        if old := older_driver(running(cdir)):
+            say(f"driver: ⛔ {old}")
         return 0
     probe.release()
-    log = cdir / "logs" / "landing-driver.log"
+    main = account.main_checkout(repo)
+    log = log_path(cdir)
     log.parent.mkdir(parents=True, exist_ok=True)
-    bound = ["--supervisor-pid", str(sup["pid"]), "--supervisor-started", str(sup["started_at"])] if sup else []
-    pid = (start or spawn_detached)([sys.executable, str(pathlib.Path(__file__).resolve()), "--coord", str(cdir), "drive",
-                                     *bound, *argv_tail], log)
-    say(f"driver: started (pid {pid}, {log})" + ("" if sup else f"; no live supervisor holds {coord.LOOP_LOCK}: it observes"))
+    argv = [sys.executable, str(main / "scripts" / "orchestrator" / "landing_driver.py"), "--coord", str(cdir), "drive",
+            "--repo", str(main)]
+    with detached.open_shared_log(log) as fh:
+        fh.write(f"{now_iso()} landing_driver.py ensure (pid {os.getpid()}): starting the driver from {main}\n"
+                 .encode("utf-8"))
+    pid = (start or detached.spawn_detached)(argv, log, cwd=main)
+    say(f"driver: started (pid {pid}, {log})")
     return 0
 
 
-def status(cdir: pathlib.Path, say: Say = print) -> int:
-    """The run record (the driver, its step) and every path in flight now, read from the lanes' own records (`paths`), so
-    the answer is current whether or not a driver runs."""
+def older_driver(run: Mapping[str, Any] | None) -> str:
+    """What to say of the run record of a running driver (`running`) that is OLDER THAN THIS CODE (its record names no
+    lanes: it was started for a supervisor's lane, not for every lane), and what ends it; "" for this code's driver or
+    none. While it holds the driver's lock, `ensure` starts none of this code's."""
+    if not isinstance(run, Mapping) or "lanes" in run:
+        return ""
+    pid = run.get("pid")
+    return (f"pid {pid} is a driver older than this code (its run record names no lanes): it serves no lane but the one "
+            "of the supervisor it was started for, and ends with that supervisor or once a supervisor takes the loop; "
+            f"ending pid {pid} ends it now, and the next `ensure` starts the main checkout's driver")
+
+
+def task_registered(run: Callable[[list[str], float], Any] = detached.run_bounded) -> bool | None:
+    """Whether the host's scheduled task (TASK) is registered, asked of `schtasks /Query`, which reads and changes
+    nothing; None where it cannot be asked (no schtasks: not Windows). Nothing in the lanes registers, changes or
+    removes the task: only a person running install-driver-task.ps1 does."""
+    exe = shutil.which("schtasks")
+    if exe is None:
+        return None
+    try:
+        p = run([exe, "/Query", "/TN", TASK], CHECK_TIMEOUT_S)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return p.returncode == 0
+
+
+def task_line(registered: bool | None) -> str:
+    """The line an operator sees while the host's task is not registered (the health line and `status` print it), with
+    the one command that registers it; "" while it is registered or cannot be asked."""
+    if registered is not False:
+        return ""
+    return (f"⛔ driver task {TASK} is not registered, so the host starts no driver: run, elevated, from the repository "
+            f"root: {INSTALL_COMMAND}")
+
+
+def status(cdir: pathlib.Path, say: Say = print, registered: Callable[[], bool | None] = task_registered) -> int:
+    """The host's task (`task_line`), the run record (the driver, its step, each lane's mode; a driver older than this
+    code named, with what ends it: `older_driver`) and every lane's paths in flight now, read from the lanes' own
+    records (`paths`), so the answer is current whether or not a driver runs."""
+    task = registered()
+    say(task_line(task) or f"driver task {TASK}: {'registered' if task else 'cannot be asked here (no schtasks)'}")
     run = coord.read_json(driver_dir(cdir) / RUN, None)
-    say(f"driver: {'no run record (not running)' if not run else json.dumps({k: v for k, v in run.items() if k != 'paths'})}")
-    flight = paths(cdir)
-    say(f"paths in flight: {len(flight) or 'none'}")
-    for p in flight:
-        say(f"  {p.line()}")
+    say(f"driver: {'no run record (not running)' if not run else json.dumps({k: v for k, v in run.items() if k != 'lanes'})}")
+    if old := older_driver(running(cdir)):
+        say(f"driver: ⛔ {old}")
+    for lane in LANES:
+        rec = ((run or {}).get("lanes") or {}).get(lane) or {}
+        flight = paths(cdir, lane)
+        say(f"{lane}: {rec.get('mode') or 'no mode recorded'}{' (' + rec['why'] + ')' if rec.get('why') else ''}; "
+            f"paths in flight: {len(flight) or 'none'}")
+        for p in flight:
+            say(f"  {p.line()}")
     for rec in landing_measure.read_steps(cdir)[-6:]:
         say(f"  {json.dumps(rec)}")
     return 0
 
 
+def streams_to_log(argv: list[str]) -> None:
+    """With no stderr (pythonw.exe, the scheduled task's action, has no console streams), point stdout and stderr at
+    the driver's log (`log_path` of the `--coord` in `argv`), opened by the one opener of a log a process shares
+    (`detached.open_shared_log`), line by line: what the command says, an argument error and the traceback of an
+    exception that ends it are read there, never lost. Nothing with a stderr of its own is moved."""
+    if sys.stderr is not None:
+        return
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--coord")
+    log = log_path(coord.coord_dir(pre.parse_known_args(argv)[0].coord))
+    log.parent.mkdir(parents=True, exist_ok=True)
+    sys.stdout = sys.stderr = io.TextIOWrapper(detached.open_shared_log(log), encoding="utf-8", newline="\n",
+                                               line_buffering=True)
+
+
 def main(argv: list[str] | None = None) -> int:
+    streams_to_log(sys.argv[1:] if argv is None else argv)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
     sub = ap.add_subparsers(dest="verb", required=True)
-    for verb in ("drive", "ensure"):
-        p = sub.add_parser(verb)
-        p.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
-        p.add_argument("--claude", action="append", help="one piece of the command that starts a headless session")
-        p.add_argument("--permission-mode", default="bypassPermissions")
-        p.add_argument("--max-agents", type=int, default=3)
-        p.add_argument("--borrow-days", type=int, default=0)
-        p.add_argument("--telemetry-dir")
-        if verb == "drive":   # the supervisor `ensure` bound it to (its loop lock's pid and started_at), or none
-            p.add_argument("--supervisor-pid", type=int)
-            p.add_argument("--supervisor-started")
+    e = sub.add_parser("ensure", help="start the driver when none runs; a supervisor's call records its lane's settings")
+    e.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
+    e.add_argument("--supervisor-pid", type=int, help="the supervisor that passes the settings below for its own lane")
+    e.add_argument("--claude", action="append", help="one piece of the command that starts a headless session")
+    e.add_argument("--permission-mode", default=Settings.permission_mode)
+    e.add_argument("--max-agents", type=int, default=Settings.max_agents)
+    e.add_argument("--borrow-days", type=int, default=Settings.borrow_days)
+    e.add_argument("--telemetry-dir")
+    dv = sub.add_parser("drive", help="the driver itself (detached; `ensure` starts it)")
+    dv.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
+    dv.add_argument("--successor-of", type=int, help="the driver this one takes over from (its hand-over)")
     sub.add_parser("status")
     sub.add_parser("wake").add_argument("--why", required=True, help="the path that started (the wave: group, status, branch)")
     a = ap.parse_args(argv)
@@ -487,14 +931,15 @@ def main(argv: list[str] | None = None) -> int:
         return status(cdir)
     if a.verb == "wake":
         return wake(cdir, a.why)
-    lane_args = [f"--claude={c}" for c in (a.claude or [])] + ["--permission-mode", a.permission_mode, "--max-agents",
-                 str(a.max_agents), "--borrow-days", str(a.borrow_days)] + (["--telemetry-dir", a.telemetry_dir] if a.telemetry_dir else [])
     if a.verb == "ensure":
-        tail = ["--repo", str(a.repo.resolve()), *lane_args]
-        return ensure(cdir, tail)
-    sup = {"pid": a.supervisor_pid, "started_at": a.supervisor_started} if a.supervisor_pid else None
-    return drive(cdir, a.repo.resolve(), lane_args, sup, review=a.max_agents > 0,
-                 quota=lambda: quota_decision(lane_args))
+        given = bool(a.claude) or a.telemetry_dir is not None or (a.permission_mode, a.max_agents, a.borrow_days) != (
+            Settings.permission_mode, Settings.max_agents, Settings.borrow_days)
+        if given and a.supervisor_pid is None:
+            ap.error("lane settings are a supervisor's: pass --supervisor-pid with them")
+        settings = Settings(tuple(a.claude or ()), a.permission_mode, a.max_agents, a.borrow_days, a.telemetry_dir)
+        return ensure(cdir, a.repo.resolve(), supervisor_pid=a.supervisor_pid,
+                      settings=settings if a.supervisor_pid is not None else None)
+    return drive(cdir, a.repo.resolve(), successor_of=a.successor_of)
 
 
 if __name__ == "__main__":

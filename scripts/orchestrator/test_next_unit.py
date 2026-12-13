@@ -156,7 +156,7 @@ c = lane_case("decide", 1, [], handoff=named_wave, rows=rows)
 check("a DECISION row needing a judgment starts a decide unit, outranking a named wave, at its tip only",
       (c["unit"], c["decision_rows"]), ("decide", ["w3a@t1"]))
 check("the housekeeping: the LANDED row and the recorded ABANDONED one; never the finisher's or another account's",
-      c["housekeeping"], {"landed": 1, "abandon": ["w3c"]})
+      c["housekeeping"], {"landed": 1, "shelved": 0, "abandon": ["w3c"]})
 check("no row answered before: nothing held", "held" in c, False)
 answered = {**unit("decide", 5), "handoff_outcome": "done", "decision_rows": ["w3a@t1"]}
 c = lane_case("decided", 1, [], handoff=named_wave, rows=rows, lines=[answered])
