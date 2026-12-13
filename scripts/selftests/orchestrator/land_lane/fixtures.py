@@ -22,6 +22,7 @@ ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py: put
 import coord  # noqa: E402
 import owner  # noqa: E402
 import reports  # noqa: E402
+import jobs  # noqa: E402
 import review_lane as rl  # noqa: E402
 import train  # noqa: E402
 RedFacts = ll.RedFacts
@@ -163,8 +164,8 @@ class TrainStop:
     """A released train's branch stopped short of main, planted for the review lane: the train's worktree (a scratch
     repository), its RELEASED report (`train.train_report`, its gate line `gate`) and its members' READY reports at the
     tips the train merged (`members`: branch -> tip; kb/Work ids PB1, PB2, ... in order), the landing lane's attempts
-    directory (the case plants the attempt that stopped it), and the review lane's collaborators (a recording launcher,
-    liveness, the worktrees' tips, origin's publication, a recording push): no agent, no GitHub, no git but the
+    directory (the case plants the attempt that stopped it), and the review lane's collaborators (a launcher that starts
+    nothing, the worktrees' tips, origin's publication, a recording push): no agent, no GitHub, no git but the
     worktree's own."""
 
     def __init__(self, name: str, train_id: str, wave: int, gate: str, members: dict[str, str]) -> None:
@@ -192,7 +193,6 @@ class TrainStop:
         self.adir = ll.lane_dir(self.c) / ll.ATTEMPTS
         self.adir.mkdir(parents=True)
         self.tips: dict[str, str] = {}
-        self.live: set[int] = set()
         self.said: list[str] = []
         self.pids = iter(range(70000, 80000))
         self.pushes: list[tuple[str, str]] = []
@@ -206,32 +206,27 @@ class TrainStop:
                                                   "rows": [row_], "landing_order": []})
 
     def start(self, argv: list[str], log: pathlib.Path) -> int:
-        pid = next(self.pids)
-        self.live.add(pid)
-        return pid
+        return next(self.pids)
 
     def tick(self, budget: str = "go", origin: rl.Publication | None = None,
-             brief_for: Callable[[str], str] | None = None) -> list[dict[str, Any]]:
-        """One review lane tick (a CONFLICT finisher's brief from `brief_for`, its files unread): -> the runs it
+             brief_for: Callable[[str], str] | None = None) -> list[jobs.Job]:
+        """One review lane tick (a CONFLICT finisher's brief from `brief_for`, its files unread): -> the jobs it
         started. The train module's git (a park reads the train's own commits: train.park_released) reads the
         worktree's own repository, where the train has no commit of its own, never the checkout the test runs in."""
-        before = {r["id"] for r in rl.runs(self.c)}
+        before = {j.id for j in rl.agents(jobs.load(self.c))}
         saved, train.REPO = train.REPO, self.repo.path
         try:
-            rl.tick(self.c, pathlib.Path("repo"), budget=lambda: budget, start=self.start,
-                    alive=lambda r: r.get("pid") in self.live, tip=self.tips.get,
+            rl.tick(self.c, pathlib.Path("repo"), budget=lambda: budget, start=self.start, tip=self.tips.get,
                     publication_of=lambda wt, b, t: origin or rl.Publication(rl.PUSHED, t),
                     push=lambda wt, b, t: self.pushes.append((b, t)), brief_for=brief_for, files_for=lambda r: None,
                     now=dt.datetime.now(dt.timezone.utc), say=self.said.append)
         finally:
             train.REPO = saved
-        return [r for r in rl.runs(self.c) if r["id"] not in before]
+        return [j for j in rl.agents(jobs.load(self.c)) if j.id not in before]
 
-    def end(self, run: dict[str, Any], end_head: str) -> None:
-        """The finisher's runner records its end (rc 0) at `end_head`."""
-        self.live.discard(run.get("pid"))
-        update(run, {"rc": 0, "ended": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                     "end_head": end_head, "verdict": None})
+    def end(self, job: jobs.Job, end_head: str) -> None:
+        """The finisher job's runner records the end of its start (rc 0) at `end_head` (jobs.end_start)."""
+        jobs.end_start(self.c, job.id, rc=0, end_head=end_head)
 
     def untouched(self) -> bool:
         """The train's released report and every member's report stand as planted, and nothing is shelved."""
