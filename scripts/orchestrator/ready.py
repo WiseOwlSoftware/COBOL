@@ -2,6 +2,7 @@
 """ready.py - THE READY STAMP (docs/rearchitecture/DESIGN-landing-pipeline.md section 5.2).
 
     python scripts/orchestrator/ready.py stamp <report> [--worktree <dir>]
+    python scripts/orchestrator/ready.py stamp <report> --answer <file> --fallback <dir>    # the train lane's, detached
 
 READY says the branch's targeted tests, the gate's audits and the preflight are GREEN at its committed head. This makes
 the last two a record instead of a sentence: in the branch's worktree, at a CLEAN committed head that is the report's
@@ -12,21 +13,38 @@ header line `reports.READY_CHECK` reads:
     **ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)
 
 replacing an earlier stamp. A red, a dirty tree, a head that is not the report's, or a verdict line missing (a run that
-died) writes nothing, prints why and exits 1. `Report.stamped` is true when the stamp's head is the report's HEAD.
+died) writes nothing, prints why and exits 1. `Report.stamped` is true when the stamp's head is the report's HEAD, and
+`Report.ready` (READY for a train) requires it.
+
+THE TRAIN LANE'S STAMP. The implementer runs the stamp by hand as its last check; the lane does not depend on it: for a
+READY report with no stamp at its HEAD, train_lane.ensure_stamps starts this script DETACHED (`launch`, an ensure on
+`<answer>.pid`) with `--answer` and `--fallback`, and reads it back on a later tick (`answer`). That form (`lane_stamp`)
+takes the worktree's lease (worktree_lease, kind `train`: a starter of work, never nested over another holder) and a
+gate slot of the `landing` class (STAMP_CLASS) before it runs the checks, in this order (section 9.1, gate_slot's
+order). It runs in the report's own worktree, and in the lane's stamp worktree (`--fallback`, checked out at the
+report's HEAD) when the own one is gone, is no linked worktree, is held by a lock that is no lease (an agent's, an
+operator's hold) or cannot prove the HEAD (a dirty tree, another head, a tree that moved during the checks). A lease
+another holder keeps (an implementer at work) is waited for: it ends with its holder or goes stale. A report that is
+stamped meanwhile (its implementer's own stamp) or stops being READY at its head ends the wait with nothing run. The
+answer file is written whole when the stamp ends: {verdict: WRITTEN|RED|REFUSED, head, line, reds, findings, worktree,
+why}; a stamp that dies writes none.
 """
 from __future__ import annotations
 
 import argparse
 import dataclasses
+import json
 import pathlib
 import re
 import subprocess
 import sys
-from typing import Callable, Sequence
+import time
+from typing import Any, Callable, Sequence
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(1, str(HERE.parent))
+import coord  # noqa: E402  (coord.runs_python: the one rule that tells the lane's own detached process)
 import reports  # noqa: E402  (the one reader of a report: its header, HEAD, worktree and stamp)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -35,13 +53,36 @@ CHECKS = (("=== GATE AUDITS:", ("scripts/gate.py", "--audits-only")),
           ("=== PREFLIGHT:", ("scripts/preflight.py",)))
 PREFLIGHT_CLASSES = re.compile(r"=== PREFLIGHT: GREEN - (\d+) class")
 STAMP = "**ready-check:** `{head}` · audits GREEN · preflight GREEN ({classes} classes)"
+#: The gate class of the lane's stamp's slot (gate_slot.GATE_CLASSES): a stamp serves a landing, as a probe does.
+STAMP_CLASS = "landing"
+#: How long the lane's stamp waits between two takes of a worktree another holder leases.
+LEASE_POLL_S = 30
+#: The lane's stamp's answers (the answer file's `verdict`).
+WRITTEN, RED, REFUSED = "WRITTEN", "RED", "REFUSED"
+#: The most finding lines a red stamp hands the lane for the report's SPLIT section.
+MAX_FINDINGS = 40
 
 #: (worktree, argv) -> the run's whole output. The default runs the command; the self-test plants one.
 Runner = Callable[[pathlib.Path, Sequence[str]], str]
+Say = Callable[[str], None]
 
 
 class Refused(Exception):
     """The stamp cannot be written: the reason, printed as is."""
+
+
+class Unfit(Refused):
+    """The worktree cannot prove the report's HEAD (it holds another head, it is not clean, or it changed while the checks
+    ran): a worktree clean at that head can."""
+
+
+class Red(Refused):
+    """A check ran and is not GREEN: each such check's verdict line (`reds`) and the red audits' finding lines
+    (`findings`)."""
+
+    def __init__(self, text: str, reds: list[str], findings: list[str]):
+        super().__init__(text)
+        self.reds, self.findings = reds, findings
 
 
 @dataclasses.dataclass(frozen=True)
@@ -50,9 +91,10 @@ class Verdict:
     green: bool
 
 
-def run_check(worktree: pathlib.Path, argv: Sequence[str]) -> str:
+def run_check(worktree: pathlib.Path, argv: Sequence[str], **spawn: Any) -> str:
+    """Run one check from `worktree`; `spawn`: a gate slot's spawn arguments, which keep the run inside the slot."""
     p = subprocess.run([sys.executable, *argv], cwd=worktree, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
+                       errors="replace", **spawn)
     return p.stdout + p.stderr
 
 
@@ -65,6 +107,14 @@ def verdict(output: str, prefix: str) -> Verdict:
     """The LAST line of `output` that starts with `prefix`: GREEN when it says GREEN; none is never GREEN."""
     line = next((l.strip() for l in reversed(output.splitlines()) if l.strip().startswith(prefix)), "")
     return Verdict(line, line.startswith(prefix + " GREEN"))
+
+
+def audit_findings(output: str) -> list[str]:
+    """The red audits' finding lines of an audits-only run, each `<AUDIT>: <line>`, read by `train.parse_audits` (the
+    one reader of that run's output, which the train's audit pre-check reads too)."""
+    import train  # noqa: PLC0415  (heavy: only a red stamp reads it)
+    run = train.parse_audits(output)
+    return [f"{name}: {line.strip()}" for name, lines in run.findings.items() for line in lines if line.strip()][:MAX_FINDINGS]
 
 
 def write_stamp(report: pathlib.Path, line: str) -> None:
@@ -83,9 +133,10 @@ def write_stamp(report: pathlib.Path, line: str) -> None:
     report.write_text("\n".join(lines) + ("\n" if text.endswith("\n") else ""), encoding="utf-8", newline="\n")
 
 
-def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Runner = run_check,
-          say: Callable[[str], None] = print) -> str:
-    """Run the checks at the report's HEAD and write the stamp; returns the line written. Raises Refused."""
+def proved_head(report: pathlib.Path, worktree: pathlib.Path | None = None) -> tuple[pathlib.Path, str]:
+    """(the worktree, its head) when that worktree can prove the report's HEAD: the report is READY, and the worktree
+    (`worktree`, else the one its header names) is clean at that HEAD. Raises Refused (Unfit: another head, or a tree
+    that is not clean)."""
     r = reports.parse_report(report)
     if r is None:
         raise Refused(f"{report.name}: not a fix-lane report name")
@@ -96,22 +147,194 @@ def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Ru
         raise Refused(f"{report.name}: no worktree to run in (its header names {r.worktree!r}; pass --worktree)")
     head = git(wt, "rev-parse", "HEAD")
     if not reports.same_commit(r.head, head):
-        raise Refused(f"{report.name}: its HEAD {r.head} is not the worktree's head {head[:12]}: stamp the head it reports")
+        raise Unfit(f"{report.name}: its HEAD {r.head} is not the worktree's head {head[:12]}: stamp the head it reports")
     if dirty := git(wt, "status", "--porcelain", "--untracked-files=all"):
-        raise Refused(f"{wt}: the tree is not clean ({dirty.splitlines()[0].strip()} ...): the stamp proves a committed head")
-    results = []
+        raise Unfit(f"{wt}: the tree is not clean ({dirty.splitlines()[0].strip()} ...): the stamp proves a committed head")
+    return wt, head
+
+
+def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Runner = run_check,
+          say: Say = print) -> str:
+    """Run the checks at the report's HEAD and write the stamp; returns the line written. Raises Refused (Unfit: this
+    worktree cannot prove the HEAD; Red: a check is not GREEN)."""
+    wt, head = proved_head(report, worktree)
+    outputs, results = [], []
     for prefix, argv in CHECKS:
-        v = verdict(runner(wt, argv), prefix)
+        out = runner(wt, argv)
+        v = verdict(out, prefix)
         say(v.line or f"{prefix} (no verdict line: the run died)")
+        outputs.append(out)
         results.append(v)
     if git(wt, "rev-parse", "HEAD") != head or git(wt, "status", "--porcelain", "--untracked-files=all"):
-        raise Refused(f"{wt}: the tree changed while the checks ran: nothing is stamped")
+        raise Unfit(f"{wt}: the tree changed while the checks ran: nothing is stamped")
     if not all(v.green for v in results):
-        raise Refused("not stamped: " + "; ".join(v.line or "a check printed no verdict line" for v in results if not v.green))
+        reds = [v.line or f"{prefix} printed no verdict line (the run died)"
+                for (prefix, _), v in zip(CHECKS, results) if not v.green]
+        raise Red("not stamped: " + "; ".join(reds), reds, [] if results[0].green else audit_findings(outputs[0]))
     classes = PREFLIGHT_CLASSES.search(results[1].line)
     line = STAMP.format(head=head[:12], classes=classes.group(1) if classes else "?")
     write_stamp(report, line)
     return line
+
+
+# ── the train lane's stamp ─────────────────────────────────────────────────────────────────────────────────────────
+@dataclasses.dataclass
+class Host:
+    """What the lane's stamp holds and runs, the self-test's to plant: the worktree's lease (`take` -> the held lease, None
+    when the path is no linked worktree, or worktree_lease.LeaseHeld; `release`), the kind of the lock a refused take met
+    (`lock_kind`), the lane's stamp worktree (`create` when it is absent, `checkout` at a head under its lease; each ->
+    None or why it is not there), a gate slot (`slot` -> the held slot; its `abandon` predicate ends the wait with
+    gate_slot.QueueAbandoned), the checks inside the slot (`run`), and the wait between two takes."""
+    take: Callable[[pathlib.Path, str], Any]
+    release: Callable[[Any], None]
+    lock_kind: Callable[[pathlib.Path], str | None]
+    create: Callable[[pathlib.Path, str], str | None]
+    checkout: Callable[[pathlib.Path, str], str | None]
+    slot: Callable[[pathlib.Path, str, Callable[[], bool]], Any]
+    run: Callable[[Any, pathlib.Path, Sequence[str]], str]
+    sleep: Callable[[float], None] = time.sleep
+
+
+def real_host(say: Say, create_lock: pathlib.Path) -> Host:
+    """The lane's stamp's real holds: a `train` lease (worktree_lease.hold, this process its heartbeat), a `landing`
+    gate slot, and the lane's stamp worktree, checked out as the probe checks its own out (probe.checkout) and created
+    under `create_lock` (an OS lock its holder's death drops: two stamps may find the worktree absent at once, and a
+    lease is taken only on a worktree that exists)."""
+    import gate_slot  # noqa: PLC0415  (scripts/)
+    import probe  # noqa: PLC0415  (scripts/)
+    import worktree_lease  # noqa: PLC0415  (scripts/)
+
+    def create(wt: pathlib.Path, head: str) -> str | None:
+        while (lock := gate_slot.ExclusiveLock.try_take(create_lock, f"ready.py stamp creates {wt}")) is None:
+            time.sleep(1)
+        try:
+            return None if (wt / ".git").exists() else probe.checkout(wt, head, [], say)
+        finally:
+            lock.release()
+
+    def slot(wt: pathlib.Path, label: str, abandon: Callable[[], bool]) -> Any:
+        return gate_slot.GateSlots.for_repo(wt).acquire(label, say=say, gate_class=STAMP_CLASS, abandon=abandon)
+
+    return Host(take=lambda wt, holder: worktree_lease.hold(wt, "train", holder, "ready.py stamp for the train lane"),
+                release=lambda held: held.release(),
+                lock_kind=lambda wt: worktree_lease.lock_kind(worktree_lease.read_reason(wt)),
+                create=create, checkout=lambda wt, head: probe.checkout(wt, head, [], say), slot=slot,
+                run=lambda held, wt, argv: run_check(wt, argv, **held.spawn_kwargs()))
+
+
+def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, say: Say = print) -> dict[str, Any]:
+    """THE TRAIN LANE'S STAMP (module doc) -> its answer: the report's own worktree first, then the lane's stamp
+    worktree `fallback`; `fell` names each worktree passed over and why it could not prove the HEAD."""
+    import gate_slot  # noqa: PLC0415  (scripts/: QueueAbandoned)
+    import worktree_lease  # noqa: PLC0415  (scripts/: LeaseHeld, TAKEN_OVER)
+    first = reports.parse_report(report)
+    if first is None or first.status != "READY" or not first.head:
+        return {"verdict": REFUSED, "head": first.head if first else None, "fell": [],
+                "why": f"{report.name}: {'not a fix-lane report name' if first is None else 'not READY at a HEAD'}"}
+    head, holder = first.head, first.branch or report.name
+    own = pathlib.Path(first.worktree) if first.worktree else None
+    fell: list[dict[str, str]] = []
+
+    def settled() -> dict[str, Any] | None:
+        """The answer the report gives with nothing run: stamped at its HEAD meanwhile, or no longer READY at it."""
+        r = reports.parse_report(report)
+        if r is None or r.status != "READY" or not reports.same_commit(r.head, head):
+            return {"verdict": REFUSED, "head": head,
+                    "why": f"{report.name} no longer says READY at {head}: {(r.status or 'no status') if r else 'gone'}"}
+        if r.stamped:
+            return {"verdict": WRITTEN, "head": head, "line": "", "already": True,
+                    "why": f"{report.name} is stamped at {head}: nothing ran"}
+        return None
+
+    def under_lease(wt: pathlib.Path, lanes_own: bool) -> dict[str, Any] | None:
+        """The stamp in `wt`, its lease held: the answer, or None when the slot's wait was abandoned. An unfit tree is
+        refused before it waits for a slot."""
+        if lanes_own and (why := host.checkout(wt, head)):
+            raise Unfit(f"the lane's stamp worktree is not at {head}: {why}")
+        proved_head(report, wt)
+        try:
+            slot = host.slot(wt, f"ready stamp {holder} {head[:12]}", lambda: settled() is not None)
+        except gate_slot.QueueAbandoned:
+            return None              # stamped or moved while it waited: `settled` answers
+        try:
+            line = stamp(report, wt, runner=lambda w, argv: host.run(slot, w, argv), say=say)
+            return {"verdict": WRITTEN, "head": head, "line": line, "worktree": str(wt)}
+        finally:
+            slot.release()
+
+    def attempt(wt: pathlib.Path, lanes_own: bool) -> dict[str, Any] | None:
+        """The stamp in `wt` under its lease: the answer, or None when `wt` cannot prove the HEAD (named in `fell`)."""
+        while True:
+            if (done := settled()) is not None:
+                return done
+            try:
+                held = host.take(wt, holder)
+            except worktree_lease.LeaseHeld as exc:
+                if host.lock_kind(wt) not in (None, "lease", *worktree_lease.TAKEN_OVER):
+                    fell.append({"worktree": str(wt), "why": str(exc)})   # an agent's, an operator's or a hand's lock
+                    return None
+                say(f"ready stamp: {exc}; asked again in {LEASE_POLL_S} s")
+                host.sleep(LEASE_POLL_S)
+                continue
+            if held is None:
+                fell.append({"worktree": str(wt), "why": "no linked worktree, so no lease can be taken there"})
+                return None
+            try:
+                got = under_lease(wt, lanes_own)
+            except Red as exc:
+                return {"verdict": RED, "head": head, "reds": exc.reds, "findings": exc.findings, "worktree": str(wt),
+                        "why": str(exc)}
+            except (Unfit, subprocess.CalledProcessError) as exc:
+                fell.append({"worktree": str(wt), "why": str(exc)})
+                return None
+            except Refused as exc:
+                return {"verdict": REFUSED, "head": head, "worktree": str(wt), "why": str(exc)}
+            finally:
+                host.release(held)
+            if got is not None:
+                return got
+
+    got = attempt(own, False) if own is not None and own.is_dir() and own != fallback else None
+    if got is None:
+        if not (fallback / ".git").exists() and (why := host.create(fallback, head)):
+            fell.append({"worktree": str(fallback), "why": f"not created: {why}"})
+        else:
+            got = attempt(fallback, True)
+    if got is None:
+        got = {"verdict": REFUSED, "head": head, "why": "no worktree could prove the HEAD: " + fell[-1]["why"]}
+    return {**got, "fell": fell}
+
+
+def launch(report: pathlib.Path, answer_file: pathlib.Path, fallback: pathlib.Path) -> int:
+    """Start the lane's stamp of `report` DETACHED (scripts/detached.py: it outlives the tick), its answer to
+    `answer_file`. An ENSURE: a stamp whose answer is written, or whose process (`<answer>.pid`, coord.runs_python) runs,
+    is that launch, and its pid is returned."""
+    from detached import spawn_detached  # noqa: PLC0415  (scripts/)
+    pidfile = answer_file.with_suffix(".pid")
+    if pidfile.is_file():
+        pid = int(pidfile.read_text(encoding="utf-8").strip() or 0)
+        if answer_file.is_file() or coord.runs_python(pid, str(answer_file)):
+            return pid
+    answer_file.parent.mkdir(parents=True, exist_ok=True)
+    argv = [sys.executable, str(HERE / "ready.py"), "stamp", str(report), "--answer", str(answer_file),
+            "--fallback", str(fallback)]
+    pid = spawn_detached(argv, answer_file.with_suffix(".log"), cwd=str(coord.REPO))
+    pidfile.write_text(str(pid), encoding="utf-8", newline="\n")
+    return pid
+
+
+def answer(started: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """The lane's stamp read back -> (RUNNING|DONE|DIED, its answer): the answer file once written; RUNNING while its
+    process runs (coord.runs_python: a stranger on a reused pid is no stamp); DIED when it ended with no answer file.
+    The process is read before the file, so a stamp that writes its answer and ends between the two reads is DONE."""
+    path = pathlib.Path(str(started.get("answer")))
+    pid = started.get("pid")
+    alive = isinstance(pid, int) and coord.runs_python(pid, str(path))
+    if path.is_file():
+        return "DONE", json.loads(path.read_text(encoding="utf-8"))
+    if alive:
+        return "RUNNING", {"why": f"pid {pid}"}
+    return "DIED", {"why": f"the stamp (pid {pid}) ended with no answer file {path}; its log {path.with_suffix('.log')}"}
 
 
 def main(argv: list[str]) -> int:
@@ -120,7 +343,18 @@ def main(argv: list[str]) -> int:
     s = sub.add_parser("stamp", help="run the audits and the preflight at the report's HEAD and write its ready-check line")
     s.add_argument("report", type=pathlib.Path)
     s.add_argument("--worktree", type=pathlib.Path, default=None)
+    s.add_argument("--answer", type=pathlib.Path, default=None, help="the train lane's form: its answer file")
+    s.add_argument("--fallback", type=pathlib.Path, default=None, help="the train lane's form: its stamp worktree")
     a = ap.parse_args(argv)
+    if a.answer is not None:
+        if a.fallback is None or a.worktree is not None:
+            ap.error("the train lane's form takes --answer and --fallback, never --worktree")
+        got = lane_stamp(a.report, a.fallback, real_host(print, a.answer.parent / f"{a.fallback.name}.lock"))
+        tmp = a.answer.with_suffix(".tmp")
+        tmp.write_text(json.dumps(got, indent=1), encoding="utf-8", newline="\n")
+        tmp.replace(a.answer)
+        print(f"=== READY STAMP: {got['verdict']} - {got.get('line') or got.get('why') or ''} ===")
+        return 0
     try:
         print(stamp(a.report, a.worktree))
     except Refused as e:
