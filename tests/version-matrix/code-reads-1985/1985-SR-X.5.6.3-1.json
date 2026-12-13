@@ -2,15 +2,15 @@
  "rule-id": "1985-SR-X.5.6.3-1",
  "rule-digest": "25268802746c",
  "read": {
-  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
-  "slice": "1985-r75-e",
+  "pin": "4471de09e0bbdf1cc1e7746f238976d556413d07",
+  "slice": "1985-pb6978-reread",
   "sources": {
-   "reader": "8410f944dffa83519b5e7f4878992d6b4744b351ad1c9b159c9163d6e86cf199",
-   "refuter": "1457f4d2b1a694431e448ee777fe92716a032d20c7f9e64c4d116c4565eede90"
+   "reader": "aa417b4723926beaf83d6415580fa8e601c9b3231a00927fe6d838faf2788523",
+   "refuter": "95d396abde78f49d309a888a3d6528abc21e64ccb9061785226d848b09ad2bde"
   },
   "imported": {
-   "reader": "91ebf2893d1bc570af04dcbb1d3facdcb7237b4283cea38ee11a64aefab51fd9",
-   "refuter": "be1b3d37a181752d7af52ca1ba294f54c10099d51eae1d3aac5339c5346418fd"
+   "reader": "53dd23439d491b60504d1e7a6d7db8735742eb100afc1f7aff4bf4428349bf7a",
+   "refuter": "1efce2eb5f7f44a0832cdf568d6cd5b5ac77078372ccc742650d1a37a177aa0f"
   }
  },
  "reader": {
@@ -25,7 +25,7 @@
   "rule-id": "1985-SR-X.5.6.3-1",
   "verdict": "CONFORMS",
   "requirement": "USE BEFORE REPORTING is available at 85 as far as the Report Writer module is supported; this implementation supports Report Writer at 85, so the statement (with or without GLOBAL) must be accepted and its procedure run just before the named group is produced.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSelectors",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#SelectorBody",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
@@ -38,7 +38,7 @@
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
     "switches": "nothing edition-dependent: GR4 a)/b) GLOBAL selection over contained programs",
     "same-arm-as-latest": true
    }
@@ -82,26 +82,14 @@
     "check": "OK  §1985:XIII.4.9.4 GR4  (4.9.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "The rule makes availability depend on Report Writer support; the implementation supports Report Writer at 85 and accepts and runs the statement in every probed form. Classes a, d, e, f do not apply."
+  "notes": "The rule makes availability depend on Report Writer support; the implementation supports Report Writer at 85 and accepts and runs the statement in every probed form. Classes a, d, e, f do not apply. Re-read on branch worktree-wf_cec18d93-c6d-1 (kb/Work PB6978): the selector's text moved from EmitSelectors to the node builder ReportWriterEmitter.SelectorBody (one body for a program's member and an OO method's local function), with EmitBeforeReportingSelectors and EmitMethodBeforeReportingSelectors its two callers. Read against the rule: a Switch over the groups each qualifying declarative names, a non-GLOBAL case guarded by !__globalOnly, the GLOBAL case unguarded, then the tail: the container's selector through __outer with globalOnly true (GR1 b, repeated outward), or false when no container has one. The conversion oracle (compare_oracle.py --conversion) found the Roslyn IL identical over 24752 cases; the probes below were re-run at --std 85 on this build and printed what the original read recorded."
  },
  "refuter": {
   "rule-id": "1985-SR-X.5.6.3-1",
   "refutation": "UPHELD",
   "classes": "c",
-  "evidence": "Availability follows Report Writer support; the compiler supports Report Writer at 85 and accepts USE [GLOBAL] BEFORE REPORTING with no construct gate (VisitUseStatement has no REPORTING arm; read). E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r4_sr2_flow.cob at 85 runs the hook just before DTL (the report line is '1', the SOURCE value the hook set). cite.py: OK §1985:X.5.6.3 SR1 'dependent on whether the Report Writer module is supported'.",
+  "evidence": "Re-ran on this build at --std 85: E:/COBOL-coord/scratch/acct1-pre/w20262472/w20262472a/runs/r4_sr2_flow-001 runs the hook just before DTL (U-DTL N=1 / AFTER GEN N=1); E:/COBOL-coord/scratch/acct1-pre/w20262472/w20262472a/runs/p7_6-001 accepts USE GLOBAL BEFORE REPORTING and prints HOOK. Availability follows Report Writer support, which is unchanged; the emitted selector is the converted node with identical IL (conversion oracle). No probe overturned.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
-   "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSelectors",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitSelectors",
-   "digest": "5769477ca0945c1efa50d0bbd35a4e548b17869005b90d9fc6a65b1fd5c4c175"
-  }
- ]
+ }
 }
