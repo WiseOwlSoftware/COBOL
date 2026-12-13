@@ -334,8 +334,7 @@ def bisect_next(state: dict, green: bool | None) -> dict:
     `confirmed` says whether a gate of exactly members[lo:hi] was red (absent: True, the train's own red gate). A RED half
     is confirmed; the half a GREEN one leaves is red only by ELIMINATION, never gated alone. A member is named only from a
     confirmed range: one left by elimination is gated alone first, and GREEN there ends the search `unreproduced`, naming
-    nobody (a red every subset passed is no member's). A bisection may start
-    unconfirmed (`train_lane.locate` of a HUNG train: a hang is a sample, not a test's verdict), so even a train of one is gated again."""
+    nobody (a red every subset passed is no member's)."""
     members, lo, hi = state["members"], state["lo"], state["hi"]
     confirmed = state.get("confirmed", True)
     if not 0 <= lo < hi <= len(members):
@@ -381,16 +380,15 @@ def observed(probes: Sequence[Mapping[str, Any]], target: str, members: Sequence
 
 
 def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mapping[str, Any]],
-           control: Mapping[str, Any] | None = None, probe_first: bool = True, confirmed: bool = True,
+           control: Mapping[str, Any] | None = None,
            offenders: Mapping[str, tuple[str, str]] | None = None) -> dict[str, Any]:
     """THE SEARCH OF A RED TRAIN (DESIGN-landing-pipeline.md section 4). Pure: the lane runs what it asks and journals each
     answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far, each
     {target, members, answers: {check: PASS|FAIL|UNOBSERVED|NOT RUN}}; `control`: the base's whole-population gate once
     read ({class: GREEN or RED, failed: the probe-spelled checks it failed}; a HUNG control is a sample the lane gates
-    again, never an answer); `probe_first`: False when no probe can answer (a HUNG gate is a sample, not a check), so the
-    search starts at step 4; `confirmed`: False when the train's red is a sample (a hang), so even a train of one is
-    gated again alone before its member is named; `offenders`: {member: (path, line)}, each member a finding line of the
-    red gate names a changed path of (`path_offenders`, step 0): they are named at once, with no probe and no gate.
+    again, never an answer); `offenders`: {member: (path, line)}, each member a finding line of the red gate names a
+    changed path of (`path_offenders`, step 0): they are named at once, with no probe and no gate. A red that names no
+    check (a host lost twice, RED — UNJUDGED TWICE) has nothing a probe can ask, so its search starts at step 4.
     -> the next thing to do:
       {"probe": {"target", "members", "checks"}}  a probe of the base (step 1), one member (2) or a prefix of the merge (3);
       {"control": True}                           the base's whole-population gate (4);
@@ -401,13 +399,13 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
     a check outside F is no answer to this search: only the checks of F are asked and read."""
     F = list(dict.fromkeys(failed))
     n = len(members)
-    if probe_first and (named_by := [m for m in members if m in (offenders or {})]):
+    if named_by := [m for m in members if m in (offenders or {})]:
         hits = {m: (offenders or {})[m] for m in named_by}
         return {"located": {"named": {m: F or [line] for m, (_, line) in hits.items()}, "beside": {}, "main": [],
                             "why": "the red gate's finding names a path its member changes: "
                                    + "; ".join(f"{line.strip()[:200]} names {path}, which {m} changes"
                                                for m, (path, line) in hits.items())}}
-    if probe_first and F:
+    if F:
         seen, todo, lost = observed(probes, BASE, [], F)
         if todo:
             return {"probe": {"target": BASE, "members": [], "checks": todo}}
@@ -454,7 +452,7 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
     if control.get("class") != "GREEN":
         raise ValueError(f"the base's control reads {control.get('class')}: only a GREEN or RED control is an answer "
                          "(a HUNG one is a sample, gated again)")
-    if n == 1 and confirmed:
+    if n == 1:
         return {"located": {"named": {members[0]: F or ["the train's gate"]}, "beside": {}, "main": [],
                             "why": "no probe reproduced the red; the base's whole-population gate is GREEN and this train "
                                    "of one is RED: its member"}}

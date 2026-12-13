@@ -628,7 +628,8 @@ the landings it already started run on, detached, and every removal the merge qu
 `<coord>/landing/<branch slug>.jsonl` (`land_lane.journal_bounces`), watched attempt or not; `lane_health.py` prints each
 open bounce with its age. The tick's step 5 closes every tip past its finished report's head (`jobs.close_tip`,
 DESIGN-landing-pipeline.md section 8.3): the lane, not an agent, writes the report's head. A tick an operator or the enqueue unit runs by hand still works beside the
-driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere, and a second says so and does nothing.
+driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere; a second waits for it up to its bound and
+then says so and does nothing (`land_lane.take_tick_lock`, DESIGN-landing-pipeline.md section 9.3).
 `test_orchestrate_lane.ps1` drives a failure backoff over a fake `python` that records each `ensure` (the Nth creates STOP:
 the wait ends and no further call starts), and `landing_rules.py --self-test` holds that `Step-Lane` is called from
 `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop, and that `orchestrate.ps1` names no lane's script. A tick:
@@ -2751,7 +2752,9 @@ old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld findi
 starter, or a READY branch waits for a train nothing builds and every non-train landing is refused exit 18 behind it. The
 train lane is a deterministic script, no model and no agent turn, stepped by every landing-lane tick, so by the landing
 driver's `land` step (section 4.9.2) (`land_lane.step_trains`, after the tick's stops and HALT, before it decides its
-landings). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
+landings); a tick under a stop, HALT or OBSERVE runs its read-only half instead, which holds the open train and reads its
+gate or probe back, journaling the read alone and saying what the acting tick will do with it (`land_lane.observe_trains`,
+DESIGN-landing-pipeline.md section 9.2). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
 `<coord>/train-lane/<account lane>/trains/<train id>.jsonl` (`train_state.py`: one writer, a sequence number per event, a
 torn last line ignored), and the open train's phase is the fold of its journal; no cycle or history file is written beside
 it (`hold.json` is the planner's own hold). Each phase's step (`train_lane.STEPS`) is an ENSURE that reads the world first
@@ -2768,7 +2771,10 @@ plans again, nothing dropped). **BUILT** ONE gate of the train's worktree, `pwsh
 BelowNormal` started detached as a `landing`-class gate, unless a gate of that worktree already runs or recorded since the
 phase began (that gate is the launch). **GATING** the outcome read back from the gate's own records. **GREEN**
 `train.release_train` (an ensure: a released report is the result), then **RELEASED**: recorded green, `finished`; the
-review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** (and **HUNG**) the report
+review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. A GREEN composed from a second
+observation (a case or host a carried run of the tree could not judge, DESIGN-landing-pipeline.md section 3.1) journals
+`unobserved` for each and waits in GREEN, the account told once, until an open kb/Work defect names each in
+`flaky_cases`. **RED** the report
 shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
 `train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
 with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
@@ -2779,9 +2785,11 @@ check that fails at the base: `main-red.json`, and no train is planned until a p
 `origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
 members' train finishes carrying its REMAINDER (the members neither named nor released), planned at once as the next train
-and gated once. A HUNG train starts at the base's gate and searches UNCONFIRMED (a hang is a sample, not a verdict); the
-hung tests and the code on their stacks go to the journal's `gate-read` as evidence and clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with
-its worktree, and gated again from try 1. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
+and gated once. A red that names no check (a host lost twice, `RED — UNJUDGED TWICE`) starts at the base's gate.
+**UNJUDGED** a gate with no verdict about the train (NOT RUN, its gate dead, or HUNG: a hang is a sample, never a test red)
+is relaunched once in the same worktree, where the pass carry runs only what it could not judge; the second time the train
+is HELD an hour, kept with its worktree and its members, and gated again from try 1. The hung tests and the code on their
+stacks go to the journal's `gate-read` as evidence and clear nobody. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
 OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in a row in one phase PARK the train (its
 report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
 lane; members parked twice at one phase with one error type ride no train until a kb/Work note carrying that

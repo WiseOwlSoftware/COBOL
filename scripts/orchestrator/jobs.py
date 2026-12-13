@@ -48,14 +48,16 @@ nothing: the lane cannot read the branch it closes. A job that ended BLOCKED hol
 
 THE LANE CLOSES A JOB AND WRITES THE HEAD (8.3). An agent returns a result (`finish`: DONE or BLOCKED, and prose) and
 never edits a field a lane decides by. For every subject whose pushed tip is past its report's head, whoever moved it,
-`close_tip` runs: no job that has the subject (no result yet: alive, or to be started or resumed); the worktree brought to
-the branch's pushed tip when an agent pushed from elsewhere (fast-forward only, a clean tree); the tip published; a GREEN
-gate record at the tip (the lane gates the worktree when none covers it; a RED gate registers a finisher job with the
-reds and the gate's log, which the review lane starts, and parks the branch instead when that tip's job returned DONE or
-RED_GATE_MAX are open); then the lane writes the report (`reports.write_lane_head`) with
-the prose of the job its close answers, and of no other. The subject is then WAITING FOR REVIEW by the survey's own rule;
-a turned-back subject is written READY, ungated, and the next train carries it. A branch whose newest job ended BLOCKED
-or PARKED (`ended_short`) is closed for nobody: its agent stopped short, and the branch is parked, the `decide` unit's.
+`close_tip` runs: no agent of either registry has the subject (a job with no result yet: alive, or to be started or
+resumed; or a review-lane run of the subject that has not ended: a reviewer, or a finisher the review lane runs as a
+run); the worktree brought to the branch's pushed tip when an agent pushed from elsewhere (fast-forward only, a clean
+tree); the tip published; a GREEN gate record at the tip (the lane gates the worktree when none covers it; a RED gate
+registers a finisher job with the reds and the gate's log, which the review lane starts, and parks the branch instead
+when that tip's job returned DONE or RED_GATE_MAX are open); then the lane writes the report
+(`reports.write_lane_head`) with the prose of the job its close answers, and of no other. The subject is then WAITING
+FOR REVIEW by the survey's own rule; a turned-back subject is written READY, ungated, and the next train carries it. A
+branch whose newest job ended BLOCKED or PARKED (`ended_short`) is closed for nobody: its agent stopped short, and the
+branch is parked, the `decide` unit's.
 
 Every function is an ENSURE over effects the caller hands in (`CloseEffects`, `RecoverEffects`): the replays drive
 them with planted worlds (`scripts/selftests/orchestrator/jobs/`).
@@ -470,7 +472,8 @@ class Subject:
 
 
 class CloseEffects(Protocol):
-    def live(self, s: Subject) -> str | None: ...                 # a live job or lease on the subject: why, else None
+    def live(self, s: Subject) -> str | None: ...                 # a job with no result, an unended review-lane
+                                                                  # run or a lease on the subject: why, else None
     def clean(self, worktree: str) -> bool: ...
     def pushed(self, branch: str) -> str | None: ...              # origin's head of the branch, None when it has none
     def ancestor(self, older: str, newer: str) -> bool: ...
@@ -591,6 +594,7 @@ class RealClose:
         self.cdir, self.repo, self.say = cdir, repo, say
         self.now = time.time() if now is None else now
         self._origin: dict[str, str] | None = None
+        self._runs: list[dict[str, Any]] | None = None
 
     @staticmethod
     def _git(where: str | pathlib.Path, *args: str) -> tuple[int, str]:
@@ -607,10 +611,26 @@ class RealClose:
         if job is not None and job.outcome is None and (job.argv or alive(job, self.now)):
             return (f"job {job.id} ({job.role}) is alive" if alive(job, self.now) else
                     f"job {job.id} ({job.role}) has it with no result: the lane starts or resumes it")
+        if run := self.review_run(s):
+            return (f"review-lane run {run['id']} ({run['kind']}) on {run['branch']} has not ended (started "
+                    f"{run.get('started')}): its agent may still commit in the worktree")
         locked = pathlib.Path(s.worktree)
         import prune_worktrees  # noqa: PLC0415  (the worktree's git directory, read with no git process)
         lock = prune_worktrees.worktree_git_dir(str(locked)) / "locked"
         return f"the worktree is locked ({lock})" if lock.is_file() else None
+
+    def review_run(self, s: Subject) -> dict[str, Any] | None:
+        """The review lane's run on the subject that has not ended (8.3: an agent of either registry holds the close), or
+        None: a run of the subject's branch, of the branch its report names, or in its worktree, with no exit code and
+        not reaped DIED (`review_lane.finished`: its reaper writes the end of a run whose runner is gone, so a run
+        counts until the review lane has decided it). The runs are read once per step, through their one reader."""
+        if self._runs is None:
+            import review_lane  # noqa: PLC0415  (its run records' one reader, and the end of a run)
+            self._runs = [r for r in review_lane.runs(self.cdir) if not review_lane.finished(r)]
+        names = {s.branch, s.report_branch} - {""}
+        here = os.path.normcase(os.path.abspath(s.worktree))
+        return next((r for r in self._runs if r["branch"] in names or (
+            r.get("worktree") and os.path.normcase(os.path.abspath(str(r["worktree"]))) == here)), None)
 
     def clean(self, worktree: str) -> bool:
         rc, out = self._git(worktree, "status", "--porcelain", "--untracked-files=no")

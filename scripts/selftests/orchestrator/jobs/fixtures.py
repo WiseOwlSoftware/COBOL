@@ -99,6 +99,28 @@ INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull req
                                                        'expect': {'state': 'CLOSED',
                                                                   'branch': 'worktree-wf_2327fab6-89e-1',
                                                                   'head': '3c9a948e9172cea0b9d8e896fdfce2347f3bc60e'}}},
+ 'finisher-running-at-the-close-20261213T161333Z': {'why': "The review lane's bounce finisher of a train branch (run "
+                                                           '000846, started 16:13:33Z) committed its fix at 16:18Z, '
+                                                           'its tree clean, and ran on to 16:31:36Z; the branch was '
+                                                           'pushed at 16:35Z. A review-lane run is no job and takes no '
+                                                           "lock, so for those 13 minutes the landing tick's close step "
+                                                           "read a clean tree one commit past the report's head with "
+                                                           'nothing alive on it: it would have published the '
+                                                           "finisher's commit and started a gate in its worktree beside "
+                                                           'it. The close waits for an agent of either registry '
+                                                           '(section 8.3).',
+                                                    'recorded': 'E:/COBOL-coord/review-lane/runs/'
+                                                                '000846-20261213T161333Z-bounce-train-20261213T083925Z.json',
+                                                    'run': {'id': '000001-20261213T161333Z-bounce-b1',
+                                                            'kind': 'bounce',
+                                                            'branch': 'b1',
+                                                            'started': '2026-12-13T16:13:33+00:00',
+                                                            'pid': 1},
+                                                    'report_head': 'cccccccccccc3333333333333333333333333333',
+                                                    'tip': 'dddddddddddd4444444444444444444444444444',
+                                                    'ended': {'rc': 0, 'ended': '2026-12-13T16:31:36+00:00',
+                                                              'end_head': 'dddddddddddd4444444444444444444444444444'},
+                                                    'expect': {'running': 'WAIT', 'ended': 'GATING'}},
  'hand-dispatch-no-spec-20261212': {'why': "Wave 20262477's three groups were dispatched by hand with prompts that "
                                            'named no msg-w<wave>-<letter>.txt spec, and their scratch directories '
                                            'sat two levels under scratch/ (acct1-pre/w20262477/<letter>). '
