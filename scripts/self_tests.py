@@ -136,10 +136,9 @@ THE VERDICT FILE (DESIGN-test-build-ci.md §3.14.10): every run that reaches a v
 gate passes its run directory, so a gate's record keeps what each self-test did). It names EVERY discovered self-test
 with its state in this run: GREEN, RED, HANG, REUSED, or NOT RUN and why (another platform's, the other phase's, another
 shard's, not named by `--only`); and the platform, the phase, the shard, the verdict line and the exit code; on a CI
-runner also the runner's name (RUNNER_NAME, the name GitHub's jobs API gives the job that ran it) and the run's id. Every
-CI job that runs this runner uploads the directory as a `test-results-*` artifact, the pattern
-queue_facts.fetch_bounce_results downloads, so the landing lane reads a merge-group red's self-tests from data
-(land_lane.py `red_facts`), never from a log. `read_verdict` is the file's one reader. A file that cannot be written is
+runner also the run's id (GITHUB_RUN_ID). Every CI job that runs this runner uploads the directory as a `test-results-*`
+artifact of its own, the pattern queue_facts.fetch_bounce_results downloads, so the landing lane reads a merge-group
+red's self-tests from data, the job that ran them named by the artifact (land_lane.py `red_checks`), never from a log. `read_verdict` is the file's one reader. A file that cannot be written is
 said on the console, and the verdict stands.
 """
 from __future__ import annotations
@@ -965,7 +964,7 @@ def verdict_name(platform: str, built: bool, shard: tuple[int, int] | None) -> s
 def verdict_record(discovered: list[SelfTest], results: list[Result], platform: str, built: bool,
                    shard: tuple[int, int] | None, only: list[str], rc: int, line: str) -> dict:
     """THE VERDICT FILE's content: every `discovered` self-test with its state in this run and why it is that, the
-    platform, the phase, the shard, the verdict line and exit code, and the CI runner and run this ran on ("" off CI)."""
+    platform, the phase, the shard, the verdict line and exit code, and the CI run this ran in ("" off CI)."""
     ran = {r.test.path: r for r in results}
     files: dict[str, dict[str, str]] = {}
     for i, t in enumerate(discovered):
@@ -984,7 +983,7 @@ def verdict_record(discovered: list[SelfTest], results: list[Result], platform: 
         files[t.path] = {"state": r.state if r is not None else NOT_RUN, "why": why}
     return {"schema": VERDICT_SCHEMA, "platform": platform, "phase": "built" if built else "default",
             "shard": f"{shard[0]}/{shard[1]}" if shard else "", "only": list(only), "rc": rc, "line": line,
-            "runner": os.environ.get("RUNNER_NAME", ""), "run": os.environ.get("GITHUB_RUN_ID", ""), "files": files}
+            "run": os.environ.get("GITHUB_RUN_ID", ""), "files": files}
 
 
 def write_verdict(directory: Path, record: dict) -> str:
@@ -1287,12 +1286,12 @@ def self_test() -> int:
         said_file = write_verdict(root / "verdicts", verdict_record(tests, results, this_platform(), False, None, [], rc, line))
         got = read_verdict(root / "verdicts" / verdict_name(this_platform(), False, None))
         check("arm: the verdict file names every discovered self-test with its state and why, the platform, the phase, "
-              "the verdict line and exit code, and the CI runner it ran on",
+              "the verdict line and exit code, and the CI run it ran in",
               (said_file.endswith(str(root / "verdicts" / f"self-tests.{this_platform()}.default.json")),
                {p: v["state"] for p, v in got["files"].items()}, got["files"]["scripts/elsewhere.py"]["why"],
                got["files"]["scripts/test_red.py"]["why"].startswith("exit 1"),
                (got["platform"], got["phase"], got["shard"], got["rc"], got["line"]),
-               got["runner"] == os.environ.get("RUNNER_NAME", "")),
+               got["run"] == os.environ.get("GITHUB_RUN_ID", "")),
               (True, {"scripts/elsewhere.py": NOT_RUN, "scripts/test_green.py": GREEN, "scripts/test_red.py": RED},
                f"{other}-only: planted", True, (this_platform(), "default", "", 1, line), True))
         dealt = verdict_record(tests, [], "linux", False, (2, 2), [], 0, "x")

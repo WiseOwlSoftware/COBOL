@@ -844,28 +844,40 @@ def _iso(t: str) -> dt.datetime | None:
 # and of GitHub's runners, so a red there is one of those, a flake, or infrastructure, never an untested case. Before
 # anyone is blamed the lane classifies it, comparing the failed run's red cases (its test results, downloaded by
 # queue_facts.fetch_bounce_results into the worktree, where the finisher's gate reads them too) with the branch's GREEN
-# gate record (enqueue.tested_locally: the run that covers the queued head, or the run a REUSED answer names):
-#   INFRA         no test failed in the run (a job died before or outside its tests), or the run timed out, or every
-#                 red case is the runner's host running out (scripts/host_resources.py, the gate's own table: a primary
-#                 host-resource signature in the run); in a red with a test red beside them those cases
-#                 are set apart and the rest classified
+# gate record (enqueue.tested_locally: the run that covers the queued head, or the run a REUSED answer names).
+# A CHECK THAT IS NOT A TRX CASE IS STILL A CASE: the red cases are the trx red cases AND the red checks, each self-test
+# file that failed, each gate audit whose step failed and each other check step that failed, read from data
+# (`red_checks`, the next block) and compared with the checks the record ran (`record_checks`) by one name (`check_name`):
+#   INFRA         no test failed and no check step failed in the run (a job died in machinery, before or outside its
+#                 tests: the reason names the job and the step), or the run timed out, or every red case is the
+#                 runner's host running out (scripts/host_resources.py, the gate's own table: a primary host-resource
+#                 signature in the run); in a red with a test red beside them those cases are set apart and the rest
+#                 classified. A red with a red check is never INFRA
 #   RUNNER        every red case ran GREEN in that record, or the record is a lane's that runs no compiler test (the
 #                 inert or the tooling lane, lane_classification.TEST_FREE_LANES: no compiler test reads the change),
 #                 or the record is a suite-lane one and the red case is none of the rows it ran:
-#                 a Linux, Release, host or runner difference, or a flake
+#                 a Linux, Release, host or runner difference, or a flake. A red check is RUNNER when the record ran it
+#                 GREEN and the branch does not add or change the file it runs
 #   GENUINE       a red case the record lists but did not run (skipped on Windows): the merge group ran it first; or,
 #                 for a SUITE-lane record (lane_classification.suite_lane: it ran only the suite rows of the cases the
-#                 change adds or extends), a red case among those rows: the branch's own case is red
-#   MERGE         a red case not in the record at all: main brought it, or the merged tree made it
-#   UNCLASSIFIED  the run's results or the record could not be read
+#                 change adds or extends), a red case among those rows: the branch's own case is red. A red check whose
+#                 file the queued branch adds or changes (its diff from its merge base with main) is GENUINE whatever
+#                 the record says: the branch's own check is red, the finisher's at once, the file named
+#   MERGE         a red case not in the record at all: main brought it, or the merged tree made it (a check only CI
+#                 runs, a step of no gate audit, is one)
+#   UNCLASSIFIED  the run's results, its failed jobs or the record could not be read; or a red check's detail could
+#                 not be (a failed self-test step whose verdict file is not in the run's results, a test step whose
+#                 run names no red case), so it is never INFRA and the reason says why
+# A red whose cases fall in several classes takes the first of GENUINE, MERGE, UNCLASSIFIED, RUNNER, INFRA that one of
+# them has: any part that is not the pipeline's makes it the finisher's, and the reason names every part.
 # INFRA and RUNNER are re-queued ONCE by the lane (enqueue.requeue, the only file that queues), no agent woken, and filed
 # against the pipeline (landing_measure.record_red: the `infrastructure` cause, with the class). GENUINE, MERGE and
 # UNCLASSIFIED end the watch BOUNCED, the enqueue unit's finisher, the class on the line; so does the second red of a
 # landing the lane already re-queued (a red twice in a row is never re-queued again: the lane stops there). There is no
 # flake retry inside `dotnet test`: a flake is a kb/Work defect fixed at its root, and this record holds its rate.
 # ONE RE-RUN PER CAUSE, NOT PER LANDING (kb/Work PB5483: rerunning things far too many times, often
-# in CI, rather than chasing down and fixing the ultimate issue, is the failure). A cause's key is a red test case (the failing test is the
-# same on every pull request it hits: landing_measure.red_causes). A PIPELINE_CLASSES red whose red case was ALREADY
+# in CI, rather than chasing down and fixing the ultimate issue, is the failure). A cause's key is a red case, a red check
+# included (the failing test is the same on every pull request it hits: landing_measure.red_causes). A PIPELINE_CLASSES red whose red case was ALREADY
 # re-queued once, on any pull request, while no fix-first landing that names one of that cause's failed runs has merged
 # (`landing_measure.requeued_unfixed`, read from the record by `WatchEffects.open_causes`, released as `watch_holds` and `open_causes_now` say), is HELD: not re-queued, the
 # act `hold-for-fix` recorded with its cases, the watch ended BOUNCED with HELD on its line, and the operator alerted to
@@ -876,6 +888,266 @@ REQUEUE_BOUNCE = "requeue-bounce"   # the WatchStep act that re-queues a bounce 
 HOLD_BOUNCE = "hold-for-fix"        # the WatchStep act that holds one whose cause was re-queued before (landing_measure.HOLD_FOR_FIX)
 CLASSIFY = "classify"               # the WatchStep act that asks for a bounce's class before the watch decides
 NAMED = 3                           # how many red cases a class's reason names
+
+
+# ── THE RED CHECKS OF A RUN: what failed beside its trx (the class section above) ───────────────────────────────────
+# A failed run's failed jobs and their failed steps are GitHub's (queue_facts.bounce_jobs, kept beside the results). Each
+# failed step is told apart by the workflow it ran under (the worktree's WORKFLOW, read by ci_workflow.py; a job is
+# placed by its shown name, `shown`): it is MACHINERY when it sets the runner up or moves files, an action of
+# MACHINERY_ACTIONS (checkout, cache, the toolchain's setup, the results' upload and download) or its `Post` step,
+# GitHub's own GITHUB_STEPS, or a run step of MACHINERY_STEPS (a package install, a pinned download, and ci-gate's
+# Verdict, red because a job it needs is); every other step is a CHECK: a self-test run (SELFTEST), a gate audit (AUDIT,
+# named by scripts/gate_audits.py AUDITS), a `dotnet test` (TEST, whose red cases are the trx's) or a check only CI runs
+# (STEP). A step the workflow does not have, or a job it cannot place, is a check that names itself, never machinery.
+# A job whose FIRST failed step is machinery died there, and its later failures are that death's; a failed job with no
+# failed step died outside its steps. A failed self-test step's red files are its job's verdict file's (scripts/
+# self_tests.py, THE VERDICT FILE), found under the artifact the job's own upload step names. The drift test holds every
+# MACHINERY_* entry and every self-test and audit step of the workflow to these rules.
+SELFTEST, AUDIT, STEP = "selftest", "audit", "step"   # the kinds of a red check (`check_name`)
+MACHINERY, TEST = "machinery", "test"                 # the other kinds of a failed step (`step_kind`)
+WORKFLOW = pathlib.Path(".github/workflows/build-and-test.yml")
+SELF_TESTS_RUNNER = "scripts/self_tests.py"
+UPLOAD_ACTION = "./.github/actions/upload-results"
+MACHINERY_ACTIONS = ("actions/checkout", "actions/cache/restore", "actions/cache/save", "./.github/actions/setup-toolchain",
+                     UPLOAD_ACTION, "./.github/actions/download-results")
+GITHUB_STEPS = ("Set up job", "Complete job")
+MACHINERY_STEPS = {
+    "audits": ("Python packages for the tooling self-tests (pyyaml, numpy, pinned)",),
+    "windows-self-tests": ("Python packages for the script self-tests (tzdata, pyyaml, numpy, pinned)",),
+    "linux-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
+    "windows-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
+    "ci-gate": ("Verdict",),
+}
+EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
+
+
+def check_name(kind: str, what: str) -> str:
+    """THE ONE SPELLING OF A CHECK that is no trx case, `<kind>::<what>`: `selftest::<repository path>`,
+    `audit::<the audit's AUDITS name>`, `step::<job>: <step>`, and `selftest::<job>` for a self-test job whose files are
+    unread. A run's red checks (`red_checks`) and a gate record's (`record_checks`) are both spelled by it."""
+    return f"{kind}::{what}"
+
+
+@dataclasses.dataclass(frozen=True)
+class StepKind:
+    """What a failed step is (`step_kind`): MACHINERY, or the kind of check it is; an AUDIT's name and the script it runs."""
+    kind: str
+    audit: str = ""
+    script: str = ""
+
+
+def shown(template: str, name: str) -> dict[str, str] | None:
+    """The value of each `${{ … }}` expression of `template` in `name`, when `name` is `template` as GitHub shows it
+    (each expression some text); None when it is not."""
+    pieces = EXPRESSION.split(template)
+    m = re.fullmatch("".join(re.escape(p) if i % 2 == 0 else f"(?P<e{i // 2}>.+?)" for i, p in enumerate(pieces)),
+                     name, re.S)
+    if m is None:
+        return None
+    values: dict[str, str] = {}
+    for i, expr in enumerate(pieces[1::2]):
+        if values.setdefault(expr, m.group(f"e{i}")) != m.group(f"e{i}"):
+            return None
+    return values
+
+
+def _unquoted(value: str) -> str:
+    return value[1:-1] if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"" else value
+
+
+def _job_shows(job: Any, name: str) -> dict[str, str] | None:
+    """`shown` for a workflow job: its `name`, or its id (a matrix leg's values after it) when it has none."""
+    if template := _unquoted(job.value("name") or ""):
+        return shown(template, name)
+    return {} if name == job.id or (name.startswith(f"{job.id} (") and name.endswith(")")) else None
+
+
+def _step_shows(step: Any) -> str:
+    """A workflow step's name as GitHub shows it (a template while it holds expressions): its `name`, else
+    `Run <its action>` or `Run <its script's first line>`."""
+    if name := _unquoted(step.value("name") or ""):
+        return name
+    if uses := _unquoted(step.value("uses") or ""):
+        return f"Run {uses}"
+    lines = [x.strip().removeprefix("- ") for x in step.code_lines]
+    at = next((i for i, x in enumerate(lines) if x.startswith("run:")), None)
+    if at is None:
+        return step.label
+    script = lines[at][4:].strip()
+    return f"Run {next((x for x in lines[at + 1:] if x), '') if script.startswith(('|', '>')) else script}"
+
+
+def _audit_of(code: str) -> tuple[str, str] | None:
+    """The gate audit a step runs, (its AUDITS name, its script): the entry whose script the step runs with every one of
+    its arguments, the longest when several fit (`verify_publishable.py --edition 1985` is SPEC CORRECTIONS 1985); None
+    when the step runs none, or more than one."""
+    import gate_audits  # noqa: PLC0415  (scripts/: the gate's one list of audits)
+    found: set[tuple[str, str]] = set()
+    for line in code.splitlines():
+        for m in gate_audits.CI_PYTHON_RE.finditer(line):
+            args = line[m.end():].split()
+            fits = [(n, c) for n, c in gate_audits.AUDITS if c[0] == m.group(1) and all(a in args for a in c[1:])]
+            if fits:
+                name, cmd = max(fits, key=lambda f: len(f[1]))
+                found.add((name, cmd[0]))
+    return found.pop() if len(found) == 1 else None
+
+
+def _kind_of(job_id: str, step: Any) -> StepKind:
+    """What one step of the workflow's job `job_id` is (the block above)."""
+    if uses := _unquoted(step.value("uses") or ""):
+        return StepKind(MACHINERY if uses.split("@", 1)[0] in MACHINERY_ACTIONS else STEP)
+    if _step_shows(step) in MACHINERY_STEPS.get(job_id, ()):
+        return StepKind(MACHINERY)
+    code = step.code.replace("\\\n", " ")
+    if SELF_TESTS_RUNNER in code:
+        return StepKind(SELFTEST)
+    if "dotnet test" in code:
+        return StepKind(TEST)
+    if audit := _audit_of(code):
+        return StepKind(AUDIT, *audit)
+    return StepKind(STEP)
+
+
+def _placed(workflow: list[Any], job_name: str) -> Any:
+    """The one workflow job GitHub shows as `job_name`, or None (none does, or more than one)."""
+    placed = [j for j in workflow if _job_shows(j, job_name) is not None]
+    return placed[0] if len(placed) == 1 else None
+
+
+def step_kind(workflow: list[Any], job_name: str, step_name: str) -> StepKind:
+    """What the failed step `step_name` of the job GitHub shows as `job_name` is, by the `workflow`'s jobs
+    (ci_workflow.jobs): a step or a job it cannot place is a check that names itself (STEP), never machinery."""
+    if step_name in GITHUB_STEPS:
+        return StepKind(MACHINERY)
+    job = _placed(workflow, job_name)
+    if job is None:
+        return StepKind(STEP)
+    if any(shown(f"Post {_step_shows(s)}", step_name) is not None for s in job.steps if s.value("uses")):
+        return StepKind(MACHINERY)   # an action's own clean-up
+    kinds = {_kind_of(job.id, s) for s in job.steps if shown(_step_shows(s), step_name) is not None}
+    return kinds.pop() if len(kinds) == 1 else StepKind(STEP)
+
+
+def job_verdicts(workflow: list[Any], job_name: str, dest: pathlib.Path) -> list[tuple[pathlib.Path, dict | str]]:
+    """The self-test verdict files the job GitHub shows as `job_name` uploaded into the run's results `dest`, each read
+    (self_tests.read_verdict) or why it does not read: those under an artifact the job's own upload of the verdict
+    directory names, the values of its `${{ … }}` expressions agreeing with the job's shown name (a matrix leg's
+    artifact is that leg's)."""
+    import self_tests  # noqa: PLC0415  (scripts/: THE verdict file and its one reader)
+    job = _placed(workflow, job_name)
+    if job is None or not dest.is_dir():
+        return []
+    values = _job_shows(job, job_name) or {}
+    names = [_unquoted(s.input("name") or "") for s in job.steps
+             if _unquoted(s.value("uses") or "").split("@", 1)[0] == UPLOAD_ACTION
+             and _unquoted(s.input("path") or "").rstrip("/") == self_tests.VERDICT_DIR.as_posix()]
+    found: list[tuple[pathlib.Path, dict | str]] = []
+    for artifact in sorted(p for p in dest.iterdir() if p.is_dir()):
+        if any((got := shown(n, artifact.name)) is not None and all(values.get(e, v) == v for e, v in got.items())
+               for n in names):
+            for path in sorted(artifact.rglob(self_tests.VERDICT_GLOB)):
+                try:
+                    found.append((path, self_tests.read_verdict(path)))
+                except ValueError as e:
+                    found.append((path, str(e)))
+    return found
+
+
+@dataclasses.dataclass(frozen=True)
+class RunChecks:
+    """What a failed run's jobs say beside its trx (`red_checks`): its red checks, each with the file it runs ("": a
+    step of CI's own, or a self-test job whose files are unread), those whose detail could not be read with why, and
+    each job that died in machinery, where."""
+    files: tuple[tuple[str, str], ...] = ()
+    unread: tuple[tuple[str, str], ...] = ()
+    died: tuple[str, ...] = ()
+
+
+def red_checks(jobs: tuple[Any, ...], workflow: str, dest: pathlib.Path, test_red: bool) -> RunChecks:
+    """THE RED CHECKS of a failed run (the block above): its failed `jobs` (queue_facts.bounce_jobs) told apart by
+    `workflow` (the text of the workflow they ran under), a failed self-test step read from its job's verdict files in
+    the run's results `dest`. `test_red`: the run's trx name a red case, which a failed test step's are."""
+    import ci_workflow  # noqa: PLC0415  (scripts/: THE one reader of a workflow's shape)
+    import self_tests  # noqa: PLC0415
+    shape = ci_workflow.jobs(workflow) if jobs else []
+    files: dict[str, str] = {}
+    unread: dict[str, str] = {}
+    died: list[str] = []
+    for job in jobs:
+        kinds = [(s, step_kind(shape, job.name, s.name)) for s in job.steps]
+        if not kinds:
+            died.append(f"{job.name} ({job.conclusion}, outside its steps)")
+            continue
+        if kinds[0][1].kind == MACHINERY:
+            died.append(f"{job.name} at its step {kinds[0][0].name!r}")
+            continue
+        for step, kind in kinds:
+            if kind.kind == MACHINERY or (kind.kind == TEST and test_red):
+                continue
+            if kind.kind == AUDIT:
+                files[check_name(AUDIT, kind.audit)] = kind.script
+            elif kind.kind == SELFTEST:
+                found = job_verdicts(shape, job.name, dest)
+                reds = sorted({p for _, v in found if isinstance(v, dict) for p, s in v["files"].items()
+                               if s["state"] in (self_tests.RED, self_tests.HANG)})
+                files |= {check_name(SELFTEST, p): p for p in reds}
+                if not reds:
+                    files[check_name(SELFTEST, job.name)] = ""
+                    unread[check_name(SELFTEST, job.name)] = (
+                        "; ".join(v if isinstance(v, str) else f"its verdict file names no red self-test ({v['line']})"
+                                  for _, v in found)
+                        or f"its step {step.name!r} failed and the run's results hold no verdict file of the job")
+            else:
+                files[check_name(STEP, f"{job.name}: {step.name}")] = ""
+                if kind.kind == TEST:
+                    unread[check_name(STEP, f"{job.name}: {step.name}")] = "it ran tests and the run's results name no red case"
+    return RunChecks(tuple(sorted(files.items())), tuple(sorted(unread.items())), tuple(died))
+
+
+def record_checks(wt: pathlib.Path, rec: dict[str, Any], runs: list[pathlib.Path]) -> tuple[frozenset[str], frozenset[str], str]:
+    """The checks a GREEN gate record lists and the ones it ran and passed (`check_name`), and why its self-tests cannot
+    be compared ("" when they can): each self-test file its `runs`' verdict files name (GREEN or REUSED: passed; NOT
+    RUN: listed), and each audit the gate runs at the record's tooling flag (gate_host.Host.audit_commands; a self-test
+    audit's reds are spelled by file, gate_audits.TEST_RUNS), every one passed, as the record is GREEN."""
+    import gate_audits  # noqa: PLC0415
+    import gate_host  # noqa: PLC0415
+    import self_tests  # noqa: PLC0415
+    listed: set[str] = set()
+    passed: set[str] = set()
+    kept = False
+    for run in runs:
+        for path in sorted(run.glob(self_tests.VERDICT_GLOB)):
+            try:
+                v = self_tests.read_verdict(path)
+            except ValueError as e:
+                return frozenset(), frozenset(), f"a self-test verdict file of the gate run {run.name} does not read: {e}"
+            kept = True
+            listed |= {check_name(SELFTEST, p) for p in v["files"]}
+            passed |= {check_name(SELFTEST, p) for p, s in v["files"].items() if s["state"] in (self_tests.GREEN, self_tests.REUSED)}
+    audits = {check_name(AUDIT, n) for n, _ in gate_host.Host(wt).audit_commands(bool(rec.get("tooling")))
+              if n not in gate_audits.TEST_RUNS}
+    why = "" if kept or not rec.get("tooling") else \
+        f"the gate run {runs[0].name if runs else '?'} ran the self-tests and keeps no verdict file of them"
+    return frozenset(listed | audits), frozenset(passed | audits), why
+
+
+def cause_text(case: str) -> str:
+    """What a kb/Work note names a red case by (`cause_note` searches its title and Sites line for it): a test case's
+    method name; a red check's file name (`selftest::scripts/x/test_y.py` is test_y.py), its audit's name, or its step."""
+    kind, sep, what = case.partition("::")
+    if not sep:
+        return case.split("(", 1)[0].rsplit(".", 1)[-1]
+    return what.rsplit("/", 1)[-1] if kind == SELFTEST else what.split(": ", 1)[-1] if kind == STEP else what
+
+
+def branch_change(wt: pathlib.Path, head: str) -> frozenset[str]:
+    """The paths the queued branch adds or changes: its diff from its merge base with main (lane_classification.changed,
+    the one reader of a change's paths). Raises CalledProcessError or OSError."""
+    import lane_classification  # noqa: PLC0415
+    base = subprocess.run(["git", "-C", str(wt), "merge-base", MAIN, head], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", check=True).stdout.strip()
+    return frozenset(lane_classification.changed(wt, base, head))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -894,6 +1166,13 @@ class RedFacts:
     listed: frozenset[str] = frozenset()  # every case the record lists, run or skipped
     exhausted: frozenset[str] = frozenset()  # the red cases that are the runner's host running out
     resources: str = ""                      # what ran out, spelled for the line (host_resources.Judgement.named)
+    checks: frozenset[str] = frozenset()     # the red checks of the run, by `check_name` (`red_checks`)
+    own: frozenset[str] = frozenset()        # those whose file the queued branch adds or changes (`branch_change`)
+    unread: tuple[tuple[str, str], ...] = ()  # the red checks whose detail could not be read, each with why
+    died: str = ""                           # the jobs that died in machinery, and at which step ("" none)
+    check_record: str = ""                   # the GREEN gate run whose checks are compared ("" none: `no_record` says why)
+    check_listed: frozenset[str] = frozenset()  # every check that record lists, run or not (`record_checks`)
+    check_passed: frozenset[str] = frozenset()  # the checks it ran and passed
 
 
 def classify_red(f: RedFacts) -> tuple[str, str]:
@@ -904,9 +1183,38 @@ def classify_red(f: RedFacts) -> tuple[str, str]:
         names = sorted(cases)
         return ", ".join(names[:NAMED]) + (f" and {len(names) - NAMED} more" if len(names) > NAMED else "")
     if f.unobserved:
-        return lm.UNCLASSIFIED, f"the red's test results could not be read ({f.unobserved})"
+        return lm.UNCLASSIFIED, f"the red's results could not be read ({f.unobserved})"
+    if f.checks:   # each part classified on its own (its trx cases by the arms below); the red takes the first class
+        parts = [classify_red(dataclasses.replace(f, checks=frozenset()))] if f.failed else []
+        unread = dict(f.unread)
+        if own := f.checks & f.own:
+            parts.append((lm.GENUINE, f"{len(own)} red check(s) the branch itself adds or changes ({some(own)}): the "
+                                      "branch's own check is red"))
+        rest = f.checks - own
+        if gone := rest & unread.keys():
+            parts.append((lm.UNCLASSIFIED, f"{len(gone)} red check(s) whose detail could not be read ("
+                          + "; ".join(f"{c}: {unread[c]}" for c in sorted(gone)[:NAMED]) + ")"))
+        rest -= gone
+        if rest and not f.check_record:
+            parts.append((lm.UNCLASSIFIED, f"{len(rest)} red check(s) ({some(rest)}), and no gate record to compare: "
+                                           f"{f.no_record}"))
+        elif rest:
+            if skipped := (rest & f.check_listed) - f.check_passed:
+                parts.append((lm.GENUINE, f"{len(skipped)} red check(s) the branch's gate {f.check_record} listed but "
+                                          f"did not run ({some(skipped)}): the merge group ran them first"))
+            if absent := rest - f.check_listed:
+                parts.append((lm.MERGE, f"{len(absent)} red check(s) are not in the branch's gate {f.check_record} "
+                                        f"({some(absent)}): main brought them, or the merged tree made them"))
+            if green := rest & f.check_passed:
+                parts.append((lm.RUNNER, f"{len(green)} red check(s) ran GREEN in the branch's gate {f.check_record} "
+                                         f"({some(green)}): a Linux, Release, host or runner difference, or a flake"))
+        order = (lm.GENUINE, lm.MERGE, lm.UNCLASSIFIED, lm.RUNNER, lm.INFRA)
+        parts.sort(key=lambda p: order.index(p[0]))
+        return parts[0][0], "; ".join(why for _, why in parts)
     if f.conclusion == "timed_out":
         return lm.INFRA, f"merge-group run {f.run} timed out"
+    if not f.failed and f.died:
+        return lm.INFRA, f"no test or check failed in merge-group run {f.run}: it died in machinery ({f.died})"
     if not f.failed:
         return lm.INFRA, f"no test failed in merge-group run {f.run}: a job died before or outside its tests"
     if f.exhausted and not f.failed - f.exhausted:
@@ -937,11 +1245,13 @@ def classify_red(f: RedFacts) -> tuple[str, str]:
 
 
 def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path], queue_facts.BounceFetch] | None = None) -> RedFacts:
-    """THE FACTS OF A BOUNCE, read (the queue watch's `red_facts` effect): the failed merge-group run's red cases and the
-    branch's GREEN gate record of the queued head (`end_head`), both in the attempt's worktree. `fetch(branch, dest)`
-    downloads the run's results (queue_facts.fetch_bounce_results, GitHub's one reader; the self-test plants it). Never
-    raises: what cannot be read is said (`unobserved`, `no_record`) and classifies UNCLASSIFIED, the finisher's, as every
-    bounce was before."""
+    """THE FACTS OF A BOUNCE, read (the queue watch's `red_facts` effect): the failed merge-group run's red cases, its
+    trx red cases and its red checks (`red_checks`: its failed jobs, kept beside its results, told apart by the
+    worktree's WORKFLOW; the branch's own among them by `branch_change`), and the branch's GREEN gate record of the
+    queued head (`end_head`), its trx and its checks (`record_checks`), all in the attempt's worktree. `fetch(branch,
+    dest)` downloads the run's results and keeps its failed jobs (queue_facts.fetch_bounce_results, GitHub's one reader;
+    the self-test plants it). Never raises: what cannot be read is said (`unobserved`, `no_record`, `unread`) and
+    classifies UNCLASSIFIED, the finisher's, as every bounce was before."""
     import enqueue  # noqa: PLC0415  (the one reader of a gate record that covers a head)
     import gate_host  # noqa: PLC0415  (scripts/: the record, the run root, where a bounce's results land)
     import gate_runs  # noqa: PLC0415
@@ -972,8 +1282,26 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     facts = RedFacts(src.run, src.conclusion, failed,
                      exhausted=frozenset(c for cs in judged.unjudged.values() for c in cs) & failed,
                      resources=judged.named() if judged.exhausted else "")
+    jobs = queue_facts.bounce_jobs(dest)
+    if jobs is None:   # whether a check failed is unknown: never INFRA on a guess
+        return dataclasses.replace(facts, unobserved=f"the failed jobs of run {src.run} are not in {dest} ({got.line})")
     try:
-        proof = enqueue.tested_locally(wt, str(att.get("end_head") or att.get("head") or ""), MAIN)
+        run = red_checks(jobs, (wt / WORKFLOW).read_text(encoding="utf-8") if jobs else "", dest, bool(failed))
+    except (OSError, ValueError) as e:
+        return dataclasses.replace(facts, unobserved=f"the workflow {WORKFLOW.as_posix()} of {wt} does not read ({e})")
+    files, unread = dict(run.files), dict(run.unread)
+    head = str(att.get("end_head") or att.get("head") or "")
+    own: frozenset[str] = frozenset()
+    if any(files.values()):
+        try:
+            change = branch_change(wt, head)
+            own = frozenset(c for c, p in files.items() if p and p in change)
+        except (OSError, subprocess.SubprocessError) as e:
+            unread |= {c: f"the branch's change could not be read ({e})" for c, p in files.items() if p and c not in unread}
+    facts = dataclasses.replace(facts, checks=frozenset(files), own=own, unread=tuple(sorted(unread.items())),
+                                died="; ".join(run.died[:NAMED]))
+    try:
+        proof = enqueue.tested_locally(wt, head, MAIN)
     except (OSError, subprocess.SubprocessError, ValueError) as e:
         return dataclasses.replace(facts, no_record=f"the gate records of {wt} could not be read ({e})")
     if not proof.ok or proof.run is None:
@@ -983,6 +1311,12 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     # earlier runs of the same code state whose passes it counts (`gate_runs.measuring_runs`, the one resolution).
     measuring = gate_runs.measuring_runs(proof.run)
     measured = measuring[0] if measuring else proof.run
+    listed_checks, passed_checks, unrecorded = record_checks(wt, rec, measuring or [proof.run])
+    if unrecorded:   # a record that predates the verdict file: its self-tests cannot be compared, file by file
+        unread |= {c: unrecorded for c in files
+                   if c.startswith(check_name(SELFTEST, "")) and c not in own and c not in unread}
+    facts = dataclasses.replace(facts, unread=tuple(sorted(unread.items())), check_record=measured.name,
+                                check_listed=listed_checks, check_passed=passed_checks)
     if rec.get("lane") in lane_classification.TEST_FREE_LANES:
         return dataclasses.replace(facts, record=measured.name, test_free=str(rec["lane"]))
     suite = rec.get("lane") == "suite"
@@ -1006,7 +1340,7 @@ def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset
     """THE WATCH'S DECISION ON A CLASSIFIED BOUNCE (pure): re-queue a PIPELINE_CLASSES red once per landing and once per
     CAUSE, else end the watch BOUNCED for the enqueue unit's finisher. The removal GitHub reported is the bounce's
     identity: the same one read again after the lane re-queued it means the re-queue did not hold. `cases`: the red's
-    test cases; `held`: the cases already re-queued with no fix landed (`landing_measure.requeued_unfixed`): a red that
+    cases, its trx red cases and its red checks; `held`: the cases already re-queued with no fix landed (`landing_measure.requeued_unfixed`): a red that
     meets one is HELD for its fix (kb/Work PB5483), never re-run again."""
     import landing_measure as lm  # noqa: PLC0415
     prior = [r for r in w.get("reds") or [] if isinstance(r, dict)]
@@ -1162,11 +1496,11 @@ NOTE_CLAIM = re.compile(r"^(?:title:.*|\*\*Sites?:\*\*.*)$", re.M)
 
 def cause_note(repo: pathlib.Path, cases: tuple[str, ...]) -> str:
     """THE note a hold of `cases` names: the ONE open kb/Work note on origin/main whose title or Sites line
-    names one of the failing tests (by its method name); "" when none does or more than one does (ambiguous: the hold
+    names one of the failing tests (by `cause_text`); "" when none does or more than one does (ambiguous: the hold
     alert then asks for one, and `name-hold` attaches it)."""
     found: set[str] = set()
     for case in cases:
-        name = case.split("(", 1)[0].rsplit(".", 1)[-1]
+        name = cause_text(case)
         if len(name) < 6:
             continue
         hits = subprocess.run(["git", "grep", "-l", "-F", name, MAIN, "--", "kb/Work/*.md"], cwd=repo,
@@ -1385,16 +1719,18 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
     (`effects.red_facts`), its class decided (`classify_red`), the watch's step taken (`bounce_step`): an INFRA or
     RUNNER red is re-queued once (`effects.requeue`, enqueue.requeue: a refused or failed re-queue ends the watch
     BOUNCED, the finisher's, never silence), every other ends it BOUNCED with its class. Each red is recorded on the
-    watch (`reds`, which `bounce_step` reads to re-queue a landing once) and in landing_measure.py's record."""
+    watch (`reds`, which `bounce_step` reads to re-queue a landing once) and in landing_measure.py's record, its cases
+    (its trx red cases and its red checks) the causes it opens or meets."""
     import landing_measure as lm  # noqa: PLC0415  (the record's vocabulary of acts)
     facts = effects.red_facts(att, pr)
     cls, why = classify_red(facts)
-    held = frozenset(effects.open_causes()) if cls in lm.PIPELINE_CLASSES and facts.failed else frozenset()
-    step = bounce_step(w, pr, cls, why, facts.failed, held)
+    cases = facts.failed | facts.checks
+    held = frozenset(effects.open_causes()) if cls in lm.PIPELINE_CLASSES and cases else frozenset()
+    step = bounce_step(w, pr, cls, why, cases, held)
     act = {REQUEUE_BOUNCE: "requeue", HOLD_BOUNCE: lm.HOLD_FOR_FIX}.get(step.act, "finisher")   # landing_measure.RED_ACTS
     note = ""
     if step.act == HOLD_BOUNCE:   # a hold NAMES its cause's note, so that note's landing releases it
-        note = effects.cause_note(tuple(sorted(facts.failed & held)))
+        note = effects.cause_note(tuple(sorted(cases & held)))
         effects.alert(f"Landing held for a root fix: PR #{pr.number} ({branch}) met a cause already re-run once",
                       f"{step.why}. Re-running it again would only meet it again. "
                       + (f"Its note is {note}: the hold ends when {note} lands on main, " if note else
@@ -1414,7 +1750,7 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
              reds=[*(w.get("reds") or []), {"run": facts.run, "class": cls, "why": why[:240],
                                              "act": {"requeue": REQUEUE_BOUNCE}.get(act, act), "ok": ok,
                                              "removed": pr.removed, "at": at}])
-    effects.measure_red(pr.number, branch, facts.run, cls, why, act, ok, tuple(sorted(facts.failed)), note)
+    effects.measure_red(pr.number, branch, facts.run, cls, why, act, ok, tuple(sorted(cases)), note)
     say(f"land lane: {branch}: queue watch: {step.why}" + (f" — requeue done: {detail}" if step.act else ""))
     update(att, {"watch": w})
 

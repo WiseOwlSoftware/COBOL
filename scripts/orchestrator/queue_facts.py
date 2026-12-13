@@ -422,17 +422,15 @@ class FailedStep:
 @dataclasses.dataclass(frozen=True)
 class FailedJob:
     """A job of a bounce's run that failed: its name as the jobs API gives it (a matrix leg's values in it), its
-    conclusion, the runner it ran on (a self-test verdict file names the same runner: scripts/self_tests.py) and its
-    failed steps in their order (none: it died outside its steps)."""
+    conclusion and its failed steps in their order (none: it died outside its steps)."""
     name: str
     conclusion: str
-    runner: str
     steps: tuple[FailedStep, ...]
 
 
 def _keep_jobs(gh: Gh, repo: str, run_id: int, where: pathlib.Path) -> str:
     """Read the failed jobs of run `run_id` from GitHub's jobs API and keep them in `where` (BOUNCE_JOBS), reduced to
-    each failed job's name, conclusion, runner and failed steps. Returns what the fetch's line adds: the count kept, or
+    each failed job's name, conclusion and failed steps. Returns what the fetch's line adds: the count kept, or
     why none was kept (an unreadable or incomplete answer keeps NO file, so a reader never takes a run whose jobs are
     unknown for one where no job failed). Raises OSError when the file cannot be written."""
     try:
@@ -443,7 +441,7 @@ def _keep_jobs(gh: Gh, repo: str, run_id: int, where: pathlib.Path) -> str:
             return f'; its failed jobs were not read ({(err.strip().splitlines() or ["no jobs in the answer"])[0]})'
         if int(listed.get('total_count', len(jobs))) > len(jobs):
             return f'; its failed jobs were not read (the run has {listed["total_count"]} jobs, one page holds {len(jobs)})'
-        failed = [{'name': str(j['name']), 'conclusion': j['conclusion'], 'runner': str(j.get('runner_name') or ''),
+        failed = [{'name': str(j['name']), 'conclusion': j['conclusion'],
                    'steps': [{'number': int(s['number']), 'name': str(s['name'])} for s in j.get('steps') or []
                              if s.get('conclusion') in FAILED_JOBS]}
                   for j in jobs if j.get('conclusion') in FAILED_JOBS]
@@ -463,7 +461,7 @@ def bounce_jobs(dest: pathlib.Path) -> tuple[FailedJob, ...] | None:
         src = bounce_source(dest)
         if src is None or kept['run'] != src.run:
             return None
-        return tuple(FailedJob(str(j['name']), str(j['conclusion']), str(j['runner']),
+        return tuple(FailedJob(str(j['name']), str(j['conclusion']),
                                tuple(sorted((FailedStep(int(s['number']), str(s['name'])) for s in j['steps']),
                                             key=lambda s: s.number)))
                      for j in kept['jobs'])
@@ -794,11 +792,11 @@ def self_test() -> int:
                 {'number': 7, 'name': 'Verdict', 'conclusion': 'failure'}]}]}
         jobs_dir = pathlib.Path(tmp) / 'with-jobs'
         kept = fetch_bounce_results('fix', jobs_dir, bounce_gh(runs, jobs=api_jobs))
-        expect("a bounce keeps its run's FAILED jobs beside its results, each with its runner and its failed steps in order "
-               "(the run's jobs API, reduced), and bounce_jobs reads them back",
+        expect("a bounce keeps its run's FAILED jobs beside its results, each with its failed steps in order (the run's "
+               "jobs API, reduced), and bounce_jobs reads them back",
                '2 failed job(s) beside them' in kept.line and bounce_jobs(jobs_dir) == (
-                   FailedJob('audits (selftests)', 'failure', 'GitHub Actions 7', (FailedStep(41, 'Script self-tests'),)),
-                   FailedJob('ci-gate', 'failure', 'GitHub Actions 9', (FailedStep(7, 'Verdict'),))),
+                   FailedJob('audits (selftests)', 'failure', (FailedStep(41, 'Script self-tests'),)),
+                   FailedJob('ci-gate', 'failure', (FailedStep(7, 'Verdict'),))),
                f'{kept.line} {bounce_jobs(jobs_dir)}')
         no_jobs = pathlib.Path(tmp) / 'no-jobs'
         unread_jobs = fetch_bounce_results('fix', no_jobs, bounce_gh(runs))
