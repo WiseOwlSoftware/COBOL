@@ -31,6 +31,11 @@ from gate_generated import Generations  # noqa: E402
 TRUNCATION = "···"
 
 
+def listed_class(name: str) -> str:
+    """The class of a listed display name (`<namespace>.<class>.<method>(...)`, a long one cut short with the mark)."""
+    return name.split("(", 1)[0].removesuffix(TRUNCATION).rsplit(".", 1)[0]
+
+
 def in_classes(name: str, classes: tuple[str, ...] | list[str]) -> bool:
     """Whether the case `name` (a listed or trx display name, `<namespace>.<class>.<method>(…)`) is a case of one of the
     fully qualified `classes`."""
@@ -97,8 +102,9 @@ class Legs:
         self.tracked: Path | None = None
 
     def list_tracked(self, run: Path) -> None:
-        """Write the run's tracked-file list once, before any test host starts (`Host.tracked_files`), and hand it to
-        every host this gate starts from then on (`run_hosts`, `gate_host.host_env`)."""
+        """Write the run's tracked-file list once, of the head the gate measures and before any host that measures it
+        starts (`Host.tracked_files`), and hand it to every host this gate starts from then on (`run_hosts`,
+        `gate_host.host_env`)."""
         self.tracked = self.host.tracked_files(run)
 
     def plan(self, out: Outcome, run: Path, listings: dict[str, Counter], carry: Carry | None,
@@ -332,7 +338,8 @@ class Legs:
         out.timings["exclusive_s"] = round(time.monotonic() - started, 1)
         return listed
 
-    def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None) -> list[str]:
+    def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None,
+                  listed: dict[str, concurrent.futures.Future] | None = None) -> list[str]:
         """THE PREFLIGHT (owner: "why ... are we waiting for a known red to appear, then handle
         the error?"): for each assembly of `todo` that declares preflight classes (scripts/build_targets.json,
         `Host.preflight`), one host, all CONCURRENTLY, each running exactly its declared classes (its retry file names each
@@ -343,9 +350,24 @@ class Legs:
         its hosts leaves the caller to see it (`hosts_live.stopped_any`). An assembly an earlier run of this worktree
         passed cases of at its key (`carry`, a RETRY, kb/Work PB5099) has no preflight host: that run ran its preflight,
         and the retry runs only what it did not pass; unless a host of it was red with no red case to explain it
-        (`carry.red_hosts`): that assembly runs whole again, its preflight first."""
-        declared = {asm: classes for asm, classes in self.host.preflight().items()
-                    if asm in todo and not (carry is not None and carry.passed.get(asm) and asm not in carry.red_hosts)}
+        (`carry.red_hosts`): that assembly runs whole again, its preflight first.
+        THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1) joins it: `listed` (`pool_listings`) is
+        joined first and every drift class of each such assembly's listing (`buildgraph.Graph.drift_stage`, by rule) runs in its
+        preflight host beside the declared classes, so a stale pin or census ratchet is RED before the population, never
+        after it; a listing that fails raises PopulationError (the caller's NOT RUN). Its wall time is `drift_stage_s`:
+        the stage's hosts start together, so it is the finish of the last of them, recorded only when the stage ran and
+        its hosts were not stopped (lane_health.drift_stage takes the median)."""
+        fresh = [asm for asm in todo if not (carry is not None and carry.passed.get(asm) and asm not in carry.red_hosts)]
+        declared = {asm: classes for asm, classes in self.host.preflight().items() if asm in fresh}
+        stage: dict[str, tuple[str, ...]] = {}
+        if listed is not None and fresh:
+            stage, left = self.host.graph().drift_stage(
+                {asm: {listed_class(n) for n in listed[asm].result()[0]} for asm in fresh})
+            if stage:
+                self.say("build-local: the drift stage: " + "; ".join(f"{a} {len(c)} class(es)" for a, c in stage.items())
+                         + "; left to the population: " + ("; ".join(left) or "none"))
+            for asm, classes in stage.items():
+                declared[asm] = tuple(sorted(set(declared.get(asm, ())) | set(classes)))
         if not declared:
             return []
         plan: dict[str, Path | None] = {}
@@ -357,6 +379,8 @@ class Legs:
         out.timings["preflight_s"] = round(time.monotonic() - started, 1)
         if self.host.hosts_live.stopped_any():
             return []
+        if staged := [r.finished_s for r in runs if r.asm in stage]:
+            out.timings["drift_stage_s"] = round(max(staged), 1)
         reds: list[str] = []
         # its hosts' runs, each with its file stem, so a later carry reads a red one exactly as a population host's
         # (`PassCarry.carry`'s red hosts, `red_explained`)

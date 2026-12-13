@@ -2776,17 +2776,59 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
         (gdir / "w9g1i-PB1-report.md").write_text(
             f"Status: GATE-PENDING\nWorktree: {wt_i}\nBranch: b\nHEAD: {head[:12]}\nGate run: TestResults/build-local/r\n\n"
             "## Gate\n", encoding="utf-8", newline="\n")
+        # A gate whose built settlers committed over the report's HEAD measured the settle commit: its record's head is
+        # that commit and its settled_from the report's HEAD (reports.answers_for)
+        wt_k = ScratchRepo.init(gdir / "worktrees" / "wf_gp-k")
+        wt_k.commit("the report's head", {"a.txt": "a\n"})
+        began = wt_k.git("rev-parse", "HEAD")
+        wt_k.commit("settle: architecture-edges", {"a.txt": "settled\n"})
+        settled = wt_k.git("rev-parse", "HEAD")
+        settled_tree = wt_k.git("rev-parse", f"{settled}^{{tree}}")
+        (wt_k.path / "TestResults" / "build-local" / "r").mkdir(parents=True)
+        (wt_k.path / "TestResults" / "build-local" / "r" / "verdict.json").write_text(
+            json.dumps({"verdict": "x", "line": "=== BUILD-LOCAL GATE: x ===", **green, "head": settled,
+                        "settled_from": began, "tree": settled_tree, "tree_end": settled_tree}),
+            encoding="utf-8", newline="\n")
+        (gdir / "w9g1k-PB1-report.md").write_text(
+            f"Status: GATE-PENDING\nWorktree: {wt_k.path}\nBranch: b\nHEAD: {began[:12]}\n"
+            "Gate run: TestResults/build-local/r\n\n## Gate\n", encoding="utf-8", newline="\n")
+        # A try that settled and ended with no verdict leaves its worktree at the settle commit, and the next try
+        # measures that commit with nothing to settle, so its record names no settled_from: it answers for the report's
+        # HEAD when every commit over the HEAD is a settle commit (l), never over one that also changes a file no settler
+        # owns, whatever its subject says (m)
+        baseline = "scripts/spec/data/cite-resolve-baseline/x.cs.json"
+        entry = {"citation": "§2023:1.2", "kind": "RESOLVE"}
+        for letter, subject, files in (
+                ("l", "settle: citation-baseline", {baseline: json.dumps([entry]) + "\n"}),
+                ("m", "settle: citation-baseline", {baseline: json.dumps([entry]) + "\n", "a.txt": "edited\n"})):
+            wt_x = ScratchRepo.init(gdir / "worktrees" / f"wf_gp-{letter}")
+            wt_x.commit("the report's head", {"a.txt": "a\n", baseline: json.dumps([entry, {**entry, "citation": "§2023:3.4"}])})
+            began_x = wt_x.git("rev-parse", "HEAD")
+            wt_x.commit(subject, files)
+            tip = wt_x.git("rev-parse", "HEAD")
+            tip_tree = wt_x.git("rev-parse", f"{tip}^{{tree}}")
+            (wt_x.path / "TestResults" / "build-local" / "r").mkdir(parents=True)
+            (wt_x.path / "TestResults" / "build-local" / "r" / "verdict.json").write_text(
+                json.dumps({"verdict": "x", "line": "=== BUILD-LOCAL GATE: x ===", **green, "head": tip,
+                            "tree": tip_tree, "tree_end": tip_tree}), encoding="utf-8", newline="\n")
+            (gdir / f"w9g1{letter}-PB1-report.md").write_text(
+                f"Status: GATE-PENDING\nWorktree: {wt_x.path}\nBranch: b\nHEAD: {began_x[:12]}\n"
+                "Gate run: TestResults/build-local/r\n\n## Gate\n", encoding="utf-8", newline="\n")
         got = {n[4]: (r.status, r.gate_state, r.finished) for n in sorted(p.name for p in gdir.glob("*.md"))
                if (r := parse_report(gdir / n))}
         expect.equal("PB3536: a GATE-PENDING report is finished only when its gate run is GREEN for its HEAD and that commit's "
               "tree; RUNNING while the gate holds its worktree's gate lock; ENDED on a red, a death (even when gate.pid names "
               "a live process: a reused pid), another tree or head, or no run named; a run named relative to the report's "
-              "worktree is that worktree's",
+              "worktree is that worktree's; a gate that settled over the HEAD is GREEN at its settle commit's own tree, and "
+              "so is a later try that measured that settle commit with nothing left to settle; a commit over the HEAD that "
+              "is no settle commit answers for nothing",
               got, {"a": ("GATE-PENDING", "GREEN", True), "b": ("GATE-PENDING", "ENDED", False),
                     "c": ("GATE-PENDING", "RUNNING", False), "d": ("GATE-PENDING", "ENDED", False),
                     "e": ("GATE-PENDING", "ENDED", False), "f": ("GATE-PENDING", "ENDED", False),
                     "g": ("GATE-PENDING", "ENDED", False), "h": ("GATE-PENDING", "ENDED", False),
-                    "j": ("GATE-PENDING", "ENDED", False), "i":("GATE-PENDING", "GREEN", True)})
+                    "j": ("GATE-PENDING", "ENDED", False), "i":("GATE-PENDING", "GREEN", True),
+                    "k": ("GATE-PENDING", "GREEN", True), "l": ("GATE-PENDING", "GREEN", True),
+                    "m": ("GATE-PENDING", "ENDED", False)})
         expect.equal("PB3536: --finished answers a GATE-PENDING report from its gate run (GREEN 0, running 1, red 1)",
               [pw.main(["--finished", str(gdir / f"w9g1{x}-PB1-report.md")]) for x in "acb"], [0, 1, 1])
         # End to end: a HARNESS worktree (a clean commit plus the harness's edit of its TRACKED

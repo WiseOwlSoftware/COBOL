@@ -231,6 +231,8 @@ import train  # noqa: E402  (the READY branches waiting for a train: the solo la
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 import ruleset  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
+import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
+import settle as settlers  # noqa: E402  (scripts/: THE settlers after a clean merge)
 from standard_streams import ensure_utf8  # noqa: E402
 
 EXIT_CONFLICT = 4
@@ -987,8 +989,12 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
          solo: str | None = None,
          waiting: Callable[[str, pathlib.Path], tuple[list[str], bool]] | None = None,
          inert: Callable[[pathlib.Path, str, str], bool] | None = None,
-         retried: Callable[[str], bool] | None = None) -> int:
+         retried: Callable[[str], bool] | None = None, lease: str | None = None,
+         settle: Callable[[pathlib.Path], object] | None = None) -> int:
     """THE landing step (module doc); the collaborators are parameters so the self-test drives every exit arm.
+    `lease`: the id of the worktree lease the landing runs under (`--lease`; else WISEOWL_COBOL_LEASE), which its own
+    lease nests over (worktree_lease.hold). `settle(worktree)` runs the settlers after a merge of main git completed
+    clean (settle.run): their one mechanical commit rides the landing.
     `waiting(branch, worktree)` is the READY branches waiting for a train that `branch` does not contain, and whether
     `branch` is itself a train (`train.waiting_for`); `solo` is the owner's stated exemption of a solo landing (step 0b);
     `inert(worktree, base, head)` whether the branch's change is inert, which lands alone (`train.inert_change`),
@@ -1002,10 +1008,11 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     merge that could not be completed) decides the exit, so the self-test plants each."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the gate's one NOT RUN classification)
 
-    land_lock: list[gate_slot.ExclusiveLock] = []   # the worktree's land lock once taken; every outcome releases it
+    land_lock: list[gate_slot.ExclusiveLock | worktree_lease.Held] = []   # the land lock and the lease once taken;
+    # every outcome releases them, the lease first
 
     def end(rc: int, outcome: str) -> int:
-        for held in land_lock:
+        for held in reversed(land_lock):
             held.release()
         land_lock.clear()
         say(verdict_line.render(outcome, branch))
@@ -1039,6 +1046,17 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         return incomplete(merged.incomplete, when) if merged.incomplete else conflicted(list(merged.conflicts), when)
     blocked = blocked or (lambda b, w, line: record_blocked(b, w, line, say))
     wt = worktree or worktree_of(repo, branch)
+
+    def settled(before: str) -> None:
+        """After a merge of main git completed clean and moved the head, the settlers (DESIGN-landing-pipeline.md section 5.3): what the merged
+        tree alone determines is recomputed and committed; a settler that cannot run leaves the tree as merged, which
+        the merge queue's gate judges."""
+        if _git(wt, "rev-parse", "HEAD").stdout.strip() == before:
+            return
+        try:
+            (settle or (lambda w: settlers.run(w, say=say)))(wt)
+        except settlers.SettleError as e:
+            say(f"enqueue: settle: not settled ({e})")
     if branch == "main":
         return end(2, "REFUSED — main is not a branch to land")
     if wt is None or not wt.is_dir():
@@ -1066,6 +1084,18 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
             return end(EXIT_LAND_BUSY, f"REFUSED — another land of {branch} runs ({holder}): nothing ran and nothing is "
                                        "red; landed again once its lock is free")
         land_lock.append(lock)
+        # 0a. THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): the landing holds it while it merges, stamps and pushes, so no other
+        # agent's commit races its merge (the commit guard refuses one) and no starter takes the worktree under it. Its
+        # own merge and stamp commits present it (worktree_lease.Held sets WISEOWL_COBOL_LEASE). Another holder's live
+        # lease is exit 13 like the land lock: nothing ran and nothing is red.
+        try:
+            leased = worktree_lease.hold(wt, "land", f"enqueue.py land {branch} (pid {os.getpid()})", "a landing",
+                                         present=lease)
+        except worktree_lease.LeaseHeld as e:
+            return end(EXIT_LAND_BUSY, f"REFUSED — the worktree is leased to another holder ({e}): nothing ran and "
+                                       "nothing is red; landed again once it ends")
+        if leased is not None:
+            land_lock.append(leased)
     here = worktree_state(wt)
     if here is None or here.branch != branch:
         return end(2, f"REFUSED — no worktree has {branch} checked out (pass --worktree)")
@@ -1137,8 +1167,10 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if dry_run:
         behind = _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode != 0
         return end(0, f"DRY RUN — would {'merge origin/main into ' + branch + ', ' if behind else ''}stamp and queue it")
+    before = _git(wt, "rev-parse", "HEAD").stdout.strip()
     if not (merged := merge(wt, branch, base)).clean:
         return stopped(merged, "before the queue")
+    settled(before)
     # 4. Main again (it moves while a branch waits), the DEVLOG stamp, the queue. Another open pull request that
     # changes the same file never holds the branch: git merges the two, and a merge group that
     # does conflict bounces, and is fixed then.
@@ -1147,8 +1179,10 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
             return end(2, f"NOT QUEUED — {failed}")
         if (rc := gate_running()) is not None:   # the catch-up merge and the stamp write the worktree too
             return rc
+        before = _git(wt, "rev-parse", "HEAD").stdout.strip()
         if not (merged := merge(wt, branch, base)).clean:
             return stopped(merged, "while the pull request was being queued")
+        settled(before)
         # A predecessor landing on its own is never folded into this branch's entry: wait for its pull
         # request before anything is stamped. One pending entry is the branch's own and asks GitHub nothing.
         if len(list((wt / "DEVLOG").glob("pending-*.md"))) > 1:
@@ -1653,10 +1687,13 @@ def self_test() -> int:
         proved = lambda w, head, base: Tested(True, "planted: a recorded GREEN gate")             # noqa: E731
         unproved = lambda w, head, base: Tested(False, "planted: no gate run covers this tip")    # noqa: E731
 
+        settled_in: list[pathlib.Path] = []   # the worktrees the landing settled after a merge of main moved the head
+
         def run_land(state=active, checks=lambda w, s, b: 0, gh: Gh | None = None,
                      stamped: list[str] | None = None, branch: str = "fix", wtree: pathlib.Path = lw, **kw) -> int:
             """`land` with planted collaborators; the gate lock is the REAL one (`gate_busy` on the scratch worktree)."""
             return land(root, branch, wtree, review=kw.pop("review", reviewed), tested=kw.pop("tested", proved),
+                        settle=kw.pop("settle", lambda w: settled_in.append(w)),
                         waiting=kw.pop("waiting", lambda b, w: ([], False)),
                         gh=gh or fake_gh([], []), state=state, checks=checks,
                         stamp=stamper([] if stamped is None else stamped), blocked=record, say=lines.append, **kw)
@@ -2036,6 +2073,25 @@ def self_test() -> int:
                and second_line.startswith(verdict_line.PREFIX + "REFUSED — another land of fix runs (enqueue.py land fix (pid 4242")
                and rc_dry_beside == 0 and rc_early == 2 and free_after,
                f"{rc_second} {second_line} {rc_dry_beside} {rc_early} {free_after} {notes}")
+
+        # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): a landing in a worktree another holder's live lease holds (a lane's
+        # finisher at work) is exit 13 and touches nothing; handed that lease, it nests over it and gives it back.
+        stamped, notes[:] = [], []
+        job = worktree_lease.take(lw, "job", "review-lane F1", "conflict finisher",
+                                  worktree_lease.heartbeat_file(lw, "F1"), coord_dir=root / "lease-coord")
+        try:
+            rc_leased = run_land(stamped=stamped)
+            leased_line = lines[-1]
+            kept = worktree_lease.Lease.parse(worktree_lease.read_reason(lw)) == job
+            rc_dry_leased = run_land(dry_run=True, lease=job.id)
+            back = worktree_lease.Lease.parse(worktree_lease.read_reason(lw)) == job
+        finally:
+            worktree_lease.release(lw, job.id)
+        expect("land: a worktree leased to another holder is REFUSED, exit 13, naming the holder, and the lease is left as "
+               "it was; a landing handed the lease writes it back when it ends",
+               rc_leased == EXIT_LAND_BUSY and not stamped and not notes and kept and back
+               and "leased to another holder" in leased_line and "review-lane F1" in leased_line
+               and rc_dry_leased == 0, f"{rc_leased} {leased_line} {kept} {rc_dry_leased} {back}")
 
         prs, log = [], []
         measured: list[tuple[pathlib.Path, str, int]] = []
@@ -2539,6 +2595,8 @@ def main(argv: list[str] | None = None) -> int:
                      help="a lane MANDATORY-PRACTICES I10 does not review (its brief says so); every other branch "
                           "lands only under a CLEAN review stamp at its tip")
     lnd.add_argument("--dry-run", action="store_true", help="say what it would do; change nothing")
+    lnd.add_argument("--lease", metavar="ID", help="the worktree lease this landing runs under (a job's or an "
+                     "implementer's; default $WISEOWL_COBOL_LEASE): without it another holder's live lease refuses it")
     lnd.add_argument("--fix-first", metavar="CAUSE", help=fix_help)
     lnd.add_argument("--solo", metavar="WORDS", help="the OWNER's exemption of a solo landing while READY branches wait for "
                      "a train (kb/Work PB6357): his words, recorded in the landing's output")
@@ -2567,7 +2625,7 @@ def main(argv: list[str] | None = None) -> int:
         return land(cwd, a.branch, a.worktree, gh=ruleset.real_gh, state=queue_state,
                     checks=lambda wt, sha, base: run_checks(sha, base, _script_runner(wt)), lane=a.lane,
                     measure=lambda wt, branch, pr, f: measure_landing(wt, branch, pr, None, 0, f), dry_run=a.dry_run,
-                    fix_first=a.fix_first, solo=a.solo)
+                    fix_first=a.fix_first, solo=a.solo, lease=a.lease)
     ap.print_help()
     return 2
 

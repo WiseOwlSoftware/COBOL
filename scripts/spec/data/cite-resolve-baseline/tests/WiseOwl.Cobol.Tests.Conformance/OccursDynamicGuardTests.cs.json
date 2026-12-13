@@ -1,0 +1,20 @@
+[
+ {
+  "line": 89,
+  "citation": "§2023:14.6.2.3.2 item 6",
+  "kind": "no-item",
+  "reason": "§2023:14.6.2.3.2 prints no item 6 (its numbered items: GR1-GR3, GRL2.1-GRL2.7)"
+ },
+ {
+  "line": 170,
+  "citation": "§2023:8.5.1.9.1",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 252,
+  "citation": "§2023:14.6.2.3.2 item 6",
+  "kind": "no-item",
+  "reason": "§2023:14.6.2.3.2 prints no item 6 (its numbered items: GR1-GR3, GRL2.1-GRL2.7)"
+ }
+]
