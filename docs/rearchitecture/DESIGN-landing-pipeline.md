@@ -368,6 +368,14 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   under `scripts/spec/data/cite-resolve-baseline/` with no `count`, the registry shape every shared registry already
   has: two landings that touch different sources touch different files.
 - A per-row count that must stay exact (`walkUses`) is a settler's (5.3), so its merge is settled, not trusted.
+- What an entry was measured from is the entry's own, never a shared file's and never a settler's: recomputed from the
+  merged tree, it would call every entry current. `conformance-suite/wiseowl/points/<test id>.json` carries its test's
+  text, catalog and reading digests beside its points (DESIGN-conformance-suite.md, the record), so two slices that record
+  different tests write different files, and a test recorded under an older catalog is refused by its own record; the
+  one shared map of those digests it replaces was named in 4 of the 22 landing conflicts of a 72-hour measurement.
+- A document keeps no figure a command prints about the tree; it names the command. The NIST crosswalk's step log
+  (DESIGN-conformance-suite.md, Stage 4), named in 3 of those 22, names each step by what it adjudicated, never by its
+  place among the steps, and leaves the map's counts to `crosswalk.py`.
 
 ## 6. The train shape
 
