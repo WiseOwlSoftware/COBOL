@@ -307,7 +307,7 @@ gate is red on a pin nobody mis-edited.
 - The table holds two settlers. The citation baseline's (`audit_code_citations.py --write-baseline`) reads the tree
   alone: its entries are `(citation, kind)` per source, the audit's own key. The edges ratchet's is
   `ArchitectureEdgesDriftTests.RatchetCommand`, word for word (a run of `EveryProductDependency` with
-  `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1` over the RepoDrift build): it deletes the pairs the walk no longer measures, lowers
+  `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1` over the RepoDrift build): it deletes the pairs the walk does not measure, lowers
   `uses` and `walkUses` to what the census and the walk count, deletes a row both count at zero, and keys the file to the
   newest census record. Its entries (`settle.edges_entries`) are each row and its plan, each remover of a row and of a
   pair, one entry per counted use and per walked use, each pair, and the layer rules as one frame entry; the `census` key
@@ -333,7 +333,7 @@ gate is red on a pin nobody mis-edited.
   one puts the writes back and the gate ends RED on it, at the tree as merged. The audits outlast the build in most
   gates (58 of 80 recorded runs), so they are waited for only when there is something to commit. After the commit the
   head, its trees and every target's key are fixed again at the settle commit; a target whose key the commit moved is
-  no longer up to date and is tested; the audits run again there; and the record names the settle commit as its `head`
+  tested; the audits run again there; and the record names the settle commit as its `head`
   and the head the gate began with as `settled_from`. A reader that finds a launch's record by the head it launched at
   reads either (`gate_runs.GATED_HEADS`: `train_lane.launch_record`, `Report.gate_state`); a landing reads the tip, which
   is the settle commit, and `train.release` lists it among the commits after the build. The gate never reports a settled
