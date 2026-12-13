@@ -29,9 +29,6 @@ using Core = CobolParserCore;
 /// based-item verdict would be wrong in both directions.</para></summary>
 internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>The one §2023:8.4.3.11.3 operand screen of every data-address-identifier surface.</summary>
-    private readonly AddressOfOperandScreen _addressScreen = new(ctx);
-
     /// <summary>⛔ THE ONE BINDER FOR THE WHOLE PRINTED SET FORMAT 7 (ISO §2023:14.9.39.2).
     /// <para>The rendered figure (PDF p760 / folio 730) is
     /// <c>SET { ADDRESS OF data-name-1 | identifier-5 } … TO identifier-6</c>: the brace is a plain required
@@ -63,7 +60,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // identifier-6 as a §2023:8.4.3.11 data-address-identifier — §2023:8.4.3.11.4 GR1: "Data-address-identifier
             // creates a unique data item of class pointer and category data-pointer", which is precisely what
             // SR17's second sentence ("Identifier-6 shall be of category data-pointer") demands of it.
-            if (BindDataAddress(dai) is not { } addr) return BoundRejected.Reported(ctx.Edition);
+            if (host.AddressId.BindDataAddress(dai) is not { } addr) return BoundRejected.Reported(ctx.Edition);
             address = addr;
         }
         else if (!toNull && arithmeticSender is { Ref: { } sref })
@@ -145,7 +142,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // data-pointer, identifier-6 shall be the predefined address NULL or shall reference a data-pointer
             // restricted to the same type") and SR20's converse, which the ADDRESS OF sender supplies through
             // §2023:8.4.3.11.4 GR2. ⛔ TO NULL is admitted by SR19's own words and is screened by neither.
-            if (!toNull && !ScreenPointerReceiverRestriction(tp, WrittenSource.Of(dref), senderRestriction, senderText,
+            if (!toNull && !host.PointerStore.ScreenPointerReceiverRestriction(tp, WrittenSource.Of(dref), senderRestriction, senderText,
                                                             addressSender: address is not null))
                 return BoundRejected.Reported(ctx.Edition);
             receivers.Add(new BoundPointerReceiver(tp, null));
@@ -153,55 +150,9 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         return new BoundSetPointer(receivers, source, toNull, address);
     }
 
-    /// <summary>§2023:14.9.39.3 SR19's first and THIRD sentences over ONE identifier-5 receiver of a Format-7
-    /// statement whose sender is a pointer item or a data-address-identifier. Both directions are asked here
-    /// because they are one rule about one (receiver, sender) pair, and a Format-7 statement may now hold
-    /// several receivers — a per-statement screen would have answered for operand zero only.
-    /// <para>⛔ ONE SCREEN, EVERY ARM THAT STORES INTO IDENTIFIER-5. Format 7 reaches the binder
-    /// by TWO routes: <see cref="BindSetAddress"/> (a setToStatement that spells an <c>ADDRESS OF</c> on either side) and
-    /// <c>SetPointerBinder.BindSetPointer</c> (every other setToStatement, re-routed on the
-    /// receivers' category — the plain <c>SET p TO q</c>). The second route never asked this question, so an
-    /// UNRESTRICTED pointer was stored into a RESTRICTED one and a based item rebased through it read another
-    /// type's storage — exactly what §2023:13.18.60.4 GR23's last sentence ("A restricted data-pointer shall contain
-    /// only the predefined address NULL or the address of a data item of the specified type") forbids. Both
-    /// routes call THIS method, which words the verdict of <see cref="StrongTypeModel.DataPointerStore"/>, the one predicate
-    /// the argument lane (<see cref="AddressConformanceReason"/>) asks too. A THIRD route, the implicit SET of
-    /// INITIALIZE … REPLACING (<c>SetPointerBinder.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4), asks it too and
-    /// names the statement and the subordinate receiver through <paramref name="implicitSet"/> — the one place the
-    /// receiver is not an operand the user wrote.</para></summary>
-    /// <param name="implicitSet">The words that lead the diagnostic when the store is an implicit SET (the statement,
-    /// the receiver, the sender); null for a written SET, which leads with the offending operand.</param>
-    internal bool ScreenPointerReceiverRestriction(
-        Place receiver, string receiverText, StrongTypeModel.TypeRestriction sourceRestriction,
-        string senderText, bool addressSender, string? implicitSet = null)
-    {
-        var receiverRestriction = StrongTypeModel.PointerRestriction(receiver.Item);
-        var fault = StrongTypeModel.DataPointerStore(receiverRestriction, sourceRestriction);
-        if (fault is StrongTypeModel.DataPointerStoreFault.ReceiverRestricted)
-        {
-            RejectRestriction(implicitSet ?? $"'{senderText}'",
-                $"the receiving data-pointer is restricted to type '{receiverRestriction}', so the sender shall "
-                + "be NULL or a data-pointer restricted to the same type (ISO §2023:14.9.39.3 SR19)");
-            return false;
-        }
-        if (fault is StrongTypeModel.DataPointerStoreFault.SenderRestricted)
-        {
-            RejectRestriction(implicitSet ?? $"'{receiverText}'",
-                $"{(addressSender ? $"ADDRESS OF '{senderText}'" : $"'{senderText}'")} is a RESTRICTED "
-                + $"data-pointer of type '{sourceRestriction}' "
-                + (addressSender
-                   ? "(ISO §2023:8.4.3.11.4 GR2 — the operand is a strongly-typed group item or a restricted pointer), "
-                   : "(ISO §2023:13.18.60.4 GR23 — its USAGE POINTER clause specifies a type-name-1), ")
-                + "so the receiver shall be a data-pointer restricted to the same type "
-                + "(ISO §2023:14.9.39.3 SR19, third sentence)");
-            return false;
-        }
-        return true;
-    }
-
     /// <summary>§2023:14.9.39.3 SR19 over ONE <c>ADDRESS OF data-name-1</c> receiver of a Format-7 statement — BOTH of the
     /// rule's sentences that name data-name-1, written once (the identifier-5 receivers' pair is
-    /// <see cref="ScreenPointerReceiverRestriction"/>). Asked PER RECEIVER, because the restriction is data-name-1's,
+    /// <see cref="PointerStoreScreen.ScreenPointerReceiverRestriction"/>). Asked PER RECEIVER, because the restriction is data-name-1's,
     /// not the statement's — a mixed list may hold a restricted receiver beside an unrestricted one — and against
     /// identifier-6 in EITHER spelling (<paramref name="senderRestriction"/> is §2023:13.18.60.4 GR23's for a pointer
     /// item, §2023:8.4.3.11.4 GR2's for an <c>ADDRESS OF</c>). The caller never asks it for TO NULL, which SR19 admits.
@@ -226,7 +177,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         var needed = StrongTypeModel.AddressOfRestriction(based);
         if (needed.IsRestricted && !StrongTypeModel.SameRestriction(needed, senderRestriction))
         {
-            RejectRestriction($"'{senderText}'",
+            host.PointerStore.RejectRestriction($"'{senderText}'",
                 $"the receiver of SET ADDRESS OF is restricted to type '{needed}', so the sender shall "
                 + "reference a data-pointer restricted to the same type (ISO §2023:14.9.39.3 SR19)");
             return false;
@@ -234,7 +185,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         if (senderRestriction.IsRestricted
             && !StrongTypeModel.SameRestriction(StrongTypeModel.TypedItemType(based), senderRestriction))
         {
-            RejectRestriction($"'{senderText}'",
+            host.PointerStore.RejectRestriction($"'{senderText}'",
                 $"the sender{(addressSender ? " (ADDRESS OF a strongly-typed group — §2023:8.4.3.11.4 GR2)" : "")} is a "
                 + $"data-pointer restricted to type '{senderRestriction}', and the receiving based "
                 + $"item '{based.DisplayName}' is "
@@ -246,53 +197,6 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         }
         return true;
     }
-
-    /// <summary>Report a restricted-data-pointer type-safety violation. The 0869 pointer band, where PtrBinder
-    /// already reports every other §2023:14.9.39 / §2023:14.9.3 operand rule (SR1, SR2, SR3, SR17, SR18, SR23) — these are
-    /// operand rules of the same statements, so they belong to the same band rather than to new codes.</summary>
-    private void RejectRestriction(string lead, string what) =>
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape, $"{lead}: {what}. Annex D.9.2.2: a restricted data-pointer "
-            + "\"shall contain only the predefined address NULL or the address of a data item of the specified "
-            + "type\"");
-
-    /// <summary>Resolve an <c>ADDRESS OF identifier</c> operand (ISO §2023:8.4.3.11): a BASED item's value is its
-    /// implicit pointer (§2023:8.6.5); an ordinary record must have been storage-forced onto a cell by the data
-    /// pass (or be an EXTERNAL record — already cell-backed). A qualified operand resolves through the ONE
-    /// §2023:8.4.2.2 qualification machinery; a subscripted operand addresses THE OCCURRENCE (GR1) — the resolver
-    /// returns its in-class occurrence displacement (<c>ReferenceResolver.ResolveForAddressOf</c>). Un-forcible
-    /// shapes (a class rejected for a national or pointer-class leaf, an OCCURS-resident anchor, a
-    /// carrier-resident LINKAGE formal) and reference-modified operands stage LOUD — never a pointer to the
-    /// wrong storage, and the diagnostic INTERPOLATES the class's own RejectReason rather than listing the
-    /// reasons it might have been. A COMP/float/INDEX leaf is NOT un-forcible:
-    /// every numeric byte form rides the cell, and neither is a USAGE BIT leaf: the
-    /// §2023:8.5.1.6.3 packing rides it too.
-    /// <para>⛔ THE ONE BINDER FOR EVERY <c>dataAddressIdentifier</c> SURFACE — the SET Format-7
-    /// sender and the CALL argument (§2023:14.9.4.3 SR3/SR4) both reach it, so the operand rules and the
-    /// cell-backing check are stated once.</para></summary>
-    internal BoundAddressOf? BindDataAddress(Core.DataAddressIdentifierContext dai) => PtrBindAddressOf(dai.dataReference());
-
-    /// <summary>⛔ THE ONE BINDER OF AN <c>addressIdentifier</c> OPERAND — ISO §2023:8.4.3.1.2 identifier FORMAT 9,
-    /// either arm. The data arm goes through <see cref="BindDataAddress"/> (the cell-backing check,
-    /// §2023:8.4.3.11.3), the program arm through <c>SetAddressBinder.BindProgramAddressOperand</c> (§2023:8.4.3.13.3 SR1–SR3), the
-    /// same binders the SET senders use — so every surface that takes the identifier (the CALL argument, the INVOKE
-    /// argument, the relation operand) states its operand rules once. <paramref name="site"/> names the surface in
-    /// a diagnostic. Null having reported.</summary>
-    internal BoundAddressOperand? BindAddressIdentifier(Core.AddressIdentifierContext ai, string site)
-    {
-        if (ai.dataAddressIdentifier() is { } dai)
-            return BindDataAddress(dai) is { } addr ? new BoundAddressOperand(addr, null) : null;
-        return host.Set.Address.BindProgramAddressOperand(ai.programAddressIdentifier(), site) is { } pa
-            ? new BoundAddressOperand(null, pa)
-            : null;
-    }
-
-    /// <summary>An address-identifier in a VALUE operand position — a relation operand, an EVALUATE selection
-    /// subject or object, a function argument: the bound operand, or a refused carrier when
-    /// <see cref="BindAddressIdentifier"/> has already reported, so the position binds on without a second
-    /// diagnostic.</summary>
-    internal BoundOperand AddressIdentifierOperand(Core.AddressIdentifierContext ai, string site) =>
-        BindAddressIdentifier(ai, site) as BoundOperand
-        ?? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
 
     /// <summary>§2023:14.8.2's verdict for ONE address-identifier ARGUMENT against its formal parameter — the CALL
     /// argument and the INVOKE argument alike, because §2023:14.9.23.3 SR5c sends
@@ -371,73 +275,6 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     private static string SendingRule(EditionInfo edition) =>
         edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3 GR2", "§2014:14.8.1.2.2");
 
-    /// <summary>The operand half of <see cref="BindDataAddress"/>: resolve (ISO §2023:8.4.3.11.3 SR1's sections, the
-    /// subscripts, a reference modifier), screen the resolved operand once (<see cref="AddressOfOperandScreen"/> — SR1
-    /// second sentence, SR2, SR3, SR4, SR6) and check it is cell-backed.</summary>
-    private BoundAddressOf? PtrBindAddressOf(Core.DataReferenceContext addrRef)
-    {
-        if (ctx.Refs.ResolveForAddressOf(addrRef) is not { } r)
-        {
-            // The resolver's own §2023:8.4.2.3.3 screen already named the rule — once per reference.
-            if (ctx.Refs.WasDiagnosed(addrRef)) return null;
-            ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': identifier-1 shall reference a data item defined in the file, "
-                + "working-storage, local-storage or linkage section (ISO §2023:8.4.3.11.3 SR1) — the operand names "
-                + "none (an undeclared name, a SCREEN SECTION or REPORT SECTION entry, a constant-name or a special "
-                + "register) or is mis-subscripted (ISO §2023:8.4.2.3)");
-            return null;
-        }
-        if (!_addressScreen.Admit(addrRef, r)) return null;
-        var item = r.Item;
-        DataItem root = item;
-        while (root.Parent is { } p) root = p;
-        // The CLASS says whether it is cell-backed (RedefinesClass.IsCellBacked — set by the one forcer for all three
-        // surfaces), never this unit's own tables: a contained program's ADDRESS OF a GLOBAL name addresses the
-        // CONTAINER's cell, which the container's tables list and this unit's do not.
-        bool cellBacked = root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: true };
-        if (!cellBacked)
-        {
-            // ⛔ NAME THE ACTUAL REASON. The cell forcer already recorded WHY it refused — the residue clause
-            // ByteWindowResidueOf produced, carried on the class as its RejectReason — and
-            // this site prints that reason, not a HAND-WRITTEN LIST of every reason it might have been, so the
-            // user reads what is wrong. Its two siblings
-            // (CallMakeExternal, PtrBindBasedAndAddressables) interpolate it too; this is the third
-            // arm of that dispatch. The list survives only as the fallback for the shapes that never reach
-            // the forcer at all, and those get the fact the class itself carries: the storage tier the record was left
-            // in (not an "OCCURS-resident anchor", which would be false for the
-            // contained-program shape that reaches it: a record the data pass never claimed). A root is never an
-            // OCCURS-resident item, and a carrier-resident LINKAGE formal never reaches here (an addressed formal
-            // is never resident).
-            string why = root.Class is { Tier: RedefinesTier.Rejected, RejectReason: { } reason }
-                ? reason
-                : $"record '{root.DisplayNameOrMember}' was not claimed for a cell by the data pass; its storage "
-                  + $"tier is {(root.Class is { } stored ? stored.Tier.ToString() : "unassigned")}";
-            ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': the operand's record could not be placed on addressable "
-                + $"cell storage ({why}; ISO §2023:8.4.3.11)");
-            return null;
-        }
-        return new BoundAddressOf(item, r.OccursDisplacement, AddressRefModOf(r)) { Written = r.Written };
-    }
-
-    /// <summary>The leftmost-position facts of a reference-modified operand (<see cref="AddressRefMod"/>), or null when
-    /// none is written. §2023:8.4.3.11.4 GR1 makes the address that of identifier-1, which with a reference modifier is
-    /// the unique data item §2023:8.4.3.3.4 GR5 creates — so it starts at the leftmost position, in the unit
-    /// <see cref="RefModPlace.PositionBits"/> says a position is. A bit item also starts at some bit of its first
-    /// byte; SR4 b)'s proof (<see cref="AddressOfOperandScreen"/>) has already established that the slice itself is
-    /// byte-aligned, so (lead + (leftmost − 1)) divides exactly.</summary>
-    private static AddressRefMod? AddressRefModOf(ReferenceResolver.AddressOfOperand r)
-    {
-        if (r.RefMod is not { } spec) return null;
-        var item = r.Item;
-        // The size a reference modifier is range-checked against is the positions of identifier-1's DESCRIPTION; an
-        // ANY LENGTH item's is a run-time fact (the lower bound alone is checked then).
-        int? positions = item.IsAnyLength ? null : RefModPlace.PositionCount(item);
-        int lead = r.SubscriptedPlace is { } bit && ParameterConformance.BitStartOf(bit, wholeRefMod: true).Bits is { } start
-            ? (int)(start % BitLayout.BitsPerCharacter) : 0;
-        return new AddressRefMod(spec, positions, RefModPlace.PositionBits(item), lead, r.CurrentExtent);
-    }
-
     /// <summary>Bind ALLOCATE (ISO §2023:14.9.3, both formats). The INITIALIZED based form lowers per GR7 to the
     /// allocation followed by EXACTLY the spec's <c>INITIALIZE data-name-1 WITH FILLER ALL TO VALUE THEN TO
     /// DEFAULT</c> expansion (the ONE INITIALIZE mechanism, <see cref="InitializeBinder.BindAllocateInitialized"/>),
@@ -479,7 +316,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // being half-enforced: Form 1 and Form 2 are separate code paths.
             if (StrongTypeModel.PointerRestriction(returning.Item) is { IsRestricted: true } charsRestriction)
             {
-                RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
+                host.PointerStore.RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
                     $"the RETURNING data item is a data-pointer restricted to type '{charsRestriction}', which "
                     + "ALLOCATE CHARACTERS cannot satisfy — it specifies no data-name-1 to supply that type "
                     + "(ISO §2023:14.9.3.3 SR4)");
@@ -513,7 +350,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             var basedType = StrongTypeModel.TypedItemType(based);
             if (strongType.IsRestricted && !StrongTypeModel.SameRestriction(strongType, returningRestriction))
             {
-                RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
+                host.PointerStore.RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
                     $"'{WrittenSource.Of(basedRef)}' is a strongly-typed group item of type '{strongType}', so the "
                     + "RETURNING data item shall be a data-pointer restricted to that type (ISO §2023:14.9.3.3 SR5)");
                 return BoundRejected.Reported(ctx.Edition);
@@ -521,7 +358,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             if (returningRestriction.IsRestricted
                 && !StrongTypeModel.SameRestriction(returningRestriction, basedType))
             {
-                RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
+                host.PointerStore.RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
                     $"the RETURNING data item is a data-pointer restricted to type '{returningRestriction}', so "
                     + $"'{WrittenSource.Of(basedRef)}' shall reference a typed data item of that type — it is "
                     + $"{(basedType.IsRestricted ? $"of type '{basedType}'" : "untyped")} (ISO §2023:14.9.3.3 SR4)");
@@ -592,7 +429,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // such a restriction exists to prevent (Annex D.9.2.2); asked of EVERY receiver, like SR23 above.
             if (StrongTypeModel.IsRestrictedToStrongType(p.Item))
             {
-                RejectRestriction($"'{WrittenSource.Of(dref)}'",
+                host.PointerStore.RejectRestriction($"'{WrittenSource.Of(dref)}'",
                     $"identifier-9 is a data-pointer restricted to type '{StrongTypeModel.PointerRestriction(p.Item)}', "
                     + "which is described with the STRONG phrase, so SET UP BY / DOWN BY shall not change it "
                     + "(ISO §2023:14.9.39.3 SR24)");

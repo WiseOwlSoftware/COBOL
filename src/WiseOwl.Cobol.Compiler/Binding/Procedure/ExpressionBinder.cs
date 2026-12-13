@@ -225,6 +225,19 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     public SetIndexTarget? IndexTargetOf(Core.DataReferenceContext dref) =>
         IndexRefOf(dref) is { } ix ? ctx.Refs.Linked(new SetIndexTarget(ix.Cell, ix.Decl?.Table.Occurs), dref.Start) : null;
 
+    /// <summary>A Format-1 / Format-2 SET receiving operand or a PERFORM VARYING induction variable: an INDEXED BY
+    /// index-name (<see cref="IndexTargetOf"/>, its <c>long</c> field) or a resolvable data item (an index data item or an
+    /// integer item — the emitter dispatches on its usage).
+    /// <para>It applies NO class screen, and that is deliberate: SET's receiver and PERFORM VARYING's induction
+    /// variable take different class rules. Each caller asks the ONE operand-class screen for its OWN position —
+    /// <c>SetIndexBinder.BindIndexAssignment</c> for §2023:14.9.39.3 SR1, the varying phrase for §2023:14.9.28.3 SR2 /
+    /// SR5 a). The FORMAT question is not carried here either — for SET, <see cref="SetFormatSelection"/> has already
+    /// established that every receiver belongs to Format 1's or Format 2's brace.</para></summary>
+    internal BoundSetTarget? SetTargetOf(Core.DataReferenceContext dref) =>
+        host.Expr.IndexTargetOf(dref) is { } ix ? ix
+        : host.Expr.ResolveReceivingAtStore(dref) is { } p ? new SetPlaceTarget(p)   // a SET receiver IS a receiving operand, identified as it is set (GR2)
+        : null;
+
     // ── Operands & expressions ─────────────────────────────────────────────────────────────────────────────
 
     /// <summary>⛔ THE ONE <c>nonNumericLiteral</c> → <see cref="BoundOperand"/> MAPPING (ISO §2023:8.3.3). Returns
