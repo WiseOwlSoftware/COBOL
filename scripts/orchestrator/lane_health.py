@@ -18,8 +18,9 @@ the gate's, and it is a stop only as a subject of a lane nobody drives (THE DRIV
 the open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section
 9.2), each with its age; the branches the lane is stamping and the stamps it parked; the driver as that lane sees it
 (THE DRIVER FIGURE); and MAIN RED (`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so
-the lane plans no train but its fix's), with who has it (`jobs.main_red`: the finisher job for `main`, its state and
-its age against its deadline, or the account's when the record names no check or its job parked: section 4.1), and a
+the lane plans no train but its fix's), with who has it (`jobs.main_red` over the jobs and the lane's survey: the
+finisher job for `main`, its state and its age against its deadline, the turn-back rule's while a train has the fix
+turned back, or the account's when the record names no check or its job or the fix parked: section 4.1), and a
 release held for such a case (an open train the lane held in GREEN, its notice sent under `train_lane.held_key`, until
 a defect names it, an OBSERVE hold over it included; printed with the case and its evidence,
 `train_state.unobserved_line`), which always print ⛔.
@@ -396,17 +397,24 @@ def driver_state(cdir: pathlib.Path, now: float, lane: str) -> Driver:
     return Driver(ld.ACT, False, True)
 
 
+def survey_rows(cdir: pathlib.Path, lane: str) -> list[dict[str, Any]]:
+    """The rows of the lane's own survey (land_lane.survey_path), none when it holds none; ValueError when it cannot be
+    read."""
+    import land_lane  # noqa: PLC0415  (survey_path: THE survey file of a lane)
+    survey = coord.read_json(land_lane.survey_path(cdir, lane), None)
+    rows = survey.get("rows") if isinstance(survey, dict) else None
+    return [r for r in rows or [] if isinstance(r, dict)]
+
+
 def waiting_rows(cdir: pathlib.Path, lane: str) -> list[str]:
-    """The rows of the lane's own survey (land_lane.survey_path; a row of another account is not its own) whose state
+    """The rows of the lane's own survey (`survey_rows`; a row of another account is not its own) whose state
     landing_states does not mark terminal, each as `<branch> <state>`. A survey that cannot be read is one subject: what
     it holds is unknown."""
-    import land_lane  # noqa: PLC0415  (survey_path: THE survey file of a lane)
     try:
-        survey = coord.read_json(land_lane.survey_path(cdir, lane), None)
+        rows = survey_rows(cdir, lane)
     except ValueError as exc:
         return [f"its survey, which cannot be read ({exc})"]
-    rows = survey.get("rows") if isinstance(survey, dict) else None
-    return [f"{r.get('name')} {r.get('state')}" for r in rows or [] if isinstance(r, dict) and not r.get("foreign")
+    return [f"{r.get('name')} {r.get('state')}" for r in rows if not r.get("foreign")
             and not (str(r.get("state")) in STATES and STATES[str(r.get("state"))].terminal)]
 
 
@@ -488,7 +496,12 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
-            has = jobs.main_red(red, jobs.load(cdir), now, name)   # who has it: the one rule, never a second record
+            try:
+                rows = survey_rows(cdir, name)   # the fix's row: a train that turned it back makes it the turn-back rule's
+            except ValueError:
+                rows = None                      # unread: the job records alone answer
+            # who has it: the one rule, never a second record
+            has = jobs.main_red(red, jobs.load(cdir), now, name, rows=rows)
             past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} "
                         f"(no train is planned{' but its fix' if red.get('checks') else ''}; {has.step}: {has.why})")
         # a driver that is not running reads no stamp back (THE STAMPS): each stamp that runs is a subject of its stop

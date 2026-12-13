@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
 threshold prints ⛔ with the subject behind it, and MAIN RED (with who has it: the lane's finisher job for main, its
-state and its age against its deadline) and a held release (its case and evidence) always do; the
+state and its age against its deadline, or the turn-back rule that parked its fix) and a held release (its case and
+evidence) always do; the
 two figures flow_numbers.py owns are asked of it over what its writers write (the train journals, the duplicate-work
 reading its `duplicate_reading` keeps) and never computed here, and one it cannot measure prints its reason; a branch
 being stamped is counted and is no stall, a stamp parked in the window is a stop, and the stamps' faults are faults;
@@ -181,6 +182,22 @@ def case_022_main_red_names_the_job_that_has_it_its_state_and_its_age(expect):
     line = lh.lines(cdir, NOW, RULES)[0]
     expect("the other account's job: the stop names it as theirs, and this lane starts none",
            f"THEIRS: account operator's job has it: job {jid} (main) is alive" in line, line)
+    import land_lane
+    import reports
+    tip = "c" * 40
+    jobs.save(cdir, dataclasses.replace(job, outcome="DONE", closed=tip))
+    jobs.save(cdir, jobs.Job(jobs.turn_back_id(branch, tip, 1), branch, jobs.TURN_BACK, NOW - 900, NOW - 600,
+                             worktree="wt", branch=branch, pid=1, outcome="DONE", closed=tip, argv=["claude"],
+                             account="mythos"))
+    land_lane.lane_dir(cdir).mkdir(parents=True, exist_ok=True)
+    lh.coord.write_json(land_lane.survey_path(cdir, "mythos"), {"at": "2026-12-01T10:00:00+00:00", "rows": [
+        {"name": branch, "state": "DECISION", "foreign": "", "turned_back": reports.GATE_RED, "report_head": tip,
+         "turn_backs": 2}]})
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("its fix's turn-back finisher returned DONE at the same head and a train turned it back again: the stop reads "
+           "the turn-back rule's PARKED from the lane's survey, the red the account's again, never RIDES",
+           f"PARKED: {branch} was turned back under `{reports.GATE_RED}`" in line
+           and "the red is the account's again" in line, line)
 
 
 def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):

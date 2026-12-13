@@ -430,27 +430,33 @@ of its branch gates it), touches no other branch and lands nothing. A record tha
 nothing tells a finisher what to fix: the red is the account's (`--fix-first`), and the notice and the lane's line say
 so.
 
-**Who has the red** is one rule, `jobs.main_red`, over the record and the job records, never a second record: the
-review lane's START, the train lane's planner and its waiting line, and `lane_health` read it, and the survey reads the
-job as it reads any (`jobs.holding`: the branch is IN FLIGHT while the job has it, and until the lane closes its DONE).
-The red's job is the job the record names (`job`: the train lane writes it once a job has the red, and keeps it when the
-base moves until the fix has gone to main, `train_lane.fix_landed`: its job closed, the newest train of its branch
-released it, and no live train carries it nor is it READY again), else the job of the record's base, else a `main` job
-that started and has no outcome. So a fix READY, in a train or in the merge queue when `main` moves is still the one the
-planner may plan, and no second job starts beside a live one or beside a fix on its way to main. Its state is its
-branch's newest finisher job's. Its steps:
+**Who has the red** is one rule, `jobs.main_red`, over the record, the job records and the fix's row of the landing
+lane's survey, never a second record: the review lane's START, the train lane's planner and its waiting line, and
+`lane_health` read it, and the survey reads the job as it reads any (`jobs.holding`: the branch is IN FLIGHT while the
+job has it, and until the lane closes its DONE). The red's job is the job the record names (`job`: the train lane
+writes it once a job has the red, and keeps it when the base moves until the fix has gone to main,
+`train_lane.fix_landed`: `origin/main` holds the commit at which the lane closed the newest finisher job of its branch,
+whichever account's train carried it), else the job of the record's base, else a `main` job that started and has no
+outcome. So a fix READY, in a train or in the merge queue when `main` moves is still the one the planner may plan, and
+no second job starts beside a live one or beside a fix on its way to main. Its state is its branch's newest finisher
+job's, and while the fix's report stands turned back, the turn-back rule's (`jobs.turn_back`, 7.4), read from the fix's
+row of the survey (`turned_back`, `report_head`, `turn_backs`): a turn-back whose finisher job the review lane has yet
+to start is WAIT, and one the rule parks is PARKED. A survey that is not read, or holds no row of the fix, leaves the
+job records alone to answer, and never changes a START. Its steps:
 
 - NONE: the record names no check a probe can ask: the account's.
 - START: no job has the red: the review lane registers and starts it; a job registered and never started is started
   again.
-- THEIRS: another account's job has it: this lane starts none, and the fix rides that account's train.
+- THEIRS: another account's job has it: this lane starts none, and the fix rides that account's train; once that fix
+  is on `main` and the checks still fail at the new base, the record drops the job there as it drops its own.
 - WAIT: the job, or a later finisher job of its branch (a turn-back's, below), has no outcome: alive, or dead and
-  resumed (8.2).
+  resumed (8.2); or a train turned the fix back and the review lane has yet to start its finisher job.
 - CLOSE: it returned DONE and the lane has not closed it: the jobs step writes its report (8.3).
-- RIDES: closed: its branch is READY for its train, rides it, or is turned back and waits for its own finisher job.
-- PARKED: it, or a later finisher job of its branch, ended BLOCKED, or PARKED after its resumes: the red is the
-  account's again, told once (the train lane's notice, `main-red-told` in its lane journal), and the waiting line and
-  the health line name the parked job.
+- RIDES: closed: its branch is READY for its train, or rides it.
+- PARKED: it, or a later finisher job of its branch, ended BLOCKED, or PARKED after its resumes, or the turn-back rule
+  parked the fix (a turn-back at the head an earlier turn-back's finisher returned DONE at, or the TURN_BACK_MAX-th):
+  the red is the account's again, told once (the train lane's notice, `main-red-told` in its lane journal), and the
+  waiting line and the health line name the parked job.
 
 The waiting line and the health line name the job, its state and its age against its deadline (`model_rules.json`
 `train.main_fix_deadline_min`, the minutes one start may run, which the job record carries). The review lane STARTs it in
