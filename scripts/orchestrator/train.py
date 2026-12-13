@@ -1035,8 +1035,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     `mark_red` under AUDIT_RED_SECTION, the one drop a red bisection also makes, so no later plan retakes the branch until
     a new report covers a new tip and the wave planner plans its finisher), the train is rebuilt from its base without it
     and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
-    A red no member explains is left to the gate. After the members merge clean, `settle(worktree)` (settle.run)
-    recomputes what the merged tree alone determines, as one mechanical commit, before the audits read it. The train lane's build (train_lane.real_effects) and the `build` verb
+    A red no member explains is left to the gate. The train lane's build (train_lane.real_effects) and the `build` verb
     both come here."""
     mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
     train_owner(ready)   # one account's branches, or nothing is built
@@ -1084,7 +1083,7 @@ def _settle(worktree: pathlib.Path, settle: Callable[[pathlib.Path], object] | N
     try:
         (settle or settlers.run)(worktree)
     except settlers.SettleError as e:
-        print(f"train: settle not run ({e})", flush=True)
+        print(f"train: settle: not settled ({e})", flush=True)
 
 
 def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path) -> list[Ready]:

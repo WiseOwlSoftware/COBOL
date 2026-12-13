@@ -100,7 +100,7 @@ import mailbox  # noqa: E402  (PARTIES: the account lanes)
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
-from reports import same_commit  # noqa: E402
+from reports import answers_for, same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 HOLD = "hold.json"
@@ -1109,7 +1109,8 @@ def stamp_rounds(cdir: pathlib.Path) -> dict[str, ts.Stamp]:
 
 # ── the loop's effects ─────────────────────────────────────────────────────────────────────────────────────────────
 def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str, Any]] | None:
-    """The newest gate record THIS launch of the train's gate made at its head, with its run directory, or None."""
+    """The newest gate record THIS launch of the train's gate made at its head (or at a settle commit made over it,
+    `reports.answers_for`), with its run directory, or None."""
     import gate_runs  # noqa: PLC0415  (scripts/: the run store)
     wt = pathlib.Path(g["worktree"])
     for run in gate_runs.run_dirs(wt / gate_runs.RUN_ROOT)[::-1]:
@@ -1118,7 +1119,7 @@ def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str
         if age is None or age > now - float(g["launched"]) + RUN_SLACK_S:
             continue
         rec = gate_runs.read_record(run)
-        if rec is None or not same_commit(str(rec.get("head") or ""), g["head"]):
+        if rec is None or not answers_for(rec, g["head"], wt):
             continue
         return run, rec
     return None
