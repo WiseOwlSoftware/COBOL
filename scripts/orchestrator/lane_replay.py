@@ -41,6 +41,7 @@ from typing import Any, Callable, Iterable
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+import jobs  # noqa: E402  (the finisher job of MAIN RED a scenario plants: jobs.main_id)
 import reports as reports_mod  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 import train  # noqa: E402
@@ -108,7 +109,8 @@ class World:
     when a check fails on its member set (`failing`). THE CHECKS (DESIGN-landing-pipeline.md section 4), each seen the
     same way by a whole gate and by a probe unless said: `red` members each fail `Unit::<member>.red`; `main_red` checks
     fail at the base until main moves (`main_moves`: the tick at which origin/main's head becomes `moved`, where they
-    pass); `merge_only`: {check: [members]} fails only with all of them merged; `flaky`: {check: k} fails the whole gate of
+    pass), and `main_job` plants the finisher job of that red (jobs.main_id of the base) ended so, which the planner's
+    rule of who has the red reads (DESIGN-landing-pipeline.md section 4.1); `merge_only`: {check: [members]} fails only with all of them merged; `flaky`: {check: k} fails the whole gate of
     each of the first k trains and never a probe or a subset (a red only the population shows); `population`: {check:
     [members]} fails every whole-population gate holding them and never a probe; `unobserved`: the first
     probes that answer UNOBSERVED; `findings`: {member: [check, line]} fails the check wherever the member is merged, and a
@@ -136,9 +138,12 @@ class World:
                  unobserved: int = 0, filed: Iterable[str] = (), population: dict[str, list[str]] | None = None,
                  findings: dict[str, list[str]] | None = None, paths: dict[str, list[str]] | None = None,
                  again: dict[str, list[str]] | None = None, filed_at: dict[str, int] | None = None,
-                 gate_s: float = 0.0, probe_s: float = 0.0):
+                 gate_s: float = 0.0, probe_s: float = 0.0, main_job: str | None = None):
         self.root, self.cdir, self.account = root, root / "coord", account
         self.cdir.mkdir(parents=True, exist_ok=True)
+        if main_job is not None:
+            jobs.save(self.cdir, jobs.Job(jobs.main_id("base"), jobs.main_branch("base"), jobs.MAIN, EPOCH, EPOCH,
+                                          pid=1, outcome=main_job, argv=["claude"], account=account, why="planted"))
         rdir = root / "reports"
         rdir.mkdir(exist_ok=True)
         self.t = EPOCH
@@ -450,6 +455,7 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "red": {"ready": ["a", "b", "c"], "red": ["c"]},
     "red-beside": {"ready": ["a", "b", "c"], "merge_only": {"Unit::T.pair": ["a", "c"]}},
     "main-red": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8},
+    "main-red-parked": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "main_job": "BLOCKED"},
     "unobserved": {"ready": ["a", "b"], "red": ["b"], "unobserved": 2},
     "flake-recurs": {"ready": ["a", "b", "c", "d"], "n": 2, "flaky": {"Unit::T.flaky": 2}},
     "unreproduced": {"ready": ["a", "b"], "verdicts": {"train#1": "RED"}},
@@ -478,7 +484,8 @@ def world(root: pathlib.Path, scenario: dict[str, Any]) -> World:
                  unobserved=int(scenario.get("unobserved", 0)), filed=scenario.get("filed", ()),
                  population=scenario.get("population"), findings=scenario.get("findings"), paths=scenario.get("paths"),
                  again=scenario.get("again"), filed_at=scenario.get("filed_at"),
-                 gate_s=float(scenario.get("gate_s", 0)), probe_s=float(scenario.get("probe_s", 0)))
+                 gate_s=float(scenario.get("gate_s", 0)), probe_s=float(scenario.get("probe_s", 0)),
+                 main_job=scenario.get("main_job"))
 
 
 def calls(root: pathlib.Path, scenario: dict[str, Any], observing: int = 0) -> set[tuple[str, str]]:
