@@ -72,7 +72,7 @@ note "$(printf '%-16s %s' 'citations:' "$(grep -E '^(⛔|[0-9]+ files)' "$OUT/ci
 [ "$CIT" -eq 0 ] || { note "citations:       ⛔ findings — see $OUT/citations.log"; RC=1; }
 "$PY" scripts/spec/audit_doc_citations.py --check >> "$OUT/citations.log" 2>&1
 DOCCIT=$?
-note "$(printf '%-16s %s' 'doc citations:' "$(grep -E '^⛔ [0-9]+ MISFILED' "$OUT/citations.log" | tail -1)")"
+note "$(printf '%-16s %s' 'doc citations:' "$(grep -E '^(⛔ [0-9]+ MISFILED|No citation is misfiled)' "$OUT/citations.log" | tail -1)")"
 [ "$DOCCIT" -eq 0 ] || { note "doc citations:   ⛔ misfiled — see $OUT/citations.log"; RC=1; }
 
 # ⛔ AND A THIRD, in the same leg for the same reason (DESIGN-test-build-ci.md). The two above check a citation of the
@@ -82,7 +82,7 @@ note "$(printf '%-16s %s' 'doc citations:' "$(grep -E '^⛔ [0-9]+ MISFILED' "$O
 # stale frozen claim that a refuted grammar "must NOT be re-implemented" would mislead an implementer). No submodule needed.
 "$PY" scripts/spec/audit_evidence_supersession.py --check >> "$OUT/citations.log" 2>&1
 EVSUP=$?
-note "$(printf '%-16s %s' 'evidence:' "$(grep -E '^⛔ [0-9]+ UNMARKED' "$OUT/citations.log" | tail -1)")"
+note "$(printf '%-16s %s' 'evidence:' "$(grep -E '^(⛔ [0-9]+ UNMARKED|No unmarked claim)' "$OUT/citations.log" | tail -1)")"
 [ "$EVSUP" -eq 0 ] || { note "evidence:        ⛔ unmarked refuted claims — see $OUT/citations.log"; RC=1; }
 
 # ⛔ AND THE INVENTORY'S WITNESS COUNT. SpecTraceabilityInventoryDriftTests checks that every

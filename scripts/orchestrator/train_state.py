@@ -16,7 +16,7 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
   RED       `gate-read` RED or HUNG; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
             `control` (the base's whole-population gate read) return the search to it
   PROBING   `probe-launched`: a probe of the failed checks runs (section 4)
-  UNJUDGED  `gate-read` NONE (no verdict about the train)
+  UNJUDGED  `gate-read` NONE (no verdict about the train), or HUNG of the base's control (a sample, gated again)
   RELEASED  `released`
   LOCATED   `located`: the search ended (members named, MAIN RED, a flake, or nobody)
   HELD      `held`: the gate's hold (`until`), gated again from try 1 once it ends; or `held` with `cause` OBSERVE, the
@@ -283,6 +283,10 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.outcome = ev.get("outcome")
             st.remainder = ev.get("remainder")
         phase = READ_PHASE.get(str(ev.get("class"))) if kind == "gate-read" else ENTERS.get(kind)
+        if kind == "gate-read" and ev.get("class") == "HUNG" and st.bisect is not None and st.bisect.get("control"):
+            # the base's control is a whole-population gate of main, and a hang is a sample, not its verdict
+            # (DESIGN-landing-pipeline.md section 4, step 4): gated again as a gate with no verdict is, never MAIN RED
+            phase = UNJUDGED
         if kind == "fault":
             st.faults += 1
             st.last_fault = {k: ev.get(k) for k in ("phase", "type", "text")}
