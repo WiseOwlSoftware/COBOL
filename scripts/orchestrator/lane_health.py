@@ -16,7 +16,9 @@ hold, how long and why, a plain figure: no deadline runs and no fault counts whi
 never a fault and never a hold of the gate's, and it is a stop only as a subject of a lane nobody drives (THE DRIVER
 FIGURE); hand events in 24 hours; the open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`,
 ends in `bounced`: section 9.2), each with its age; the driver as that lane sees it (THE DRIVER FIGURE); and MAIN RED
-(`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans no train) and a
+(`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans no train but its
+fix's), with who has it (`jobs.main_red`: the finisher job for `main`, its state and its age against its deadline, or
+the account's when the record names no check or its job parked: section 4.1), and a
 release held for such a case (an open train the lane held in GREEN, its notice sent under `train_lane.held_key`, until a
 defect names it, an OBSERVE hold over it included; printed with the case and its evidence,
 `train_state.unobserved_line`), which always print ⛔.
@@ -72,6 +74,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import jobs  # noqa: E402  (who has MAIN RED: jobs.main_red, the job, its state and its age against its deadline)
 import lane_measure  # noqa: E402
 from landing_states import STATES  # noqa: E402  (which landing state is terminal)
 import train_state as ts  # noqa: E402
@@ -357,7 +360,9 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
-            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
+            has = jobs.main_red(red, jobs.load(cdir), now, name)   # who has it: the one rule, never a second record
+            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} "
+                        f"(no train is planned{' but its fix' if red.get('checks') else ''}; {has.step}: {has.why})")
         if driver.stops and (waiting := h.open + waiting_rows(cdir, name)):
             more = len(waiting) - SUBJECTS_SHOWN
             past.append(f"driver {driver.text} while {len(waiting)} subject(s) of this lane are not terminal: "

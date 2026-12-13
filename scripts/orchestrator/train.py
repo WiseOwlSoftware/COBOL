@@ -1153,6 +1153,14 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
+def add_worktree(branch: str, worktree: pathlib.Path, base: str) -> None:
+    """THE LANES' ONE CREATOR OF A BRANCH IN A WORKTREE OF ITS OWN: `branch` made at `base` and checked out in `worktree`
+    (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main). TrainError GIT when git refuses."""
+    rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
+    if rc:
+        raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
+
+
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
           reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
           mark: Callable[[Ready, str], None] | None = None,
@@ -1174,9 +1182,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     branch = f"{TRAIN_PREFIX}{train_id}"
     if base is None:
         _, base = git("rev-parse", "origin/main")
-    rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
-    if rc:
-        raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
+    add_worktree(branch, worktree, base)
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:
