@@ -4209,6 +4209,22 @@
    "inputs": "79cfad627e99",
    "verdict": "none"
   },
+  "pb7029-feature-mnemonic-write-85": {
+   "inputs": "8f6d783c58fb",
+   "verdict": "none"
+  },
+  "pb7029-level-numbers-85": {
+   "inputs": "dd6099c15555",
+   "verdict": "none"
+  },
+  "pb7029-occurs-depending-variable-records-85": {
+   "inputs": "70b44374d812",
+   "verdict": "none"
+  },
+  "pb7029-redefines-file-and-communication-sections-85": {
+   "inputs": "70a93a841bbf",
+   "verdict": "none"
+  },
   "pb704_sort_duplicates_in_order_85": {
    "inputs": "9ab8dc02f17a",
    "verdict": "none"
