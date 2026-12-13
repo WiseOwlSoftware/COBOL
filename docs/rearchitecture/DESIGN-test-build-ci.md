@@ -63,7 +63,9 @@ Every later section describes one mechanism of it in detail.
    with no agent and filed against the pipeline (`landing_measure.py`'s `reds`, the `infrastructure` cause); GENUINE (a
    case the record listed but did not run, or a red check whose file the branch adds or changes), MERGE (a case it
    lacks), UNCLASSIFIED and a second red of a re-queued
-   landing go to the enqueue unit's finisher with the class on the BOUNCED line. No flake is retried inside a run: a
+   landing end the watch at a BOUNCE stop, the review lane's bounce finisher's, its brief the watch's record with each
+   red's class and why (`land_lane.bounce_stop`, `review_lane.bounce_brief`); a red HELD for its cause's fix is the
+   operator's alert. No flake is retried inside a run: a
    flake is a kb/Work defect fixed at its root.
 7. **The nightly runs what no landing waits for** (`.github/workflows/nightly.yml`, §1.4a): the CLI
    NIST guard (`scripts/guard-fast.sh`), every self-test on both operating systems, the GnuCOBOL differential, the
