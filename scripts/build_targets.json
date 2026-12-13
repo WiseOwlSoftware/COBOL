@@ -25,7 +25,8 @@
       "tests/_shared/TypeReferenceWalk.cs|? TestRepo.At(recorded[BuildRoot.Length..].Split('/', StringSplitOptions.RemoveEmptyEntries))": "a source document a product assembly's PDB records (kb/Work PB6986): the files of src/ the walked assemblies were built from, which @build covers",
       "tests/_shared/ChildSlotPool.cs|return !string.IsNullOrWhiteSpace(named) ? named : Path.Combine(GitCommonDirectory(TestRepo.Root), \"cobol-gate-slots\", \"child-slots\");": "the host-wide child budget's slot directory: GitCommonDirectory reads .git (a directory, or the gitdir and commondir files git keeps) to name `<git common dir>/cobol-gate-slots/child-slots`, outside the working tree; it opens no tracked file (kb/Work PB6807)",
       "tests/_shared/TrackedTree.cs|new ProcessStartInfo(\"git\", \"ls-files -z\") { WorkingDirectory = TestRepo.Root });": "`git ls-files` at the root reads the index, never a file: the names it returns reach a caller only through TrackedTree.Files(scope), and the audit records every Under prefix of every declared TreeScope as a read of its directory in the declaring source (a prefix without `/` at the top is a bare root there, refused in a narrow target); TrackedTreeScopeDriftTests holds every TrackedTree.Files call to a declared scope",
-      "tests/_shared/PythonInstrument.cs|var psi = new ProcessStartInfo(Interpreter.Value) { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of every Python script a test runs through PythonInstrument.Run (the repository root), never a read: each caller names its own script, and that script is the caller's own read, judged at its call: SuiteManifest's generate.py at the conformance-suite hand-off site (unit, conformance), ConformanceSuiteRunnerDriftTests' harness/run.py (declared by conformance), and RepoDrift's six (every population input); what a script reads is the dynamic proof's to see",
+      "tests/_shared/TrackedTree.cs|Environment.GetEnvironmentVariable(HandedListVariable) is { Length: > 0 } handed ? Split(File.ReadAllText(handed)) : Listed();": "the tracked-file list the gate wrote into its own run directory (scripts/gate_host.py `Host.tracked_files`, kb/Work PB7076), outside every target's inputs and no repository file: the `git ls-files -z` output TrackedTree would otherwise make itself, whose names reach a caller only through TrackedTree.Files(scope), as the git launch's do",
+    "tests/_shared/PythonInstrument.cs|var psi = new ProcessStartInfo(Interpreter.Value) { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of every Python script a test runs through PythonInstrument.Run (the repository root), never a read: each caller names its own script, and that script is the caller's own read, judged at its call: SuiteManifest's generate.py at the conformance-suite hand-off site (unit, conformance), ConformanceSuiteRunnerDriftTests' harness/run.py (declared by conformance), and RepoDrift's six (every population input); what a script reads is the dynamic proof's to see",
       "tests/_shared/Gate/GateLegAudit.cs|var offenders = RootCarrying(cases.Select(c => (c.DisplayName, (object[]?)c.TestMethodArguments)), HostRoot);": "arm (5): the root AS TEXT, matched against discovered case names (RootCarrying compares strings, opens nothing)",
       "tests/_shared/TestRepo.cs|public static string Configuration { get; } = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;": "TestRepo, the one locator: this build's configuration, the name of the test host's output directory",
       "tests/_shared/TestRepo.cs|public static string TargetFramework { get; } = new DirectoryInfo(AppContext.BaseDirectory).Name;": "TestRepo, the one locator: this build's target framework, the name of the test host's output directory",
@@ -34,8 +35,8 @@
       "tests/_shared/HostLoad.cs|string.IsNullOrEmpty(workingDirectory) ? Environment.CurrentDirectory : workingDirectory;": "HostLoad.RunDirectory: the directory a load report NAMES when the caller gave none, as text; nothing is read",
       "tests/_shared/HostLoad.cs|string[] fields = File.ReadAllText(\"/proc/loadavg\").Split(' ', StringSplitOptions.RemoveEmptyEntries);": "the Linux kernel's load counters (/proc), outside the repository: a host observation, no input",
       "tests/_shared/HostLoad.cs|using var reader = new StreamReader(\"/proc/stat\");": "the Linux kernel's CPU counters (/proc), outside the repository: a host observation, no input",
-      "tests/_shared/HungChildStacks.cs|else if (Directory.Exists(\"/proc\"))": "the Linux kernel's process table (/proc), outside the repository: names the descendants of a hung child to read their stacks, a host observation, no input",
-      "tests/_shared/HungChildStacks.cs|foreach (string dir in Directory.EnumerateDirectories(\"/proc\"))": "the Linux kernel's process table (/proc), outside the repository: names the descendants of a hung child to read their stacks, a host observation, no input"
+      "tests/_shared/ChildTree.cs|foreach (string entry in Directory.EnumerateDirectories(\"/proc\"))": "the Linux kernel's process table (/proc), outside the repository: names the processes of a child's tree (its process group) to measure, kill and wait for them, a host observation, no input",
+      "tests/_shared/HeldFile.cs|foreach (string entry in Directory.EnumerateDirectories(\"/proc\"))": "the Linux kernel's process table (/proc), outside the repository: names the processes whose open descriptors hold a file whose read was refused, a host observation, no input"
     }
   },
   "preflight": {
@@ -329,6 +330,37 @@
       },
       "judged": {
         "tests/WiseOwl.Cobol.Tests.Characterization/CharacterizationCorpus.cs|TestRepo.Root.Replace('\\\\', '/').TrimEnd('/') + \"/\";": "Snapshot.RepoRootFwd: the root AS TEXT, stripped from snapshot diagnostics so they are repo-relative; nothing is read through it"
+      }
+    },
+    "build-graph": {
+      "kind": "test",
+      "assembly": "BuildGraph",
+      "project": "tests/WiseOwl.Cobol.Tests.BuildGraph/",
+      "stage": "exclusive",
+      "about": "THE TESTS THAT START A BUILD (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): each proves a property of the build graph (the analyzer compiles once in a Release build and not at all in a second), which only a build file can change. So the key is the build files and the analyzer, never the product's sources, and a change that touches none of them finds this target UP TO DATE. When it runs, it runs in the gate's EXCLUSIVE stage (`stage`): after the solution build and before the preflight, alone, with every gate slot held (gate_legs.Legs.exclusive, gate_slot.GateSlots.widen), so its nested build never shares the host with a population. NoBuildInThePopulationDriftTests (RepoDrift) refuses a build started from any other test project.",
+      "inputs": {
+        "**/*.csproj": "every project file: the build graph the tests stage and build",
+        "**/*.props": "every props file (Directory.Build.props, src/Directory.Build.props, Directory.Packages.props, tests/Directory.Build.props): the global properties and the analyzer reference the property is about",
+        "**/*.targets": "every targets file (the runtime's ReadyToRun publish targets among them)",
+        "global.json": "the SDK pin the staged build runs under",
+        "nuget.config": "the package sources the staged restore reads",
+        "nuget-feed/": "the repo-local package source nuget.config names",
+        "toolchain.env": "the tool versions (also the toolchain facet)",
+        ".gitattributes": "the checkout's bytes of every staged file",
+        "src/WiseOwl.Cobol.Analyzers/": "the analyzer whose compiles the tests count, and its release-tracking records (AdditionalFiles)",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/": "its own sources and project",
+        "tests/_shared/": "the linked harness (TrackedTree, ProcessObserver, ScratchDirectory, the gate framework, the weights)"
+      },
+      "exclude": {
+        "@inert": "no test reads it (the inert lane's watch)",
+        "@tooling-lane": "no compiler test or build reads it (the watch and the INERT LANE audit)"
+      },
+      "judged": {
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/": "the runtime's sources, STAGED so the scratch Release build has a project that runs the nested publishes and references the analyzer: what the test asserts (how many times the analyzer compiles) is decided by the build files and the analyzer, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's (kb/Work PB7075)",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/WiseOwl.Cobol.Runtime/": "the runtime's sources, STAGED so the scratch Release build has a project that runs the nested publishes and references the analyzer: what the test asserts (how many times the analyzer compiles) is decided by the build files and the analyzer, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's (kb/Work PB7075)",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/Directory.Build.": "a PREFIX of the staged scope (src/Directory.Build.props and src/Directory.Build.targets), both inputs through **/*.props and **/*.targets",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|private static readonly TreeScope Staged = new(": "the staged scope's root-level build files (Directory.Build.props, Directory.Packages.props, global.json, nuget.config): every one an input above",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|File.Copy(TestRepo.At(rel.Split('/')), to);": "copies each file of the staged scope (TrackedTree.Files(Staged)): the build files and the analyzer, inputs above, and the runtime's sources, judged above"
       }
     }
   }

@@ -20,6 +20,10 @@ from gate_legs import TRUNCATION
 from gate_watchdog import Window
 from host_resources import GENUINE_TEXT, OBSERVED
 
+#: ⛔ A HARNESS NON-OBSERVATION NO HOST-RESOURCE SIGNATURE TAKES (DESIGN-landing-pipeline.md section 3.1): the recorded starved-child text with both
+#: attempts at 58 % busy, inside the 52 to 64 % that measured non-observations showed (DESIGN-landing-pipeline.md section 3.1), below the row's 90 %.
+UNOBSERVED_TEXT = OBSERVED["starved-child"].replace("100 % busy", "58 % busy")
+
 
 #: THE PLANTED HUNG HOST: a process that blocks for ever and uses no CPU, the shape of a hung Unit host.
 HANG_FOREVER = (sys.executable, "-c", "import threading; threading.Event().wait()")
@@ -42,6 +46,29 @@ Thread (0x38084):
   xunit.execution.dotnet!Xunit.Sdk.TestInvoker`1+<>c__DisplayClass47_0.<InvokeTestMethodAsync>b__1()
 """
 
+#: The stacks of a hung host on which no test holds a thread (an awaited test): the shape the preflight-Characterization
+#: host of logs/train-lane-20261208T121621Z-gate1.log showed ("no test frame on its stacks (an awaited test holds no
+#: thread)"). The arm `stacks-no-test` plants them.
+NO_TEST_STACKS = """Thread (0x2A10):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.Monitor.Wait(class System.Object,int32)
+  System.Private.CoreLib.il!System.Threading.Thread.StartCallback(class System.Threading.Thread*)
+"""
+
+
+def died_log(asm: str, stem: str, reported: int) -> str:
+    """THE PLANTED DEATH OF A TEST HOST: the log the Unit host of logs/train-lane-20261129T182540Z-gate1.log left,
+    vstest's abort line, its results file, the host's own `Passed!` line
+    over the `reported` cases its trx holds, and `Test Run Aborted.`; the host exits 1."""
+    dll = f"WiseOwl.Cobol.Tests.{asm}.dll"
+    return (f"Test run for tests\\WiseOwl.Cobol.Tests.{asm}\\bin\\Debug\\net11.0\\{dll} (.NETCoreApp,Version=v11.0)\n"
+            "A total of 1 test files matched the specified pattern.\n"
+            "The active test run was aborted. Reason: Test host process crashed : Process path: "
+            f"tests\\WiseOwl.Cobol.Tests.{asm}\\bin\\Debug\\net11.0\\testhost.exe\n"
+            f"Results File: {stem}.trx\n\n"
+            f"Passed!  - Failed:     0, Passed: {reported:5}, Skipped:     0, Total: {reported:5}, Duration: 11 m 3 s - "
+            f"{dll} (net11.0)\nTest Run Aborted.\n")
+
 
 class FakeHost(Host):
     """A planted machine: a small population per assembly, and test hosts that write the trx and the log the real ones
@@ -52,6 +79,7 @@ class FakeHost(Host):
         "Unit": ["N.Unit.A", "N.Unit.B", "N.Unit.C", "N.Unit.D"],
         "RepoDrift": ["N.Drift.A", "N.Drift.B", "N.Drift.C"],
         "Characterization": ["N.Char.A", "N.Char.B"],
+        "BuildGraph": ["N.Build.A"],
     }
 
     def __init__(self, root: Path, lock: Path, plant: set[str] = frozenset(),
@@ -81,6 +109,9 @@ class FakeHost(Host):
         #: Every host the gate started, in order, by its file name (`<assembly>` or `preflight-<assembly>`), and the
         #: cases each ran (a case runs once).
         self.hosts_run: list[str] = []
+        #: The hosts started while the exclusive stage held every slot (`widen_slot` .. `narrow_slot`).
+        self.hosts_widened: list[str] = []
+        self.widened = False
         self.cases_run: list[str] = []
         self.committed_tree = self.trees[0]  # HEAD's tree: a gate of a clean working tree measures it
         self.slots_taken = 0
@@ -220,6 +251,22 @@ class FakeHost(Host):
         self.slots_taken += 1
         return Slot(0, 1, 1, 0.0, -1)  # a held slot's shape, no lock: the cap itself is gate_slot.py's self-test
 
+    def tracked_files(self, run):
+        """The planted tracked-file list: two paths, NUL-separated, as `git ls-files -z` writes them."""
+        path = run / "tracked-files.z"
+        path.write_bytes(b"a.txt\0src/b.cs\0")
+        return path
+
+    def widen_slot(self, slot, say):
+        """The exclusive stage's hold, planted: recorded in `events` (the cap and the queue are gate_slot.py's self-test)."""
+        self.events.append("widen")
+        self.widened = True
+        say("gate-slot: planted: the exclusive stage holds every slot")
+
+    def narrow_slot(self, slot):
+        self.events.append("narrow")
+        self.widened = False
+
     def default_base(self) -> str:
         return self.base_sha
 
@@ -259,13 +306,29 @@ class FakeHost(Host):
         over a planted graph (`graph`). The real key's digest over a real tree is buildgraph.py's self-test and the
         real-key arm here."""
         if self.planted_graph is not None:
-            return super().target_keys(tree, facets, outputs, refused)
+            return self._build_graph_passed(super().target_keys(tree, facets, outputs, refused))
         planted = self.keys.get(tree, tree)
         out = {}
         for asm in GATED_ASSEMBLIES:
             value = planted.get(asm, tree) if isinstance(planted, dict) else planted
+            if asm in self.graph().exclusive() and "build-graph" not in self.plant:
+                value = "build-files"   # no planted change touches a build file
             out[asm] = f"{asm}:{value}|{facets['platform']}|{facets['configuration']}|{facets['toolchain']}"
-        return out
+        return self._build_graph_passed(out)
+
+    def _build_graph_passed(self, keys: dict) -> dict:
+        """THE EXCLUSIVE STAGE'S TARGETS ARE UP TO DATE unless the arm plants `build-graph` (DESIGN-landing-pipeline.md section 3.2): their key
+        is the build files, which no other planted change touches, so the store holds their pass at it, as a host's
+        store holds one from the last change that touched a build file."""
+        if "build-graph" in self.plant:
+            return keys
+        store = self.store()
+        for asm in self.graph().exclusive():
+            name, k = self.graph().by_assembly()[asm].name, keys.get(asm)
+            if k and store.lookup(name, k) is None:
+                store.record(name, k, {"assembly": asm, "run": "planted", "worktree": "planted",
+                                       "counts": {"ran": len(self.POPULATION[asm])}})
+        return keys
 
     def head(self) -> str | None:
         return "head-1"
@@ -339,6 +402,8 @@ class FakeHost(Host):
     def run_host(self, asm, run, env, spawn, name, say) -> int:
         self.envs[name] = dict(env)
         self.hosts_run.append(name)
+        if self.widened:
+            self.hosts_widened.append(name)
         if f"hang-{name}" in self.plant:   # a host that blocks for ever, judged by the REAL watchdog
             try:
                 return self.watched(list(HANG_FOREVER), asm, run, env, spawn, name, say)
@@ -371,9 +436,11 @@ class FakeHost(Host):
         return 0.1
 
     def sample_stacks(self, pids, out):
-        """The stacks a real `dotnet-stack report` took of a .NET process blocked in a test (PLANTED_STACKS)."""
-        out.write_text(PLANTED_STACKS, encoding="utf-8", newline="\n")
-        return PLANTED_STACKS, ""
+        """The stacks a real `dotnet-stack report` took of a .NET process blocked in a test (PLANTED_STACKS), or with no
+        test on any thread (NO_TEST_STACKS, the arm `stacks-no-test`)."""
+        stacks = NO_TEST_STACKS if "stacks-no-test" in self.plant else PLANTED_STACKS
+        out.write_text(stacks, encoding="utf-8", newline="\n")
+        return stacks, ""
 
     def planted_preflight_whole(self) -> list[str]:
         """The assemblies the planted preflight runs whole (every planted case is of a declared class): their population
@@ -393,6 +460,11 @@ class FakeHost(Host):
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
         if "starved-alone" in self.plant and asm == "RepoDrift":   # a non-observation, nothing beside it
             return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
+        if "unobserved" in self.plant and asm == "RepoDrift":   # a non-observation on a host with processors to spare
+            return {self.POPULATION["RepoDrift"][0]: UNOBSERVED_TEXT}
+        if "unobserved-mixed" in self.plant:   # the same beside a genuine red of another host
+            return ({self.POPULATION["RepoDrift"][0]: UNOBSERVED_TEXT} if asm == "RepoDrift"
+                    else {self.POPULATION["Unit"][0]: GENUINE_TEXT} if asm == "Unit" else {})
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
         if "exhausted-mixed" in self.plant:
@@ -420,6 +492,10 @@ class FakeHost(Host):
         stems = [n[:-len(TRUNCATION)] for n in names if n.endswith(TRUNCATION)]   # GateOnly.CasesOf's two forms
         cases = [(n, ["Passed"]) for n in self.POPULATION[asm] if n in names or any(n.startswith(s) for s in stems)]
         self.cases_run += [f"{asm}: {n}" for n, _ in cases]
+        if f"died-{stem}" in self.plant:   # a host that DIES under its run (`died_log`): its last case is never reported
+            synthetic_trx(run / f"{stem}.trx", cases[:-1])
+            (run / f"{stem}.log").write_text(died_log(asm, stem, len(cases) - 1), encoding="utf-8", newline="\n")
+            return 1
         red = (asm == "Conformance" and "red" in self.plant) or (
             stem != asm and "preflight-red" in self.plant and asm == "Characterization")
         if red:

@@ -42,7 +42,12 @@ Over a window ending now (default 7 days):
      names) younger than IN_FLIGHT_MAX_H hours is in flight, counted in neither figure; an older one is a wedge and counts
      as no outcome.
 
-A number whose input cannot be read prints UNMEASURED and the reason; it is never a default.
+Numbers 5 and 6 have a second reader, the lanes' health line (lane_health.py): it asks `train_figures` over its own window
+and `kept_duplicates` (number 5 as the last full reading's, with its age) and prints what they answer, so this command
+and that line read each of the two figures one way.
+
+A number whose input cannot be read prints UNMEASURED and the reason, in the report, the brief line and the lanes'
+health line alike (`why_unmeasured`); it is never a default.
 """
 from __future__ import annotations
 
@@ -393,16 +398,27 @@ def duplicate_figures(reports_dir: pathlib.Path, cdir: pathlib.Path, since: dt.d
     return fig
 
 
-def duplicate_reading(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime, landed_ids: list[str] | None, run: Run,
-                      landed_at: LandedAt | None, kept_only: bool) -> dict:
-    """Number 5 as the full reading (about half a minute of git) or, with `kept_only` (`--brief`, `--no-plan`), the last
-    full reading's, with its age: the brief line must not run git per branch."""
-    if kept_only:
-        kept = coord.read_json(cdir / DUPLICATES_CACHE, None)
+def kept_duplicates(cdir: pathlib.Path, now: dt.datetime) -> dict:
+    """Number 5 as the last full reading's (`duplicate_reading` keeps it), with its age, and no git: what the brief line
+    and the lanes' health line (lane_health.py) print. A reading that cannot be read is UNMEASURED with its reason."""
+    path = cdir / DUPLICATES_CACHE
+    try:
+        kept = coord.read_json(path, None)
         if not kept:
             return unmeasured("no full reading yet: run `python scripts/orchestrator/flow_numbers.py`")
         age_h = (now - landing_measure.iso_time(kept["at"])).total_seconds() / 3600
         return {**kept["duplicate_work"], "read_at": kept["at"], "age_h": round(age_h, 1)}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return unmeasured(f"the last full reading, {path}, is unreadable ({type(e).__name__}: {e}): "
+                          "run `python scripts/orchestrator/flow_numbers.py`")
+
+
+def duplicate_reading(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime, landed_ids: list[str] | None, run: Run,
+                      landed_at: LandedAt | None, kept_only: bool) -> dict:
+    """Number 5 as the full reading (about half a minute of git) or, with `kept_only` (`--brief`, `--no-plan`), the last
+    full reading's, with its age (`kept_duplicates`): the brief line must not run git per branch."""
+    if kept_only:
+        return kept_duplicates(cdir, now)
     fig = duplicate_figures(coord.reports_dir(str(cdir)), cdir, since, landed_ids, run, landed_at)
     if UNMEASURED not in fig:
         coord.write_json(cdir / DUPLICATES_CACHE, {"at": now.isoformat(timespec="seconds"), "duplicate_work": fig})
@@ -522,8 +538,11 @@ def measure(days: float, now: dt.datetime, cdir: pathlib.Path, telemetry_dir: pa
             "trains_no_outcome": train_figures(cdir, since, now)}
 
 
-def _why(d: dict) -> str:
-    return f"{UNMEASURED} ({d[UNMEASURED]})"
+def why_unmeasured(d: dict) -> str:
+    """`UNMEASURED (<reason>)` on one line: THE wording of a number that cannot be measured. The report, the brief line
+    (the session probe's) and the lanes' health line (lane_health.py) all print it, so a figure reads one way wherever it
+    is shown, and a reason that spans lines (a git error) cannot split a line of the probe."""
+    return f"{UNMEASURED} ({' '.join(str(d[UNMEASURED]).split())})"
 
 
 def _unreadable(d: dict) -> str:
@@ -534,31 +553,31 @@ def _unreadable(d: dict) -> str:
 def render(r: dict) -> list[str]:
     one, two, wait, per = r["landed_per_day"], r["actionable_to_merged"], r["waiting"], r["per_landed_note"]
     lines = [f"flow numbers: the {r['window_days']:g} days to {r['until']}"]
-    lines.append("  1 compiler notes landed per day : " + (_why(one) if UNMEASURED in one else
+    lines.append("  1 compiler notes landed per day : " + (why_unmeasured(one) if UNMEASURED in one else
                  f"{one['per_day']:.2f} ({one['landed']} in {one['days']:g} days; {one['process_only_landed']} "
                  f"process-only notes landed beside them, not counted)" + _unreadable(one)))
-    lines.append("  2 hours, actionable to merged   : " + (_why(two) if UNMEASURED in two else
+    lines.append("  2 hours, actionable to merged   : " + (why_unmeasured(two) if UNMEASURED in two else
                  f"median {two['median_h']:.1f}  p90 {two['p90_h']:.1f}  (n={two['n']}"
                  + (f", {two['unfiled']} more with no readable filed date" if two["unfiled"] else "")
                  + "; from the start of the note's filed date, an upper bound)" + _unreadable(two)))
     if UNMEASURED in wait:
-        lines.append("  3 actionable notes waiting      : " + _why(wait))
+        lines.append("  3 actionable notes waiting      : " + why_unmeasured(wait))
     else:
         why = ", ".join(f"{k} {v}" for k, v in wait["why"].items()) or "none"
         stale = f"; read {wait['read_at']}, {wait['age_h']:g} h ago" if "read_at" in wait else ""
         lines.append(f"  3 actionable notes waiting      : {wait['share']:.0%} ({wait['waiting']} of {wait['actionable']}): "
                      f"{why}{stale}")
     usd, gate = per["usd"], per["gate_min"]
-    lines.append("  4 dollars per landed note       : " + (_why(usd) if UNMEASURED in usd else
+    lines.append("  4 dollars per landed note       : " + (why_unmeasured(usd) if UNMEASURED in usd else
                  f"${usd['per_note']:.2f} (${usd['usd']:.0f} of telemetry inside the window, {usd['days_read']} of "
                  f"{usd['days_asked']} day files" + (f", {usd['untimed']} untimed events left out" if usd["untimed"] else "")
                  + ")"))
-    lines.append("    gate minutes per landed note  : " + (_why(gate) if UNMEASURED in gate else
+    lines.append("    gate minutes per landed note  : " + (why_unmeasured(gate) if UNMEASURED in gate else
                  f"{gate['per_note']:.1f} ({gate['minutes']:.0f} min over {gate['with_figure']} of "
                  f"{gate['landings']} landings with a figure)"))
     dup, trains = r["duplicate_work"], r["trains_no_outcome"]
     if UNMEASURED in dup:
-        lines.append("  5 duplicate work                : " + _why(dup))
+        lines.append("  5 duplicate work                : " + why_unmeasured(dup))
     else:
         per = (f"{dup['per_100_landed']:.1f} per 100 landed notes ({dup['landed']} landed)" if dup["per_100_landed"] is not None
                else f"{UNMEASURED} per 100 landed ({dup['per_100_reason']})")
@@ -566,7 +585,7 @@ def render(r: dict) -> list[str]:
         lines.append(f"  5 duplicate work                : {dup['notes']} note(s) on two live branches, {per}"
                      f" (from {dup['reports_read']} fix-lane reports"
                      + (f"; read {dup['read_at']}, {dup['age_h']:g} h ago" if "read_at" in dup else "") + ")" + (f"; {who}" if who else ""))
-    lines.append("  6 trains with no outcome        : " + (_why(trains) if UNMEASURED in trains else
+    lines.append("  6 trains with no outcome        : " + (why_unmeasured(trains) if UNMEASURED in trains else
                  f"{trains['per_100_built']:.1f} per 100 built ({trains['no_outcome']} of {trains['built']} trains, "
                  f"{trains['build_failed']} build-failed; lanes {', '.join(f'{k} {v}' for k, v in trains['lanes'].items())}; "
                  f"{trains['in_flight']} in flight not counted)"))
@@ -575,7 +594,7 @@ def render(r: dict) -> list[str]:
 
 def brief_line(r: dict) -> str:
     def part(label: str, d: dict, fmt: Callable[[dict], str]) -> str:
-        return f"{label} {UNMEASURED}" if UNMEASURED in d else f"{label} {fmt(d)}"
+        return f"{label} {why_unmeasured(d)}" if UNMEASURED in d else f"{label} {fmt(d)}"
     return " · ".join([
         part("landed/day", r["landed_per_day"], lambda d: f"{d['per_day']:.1f}"),
         part("actionable→merged h", r["actionable_to_merged"], lambda d: f"{d['median_h']:.0f}/{d['p90_h']:.0f}"),

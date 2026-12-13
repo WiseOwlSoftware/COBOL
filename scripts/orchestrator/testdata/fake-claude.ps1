@@ -101,6 +101,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
         Set-Content -Path (Join-Path $coord 'STOP') -Value 'owner'
         WaitStopUnit
         Set-Content -Path (Join-Path $coord 'fleet-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP-loop'))
+        Copy-Item -Path (Join-Path $coord 'scratch/STOP-loop') -Destination (Join-Path $coord 'fleet-stop-text.txt') -ErrorAction SilentlyContinue
         # The wind-down must never create the owner's GLOBAL stop: other sessions' agents obey it.
         Set-Content -Path (Join-Path $coord 'global-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP'))
         Hand @{ schema_version = 1; unit = 'wave'; outcome = 'split'; summary = 'wound down by STOP'; next_unit = $null }

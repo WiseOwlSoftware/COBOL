@@ -300,14 +300,16 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
         print(f"\n════ {ed.year} ════\nspec: {EDITION.spec.relative_to(REPO)} ({len(lines):,} lines)   "
               f"catalog: {catalog['rule_count']:,} rules")
         print()
-        print(f"⛔ {len(interior_in_clause)} UNNUMBERED INTERIOR HEADING(S) inside a numbered clause's text")
-        print("   (each one TRUNCATES its clause's rule block in extract_rule_catalog.py's block scan):")
+        if interior_in_clause:
+            print(f"⛔ {len(interior_in_clause)} UNNUMBERED INTERIOR HEADING(S) inside a numbered clause's text")
+            print("   (each one TRUNCATES its clause's rule block in extract_rule_catalog.py's block scan):")
+        else:
+            print("No numbered clause holds an unnumbered interior heading.")
         for h in interior_in_clause:
             print(f"      line {h['line']:>6}  {ed.label(h['clause']):<18} {h['text']}")
-        if not interior_in_clause:
-            print("      (none)")
         print()
-        print(f"⛔ {len(mismatches)} RULE-BLOCK CLAUSE(S) where the printed ordinals and the catalog rows disagree:")
+        if mismatches:
+            print(f"⛔ {len(mismatches)} RULE-BLOCK CLAUSE(S) where the printed ordinals and the catalog rows disagree:")
         for m in mismatches:
             note = f"   [declared: {m['declared']}]" if m["declared"] else ""
             print(f"      {ed.label(m['clause']):<20} printed {m['printed_count']:>3} ordinal line(s) (max {m['printed_max']})"
@@ -316,13 +318,14 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
             for t in m["interior_headings"]:
                 print(f"                        interior heading: {t}")
         if not mismatches:
-            print("      ✓ every rule-block clause holds exactly the ordinals the transcription prints")
+            print("Every rule-block clause holds exactly the ordinals the transcription prints.")
         print()
-        print(f"⛔ {len(prose_mismatches)} PROSE CLAUSE(S) admitted as paragraph rows whose rows are not the clause:")
+        if prose_mismatches:
+            print(f"⛔ {len(prose_mismatches)} PROSE CLAUSE(S) admitted as paragraph rows whose rows are not the clause:")
         for m in prose_mismatches:
             print(f"      {ed.label(m['clause']):<20} {m['rows']:>3} row(s)   {m['why']}")
         if not prose_mismatches:
-            print(f"      ✓ all {len(wholly_prose)} clauses admitted wholly as paragraph rows are held sentence for sentence")
+            print(f"All {len(wholly_prose)} clauses admitted wholly as paragraph rows are held sentence for sentence.")
 
     undeclared = [m for m in mismatches if not m["declared"]]
     if args.check:

@@ -2,6 +2,7 @@
 """owner.py — THE OWNING ACCOUNT OF A BRANCH (docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1).
 
     python scripts/orchestrator/owner.py                       # this process's account lane
+    python scripts/orchestrator/owner.py --lane                # ... alone, bare (orchestrate.ps1 records it in its lock)
     python scripts/orchestrator/owner.py <report file> ...     # the owner of each report's branch, and how it was read
     python scripts/orchestrator/owner.py --claim PB#### [...] --reason "<why>"   # claim open notes for this account
     python scripts/orchestrator/owner.py --claims              # every live claim (`claim`)
@@ -144,11 +145,10 @@ class Accounts:
         None when it is this account's own. The why names the owner and how it was read, or the remedy."""
         o = self.owner(rep)
         if o.lane is None:
-            return OWNER_UNKNOWN, (f"⛔ its owner cannot be read ({o.how}): no lane of either account acts on it, never "
-                                   f"a default to this one; {REMEDY}")
+            return OWNER_UNKNOWN, (f"⛔ its owner cannot be read ({o.how}), so no lane of either account acts on it; "
+                                   f"{REMEDY}")
         if o.lane != self.mine:
-            return OTHER_ACCOUNT, (f"account lane `{o.lane}` owns it ({o.how}), and this is `{self.mine}`'s: that account "
-                                   "runs it start to finish (kb/Work PB6759)")
+            return OTHER_ACCOUNT, (f"the `{o.lane}` account runs it, not this `{self.mine}` account ({o.how}; kb/Work PB6759)")
         return None
 
 
@@ -202,11 +202,16 @@ def main(argv: list[str] | None = None) -> int:
                     "PB6792): the other account's planner and renderer leave them to this one")
     ap.add_argument("--reason", default="", help="why the claim (required with --claim)")
     ap.add_argument("--claims", action="store_true", help="list every live claim")
+    ap.add_argument("--lane", action="store_true", help="print this process's account lane alone, bare (the supervisor "
+                    "records it in the loop's lock as it takes the loop: coord.LOOP_LOCK)")
     ap.add_argument("reports", nargs="*", type=pathlib.Path, help="report files whose branch's owner to print")
     a = ap.parse_args(argv)
     import reports as reports_mod  # noqa: PLC0415
     cdir = coord.coord_dir(a.coord)
     me = mine(cdir)
+    if a.lane:
+        print(me)
+        return 0
     print(f"this process runs as account lane `{me}`")
     if a.claim:
         import alloc  # noqa: PLC0415
