@@ -141,9 +141,11 @@ red, so a loss in a host-exhausted run is still handed forward and counts when t
 verdict about the tree (it cannot finish, alone, twice) and is located like any other (section 4): it has no failed
 case a probe can ask, so the base's own gate comes first, and a hang of `main` or of the host names no member.
 
-**A second run that is itself host-exhausted** counts for nothing. The lane holds (`hold.json`, HOLD_MIN) and then
-gates the same train again in the same worktree; the train is not parked and its members are not planned into another
-train meanwhile, so an exhausted host costs one hold, never a run of whole gates back to back.
+**A second run that is itself host-exhausted** counts for nothing. The lane holds the train (`train_lane.regate`: after
+GATE_TRIES gates with no verdict, its `held` event, HOLD_MIN) and then gates the same train again in the same worktree;
+the train is not shelved or parked and its members are not planned into another train meanwhile, so an exhausted host
+costs one hold, never a run of whole gates back to back. A HUNG gate is no verdict either: the lane answers it the same
+way, and never bisects a first hang.
 
 **A case observed only the second time holds the release until its defect exists.** A GREEN gate names in its record's
 `observed_again` each case and host its carried runs could not judge (a case by its name, a hang by the tests it named,
@@ -393,7 +395,7 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 | GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
 | RELEASED | `released` | `ensure_recorded` | `finished` green | 2 ticks; fault |
 | UNJUDGED | `gate-read` NOT RUN, HUNG or NONE | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
-| RED | `gate-read` RED (UNJUDGED TWICE included) or HUNG; `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, flake) | 2 ticks; fault |
+| RED | `gate-read` RED (UNJUDGED TWICE included); `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, flake) | 2 ticks; fault |
 | PROBING | `probe-launched` (target, members, checks, the answer file) | `read_probe` | `probe` (an answer per asked check) | PROBE_MAX_S; then fault: a probe that neither ends nor dies |
 | LOCATED | `located` | `ensure_marked`: each named member marked, MAIN RED written (`main-red.json`, notified `main-red`), a `flake` journaled, then `finish` and `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
 | HELD | `held` (the hold, MAIN RED, or the driver in OBSERVE) | the step the train was in, when the cause clears | the cause's end | none: no deadline runs while a train is HELD |
@@ -636,7 +638,10 @@ merge queue bounced while the loop was stopped is seen by nobody.
   and then killed before its state was written (it must finish green with no second gate); a conflict finisher dead
   after its merge commit (it must be resumed, then closed with the lane's head); two takers of one worktree (the second
   must be refused); a finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review);
-  a bounce while the driver observes (it must be journaled and printed).
+  a bounce while the driver observes (it must be journaled and printed). W2's are a train whose host hung twice in one
+  test and one whose host died twice (each gated again in its own worktree, then RED and located from the base's gate),
+  and one whose second run was host-exhausted (one hold, the same train gated again, its member riding no other train;
+  `lane_replay.kept` reads a kept train's gates, holds and trains).
 - **The sweep.** For every phase of section 7.2 and every effect, the harness injects each of `SystemExit`, `OSError`
   and a kill, once before the effect and once after it and before its event, then ticks. It requires: a terminal state
   within K ticks; every effect's result applied once (one release, one record, one SPLIT per member); no fault repeated

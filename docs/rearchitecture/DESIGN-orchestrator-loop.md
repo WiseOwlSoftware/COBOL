@@ -2709,7 +2709,7 @@ plans again, nothing dropped). **BUILT** ONE gate of the train's worktree, `pwsh
 BelowNormal` started detached as a `landing`-class gate, unless a gate of that worktree already runs or recorded since the
 phase began (that gate is the launch). **GATING** the outcome read back from the gate's own records. **GREEN**
 `train.release_train` (an ensure: a released report is the result), then **RELEASED**: recorded green, `finished`; the
-review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** (and **HUNG**) the report
+review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** the report
 shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
 `train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
 with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
@@ -2720,9 +2720,11 @@ check that fails at the base: `main-red.json`, and no train is planned until a p
 `origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
 members' train finishes carrying its REMAINDER (the members neither named nor released), planned at once as the next train
-and gated once. A HUNG train starts at the base's gate and searches UNCONFIRMED (a hang is a sample, not a verdict); the
-hung tests and the code on their stacks go to the journal's `gate-read` as evidence and clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with
-its worktree, and gated again from try 1. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
+and gated once. A red that names no check (a host lost twice, `RED — UNJUDGED TWICE`) starts at the base's gate.
+**UNJUDGED** a gate with no verdict about the train (NOT RUN, its gate dead, or HUNG: a hang is a sample, never a test red)
+is relaunched once in the same worktree, where the pass carry runs only what it could not judge; the second time the train
+is HELD an hour, kept with its worktree and its members, and gated again from try 1. The hung tests and the code on their
+stacks go to the journal's `gate-read` as evidence and clear nobody. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
 OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in a row in one phase PARK the train (its
 report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
 lane; members parked twice at one phase with one error type ride no train until a kb/Work note carrying that

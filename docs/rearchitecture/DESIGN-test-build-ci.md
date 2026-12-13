@@ -2390,8 +2390,10 @@ directories they are built from, `paths`), records it in the record's `hung`, an
 and are measured. The verdict is `HUNG` (`gate_verdict.HUNG`, exit 1) when every other red is the hung host's own (its kill, its
 unmeasured population); a test red beside it makes the gate RED, naming the hang too. A preflight host that hangs ends the gate HUNG
 at the preflight, as a preflight red ends it RED. HUNG is no GREEN, so nothing lands on it, and no RED: a hang may be in code the
-change never touched, so the train lane bisects it from an unconfirmed start and names a member only when a gate holding it fails
-again; `hung[].paths` is the finisher's evidence, never a clearance (DESIGN-orchestrator-loop.md section 17.6, `train_lane.locate`, a HUNG train).
+change never touched, so the train lane gates the same worktree again (`train_lane.regate`, the UNJUDGED phase of
+DESIGN-landing-pipeline.md section 7.2), which runs the hung assembly whole and nothing else; the host HUNG again in a test the
+first hang named is `RED — UNJUDGED TWICE`, a red located like any other; `hung[].paths` is the finisher's evidence, never a
+clearance (DESIGN-orchestrator-loop.md section 17.6).
 
 **Its witnesses.** scripts/selftests/gate/test_hang.py plants a host that blocks for ever (a real process at no CPU) under the REAL
 watchdog and requires the gate HUNG, the planted stacks' test named, the record's `hung` complete and the other hosts measured; a hang
@@ -2402,8 +2404,9 @@ same worktree: the same host HUNG again in the test the first hang named is `RED
 and nothing else), passed it is GREEN with the test in `observed_again`, and in a run whose host shows a resource signature
 it is HUNG; a preflight hang with no test frame on its stacks (no pass carried) twice is UNJUDGED
 TWICE at the preflight, and a second hang in a name the first did not name is HUNG again. `process_job.py
---self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold
-`train_lane.locate` on a HUNG train: a hang reproduced by one member alone, a hang that does not come back, and one whose stacks name no code.
+--self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold a
+HUNG train to its UNJUDGED phase: gated again in its own worktree and never searched first, a hang again in its test searched
+from the base's gate, and a hang in another name held one HOLD_MIN with the train kept.
 
 #### 3.14.17 The printer lanes: each printer runs when its own code changes (kb/Work PB6855; PB6838 plan r2 F6)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cases of train_lane.py: the loop's train lane as the phases of one journal per train (DESIGN-landing-pipeline.md
 section 7) over planted effects: plan by the merge (stale, waits, nobody chosen), build, the one gate, release on GREEN,
-the bisection of a RED train down to its red member, a gate with no verdict (gated again, then held with the train
-kept), the guard (a fault journaled, FAULT_MAX parks, a park never holds the lane, a member parked twice waits for its
+the bisection of a RED train down to its red member, a gate with no verdict or a hang (gated again in the same
+worktree, then held with the train kept; a hang again in its test is a red searched from the base's gate), the guard (a fault journaled, FAULT_MAX parks, a park never holds the lane, a member parked twice waits for its
 lane defect), the cycle file adopted as a journal, the train files it writes through train.py, the landing lane's tick
 stepping it, and the drift test: every command a loop refusal, wait or train report tells an operator to run is started
 by a function of this lane that `step` reaches. The crash sweep and the recorded incidents are lane_replay's.
@@ -483,46 +483,69 @@ def case_076_a_red_no_probe_and_no_half_reproduces_is_a_flake_naming_nobody(expe
     expect.equal("the journal records the flake", [e["recurrent"] for e in flake], [False])
 
 
-def case_077_a_hang_is_searched_from_the_base_control_whatever_code_its_stacks_name(expect):
+def case_077_a_hang_is_gated_again_in_the_same_worktree_and_never_searched(expect):
+    """DESIGN-landing-pipeline.md section 7.2, the UNJUDGED row: a HUNG gate is no verdict about the train (a hang is a
+    sample, never a test red), so the train is gated again in the same worktree, where the pass carry runs only the hung
+    assembly; nothing is shelved, probed, bisected or gated at the base."""
     # b-a's compiler change makes a program that blocks in the runtime, so the
     # stacks name only src/WiseOwl.Cobol.Runtime/ and the test assembly; the stacks never clear a member
     w = World(["b-a", "b-b"])
     w.hangs = [HANG]
-    w.verdicts = ["HUNG", "GREEN", "HUNG"]   # the train hangs; the base's gate is GREEN; [b-a] alone hangs again
+    w.verdicts = ["HUNG", "GREEN"]       # the train hangs; its second gate, in the same worktree, passes
     w.run_out()
     tid = w.built[0][0]
-    expect.equal("a hang is a sample, so no probe answers it: the base's gate first, then [b-a] gated, which hangs again "
-                 "and is the red member; b-b is the remainder",
-                 (w.built[:2], w.controls, w.marked, w.shelved, w.records[0], w.built[2][1] if len(w.built) > 2 else None,
-                  w.probes),
-                 ([(tid, ["b-a", "b-b"]), (f"{tid}-b2", ["b-a"])], [f"{tid}-c"], ["b-a"], [tid, f"{tid}-b2"],
-                  (tid, "red", 2), ["b-b"], {}))
+    expect.equal("the hang is gated again in the train's own worktree and nothing else runs: no subset, no base control, "
+                 "no probe, no shelve, nobody marked; the second gate's GREEN releases the train",
+                 (w.built, w.launched, w.controls, w.probes, w.shelved, w.marked, w.released, w.records),
+                 ([(tid, ["b-a", "b-b"])], [str(w.d / tid)] * 2, [], {}, [], [], [tid], [(tid, "green", 0)]))
     expect("the step names the hung test", any("HUNG" in s and "MessagingPeerTests" in s for s in w.said), w.said)
-    reads = [e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "gate-read"]
-    expect.equal("the journal's gate-read carries the hung test and the code on its stacks, as evidence",
-                 (reads[0]["class"], reads[0]["tests"], reads[0]["paths"][0]), ("HUNG", HANG["tests"], HANG["paths"][0]))
+    events = ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid))
+    reads = [e for e in events if e["event"] == "gate-read"]
+    expect.equal("the journal's gate-read carries the hung test and the code on its stacks, as evidence; the HUNG read "
+                 "enters UNJUDGED, and the gate launched after it is try 2",
+                 (reads[0]["class"], reads[0]["tests"], reads[0]["paths"][0],
+                  [e["try"] for e in events if e["event"] == "gate-launched"]),
+                 ("HUNG", HANG["tests"], HANG["paths"][0], [1, 2]))
+    expect.equal("a HUNG gate-read folds to UNJUDGED and is no red read of the train",
+                 (ts.fold(events[:4]).phase, ts.fold(events[:4]).red_read), (ts.UNJUDGED, None))
 
 
-def case_078_a_hang_that_does_not_come_back_blames_nobody(expect):
+def case_078_a_hang_again_in_the_same_test_is_red_and_searched_from_the_base_s_gate(expect):
+    """The second gate of a hung train HUNG again in a test the first hang named is RED — UNJUDGED TWICE (the gate's arm,
+    DESIGN-landing-pipeline.md section 3.1): a red that names no check, so no probe can answer it and the base's own gate
+    comes first; GREEN there, the train of one is its own red member."""
     w = World(["b-solo"])
     w.hangs = [HANG]
-    w.verdicts = ["HUNG"]                 # the train of one hangs once (a main defect that hangs now and then)
+    w.verdicts = ["HUNG", "RED"]          # the hang, then UNJUDGED TWICE; the base's gate then passes
     w.run_out()
     tid = w.built[0][0]
-    expect.equal("a train of one that hung: the base's gate GREEN, then the member gated again alone; GREEN there: "
-                 "released (it lands), a flake, nobody marked, the account told, recorded red with those two gates",
-                 (w.built[1:], w.released, w.marked, len(w.notes), w.records, w.open()),
-                 ([(f"{tid}-b2", ["b-solo"])], [f"{tid}-b2"], [], 1, [(tid, "red", 2)], None))
+    expect.equal("gated twice in its own worktree, then the base's gate GREEN names the member of a train of one: "
+                 "marked, recorded red with the one attribution gate, no probe",
+                 (w.launched[:2], w.controls, w.probes, w.marked, w.shelved, w.records),
+                 ([str(w.d / tid)] * 2, [f"{tid}-c"], {}, ["b-solo"], [tid], [(tid, "red", 1)]))
 
 
-def case_079_a_hang_whose_stacks_name_no_code_is_searched_too(expect):
-    w = World(["b-a"], red={"b-a"})
-    w.hangs = [{"name": "Unit", "tests": [], "modules": [], "paths": []}]
-    w.verdicts = ["HUNG"]
+def case_079_a_hang_that_comes_back_in_another_test_holds_the_train_and_keeps_it(expect):
+    """A second hang in a name the first did not name is HUNG again (a first observation of that name): no verdict twice,
+    so the train is HELD HOLD_MIN with its worktree and members (section 7.2), then gated again from try 1."""
+    w = World(["b-a", "b-b"])
+    w.hangs = [{"name": "Unit", "tests": [], "modules": [], "paths": []}]   # an awaited test: no test frame, no code
+    w.verdicts = ["HUNG", "HUNG"]
+    w.step(3)
+    st = w.open()
+    expect.equal("two gates with no verdict, both in the train's worktree: HELD, the train kept (no shelve, no subset, no "
+                 "base gate, nobody marked, nothing recorded), the account told once",
+                 (st.phase, w.launched, w.shelved, w.controls, w.marked, w.records, len(w.notes)),
+                 (ts.HELD, [str(w.d / st.train)] * 2, [], [], [], [], 1))
+    reads = [e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), st.train)) if e["event"] == "gate-read"]
+    expect.equal("a hang whose stacks name no test is journaled as such", reads[0]["tests"],
+                 ["(no test frame on its stacks)"])
+    w.t += tl.HOLD_MIN * 60 + 1
     w.run_out()
-    expect.equal("a hang whose stacks name no code (no stack tool, an awaited test) is searched the same way: the base's "
-                 "gate GREEN, its member alone RED names it",
-                 (w.marked, [r[1:] for r in w.records]), (["b-a"], [("red", 2)]))
+    expect.equal("past the one hold the SAME train is gated again from try 1 in its worktree, and lands GREEN; no other "
+                 "train was planned meanwhile",
+                 (len(w.built), w.launched, w.released, [r[1] for r in w.records]),
+                 (1, [str(w.d / st.train)] * 3, [st.train], ["green"]))
 
 
 def case_080_a_release_the_gate_record_refuses_faults_then_parks_without_holding_the_lane(expect):
@@ -797,8 +820,8 @@ def case_0915_a_red_whose_finding_names_a_member_s_path_names_it_with_no_probe(e
                  (["8e0-1", "edd-5"], [], True))
     expect.equal("a red no finding explains is searched by probe, the control first",
                  train.locate(["audit::POINTS RECORD 85"], M, [], offenders={})["probe"]["target"], "base")
-    expect.equal("a hang is a sample: no finding names its member (step 4 decides)",
-                 "located" in train.locate([], M, [], probe_first=False, offenders=off), False)
+    expect.equal("a red that names no check (a host lost twice) has nothing a probe can ask: the base's gate first",
+                 train.locate([], M, [], offenders={}), {"control": True})
 
 
 def case_095_a_cycle_file_is_adopted_as_the_open_trains_journal(expect):

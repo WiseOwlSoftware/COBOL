@@ -7,8 +7,9 @@ gates: no git, no gate and no agent. Two uses, both run by its self-test
 
   INCIDENTS  `testdata/lane_replay/<name>.json` beside this script holds a recorded failure: the world at its start (the journal,
              the READY branches, what each gate answers), where a crash is injected, and what must hold at the end (a
-             terminal state within its ticks; events that must and must not appear; the gates launched). `incident` runs
-             one and returns what failed.
+             terminal state within its ticks; events that must and must not appear; the gates launched; of a train the
+             lane keeps, its own gates, its holds and the trains its members ride, `kept`). `incident` runs one and
+             returns what failed.
   THE SWEEP  for every phase of the lane and every effect its row of `train_lane.PHASE_EFFECTS` names, `sweep` injects
              each of SystemExit, OSError and a kill, once before the effect and once after it and before its event, into
              every base scenario (SCENARIOS) that calls that effect in that phase, then ticks. It requires: no open train
@@ -529,6 +530,41 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
     for branch in exp.get("planned_again", []):
         if not any(branch in [m[0] for m in s.members] for s in ts.history(w.lane()) if s.train != tid):
             out.append(f"{branch} rode no later train: the park held the lane")
+    return out + kept(w, tid, events, exp)
+
+
+def kept(w: World, tid: str, events: list[dict[str, Any]], exp: dict[str, Any]) -> list[str]:
+    """The expectations of a train the lane keeps (DESIGN-landing-pipeline.md section 7.2, the UNJUDGED row): `own_gates`,
+    the gates of the train's own worktree; `sequence`, event names that follow one another in its journal; `counts`,
+    {event: how many}; `rides`, {branch: the trains whose members it is}; `hold_s`, the length of every hold, from the
+    `gate-read` that entered UNJUDGED; and every gate launched after a hold launched once the hold ended."""
+    out: list[str] = []
+    names = [e["event"] for e in events]
+    own = sum(1 for wt, _ in w.launches if pathlib.Path(wt).name == tid)
+    if "own_gates" in exp and own != exp["own_gates"]:
+        out.append(f"{own} gate(s) of the train's own worktree, expected {exp['own_gates']}")
+    seq = list(exp.get("sequence") or [])
+    if seq and not any(names[i:i + len(seq)] == seq for i in range(len(names))):
+        out.append(f"no run of {seq} in its journal ({names})")
+    for name, n in (exp.get("counts") or {}).items():
+        if names.count(name) != n:
+            out.append(f"{names.count(name)} `{name}` event(s), expected {n}")
+    for branch, n in (exp.get("rides") or {}).items():
+        got = sum(1 for s in ts.history(w.lane()) if branch in [m[0] for m in s.members])
+        if got != n:
+            out.append(f"{branch} rode {got} train(s), expected {n}")
+    read_t, until = 0.0, None
+    for e in events:
+        if e["event"] == "gate-read":
+            read_t = float(e["t"])
+        elif e["event"] == "held":
+            until = float(e["until"])
+            if "hold_s" in exp and until - read_t != exp["hold_s"]:
+                out.append(f"a hold of {until - read_t:.0f} s from its gate-read, expected {exp['hold_s']}")
+        elif e["event"] == "gate-launched" and until is not None:
+            if float(e["t"]) < until:
+                out.append(f"a gate launched at {e['at']}, inside the hold that ends {ts.now_iso(until)}")
+            until = None
     return out
 
 
