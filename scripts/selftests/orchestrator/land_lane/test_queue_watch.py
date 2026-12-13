@@ -60,8 +60,8 @@ watch_step = ll.watch_step
 watch_text = ll.watch_text
 
 REPO = pathlib.Path(__file__).resolve().parents[4]
-#: THE CASE OF PR #2746 (kb/Work PB7089): the failed jobs' log of merge-group run 49056857341, its `audits (selftests)`
-#: and `ci-gate` lines (`gh run view 49056857341 --log-failed`, an excerpt): one self-test RED on Linux, no test red.
+#: THE SAVED FAILED JOBS' LOG of a merge-group run (`gh run view <run> --log-failed`, its `audits (selftests)`
+#: and `ci-gate` lines, an excerpt): one self-test RED on Linux, no test red.
 PR2746_LOG = REPO / "scripts" / "orchestrator" / "testdata" / "run-49056857341-log-failed.txt"
 PR2746_SELF_TEST = "self-test:scripts/selftests/hooks/lease_commit_guard/test_guard.py"
 
@@ -443,7 +443,7 @@ def case_018_red_facts_results_of_an_older_bounce_are_never_t(expect):
             f"GitHub Actions run 9001 (merge group of pull request #{number}, {conclusion}, x); planted\n",
             encoding="utf-8", newline="\n")
         tp.synthetic_trx(bounce_dir / "test-results-unit" / "u.trx", cases, messages=messages)
-        # a test red's failed jobs' log: a test shard's step and ci-gate's verdict, no red check (kb/Work PB7089)
+        # a test red's failed jobs' log: a test shard's step and ci-gate's verdict, no red check
         (bounce_dir / queue_facts.FAILED_LOG).write_text(
             "Linux shard 1/16\tTest\t2026-10-31T10:00:00.0Z Failed!  - Failed: 1\n"
             "ci-gate\tVerdict\t2026-10-31T10:01:00.0Z ##[error]ci-gate FAILS — linux-shard=failure\n",
@@ -732,9 +732,9 @@ def case_023_review_round_2_kb_work_pb5483_a_runner_red_of_mo(expect):
 
 def case_024_pr_2746_a_red_self_test_is_a_red_case_never_infra(expect):
     global pr2746, pr2746_facts
-    # THE REPLAY OF PR #2746 (kb/Work PB7089): merge-group run 49056857341 failed in `audits (selftests)` alone, one
-    # self-test RED on Linux (a hook committed without its executable bit), no trx case red. The watch read it INFRA ("no
-    # test failed") and re-queued a deterministic red. From the saved failed jobs' log, the self-test is a red case.
+    # THE REPLAY of the saved failed jobs' log: the run failed in `audits (selftests)` alone, one
+    # self-test RED on Linux (a hook without its executable bit), no trx case red: the trx alone read INFRA, and the
+    # saved log makes the self-test a red case.
     log = PR2746_LOG.read_text(encoding="utf-8")
     steps = queue_facts.failed_steps(log)
     selftests = [s for s in steps if s.job == "audits (selftests)"]
@@ -811,7 +811,7 @@ def case_024_pr_2746_a_red_self_test_is_a_red_case_never_infra(expect):
 
 
 def case_025_pr_2746_the_watch_hands_the_bounce_to_its_owner(expect):
-    # THE WATCH ON PR #2746 (kb/Work PB7089, PB7090): its first red is never re-queued, and the watch ends BOUNCED with
+    # THE WATCH on the replayed red: its first red is never re-queued, and the watch ends BOUNCED with
     # the owning account lane told and the branch handed to its finisher the same tick; a stop holds both.
     c = fresh("pr2746")
     b = "train-20261213T002418Z"
@@ -859,7 +859,7 @@ def case_025_pr_2746_the_watch_hands_the_bounce_to_its_owner(expect):
 
 
 def case_026_finish_bounce_shelves_a_train_and_splits_a_branch(expect):
-    # THE REAL HAND-OVER (kb/Work PB7090): a bounced TRAIN is released as a refused one is (train.refuse with the
+    # THE REAL HAND-OVER: a bounced TRAIN is released as a refused one is (train.refuse with the
     # bounce's section), any other branch's own report turns SPLIT from DONE, and the owner's inbox gets one question.
     import mailbox  # noqa: PLC0415
     import reports  # noqa: PLC0415

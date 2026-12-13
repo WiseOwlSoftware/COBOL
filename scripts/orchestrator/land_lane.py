@@ -872,17 +872,17 @@ def _iso(t: str) -> dt.datetime | None:
 # land the root fix with `enqueue.py land <branch> --fix-first "<note> run <id>"`.
 # Every queued landing could meet the same main-carried flake, so the first re-queue is the only one. An
 # INFRA red has no red case and so no key: it is re-queued once per landing as before.
-# A RED AUDIT OR SELF-TEST IS A RED CASE (kb/Work PB7089): the run's failed jobs' log (queue_facts.FAILED_LOG, read by
+# A RED AUDIT OR SELF-TEST IS A RED CASE: the run's failed jobs' log (queue_facts.FAILED_LOG, read by
 # queue_facts.failed_steps) names each failed step; a step that runs a gate audit (gate_audits.ci_step_audits) or prints
 # a `=== <NAME>: RED` verdict line is the case `audit:<NAME>`, and each self-test self_tests.py ran RED is the case
 # `self-test:<path>` (`check_reds`). The branch's GREEN record passed every audit its lane ran (gate_audits.audits_run:
 # SELF-TESTS only when its change touched tooling) and lists every audit, so the rules above classify one too: GENUINE
-# when the record's gate did not run it, RUNNER (a Linux or runner difference: the executable bit git ignores on Windows,
-# PR #2746) when it ran GREEN there. THE DECISION: an audit or a self-test is deterministic, never a flake, so a red one
-# NEVER earns the re-queue (`bounce_step`): re-running it meets the same red, as PR #2746's second run did. It ends the
+# when the record's gate did not run it, RUNNER (a Linux or runner difference: a hook's executable bit, which git on Windows
+# ignores) when it ran GREEN there. THE DECISION: an audit or a self-test is deterministic, never a flake, so a red one
+# NEVER earns the re-queue (`bounce_step`): re-running it meets the same red. It ends the
 # watch BOUNCED, the finisher's, whatever its class. INFRA stays for a failed run whose failed jobs printed no red verdict
 # and hold no red test; a run whose failed jobs' log could not be read is UNCLASSIFIED, never INFRA.
-# EVERY BOUNCED OR HELD END REACHES THE BRANCH'S OWNER THE SAME TICK (kb/Work PB7090): a mailbox message to its account's
+# EVERY BOUNCED OR HELD END REACHES THE BRANCH'S OWNER THE SAME TICK: a mailbox message to its account's
 # lane (the survey row's owner, owner.py) with the pull request, run, class and reason, and a BOUNCED end marks the
 # branch's report for its finisher as the lanes mark a red member (`WatchEffects.bounced`, `finish_bounce`).
 REQUEUE_BOUNCE = "requeue-bounce"   # the WatchStep act that re-queues a bounce of a PIPELINE_CLASSES class, once
@@ -904,7 +904,7 @@ def audit_of(case: str) -> str | None:
 
 
 def check_reds(steps: tuple[Any, ...], step_audits: dict[str, tuple[str, ...]]) -> frozenset[str]:
-    """THE RED CASES NO TEST RESULT HOLDS (the class section above, kb/Work PB7089), from the failed steps of a run
+    """THE RED CASES NO TEST RESULT HOLDS (the class section above), from the failed steps of a run
     (queue_facts.failed_steps) and the audits each CI step runs (gate_audits.ci_step_audits): each self-test a step ran
     RED (`self-test:<path>`), each RED verdict line's name (`audit:<NAME>`), and each audit a failed step runs that
     printed neither (`audit:<NAME>`). A step whose self-tests are named adds no `audit:SELF-TESTS` beside them. Pure."""
@@ -1015,7 +1015,7 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     """THE FACTS OF A BOUNCE, read (the queue watch's `red_facts` effect): the failed merge-group run's red cases and the
     branch's GREEN gate record of the queued head (`end_head`), both in the attempt's worktree. `fetch(branch, dest)`
     downloads the run's results (queue_facts.fetch_bounce_results, GitHub's one reader; the self-test plants it), and its
-    failed jobs' log beside them, whose red audits and self-tests are red cases too (`check_reds`, kb/Work PB7089). Never
+    failed jobs' log beside them, whose red audits and self-tests are red cases too (`check_reds`). Never
     raises: what cannot be read is said (`unobserved`, `no_record`) and classifies UNCLASSIFIED, the finisher's, as every
     bounce was before."""
     import enqueue  # noqa: PLC0415  (the one reader of a gate record that covers a head)
@@ -1104,9 +1104,9 @@ def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset
                          red=cls)
     requeued = any(r.get("act") == REQUEUE_BOUNCE for r in prior)
     if cls in lm.PIPELINE_CLASSES and (checks := sorted(c for c in cases if audit_of(c))):
-        # A red audit or self-test is deterministic: a re-run meets it again (the class section above, kb/Work PB7089).
+        # A red audit or self-test is deterministic: a re-run meets it again (the class section above).
         return WatchStep(LEFT, f"{text}; a red audit or self-test ({', '.join(checks[:NAMED])}) is deterministic, never a "
-                               "flake: never re-queued (kb/Work PB7089): the enqueue unit's finisher", red=cls)
+                               "flake: never re-queued: the enqueue unit's finisher", red=cls)
     if cls == lm.RUNNER and len(cases) > lm.FLAKE_CASES:
         # Review many cases that ran GREEN at the gate failing at once is no flake (a Linux, Release or runner
         # difference, or a broken runner): it is never re-run, opens no cause, and is the finisher's.
@@ -1170,7 +1170,7 @@ def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.date
         return WatchStep(LEFT, f"pull request #{pr.number}'s head moved to {pr.head[:12]}: a new landing")
     if pr.in_queue:
         return WatchStep(IN_QUEUE, f"pull request #{pr.number} is in the merge queue")
-    if pr.red:   # handed to its finisher and its owner told (FINISH, kb/Work PB7090)
+    if pr.red:   # handed to its finisher and its owner told (FINISH)
         return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({pr.red.name} failed): the enqueue unit's finisher",
                          FINISH)
     if pr.conflicts:   # the review lane's CONFLICT finisher takes a DIRTY bounce by itself (review_lane.py)
@@ -1226,7 +1226,7 @@ class WatchEffects:
     already re-queued or held with no fix landed, after releasing each whose note is landed (`open_causes_now`, kb/Work
     PB5483); cause_note(cases) names the open kb/Work note on origin/main that a hold of those cases names (`cause_note`);
     bounced(attempt, subject, body, evidence, owner) tells the branch's owning account lane of a watch that ended BOUNCED
-    and marks the branch's report for its finisher, answering what it did (`finish_bounce`, kb/Work PB7090)."""
+    and marks the branch's report for its finisher, answering what it did (`finish_bounce`)."""
     rerun: Callable[[str, int], tuple[bool, str]]
     requeue: Callable[[str, int, str], tuple[bool, str]]
     alert: Callable[[str, str, str], None]
@@ -1406,7 +1406,7 @@ BOUNCED_SECTION = "## Merge queue BOUNCED"
 
 def finish_bounce(cdir: pathlib.Path, att: dict[str, Any], subject: str, body: str, evidence: tuple[str, ...], to: str,
                   say: Say) -> str:
-    """A WATCH THAT ENDED BOUNCED, handed to its finisher the same tick (kb/Work PB7090): the branch's report is marked
+    """A WATCH THAT ENDED BOUNCED, handed to its finisher the same tick: the branch's report is marked
     as the lanes mark a red member, and the branch's owning account lane (`to`, the survey row's owner; the loop's own
     when it is unknown) is told with a mailbox question. A TRAIN is released as a refused one is (train.refuse): its
     report shelved with the bounce, each member READY for the next train or, when a red line names a path it changes
@@ -1537,7 +1537,7 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
     BOUNCED, the finisher's, never silence), every other ends it BOUNCED with its class. Each red is recorded on the
     watch (`reds`, which `bounce_step` reads to re-queue a landing once) and in landing_measure.py's record. A watch that
     ends BOUNCED is handed to its finisher the same tick (`effects.bounced`: the branch's report marked, its `owner`
-    account lane told, kb/Work PB7090); a HELD one alerts as before."""
+    account lane told); a HELD one alerts as before."""
     import landing_measure as lm  # noqa: PLC0415  (the record's vocabulary of acts)
     facts = effects.red_facts(att, pr)
     cls, why = classify_red(facts)

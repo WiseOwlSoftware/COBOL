@@ -281,7 +281,7 @@ def ci_step_audits(workflow: str, audits=AUDITS) -> dict[str, tuple[str, ...]]:
     prints): the audits whose command (`python3 <script> <args>`, `python` on Windows) the step's code runs, a command
     that is a prefix of another the same step runs left out (verify_publishable.py beside its `--edition 1985` form).
     A step that runs no audit is absent. The landing lane reads it to name the audit a failed CI step ran, which holds no
-    test result and may print no verdict line of its own (land_lane.red_facts, kb/Work PB7089)."""
+    test result and may print no verdict line of its own (land_lane.red_facts)."""
     from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
     out: dict[str, tuple[str, ...]] = {}
     for j in jobs(workflow):

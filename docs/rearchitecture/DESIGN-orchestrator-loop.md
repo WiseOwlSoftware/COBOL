@@ -742,14 +742,13 @@ run of the merged tree. **Every merge-queue red is classified** before anyone is
 watch compares the failed run's red cases with that record, re-queues an INFRA or RUNNER red once with no agent,
 and leaves a MERGE, GENUINE or UNCLASSIFIED red, or a second red, BOUNCED to the enqueue unit's finisher
 (`land_lane.py`, the class section above `watch_step`; `landing_measure.py` records each). A red case is a failed test
-of the run's results OR a red check of its failed jobs' log (`queue_facts.FAILED_LOG`, `failed_steps`; kb/Work PB7089):
+of the run's results OR a red check of its failed jobs' log (`queue_facts.FAILED_LOG`, `failed_steps`):
 each self-test self_tests.py ran RED is `self-test:<path>`, and each audit a failed step runs
 (`gate_audits.ci_step_audits`) or names in a `=== <NAME>: RED` line is `audit:<NAME>` (`land_lane.check_reds`). A check
 classifies by the same record (GENUINE when the record's gate did not run it, `gate_audits.audits_run`; RUNNER when it
-ran GREEN there) and is NEVER re-queued: an audit or a self-test is deterministic, so a re-run meets it again (PR #2746
-re-queued a Linux-only self-test red read as INFRA and met it again). INFRA is a failed run with no red test and no red
+ran GREEN there) and is NEVER re-queued: an audit or a self-test is deterministic, so a re-run meets it again. INFRA is a failed run with no red test and no red
 verdict; a run whose failed jobs' log was not fetched is UNCLASSIFIED. **Every BOUNCED end reaches its owner the same
-tick** (kb/Work PB7090): a merge-group red the lane does not re-queue, or a required check red before the queue, is
+tick**: a merge-group red the lane does not re-queue, or a required check red before the queue, is
 handed to its finisher by `land_lane.finish_bounce` (`WatchEffects.bounced`): a bounced TRAIN is released as a refused
 one is (`train.refuse` under a `## Merge queue BOUNCED` section, below), any other branch's own report turns SPLIT from
 READY or DONE (`train.turn_split`), and the branch's owning account lane (the survey row's owner) gets one mailbox
