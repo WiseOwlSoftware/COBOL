@@ -1,4 +1,4 @@
-## The worktree lease, the pin settlers and the drift stage (PB7079, PB7083, PB7078)
+## Entry 4725 — 2026-12-12 18:06 PST — The worktree lease, the pin settlers and the drift stage (PB7079, PB7083, PB7078)
 
 Wave 20262477 group C, three landing-pipeline notes from DESIGN-landing-pipeline.md, each partial with an addendum.
 
@@ -15,7 +15,9 @@ lane's own take, group A's rewrite.
 **PB7083, settlers (sections 5.3, 5.4).** `scripts/settle.py` runs after every clean merge in `train.build` and
 `enqueue.land`: a table of settlers, each a command, the files it may write and why it only shrinks; writes outside its
 files or a failed settler are put back, and the rest is one `settle:` commit `prune_worktrees.mechanical` excuses from
-review. The citation baseline is now one file per source (669 files, the same 1705 entries, the migration checked as a
+review. The branch review (R1-1) found the first excuse read paths alone, so a baseline grown by hand under any subject
+passed as settled; `settle.settled_commit` now also requires the `settle:` subject and proves from the commit's blobs that
+no file gained an entry (each settler names its entry identity), and a grown `settle:` commit waits for review. The citation baseline is now one file per source (669 files, the same 1705 entries, the migration checked as a
 multiset; `--write-baseline` then refreshed 25 sources' lines), so two branches touching different sources never
 conflict on it. `RegistryShapeDriftTests.EveryPinAndBaseline_HoldsEntriesOnly` forbids a top-level count, total or ceiling
 in any pin (a planted `walkUsesCount` turned it red), and NameTableOwnershipDriftTests lost its two ceilings. The first
@@ -38,3 +40,4 @@ blocks without `ensure_utf8()` and one kb/Work id over the orchestrator's ratche
 files), enqueue, review_lane, prune_worktrees, settle, train, audit_code_citations, buildgraph, preflight, ready.
 `RegistryShapeDriftTests` 3/3, `NameTableOwnershipDriftTests` 9/9. `audit_code_citations.py --check`: 0 findings over the
 per-source baseline.
+

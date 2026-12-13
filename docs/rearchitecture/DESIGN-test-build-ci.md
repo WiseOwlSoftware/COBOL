@@ -3112,7 +3112,9 @@ expected tables from it, and a change to it is a spec reconciliation that runs t
   directories above them, that differ only in letter case. A case-insensitive checkout folds such a pair into one name and
   Linux keeps two, so a reference spelled one way names different files on each. It reads the index (`git ls-files`), where
   both spellings sit together even on a checkout that holds one, and CI's `audits` job runs it on the merged tree, where two
-  branches that each spelled a new directory their own way first meet.
+  branches that each spelled a new directory their own way first meet. A third, `scripts/hook_modes.py --check` (the `HOOK MODES`
+  audit), refuses a tracked file under `.githooks/` whose index mode is not 100755: Windows ignores the mode, and Linux git skips
+  a hook that is not executable, so the lease commit guard's self-test failed only in the merge group.
 - **The register's cross-checks against the inventory** (every defective-verdict row claimed by a live note; every landed
   `kind: defect` note naming the rows it closed, or why none, and every row so named closed in the inventory) are
   `scripts/spec/work_inventory.py`, called by `work.py check`, so the register has ONE reader and the checks are audits: the
