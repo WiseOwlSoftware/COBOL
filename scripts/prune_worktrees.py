@@ -3244,9 +3244,9 @@ def self_test() -> int:
               and bool(git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/denied', cwd=repo).stdout.strip()),
               f'a delete origin refuses is reported as the failure it is, the tracking ref kept: {denied}')
         # THE TRAIN'S INPUT, READ AS THE TRAIN LANE READS IT: a replay of the `mythos` survey its coordination directory
-        # is named for, where no row of 94 read READY and the four READY members of the train on
-        # `train-20261213T053532Z` (a commit past its own report, so a DECISION) each read DECISION, idle 13 to 18 h. Its
-        # own repository, every branch idle 13 h: `ready-tip`, READY at its tip, waits for a train; `ready-moved` is one
+        # is named for, where no row of 96 read READY and the four READY members of the train on
+        # `train-20261213T053532Z` (a commit past its own report, so a DECISION) each read DECISION, idle 13.8 to 18.3 h.
+        # Its own repository, every branch idle 14 h: `ready-tip`, READY at its tip, waits for a train; `ready-moved` is one
         # commit past its READY report's HEAD and `ready-noted` one register-only commit past it, and the train lane
         # takes neither; `ready-carried`, READY at its tip, is that train's member; `split-tip`, `blocked-tip` and
         # `nstart-tip` hold an unfinished report at the tip, whose coverage no arm reads
@@ -3289,8 +3289,8 @@ def self_test() -> int:
             encoding='utf-8', newline='\n')
         for p in (rrepo / '.git' / 'logs').rglob('*'):
             if p.is_file():
-                os.utime(p, (hours(13), hours(13)))
-        rcoord = tmp / 'survey-mythos-20261213T173937Z'
+                os.utime(p, (hours(14), hours(14)))
+        rcoord = tmp / 'survey-mythos-20261213T181401Z'
         rcoord.mkdir()
         rrows = survey(rrepo, reports=report_index(rrdir, lambda n: False), slugs=set(), min_age=180, stale_hours=24,
                        live=live, coord_dir=rcoord, prs=None, account=None)
