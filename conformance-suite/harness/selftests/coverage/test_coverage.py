@@ -310,6 +310,10 @@ def case_25_a_windowed_format_is_credited_inside_its_entry(expect):
     toks = _kw("SELECT", "ACCESS", "MODE", "KEY", "ASSIGN")
     got = T.Catalog.windows(tree, toks)
     expect.equal("the longest run that derives, from each first word", got, [_kw("ACCESS", "MODE", "KEY")])
+    # The phrase written before the format's first word is not the phrase (§1985:VIII.2.4.3 SR5: "the RELATIVE KEY phrase within
+    # the ACCESS MODE clause"; written first it is the 2002 clause, §2002:F.2 item 112): the window starts at ACCESS and leaves it out.
+    first = T.Catalog.windows(tree, _kw("SELECT", "KEY", "ACCESS", "MODE", "ASSIGN"))
+    expect.equal("a phrase written before the format's first word is outside every window", first, [_kw("ACCESS", "MODE")])
 
 
 def case_26_a_printed_misprint_reads_as_the_word_it_stands_for(expect):
