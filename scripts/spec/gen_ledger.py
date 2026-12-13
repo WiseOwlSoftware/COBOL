@@ -390,7 +390,7 @@ def pacing_html(budget: dict | Unmeasured, land: dict | Unmeasured) -> str:
         quota = (f'<div class="meter-card"><div class="meter-head"><span class="t">Weekly quota, {e(budget["account"])}</span>'
                  f'<span class="v num">{used:g} % used · allowance {allow:g} % (day {budget["day"]}) · '
                  f'{e(budget["decision"])}</span></div><div class="meter"><div class="fill" style="width:'
-                 f'{min(100.0, used):.1f}%"></div></div><p class="note">about {used:g} % of the week\'s quota used (an estimate from the last meter reading and the usage since); today\'s allowance is {allow:g} %, '
+                 f'{min(100.0, used):.1f}%"></div></div><p class="note">about {used:g} % of the week\'s quota used (an estimate); today\'s allowance is {allow:g} %, '
                  f'so {pace_text(float(budget["headroom_pct"]))}.</p></div>')
     if isinstance(land, Unmeasured):
         thru = unmeasured_html(land)
