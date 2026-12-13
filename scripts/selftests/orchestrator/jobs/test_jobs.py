@@ -403,7 +403,7 @@ def case_100_observe_reaches_no_effect_that_starts_a_process(expect):
                  (len(started), len(trains), len(jobs_ran)), (1, 1, 1))
 
 
-# ── review round 1 (train-20261213T182238Z): the evidence base, and a RED arm that starts its agent ─────────────────
+# ── the evidence base, and a RED arm that starts its agent ──────────────────────────────────────────────────
 def _gated_branch(tag: str):
     """A scratch repository whose origin/main is the base, a worktree on `topic` with a code commit h1 gated GREEN (a
     planted verdict record of the committed head's own tree), then an UNGATED code commit h2."""
@@ -426,8 +426,8 @@ def _gated_branch(tag: str):
     return root, repo, Path(wt), h1, repo.git("rev-parse", "HEAD", cwd=wt)
 
 
-def case_110_review_r1_1_a_green_gate_at_an_ancestor_is_not_a_green_gate_at_the_tip(expect):
-    """R1-1: the rule of evidence (7.5) and close_tip (8.3) read a GREEN gate AT THE TIP against main, never against the
+def case_110_a_green_gate_at_an_ancestor_is_not_a_green_gate_at_the_tip(expect):
+    """The rule of evidence (7.5) and close_tip (8.3) read a GREEN gate AT THE TIP against main, never against the
     tip itself (which excludes every commit, so any ancestor's GREEN read as the tip's)."""
     import enqueue  # noqa: PLC0415
     import prune_worktrees  # noqa: PLC0415
@@ -444,8 +444,8 @@ def case_110_review_r1_1_a_green_gate_at_an_ancestor_is_not_a_green_gate_at_the_
                  (fx.gate(str(wt), h1)[0], fx.gate(str(wt), h2)[0]), ("GREEN", "NONE"))
 
 
-def case_120_review_r1_2_a_red_gate_starts_a_resumable_finisher_job_and_holds_once_it_ends(expect):
-    """R1-2: the RED arm registers ONE gate finisher job per tip WITH its agent's command, starts it (`jobs.py run`), is
+def case_120_a_red_gate_starts_a_resumable_finisher_job_and_holds_once_it_ends(expect):
+    """The RED arm registers ONE gate finisher job per tip WITH its agent's command, starts it (`jobs.py run`), is
     alive while it runs, resumes it through `recover` when it dies, and HOLDS the subject once it ended at that tip."""
     c = _cdir("redarm")
     started, said = [], []

@@ -21,7 +21,7 @@ workstream (W1 to W11, section 12).
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | list BUILT; tree designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | PARTLY BUILT: the job record, `close_tip` and the lane's head, the gate finisher job of 8.3 (started and resumed by the lane), the states table and the rule of evidence (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`). OPEN (kb/Work PB7080's addenda): the review lane's runs as jobs, without which its conflict, refusal, findings and bounce finishers are not resumed by `recover` (8.2's recorded case), the held loser of 7.5, the finisher brief and the `decide` unit |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | PARTLY BUILT: the job record, `close_tip` and the lane's head, the gate finisher job of 8.3 (started and resumed by the lane), the states table and the rule of evidence (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`). OPEN (the note's addendum): the review lane's runs as jobs, without which its conflict, refusal, findings and bounce finishers are not resumed by `recover` (8.2's recorded case), the held loser of 7.5, the finisher brief and the `decide` unit |
 | The worktree lease | 9.1 | W10 | designed |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (the note's addendum) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 
@@ -594,7 +594,7 @@ implementer the dispatch registers) is supervised, alive or dead, and never star
 dead conflict finisher that committed its merge of `main` and was read as an undescribed commit for eight hours, is
 resumed this way only once the review lane's run record IS the job record (8.1): the review lane starts every
 conflict, refusal, findings and bounce finisher, registers no job for it, and recovers it by its own rule below. That
-move is the open part of W9 (section 0; kb/Work PB7080's addendum).
+move is the open part of W9 (section 0, and the note's addendum).
 
 Until the review lane's run record is the job record (section 8.1), its finishers recover by the lane's own rule: a
 CONFLICT finisher that ends with the head unchanged is a hold; a REFUSAL, BOUNCE or FINDINGS finisher that does is
