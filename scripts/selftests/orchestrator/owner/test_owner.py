@@ -321,10 +321,10 @@ def case_060_each_accounts_review_lane_reviews_only_its_own(expect):
                                                                   "landing_order": []})
     said: list[str] = []
     pids = iter(range(51000, 52000))
-    review_lane.tick(cdir, d, budget=lambda: "go", start=lambda argv, log: next(pids), alive=lambda r: True,
+    review_lane.tick(cdir, d, budget=lambda: "go", start=lambda argv, log: next(pids),
                      tip={r["worktree"]: r["tip"] for r in dicts}.get, brief_for=lambda b: f"BRIEF of {b}", now=t0,
                      say=said.append)
-    started = sorted((r["kind"], r["branch"]) for r in review_lane.runs(cdir))
+    started = sorted((review_lane.kind_of(j), j.subject) for j in review_lane.view(cdir).jobs)
     expect.equal("account 1's review lane starts a reviewer and a conflict finisher for its own branches only",
                  started, [(review_lane.CONFLICT, "mythos-bounced"), (review_lane.REVIEW, "mythos-waiting-for-review")])
     expect.equal("... and says each of the other's rows it passes over, and the unknown one is not among its candidates",
