@@ -298,27 +298,53 @@ occurring. Two correct branches merge them clean into a wrong value (both lower 
 gate is red on a pin nobody mis-edited.
 
 - `scripts/settle.py` holds ONE table of settlers: a name, the command, the files it may write, the proof that its
-  output is a function of the tree alone and can only shrink, and the identity of one entry of its files (the edges ratchet "never adds a pair or a row, raises a
-  count or names a remover"; `audit_code_citations.py --write-baseline` "refuses to add an entry"). The table's
-  self-test refuses a settler that can add an entry, raise a count, write a classification or write a source file.
-- **A settler never resolves a conflict and never touches a judged value.** `settle.run(worktree)` runs only after a
-  merge git completed clean (`train.build`'s merges, `enqueue.land`'s merge of `main`), and commits what changed as one
-  mechanical commit (`settle: <names>`), which review coverage excuses like the other mechanical commits, and only it:
-  `settle.settled_commit` excuses a one-parent commit whose subject starts `settle:`, whose every path is a file a settler
-  owns, and whose every such file, read from the commit's own blobs, holds no entry (by the settler's `entry` identity)
-  its parent did not. A baseline grown by hand (`--write-baseline --grow`), under any subject, is read by a reviewer.
-  A conflict, in
-  any file, is a finisher's, as now: plain git does every merge and nothing picks a side (the owner's decision, kb/Work
-  PB5110). `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`'s own rule that its merge "is never
-  a line edit"), and a conflict in it stays the finisher's with `abi_pin.py settle`. A hand-judged pin has no settler:
-  its red is a member's and is located.
-- The self-test runs each settler over a planted clean merge and fails when it writes outside its files, when a second
-  run changes anything, or when its output differs from a fresh computation on the merged tree.
-- The table holds the citation baseline's settler (`audit_code_citations.py --write-baseline`). The edges ratchet's
-  settler needs the merged tree BUILT (its ratchet is a run of `ArchitectureEdgesDriftTests` with
-  `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1`), so it joins where the gate builds, after the build and before the drift stage
-  (5.1); until it does, a `walkUses` both branches lowered is a red located like any other. A settler that fails or
-  writes outside its files has its writes put back, and the gate judges the tree as merged.
+  output is a function of the tree alone and can only shrink, the identity of its files' entries (`entries`: a parsed
+  file to the multiset of its entries, so "only shrinks" is "holds no entry its parent did not"), and, for a command
+  that reads a build, the test assembly whose build it reads (`built`). The edges ratchet "never adds a pair or a row,
+  raises a count or names a remover"; `audit_code_citations.py --write-baseline` "refuses to add an entry". The table's
+  self-test refuses a settler that can add an entry, raise a count, write a classification or write a source file, and a
+  built one whose assembly is no test target's or whose files that target does not read.
+- The table holds two settlers. The citation baseline's (`audit_code_citations.py --write-baseline`) reads the tree
+  alone: its entries are `(citation, kind)` per source, the audit's own key. The edges ratchet's is
+  `ArchitectureEdgesDriftTests.RatchetCommand`, word for word (a run of `EveryProductDependency` with
+  `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1` over the RepoDrift build): it deletes the pairs the walk no longer measures, lowers
+  `uses` and `walkUses` to what the census and the walk count, deletes a row both count at zero, and keys the file to the
+  newest census record. Its entries (`settle.edges_entries`) are each row and its plan, each remover of a row and of a
+  pair, one entry per counted use and per walked use, each pair, and the layer rules as one frame entry; the `census` key
+  is none (it names the tree's newest record, which the census drift test checks). A pair, a row, a remover or a count
+  added, or a plan or a layer rule changed, is growth. The ratchet writes the file only when its text changes, and
+  whole (written beside and moved over it), so a reader of the tree never sees half a file.
+- **A settler never resolves a conflict and never touches a judged value.** `settle.run(worktree)` runs only in a
+  worktree on a branch of work with no merge in progress and nothing uncommitted (it refuses `main` and a detached
+  HEAD), and commits what changed as one mechanical commit (`settle: <names>`), which review coverage excuses like the
+  other mechanical commits, and only it: `settle.settled_commit` excuses a one-parent commit whose subject starts
+  `settle:`, whose every path is a file a settler owns, and whose every such file, read from the commit's own blobs,
+  holds no entry its parent did not. A baseline grown by hand (`--write-baseline --grow`), under any subject, is read by a
+  reviewer. A conflict, in any file, is a finisher's: plain git does every merge and nothing picks a side (the owner's
+  decision, kb/Work PB5110). `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`'s own rule that
+  its merge "is never a line edit"), and a conflict in it stays the finisher's with `abi_pin.py settle`. A hand-judged
+  pin has no settler: its red is a member's and is located.
+- The settlers that read the tree alone (`settle.MERGED`) run after a merge git completed clean: `train.build`'s merges
+  and `enqueue.land`'s merge of `main`. A built settler runs in the gate (`Gate._settle`), after the build and before any
+  test host (so before the drift stage, 5.1), when the gate tests the target whose build it reads
+  (`settle.built_for`: the edges ratchet when RepoDrift is not up to date at its key).
+- **The gate settles before it fixes the head it measures.** The settler runs in the gate's slot under the gate's own
+  environment. When it changed something, the commit waits for the audits begun at the head the gate began with; a RED
+  one puts the writes back and the gate ends RED on it, at the tree as merged. The audits outlast the build in most
+  gates (58 of 80 recorded runs), so they are waited for only when there is something to commit. After the commit the
+  head, its trees and every target's key are fixed again at the settle commit; a target whose key the commit moved is
+  no longer up to date and is tested; the audits run again there; and the record names the settle commit as its `head`
+  and the head the gate began with as `settled_from`. A reader that finds a launch's record by the head it launched at
+  reads either (`gate_runs.GATED_HEADS`: `train_lane.launch_record`, `Report.gate_state`); a landing reads the tip, which
+  is the settle commit, and `train.release` lists it among the commits after the build. The gate never reports a settled
+  value for a lane to commit: what it measured is what lands.
+- A settler that fails, writes outside its files or adds an entry has its writes put back, and so does one in a worktree
+  `settle.run` refuses; the gate then judges the tree as merged, and a `walkUses` both branches lowered is the drift
+  stage's red, located like any other.
+- The self-test runs planted settlers over planted clean merges, among them the design's case above replayed with a
+  planted ratchet (both branches lower 18 to 17; the tree holds 16; the settle commit holds 16), and fails when a settler
+  writes outside its files, when a second run changes anything, when its output differs from a fresh computation on the
+  merged tree, or when the edges row's command is not the drift test's; the gate's self-test plants the settle step.
 
 ### 5.4 No scalar summary in a pin (W8)
 

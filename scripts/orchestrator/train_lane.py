@@ -560,7 +560,8 @@ LAUNCHING = (ts.BUILT, ts.UNJUDGED, ts.HELD)
 
 # ── the loop's effects ─────────────────────────────────────────────────────────────────────────────────────────────
 def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str, Any]] | None:
-    """The newest gate record THIS launch of the train's gate made at its head, with its run directory, or None."""
+    """The newest gate record THIS launch of the train's gate made at its head (or at the settle commit the gate made over
+    it, `gate_runs.GATED_HEADS`), with its run directory, or None."""
     import gate_runs  # noqa: PLC0415  (scripts/: the run store)
     wt = pathlib.Path(g["worktree"])
     for run in gate_runs.run_dirs(wt / gate_runs.RUN_ROOT)[::-1]:
@@ -569,7 +570,7 @@ def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str
         if age is None or age > now - float(g["launched"]) + RUN_SLACK_S:
             continue
         rec = gate_runs.read_record(run)
-        if rec is None or not same_commit(str(rec.get("head") or ""), g["head"]):
+        if rec is None or not any(same_commit(str(rec.get(k) or ""), g["head"]) for k in gate_runs.GATED_HEADS):
             continue
         return run, rec
     return None

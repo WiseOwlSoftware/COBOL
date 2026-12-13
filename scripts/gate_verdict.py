@@ -264,6 +264,10 @@ class Outcome:
     #: empty while they run or when none is red.
     audit_reds: list[str] = field(default_factory=list)
     head_tree: str | None = None
+    #: THE HEAD THE GATE BEGAN WITH, when its built settlers committed over it (`Gate._settle`, DESIGN-landing-pipeline.md
+    #: section 5.3): `head` is then the settle commit, and the record's trees, keys and audits are that commit's. None when
+    #: nothing was settled.
+    settled_from: str | None = None
     #: The toolchain the gate ran under: toolchain.env's versions of the tools it runs, which this
     #: host's tools reported before anything ran (`Host.toolchain`); None until then.
     toolchain: str | None = None

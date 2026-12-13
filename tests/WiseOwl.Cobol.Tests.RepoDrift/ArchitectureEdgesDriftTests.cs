@@ -81,7 +81,7 @@ public sealed class ArchitectureEdgesDriftTests
                 "the ratchet writes the unoptimized image's measure, and this test host reads a Release build, which can lack a "
                 + "reference Debug carries (TypeReferenceWalk's \"Two images\"): build WiseOwl.Cobol.sln in Debug and ratchet there");
             edges = edges.Ratchet(m.Pairs, censusEdges, record.RootElement.GetProperty("commit").GetString()!);
-            File.WriteAllText(EdgesFile, edges.ToJson());
+            WriteIfChanged(EdgesFile, edges.ToJson());
         }
 
         WhatIf? whatIf = Environment.GetEnvironmentVariable("WISEOWL_COBOL_ARCH_EDGES_WHATIF") is { Length: > 0 } map
@@ -94,6 +94,48 @@ public sealed class ArchitectureEdgesDriftTests
             + (failures.Count > 200 ? $"\n  … and {failures.Count - 200} more" : "")
             + "\n" + NewDependencyAdvice);
     }
+
+    /// <summary>THE RATCHET'S ONE WRITE: nothing when the file already holds <paramref name="text"/>, else the whole file
+    /// at once (written beside it and moved over it). The gate settles with the ratchet while its audits read the tree
+    /// (scripts/settle.py; DESIGN-landing-pipeline.md section 5.3), so a reader beside it reads the old file or the new
+    /// one, never a part, and a ratchet with nothing to lower touches nothing.</summary>
+    internal static bool WriteIfChanged(string path, string text)
+    {
+        if (File.Exists(path) && File.ReadAllText(path) == text)
+        {
+            return false;
+        }
+
+        string beside = path + ".ratchet";
+        File.WriteAllText(beside, text);
+        File.Move(beside, path, overwrite: true);
+        return true;
+    }
+
+    /// <summary>THE RATCHET'S ONE WRITE (<see cref="WriteIfChanged"/>): a file that already holds the text keeps its
+    /// time stamp, and a changed one is replaced whole with nothing left beside it.</summary>
+    [Fact]
+    public void TheRatchetWrite_TouchesAnUnchangedFileNot_AndReplacesAChangedOneWhole()
+    {
+        string dir = ScratchDirectory.Create("edges-ratchet-");
+        try
+        {
+            string file = Path.Combine(dir, "architecture-edges.json");
+            File.WriteAllText(file, "{}\n");
+            var stamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            File.SetLastWriteTimeUtc(file, stamp);
+            Assert.False(WriteIfChanged(file, "{}\n"));
+            Assert.Equal(stamp, File.GetLastWriteTimeUtc(file));
+            Assert.True(WriteIfChanged(file, "{ \"census\": \"c\" }\n"));
+            Assert.Equal("{ \"census\": \"c\" }\n", File.ReadAllText(file));
+            Assert.Equal(new[] { file }, Directory.GetFiles(dir));
+        }
+        finally
+        {
+            ScratchDirectory.Remove(dir);
+        }
+    }
+
     /// <summary>The walk applies the census's population rule: every type both name agrees on generated-ness, and the
     /// walk reads every type the newest census record lists that the built assemblies still define (a type added or
     /// deleted since the record is drift the next census records, not a disagreement of rules).</summary>

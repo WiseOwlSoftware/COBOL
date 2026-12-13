@@ -188,6 +188,12 @@ def read_record(run: Path) -> dict | None:
     return rec if isinstance(rec, dict) and "verdict" in rec and "line" in rec else None
 
 
+#: THE HEADS A RECORD ANSWERS FOR: the head it measured, and the head the gate began with when its built settlers
+#: committed over it (`settled_from`, DESIGN-landing-pipeline.md section 5.3). A reader that launched a gate at a head
+#: finds its record by either.
+GATED_HEADS = ("head", "settled_from")
+
+
 def record_schema(rec: dict) -> int:
     """A record's schema number; a record written before the field existed (or with a malformed one) is schema 0."""
     value = rec.get("schema")

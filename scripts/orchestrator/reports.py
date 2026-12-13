@@ -209,7 +209,8 @@ class Report:
         """The gate a GATE-PENDING report's agent handed over at its turn cap, read from its run
         directory (`gate_runs.resolve_run`: a relative name is the report's WORKTREE's run, never the reader's
         checkout's) through the gate's ONE reader (`gate_runs.watch`, no wait): GREEN — its verdict record is GREEN
-        (exit 0) for this report's HEAD and measured that commit's own tree, unchanged while it ran (the measured tree
+        (exit 0) for this report's HEAD (its head, or the head its settle commit was made over: `gate_runs.GATED_HEADS`)
+        and measured the commit it names as its head, its own tree, unchanged while it ran (the measured tree
         leaves out coord.NEVER_WORK, so the harness's edit of its tracked settings file is no difference); RUNNING — no
         verdict yet and the gate holds its worktree's gate lock (or has taken none yet); ENDED — any other end (RED, NOT
         RUN, BUSY, a gate that DIED, a GREEN of another head or tree), or no run named: a finisher's work. NONE for any other
@@ -224,7 +225,7 @@ class Report:
         if code == gate_runs.AWAIT_PENDING_EXIT:
             return "RUNNING"
         rec = gate_runs.read_record(run) if code == 0 else None
-        if not rec or not same_commit(str(rec.get("head") or ""), self.head):
+        if not rec or not any(same_commit(str(rec.get(k) or ""), self.head) for k in gate_runs.GATED_HEADS):
             return "ENDED"
         committed = None
         # the commit is the report's worktree's; one since pruned leaves it in the object store this checkout shares
