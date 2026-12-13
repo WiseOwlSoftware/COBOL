@@ -51,6 +51,9 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       `brief_error` when it could not be written): the conflicted files, the commits main gained on
                       them since the branch's merge base, the notes those commits and the branch name, each note's
                       newest report. `conflict-brief <branch>` prints it, or computes one now (a DIRTY bounce).
+  unclosed-prs.json   {pull request: its branch, its train's shelved report, GitHub's answer, when} of each pull request
+                      of a train that is over that the last tick to act could not close (`close_shelved_trains`; no
+                      file when none), read by lane_health.py (`coord.LAND_UNCLOSED`, the record's one name).
   HALT                written when a run ends QUEUE NOT ACTIVE (exit 8): no attempt starts until the operator runs
                       `clear-halt`; the operator is named through the mailbox.
   tick.lock           an OS lock: one tick at a time. THE TICK LOCK'S WAIT (DESIGN-landing-pipeline.md section 9.3,
@@ -117,6 +120,13 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
      launch that outlives its caller's tree kill), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)
+     A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (`close_shelved_trains`, DESIGN-landing-pipeline.md section 7.4),
+     right after the queue watch (step 4), on the facts the survey read: each open pull request into main whose head
+     branch is a train whose report is shelved and that no live train report names (`train.shelved_branches`) is closed
+     (`gh pr close`) with a comment naming that report. While it is open it owns the DEVLOG entry it adds
+     (`enqueue.open_predecessors`), so a later landing that carries that entry waits on it (exit 15), and no lane will
+     land it. One in the merge queue is left and said; under HALT or a stop nothing is closed and each is said; a close
+     that fails is said on every tick, tried again on the next and recorded (`unclosed-prs.json`, above).
   4. THE QUEUE WATCH, on the facts the survey read (queue_facts.read, the one reader of GitHub's
      facts), before the stops are read: `ENQUEUED` means only that the pull request was HANDED to the queue (auto-merge
      on); a ci-gate job can complete while its check-run stays in_progress for an hour, outside
@@ -1503,7 +1513,9 @@ class WatchEffects:
     red_facts(attempt, pr) reads a bounce's facts (`red_facts`); measure_red(pr, branch, run, class, why, act, ok, cases)
     records its class, red cases and the cause's note (landing_measure.record_red); open_causes() reads the causes
     already re-queued or held with no fix landed, after releasing each whose note is landed (`open_causes_now`, kb/Work
-    PB5483); cause_note(cases) names the open kb/Work note on origin/main that a hold of those cases names (`cause_note`)."""
+    PB5483); cause_note(cases) names the open kb/Work note on origin/main that a hold of those cases names (`cause_note`);
+    close(repo, pr, comment) closes the pull request of a train that is over with that comment and answers (ok, detail)
+    (`close_shelved_trains`, `close_pull_request`)."""
     rerun: Callable[[str, int], tuple[bool, str]]
     requeue: Callable[[str, int, str], tuple[bool, str]]
     alert: Callable[[str, str, str], None]
@@ -1512,6 +1524,7 @@ class WatchEffects:
     measure_red: Callable[[int, str, int, str, str, str, bool, tuple[str, ...], str], None]
     open_causes: Callable[[], dict[str, dict]]
     cause_note: Callable[[tuple[str, ...]], str]
+    close: Callable[[str, int, str], tuple[bool, str]]
 
 
 # ── THE RELEASES OF A HOLD (kb/Work PB5483): no hold outlives its cause's fix ──────────────────────────────
@@ -1671,7 +1684,8 @@ def real_effects(cdir: pathlib.Path, say: Say, repo: pathlib.Path = coord.REPO) 
         measure=measure, red_facts=red_facts, measure_red=measure_red,
         open_causes=lambda: open_causes_now(cdir, lambda note: note_landed(repo, note), say,
                                             lambda cases: cause_note(repo, cases)),
-        cause_note=lambda cases: cause_note(repo, cases))
+        cause_note=lambda cases: cause_note(repo, cases),
+        close=lambda name, number, comment: close_pull_request(name, number, comment, gh=ruleset.real_gh))
 
 
 def watch_text(att: dict[str, Any]) -> str:
@@ -1864,6 +1878,75 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
     update(att, {"watch": w})
 
 
+# ── A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (DESIGN-landing-pipeline.md section 7.4) ──────────────────────────
+# A train whose report is shelved is over: no lane gates, reviews or lands it, and its members ride later trains on
+# their own branches. An open pull request into main owns the DEVLOG entry it adds: `enqueue.open_predecessors` reads
+# every one as a predecessor that will land, so a branch that carries that entry (or a pending entry of its title beside
+# another) ends `enqueue.py land` exit 15 and `predecessor_free` holds it while the pull request is open. A pull request
+# that outlives its train therefore holds every later landing of its members' work, so the tick closes it. GitHub's own
+# state is the record: a closed pull request is not among the open ones the survey reads, so the close is an ensure.
+def close_pull_request(repo: str, number: int, comment: str, *,
+                       gh: Callable[[list[str]], tuple[int, str, str]]) -> tuple[bool, str]:
+    """Close pull request `number` of `repo` (owner/name) with `comment`: `gh pr close <n> --comment <text> -R <repo>`
+    through the lane's gh runner. (ok, what GitHub said). An answer, never an exception, like the queue watch's remedies:
+    GitHub that gives no answer (ruleset.Unobserved) or a gh that cannot be started is (False, why), so the tick goes on
+    and the next one tries again. gh answers exit 0 for a pull request that is closed already."""
+    import ruleset  # noqa: PLC0415  (the gh runner's non-observation)
+    try:
+        rc, out, err = gh(["pr", "close", str(number), "--comment", comment, "-R", repo])
+    except (ruleset.Unobserved, OSError) as exc:
+        return False, f"gh pr close #{number}: GitHub gave no answer ({exc})"
+    return rc == 0, (out + err).strip() or f"gh pr close #{number}: exit {rc}"
+
+
+def close_shelved_trains(cdir: pathlib.Path, prs: dict[str, Any] | None, effects: WatchEffects, held: str | None,
+                         say: Say, now: dt.datetime | None = None) -> None:
+    """THE CLOSE OF A TRAIN THAT IS OVER (the section above; module doc, step 3): each open pull request into main the
+    survey read (`prs`) whose head branch is in `train.shelved_branches` is closed through `effects.close`, its comment
+    naming the shelved report. One in the merge queue is left and said: the queue's outcome is read on a later tick.
+    Unobserved facts (None) close nothing; a stop (`held`) closes nothing and says each one it would close. A close that
+    fails is said on every tick and tried again on the next. The tick that acts writes the closes that failed to the
+    lane's record (`coord.LAND_UNCLOSED`, removed when none failed), which lane_health.py prints with ⛔; a tick that
+    does not act leaves the record as it is."""
+    if prs is None:
+        return
+    import train  # noqa: PLC0415  (it imports the report reader: only the tick needs it)
+    shelved = train.shelved_branches(coord.reports_dir(str(cdir))) if prs else {}
+    due = [(branch, pr, shelved[branch]) for branch, pr in sorted(prs.items()) if branch in shelved]
+    if held:
+        for branch, pr, report in due:
+            say(f"land lane: {branch}: pull request #{pr.number} of a train that is over ({report}) — NOT closed: {held}")
+        return
+    at = (now or now_utc()).isoformat(timespec="seconds")
+    failed: dict[str, dict[str, str]] = {}
+    for branch, pr, report in due:
+        if pr.in_queue:
+            say(f"land lane: {branch}: pull request #{pr.number} of a train that is over ({report}) is in the merge "
+                "queue: left, and its outcome read on a later tick")
+            continue
+        ok, detail = effects.close(pr.repo, pr.number,
+                                   f"The landing lane closes this pull request: its train is over. The train's report "
+                                   f"is shelved ({report}), so no lane gates, reviews or lands `{branch}`, and its "
+                                   "members ride later trains on their own branches. An open pull request owns the "
+                                   "DEVLOG entry it adds, so it must not outlive its train (DESIGN-landing-pipeline.md "
+                                   "section 7.4).")
+        if ok:
+            say(f"land lane: {branch}: pull request #{pr.number} closed: its train is over ({report})"
+                + (f" — {detail}" if detail else ""))
+            continue
+        failed[str(pr.number)] = {"branch": branch, "report": report, "detail": detail[:240], "at": at}
+        say(f"land lane: {branch}: pull request #{pr.number} of a train that is over ({report}) is NOT closed: {detail}; "
+            "the next tick tries again")
+    path = lane_dir(cdir) / coord.LAND_UNCLOSED
+    try:
+        if failed:
+            coord.write_json(path, failed)
+        else:
+            path.unlink(missing_ok=True)
+    except OSError as exc:   # the record is the health line's, never the tick's stop; it is said
+        say(f"land lane: the record of the pull requests not closed ({path}) was NOT written ({exc})")
+
+
 # ── the tick ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def stop_reason(cdir: pathlib.Path) -> str | None:
     """Why no attempt may start now: the loop's STOP, its fleet stop `scratch\\STOP-loop` (the hard context cap and
@@ -2029,6 +2112,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         effects = effects or real_effects(cdir, say, repo)
         watch_queue(cdir, branches, rows, prs, effects, why, say, now)
         watch_holds(cdir, branches, effects, say, now)   # the hold's age alarm and a refused jump's alert (kb/Work PB5483)
+        close_shelved_trains(cdir, prs, effects, why, say, now)   # a train that is over closes its pull request (7.4)
         if why:
             observe_trains(cdir, repo, why, observer, say)
             say(f"land lane: {why}: no landing starts (a running one finishes)")

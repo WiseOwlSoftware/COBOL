@@ -543,6 +543,25 @@ cycle is the observing landing tick alone) or above the quota line: the review l
 journal event: the train's journal ended `finished` at its release and the landing tick is its one writer, so the hold
 (`review_lane.py status`, the account's mail) and the report's `## Parked` section record it.
 
+**A train that is over closes its pull request.** A train whose report is shelved (`.red`: a RED train or bisection
+subset, or a released train parked) is over: no lane gates, reviews or lands it, and its members ride later trains on
+their own branches. Its pull request must not outlive it, because an open pull request owns the DEVLOG entry it adds.
+`enqueue.open_predecessors` reads every open pull request into main as a predecessor that will land, so a branch that
+carries that entry, or a pending entry of its title beside another (a member's next train, which carries a second
+member), ends `enqueue.py land` exit 15, PREDECESSOR QUEUED, and `land_lane.predecessor_free` holds it while that pull
+request is open: for ever, since no lane lands it. So the landing tick closes it (`land_lane.close_shelved_trains`,
+right after the queue watch, on the facts the survey read): each open pull request into main whose head branch is a
+train whose report is shelved and that no live train report, pending or released, names (`train.shelved_branches`) is
+closed with a comment naming the shelved report (the `close` effect: `gh pr close`). GitHub's own state is the record:
+a closed pull request is not among the open ones the survey reads, so the close is an ensure, whichever account's tick
+reaches it first. One in the merge queue is left and said; the queue's outcome is read on a later tick. Whatever holds
+the tick's landings holds it (HALT, a stop file, OBSERVE: section 9.2): nothing is closed and each one is said, and
+facts GitHub did not give close nothing. A close that fails is said on every tick and tried again on the next, and the
+tick that acts writes the closes that failed to `<coord>/land-lane/unclosed-prs.json`, which `lane_health` prints with
+⛔ (section 10). The recorded case: a released train of one member ended with its report shelved and the member READY
+again, and its pull request stayed open for hours, owning the stamped entry that the member's own pending entry is
+titled by; `close_shelved_trains` closes it on the first tick.
+
 **A bounced branch is the review lane's.** The landing lane's queue watch classifies each merge-group red that removes a
 pull request it queued (`classify_bounce`) and re-queues a red of a pipeline class once. Every other end of the watch
 at a red (a class it does not re-queue, a second red of a landing it re-queued, a re-queue that failed or did not take,
@@ -769,6 +788,7 @@ loop's 180 s period. Each further 30 s of wait saves under 2 % of ticks.
   | a subject past the deadline of its state (section 7.4) | any, with its age |
   | faults, 24 h; a parked subject | any |
   | MAIN RED standing; a bounce open | any, with its age |
+  | a pull request of a train that is over that the landing tick could not close (section 7.4) | any, with GitHub's answer |
   | hand events, 24 h | over 2 |
   | trains with no outcome per 100 built; notes carried by two live branches (both read from `flow_numbers.py`, which owns them: never computed a second time here) | past its threshold there |
   | driver | not running while a subject is not terminal, a held train among them |

@@ -306,6 +306,10 @@ STALE_STOP_S = 24 * 3600
 #: finds the HALT without importing the lane.
 LAND_LANE_DIR = "land-lane"
 LAND_HALT = "HALT"
+#: The land lane's record, in its directory, of each pull request of a train that is over that the last tick to act
+#: could not close (land_lane.close_shelved_trains). Its home is here so lane_health.py prints it without importing the
+#: lane.
+LAND_UNCLOSED = "unclosed-prs.json"
 #: The review lane's directory (review_lane.py), its holds, and the kind of a FINDINGS hold: the lane's
 #: findings finishers ended ATTEMPT_LIMIT times with the head unchanged, so it hands the branch's review findings back to
 #: the planner. Their home is here so the survey's `prune_worktrees.lane_findings_file`, which
