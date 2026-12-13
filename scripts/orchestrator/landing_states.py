@@ -18,7 +18,7 @@ ask: a branch that `prefer` ranks above a live branch carrying the same note is 
 train) until it lands, and `hold_step` says what the landing lane does with a hold it recorded; `held` is the question
 every starter asks of the survey's rows.
 INTEGRATION_PREFIX names a hand integration (section 6.2): `integration` is the one test of a branch's name, and
-`integration_carried` reads the survey's rows that one carries, which no train takes.
+`integration_carried` reads the survey's rows that one carries, which no starter takes up.
 """
 from __future__ import annotations
 
@@ -252,11 +252,12 @@ def integration(name: str) -> bool:
 
 
 def integration_carried(rows: Iterable) -> dict[str, str]:
-    """{branch: why} of every survey row a hand integration carries (section 6.2): IN FLIGHT, its `carrier` an
-    integration's (prune_worktrees.contained), the why naming the integration and its state. The integration lands it,
-    so no train takes it (train_lane.unheld). A row is read by `_field`."""
-    return {str(_field(r, "name")): str(_field(r, "why") or "") for r in rows
-            if _field(r, "state") == "IN FLIGHT" and integration(str(_field(r, "carrier") or ""))}
+    """{branch: the hand integration that carries it} of every survey row one carries (section 6.2): IN FLIGHT, its
+    `carrier` an integration's (prune_worktrees.contained). The integration lands it and answers what it owes, so no
+    starter takes it up: no train and no stamp (train_lane.unheld), no planned finisher of its review findings
+    (plan_wave's FINDINGS arm). THE one reader of the rule for every starter. A row is read by `_field`."""
+    return {str(_field(r, "name")): carrier for r in rows
+            if _field(r, "state") == "IN FLIGHT" and integration(carrier := str(_field(r, "carrier") or ""))}
 
 
 def abandon_text(branch: str, by: str, why: str, rows: Iterable[str]) -> str:

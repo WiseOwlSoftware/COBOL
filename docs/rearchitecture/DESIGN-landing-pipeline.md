@@ -710,20 +710,29 @@ tip contains, that very commit included, reads IN FLIGHT: its `carrier` is the i
 `contained in integration-<slug> (a hand integration, <its state>), which lands it`. A carrier a report names comes
 first, then a train that lists the READY branch, then an integration, then the replay arm: a branch inside both a
 reported carrier and an integration is the nearer carrier's. A report-less branch of any other name carries nothing, so
-a successor in flight never holds its READY predecessor. No lane trains, reviews or decides what an integration
-carries: the train lane offers no train a READY branch one carries (`train_lane.unheld` reads
-`landing_states.integration_carried` off the survey the landing tick wrote), no reviewer is sent over a carried branch,
-and no `decide` unit is asked about one. The train lane's stamp (5.2) reads the reports, not the survey, so a carried
-READY report with no stamp at its HEAD is still stamped once: GREEN leaves the branch carried, and RED makes its report a
-SPLIT the integration still carries.
+a successor in flight never holds its READY predecessor. No lane trains, stamps, reviews or decides what an integration
+carries, and no finisher is planned for it. A carried branch reads IN FLIGHT, so no reviewer is sent over it and no
+`decide` unit is asked about it. The starters that read the reports ask the survey through one reader,
+`landing_states.integration_carried`: the train lane the survey the landing tick wrote, the planner its own. The train
+lane offers a carried READY branch no train and starts it no stamp (5.2): `train_lane.unheld`, the one filter of both
+lists the lane starts work from, keeps it off them as it keeps a held one (7.5) and says so once per tick, since a stamp
+of a branch that rides no train is a heavy run for nothing. A stamp already running when the branch became carried is
+read back as a held branch's is: a RED round stays unmarked while the branch is off the list, and turns its report back
+once the branch is listed again. The integration answers what its parts owe: a part's open review findings are answered
+on the integration before it lands, so the planner's FINDINGS arm (`plan_wave.plan_held`) plans no finisher for a
+carried branch and says why (`<branch>: review FINDINGS at its tip; integration-<slug> carries it and answers them`).
 
 Its own row keeps its own lifecycle: IN FLIGHT while it changes, then DECISION once idle, decided as any DECISION is
-(7.4), and its decision decides what it carries. Once its content is on `main`, each branch it carried reads LANDED by
-content. Once a record abandons it (the landing lane's record, `land_lane.py abandon`, or a kb/Work note's line, both
-read by `prune_worktrees.abandon_records`), each returns to its own lifecycle: a READY branch rides a train again and a
-finished branch waits for its reviewer. The replays are in the self-test of `scripts/prune_worktrees.py`: the READY branch
-a fresh, report-less integration merged; the integration idle, with no report and with a status-less one naming it; the
-same graph under another name; and the release, abandoned and landed.
+(7.4), and its decision decides what it carries. An operator who keeps one idle past the survey's age rule holds its
+worktree with the operator's hold (a lock reason that begins `HELD`, which `worktree_lease.lock_kind` reads as a hold,
+section 9.1), which reads IN FLIGHT. Once its content is on `main`, each branch it carried reads LANDED by content. Once
+a record abandons it (the landing lane's record, `land_lane.py abandon`, or a kb/Work note's line, both read by
+`prune_worktrees.abandon_records`), each returns to its own lifecycle: a READY branch rides a train again and a finished
+branch waits for its reviewer. The replays are in the self-test of `scripts/prune_worktrees.py`: the READY branch a
+fresh, report-less integration merged; the integration idle, with no report and with a status-less one naming it; the
+same graph under another name; and the release, abandoned and landed. The lanes' replays: `test_train_lane.py` stamps a
+carried READY branch only once its integration is abandoned, and `test_planner.py` plans a carried FINDINGS branch's
+finisher only then.
 
 ## 7. The train lane's state machine (W7)
 

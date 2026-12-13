@@ -176,13 +176,13 @@ def case_050_a_hand_integration_is_declared_by_its_name_alone(expect):
             {"name": "fresh", "state": "IN FLIGHT", "carrier": "", "why": "changed 3 min ago"},
             {"name": "held", "state": ls.HELD, "carrier": "", "why": "HELD by pins"},
             {"name": "landed", "state": "LANDED", "carrier": "integration-all", "why": "MERGED"}]
-    expect.equal("integration_carried reads the IN FLIGHT rows an integration carries, with their why; no other carrier's "
+    expect.equal("integration_carried reads the IN FLIGHT rows an integration carries, naming it; no other carrier's "
                  "row, no row in flight by its own work, no HELD or LANDED row",
-                 ls.integration_carried(rows), {"pins": "contained in integration-all", "remote": "contained in it"})
+                 ls.integration_carried(rows), {"pins": "integration-all", "remote": "origin/integration-all"})
     row = prune_worktrees.Row("pins", "UNLANDED", [], [], 1, None, None, 0, 600.0, "x", state="IN FLIGHT",
                               why="contained in integration-all", carrier="integration-all")
     expect.equal("... read off the survey's own rows as off the lanes' reading of them",
-                 (ls.integration_carried([row]), ls.held([row])), ({"pins": "contained in integration-all"}, {}))
+                 (ls.integration_carried([row]), ls.held([row])), ({"pins": "integration-all"}, {}))
 
 
 if __name__ == "__main__":
