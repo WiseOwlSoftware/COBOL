@@ -378,7 +378,7 @@ class World:
         rounds = ts.stamps(self.lane())
         if any(st.phase == ts.STAMPING for st in rounds.values()):
             return True
-        return any(not ((st := rounds.get(r.branch)) is not None and ts.same_head(st.head, r.tip)
+        return any(not ((st := rounds.get(r.branch)) is not None and reports_mod.same_commit(st.head, r.tip)
                         and st.phase == ts.PARKED and "parked" in st.notified) for r in self._unstamped())
 
     def run(self, ticks: int = TICKS) -> None:

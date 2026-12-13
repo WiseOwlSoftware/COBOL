@@ -1033,6 +1033,9 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
            all(k in real for k in ("build-local.ps1 -Priority BelowNormal", "launch=launch_detached_gate",
                                    "train.release_train(", "train.record_outcome(", "train.build(", "train.select(",
                                    "ready_mod.launch(", "stamp_answer=ready_mod.answer")))
+    expect("the probe's and the stamps' worktrees are named by the one rule the survey reads (lane_worktree)",
+           'lane_worktree(repo, "probe", account)' in real and 'lane_worktree(repo, "stamp", account)' in real
+           and 'f"lane-' not in real)
     tick_src = inspect.getsource(land_lane.tick)
     expect("the landing lane's tick steps the train lane after its stops and before its landings",
            tick_src.index("if why:") < tick_src.index("step_trains(") < tick_src.index("candidates("))
@@ -1225,6 +1228,28 @@ def case_225_the_read_back_alone_starts_nothing(expect):
     tl.read_stamps(lane, fx, w.said.append)
     expect.equal("an observing tick's half (`read_stamps`): the death journaled, no stamp started again, nobody told",
                  (_stamp_events(w, "b"), len(w.stamps), w.notes, w.marked), (["stamping", "stamp-died"], 1, [], []))
+
+
+def case_230_the_lanes_own_worktrees_read_as_the_lanes_in_the_survey(expect):
+    import prune_worktrees as pw  # noqa: PLC0415
+    repo = Path(scratch_dir("train-lane-trees-"))
+    named = {use: tl.lane_worktree(repo, use, "mythos") for use in tl.LANE_WORKTREE_USES}
+    expect.equal("each use's worktree reads back as that use; a branch's worktree whose name only resembles one does not",
+                 ({u: tl.lane_worktree_use(p) for u, p in named.items()},
+                  [tl.lane_worktree_use(repo / ".claude" / "worktrees" / n) for n in ("lane-stamp-fix", "pb7078-lane-stamp",
+                                                                                      "lane-probe-nobody")]),
+                 ({"probe": "probe", "stamp": "stamp"}, [None, None, None]))
+
+    def row(path):
+        return pw.Row(f"(detached) {path.name}", "DETACHED", [], [], 0, str(path), None, 0, 999.0, "abc 2026-12-13")
+    got = {p.name: pw.lifecycle(row(p), in_flight_slugs=set(), min_age=60)
+           for p in [*named.values(), repo / ".claude" / "worktrees" / "pin-a1b2c3"]}
+    expect.equal("idle, the lane's own worktrees are IN FLIGHT, the lane's and never a decision (no `decide` unit is "
+                 "spent on them); another idle detached worktree is still a DECISION",
+                 {k: (s, "the train lane's own" in w) for k, (s, w) in got.items()},
+                 {"lane-probe-mythos": ("IN FLIGHT", True), "lane-stamp-mythos": ("IN FLIGHT", True),
+                  "pin-a1b2c3": ("DECISION", False)})
+
 
 if __name__ == "__main__":
     ensure_utf8()

@@ -38,6 +38,8 @@ import time
 import urllib.parse
 from typing import Any, Iterable
 
+from reports import same_commit  # THE rule of two spellings of one commit (a report writes 9 or 12 characters)
+
 JOURNALS = "trains"
 LANE_JOURNAL = "lane.jsonl"
 
@@ -335,17 +337,12 @@ def stamp_path(lane: pathlib.Path, branch: str) -> pathlib.Path:
     return lane / STAMPS / f"{stamp_slug(branch)}.jsonl"
 
 
-def same_head(a: str, b: str) -> bool:
-    """Two spellings of one commit (a report writes 9 or 12 characters of it)."""
-    return bool(a) and bool(b) and (a.startswith(b) or b.startswith(a))
-
-
 def fold_stamp(branch: str, events: Iterable[dict[str, Any]]) -> Stamp | None:
     """The branch's newest round (`Stamp`), folded from its stamp journal; None for a journal with no event."""
     st: Stamp | None = None
     for ev in events:
         kind, head = ev["event"], str(ev.get("head") or "")
-        if st is None or (head and not same_head(head, st.head)):
+        if st is None or (head and not same_commit(head, st.head)):
             st = Stamp(branch=branch, head=head)
         if kind == "stamping":
             st.stamp = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
