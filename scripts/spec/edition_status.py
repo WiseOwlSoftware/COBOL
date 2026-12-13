@@ -161,15 +161,21 @@ def work_part(year: int, work_dir: pathlib.Path = work.WORK) -> Part:
 def holes_part(year: int) -> Part:
     h = catalog_prose_holes.holes(year)
     d = h.as_doc()
-    why = ("counted because: " + " · ".join(f"{n} {w}" for w, n in h.by_why().items()),) if h.count else ()
-    return Part("catalog prose holes", h.count,
-                lines=(f"{h.count} printed paragraphs of the normative region are covered by nothing: in no catalog row "
-                       f"at or under their locator, and in no unit or block disposed on its UPHELD record "
-                       f"({h.printed_paragraphs} measured, in {d['paragraphs-with-holes']} numbered paragraphs; "
-                       f"{len(h.rowless)} numbered paragraphs have no row at all)",
-                       "covered: " + " · ".join(f"{n} by {c}" for c, n in h.discounted.items()) + " (kb/Work PB6001)",
-                       f"floor inside it: {h.deontic} deontic sentences in no row; lead: {h.elsewhere} of the paragraphs are "
-                       "in a row of another clause", *why),
+    covered = "covered: " + " · ".join(f"{n} by {c}" for c, n in h.discounted.items()) + " (kb/Work PB6001)"
+    if h.count:
+        lines = (f"{h.count} printed paragraphs of the normative region are covered by nothing: in no catalog row "
+                 f"at or under their locator, and in no unit or block disposed on its UPHELD record "
+                 f"({h.printed_paragraphs} measured, in {d['paragraphs-with-holes']} numbered paragraphs; "
+                 f"{len(h.rowless)} numbered paragraphs have no row at all)",
+                 covered,
+                 f"floor inside it: {h.deontic} deontic sentences in no row; lead: {h.elsewhere} of the paragraphs are "
+                 "in a row of another clause",
+                 "counted because: " + " · ".join(f"{n} {w}" for w, n in h.by_why().items()))
+    else:
+        lines = (f"all {h.printed_paragraphs} printed paragraphs of the normative region are covered: each is in a "
+                 "catalog row at or under its locator, or in a unit or block disposed on its UPHELD record",
+                 covered)
+    return Part("catalog prose holes", h.count, lines=lines,
                 data={k: d[k] for k in ("printed-paragraphs", "uncovered-paragraphs", "deontic-floor",
                                         "rowless-paragraphs", "elsewhere-lead", "paragraphs-with-holes", "by-section",
                                         "discounted", "uncovered-by-why") if k in d})

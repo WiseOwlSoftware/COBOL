@@ -132,6 +132,25 @@ def case_06_the_prose_holes_of_a_planted_1985_transcription(expect):
     expect.equal("the numbered paragraphs with no row", h.rowless, ("VI.1.2", "VI.1.3"))
 
 
+def case_06b_no_hole_says_every_paragraph_is_covered(expect):
+    import types
+    none = types.SimpleNamespace(
+        count=0, printed_paragraphs=4321, rowless=(), deontic=0, elsewhere=0,
+        discounted={"a catalog row": 4000, "an UPHELD disposition": 321},
+        by_why=lambda: {}, as_doc=lambda: {"printed-paragraphs": 4321, "uncovered-paragraphs": 0,
+                                           "paragraphs-with-holes": 0})
+    real = C.catalog_prose_holes.holes
+    C.catalog_prose_holes.holes = lambda year: none
+    try:
+        part = C.holes_part(1985)
+    finally:
+        C.catalog_prose_holes.holes = real
+    expect.equal("a zero count states the result, never a count of nothing followed by an empty list", part.lines,
+                 ("all 4321 printed paragraphs of the normative region are covered: each is in a catalog row at or "
+                  "under its locator, or in a unit or block disposed on its UPHELD record",
+                  "covered: 4000 by a catalog row · 321 by an UPHELD disposition (kb/Work PB6001)"))
+
+
 def case_07_a_catalog_row_the_walk_does_not_reach_refuses(expect):
     root = F.planted_1985(scratch_dir("edition-status-drift-"), [{"locator": "VI.9.9", "text": "A row of no paragraph."}])
     try:
