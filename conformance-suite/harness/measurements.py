@@ -179,22 +179,35 @@ def load(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
 
 
 def check_tree(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
-    """Every problem of every measurement under `root`, as `(relative path, message)`: its shape, an edition with no
-    population (`populations`: edition -> the ids of that edition's population) and, in an edition whose record is
-    `complete`, a test of the population with no recorded verdict (kb/Work PB7025: a test added after the record covered the
-    population is measured before it lands, by `run.py --compiler <c>` and `measurements.py record`). A test no population
-    holds any more is `stale_records`."""
+    """Every problem of every measurement under `root`, as `(relative path, message)`: its shape and an edition with no
+    population (`populations`: edition -> the ids of that edition's population). A test no population holds any more is
+    `stale_records`, and a test of a complete edition with no verdict is `unrecorded_verdicts`."""
     out: list[tuple[str, str]] = []
     for path in sorted((root / DIRECTORY).glob("*.json")):
         raw, problems = load(path)
         rel = f"{DIRECTORY}/{path.name}"
         out += [(rel, p.removeprefix(f"{path.name}: ")) for p in problems]
-        for edition, body in ((raw or {}).get("editions") or {}).items():
+        for edition in ((raw or {}).get("editions") or {}):
             if edition not in populations:
                 out.append((rel, f"edition {edition!r} has no population"))
-            elif body.get(COMPLETE):
-                out += [(rel, f"{edition} {t}: no recorded verdict, and the {edition} record is complete: run the test with "
-                              f"`run.py --compiler {path.stem}` and `measurements.py record` (§5, kb/Work PB7025)")
+    return out
+
+
+def unrecorded_verdicts(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every test of a population whose edition's record is `complete` and that has no recorded verdict, as `(relative path,
+    message)` (kb/Work PB7025): a test added after the record covered the population is measured before it lands, by
+    `run.py --compiler <c>` and `measurements.py record`. Like a stale record it leaves the tree RED and the suites written,
+    because `run.py` needs the new test's suite to measure it."""
+    out: list[tuple[str, str]] = []
+    for path in sorted((root / DIRECTORY).glob("*.json")):
+        raw, problems = load(path)
+        if problems:
+            continue
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            if edition in populations and body.get(COMPLETE):
+                out += [(f"{DIRECTORY}/{path.name}",
+                         f"{edition} {t}: no recorded verdict, and the {edition} record is complete: run the test with "
+                         f"`run.py --compiler {path.stem}` and `measurements.py record` (§5, kb/Work PB7025)")
                         for t in sorted(populations[edition] - set(body["verdicts"]))]
     return out
 
