@@ -224,10 +224,11 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
-    public void ByStatementOperand_AWholeItemEntry_IsTransferredAsItIsWhateverItsLength()
+    public void ByStatementOperand_AWholeItemEntry_IsItsOwnRepresentationWhateverItsLength()
     {
-        // §2023:8.4.3.3.4 GR5, GR6: a reference-modified operand is an elementary alphanumeric or national item of the slice's length, which no FORMAT kind formats
-        // (§2023:13.18.24.4 GR2 c selects it); its one step stretches over the record, so a record of any length crosses the medium unchanged.
+        // §2023:8.4.3.3.4 GR5, GR6: a reference-modified operand is an elementary alphanumeric or national item of the slice's length (§2023:13.18.24.4 GR2 c
+        // selects its entry). CHARACTER selects it for formatting (GR4) and its representation is the item itself (GR10); its one step stretches over the
+        // record, so a record of any length crosses the medium unchanged when the file has no CODE-SET.
         var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["slice", "national"],
             [new RecordPlan(0, new RecordStep(RecordStepKind.Display, 0, 0)) { WholeItem = true },
              new RecordPlan(0, new RecordStep(RecordStepKind.Raw, 0, 0)) { WholeItem = true, National = true }]);
@@ -241,6 +242,37 @@ public sealed class RecordFormatTests
         }
         Assert.Equal(RecordFormat.Failure.None, format.ToExternal("xAxB", out string pair, operandEntry: "national"));
         Assert.Equal("xAxB", pair);
+    }
+
+    [Fact]
+    public void ByStatementOperand_AWholeItemEntry_UnderACodeSet_IsConvertedRestoredAndRefusedLikeAnyCharacterItem()
+    {
+        // §2023:13.18.13.4 GR6: the alphabet converts the record's characters to its coded character set on output (a) and back on input (b); a character
+        // it has no code for makes the WRITE unsuccessful (status 91 / 71). A whole-item entry is one alphanumeric item over the record, so every character
+        // of it, at whatever length, takes both arms; a national whole item keeps its byte pairs (both alphabets are identity over the national positions).
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        char[] ebcdic = Encoding.GetEncoding(37).GetChars([.. Enumerable.Range(0, 256).Select(b => (byte)b)]);
+        RecordPlan[] Plans() =>
+            [new RecordPlan(0, new RecordStep(RecordStepKind.Display, 0, 0)) { WholeItem = true },
+             new RecordPlan(0, new RecordStep(RecordStepKind.Raw, 0, 0)) { WholeItem = true, National = true }];
+        var converting = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["slice", "national"], Plans(), ebcdic);
+
+        Assert.Equal(RecordFormat.Failure.None, converting.ToExternal("A-0", out string external, operandEntry: "slice"));
+        Assert.Equal("Á`ð", external);   // EBCDIC 'A' = C1, '-' = 60, '0' = F0
+        Assert.Equal(RecordFormat.Failure.None, converting.ToInternal(external, out string restored, "slice"));
+        Assert.Equal("A-0", restored);
+        Assert.Equal(RecordFormat.Failure.None, converting.ToExternal("\0W\0X", out string pairs, operandEntry: "national"));
+        Assert.Equal("\0W\0X", pairs);
+        Assert.Equal(RecordFormat.Failure.None, converting.ToInternal(pairs, out string restoredPairs, "national"));
+        Assert.Equal("\0W\0X", restoredPairs);
+
+        // A seven-bit alphabet (ISO/IEC 646) has no code for E9 hex: the record is refused whole, at any position and any length.
+        char[] iso646 = [.. Enumerable.Range(0, 128).Select(i => (char)i)];
+        var sevenBit = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["slice", "national"], Plans(), iso646);
+        Assert.Equal(RecordFormat.Failure.CharacterWithoutImage, sevenBit.ToExternal("AéB", out _, operandEntry: "slice"));
+        Assert.Equal(RecordFormat.Failure.CharacterWithoutImage, sevenBit.ToExternal("é", out _, operandEntry: "slice"));
+        Assert.Equal(RecordFormat.Failure.None, sevenBit.ToExternal("ABC", out string plain, operandEntry: "slice"));
+        Assert.Equal("ABC", plain);
     }
 
     [Fact]

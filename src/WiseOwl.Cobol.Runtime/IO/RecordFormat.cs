@@ -33,9 +33,9 @@ public enum RecordFormatKinds
 [GeneratedCodeCallable]
 public enum RecordStepKind : byte
 {
-    /// <summary>Bytes no clause converts: a national item (its UTF-16BE pairs cross the medium as they are, both alphabets of
-    /// a CODE-SET being identity over the national positions this implementation supports), slack between items, and every
-    /// other item a FORMAT clause does not name. GR7: "transferred as is".</summary>
+    /// <summary>Bytes no clause converts: a national item (CHARACTER selects it, GR4, and its representation is its UTF-16BE pairs, GR10,
+    /// both alphabets of a CODE-SET being identity over the national positions this implementation supports), slack between items,
+    /// and every other item a FORMAT clause does not select. GR7: "transferred as is".</summary>
     Raw = 0,
 
     /// <summary>An item of class alphabetic or alphanumeric, or a boolean item of usage display: characters on the medium
@@ -109,8 +109,8 @@ public sealed class RecordPlan
     public bool National { get; init; }
 
     /// <summary>Whether the entry is one elementary alphanumeric or national item of run-time length (a dynamic-length item, or the data item reference modification creates,
-    /// §2023:8.4.3.3.4 GR5), the plan's one step stretching over the whole image of the record whatever its length (§2023:13.18.24.4 GR2c): such an item is
-    /// transferred as it is, its characters converted by the alphanumeric CODE-SET alphabet when it has one.</summary>
+    /// §2023:8.4.3.3.4 GR5), the plan's one step stretching over the whole image of the record whatever its length (§2023:13.18.24.4 GR2c): CHARACTER selects such
+    /// an item (GR4) and its representation is itself (GR10), its characters converted by the alphanumeric CODE-SET alphabet when it has one.</summary>
     [GeneratedCodeCallable]
     public bool WholeItem { get; init; }
 
@@ -148,7 +148,7 @@ public sealed class RecordPlan
 /// is its sign, <c>+</c> or <c>-</c> and always present for a signed item (GR8: "Signs are presented as SIGN IS LEADING
 /// SEPARATE"), then its UNSCALED digits, zero-filled to the digit count; the decimal point stays implied. A floating-point
 /// item is the sign and an <c>E</c> exponent form of 17 (binary64) or 9 (binary32) significant digits, which restores the
-/// value exactly. A BIT item is one <c>0</c> or <c>1</c> for each bit. An alphabetic or alphanumeric item is itself. An item
+/// value exactly. A BIT item is one <c>0</c> or <c>1</c> for each bit. An alphabetic, alphanumeric or national item is itself. An item
 /// no kind selects, and the bytes between items, cross the medium as they are (GR7). Reading restores each selected item
 /// to the same internal representation (GR11); the exclusions, Annex A.1 item 85: the filler bits that complete a byte of
 /// BIT items are restored as zero, and a signed zero is restored as positive.</para>
