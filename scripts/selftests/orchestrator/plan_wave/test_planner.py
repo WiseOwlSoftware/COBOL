@@ -706,6 +706,104 @@ def case_030_pb3404_a_carried_findings_branch_whose_c(expect):
            any("PB77" in g.notes for g in pa["groups"])), (False, True, True))
 
 
+def _plan_beside_an_integration(parts, merged, cdir, plan_args, read_integration=True):
+    """THE SURVEY, THEN THE PLAN, beside a hand integration (DESIGN-landing-pipeline.md section 6.2): each part
+    (`parts`: (branch, its report, its tip), read DECISION, as an idle part reads) and `integration-all`, a merge of the
+    parts' tips (`merged`: each commit of their histories -> its parents), go through the real prune_worktrees.contained over that graph and the
+    landing lane's abandon records under `cdir`; the planner then reads what an integration carries as plan_main does
+    (landing_states.integration_carried; `read_integration` False reads none: the CONTROL) and plans with `plan_args`
+    (pw.plan's positional arguments). -> (each part's state, what the planner read as carried, the plan)."""
+    import landing_states  # noqa: PLC0415
+    tip = "7171717dd"
+    graph = git_batch.Ancestry.of({tip: tuple(t for _, _, t in parts), **merged})
+    rows = [prune_worktrees.Row(b, "UNLANDED", [], [], 1, None, None, 0, 999.0, "", report=rep, state="DECISION", tip=t)
+            for b, rep, t in parts]
+    rows.append(prune_worktrees.Row("integration-all", "UNLANDED", [], [], 2, None, None, 0, 999.0, "", state="DECISION",
+                                    tip=tip))
+    prune_worktrees.contained(rows, graph, [], None, cdir)
+    carried = landing_states.integration_carried(rows) if read_integration else {}
+    p = pw.plan(*plan_args, budget_points=100, owned=prune_worktrees.owned(rows), integration_carried=carried)
+    return tuple(r.state for r in rows[:-1]), carried, p
+
+
+def _abandon_integration(cdir):
+    """The landing lane's abandon record of `integration-all` under `cdir`, as `land_lane.abandon` writes it."""
+    import land_lane  # noqa: PLC0415
+    import landing_states  # noqa: PLC0415
+    record = land_lane.lane_dir(cdir) / land_lane.ABANDONED / f"{land_lane.slug('integration-all')}.md"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(landing_states.abandon_text("integration-all", "the operator", "each part lands on its own", []),
+                      encoding="utf-8", newline="\n")
+
+
+#: the planner's one line for a note a carried part holds (plan_held's keep-off)
+CARRIED_LINE = "{}: contained in integration-all (a hand integration), which lands it and answers what it owes"
+
+
+def case_030b_a_findings_branch_a_hand_integration_carries_is_the_integration_s_to_answer(expect):
+    # ONE OWNER PER SUBJECT (DESIGN-landing-pipeline.md section 6.2): the unseen lead's branch, FINDINGS at its tip, is
+    # merged into the hand integration `integration-all`, whatever the integration's own state. The survey reads it
+    # carried, and the planner reads that as train_lane.unheld does: no finisher, the note waiting with the one line.
+    # CONTROL: the same plan with no integration read plans the lead's finisher. Abandoned (the landing lane's record),
+    # the integration carries nothing and the finisher is planned again.
+    cdir = TMP / "coord-integration"
+    rep79 = next(r for r in report_index(DR, lambda _i: False) if r.lead == "PB79")
+    parts = [("worktree-wf_dr-5", rep79, "6060606ff")]
+    merged = {"6060606ff": ()}
+    args = (dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES)
+
+    def reading(read_integration=True):
+        states, carried, p = _plan_beside_an_integration(parts, merged, cdir, args, read_integration)
+        return states, carried, any(g.notes == ["PB79"] for g in p["groups"]), p["waiting"].get("PB79", "")
+    expect.equal("carried by a hand integration: no finisher for PB79, which waits naming the integration", reading(),
+                 (("IN FLIGHT",), {"worktree-wf_dr-5": "integration-all"}, False, CARRIED_LINE.format("worktree-wf_dr-5")))
+    expect.equal("CONTROL: the same survey with no integration read plans PB79's finisher", reading(False)[2:], (True, ""))
+    _abandon_integration(cdir)
+    expect.equal("the integration abandoned: PB79's branch is a DECISION again and its finisher is planned", reading(),
+                 (("DECISION",), {}, True, ""))
+
+
+def case_030c_no_arm_plans_from_a_part_a_hand_integration_carries(expect):
+    # ONE TEST BEFORE EVERY ARM (plan_held's keep-off, DESIGN-landing-pipeline.md section 6.2): two idle parts merged into
+    # `integration-all`. worktree-wf_ic-1's report is SPLIT (the unfinished-report arm plans its finisher); worktree-wf_ic-2's
+    # report is DONE at 2222222bb and its tip is one commit past that head, whose subject names an open note no report
+    # names (the unlanded-branch arm plans a finisher continuing the branch, and the DONE report's lead awaits landing).
+    # Carried: no finisher, no awaiting entry, and each note waits with the part's one line. CONTROL (no integration
+    # read, the planner's reading before the rule): both finishers planned. Abandoned: both planned again.
+    IC = TMP / "reports-integration-parts"
+    IC.mkdir()
+    (IC / "w1090a-PB10-report.md").write_text(
+        "SPLIT\n# PB10 group\n**branch:** `worktree-wf_ic-1` · **HEAD:** `1111111aa`\n\n## Reproduced?\n",
+        encoding="utf-8", newline="\n")
+    (IC / "w1090b-PB13-report.md").write_text(
+        "Status: DONE\nBranch: worktree-wf_ic-2\nHEAD: 2222222bb\n\n## Reproduced?\n", encoding="utf-8", newline="\n")
+    returned(IC)
+    rep = {r.lead: r for r in report_index(IC, lambda _i: False)}
+    parts = [("worktree-wf_ic-1", rep["PB10"], "1111111aa"), ("worktree-wf_ic-2", rep["PB13"], "2323232cc")]
+    merged = {"1111111aa": (), "2323232cc": ("2222222bb",), "2222222bb": ()}
+    ic_class = {"worktree-wf_ic-1": "UNLANDED", "worktree-wf_ic-2": "UNLANDED"}
+    args = (notes, CLUSTERS, HALF, load_reports(IC), lambda b: ic_class.get(b, "ABSENT"),
+            {"worktree-wf_ic-2": ["PB13", "PB11"]}, RULES)
+    cdir = TMP / "coord-integration-parts"
+
+    def reading(read_integration=True):
+        """(the parts' states, the carried map, the finishers of the three notes with the branch each continues, the
+        branches awaiting landing, the three notes' waiting lines)."""
+        states, carried, p = _plan_beside_an_integration(parts, merged, cdir, args, read_integration)
+        return (states, carried, sorted((g.notes, g.continues) for g in p["groups"] if {"PB10", "PB13", "PB11"} & set(g.notes)),
+                sorted(p["awaiting_landing"]), {i: p["waiting"][i] for i in ("PB10", "PB13", "PB11") if i in p["waiting"]})
+    planned = ([(["PB10"], ["worktree-wf_ic-1"]), (["PB11"], ["worktree-wf_ic-2"])], ["worktree-wf_ic-2"], {})
+    expect.equal("carried: nothing planned from either part, and each of its notes waits with the part's one line", reading(),
+                 (("IN FLIGHT", "IN FLIGHT"), {"worktree-wf_ic-1": "integration-all", "worktree-wf_ic-2": "integration-all"},
+                  [], [], {"PB10": CARRIED_LINE.format("worktree-wf_ic-1"), "PB13": CARRIED_LINE.format("worktree-wf_ic-2"),
+                           "PB11": CARRIED_LINE.format("worktree-wf_ic-2")}))
+    expect.equal("CONTROL: the same survey with no integration read plans the SPLIT part's finisher and the finisher of the "
+                 "note past the DONE part's head, whose lead awaits landing", reading(False)[2:], planned)
+    _abandon_integration(cdir)
+    expect.equal("the integration abandoned: both parts are DECISIONs again and both finishers are planned again",
+                 reading(), (("DECISION", "DECISION"), {}, *planned))
+
+
 def case_031_every_mode_an_unseen_lead_s_findings_get(expect):
     global g79, mode, pn
     pn = dr_plan(False)
