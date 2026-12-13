@@ -3,8 +3,9 @@
 directory every case of a process shares, `fresh` a coordination directory in it, `row` a survey row, `Fake` the planted survey,
 recording launcher and liveness oracle (no git, no GitHub, no process), `LockClock` the clock a tick lock's wait runs on
 with its planted holder, `finish` the runner's own completion of an attempt and `wait_runners` the wait for every real
-runner to exit, `TrainStop` a released train's branch stopped short of main with the review lane's collaborators. No
-case and no expectation lives here."""
+runner to exit, `person_stop` a stop a person wrote and `live_fleet_stop` the loop's fleet stop as a live supervisor
+writes it, `TrainStop` a released train's branch stopped short of main with the review lane's collaborators. No case and
+no expectation lives here."""
 from __future__ import annotations
 
 import selftest_cases
@@ -12,6 +13,7 @@ import selftest_cases
 from typing import Any, Callable
 import datetime as dt
 import json
+import os
 import pathlib
 import time
 from scratch_repo import ScratchRepo, scratch_dir
@@ -133,6 +135,25 @@ def wait_runners(cdir: pathlib.Path) -> None:
     written before it exits), never by a fixed wall-clock ceiling."""
     while any(runner_alive(a) for a in attempts(cdir)):
         time.sleep(0.2)
+
+
+def person_stop(path: pathlib.Path) -> pathlib.Path:
+    """A stop a person wrote (stop.ps1) at `path`: it stands until a person clears it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8", newline="\n")
+    return path
+
+
+def live_fleet_stop(cdir: pathlib.Path) -> pathlib.Path:
+    """The loop's fleet stop as a live supervisor writes it for its own wind-down, this process its writer
+    (coord.loop_fleet_stop): it stands until it is removed. One that names no live writer is removed by its reader."""
+    born = coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
+    path = coord.fleet_stop(cdir / "scratch", "loop")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"writer": coord.FLEET_STOP_WRITER, "pid": os.getpid(), "why": "context-hard",
+                                "started_at": (born + dt.timedelta(seconds=1)).isoformat()}),
+                    encoding="utf-8", newline="\n")
+    return path
 
 
 #: Every planted report is account lane `operator`'s, and so is the reading account.

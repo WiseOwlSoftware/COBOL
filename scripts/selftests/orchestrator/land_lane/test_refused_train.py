@@ -21,6 +21,7 @@ from standard_streams import ensure_utf8
 import fixtures
 import coord
 import landing_driver
+import owner
 import review_lane as rl
 import train
 import verdict_line
@@ -163,7 +164,7 @@ def _replay(attempt: str) -> list[tuple[str, bool, str]]:
                 rc == 6 and ll.classify(a) == ll.STOPPED and a.get("verdict") == rec["verdict"] and w.untouched()
                 and "train_refused" not in a and "refuse_error" not in a, f"{a}"))
     w.survey(a["end_head"])
-    due = [(p.step, p.why) for p in landing_driver.paths(w.c) if p.path == w.branch]
+    due = [(p.step, p.why) for p in landing_driver.paths(w.c, owner.mine(w.c)) if p.path == w.branch]
     out.append((f"{attempt}: the driver reads the stop as a path in flight: its refusal finisher is due",
                 [s for s, _ in due] == ["finish"] and due[0][1].startswith("the landing was refused (exit 6)"), f"{due}"))
     started = w.tick()
@@ -183,12 +184,14 @@ def _replay(attempt: str) -> list[tuple[str, bool, str]]:
     again = w.tick()
     out.append((f"{attempt}: the tick after it starts none, and the train and its members' reports still stand",
                 again == [] and w.untouched(), f"{again} {w.said}"))
-    mode = landing_driver.mode(w.c, None, lambda: "go")
-    steps = landing_driver.cycle_steps(w.c, Path("repo"), [], True, mode[1])
-    out.append((f"{attempt}: in OBSERVE the driver's cycle is the observing landing tick alone: no review step starts a "
-                "finisher",
-                (mode[0], [n for n, _ in steps], "--observe" in steps[0][1]) == (landing_driver.OBSERVE, ["land"], True),
-                f"{mode} {steps}"))
+    acct = lambda lane: (landing_driver.account.by_name("account1"), "")  # noqa: E731  (the planted lane's account)
+    plan = landing_driver.plan_lane(w.c, Path("repo"), owner.mine(w.c), acct, None, lambda *a: "hold-day", lambda *a: "")
+    steps = landing_driver.cycle_steps(w.c, Path("repo"), list(plan.args), plan.review,
+                                       plan.why if plan.mode == landing_driver.OBSERVE else None)
+    out.append((f"{attempt}: in OBSERVE (here its quota above the line) the driver's cycle is the lane's observing "
+                "landing tick alone: no review step starts a finisher",
+                (plan.mode, [n for n, _ in steps], "--observe" in steps[0][1]) == (landing_driver.OBSERVE, ["land"], True),
+                f"{plan} {steps}"))
     return out
 
 
@@ -211,9 +214,10 @@ def case_003_no_refusal_finisher_starts_under_a_stop_or_above_the_quota_line(exp
     w = _World("refused-guards", "001657-20261213T002742Z-train-20261212T190414Z")
     _, a = w.refuse()
     w.survey(a["end_head"])
-    for what, stop in (("the loop's STOP", w.c / "STOP"), ("the owner's global stop", coord.global_stop(str(w.c))),
-                       ("the loop's fleet stop", coord.fleet_stop(w.c / "scratch", "loop"))):
-        stop.write_text("", encoding="utf-8", newline="\n")
+    for what, plant in (("the loop's STOP", lambda: fixtures.person_stop(w.c / "STOP")),
+                        ("the owner's global stop", lambda: fixtures.person_stop(coord.global_stop(str(w.c)))),
+                        ("the loop's fleet stop, as its live supervisor writes it", lambda: fixtures.live_fleet_stop(w.c))):
+        stop = plant()
         expect(f"no refusal finisher starts under {what}", w.tick() == [] and "no agent starts" in w.said[-1],
                f"{w.said}")
         stop.unlink()

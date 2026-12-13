@@ -303,7 +303,7 @@ Check 'a DECISION row starts the decide unit, its rows recorded' "$($r.units[0].
 Check 'the decide unit runs on sonnet' ((Get-Content (Join-Path $r.coord 'fake-invocations.txt') -Raw) -match '--model \| sonnet') $true
 Check 'a housekeeping that cannot run is said, and the unit still starts' ($r.out -match 'housekeeping failed \(the loop continues') $true
 $r = Run-Orch 'decidedry' 'good' @('-DryRun', '-LandLaneSeconds', '0') { param($c) Set-Survey $c @($landedRow) }
-Check 'a dry run says the housekeeping it would run' ($r.out -match 'DRY RUN: would run the housekeeping \{"landed":1,"abandon":\[\]\}') $true
+Check 'a dry run says the housekeeping it would run' ($r.out -match 'DRY RUN: would run the housekeeping \{"landed":1,"shelved":0,"abandon":\[\]\}') $true
 $r = Run-Orch 'decideheld' 'good' @('-DryRun', '-LandLaneSeconds', '0') {
     param($c) Set-Survey $c @($decisionRow)
     Set-Content -Path (Join-Path $c 'units.jsonl') -Encoding utf8 -Value '{"unit":"decide","handoff_outcome":"done","decision_rows":["w7a@abc123"]}' }

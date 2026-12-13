@@ -392,10 +392,12 @@ def case_090_replay_a_bounce_while_the_loop_is_stopped_is_journaled_and_printed(
     inc = _incident("bounce-while-stopped-20261213")
     c = _cdir("bounce")
     (c / "STOP").write_text("x", encoding="utf-8", newline="\n")
-    mode = landing_driver.mode(c, None, lambda: "go")
-    steps = landing_driver.cycle_steps(c, Path("repo"), [], True, mode[1])
-    expect.equal("under the loop's STOP and with no supervisor the driver OBSERVES: its cycle is the landing tick with "
-                 "--observe alone (no review step, which only starts agents)",
+    plan = landing_driver.plan_lane(c, Path("repo"), "mythos", lambda lane: (None, "planted"), None,
+                                    lambda *a: "go", lambda *a: "")
+    mode = (plan.mode, plan.why)
+    steps = landing_driver.cycle_steps(c, Path("repo"), [], plan.review, plan.why)
+    expect.equal("under the loop's STOP (no supervisor has recorded its lane: it addresses every lane) the lane OBSERVES: "
+                 "its steps are the landing tick with --observe alone (no review step, which only starts agents)",
                  (mode[0], [n for n, _ in steps], "--observe" in steps[0][1]), (landing_driver.OBSERVE, ["land"], True))
     started, trains, jobs_ran = [], [], []
     for read in inc["reads"]:
@@ -422,19 +424,21 @@ def case_090_replay_a_bounce_while_the_loop_is_stopped_is_journaled_and_printed(
 
 
 def case_100_observe_reaches_no_effect_that_starts_a_process(expect):
-    """Section 9.2's self-test: the driver in OBSERVE runs only the observing tick, and that tick starts no process
-    (no landing runner, no train step, no jobs step), with a candidate WAITING TO LAND and no stop file."""
+    """Sections 9.2 and 9.4's self-test: a lane in OBSERVE runs only the observing tick, and that tick starts no
+    process (no landing runner, no train step, no jobs step), with a candidate WAITING TO LAND and no stop file."""
     c = _cdir("observe")
-    sup_none = landing_driver.mode(c, None, lambda: "go")
-    over = landing_driver.mode(c, {"pid": os.getpid(), "started_at": "x"}, lambda: "hold-day")
-    expect.equal("no supervisor, and a supervisor-bound driver whose lock is gone, both observe",
-                 (sup_none[0], over[0]), (landing_driver.OBSERVE, landing_driver.OBSERVE))
+    acct = lambda lane: (landing_driver.account.by_name("account1"), "")  # noqa: E731  (the planted lane's account)
+    over = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None, lambda *a: "hold-day", lambda *a: "")
+    unchecked = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None, lambda *a: "go", lambda *a: "gh is not signed in")
+    expect.equal("a lane above its quota line, and one the driver cannot act as, both observe, each saying why",
+                 [(p.mode, p.cause) for p in (over, unchecked)],
+                 [(landing_driver.OBSERVE, landing_driver.QUOTA), (landing_driver.OBSERVE, landing_driver.ACCOUNT)])
     started, trains, jobs_ran = [], [], []
     rows = [{"name": "b", "state": "WAITING TO LAND", "tip": "t", "worktree": str(c), "why": "", "lead": None}]
     land_lane.tick(c, Path("repo"), survey=lambda repo, cd: (rows, ["b"], None),
                    start=lambda argv, log: started.append(argv) or 1, alive=lambda a: False,
                    trains=lambda *a: trains.append(a), jobs_step=lambda *a: jobs_ran.append(a), say=lambda s: None,
-                   observe="no supervisor runs the loop")
+                   observe=over.why)
     expect.equal("the observing tick starts no landing, no train step and no jobs step", (started, trains, jobs_ran), ([], [], []))
     land_lane.tick(c, Path("repo"), survey=lambda repo, cd: (rows, ["b"], None),
                    start=lambda argv, log: started.append(argv) or 1, alive=lambda a: False,
@@ -516,6 +520,28 @@ def case_110_a_red_gate_at_the_close_is_a_finisher_job_the_review_lane_starts_an
     ended = [(j.head, j.outcome) for j in jobs.load(c3)]
     expect.equal("a new tip's RED gate gets a new job until RED_GATE_MAX are open; the next RED parks the newest",
                  ended, [(RED["tips"][0], "DONE"), (RED["tips"][1], "PARKED")])
+
+
+def case_120_the_runner_opens_the_log_it_shares_with_its_agent_through_the_one_opener(expect):
+    """Section 8.1: the runner's own output (the handle its launch opened) and its agent's share the job's log, so the
+    agent's handle is opened by the one opener of a log a process shares (detached.open_shared_log), every handle of
+    which appends; the agent's output is in the log."""
+    import detached  # noqa: PLC0415  (scripts/)
+    c = _cdir("runner")
+    log = c / "logs" / "job-r1.log"
+    j = jobs.register(c, subject="r1", role="implementer", now=NOW, job_id="r1")
+    jobs.save(c, dataclasses.replace(j, argv=[sys.executable, "-c", "print('the agent says')"], logs=[str(log)]))
+    prompt = c / "r1.prompt"
+    prompt.write_text("the prompt\n", encoding="utf-8", newline="\n")
+    real, poll, opened = detached.open_shared_log, jobs.POLL_S, []
+    detached.open_shared_log = lambda path: opened.append(Path(path)) or real(path)
+    jobs.POLL_S = 0.05
+    try:
+        rc = jobs.run_job(c, "r1", prompt)
+    finally:
+        detached.open_shared_log, jobs.POLL_S = real, poll
+    expect.equal("the agent ran with its output in the job's log, opened by the one opener of a shared log",
+                 (rc, opened, log.read_text(encoding="utf-8").strip()), (0, [log], "the agent says"))
 
 
 if __name__ == "__main__":

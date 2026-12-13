@@ -584,10 +584,14 @@ def process_table() -> list[dict[str, Any]]:
     return table
 
 
-# THE LOOP'S LOCK (orchestrate.ps1 Take-Lock): {"pid", "started_at", "host"}, held while the supervisor runs; a lock
-# whose PID is gone or reused (`lock_held`) is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is the ONE
-# landing queue: the attended session dispatches no lander (MANDATORY-PRACTICES O11).
+# THE LOOP'S LOCK (orchestrate.ps1 Take-Lock): {"pid", "started_at", "host", "lane"}, held while the supervisor runs;
+# `lane` is the supervisor's account lane (owner.py --lane), recorded as it takes the loop. A lock whose PID is gone or
+# reused (`lock_held`) is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is
+# the ONE landing queue: the attended session dispatches no lander (MANDATORY-PRACTICES O11).
 LOOP_LOCK = "orchestrate.lock"
+#: The lock the supervisor that last ran the loop released: as it ends it moves its lock here (orchestrate.ps1
+#: Release-Lock), so its lane outlives it (`loop_lane`).
+LOOP_LAST = "orchestrate.last.json"
 
 
 def loop_state(override: str | None = None) -> tuple[str, str]:
@@ -603,6 +607,76 @@ def loop_state(override: str | None = None) -> tuple[str, str]:
     if lock_held(held):
         return "running", f"{LOOP_LOCK}: PID {pid} since {held.get('started_at', '?')}"
     return "stopped", f"stale {LOOP_LOCK} (PID {pid} is gone, or now names a process that started after the lock)"
+
+
+#: The settings of the supervisor that holds the loop: its account lane (the lane its lock names), its {pid,
+#: started_at} and the settings its `landing_driver.py ensure` passed for that lane (landing_driver.py configure writes
+#: it; DESIGN-landing-pipeline.md section 9.4). In force only while that supervisor holds the loop's lock.
+LOOP_SUPERVISOR = pathlib.Path("landing-driver") / "supervisor.json"
+
+
+def loop_lane(cdir: pathlib.Path) -> str | None:
+    """The account lane of the supervisor that runs or last ran the loop in `cdir`: the lane its lock names (LOOP_LOCK:
+    held, or left behind by a supervisor that was killed), else the lane of the lock the last supervisor released
+    (LOOP_LAST). None when no supervisor has recorded one: no lock and no released one, a lock that cannot be read, or the
+    lock of a supervisor older than the lane's record (a lock without `lane` is never read past, to an older record)."""
+    for name in (LOOP_LOCK, LOOP_LAST):
+        try:
+            rec = json.loads((cdir / name).read_text(encoding="utf-8-sig"))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            return None
+        lane = rec.get("lane") if isinstance(rec, dict) else None
+        return lane if isinstance(lane, str) and lane else None
+    return None
+
+
+def loop_addresses(cdir: pathlib.Path, lane: str) -> bool:
+    """Whether the loop's own stops (its STOP and its fleet stop) address the account lane `lane`: they address the lane
+    of the supervisor that runs or last ran the loop (`loop_lane`), and every lane while none has recorded one."""
+    return loop_lane(cdir) in (None, lane)
+
+
+#: Who writes the loop's fleet stop (scratch\STOP-loop): the supervisor alone, for its own wind-down (the hard context
+#: cap, or the STOP a person wrote), recording itself as {"writer": FLEET_STOP_WRITER, "pid", "started_at", "why", "at"}.
+#: stop.ps1 only clears it.
+FLEET_STOP_WRITER = "orchestrate.ps1"
+
+
+def loop_fleet_stop(cdir: pathlib.Path) -> str | None:
+    """The loop's fleet stop while it stands, as `(<path>) <who wrote it>`, or None when none stands. A STOP A SUPERVISOR
+    WROTE FOR ITSELF ENDS WITH THAT SUPERVISOR: the supervisor removes it as it ends, and a fleet stop whose writer has
+    ended (the {pid, started_at} it records, judged by `lock_held`; one that records no writer is the loop lock's
+    holder's) is removed here by the reader that finds it so. A person's stop is the loop's STOP or the global one."""
+    path = fleet_stop(cdir / "scratch", "loop")
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        return f"({path}) that cannot be read ({exc}), so it stands"
+    try:
+        rec = json.loads(text)
+    except ValueError:
+        rec = None
+    writer = rec if isinstance(rec, dict) and rec.get("writer") == FLEET_STOP_WRITER else None
+    if writer is None:
+        try:
+            held = json.loads((cdir / LOOP_LOCK).read_text(encoding="utf-8-sig"))
+        except FileNotFoundError:
+            held = None
+        except (OSError, ValueError) as exc:
+            return f"({path}) that names no writer while the loop's lock cannot be read ({exc}), so it stands"
+        writer = held if isinstance(held, dict) else None
+    if writer is not None and lock_held(writer):
+        return (f"({path}) written by supervisor pid {writer.get('pid')} for its own wind-down"
+                f"{' (' + str(writer['why']) + ')' if writer.get('why') else ''}: it ends with that supervisor")
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as exc:
+        return f"({path}) whose supervisor has ended, which could not be removed ({exc}), so it stands"
+    return None
 
 
 

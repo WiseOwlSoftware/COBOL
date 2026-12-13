@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
 threshold prints ⛔ with the subject behind it, and MAIN RED and a held release (its case and evidence) always do; the two figures flow_numbers.py owns are read from its reading, never
-computed; a hand event is journaled only without the driver's actor mark; a train the driver's OBSERVE holds prints as
-held, never as stalled or a fault, and a held release under that hold still prints ⛔ with its case.
+computed; a hand event is journaled only without the driver's actor mark; the driver figure is each lane's own, and a
+lane nobody drives stops the line while it has work; the line names the one command that registers the host's task while
+it is not registered; a train the driver's OBSERVE holds prints as held, never as stalled or a fault, and a held release
+under that hold still prints ⛔ with its case.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import sys
@@ -33,12 +36,27 @@ def _train(lane, tid, t, outcome="green", gate_class="GREEN", minutes=60.0, extr
         ts.append(jp, t + 50, "finished", outcome=outcome, bisect_gates=0, red=None)
 
 
+#: No process has this id (detached.py's own self-test reads it dead).
+DEAD_PID = 2 ** 22 + 12345
+
+
+def _run(cdir, age_s=60.0, pid=None, lanes=None, older=False):
+    """The landing driver's run record (landing_driver.write_run) of a driver that is this test's process (`pid`
+    None), last written `age_s` before NOW, with each lane's plan (`lanes`; default the mythos lane acting), or none at
+    all (`older`: a driver older than this code). Its start comes from the process's own start time, never the wall
+    clock (the gate shifts the clock: self_test_clock.py)."""
+    born = lh.coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
+    rec = {"pid": os.getpid() if pid is None else pid, "started": (born + dt.timedelta(seconds=1)).isoformat(),
+           "at": ts.now_iso(NOW - age_s).replace("Z", "+00:00"), "lane": None, "step": None,
+           **({} if older else {"lanes": {"mythos": {"mode": "ACT"}} if lanes is None else lanes})}
+    (cdir / "landing-driver").mkdir(parents=True, exist_ok=True)
+    (cdir / "landing-driver" / "run.json").write_text(json.dumps(rec), encoding="utf-8", newline="\n")
+
+
 def _world(driver_age_s=60.0):
     cdir = scratch_dir("lane-health-")
     lane = cdir / "train-lane" / "mythos"
-    (cdir / "landing-driver").mkdir(parents=True)
-    (cdir / "landing-driver" / "run.json").write_text(
-        json.dumps({"at": ts.now_iso(NOW - driver_age_s).replace("Z", "+00:00")}), encoding="utf-8", newline="\n")
+    _run(cdir, driver_age_s)
     return cdir, lane
 
 
@@ -83,8 +101,10 @@ def case_020_each_threshold_prints_its_stop_and_subject(expect):
     cdir2, lane2 = _world(driver_age_s=3600)
     jp = ts.journal_path(lane2, "S2")
     ts.append(jp, NOW - 100 * 60, "planned", train="S2", members=[["b", "1" * 12]], base="b")
-    expect("a stopped driver while a train sits in a phase that acts is a stop",
-           "driver STOPPED" in lh.lines(cdir2, NOW, RULES)[0] and "while S2 in PLANNED" in lh.lines(cdir2, NOW, RULES)[0])
+    line = lh.lines(cdir2, NOW, RULES)[0]
+    expect("a live driver that has written no record for longer than its longest silence is not running, a stop while "
+           "a train of the lane is open", line.startswith("⛔ ") and "has written no run record for 60 min) while 1 "
+           "subject(s) of this lane are not terminal: train S2 in PLANNED" in line, line)
     cdir3, lane3 = _world()
     _train(lane3, "G9", NOW - 7200)
     lh.coord.write_json(lane3 / lh.MAIN_RED, {"base": "abcdef123456789", "checks": ["Unit::T.Main"], "train": "R9"})
@@ -224,18 +244,105 @@ def case_040_the_trains_older_than_the_journals_are_trains_of_the_window(expect)
                  (got, reads), ([], []))
 
 
-def _observed(cdir, mode="OBSERVE", age_s=60.0):
-    """The landing driver's run record: its mode and why, `age_s` old."""
-    (cdir / "landing-driver" / "run.json").write_text(json.dumps(
-        {"at": ts.now_iso(NOW - age_s).replace("Z", "+00:00"), "mode": mode, "why": "no supervisor runs the loop"}),
-        encoding="utf-8", newline="\n")
+def _survey(cdir, lane, *rows, foreign=""):
+    """The lane's own survey (land_lane.survey_path): one row per (branch, state)."""
+    import land_lane
+    land_lane.lane_dir(cdir).mkdir(parents=True, exist_ok=True)
+    rec = lh.coord.read_json(land_lane.survey_path(cdir, lane), None) or {"at": "2026-12-01T10:00:00+00:00", "rows": []}
+    rec["rows"] += [{"name": n, "state": s, "foreign": foreign} for n, s in rows]
+    lh.coord.write_json(land_lane.survey_path(cdir, lane), rec)
 
 
-def case_050_a_train_held_by_observe_is_held_never_stalled_and_never_a_fault(expect):
+def _line(cdir, lane):
+    return next(x for x in lh.lines(cdir, NOW, RULES) if x.lstrip("⛔ ").startswith(f"{lane} 7d:"))
+
+
+def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobody_drives_has_work(expect):
+    """Section 9.4 decision 6: each lane's line names the driver as that lane sees it (ACT, OBSERVE with its cause and
+    why, or NOT RUNNING and why); a driver that is not running, or a lane that observes for any cause but a stop, prints
+    ⛔ while any subject of the lane is not terminal (an open train, or a row of its own survey in a state that is not)."""
+    import landing_driver as ld
+    cdir = scratch_dir("lane-health-driver-")
+    _survey(cdir, "operator", ("o1", "WAITING FOR REVIEW"), ("o2", "LANDED"))
+    _survey(cdir, "operator", ("x1", "IN FLIGHT"), foreign="OTHER ACCOUNT")
+    _survey(cdir, "mythos", ("m1", "LANDED"))
+    expect.equal("a lane with a survey and no train journal has a line; with no run record both lanes read NOT RUNNING",
+                 [(x.startswith("⛔ "), x.lstrip("⛔ ").split(" 7d:")[0], "driver NOT RUNNING (no run record)" in x)
+                  for x in lh.lines(cdir, NOW, RULES)], [(False, "mythos", True), (True, "operator", True)])
+    expect("the lane with a waiting row of its own stops on it; the other account's row and a landed one are no subjects",
+           "while 1 subject(s) of this lane are not terminal: o1 WAITING FOR REVIEW" in _line(cdir, "operator")
+           and "x1" not in _line(cdir, "operator"), _line(cdir, "operator"))
+    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA, "why": "account2's quota is above the line (hold-day)"}
+    _run(cdir, lanes={"operator": quota, "mythos": {"mode": ld.ACT}})
+    expect("a lane that observes on its quota stops on its waiting row, naming the cause and why",
+           _line(cdir, "operator").startswith("⛔ ") and "driver OBSERVE (quota: account2's quota is above the line "
+           "(hold-day)) while 1 subject(s)" in _line(cdir, "operator"), _line(cdir, "operator"))
+    expect("the lane that acts prints a plain line", _line(cdir, "mythos").startswith("mythos 7d:")
+           and _line(cdir, "mythos").endswith("driver ACT"), _line(cdir, "mythos"))
+    _run(cdir, lanes={"operator": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "STOP (the owner)"}, "mythos": {"mode": ld.ACT}})
+    expect("a lane stopped on purpose is no alarm, however much waits", not _line(cdir, "operator").startswith("⛔")
+           and _line(cdir, "operator").endswith("driver OBSERVE (stop: STOP (the owner))"), _line(cdir, "operator"))
+    _run(cdir, lanes={"mythos": {"mode": ld.ACT}})
+    expect("a driver that does not serve the lane is not running for it",
+           "driver NOT RUNNING (the driver, pid" in _line(cdir, "operator") and "does not serve this lane) while" in
+           _line(cdir, "operator"), _line(cdir, "operator"))
+    _run(cdir, older=True)
+    expect("a live driver older than this code (its run record names no lanes) is named, with what ends it",
+           f"driver NOT RUNNING (pid {os.getpid()} is a driver older than this code" in _line(cdir, "operator")
+           and f"ending pid {os.getpid()} ends it now" in _line(cdir, "operator"), _line(cdir, "operator"))
+    _run(cdir, pid=DEAD_PID, lanes={"operator": {"mode": ld.ACT}, "mythos": {"mode": ld.ACT}})
+    expect("a run record whose process has ended is a driver not running, read from the process, never the record's age",
+           f"driver NOT RUNNING (its process, pid {DEAD_PID}, has ended) while" in _line(cdir, "operator"),
+           _line(cdir, "operator"))
+    for age, want in ((lh.driver_stale_s() - 60, "driver ACT"), (lh.driver_stale_s() + 60, "has written no run record")):
+        _run(cdir, age_s=age, lanes={"operator": {"mode": ld.ACT}, "mythos": {"mode": ld.ACT}})
+        expect(f"a live driver silent for {age} s: {want} (its longest silence is a step, an idle wait and a hand-over)",
+               want in _line(cdir, "operator"), _line(cdir, "operator"))
+    _survey(cdir, "operator", *((f"w{k}", "IN FLIGHT") for k in range(4)))
+    _run(cdir, pid=DEAD_PID)
+    expect("more waiting subjects than it names are counted",
+           "while 5 subject(s) of this lane are not terminal: o1 WAITING FOR REVIEW, w0 IN FLIGHT, w1 IN FLIGHT and 2 more"
+           in _line(cdir, "operator"), _line(cdir, "operator"))
+    expect("a lane whose subjects are all terminal prints no ⛔ even with no driver",
+           not _line(cdir, "mythos").startswith("⛔") and "driver NOT RUNNING" in _line(cdir, "mythos"), _line(cdir, "mythos"))
+    lane = cdir / "train-lane" / "mythos"
+    ts.append(ts.journal_path(lane, "S9"), NOW - 9 * DAYS, "planned", train="S9", members=[["b", "1" * 12]], base="b")
+    expect("an open train is a subject however old", "while 1 subject(s) of this lane are not terminal: train S9 in "
+           "PLANNED" in _line(cdir, "mythos"), _line(cdir, "mythos"))
+
+
+def case_060_the_line_prints_the_one_install_command_while_the_host_s_task_is_not_registered(expect):
+    """Section 9.4: after the lanes' lines, while the host's scheduled task is not registered, the health line prints the
+    one command that registers it (landing_driver.task_line); registered, or not to be asked, it prints nothing more.
+    The task is asked through a planted answer here, never of the host."""
+    import contextlib
+    import io
+    import landing_driver as ld
+    cdir, lane = _world()
+    _train(lane, "G1", NOW - 3600)
+    real = ld.task_registered
+    out = {}
+    try:
+        for registered in (False, True, None):
+            ld.task_registered = lambda r=registered: r
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                lh.main(["--coord", str(cdir)])
+            out[registered] = buf.getvalue().splitlines()
+    finally:
+        ld.task_registered = real
+    expect.equal("not registered: the lane's line, then the task's line with the command", out[False][-1], ld.task_line(False))
+    expect(f"... which is {ld.INSTALL_COMMAND!r}", ld.INSTALL_COMMAND in out[False][-1], out[False])
+    expect.equal("registered, or not to be asked: the lane's line alone", (len(out[True]), len(out[None])), (1, 1))
+
+def case_070_a_train_held_by_observe_is_held_never_stalled_and_never_a_fault(expect):
     """Section 9.2: a train the driver's OBSERVE holds prints as held, plainly. The time under a hold is no time in its
     phase (no deadline runs), so it is never stalled; an OBSERVE hold is not the gate's, so two are not `held twice`;
-    it counts no fault. Only a driver that is not running at all beside a held train is a stop."""
-    why = "the landing driver observes (no supervisor runs the loop)"
+    it counts no fault. Only a driver that is not running beside a held train is a stop (THE DRIVER FIGURE: a lane
+    stopped on purpose is no alarm)."""
+    import landing_driver as ld
+    why = "the landing driver observes (the loop's STOP)"
+    stopped = {"mythos": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "the loop's STOP"}}
     cdir, lane = _world()
     _train(lane, "G1", NOW - 7200)
     jp = ts.journal_path(lane, "O1")      # in RED 100 min, 85 of them in two holds: 15 min of acting time
@@ -251,7 +358,7 @@ def case_050_a_train_held_by_observe_is_held_never_stalled_and_never_a_fault(exp
     line = lh.lines(cdir, NOW, RULES)[0]
     expect("inside every threshold: one plain line", not line.startswith("⛔") and "stalled max 15 min" in line, line)
     cdir, lane = _world()
-    _observed(cdir)
+    _run(cdir, lanes=stopped)
     _train(lane, "G2", NOW - 7200)
     jp = ts.journal_path(lane, "O2")      # its gate launched 70 min ago, held for the last 50
     ts.append(jp, NOW - 80 * 60, "planned", train="O2", members=[["c", "2" * 12]], base="b")
@@ -261,21 +368,23 @@ def case_050_a_train_held_by_observe_is_held_never_stalled_and_never_a_fault(exp
     line = lh.lines(cdir, NOW, RULES)[0]
     expect("the open hold prints as held, with the phase under it, how long and why, and no ⛔: not stalled, no fault",
            not line.startswith("⛔") and f"stalled max 0 min · held O2 in GATING 50 min ({why}) · " in line
-           and "0 faults 24h" in line and "driver OBSERVE" in line, line)
-    _observed(cdir, mode="ACT", age_s=3600)
+           and "0 faults 24h" in line and "driver OBSERVE (stop: the loop's STOP)" in line, line)
+    _run(cdir, pid=DEAD_PID, lanes=stopped)
     line = lh.lines(cdir, NOW, RULES)[0]
-    expect("a driver not running at all while a train is held is a stop, naming the held train",
-           line.startswith("⛔ mythos") and "driver STOPPED (60 min since its last step) while O2 in GATING 50 min" in line,
-           line)
+    expect("a driver not running while a train is held is a stop, naming the held train",
+           line.startswith("⛔ mythos") and f"held O2 in GATING 50 min ({why}) · " in line
+           and f"driver NOT RUNNING (its process, pid {DEAD_PID}, has ended) while 1 subject(s) of this lane are not "
+           f"terminal: train O2 in {ts.HELD}" in line, line)
 
 
-def case_055_a_held_release_the_driver_observes_still_prints_its_case_and_is_no_stall(expect):
+def case_075_a_held_release_the_driver_observes_still_prints_its_case_and_is_no_stall(expect):
     """Sections 3.1 and 9.2: a release held for its defect stays a stop with its case and evidence while the driver
     observes. The OBSERVE hold keeps the phase under it (GREEN) and the read's notice key (`train_lane.held_key`), so it
     neither hides the held release nor turns it into a stall; the train prints as held."""
+    import landing_driver as ld
     why = "the landing driver observes (the loop's STOP)"
     cdir, lane = _world()
-    _observed(cdir)
+    _run(cdir, lanes={"mythos": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "the loop's STOP"}})
     _train(lane, "G1", NOW - 7200)
     jp = ts.journal_path(lane, "H3")       # GREEN for four hours, its release held; held by OBSERVE for the last two
     ts.append(jp, NOW - 300 * 60, "planned", train="H3", members=[["b-a", "1" * 12]], base="b")
