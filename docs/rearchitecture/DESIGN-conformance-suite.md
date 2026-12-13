@@ -1045,10 +1045,12 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   system's queues, the object-time debugging switch, an ordinal position in the native character set, where margin R lies):
   no suite test, because any expected line would pin one implementor's choice as the standard's answer (§3.3). Such a row
   is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the 1985 (or 1989
-  amendment) citation that leaves the effect to the implementor, its quotation, the argument that every program showing the
-  effect depends on that choice, and the file of an independent refuter pass that tried to write the portable witness and
-  failed, whose record of the row is UPHELD. The generator refuses an entry that lacks any of these or names a row of no held
-  older edition (`generate.load_implementor_only`), and `obligations.py` refuses a ruled row that no `cases/` test accepting
+  amendment) citation that leaves the effect to the implementor, its quotation (which `cite.py`'s check must find in the cited
+  clause), the argument that every program showing the effect depends on that choice, and the repository file of an
+  independent refuter pass that tried to write the portable witness and failed, whose record of the row attacked this
+  question (`"ruling": "implementor-only"`) and is UPHELD (a record of another question, such as a derivation's refutation,
+  does not count). The generator refuses an entry that lacks any of these, names a row of no held older edition, or names a
+  refuter file outside the repository (`generate.load_implementor_only`), and `obligations.py` refuses a ruled row that no `cases/` test accepting
   the edition names, since that WiseOwl-only test is what pins WiseOwl's own choice. The row then owes no suite test
   (`obligations.UNOBSERVABLE`), and a NIST unit mapped to it is met (`crosswalk.MET`): what the unit checks is the
   implementor's choice, and WiseOwl's own test checks WiseOwl's. A row with ANY consequence no implementor choice changes
