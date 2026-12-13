@@ -61,6 +61,8 @@ its whole context uncached after every one.
    `accept` from that edition and its `source-format`; `<id>.out` is its expected output) and ONE program refused below it (no `accept`; its file
    `conformance-suite/wiseowl/diagnostics/<test id>.json` gives `refuse-at` and `expect`, the code); a per-edition `.out` ONLY where the behaviour differs by edition;
    expected values COMPUTED FROM THE SPEC; unique PROGRAM-IDs; `python conformance-suite/harness/generate.py --check` GREEN (conformance-suite/README.md, 'Adding a test').
+   A golden that accepts at a held edition older than the newest and names a row of its catalog also gets its GnuCOBOL verdict recorded in the same commit
+   (`measurements.py record`, README 'Adding a test'; `generate.py --check` refuses the tree for an unrecorded test, kb/Work PB7025).
    Parser, emitter, golden and manifest entry in ONE commit.
 7. SORT AND FILE I/O TESTS (MANDATORY-PRACTICES I11, the owner's standing rule): when your change reaches a SORT, MERGE or file I/O statement, an I-O status, a declarative or the
    runtime's I/O, sharing, locking or sort code, read the I11 row of `templates/MANDATORY-PRACTICES.md`, the rule's one home, and test each abnormal and exception path as fully as the

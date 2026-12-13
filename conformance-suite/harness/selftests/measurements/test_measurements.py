@@ -172,6 +172,32 @@ def case_07_the_population_is_the_tests_naming_a_row_of_the_editions_catalog(exp
                  T.population(cases, "85", rows), ["t85", "t89"])
 
 
+def case_08_a_complete_record_refuses_a_test_added_without_a_verdict(expect):
+    root = scratch_dir("measure-complete-")
+    (root / "baselines").mkdir()
+    results = root / "results.json"
+    results.write_text(json.dumps({"tests": [_res("a", "PASS"), _res("b", "PASS")]}), encoding="utf-8", newline="\n")
+    partial, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, set())
+    expect("a record short of the population is not complete, and refuses nothing",
+           T.COMPLETE not in partial and T.check_tree(root, {"85": {"a", "b", "c"}}) == [], str(partial))
+    whole, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b"}, set())
+    expect("a record that covers the population is complete", whole.get(T.COMPLETE) is True, str(whole))
+    expect("and loads clean", T.load(T.path_of(root, "stub"))[1] == [], str(T.load(T.path_of(root, "stub"))[1]))
+    expect.equal("a complete record over its population refuses nothing", T.check_tree(root, {"85": {"a", "b"}}), [])
+    refusals = T.check_tree(root, {"85": {"a", "b", "new"}})
+    expect("a test added to a complete edition without a verdict is refused, naming the test and the command to run",
+           len(refusals) == 1 and refusals[0][0] == "measurements/stub.json"
+           and "85 new: no recorded verdict" in refusals[0][1] and "measurements.py record" in refusals[0][1], str(refusals))
+    again, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "new"}, set())
+    expect("a later record keeps the claim even when the population has grown", again.get(T.COMPLETE) is True, str(again))
+    planted = root / "planted"
+    planted.mkdir()
+    bad = json.loads(T.path_of(root, "stub").read_text(encoding="utf-8"))
+    bad["editions"]["85"][T.COMPLETE] = False
+    (planted / "stub.json").write_text(json.dumps(bad), encoding="utf-8", newline="\n")
+    expect("complete is true or absent", bool(T.load(planted / "stub.json")[1]))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

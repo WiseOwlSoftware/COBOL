@@ -2706,7 +2706,8 @@
         "w85_pb212_operand_class_screens": {"bucket": "output: VI.6.22@1985-SEARCH-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.22.4 GR8"},
         "w85_pb489_linage_qualified_operands": {"bucket": "output: VII.3.7@1985-LINAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.7.4 GR9"},
         "w85_pb523_linage_margins_on_the_medium_85": {"bucket": "output: VII.3.7@1985-LINAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.7.4 GR9"}
-      }
+      },
+      "complete": true
     },
     "2002": {
       "verdicts": {
