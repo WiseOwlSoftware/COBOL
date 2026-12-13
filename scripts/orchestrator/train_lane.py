@@ -92,7 +92,6 @@ import train_state as ts  # noqa: E402
 from reports import same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
-LANE_DIR = "train-lane"
 HOLD = "hold.json"
 #: The file the lane kept its cycle in before the journal; `adopt_cycle` turns one into a journal once.
 LEGACY_CYCLE = "cycle.json"
@@ -141,7 +140,7 @@ class Fault(Exception):
 def lane_dir(cdir: pathlib.Path, account: str) -> pathlib.Path:
     """The train lane's state of ONE account lane (`owner.mine`): its journals and its hold. A train carries only its own
     account's branches (`train.ready_branches`), so only that account's driver steps, bisects or records it."""
-    return cdir / LANE_DIR / account
+    return cdir / ts.LANES / account
 
 
 def now_iso(t: float) -> str:
@@ -550,6 +549,12 @@ def journal_unobserved(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, 
     return True
 
 
+def held_key(st: ts.State) -> str:
+    """The `notified` key of a held release (`hold_release`), one per GREEN read: the account is told once, and
+    lane_health tells a held release from a GREEN the lane has not yet released."""
+    return f"unobserved-{st.subject}-{st.entered}"
+
+
 def hold_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, again: list[str]) -> bool | None:
     """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): None when an open kb/Work
     defect names every case of `again` in `flaky_cases` (`fx.unfiled`), and the release goes on; else the account told
@@ -558,13 +563,13 @@ def hold_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, again:
     unfiled = fx.unfiled(again, str((st.built or {}).get("worktree") or ""))
     if not unfiled:
         return None
-    key = f"unobserved-{st.subject}-{st.entered}"
+    key = held_key(st)
     if key not in st.notified:
         fx.notify(f"Train lane: ⛔ {st.subject}'s release is HELD for {len(unfiled)} case(s) observed only the second time",
                   f"{st.subject} ({', '.join(st.subject_members)}) is GREEN, composed from a second observation "
                   "(DESIGN-landing-pipeline.md section 3.1). It is released once an open kb/Work defect names each case "
                   "in its `flaky_cases` frontmatter (a host as `<assembly> host died` or `<assembly> host hung`):\n"
-                  + "\n".join(f"- {unobserved_line(st.unobserved.get(c) or {'case': c})}" for c in unfiled)
+                  + "\n".join(f"- {ts.unobserved_line(st.unobserved.get(c) or {'case': c})}" for c in unfiled)
                   + f"\nThe journal: {ts.journal_path(lane, st.train)}. Fix the flake at its root; the defect covers every "
                     "later train while it is open.")
         _append(lane, st, fx, "notified", key=key)
@@ -572,31 +577,6 @@ def hold_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, again:
     say(f"train lane: ⛔ {st.subject} GREEN, its release HELD until an open kb/Work defect names in `flaky_cases` "
         f"{', '.join(unfiled[:3])}{' …' if len(unfiled) > 3 else ''} (observed only the second time)")
     return False
-
-
-def unobserved_line(ev: dict[str, Any]) -> str:
-    """One `unobserved` event in words: the case, the runs that could not judge it and the one that passed it, each with
-    its host's reading, and the members (what the notice and lane_health print)."""
-    def run(e: dict[str, Any]) -> str:
-        return str(e.get("run") or e.get("detail") or "a run") + (f" ({e['host']})" if e.get("host") else "")
-    lost = ", ".join(run(e) for e in ev.get("lost") or []) or "an earlier run"
-    return (f"{ev.get('case')}: not judged in {lost}; observed and passed in {run(ev.get('observed') or {})}; members "
-            f"{', '.join(ev.get('members') or []) or 'none'}")
-
-
-def unobserved_events(cdir: pathlib.Path) -> list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]]:
-    """THE JOURNAL OF UNOBSERVED CASES (DESIGN-landing-pipeline.md section 3.1): every `unobserved` event of every
-    account's train journals under `cdir`, each as (its journal, the event, its train's `planned` event: the base and
-    the members' tips its gates ran on), oldest train first. The train journals are the record; no second file copies
-    it. A journal line that is not an event raises ts.JournalError."""
-    root = cdir / LANE_DIR
-    lanes = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
-    out: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]] = []
-    for path in sorted((p for lane in lanes for p in ts.journals(lane)), key=lambda p: p.name):
-        events = ts.read(path)
-        planned = next((e for e in events if e["event"] == "planned"), {})
-        out += [(path, e, planned) for e in events if e["event"] == "unobserved"]
-    return out
 
 
 def after_release(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:

@@ -20,13 +20,14 @@ exhausted second run, the held release, and the close refusal.
   journals one `unobserved` event per case: the case, the runs that could not judge it and the run that passed it,
   each with its host's reading (`host_reading`), and the members. It tells the account once per held read and waits in
   GREEN until an open defect names each case in `flaky_cases` (`hold_release`, `unfiled_flakes`). `lane_health` prints
-  the held release with ⛔, its case and its evidence, and does not count it as a stall.
+  the held release (its notice sent, `held_key`) with ⛔, its case and its evidence, and does not count it as a stall.
 - **The close refusal.** `work.py check` refuses a closed `flaky_cases` defect while a train journal shows its case
   unobserved since its fix landed (`unobserved_since_fix`). "Since" is decided by the tree: the train's base must carry
   the commit that closed the note (`close_commit`). A train that carried the fix only as a member does not count, so a
   flake recurring elsewhere never blocks its own fix. A note reopened and closed again counts only trains on bases that
-  carry the later close. The journal is the train journals' `unobserved` events (`train_lane.unobserved_events`); no
-  second file copies them.
+  carry the later close. The journal is the train journals' `unobserved` events (`train_state.unobserved_events`); no
+  second file copies them. It is read through `train_state` alone, because a compiler test imports `work.py` and lane
+  code there would put the whole lane in the code lane; `train_state.py` is declared a code read.
 - **Replays** (`scripts/orchestrator/testdata/lane_replay/`): the preflight hang of train 20261208T121621Z twice, the
   host death of 20261129T182540Z twice, the exhausted second run of 20261205T001210Z (one hold, the same train gated
   again), and the RepoDrift death of 20261203T021901Z observed and passed the second time (held, told once, released

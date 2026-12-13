@@ -114,13 +114,15 @@ DAYS = 86400.0
 def case_027_a_held_release_prints_its_case_and_evidence_and_is_no_stall(expect):
     """DESIGN-landing-pipeline.md sections 3.1 and 10: an open train waiting in GREEN for a defect that names a case its
     gate observed only the second time prints ⛔ with the case, both runs with their host readings and the members, and
-    is not a stall however long it waits; the `unobserved` events of the window are counted on the line."""
+    is not a stall however long it waits; the `unobserved` events of the window are counted on the line. A GREEN the
+    lane has not held (no notice under `train_lane.held_key`: the base's control, or a case already filed) is no
+    hold, and a stall when it sits."""
     cdir, lane = _world()
     _train(lane, "G1", NOW - 3600)
     _train(lane, "U1", NOW - 6 * 3600, extra=[("unobserved", {
         "subject": "U1", "case": "Old.Case", "members": ["b"], "lost": [{"run": "000001-x", "host": "no resource signature"}],
         "observed": {"run": "000002-x", "host": "no resource signature"}}), ("released", {"subject": "U1", "report": "r"})])
-    jp = ts.journal_path(lane, "H2")                                     # open in GREEN for 5 hours, held
+    jp = ts.journal_path(lane, "H2")                                     # open, GREEN for four hours, held
     ts.append(jp, NOW - 300 * 60, "planned", train="H2", members=[["b-a", "1" * 12], ["b-b", "2" * 12]], base="b")
     ts.append(jp, NOW - 300 * 60, "gate-read", subject="H2", **{"class": "NONE"}, detail="d", minutes=50, members=["b-a", "b-b"],
               run="000001-20261213T000000Z", host="no resource signature")
@@ -129,7 +131,14 @@ def case_027_a_held_release_prints_its_case_and_evidence_and_is_no_stall(expect)
     ts.append(jp, NOW - 239 * 60, "unobserved", subject="H2", case="N.Flaky.A", members=["b-a", "b-b"],
               lost=[{"run": "000001-20261213T000000Z", "host": "no resource signature"}],
               observed={"run": "000002-20261213T010000Z", "host": "no resource signature; peak commit 41.0 GiB"})
-    line = lh.lines(cdir, NOW, RULES)[0]
+    ts.append(jp, NOW - 239 * 60, "notified", key=lh.held_key(ts.fold(ts.read(jp))))
+    jg = ts.journal_path(cdir / "train-lane" / "operator", "G2")         # GREEN for two hours, journaled, never held
+    ts.append(jg, NOW - 121 * 60, "planned", train="G2", members=[["b-c", "3" * 12]], base="b")
+    ts.append(jg, NOW - 120 * 60, "gate-read", subject="G2", **{"class": "GREEN"}, detail="d", minutes=20,
+              members=["b-c"], run="000002-x", host="no resource signature", again=["N.Flaky.B"])
+    ts.append(jg, NOW - 119 * 60, "unobserved", subject="G2", case="N.Flaky.B", members=["b-c"], lost=[],
+              observed={"run": "000002-x", "host": "no resource signature"})
+    line, other = lh.lines(cdir, NOW, RULES)
     expect("the held release is a stop naming the case, both runs with their host readings and the members",
            line.startswith("⛔ ") and "release HELD until a kb/Work defect names in `flaky_cases` H2: N.Flaky.A: not judged "
            "in 000001-20261213T000000Z (no resource signature); observed and passed in 000002-20261213T010000Z (no "
@@ -137,6 +146,8 @@ def case_027_a_held_release_prints_its_case_and_evidence_and_is_no_stall(expect)
     expect("four hours in GREEN waiting for its defect is no stall", "stalled" not in line.split(" — ")[1], line)
     expect("the window's `unobserved` events are counted: the held one and the released one", "· 2 unobserved ·" in line,
            line)
+    expect("a GREEN the lane never held prints no hold, and two hours in GREEN unreleased is a stall",
+           "release HELD" not in other and "stalled" in other and "G2 in GREEN" in other, other)
 
 
 def case_030_a_hand_event_is_journaled_only_without_the_drivers_mark(expect):

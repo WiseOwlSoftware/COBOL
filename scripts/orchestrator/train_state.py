@@ -5,7 +5,9 @@ A train's state is one append-only journal, `<coord>/train-lane/<account>/trains
 account's landing driver, inside the landing lane's tick lock (train_lane.py). Each line is one event with a sequence
 number; a torn last line (a writer killed mid-write) is ignored. The state is the fold of the journal (`fold`): there is
 no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
-of the planner) go to `<coord>/train-lane/<account>/lane.jsonl`.
+of the planner) go to `<coord>/train-lane/<account>/lane.jsonl`. THE JOURNAL OF UNOBSERVED CASES (`unobserved_events`,
+DESIGN-landing-pipeline.md section 3.1) is every account's `unobserved` events, read here, so `work.py check` reads it
+with no lane code.
 
 THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the step that leaves each:
   PLANNED   `planned` (the members and the tips `select` merged, the base), or `bisect` (a subset of a red train)
@@ -34,6 +36,8 @@ import pathlib
 import time
 from typing import Any, Iterable
 
+#: The coordination directory's train lane: one directory per account lane, each holding its JOURNALS and LANE_JOURNAL.
+LANES = "train-lane"
 JOURNALS = "trains"
 LANE_JOURNAL = "lane.jsonl"
 
@@ -266,6 +270,31 @@ def journals(lane: pathlib.Path) -> list[pathlib.Path]:
     """Every train journal of the lane, oldest train first (a train id is its UTC build time)."""
     d = journal_dir(lane)
     return sorted(d.glob("*.jsonl")) if d.is_dir() else []
+
+
+def unobserved_events(cdir: pathlib.Path) -> list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]]:
+    """THE JOURNAL OF UNOBSERVED CASES (DESIGN-landing-pipeline.md section 3.1): every `unobserved` event of every
+    account lane's train journals under the coordination directory `cdir`, each as (its journal, the event, its train's
+    `planned` event: the base and the members' tips its gates ran on), oldest train first. The train journals are the
+    record; no second file copies it. A journal line that is not an event raises JournalError."""
+    root = cdir / LANES
+    lanes = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    out: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any]]] = []
+    for path in sorted((p for lane in lanes for p in journals(lane)), key=lambda p: p.name):
+        events = read(path)
+        planned = next((e for e in events if e["event"] == "planned"), {})
+        out += [(path, e, planned) for e in events if e["event"] == "unobserved"]
+    return out
+
+
+def unobserved_line(ev: dict[str, Any]) -> str:
+    """One `unobserved` event in words: the case, the runs that could not judge it and the one that passed it, each with
+    its host's reading, and the members (what the lane's notice, lane_health and `work.py check` print)."""
+    def run(e: dict[str, Any]) -> str:
+        return str(e.get("run") or e.get("detail") or "a run") + (f" ({e['host']})" if e.get("host") else "")
+    lost = ", ".join(run(e) for e in ev.get("lost") or []) or "an earlier run"
+    return (f"{ev.get('case')}: not judged in {lost}; observed and passed in {run(ev.get('observed') or {})}; members "
+            f"{', '.join(ev.get('members') or []) or 'none'}")
 
 
 def open_train(lane: pathlib.Path) -> State | None:

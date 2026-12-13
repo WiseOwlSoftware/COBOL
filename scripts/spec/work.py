@@ -630,7 +630,7 @@ def close_commit(repo: pathlib.Path, rel: str) -> str | None:
 def unobserved_since_fix(items: list[dict], work_dir: pathlib.Path, repo: pathlib.Path, cdir: pathlib.Path) -> list[str]:
     """⛔ A FLAKE'S DEFECT STAYS OPEN WHILE ITS CASE GOES UNOBSERVED (DESIGN-landing-pipeline.md section 3.1). A closed
     defect under `work_dir` naming cases in `flaky_cases` is refused while the journal of unobserved cases
-    (`train_lane.unobserved_events`, the `unobserved` events of the train journals under the coordination directory
+    (`train_state.unobserved_events`, the `unobserved` events of the train journals under the coordination directory
     `cdir`) shows one of them unobserved since its fix landed: in a train whose base carries the commit of `repo` that
     closed the note (`close_commit`; the register closes a note in the change that lands its fix, CLAUDE.md rule 8). A
     train that carried the fix as a member, before it landed, is not since; a base this repository does not hold cannot
@@ -640,10 +640,10 @@ def unobserved_since_fix(items: list[dict], work_dir: pathlib.Path, repo: pathli
     if not closed:
         return []
     sys.path.append(str(REPO / "scripts" / "orchestrator"))
-    import train_lane  # noqa: PLC0415  (the train journals' layout and the journal of unobserved cases)
+    import train_state  # noqa: PLC0415  (the train journals' format: the journal of unobserved cases, no lane code)
     try:
-        events = train_lane.unobserved_events(cdir)
-    except train_lane.ts.JournalError as exc:
+        events = train_state.unobserved_events(cdir)
+    except train_state.JournalError as exc:
         return [f"the journal of unobserved cases does not read ({exc}), so no closed `flaky_cases` defect can be checked "
                 f"against it"]
     bad: list[str] = []
@@ -663,7 +663,7 @@ def unobserved_since_fix(items: list[dict], work_dir: pathlib.Path, repo: pathli
             if rc == 0:
                 bad.append(f"{f}: {it.get('status')} while the journal shows its case unobserved since its fix landed: "
                            f"{where} on base {base[:12]}, which carries the close {commit[:12]}: "
-                           f"{train_lane.unobserved_line(ev)} — reopen it (status: open) with this evidence "
+                           f"{train_state.unobserved_line(ev)} — reopen it (status: open) with this evidence "
                            f"(DESIGN-landing-pipeline.md section 3.1)")
             elif rc != 1:
                 bad.append(f"{f}: cannot tell whether {where} ran after its fix landed: its base {base or 'is not named'}"

@@ -155,18 +155,20 @@ case, both runs, the members, the host reading: `train_lane.journal_unobserved`,
 run and `host_reading`), and `ensure_released` releases it only when an open kb/Work defect names the case in its
 `flaky_cases` frontmatter, in the lane's register or the gated worktree's (`hold_release`, `unfiled_flakes`); until then
 the train waits in GREEN (a phase that may wait), `lane_health` prints ⛔ with the case and its evidence
-(`unobserved_line`), and the account's lane is told once (one `notified` per held read: the mailbox is sent one notice,
-not one per tick). The base's control journals its own `unobserved` events and is not held: it releases nothing. One
+(`train_state.unobserved_line`) while the held notice stands (`train_lane.held_key`), and the account's lane is told
+once (one `notified` per held read: the mailbox is sent one notice, not one per tick). The base's control journals its own `unobserved` events and is not held: it releases nothing. One
 note per case covers every later train while it is open, and `work.py check` refuses closing it while the journal shows
 the case unobserved since its fix landed (`work.unobserved_since_fix`). **The journal of unobserved cases** is the
-train journals' `unobserved` events, every account's (`train_lane.unobserved_events`); no second file copies them.
+train journals' `unobserved` events, every account's (`train_state.unobserved_events`); no second file copies them.
 **Since its fix landed** is a fact of the tree, never of the clock: an event counts against a closed note when its
 train's base carries the commit that closed the note (`work.close_commit`: the newest commit of HEAD's history that
 changed the note's `status:` line; the register closes a note in the change that lands its fix, CLAUDE.md rule 8). A
 train that carried the fix as a member before it landed is not since, so a flake recurring elsewhere never stops its
 own fix; a note reopened and closed again counts only the trains on bases that carry the later close; a close not
 committed is carried by no train. The check reads the coordination directory, so it runs for the repository's own
-register only, and a clone with no train journals (CI) has nothing to read; a base this repository does not hold, or
+register only, and a clone with no train journals (CI) has nothing to read. It reads the journals through
+`train_state`, the format's module, never through lane code: a compiler test imports `work.py`, so what `work.py`
+imports is a code read (`scripts/lane_classification.py`); a base this repository does not hold, or
 a journal that does not read, is named, never read as clean. The remedy is the note's: reopen it with the evidence.
 The flake stays a defect fixed at its root
 (CLAUDE.md): what the second observation changes is that an unmeasured case names no member and spends no
