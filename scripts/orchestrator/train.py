@@ -67,17 +67,14 @@ A red train's or subset's report is shelved (`shelve`: `.pending` becomes `.red`
 train counts). About log2(N) gates for one red branch. `record` writes the train and its gates into landing_measure's train file, the figures
 N is moved by.
 
-THE LANDING REFUSED. A released train that `enqueue.py land` refuses exit 6 (a landing check its gate
-did not run: code reads, DEVLOG, register, prefix) is neither landed nor red, and `live_trains` would read its released report as
-live for ever, so its members, re-reported READY at new heads, could ride no train.
-The landing lane calls `refuse` when such an attempt ends: the train's
-report is shelved (`.red`, a `## Refused at enqueue` section with the refusal), so it carries nothing, and each member is
-READY again for the next train, but a member the refusal NAMES (its verdict line or the landing's log spells a path the
-member changes, `path_offenders`, the pre-check's attribution) and still at the tip the train merged turns SPLIT with the
-refusal (retrying it unchanged would be refused again), so the wave planner plans its finisher. A refusal that names no
-member blames none: every landing check that reads the branch alone is also a gate audit, so the next train's pre-check or
-gate meets a repeat and attributes it. And a member whose tip differs from
-the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
+THE LANDING REFUSED. A released train that `enqueue.py land` refuses exit 6 (a landing check its gate did not run, or NO
+ENTRY) is STOPPED like any other branch (DESIGN-landing-pipeline.md section 7.4): its report, its members' reports, its
+gate record and its review stay as they are, and the review lane's refusal finisher fixes the TRAIN's branch from the
+refusing check's own lines (review_lane.py). Its commits are gated and reviewed, and the landing lane lands the train.
+Only a PARK dissolves it (`park_released`): when that finisher's recovery is exhausted, the released report is shelved
+(`.red`, a `## Parked` section), so the train carries nothing, and the planner offers each member, at the tip the train
+merged, to the next train. A member whose tip differs from the tip a live train merged is never carried by it
+(`live_trains`): its newer READY report rides the next train.
 
 THE SOLO REFUSAL. `enqueue.py land <branch>` refuses a branch that is no train while READY branches (not inside it) wait
 (`solo_refusal`; the owner exempts one with `--solo "<reason>"`): a fix that lands alone pays a whole gate, review and
@@ -114,9 +111,8 @@ PENDING = ".pending"
 #: train it names carries nothing (`live_trains`).
 SHELVED = ".red"
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
-TRAIN_BASE = re.compile(r"\*\*base:\*\* `([0-9a-f]+)`")
-#: The section a train refused at enqueue carries in its shelved report (`refuse`).
-REFUSED = "## Refused at enqueue"
+#: The section a parked released train carries in its shelved report (`park_released`).
+PARKED_SECTION = "## Parked"
 GATE_PLACEHOLDER = ("NOT GATED YET: gate the train's worktree ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), then "
                     "`python scripts/orchestrator/train.py release <train id>` publishes this report as DONE when the gate is GREEN.")
 
@@ -557,8 +553,8 @@ def pending_report(train_id: str, reports_dir: pathlib.Path) -> pathlib.Path:
 
 def shelve_train(train_id: str, why: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
     """ENSURE train `train_id`'s report is shelved (section 7.3): the shelved report when one exists, else `shelve` of the
-    pending one; None when the train has neither (a build that wrote no report, or a released train, which is the landing
-    lane's: `refuse` shelves it)."""
+    pending one; None when the train has neither (a build that wrote no report, or a released train: its stop is the
+    review lane's finisher's, and only `park_released` shelves it)."""
     if (done := report_of(train_id, reports_dir, SHELVED)) is not None:
         return done
     pending = report_of(train_id, reports_dir, PENDING)
@@ -672,8 +668,8 @@ def live_trains(reports_dir: pathlib.Path, tip_of: Callable[[str], str | None],
                 landed: Callable[[str], bool]) -> dict[str, str]:
     """{member branch: train id} of every LIVE train: its report is pending (being gated) or released (being reviewed and
     landed), and its train branch exists and is not on main. A member such a train carries waits for no train: the
-    planner leaves it out and the solo refusal does not count it. A shelved train (RED, or refused at
-    enqueue: `refuse`) carries nothing, and neither does one whose branch is gone or landed. A member whose tip is no
+    planner leaves it out and the solo refusal does not count it. A shelved train (RED, or a released one parked:
+    `park_released`) carries nothing, and neither does one whose branch is gone or landed. A member whose tip is no
     longer the tip the train merged (its agent went on and re-reported READY at a new head) is not carried
     either: the train does not contain its new commits, and its newer READY report rides the next train."""
     out: dict[str, str] = {}
@@ -700,69 +696,27 @@ def released_report(train_branch: str, reports_dir: pathlib.Path) -> pathlib.Pat
     return None
 
 
-@dataclasses.dataclass(frozen=True)
-class Refusal:
-    """What `refuse` did: the shelved report, the members READY again, and the members turned SPLIT."""
-    shelved: pathlib.Path
-    ready: list[str]
-    split: list[str]
-
-
-def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
-           tips: Callable[[str], str | None] | None = None, evidence: str = "",
-           changed_since: Callable[[str, str], Iterable[str]] | None = None) -> Refusal | None:
-    """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run):
-    shelve its report (`shelve`, with a `## Refused at enqueue` section quoting `why`), so it carries no member, and
-    return each member to the next train — but a member the refusal NAMES: a line of `why` or of `evidence` (the
-    refusing check's own lines of the landing's log, `enqueue.refusing_output`; never a passing check's, whose warnings
-    name paths the refusal does not concern) names a path the member changes against the train's base (`path_offenders`, the attribution the
-    train's audit pre-check uses), and the member is still at the tip the train merged. A landing check is
-    deterministic, so that member would be refused again unchanged: its own newest report turns SPLIT with the refusal
-    (`turn_split`) and the wave planner plans its finisher. A refusal that names no member blames none
-    (blaming every member of a twice-refused train would send finishers to branches with nothing to fix): every
-    landing check that reads the branch alone is also a gate audit (gate_audits.AUDITS: WORK REGISTER, RETIRED NAMES,
-    DIAGNOSTIC PREFIX, CODE READ LANDING), so the next train's pre-check or its gate meets the same red and attributes
-    it there, by path or by bisection. None when `train_branch` has no released train report."""
+def park_released(train_branch: str, why: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
+    """PARK a released train (DESIGN-landing-pipeline.md section 7.4: the STOPPED row past its deadline, its finisher's
+    recovery exhausted): ENSURE its released report is shelved with a `## Parked` section quoting `why` (`shelve`), so the
+    train carries no member (`live_trains`) and the planner offers each one, at the tip the train merged, to the next
+    train. The members' own reports are left as they are. -> the shelved report, or None when `train_branch` has no
+    released train report (no train, or one already shelved)."""
     report = released_report(train_branch, reports_dir)
-    if report is None:
-        return None
-    text = report.read_text(encoding="utf-8")
-    members = train_members(text)
-    base = TRAIN_BASE.search(text)
-    shelved = shelve(report, f"REFUSED at enqueue (exit 6): {why}")
-    newest = newest_by_branch(reports_mod.load_reports(reports_dir, None))
-    at_merged = {m: merged for m, merged in members
-                 if merged and (now := (tips or tip_of)(m)) and same_commit(merged, now)}
-    paths = {m: list((changed_since or _changed_since)(base.group(1), merged)) for m, merged in at_merged.items()} \
-        if base else {}
-    named = path_offenders([why, *evidence.splitlines()], paths)
-    ready, split = [], []
-    for m, merged in members:
-        own = newest.get(m)
-        if m in named and own is not None and own.ready:
-            hit, line = named[m]
-            turn_split(own, REFUSED, f"A train carried this branch at `{merged}` and `enqueue.py land` refused it as "
-                                     f"{train_branch} (exit 6, a landing check) naming {hit}, which this branch changes: "
-                                     f"`{line.strip()[:200]}`\n{why}\nFix the cause on this branch and report READY at "
-                                     f"the new head.")
-            split.append(m)
-        else:
-            ready.append(m)
-    return Refusal(shelved, ready, split)
+    return shelve(report, why) if report is not None else None
 
 
 def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
     """Shelve a train's report as `<report name>.red`: a RED train's (or bisection subset's) PENDING report with the gate's
-    evidence in its Gate section, or a RELEASED report the landing refused (`refuse`) with a `## Refused
-    at enqueue` section. The train is never reviewed or landed, and it carries none of its members any more
-    (`live_trains`)."""
+    evidence in its Gate section, or a RELEASED report of a parked train (`park_released`) with a `## Parked` section.
+    The train is never reviewed or landed, and it carries none of its members any more (`live_trains`)."""
     text = report.read_text(encoding="utf-8")
     if report.name.endswith(PENDING):
         out = report.with_name(report.name[:-len(PENDING)] + SHELVED)
         text = text.replace(GATE_PLACEHOLDER, f"RED: {why}")
     elif report.name.endswith("-report.md") and TRAIN_FIELD.search(text):
         out = report.with_name(report.name + SHELVED)
-        text = text.rstrip("\n") + f"\n\n{REFUSED}\n{why}\n"
+        text = text.rstrip("\n") + f"\n\n{PARKED_SECTION}\n{why}\n"
     else:
         raise TrainError(TrainError.MALFORMED, f"{report}: not a train report")
     out.write_text(text, encoding="utf-8", newline="\n")

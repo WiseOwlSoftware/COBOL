@@ -596,14 +596,20 @@ def case_020_queue_watch_an_infra_red_is_re_queued_once_by_th(expect):
     f18.tick(c18)
     failed_watch = next(a for a in attempts(c18) if a["branch"] == "w18fails").get("watch") or {}
     reds18 = [e for e in f18.effects if e[0] == "red"]
+    stops18 = {b: ll.bounce_stop(r, [a for a in attempts(c18) if a["branch"] == b]) for b, r in
+               ((x["name"], x) for x in f18.rows)}
+    work_after_lefts = agent_work(c18).reasons
     expect("queue watch: an INFRA red is re-queued ONCE by the lane (no agent: the branch is no enqueue-unit work while "
-           "its watch runs), recorded with its class; a MERGE red ends the watch BOUNCED with its class, the "
-           "finisher's; a second red of the re-queued landing, or the same bounce read again, is never re-queued; "
-           "a re-queue GitHub refuses ends the watch BOUNCED, said (kb/Work PB4271, PB4331)",
+           "its watch runs), recorded with its class; a MERGE red ends the watch BOUNCED with its class, a BOUNCE stop "
+           "the review lane's finisher takes (no enqueue-unit work); a second red of the re-queued landing, or the same "
+           "bounce read again, is never re-queued; a re-queue GitHub refuses ends the watch BOUNCED, said; each of those "
+           "ends is a BOUNCE stop at its red, none of them the enqueue unit's work (kb/Work PB4271, PB4331)",
            first["w18infra"].get("state") == WATCHING and "INFRA" in first["w18infra"].get("why", "")
            and first["w18merge"].get("state") == LEFT and "MERGE" in first["w18merge"].get("why", "")
            and len(requeues) == 2 and {e[2] for e in requeues} == {n18["w18infra"], n18["w18same"]}
-           and work_after_requeue == ["bounced: w18merge"]
+           and work_after_requeue == [] and work_after_lefts == []
+           and {b: (st.red.get("run"), st.held) for b, st in stops18.items() if st}
+           == {"w18infra": (7003, False), "w18merge": (7002, False), "w18same": (7001, False), "w18fails": (7001, False)}
            and later["w18infra"].get("state") == LEFT and "second red" in later["w18infra"].get("why", "")
            and later["w18same"].get("state") == LEFT and "did not take" in later["w18same"].get("why", "")
            and failed_watch.get("state") == LEFT and "re-queue FAILED" in failed_watch.get("why", "")
@@ -612,7 +618,7 @@ def case_020_queue_watch_an_infra_red_is_re_queued_once_by_th(expect):
            and ("red", n18["w18infra"], "w18infra", 7003, lm.INFRA, "finisher", True) in reds18
            and ("red", n18["w18merge"], "w18merge", 7002, lm.MERGE, "finisher", True) in reds18
            and ("red", n18["w18fails"], "w18fails", 7001, lm.INFRA, "requeue", False) in reds18,
-           f"{first} {later} {failed_watch} {work_after_requeue} {f18.effects}")
+           f"{first} {later} {failed_watch} {work_after_requeue} {work_after_lefts} {stops18} {f18.effects}")
 
 
 def case_021_queue_watch_a_runner_red_whose_red_case_was_alre(expect):
@@ -641,18 +647,21 @@ def case_021_queue_watch_a_runner_red_whose_red_case_was_alre(expect):
     f19.now = t("19:00")
     f19.tick(c19)
     w19 = next(a for a in attempts(c19) if a["branch"] == "w19").get("watch") or {}
+    stop19 = ll.bounce_stop(f19.rows[0], [a for a in attempts(c19) if a["branch"] == "w19"])
     rcls = rec_ if lm.RUNNER == classify_red(flaky)[0] else None
     expect("queue watch: a RUNNER red whose red case was already re-queued once (on any landing) with no fix landed "
            "is HELD: never re-queued, recorded hold-for-fix, the watch BOUNCED with HELD on its line and the operator "
-           "alerted to land the root fix with --fix-first; with no such history it is re-queued, and an INFRA red "
-           "(no red case) is re-queued once per landing as before (kb/Work PB5483)",
+           "alerted to land the root fix with --fix-first, a held BOUNCE stop that is no enqueue-unit work; with no such "
+           "history it is re-queued, and an INFRA red (no red case) is re-queued once per landing as before (kb/Work "
+           "PB5483)",
            pure_hold.state == LEFT and pure_hold.act == HOLD_BOUNCE and "HELD" in pure_hold.why
            and pure_fresh.act == REQUEUE_BOUNCE and pure_infra.act == REQUEUE_BOUNCE and rcls is not None
            and w19.get("state") == LEFT and "HELD" in w19.get("why", "")
            and not [e for e in f19.effects if e[0] == "requeue"]
            and ("red", 990, "w19", 7101, lm.RUNNER, lm.HOLD_FOR_FIX, True) in f19.effects
-           and any(e[0] == "alert" and "--fix-first" in e[2] for e in f19.effects),
-           f"{pure_hold} {pure_fresh} {pure_infra} {w19} {f19.effects}")
+           and any(e[0] == "alert" and "--fix-first" in e[2] for e in f19.effects)
+           and stop19 is not None and stop19.held and agent_work(c19).reasons == [],
+           f"{pure_hold} {pure_fresh} {pure_infra} {w19} {stop19} {agent_work(c19).reasons} {f19.effects}")
 
 
 def case_022_hold_releases_kb_work_pb5483_review_r1_1_r1_4_a(expect):
