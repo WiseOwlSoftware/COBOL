@@ -1,0 +1,11 @@
+{
+  "$comment": [
+    "The rows of a held older edition whose every effect a program can show is the implementor's choice, so no portable",
+    "test can witness them (DESIGN-conformance-suite.md section 6.1, kb/Work PB7141). One entry per row, keyed by its",
+    "rule-id: `citation` (the row's own document, §1985: or §1989:), `quote` (the words that leave the effect to the",
+    "implementor), `argument` (why every program that shows the effect depends on that choice) and `refuted` (the",
+    "repository path of the cobol-refuter record file whose record of the row is UPHELD). The generator refuses an entry",
+    "without them; obligations.py refuses a ruled row that no cases/ test accepting the edition names."
+  ],
+  "rows": {}
+}
