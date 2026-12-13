@@ -14,11 +14,11 @@ workstream (W1 to W11, section 12).
 | Part | Section | Workstream | State |
 |---|---|---|---|
 | The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the figures of W2 to W6, W10 and W11 arrive with their events) |
-| An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | designed |
+| An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | UNOBSERVED and UNJUDGED TWICE BUILT; host-died re-run and held-release notice designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | designed |
-| Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | designed |
+| Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | BUILT |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | designed |
-| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | designed |
+| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | list BUILT; tree designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | designed |
@@ -147,8 +147,9 @@ props or targets file changes, and the test pays a nested Release build in the m
 - The gate runs the target in an **exclusive stage**: after the solution build and before the preflight, with no other
   host of this gate started and no other gate running. `build_targets.json` declares the stage (`"stage":
   "exclusive"`); `gate_legs` runs exclusive targets one at a time, and for the stage the gate takes every slot of
-  `gate_slot` (it waits in the FIFO for the other slot to empty, then gives the extra slots back). The wait is paid only
-  by a change that touches a build file.
+  `gate_slot` (`GateSlots.widen`: it gives its own slot back and waits in the FIFO until no slot is held, so two gates that
+  both widen never each hold one slot and wait for the other's; then it holds every slot and gives the extras back with
+  `Slot.narrow`). The wait is paid only by a change that touches a build file.
 - The new assembly is added where every test assembly is named: the solution, `build_targets.json`, the weights file and
   the CI workflow's shards.
 - The drift test `NoBuildInThePopulationDriftTests` scans every other test project for a child process whose file name
@@ -168,6 +169,8 @@ build keeps its analyzer dll open so the retry cannot reset the directory.
   names the survivor.
 - A file the test reads after the child (`OemConsoleCli.Run`) is read after the tree is empty. A file still held then is
   a `HarnessNonObservationException` that names the holder, never an `IOException`.
+- The job is the child's from its birth (`CreateProcessW` with `PROC_THREAD_ATTRIBUTE_JOB_LIST`): `HostBoundChildren`
+  records why a job assigned after `Process.Start` loses a race to a child that has made a job of its own.
 - `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
   (`git ls-files -z` in the gate's own process, before any host) and sets the variable in `gate_host.host_env`. Outside a
   gate the test lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the

@@ -600,6 +600,10 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str, dict[str, lis
         reading = gate_verdict.read_verdict(text)
         checks = gate_checks(rec)
         if reading == gate_verdict.GREEN_READING:
+            if unfiled := unfiled_flakes(rec, wt):
+                return "RUNNING", (f"run {run.name}: GREEN, its release HELD (DESIGN-landing-pipeline.md section 3.1): {', '.join(unfiled[:3])} "
+                                   f"{'…' if len(unfiled) > 3 else ''}unobserved in an earlier gate of this tree and observed "
+                                   "only here; file a kb/Work defect naming each in `flaky_cases`"), checks
             return "GREEN", f"run {run.name}: {text[:120]}", checks
         if reading == gate_verdict.RED_READING:
             return "RED", f"run {run.name}: {text[:160]}", checks
@@ -617,6 +621,19 @@ def gate_since(ref: dict[str, Any], since: float) -> bool:
     import enqueue  # noqa: PLC0415
     wt = pathlib.Path(ref["worktree"])
     return bool(wt.is_dir() and (enqueue.gate_busy(wt) or launch_record({**ref, "launched": since}, time.time())))
+
+
+def unfiled_flakes(rec: dict[str, Any], worktree: pathlib.Path) -> list[str]:
+    """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): the cases a GREEN
+    gate record observed and passed after an earlier gate of the same tree could not observe them (`observed_again`)
+    that no open kb/Work defect names in `flaky_cases`, in the lane's register or the train's. Empty: the GREEN releases."""
+    again = rec.get("observed_again")
+    cases = sorted({str(c) for cs in again.values() if isinstance(cs, list) for c in cs}) if isinstance(again, dict) else []
+    if not cases:
+        return []
+    import work  # noqa: PLC0415  (scripts/spec: the register's one reader)
+    named = work.open_flaky_cases() | work.open_flaky_cases(worktree / "kb" / "Work")
+    return [c for c in cases if c not in named]
 
 
 def gate_hangs(g: dict[str, Any]) -> list[dict[str, Any]]:
