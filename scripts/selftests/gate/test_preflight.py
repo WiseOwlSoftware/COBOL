@@ -146,10 +146,14 @@ def case_07_a_preflight_host_that_breaks_records_nothing(expect):
     crash, _ = gate("crash", plant={"preflight-crash"})
     none, _ = gate("no-trx", plant={"preflight-no-trx"})
     short, hs = gate("short", plant={"preflight-short"})
-    expect("a preflight host that CRASHES (no trx, no verdict line, exit 1) is a PREFLIGHT red naming its classes, and no "
-           "population runs",
-           crash.verdict == "RED" and f"{PREFLIGHT} RED" in crash.line and "ran no case" in crash.line and not crash.runs
-           and not crash.recorded, crash.line)
+    expect("a preflight host that DIES (vstest's abort line, no trx, exit 1) is no red of the preflight: the gate ends "
+           "NOT RUN [host-died] at the PREFLIGHT, exit 2, naming the death; no population runs and nothing is recorded "
+           "(DESIGN-landing-pipeline.md section 3.1)",
+           crash.verdict == "NOT RUN [host-died]" and crash.exit_code == 2 and f"in the {PREFLIGHT}" in crash.line
+           and "preflight-Characterization's test host DIED" in crash.line and not crash.runs and not crash.recorded
+           and crash.preflight.get("verdict") == "NOT RUN [host-died]"
+           and crash.died == {"preflight-Characterization": "The active test run was aborted. Reason: Test host process crashed"},
+           crash.line)
     expect("a preflight host that exits 0 and writes NO trx is a PREFLIGHT red (its declared class ran no case)",
            none.verdict == "RED" and f"{PREFLIGHT} RED" in none.line and "N.Char ran no case" in none.line
            and not none.recorded, none.line)

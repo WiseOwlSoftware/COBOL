@@ -543,6 +543,9 @@ CLASSIFICATION = Classification(inert={
        # Data the scripts above read, seen only by the watch (measured on Linux).
        "scripts/orchestrator/model_rules.json": "scripts/orchestrator/coord.py (RULES_PATH) for scripts/arch/r2_cost.py's "
                                                 "self-test, which ArchReviewFleetDriftTests runs",
+       "scripts/orchestrator/train_state.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, "
+                                              "ArchReviewFleetDriftTests): `work.py check` reads the journal of "
+                                              "unobserved cases through it",
        "scripts/process_job.py": "imported by scripts/gate_slot.py, which conformance-suite/harness/run.py imports (kb/Work PB6807)",
        "scripts/rendered_views.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, ArchReviewFleetDriftTests)",
        "scripts/scratch_repo.py": "imported by conformance-suite/harness/generate.py (SuiteManifest) and "
