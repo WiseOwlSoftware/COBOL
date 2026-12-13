@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32.SafeHandles;
@@ -22,13 +23,18 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// pseudoconsole's own wire format, whatever the console's code pages are) before the child reads it; what the child
 /// writes to its console comes back as the host's VT stream, with the escape sequences removed by <see cref="Plain"/>.
 /// The run is bounded by <see cref="ObservationBudget"/> like every observed process, and a run that
-/// does not complete raises: a timeout is a non-observation, never a value to compare.
+/// does not complete raises: a timeout is a non-observation, never a value to compare. The child is the root of a tree of
+/// its own, as every child a test starts is (DESIGN-landing-pipeline.md §3.3): only <c>CreateProcessW</c> gives it the
+/// pseudoconsole, so it is started SUSPENDED and made a tree by <see cref="ChildTree.Adopt"/> before it runs. The run returns
+/// once the whole tree has ended, so nothing a script started still writes a file the test reads, and a run that does not
+/// complete kills the whole tree.
 /// </remarks>
 internal static class WindowsPseudoConsole
 {
     private const uint ProcThreadAttributePseudoconsole = 0x00020016;
     private const uint ExtendedStartupInfoPresent = 0x00080000;
-    private const uint WaitObject0 = 0;
+    private const uint CreateSuspended = 0x00000004;
+    private const uint ResumeFailed = 0xFFFF_FFFF;
     private const int StartfUseStdHandles = 0x00000100;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -85,7 +91,7 @@ internal static class WindowsPseudoConsole
         ref StartupInfoEx startup, out ProcessInformation process);
 
     [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+    private static extern uint ResumeThread(IntPtr thread);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
@@ -110,6 +116,7 @@ internal static class WindowsPseudoConsole
     /// renders the child's writes asynchronously, and closing the pseudoconsole straight after the child exits drops what
     /// it has not rendered yet (measured: a whole run's text was lost). The child therefore ends by writing
     /// <paramref name="sentinel"/>, and the run waits for it to come back before it closes the console.</summary>
+    [SupportedOSPlatform("windows")]
     public static (int ExitCode, string Vt) Run(string commandLine, string workDir, string input, string sentinel)
     {
         var budget = ObservationBudget.OneProcess;
@@ -127,6 +134,7 @@ internal static class WindowsPseudoConsole
 
         IntPtr attributes = IntPtr.Zero;
         var process = default(ProcessInformation);
+        ChildTree? tree = null;
         var captured = new MemoryStream();
         using var sentinelSeen = new ManualResetEventSlim(false);
         byte[] sentinelBytes = new UTF8Encoding(false).GetBytes(sentinel);
@@ -147,8 +155,22 @@ internal static class WindowsPseudoConsole
             // (a test host's redirected pipes) instead of the pseudoconsole's, and writes there (measured).
             startup.StartupInfo.dwFlags = StartfUseStdHandles;
             if (!CreateProcessW(null, new StringBuilder(commandLine), IntPtr.Zero, IntPtr.Zero, false,
-                    ExtendedStartupInfoPresent, IntPtr.Zero, workDir, ref startup, out process))
+                    ExtendedStartupInfoPresent | CreateSuspended, IntPtr.Zero, workDir, ref startup, out process))
                 throw new Win32Exception();
+            // ⛔ Into the tree before it runs: its wait, its kill and its end are the whole tree's.
+            try
+            {
+                IntPtr thread = process.hThread;
+                tree = ChildTree.Adopt(process.dwProcessId, () =>
+                {
+                    if (ResumeThread(thread) == ResumeFailed) throw new Win32Exception();
+                });
+            }
+            catch
+            {
+                TerminateProcess(process.hProcess, 1);
+                throw;
+            }
 
             // Drain the console's output on its own thread from the first byte: a full pipe would stall the child, and
             // ClosePseudoConsole waits for the pipe to be read to its end.
@@ -182,10 +204,13 @@ internal static class WindowsPseudoConsole
                 keyboard.Write(typed, 0, typed.Length);
                 keyboard.Flush();
 
-                if (!sentinelSeen.Wait(budget.Ms) || WaitForSingleObject(process.hProcess, (uint)budget.Ms) != WaitObject0)
+                if (!sentinelSeen.Wait(budget.Ms) || !tree.WaitForEnd(budget.Ms))
                 {
-                    TerminateProcess(process.hProcess, 1);
-                    throw new TimeoutException($"the pseudoconsole child did not finish within {budget}: {commandLine}");
+                    string used = tree.Describe();
+                    IReadOnlyList<TreeMember> survivors = tree.Kill(ProcessObserver.KillWaitMs);
+                    string alive = survivors.Count == 0 ? ""
+                        : $"; its tree was killed and {string.Join(", ", survivors)} still ran {ProcessObserver.KillWaitMs} ms later";
+                    throw new TimeoutException($"the pseudoconsole child did not finish within {budget}: {commandLine}; {used}{alive}");
                 }
             }
             GetExitCodeProcess(process.hProcess, out uint exit);
@@ -196,6 +221,7 @@ internal static class WindowsPseudoConsole
         }
         finally
         {
+            tree?.Dispose();
             if (pty != IntPtr.Zero) ClosePseudoConsole(pty);
             if (process.hProcess != IntPtr.Zero) CloseHandle(process.hProcess);
             if (process.hThread != IntPtr.Zero) CloseHandle(process.hThread);

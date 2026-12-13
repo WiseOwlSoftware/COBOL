@@ -18,8 +18,9 @@ internal readonly record struct TreeMember(int Id, string Name)
 /// <summary>
 /// ⛔ THE ONE LAUNCHER OF A TEST'S CHILD, AND THE TREE OF PROCESSES IT OWNS (DESIGN-landing-pipeline.md §3.3). The two
 /// child-process instruments, <see cref="ProcessObserver"/> and <see cref="LiveProcess"/>, start every child a test runs
-/// through <see cref="Start"/>, and nothing else in a test source starts a process (the RepoDrift assembly's
-/// <c>ProcessObservationDriftTests</c> reads every committed test source for it).
+/// through <see cref="Start"/>; the one child .NET's start cannot give, a Windows pseudoconsole's, is started suspended by
+/// <c>WindowsPseudoConsole</c> and made a tree by <see cref="Adopt"/> before it runs. Nothing else in a test source starts a
+/// process (the RepoDrift assembly's <c>ProcessObservationDriftTests</c> reads every committed test source for it).
 /// <para>WHY THE TREE. A child is rarely one process: <c>cmd.exe /c probe.cmd</c> runs <c>cobol</c>, a node dry run runs python
 /// and git, a build runs its compilers. An observer that measures, kills and waits for the first process reads the shell's
 /// 0.0 s of processor time while its child does the work, kills the shell and leaves the child running, and hands its caller a
@@ -82,14 +83,32 @@ internal sealed class ChildTree : IDisposable
     [SupportedOSPlatform("windows")]
     private static ChildTree StartInJob(ProcessStartInfo psi)
     {
+        psi.StartSuspended = true;
+        return BornInJob(
+            () => Process.Start(psi) ?? throw new InvalidOperationException($"no process started for '{ProcessObserver.CommandLine(psi)}'"),
+            root => root.SafeHandle.Resume());
+    }
+
+    /// <summary>Make process <paramref name="id"/>, which another start made SUSPENDED, the root of a tree of its own, and let
+    /// it run: a child only <c>CreateProcessW</c> starts (a pseudoconsole's: <c>PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE</c>, which
+    /// .NET's start cannot give). It is put in the tree's job, and only then <paramref name="resume"/> resumes its first thread,
+    /// so, as with <see cref="Start"/>, it runs no instruction outside the tree. A process that cannot be put in the job is
+    /// killed, and the refusal throws a <see cref="Win32Exception"/> naming its call.</summary>
+    [SupportedOSPlatform("windows")]
+    public static ChildTree Adopt(int id, Action resume) => BornInJob(() => Process.GetProcessById(id), _ => resume());
+
+    /// <summary>The birth of a Windows tree: the root <paramref name="suspended"/> gives, not yet run, is put in a job of its
+    /// own and then <paramref name="resume"/>d. A root that cannot be put in the job is killed, and the job released.</summary>
+    [SupportedOSPlatform("windows")]
+    private static ChildTree BornInJob(Func<Process> suspended, Action<Process> resume)
+    {
         var job = JobMembers.Create();
         Process? root = null;
         try
         {
-            psi.StartSuspended = true;
-            root = Process.Start(psi) ?? throw new InvalidOperationException($"no process started for '{ProcessObserver.CommandLine(psi)}'");
+            root = suspended();
             job.Assign(root.SafeHandle);
-            root.SafeHandle.Resume();
+            resume(root);
             return new ChildTree(root, job);
         }
         catch

@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// Keeps the child-process observer collapsed to ONE implementation across every test source (plan §11 A12;
 /// DESIGN-test-build-ci.md §3.10; DESIGN-landing-pipeline.md §3.3): every child a test starts is started by the one
-/// launcher, <see cref="ChildTree"/>, through the two instruments, and every run of a compiled program names its run
-/// directory. These sweeps read every C# source under <c>tests/</c>, so they run here (kb/Work PB5230); the observer's own
+/// launcher, <see cref="ChildTree"/>, through the two instruments (or adopted by it, a pseudoconsole's child), and every run
+/// of a compiled program names its run directory. These sweeps read every C# source under <c>tests/</c>, so they run here (kb/Work PB5230); the observer's own
 /// behaviour and the launcher's witnesses, proven rather than assumed, are Unit's <c>ProcessObservationDriftTests</c>.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -19,32 +19,41 @@ public sealed class ProcessObservationDriftTests
     /// <summary>This sweep's own source, which quotes the calls it forbids.</summary>
     private const string ThisSource = "tests/WiseOwl.Cobol.Tests.RepoDrift/ProcessObservationDriftTests.cs";
 
-    /// <summary>A start of a process by the runtime: <c>Process</c>'s and <c>SafeProcessHandle</c>'s starts and runs, the
-    /// start-arguments callbacks, and a <c>new Process</c> whose <c>Start</c> follows.</summary>
-    private static readonly System.Text.RegularExpressions.Regex RuntimeStart = new(
+    /// <summary>A start of a process: by the runtime (<c>Process</c>'s and <c>SafeProcessHandle</c>'s starts and runs, the
+    /// start-arguments callbacks, and a <c>new Process</c> whose <c>Start</c> follows), or by the operating system's own call,
+    /// called or bound in the source (<c>CreateProcess*</c>, <c>posix_spawn</c>, <c>fork</c>, <c>exec*</c>).</summary>
+    private static readonly System.Text.RegularExpressions.Regex ProcessStart = new(
         @"\b(?:Process|SafeProcessHandle|WindowsProcessStartArguments|UnixProcessStartArguments)\s*\.\s*(?:Start|Run|RunAndCaptureText|StartAndForget)\s*\("
-        + @"|\bnew\s+Process\s*[({]",
+        + @"|\bnew\s+Process\s*[({]"
+        + @"|\b(?:CreateProcess\w*|posix_spawnp?|v?fork|exec[lv]p?e?)\s*\("
+        + @"|EntryPoint\s*=\s*""(?:CreateProcess\w*|posix_spawnp?|v?fork|exec[lv]p?e?)""",
         System.Text.RegularExpressions.RegexOptions.NonBacktracking);
 
-    /// <summary>A start of a tree by the launcher.</summary>
+    /// <summary>A start of a tree by the launcher, or its adoption of a child another start made suspended.</summary>
     private static readonly System.Text.RegularExpressions.Regex TreeStart =
-        new(@"\bChildTree\s*\.\s*Start\s*\(", System.Text.RegularExpressions.RegexOptions.NonBacktracking);
+        new(@"\bChildTree\s*\.\s*(?:Start|Adopt)\s*\(", System.Text.RegularExpressions.RegexOptions.NonBacktracking);
 
-    /// <summary>The test sources that may start a process by the runtime, each for its reason. A new one is a deliberate edit
-    /// here, and a named one that starts none is a red (a stale name blesses the next start silently).</summary>
+    /// <summary>The test sources that may start a process, each for its reason. A new one is a deliberate edit here, and a
+    /// named one that starts none is a red (a stale name blesses the next start silently).</summary>
     private static readonly Dictionary<string, string> MayStartAProcess = new(StringComparer.Ordinal)
     {
         ["tests/_shared/ChildTree.cs"] = "the launcher itself",
+        ["tests/WiseOwl.Cobol.Tests.Conformance/WindowsPseudoConsole.cs"] =
+            "a pseudoconsole's child: only CreateProcessW gives it PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE; it starts suspended, and ChildTree.Adopt makes it a tree before it runs",
+        ["tests/WiseOwl.Cobol.Tests.Unit/HungChildStacksTests.cs"] =
+            "its planted program, compiled from text, starts the child and the grandchild a capture must read, inside the tree",
         ["tests/WiseOwl.Cobol.Tests.Unit/Store/CommitRollbackRuntimeTests.cs"] =
             "the store's fork churn: the runtime's own start, which inherits every inheritable handle, is the hazard the store's handles are tested against",
         ["tests/WiseOwl.Cobol.Tests.RepoDrift/CompileWorkerDriftTests.cs"] = "its sweep's cases quote process starts as text",
     };
 
-    /// <summary>The test sources that may start a tree: the two instruments, and the launcher's witnesses.</summary>
+    /// <summary>The test sources that may start a tree: the two instruments, the pseudoconsole runner (which adopts its
+    /// child), and the launcher's witnesses.</summary>
     private static readonly Dictionary<string, string> MayStartATree = new(StringComparer.Ordinal)
     {
         ["tests/_shared/ProcessObserver.cs"] = "the observer of a child that runs to its end",
         ["tests/_shared/LiveProcess.cs"] = "the live child a test talks to",
+        ["tests/WiseOwl.Cobol.Tests.Conformance/WindowsPseudoConsole.cs"] = "the pseudoconsole's child, adopted while suspended",
         ["tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs"] = "the launcher's witnesses",
     };
 
@@ -65,9 +74,11 @@ public sealed class ProcessObservationDriftTests
 
     /// <summary>
     /// ⛔ NO CHILD IS STARTED OUTSIDE THE LAUNCHER. Every committed C# source under <c>tests/</c> (<see cref="TrackedTree"/>)
-    /// is read for a start of a process by the runtime (<see cref="RuntimeStart"/>) and a start of a tree
-    /// (<see cref="TreeStart"/>). A process starts only in <c>ChildTree.Start</c>, the launcher, and a tree only in the two
-    /// instruments (<c>ProcessObserver</c>, <c>LiveProcess</c>) and the launcher's witnesses. A child started any other way is
+    /// is read for a start of a process, by the runtime or by the operating system's own call (<see cref="ProcessStart"/>), and
+    /// a start of a tree (<see cref="TreeStart"/>). A process starts only in <c>ChildTree.Start</c>, the launcher, and in
+    /// <c>WindowsPseudoConsole</c>, whose child <c>ChildTree.Adopt</c> makes a tree before it runs; a tree starts only in the
+    /// two instruments (<c>ProcessObserver</c>, <c>LiveProcess</c>), the pseudoconsole runner and the launcher's witnesses. A
+    /// child started any other way is
     /// in no tree: its processor time is not the observation's, a kill of it leaves its descendants running and holding its
     /// files, and a wait on it returns while they still write; a private wait on it hands a caller partial output, which a
     /// golden then reports as a value mismatch (plan §11 A12).
@@ -79,7 +90,7 @@ public sealed class ProcessObservationDriftTests
         foreach (string source in TrackedTree.Files(TestSourceScope).Where(s => s != ThisSource))
         {
             string body = File.ReadAllText(TestRepo.At(source.Split('/')));
-            if (!MayStartAProcess.ContainsKey(source) && RuntimeStart.Match(body) is { Success: true } process)
+            if (!MayStartAProcess.ContainsKey(source) && ProcessStart.Match(body) is { Success: true } process)
                 offenders.Add($"{source}  ({process.Value}…: a process started outside the launcher, ChildTree.Start)");
             if (!MayStartATree.ContainsKey(source) && TreeStart.Match(body) is { Success: true } tree)
                 offenders.Add($"{source}  ({tree.Value}…: a tree started outside ProcessObserver and LiveProcess)");
@@ -91,21 +102,26 @@ public sealed class ProcessObservationDriftTests
             + "through LiveProcess; both start it as the root of a tree of its own (tests/_shared/ChildTree.cs).");
 
         foreach (var (source, why) in MayStartAProcess)
-            Assert.True(RuntimeStart.IsMatch(File.ReadAllText(TestRepo.At(source.Split('/')))),
+            Assert.True(ProcessStart.IsMatch(File.ReadAllText(TestRepo.At(source.Split('/')))),
                 $"{source} is named as a source that may start a process ({why}) and starts none: remove the name");
         foreach (var (source, why) in MayStartATree)
             Assert.True(TreeStart.IsMatch(File.ReadAllText(TestRepo.At(source.Split('/')))),
                 $"{source} is named as a source that may start a tree ({why}) and starts none: remove the name");
 
         // The patterns catch the shapes they forbid and pass the instruments' own calls.
-        Assert.Matches(RuntimeStart, "using var p = Process.Start(psi)!;");
-        Assert.Matches(RuntimeStart, "using var child = System.Diagnostics.Process.Start(new ProcessStartInfo(\"cmd.exe\"));");
-        Assert.Matches(RuntimeStart, "var p = new Process { StartInfo = psi };");
-        Assert.Matches(RuntimeStart, "using var handle = SafeProcessHandle.Start(psi);");
-        Assert.Matches(RuntimeStart, "var text = Process.RunAndCaptureText(psi);");
-        Assert.DoesNotMatch(RuntimeStart, "using var live = LiveProcess.Start(psi);");
-        Assert.DoesNotMatch(RuntimeStart, "var run = ProcessObserver.ObserveOrThrow(psi);");
+        Assert.Matches(ProcessStart, "using var p = Process.Start(psi)!;");
+        Assert.Matches(ProcessStart, "using var child = System.Diagnostics.Process.Start(new ProcessStartInfo(\"cmd.exe\"));");
+        Assert.Matches(ProcessStart, "var p = new Process { StartInfo = psi };");
+        Assert.Matches(ProcessStart, "using var handle = SafeProcessHandle.Start(psi);");
+        Assert.Matches(ProcessStart, "var text = Process.RunAndCaptureText(psi);");
+        Assert.Matches(ProcessStart, "if (!CreateProcessW(null, commandLine, IntPtr.Zero, IntPtr.Zero, false, 0, IntPtr.Zero, dir, ref si, out pi))");
+        Assert.Matches(ProcessStart, "private static extern int posix_spawnp(out int pid, string file, IntPtr actions, IntPtr attributes, string[] argv, string[] envp);");
+        Assert.Matches(ProcessStart, "[DllImport(\"libc\", EntryPoint = \"fork\")] private static extern int Spawn();");
+        Assert.DoesNotMatch(ProcessStart, "the store's fork churn, against the store's handles");
+        Assert.DoesNotMatch(ProcessStart, "using var live = LiveProcess.Start(psi);");
+        Assert.DoesNotMatch(ProcessStart, "var run = ProcessObserver.ObserveOrThrow(psi);");
         Assert.Matches(TreeStart, "using var tree = ChildTree.Start(psi);");
+        Assert.Matches(TreeStart, "tree = ChildTree.Adopt(process.dwProcessId, resume);");
     }
 
     /// <summary>
