@@ -395,7 +395,7 @@ CLASSIFICATION = Classification(inert={
     "specs/ISO_COBOL_2023.md": "the standard's text, the ORACLE (CLAUDE.md rule 1): ~45 Unit and Conformance classes derive their "  # spec_pdf: names-the-file
                           "expected tables from it",
     "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Shipped.md": "the build's analyzers' release-tracking record, an AdditionalFile "
-        "of their build (RS2008, RS2000): every src project's build reads it, and RepoDrift's AnalyzerBuildsOnceDriftTests stages it "
+        "of their build (RS2008, RS2000): every src project's build reads it, and BuildGraph's AnalyzerBuildsOnceDriftTests stages it "
         "(kb/Work PB4950)",
     "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Unshipped.md": "the same record's unshipped rows, read as the shipped ones are",
 }, tooling_under=("scripts/", ".github/", "tools/", ".claude/", ".gitattributes", "toolchain.env"),
@@ -466,6 +466,7 @@ CLASSIFICATION = Classification(inert={
        "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin": "scripts/abi_pin.py (settling the ABI pin)",
        "tests/WiseOwl.Cobol.Benchmarks/GeneratedCode/GeneratedProgramBenchmarks.cs": "scripts/arch/perf_baseline.py",
        "tests/WiseOwl.Cobol.Benchmarks/Programs/": "scripts/arch/perf_baseline.py",
+       "tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj": "scripts/linux-gate.sh",
@@ -595,18 +596,35 @@ SUITE_RECORDS = ("conformance-suite/baselines/", "conformance-suite/measurements
 SUITE_RECORD_SUFFIXES = (".json", ".md")
 
 
-def suite_lane(classification: Classification, status: dict[str, str]) -> Lane | None:
-    """The suite lane of a change whose paths map to their git status letter (A, M, D, ...), or None when it is not one:
-    at least one ADDED case file, and every path an added case file, a record, or inert."""
+#: A refusal case's expected diagnostics, `<id>.json`: the suite lane's when it belongs to a case the change ADDS.
+SUITE_DIAGNOSTICS = "conformance-suite/wiseowl/diagnostics/"
+
+
+def suite_refusal(classification: Classification, status: dict[str, str]) -> str | None:
+    """Why a change whose paths map to their git status letter (A, M, D, ...) is NOT the suite lane, naming the first path
+    that keeps it out, or None when it is: at least one ADDED case file, and every path an added case file, the expected
+    diagnostics of an added case, a record, or inert."""
     added = [p for p, st in status.items() if st == "A" and p.startswith(SUITE_ADDED)]
     if not added:
-        return None
-    for p, st in status.items():
+        return "it adds no conformance case"
+    added_ids = {Path(p).stem for p in added}
+    for p, st in sorted(status.items()):
         if p.startswith(SUITE_ADDED):
             if st != "A":
-                return None
+                return f"it {'edits' if st == 'M' else 'deletes' if st == 'D' else 'changes'} an existing case file, {p}"
+        elif p.startswith(SUITE_DIAGNOSTICS):
+            if st != "A" or Path(p).stem not in added_ids:
+                return f"{p} is the expected diagnostics of a case it does not add"
         elif not ((p.startswith(SUITE_RECORDS) and p.endswith(SUITE_RECORD_SUFFIXES)) or classification.is_inert(p)):
-            return None
+            return f"{p} is neither an added case, its record, nor inert"
+    return None
+
+
+def suite_lane(classification: Classification, status: dict[str, str]) -> Lane | None:
+    """The suite lane of a change (`suite_refusal` says why not), or None when it is not one."""
+    if suite_refusal(classification, status) is not None:
+        return None
+    added = [p for p, st in status.items() if st == "A" and p.startswith(SUITE_ADDED)]
     return Lane("suite", f"{len(added)} of {len(status)} changed path(s) add conformance cases, e.g. {added[0]}, and the "
                 "rest are their records or inert: the audits, the generator and the added cases on the built compiler",
                 tooling=False, reads_tooling=False)

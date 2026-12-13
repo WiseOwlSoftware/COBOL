@@ -78,6 +78,13 @@ class Legs:
         `heartbeat_poll_s`; the self-test steps it."""
         self.host, self.say, self.generations = host, say, generations
         self.heartbeat, self.heartbeat_poll_s = heartbeat, heartbeat_poll_s
+        #: The run's tracked-file list every host is handed (`list_tracked`, DESIGN-landing-pipeline.md section 3.3); None until it is written.
+        self.tracked: Path | None = None
+
+    def list_tracked(self, run: Path) -> None:
+        """Write the run's tracked-file list once, before any test host starts (`Host.tracked_files`), and hand it to
+        every host this gate starts from then on (`run_hosts`, `gate_host.host_env`)."""
+        self.tracked = self.host.tracked_files(run)
 
     def plan(self, out: Outcome, run: Path, listings: dict[str, Counter], carry: Carry | None,
              todo: list[str], preflight: dict[str, tuple[str, ...]] | None = None) -> dict[str, Path | None]:
@@ -116,7 +123,8 @@ class Legs:
                      + " case(s), so the population runs the rest: "
                      + ", ".join(f"{a} {to_run[a]:,} to run" for a in todo) + " (kb/Work PB5872)")
         if any(carried.values()):
-            out.carried, out.composed_from = {a: c for a, c in carried.items() if c}, carry.runs
+            # merged: the exclusive stage plans its assemblies before the population plans the rest (`exclusive`)
+            out.carried, out.composed_from = {**out.carried, **{a: c for a, c in carried.items() if c}}, carry.runs
             whence = (f"earlier runs of this worktree passed cases at these targets' keys (runs {', '.join(carry.runs)})"
                       if carry.runs else "no earlier run of this worktree is carried")
             self.say(f"build-local: {whence}, and the program differential carries the Conformance cases byte-identical "
@@ -214,7 +222,7 @@ class Legs:
                 return asm, None, 0.0, time.monotonic() - hosts_started
             # one observation log per ASSEMBLY (buildgraph.observation_log): its preflight host and its population host
             # run one after the other and append to it, so the hand-off check after the hosts reads both
-            env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm))
+            env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm), self.tracked)
             t = time.monotonic()
             rc = self.host.run_host(asm, run, env, spawn, f"{prefix}{asm}", self.say)
             finished.append(asm)   # at the host's own return, not at pool.map's submission-order yield
@@ -260,6 +268,41 @@ class Legs:
             runs.append(HostRun(asm, rc, rep.returncode != 0 or hang is not None, round(wall, 1), round(fin, 1),
                                 hang.record() if hang is not None else None, self.host.cpu.get(f"{prefix}{asm}")))
         return runs
+
+    def exclusive(self, out: Outcome, run: Path, spawn: Spawn, asms: list[str], carry: Carry | None,
+                  slot) -> dict[str, concurrent.futures.Future]:
+        """⛔ THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2): the assemblies `asms` whose
+        tests start a build (`"stage": "exclusive"` in scripts/build_targets.json), after the solution build and before the
+        preflight, ONE AT A TIME, with every gate slot held (`slot` widened through `Host.widen_slot` and narrowed again
+        whatever happens) and no other host of this gate started: a nested build never waits on a host loaded by a
+        population. Each is listed, then runs what `carry` did not pass (`plan`); its run joins `out.runs` and is read by
+        the population check and the verdict as any host's. Returns each one's listing as a finished future, the shape
+        `pool_listings` hands `listings`. Records `exclusive_s`."""
+        if not asms:
+            return {}
+        started = time.monotonic()
+        listed: dict[str, concurrent.futures.Future] = {}
+        self.host.widen_slot(slot, self.say)
+        try:
+            for asm in asms:
+                future: concurrent.futures.Future = concurrent.futures.Future()
+                try:
+                    future.set_result(self.host.listing(asm, spawn, self.generations.handed(asm)))
+                except PopulationError as e:
+                    future.set_exception(e)
+                    listed[asm] = future
+                    continue   # the population check names it UNMEASURED: no listing, no host
+                listed[asm] = future
+                plan = self.plan(out, run, {asm: future.result()[0]}, carry, [asm])
+                if asm in plan:
+                    self.say(f"build-local: exclusive stage: {asm}, alone, every gate slot held (DESIGN-landing-pipeline.md section 3.2)")
+                    out.runs += self.run_hosts(out, run, None, spawn, time.monotonic(), {asm: plan[asm]})
+                if out.hung:
+                    break   # a hung build-starter: the gate ends HUNG (`Gate._tested`), the rest does not run
+        finally:
+            self.host.narrow_slot(slot)
+        out.timings["exclusive_s"] = round(time.monotonic() - started, 1)
+        return listed
 
     def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None) -> list[str]:
         """THE PREFLIGHT (owner: "why ... are we waiting for a known red to appear, then handle

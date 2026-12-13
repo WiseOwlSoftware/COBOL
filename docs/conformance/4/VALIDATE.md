@@ -31,9 +31,9 @@ order: 3
      national) and format-5 SR37 (VALID and INVALID for one conditional variable) are **COBOL9446**, as is a WHEN SET TO FALSE phrase on a
      format-5 entry, which the format does not print; its connectives follow SR39 (**COBOL2177**). The CLASS operand is a class condition
      bound by the class condition's own rules (§2023:8.8.4.4.3), and a named format-5 entry is also an ordinary condition-name
-     (§2023:13.16.4 GR4). Refused by name as staged work (**COBOL7363**): a WHEN condition that reads storage of the operand (it reads
-     the default value stage one establishes, §2023:13.18.17.4 GR1, with stage four), a container's entry with a WHEN phrase validated in
-     a contained program, and a group's CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. Pinned by
+     (§2023:13.16.4 GR4). A WHEN condition reads the default value stage one establishes for an element of the operand
+     (§2023:13.18.17.4 GR1), as the INVALID clause does below. Refused by name as staged work (**COBOL7363**): a container's entry with a
+     WHEN phrase validated in a contained program, and a group's CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals. Stage three checks a subordinate before its group
      (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1):
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`. Each entry's WHEN condition activates its functions once per
@@ -44,9 +44,14 @@ order: 3
      **COBOL9097**; the clause takes effect only while the element's indicator is still valid (§2023:13.18.31.4 GR2), and a subordinate is
      checked before its group. After the VALUE clause of an entry that is not level 88, `INVALID WHEN` is this clause, its one conforming
      reading (format 5 of the VALUE clause is level 88's alone, §2023:13.18.63.3 SR33, which still names `IS INVALID` there, **COBOL2167**).
-     Refused by name as staged work (**COBOL7363**): a condition that reads storage of the operand (it reads the default value stage one
-     establishes, §2023:13.18.17.4 GR1), a container's entry validated in a contained program, and an element whose content check's WHEN
-     phrase activates a function. Pinned by `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage` and its refusals.
+     A reference the condition makes to an element of the operand reads the default value stage one established for it, where one is and
+     it can differ from the content (§2023:13.18.17.4 GR1: "any subsequent reference to that data item during the execution of the current
+     VALIDATE statement uses the default value rather than the actual content of the item"), the content otherwise:
+     `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default`. Refused by name as staged work (**COBOL7363**): such a
+     reference in a subscript, a reference modifier's position or a function argument, or when identifier-1 is a table element
+     (`conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-other-occurrence`); a container's entry validated in a contained
+     program; and an element whose content check's WHEN phrase activates a function. Pinned by
+     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage` and its refusals.
    * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `PRESENT WHEN` **format 2** (§2023:13.18.41),
      `VARYING`'s validation leg (§2023:13.18.64), `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name,
      **COBOL1708**.

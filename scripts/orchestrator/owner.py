@@ -144,11 +144,10 @@ class Accounts:
         None when it is this account's own. The why names the owner and how it was read, or the remedy."""
         o = self.owner(rep)
         if o.lane is None:
-            return OWNER_UNKNOWN, (f"⛔ its owner cannot be read ({o.how}): no lane of either account acts on it, never "
-                                   f"a default to this one; {REMEDY}")
+            return OWNER_UNKNOWN, (f"⛔ its owner cannot be read ({o.how}), so no lane of either account acts on it; "
+                                   f"{REMEDY}")
         if o.lane != self.mine:
-            return OTHER_ACCOUNT, (f"account lane `{o.lane}` owns it ({o.how}), and this is `{self.mine}`'s: that account "
-                                   "runs it start to finish (kb/Work PB6759)")
+            return OTHER_ACCOUNT, (f"the `{o.lane}` account runs it, not this `{self.mine}` account ({o.how}; kb/Work PB6759)")
         return None
 
 

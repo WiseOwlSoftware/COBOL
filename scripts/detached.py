@@ -22,9 +22,11 @@ the target's parent is gone before anyone walks the caller's tree, and no walk f
     still ends it, and that is said in the launcher's answer).
   * POSIX: the target starts a new session (no signal to the caller's process group reaches it) and is re-parented to
     init when the launcher exits.
-The target's stdin is the null device and its stdout and stderr are APPENDED to `log`."""
+The target's stdin is the null device and its stdout and stderr are APPENDED to `log`, opened by `open_shared_log`, the
+one opener of a log a process shares with its children: a runner that hands its log to a child opens it there too."""
 from __future__ import annotations
 
+import io
 import json
 import os
 import pathlib
@@ -38,11 +40,53 @@ from standard_streams import ensure_utf8
 ANSWER = "DETACHED "
 
 
+def open_shared_log(path: str | os.PathLike) -> io.BufferedWriter:
+    """THE ONE OPENER of a log that a process and its children share (the launcher's log its target inherits as stdout,
+    the log a runner hands its child and then writes its own lines to): `path`, created when absent, opened for binary
+    writing with the operating system's own append, so every handle to it, in this process or inherited by a child,
+    writes at the log's end.
+      * Windows: a handle whose only write access is FILE_APPEND_DATA, never FILE_WRITE_DATA (`_append_only`), on
+        which the system places every write at the end of the file whatever the handle's file pointer. The C runtime's
+        `ab` is not enough: its append is a seek to the end before each write of ITS descriptor, and a handle another
+        process inherits carries no descriptor, so a runner that prints through the handle its launcher opened writes
+        at that handle's own file pointer, over what its child wrote there through another open of the log.
+      * POSIX: `O_APPEND`, which the kernel keeps on the open file itself, so every descriptor a child inherits
+        appends too.
+    What it guarantees: a write is never placed over another's bytes. What it does not: two writers' lines can still
+    interleave between writes."""
+    return open(path, "ab", opener=_append_only if os.name == "nt" else None)
+
+
+def _append_only(path: str | os.PathLike, flags: int) -> int:
+    """`open_shared_log`'s opener on Windows: a C runtime descriptor of a handle to `path` (created when absent) whose
+    only write access is FILE_APPEND_DATA, shared for reading and writing as the C runtime's own `open` shares a file.
+    `open`'s `flags` are not read: the access is the point. Raises the OSError `open` would (FileNotFoundError for a
+    directory that does not exist), naming `path`."""
+    import ctypes  # noqa: PLC0415
+    import msvcrt  # noqa: PLC0415
+    from ctypes import wintypes  # noqa: PLC0415
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateFileW.restype = wintypes.HANDLE
+    k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD,
+                                wintypes.DWORD, wintypes.HANDLE]
+    k32.CloseHandle.argtypes = [wintypes.HANDLE]
+    # FILE_APPEND_DATA; FILE_SHARE_READ | FILE_SHARE_WRITE; OPEN_ALWAYS; FILE_ATTRIBUTE_NORMAL
+    h = k32.CreateFileW(os.fspath(path), 0x0004, 0x1 | 0x2, None, 4, 0x80, None)
+    if h is None or h == ctypes.c_void_p(-1).value:   # INVALID_HANDLE_VALUE
+        err = ctypes.get_last_error()
+        raise OSError(0, ctypes.FormatError(err), os.fspath(path), err)
+    try:
+        return msvcrt.open_osfhandle(h, os.O_APPEND)
+    except OSError:
+        k32.CloseHandle(h)
+        raise
+
+
 def _launch(spec: dict) -> int:
     """The launcher: start the target as the module doc says, print its pid, exit."""
     log = pathlib.Path(spec["log"])
     log.parent.mkdir(parents=True, exist_ok=True)
-    with log.open("ab") as out:
+    with open_shared_log(log) as out:
         kw: dict = {"stdin": subprocess.DEVNULL, "stdout": out, "stderr": subprocess.STDOUT, "close_fds": True,
                     "cwd": spec.get("cwd")}
         left_job = True
@@ -281,6 +325,66 @@ def self_test() -> int:
             expect("a live process that refuses kill(pid, 0) with EPERM (another user's) reads as running; nothing raises",
                    said == "True", said)
         expect("a pid no process has reads dead", pid_alive(2 ** 22 + 12345) is False)
+
+        # 6. THE LOG A RUNNER SHARES WITH ITS CHILD: every handle to it appends, inherited or not.
+        #    a. The landing runner's shape: a detached runner hands its log to a child that writes two long lines, then
+        #       prints its own line through the stdout the launcher handed it. A handle a process inherits carries no C
+        #       runtime append, so where the log is opened plain `ab` the runner's line lands at its handle's own file
+        #       pointer, offset 0, over the child's first line (the head of the landing logs of attempts 001657, 001658
+        #       and 001666).
+        #    b. The runner prints between the child's two lines: the child's second line follows the runner's line,
+        #       never over it, so the handle the runner opens for its child appends in the child too.
+        one, two = "CHILD ONE " + "1" * 300, "CHILD TWO " + "2" * 300
+        wrote, go_on = root / "child-wrote-one", root / "child-goes-on"
+        child = ("import pathlib, sys, time\n"
+                 f"print({one!r}, flush=True)\n"
+                 "if sys.argv[1:]:\n"
+                 "    pathlib.Path(sys.argv[1]).touch()\n"
+                 "    t = time.monotonic()\n"
+                 "    while not pathlib.Path(sys.argv[2]).exists() and time.monotonic() - t < 120: time.sleep(0.05)\n"
+                 f"print({two!r}, flush=True)\n")
+        head = ("import pathlib, subprocess, sys, time\n"
+                f"sys.path.insert(0, {str(pathlib.Path(__file__).resolve().parent)!r})\n"
+                "from detached import open_shared_log\n")
+        runners = {
+            "after": ("with open_shared_log(sys.argv[1]) as log:\n"
+                      f"    subprocess.run([sys.executable, '-c', {child!r}], stdin=subprocess.DEVNULL, stdout=log,\n"
+                      "                   stderr=subprocess.STDOUT)\n"
+                      "print('RUNNER: the child ended', flush=True)\n"),
+            "between": ("with open_shared_log(sys.argv[1]) as log:\n"
+                        f"    c = subprocess.Popen([sys.executable, '-c', {child!r}, {str(wrote)!r}, {str(go_on)!r}],\n"
+                        "                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)\n"
+                        f"    while not pathlib.Path({str(wrote)!r}).exists() and c.poll() is None: time.sleep(0.05)\n"
+                        "    print('RUNNER: between the child lines', flush=True)\n"
+                        f"    pathlib.Path({str(go_on)!r}).touch()\n"
+                        "    c.wait()\n")}
+        shared: dict[str, list[str]] = {}
+        for name, body in runners.items():
+            log6 = root / f"shared-{name}.log"
+            pid6 = spawn_detached([sys.executable, "-c", head + body, str(log6)], log6)
+            _wait_for(lambda: not pid_alive(pid6), f"the exit of the runner that prints {name} its child's lines")
+            shared[name] = log6.read_text(encoding="utf-8", errors="replace").splitlines()
+        expect("a detached runner's own line, printed once its child ended, follows the child's two lines, whole and in "
+               "order (the landing runner's log)",
+               shared["after"] == [one, two, "RUNNER: the child ended"], repr(shared["after"])[:400])
+        expect("a line the runner prints between its child's two lines stands whole between them: the child's handle "
+               "appends too", shared["between"] == [one, "RUNNER: between the child lines", two],
+               repr(shared["between"])[:400])
+
+        # 7. the opener opens as `open(path, "ab")` does: it creates the log, keeps what the log holds, and a directory
+        #    that does not exist is FileNotFoundError naming the path.
+        kept = root / "kept.log"
+        for line in (b"first\n", b"second\n"):
+            with open_shared_log(kept) as fh:
+                fh.write(line)
+        try:
+            open_shared_log(root / "no-such-directory" / "x.log").close()
+            missing = "opened"
+        except FileNotFoundError as exc:
+            missing = "named" if "no-such-directory" in str(exc) else f"unnamed: {exc}"
+        expect("the opener creates a log and appends to what it holds; a directory that does not exist raises "
+               "FileNotFoundError naming the path", kept.read_bytes() == b"first\nsecond\n" and missing == "named",
+               f"{kept.read_bytes()!r} {missing}")
     finally:
         if survivor is not None and pid_alive(survivor):
             kill_tree(survivor)

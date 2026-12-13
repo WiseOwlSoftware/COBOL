@@ -55,13 +55,17 @@ Every later section describes one mechanism of it in detail.
 6. **Every merge-queue red is classified before anyone is blamed** (`scripts/orchestrator/land_lane.py`, the queue
    watch): the failed run's red cases (downloaded into the worktree's `TestResults/ci-bounce`,
    which the finisher's gate runs first, and trusted only when `fetch_bounce_results` answers that they are the failed run's:
-   a failed download leaves an older bounce's results there, and the red is then UNCLASSIFIED) are compared with the
-   branch's GREEN record. INFRA (no test failed, or the run
-   timed out, or every red case is the runner's host running out by the gate's own signature table:
-   §3.14.3; with a test red beside them those cases are set apart and the rest classified) and RUNNER (every red case ran GREEN in the record, or the record is the inert or the tooling lane's) are re-queued once
+   a failed download leaves an older bounce's results there, and the red is then UNCLASSIFIED), its trx red cases and
+   its red checks (each self-test file, gate audit or other check step that failed: §3.17.2 step 4), are compared with
+   the branch's GREEN record. INFRA (no test and no check failed: a job died in machinery or was stopped, the reason
+   naming the job and its step; or the run timed out, or every red case is the runner's host running out by the gate's own signature table:
+   §3.14.3; with a test red beside them those cases are set apart and the rest classified) and RUNNER (every red case ran GREEN in the record, or the record is the inert or the tooling lane's, and no red check is the branch's own) are re-queued once
    with no agent and filed against the pipeline (`landing_measure.py`'s `reds`, the `infrastructure` cause); GENUINE (a
-   case the record listed but did not run), MERGE (a case it lacks), UNCLASSIFIED and a second red of a re-queued
-   landing go to the enqueue unit's finisher with the class on the BOUNCED line. No flake is retried inside a run: a
+   case the record listed but did not run, or a red check whose file the branch adds or changes), MERGE (a case it
+   lacks), UNCLASSIFIED and a second red of a re-queued
+   landing end the watch at a BOUNCE stop, the review lane's bounce finisher's, its brief the watch's record with each
+   red's class and why (`land_lane.bounce_stop`, `review_lane.bounce_brief`); a red HELD for its cause's fix is the
+   operator's alert. No flake is retried inside a run: a
    flake is a kb/Work defect fixed at its root.
 7. **The nightly runs what no landing waits for** (`.github/workflows/nightly.yml`, §1.4a): the CLI
    NIST guard (`scripts/guard-fast.sh`), every self-test on both operating systems, the GnuCOBOL differential, the
@@ -1004,6 +1008,17 @@ longest first by the committed weights file. The growth trigger reads the
   at the gate's priority, each host leading its own process group so a RED audit stops its whole tree
   (`Host.stop_hosts`). Each host's report is printed through `scripts/test_leg_report.py` (a green host
   its verdict line, a red one its complete output), in a fixed order.
+- **The exclusive stage** (DESIGN-landing-pipeline.md section 3.2): a test that starts a build (`dotnet
+  build|publish|pack|msbuild` with a target) lives in `tests/WiseOwl.Cobol.Tests.BuildGraph/`, the `build-graph` target of
+  `scripts/build_targets.json`, declared `"stage": "exclusive"` and keyed to the build files (`**/*.csproj`, `**/*.props`,
+  `**/*.targets`, `global.json`, `nuget.config`, the analyzer) and its own harness, never the product's sources, so a change that
+  touches none of them finds it up to date. When its key moved, the gate runs it after the solution build and before the
+  preflight (`Legs.exclusive`): it gives its slot back and queues for the whole gate pool (`GateSlots.widen`: a ticket in
+  service order, served when no slot is held, so two widening gates never each hold one slot and wait for the other's), lists
+  and runs the target alone, and narrows back to one slot (`Slot.narrow`) whatever the host did; a hang there ends the gate
+  HUNG with the population not run. The audits go on beside it (they are no test host). `NoBuildInThePopulationDriftTests`
+  (RepoDrift) refuses a build started from any other test project; an MSBuild evaluation (`-getProperty:`/`-getItem:` and no
+  target) is no build.
 - **The gate's build** is `dotnet build WiseOwl.Cobol.Gate.slnf`: the solution less the Benchmarks project, which
   no gated target reads (about 10 s). **The compiler server stays off** (`BUILD_SERVERS_OFF`), a measured choice: a per-gate
   private server (`UseSharedCompilation=true`, `SharedCompilationId` per run) took a cold solution build from 121-131 s to 115 s
@@ -1037,8 +1052,8 @@ longest first by the committed weights file. The growth trigger reads the
   `0x800705AF` or `The paging file is too small…`, ERROR_COMMITMENT_LIMIT 1455; `0x8007000E`, E_OUTOFMEMORY), each naming
   its resource (`commit`, `memory`), and one row the harness prints: a HARNESS NON-OBSERVATION (the child never finished,
   so nothing was learned) whose BOTH attempts ran on a host at least 90 % busy names `cpu` (on such a
-  host a Release build got 8-10 s of processor time in 360 s; a non-observation on a host with processors to spare stays a
-  test red; that row matches text two C# files write, tests/_shared/ProcessObserver.cs and HostLoad.cs, and the
+  host a Release build got 8-10 s of processor time in 360 s; a non-observation on a host with processors to spare is
+  UNOBSERVED, below; that row matches text two C# files write, tests/_shared/ProcessObserver.cs and HostLoad.cs, and the
   host_resources self-test renders the message from their own templates, so a reworded template reds the self-test, not
   a train). SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:` with nothing said,
   `Decoder ran into invalid data`) and count ONLY in a run that also shows a primary signature of the same KIND
@@ -1053,6 +1068,16 @@ longest first by the committed weights file. The growth trigger reads the
   whole. Nothing is retried inside the gate. The record keeps `exhausted`, `unjudged` and `peak_commit_bytes`. The landing
   refuses such a record as it refuses any tip no GREEN record covers (exit 14), and the merge-group classifier reads the
   same table (§3.17.2: a red whose every case is the runner's host running out is INFRA).
+- **A non-observation is UNOBSERVED** (DESIGN-landing-pipeline.md section 3.1). A failed case whose text
+  carries `HarnessNonObservationException` (`gate.UNOBSERVED_MARK`) and that no host-resource signature took learned
+  nothing about the tree (`Gate._unobserved`). A host whose every failed case is one, with a trx that explains its red, is
+  no test red. When nothing else is red the verdict is `NOT RUN [unobserved]` (exit 2, ENVIRONMENT); beside a test red the
+  gate is RED and the record keeps the cases apart (`unobserved`). The train lane gates the same tree again, and the pass
+  carry runs only those cases. The carry hands the earlier run's `unobserved` map to the next gate
+  (`Carry.unobserved`, the record's `unobserved_before`). A case unobserved in both runs, on a host with no resource
+  signature, is `RED — UNJUDGED TWICE`. A run whose host shows a signature is host-exhausted and counts for nothing. A
+  GREEN that observed such a case writes it to `observed_again`, and the train lane holds the release
+  (`train_lane.unfiled_flakes`) until an open kb/Work defect names the case in `flaky_cases` (`work.open_flaky_cases`).
 
 #### 3.14.4 Soundness: the population check — ONE tool for every whole-assembly run
 
@@ -1290,6 +1315,18 @@ anything (a refusal is the run's RED verdict, `=== SELF-TESTS: RED — layout: �
 to run named files by hand. Each case file is a standalone test to every rule below: its PASS is keyed on what it read,
 and a change to the subject or to `fixtures.py` re-runs every file of the subject. `selftest_layout.REMAINING` is the set
 of Python files that still hold an in-file self-test (a ratchet: a new one, or a stale line, is refused).
+
+**The verdict file.** Every run writes its verdict as data before it prints the verdict line: ONE JSON
+record (`self_tests.verdict_record`, schema `VERDICT_SCHEMA`) of every discovered self-test file with its state in the run
+and why (`STATES`: GREEN, RED, HANG, REUSED, or NOT RUN: another system's, another shard's, not named by `--only`, or
+not reached), the platform, the phase, the shard, the exit code, the verdict line and the CI run's id (GITHUB_RUN_ID,
+empty off CI). It is named for its platform, phase and shard (`verdict_name`: `self-tests.<platform>.<default|built>
+[.<i>of<n>].json`), so no two runs of one job or one gate write the same file, and written whole or not at all into
+`--verdict-dir`, by default `TestResults/self-tests/` (`VERDICT_DIR`). The gate hands its run directory
+(`gate_host.Host.verdict_dir`), so a gate record keeps the files its self-tests ran; every CI job that runs the runner
+uploads the directory as an artifact of its own, named for its job under `test-results-*` (`queue_facts.RESULTS_PATTERN`,
+which a bounce downloads), and `entry_point_arms` holds that against the workflow. `read_verdict` is the one reader; the
+landing lane reads both sides (`land_lane.red_checks` and `record_checks`, §3.17.2 step 4).
 
 **1. Reuse — who records, who reuses.** `scripts/self_tests.py` TRACES every self-test it runs and records each PASS with
 the content of everything it read, in ONE store shared by every checkout of the repository:
@@ -1590,7 +1627,8 @@ AWAITED by the orchestrator, never left to an agent's turn budget.
 itself (`--run <run>`) through `scripts/detached.py`, THE one launch that outlives its caller: a launcher that starts the
 target and exits at once (Windows: its own process group and a console with no window, out of the caller's job where the job
 allows it; POSIX: its own session). The landing lane starts its runners through the same function (DESIGN-orchestrator-loop.md
-4.9). The run directory holds `gate.log`, `gate.pid` and, at the end, `verdict.json`. The caller FOLLOWS it: it echoes the log
+4.9). The run directory holds `gate.log`, `gate.pid`, the self-tests' verdict files (§3.14.10) and, at the end,
+`verdict.json`. The caller FOLLOWS it: it echoes the log
 as it grows and exits with the gate's own exit code once the verdict file is written, so every caller that blocks on the
 `=== BUILD-LOCAL GATE: ` line (agents, `enqueue.py`, a person) sees the same thing; a caller that is killed leaves the gate
 running to its verdict. The gate writes `gate.pid` itself, UNDER its worktree's gate lock, so a pid file proves the gate took
@@ -2693,14 +2731,51 @@ one-file-per-entry DEVLOG stand.
    order. A red bounces only the pull request that caused it (GitHub re-tests the rest). **The landing lane classifies the red
    before anyone is blamed** (§0 item 6; `land_lane.classify_red`); INFRA and RUNNER are re-queued
    once, and the rest go to a finisher, whose fixed branch is reviewed again at its new tip (step 2) and enqueued again.
+   **A check that is not a trx case is still a case.** A red's cases are its trx red cases AND its red
+   checks, read from data, never scraped from a log: the run's jobs that failed or were stopped and their steps that
+   did not pass, which
+   `queue_facts` (GitHub's one reader) keeps beside the results as `JOBS.json` from the run's jobs API
+   (`bounce_jobs`), and the self-tests' verdict files (§3.14.10) downloaded with them. A check is named ONE way
+   (`land_lane.check_name`): `selftest::<repository path>`, `audit::<the audit's name in gate_audits.AUDITS>`,
+   `step::<job>: <step>` for a check only CI runs, and `selftest::<job>` for a failed self-test step whose files could
+   not be read. A failed step is MACHINERY or a CHECK, told apart by the workflow it ran under (`land_lane.step_kind`
+   over `ci_workflow.py`, the job placed by its shown name): machinery is an action of `MACHINERY_ACTIONS` (checkout,
+   cache, the toolchain's setup, the results' upload and download) or its `Post` step, GitHub's own `Set up job` and
+   `Complete job`, and the run steps `MACHINERY_STEPS` names per job (a package install, a pinned download, `ci-gate`'s
+   Verdict, red because a job it needs is red); every other step is a check, a step or a job the workflow does not have
+   included, so an unknown failure is never machinery. `test_red_checks.py` holds the lists against the live workflow. A
+   job whose FIRST step that did not pass is machinery, or was STOPPED (`timed_out` or `cancelled`: its time ran out or
+   it was cancelled while it ran; a verdict never comes from the clock), died there, and the steps that failed or
+   stopped after it are its death's, no check; a step stopped after a check failed is no check either.
+   A failed self-test step's red checks are the RED and HANG files of its own job's verdict file, which `red_checks`
+   finds under the artifact that job's upload step names: the job's shown name and the artifact's name are matched to
+   their templates in the workflow and the matrix values they share must agree, so a half's red never reads the other
+   half's file (the runner's name is not used: GitHub does not promise RUNNER_NAME is the jobs API's runner name). The
+   record's checks (`land_lane.record_checks`) are its run directories' verdict files and the audits
+   `gate_host.Host.audit_commands` runs for its lane, spelled the same way. The classes of a red check: GENUINE when the
+   branch adds or changes its file (the self-test file, or the audit's script; `branch_change`, its diff from its
+   merge base with main), on every system, a gate's GREEN run of it on Windows included: the branch's own check is its
+   finisher's at once; GENUINE when the record lists it but did not run it (the merge group ran it first); RUNNER when
+   the record ran it GREEN; MERGE when the record does not have it (a check only CI runs, such as the DEVLOG landing
+   check, is one); UNCLASSIFIED when its detail could not be read: a self-test step whose job left no verdict file
+   (every run before the file existed), a `dotnet test` step whose run names no red trx case, or a record that ran the
+   self-tests and keeps no verdict file of them. A run whose failed jobs were not kept, or whose workflow does not read,
+   is UNCLASSIFIED: never INFRA on a guess. A red of several parts takes the first of GENUINE, MERGE, UNCLASSIFIED,
+   RUNNER, INFRA one of them has, and its reason names every part (at most `NAMED` cases each), kept whole in the
+   watch's record and in `landing_measure.py`'s, so the bounce finisher's brief quotes it entire: only a line the lane
+   prints may shorten it. INFRA is left for a
+   run with no red trx case and no failed check, a job that died in machinery or was stopped (its reason names the job
+   and the step)
+   or a run that timed out.
    **One re-run per CAUSE, not per landing.** Re-queuing once per landing re-ran one flake once on every
-   pull request it hit. A red's record carries its red test
-   cases, and a cause's key is a red case (`landing_measure.red_cause`: the failing test is the same on every pull request).
+   pull request it hit. A red's record carries its red
+   cases, trx cases and red checks, and a cause's key is a red case (`landing_measure.red_causes`: the failing test or
+   check is the same on every pull request).
    An INFRA or RUNNER red whose red case was already re-queued once, on any pull request, while no merged fix-first landing
    names one of that cause's failed runs (`landing_measure.requeued_unfixed`, read through `WatchEffects.held_causes`), is
    HELD: never re-queued, recorded `hold-for-fix`, its watch ended BOUNCED with HELD on its line, and the operator
    alerted. `summary` counts re-queues and holds per cause, by the ONE key the hold uses (`landing_measure.red_causes`:
-   each red test case). An INFRA red has no red case and so no key: it is re-queued once per landing as before.
+   each red case, a red check included). An INFRA red has no red case and so no key: it is re-queued once per landing.
    **No hold outlives its cause's fix.** The open causes are read IN TIME ORDER
    (`landing_measure.open_causes`): a release covers only the reds before it, so a red of the same test after the fix is
    a new cause (one re-queue, then a hold). A hold is released by whichever fact comes first: (a) a merged fix-first
@@ -2802,7 +2877,10 @@ demand and not committed.
   branch carries into its one entry, oldest first, each body under its own title (MANDATORY-PRACTICES L8); a predecessor
   reviewed CLEAN lands on its own instead, a branch is landed ONCE (the survey holds a WAITING TO LAND
   successor behind its predecessor, `enqueue.py land` waits with exit 15 while an open pull request already adds the stamped
-  entry of a pending title the branch carries, and `stamp` drops a pending entry whose title is already a stamped entry). The
+  entry of a pending title the branch carries, and `stamp` drops a pending entry whose title is already a stamped entry).
+  A branch that already ADDS one stamped entry against origin/main (an earlier landing attempt stamped it and its pull
+  request is open) and carries a pending entry (a finisher that continued it in place) folds the pending entry into that
+  entry, its number and time kept, each body under its own title: one landing, one entry, never a second number. The
   stamp is all or nothing: its git writes retry on `index.lock`, a failure restores the pending bytes and resets the
   index (exit 3, which `land` maps to exit 2), and an interrupted stamp is completed by the next run.
 - **Line endings (kb/Work PB3029; owner decision: "standardize on a single line-ending format"): LF everywhere.** `.gitattributes`
@@ -3065,8 +3143,10 @@ test, so `classify` (CI's `changes` job) calls it the full lane and the merge gr
 reads it again (`gate_host.Host.lane`, `lane_classification.suite_lane`): when at least one path is an ADDED file under
 `conformance-suite/cases/` and every other path is an added case file, a `.json` or `.md` file under the records the cases
 grow (`SUITE_RECORDS`: the baselines, measurements, points, points inputs and status reads, the NIST crosswalk, `kb/Work/`
-and `DEVLOG/pending-`) or inert, it is the SUITE LANE (`lane=suite`). An edited or deleted case, a harness script, the
-compiler or any other test is not. The gate joins the audits (the generator's refusals, the points records and the coverage
+and `DEVLOG/pending-`), the expected diagnostics of an added case (`conformance-suite/wiseowl/diagnostics/<id>.json`,
+its id an added case file's) or inert, it is the SUITE LANE (`lane=suite`). An edited or deleted case, a harness script,
+the compiler or any other test is not, and the full lane's reason then names the first path that keeps the change out
+(`suite_refusal`). The gate joins the audits (the generator's refusals, the points records and the coverage
 are among them), brings the generated suite up to date, and runs every case of each case folder the change adds a file to
 (`lane_classification.suite_case_folders`: an added sidecar beside an existing case, an edition's `.out` or a copybook,
 changes that case as much as an added `.cob`) the way the merge group runs it: the Conformance target built, its
