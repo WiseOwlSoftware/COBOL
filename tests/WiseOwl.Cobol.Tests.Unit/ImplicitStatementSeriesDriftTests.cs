@@ -117,9 +117,12 @@ public sealed class ImplicitStatementSeriesDriftTests
             code);
 
         // The enabled set of a series is the UNION over its members (one written statement, one >>TURN scope): the ONE
-        // enumeration, StatementRaiseDeclarations.DeclaredRaisableNames, reads every member.
+        // enumeration, StatementRaiseDeclarations.DeclaredRaisableNames, reads every layer statement, and a series' layer
+        // statements ARE its members (BoundImplicitSeries implements IStatementLayer over Members).
         string declarations = CodeOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "StatementRaiseDeclarations.cs"));
-        Assert.Matches(new Regex(@"series\.Members\.SelectMany\(\w+ => DeclaredRaisableNames\(\w+, scope\)\)"), declarations);
+        Assert.Matches(new Regex(@"case IStatementLayer \w+:\s*return \w+\.LayerStatements\.SelectMany\(\w+ => DeclaredRaisableNames\(\w+, scope\)\)"), declarations);
+        string tree = CodeOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "BoundTree.cs"));
+        Assert.Matches(new Regex(@"record BoundImplicitSeries\([^)]*\)\s*:\s*BoundStatement,\s*IStatementLayer[\s\S]{0,300}?IStatementLayer\.LayerStatements => Members;"), tree);
     }
 
     /// <summary>A bind-time desugar (the user-function activation hoist, the OO property pre-op triple) wraps the

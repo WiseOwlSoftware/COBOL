@@ -79,7 +79,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/ReportEntryClauseTable.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ReportModel.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryVocabulary.cs"] = 19,
         ["WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs"] = 1,
