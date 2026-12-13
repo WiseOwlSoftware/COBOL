@@ -1,4 +1,4 @@
-## The campaign planner plans a dependent's independent blockers apart
+## Entry 4721 — 2026-12-12 16:07 PST — The campaign planner plans a dependent's independent blockers apart
 
 The dry plan of campaign PB3160 put nine independent 1985 suite notes (PB7024, PB7025, PB7026 and the content slices) into
 one group, one agent for eleven notes. Three causes stacked. The slices declared whole case folders, the points folder and
@@ -26,3 +26,4 @@ The slices' method now batches validation (design section 8, Stage 3). A test's 
 before anything runs, as part of writing it. The runs on both compilers, the recorded coverage and verdicts and the refuter are
 done twice per slice: once over its first ten or so tests, to catch an error that would otherwise be copied through its clause
 family, and once over the rest. The 85 tests depend on no compiler change in flight, so validating them one at a time bought nothing.
+
