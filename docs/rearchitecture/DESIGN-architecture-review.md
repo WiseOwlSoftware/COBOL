@@ -576,7 +576,7 @@ steps of the seven designed extraction orders of §8.3 and the designed waves no
 §8.1's tolerated rows and the report models' parse-context extract they need, `BoundTree.cs`'s steps, the grammar regroup
 of §8.4, the NumX re-model of §8.5, the four namespace-root flips of §8.2 and the drift test's landing, §8.1). The notes
 are rendered from that file and never hand-edited (`--rerender` keeps them equal to it). The candidates of later census records
-have a targets file of their own, of `designed` records only (§8.3 (14)–(21)). The 67 test-only findings are judged by the rule of §8.7.
+have a targets file of their own, of `designed` records only (§8.3 (14)–(24)). The 67 test-only findings are judged by the rule of §8.7.
 
 ### 8.1 Layers and allowed edges
 
@@ -2778,6 +2778,121 @@ and a type per arm family would split the order the table exists to state.
 code reads: `code_reads.py resite` re-points a read only where the member's text equals the text at its pin, and
 `UnownedScopeTerminator`, `GuessCobolIntent`, `FigurativeSpellingMessage` and `ClosedFormatResidue` were edited after theirs, so
 step 1 owes the re-read of the rows that name them and step 2 of the rows whose members' calls it changes. *Proof:* §4 item 2, the diagnostic stream of every negative fixture, and `ErrorStrategyDecompositionDriftTests`.
+
+**(22)–(24): types the review found.** The R2 review (§3) found three types of more than one responsibility that no entry
+above designs: `ArithmeticEmitter` and `KeyedConnector`, which the census lists by size, and `MetadataRepositoryProvider`,
+which is under its line. Their steps are `designed` records of the same second targets file, and each entry was read from
+the members at the tree its records name. The decision record kb/Work PB7106 lists each entry's step notes.
+
+**(22) `WiseOwl.Cobol.Lowering.Verbs.ArithmeticEmitter`** (one file, with the enum `StoreNarrowing` beside it).
+*Responsibilities, from the members.* Four, layered, and the standard draws the same lines (§2023:14.7.5, the SIZE ERROR
+phrase and the size error condition; §2023:14.7.7, the arithmetic statements; then one clause per statement): the
+statements' bodies (`EmitInPlace`, `StoreInPlace`, `EmitGiving`, `EmitMultiplyGiving`, `EmitDivide`, `EmitCompute`,
+`EmitComputeBoolean` with `ReplicateBits`, `EmitPositionValue`, over `FinalQuotient`, `MaterializesInitialEvaluation`,
+`Snapshot`, `SetRcv` and `RcvFor`: "The initial evaluation of the statement is done and the result of this operation is
+placed in an intermediate data item", §2023:14.7.7 GR4); DIVIDE REMAINDER with its subsidiary quotient
+(`EmitDivideRemainder`, `SubsidiaryForm`, `SubsidiaryShape`, `SubsidiaryShapeOf`, `UnsignedSubsidiary`,
+`NativeSubsidiaryQuotient`, `CarriedSubsidiaryQuotient`, `TakesExactSubsidiary`, `FixedPointSubsidiary`,
+`FloatEditedSubsidiary`, `BinaryFloatSubsidiary`: §2023:14.9.12.4 GR6), the one body with carrier lanes and an edition
+switch of its own; the size-error scope (both `EmitArith`, `WriteSizeCatches`, `GuardedStore`, `ReceiverStore`,
+`KeepsOnProhibitedInexact`, `EmitProhibitedInexactKeep`, `TakenBy`), which writes the statement scratch of `EcState`; and
+the numeric store (`StoreArith`, `Narrow`, `NarrowingOf`, `LongDigits`, `BwzFlag`, `ScaleOf`), which reads that scratch and
+nothing else of the scope. Nine emitters that are no arithmetic statement take the whole type only to call `StoreArith`,
+the MOVE path reads the statics, and the report writer calls the keep. `EditCfg` is a private forwarder of
+`EmitContext.EditCfg`.
+*Target types,* in `Lowering/Verbs/` (`lowering`): `NumericStoreEmitter` (the store and its facts; over `EmitContext`,
+`NumericRenderer`, `EcState`), with `StoreNarrowing` in a file of its own; `SizeErrorScope` (the two-phase shape, the
+guarded receiver store, the unchecked PROHIBITED keep and the REMAINDER store gated on the statement's flag; over
+`EmitContext`, `EcState`, `EcEmitter`, `ReceiverBracketEmitter`, `DebugTriggerEmitter`, `IStatementSink`);
+`DivideRemainderEmitter` (the statement and the subsidiary family); `ArithmeticEmitter` keeps ADD, SUBTRACT, MULTIPLY,
+DIVIDE and COMPUTE and holds none of the scope's five collaborators. `EditCfg` is deleted: its callers ask the context.
+*Seams:* `NumericStoreEmitter.StoreArith(Place, NumX, CobolRounding)` and its statics; `SizeErrorScope.EmitArith(…)`,
+`GuardedStore(…)`, `GatedStore(…)`, `TakenBy(bool)` and the static `EmitProhibitedInexactKeep(…)`, the scope taking each
+store as a delegate and naming neither the store nor the statements' emitter;
+`DivideRemainderEmitter.EmitDivideRemainder(BoundDivideRemainder)`, which asks `ArithmeticEmitter.FinalQuotient` and
+`Snapshot` as `CorrespondingEmitter` asks `StoreInPlace`: one former of a quotient, one materialization, and no reference
+from the statements' emitter back. `UnitEmitters` builds the store, then the scope, then the statements, then the two
+format emitters (the codegen seam below); `EmitFamilies` assigns files to the Arithmetic family, and each new file joins
+that row.
+*Order:* the store (a leaf: every other part calls it and it calls none), then the scope, then DIVIDE REMAINDER.
+*Not cut further.* `EmitComputeBoolean` shares no member with the numeric bodies, but it is one format of COMPUTE, two
+members with no state; a second statement that stores a boolean expression would be the reason to give them a type.
+*Proof:* §4.1, the emitted C# and the tree hash of every compiled program, identical at each wave's base and head.
+*The stored code reads:* a member that stays changes its calls in place and its reads stand. Of the members that move,
+`StoreArith`, `EmitArith` (for most of its rows), `EmitDivideRemainder`, `CarriedSubsidiaryQuotient`,
+`NativeSubsidiaryQuotient` and `UnsignedSubsidiary` were edited after their 1985 reads' pins, so each step owes the re-read
+of the rows that name what it moves; `BwzFlag`, `GuardedStore`, `ReceiverStore` and `WriteSizeCatches` are re-sited, since
+each new type keeps the constructor parameter names its members read.
+*In flight:* the NumX re-model of §8.5 rewrites `Snapshot`'s carrier switch and the store's landings, and the emit-tree
+conversion of the numeric MOVE (kb/Work PB6886) reads `NarrowingOf`; each lands in the type its subject names.
+
+**(23) `WiseOwl.Cobol.Runtime.IO.KeyedConnector`** (one file, with the enum `KeyedAccess`; the abstract base of
+`RelativeConnector` and `IndexedConnector`). *Responsibilities, from the members.* The access mode and the record rules
+both organizations ask (`Access`, `RecordRulesFailure`, `AccessedRecordRefusal`, `MutationGate`, `HoldingsGate`,
+`ReadHoldingsGate`, `TransactionFor`, `Failed`, `RecordWriteFailed`, `StartFail`, `FpiValid`); the connector's hold on its
+file, which is its own handle, the handle a CLOSE under commit control kept, and the attachment to the store
+(`TakeFileLock`, `ReleaseFileLock`, `Lock`, `HandleAccess`, `Attach`, `Recreate`, `Detach`, `RetakeKeptHandle`,
+`CarryKeptHoldings`, `CarryKeptOver`, `ReleaseKept`, `RetireKept`, `InheritKept`, the nested `KeptGivenBack`, and the hooks
+an organization fills); the OPEN and CLOSE arms that move the hold (`FixedAttributeConflict`, `OpenCore`, `AbandonOpen`,
+`CloseCore`, `SettleDeadOwnersOfTheOpen`); the arms of the whole-file journal under commit control (`JournalCreation`,
+`JournalCapture`, `LeaveTheRemovedFile`, `CreateTheFileAgain`, `AdoptRestored`, `CommitTransaction`,
+`RollbackTransaction`), whose state is `FileConnector`'s; and the coherent statement entry (`BeginStatement`, `Enter`,
+`InStoreMutex`, `WaitOutsideStatement`).
+*Verdict: not cut further.* The collaborators that had a seam are types already: `StoreHandle` (the handle and its share
+mode), `DeadOwnerSettle`, `StoreStatementMutex` with `StoreStatement`, and `KeptFile`, the record of what a CLOSE kept,
+with its own endings. What remains is the base the two organizations ask and one state machine, the hold, over five fields
+(`_storeHandle`, `_attached`, `_kept`, `_givenBack`, `_unpublishedBySettle`) and the base's own state of an OPEN.
+*The cut that was tested and refused:* the kept fields and their transitions as a type of their own. The kept state does
+not stand apart from the hold. An adopted kept handle is the connector's own handle (`TakeFileLock`, `AbandonOpen`). A kept
+state implies an attachment, and `ReleaseKept`, `RetireKept`, `InheritKept` and `Detach` keep the two together. The retake
+of a handle the OPEN gave away takes a handle of the connector's and attaches it as an OPEN does (`RetakeKeptHandle`: "If
+the execution of the OPEN statement is unsuccessful, the file is not affected", §2023:14.9.27.4 GR25). The two fields of an
+OPEN in progress are reset with the base's. Such a type would hold one-line updates of a record while every rule stayed in
+the connector, and the reset of an OPEN and the pairing with the attachment would each span two types.
+*What would change the verdict:* a type for the whole hold needs the organization's hooks (`AttachStore`, `NewStore`,
+`ForgetStore`, `InheritStore`, `AttachedStore`) and the connector's own facts (its path, share mode, open mode,
+physical-file state and lock owner) as its context, which is the connector by another name. It becomes a seam when
+`FileConnector` (the table below) gives the state of an OPEN in progress a type the hold can be built over, or when the
+stores take the attach, which would grow `KeyedStore`. A third keyed organization would not change it: the hooks are that
+seam.
+*The runtime contract.* `KeyedConnector` is public: the type, `KeyedAccess`, the protected constructor, `Access` and five
+protected overrides are lines of `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, the surface compiled programs are
+built against. A cut that put a base class under `KeyedConnector` or moved an override off it would change that surface;
+an internal collaborator does not.
+*Proof:* none is owed, since no step is filed. `KeyedConnectorBoundaryDriftTests` holds the file's line ceiling and the
+homes of `StoreHandle.Take`, so growth is a finding.
+
+**(24) `WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider`** (one file in `Binding/`, with
+`RepositorySearchSpace`, `RepositoryFamily` and `RepositoryEntryOrigin`; `DESIGN-external-repository` §8 describes the
+search). *Responsibilities, from the members.* Three askers, two interfaces. The search, which `RepositoryResolver` asks
+through `IRepositoryProvider`: the locations (`Location`, the REPO-10 probe of the constructor), the caches (`Loaded`,
+`Hit`, `Answer`, `Load` with its re-locate), the answers by name and by word with their refusals (`Program`, `Function`,
+`FunctionsByWord`, `ByName`, `ByWord`, `Refused`, `Searched`, `OpenedRecords`), the decode against the group's class table
+(`UseClassTable`, `Table`, `Decode`, `Unanswered`) and the findings (`ReportFileFault`, `KindWord`). The class and
+interface import, which the class table asks through `IOoImporter` ("there shall be information in the external repository
+for the class", §2023:12.3.8.3 SR6): `Class`, `Interface`, `Skeleton`, the interface's own `Refused` and `Searched`,
+`Locate`, `NamespaceCollision`, the two `Complete` and `MethodOf`, which build symbols, rosters and method bindings and
+read no file. And what `ExpansionPlacementPass` alone asks: two more questions of the search (`ExpansionsNamed`,
+`ReferencersOf`) and the state of the output place (`StateOfExpansionFile`, `TargetFile`, `OutputDirectory`,
+`OutputAssemblyName`), which reads the search space's input record and no state of the provider.
+*Target types,* in `Binding/Repository/` (`compiler.binding`, which holds both namespaces): `MetadataRepositoryProvider`
+with its three companions, one type per file (§8.2 rules 1 and 3); `ExpansionTargetFile` (static: `StateOf`, with the enum
+`ExpansionTargetState`); `PublishedExpansion`, top-level; `RepositorySearchSpace` takes the full output path, resolved
+once, with `OutputDirectory` and `OutputAssemblyName`; `RepositoryFamily`'s file takes the family's word in a finding;
+`RepositoryOoImporter` (the `IOoImporter`, over the provider, the search space and the edition); `ModuleNamespace` takes
+the one reading of a module's namespace from its registrar type, written twice in the provider. `MetadataRepositoryProvider`
+keeps the search and implements `IRepositoryProvider` alone.
+*Seams:* `ExpansionTargetFile.StateOf(RepositorySearchSpace, path, externalizedName)`; the placement pass takes the search
+space beside the provider. The importer asks the provider for the hit a name answers (`ByName`, its `Hit` top-level as
+`RepositoryHit`), to remember a refusal, to decode a record or report an identity nothing answers, and for the class table
+of the bind: `UseClassTable` stays the provider's, the first table given stays the one, and the importer reads that table
+and no argument's. The provider never names the importer.
+*Order:* the files, the target probe and the two homes first, then the import, which is then born beside its family and
+takes nothing of the provider's but the search. *Not cut further:* `ExpansionsNamed` and `ReferencersOf` are the search's
+own kind of question, answered over its locations and its cache.
+*Proof:* §4.1, items 1 and 2: every REPO finding's code, position and message, and the emitted C# of every program that
+imports a class. *The stored code reads:* none names the file, since the external repository is no 1985 facility; the
+2002 and 2023 inventory code-locations that name a moved member are re-pointed with it.
 
 **The codegen seam, as wired.** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
 `Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor
