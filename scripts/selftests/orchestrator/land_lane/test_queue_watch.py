@@ -396,7 +396,7 @@ def case_017_classify_red_results_unread_or_no_record_is_uncl(expect):
            "INFRA; red cases that all ran GREEN in the record, or an inert or a tooling-lane record, are RUNNER; a red case the record "
            "listed but did not run is GENUINE; one the record lacks is MERGE (kb/Work PB4271, PB4331); against a "
            "suite-lane record, which ran only the branch's own cases' rows, a red among those rows is GENUINE and any "
-           "other red RUNNER, never MERGE (kb/Work PB7098)",
+           "other red RUNNER, never MERGE",
            cls_of == {"unobserved": lm.UNCLASSIFIED, "timed out": lm.INFRA, "no test failed": lm.INFRA,
                       "no record": lm.UNCLASSIFIED, "inert": lm.RUNNER, "tooling": lm.RUNNER, "skipped": lm.GENUINE, "absent": lm.MERGE,
                       "ran green": lm.RUNNER, "suite own": lm.GENUINE, "suite other": lm.RUNNER}, str(cls_of))
@@ -528,7 +528,7 @@ def case_019_red_facts_a_composed_verdict_is_read_through_eve(expect):
 def case_019a_red_facts_a_suite_lane_record_classifies_on_its_cases(expect):
     global bounce_dir
 
-    # A SUITE-LANE record (kb/Work PB7098): its gate ran only the Conformance suite rows of the cases the branch adds or
+    # A SUITE-LANE record: its gate ran only the Conformance suite rows of the cases the branch adds or
     # extends, its trx `suite-cases.trx`; a bounce reads those rows, never UNCLASSIFIED for a record "with no results".
     wt = root / "wt-w18s"
     run_dir = wt / gate_runs.RUN_ROOT / "000001-20261031T000000Z"
@@ -548,7 +548,7 @@ def case_019a_red_facts_a_suite_lane_record_classifies_on_its_cases(expect):
     pruned = red_facts(att, pr18, fetch)
     expect("red_facts: a suite-lane record is read through the trx of the rows it ran: a red among them is GENUINE (the "
            "branch's own case), any other red RUNNER, never MERGE; a suite-lane record whose trx is gone is said, "
-           "UNCLASSIFIED (kb/Work PB7098)",
+           "UNCLASSIFIED",
            own_red.suite and own_red.record == run_dir.name and own_red.listed == {own}
            and classify_red(own_red)[0] == lm.GENUINE and classify_red(other_red)[0] == lm.RUNNER
            and "suite lane" in classify_red(other_red)[1]
