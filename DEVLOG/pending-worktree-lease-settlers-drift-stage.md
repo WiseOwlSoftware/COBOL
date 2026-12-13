@@ -15,7 +15,9 @@ lane's own take, group A's rewrite.
 **PB7083, settlers (sections 5.3, 5.4).** `scripts/settle.py` runs after every clean merge in `train.build` and
 `enqueue.land`: a table of settlers, each a command, the files it may write and why it only shrinks; writes outside its
 files or a failed settler are put back, and the rest is one `settle:` commit `prune_worktrees.mechanical` excuses from
-review. The citation baseline is now one file per source (669 files, the same 1705 entries, the migration checked as a
+review. The branch review (R1-1) found the first excuse read paths alone, so a baseline grown by hand under any subject
+passed as settled; `settle.settled_commit` now also requires the `settle:` subject and proves from the commit's blobs that
+no file gained an entry (each settler names its entry identity), and a grown `settle:` commit waits for review. The citation baseline is now one file per source (669 files, the same 1705 entries, the migration checked as a
 multiset; `--write-baseline` then refreshed 25 sources' lines), so two branches touching different sources never
 conflict on it. `RegistryShapeDriftTests.EveryPinAndBaseline_HoldsEntriesOnly` forbids a top-level count, total or ceiling
 in any pin (a planted `walkUsesCount` turned it red), and NameTableOwnershipDriftTests lost its two ceilings. The first
