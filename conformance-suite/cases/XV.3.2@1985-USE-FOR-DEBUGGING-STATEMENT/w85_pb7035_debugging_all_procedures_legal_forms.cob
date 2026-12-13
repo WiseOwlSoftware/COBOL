@@ -4,7 +4,15 @@
       *>    1985-SR-XV.3.2.3-12]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. Every expected line past the main
+      *> path is printed by a debugging section, and the debugging
+      *> sections run only where the object time switch is on, which
+      *> "cannot be addressed in the program; it is controlled outside
+      *> the COBOL environment" (§1985:XV.1.3.4): with the switch off a
+      *> conforming implementation shows none of them.
+      *>
       *> 85-only witness (kb/Work PB7035): the legal forms of the ALL
       *> PROCEDURES and identifier phrases of USE FOR DEBUGGING.
       *>   SR7 "The ALL PROCEDURES phrase can appear only once in a

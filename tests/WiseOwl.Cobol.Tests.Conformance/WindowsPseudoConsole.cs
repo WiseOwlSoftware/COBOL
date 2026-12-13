@@ -29,6 +29,7 @@ internal static class WindowsPseudoConsole
     private const uint ProcThreadAttributePseudoconsole = 0x00020016;
     private const uint ExtendedStartupInfoPresent = 0x00080000;
     private const uint WaitObject0 = 0;
+    private const uint Infinite = 0xFFFFFFFF;
     private const int StartfUseStdHandles = 0x00000100;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -109,10 +110,15 @@ internal static class WindowsPseudoConsole
     /// to the console (VT stream, UTF-8). ⚠ THE CONSOLE'S LAST OUTPUT IS NOT WHERE THE CHILD'S EXIT PUTS IT: the host
     /// renders the child's writes asynchronously, and closing the pseudoconsole straight after the child exits drops what
     /// it has not rendered yet (measured: a whole run's text was lost). The child therefore ends by writing
-    /// <paramref name="sentinel"/>, and the run waits for it to come back before it closes the console.</summary>
-    public static (int ExitCode, string Vt) Run(string commandLine, string workDir, string input, string sentinel)
+    /// <paramref name="sentinel"/>, and the run waits for it to come back before it closes the console. A run past
+    /// <paramref name="budget"/> (<see cref="ObservationBudget.OneProcess"/> for a command that starts no child; a script states
+    /// its serial steps through <see cref="ObservationBudget.ForChildren"/>) records the stacks of the child's tree, kills the
+    /// whole tree and throws.</summary>
+    public static (int ExitCode, string Vt) Run(string commandLine, string workDir, string input, string sentinel,
+        ObservationBudget? budget = null)
     {
-        var budget = ObservationBudget.OneProcess;
+        budget ??= ObservationBudget.OneProcess;
+        var hostAtStart = HostLoad.Sample();
         if (!CreatePipe(out var inRead, out var inWrite, IntPtr.Zero, 0)) throw new Win32Exception();
         if (!CreatePipe(out var outRead, out var outWrite, IntPtr.Zero, 0)) throw new Win32Exception();
         int hr = CreatePseudoConsole(new Coord { X = 200, Y = 50 }, inRead, outWrite, 0, out IntPtr pty);
@@ -184,8 +190,16 @@ internal static class WindowsPseudoConsole
 
                 if (!sentinelSeen.Wait(budget.Ms) || WaitForSingleObject(process.hProcess, (uint)budget.Ms) != WaitObject0)
                 {
-                    TerminateProcess(process.hProcess, 1);
-                    throw new TimeoutException($"the pseudoconsole child did not finish within {budget}: {commandLine}");
+                    // ⛔ Where it waits, BEFORE the kill: the managed stacks of the console's child and of
+                    // every process it started, as ProcessObserver records a hung child, with what the host was doing.
+                    string stacks = HungChildStacks.Capture(process.dwProcessId);
+                    string host = HostLoad.Describe(hostAtStart, HostLoad.Sample());
+                    HarnessLog.Record($"KILLED-STACKS  {commandLine} :: {stacks}");
+                    // The whole tree: the child is cmd.exe, and the programs its script started would otherwise outlive it
+                    // and hold the case directory (the SCRATCH-LEFT line after every such timeout).
+                    KillTree(process);
+                    throw new TimeoutException(
+                        $"the pseudoconsole child did not finish within {budget}: {commandLine}; {stacks}; {host}");
                 }
             }
             GetExitCodeProcess(process.hProcess, out uint exit);
@@ -202,6 +216,30 @@ internal static class WindowsPseudoConsole
             if (attributes != IntPtr.Zero) { DeleteProcThreadAttributeList(attributes); Marshal.FreeHGlobal(attributes); }
             inWrite.Dispose();
             outRead.Dispose();
+        }
+    }
+
+    /// <summary>End the console's child and every process it started, and return once each has ended, so nothing of the
+    /// run still holds the case directory. The descendants are read while the child still lives (its id is its parent id
+    /// in their entries); the open handle keeps the child's id from being reused. A process that ended between the read
+    /// and the kill is skipped.</summary>
+    private static void KillTree(ProcessInformation process)
+    {
+        var tree = new List<System.Diagnostics.Process>();
+        foreach (int id in HungChildStacks.DescendantsOf(process.dwProcessId))
+        {
+            try { tree.Add(System.Diagnostics.Process.GetProcessById(id)); }
+            catch (ArgumentException) { }   // already ended
+        }
+        TerminateProcess(process.hProcess, 1);
+        WaitForSingleObject(process.hProcess, Infinite);
+        foreach (var p in tree)
+        {
+            using (p)
+            {
+                try { p.Kill(); p.WaitForExit(); }
+                catch (Exception e) when (e is InvalidOperationException or Win32Exception) { }   // ended meanwhile
+            }
         }
     }
 }

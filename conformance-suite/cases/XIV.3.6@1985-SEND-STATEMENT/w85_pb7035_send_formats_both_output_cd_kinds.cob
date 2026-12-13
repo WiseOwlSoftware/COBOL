@@ -4,7 +4,15 @@
       *>    1985-SR-XIV.3.6.3-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The program writes the MCS
+      *> definitions in WiseOwl's own format (the file mcs.json), and
+      *> the queues and terminals its CDs name "must have been
+      *> previously defined to the message control system (MCS)"
+      *> (§1985:XIV.2.2.4 GR4) by means the standard leaves to the
+      *> implementor: no other implementation reads that file.
+      *>
       *> 85-only witness (kb/Work PB7035): each alternative of the
       *> SEND general format (§1985:XIV.3.6.2) once, on the CDs its
       *> syntax rules allow. §1985:XIV.3.6.3 "Cd-name-1 must

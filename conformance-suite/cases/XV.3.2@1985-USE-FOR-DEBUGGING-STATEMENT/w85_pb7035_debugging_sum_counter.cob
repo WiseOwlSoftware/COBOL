@@ -3,7 +3,15 @@
       *> rules: [1985-SR-XV.3.2.3-9]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. Every expected line past the main
+      *> path is printed by a debugging section, and the debugging
+      *> sections run only where the object time switch is on, which
+      *> "cannot be addressed in the program; it is controlled outside
+      *> the COBOL environment" (§1985:XV.1.3.4): with the switch off a
+      *> conforming implementation shows none of them.
+      *>
       *> 85-only witness (kb/Work PB7035): the one Report Section item
       *> a USE FOR DEBUGGING statement may name. §1985:XV.3.2.3 SR9
       *> "Identifier-1 must not reference any data item defined in the

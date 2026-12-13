@@ -3,7 +3,15 @@
       *> rules: [1985-FMT-XIV.3.5.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The program writes the MCS
+      *> definitions in WiseOwl's own format (the file mcs.json), and
+      *> the queues and terminals its CDs name "must have been
+      *> previously defined to the message control system (MCS)"
+      *> (§1985:XIV.2.2.4 GR4) by means the standard leaves to the
+      *> implementor: no other implementation reads that file.
+      *>
       *> 85-only witness (kb/Work PB7035): each alternative of the
       *> RECEIVE general format (§1985:XIV.3.5.2) once: the MESSAGE
       *> and the SEGMENT phrase, the INTO phrase, the NO DATA and the
@@ -18,7 +26,8 @@
       *> message, message segment, or portion of a message or segment
       *> is transferred to the receiving character positions of the
       *> area referenced by identifier-1 aligned to the left without
-      *> space fill." shows as ONE**, TWO**, THREE and IO***. RECEIVE MESSAGE and RECEIVE SEGMENT each take the
+      *> space fill." shows as ONE**, TWO**, THREE and IO***.
+      *> RECEIVE MESSAGE and RECEIVE SEGMENT each take the
       *> first message of Q1 (a message of one segment); the third
       *> RECEIVE finds Q1 empty, so §1985:XIV.3.5.4 GR5a transfers
       *> control to the NO DATA imperative statement; the fourth makes
