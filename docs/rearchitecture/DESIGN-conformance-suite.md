@@ -842,7 +842,9 @@ read "none 0" at 85, so the report adds these axes.
 **An edition whose own text is held** (1985 and 2002 today: `inputs.older`) is counted on that edition's catalog, never on
 the newest edition's rows banded at it (revision 4): `harness/obligations.py` counts each row once under the
 first witness kind that holds, non-support, suite (a cleared test that accepts the edition names it), determination,
-derivation, accepted-uncleared (only `cases/` tests not yet cleared), wiseowl-tree-only (only `wiseowl/` tests, a tree that joins no suite, so authoring), refusal-only (only a test WiseOwl refuses or the suite flags),
+derivation, implementor-only (every effect a program can show of the row is the implementor's choice: ruled so in
+`implementor-only.json`, §6.1, beside a `cases/` test that accepts the edition and pins WiseOwl's choice), accepted-uncleared
+(only `cases/` tests not yet cleared), wiseowl-tree-only (only `wiseowl/` tests, a tree that joins no suite, so authoring), refusal-only (only a test WiseOwl refuses or the suite flags),
 other-edition-only, then, for a row no header names, header-omits (its inventory `test-ref` names a test that accepts the
 edition ALONE and sits in `cases/`, whose header only lacks the row: `obligations.py --repair-headers` writes it, no agent), shared-test (the
 `test-ref` tests accept another edition too, and the generator refuses a test accepted outside the band of a rule it names,
@@ -1039,6 +1041,22 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
 - DOC: a test per value where `enumerates` names values, otherwise `docs/CONFORMANCE.md`'s determination;
 - `@<edition>` rows the same; a `construct:` facility its NIST units (§6.3); a standing derivation, or documented
   non-support until implemented: none.
+- a row of a held older edition whose every effect a program can show is the implementor's choice (the message control
+  system's queues, the object-time debugging switch, an ordinal position in the native character set, where margin R lies):
+  no suite test, because any expected line would pin one implementor's choice as the standard's answer (§3.3). Such a row
+  is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the 1985 (or 1989
+  amendment) citation that leaves the effect to the implementor, its quotation (four or more words that must lie in the text of the
+  catalog rule the citation names, `generate.catalog_quote_check`), the argument that every program showing the effect depends on that choice, and the repository file of an
+  independent refuter pass that tried to write the portable witness and failed, whose record of the row attacked this
+  question (`"ruling": "implementor-only"`) and is UPHELD (a record of another question, such as a derivation's refutation,
+  does not count). The generator refuses an entry that lacks any of these, names a row of no held older edition, or names a
+  refuter file outside `conformance-suite/` (`generate.load_implementor_only`), and `obligations.py` refuses a ruled row that no `cases/` test accepting
+  the edition names, since that WiseOwl-only test is what pins WiseOwl's own choice. The row then owes no suite test
+  (`obligations.UNOBSERVABLE`), and a NIST unit mapped to it is met (`crosswalk.MET`): what the unit checks is the
+  implementor's choice, and WiseOwl's own test checks WiseOwl's. A row with ANY consequence no implementor choice changes
+  (under every collating sequence `FUNCTION ORD (FUNCTION CHAR (n))` is n) is not implementor-only: it owes the portable
+  test of that consequence. The ruling is a suite datum, not an inventory field: the row's verdict and its WiseOwl witness
+  are unchanged, only the portable suite's obligation is (decision: kb/Work PB7141).
 
 **Three row fields are decided once, with a refuter, and the validator requires each**, since a row holds a
 `rule-digest`, not its text:
@@ -1637,7 +1655,9 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    output derived from the rule). 11 of the 74 NIST INSPECT units of NC115A, NC216A and NC221A were adjudicated to rows.
 2. **Clear the existing tests.** A test clears when the portability lint passes, WiseOwl passes it at 85, its expected
    output is the one the 1985 reads recorded for its row, and its GnuCOBOL verdict is recorded; two compilers agreeing
-   clear it with no agent. The residue is bucketed by cause, one fix train per bucket. Two harness tools do the
+   clear it with no agent. The residue is bucketed by cause, one fix train per bucket; within a bucket each row is ruled
+   on its own: a portable test of a consequence no implementor choice changes, or implementor-only (§6.1), whose ruling an
+   independent refuter attacks before it is written. Two harness tools do the
    mechanical part: `harness/rewrite.py` routes each DISPLAY of an unsigned numeric item (plain,
    subscripted, in a multi-line DISPLAY or after another statement on its line) through a numeric-edited item, or for a
    one-digit item through a one-character alphanumeric one (§1985:VI.6.19.4 GR3e, GR4a), and writes the rewrite only when a
