@@ -47,6 +47,10 @@ UNCLASSIFIED = "unclassified"
 CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", "non-portable-test", "wiseowl-expectation-defect")
 FIELDS = frozenset({"$comment", "compiler", "version", "editions"})
 EDITION_FIELDS = frozenset({"verdicts", "failures"})
+#: `complete: true` is the edition's claim, written by `record` the first time the record covers the whole population: from then
+#: on a test of that population with no recorded verdict is a refusal of the tree (`check_tree`, kb/Work PB7025), so no test
+#: lands unmeasured. `record` keeps it; it is never written by hand.
+COMPLETE = "complete"
 FAILURE_FIELDS = frozenset({"bucket", "cause", "citation"})
 #: edition spelling -> the citation of that edition's own text a `gnucobol-nonconformance` carries (each edition stands on
 #: its own text): at 85 the 1985 standard or its 1989 amendment (the intrinsic function module, whose rows are rows of the 85
@@ -145,8 +149,12 @@ def load(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
     if not isinstance(editions, dict):
         return None, problems + [f"{path.name}: editions maps each edition to {{verdicts, failures}}"]
     for edition, body in editions.items():
-        if not isinstance(body, dict) or set(body) != EDITION_FIELDS:
-            problems.append(f"{path.name}: {edition}: holds exactly {', '.join(sorted(EDITION_FIELDS))}")
+        if not isinstance(body, dict) or not EDITION_FIELDS <= set(body) <= EDITION_FIELDS | {COMPLETE}:
+            problems.append(f"{path.name}: {edition}: holds {', '.join(sorted(EDITION_FIELDS))} and, once the record "
+                            f"covers the population, {COMPLETE}")
+            continue
+        if COMPLETE in body and body[COMPLETE] is not True:
+            problems.append(f"{path.name}: {edition}: {COMPLETE} is true or absent")
             continue
         verdicts, failures = body["verdicts"], body["failures"]
         for t, v in verdicts.items():
@@ -173,7 +181,7 @@ def load(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
 def check_tree(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
     """Every problem of every measurement under `root`, as `(relative path, message)`: its shape and an edition with no
     population (`populations`: edition -> the ids of that edition's population). A test no population holds any more is
-    `stale_records`."""
+    `stale_records`, and a test of a complete edition with no verdict is `unrecorded_verdicts`."""
     out: list[tuple[str, str]] = []
     for path in sorted((root / DIRECTORY).glob("*.json")):
         raw, problems = load(path)
@@ -182,6 +190,25 @@ def check_tree(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, 
         for edition in ((raw or {}).get("editions") or {}):
             if edition not in populations:
                 out.append((rel, f"edition {edition!r} has no population"))
+    return out
+
+
+def unrecorded_verdicts(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every test of a population whose edition's record is `complete` and that has no recorded verdict, as `(relative path,
+    message)` (kb/Work PB7025): a test added after the record covered the population is measured before it lands, by
+    `run.py --compiler <c>` and `measurements.py record`. Like a stale record it leaves the tree RED and the suites written,
+    because `run.py` needs the new test's suite to measure it."""
+    out: list[tuple[str, str]] = []
+    for path in sorted((root / DIRECTORY).glob("*.json")):
+        raw, problems = load(path)
+        if problems:
+            continue
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            if edition in populations and body.get(COMPLETE):
+                out += [(f"{DIRECTORY}/{path.name}",
+                         f"{edition} {t}: no recorded verdict, and the {edition} record is complete: run the test with "
+                         f"`run.py --compiler {path.stem}` and `measurements.py record` (§5, kb/Work PB7025)")
+                        for t in sorted(populations[edition] - set(body["verdicts"]))]
     return out
 
 
@@ -248,6 +275,8 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
     # goes), so a re-measure of the tests a clearing rewrote needs no run of the whole population.
     body = {key: dict(sorted({**{t: v for t, v in prior[key].items() if t not in merged and t in population_ids},
                               **fresh[key]}.items())) for key in ("verdicts", "failures")}
+    if prior.get(COMPLETE) or population_ids <= set(body["verdicts"]):
+        body[COMPLETE] = True
     editions[edition] = body
     content = {
         "$comment": [
@@ -282,7 +311,9 @@ def _dump(content: dict[str, Any]) -> str:
         for key in ("verdicts", "failures"):
             entries = [f'        {json.dumps(t)}: {json.dumps(v, ensure_ascii=False)}' for t, v in body[key].items()]
             parts.append(f'      "{key}": {{' + ("\n" + ",\n".join(entries) + "\n      }" if entries else "}")
-                         + ("," if key == "verdicts" else ""))
+                         + ("," if key == "verdicts" or COMPLETE in body else ""))
+        if COMPLETE in body:
+            parts.append(f'      "{COMPLETE}": true')
         parts.append("    }")
         editions.append("\n".join(parts))
     lines.append(",\n".join(editions))
