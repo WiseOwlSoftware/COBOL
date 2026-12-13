@@ -189,10 +189,19 @@ def case_f_own_resumes_and_a_reboot_frees_it(expect):
 
 def case_g_a_stale_layer_reverts_to_the_live_lock_beneath(expect):
     """A gate killed under a live lease leaves a stale layer over it: no taker steals the live lease beneath, and its
-    holder resumes it."""
+    holder resumes it; its holder resumes it under its own gate still running too, which refuses every other starter."""
     repo, wt, cdir = _world("layer")
     train = wl.own(wt, "train", "T1", "the train lane's gate of T1", coord_dir=cdir)
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
+    expect("the holder resumes its own lease under the gate it started, which still runs",
+           wl.own(wt, "train", "T1", "the lane after a crash", coord_dir=cdir) == train
+           and wl.Lease.parse(wl.read_reason(wt)) == gate)
+    try:
+        wl.take(wt, "gate", "gate", "a second gate", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
+        expect("a second gate presenting the train's lease is refused by the gate running over it", False)
+    except wl.LeaseHeld as e:
+        expect("a second gate presenting the train's lease is refused by the gate running over it", gate.id in str(e),
+               str(e))
     dead = lambda le: le.id != gate.id  # noqa: E731  (the gate's process is gone; the train's lease lives)
     try:
         wl.take(wt, "job", "review-lane F1", "finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir, lease_alive=dead)
@@ -201,10 +210,14 @@ def case_g_a_stale_layer_reverts_to_the_live_lock_beneath(expect):
         expect("a starter meeting a dead gate over a live train lease is refused by the train lease",
                "T1" in str(e) and wl.Lease.parse(wl.read_reason(wt)) == train, str(e))
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
-    resumed = wl.own(wt, "train", "T1", "the regate", coord_dir=cdir, lease_alive=lambda le: le.id != gate.id)
-    expect("the train resumes its own lease from under the dead gate's layer, nothing journaled stolen",
-           resumed == train and wl.Lease.parse(wl.read_reason(wt)) == train
-           and not (cdir / "landing" / "leases.jsonl").exists())
+    dead = lambda le: le.id != gate.id  # noqa: E731
+    resumed = wl.own(wt, "train", "T1", "the regate", coord_dir=cdir, lease_alive=dead)
+    regate = wl.take(wt, "gate", "gate", "the regate", wl.process_heartbeat(), present=train.id, coord_dir=cdir,
+                     lease_alive=dead)
+    expect("the train resumes its own lease from under the dead gate's layer, and its regate nests over it with the "
+           "layer set aside, nothing journaled stolen",
+           resumed == train and regate.under == train.reason() and not (cdir / "landing" / "leases.jsonl").exists())
+    wl.release(wt, regate.id)
     wl.release(wt, train.id)
     repo.git("worktree", "lock", "--reason", "HELD by owner 2026-12-01: frozen", str(wt))
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), coord_dir=cdir)
@@ -215,6 +228,14 @@ def case_g_a_stale_layer_reverts_to_the_live_lock_beneath(expect):
         expect("an operator's hold under a dead gate still refuses a starter",
                wl.read_reason(wt) == "HELD by owner 2026-12-01: frozen")
     repo.git("worktree", "unlock", str(wt))
+    train = wl.own(wt, "train", "T1", "the train lane's gate of T1", coord_dir=cdir)
+    gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
+    rebooted = wl.own(wt, "train", "T1", "after the restart", coord_dir=cdir, lease_alive=lambda le: False)
+    ev = _events(cdir)
+    expect("after a host restart the whole stale stack is taken over at once, journaled naming each layer",
+           wl.Lease.parse(wl.read_reason(wt)) == rebooted and rebooted.under is None and len(ev) == 1
+           and gate.id in ev[0]["stale"] and train.id in ev[0]["stale"], str(ev))
+    wl.release(wt, rebooted.id)
 
 
 def case_h_surrender_gives_it_back_wherever_it_stands(expect):
