@@ -19,7 +19,7 @@ never a number. A kept reading that cannot be read is now that reason, naming th
 **Evidence.** On the live coordination directory, read only, from this branch: `10.8 trains with no outcome per 100 built`
 (9 of 83 built in the 7 days, the figure `flow_numbers.py --brief` rounds to 11), and `notes on two branches UNMEASURED (no
 full reading yet: run `python scripts/orchestrator/flow_numbers.py`)`, because the directory holds no duplicate-work reading.
-The two calls cost 0.004 to 0.037 s and under 1 ms, plus 0.15 s once for importing `flow_numbers`. The new cases print
+The two calls cost 0.004 to 0.037 s and under 1 ms, plus 0.10 to 0.19 s once per process for importing `flow_numbers`. The new cases print
 `33.3 trains with no outcome per 100 built · 1 notes on two branches (3 h old)` from journals and a reading kept through
 `duplicate_reading`; run over the old `lane_health.py`, 4 cases and 8 expectations fail, each showing the bare `UNMEASURED`.
 The retired record that case 040 plants now carries the `at` stamp its writer put on every line, as the line reads it through
