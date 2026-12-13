@@ -9,9 +9,8 @@
       *> phrase of a SORT or MERGE statement." The USING file here is
       *> a relative file with ACCESS MODE IS SEQUENTIAL.
       *> The legal form: the SORT orders the three records by their
-      *> two-character key (ascending for the relative file,
-      *> descending for the indexed one) and the file GIVING holds
-      *> them in that order. Each leg fails if the order or a
+      *> two-character key in ascending order and the file GIVING
+      *> holds them in that order. Each leg fails if the order or a
       *> record is wrong.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7032R10.

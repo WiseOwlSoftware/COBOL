@@ -15,12 +15,13 @@
       *> container opens the file and writes three records; the
       *> contained program, which does not open it, starts on the
       *> alternate key, reads the duplicates in the order they were
-      *> written and adds a fourth record; the container then reads on
-      *> from its own start on the alternate key and sees that record
-      *> in its place. The WRITE that creates a duplicate alternate key
-      *> value ends with status 02 (§1985:IX.1.3.4 GRL2.1b.2). Each leg
-      *> fails if the connector is not shared, the status is wrong or the
-      *> order of the duplicates is wrong.
+      *> written (§1985:IX.4.5.4 GR14) and adds a fourth record; the
+      *> container then reads on from its own start on the alternate
+      *> key and sees that record in its place. The WRITE that creates
+      *> a duplicate alternate key value ends with status 02
+      *> (§1985:IX.1.3.4 GRL2.1b). Each leg fails if the connector is
+      *> not shared, the status is wrong or the order of the duplicates
+      *> is wrong.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7032I11.
        ENVIRONMENT DIVISION.

@@ -7,9 +7,10 @@
       *> §1985:IX.2.8.2: the I-O-CONTROL
       *> paragraph of a program with indexed files holds RERUN clauses
       *> alone, with no SAME clause: the format makes every clause
-      *> optional. The RERUN clause fixes only where rerun information
-      *> is recorded (§1985:VII.2.12.4 GR1), which the program does
-      *> not see, so the program runs as if the paragraph were absent:
+      *> optional. The RERUN clause specifies when and where rerun
+      *> information is recorded (§1985:VII.2.12.4 GR1), which the
+      *> program does not see, so the program runs as it would
+      *> without the paragraph:
       *> each indexed file in turn takes a record and gives it back.
       *> Each leg fails if the paragraph is refused or disturbs the
       *> run.

@@ -7,11 +7,10 @@
       *> §1985:IX.2.4.3 SR1: "The ACCESS MODE IS RANDOM clause must not be
       *> specified for file-names specified in the USING or GIVING
       *> phrase of a SORT or MERGE statement." The USING file here is
-      *> a indexed file with ACCESS MODE IS SEQUENTIAL.
+      *> an indexed file with ACCESS MODE IS SEQUENTIAL.
       *> The legal form: the SORT orders the three records by their
-      *> two-character key (ascending for the relative file,
-      *> descending for the indexed one) and the file GIVING holds
-      *> them in that order. Each leg fails if the order or a
+      *> two-character key in descending order and the file GIVING
+      *> holds them in that order. Each leg fails if the order or a
       *> record is wrong.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7032I10.

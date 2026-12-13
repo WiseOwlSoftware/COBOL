@@ -8,7 +8,7 @@
       *> §1985:IX.2.4.3 SR1: "The ACCESS MODE IS RANDOM clause must not be
       *> specified for file-names specified in the USING or GIVING
       *> phrase of a SORT or MERGE statement." The USING file here is
-      *> a indexed file with ACCESS MODE IS RANDOM.
+      *> an indexed file with ACCESS MODE IS RANDOM.
       *> The line marked << is the violation: the SORT names that
       *> file in its USING phrase. The control is the same program
       *> with sequential access.
