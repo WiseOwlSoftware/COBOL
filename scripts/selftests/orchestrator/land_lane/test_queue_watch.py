@@ -59,6 +59,21 @@ update = ll.update
 watch_step = ll.watch_step
 watch_text = ll.watch_text
 
+REPO = pathlib.Path(__file__).resolve().parents[4]
+#: THE CASE OF PR #2746 (kb/Work PB7089): the failed jobs' log of merge-group run 49056857341, its `audits (selftests)`
+#: and `ci-gate` lines (`gh run view 49056857341 --log-failed`, an excerpt): one self-test RED on Linux, no test red.
+PR2746_LOG = pathlib.Path(__file__).resolve().parent / "data" / "run-49056857341-log-failed.txt"
+PR2746_SELF_TEST = "self-test:scripts/selftests/hooks/lease_commit_guard/test_guard.py"
+
+
+def _plant_workflow(worktree: pathlib.Path) -> None:
+    """The repository's CI workflow in a planted worktree, where red_facts reads which audit each CI step runs."""
+    import gate_audits  # noqa: PLC0415
+    dest = worktree / gate_audits.CI_WORKFLOW
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text((REPO / gate_audits.CI_WORKFLOW).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+
+
 # the world's state: bound by the cases in order, read by the later ones
 acts = answered = bounce_dir = c14 = c15 = enq = f14 = f15 = f19 = facts = fetch = fetched = gate = green_gate = lm = n18 = n_of = plant_bounce = planted = pr = pr18 = pr19 = queue_facts = quiet = rec_ = red_gate = reopen_q = rerun_q = root = ruleset = running_gate = stuck_gate = t = tp = watch = None
 
@@ -348,7 +363,8 @@ def case_016_a_remedy_github_does_not_answer_gh_s_timeout_is(expect):
         measure=lambda number, b, read, cause, act, ok: recorded.append(("measure", number, read, act, ok)),
         red_facts=lambda att, pr_: RedFacts(unobserved="not asked: no bounce here"),
         measure_red=lambda number, b, run, cls, why, act, ok, cases, cause: recorded.append(("red", number, cls)),
-        open_causes=lambda: {}, cause_note=lambda cases: "")
+        open_causes=lambda: {}, cause_note=lambda cases: "",
+        bounced=lambda att, subject, body, evidence, to: recorded.append(("bounced", subject)) or "planted")
     try:
         launched = f16.tick(c16)
         hung = None
@@ -427,6 +443,12 @@ def case_018_red_facts_results_of_an_older_bounce_are_never_t(expect):
             f"GitHub Actions run 9001 (merge group of pull request #{number}, {conclusion}, x); planted\n",
             encoding="utf-8", newline="\n")
         tp.synthetic_trx(bounce_dir / "test-results-unit" / "u.trx", cases, messages=messages)
+        # a test red's failed jobs' log: a test shard's step and ci-gate's verdict, no red check (kb/Work PB7089)
+        (bounce_dir / queue_facts.FAILED_LOG).write_text(
+            "Linux shard 1/16\tTest\t2026-10-31T10:00:00.0Z Failed!  - Failed: 1\n"
+            "ci-gate\tVerdict\t2026-10-31T10:01:00.0Z ##[error]ci-gate FAILS — linux-shard=failure\n",
+            encoding="utf-8", newline="\n")
+        _plant_workflow(bounce_dir.parents[1])
     att18 = {"branch": "w18", "worktree": str(wt18), "end_head": "h18"}
     pr18 = queue_facts.PullRequest(893, "u", "h18", False, "", "BLOCKED", "FAILED_CHECKS at 2026-10-31T10:00:00Z",
                                    (green_gate,), "o/r")
