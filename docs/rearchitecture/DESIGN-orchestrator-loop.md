@@ -966,8 +966,11 @@ take effect until someone fast-forwarded the checkout and restarted the supervis
 picks up landed changes itself. We should adopt efficiency improvements as soon as they are available and stable."
 
 **One routine owns it**, `scripts/orchestrator/adopt_main.py adopt`. The supervisor calls it at the top of every iteration,
-BETWEEN units (no unit runs, so no tree a unit reads moves under it; a hold that ends loops back through it), and
-`autostart.ps1` calls it before the supervisor starts. It runs beside the
+BETWEEN units (no unit runs, so no tree a unit reads moves under it; a hold that ends loops back through it),
+`autostart.ps1` calls it before the supervisor starts, and the landing driver calls it between its cycles while no live
+supervisor holds the loop's lock (DESIGN-landing-pipeline.md section 9.3). Two adoptions never run at once: `adopt` holds
+the OS lock `<coord>/adopt-main.lock` for its whole decision, and one that finds it held keeps the checkout and names the
+holder. It runs beside the
 landing driver's ticks (4.9.2), whose survey fetches the checkout's shared ref at any moment a path is in flight, so it
 shares no ref with them (the ledger check after each unit, `ledger_state.py owed`, fetches into
 its own ref for the same reason). It fetches origin's `main` into
@@ -996,7 +999,9 @@ owed) restarts the supervisor too. When one differs, the supervisor re-executes
 (`-CarryFailures`, `-CarryRan`: the circuit breaker and `-MaxUnits` survive),
 and exits with the successor's exit code. The handoff files, the operator's steer and the unit log are on disk and need no
 carrying. A landing-lane attempt already running is detached and finishes on the code it started with; the successor's
-first tick supervises it. A dry run adopts nothing.
+first tick supervises it. A dry run adopts nothing. The landing driver follows main the same way with its own files (the
+modules it has loaded from the checkout) and hands its lock to a successor on the adopted code
+(DESIGN-landing-pipeline.md section 9.3).
 
 **The planners refuse a stale checkout.** The adopted commit is the floor: `plan_wave.py` calls
 `adopt_main.require_current` and, when its checkout does not contain the adopted commit, prints both shas and exits 2
@@ -1005,7 +1010,8 @@ adopted commit and not `origin/main`, because a red main is deliberately not ado
 
 **Tests.** `test_adopt_main.py` (a scratch repository and its bare origin: adopted, current, red / pending / unrecorded /
 unreadable / garbled CI, a green re-run of a red run, the restart trigger, a tracked modification, the settings file, an
-untracked file, ahead, diverged, off main, a dry run, the guard, a missing GitHub CLI, and `plan_wave.py` refusing) and
+untracked file, ahead, diverged, off main, a dry run, the guard, a missing GitHub CLI, `plan_wave.py` refusing, and a
+second adoption while the adopter's lock is held) and
 `test_orchestrate_adopt.ps1` (the supervisor against a scratch origin and a fake `-GhExe`: a stable landing adopted between
 units, a red main kept with the unit still running, a landing that changed the supervisor restarting it with its
 arguments, counters and lock, and a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
