@@ -1,4 +1,4 @@
-## A failed self-test or audit in the merge group is a red check, never INFRA
+## Entry 4748 — 2026-12-13 04:56 PST — A failed self-test or audit in the merge group is a red check, never INFRA
 
 Six of the seven merge-group reds the landing lane called INFRA in the week to 2026-12-13 were a script self-test that
 failed. The lane counted reds only in trx files, so a red self-test read "no test failed" and was re-queued blind. Five
@@ -22,3 +22,4 @@ died in machinery or was stopped (its time ran out, or it was cancelled), and it
 
 Replayed from the recorded runs, #2765, #2746 and #2646 read GENUINE, #2692 reads RUNNER, and #2607's checkout stays
 INFRA. `scripts/selftests/orchestrator/land_lane/test_red_checks.py` holds the replays and the workflow's machinery list.
+
