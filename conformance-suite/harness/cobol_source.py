@@ -2975,14 +2975,18 @@ def _level(sentence: list[Token]) -> int | None:
 
 
 #: The statements after which control never falls into the next paragraph, when one ends a sentence that holds no
-#: conditional word (`_CONDITIONAL`), so its statements run in order to it: STOP RUN, EXIT PROGRAM, and GO TO of one
-#: procedure-name (§1985:VI.6.24.4 GR1, §1985:X.4.2.4, §1985:VI.6.16.4 GR1).
-_TRANSFERS = (("STOP", "RUN"), ("EXIT", "PROGRAM"))
-#: Words that make a statement of a sentence run on a condition (IF, EVALUATE, SEARCH, and the conditional phrases AT
-#: END, INVALID KEY, ON SIZE ERROR, ON OVERFLOW, ON EXCEPTION and their NOT forms): a sentence holding one may end
-#: before its last statement runs.
+#: conditional word (`_CONDITIONAL`), so its statements run in order to it: STOP RUN and GO TO of one procedure-name
+#: (§1985:VI.6.24.4 GR1, §1985:VI.6.15.4 GR1). Not EXIT PROGRAM: in a program no CALL entered, "the EXIT PROGRAM
+#: statement causes execution of the program to continue with the next executable statement" (§1985:X.5.4.4 GR1), and a
+#: suite test runs as the main program.
+_TRANSFERS = (("STOP", "RUN"),)
+#: Words that make a statement of a sentence run on a condition: IF, EVALUATE, SEARCH, GO TO DEPENDING, and the
+#: conditional phrases, each of whose leading words may be omitted: [AT] END, INVALID [KEY], [ON] SIZE ERROR,
+#: [ON] OVERFLOW, [ON] EXCEPTION, [AT] {END-OF-PAGE | EOP}, NO DATA, [WITH] DATA, and their NOT forms. A sentence holding
+#: one may end before its last statement runs. A scope terminator (END-...) closes a conditional statement, so every
+#: word that opens with END- counts too. A word wrongly counted only keeps a paragraph judged.
 _CONDITIONAL = frozenset({"IF", "ELSE", "EVALUATE", "WHEN", "SEARCH", "AT", "INVALID", "ON", "NOT", "END", "ERROR",
-                          "OVERFLOW", "EXCEPTION", "DEPENDING"})
+                          "SIZE", "OVERFLOW", "EXCEPTION", "DEPENDING", "EOP", "NO", "DATA", "KEY"})
 
 
 def _procedure_headers(proc: list[Token]) -> list[tuple[int, int, str]]:
@@ -3011,7 +3015,8 @@ def reachable_procedure(proc: list[Token]) -> list[Token]:
     GO TO, ALTER or other reference: any word equal to the name counts, which errs toward reachable) and into which
     control cannot fall, because the procedure before it is one no run can enter or its last sentence is one
     unconditional transfer (`_TRANSFERS`, or GO TO one procedure-name). The DECLARATIVES are always reachable (a USE
-    procedure is entered by its event, §1985:VI.6.27), and so are the statements before the first header. What such a
+    procedure runs when its event occurs: the USE statement "merely defines the conditions calling for the execution of the
+    USE procedures", §1985:VII.4.6.3 SR2), and so are the statements before the first header. What such a
     procedure holds is still compiled, so a test may put a legal form there to show it is accepted without running it:
     no output depends on a statement no run executes."""
     headers = _procedure_headers(proc)
@@ -3028,7 +3033,7 @@ def reachable_procedure(proc: list[Token]) -> list[Token]:
         before = proc[headers[k - 1][1]:start] if k else proc[:start]
         last = _sentences(before)[-1] if _sentences(before) else []
         lands = [t.upper for t in last]
-        transfers = not _CONDITIONAL.intersection(lands) and (
+        transfers = not _CONDITIONAL.intersection(lands) and not any(w.startswith("END-") for w in lands) and (
             tuple(lands[-2:]) in _TRANSFERS or (len(lands) >= 3 and lands[-3:-1] == ["GO", "TO"]))
         referenced = words.count(name) > 1
         declarative = in_declaratives is not None and in_declaratives[0] < start < in_declaratives[1]

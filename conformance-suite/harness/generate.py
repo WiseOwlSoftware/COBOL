@@ -1413,49 +1413,13 @@ IMPLEMENTOR_ONLY_RULING = "implementor-only"
 UPHELD = "UPHELD"
 
 
-#: The fewest words a quotation holds, as scripts/spec/cite.py requires of one: fewer match by accident.
-QUOTE_WORDS = 4
-
-
-def _plain_rule_text(text: str) -> str:
-    """A catalog rule's text as a reader sees it: no change bars (║), no markup tags, each whitespace run one space."""
-    return " ".join(re.sub(r"<[^>]+>", " ", text.replace("║", " ")).split())
-
-
-def catalog_quote_check(catalogs: Iterable[Path]) -> Callable[[str, str], str | None]:
-    """The check of an implementor-only.json entry's citation and quote against the held editions' rule catalogs (the
-    catalogs the inventory rows already come from): None when `cited` is the citation of a catalog rule and `quote`,
-    QUOTE_WORDS words or more, lies in that rule's text; otherwise the failure. A citation of no catalogued rule is
-    refused, so an inherited clause number or a misquote cannot stand behind a ruling that removes a row's obligation."""
-    texts: dict[str, list[str]] | None = None
-
-    def check(cited: str, quote: str) -> str | None:
-        nonlocal texts
-        if texts is None:
-            texts = {}
-            for catalog in catalogs:
-                for rule in json.loads(catalog.read_text(encoding="utf-8"))["rules"]:
-                    texts.setdefault(rule.get("citation", ""), []).append(_plain_rule_text(rule.get("text", "")))
-        if cited not in texts:
-            return f"[no-rule] {cited} is the citation of no rule of the held catalogs"
-        words = quote.split()
-        if len(words) < QUOTE_WORDS:
-            return f"[too-short] a quotation holds {QUOTE_WORDS} words or more"
-        if not any(" ".join(words) in text for text in texts[cited]):
-            return f"[text-not-in-rule] the quote is not in the text of {cited}"
-        return None
-
-    return check
-
-
-def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: dict[str, Any],
-                          quote_check: Callable[[str, str], str | None], root: Path = REPO,
+def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: dict[str, Any], root: Path = REPO,
                           ) -> tuple[frozenset[str], list[Problem]]:
     """implementor-only.json: the rows of an older held edition whose every effect a program can show is the implementor's
     choice (DESIGN-conformance-suite.md section 6.1), and its problems. An entry is refused unless its row is a row of an
     older held edition (`older`); it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
-    own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment) and holds its quote (`quote_check`:
-    `catalog_quote_check` over the held catalogs); its `refuted` is a relative repository path inside conformance-suite/ (the
+    own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment), whose rule must hold its quote (checked
+    by scripts/spec/audit_doc_citations.py's PAIRS arm, cite.py's ruling, in the gate); its `refuted` is a relative repository path inside conformance-suite/ (the
     suite target's inputs, scripts/build_targets.json); and that file holds a record of the row that attacked
     this question (`ruling` IMPLEMENTOR_ONLY_RULING) and whose outcome is UPHELD: a ruling that no portable program can show
     the row stands only after an independent refuter tried to write one and failed. A record of another question (a
@@ -1477,9 +1441,6 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
         document = str(rows[rule_id].get("citation", "")).partition(":")[0]
         if not entry["citation"].startswith(f"{document}:"):
             problems.append((path.name, f"{rule_id}: its citation cites the row's own document, {document}:<clause>"))
-            continue
-        if failure := quote_check(entry["citation"], entry["quote"]):
-            problems.append((path.name, f"{rule_id}: its quote is not in {entry['citation']}: {failure}"))
             continue
         ref = entry["refuted"]
         file = (root / ref).resolve()
@@ -1550,9 +1511,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
                 by_year[ed.year][r["rule-id"]] = r
                 older[r["rule-id"]] = ed
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
-    implementor_only, bad_implementor_only = load_implementor_only(
-        IMPLEMENTOR_ONLY_PATH, rows, older,
-        catalog_quote_check(sorted({REPO / ed.catalog for ed in older.values() if ed.catalog})))
+    implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows, older)
     problems += bad_implementor_only
     diagnostics, bad_diagnostics = load_sidecars(DIAGNOSTICS_DIR)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
@@ -2540,14 +2499,12 @@ def self_test() -> int:
             "1985-GR-X.1-3": ruling | {"argument": " "},
             "1989-GR-A.1-1": ruling,
             "1985-GR-X.1-4": ruling,
-            "1985-GR-X.1-5": ruling | {"quote": "words the clause does not hold"},
             "1985-GR-X.1-6": ruling | {"refuted": "../outside.jsonl"},
             "1985-GR-X.1-7": ruling | {"refuted": str(root / SUITE.name / "refuted.jsonl")},
             "GR-1.1-1": ruling | {"citation": "§2023:1.1 GR1"}}}), encoding="utf-8", newline="\n")
-        planted_check = lambda cited, quote: "planted miss" if quote.startswith("words") else None  # noqa: E731
-        ruled, bad = load_implementor_only(root / "only.json", planted_rows, planted_older, planted_check, root)
+        ruled, bad = load_implementor_only(root / "only.json", planted_rows, planted_older, root)
         reasons = {r: m for r, m in ((m.split(":")[0].split(" ")[0], m) for _, m in bad)}
-        check("arm: an implementor-only ruling with every field, its own document cited, its quote in the clause and an "
+        check("arm: an implementor-only ruling with every field, its own document cited and an "
               "UPHELD refuter record of the implementor-only question stands", ruled == frozenset({"1985-GR-X.1-1"}), ruled)
         check("arm: ... refused: a record refuted other than UPHELD, a missing field, another document cited, a row of no "
               "older held edition",
@@ -2556,25 +2513,11 @@ def self_test() -> int:
               and "no row of an older held edition" in reasons.get("GR-1.1-1", ""), reasons)
         check("arm: ... refused: an UPHELD record of another question (a derivation's refutation) names the row",
               "whose ruling is implementor-only" in reasons.get("1985-GR-X.1-4", ""), reasons.get("1985-GR-X.1-4"))
-        check("arm: ... refused: a quote the cited clause does not hold (cite.py's check)",
-              "planted miss" in reasons.get("1985-GR-X.1-5", ""), reasons.get("1985-GR-X.1-5"))
         check("arm: ... refused: a refuted path outside conformance-suite/, by .. or absolute",
               all("no relative repository path inside" in reasons.get(r, "") for r in ("1985-GR-X.1-6", "1985-GR-X.1-7")),
               (reasons.get("1985-GR-X.1-6"), reasons.get("1985-GR-X.1-7")))
-        (root / "catalog.json").write_text(json.dumps({"rules": [
-            {"citation": "§1985:X.1 GR1", "text": "The ║queues║ are <b>defined</b> by the\n implementor alone."}]}),
-            encoding="utf-8", newline="\n")
-        real = catalog_quote_check([root / "catalog.json"])
-        check("arm: ... the catalog quote check finds a quote in its rule's text across change bars, tags and line ends",
-              real("§1985:X.1 GR1", "queues are defined by the implementor") is None, real("§1985:X.1 GR1", "queues are defined by the implementor"))
-        check("arm: ... and refuses a quote the rule lacks, a citation of no catalogued rule (a malformed one too) and a "
-              "quote under four words",
-              (real("§1985:X.1 GR1", "the zebra crossing is white") or "").startswith("[text-not-in-rule]")
-              and (real("§1985:X.1 GR9", "queues are defined by the") or "").startswith("[no-rule]")
-              and (real("§1985:not a clause!!", "queues are defined by the") or "").startswith("[no-rule]")
-              and (real("§1985:X.1 GR1", "queues are defined") or "").startswith("[too-short]"))
         check("arm: ... an absent register rules no row", load_implementor_only(root / "absent.json", planted_rows,
-                                                                            planted_older, planted_check, root)
+                                                                            planted_older, root)
               == (frozenset(), []))
 
     # The program-text reader's own arms.
@@ -2704,6 +2647,14 @@ def self_test() -> int:
         "       NEXT-P.", "           DISPLAY 7.")
     check("arm: a conditional STOP RUN does not end the fall-through",
           [i.operand for i in cobol.display_issues(guarded)] == ["7"])
+    for form in ("RECEIVE CD1 MESSAGE INTO X NO DATA STOP RUN.", "RECEIVE CD1 MESSAGE INTO X DATA STOP RUN.",
+                 "WRITE R EOP STOP RUN.", "WRITE R END-OF-PAGE STOP RUN.", "ADD 1 TO X SIZE ERROR STOP RUN.",
+                 "DISPLAY 0 EXIT PROGRAM."):
+        falls = fixed_tokens("       PROGRAM-ID. R3.", "       PROCEDURE DIVISION.", "       MAIN-P.", "           " + form,
+                             "       NEXT-P.", "           DISPLAY 8.")
+        check(f"arm: control falls past {form!r} (a conditional phrase with its leading word omitted; EXIT PROGRAM in "
+              "a program no CALL entered)", "8" in [i.operand for i in cobol.display_issues(falls)],
+              [i.operand for i in cobol.display_issues(falls)])
     check("arm: a comment line past column 72 is no program text; a code line is",
           cobol.program_text_past_margin("      * comment" + " " * 60 + "SEQ\n" + "       MOVE A TO B." + " " * 53
                                          + "SEQ\n") == [2])

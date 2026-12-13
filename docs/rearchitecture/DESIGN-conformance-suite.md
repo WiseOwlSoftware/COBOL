@@ -326,6 +326,16 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
   CURRENT-DATE, WHEN-COMPILED and CHAR always, UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN by their arguments,
   §2023:15.97.1; WiseOwl prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming).
+- **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
+  `collating_issues` and `ordering_issues`). A paragraph or section is not judged when no other token of the procedure
+  division names it and control cannot fall into it: the procedure before it is itself unjudged, or its last sentence
+  ends in STOP RUN or a GO TO of one procedure-name and holds no conditional word (IF, EVALUATE, SEARCH, GO TO
+  DEPENDING, a scope terminator, or any word of a conditional phrase, its optional leading words omitted included). EXIT
+  PROGRAM does not end the fall-through: in a program no CALL entered it continues "with the next executable statement"
+  (§1985:X.5.4.4 GR1). The DECLARATIVES and the statements before the first header are always judged. Such a paragraph
+  is still compiled, so a test shows that a legal form is accepted (what a syntax rule owes) by placing it there, while no
+  output depends on its implementor-defined effect: `DISPLAY 12` (§1985:VI.6.10.3 SR2), whose display form §1985:VI.6.10.4
+  GR1 leaves to the implementor.
 - **The lint judges a place in the collating sequence wherever it is read** (`cobol_source.collating_issues`).
   ORD returns "the ordinal position of argument-1 in the collating sequence for the program"
   (§1989:A.2.31.4 RV1), CHAR the character at a place, and ORD-MAX, ORD-MIN, MAX and MIN of arguments that are not all
@@ -1045,8 +1055,8 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   system's queues, the object-time debugging switch, an ordinal position in the native character set, where margin R lies):
   no suite test, because any expected line would pin one implementor's choice as the standard's answer (§3.3). Such a row
   is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the 1985 (or 1989
-  amendment) citation that leaves the effect to the implementor, its quotation (four or more words that must lie in the text of the
-  catalog rule the citation names, `generate.catalog_quote_check`), the argument that every program showing the effect depends on that choice, and the repository file of an
+  amendment) citation that leaves the effect to the implementor, its quotation (which the rule the citation names must hold: the
+  PAIRS arm of `scripts/spec/audit_doc_citations.py`, `cite.py`'s ruling, in the gate), the argument that every program showing the effect depends on that choice, and the repository file of an
   independent refuter pass that tried to write the portable witness and failed, whose record of the row attacked this
   question (`"ruling": "implementor-only"`) and is UPHELD (a record of another question, such as a derivation's refutation,
   does not count). The generator refuses an entry that lacks any of these, names a row of no held older edition, or names a
