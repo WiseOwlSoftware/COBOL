@@ -1,7 +1,7 @@
 ## 2026-12-12 - twenty-seven 85-only witnesses; what the slice still owes
 
 Measured on the combined branch (`origin/suite85-slices-1`, after merging it): the slice's share was rows 64 (+26 residue), points 17, NIST 828.
-This landing adds 27 accepted, portable, 85-only tests (the first seven are the earlier addendum's; the 20 new ones are in the folders
+This change adds 27 accepted, portable, 85-only tests (the seven of the earlier addendum are already on main) in the folders
 `III@1985-section-preamble`, `IV.2.1@`, `IV.4.2@`, `IV.4.2.2.1.1@`, `IV.4.2.2.1@`, `IV.4.2.2.2@`, `IV.4.3@`, `IV.4.3.2@`, `IV.4.3.8@`,
 `IV.4.3.8.2@`, `IV.4.3.8.3@`, `IV.4.3.8.4@`, `IV.4.3.8.5@`, `IV.4@`, `IV.6.1@`, `IV.6.4.1@`, `IV.6.4.2.1.1@`, `IV.6.4.2.3@`, `IV.7@`, `IV.8@`).
 `suite_slices.py PB7028` now reads rows 3, points 17, NIST 175 (from rows 64, points 17, NIST 828).
