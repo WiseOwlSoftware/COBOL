@@ -6,9 +6,11 @@ branch made from origin/main at the base, from the lane's own brief (the checks 
 train's evidence, the return through `jobs.py finish`), and a second tick, the other account's lane and a dead job's
 recovery that start none beside it; a record that names no check, which stays the account's; the lane's close of the
 job's DONE, which writes the branch's first report READY at the pushed tip for the job's account (its lead the note the
-finisher filed) and parks a DONE that filed none; a parked job, which no tick starts again; and the ticks that start
-nothing (OBSERVE, a stop, the quota line). The planner's half (the fix rides alone while the record stands, and the
-record clears when it lands) is test_train_lane.py's; the health line's is test_lane_health.py's.
+finisher filed) and parks a DONE that filed none; a parked job, which no tick starts again; the ticks that start
+nothing (OBSERVE, a stop, the quota line); and the fix's worktree, born leased to its job, so no second starter takes it
+before the job starts, whose start and resume go on under that lease. The planner's half (the fix rides alone while
+the record stands, and the record clears when it lands) is test_train_lane.py's; the health line's is
+test_lane_health.py's.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_main_red.py"""
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ import review_lane  # noqa: E402
 import train  # noqa: E402
 import train_lane  # noqa: E402
 import train_state as ts  # noqa: E402
+import worktree_lease as wl  # noqa: E402  (scripts/: the lease the fix's worktree is born with)
 
 #: The clock of every tick: the survey is read at it, and the jobs are registered at it.
 T0 = dt.datetime(2026, 12, 13, 9, 30, 43, tzinfo=dt.timezone.utc)
@@ -453,6 +456,68 @@ def case_060_neither_observe_nor_a_stop_nor_the_quota_line_starts_it(expect):
     coord.global_stop(str(p.c)).unlink()
     _tick(p, started, said)
     expect.equal("CONTROL: the same tick acting starts it", (len(jobs.load(p.c)), len(started)), (1, 1))
+
+
+class Resume(RecoverWorld):
+    """recover's world whose start is the real one (`jobs.launch`: the runner's take of the lease)."""
+
+    def __init__(self, c: Path):
+        super().__init__()
+        self.c = c
+
+    def start(self, job, preamble):
+        self.started.append(job.id)
+        return jobs.launch(self.c, job, preamble + Path(job.brief).read_text(encoding="utf-8"),
+                           lambda argv, log: 63000 + len(self.started))
+
+
+def case_070_the_fix_worktree_is_born_leased_to_its_job_and_its_resume_adopts_that_lease(expect):
+    """Sections 4.1 and 9.1: `start_main` makes the fix's worktree born leased to its job (jobs.born_leased: a `job`
+    lease of its id, minted before git creates the worktree and given as the lock's reason), so a second starter's take
+    at the moment the worktree exists and the job has not started is refused; the job's start goes on under that very
+    lease (jobs.take_lease: worktree_lease.own), and so does its resume after its runner died. On the code before, the
+    worktree was created unlocked: the second starter took it, and the job's start was refused."""
+    p = _plant()
+    started, said, born, second = [], [], [], []
+    real_add = train.add_worktree
+
+    def add_then_take(branch, worktree, base, lock=None):
+        real_add(branch, worktree, base, lock)
+        born.append(wl.Lease.parse(wl.read_reason(worktree)))
+        try:   # a second starter, at the moment the worktree exists and its job has not started
+            second.append(wl.take(worktree, "job", "a-second-starter", "another job's start",
+                                  wl.heartbeat_file(worktree, "a-second-starter"), coord_dir=p.c).id)
+        except wl.LeaseHeld as exc:
+            second.append(f"refused: {exc}")
+    train.add_worktree = add_then_take
+    try:
+        _tick(p, started, said)
+    finally:
+        train.add_worktree = real_add
+    job = jobs.get(p.c, p.jid)
+    lease = born[0] if born else None
+    expect.equal("the worktree is born leased to the job: a `job` lease of its id is its lock from its creation, and a "
+                 "second starter's take then is refused, naming the job",
+                 (lease is not None and (lease.kind, lease.holder),
+                  [s.startswith("refused:") and p.jid in s for s in second]),
+                 (("job", p.jid), [True]))
+    expect.equal("the job starts under that very lease: its id on the job and in the lock, its heartbeat a file beside "
+                 "the job's record",
+                 (job is not None and jobs.started(job),
+                  job is not None and lease is not None and job.lease == lease.id,
+                  (wl.Lease.parse(wl.read_reason(p.worktree)) or lease).id == (lease.id if lease else None),
+                  lease is not None and Path(lease.heartbeat["files"][0]).parent == jobs.jobs_dir(p.c)),
+                 (True, True, True, True))
+    later = T0.timestamp() + jobs.HEARTBEAT_MAX_S + 60
+    got = jobs.recover(p.c, job, Resume(p.c), later, said.append, pid_alive=lambda pid: False) if job else None
+    after = jobs.get(p.c, p.jid)
+    journal = p.c / "landing" / "leases.jsonl"
+    expect.equal("its runner died: the jobs step resumes it under the same lease, wherever it stands, and nothing is "
+                 "taken over or journaled",
+                 (got, after.resumes if after else None,
+                  after is not None and lease is not None and after.lease == lease.id,
+                  journal.is_file() and "lease-stolen" in journal.read_text(encoding="utf-8")),
+                 ("resumed", 1, True, False))
 
 
 if __name__ == "__main__":

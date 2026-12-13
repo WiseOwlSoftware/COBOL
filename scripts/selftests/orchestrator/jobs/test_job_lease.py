@@ -7,8 +7,10 @@ another holder leases starts no job, said once, and the job starts once the leas
 its own lease, its own stale lease is taken over and journaled, and another holder's live lease makes its resume wait,
 unparked; the runner presents its lease to its agent, beats it and gives it back whatever the end; a gate beside a
 running finisher job is BUSY and a landing refused, while the finisher's own gate nests (TreeMoved); the close names a
-live lease's holder and reads a BUSY gate as no verdict; and a worktree an operator holds starts and resumes no job of
-any role until the hold is lifted. Each replay fails on the code before the change.
+live lease's holder and reads a BUSY gate as no verdict; a worktree an operator holds starts and resumes no job of any
+role until the hold is lifted; and a `decide` job on a parked branch no worktree holds starts in one born leased to it,
+which a hold then stops, while `jobs.py register` refuses a writing job with an agent and no worktree. Each replay fails
+on the code before the change.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_job_lease.py"""
 from __future__ import annotations
 
@@ -29,6 +31,7 @@ import gate  # noqa: E402  (scripts/: the gate, a lease holder that nests under 
 import gate_runs  # noqa: E402  (scripts/: the run store the close reads)
 import lane_health  # noqa: E402  (the leases' line)
 import review_lane  # noqa: E402  (its status's word for a job)
+import train  # noqa: E402  (the lanes' one creator of a worktree: its git runs in train.REPO)
 import worktree_lease as wl  # noqa: E402  (scripts/: THE worktree lease)
 from gate_fake_host import FakeHost  # noqa: E402  (scripts/: a planted machine for the gate)
 
@@ -487,6 +490,65 @@ def case_110_replay_a_dead_job_in_a_worktree_the_operator_holds_is_neither_resum
     expect.equal("lifted, the next tick resumes it at its commits, under a lease of its own",
                  (back, got_tb.resumes, _lock(wt1) and _lock(wt1).holder), ("resumed", 1, tb.id))
     wl.release(wt1, got_tb.lease or "")
+
+
+def case_120_replay_a_decide_job_on_a_branch_no_worktree_holds_starts_born_leased_and_a_hold_stops_its_resume(expect):
+    """Replays the `decide` unit's FINISH of a parked branch no worktree holds: the job was registered with none and its
+    brief told the agent to add one, so the agent ran with no lease (`take_lease` and `operator_hold` read nothing of a
+    job with no worktree), and its resume went on in the worktree it made after the operator held it. Now the starter
+    makes the worktree before it registers the job, born leased to it (`jobs.born_leased`, the one function `main`'s
+    starter calls too): the worktree stands, locked by the job's `job` lease, before the agent starts; the job names it
+    and starts under that very lease; and a hold the operator places on it once the runner died stops the resume, said
+    once. `jobs.py register` refuses a writing job with an agent and no worktree, so no hand registration starts one
+    either. On the code before, the job named no worktree, its agent started with none, and the resume went on."""
+    c, repo, _ = _world("decide-born", 0)
+    tip = repo.git("rev-parse", "HEAD")
+    repo.git("branch", "pb3-branch")   # parked: its worktree is gone, its branch stands
+    wt = repo.path / ".claude" / "worktrees" / "pb3-branch"
+    seen, said = [], []
+
+    def spawn(argv: list[str], log: Path) -> int:
+        lease = _lock(wt) if (wt / ".git").exists() else None
+        seen.append(((wt / ".git").exists(), lease and (lease.kind, lease.holder)))
+        return 4400 + len(seen)
+    row = {"name": "pb3-branch", "parked": True, "report": str(c / "scratch" / "reports" / "pb3-PB3-report.md"),
+           "report_head": "0" * 12, "tip": tip, "worktree": None, "state": "DECISION"}
+    saved, train.REPO = train.REPO, repo.path
+    try:
+        rc = jobs.start_decided(c, repo.path, "pb3-branch", "Finish it: the parked stop names the cause.", said.append,
+                                rows=[row], spawn=spawn)
+    finally:
+        train.REPO = saved
+    jid = jobs.decide_id("pb3-branch", tip)
+    job = jobs.get(c, jid)
+    lock = _lock(wt) if (wt / ".git").exists() else None
+    expect.equal("the worktree stands, leased to the job, before its agent starts: the job names it, on its branch, "
+                 "and starts under that very lease",
+                 (rc, seen, job and job.worktree, job and lock and job.lease == lock.id,
+                  (wt / ".git").exists() and repo.git("-C", str(wt), "rev-parse", "--abbrev-ref", "HEAD")),
+                 (0, [(True, ("job", jid))], str(wt), True, "pb3-branch"))
+    prompt = (jobs.jobs_dir(c) / f"{jid}-0.md").read_text(encoding="utf-8")
+    expect("its prompt names that worktree, and never tells the agent to add one",
+           str(wt) in prompt and "add one" not in prompt, prompt[:400])
+    if (wt / ".git").exists():
+        _hold(repo, wt)
+    fx = Resume(c, Spawn())
+    got = [jobs.recover(c, jobs.get(c, jid), fx, _dead(job), said.append, pid_alive=lambda pid: False)
+           for _ in range(2)] if job else []
+    expect.equal("its runner died and the operator held the worktree: the resume stops, no resume counted, nothing "
+                 "parked, the lock as the operator wrote it, said once in the hold's words",
+                 (got, jobs.get(c, jid).resumes if job else None, len(fx.spawn.argv), fx.parked,
+                  (wt / ".git").exists() and wl.read_reason(wt), len([x for x in said if HOLD in x])),
+                 (["held", "held"], 0, 0, [], HOLD, 1))
+    brief = jobs.jobs_dir(c) / "pb4-brief.md"
+    brief.write_text("THE BRIEF of a stop.\n", encoding="utf-8", newline="\n")
+    try:
+        cli = jobs.main(["--coord", str(c), "register", "--subject", "pb4-branch", "--role", jobs.STOP,
+                         "--agent", "cobol-finisher", "--brief", str(brief)])
+    except SystemExit as exc:
+        cli = exc.code
+    expect.equal("`jobs.py register` refuses a writing job with an agent and no worktree: nothing is registered",
+                 (cli, jobs.for_subject(c, "pb4-branch")), (2, None))
 
 
 if __name__ == "__main__":
