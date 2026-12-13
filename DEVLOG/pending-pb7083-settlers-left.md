@@ -12,7 +12,10 @@ it measures: when the settler changed something it waits for the audits begun at
 writes back and ends the gate RED at the tree as merged), commits `settle: architecture-edges`, fixes the head, the
 trees and every key again at the settle commit, tests a target whose key moved, runs the audits again, and records
 `head` (the settle commit) and `settled_from`. `train_lane.launch_record` and `Report.gate_state` find a launch's
-record by either (`gate_runs.GATED_HEADS`). The ratchet writes its file only when the text changes, whole.
+record by one rule (`reports.answers_for`): a record of the head, one whose `settled_from` is the head, or one of a
+commit the head reaches through settle commits alone (`settle.settled_over`), which is what the next try records when
+a try settled and ended with no verdict. The ratchet writes its file only when the text changes, whole, and waits for
+a reader that holds the file open (a refused replace on Windows) until a 60-second budget, then throws.
 `settle.run` starts every settler from `test_population.scrubbed_env`, so no caller's VSTest or gate-channel variable
 narrows it, and a settler whose command is a filtered `dotnet test` first asks the population guard
 (`filter_population.check`) whether its filter names a test: vstest answers a dead filter with a passing run of no
@@ -24,10 +27,18 @@ settle commit by its paths alone, so a baseline grown by hand under any subject 
 `settle.settled_commit` also requires the `settle:` subject and proves from the commit's own blobs that no file gained
 an entry (each settler names its entry identity); a grown `settle:` commit waits for review.
 
+**What a settle touches.** A settle commit holds the settlers' own writes and nothing else. A path outside the running
+settler's files that changes while it runs ends the settle and is left as it is (a person's edit and a stray write
+look alike), and only the settlers' writes are put back; a put-back git refuses raises, where it once let a grown entry
+ride a later `settle:` commit. The harness's tracked settings file (`coord.NEVER_WORK`) is no uncommitted path, so it
+no longer skips every agent's settle, and the gate's record and verdict line say why a due settler did not settle.
+The table refuses a settler that may write a classification (`pin_growth.CLASSIFICATIONS`).
+
 **PIN GROWTH.** "The file only shrinks" is a gate audit (`scripts/pin_growth.py`, base-scoped) over the one
 declaration `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`, which `RegistryShapeDriftTests` also reads: each declared
 file the change touches is read at the merge base and at the head, and each entry the change adds must carry its
-decision. At this branch: 1705 entries added in 669 pin files, each with its decision.
+decision. At this branch: 1705 entries added in 669 pin files, each with its decision. A change that touches no pin
+reads none: `git_batch.path_ids` names no file for no path (`git ls-tree` with no path lists the root tree).
 
 **The points record.** `conformance-suite/wiseowl/points-inputs.json`, named in 4 of the 22 landing conflicts, held
 every test's text digest beside the catalog's and the reading's. In all four the two sides touched disjoint tests under
@@ -42,10 +53,11 @@ branches numbered alike and closed on counts from one base. Each step is named b
 
 The inventory row `GR-13.18.24.4-2.json` (2 of the 22) is a planning matter: the facility field's seed met a branch
 rewriting the row's notes. Siblings filed: kb/Work PB7124 (the semgrep baseline's count per rule) and PB7125 (three
-single-file records every 1985 slice writes). Kb/Work PB7083.
+single-file records every 1985 slice writes), and the open notes that named `points-inputs.json` each carry a dated
+file saying where the inputs live. Kb/Work PB7083.
 
-Verdicts: the self-tests of settle, the gate (14), train_lane and plan_wave, train and prune_worktrees, pin_growth and
-the gate's driver, audits-only, tree-audits, lanes and inert-lane wiring, coverage, suite_slices, suite_status and
-inert-lane classification GREEN; RepoDrift `ArchitectureEdgesDriftTests` and `RegistryShapeDriftTests` 12 of 12 passed, and
-`RegistryShapeDriftTests` 4 of 4 with the declaration's own fact;
-`buildgraph.py check`, `inert_lane.py check`, `script_layering.py --check`, `scratch_repo.py --audit` GREEN.
+Verdicts: 33 self-tests in one run GREEN (settle, the gate's 14, train_lane, plan_wave, train, lane_replay,
+pin_growth, git_batch, the inventory schema, store, view and code reads, test_population, prune_worktrees, enqueue,
+inert-lane classification and static reads, coverage, suite_slices, suite_status); RepoDrift `ArchitectureEdgesDriftTests`
+10 of 10; the real edges settler over this tree "settle: nothing to settle (architecture-edges)", 7.9 s; `work.py
+check` all well-formed. Each review finding's case fails under the code before its fix.

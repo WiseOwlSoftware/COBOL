@@ -97,11 +97,12 @@ public sealed class ArchitectureEdgesDriftTests
     }
 
     /// <summary>How long the ratchet's replace waits for a reader that holds the edges file open without sharing its
-    /// deletion. On Windows a Python or git reader opens a file so, and a rename over it is refused (access denied) until
-    /// the reader closes it; each such reader reads the whole file and closes it (the WORK REGISTER audit, which the gate
-    /// runs beside the settler, reads it in one call), so the wait ends when the last one closes. The budget bounds only
-    /// a holder that never closes, and stays well inside the settler's own timeout (scripts/gate_host.py
-    /// <c>SETTLE_TIMEOUT_S</c>), so such a holder fails the settler with its own error, never the timeout.</summary>
+    /// deletion. On Windows a Python reader opens a file so (the C runtime's default share mode), and a rename over it
+    /// is refused (access denied) until the reader closes it; each such reader reads the whole file and closes it (the
+    /// WORK REGISTER audit, which the gate runs beside the settler, reads it in one call), so the wait ends when the last
+    /// one closes. The budget bounds only a holder that never closes, and stays well inside the settler's own timeout
+    /// (scripts/gate_host.py <c>SETTLE_TIMEOUT_S</c>), so such a holder fails the settler with its own error, never the
+    /// timeout.</summary>
     internal static readonly TimeSpan ReplaceBudget = TimeSpan.FromSeconds(60);
 
     /// <summary>The pause between two tries of a replace a reader refused.</summary>
@@ -177,7 +178,7 @@ public sealed class ArchitectureEdgesDriftTests
     }
 
     /// <summary>THE RATCHET'S WRITE WAITS FOR A READER (<see cref="WriteIfChanged"/>): a reader holding the file open as
-    /// Python's and git's readers do on Windows (sharing reading and writing, never deletion) makes the replace wait, and
+    /// a Python reader does on Windows (sharing reading and writing, never deletion) makes the replace wait, and
     /// it lands once the reader closes; a holder that outlasts the budget fails the write with its refusal, the file as it
     /// was and nothing beside it. Elsewhere a rename over a file a reader holds never waits.</summary>
     [Fact]

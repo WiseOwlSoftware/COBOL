@@ -4,8 +4,8 @@ everything that measures the head (the tracked-file list, the exclusive stage, t
 ratchet runs when the gate tests RepoDrift; a settle commit becomes the head the gate measures (its trees, keys and
 audits fixed again there, the head it began with recorded as `settled_from`); the commit waits for the audits of the
 head the gate began with, and a RED one keeps the tree as merged; a settle that changes nothing, a target up to date and
-a worktree no settler may commit in change nothing, and a settle not run or a settler that fails is named, with its
-cause, in the record and the verdict line; a target whose key the settle moved is tested."""
+a worktree no settler may commit in change nothing, and a settle refused or ended or a settler that fails is named, with
+its cause, in the record and the verdict line; a target whose key the settle moved is tested."""
 import json
 import sys
 

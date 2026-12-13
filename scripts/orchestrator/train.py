@@ -1055,7 +1055,7 @@ def _settle(worktree: pathlib.Path, settle: Callable[[pathlib.Path], object] | N
     try:
         (settle or settlers.run)(worktree)
     except settlers.SettleError as e:
-        print(f"train: settle not run ({e})", flush=True)
+        print(f"train: settle: not settled ({e})", flush=True)
 
 
 def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path) -> list[Ready]:

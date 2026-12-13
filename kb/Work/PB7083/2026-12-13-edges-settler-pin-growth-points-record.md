@@ -7,9 +7,10 @@ DESIGN-landing-pipeline.md sections 5.3 and 5.4.
 `RatchetCommand` word for word; `edges_entries`; `MERGED`, `built_for`; `run` with `env`, `spawn`, `may_commit` and
 `vstest`, every settler started from `test_population.scrubbed_env`; `filter_refusal` and `_discovery`, the population
 guard a filtered settler asks first; `table_findings`), `scripts/gate.py` (`Gate._settle`, called in `Gate._tested` right after the build's timing and
-before the audits-known-red check; `Gate._record` writes `settled_from`), `scripts/gate_host.py` (`Host.settle`,
-`SETTLE_TIMEOUT_S`), `scripts/gate_verdict.py` (`Outcome.settled_from`), `scripts/gate_runs.py` (`GATED_HEADS`),
-`scripts/orchestrator/train_lane.py` (`launch_record`), `scripts/orchestrator/reports.py` (`Report.gate_state`),
+before the audits-known-red check; `Gate._record` writes `settled_from` and `unsettled`), `scripts/gate_host.py` (`Host.settle`,
+`SETTLE_TIMEOUT_S`), `scripts/gate_verdict.py` (`Outcome.settled_from`, `Outcome.unsettled`), `scripts/settle.py`
+(`settled_over`), `scripts/orchestrator/train_lane.py` (`launch_record`), `scripts/orchestrator/reports.py`
+(`answers_for`, `Report.gate_state`),
 `tests/WiseOwl.Cobol.Tests.RepoDrift/ArchitectureEdgesDriftTests.cs` (`WriteIfChanged`). Where the design was silent:
 the gate settles before it fixes the head it measures, waits for the first audits only when there is something to
 commit, and records the settle commit as `head` with the head it began at as `settled_from`; a filtered settler
@@ -64,12 +65,39 @@ included), `git add conformance-suite/wiseowl/points`, `python conformance-suite
 to 17, the tree holds 16, the settle commit holds 16; case d a caller's test channel kept from the command; case k a
 dead filter refused before it writes), `scripts/selftests/gate/test_settle_step.py` (`case_04`: the list is written
 once, at the settle commit, and the exclusive stage's host is handed it; it fails when the list is taken first),
-`scripts/selftests/orchestrator/train_lane/test_train_lane.py` (`case_105`),
+`scripts/selftests/orchestrator/train_lane/test_train_lane.py` (`case_105`, `case_1050`),
 `scripts/selftests/orchestrator/plan_wave/test_planner.py` (the GATE-PENDING case),
-`scripts/selftests/pin_growth/test_pin_growth.py` (case f replays the design's 135 to 136 on both branches, true 137),
+`scripts/selftests/pin_growth/test_pin_growth.py` (case f replays the design's 135 to 136 on both branches, true 137;
+case i a change that touches no pin),
 `scripts/selftests/gate/test_driver.py`, the RepoDrift facts above,
 `conformance-suite/harness/selftests/coverage/test_coverage.py` (`case_10b`, `case_20`, `case_22`, which replays
 attempt 001548).
+
+**The branch review (seven findings, each fixed at its root with a case that fails under the code before it).**
+1. A change that touches no pin asked `git_batch.path_ids` for no path, and `git ls-tree <rev> --` with no path lists the
+   root tree: PIN GROWTH read `.gitattributes` as a pin and was NOT RUN. `path_ids` names no file for no path (`{}` once
+   the revision verifies); the callers' own guards (`inventory_schema.Tree.read_ahead`,
+   `code_location.PinnedTree.read_ahead`) are deleted. `test_pin_growth.py` case i, the `git_batch.py` arm.
+2. A try that settled and ended with no verdict left the worktree at its settle commit; the next try, launched at the
+   built head, recorded the settle commit with no `settled_from`, which no reader matched: the train was held and
+   relaunched for ever. `reports.answers_for` (over `settle.settled_over`: first parents back to the launch's head,
+   each a commit `settled_commit` excuses) replaces `gate_runs.GATED_HEADS` in `train_lane.launch_record` and
+   `Report.gate_state`. `test_train_lane.py` `case_1050`, `test_planner.py` reports l and m.
+3. `settle.changed_paths` read the harness's tracked settings file as uncommitted, so every agent's gate skipped its
+   settle and was RED on the drift stage, the cause a printed line. It passes `coord.NEVER_WORK_PATHSPECS`; the gate
+   records why a due settler did not settle (`Outcome.unsettled`, the record and the verdict line).
+   `test_settle.py` case l, `test_settle_step.py` case_02.
+4. Every path that changed while a settler ran was put back, a person's edit included, and a put-back git refused was
+   ignored (replayed: the old code then committed a grown entry as `settle:`). A path outside the settler's files now
+   ends the settle untouched, only the settlers' own writes are put back, a refused put-back raises, and the commit
+   holds the settlers' writes alone. `test_settle.py` cases b and l.
+5. Reproduced on this host: `File.Move(..., overwrite: true)` over the edges file while a Python reader holds it
+   throws `UnauthorizedAccessException`. `WriteIfChanged` waits for the holder until `ReplaceBudget` (60 s on a
+   Stopwatch, well inside `SETTLE_TIMEOUT_S`), then throws. `TheRatchetWrite_WaitsForAReaderThatHoldsTheFile_WithinItsBudget`.
+6. The open notes that named `points-inputs.json` (step 7 of PB7028 to PB7035; the Sites of PB7026 and PB7093) each have
+   a dated file saying where the inputs live and what step 7 means now.
+7. `table_findings` refuses a settler that may write a classification (`pin_growth.CLASSIFICATIONS`: members, sites).
+   `test_settle.py` case e.
 
 **Left, and why.** The status rows of DESIGN-landing-pipeline.md sections 0 and 0.1 (row 5 names `points-inputs.json`)
 are the lander's. `GR-13.18.24.4-2.json` is a planning matter above. Siblings filed: kb/Work PB7124 (the semgrep
