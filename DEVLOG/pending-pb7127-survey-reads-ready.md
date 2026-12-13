@@ -11,9 +11,9 @@ The arm now reads the train lane's own test: the report's HEAD is the tip, by `r
 `train.ready_branches` calls. The coverage would have read a tip past the HEAD by a merge of main or a register-only
 commit as covered, and the train lane takes no such tip, so the driver would poll a READY row nobody takes every 30
 seconds. A READY report the tip moved past reads DECISION once idle, naming the commits since its HEAD: the landing
-lane's `close_tip` is its designed owner and is not built. A released train carries its READY members whatever its
-own state, as `train.live_trains` does, so the four members read IN FLIGHT beside their train's one DECISION rather
-than READY with no lane to take them.
+lane's `close_tip` is its designed owner and takes a finished report alone (`jobs.subjects`), never a READY one. A
+released train carries its READY members whatever its own state, as `train.live_trains` does, so the four members
+read IN FLIGHT beside their train's one DECISION rather than READY with no lane to take them.
 
 `prune_worktrees.py --self-test` replays the survey over a planted repository and checks it against the train lane
 itself: the survey's READY rows equal `train.ready_branches`' taken set, and `landing_driver.paths` names the branch
