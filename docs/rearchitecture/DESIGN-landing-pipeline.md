@@ -723,8 +723,8 @@ findings and its commits past its report's head are answered on the integration 
 carried branch. One test in `plan_wave.plan_held`, before every arm, keeps it off them all: each note the part holds
 waits with one line (`<branch>: contained in integration-<slug> (a hand integration), which lands it and answers what it
 owes`), and no finisher, rider, landing wait or judgment row is planned from it. A TURNED BACK, STOPPED or BOUNCED part
-is in no carried state and keeps its own finisher: once that finisher moves it, the part is no longer the commit the
-integration merged, and the integration merges the new tip or lands without it.
+is in no carried state and keeps its own finisher: once that finisher moves it, the part's tip is a commit the
+integration never merged, and the integration merges the new tip or lands without it.
 
 Its own row keeps its own lifecycle: IN FLIGHT while it changes, then DECISION once idle, decided as any DECISION is
 (7.4), and its decision decides what it carries. An operator who keeps one idle past the survey's age rule holds its
