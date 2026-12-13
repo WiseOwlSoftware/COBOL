@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5989-operator-spacing-later-editions-run
       *> rules: []
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

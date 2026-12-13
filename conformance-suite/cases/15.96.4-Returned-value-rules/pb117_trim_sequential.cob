@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb117_trim_sequential
 *> rules: [RV-15.96.4-1, RV-15.96.4-2, RV-15.96.4-3, RV-15.96.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

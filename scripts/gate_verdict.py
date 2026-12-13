@@ -54,7 +54,7 @@ EXIT_BUSY = 3
 #: GREEN, so nothing lands on it, and no RED either: a red is the change's, and a hang may sit in code the change never
 #: touched. The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
 #: and their directories (`paths`), which the train lane reads to decide whether any member's diff can reach it
-#: (train_lane.py `on_hung`). A gate with a test red beside the hang is RED, and names the hang too.
+#: (train_lane.py `locate`, a HUNG train). A gate with a test red beside the hang is RED, and names the hang too.
 HUNG = "HUNG"
 
 

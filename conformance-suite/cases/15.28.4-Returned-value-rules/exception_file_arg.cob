@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: exception_file_arg
 *> rules: [RV-15.28.4-2, FMT-15.28.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

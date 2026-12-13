@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4753_negation_and_even_median_beside_a_float_item_land_by_the_binary64
 *> rules: [RV-15.61.4-2, RV-15.59.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

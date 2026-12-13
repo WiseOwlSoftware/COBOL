@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: find_string_format_lattice
 *> rules: [FMT-15.37.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

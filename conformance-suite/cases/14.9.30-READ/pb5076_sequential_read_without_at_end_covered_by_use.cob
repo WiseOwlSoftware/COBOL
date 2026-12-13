@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5076_sequential_read_without_at_end_covered_by_use
       *> rules: [GR-14.9.30.4-24]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5076 - the LEGAL side of 1985:VII.4.4.3 SR2 ("The AT END phrase must be specified if no applicable USE AFTER STANDARD

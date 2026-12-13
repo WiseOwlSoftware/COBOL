@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6276-method-select-when-own-condition-name
 *> rules: [SR-13.18.51.3-1, GR-13.18.51.4-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

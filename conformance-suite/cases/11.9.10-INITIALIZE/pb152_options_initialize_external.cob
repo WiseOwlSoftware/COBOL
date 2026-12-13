@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb152_options_initialize_external
 *> rules: [GR-11.9.10.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

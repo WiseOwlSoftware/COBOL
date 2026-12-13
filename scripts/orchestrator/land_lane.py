@@ -850,9 +850,12 @@ def _iso(t: str) -> dt.datetime | None:
 #                 host-resource signature in the run); in a red with a test red beside them those cases
 #                 are set apart and the rest classified
 #   RUNNER        every red case ran GREEN in that record, or the record is a lane's that runs no compiler test (the
-#                 inert or the tooling lane, lane_classification.TEST_FREE_LANES: no compiler test reads the change):
+#                 inert or the tooling lane, lane_classification.TEST_FREE_LANES: no compiler test reads the change),
+#                 or the record is a suite-lane one and the red case is none of the rows it ran:
 #                 a Linux, Release, host or runner difference, or a flake
-#   GENUINE       a red case the record lists but did not run (skipped on Windows): the merge group ran it first
+#   GENUINE       a red case the record lists but did not run (skipped on Windows): the merge group ran it first; or,
+#                 for a SUITE-lane record (lane_classification.suite_lane: it ran only the suite rows of the cases the
+#                 change adds or extends), a red case among those rows: the branch's own case is red
 #   MERGE         a red case not in the record at all: main brought it, or the merged tree made it
 #   UNCLASSIFIED  the run's results or the record could not be read
 # INFRA and RUNNER are re-queued ONCE by the lane (enqueue.requeue, the only file that queues), no agent woken, and filed
@@ -886,6 +889,7 @@ class RedFacts:
     record: str = ""                      # the GREEN gate run that measured the queued head ("" when there is none)
     no_record: str = ""                   # why there is none (the record's own reason, or that its results are gone)
     test_free: str = ""                   # that record's lane when it runs no compiler test (inert, tooling)
+    suite: bool = False                   # that record is the suite lane's: `listed` is only the changed cases' rows
     passed: frozenset[str] = frozenset()  # the cases the record ran and passed
     listed: frozenset[str] = frozenset()  # every case the record lists, run or skipped
     exhausted: frozenset[str] = frozenset()  # the red cases that are the runner's host running out
@@ -916,6 +920,12 @@ def classify_red(f: RedFacts) -> tuple[str, str]:
     if f.test_free:
         return lm.RUNNER, (f"{len(f.failed)} case(s) failed ({some(f.failed)}), and the branch's gate {f.record} is the "
                            f"{f.test_free} lane's: no compiler test reads its change")
+    if f.suite:
+        if own := f.failed & f.listed:
+            return lm.GENUINE, (f"{len(own)} red case(s) are rows of the cases the branch adds, which its suite-lane gate "
+                                f"{f.record} ran ({some(own)}): the branch's own case is red")
+        return lm.RUNNER, (f"{len(f.failed)} case(s) failed ({some(f.failed)}), none of them a row of the branch's own "
+                           f"cases, and the branch's gate {f.record} is the suite lane's: it ran only those rows")
     if skipped := (f.failed & f.listed) - f.passed:
         return lm.GENUINE, (f"{len(skipped)} red case(s) the branch's gate {f.record} listed but did not run "
                             f"({some(skipped)}): the merge group ran them first")
@@ -975,17 +985,20 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     measured = measuring[0] if measuring else proof.run
     if rec.get("lane") in lane_classification.TEST_FREE_LANES:
         return dataclasses.replace(facts, record=measured.name, test_free=str(rec["lane"]))
+    suite = rec.get("lane") == "suite"
     trx = sorted(t for m in measuring for t in m.glob("*.trx"))
     if not trx:
         return dataclasses.replace(facts, no_record=f"the gate run {measured.name} that measured the head keeps no test "
-                                                    "results (pruned, or a reused run's source is gone)")
+                                                    "results (pruned, or a reused run's source is gone)"
+                                                    + ("; a suite-lane run keeps the trx of its changed cases' rows"
+                                                       if suite else ""))
     try:
         cases = [tp.read_trx(p) for p in trx]
     except tp.UnreadableTrx as e:
         return dataclasses.replace(facts, no_record=f"a trx of the gate run {measured.name} is unreadable: {e}")
     listed = frozenset(n for c in cases for n in c.definitions)
     passed = frozenset(n for c in cases for n, k in c.definitions.items() if k > c.skipped[n])
-    return dataclasses.replace(facts, record=measured.name, listed=listed, passed=passed)
+    return dataclasses.replace(facts, record=measured.name, listed=listed, passed=passed, suite=suite)
 
 
 def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset[str] = frozenset(),
@@ -1578,14 +1591,17 @@ def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathli
                 say: Say) -> None:
     """THE TRAIN LANE'S STEP(train_lane.py): every tick plans, builds, gates, releases, records and
     bisects the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
-    runs. Before the landings: a branch a train took this tick is not waited on. Never fatal, like the tick: a
-    step that fails is said with its cause, and the landings go on."""
+    runs. Before the landings: a branch a train took this tick is not waited on. Never fatal, like the tick: the train
+    lane journals its own faults (train_lane.step's guard); anything that still escapes it but KeyboardInterrupt, a
+    SystemExit included, is said with its cause and the landings go on (DESIGN-landing-pipeline.md section 7.3)."""
     if trains is None:
         import train_lane  # noqa: PLC0415  (it imports train, which imports enqueue: only the tick needs it)
         trains = train_lane.real_step
     try:
         trains(cdir, repo, say)
-    except Exception as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
         say(f"train lane: the step failed ({type(exc).__name__}: {exc}); the landings go on")
 
 
@@ -1887,6 +1903,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.verb == "collect":
         return collect(cdir, a.branches)
+    if a.verb in ("rearm", "clear-halt"):
+        import lane_health  # noqa: PLC0415  (a lane verb run by hand is journaled: DESIGN-landing-pipeline.md 10)
+        lane_health.hand_event(cdir, f"land_lane.py {a.verb}" + (f" {a.branch}" if a.verb == "rearm" else ""))
     if a.verb == "rearm":
         return rearm(cdir, a.branch, a.why)
     if a.verb == "clear-halt":

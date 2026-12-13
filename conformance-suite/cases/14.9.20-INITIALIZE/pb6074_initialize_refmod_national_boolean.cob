@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6074_initialize_refmod_national_boolean
       *> rules: [GR-14.9.20.4-4, GR-14.9.20.4-5, GR-14.9.20.4-6, GR-8.4.3.3.4-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

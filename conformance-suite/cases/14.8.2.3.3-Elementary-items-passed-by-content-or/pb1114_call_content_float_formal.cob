@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1114_call_content_float_formal
 *> rules: [GR-14.8.2.3.3-L2.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

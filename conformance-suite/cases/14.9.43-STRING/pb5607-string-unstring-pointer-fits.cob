@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5607-string-unstring-pointer-fits
       *> rules: [SR-14.9.43.3-7, SR-14.9.48.3-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO 14.9.43.3 SR7 and 14.9.48.3 SR6: identifier-4 / identifier-7

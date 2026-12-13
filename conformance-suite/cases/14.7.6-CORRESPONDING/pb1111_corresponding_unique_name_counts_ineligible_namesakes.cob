@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1111_corresponding_unique_name_counts_ineligible_namesakes
 *> rules: [GR-14.7.6-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

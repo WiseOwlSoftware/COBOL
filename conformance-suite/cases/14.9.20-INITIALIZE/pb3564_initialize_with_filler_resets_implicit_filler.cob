@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3564_initialize_with_filler_resets_implicit_filler
 *> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

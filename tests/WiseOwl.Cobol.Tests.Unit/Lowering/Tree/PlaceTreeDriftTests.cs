@@ -78,7 +78,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         foreach (string path in cases)
         {
             string text = File.ReadAllText(path);
-            var accepted = Regex.Match(text, @"^\s*\*>\s*accept:\s*\[\s*(\d+)", RegexOptions.Multiline);
+            // The first edition the case is accepted at: a list's first or the `{from: <edition>}` start (DESIGN-conformance-suite.md section 3.5).
+            var accepted = Regex.Match(text, @"^\s*\*>\s*accept:\s*(?:\[\s*|\{\s*from:\s*)(\d+)", RegexOptions.Multiline);
             if (!accepted.Success) continue;   // a case refused at every edition binds to no program
             int year = int.Parse(accepted.Groups[1].Value, CultureInfo.InvariantCulture);
             BoundCompilation compilation;

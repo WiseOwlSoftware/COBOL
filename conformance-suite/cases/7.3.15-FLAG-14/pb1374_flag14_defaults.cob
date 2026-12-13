@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1374_flag14_defaults
 *> rules: [FMT-7.3.15.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

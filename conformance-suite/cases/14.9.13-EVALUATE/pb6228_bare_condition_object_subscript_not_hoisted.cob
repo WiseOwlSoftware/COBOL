@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6228_bare_condition_object_subscript_not_hoisted
 *> rules: [GR-14.9.13.4-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

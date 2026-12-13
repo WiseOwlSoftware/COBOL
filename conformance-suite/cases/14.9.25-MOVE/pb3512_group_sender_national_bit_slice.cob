@@ -2,7 +2,7 @@
       *> id: pb3512_group_sender_national_bit_slice
       *> rules: [GR-14.9.25.4-4, GR-8.4.3.3.4-6, GR-13.18.29.4-1,
       *>    GR-13.18.29.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

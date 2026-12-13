@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: declined-ec-flow-rollback-raise
 *> rules: [GR-14.9.36.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

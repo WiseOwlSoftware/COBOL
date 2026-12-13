@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5892_status_p_scaled_integer
       *> rules: [SR-14.9.42.3-2]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

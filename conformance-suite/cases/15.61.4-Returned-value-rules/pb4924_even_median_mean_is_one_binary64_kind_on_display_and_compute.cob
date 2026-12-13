@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4924_even_median_mean_is_one_binary64_kind_on_display_and_compute
       *> rules: [RV-15.61.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

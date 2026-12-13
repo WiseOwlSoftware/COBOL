@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3691_relation_function_operands
       *> rules: [GR-8.8.4.2.1-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3691 - THE POSITIVE CONTROL for the pb3691-* refusals: a

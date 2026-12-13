@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1414_inspect_low_value_follows_program_collating_sequence
 *> rules: [GR-8.3.3.6.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6266_combined_datetime_unsigned_wide_comp5
       *> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.17.4-1]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2616_subscript_expression_wide_operands
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

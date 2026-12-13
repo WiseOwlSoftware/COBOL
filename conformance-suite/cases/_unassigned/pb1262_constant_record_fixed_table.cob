@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1262_constant_record_fixed_table
 *> rules: [SR-13.18.38.3-19]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

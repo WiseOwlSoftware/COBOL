@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5729_fd_later_record_redefines
       *> rules: [GR-13.18.33.4-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

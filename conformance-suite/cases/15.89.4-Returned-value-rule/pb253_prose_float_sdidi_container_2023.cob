@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb253_prose_float_sdidi_container_2023
 *> rules: [RV-15.89.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

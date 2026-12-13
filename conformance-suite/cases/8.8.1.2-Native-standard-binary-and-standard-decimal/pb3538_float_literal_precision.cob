@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3538_float_literal_precision
       *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB3538 branch review finding R3-1: a nested quotient

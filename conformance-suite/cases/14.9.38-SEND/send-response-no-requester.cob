@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: send-response-no-requester
       *> rules: [GR-14.9.38.4-3, GR-14.9.38.4-7]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed
       *> portable: unverified

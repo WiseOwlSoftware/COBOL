@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb124_boolean_argument_boundary
 *> rules: [AR-15.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
