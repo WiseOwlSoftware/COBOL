@@ -934,9 +934,9 @@ and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.j
 
 **What stays with the enqueue unit.** `review_lane.agent_work` is `next_unit.py`'s second reader (rule 4): the lane's
 uncollected HOLDS (each names the findings file a hand-dispatched reviewer records in), and, while the lane has not ticked in 30 minutes, the branches that wait for it (the unit ticks it
-once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold, through `land_lane.update`: the tick writes and removes
-a hold under the same lock, so a hold it replaced at a new head or removed since the unit read it is left as the tick left it
-(DESIGN-landing-pipeline.md section 9.3). units/enqueue.md step 2 does nothing else
+once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold, through `land_lane.update`: the
+tick writes and removes a hold under the same lock, so a hold it replaced at a new head or removed since the unit read it
+is left as the tick left it (DESIGN-landing-pipeline.md section 9.3). units/enqueue.md step 2 does nothing else
 about reviews; the finishers of every other stop (GATE RED, UNTESTED, a
 required check that failed before the queue took the pull request) stay its step 4.
 
