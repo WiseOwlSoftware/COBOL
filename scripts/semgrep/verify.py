@@ -25,21 +25,28 @@ Four independent checks, because a rule set can fail in several opposite directi
      error is a rule that did not run. No count is a measurement while one stands. Every scan runs with no per-file time
      limit (`--timeout 0`), and only a parse failure makes a file "unreadable": a timeout under host load would read as
      one, so the check would name a different set of files each run.
-  3. The greenfield tree's finding count must not EXCEED the recorded baseline. New violations fail the check;
-     fixing violations is expected and prints a reminder to lower the baseline.
+  3. Every finding in the greenfield tree is one the baseline (`baseline.json`) lists, BY IDENTITY
+     (DESIGN-landing-pipeline.md section 5.4, `Finding`): the rule, the file, the text the rule matched with each run of
+     white space read as one space, and the finding's ordinal among the rule's findings in that file with that text.
+     A finding no entry names fails the check. An entry no finding matches is reported, and `--update-baseline` drops
+     it; it refuses to add an entry unless `--grow` gives each one its `--reason`. The baseline holds entries only: no
+     count, which two branches that each fix a finding of one rule would merge into a ceiling one too high.
 
-Usage:  python scripts/semgrep/verify.py [--gaps] [--update-baseline]
+Usage:  python scripts/semgrep/verify.py [--gaps] [--update-baseline [--grow --reason TEXT]]
         python scripts/semgrep/verify.py --self-test
 """
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
+from typing import Callable, Iterable, NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -48,6 +55,18 @@ REPO = HERE.parents[1]
 CONFIG = HERE / "invariants.yml"
 TESTDATA = HERE / "testdata"
 BASELINE = HERE / "baseline.json"
+#: The baseline's own statement of what it is, the `note` every write of it carries.
+BASELINE_NOTE = ("The findings of scripts/semgrep/invariants.yml in the product tree that stand, each by its identity "
+                 "(DESIGN-landing-pipeline.md section 5.4): the rule, the file, the text the rule matched with each run of "
+                 "white space as one space, and its ordinal among the rule's findings in that file with that text, in file "
+                 "order. No line number, so an edit above a finding moves none. scripts/semgrep/verify.py fails on a "
+                 "finding no entry names, and --update-baseline drops an entry no finding matches. An entry a change adds "
+                 "carries its reason (the PIN GROWTH audit, scripts/pin_growth.py).")
+#: The fields of an entry that make its identity, in the order the baseline writes them; `reason` follows them.
+IDENTITY_FIELDS = ("rule", "path", "match", "ordinal")
+#: One recorded semgrep scan of the product tree, the input the self-test computes CHECK 3's identities from (no
+#: semgrep runs in a self-test): the scan's own results and, for each, the text between its offsets.
+RECORDED_SCAN = TESTDATA / "greenfield-scan.json"
 #: Check 1's second control: one file per rule, `<rule id>.cs`, each with a violation on a line semgrep's
 #: C# grammar cannot read.
 UNPARSED_DIR = TESTDATA / "unparsed"
@@ -335,18 +354,111 @@ def exception_drift(found: set[str], named: dict[str, str]) -> tuple[list[str], 
     return sorted(found - set(named)), sorted(set(named) - found)
 
 
-def compare_counts(base: dict[str, int], counts: dict[str, int]) -> tuple[list[str], bool, bool]:
-    """Check 3: (report lines, whether any rule's count rose, whether any fell)."""
-    out, up, down = [], False, False
-    for rid in sorted(set(base) | set(counts)):
-        now, was = counts.get(rid, 0), base.get(rid, 0)
-        flag = "OK  "
-        if now > was:
-            flag, up = "UP  ", True
-        elif now < was:
-            flag, down = "DOWN", True
-        out.append(f"   {flag}  {rid}: {was} -> {now}")
-    return out, up, down
+class Finding(NamedTuple):
+    """THE IDENTITY OF A FINDING (check 3; DESIGN-landing-pipeline.md section 5.4): the rule, the file (as semgrep
+    prints it for the scan's targets, forward-slashed), the text the rule matched (`normalised`), and the finding's
+    ordinal among the rule's findings in that file with that text, in file order, from 1. No line number, so an edit
+    above a finding moves none of the four; the ordinal tells two findings of one text apart. Within such a group the
+    ordinal is a count: two branches that each remove one of it merge into a list one entry too long, which the
+    settler (scripts/settle.py) drops after the merge."""
+    rule: str
+    path: str
+    match: str
+    ordinal: int
+
+
+def normalised(text: str) -> str:
+    """A matched text as an identity holds it: each run of white space one space, none at either end (a re-indented or
+    re-wrapped match is the same finding)."""
+    return " ".join(text.split())
+
+
+def identified(results: Iterable[dict], read: Callable[[str], bytes]) -> dict[Finding, dict]:
+    """Each of a scan's `results` by its identity, computed from semgrep's own output: the rule its `check_id` ends
+    with, its `path` forward-slashed, and the text between its BYTE offsets (`start.offset`, `end.offset`) of the file
+    `read` returns for that path, decoded as UTF-8. semgrep prints `extra.lines` as "requires login" to a scan that is
+    not logged in, so the file is the one source of the text. The ordinal numbers the results of one rule, path and
+    text by their start offset."""
+    starts: dict[tuple[str, str, str], list[tuple[int, dict]]] = {}
+    for r in results:
+        path = str(r["path"]).replace("\\", "/")
+        start, end = r["start"]["offset"], r["end"]["offset"]
+        text = normalised(read(path)[start:end].decode("utf-8", errors="replace"))
+        starts.setdefault((str(r["check_id"]).split(".")[-1], path, text), []).append((start, r))
+    return {Finding(*key, n): r for key, group in starts.items()
+            for n, (_, r) in enumerate(sorted(group, key=lambda pair: pair[0]), 1)}
+
+
+def tree_reader(root: pathlib.Path = REPO) -> Callable[[str], bytes]:
+    """The bytes of a scanned file by the path semgrep printed, relative to the scan's directory `root`, each file
+    read once."""
+    return functools.cache(lambda path: (root / path).read_bytes())
+
+
+def baseline_rows(doc: object) -> list[dict]:
+    """The entries of a parsed baseline (None: the file is absent, so none). Any other shape than an object whose
+    `findings` is a list of entries is a ValueError."""
+    if doc is None:
+        return []
+    rows = doc.get("findings") if isinstance(doc, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError("not a baseline of findings: an object whose `findings` is a list of entries")
+    return rows
+
+
+def entry_identity(row: dict) -> Finding:
+    """An entry's identity: its rule, path, match and ordinal. Its reason is no part of it, so a reworded reason is the
+    same entry."""
+    rule, path, match, ordinal = (row.get(k) for k in IDENTITY_FIELDS)
+    if not (all(isinstance(v, str) and v for v in (rule, path, match))
+            and isinstance(ordinal, int) and not isinstance(ordinal, bool) and ordinal >= 1):
+        raise ValueError(f"not a finding entry (a rule, a path, a match and an ordinal from 1): {row!r}")
+    return Finding(rule, path, match, ordinal)
+
+
+def baseline_identities(doc: object) -> list[Finding]:
+    """THE BASELINE'S ENTRIES BY IDENTITY, the one reading of them: check 3 and `--update-baseline` here, the PIN GROWTH
+    audit's `findings` kind (scripts/pin_growth.py) and the settler's proof that a settle only shrank the file
+    (scripts/settle.py) all read the file through this."""
+    return [entry_identity(row) for row in baseline_rows(doc)]
+
+
+def compare(listed: Iterable[Finding], found: Iterable[Finding]) -> tuple[list[Finding], list[Finding]]:
+    """Check 3: (the findings no entry names, the entries no finding matches), each sorted. Both are multisets, so an
+    entry listed twice for one finding is one entry too many."""
+    held, seen = Counter(list(listed)), Counter(list(found))   # list(): a mapping would be read as counts
+    return sorted((seen - held).elements()), sorted((held - seen).elements())
+
+
+def updated(doc: object, found: Iterable[Finding], grow_reason: str | None = None) -> dict:
+    """The baseline `--update-baseline` writes from `doc` (the parsed file, None when absent) and the tree's findings:
+    each entry a finding still matches, its reason kept, and none of the rest; with `grow_reason`, each finding no entry
+    names is added with it. Sorted by identity, each entry's fields in IDENTITY_FIELDS order and its reason last."""
+    found = list(found)
+    present = set(found)
+    kept: dict[Finding, object] = {}
+    for row in baseline_rows(doc):
+        identity = entry_identity(row)
+        if identity in present and identity not in kept:
+            kept[identity] = row.get("reason")
+    if grow_reason is not None:
+        for f in found:
+            kept.setdefault(f, grow_reason)
+    return {"note": BASELINE_NOTE,
+            "findings": [{**f._asdict(), "reason": kept[f]} for f in sorted(kept)]}
+
+
+def baseline_text(doc: dict) -> str:
+    """The baseline's text: two-space JSON, each entry an object of its own, so removing one finding removes its own
+    lines and two branches that each remove a different one merge clean."""
+    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+
+
+def describe(f: Finding, result: dict | None = None) -> str:
+    """One line for a finding: the rule, the file (with the line semgrep reported, when the scan holds it), the ordinal
+    and the matched text."""
+    where = f"{f.path}:{result['start']['line']}" if result is not None else f.path
+    return f"{f.rule}  {where}  #{f.ordinal}  {f.match}"
 
 
 def strip_paths(config: pathlib.Path, into: pathlib.Path) -> pathlib.Path:
@@ -372,10 +484,20 @@ def strip_paths(config: pathlib.Path, into: pathlib.Path) -> pathlib.Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--update-baseline", action="store_true")
+    ap.add_argument("--update-baseline", action="store_true",
+                    help="drop each listed finding the tree no longer holds; refuses when the tree holds one the baseline "
+                         "does not list")
+    ap.add_argument("--grow", action="store_true",
+                    help="with --update-baseline: also list each finding the baseline does not, with --reason (a rule that "
+                         "lands or widens over findings that stand)")
+    ap.add_argument("--reason", help="with --grow: why each finding it lists stands")
     ap.add_argument("--gaps", action="store_true", help="list every span semgrep's C# grammar could not read")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
+    if args.grow and not (args.update_baseline and args.reason and args.reason.strip()):
+        ap.error("--grow lists findings in the baseline, so it needs --update-baseline and a --reason that says why they stand")
+    if args.reason is not None and not args.grow:
+        ap.error("--reason is the reason of the findings --grow lists")
     if args.self_test:
         return self_test()
 
@@ -439,7 +561,7 @@ def main() -> int:
         print(f"   UNMEASURED  {line}")
     if fatal:
         print(f"\nFAIL: {len(fatal)} error(s) are not a partial parse: a file removed from every rule, a timeout or a rule error —")
-        print("      no count below is a measurement while one stands.")
+        print("      no finding below is a measurement while one stands.")
         return 1
     print("   OK    no whole-file, timeout or rule error")
     unnamed, stale = exception_drift(whole, WHOLE_FILE_UNREADABLE)
@@ -451,32 +573,49 @@ def main() -> int:
         print(f"\nFAIL: {len(unnamed)} unreadable file(s) unnamed, {len(stale)} stale exception(s).")
         return 1
     print(f"   OK    the {len(WHOLE_FILE_UNREADABLE)} file(s) semgrep cannot read at all are named, with a reason\n")
-    counts: dict[str, int] = {}
-    for r in result["results"]:
-        rid = r["check_id"].split(".")[-1]
-        counts[rid] = counts.get(rid, 0) + 1
 
-    if args.update_baseline:
-        BASELINE.write_text(json.dumps(counts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-        print(f"Baseline written: {counts}")
-        return 0
-
-    base = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else {}
-    print("CHECK 3 — greenfield findings vs baseline")
-    lines, up, down = compare_counts(base, counts)
-    print("\n".join(lines))
-    if up:
-        print("\nFAIL: new violations introduced. Fix them, or record an explicit decision and re-baseline.")
+    # ---- Check 3: every finding is one the baseline lists, by identity ---------------------------------------------
+    scanned = identified(result["results"], tree_reader())
+    doc = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else None
+    shown = BASELINE.relative_to(REPO).as_posix()
+    try:
+        new, gone = compare(baseline_identities(doc), scanned)
+    except ValueError as e:
+        print(f"FAIL: {shown} is not a baseline of findings, so no finding is judged: {e}")
         return 1
-    if down:
-        print("\nViolations went DOWN — re-run with --update-baseline to lock the improvement in.")
+    print(f"CHECK 3 — each of the tree's {len(scanned)} finding(s) is one {shown} lists, by identity "
+          f"({len(baseline_rows(doc))} entr(ies))")
+    for f in new:
+        print(f"   NEW   {describe(f, scanned[f])}")
+    for f in gone:
+        print(f"   GONE  {describe(f)}")
+    if args.update_baseline:
+        if new and not args.grow:
+            print(f"\nREFUSED: {len(new)} finding(s) the baseline does not list, and it only shrinks: fix each, or list it "
+                  "with --grow --reason <why it stands>. Nothing written.")
+            return 1
+        out = updated(doc, scanned, args.reason if args.grow else None)
+        text = baseline_text(out)
+        if not BASELINE.is_file() or BASELINE.read_text(encoding="utf-8") != text:
+            BASELINE.write_text(text, encoding="utf-8", newline="\n")
+        print(f"\nBaseline {shown}: {len(out['findings'])} finding(s) listed, {len(gone)} dropped, "
+              f"{len(new) if args.grow else 0} added")
+        return 0
+    if new:
+        print(f"\nFAIL: {len(new)} finding(s) the baseline does not list. Fix each, or list it with --update-baseline "
+              "--grow --reason <why it stands>.")
+        return 1
+    if gone:
+        print(f"\n{len(gone)} listed finding(s) the tree no longer holds: --update-baseline drops them.")
     print("\nPASS")
     return 0
 
 
 def self_test() -> int:
     """The pure parts, against fixtures (no semgrep is needed, so CI's audits run it): the real config is text, a rule
-    that needs the parser is refused, every kind of unmeasured place is named, a count that rose is flagged."""
+    that needs the parser is refused, every kind of unmeasured place is named, and check 3 judges each finding by its
+    identity, computed from a recorded scan (RECORDED_SCAN), with the replay of two branches that each fix a finding of
+    one rule merged by git in a scratch repository."""
     failures: list[str] = []
 
     def expect(label: str, got, want) -> None:
@@ -630,10 +769,138 @@ def self_test() -> int:
     expect("every exception names a file under src/ with a reason",
            [p for p, why in WHOLE_FILE_UNREADABLE.items() if not (p.startswith("src/") and why)], [])
 
-    lines, up, down = compare_counts({"a": 3, "b": 5}, {"a": 4, "b": 2, "c": 0})
-    expect("a rule whose count rose is UP and fails; one that fell is DOWN",
-           (up, down, lines[0].strip().split()[0], lines[1].strip().split()[0]), (True, True, "UP", "DOWN"))
-    expect("equal counts are neither", compare_counts({"a": 1}, {"a": 1})[1:], (False, False))
+    # ---- Check 3: each finding by its identity (DESIGN-landing-pipeline.md section 5.4) -----------------------------
+    rule = "wiseowl-cobol-no-biginteger"
+
+    def hit(path: str, source: bytes, line: int, through: bytes = b"BigInteger") -> dict:
+        """A semgrep result of `rule` on `line` of `source`, from the line's start through the first `through` (the
+        span a code rule's `(?m)^` and CODE_PREFIX match), its offsets in bytes as semgrep prints them."""
+        start = sum(len(x) for x in source.splitlines(keepends=True)[:line - 1])
+        return {"check_id": f"scripts.semgrep.{rule}", "path": path, "start": {"line": line, "col": 1, "offset": start},
+                "end": {"offset": source.index(through, start) + len(through)}, "extra": {"lines": "requires login"}}
+
+    above = "// § ¶ — a comment of the clause\n    private static   BigInteger Pow(int n);\n".encode("utf-8")
+    expect("a finding's identity comes from semgrep's own output: the rule its check_id ends with, the path "
+           "forward-slashed, and the text between its BYTE offsets (three characters of seven bytes stand before it), each "
+           "run of white space one space",
+           list(identified([hit("src\\A\\B.cs", above, 2)], {"src/A/B.cs": above}.__getitem__)),
+           [Finding(rule, "src/A/B.cs", "private static BigInteger", 1)])
+    twice = b"    BigInteger a = BigInteger.Abs(x);\n    int k = 0;\n    BigInteger s = BigInteger.Zero;\n"
+    moved = b"// two lines added above\n\n" + twice.replace(b"    ", b"\t\t")
+
+    def found_in(source: bytes, lines: tuple[int, ...]) -> list[Finding]:
+        return sorted(identified([hit("src/F.cs", source, n) for n in lines], {"src/F.cs": source}.__getitem__))
+    pair = [Finding(rule, "src/F.cs", "BigInteger", 1), Finding(rule, "src/F.cs", "BigInteger", 2)]
+    expect("two findings of one rule in one file with one text are told apart by their ordinal in file order, whatever "
+           "order the scan lists them in; lines added above them and a new indentation move neither identity",
+           (found_in(twice, (1, 3)), found_in(twice, (3, 1)), found_in(moved, (3, 5))), (pair, pair, pair))
+    entry = {"rule": rule, "path": "src/F.cs", "match": "BigInteger", "ordinal": 1, "reason": "r"}
+    expect("an entry's identity is its rule, path, match and ordinal: its reason is no part of it, and an absent "
+           "baseline lists nothing",
+           (baseline_identities({"note": "n", "findings": [entry, {**entry, "reason": "reworded"}]}),
+            baseline_identities(None)), ([pair[0], pair[0]], []))
+    accepted = []
+    for label, doc in {"a count per rule": {rule: 17}, "findings that are no list": {"findings": {rule: 1}},
+                       "an entry with no ordinal": {"findings": [{k: v for k, v in entry.items() if k != "ordinal"}]},
+                       "an ordinal of 0": {"findings": [{**entry, "ordinal": 0}]},
+                       "an ordinal that is a boolean": {"findings": [{**entry, "ordinal": True}]},
+                       "an empty match": {"findings": [{**entry, "match": ""}]}}.items():
+        try:
+            baseline_identities(doc)
+            accepted.append(label)
+        except ValueError:
+            pass
+    expect("a baseline of any other shape is refused, a count per rule among them", accepted, [])
+    elsewhere, fresh = Finding(rule, "src/G.cs", "x", 1), Finding(rule, "src/H.cs", "y", 1)
+    expect("check 3: a finding no entry names is new; an entry no finding matches is gone, and so is an entry listed "
+           "twice for one finding",
+           compare([pair[0], pair[0], elsewhere], [pair[0], fresh]), ([fresh], [pair[0], elsewhere]))
+    doc = {"note": "n", "findings": [{**entry, "reason": "kept"}, {**elsewhere._asdict(), "reason": "dropped"}]}
+    expect("--update-baseline keeps each entry a finding matches, its reason with it, drops the rest and adds nothing; "
+           "with --grow it adds each finding no entry names with the reason given, sorted by identity",
+           ([(e["path"], e["ordinal"], e["reason"]) for e in updated(doc, [pair[0], fresh])["findings"]],
+            [(e["path"], e["ordinal"], e["reason"]) for e in updated(doc, [fresh, pair[1], pair[0]], "why")["findings"]]),
+           ([("src/F.cs", 1, "kept")], [("src/F.cs", 1, "kept"), ("src/F.cs", 2, "why"), ("src/H.cs", 1, "why")]))
+    real = BASELINE.read_text(encoding="utf-8")
+    expect("the committed baseline is the writer's own text (an --update-baseline at an unchanged tree rewrites "
+           "nothing), and each of its entries carries a reason",
+           (baseline_text(updated(json.loads(real), baseline_identities(json.loads(real)))) == real,
+            [row for row in baseline_rows(json.loads(real)) if not (isinstance(row.get("reason"), str) and row["reason"].strip())]),
+           (True, []))
+
+    # THE REPLAY: two branches that each fix one finding of a rule, over the recorded scan (17 no-biginteger findings).
+    # Each branch drops its own entry as --update-baseline writes it; plain git merges the two. The control is the same
+    # merge of a count per rule: both branches write 16, git takes the one identical edit, and the tree holds 15.
+    from scratch_repo import ScratchRepo, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch-repository fixture)
+    recorded = json.loads(RECORDED_SCAN.read_text(encoding="utf-8"))
+    planted: dict[str, bytearray] = {}
+    for r in recorded["results"]:   # each result's recorded text, planted where its offsets point
+        start, end = r["start"]["offset"], r["end"]["offset"]
+        text = planted.setdefault(str(r["path"]).replace("\\", "/"), bytearray())
+        text.extend(b"\n" * max(0, end - len(text)))
+        text[start:end] = recorded["spans"][f"{r['path']}:{start}-{end}"].encode("utf-8")
+
+    def read(path: str) -> bytes:
+        return bytes(planted[path])
+    standing = identified(recorded["results"], read)
+    expect("the recorded scan holds 17 findings of no-biginteger, 3 of the bound-node rule and 2 of no-decimal",
+           sorted(Counter(f.rule for f in standing).items()),
+           [("wiseowl-cobol-bound-node-carries-rendered-text", 3), (rule, 17), ("wiseowl-cobol-no-decimal", 2)])
+
+    def tree_without(*fixed: Finding) -> dict[Finding, dict]:
+        """The findings of the tree once `fixed` are gone: the recorded results less theirs, identified afresh."""
+        return identified([r for f, r in standing.items() if f not in fixed], read)
+    listed_at = "scripts/semgrep/baseline.json"
+
+    def per_rule(found: Iterable[Finding]) -> str:
+        return json.dumps(dict(sorted(Counter(f.rule for f in found).items())), indent=2) + "\n"
+    repo = ScratchRepo.init(scratch_dir("semgrep-baseline-replay-") / "repo")
+    repo.commit("the base: the recorded scan's findings", {listed_at: baseline_text(updated(None, standing, "recorded")),
+                                                           "counts.json": per_rule(standing)})
+    base = repo.git("rev-parse", "HEAD")
+
+    def fix(branch: str, finding: Finding, with_counts: bool) -> None:
+        repo.git("checkout", "-q", "-b", branch, base)
+        doc = json.loads((repo.path / listed_at).read_text(encoding="utf-8"))
+        tree = tree_without(finding)
+        repo.commit(f"fix {finding.match} #{finding.ordinal}", {listed_at: baseline_text(updated(doc, tree)),
+                                                               **({"counts.json": per_rule(tree)} if with_counts else {})})
+
+    one = next(f for f in standing if f.path.endswith("/CobolIntrinsics.Text.cs"))
+    two = next(f for f in standing if f.match == "private static int DigitCount(BigInteger")
+    fix("one", one, True)
+    fix("two", two, True)
+    repo.git("checkout", "-q", "-b", "merged", "one")
+    merged_rc = repo.run("merge", "-q", "--no-ff", "-m", "merge two", "two").returncode
+    listed = baseline_identities(json.loads((repo.path / listed_at).read_text(encoding="utf-8")))
+    expect("REPLAY: plain git merges the two fixes clean into a baseline that lists 15 no-biginteger findings and "
+           "neither fixed one, and the merged tree passes check 3",
+           (merged_rc, Counter(f.rule for f in listed)[rule], one in listed or two in listed,
+            compare(listed, tree_without(one, two))), (0, 15, False, ([], [])))
+    added = b"    private static BigInteger Wide;\n"
+    planted["src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolWide.cs"] = bytearray(added)
+    after = identified([*tree_without(one, two).values(),
+                        hit("src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolWide.cs", added, 1)], read)
+    expect("REPLAY: a new finding after the merge FAILS check 3, named as the one finding the baseline does not list",
+           compare(listed, after),
+           ([Finding(rule, "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolWide.cs", "private static BigInteger", 1)], []))
+    expect("REPLAY's control: the same merge of a count per rule is clean and reads 16, so the tree's 16 findings with the "
+           "new one do not exceed it and the new finding passes",
+           (json.loads((repo.path / "counts.json").read_text(encoding="utf-8"))[rule], Counter(f.rule for f in after)[rule]),
+           (16, 16))
+    group = sorted(f for f in standing if f.match == "BigInteger")
+    fix("three", group[0], False)
+    fix("four", group[1], False)
+    repo.git("checkout", "-q", "-b", "merged-group", "three")
+    group_rc = repo.run("merge", "-q", "--no-ff", "-m", "merge four", "four").returncode
+    merged = json.loads((repo.path / listed_at).read_text(encoding="utf-8"))
+    tree = tree_without(*group)
+    expect("an ordinal is a count within its group: two branches that each fix one of CobolEdit.Float.cs's two "
+           "`BigInteger` findings each drop the entry of ordinal 2 (the other is renumbered 1), the merge is clean and "
+           "lists ordinal 1, check 3 reports it gone, and --update-baseline (the settler, after a merge) drops it",
+           (len(group), group_rc, compare(baseline_identities(merged), tree),
+            baseline_identities(updated(merged, tree)) == sorted(tree)),
+           (2, 0, ([], [group[0]]), True))
 
     print(f"=== SEMGREP VERIFY SELF-TEST: {'FAIL — ' + str(len(failures)) if failures else 'PASS'} ===")
     return 1 if failures else 0
