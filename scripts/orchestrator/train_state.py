@@ -12,7 +12,8 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
   NOT_BUILT `build-failed`: the build refused (a typed TrainError); the train ends, held unless the base merely moved
   BUILT     `built`
   GATING    `gate-launched`
-  GREEN     `gate-read` GREEN
+  GREEN     `gate-read` GREEN; `unobserved` keeps it there, the evidence of each case a carried run could not judge
+            (DESIGN-landing-pipeline.md section 3.1), until a defect names each and the release is made
   RED       `gate-read` RED; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
             `control` (the base's whole-population gate read) return the search to it
   PROBING   `probe-launched`: a probe of the failed checks runs (section 4)
@@ -22,8 +23,8 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
   HELD      `held`: gated again from try 1 once the hold ends; no deadline runs while it lasts
   PARKED    `parked`: terminal; FAULT_MAX faults in one phase
   FINISHED  `finished`: terminal
-A `fault` changes no phase: it counts. `marked`, `notified` and `flake` record an effect done, so a repeated step skips
-it.
+A `fault` changes no phase: it counts. `marked`, `notified`, `flake` and `unobserved` record an effect done, so a
+repeated step skips it.
 """
 from __future__ import annotations
 
@@ -49,7 +50,7 @@ ENTERS = {"planned": PLANNED, "bisect": PLANNED, "build-failed": NOT_BUILT, "bui
 #: The gate-read classes and the phase each enters.
 READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": UNJUDGED, "NONE": UNJUDGED}
 #: Events that record an effect done inside a phase, entering none.
-WITHIN = ("shelved", "marked", "notified", "fault", "flake")
+WITHIN = ("shelved", "marked", "notified", "fault", "flake", "unobserved")
 EVENTS = (*ENTERS, "gate-read", *WITHIN)
 
 
@@ -153,6 +154,8 @@ class State:
     located: dict[str, Any] | None = None
     train_built: dict[str, Any] | None = None   # the train's own `built` (a subset's never overwrites it)
     red_read: dict[str, Any] | None = None      # the train's own RED `gate-read`: the search's failed checks
+    lost_reads: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # the subject's UNJUDGED `gate-read`s
+    unobserved: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)   # case -> its `unobserved`, this read
     probe: dict[str, Any] | None = None         # the probe in flight (`probe-launched`)
     probes: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # each probe's answers, in order
     control: dict[str, Any] | None = None       # the base's whole-population gate, read (`control`)
@@ -198,6 +201,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.bisect_gates = int(ev.get("gate_no") or st.bisect_gates + 1)
             st.subject, st.subject_members = ev["subset"], list(ev["ask"])
             st.built = st.gate = st.read = None
+            st.lost_reads = []
         elif kind == "built":
             st.built = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
             if ev.get("subject") == st.train:
@@ -209,8 +213,11 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.held_until = None
         elif kind == "gate-read":
             st.read = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
+            st.unobserved = {}
             if ev.get("subject") == st.train and ev.get("class") == "RED":
                 st.red_read = st.read
+            if READ_PHASE.get(str(ev.get("class"))) == UNJUDGED:
+                st.lost_reads.append(st.read)
         elif kind == "probe-launched":
             st.probe = {k: v for k, v in ev.items() if k not in ("seq", "at", "event")}
         elif kind == "probe":
@@ -221,6 +228,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.control = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
             st.bisect, st.subject, st.subject_members = None, st.train, [m[0] for m in st.members]
             st.built, st.read, st.gate = st.train_built, st.red_read, None
+            st.lost_reads = []
         elif kind == "flake":
             st.flake = list(ev.get("checks") or [])
         elif kind == "released":
@@ -234,6 +242,8 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
             st.marked.add(ev["branch"])
         elif kind == "notified":
             st.notified.add(ev["key"])
+        elif kind == "unobserved":
+            st.unobserved[str(ev.get("case"))] = {k: v for k, v in ev.items() if k not in ("seq", "at", "event")}
         elif kind == "held":
             st.held_until = float(ev["until"])
         elif kind == "parked":

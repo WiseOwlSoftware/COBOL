@@ -1087,8 +1087,8 @@ longest first by the committed weights file. The growth trigger reads the
   with no resource signature in that run, is `RED — UNJUDGED TWICE` (`Gate._twice`, at all three places a gate can end
   for a lost host: the exclusive stage, the preflight and the verdict). A GREEN writes each case and host its carried runs
   could not judge to `observed_again` (a host by `gate_verdict.host_case`: `<assembly> host died`, `<assembly> host
-  hung`), and the train lane holds the release (`train_lane.unfiled_flakes`) until an open kb/Work defect names each in
-  `flaky_cases` (`work.open_flaky_cases`).
+  hung`), and the train lane holds the release (`train_lane.hold_release`, `unfiled_flakes`) until an open kb/Work
+  defect names each in `flaky_cases` (`work.open_flaky_cases`).
 
 #### 3.14.4 Soundness: the population check — ONE tool for every whole-assembly run
 
