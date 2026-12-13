@@ -226,7 +226,7 @@ class Effects:
     """What the lane reads and does outside its journal; `real_effects` is the loop's, a self-test plants each. Every
     effect that changes the world is an ENSURE (module doc): called twice, it does its work once."""
     ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, `unheld`, oldest first
-    ready_at: Callable[[str, str], bool]                          # (branch, the tip a train merged) -> a READY branch at that tip, held or not: a mark starts nothing
+    markable: Callable[[str, str], bool]                          # (branch, the tip a train merged) -> a READY branch at that tip no hand integration carries; held or not: a mark starts nothing
     carried: Callable[[], set[str]]                               # the members a live train carries (train.live_trains)
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
@@ -280,7 +280,7 @@ PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     ts.PROBING: ("probe_answer",),
     ts.UNJUDGED: ("gate_since", "launch", "notify", "lease"),
     ts.HELD: ("gate_since", "launch", "lease"),
-    ts.LOCATED: ("ready_at", "mark", "notify", "record"),
+    ts.LOCATED: ("markable", "mark", "notify", "record"),
     ts.PARKED: ("shelve", "notify"),
     STAMP_READ: ("stamp_answer",),
     STAMP: ("unstamped", "stamp", "mark", "notify"),
@@ -364,12 +364,17 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
 def unheld(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[train.Ready]:
     """The READY branches a train may carry, and those the lane may stamp: the one filter of both lists the lane starts
     work from (`real_effects`' `ready` and `unstamped`; a stamp runs the audits and the preflight in a gate slot, so it
-    is a starter). One the landing lane's survey reads HELD (landing_states.held over land_lane.view, the survey the
-    tick this step runs in wrote: DESIGN-landing-pipeline.md section 7.5) rides none and gets no stamp while the
-    better-evidenced branch carrying its note goes on, and is said (`real_effects` says it once per tick)."""
+    is a starter), by the landing lane's survey (land_lane.view, the survey the tick this step runs in wrote). One it
+    reads HELD (landing_states.held: DESIGN-landing-pipeline.md section 7.5) rides none and gets no stamp while the
+    better-evidenced branch carrying its note goes on, and one a hand integration carries
+    (landing_states.integration_carried: section 6.2) rides none and gets no stamp while that integration stands, since
+    the integration lands it. Each is said (`real_effects` says it once per tick)."""
     import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
     import landing_states  # noqa: PLC0415
-    held = landing_states.held(land_lane.view(cdir).rows)
+    rows = land_lane.view(cdir).rows
+    held = {**{b: f"contained in {i} (a hand integration), which lands it"
+               for b, i in landing_states.integration_carried(rows).items()},
+            **landing_states.held(rows)}
     for r in ready:
         if r.branch in held:
             say(f"train lane: {r.branch}: rides no train: {held[r.branch]}")
@@ -1017,8 +1022,9 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
     is journaled, so a repeated step skips what is done. A red member is known from the train's own record (its
     members, the tips it merged, the probe's verdict), so it is marked whatever the landing survey reads of the branch
     now: a mark starts nothing, and a branch the rule of evidence holds keeps its finisher job from starting until its
-    hold ends (DESIGN-landing-pipeline.md sections 7.4 and 7.5). Only a member that is no READY branch at the tip the
-    train merged is passed over (`ready_at`): its report is not the one the train gated."""
+    hold ends (DESIGN-landing-pipeline.md sections 7.4 and 7.5). Passed over (`markable`) is a member whose report is
+    not the one the train gated (no READY branch at the tip it merged), and one a hand integration carries: a turned-back
+    branch is no carried one, so its mark would start the finisher of a branch the integration lands (section 6.2)."""
     loc = st.located or {}
     named: dict[str, list[str]] = dict(loc.get("named") or ({loc["red"]: []} if loc.get("red") else {}))
     beside = loc.get("beside") or {}
@@ -1027,11 +1033,12 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
     for red, checks in named.items():
         if red in st.marked:
             continue
-        if not fx.ready_at(red, tips.get(red, "")):
-            # the newest report is not the one the train gated, or it is turned back already: there is nothing to turn back
+        if not fx.markable(red, tips.get(red, "")):
+            # not the report the train gated, or turned back already, or carried by a hand integration: nothing to turn back
             _append(lane, st, fx, "marked", branch=red,
                     skipped="not a READY branch at the tip the train merged (a newer report covers a new tip, it "
-                            "landed, another train or account holds it, or its report is turned back already)")
+                            "landed, another train or account holds it, its report is turned back already) or a hand "
+                            "integration carries it")
             return True
         evidence = [f"{p.get('target')} {', '.join(p.get('members') or []) or 'the base'}: "
                     + ", ".join(f"{c} {a}" for c, a in (p.get("answers") or {}).items()) for p in st.probes]
@@ -1726,9 +1733,14 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
             say(line)
         return unheld(got, cdir, say_once)
 
-    def ready_at(branch: str, tip: str) -> bool:
-        """Whether `branch` is a READY branch at `tip`, the tip a train merged, whatever the survey reads of it: the
-        answer a mark needs (a mark starts nothing, so the rule of evidence's hold does not apply)."""
+    def markable(branch: str, tip: str) -> bool:
+        """Whether a red train that merged `tip` may turn `branch` back: it is a READY branch at that tip, and no hand
+        integration carries it (the integration lands it, and a turned-back branch is no carried one). The rule of
+        evidence's hold does not apply: a mark starts nothing, and the hold keeps the finisher job from starting."""
+        import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
+        import landing_states  # noqa: PLC0415
+        if branch in landing_states.integration_carried(land_lane.view(cdir).rows):
+            return False
         return any(r.branch == branch and same_commit(r.tip, tip) for r in readiness()[0])
 
     def unstamped() -> list[train.Ready]:
@@ -1808,7 +1820,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         train.record_built(cdir, tid, n, merged, built["dropped"])
 
     return Effects(
-        ready=ready, ready_at=ready_at, carried=carried,
+        ready=ready, markable=markable, carried=carried,
         size=lambda: measured_params.train_n(coord.rules()["train"], measured_params.read(cdir / measured_params.TRAIN_FILE)),
         docs_only=train.branch_docs_only, select=select, build=build, record_built=record_built,
         launch=launch_detached_gate, gate_since=gate_since, outcome=gate_outcome, hang=gate_hangs,

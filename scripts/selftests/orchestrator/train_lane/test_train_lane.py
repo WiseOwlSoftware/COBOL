@@ -293,7 +293,7 @@ class World:
 
         return tl.Effects(
             ready=lambda: [r for r in self.readies if r.branch not in self.gone | self.held],
-            ready_at=lambda branch, tip: any(r.branch == branch and r.tip == tip for r in self.readies
+            markable=lambda branch, tip: any(r.branch == branch and r.tip == tip for r in self.readies
                                              if r.branch not in self.gone),
             carried=lambda: {m for s in self.released for m in self.members[s]} - self.landed,
             size=lambda: (self.n, "planted"), docs_only=lambda r: r.branch in self.docs, select=select, build=build,
@@ -1147,7 +1147,7 @@ def case_0900_a_red_member_the_survey_holds_is_marked_from_the_trains_record(exp
 class RedWorld:
     """The real effects (`train_lane.real_effects`) over a scratch repository holding a train whose search ended on its
     last member: one branch per member, each member's READY report stamped at its tip, the landing survey's file, and
-    the LOCATED journal. The branches, the reports, the survey, `ready`, `ready_at` and the mark are real; the gate and
+    the LOCATED journal. The branches, the reports, the survey, `ready`, `markable` and the mark are real; the gate and
     the probes are over (the journal records them), and the notify and the record are planted. Entered, `train.REPO`
     is the scratch repository."""
 
@@ -1236,16 +1236,17 @@ def case_0901_a_red_member_the_survey_holds_is_marked_by_the_real_effects_once(e
     """DESIGN-landing-pipeline.md sections 4, 7.4 and 7.5, over the real effects: the survey holds the member the train's
     probes named, so the starters' list (`ready`) omits it, and the lane marks it all the same, once: its report is SPLIT
     under `## Train gate RED` (TURNED BACK: the survey reads it so once the hold ends, and its finisher job starts then),
-    the member that is not red rides on as the remainder. The controls: a member READY at a newer tip, and one that
-    landed, are not marked."""
+    the member that is not red rides on as the remainder. The controls, not marked: a member READY at a newer tip, one
+    that landed, and one a hand integration carries (section 6.2: a turned-back branch is no carried one, so the mark
+    would start the finisher of a branch the integration lands)."""
     held = {"name": "b-red", "state": "HELD", "why": "HELD by b-other: both carry PB2, and b-other's evidence ranks higher"}
     with RedWorld("held") as w:
         w.survey([held])
         fx = w.effects([])
         expect.equal("the survey holds b-red: the starters' list omits it, and the mark's question still answers yes at "
                      "the tip the train merged (and no at another tip)",
-                     ([r.branch for r in fx.ready()], fx.ready_at("b-red", w.tips["b-red"]),
-                      fx.ready_at("b-red", w.tips["b-ok"])), (["b-ok"], True, False))
+                     ([r.branch for r in fx.ready()], fx.markable("b-red", w.tips["b-red"]),
+                      fx.markable("b-red", w.tips["b-ok"])), (["b-ok"], True, False))
         w.tick(1)
         rep = w.report("b-red")
         expect.equal("one step of LOCATED turns b-red's report SPLIT under the gate's heading, though the survey holds it",
@@ -1286,6 +1287,20 @@ def case_0901_a_red_member_the_survey_holds_is_marked_by_the_real_effects_once(e
         expect.equal("CONTROL, landed: its work is on main, so nothing is marked and the report stands",
                      (w.marks, w.report("b-red").status, [bool(e.get("skipped")) for e in w.marked()]),
                      ([], "READY", [True]))
+    carrier = {"name": "b-red", "state": "IN FLIGHT", "carrier": "integration-x",
+               "why": "contained in integration-x (a hand integration, READY), which lands it"}
+    with RedWorld("carried") as w:     # a hand integration carries b-red (section 6.2)
+        w.survey([carrier])
+        fx = w.effects([])
+        expect.equal("CONTROL, a hand integration carries b-red: the starters' list omits it and the lane may not turn it "
+                     "back, though it is READY at the tip the train merged",
+                     ([r.branch for r in fx.ready()], fx.markable("b-red", w.tips["b-red"])), (["b-ok"], False))
+        w.tick()
+        nxt = ts.open_train(w.lane)
+        expect.equal("the search that named it marks nothing, since a turned-back branch is no carried one: the report "
+                     "stands, the member is journaled as skipped, and the rest ride as the remainder",
+                     (w.marks, w.report("b-red").status, [bool(e.get("skipped")) for e in w.marked()],
+                      nxt.members if nxt else None), ([], "READY", [True], [["b-ok", w.tips["b-ok"]]]))
 
 
 def case_090_a_named_member_that_moved_on_is_not_marked(expect):
@@ -2558,16 +2573,17 @@ def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelli
                  f"{reports.STAMP_RED} at {tip[:12]}")
 
 
-def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(expect):
-    """DESIGN-landing-pipeline.md sections 5.2 and 7.5: a stamp is a starter, so the real `unstamped` effect asks the
-    rule of evidence through `unheld`, as the real `ready` does. An unstamped READY branch the landing tick's survey reads
-    HELD gets no stamp, said once in the tick however many of its steps read the list; the first tick after its hold is
-    released starts the stamp. A stamp that answers RED while its branch is held leaves the round RED and unmarked, and
-    the first tick after the release turns the report SPLIT under the stamp's heading. The reports, the branch, its tip
-    and the survey are real; the stamp, its answer and the mark are planted."""
+def _stamp_kept_off(off: dict, off_word: str, on_word: str) -> tuple[list[str], list[tuple[str, object, object]]]:
+    """THE STAMP OF A BRANCH THE SURVEY KEEPS OFF THE LANE'S LISTS (`unheld`, the one filter of `ready` and
+    `unstamped`): with the landing tick's survey reading the branch as `off` (`off_word`), an unstamped READY branch gets
+    no stamp, said once in the tick however many of its steps read the list; the first tick after the survey reads it
+    READY again (`on_word`) starts the stamp. A stamp that answers RED while the branch is off leaves the round RED and
+    unmarked, and the first tick after it is on again turns the report SPLIT under the stamp's heading. The reports, the
+    branch, its tip and the survey are real; the stamp, its answer and the mark are planted. -> (the lines of the tick
+    that kept it off, the four readings as (what, got, want) for the case to expect)."""
     import coord  # noqa: PLC0415
     import dataclasses  # noqa: PLC0415
-    b = "b-held"                  # the real reader reads a branch name of two characters or more (reports.BRANCH_FIELD)
+    b = off["name"]               # the real reader reads a branch name of two characters or more (reports.BRANCH_FIELD)
     d = scratch_dir("train-lane-held-stamp-")
     repo = ScratchRepo.init(d / "repo")
     repo.commit("base", {"src/A.cs": "a\n"})
@@ -2579,7 +2595,6 @@ def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(
     _report(rdir, 1, "a", "PB1", "READY", b, tip, stamped=False, account="mythos")
     survey = land_lane.survey_path(cdir)
     survey.parent.mkdir(parents=True, exist_ok=True)
-    holds = {"name": b, "state": "HELD", "why": "HELD by c: both carry PB1, and c's evidence ranks higher"}
     released = {"name": b, "state": "READY", "why": "READY with no ready-check at its HEAD"}
     lane = tl.lane_dir(cdir, "mythos")
     started: list[dict] = []
@@ -2611,20 +2626,45 @@ def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(
     saved = train.REPO
     train.REPO = repo.path
     try:
-        expect.equal("held: no stamp is started, and the hold is said once in the tick that read the list twice",
-                     (tick(holds), started, journal()),
-                     ([f"train lane: {b}: rides no train: {holds['why']}"], [], []))
-        expect.equal("released: the next tick starts the branch's stamp at its tip",
-                     (tick(released), [(r["branch"], r["head"], r["try"]) for r in started], journal()),
-                     ([], [(b, tip, 1)], ["stamping"]))
-        expect.equal("held again while the stamp answers RED: read back, the round RED and unmarked, nothing turned",
-                     (tick(holds), journal(), marks),
-                     ([f"train lane: {b}: rides no train: {holds['why']}"], ["stamping", "stamp-red"], []))
-        expect.equal("released: the round's red turns the report SPLIT under the stamp's heading, journaled `marked`",
-                     (tick(released), journal(), marks),
-                     ([], ["stamping", "stamp-red", "marked"], [(b, reports.stamp_red_heading(tip))]))
+        said_off = tick(off)
+        readings = [(f"{off_word}: no stamp is started, and why is said once in the tick that read the list twice",
+                     (len(said_off), list(started), journal()), (1, [], []))]
+        readings.append((f"{on_word}: the next tick starts the branch's stamp at its tip",
+                         (tick(released), [(r["branch"], r["head"], r["try"]) for r in started], journal()),
+                         ([], [(b, tip, 1)], ["stamping"])))
+        readings.append((f"{off_word} again while the stamp answers RED: read back, the round RED and unmarked, "
+                         "nothing turned", (tick(off), journal(), list(marks)), (said_off, ["stamping", "stamp-red"], [])))
+        readings.append((f"{on_word}: the round's red turns the report SPLIT under the stamp's heading, journaled "
+                         "`marked`", (tick(released), journal(), list(marks)),
+                         ([], ["stamping", "stamp-red", "marked"], [(b, reports.stamp_red_heading(tip))])))
     finally:
         train.REPO = saved
+    return said_off, readings
+
+
+def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(expect):
+    """DESIGN-landing-pipeline.md sections 5.2 and 7.5: a stamp is a starter, so the real `unstamped` effect asks the
+    rule of evidence through `unheld`, as the real `ready` does: a branch the survey reads HELD (`_stamp_kept_off`)."""
+    holds = {"name": "b-held", "state": "HELD", "why": "HELD by c: both carry PB1, and c's evidence ranks higher"}
+    said, readings = _stamp_kept_off(holds, "held", "released")
+    for what, got, want in readings:
+        expect.equal(what, got, want)
+    expect.equal("the line names the hold", said, [f"train lane: b-held: rides no train: {holds['why']}"])
+
+
+def case_252_a_branch_a_hand_integration_carries_gets_no_stamp_until_the_integration_is_abandoned(expect):
+    """DESIGN-landing-pipeline.md sections 5.2 and 6.2: a READY branch a hand integration carries rides no train, so a
+    stamp of it is a heavy run for nothing. `unheld`, the one filter of both lists, keeps it off the stamp list while
+    the survey reads it carried; once the integration is abandoned the survey reads it READY and it is stamped, and a
+    stamp that answered RED while it was carried turns it back then (`_stamp_kept_off`). A landed integration leaves it
+    LANDED, never listed again."""
+    carried = {"name": "b-part", "state": "IN FLIGHT", "carrier": "integration-all",
+               "why": "contained in integration-all (a hand integration, DECISION), which lands it; idle 4.0 h"}
+    said, readings = _stamp_kept_off(carried, "carried", "abandoned")
+    for what, got, want in readings:
+        expect.equal(what, got, want)
+    expect.equal("the line names the integration", said,
+                 ["train lane: b-part: rides no train: contained in integration-all (a hand integration), which lands it"])
 
 
 def case_255_a_ready_written_again_at_the_head_the_stamp_found_red_is_stamped_again(expect):
