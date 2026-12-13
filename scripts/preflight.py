@@ -14,7 +14,10 @@ This runs them the way the gate does, so the two cannot disagree:
     retry file the gate hands, `gate_legs.TRUNCATION`), in the gate's one host environment (`gate_host.host_env`, which
     drops every WISEOWL_COBOL_* variable, so a caller's WISEOWL_COBOL_UPDATE_* switch can never turn a snapshot or schema
     comparison into a re-record that passes);
-  * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`).
+  * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`), its failed cases classed by the
+    gate's table over the run's one judgement of its red hosts (`gate_legs.host_judgement`): a case a host-resource
+    signature explains, or one the harness could not observe, is no red and no pass (DESIGN-landing-pipeline.md
+    section 3.1).
 THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1). Beside the declared classes it runs the drift
 layer by RULE, not by a query over the diff: every class of every test target whose name ends `DriftTests` or
 `RatchetTests`, and the classes build_targets.json adds under `preflight.drift_stage` because they pin a file under
@@ -32,10 +35,11 @@ NIST differential, the version matrix, ...), so no drift index names them for th
 READY on the oracle, its targeted tests and this preflight, and its first whole gate was RED on REPO-11. The listing is
 the population's one authority (`Host.listing`, the gate's own), so a class the branch adds is in it.
 
-It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED ... ===`, naming each red class. It is a targeted-test helper, not a
-gate mode (gate.py's ONE SHAPE audit allows one gate shape): it records nothing and carries nothing into a gate. An empty
-declaration is exit 2, never GREEN. To re-record what the change legitimately moved, follow the table in
-DESIGN-test-build-ci.md section 3.3.
+It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED|NOT RUN ... ===`, naming each red class: exit 0, 1 or 2. A run
+whose failed cases are all unjudged (`NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`, the gate's own verdicts and
+words for them) is no verdict either way: run it again. It is a targeted-test helper, not a gate mode (gate.py's ONE SHAPE
+audit allows one gate shape): it records nothing and carries nothing into a gate. An empty declaration is exit 2, never
+GREEN. To re-record what the change legitimately moved, follow the table in DESIGN-test-build-ci.md section 3.3.
 """
 from __future__ import annotations
 
@@ -52,7 +56,8 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402
 import gate_differential  # noqa: E402
 from gate_host import Host, host_env  # noqa: E402
-from gate_legs import TRUNCATION, listed_class, read_preflight  # noqa: E402
+from gate_legs import TRUNCATION, host_judgement, listed_class, read_preflight  # noqa: E402
+from gate_verdict import NOT_RUN_CAUSES, unjudged_named, unobserved_named  # noqa: E402
 from test_population import PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -169,7 +174,8 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
               build: Callable[[], bool] = gate_build,
               after_build: Callable[[], dict[str, tuple[str, ...]]] | None = None,
               say: Callable[[str], None] = print) -> tuple[int, str]:
-    """(exit code, verdict line) over `declared`: assembly -> its classes. 2 when nothing is declared, 1 when red.
+    """(exit code, verdict line) over `declared`: assembly -> its classes. 2 when nothing is declared, 1 when red, 2
+    when no case is red and a failed case is unjudged (the gate's NOT RUN [host-exhausted] or [unobserved]), each named.
     `after_build`: more classes read from the built assemblies (the compile-through listing); a listing
     that fails is RED. Each host's wall time is said (`say`)."""
     if not declared:
@@ -186,24 +192,35 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
             + "; ".join(f"{a} {len(c)}" for a, c in extra.items()) + f", listed in {time.monotonic() - started:.0f} s")
         declared = merged(declared, extra)
 
-    def one(asm: str) -> tuple[list[str], list[str]]:
+    def one(asm: str) -> int:
         classes = declared[asm]
         env = host_env(None, buildgraph.observation_log(results, asm), retry_file(results, asm, classes))
         started = time.monotonic()
         rc = runner(asm, env, results)
         say(f"preflight: {asm}: {len(classes)} class(es), host {time.monotonic() - started:.0f} s (exit {rc})")
-        read = read_preflight(asm, classes, results / f"{PREFIX}{asm}.trx", rc != 0, False, f"{PREFIX}{asm}.log")
-        return read.reds, read.red_classes
+        return rc
 
     with concurrent.futures.ThreadPoolExecutor(len(declared)) as pool:
         got = {a: pool.submit(one, a) for a in declared}
-        reads = {a: f.result() for a, f in got.items()}
+        rcs = {a: f.result() for a, f in got.items()}
+    # every host is read by the gate's table over the run's one judgement of its red hosts, as the gate's preflight is
+    judged, _ = host_judgement(results, [f"{PREFIX}{a}" for a in declared if rcs[a] != 0])
+    reads = {a: read_preflight(a, declared[a], results / f"{PREFIX}{a}.trx", rcs[a] != 0, False, f"{PREFIX}{a}.log",
+                               judged) for a in declared}
     total = sum(len(c) for c in declared.values())
-    reds = [r for a in declared for r in reads[a][0]]
-    red_classes = [c for a in declared for c in reads[a][1]]
+    reds = [r for a in declared for r in reads[a].reds]
+    red_classes = [c for a in declared for c in reads[a].red_classes]
+    unjudged = {a: reads[a].unjudged for a in declared if reads[a].unjudged}
+    unobserved = {a: reads[a].unobserved for a in declared if reads[a].unobserved}
+    apart = ([unjudged_named(judged, unjudged)] if unjudged else []) + ([unobserved_named(unobserved)] if unobserved else [])
     if reds:
         return 1, (f"=== PREFLIGHT: RED - {len(red_classes)} of {total} class(es) red: "
-                   + (", ".join(red_classes) or "none named") + " - " + "; ".join(reds) + f" (logs in {results}) ===")
+                   + (", ".join(red_classes) or "none named") + " - " + "; ".join(reds)
+                   + "".join(f"; {w}" for w in apart) + f" (logs in {results}) ===")
+    if apart:
+        cause = NOT_RUN_CAUSES["host-exhausted" if unjudged else "unobserved"].verdict
+        return 2, (f"=== PREFLIGHT: {cause} - " + "; ".join(apart) + f": no verdict, red or green; run it again (logs in "
+                   f"{results}) ===")
     return 0, (f"=== PREFLIGHT: GREEN - {total} class(es) of {len(declared)} target(s) passed (the declared ones"
                + (" and the listed ones: the drift stage, and the compile-through classes when the change reaches them"
                   if after_build is not None else "") + ") ===")
