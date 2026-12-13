@@ -927,6 +927,13 @@ required check that failed before the queue took the pull request) stay its step
 **Measure.** DONE -> review stamp latency per branch (`review_findings.py summary`, `landing_measure.py`);
 `review_lane.py status` lists every run with its log and verdict.
 
+**The worktree lease.** A conflict or findings finisher writes in the branch's worktree, so `launch` takes the worktree's
+lease first (`scripts/worktree_lease.py`, DESIGN-landing-pipeline.md section 9.1): a `job` lease named by
+the run's id, whose heartbeat file the runner touches each poll. Another holder's live lease (an operator's agent, an
+implementer, a gate, a landing) starts no finisher and writes no record; the tick says `not started` with the holder. The
+run record carries the lease's id, the runner presents it to the agent (WISEOWL_COBOL_LEASE: the finisher's gate and
+commits run under it) and releases it when the agent ends. A reviewer is read-only and takes none.
+
 **Tests.** `review_lane.py --self-test` (discovered and run by `scripts/self_tests.py` in every gate and in CI) drives
 the tick over planted surveys and stubbed spawn/liveness/budget collaborators, and the runner over a stub agent;
 `test_orchestrate_lane.ps1` proves the supervisor names itself and hands the driver the review lane's arguments,
@@ -2309,8 +2316,8 @@ plant its reader): `scripts/spec/inventory_schema.py` (`REGISTER_PATH`, `registe
 (none: the completeness report reads section 7's keys through `Schema.register_items`, which reads the registers' extract,
 never the Markdown). Data that names it: `tests/version-matrix/inventory-schema.json`
 (`anchor-template` `docs/CONFORMANCE.md#{rule-id}` and `#DRV-{rule-id}`, and the anchor pattern of the
-`docs/CONFORMANCE.md` key), `scripts/spec/data/cite-resolve-baseline.json` (the CITATIONS audit's debt, keyed by FILE and
-LINE, with entries in `docs/CONFORMANCE.md`). Its lane: `docs/**/*.md` is inert (`inert_lane.MARKDOWN_ENTRY`).
+`docs/CONFORMANCE.md` key), `scripts/spec/data/cite-resolve-baseline/` (the CITATIONS audit's debt, one file per source keyed by
+LINE, with entries for `docs/CONFORMANCE.md`). Its lane: `docs/**/*.md` is inert (`inert_lane.MARKDOWN_ENTRY`).
 
 **Who names it** (`git grep -c "CONFORMANCE\.md" -- src tests scripts docs .claude conformance-suite`):
 4,184 mentions in 2,327 files; 62 of them are string literals in `src/` that a user reads (`git grep -n

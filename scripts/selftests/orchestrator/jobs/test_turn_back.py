@@ -5,9 +5,10 @@ For each: the survey reads TURNED BACK where the code before read a DECISION nob
 code before fails; the control arm reads the same report with no lane's heading, the DECISION every SPLIT was), the
 review lane's tick registers one finisher job from the lane's own brief, a second tick registers none, neither the
 OBSERVE cycle nor a tick under a stop or above the quota line registers one, and the job's close leaves the report READY
-at the new tip, ungated, a READY branch the next train reads. Then the rule's own bounds: the third turn-back of one
-report parks the branch, a job registered and never started is started again, a report that cannot be read or no
-longer carries its turn-back is named and never ends the tick, and a branch with no worktree is parked, said.
+at the new tip, ungated and unstamped, a READY branch the train lane stamps before a train carries it. Then the rule's
+own bounds: the third turn-back of one report parks the branch, a job registered and never started is started again, a
+report that cannot be read, or that carries no turn-back when the tick reads it, is named and never ends the tick, and
+a branch with no worktree is parked, said.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_turn_back.py"""
 from __future__ import annotations
 
@@ -138,6 +139,7 @@ class CloseWorld:
 
     def finisher(self, s, tip, line):
         self.finishers.append(tip)
+        return f"a finisher job of {tip} registered"
 
     def prose(self, s):
         return "merged origin/main and resolved the conflict"
@@ -200,10 +202,14 @@ def _replay(name: str):
             [ln for ln in header if reports.STATUS_WORD.match(ln.strip()) and "SPLIT" in ln]),
            ("CLOSED", [(branch, FIXED, "READY")], [], [], "READY", FIXED, None, []))
     reps = reports.load_reports(c / "scratch" / "reports")
-    ready, refused = train.ready_branches(reps, {branch: FIXED}.get, lambda b: False,
-                                          accounts=owner.Accounts.of("mythos", reps))
-    yield (f"{name}: ... and the next train reads it READY at the new tip (train.ready_branches, the train's input)",
-           ([(r.branch, r.tip) for r in ready], refused), ([(branch, FIXED)], {}))
+    accounts = owner.Accounts.of("mythos", reps)
+    ready, refused = train.ready_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
+    to_stamp = train.unstamped_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
+    yield (f"{name}: ... and the train lane takes it at the new tip to stamp it (train.unstamped_branches): READY "
+           "with no stamp at that head, so no train carries it until the lane's stamp is GREEN (train.ready_branches, "
+           "the train's input, refuses it UNSTAMPED)",
+           ([(r.branch, r.tip) for r in to_stamp], [(r.branch, r.tip) for r in ready], refused),
+           ([(branch, FIXED)], [], {branch: train.UNSTAMPED}))
 
 
 # ── the replays ─────────────────────────────────────────────────────────────────────────────────────────────────────

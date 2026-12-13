@@ -1,0 +1,32 @@
+[
+ {
+  "line": 175,
+  "citation": "§2023:13.18.38.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 842,
+  "citation": "§2023:12.3.7.4 GR11",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 842,
+  "citation": "§2023:8.3.3.6.3 SR1",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1059,
+  "citation": "§2023:8.4.3.2.4 GR5",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1501,
+  "citation": "§2023:8.8.1.5.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ }
+]

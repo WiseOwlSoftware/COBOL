@@ -1021,8 +1021,6 @@ class PinnedTree(Tree):
         through `git_batch.path_ids` (trees only: no blob is fetched) once its blob is in hand: the caller reads the blobs
         of many pins in ONE `git_batch.blobs` (`PinnedTrees.read_ahead`). A path the pin lacks is cached as None now."""
         asked = [p for p in dict.fromkeys(paths) if p not in self._texts]
-        if not asked:
-            return []
         ids = git_batch.path_ids(self.root, self.pin, asked)
         if ids is None:
             raise git_batch.GitError(f"the pin {self.pin} is no commit of the repository at {self.root}")

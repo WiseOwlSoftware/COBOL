@@ -361,10 +361,14 @@ def case_040_its_done_is_closed_ready_at_the_pushed_tip_in_the_report_the_lane_w
                  ("CLOSED", [(p.branch, tip, "READY")], [],
                   ("READY", tip, p.branch, p.base, owner.mine(p.c), "PB2")))
     reps = reports.load_reports(p.c / "scratch" / "reports")
-    ready, refused = train.ready_branches(reps, {p.branch: tip}.get, lambda b: False,
-                                          accounts=owner.Accounts.of(owner.mine(p.c), reps))
-    expect.equal("... and the train lane reads it READY at the tip (train.ready_branches, the train's input)",
-                 ([(r.branch, r.tip) for r in ready], refused), ([(p.branch, tip)], {}))
+    accounts = owner.Accounts.of(owner.mine(p.c), reps)
+    ready, refused = train.ready_branches(reps, {p.branch: tip}.get, lambda b: False, accounts=accounts)
+    to_stamp = train.unstamped_branches(reps, {p.branch: tip}.get, lambda b: False, accounts=accounts)
+    expect.equal("... and the train lane takes it at the tip to stamp it (train.unstamped_branches): READY with no stamp "
+                 "there, so no train carries it until the lane's stamp is GREEN (train.ready_branches, the train's "
+                 "input, refuses it UNSTAMPED)",
+                 ([(r.branch, r.tip) for r in to_stamp], [(r.branch, r.tip) for r in ready], refused),
+                 ([(p.branch, tip)], [], {p.branch: train.UNSTAMPED}))
     expect.equal("the job is closed once: the rule reads RIDES, and the step finds no subject in it again",
                  (_rule(p).step, jobs.main_subjects(p.c, jobs.load(p.c), owner.mine(p.c), lambda wt: tip,
                                                     jobs.added_paths, said.append)), ("RIDES", []))

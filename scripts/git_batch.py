@@ -198,7 +198,11 @@ def path_ids(repo: pathlib.Path | str, rev: str, paths: Sequence[str]) -> dict[s
     line, so a long list is asked in runs of at most PATH_ARGS_BUDGET characters each (Windows caps a command line at
     32,767), one process per run (a pin's read-ahead names hundreds of files). The process runs IN `repo`
     (its working directory, not `-C`): the paths are relative to it, and the self-tests' read tracer resolves a path
-    argument against the process's own directory."""
+    argument against the process's own directory. No path asked is no file named: `{}` once `rev` verifies as a commit
+    (`git ls-tree <rev> --` with no path would list the root tree)."""
+    if not paths:
+        r = subprocess.run(["git", "rev-parse", "-q", "--verify", f"{rev}^{{commit}}"], cwd=repo, capture_output=True)
+        return {} if r.returncode == 0 else None
     out: dict[str, str] = {}
     for run_of in _argument_runs(list(paths)):
         r = subprocess.run(["git", "ls-tree", "-z", f"{rev}^{{commit}}", "--", *run_of], cwd=repo, capture_output=True)
@@ -218,8 +222,8 @@ PATH_ARGS_BUDGET = 16_000
 
 
 def _argument_runs(args: list[str]) -> Iterator[list[str]]:
-    """`args` in order, cut into runs whose lengths (a separator each included) stay within PATH_ARGS_BUDGET. An empty
-    list is one empty run, so the caller still asks git once."""
+    """`args` in order, cut into runs whose lengths (a separator each included) stay within PATH_ARGS_BUDGET; an empty
+    list is no run."""
     run_of: list[str] = []
     size = 0
     for a in args:
@@ -228,7 +232,8 @@ def _argument_runs(args: list[str]) -> Iterator[list[str]]:
             run_of, size = [], 0
         run_of.append(a)
         size += len(a) + 1
-    yield run_of
+    if run_of:
+        yield run_of
 
 
 def blobs(repo: pathlib.Path | str, oids: Iterable[str]) -> Iterator[tuple[str, bytes]]:
@@ -591,6 +596,10 @@ def self_test() -> int:
               cut == whole and set(whole or {}) == {"a.txt", "b.txt", "kb/Work/PB1.md"}
               and list(_argument_runs(["abcd", "efgh", "ij"])) == [["abcd", "efgh", "ij"]], (cut, whole))
         check("path_ids: a revision that names no commit is None", path_ids(r, "0" * 40, ["a.txt"]) is None)
+        check("path_ids: no path asked names no file, never the root tree's; None still when the revision names no "
+              "commit; and an empty list is no argument run",
+              path_ids(r, merge, []) == {} and path_ids(r, "0" * 40, []) is None and list(_argument_runs([])) == [],
+              (path_ids(r, merge, []), list(_argument_runs([]))))
 
         specs = [f"{root}:kb/Work", f"{merge}:kb/Work", f"{merge}:kb", f"{merge}:no/such/dir"]
         listed = tree_entries(r, specs)

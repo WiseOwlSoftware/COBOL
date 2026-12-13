@@ -1,0 +1,8 @@
+[
+ {
+  "line": 1164,
+  "citation": "§2023:7.3.3 SR8",
+  "kind": "designator-not-canonical",
+  "reason": "the designator ends its string literal and the string is concatenated, so its text may continue"
+ }
+]

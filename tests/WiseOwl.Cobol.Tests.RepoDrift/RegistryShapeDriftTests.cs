@@ -9,9 +9,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// The traceability inventory's store shape: one file per rule, named by its rule-id (kb/Work PB5110). The REPOSITORY
-/// half of the registry-shape guard (kb/Work PB5230): the inventory is a record, outside the compiler unit tests'
-/// declared inputs; the construct catalogue's and the suite sidecars' shape stay in Unit's <c>RegistryShapeDriftTests</c>.
+/// The REPOSITORY half of the registry-shape guard (kb/Work PB5230): the traceability inventory's store is one file per
+/// rule, named by its rule-id (kb/Work PB5110), and every pin and baseline holds entries only, never a scalar summary
+/// of them (DESIGN-landing-pipeline.md section 5.4). The construct catalogue's and the suite sidecars' shape stay in Unit's
+/// <c>RegistryShapeDriftTests</c>.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class RegistryShapeDriftTests
@@ -34,5 +35,72 @@ public sealed class RegistryShapeDriftTests
                 bad.Add($"{stem}.json: not one rule object whose rule-id is the file's name");
         }
         Assert.True(bad.Count == 0, $"{directory}/ is one file per rule: " + string.Join("; ", bad));
+    }
+
+    /// <summary>A top-level property of a pin that summarises its entries: a count, a total or a ceiling.</summary>
+    private static readonly Regex ScalarSummary = new("^(count|total|ceiling)$|(Count|Ceiling|Total|_count|_total)$", RegexOptions.CultureInvariant);
+
+    /// <summary>THE PINS AND BASELINES, declared once beside this test: each file a drift test or an audit compares the
+    /// tree with, by repository path, a path ending in <c>/</c> naming every <c>*.json</c> file under it. The PIN GROWTH
+    /// audit (<c>scripts/pin_growth.py</c>) reads the same declaration, with the kind of each pin's entries.</summary>
+    internal static readonly string PinsFile = TestRepo.Tests("WiseOwl.Cobol.Tests.RepoDrift", "pins.json");
+
+    /// <summary>The files a pin declaration (the text of <see cref="PinsFile"/>) names in the repository, and each declared
+    /// path that names nothing.</summary>
+    internal static (List<string> Files, List<string> Missing) PinFiles(string declaration)
+    {
+        var files = new List<string>();
+        var missing = new List<string>();
+        using var doc = JsonDocument.Parse(declaration);
+        foreach (JsonProperty pin in doc.RootElement.GetProperty("pins").EnumerateObject())
+        {
+            bool directory = pin.Name.EndsWith('/');
+            string path = TestRepo.At(pin.Name.TrimEnd('/').Split('/'));
+            if (directory ? !Directory.Exists(path) : !File.Exists(path)) missing.Add(pin.Name);
+            else if (directory) files.AddRange(Directory.EnumerateFiles(path, "*.json", SearchOption.AllDirectories));
+            else files.Add(path);
+        }
+        return (files, missing);
+    }
+
+    /// <summary>A pin holds entries only (DESIGN-landing-pipeline.md section 5.4). A count, a total or a
+    /// ceiling stored beside the entries is the one shape plain git merges wrongly: two branches each raise 135 to 136, git
+    /// sees one identical edit, and the true count is 137. A ceiling is the number of entries, computed where it is read;
+    /// a count the merged tree alone determines is a settler's (<c>scripts/settle.py</c>); and "the file only shrinks" is
+    /// the PIN GROWTH audit's comparison with the base, which requires each added entry's decision.</summary>
+    [Fact]
+    public void EveryPinAndBaseline_HoldsEntriesOnly()
+    {
+        var bad = new List<string>();
+        int read = 0;
+        var (files, missing) = PinFiles(File.ReadAllText(PinsFile));
+        Assert.True(missing.Count == 0, $"{PinsFile} declares paths that name no file: " + string.Join(", ", missing));
+        foreach (string file in files)
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            read++;
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) continue;
+            foreach (JsonProperty p in doc.RootElement.EnumerateObject())
+                if (p.Value.ValueKind == JsonValueKind.Number && ScalarSummary.IsMatch(p.Name))
+                    bad.Add($"{Path.GetRelativePath(TestRepo.Root, file).Replace('\\', '/')}: `{p.Name}` = {p.Value}");
+        }
+        Assert.True(read > 3, $"the pin census read {read} file(s): the citation baseline's directory or the named pins are missing");
+        Assert.True(bad.Count == 0, "a pin holds entries only, never a count beside them (kb/Work PB7083): " + string.Join("; ", bad));
+    }
+
+    /// <summary>The declaration names a file by its path and a directory by its path and a closing <c>/</c>, every
+    /// <c>*.json</c> file under it at any depth; a declared path that names nothing is reported, so a pin renamed or
+    /// moved without its declaration is red rather than unread.</summary>
+    [Fact]
+    public void ThePinDeclaration_NamesFilesAndDirectories_AndReportsAPathThatNamesNothing()
+    {
+        const string Declared = """
+            { "pins": { "docs/rearchitecture/architecture-edges.json": "edges", "scripts/spec/data/cite-resolve-baseline/": "citations",
+                        "docs/no-such-pin.json": "edges", "docs/no-such-pins/": "citations" } }
+            """;
+        var (files, missing) = PinFiles(Declared);
+        Assert.Equal(["docs/no-such-pin.json", "docs/no-such-pins/"], missing);
+        Assert.Contains(TestRepo.Docs("rearchitecture", "architecture-edges.json"), files);
+        Assert.Contains(files, f => Path.GetDirectoryName(Path.GetRelativePath(TestRepo.Scripts("spec", "data", "cite-resolve-baseline"), f)) != "");
     }
 }

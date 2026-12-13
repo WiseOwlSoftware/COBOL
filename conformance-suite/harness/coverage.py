@@ -18,13 +18,16 @@ keyword's text, so a keyword point is credited only where the keyword is in the 
 No verdict reads this: a grammar defect that credits a wrong point is bounded by `operand_ok`'s map, the drift check below, and a
 second compiler's run of the test.
 
-THE RECORD, `wiseowl/points/<test id>.json` (one per test, `{"85": "3-17,21"}`: the catalog's point numbers as ranges),
-with `wiseowl/points-inputs.json` (what it was measured from, `inputs_of`), is what this module reads at `unmet` and in the
-report: the credit is a measurement of the tests as they stand, recorded with `--record` when they, the catalog or the reading
-change, and both readers fail loudly on a record that is not.
+THE RECORD, `wiseowl/points/<test id>.json` (one per test, `{"85": {"points": "3-17,21", "text": ..., "catalog": ...,
+"reading": ...}}`: the catalog's point numbers as ranges, and what they were measured from, `inputs_of`: the test's text,
+the catalog and the reading, each a digest), is what this module reads at `unmet` and in the report: the credit is a
+measurement of the tests as they stand, recorded with `--record` when they, the catalog or the reading change, and both
+readers fail loudly on a record that is not. Each test's record names its own inputs, so two changes that record different
+tests write different files, and a test recorded under an older catalog or reading is stale by its own record however it
+merged.
 
 WHAT EACH CHECK SEES (kb/Work PB6565). `--check` (`unmet`; a gate audit and a landing check, so it needs no build) compares
-`points-inputs.json` with the tests' text, the catalog and the reading: it cannot see the parse, so a compiler change that
+each record's inputs with its test's text, the catalog and the reading: it cannot see the parse, so a compiler change that
 alters which points an unchanged test credits (the grammar, the preprocessor, the reserved-word tables) leaves it CURRENT.
 No digest of the compiler's source is recorded instead: its hot files (the grammar, the diagnostic catalog) are edited by
 most landings, so such a digest would make nearly every compiler change re-record and would conflict in every train that
@@ -58,7 +61,9 @@ import points  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 POINTS_DIR = SUITE / "wiseowl" / "points"
-INPUTS = SUITE / "wiseowl" / "points-inputs.json"
+#: A test's record at an edition: the catalog's point numbers it credits, as ranges (`encode`), and what they were measured from
+#: (`inputs_of`): the test's text, the catalog and the reading, each a digest.
+RECORD_FIELDS = ("points", "text", "catalog", "reading")
 GRAMMAR = REPO / "src" / "WiseOwl.Cobol.Frontend" / "Grammar"
 
 # ── what a row's formats are carried by ──────────────────────────────────────────────────────────────────────────────
@@ -508,24 +513,43 @@ def decode(text: str) -> list[int]:
     return out
 
 
-def read_record(edition: str = "85", directory: Path = POINTS_DIR, ids: list[str] | None = None) -> dict[str, set[str]]:
-    """test id -> the points the record credits it at `edition`, one file per test (`wiseowl/points/<test id>.json`,
-    `{"85": "3-17,21"}`: the catalog's point numbers), read through the generator's one reader of such a registry. `ids` is
-    `numbered(catalog)`; a number past its end is a record of another catalog."""
+def read_entries(edition: str = "85", directory: Path = POINTS_DIR) -> dict[str, dict[str, str]]:
+    """test id -> its record at `edition` (RECORD_FIELDS), one file per test (`wiseowl/points/<test id>.json`), read through
+    the generator's one reader of such a registry. A file of any other shape is refused, and every one is named."""
     import generate
-    entries, problems = generate.load_sidecars(directory)
+    entries, problems = generate.load_sidecars(directory, directory.parent)   # a problem names `points/<file>`
     if problems:
         raise RuntimeError(f"wiseowl/points/ is malformed: {problems[0]}")
+    out: dict[str, dict[str, str]] = {}
+    bad: list[str] = []
+    for test, by_edition in entries.items():
+        if not isinstance(by_edition, dict) or not all(
+                isinstance(e, dict) and sorted(e) == sorted(RECORD_FIELDS) and all(isinstance(v, str) for v in e.values())
+                for e in by_edition.values()):
+            bad.append(test)
+        elif edition in by_edition:
+            out[test] = by_edition[edition]
+    if bad:
+        raise RuntimeError(f"{len(bad)} points record(s) are not {{edition: {{{', '.join(RECORD_FIELDS)}}}}} (coverage.py "
+                           f"--record): {sorted(bad)}")
+    return out
+
+
+def read_record(edition: str = "85", directory: Path = POINTS_DIR, ids: list[str] | None = None,
+                entries: dict[str, dict[str, str]] | None = None) -> dict[str, set[str]]:
+    """test id -> the points its record credits at `edition` (`read_entries`, or the `entries` already read). `ids` is
+    `numbered(catalog)`; a number past its end is a record of another catalog, and every test holding one is named."""
     ids = numbered(points.load()) if ids is None else ids
     out: dict[str, set[str]] = {}
-    for test, by_edition in entries.items():
-        if not isinstance(by_edition, dict) or not all(isinstance(v, str) for v in by_edition.values()):
-            raise RuntimeError(f"wiseowl/points/{test}.json is not {{edition: \"point numbers\"}}")
-        if edition in by_edition:
-            try:
-                out[test] = {ids[n] for n in decode(by_edition[edition])}
-            except (ValueError, IndexError):
-                raise RuntimeError(f"wiseowl/points/{test}.json names point numbers the catalog lacks (coverage.py --record)") from None
+    lacking: list[str] = []
+    for test, entry in (read_entries(edition, directory) if entries is None else entries).items():
+        try:
+            out[test] = {ids[n] for n in decode(entry["points"])}
+        except (ValueError, IndexError):
+            lacking.append(test)
+    if lacking:
+        raise RuntimeError(f"{len(lacking)} points record(s) name point numbers the catalog lacks (coverage.py --record): "
+                           f"{sorted(lacking)}")
     return out
 
 
@@ -535,12 +559,18 @@ def accepted(edition: str) -> list:
     return [c for c in cases if c.tree == "cases" and edition in c.accept]
 
 
-def inputs_of(cat: "Catalog", catalog_digest: str, tests: list) -> dict:
-    """What the record was measured from: the catalog, the way the parse is read and credited (`reading_of`), and each test's text.
-    `unmet` compares it, so a catalog, a reading or a test that changed since the record fails loudly instead of being counted."""
-    config = hashlib.sha256(json.dumps(reading_of(cat)).encode()).hexdigest()[:12]
-    return {"catalog": catalog_digest, "reading": config,
-            "tests": {c.test_id: hashlib.sha256((SUITE / c.path).read_bytes()).hexdigest()[:12] for c in sorted(tests, key=lambda c: c.test_id)}}
+def inputs_of(cat: "Catalog", catalog_digest: str, tests: list) -> dict[str, dict[str, str]]:
+    """test id -> what its record is measured from (RECORD_FIELDS less the points): the test's text, the catalog and the way
+    the parse is read and credited (`reading_digest`), each a digest. `unmet` compares each record with its test's, so a
+    test, a catalog or a reading that changed since that test's record fails loudly instead of being counted."""
+    reading = reading_digest(cat)
+    return {c.test_id: {"text": hashlib.sha256((SUITE / c.path).read_bytes()).hexdigest()[:12], "catalog": catalog_digest,
+                        "reading": reading} for c in sorted(tests, key=lambda c: c.test_id)}
+
+
+def reading_digest(cat: "Catalog") -> str:
+    """The digest of `reading_of`, which a record names as the reading it was measured under."""
+    return hashlib.sha256(json.dumps(reading_of(cat)).encode()).hexdigest()[:12]
 
 
 def reading_of(cat: "Catalog") -> list:
@@ -553,26 +583,24 @@ def reading_of(cat: "Catalog") -> list:
 
 
 def unmet(edition: str) -> int:
-    """The points no recorded test credits: the `points` term of `suite_status.py`. Raises when the record is not a measure of
-    the tests, the catalog and the reading as they stand (`inputs_of`): a test accepted at `edition` with no record, a record
-    of a test that changed, or of an older catalog or reading, or naming a point the catalog lacks."""
+    """The points no recorded test credits: the `points` term of `suite_status.py`. Raises when a record is not a measure of
+    its test, the catalog and the reading as they stand (`inputs_of`): a test accepted at `edition` with no record, a record
+    of an older catalog or reading, of a test that changed, or naming a point number the catalog lacks; each refusal names
+    every test it holds."""
     data = points.load()
-    ids = points.point_ids(data)
     tests = accepted(edition)
-    record = read_record(edition)
-    if (missing := sorted({c.test_id for c in tests} - set(record))):
+    entries = read_entries(edition)
+    if (missing := sorted({c.test_id for c in tests} - set(entries))):
         raise RuntimeError(f"{len(missing)} test(s) accepted at {edition} have no points record (coverage.py --record): {missing}")
-    if not INPUTS.is_file():
-        raise RuntimeError("wiseowl/points-inputs.json is missing (coverage.py --record)")
     want = inputs_of(Catalog(data), points.digest(data), tests)
-    have = json.loads(INPUTS.read_text(encoding="utf-8"))
-    if (have["catalog"], have["reading"]) != (want["catalog"], want["reading"]):
-        raise RuntimeError("the points record was measured from another catalog or another reading of the parse (coverage.py --record)")
-    if (changed := sorted(t for t, d in want["tests"].items() if have["tests"].get(t) != d)):
+    if (other := sorted(t for t, w in want.items()
+                        if (entries[t]["catalog"], entries[t]["reading"]) != (w["catalog"], w["reading"]))):
+        raise RuntimeError(f"{len(other)} test(s) were measured from another catalog or another reading of the parse "
+                           f"(coverage.py --record): {other}")
+    if (changed := sorted(t for t, w in want.items() if entries[t]["text"] != w["text"])):
         raise RuntimeError(f"{len(changed)} test(s) changed since their points were recorded (coverage.py --record): {changed}")
-    if (stale := sorted({p for c in tests for p in record[c.test_id]} - ids)):
-        raise RuntimeError(f"the points record names {len(stale)} point(s) the catalog lacks (coverage.py --record): {stale}")
-    return len(ids - {p for c in tests for p in record[c.test_id]})
+    record = read_record(edition, ids=numbered(data), entries=entries)
+    return len(points.point_ids(data) - {p for c in tests for p in record[c.test_id]})
 
 
 def cobol_dll(given: str | None) -> Path:
@@ -625,18 +653,26 @@ def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, s
     return credited
 
 
+def record_text(edition: str, numbers: list[int], inputs: dict[str, str]) -> str:
+    """The one spelling of a test's record file (RECORD_FIELDS, in order), so a test whose credit and inputs did not move is
+    rewritten byte for byte."""
+    return json.dumps({edition: {"points": encode(numbers), **{k: inputs[k] for k in RECORD_FIELDS[1:]}}}) + "\n"
+
+
 def record(edition: str, dll: Path) -> int:
-    cat = Catalog(points.load())
+    data = points.load()
+    cat = Catalog(data)
     tests = accepted(edition)
     credited = measure(cat, tests, dll, edition)
+    inputs = inputs_of(cat, points.digest(data), tests)
     POINTS_DIR.mkdir(parents=True, exist_ok=True)
-    index = {pid: n for n, pid in enumerate(numbered(points.load()))}
+    index = {pid: n for n, pid in enumerate(numbered(data))}
     for test, ids in credited.items():
-        (POINTS_DIR / f"{test}.json").write_text(json.dumps({edition: encode([index[i] for i in ids])}) + "\n", encoding="utf-8", newline="\n")
+        (POINTS_DIR / f"{test}.json").write_text(record_text(edition, [index[i] for i in ids], inputs[test]),
+                                                 encoding="utf-8", newline="\n")
     for old in sorted(POINTS_DIR.glob("*.json")):
         if old.stem not in credited:
             old.unlink()                                   # a test that no longer accepts the edition keeps no record
-    INPUTS.write_text(json.dumps(inputs_of(cat, points.digest(points.load()), tests), indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"recorded {len(credited)} test(s)")
     return 0
 

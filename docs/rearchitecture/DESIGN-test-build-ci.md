@@ -1032,12 +1032,18 @@ longest first by the committed weights file. The growth trigger reads the
 - **The listings** (`dotnet test --list-tests`, scrubbed, one per assembly, kept as `<run>/listing-<assembly>.txt`) run
   BESIDE the hosts, and so do, when the change touches a script, the self-tests that read the built assemblies
   (`self_tests.py --built`); both are joined after the hosts.
+- **The built settlers** (`Gate._settle`, DESIGN-landing-pipeline.md section 5.3) run after the build and before any test
+  host when the gate tests a target whose build a settler reads (the edges ratchet over the RepoDrift build), from
+  `product_clear_env` with the settler's own variable. What one lowered is committed as the one `settle:` commit once the
+  audits begun at the first head are GREEN, and the gate measures that commit: its head, trees, keys and audits are fixed
+  again there.
 - **The threads**: xunit's default `maxParallelThreads`, the processor count, measured best (§3.13); no
   `xunit.runner.json` caps it. The test hosts run Server GC.
-- **The record** (`verdict.json`, schema 5): the verdict, its line and exit code, the measured head and trees, the base,
+- **The record** (`verdict.json`, schema 5): the verdict, its line and exit code, the measured head and trees, the head
+  a settle commit was made over (`settled_from`), the base,
   the toolchain, the slot, the lane, whether tooling was touched, the first classes, each host's exit, wall and finish,
   the timings (`slot_wait_s`, `slot_taken_s` (seconds from the gate's start to its slot, so the run directory's UTC stamp
-  plus it is WHEN the slot was taken), `build_s`, `tests_s`, `first_red_s`, `wall_s`, the waits beside),
+  plus it is WHEN the slot was taken), `build_s`, `settle_s`, `tests_s`, `first_red_s`, `wall_s`, the waits beside),
   `assembly_wall_s`,
   `effective_concurrency` and each population's counts.
 - **A gate that measured nothing ends `NOT RUN [<cause>]`**, never GREEN and never RED. `gate_verdict.NOT_RUN_CAUSES` is the ONE table
@@ -2261,15 +2267,22 @@ equal). For each target the gate runs (not up to date at its key), one host per 
 (`gate_legs.Legs.preflight`, through the hosts' one runner `Legs.run_hosts`), each handed a retry file
 (`<run>/preflight-<assembly>.txt`, `WISEOWL_COBOL_GATE_ONLY`) whose every line is a declared class followed by `.` and
 the listing's truncation mark: the retry hook's own rule for a listed name cut short (`GateOnly.CasesOf`, every case
-whose display name it begins) selects exactly that class's cases, so the preflight starts without waiting for a listing,
-and the listings run beside it. Its trx and log are `preflight-<assembly>.trx` and `.log`; the assembly's observation log
+whose display name it begins) selects exactly that class's cases.
+**The drift stage joins it** (DESIGN-landing-pipeline.md §5.1): the gate first joins the listings it
+started after the build (about 2 s each), and each assembly's preflight host also runs every class of its listing that
+`buildgraph.Graph.drift_stage` takes by rule (a name ending `DriftTests` or `RatchetTests`, and the classes
+`preflight.drift_stage` adds), so an assembly with no declared class gets a preflight host when it holds a drift class.
+The population then runs less those classes too, and the population check reads both trx files as before. A listing that
+fails is `NOT RUN [population]`, as it is later. Its trx and log are `preflight-<assembly>.trx` and `.log`; the assembly's observation log
 is shared with its population host (the two run one after the other), so the hand-off check after the hosts reads both.
 
 **A red preflight** (a failed case, a host red with no failed case, or a declared class that ran no case: a stale
 declaration fails loudly) ends the gate at once: `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: Characterization
 <case> — fail-fast: a derived or pinned file is stale; the whole population did NOT run (preflight 14.9 s) · slot … ===`. The record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
 host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases and the
-reasons; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved. The
+reasons; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
+when the drift stage ran, `drift_stage_s`, its wall time (the finish of the last of its hosts), whose median
+`lane_health` prints (DESIGN-landing-pipeline.md section 5.1). The
 record also measures its tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes
 (`PassCarry.carry` reads `preflight-<assembly>.trx` beside the population's trx) and, for an assembly with carried
 passes, runs no preflight host: its red case runs in the retry (kb/Work PB5099). ⛔ A preflight host red with no red
@@ -2341,19 +2354,22 @@ targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a 
 carries nothing into a gate. The implementer runs it LAST, on the committed head, beside `gate.py --audits-only`
 (`cobol-implementer.md` rule 8, enforced by `check_practices.py`); the dispatch-spec and report templates name it.
 
-**It also runs the drift classes that govern the diff.** A census ratchet pins a count across the tree:
-throw arms, name comparisons outside the symbol table, unrooted qualified names, catalogued runtime members. It is not named
-for the code it counts, so a targeted filter chosen by topic never picks it, and it is too slow for the declared preflight's
-16 s budget. Three checkpoints each went RED at the gate on one, six classes in all, a whole gate and a
-fix round each. So `preflight.py` adds every drift class that governs a file the branch changes against its merge base with
-origin/main (`drift_rules.governed`: the tests that name the file and the tree-wide sweeps that scan it). It reads the
-COMMITTED head only, and says so. Each class is placed by the weights file (its own row in every assembly that holds one, or
-each `<name>_P<n>` partition); a class with no row yet is placed from its source (its test project and the namespace its file
-declares) and runs. It runs each whose measured weight is at most `GOVERNED_CLASS_WEIGHT_S` (100 s), less `GOVERNED_EXCLUDED`
-(each with why). Over the whole tree that places all 583 governing classes and leaves only the one exclusion.
-On PB6912's step-4a diff that is 200 of 201 governing classes, about 600 s of class time across four parallel hosts. It prints
-the classes it leaves to the gate by name, and one verdict line over both sets. This is the implementer's helper only: the
-gate's own preflight stays the declared classes under their budget, because the gate runs the whole population anyway.
+**It also runs the drift stage** (DESIGN-landing-pipeline.md §5.1). A census ratchet pins a count across the
+tree: throw arms, name comparisons outside the symbol table, unrooted qualified names, catalogued runtime members. It is not
+named for the code it counts, so a targeted filter chosen by topic never picks it, and it is too slow for the declared
+preflight's 16 s budget. A query over the diff's files (the governed query this replaced) still missed such classes when no
+file named them or their weight passed its cap: 23 gates, 11.3 gate-hours, went red on a drift class only after the whole
+population. So the stage is a RULE over the built listings, never a query and never a measurement: after the build,
+`preflight.py` lists every test target's built assembly (`Host.listing`, the gate's own, so a class the branch adds is in
+it) and `buildgraph.Graph.drift_stage` takes every class whose name, less a partition suffix `_P<n>`, ends `DriftTests` or
+`RatchetTests`, plus the classes `build_targets.json` adds under `preflight.drift_stage` because they pin a file under
+another name (each with why; the BUILD TARGETS audit, `drift_stage_findings`, holds each to a class declared in its
+target's sources and not already in the stage by name). An unmeasured class runs like any other. Only
+`buildgraph.DRIFT_STAGE_EXCLUDED` is left to the population, by name with why: the build-spawning class and
+BothRunnersVerdictDriftTests, the suite's in-process judgement, a behaviour class that pins no file and was 952 s of the
+first measured stage's Conformance host. It reads the COMMITTED head only. A listing that
+fails is RED, never a smaller stage. It prints the stage's class count per assembly and the classes left, and one verdict
+line over every set.
 
 **On a change the Conformance target reads, it also runs the compile-through classes.** Many Conformance classes compile a
 program held in their own source: ExternalRepositoryResolutionTests, the NIST differential, the version matrix, the
@@ -3105,7 +3121,9 @@ expected tables from it, and a change to it is a spec reconciliation that runs t
   directories above them, that differ only in letter case. A case-insensitive checkout folds such a pair into one name and
   Linux keeps two, so a reference spelled one way names different files on each. It reads the index (`git ls-files`), where
   both spellings sit together even on a checkout that holds one, and CI's `audits` job runs it on the merged tree, where two
-  branches that each spelled a new directory their own way first meet.
+  branches that each spelled a new directory their own way first meet. A third, `scripts/hook_modes.py --check` (the `HOOK MODES`
+  audit), refuses a tracked file under `.githooks/` whose index mode is not 100755: Windows ignores the mode, and Linux git skips
+  a hook that is not executable, so the lease commit guard's self-test failed only in the merge group.
 - **The register's cross-checks against the inventory** (every defective-verdict row claimed by a live note; every landed
   `kind: defect` note naming the rows it closed, or why none, and every row so named closed in the inventory) are
   `scripts/spec/work_inventory.py`, called by `work.py check`, so the register has ONE reader and the checks are audits: the
