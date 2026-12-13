@@ -4225,6 +4225,70 @@
    "inputs": "70a93a841bbf",
    "verdict": "none"
   },
+  "pb7032_indexed_access_and_keys_85": {
+   "inputs": "d6670f61f501",
+   "verdict": "none"
+  },
+  "pb7032_indexed_duplicate_keys_85": {
+   "inputs": "d7e3c17035b5",
+   "verdict": "none"
+  },
+  "pb7032_indexed_external_file_85": {
+   "inputs": "e3de2a337a2e",
+   "verdict": "none"
+  },
+  "pb7032_indexed_fd_record_forms_85": {
+   "inputs": "6e751b9cc188",
+   "verdict": "none"
+  },
+  "pb7032_indexed_invalid_key_and_use_85": {
+   "inputs": "7b18ae0f846f",
+   "verdict": "use-ends-run"
+  },
+  "pb7032_indexed_io_control_forms_85": {
+   "inputs": "6144d5465701",
+   "verdict": "none"
+  },
+  "pb7032_indexed_io_control_rerun_only_85": {
+   "inputs": "df6a66f9d501",
+   "verdict": "none"
+  },
+  "pb7032_indexed_sequential_statements_85": {
+   "inputs": "45ac6b0da81b",
+   "verdict": "none"
+  },
+  "pb7032_indexed_sort_using_85": {
+   "inputs": "90f7374ca3a4",
+   "verdict": "none"
+  },
+  "pb7032_relative_access_modes_85": {
+   "inputs": "e33fb4e5cf2d",
+   "verdict": "none"
+  },
+  "pb7032_relative_fd_record_forms_85": {
+   "inputs": "adcfe703f9fa",
+   "verdict": "none"
+  },
+  "pb7032_relative_invalid_key_and_use_85": {
+   "inputs": "e3585545c2d9",
+   "verdict": "use-ends-run"
+  },
+  "pb7032_relative_io_control_forms_85": {
+   "inputs": "82b5699e23be",
+   "verdict": "none"
+  },
+  "pb7032_relative_io_control_rerun_only_85": {
+   "inputs": "f8745947bb5f",
+   "verdict": "none"
+  },
+  "pb7032_relative_sequential_statements_85": {
+   "inputs": "d5fe939603a0",
+   "verdict": "none"
+  },
+  "pb7032_relative_sort_using_85": {
+   "inputs": "b77de57fe5f5",
+   "verdict": "none"
+  },
   "pb7033_exit_program_forms_85": {
    "inputs": "6f74e14f2236",
    "verdict": "none"
