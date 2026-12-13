@@ -4,7 +4,8 @@ everything that measures the head (the tracked-file list, the exclusive stage, t
 ratchet runs when the gate tests RepoDrift; a settle commit becomes the head the gate measures (its trees, keys and
 audits fixed again there, the head it began with recorded as `settled_from`); the commit waits for the audits of the
 head the gate began with, and a RED one keeps the tree as merged; a settle that changes nothing, a target up to date and
-a worktree no settler may commit in change nothing; a target whose key the settle moved is tested."""
+a worktree no settler may commit in change nothing, and a settle not run or a settler that fails is named, with its
+cause, in the record and the verdict line; a target whose key the settle moved is tested."""
 import json
 import sys
 
@@ -62,13 +63,23 @@ def case_01_the_commit_waits_for_the_audits_of_the_head_the_gate_began_with(expe
 def case_02_nothing_to_settle_and_a_refused_settle_change_nothing(expect):
     root, sink, gate, said = fixtures.world()
     o, h = gate("unchanged")
-    expect("a settler that lowers nothing leaves the head and the audits as they were: one audit run, no settle commit",
+    expect("a settler that lowers nothing leaves the head and the audits as they were: one audit run, no settle commit, "
+           "and nothing unsettled in the record or the verdict line",
            o.verdict == "GREEN" and h.settled_by == [["architecture-edges"]] and o.head == "head-1"
-           and o.settled_from is None and len(h.audits_seen) == 1 and said("settle: nothing to settle"), o.line)
+           and o.settled_from is None and len(h.audits_seen) == 1 and said("settle: nothing to settle")
+           and _record(root, "unchanged")["unsettled"] is None and "settle:" not in o.line, o.line)
     o, h = gate("refused", plant={"settle-refused"})
-    expect("a worktree no settler may commit in (main checked out) is said, and the gate measures the tree as merged",
+    expect("a worktree no settler may commit in (main checked out) is said, the gate measures the tree as merged, and "
+           "the record and the verdict line name why the settle did not run",
            o.verdict == "GREEN" and o.head == "head-1" and o.settled_from is None
-           and said("settle: not run (planted: the worktree has main checked out)"), o.line)
+           and said("settle: not settled (planted: the worktree has main checked out); the gate measures the tree as merged")
+           and _record(root, "refused")["unsettled"] == "not settled (planted: the worktree has main checked out)"
+           and o.line.endswith("· settle: not settled (planted: the worktree has main checked out) ==="), o.line)
+    o, h = gate("failed", plant={"settle-failed"})
+    expect("a settler that fails leaves the tree as merged, and the record and the verdict line name it and its exit",
+           o.verdict == "GREEN" and o.head == "head-1" and o.settled_from is None
+           and _record(root, "failed")["unsettled"] == "architecture-edges NOT SETTLED: exit 1: planted"
+           and "· settle: architecture-edges NOT SETTLED: exit 1: planted ===" in o.line, o.line)
 
 
 def case_03_an_up_to_date_target_runs_no_settler_and_a_moved_key_is_tested(expect):

@@ -107,6 +107,9 @@ KINDS: dict[str, Callable[[object], Iterable[Entry]]] = {
     "edges": edges_entries, "members": member_entries, "sites": site_entries, "citations": citation_entries,
     "verdicts": verdict_entries,
 }
+#: The kinds whose pins are classifications: each entry is a judgement a person wrote, so no settler may write one
+#: (settle.table_findings).
+CLASSIFICATIONS = ("members", "sites")
 
 
 def decided(value: object) -> bool:

@@ -472,6 +472,8 @@ CLASSIFICATION = Classification(inert={
        "tests/WiseOwl.Cobol.Tests.RepoDrift/ArchitectureEdgesDriftTests.cs": "scripts/selftests/settle/test_settle.py (the edges "
                                                                              "settler runs its RatchetCommand)",
        "tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj": "scripts/linux-gate.sh",
+       "tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json": "scripts/selftests/settle/test_settle.py (settle.table_findings reads "
+                                                       "the classifications the pin declaration names)",
        "tests/WiseOwl.Cobol.Tests.Unit/CarrierLandingFormTests.cs": "scripts/spec/audit_annex_a1.py",
        "tests/WiseOwl.Cobol.Tests.Unit/Listing/citation-vectors.json": "scripts/spec/citation.py --self-test (the vectors it shares "
                                                                      "with the listing's C# reader, DESIGN-listing.md section 7.3)",

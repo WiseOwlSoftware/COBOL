@@ -185,6 +185,8 @@ class Gate:
         out.verdict, out.exit_code = verdict, code
         if out.printer_lanes and out.printer_lanes not in detail:
             detail += f" · {out.printer_lanes}"   # what each printer lane selected is on every code-lane verdict (kb/Work PB6855)
+        if out.unsettled and out.unsettled not in detail:
+            detail += f" · settle: {out.unsettled}"   # a built settler that did not settle (`_settle`), with its cause
         out.line = f"{VERDICT}{verdict} — {detail} ==="
         if run is not None:
             (run / VERDICT_FILE).write_text(json.dumps(self._record(out, run), indent=1, sort_keys=True) + "\n",
@@ -569,7 +571,8 @@ class Gate:
         commit the head, its trees, every target's key, the targets to test and the passes carried are fixed again at the
         settle commit, the audits run again there, and the record names the head the gate began with (`settled_from`).
         A settler that fails, or a worktree no settler may commit in (`settle.SettleError`), leaves the tree as merged,
-        which the drift stage judges. Returns (an end of the gate or None, the targets to test, the passes carried)."""
+        which the drift stage judges, and the record and the verdict line say why (`unsettled`). Returns (an end of the
+        gate or None, the targets to test, the passes carried)."""
         settlers = settle.built_for(todo)
         if not settlers or self._audits_known_red(out):
             return None, todo, carry
@@ -585,11 +588,14 @@ class Gate:
         t = time.monotonic()
         try:
             settled = self.host.settle(spawn, settlers, lambda s: self.say(f"build-local: {s}"), audits_at_start)
-        except settle.SettleError as e:
-            self.say(f"build-local: settle: not run ({e}); the gate measures the tree as merged")
+        except settle.SettleError as e:   # refused before any settler ran, or ended by a path outside its files
+            out.unsettled = f"not settled ({e})"
+            self.say(f"build-local: settle: {out.unsettled}; the gate measures the tree as merged")
             return None, todo, carry
         finally:
             out.timings["settle_s"] = round(time.monotonic() - t, 1)
+        if settled.failed:
+            out.unsettled = "; ".join(f"{name} NOT SETTLED: {why}" for name, why in settled.failed.items())
         if settled.commit is None:
             return None, todo, carry
         self._join_beside(out)   # the audits of the head the gate began with, GREEN: their output is printed here
@@ -941,7 +947,8 @@ class Gate:
     def _record(self, out: Outcome, run: Path) -> dict:
         return {"schema": RECORD_SCHEMA, "verdict": out.verdict, "line": out.line, "exit_code": out.exit_code,
                 "head": out.head, "tree": out.tree, "tree_end": out.tree_end, "base": out.base,
-                "head_tree": out.head_tree, "settled_from": out.settled_from, "toolchain": out.toolchain,
+                "head_tree": out.head_tree, "settled_from": out.settled_from, "unsettled": out.unsettled,
+                "toolchain": out.toolchain,
                 "reused_from": out.reused_from, "reused_detail": out.reused_detail, "reasons": out.reasons,
                 "composed_from": out.composed_from, "carried": out.carried,
                 "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,

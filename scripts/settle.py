@@ -15,16 +15,18 @@ alone and can only shrink, the identity of the entries of a file it writes, and,
 BUILT tree, the gated assembly it reads. A MERGE settler (`MERGED`, `run`'s default) runs after a merge git completed
 clean: `train.build`'s merges, `enqueue.land`'s merge of main. A BUILT settler (`built_for`) runs in the gate, after its
 build and before the drift stage, when the assembly it reads is one the gate tests (gate.py `Gate._settle`). The table's
-self-test refuses a settler that may write a source file, is run in a form allowed to add an entry, or reads a build
-whose target does not read its files; `run` puts back any write that adds an entry (`shrinks`), so no command can grow a
-file whatever it does.
+self-test refuses a settler that may write a source file or a classification, is run in a form allowed to add an entry,
+or reads a build whose target does not read its files; `run` puts back any write that adds an entry (`shrinks`), so no
+command can grow a file whatever it does.
 
 WHAT A SETTLER NEVER DOES. It never resolves a conflict and never touches a judged value: `run` refuses a worktree with a
-merge in progress, an uncommitted path or no branch of work checked out, so it runs only on a committed tree and commits
-only onto a branch, and plain git does every merge (kb/Work PB5110). `RuntimeAbi.pin` has no settler: its counters are
-decisions (`abi_pin.py`), and a conflict in it stays a finisher's. A hand-judged pin has no settler: its red is a
-member's and is located. A settler that fails, writes outside its files or adds an entry has everything it wrote put
-back, and the gate that follows judges the tree as merged.
+merge in progress, an uncommitted path (the paths that are never work aside, `coord.NEVER_WORK`) or no branch of work
+checked out, so it runs only on a committed tree and commits only onto a branch, and plain git does every merge (kb/Work
+PB5110). `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`), and a conflict in it stays a
+finisher's. A hand-judged pin has no settler: its red is a member's and is located. A settler that fails or adds an entry
+has its writes put back; a path outside its files that changes while it runs ends the settle untouched, with every
+settler write put back; the gate that follows judges the tree as merged. It touches no path but its own files, and its
+commit holds nothing else.
 """
 from __future__ import annotations
 
@@ -44,6 +46,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 import test_population  # noqa: E402  (the scrub rule: no caller's test channel narrows a settler's `dotnet test`)
 import filter_population  # noqa: E402  (the population guard: a settler's vstest filter names a real test)
 import git_batch  # noqa: E402  (scripts/: the blobs a settle commit changed, read to prove it only shrank)
+sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
+import coord  # noqa: E402  (the paths that are never work: the harness's tracked settings file is no uncommitted path)
 
 #: The commit message's first word. Review coverage excuses a commit whose message starts with it AND whose every change
 #: is a settler's file only losing entries (`settled_commit`), like the other mechanical commits
@@ -205,8 +209,10 @@ def _git(wt: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def changed_paths(wt: pathlib.Path) -> list[str]:
-    """Every path the working tree changes against HEAD, untracked included (repository paths)."""
-    out = _git(wt, "status", "--porcelain", "-z", "--untracked-files=all").stdout
+    """Every path the working tree changes against HEAD, untracked included (repository paths), less the paths that are
+    never work (`coord.NEVER_WORK`: the harness edits its tracked settings file in every agent's worktree), so that file
+    neither refuses a settle nor is put back or committed by one."""
+    out = _git(wt, "status", "--porcelain", "-z", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS).stdout
     return [rec[3:] for rec in out.split("\0") if rec]
 
 
@@ -254,11 +260,16 @@ def _grown(wt: pathlib.Path, s: Settler, paths: Sequence[str]) -> list[str]:
 
 
 def _put_back(wt: pathlib.Path, paths: Sequence[str]) -> None:
-    """Undo a settler's writes: tracked paths back to HEAD, untracked ones removed."""
+    """Undo settler writes (`paths`, each inside a settler's files): unstaged, tracked paths back to HEAD, untracked ones
+    removed. A git command that fails raises SettleError: a write left in place must never ride a settle commit."""
     if not paths:
         return
-    _git(wt, "checkout", "-q", "HEAD", "--", *[p for p in paths if _git(wt, "cat-file", "-e", f"HEAD:{p}").returncode == 0])
-    _git(wt, "clean", "-q", "-f", "--", *paths)
+    tracked = [p for p in paths if _git(wt, "cat-file", "-e", f"HEAD:{p}").returncode == 0]
+    for args in (("reset", "-q", "--", *paths), ("checkout", "-q", "HEAD", "--", *tracked) if tracked else (),
+                 ("clean", "-q", "-f", "--", *paths)):
+        if args and (r := _git(wt, *args)).returncode != 0:
+            raise SettleError(f"the settlers' writes could not be put back (`git {args[0]}` exited {r.returncode}: "
+                              f"{(r.stderr or r.stdout).strip()[:300]}): {wt} holds them uncommitted")
 
 
 def _refusal(wt: pathlib.Path) -> str | None:
@@ -283,13 +294,17 @@ def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable
     worktree's root under `env` (None: this process's) less every variable that narrows a `dotnet test` run
     (`test_population.scrubbed_env`), and its own variables, with the subprocess keywords `spawn` adds
     (a gate's slot); a filtered `dotnet test` whose filter names no test (`filter_refusal`, its discovery through
-    `vstest`, None: run like the settler) does not run; a settler that fails, writes outside its files or adds an entry
-    to one (`shrinks`, against HEAD's blob) has its writes put back. `may_commit`, asked once before the commit when anything changed, answers why not to
-    commit (None: commit), and an answer puts every write back. SettleError when the worktree has a merge in progress,
-    an uncommitted path, or no branch of work checked out (a detached HEAD, or main)."""
+    `vstest`, None: run like the settler) does not run; a settler that fails or adds an entry to one of its files
+    (`shrinks`, against HEAD's blob) has its writes put back. `may_commit`, asked once before the commit when anything
+    changed, answers why not to commit (None: commit), and an answer puts every write back; the commit holds the
+    settlers' own writes and nothing else. SettleError when the worktree has a merge in progress, an uncommitted path,
+    or no branch of work checked out (a detached HEAD, or main); when a path outside the running settler's files
+    changes while it runs (a settler's stray write and a person's edit look alike, so neither is touched: only the
+    settler's own files are put back); and when a put-back fails."""
     if why := _refusal(wt):
         raise SettleError(why)
     out = Settled()
+    written: list[str] = []
     for s in settlers:
         before = set(changed_paths(wt))
         command = [python if s.argv[0] == PYTHON else s.argv[0], *s.argv[1:]]
@@ -303,28 +318,34 @@ def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable
             rc, said = r.returncode, (r.stdout + r.stderr).strip()
         except (OSError, subprocess.TimeoutExpired) as e:
             rc, said = -1, f"{type(e).__name__}: {e}"
-        mine = [p for p in changed_paths(wt) if p not in before]   # what this settler added to the earlier ones'
-        outside = [p for p in mine if not owned(p, s.writes)]
-        grown = _grown(wt, s, mine) if rc == 0 and not outside else []
-        if rc != 0 or outside or grown:
-            _put_back(wt, mine)
-            out.failed[s.name] = (f"wrote outside its files ({', '.join(outside[:3])})" if outside and rc == 0 else
-                                  f"added an entry to {grown[0]}: a settler only shrinks its files" if grown else
+        changed = [p for p in changed_paths(wt) if p not in before]   # what changed while this settler ran
+        own = [p for p in changed if owned(p, s.writes)]
+        if outside := [p for p in changed if not owned(p, s.writes)]:
+            _put_back(wt, [*written, *own])
+            raise SettleError(f"{len(outside)} path(s) outside the files of {s.name} changed while it ran "
+                              f"({', '.join(outside[:3])}): left as they are, and the settlers' own writes put back")
+        grown = _grown(wt, s, own) if rc == 0 else []
+        if rc != 0 or grown:
+            _put_back(wt, own)
+            out.failed[s.name] = (f"added an entry to {grown[0]}: a settler only shrinks its files" if grown else
                                   f"exit {rc}: {said.splitlines()[-1] if said else 'no output'}")
             continue
+        written += own
         out.ran.append(s.name)
-    if changed := changed_paths(wt):
+    if written:
         if (refused := may_commit() if may_commit is not None else None) is not None:
-            _put_back(wt, changed)
+            _put_back(wt, written)
             out.failed["commit"] = refused
         else:
-            _git(wt, "add", "-A", "--", *changed)
             names = ", ".join(n for n in out.ran)
-            c = _git(wt, "commit", "-q", "-m", f"{SUBJECT} {names}\n\nThe settlers (scripts/settle.py, kb/Work PB7083) "
-                     "recomputed what the tree determines; nothing here was judged.")
+            add = _git(wt, "add", "-A", "--", *written)
+            c = add if add.returncode != 0 else _git(
+                wt, "commit", "-q", "-m", f"{SUBJECT} {names}\n\nThe settlers (scripts/settle.py, kb/Work PB7083) "
+                "recomputed what the tree determines; nothing here was judged.", "--", *written)
             if c.returncode != 0:
-                _put_back(wt, changed)
-                out.failed["commit"] = (c.stderr or c.stdout).strip().splitlines()[-1] if (c.stderr or c.stdout).strip() else "git commit failed"
+                _put_back(wt, written)
+                text = (c.stderr or c.stdout).strip()
+                out.failed["commit"] = text.splitlines()[-1] if text else f"git {c.args[1]} exited {c.returncode}"
             else:
                 out.commit = _git(wt, "rev-parse", "HEAD").stdout.strip()
     say(out.line())
@@ -332,13 +353,20 @@ def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable
 
 
 def table_findings(settlers: Sequence[Settler] = SETTLERS) -> list[str]:
-    """What the table may not hold: a settler that may write a source file, one run in a form allowed to grow, one that
-    names no file, proof or identity, and a built settler whose files are not inputs of the target that builds what it
-    reads (the gate runs it only when that target is tested, so a file another target reads would go unsettled)."""
+    """What the table may not hold: a settler that may write a source file or a classification (a pin the declaration
+    gives a kind in `pin_growth.CLASSIFICATIONS`: each of its entries is a decision), one run in a form allowed to grow,
+    one that names no file, proof or identity, and a built settler whose files are not inputs of the target that builds
+    what it reads (the gate runs it only when that target is tested, so a file another target reads would go
+    unsettled)."""
+    import pin_growth  # noqa: PLC0415  (scripts/: the pin declaration's reader, which imports this module)
+    pins = json.loads((REPO / pin_growth.PINS).read_text(encoding="utf-8"))["pins"]
+    classified = {p: k for p, k in pins.items() if k in pin_growth.CLASSIFICATIONS}
     bad = []
     by_assembly = None
     for s in settlers:
         bad += [f"{s.name}: may write {w}, a source file" for w in s.writes if w.endswith(SOURCE_SUFFIXES)]
+        bad += [f"{s.name}: may write {p}, a classification ({k}): its entries are decisions, never a settler's"
+                for p, k in classified.items() if any(owned(p, [w]) or owned(w, [p]) for w in s.writes)]
         bad += [f"{s.name}: writes nothing it names (an empty `writes`)"] if not s.writes else []
         bad += [f"{s.name}: runs with --grow, which may add an entry"] if "--grow" in s.argv else []
         bad += [f"{s.name}: carries no proof that it only shrinks"] if not s.proof.strip() else []
