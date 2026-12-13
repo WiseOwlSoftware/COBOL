@@ -6,8 +6,9 @@
 
 It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl`, train_state.py), the hand events
 (`<coord>/landing/hand.jsonl`, `hand_event`) and the landing driver's run record, and prints for each account the last 7
-days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours, parked
-trains, trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
+days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours (a
+train's own `fault` events and the planner's, `plan-fault` and `reshelve-fault` of the lane journal), parked trains, parked
+trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
 driver; and MAIN RED (`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans
 no train), which always prints ⛔. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
 and the subjects behind it. A lane inside every threshold prints one plain line.
@@ -51,6 +52,8 @@ FLOW_KEYS = {("trains_no_outcome", "per_100_built"): "trains with no outcome per
 DRIVER_STALE_S = 15 * 60
 DAY = 86400.0
 WAITS = (ts.GATING, ts.HELD, ts.PROBING)
+#: The lane journal's events that are faults of the planner (train_lane.plan's guard and reshelve_parked).
+LANE_FAULTS = ("plan-fault", "reshelve-fault")
 
 
 def hand_event(cdir: pathlib.Path, command: str, now: float | None = None) -> None:
@@ -77,6 +80,7 @@ class Health:
     wasted_min: float = 0.0
     faults_24h: int = 0
     parked: list[str] = dataclasses.field(default_factory=list)
+    unshelved: list[str] = dataclasses.field(default_factory=list)
     held_twice: list[str] = dataclasses.field(default_factory=list)
     stalled_min: float = 0.0
     stalled: str = ""
@@ -96,10 +100,13 @@ def account_health(lane: pathlib.Path, now: float, days: float = 7) -> Health:
     since = now - days * DAY
     for path in ts.journals(lane):
         events = ts.read(path)
-        if not events or float(events[-1].get("t") or 0) < since:
-            continue
-        st = ts.fold(events)
+        st = ts.fold(events) if events else None
         if st is None:
+            continue
+        if st.phase == ts.PARKED and st.subject not in st.shelved and any(
+                str(e).startswith("shelve") for e in (st.parked or {}).get("errors") or []):
+            h.unshelved.append(st.train)      # named however old: its members stay carried until it is shelved
+        if float(events[-1].get("t") or 0) < since:
             continue
         planned = float(events[0].get("t") or 0)
         if planned >= since:
@@ -119,6 +126,8 @@ def account_health(lane: pathlib.Path, now: float, days: float = 7) -> Health:
             h.held_twice.append(st.train)
         if not st.terminal and st.phase not in WAITS and (age := (now - st.entered) / 60) > h.stalled_min:
             h.stalled_min, h.stalled = age, f"{st.train} in {st.phase}"
+    h.faults_24h += sum(1 for ev in ts.lane_events(lane)
+                        if ev.get("event") in LANE_FAULTS and float(ev.get("t") or 0) >= now - DAY)
     return h
 
 
@@ -173,6 +182,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append(f"{h.faults_24h} fault(s) in 24 h")
         if h.parked:
             past.append("parked: " + ", ".join(h.parked))
+        if h.unshelved:
+            past.append("parked and unshelved (its members stay carried): " + ", ".join(h.unshelved))
         if h.held_twice:
             past.append("held twice: " + ", ".join(h.held_twice))
         if h.stalled_min > rules["stalled_min"]:

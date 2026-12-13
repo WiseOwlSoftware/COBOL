@@ -3060,6 +3060,24 @@ Markdown a population reader walks may be read by one, so a `kb/` or `DEVLOG/` c
 Linux run of a notes-only change. the cases of `scripts/selftests/inert_lane/test_wiring.py` hold the CI job and the local lane's lack of
 a Linux step.
 
+**The suite lane (kb/Work PB7097, the local gate's alone).** A change that only ADDS conformance cases is a compiler
+test, so `classify` (CI's `changes` job) calls it the full lane and the merge group runs every population. The local gate
+reads it again (`gate_host.Host.lane`, `lane_classification.suite_lane`): when at least one path is an ADDED file under
+`conformance-suite/cases/` and every other path is an added case file, a `.json` or `.md` file under the records the cases
+grow (`SUITE_RECORDS`: the baselines, measurements, points, points inputs and status reads, the NIST crosswalk, `kb/Work/`
+and `DEVLOG/pending-`) or inert, it is the SUITE LANE (`lane=suite`). An edited or deleted case, a harness script, the
+compiler or any other test is not. The gate joins the audits (the generator's refusals, the points records and the coverage
+are among them), brings the generated suite up to date, and runs every case of each case folder the change adds a file to
+(`lane_classification.suite_case_folders`: an added sidecar beside an existing case, an edition's `.out` or a copybook,
+changes that case as much as an added `.cob`) the way the merge group runs it: the Conformance target built, its
+in-process suite rows of those cases (`ConformanceSuiteTests` over the generator's `wiseowl` manifest, portable or not,
+judged with no baseline, so a FAIL is red whatever a baseline says) picked from its listing (`gate_host.suite_rows`) and
+run by its own host through the retry channel (`ONLY_CASES`), handed the generated suite (`Host.suite_cases`). The
+per-edition manifests `run.py --suites` reads hold only the portable cases, so the lane never runs through
+them. It takes no slot and runs no whole population (`gate.py` `_suite`); its record says `lane: suite` and keeps the
+rows' trx (`suite-cases.trx`), which the landing lane reads on a bounce (`land_lane.classify_red`: a red among those rows
+is GENUINE, any other red RUNNER).
+
 **The tooling lane (PIPELINE-REVIEW §13, owner decision "Build the approved lane").** A change whose every
 non-inert path lies in a tooling tree (`TOOLING_UNDER`: `scripts/`, `.github/`, `tools/`, `.claude/`) and under no
 `CODE_READS` entry, or is tooling under an INERT entry and under no READ entry (the watch proves no compiler

@@ -1,4 +1,4 @@
-## The train lane's state machine: one journal per train, ensures, typed errors, a guard and a replay harness
+## Entry 4729 — 2026-12-12 22:02 PST — The train lane's state machine: one journal per train, ensures, typed errors, a guard and a replay harness
 
 **PB7066.** Train 20261212T074209Z wedged the mythos train lane for 9 h 16 min: its bisection's subset was released,
 the step died before `write_cycle`, the next tick read GREEN again, the release refused, the lane re-gated a released
@@ -39,3 +39,12 @@ flow_numbers.py owns are read from its reading, never computed here.
 A replay incident joins the harness for the four trains of 12-11 and 12-12 that opened with every member conflicting
 with main and ended "nothing to build": now no train opens, each branch turns SPLIT, and the lane journal records each
 conflict.
+
+The branch review found three more defects, fixed here. A parked train whose shelve kept failing made the planner raise
+on every tick, so no train was planned again: `reshelve_parked` now journals `reshelve-fault` and the planner goes on,
+and `lane_health` counts the planner's faults and names a parked train still unshelved. A branch waiting on a member was
+offered again as soon as that member's train finished, before it landed, so it rode a train built around the conflict:
+the planner now holds it while a live train carries the member, at the tip the wait was journaled at. And
+`flow_numbers.train_figures` and `merge_times` read the train journals; the retired `history.jsonl` serves only older
+trains, so the trains-with-no-outcome figure counts every new train.
+

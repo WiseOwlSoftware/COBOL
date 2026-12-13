@@ -56,3 +56,18 @@ exactly its row of PHASE_EFFECTS, which the drift case holds. No effect is calle
 writers: the train id, which two plans in one second could reuse. `new_train_id` fixes it.
 
 **Tests.** The self-tests for train_lane, lane_replay, lane_measure and lane_health are GREEN.
+
+**Finish (wave 20262486 B).** The branch was dropped from a train for a merge conflict with main. Merging `origin/main`
+(stream A, PB7066 and its review fixes) conflicted in `lane_health.py` (the docstring and `WAITS`: both sides kept,
+PROBING beside the planner's `LANE_FAULTS`), `lane_replay.py` (the World's docstring, its `_select`, which now honours
+main's `waits` at `self.head()`, and `world()`'s arguments) and `train_lane.py` (the plan row's effects: main's
+`carried` beside `main_head`, `probe`, `probe_answer`; both `new_train_id` and main's `still_waiting` kept). The replay
+of the 73 recorded red trains reads the merged journal as before: `65 (25.4 h) before, 44 (42.8 h) after; 178 probes;
+0 named with no control probe; 20 MAIN RED`.
+
+Then step 0 of the search (kb/Work PB7077 addendum `2026-12-12-step0-paths.md`): two generator refusals on 12-13 cost 5
+bisection gates although the first train's gate itemized both paths. The gate read journals the verdict's itemized
+lines as `findings`, and `train.locate` names each member a finding names a changed path of, with no probe and no gate.
+`train.path_offenders` now matches a CI log's absolute spelling and a tool's spelling relative to the path's top-level
+directory. Two incidents replay tonight's trains: 0 probes, 0 attribution gates, both members marked; with step 0
+disabled the first takes 5 probes.

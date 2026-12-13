@@ -147,6 +147,7 @@ class Effects:
     """What the lane reads and does outside its journal; `real_effects` is the loop's, a self-test plants each. Every
     effect that changes the world is an ENSURE (module doc): called twice, it does its work once."""
     ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, oldest first
+    carried: Callable[[], set[str]]                               # the members a live train carries (train.live_trains)
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
     select: Callable[[list[train.Ready], int], train.Selection]   # membership by the merge (train.select)
@@ -167,6 +168,7 @@ class Effects:
     build_control: Callable[[str, str], dict[str, Any]]           # (subject, base) -> the base's own worktree, as `build` answers
     main_head: Callable[[], str]                                  # origin/main's head now
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
+    changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
     account: str                                                  # the account lane whose train this is (`lane_dir`)
     now: Callable[[], float] = time.time
 
@@ -174,15 +176,15 @@ class Effects:
 #: The effects each phase's step may call: the replay harness sweeps a crash before and after each one, and the drift
 #: case holds each step's source to its row.
 PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
-    "plan": ("shelve", "ready", "size", "docs_only", "select", "mark", "lane_fault_closed", "main_head", "probe",
-             "probe_answer"),
+    "plan": ("shelve", "ready", "carried", "size", "docs_only", "select", "mark", "lane_fault_closed", "main_head",
+             "probe", "probe_answer"),
     ts.PLANNED: ("build", "record_built", "build_control"),
     ts.NOT_BUILT: ("notify",),
     ts.BUILT: ("gate_since", "launch", "shelve"),
     ts.GATING: ("outcome", "hang"),
     ts.GREEN: ("release",),
     ts.RELEASED: ("record", "ready"),
-    ts.RED: ("shelve", "ready", "probe", "flake_filed"),
+    ts.RED: ("shelve", "ready", "probe", "flake_filed", "changed"),
     ts.PROBING: ("probe_answer",),
     ts.UNJUDGED: ("gate_since", "launch", "notify"),
     ts.HELD: ("gate_since", "launch"),
@@ -272,6 +274,10 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
         say(f"train lane: {b}: parked twice at {blocked[b]}; it rides no train until a kb/Work note with `lane_fault: "
             f"{blocked[b]}` is closed")
     ready = [r for r in ready if r.branch not in blocked]
+    waiting = still_waiting(lane, ready, fx)
+    for b, member in sorted(waiting.items()):
+        say(f"train lane: {b}: it waits READY for {member} to land (its merge conflicts with it; `waits-on`)")
+    ready = [r for r in ready if r.branch not in waiting]
     if not ready:
         return False
     n, _ = fx.size()
@@ -282,10 +288,11 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
                 "Merge main, resolve the conflict, and report READY at the new head; then it rides the next train.")
         ts.lane_event(lane, t, "stale", branch=branch, base=sel.base, conflict=conflict)
         say(f"train lane: {branch}: stale against main ({conflict}); its report is SPLIT (its finisher merges main)")
-    last_wait = {e["branch"]: e.get("member") for e in ts.lane_events(lane) if e.get("event") == "waits-on"}
+    tips = {r.branch: r.tip for r in ready}
+    last_wait = {e["branch"]: (e.get("member"), e.get("tip")) for e in ts.lane_events(lane) if e.get("event") == "waits-on"}
     for branch, member in sel.waits.items():
-        if last_wait.get(branch) != member:
-            ts.lane_event(lane, t, "waits-on", branch=branch, member=member, base=sel.base)
+        if last_wait.get(branch) != (member, tips.get(branch)):
+            ts.lane_event(lane, t, "waits-on", branch=branch, member=member, tip=tips.get(branch), base=sel.base)
         say(f"train lane: {branch}: its merge conflicts with {member}, chosen first; it waits READY for {member} to land")
     chosen = list(sel.chosen)
     if not chosen:
@@ -313,14 +320,41 @@ def new_train_id(lane: pathlib.Path, t: float) -> str:
     return tid
 
 
+def still_waiting(lane: pathlib.Path, ready: list[train.Ready], fx: Effects) -> dict[str, str]:
+    """{branch: member} of each READY branch whose newest `waits-on` (at its current tip) names a member a live train still
+    carries (section 7.2): its merge conflicts with that member, so it is offered again only once the member LANDS (its
+    train's branch is on main, where the branch's merge meets the member) or LEAVES (its train shelved or refused, the
+    member READY again or SPLIT). A finished train is not a landed one: until its branch reaches main, a merge onto
+    origin/main lacks the member and would call the waiting branch clean."""
+    tips = {r.branch: r.tip for r in ready}
+    newest = {e["branch"]: e for e in ts.lane_events(lane) if e.get("event") == "waits-on" and e.get("branch") in tips}
+    pending = {b: str(e.get("member")) for b, e in newest.items()
+               if e.get("tip") is None or same_commit(str(e["tip"]), tips[b])}
+    if not pending:
+        return {}
+    carried = fx.carried()
+    return {b: m for b, m in pending.items() if m in carried}
+
+
 def reshelve_parked(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """A park whose shelve failed (`parked` carries the error) left the subject's pending report, which still carries its
     members (`train.live_trains`): the planner shelves it before it plans, so the members ride a later train and the park
-    held nothing. An ensure, journaled `shelved` in the parked train's journal."""
+    held nothing. An ensure, journaled `shelved` in the parked train's journal. A shelve that fails again is journaled
+    `reshelve-fault` in the lane journal (lane_health counts it and names the train unshelved) and never stops the
+    planner: a park never holds the lane (section 7.3), so the other READY branches are planned whatever it answers."""
     for st in ts.history(lane)[-20:]:
         if st.phase == ts.PARKED and st.subject not in st.shelved and any(
                 str(e).startswith("shelve") for e in (st.parked or {}).get("errors") or []):
-            fx.shelve(st.subject, f"PARKED at {(st.parked or {}).get('phase')}: shelved by the planner")
+            try:
+                fx.shelve(st.subject, f"PARKED at {(st.parked or {}).get('phase')}: shelved by the planner")
+            except KeyboardInterrupt:
+                raise
+            except BaseException as exc:  # noqa: BLE001  (journaled and said; the planner goes on)
+                ts.lane_event(lane, fx.now(), "reshelve-fault", train=st.train, type=type(exc).__name__,
+                              text=str(exc)[:500])
+                say(f"train lane: parked train {st.train}: its report could not be shelved ({type(exc).__name__}: {exc});"
+                    " journaled, the planner goes on")
+                continue
             ts.append(ts.journal_path(lane, st.train), fx.now(), "shelved", subject=st.subject)
             say(f"train lane: parked train {st.train}: its report is shelved now")
 
@@ -469,7 +503,7 @@ def read_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     _append(lane, st, fx, "gate-read", subject=st.subject, **{"class": state}, detail=detail,
             minutes=round((fx.now() - float(g.get("launched") or fx.now())) / 60, 1), members=g.get("members") or [],
             failed=checks.get("failed") or [], unjudged=checks.get("unjudged") or [], checks=checks.get("checks") or [],
-            **extra)
+            findings=checks.get("findings") or [], **extra)
     say(f"train lane: {st.subject}: {state} ({detail})" + (f" in {', '.join(extra['tests'])}" if extra else ""))
     return True
 
@@ -539,20 +573,25 @@ def locate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
 def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     """THE SEARCH (`train.locate`, DESIGN-landing-pipeline.md section 4) over the train's failed checks: launch the probe it
     asks, take the base's control (from the cache when a train on this base already gated it), start the halves, or end
-    it (`located`). A red whose every check an earlier train journaled `flake` is searched again only once an open
-    kb/Work defect names each check (step 5): until then it is located as a recurring flake, naming nobody."""
+    it (`located`). Its first step reads the red's finding lines for a path a member changes (`path_offenders`, step 0),
+    which names that member with no probe and no gate. A red whose every check an earlier train journaled `flake` is
+    searched again only once an open kb/Work defect names each check (step 5): until then it is located as a recurring
+    flake, naming nobody."""
     red = st.red_read or st.read or {}
     F = [str(c) for c in red.get("checks") or []]
     members = list((st.train_built or st.built or {}).get("merged") or st.subject_members)
     sample = red.get("class") == "HUNG"
-    if F and not sample and st.control is None and not st.probes:
+    first = st.control is None and not st.probes
+    offenders = path_offenders(st, red, members, fx) if first and not sample else {}
+    if F and not sample and first and not offenders:
         past = ts.flaked(h for h in ts.history(lane) if h.train != st.train)
         if set(F) <= past and not all(fx.flake_filed(c) for c in F):
             _append(lane, st, fx, "located", red=None, named={}, main=[], flake=F, recurrent=True, unreproduced=True,
                     why=f"{', '.join(F)} flaked in an earlier train and no open kb/Work defect names it: this train is "
                         "not searched (DESIGN-landing-pipeline.md section 4, step 5)")
             return True
-    nxt = train.locate(F, members, st.probes, st.control, probe_first=not sample, confirmed=not sample)
+    nxt = train.locate(F, members, st.probes, st.control, probe_first=not sample, confirmed=not sample,
+                       offenders=offenders)
     if "probe" in nxt:
         return launch_probe(lane, st, fx, say, nxt["probe"])
     if "control" in nxt:
@@ -574,6 +613,16 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
             flake=[], unreproduced=False, why=loc["why"])
     say(f"train lane: train {st.train}: located: {loc['why']}")
     return True
+
+
+def path_offenders(st: ts.State, red: dict[str, Any], members: list[str], fx: Effects) -> dict[str, tuple[str, str]]:
+    """The search's step 0 (DESIGN-landing-pipeline.md section 4): each member a finding line of the red gate (`findings`,
+    `gate_checks`) names a path of, against the train's base (`train.path_offenders`). No finding line: no git read."""
+    lines = [str(x) for x in red.get("findings") or []]
+    if not lines:
+        return {}
+    tips = {b: t for b, t in st.members}
+    return train.path_offenders(lines, {m: fx.changed(st.base, tips[m]) for m in members if tips.get(m)})
 
 
 def launch_probe(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, ask: dict[str, Any]) -> bool:
@@ -794,9 +843,11 @@ MAX_CHECKS = 40
 
 def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[str, list[str]]:
     """What a gate record says failed (its `reasons`: an audit, a leg or a test) and what it could not judge (its
-    `unjudged` cases and hosts): the `gate-read` event's evidence (DESIGN-landing-pipeline.md section 10); and the CHECKS
+    `unjudged` cases and hosts): the `gate-read` event's evidence (DESIGN-landing-pipeline.md section 10); the CHECKS
     the search probes (section 4), in probe.py's spelling: each failed case of the run's trx files (`<asm>.trx` and the
-    preflight's `preflight-<asm>.trx`) as `<asm>::<case>`, and each red audit as `audit::<NAME>`."""
+    preflight's `preflight-<asm>.trx`) as `<asm>::<case>`, and each red audit as `audit::<NAME>`; and the FINDINGS, the
+    lines the verdict itemizes under its first (a generator's `REFUSED <path>:<line>: ...`), which the search's step 0
+    reads for a path a member changes."""
     import probe  # noqa: PLC0415  (scripts/: the spelling of a check)
     from test_population import UnreadableTrx, red_cases  # noqa: PLC0415
     unjudged = rec.get("unjudged") or {}
@@ -811,7 +862,8 @@ def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[st
         name, _, state = str(red).rpartition(" ")
         if name and state in ("RED", "HANG"):
             checks.append(probe.audit_check(name))
-    return {"failed": [str(r) for r in rec.get("reasons") or []][:20],
+    findings = [ln.strip() for ln in str(rec.get("line") or "").splitlines()[1:] if ln[:1].isspace() and ln.strip()]
+    return {"failed": [str(r) for r in rec.get("reasons") or []][:20], "findings": findings[:MAX_CHECKS],
             "unjudged": sorted(str(k) for k in unjudged)[:20] if isinstance(unjudged, dict) else [str(u) for u in unjudged][:20],
             "checks": list(dict.fromkeys(checks))[:MAX_CHECKS]}
 
@@ -911,6 +963,9 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     def reps() -> list:
         return reports_mod.load_reports(rdir, cdir)
 
+    def carried() -> set[str]:
+        return set(train.live_trains(rdir, train.tip_of, train.landed))
+
     def ready() -> list[train.Ready]:
         rs = reps()
         got, refused = train.ready_branches(rs, train.tip_of, train.landed,
@@ -973,7 +1028,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         train.record_built(cdir, tid, n, merged, built["dropped"])
 
     return Effects(
-        ready=ready,
+        ready=ready, carried=carried,
         size=lambda: measured_params.train_n(coord.rules()["train"], measured_params.read(cdir / measured_params.TRAIN_FILE)),
         docs_only=train.branch_docs_only, select=select, build=build, record_built=record_built,
         launch=launch_detached_gate, gate_since=gate_since, outcome=gate_outcome, hang=gate_hangs,
@@ -984,7 +1039,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         notify=notify, lane_fault_closed=lambda key: lane_fault_closed(key, repo),
         probe=lambda req, answer: probe_mod.launch(repo / ".claude" / "worktrees" / f"lane-probe-{account}", req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
-        flake_filed=lambda check: flake_filed(check, repo), account=account)
+        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since, account=account)
 
 
 def adopt_cycle(cdir: pathlib.Path, account: str, now: float, say: Say) -> None:

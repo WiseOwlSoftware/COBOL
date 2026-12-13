@@ -379,22 +379,31 @@ def observed(probes: Sequence[Mapping[str, Any]], target: str, members: Sequence
 
 
 def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mapping[str, Any]],
-           control: Mapping[str, Any] | None = None, probe_first: bool = True, confirmed: bool = True) -> dict[str, Any]:
+           control: Mapping[str, Any] | None = None, probe_first: bool = True, confirmed: bool = True,
+           offenders: Mapping[str, tuple[str, str]] | None = None) -> dict[str, Any]:
     """THE SEARCH OF A RED TRAIN (DESIGN-landing-pipeline.md section 4). Pure: the lane runs what it asks and journals each
     answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far, each
     {target, members, answers: {check: PASS|FAIL|UNOBSERVED|NOT RUN}}; `control`: the base's whole-population gate once
     read ({class, failed}); `probe_first`: False when no probe can answer (a HUNG gate is a sample, not a check), so the
     search starts at step 4; `confirmed`: False when the train's red is a sample (a hang), so even a train of one is
-    gated again alone before its member is named. -> the next thing to do:
+    gated again alone before its member is named; `offenders`: {member: (path, line)}, each member a finding line of the
+    red gate names a changed path of (`path_offenders`, step 0): they are named at once, with no probe and no gate.
+    -> the next thing to do:
       {"probe": {"target", "members", "checks"}}  a probe of the base (step 1), one member (2) or a prefix of the merge (3);
       {"control": True}                           the base's whole-population gate (4);
       {"halves": True}                            the train searched by halves with whole-population gates (4);
       {"located": {"named": {member: [checks]}, "beside": {member: [the members merged before it]}, "main": [checks],
                    "why"}}.
-    A member is named only when a check passes at the base and fails with it, both observed by a probe. A probe's red on
+    Past step 0, a member is named only when a check passes at the base and fails with it, both observed by a probe. A probe's red on
     a check outside F is no answer to this search: only the checks of F are asked and read."""
     F = list(dict.fromkeys(failed))
     n = len(members)
+    if probe_first and (named_by := [m for m in members if m in (offenders or {})]):
+        hits = {m: (offenders or {})[m] for m in named_by}
+        return {"located": {"named": {m: F or [line] for m, (_, line) in hits.items()}, "beside": {}, "main": [],
+                            "why": "the red gate's finding names a path its member changes: "
+                                   + "; ".join(f"{line.strip()[:200]} names {path}, which {m} changes"
+                                               for m, (path, line) in hits.items())}}
     if probe_first and F:
         seen, todo, lost = observed(probes, BASE, [], F)
         if todo:
@@ -762,18 +771,38 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
 
 def path_offenders(lines: Iterable[str], paths: dict[str, Iterable[str]]) -> dict[str, tuple[str, str]]:
     """{member: (the path, the first line naming it)} — each member a line of a CHECK's finding names a path of
-    (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash.
-    The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and a refusal at
-    enqueue (`refuse`)."""
+    (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash
+    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`), the
+    search's first step (`locate`'s `offenders`) and a refusal at enqueue (`refuse`)."""
     out: dict[str, tuple[str, str]] = {}
     for line in lines:
-        flat = line.replace("\\", "/")
+        tokens = path_tokens(line)
         for member, changed_paths in paths.items():
-            hit = next((p for p in changed_paths
-                        if re.search(r"(?<![\w./-])" + re.escape(p) + r"(?![\w/-])", flat)), None)
+            hit = next((p for p in changed_paths if any(names_path(t, p) for t in tokens)), None)
             if hit is not None and member not in out:
                 out[member] = (hit, line)
     return out
+
+
+def path_tokens(line: str) -> list[str]:
+    """The path-shaped words of a finding line, either slash read as `/`, a sentence's closing period dropped (`a:4:`,
+    `'…'` and `#Member` end a word: they are not path characters)."""
+    return [w.rstrip(".") for w in re.findall(r"[\w./-]+", line.replace("\\", "/")) if "/" in w or "." in w]
+
+
+def names_path(token: str, path: str) -> bool:
+    """A finding's word names the repository path `path` when it IS the path, or spells it ABSOLUTELY (a CI log's
+    `/home/runner/work/COBOL/COBOL/.githooks/pre-commit`, a Windows `E:/COBOL/...` whose drive the colon split off), or
+    spells it relative to its top-level directory (a tool run there, as generate.py prints `cases/<dir>/<file>` of
+    `conformance-suite/`). A relative word that is only some other suffix of the path, or a prefix of it, names nothing,
+    and an absolute word names no top-level file (`/…/src/A.cs` ends with `/A.cs`, and nothing in the word says where the
+    checkout's root is)."""
+    if token == path:
+        return True
+    if token.startswith("/") and "/" in path and token.endswith("/" + path):
+        return True
+    _, sep, below = path.partition("/")
+    return bool(sep) and "/" in token and token == below
 
 
 def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:
