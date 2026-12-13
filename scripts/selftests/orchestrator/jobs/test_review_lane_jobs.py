@@ -182,8 +182,9 @@ def case_010_replay_a_conflict_finisher_dead_after_its_merge_of_main_is_resumed_
     expect("its agent resumes its own session", _resumed_session(job), str(jobs.agent_argv(job)))
     again: list = []
     _tick(c, rows, again, said, t0)
-    expect("the lane starts no conflict finisher beside it: the job has the head",
-           again == [] and any(f"its conflict finisher ({job.id}) is running" in s for s in said), str(said[-4:]))
+    expect.equal("the lane starts no conflict finisher beside it: the job has the head",
+                 (again, [j.id for j in jobs.load(c) if j.role == "conflict" and j.subject == run["branch"]]),
+                 ([], [job.id]))
 
 
 def case_020_replay_a_reviewer_dead_with_no_verdict_is_resumed_never_restarted_then_its_branch_held(expect):
@@ -241,13 +242,17 @@ def case_030_replay_a_review_ended_with_no_verdict_twice_at_one_head_is_held_fro
     ended = dt.datetime.fromisoformat(inc["ended"])
     rows = _survey(c, [{"name": branch, "state": "WAITING FOR REVIEW", "tip": head, "worktree": str(c.parent / "wt"),
                         "report": str(c / "scratch" / "reports" / "w1c-PB1-report.md")}], ended)
-    for r in inc["runs"]:
-        jobs.register(c, subject=branch, role="reviewer", job_id=r["id"], branch=branch, head=head,
-                      now=dt.datetime.fromisoformat(r["started"]).timestamp(), worktree=str(c.parent / "wt"),
-                      argv=["claude", "-p", "--agent", "cobol-reviewer", "--session-id", f"s-{r['id'][:6]}"],
-                      deadline_min=review_lane.deadline_min(review_lane.REVIEW), ends_at_exit=True, round=1,
-                      findings=str(review_lane.findings_path(c, branch)))
-        jobs.end_start(c, r["id"], rc=inc["rc"], end_head=head, now=ended.timestamp())
+    jobs.jobs_dir(c).mkdir(parents=True)
+    for r in inc["runs"]:   # each reviewer job as the jobs directory holds it once its runner recorded its end
+        began = dt.datetime.fromisoformat(r["started"]).timestamp()
+        coord.write_json(jobs.jobs_dir(c) / f"{r['id']}.json", {
+            "id": r["id"], "subject": branch, "role": "reviewer", "started": began, "heartbeat": ended.timestamp(),
+            "worktree": str(c.parent / "wt"), "branch": branch, "head": head, "pid": DEAD_PID,
+            "logs": [str(c / "logs" / f"job-{r['id']}-0.log")], "why": "round 1",
+            "argv": ["claude", "-p", "--agent", "cobol-reviewer", "--session-id", f"s-{r['id'][:6]}"],
+            "deadline_min": 90, "account": owner.mine(c), "ends_at_exit": True, "round": 1,
+            "findings": str(c / "scratch" / f"review-{branch}.jsonl"), "outcome": "ENDED", "rc": inc["rc"],
+            "ended": ended.timestamp(), "end_head": head, "verdict": None, "end": None})
     started, said = [], []
     _tick(c, rows, started, said, ended)
     holds = [x for x in coord.review_lane_holds(c) if x["branch"] == branch]
@@ -378,7 +383,7 @@ def case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_ru
     rows, records = _plant_runs(c, inc)
     said: list[str] = []
     with Runners(set(RUNNER_PIDS.values())):
-        review_lane.adopt_runs(c, rows, at.timestamp(), said.append)
+        spawned = _jobs_step(c, rows, said)
     root = str(c.parent)
 
     def norm(line: str) -> str:
@@ -392,8 +397,9 @@ def case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_ru
            "status": [norm(s) for s in review_lane.status_lines(
                c, at, publication_of=lambda wt, b, t: review_lane.Publication(review_lane.PUSHED, t))],
            "stall": [norm(s) for s in stall]}
-    expect.equal("the adoption read every record and left none", (sorted(j.id for j in js),
-                 [p.name for p in (review_lane.lane_dir(c) / "runs").glob("*.json")]), (sorted(records), []))
+    expect.equal("one jobs step adopted every record, left none and started nothing (the live runs' runners run)",
+                 (sorted(j.id for j in js), [p.name for p in (review_lane.lane_dir(c) / "runs").glob("*.json")],
+                  spawned.argvs), (sorted(records), [], []))
     for what in ("paths", "agent_work", "status", "stall"):
         expect.equal(f"{what}: the same answers over the adopted directory as the run-record readers gave",
                      got[what], inc["pinned"][what])

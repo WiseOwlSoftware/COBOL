@@ -718,18 +718,52 @@ Every agent a lane starts (a reviewer, a conflict, refusal, findings, bounce or 
 finisher, the finisher of a red gate at the lane's close), the `decide` unit's finisher of a parked branch (7.5), and
 the enqueue unit's finisher of a landing stop (role `stop`, `units/enqueue.md` step 4), is a job:
 `<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
-runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome. The
-review lane's run record becomes this record; there is one shape for every role. `scripts/orchestrator/jobs.py` holds it
-(`register`, an ensure on the job id; `beat`; `finish`, the agent's DONE or BLOCKED with its prose and the worktree and
-branch it actually worked in). The record names the account that registered it (`owner.mine`): only that account's
-jobs step resumes it, as each account's lanes act only on their own branches. A job that carries its agent's command
-(`argv`, `cwd`, `deadline_min`) is one the lane starts: `jobs.launch` writes the prompt beside the record and starts
-`jobs.py run` detached, for the first start (`jobs.start_registered`, `jobs.py start <id>`) and every resume alike. A
-job binds its agent to its subject by REGISTRATION, never by a prompt's text: the
+runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
+There is one shape for every role, the review lane's own included (roles `reviewer`, `conflict`, `refusal`, `bounce`,
+`findings`). `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id; `beat`; `finish`, the agent's
+DONE or BLOCKED with its prose and the worktree and branch it actually worked in; `update`, the one writer of a field
+after the registration, which re-reads the record under its lock). The record names the account that registered it
+(`owner.mine`): only that account's jobs step resumes it, as each account's lanes act only on their own branches. A job
+that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane starts: `jobs.launch` writes the
+prompt beside the record and starts `jobs.py run` detached, for the first start (`jobs.start_registered`, `jobs.py
+start <id>`) and every resume alike. A job binds its agent to its subject by REGISTRATION, never by a prompt's text: the
 dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by
 hand) naming its scratch directory, and `progress.py` reads that directory's acts and the job's heartbeat as the
 group's, so a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded
 (the recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
+
+**One field rule.** A fact a rule or a reader reads after the start is a field of the job, never of a record beside it:
+a review's `round` and its `findings` file; and, for a job whose exit is its result (`ends_at_exit`: the review lane's,
+whose agent ends with its result line and never calls `finish`), the end its runner records (`rc`, `end_head`, the
+`verdict` its findings file holds, and `end`: STALLED past its deadline, STOPPED by a loop stop, DIED for a run adopted
+dead) and the lane's marks of an ended job (`published`, `judged`). Such a job ends ENDED, never DONE: the review lane
+judges it, and no close answers it. An input only the prompt reads (the report, the previous head, the label, a
+restart) stays in the brief.
+
+**One runner.** `jobs.py run` (`jobs.run_job`) is the runner of every job: it runs the agent's command with the prompt on
+stdin and the loop-session mark of every agent the loop starts (`COBOL_LOOP_UNIT` = `jobs.LANE_UNIT`: the agent answers
+no inbox, arms no watcher and loads no skill), beats the heartbeat each poll and records the end (`jobs.end_start`). It
+holds the one copy of the deadline rule: an agent still running `deadline_min` after its start is ended, and a job whose
+exit is its result is then ENDED with `end` STALLED; any other is left with no result, for its recovery (8.2). A lane
+job's deadline is its state's row of section 7.4 (`landing_states.STATES`, read by `review_lane.deadline_min`): 90
+minutes for a reviewer, 240 for a finisher. A loop stop ends the agent of a job whose exit is its result (`end`
+STOPPED, and its lane starts it again); any other job's agent runs on to its result.
+
+**The review lane's run records are adopted once.** A run record (`review-lane/runs/<id>.json`) is the review lane's
+record of an agent that is not a job, with a runner of its own (`review_lane.py run <record>`, a verb this code does not
+have). `review_lane.adopt_runs`, run by each review tick before it judges and by the jobs step before it recovers,
+registers each record's job under the run's id (its command, its prompt as the brief, its log, its ceiling as the
+deadline, the account of the survey row that owns the branch), records the end the record holds, and removes the file. A
+run with no end stays alive under its own runner: while `coord.runs_python` reads that runner running its record, the
+adoption beats the job, so it is never resumed beside its agent. That runner's end is read from its record: the runner
+writes its end there when its agent exits, through `land_lane.update`, which writes a record it does not find, and the
+next adoption records that end on the job and removes the file again; a runner gone with no end leaves the job dead, and
+`jobs.recover` resumes the agent's own session under the lane's preamble. The directory goes once it is empty and no
+adopted run's runner runs. No reader reads a run record: the driver's paths, the stall detector, `agent_work`, `status`
+and the close read the jobs. The replays (`scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py`, from the live
+directory's records) hold it: a live and an ended record of every kind read after one tick as jobs with the same alive
+and ended subjects, no run file left and no second agent for a live one, an end the old runner writes after the adoption
+recorded, a runner gone resumed; and every reader gives the answers the run-record readers gave over the same directory.
 
 ### 8.2 Alive, dead, resumed
 
@@ -750,15 +784,23 @@ A dead conflict finisher that committed its merge of `main` is therefore resumed
 tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
 command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and resumes the agent's
 session (`jobs.agent_argv`: the `--session-id` the lane gave the first start becomes `--resume`, else the session the
-agent reported). A job past its deadline is ended: the runner ends an agent still running `deadline_min` after its
-start, and the job, dead with no result, is the lane's to recover, then PARKED. A dead job whose branch the survey
+agent reported). A job past its deadline is ended by its runner (8.1): one whose exit is its result is ENDED
+STALLED, and any other, dead with no result, is the lane's to recover, then PARKED. A dead job whose branch the survey
 reads HELD (7.5) is not recovered: it waits, untouched, for the hold's end.
 
-Until the review lane's run record is the job record (section 8.1), its finishers recover by the lane's own rule: a
-CONFLICT finisher that ends with the head unchanged is a hold; a REFUSAL, BOUNCE or FINDINGS finisher that does is
-started once more at the same head (a run that DIED counts as one that ended, a run a stop file cut off does not), and
-the second exhausts the recovery: a hold (`review_lane.plan_stop`, `plan_findings`; a FINDINGS hold hands the branch
-back to the planner). A released train's REFUSAL hold parks the train; a BOUNCE hold parks nothing (section 7.4).
+The review lane's jobs end at their agent's exit, so what follows an end is the lane's rule, not recovery, read from the
+jobs alone: a review that ENDED with no verdict is started again in the same round (the lane first mends a cut-off
+append of its findings file), and two at one head are a hold (`ATTEMPT_LIMIT`); a CONFLICT finisher that ended with the
+head unchanged is a hold; a REFUSAL, BOUNCE or FINDINGS finisher that did is started once more at the same head, and the
+second exhausts the stop's recovery: a hold (`review_lane.plan_stop`, `plan_findings`; a FINDINGS hold hands the branch
+back to the planner). One a loop stop ended (STOPPED) is started again however often it came, and an adopted run read
+DIED counts as one that ended. A released train's REFUSAL hold parks the train; a BOUNCE hold parks nothing (section
+7.4). A review lane job its recovery PARKED at the head it started at is the hold of its kind at once, naming the job
+and its logs, and no third agent starts: a reviewer's branch, like a stop's, is then the enqueue unit's (its holds,
+`review_lane.agent_work`), since a review its agents cannot finish is no judgment on the branch. A finisher PARKED after
+it moved the head leaves a tip no lane closes (`jobs.ended_short`), and the survey reads the branch parked. A resumed
+reviewer whose agent died mid-append finds its findings file torn at the last line, which every writer refuses: it ends
+with no verdict, and the round starts again mended.
 
 ### 8.3 The lane closes a job and writes the head
 
@@ -777,13 +819,11 @@ The job a close answers is the subject's newest finisher job when it returned DO
 its prose alone is the report's `## Finisher`, and the lane marks it closed. A subject whose worktree or tip cannot be
 read is said, never closed in silence. For each, `close_tip` runs:
 
-1. No agent of either registry has the subject and no lease is held: otherwise wait for it. The close waits for a job
-   of the subject without a result that is alive or that the lane starts or resumes, and, until the review lane's runs
-   are jobs, for a review-lane run of the subject (its branch, the branch its report names, or its worktree) that has
-   not ended: a reviewer, or a conflict, refusal, bounce or findings finisher, is a run record the review lane started,
-   not a job, and takes no lock, and its agent commits in the worktree while it runs. A run counts until its record
-   holds an exit code or the review lane has reaped it DIED (`review_lane.runs`, `review_lane.finished`), so the close
-   never publishes or gates a finisher's half-done commit beside it (`jobs.RealClose.review_run`).
+1. No job has the subject and no lease is held: otherwise wait for it. The close waits for the newest job of the
+   subject (on its branch, on the branch its report names, or in its worktree) without a result that is alive or that
+   the lane starts or resumes (`jobs.RealClose.holder`, read by `RealClose.live`): a reviewer, or a finisher of any lane,
+   takes no lock, and its agent commits in the worktree while it runs, so the close never publishes or gates a
+   finisher's half-done commit beside it.
 2. The tree is clean and the tip is pushed (`publish`, as now).
 3. A GREEN gate record covers the tip (`enqueue.tested_locally`). If none does, the lane gates the worktree itself, the
    way it gates a train (a detached gate, read back). A RED gate registers a finisher job (`jobs.RealClose.finisher`,
