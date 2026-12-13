@@ -47,7 +47,8 @@ THE PHASES:
             check, starts at the base's gate: a hang is a sample, so a member is named only by a gate holding it that fails
             again. The code on the hung stacks goes to the journal as evidence and clears nobody.
   PROBING   the probe read back: RUNNING waits (PROBE_MAX_S, then a fault); otherwise `probe` with its answers.
-  UNJUDGED  a gate that gave no verdict (it died, NOT RUN, BUSY) is gated again (GATE_TRIES launches); then the train is
+  UNJUDGED  a gate that gave no verdict (it died, NOT RUN, BUSY), or a HUNG gate of the base's control (a sample, never
+            MAIN RED), is gated again (GATE_TRIES launches); then the train is
             HELD HOLD_MIN, kept with its worktree, and gated again from try 1.
   LOCATED   each named member's report turns SPLIT with the evidence (`marked`); MAIN RED writes `main-red.json`
             (notified `main-red`); a red nothing reproduced is a `flake`; the account is told, the train recorded red and
@@ -377,17 +378,27 @@ def ensure_remainder(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
 def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     """MAIN RED STOPS THE LINE (DESIGN-landing-pipeline.md section 4): while `main-red.json` stands no train is planned.
     When origin/main moves past its base, the checks are probed there; all PASS clears the record, a FAIL moves its base
-    to the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. -> whether it
-    still stands."""
+    to the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. A record with no
+    check (a RED control that named none a probe can ask) clears when origin/main moves: nothing can be probed, and the
+    new base gets its own control from the next red train. -> whether it still stands."""
     path = lane / MAIN_RED
     rec = coord.read_json(path, None)
     if not isinstance(rec, dict):
         return False
     head = fx.main_head()
     if same_commit(head, str(rec.get("base") or "")):
-        say(f"train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]} ({', '.join(rec.get('checks') or [])}): no train is "
-            "planned until origin/main moves and a probe of these checks passes there")
+        say(f"train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]} "
+            f"({', '.join(rec.get('checks') or []) or 'its own gate, naming no check'}): no train is planned until "
+            "origin/main moves" + (" and a probe of these checks passes there" if rec.get("checks") else ""))
         return True
+    if not rec.get("checks"):
+        # a RED control that named no check a probe can ask: no probe can clear it, and the new head is a new base
+        # whose own control decides the next red train
+        path.unlink(missing_ok=True)
+        ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=[], was=rec.get("base"))
+        say(f"train lane: MAIN RED cleared: origin/main moved to {head[:12]}; the red at {str(rec.get('base'))[:12]} "
+            "named no check a probe can ask, so a red train on the new base gates its own control")
+        return False
     probe = rec.get("probe")
     if not isinstance(probe, dict) or not same_commit(str(probe.get("base")), head):
         req = {"subject": f"main-{head[:12]}", "target": train.BASE, "members": [], "base": head, "merge": [],
@@ -536,11 +547,14 @@ def control_path(lane: pathlib.Path, base: str) -> pathlib.Path:
 
 
 def read_control(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
-    """The base's gate read (GREEN, RED or HUNG): cached by the base for every train built on it, then journaled as
-    `control`, which returns the search to the train."""
+    """The base's gate read: GREEN or RED is cached by the base for every train built on it, then journaled as `control`,
+    which returns the search to the train. Its `failed` are the read's CHECKS alone, in probe.py's spelling: MAIN RED
+    probes them at every newer origin/main, so a gate's `reasons` (a leg, a points record) never enter it. A HUNG control
+    never reaches here: it is a sample, not the base's verdict (DESIGN-landing-pipeline.md section 4, step 4), so its
+    `gate-read` enters UNJUDGED (`train_state.fold`) and it is gated again (`regate`), never cached and never MAIN RED."""
     read = st.read or {}
-    result = {"class": str(read.get("class")), "failed": list(read.get("checks") or read.get("failed") or []),
-              "detail": read.get("detail"), "base": st.base}
+    result = {"class": str(read.get("class")), "failed": [str(c) for c in read.get("checks") or []],
+              "reasons": list(read.get("failed") or []), "detail": read.get("detail"), "base": st.base}
     control_path(lane, st.base).parent.mkdir(parents=True, exist_ok=True)
     coord.write_json(control_path(lane, st.base), result)
     _append(lane, st, fx, "control", **result)
@@ -610,7 +624,7 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     loc = nxt["located"]
     named = {m: list(c) for m, c in loc["named"].items()}
     _append(lane, st, fx, "located", red=next(iter(named), None), named=named, beside=loc["beside"], main=loc["main"],
-            flake=[], unreproduced=False, why=loc["why"])
+            main_red=bool(loc.get("main_red")), flake=[], unreproduced=False, why=loc["why"])
     say(f"train lane: train {st.train}: located: {loc['why']}")
     return True
 
@@ -736,13 +750,18 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
         _append(lane, st, fx, "marked", branch=red)
         return True
     main = list(loc.get("main") or [])
-    if main and not any(e == "main-red" for e in st.notified):
+    main_red = bool(main) or bool(loc.get("main_red"))
+    if main_red and not any(e == "main-red" for e in st.notified):
         coord.write_json(lane / MAIN_RED, {"base": st.base, "checks": main, "train": st.train, "journal": str(journal),
                                            "at": now_iso(fx.now()), "tries": 0})
         fx.notify(f"Train lane: ⛔ MAIN RED at {st.base[:12]}",
-                  f"train {st.train}'s red reproduces on its base alone: {', '.join(main)} fail at origin/main "
-                  f"{st.base[:12]} ({loc.get('why')}). Every train would fail them, so the lane plans none until main "
-                  f"moves and a probe of these checks passes there. Fix main (--fix-first). The journal: {journal}.")
+                  f"train {st.train}'s red reproduces on its base alone: "
+                  + (f"{', '.join(main)} fail at origin/main {st.base[:12]} ({loc.get('why')}). Every train would fail "
+                     "them, so the lane plans none until main moves and a probe of these checks passes there."
+                     if main else
+                     f"origin/main {st.base[:12]}'s own gate is red ({loc.get('why')}). The lane plans no train until "
+                     "main moves; the next red train's control then decides the new base.")
+                  + f" Fix main (--fix-first). The journal: {journal}.")
         _append(lane, st, fx, "notified", key="main-red")
         return True
     flake = list(loc.get("flake") or [])
@@ -769,7 +788,7 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
     merged = set((st.train_built or {}).get("merged") or [])
     rest = [m for m in st.members if m[0] in merged and m[0] not in gone]
     remainder = None
-    if named and rest and not main:
+    if named and rest and not main_red:
         remainder = {"train": new_train_id(lane, max(fx.now(), ts.stamp_time(st.train) + 1)), "members": rest}
     finish(lane, st, fx, say, "red", red=next(iter(named), None), remainder=remainder)
     ensure_remainder(lane, fx, say)
