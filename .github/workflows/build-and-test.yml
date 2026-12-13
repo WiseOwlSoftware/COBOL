@@ -629,7 +629,7 @@ jobs:
           python3 .claude/skills/workstream/check_practices.py
 
   # ── ⛔ THE TEST MATRIX IS WEIGHTED SHARDS (kb/Work PB4329, step 6 of PB4323; DESIGN-test-build-ci.md §1.4). Every shard job
-  # builds the solution and runs EVERY test assembly (Unit, RepoDrift, Characterization, Conformance; and on Linux INV-1-strong) with
+  # builds the solution and runs EVERY test assembly (Unit, RepoDrift, Characterization, Conformance, BuildGraph; and on Linux INV-1-strong) with
   # WISEOWL_COBOL_SHARD=k/N, and the test framework of each host (tests/_shared/Gate/GateShard.cs) runs the cases of
   # the test classes the weights file (tests/_shared/test-weights.json, scripts/shard_weights.py generate) deals to shard k:
   # every class the file names, longest first, to the lightest shard so far, then a class it does not name at the file's
@@ -782,6 +782,13 @@ jobs:
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/RepoDrift.observations.log
         run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
+      # The tests that start a build (kb/Work PB7075): the build-graph target, keyed to the build files; the local gate runs it
+      # alone in its exclusive stage, and a shard runs its dealt classes as it runs any assembly's.
+      - name: BuildGraph, this shard
+        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'BuildGraph') }}
+        env:
+          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/BuildGraph.observations.log
+        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
       # Characterization gate (rearch P0): COMPARES the committed diagnostic + emitted-C# snapshots. CI must NEVER set
       # WISEOWL_COBOL_UPDATE_SNAPSHOTS (that would rewrite them); a real emit/diagnostic change re-seeds locally under review.
       - name: Characterization snapshots (behavior-neutrality gate), this shard
@@ -963,6 +970,13 @@ jobs:
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/RepoDrift.observations.log
         run: dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
+      # The tests that start a build (kb/Work PB7075): the build-graph target, keyed to the build files; the local gate runs it
+      # alone in its exclusive stage, and a shard runs its dealt classes as it runs any assembly's.
+      - name: BuildGraph, this shard
+        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'BuildGraph') }}
+        env:
+          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/BuildGraph.observations.log
+        run: dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Characterization snapshots (behavior-neutrality gate), this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'Characterization') }}
         env:

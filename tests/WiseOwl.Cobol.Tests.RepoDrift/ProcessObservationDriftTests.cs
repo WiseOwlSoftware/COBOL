@@ -132,22 +132,33 @@ public sealed class ProcessObservationDriftTests
         var declarations = System.Text.RegularExpressions.Regex.Matches(body[..call.Index],
             @"\b" + psi + @"\s*=\s*new\s+ProcessStartInfo\(\s*""dotnet""\s*(?:,\s*(?<ctor>\$?@?""(?:[^""\\]|\\.)*""))?");
         if (declarations.Count == 0) return $"no ProcessStartInfo(\"dotnet\") named {psi} precedes it";
-        var declaration = declarations[^1];
-        string? first;
-        if (declaration.Groups["ctor"].Success)
-            first = declaration.Groups["ctor"].Value.TrimStart('$', '@')[1..^1].Split(' ')[0];
-        else
-        {
-            string between = body[declaration.Index..call.Index];
-            var add = System.Text.RegularExpressions.Regex.Match(between, psi + @"\.ArgumentList\.Add\(\s*(?<arg>[^)]*)\)");
-            var array = System.Text.RegularExpressions.Regex.Match(between,
-                @"\bin\s*(?:\(string\[\]\)\s*\[|new\s*(?:string)?\[\]\s*\{)\s*""(?<verb>[^""]*)""");
-            first = array.Success && (!add.Success || array.Index < add.Index) ? array.Groups["verb"].Value
-                : add.Success && add.Groups["arg"].Value.StartsWith('"') ? add.Groups["arg"].Value.Trim('"')
-                : add.Success ? null : "";
-            if (first is null) return $"its first argument is no literal the source spells ({add.Groups["arg"].Value}), so it cannot be checked";
-        }
+        string? first = FirstArgument(body, declarations[^1], psi, call.Index, out string unspelled);
+        if (first is null) return $"its first argument is no literal the source spells ({unspelled}), so it cannot be checked";
         return SdkVerbs.Contains(first) ? "" : $"its first argument is \"{first}\", not an SDK verb";
+    }
+
+    /// <summary>THE FIRST ARGUMENT a <c>ProcessStartInfo</c> declaration gives its program, as the source spells it, read from
+    /// <paramref name="declaration"/> up to <paramref name="until"/>: the constructor's second argument (its first word), else the
+    /// first element of the array a <c>foreach</c> adds its arguments from or the first <c>ArgumentList.Add</c> of
+    /// <paramref name="psi"/>, whichever comes first. Empty when it adds none; null when the first one is no literal, with
+    /// <paramref name="unspelled"/> the expression it adds. The tool mark's check (<see cref="ToolRun"/>) and the build-starter sweep
+    /// (<see cref="NoBuildInThePopulationDriftTests"/>) both read a launch's first argument here. The declaration's match names the
+    /// constructor's second argument <c>ctor</c>.</summary>
+    internal static string? FirstArgument(string body, System.Text.RegularExpressions.Match declaration, string psi, int until,
+        out string unspelled)
+    {
+        unspelled = "";
+        if (declaration.Groups["ctor"].Success)
+            return declaration.Groups["ctor"].Value.TrimStart('$', '@')[1..^1].Split(' ')[0];
+        string between = body[declaration.Index..until];
+        var add = System.Text.RegularExpressions.Regex.Match(between, psi + @"\.ArgumentList\.Add\(\s*(?<arg>[^)]*)\)");
+        var array = System.Text.RegularExpressions.Regex.Match(between,
+            @"\bin\s*(?:\(string\[\]\)\s*\[|new\s*(?:string)?\[\]\s*\{)\s*""(?<verb>[^""]*)""");
+        if (array.Success && (!add.Success || array.Index < add.Index)) return array.Groups["verb"].Value;
+        if (!add.Success) return "";
+        if (add.Groups["arg"].Value.StartsWith('"')) return add.Groups["arg"].Value.Trim('"');
+        unspelled = add.Groups["arg"].Value;
+        return null;
     }
 
     /// <summary>The <c>dotnet</c> verbs that run a tool of the SDK, never a program: a compiled program's launch names its assembly.</summary>
