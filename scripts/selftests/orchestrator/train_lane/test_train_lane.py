@@ -1390,6 +1390,37 @@ def case_166_the_real_effects_take_present_and_give_back_the_lease(expect):
                  [True, False])
 
 
+def case_167_a_worktree_removed_under_its_lease_is_given_back_by_the_next_take(expect):
+    w = World(["b-a", "b-b", "b-c", "b-d"], red={"b-c"})
+    w.worktrees.add(w.probe_wt)            # the probe worktree stands: the first probe's take leases it
+    real = w.effects
+
+    def removing() -> "tl.Effects":
+        fx = real()
+        probe = fx.probe
+
+        def removed_after_the_first(req, answer):
+            pid = probe(req, answer)
+            if len(w.probes) == 1:         # removed by hand after the first probe, its lock with it (remove -f -f)
+                w.worktrees.discard(w.probe_wt)
+                w.leases.pop(w.probe_wt, None)
+            return pid
+        fx.probe = removed_after_the_first
+        return fx
+    w.effects = removing
+    w.run_out()
+    tid = w.built[0][0]
+    on = [(e["event"], e["lease"], e.get("gone")) for e in _journal(w, tid)
+          if e["event"] in ("leased", "unleased") and e["worktree"] == w.probe_wt]
+    asked = [r.get("lease") for r in w.probes.values() if r["subject"] == tid]
+    expect.equal("the next probe's take finds no worktree: the lease went with it, journaled `unleased` gone; that probe "
+                 "creates the worktree under no lease of the lane's, the one after leases it anew; the search ends as "
+                 "with no removal, and nothing stays leased",
+                 (on[:3], asked[:3], w.marked, w.leases),
+                 ([("leased", "L-2", None), ("unleased", "L-2", True), ("leased", "L-3", None)], ["L-2", None, "L-3"],
+                  ["b-c"], {}))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
