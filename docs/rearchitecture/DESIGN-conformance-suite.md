@@ -1572,8 +1572,10 @@ treats the unit alike. A unit whose every unmet row is of this kind is `awaiting
 is owed to the authoring lane, the implementation of the row is the obligation and the row's own GAP carries it) and it is reported
 apart on the verdict line and as the status line's own term `awaiting`, so the suite is not COMPLETE while one remains. A unit with any observable row still unmet stays `unsubsumed`. The exit of this section (no unit
 `open`, every `rows` unit subsumed) also needs `awaiting` to be zero: NIST's unit of a feature WiseOwl documents as unsupported fails on
-WiseOwl, so `tests/nist/` cannot be retired while one remains. Measured: 445 `rows` units name a non-support row
-(`1985-GR-VII.4.4.4-9` 268, `1985-GR-VII.4.7.4-15` 189, `1989-RV-A.2.11.3-1` 2), of which 59 have no other unmet row.
+WiseOwl, so `tests/nist/` cannot be retired while one remains. A unit maps to a non-support row only when its test can observe what the
+row requires: a READ unit never maps to `1985-GR-VII.4.4.4-9` (the end of a reel/unit never arises, every file being one host path), and
+IF107A F-WHENCOMP-02 never maps to `1989-RV-A.2.11.3-1` (it reads no position of the offset). Measured: 1 unit is `awaiting`, IF107A
+F-WHENCOMP-01, whose CON-OFFSET test reads the offset range the owner's determination (kb/Work PB191) departs from at +14:00 and -14:00.
 
 **What remains after S17 is Stage 3 authoring work, not S17:** witnessing each owed `rows` unit's rows (a cleared 85 test per row, the
 authoring lane of section 6.1 and 6.2). The crosswalk's per-program adjudication is complete (every unit `rows` or `excluded`, 6 sites
