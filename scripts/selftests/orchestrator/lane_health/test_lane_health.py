@@ -165,6 +165,17 @@ def case_040_the_trains_older_than_the_journals_are_trains_of_the_window(expect)
     line = lh.lines(cdir, NOW, RULES)[0]
     expect("and the lane inside every threshold prints one plain line",
            line.startswith("mythos 7d: 4 trains, 0 red (0 %) · wasted 0.0 of 4.0 gate-h"), line)
+    cdir2, lane2 = _world()
+    _retired(cdir2, lane2, [(_stamp(NOW - 9 * DAYS), "red", "RED", 90.0)])
+    os.utime(lane2 / lh.lane_measure.LEGACY_HISTORY, (NOW - 8 * DAYS, NOW - 8 * DAYS))
+    reads, real = [], lh.lane_measure.trains
+    lh.lane_measure.trains = lambda *a: reads.append(a) or real(*a)
+    try:
+        got = lh.retired_trains(cdir2, "mythos", NOW - 7 * DAYS)
+    finally:
+        lh.lane_measure.trains = real
+    expect.equal("a retired record last written before the window names no train of it, and no log is read to learn so",
+                 (got, reads), ([], []))
 
 
 if __name__ == "__main__":

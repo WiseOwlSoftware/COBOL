@@ -101,7 +101,11 @@ class Health:
 
 def retired_trains(cdir: pathlib.Path, account: str, since: float) -> list[lane_measure.Train]:
     """The account's built trains that have no journal and were built in the window (module doc). Such a train's id is
-    the stamp of its build: the retired lane named every train so, and lane_measure reads no other."""
+    the stamp of its build: the retired lane named every train so, and lane_measure reads no other. The retired record
+    is never written again, so a window that begins after its last write holds none of its trains: nothing is read."""
+    history = cdir / "train-lane" / account / lane_measure.LEGACY_HISTORY
+    if not history.is_file() or history.stat().st_mtime < since:
+        return []
     return [t for t in lane_measure.trains(cdir, account)
             if t.source == "legacy" and t.members and lane_measure.stamp(t.train) >= since]
 
