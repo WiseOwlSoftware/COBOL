@@ -1,0 +1,51 @@
+      *>--- conformance-case
+      *> id: pb7030_compute_receivers_85
+      *> rules: [1985-SR-VI.6.8.3-1]
+      *> accept: [85]
+      *> source-format: fixed
+      *>---
+      *> §1985:VI.6.8.3 SR1 - identifier-1 is an elementary numeric
+      *> item or an elementary numeric edited item. §1985:VI.6.8.4 GR2
+      *> - the expression is developed once and stored in each
+      *> receiver. L1: COMPUTE N ED = 6 * 7 stores 42 in the numeric
+      *> N (42) and the edited ED (" 42"). L2: ROUNDED, COMPUTE R
+      *> ROUNDED = 10 / 3 stores 3.3 in a PIC 9V9 receiver. L3: ON SIZE
+      *> ERROR, COMPUTE S = 99 + 1 into PIC 99 takes the size error and
+      *> leaves S at 7; L4: NOT ON SIZE ERROR is taken for COMPUTE S =
+      *> 8 + 1 (S 9). §1985:VI.6.8.4 GR1 - an expression of a single
+      *> literal sets the item: L5 COMPUTE S = 5.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7030J1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N PIC 99.
+       01  ED PIC ZZ9.
+       01  R PIC 9V9.
+       01  S PIC 99 VALUE 7.
+       01  S-E PIC Z9.
+       01  N-E PIC Z9.
+       01  R-E PIC 9.9.
+       PROCEDURE DIVISION.
+       P1.
+           COMPUTE N ED = 6 * 7.
+           MOVE N TO N-E
+           DISPLAY "L1 " N-E " " ED.
+           COMPUTE R ROUNDED = 10 / 3.
+           MOVE R TO R-E
+           DISPLAY "L2 " R-E.
+           COMPUTE S = 99 + 1
+               ON SIZE ERROR DISPLAY "L3 SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "L3 NO SIZE ERROR"
+           END-COMPUTE.
+           MOVE S TO S-E
+           DISPLAY "L3 " S-E.
+           COMPUTE S = 8 + 1
+               ON SIZE ERROR DISPLAY "L4 SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "L4 NO SIZE ERROR"
+           END-COMPUTE.
+           MOVE S TO S-E
+           DISPLAY "L4 " S-E.
+           COMPUTE S = 5.
+           MOVE S TO S-E
+           DISPLAY "L5 " S-E.
+           STOP RUN.
