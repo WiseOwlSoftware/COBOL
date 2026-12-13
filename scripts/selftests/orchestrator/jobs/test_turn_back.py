@@ -7,8 +7,8 @@ review lane's tick registers one finisher job from the lane's own brief, a secon
 OBSERVE cycle nor a tick under a stop or above the quota line registers one, and the job's close leaves the report READY
 at the new tip, ungated and unstamped, a READY branch the train lane stamps before a train carries it. Then the rule's
 own bounds: the third turn-back of one report parks the branch, a job registered and never started is started again, a
-report that cannot be read or no longer carries its turn-back is named and never ends the tick, and a branch with no
-worktree is parked, said.
+report that cannot be read, or that carries no turn-back when the tick reads it, is named and never ends the tick, and
+a branch with no worktree is parked, said.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_turn_back.py"""
 from __future__ import annotations
 
@@ -204,9 +204,9 @@ def _replay(name: str):
     accounts = owner.Accounts.of("mythos", reps)
     ready, refused = train.ready_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
     to_stamp = train.unstamped_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
-    yield (f"{name}: ... and the train lane takes it at the new tip to stamp it (train.unstamped_branches): READY with no "
-           "stamp at that head, so no train carries it until the lane's stamp is GREEN (train.ready_branches, the "
-           "train's input, refuses it UNSTAMPED)",
+    yield (f"{name}: ... and the train lane takes it at the new tip to stamp it (train.unstamped_branches): READY "
+           "with no stamp at that head, so no train carries it until the lane's stamp is GREEN (train.ready_branches, "
+           "the train's input, refuses it UNSTAMPED)",
            ([(r.branch, r.tip) for r in to_stamp], [(r.branch, r.tip) for r in ready], refused),
            ([(branch, FIXED)], [], {branch: train.UNSTAMPED}))
 
