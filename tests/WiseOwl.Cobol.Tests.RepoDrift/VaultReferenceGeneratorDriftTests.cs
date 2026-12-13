@@ -26,19 +26,15 @@ public sealed class VaultReferenceGeneratorDriftTests
 
         var psi = new ProcessStartInfo("pwsh", $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Check")
         {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
             WorkingDirectory = TestRepo.Root,
         };
 
-        using var p = Process.Start(psi)!;
-        string stdout = p.StandardOutput.ReadToEnd();
-        string stderr = p.StandardError.ReadToEnd();
-        p.WaitForExit(); // both streams are at EOF; no clock decides this test (kb/Work PB3022)
+        // A script that parses the source trees and starts no child of its own: one process's budget, both streams read to
+        // their end by the observer.
+        var run = ProcessObserver.ObserveOrThrow(psi);
 
-        Assert.True(p.ExitCode == 0,
-            $"gen-vault-reference.ps1 -Check exited {p.ExitCode}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}");
-        Assert.Contains("type notes", stdout); // sanity: it reported a generation summary
+        Assert.True(run.ExitCode == 0,
+            $"gen-vault-reference.ps1 -Check exited {run.ExitCode}\nSTDOUT:\n{run.Stdout}\nSTDERR:\n{run.Stderr}");
+        Assert.Contains("type notes", run.Stdout); // sanity: it reported a generation summary
     }
 }
