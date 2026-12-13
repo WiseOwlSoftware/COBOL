@@ -1251,6 +1251,31 @@ def case_230_the_lanes_own_worktrees_read_as_the_lanes_in_the_survey(expect):
                   "pin-a1b2c3": ("DECISION", False)})
 
 
+def case_235_status_names_the_stamps_running_and_parked(expect):
+    cdir = Path(scratch_dir("train-lane-status-"))
+    lane = tl.lane_dir(cdir, owner.mine(cdir))
+    t = time.time()
+    ts.append(ts.stamp_path(lane, "b-run"), t - 60, "stamping", head="1" * 40, pid=7, answer="a.json", launched=t - 60,
+              report="r.md", **{"try": 1})
+    parked = ts.stamp_path(lane, "b/parked")
+    for k in (1, 2):
+        ts.append(parked, t - 50 + k, "stamping", head="2" * 40, pid=8, answer=f"b{k}.json", launched=t, report="r.md",
+                  **{"try": k})
+        ts.append(parked, t - 40 + k, "stamp-died", head="2" * 40, why="no answer")
+    ts.append(parked, t - 30, "parked", head="2" * 40, why="2 stamps started and none left it stamped", tries=2)
+    done = ts.stamp_path(lane, "b-done")
+    ts.append(done, t - 20, "stamping", head="3" * 40, pid=9, answer="c.json", launched=t, report="r.md", **{"try": 1})
+    ts.append(done, t - 10, "stamped-by-lane", head="3" * 40, verdict="WRITTEN")
+    said: list[str] = []
+    expect.equal("`status` exits 0", tl.status(cdir, said.append), 0)
+    expect.equal("it names each stamp running and each one parked, with its try and the park's reason; a stamp that "
+                 "stamped is not named",
+                 [line for line in said if "stamp of" in line],
+                 [f"  stamp of b-run at {'1' * 12}: STAMPING (try 1 of {tl.STAMP_TRIES})",
+                  f"  stamp of b/parked at {'2' * 12}: PARKED (try 2 of {tl.STAMP_TRIES}): 2 stamps started and none "
+                  "left it stamped"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
