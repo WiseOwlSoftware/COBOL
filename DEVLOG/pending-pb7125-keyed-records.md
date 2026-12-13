@@ -8,7 +8,7 @@ means a GnuCOBOL run.
 **The shape.** Each record is now a directory per edition holding one `<test id>.json` per test:
 `baselines/gnucobol/85/<id>.json` holds `{"verdict": ...}`, `measurements/gnucobol/85/<id>.json` holds the verdict with
 its bucket, cause and citation, and `wiseowl/status-reads/85/<id>.json` holds the inputs, the reading, the verdict and
-why. What was a file-wide field went into the entries or into a file no slice rewrites:
+why. What was a file-wide field went into the entries, or into one small file that changes only with what it holds:
 - each status read names the reading that made it, so a merge that mixes two readings is red, by test;
 - the measurement's version line and its complete editions are `measurements/gnucobol/record.json`, which `record`
   rewrites only when either changes;
@@ -17,7 +17,7 @@ why. What was a file-wide field went into the entries or into a file no slice re
 **One reader, one writer.** `conformance-suite/harness/config.py` holds the rule that names a file, the reader and the
 writer, for these three records and for the refusals, options and points. The generator's copy of the reader is
 gone. The writer leaves a file alone when it already holds its entry. The reader takes each name's kind from the one
-listing (`os.scandir`), because a `stat` per file cost as much as half the read on this host. The generator reads each
+listing (`os.scandir`), because on this host a `stat` per file cost more than half as much as reading the file. The generator reads each
 record once: the readers on its path take 300 ms, against 8 ms for the three single files. The same listing change
 takes the 5,767 refusals from 424 ms to 224 ms.
 
