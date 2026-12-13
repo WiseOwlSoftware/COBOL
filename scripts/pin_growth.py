@@ -93,13 +93,12 @@ def citation_entries(doc: object) -> Iterator[Entry]:
 
 
 def verdict_entries(doc: object) -> Iterator[Entry]:
-    """A recorded suite baseline (`run.py --record-baseline`): each test's verdict per edition, which is its decision."""
-    verdicts = doc.get("verdicts") if isinstance(doc, dict) else None
-    if not isinstance(verdicts, dict) or not all(isinstance(t, dict) for t in verdicts.values()):
-        raise ValueError("`verdicts` is not a map of editions to tests")
-    for edition, tests in verdicts.items():
-        for test, verdict in tests.items():
-            yield Entry(("verdict", edition, test), verdict, "verdict")
+    """A file of a recorded suite baseline (`run.py --record-baseline`, `baselines/<compiler>/<edition>/<test id>.json`):
+    its one test's verdict at that edition, which is its decision. The file's path is the entry's identity (each pin file is
+    compared with itself at the base)."""
+    if not isinstance(doc, dict) or set(doc) != {"verdict"}:
+        raise ValueError('not one baseline entry, {"verdict": <verdict>}')
+    yield Entry(("verdict",), doc["verdict"], "verdict")
 
 
 #: THE KINDS OF ENTRIES a pin may declare (PINS' values), each a function of the parsed file to its entries.

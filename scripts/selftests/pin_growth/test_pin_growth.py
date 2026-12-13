@@ -56,7 +56,7 @@ def _world(name: str, declared: dict | None = None) -> ScratchRepo:
         MEMBERS: _json({"note": "planted", "members": [_member(f"M{i}") for i in range(3)]}),
         SITES: _json({"note": "planted", "sites": [{"site": "s1", "class": "KEYWORD", "reason": "a word of the standard"}]}),
         CITES + "src/a.cs.json": _json([{"line": 3, "citation": "<c1>", "kind": "k", "reason": "the checker's message"}]),
-        SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS"}}}),
+        SUITE + "gnucobol/85/t1.json": _json({"verdict": "PASS"}),
     })
     repo.git("checkout", "-q", "-b", "change")
     return repo
@@ -82,7 +82,7 @@ def case_a_an_entry_added_with_its_decision_passes(expect):
         MEMBERS: _json({"note": "planted", "members": [*[_member(f"M{i}") for i in range(3)], _member("M9")]}),
         EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2), _pair(3)]), _row("A.Low.Sub", [_pair(4)])])),
         CITES + "src/b.cs.json": _json([{"line": 1, "citation": "<c2>", "kind": "k", "reason": "the checker's message"}]),
-        SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS", "t2": "FAIL"}}}),
+        SUITE + "gnucobol/85/t2.json": _json({"verdict": "FAIL"}),
     })
     expect("a member with its reason, a tolerated row with its plan and pairs with their removers, a baseline file of a "
            "new source with its reasons, and a recorded verdict pass, and the verdict line counts them",
@@ -105,8 +105,7 @@ def case_b_an_entry_added_without_its_decision_is_refused(expect):
         "a second entry of an identity the baseline lists once, with no reason": {CITES + "src/a.cs.json": _json([
             {"line": 3, "citation": "<c1>", "kind": "k", "reason": "the checker's message"},
             {"line": 9, "citation": "<c1>", "kind": "k", "reason": ""}])},
-        "an empty verdict": {SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS",
-                                                                                                   "t2": ""}}})},
+        "an empty verdict": {SUITE + "gnucobol/85/t2.json": _json({"verdict": ""})},
     }
     got = {name: _change(f"refused-{i}", files) for i, (name, files) in enumerate(refusals.items())}
     expect("each is refused, exit 1, naming the file, the entry and where its decision belongs: " + ", ".join(refusals),

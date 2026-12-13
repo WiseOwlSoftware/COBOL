@@ -612,6 +612,15 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   text, catalog and reading digests beside its points (DESIGN-conformance-suite.md, the record), so two slices that record
   different tests write different files, and a test recorded under an older catalog is refused by its own record; the
   one shared map of those digests it replaces was named in 4 of the 22 landing conflicts of a 72-hour measurement.
+- The suite's other records of the tests a slice adds are one file per test at each edition the same way: a compiler's
+  baseline (`conformance-suite/baselines/<compiler>/<edition>/<test id>.json`) and measurement
+  (`measurements/<compiler>/<edition>/<test id>.json`) and WiseOwl's status reads
+  (`wiseowl/status-reads/<edition>/<test id>.json`). What is no test's entry is the entry's own or a file no slice
+  rewrites: each status read names the reading that made it, and the measurement's version line and complete editions
+  are `measurements/<compiler>/record.json`, which `measurements.py record` rewrites only when either changes. Two slices
+  that record different tests merge with plain git; one test's entry changed on both sides conflicts on its file alone.
+  A branch that still writes one of these records as a single file meets a modify/delete conflict at its merge of main,
+  which `scripts/carry_retired_registers.py` resolves (DESIGN-conformance-suite.md section 8).
 - A document keeps no figure a command prints about the tree; it names the command. The NIST crosswalk's step log
   (DESIGN-conformance-suite.md, Stage 4), named in 3 of those 22, names each step by what it adjudicated, never by its
   place among the steps, and leaves the map's counts to `crosswalk.py`.
