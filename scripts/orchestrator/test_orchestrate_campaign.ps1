@@ -41,7 +41,7 @@ function Set-Survey([string]$coord, [object[]]$rows) {
     New-Item -ItemType Directory -Force -Path (Join-Path $coord 'land-lane') | Out-Null
     Set-Content -Path (Join-Path $coord 'land-lane/survey-mythos.json') -Encoding utf8 -Value (@{ at = (Get-Date).ToUniversalTime().ToString('o'); rows = @($rows); landing_order = @() } | ConvertTo-Json -Depth 5 -Compress)
 }
-$decisionRow = @{ name = 'w7a'; state = 'DECISION'; tip = 'abc123'; worktree = 'wt'; conflicts = $false; finisher = $false }
+$decisionRow = @{ name = 'w7a'; state = 'DECISION'; tip = 'abc123'; worktree = 'wt'; conflicts = $false; finisher = $false; parked = $true }
 $nc = Join-Path $Root 'nextunit'
 New-Item -ItemType Directory -Force -Path $nc | Out-Null
 & $fresh $nc

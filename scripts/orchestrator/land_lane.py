@@ -666,6 +666,8 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              "abandoned": r.abandoned,
              # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it
              "finisher": prune_worktrees.finisher_answers(r),
+             # a subject the lane parked (DECISION's one meaning, section 7.4): the `decide` unit's and the operator's
+             "parked": prune_worktrees.parked(r),
              # GitHub cannot create the pull request's merge commit (DIRTY), or the queue's simulation finds its head
              # conflicting with an entry ahead of it (foreseen): a CONFLICT finisher's, as an exit 4 is
              "conflicts": bool(prs and r.name in prs and prs[r.name].conflicts) or bool(r.foreseen),
@@ -1848,17 +1850,26 @@ def step_held(cdir: pathlib.Path, rows: list[dict[str, Any]], say: Say, act: boo
         say(f"land lane: the held branches' step failed ({type(exc).__name__}: {exc}); the tick goes on")
 
 
-def abandon_command(cdir: pathlib.Path, branch: str, why: str, by: str, owner_words: str | None,
-                    now: dt.datetime | None = None, say: Say = print) -> int:
-    """`abandon <branch>`: the one writer over this lane's survey, which must be fresh (SURVEY_MAX_AGE_MIN): the rule of
-    evidence reads the branches as they are. -> 0 written, 1 refused."""
+def fresh_rows(cdir: pathlib.Path, now: dt.datetime | None = None) -> tuple[list[dict[str, Any]], str]:
+    """This lane's survey rows when the survey is fresh (SURVEY_MAX_AGE_MIN), else ([], why): a command that acts on a
+    branch as the survey reads it reads the branches as they are (`abandon_command`, `jobs.py decide`)."""
     lane = view(cdir)
     age = lane.survey_age_min(now)
     if age is None or age > SURVEY_MAX_AGE_MIN:
-        say(f"land lane: {branch} not abandoned: the landing lane's survey is "
-            + ("missing" if age is None else f"{age:.0f} min old") + f" (over {SURVEY_MAX_AGE_MIN}); run again after its tick")
+        return [], ("the landing lane's survey is " + ("missing" if age is None else f"{age:.0f} min old")
+                    + f" (over {SURVEY_MAX_AGE_MIN}); run again after its tick")
+    return lane.rows, ""
+
+
+def abandon_command(cdir: pathlib.Path, branch: str, why: str, by: str, owner_words: str | None,
+                    now: dt.datetime | None = None, say: Say = print) -> int:
+    """`abandon <branch>`: the one writer over this lane's survey, which must be fresh (`fresh_rows`): the rule of
+    evidence reads the branches as they are. -> 0 written, 1 refused."""
+    rows, stale = fresh_rows(cdir, now)
+    if stale:
+        say(f"land lane: {branch} not abandoned: {stale}")
         return 1
-    refusal = abandon(cdir, branch, why, lane.rows, by=by, owner_words=owner_words)
+    refusal = abandon(cdir, branch, why, rows, by=by, owner_words=owner_words)
     if refusal:
         say(f"land lane: {branch} not abandoned: {refusal}")
         return 1

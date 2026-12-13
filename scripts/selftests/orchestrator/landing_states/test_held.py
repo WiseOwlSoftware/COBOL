@@ -140,7 +140,7 @@ def case_010_replay_the_survey_holds_the_branch_the_rule_of_evidence_ranks_lower
     expect.equal("the one question every starter asks reads it, from the survey's rows and from the lanes' reading alike",
                  (list(ls.held(rows)), list(ls.held(dicts))), ([TAKEN], [TAKEN]))
     expect.equal("no `decide` unit is given either branch: the rule of evidence chose",
-                 next_unit.triage(dicts, set(), lambda names: {}).decide, [])
+                 next_unit.triage(dicts, set(), lambda names: {}, jobs_have=lambda names: {}).decide, [])
     said: list[str] = []
     _tick(c, dicts, said)
     rec = land_lane.held_records(c).get(TAKEN) or {}
@@ -242,7 +242,7 @@ def case_030_replay_the_winner_lands_and_the_lane_abandons_the_held_branch(expec
     expect("the next survey reads it DECISION, ABANDONED, naming the record",
            rows[1].state == "DECISION" and rows[1].why.startswith(f"ABANDONED ({land_lane.lane_dir(c).name}/"),
            rows[1].why)
-    t = next_unit.triage(dicts, set(), lambda names: pw.abandon_records(names, None, c))
+    t = next_unit.triage(dicts, set(), lambda names: pw.abandon_records(names, None, c), jobs_have=lambda names: {})
     expect.equal("the chooser sends it to `prune_worktrees.py --apply --abandon`, never to a `decide` unit",
                  (t.abandon, t.decide), ([TAKEN], []))
     expect.equal("and the delete finds the decision recorded", pw.abandon_record(TAKEN, None, c),

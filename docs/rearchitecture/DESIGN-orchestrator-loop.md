@@ -139,7 +139,7 @@ one session.
 | `wave` | Opus (the orchestrator's judgment; the implementers are routed per group by `model_rules.json`) | no DECISION row needs a judgment, nothing pending to land, and the budget says `go` | its Workflow returned (it starts no lander: the landing lane lands each DONE branch reviewed CLEAN while the wave runs, section 4.9), the ledger refreshed (`python scripts/spec/gen_ledger.py`, `references/landing.md`) and the handoff written |
 | `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note the planner can plan and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
 | `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 4: a branch WAITING FOR REVIEW or BOUNCED, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`; the ENQUEUED ones the unit was chosen for are collected by next_unit.py once it ends `done`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
-| `decide` | Sonnet | `next_unit.py` finds a DECISION row of the landing lane's survey that no script and no finisher decides, and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has acted on every row it was given, each answer changing the row's state: LAND (`enqueue.py land`), FINISH (one `cobol-finisher` dispatched), ABANDON (recorded in the lead note's kb/Work addendum and landed), or an owner question; handed off with `next_unit` null; its prompt is `units/decide.md` |
+| `decide` | Sonnet | `next_unit.py` finds a PARKED row of the landing lane's survey (a DECISION row no script, finisher, lane step or job owns: the survey's `parked`), and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has acted on every row it was given, each answer changing the row's state: LAND (`enqueue.py land`), FINISH (a finisher job of the lane, `jobs.py decide`, which the lane closes when it returns DONE; DESIGN-landing-pipeline.md section 7.5), ABANDON (`land_lane.py abandon`, the one writer of an abandon record), or an owner question; handed off with `next_unit` null; its prompt is `units/decide.md` |
 | `owner-question` | none | a handoff carries `owner_question` | immediately: the supervisor appends the question to `OWNER-QUESTIONS.md` and STOPS; it never guesses and never starts a session for it |
 
 Fable is never selected: the supervisor refuses any model name other than `opus` and `sonnet` (owner decision:
@@ -193,18 +193,22 @@ lost agent work exceeds that cost. Open decision D3.
    operator is the one actor that sees the whole machine (the loop, the attended landings, the owner's answers).
    `orchestrate.ps1 -Unit` is a steer like any other (section 4.8).
 1. The handoff carries `owner_question` → `owner-question` (stop).
-2. DECISION rows that need a judgment → `decide`, naming them in `decision_rows` as `branch@tip`. The rows are the
+2. PARKED rows → `decide`, naming them in `decision_rows` as `branch@tip`. The rows are the
    landing lane's current survey (`land_lane.view`, younger than `land_lane.SURVEY_MAX_AGE_MIN`; with no current
    survey no row is read and the choice says so in `survey`), sorted by `next_unit.triage`, the one reading of it:
-   another account's row is never classed; a row a kb/Work note records ABANDONED is the housekeeping's (below); a
+   another account's row is never classed; a row an abandon record ends (the landing lane's, or a kb/Work note's line)
+   is the housekeeping's (below); a
    row a finisher answers (`prune_worktrees.finisher_answers`: review FINDINGS at its tip, or a branch the planner
    continues, `reports.planner_continues`: an unfinished report, `reports.unfinished`, the planner's own rule, whose
-   lead note is still open, or no report and commit subjects naming an open note) asks nothing; a row that a `decide`
+   lead note is still open, or no report and commit subjects naming an open note) asks nothing; nor does a row a job
+   has (`jobs.holding`, read from the job records: the `decide` unit's FINISH) or one the survey does not read
+   `parked` (a finished branch whose tip is past its report's head, which the landing lane closes:
+   DESIGN-landing-pipeline.md sections 7.4 and 8.3); a row that a `decide`
    unit which ended `done` was given at the same tip (`units.jsonl` `decision_rows`) is HELD: every answer of that
-   unit changes the row's state (LAND runs `enqueue.py land`, FINISH dispatches a finisher, ABANDON lands the record),
-   so a row still DECISION at that tip is a failed answer; the choice names it in `held`, the supervisor says it at
-   every choice and puts it to the operator through the mailbox once per row (`Send-Held`), and no unit is asked about
-   it again at that tip; every other DECISION row is asked. A commit on
+   unit changes the row's state (LAND runs `enqueue.py land`, FINISH starts a job that has the row until the lane
+   closes it, ABANDON writes the record), so a row still DECISION at that tip is a failed answer; the choice names it
+   in `held`, the supervisor says it at every choice and puts it to the operator through the mailbox once per row (`Send-Held`), and no unit is asked about
+   it again at that tip; every other PARKED row is asked. A commit on
    the branch makes it a new question. A failed or killed decide unit answered nothing, so its rows are asked again.
    This rule outranks a handoff's named unit: units name `wave` in nearly every handoff, and a judgment owed on a
    branch must not wait behind them. A unit never names `decide` (`handoff.schema.json`); the operator may steer one.

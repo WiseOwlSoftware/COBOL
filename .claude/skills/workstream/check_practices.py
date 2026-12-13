@@ -135,6 +135,8 @@ CODE_PROMPTS = {
     'scripts/orchestrator/groups.py': [r'MANDATORY-PRACTICES I12', r'run the targeted tests', FIX_GATE_ENV],
     'scripts/orchestrator/review_lane.py': [r'YOUR SCRATCH DIRECTORY is \{r\[\'scratch\'\]\} \(MANDATORY-PRACTICES P16',
                                             r'(?s)def review_prompt.*?scratch_line\(r\).*?def finisher_prompt.*?scratch_line\(r\).*?def findings_prompt.*?scratch_line\(r\).*?def turn_back_prompt.*?scratch_line\(r\).*?def claude_argv'],
+    # the `decide` unit's finisher job (DESIGN-landing-pipeline.md section 7.5): its brief names the agent's own scratch
+    'scripts/orchestrator/jobs.py': [r'(?s)def decide_prompt.*?review_lane\.scratch_line\(r\).*?def start_decided'],
 }
 # The group slug is w<wave><letter>, optionally followed by a successor ordinal (w68v2 = the second link of a dependency
 # chain, after group V), so the report path stays wave-and-group prefixed.
