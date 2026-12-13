@@ -2,50 +2,44 @@
  "rule-id": "1985-SR-VI.5.6.3-4",
  "rule-digest": "684d0af88b92",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-054",
+  "pin": "013a8862d609bb3e1868e03462b18bb24d0dfd50",
+  "slice": "1985-r3e452",
   "sources": {
-   "reader": "0f0ae4c03aa58b621b5ba4321f4c1751bd86b6ba3c382a01f776663c6c243b74",
-   "refuter": "458332e030bfb7769667b22dd56a463858831b45feac7ce98112aee7bce55989"
+   "reader": "753c41d9ac2fcfec7e23573dd7638084f75cdf41f7ff1611303aeeabf4ed8c9d",
+   "refuter": "e852096b207fe2cdce824a0434def9bb53a1abb2326b87888a5b36a98c462dce"
   },
   "imported": {
-   "reader": "6403ea69d63beb8ce6eb411e5906fe4dc2a9e1fb8ba07589f1564feeb0bd629b",
-   "refuter": "8f43f33b70ce17b9aabd39aec20382416156f725b370d5811ab8903bf9f76adf"
+   "reader": "0092bf1d1ac269d770d43b155e689917df07ab7db2fb3a2f295eaf3fabca9e0e",
+   "refuter": "96e14712a731a20f4efff2b545d061bd9bfd969293c3c441a02a4f8635b30128"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.5.6.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the compiler must refuse JUSTIFIED written on any index data item (USAGE IS INDEX, written on the item or inherited from a group USAGE INDEX, at any level including 77) and must keep admitting index data items without the clause.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#JustifiedViolation",
-  "edition-consulted": [],
-  "edition-search": "Read CheckClauseSubjectsPass.Run and DataBinder.JustifiedViolation whole: JustifiedViolation is a static test of PicInfo.Category (Alphanumeric/National/Boolean) and EditMask with no edition parameter; Run consults binder.Edition only to position and report the diagnostic (Edition.At / Edition.Error), and passes DialectLevel only to the SYNCHRONIZED arm. Grep of the pass for Edition|Version|Std found nothing else.",
+  "requirement": "At --std 85 JUSTIFIED (or JUST) on a USAGE INDEX data item, at any level and with or without RIGHT, is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#JustifiedViolation; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#Run",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#JustifiedViolation",
+    "switches": "citation text only (edition.CiteRule §1985:VI.5.6.3 SR3 vs §2023:13.18.32.3 SR3); the category test is the same",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of JustifiedClause/VisitJustifiedClause/Justified over src (no VersionConformancePass arm, no ConstructRegistry row); grammar rule edition-free",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness pb518_clause_placement_legal is a legal-placement case; the refusal on an index data item (written, 77, inherited from a group USAGE INDEX) is not exercised by it",
+  "witnesses-cover": "part: pb518 exercises no index item; the refusal is not witnessed",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-054/jus2.cob",
-    "printed": "COBOL2405 data item 'IX': the JUSTIFIED clause may be specified only for ... category is ... index (05 IX INDEX JUST); COBOL2405 for 77 IY JUSTIFIED USAGE IS INDEX",
-    "expected": "refused: SR4 'must not be specified for an index data item'"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-054/jus3.cob",
-    "printed": "COBOL2405 on 05 IX JUSTIFIED under 01 G USAGE INDEX (inherited usage)",
-    "expected": "refused: the subordinate is an index data item by the group USAGE"
+    "file": "E:/COBOL-coord/scratch/reread85-r3-e452c09f/out/work-1985-r3e452/jusidx-001/jusidx.cob",
+    "printed": "COBOL2405 on 01 N6 USAGE INDEX JUSTIFIED and 05 N7 INDEX JUST RIGHT: '... (§1985:VI.5.6.3 SR3) — this item is of category index'",
+    "expected": "SR4: an index data item may not carry JUSTIFIED: refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-054/jus5.cob",
-    "printed": "COBOL2403 JUSTIFIED only at the elementary level (on the group G USAGE INDEX JUSTIFIED)",
-    "expected": "refused by SR1 (elementary level only)"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-054/jus4.cob",
-    "printed": "compiled and ran: [   AB][   Z ] (index items without JUSTIFIED, JUST RIGHT on PIC X(5), SET between index-name and index data items)",
-    "expected": "legal source compiles; JUSTIFIED right-aligns 'AB' in X(5)"
+    "file": "E:/COBOL-coord/scratch/reread85-r3-e452c09f/out/work-1985-r3e452/jusneg-001/jusneg.cob",
+    "printed": "COBOL2405 (§1985:VI.5.6.3 SR3) on PIC 9(5), ZZ9, XBX, 9(3) BLANK WHEN ZERO, S9(3) COMP, USAGE INDEX, X/X, X0X, 9V9; COBOL2403 on group G1",
+    "expected": "SR3: refused for numeric and edited items; SR4: refused for index item; SR1: refused at group level"
    }
   ],
   "citations": [
@@ -54,7 +48,7 @@
     "check": "OK  §1985:VI.5.6.3 SR4  (5.6.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "The index data item carries a PicInfo whose category is index, so the category test in JustifiedViolation refuses it on the same code at every edition; the 1985 SR4 is the 2023 SR3 category test's consequence. The diagnostic cites §2023:13.18.32.3 SR3 rather than the 1985 rule, a wording point only.",
+  "notes": "An index item's profile has category index, which JustifiedViolation does not admit, so the refusal comes from the same screen as SR3. The diagnostic cites §1985:VI.5.6.3 SR3 and 'category index' rather than SR4, a wording imprecision only; the clause is refused and cleared.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,9 +61,11 @@
  "refuter": {
   "rule-id": "1985-SR-VI.5.6.3-4",
   "refutation": "UPHELD",
-  "classes": "b,d,e",
-  "evidence": "rj1.cob (--std 85): COBOL2405 'this item is of category index' on JUSTIFIED RIGHT index item in an FD record (FX), on HX two levels under 01 G USAGE INDEX (inherited through an intermediate group), on TX INDEX OCCURS 3 JUST, on LX INDEX JUSTIFIED in Linkage. rj2.cob: COBOL2405 on AX REDEFINES A INDEX JUSTIFIED (plus an unrelated COBOL1539 size fault). Code: DataBinder.ClausePlacement.cs#JustifiedViolation (line 356) is category-only, called by CheckClauseSubjectsPass.Run with no edition arm. cite.py: OK  §1985:VI.5.6.3 SR4  (5.6.3 Syntax Rules)  the text is in SR4.",
-  "edition-sites-missed": [],
+  "classes": "b",
+  "evidence": "idxjus-001: index items by group inheritance (01 G USAGE IS INDEX. 05 I1 JUST. 05 I2 JUSTIFIED RIGHT.) both refused COBOL2405, as are the reader's direct USAGE INDEX forms. The refusal is what the rule demands. The message cites §1985:VI.5.6.3 SR3 ('described as numeric or for which editing is specified', cite.py --check: OK) where §1985:VI.5.6.3 SR4 ('must not be specified for an index data item', cite.py --check: OK) governs; its text 'this item is of category index' names the true cause, so the fix is not misdirected: a citation-precision defect, not a conformance failure.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#JustifiedViolation: one message, cites SR3 for the index arm at 85"
+  ],
   "corrected": ""
  }
 }
