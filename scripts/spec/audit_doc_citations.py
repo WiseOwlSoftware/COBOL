@@ -63,6 +63,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import json
 import pathlib
 import re
 import sys
@@ -133,6 +134,13 @@ MARKER = "audit-doc-citations: names-misfilings"
 #: quote's words in order may be half again as long, plus three. Below `FLOOR` words a subsequence match is
 #: a coincidence rather than a quotation, and that floor is what keeps an ordinary phrase out.
 ELIDE_SLACK, ELIDE_FLOOR = 1.5, 5
+
+#: ⛔ THE PAIRED REGISTERS: files whose entries hold a citation and its quotation in two fields, not in prose, and stand
+#: on that quotation (`conformance-suite/implementor-only.json`: a row owes no suite test because the cited rule leaves
+#: every effect of it to the implementor, DESIGN-conformance-suite.md section 6.1). Prose may quote a label, so a quote
+#: found nowhere is not gated there; here every pair must hold by cite.py's own ruling of the whole citation, rule
+#: included (`cite.resolve`), or an inherited clause number or a misquote stands behind a row nobody tests.
+PAIRED_REGISTERS = ("conformance-suite/implementor-only.json",)
 
 _SPEC: dict[int, tuple[list[str], list]] = {}
 _WORDS: dict[int, dict[str, list[str]]] = {}
@@ -486,6 +494,29 @@ SELF_TEST = [
 ]
 
 
+def unheld_pairs(paths) -> list[tuple[str, str, str, str]]:
+    """(file, entry, citation, why) for each entry of the paired registers `paths` whose quotation the rule its citation
+    names does not hold, or whose citation does not parse. An absent register holds no pair."""
+    out: list[tuple[str, str, str, str]] = []
+    for path in paths:
+        if not path.is_file():
+            continue
+        rel = str(path.relative_to(REPO) if path.is_relative_to(REPO) else path).replace("\\", "/")
+        for key, entry in json.loads(path.read_text(encoding="utf-8")).get("rows", {}).items():
+            if key.startswith("$") or not isinstance(entry, dict):
+                continue
+            text, quote = str(entry.get("citation", "")), str(entry.get("quote", ""))
+            try:
+                cited = citation.parse(text)
+            except citation.CitationError as e:
+                out.append((rel, key, text, f"does not parse: {e}"))
+                continue
+            verdict = cite_mod.resolve(cited, quote)
+            if not verdict.ok:
+                out.append((rel, key, text, f"{verdict.kind}: {verdict.message}"))
+    return out
+
+
 def self_test() -> int:
     ok = True
     for name, want_arm, line in SELF_TEST:
@@ -549,6 +580,23 @@ def self_test() -> int:
     print(f"  {'ok  ' if seen else 'FAIL'} UNREAD fires on a doc whose quoted table rows pair with nothing, "
           f"silent on one that pairs" + ("" if seen else f"  (got {found})"))
     ok &= seen
+    # ⛔ A PAIRED REGISTER'S EVERY PAIR MUST HOLD (`unheld_pairs`): a quote its rule holds passes; a quote the rule lacks,
+    # the right quote under another rule's citation, and a citation that does not parse are each reported.
+    with tempfile.TemporaryDirectory() as d:
+        reg = pathlib.Path(d) / "implementor-only.json"
+        held = "contain symbolic names designating queues"
+        reg.write_text(json.dumps({"rows": {
+            "$comment": "not an entry",
+            "good": {"citation": "§1985:XIV.2.2.4 GR4", "quote": held},
+            "misquote": {"citation": "§1985:XIV.2.2.4 GR4", "quote": "the zebra crossing is painted white"},
+            "elsewhere": {"citation": "§1985:XIV.2.2.4 GR1", "quote": held},
+            "unparsed": {"citation": "§1985:not a clause!!", "quote": held}}}),  # citation-audit: example
+            encoding="utf-8", newline="\n")
+        named = {key for _f, key, _c, _w in unheld_pairs([reg, pathlib.Path(d) / "absent.json"])}
+    pairs = named == {"misquote", "elsewhere", "unparsed"}
+    print(f"  {'ok  ' if pairs else 'FAIL'} PAIRS fires on a register's misquote, a quote under another rule and an "
+          f"unparsed citation, silent on a held pair" + ("" if pairs else f"  (got {sorted(named)})"))
+    ok &= pairs
     print("SELF-TEST:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -597,13 +645,19 @@ def main() -> int:
     for rel, rows in unread:
         print(f"  {rel}: {rows} quoted row(s), 0 citations paired\n")
 
+    unheld = unheld_pairs([REPO / rel for rel in PAIRED_REGISTERS])
+    print(f"⛔ {len(unheld)} UNHELD (a register entry whose quotation the rule it cites does not hold) — these are "
+          f"defects\n" if unheld else "Every register pair holds.\n")
+    for rel, key, text, why in unheld:
+        print(f"  {rel}: {key}\n     cites {text}: {why}\n")
+
     if args.all:
         print(f"\n— {len(absent)} quote(s) not found anywhere in the spec. MOSTLY NOT DEFECTS: a doc quotes labels")
         print("  and paraphrases as well as spec text, and nothing distinguishes them mechanically. Eyeball only.\n")
         for rel, n, clause, quote, _form in absent:
             print(f"  {rel}:{n}: §{clause} \"{quote[:70]}\"")
 
-    return 1 if ((misfiled or elided or unread) and args.check) else 0
+    return 1 if ((misfiled or elided or unread or unheld) and args.check) else 0
 
 
 if __name__ == "__main__":
