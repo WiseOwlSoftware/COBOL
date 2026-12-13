@@ -146,7 +146,7 @@ def now_iso(t: float) -> str:
 class Effects:
     """What the lane reads and does outside its journal; `real_effects` is the loop's, a self-test plants each. Every
     effect that changes the world is an ENSURE (module doc): called twice, it does its work once."""
-    ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, oldest first
+    ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, `unheld`, oldest first
     carried: Callable[[], set[str]]                               # the members a live train carries (train.live_trains)
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
@@ -255,6 +255,19 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
             return
         if not moved or st.phase in LAUNCHING:
             return
+
+
+def unheld(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[train.Ready]:
+    """The READY branches a train may carry: one the landing lane's survey reads HELD (landing_states.held over
+    land_lane.view, the survey the tick this step runs in wrote: DESIGN-landing-pipeline.md section 7.5) rides none while
+    the better-evidenced branch carrying its note goes on, and is said."""
+    import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
+    import landing_states  # noqa: PLC0415
+    held = landing_states.held(land_lane.view(cdir).rows)
+    for r in ready:
+        if r.branch in held:
+            say(f"train lane: {r.branch}: rides no train: {held[r.branch]}")
+    return [r for r in ready if r.branch not in held]
 
 
 def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
@@ -993,7 +1006,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                                             accounts=owner.Accounts.read(cdir, rs, account))
         for line in foreign_skips(refused):
             say(line)
-        return got
+        return unheld(got, cdir, say)
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
         _, base = train.git("rev-parse", "origin/main")

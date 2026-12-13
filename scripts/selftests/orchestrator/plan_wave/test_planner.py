@@ -227,6 +227,28 @@ def case_009b_a_split_a_lane_turned_back_is_the_lane_s_never_a_planned_finisher(
                   p["waiting"].get("PB5", "").startswith("TURNED BACK")), (None, True))
 
 
+def case_009c_a_split_the_rule_of_evidence_holds_is_planned_no_finisher(expect):
+    # 6b-ter. AN IMPLEMENTER'S OWN SPLIT THE SURVEY READS HELD (DESIGN-landing-pipeline.md section 7.5): another live
+    #     branch carries its note with better evidence, so no finisher is planned over it while that branch goes on;
+    #     every note of the branch's unit waits, naming the branch that holds it. Unheld, the same SPLIT is a finisher.
+    held_reports = TMP / "reports-held"
+    held_reports.mkdir()
+    (held_reports / "w1020e-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_hhh-6` · "
+        "**branch:** `worktree-wf_hhh-6` · **HEAD:** `4444444dd`\n\n## Reproduced?\n", encoding="utf-8", newline="\n")
+    returned(held_reports)
+    why = "HELD by worktree-wf_iii-7, which carries PB5 with better evidence (DESIGN-landing-pipeline.md section 7.5)"
+    unheld = pw.plan(notes, CLUSTERS, HALF, load_reports(held_reports), lambda b: "UNLANDED", {}, RULES,
+                     budget_points=100)
+    held = pw.plan(notes, CLUSTERS, HALF, load_reports(held_reports), lambda b: "UNLANDED", {}, RULES,
+                   budget_points=100, evidence_held={"worktree-wf_hhh-6": why})
+    expect.equal("unheld, the implementer's own SPLIT is a finisher",
+                 next((g.kind for g in unheld["groups"] if "PB5" in g.notes), None), "finisher")
+    expect.equal("held, it plans no finisher, and PB5 waits naming the branch that holds it",
+                 (next((g.kind for g in held["groups"] if "PB5" in g.notes), None), why in held["waiting"].get("PB5", "")),
+                 (None, True))
+
+
 def case_010_the_review_stamps_parse(expect):
     global RV_REPORTS, rv_reports
     # 6b'. A DONE BRANCH WHOSE REVIEW STAMPED FINDINGS IS A FINISHER (kb/Work PB3027): the land unit never fixes a review
@@ -638,7 +660,7 @@ def case_029_block(expect):
         rows = [prune_worktrees.Row(b, "UNLANDED", [], [], 1, None, None, 0, 999.0, "", report=_dr_rep[lead], state=st,
                                     tip=_dr_tips[b])
                 for b, lead, st in (("worktree-wf_dr-2", "PB7", carrier_state), ("worktree-wf_dr-5", "PB79", "DECISION"))]
-        prune_worktrees.contained(rows, _dr_graph, [], None)
+        prune_worktrees.contained(rows, _dr_graph, [], None, None)
         survey_owned = prune_worktrees.owned(rows)
         pr = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
                      budget_points=100, carrier=DR_CARRIER.get, owned=survey_owned)
@@ -3995,9 +4017,9 @@ def case_213_pb3170_b_abandon_records_agrees_with_aba(expect):
     (AB / "PB902.md").write_text("nothing here\n`old-c` abandoned (wave 1, SPLIT).\n", encoding="utf-8", newline="\n")
     ab_names = ["old-a", "new-a", "old-b", "old-c", "none"]
     expect.equal("PB3170 (b): abandon_records agrees with abandon_record for each branch, in one pass",
-          prune.abandon_records(ab_names, AB), {b: n for b in ab_names if (n := prune.abandon_record(b, AB))})
+          prune.abandon_records(ab_names, AB, None), {b: n for b in ab_names if (n := prune.abandon_record(b, AB, None))})
     expect.equal("PB3170 (b): ... and names the note that records it, never a branch a line merely mentions",
-          prune.abandon_records(ab_names, AB), {"old-a": "PB901", "old-c": "PB902"})
+          prune.abandon_records(ab_names, AB, None), {"old-a": "PB901", "old-c": "PB902"})
 
 
 def case_214_pb3170_c_without_the_rule_both_split_bra(expect):

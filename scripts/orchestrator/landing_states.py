@@ -12,15 +12,18 @@ declared.
 a pure function of recorded evidence, never of a unit's reading. The order, first difference wins: a review stamp CLEAN
 that covers the tip; a GREEN gate record at the tip; a finished report whose head covers the tip, then a READY report;
 the older report. A commit past the report's head is never evidence against a branch (the lane closes it, section 8.3).
-`abandon_refusal` is what `prune_worktrees.py --abandon` asks: a branch that `prefer` ranks above a live branch carrying
-the same note is not abandoned without the owner's words.
+`abandon_refusal` is what the one writer of an abandon record (`land_lane.abandon`) and `prune_worktrees.py --abandon`
+ask: a branch that `prefer` ranks above a live branch carrying the same note is not abandoned without the owner's words.
+`holds` is the held loser of section 7.5: every carrier the first unparked one outranks is HELD (no agent, no gate, no
+train) until it lands, and `hold_step` says what the landing lane does with a hold it recorded; `held` is the question
+every starter asks of the survey's rows.
 """
 from __future__ import annotations
 
 import dataclasses
 import pathlib
 import sys
-from typing import Iterable
+from typing import Callable, Iterable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -42,6 +45,9 @@ TICK_MIN = 5
 #: A branch whose report a lane turned SPLIT (reports.Report.turned_back): the lane's own finisher job owns it, and one
 #: start of that job runs at most its row's deadline (the review lane reads it as the job's `deadline_min`).
 TURNED_BACK = "TURNED BACK"
+#: A branch carrying a note that a better-evidenced live branch also carries (section 7.5, `holds`): it waits for that
+#: branch, which the survey names.
+HELD = "HELD"
 
 STATES: dict[str, State] = {
     "IN FLIGHT": State("the dispatch's job (jobs.py: its heartbeat)", "its report, or the job's death",
@@ -66,6 +72,9 @@ STATES: dict[str, State] = {
     TURNED_BACK: State("review lane (a finisher job from the lane's own brief: `jobs.turn_back` START)",
                        "its job returns DONE and `close_tip` writes READY at the tip", 240,
                        "the job's recovery (jobs.recover), then DECISION: the lane parked it"),
+    HELD: State("landing lane `step_held` (section 7.5: no agent, no gate, no train while the branch that holds it goes "
+                "on)", "the branch holding it lands (the lane abandons it, both evidence rows in the record), or is "
+                "parked or abandoned first (it goes on)", None, "the holding branch's own deadlines"),
     "DECISION": State("the `decide` unit and the operator", "a recorded decision", None, "⛔ every probe"),
     "PARKED": State("the `decide` unit and the operator", "a recorded decision", None, "⛔ every probe"),
     "OTHER ACCOUNT": State("the owning account's lanes", "that account's own states", None,
@@ -132,3 +141,85 @@ def abandon_refusal(branch: Evidence, live: Iterable[Evidence], owner_words: str
             f"(DESIGN-landing-pipeline.md section 7.5): {branch.row()}; "
             + "; ".join(e.row() for e in better_than)
             + ". Abandon the lower-ranked branch, or pass the owner's words (`--owner \"<words>\"`).")
+
+
+# ── section 7.5: the held loser ──────────────────────────────────────────────────────────────────────────────────────
+#: The survey states in which a branch is never held: an agent works on it (IN FLIGHT), or the merge queue has it
+#: (ENQUEUED). The rule holds it once it leaves them.
+UNHELD = ("IN FLIGHT", "ENQUEUED")
+#: What the landing lane does with a held branch (`hold_step`): keep holding it, abandon it, or let it go on.
+HOLD, ABANDON, RELEASE = "HOLD", "ABANDON", "RELEASE"
+
+
+@dataclasses.dataclass(frozen=True)
+class Hold:
+    """One held branch (section 7.5): the branch that holds it, the note both carry, both evidence rows as the hold
+    read them when it began (the held branch's first), and what the landing lane does with it now (`hold_step`)."""
+    branch: str
+    winner: str
+    note: str
+    rows: tuple[str, str]
+    step: str = HOLD
+
+    def why(self) -> str:
+        return (f"HELD by {self.winner}, which carries {self.note} with better evidence (DESIGN-landing-pipeline.md "
+                f"section 7.5): no agent, no gate, no train until it lands"
+                + ("; it landed, and the landing lane abandons this branch" if self.step == ABANDON else "")
+                + f"; {self.rows[0]}; {self.rows[1]}")
+
+
+def holds(carriers: dict[str, list[Evidence]], parked: set[str], unheld: set[str], standing: dict[str, Hold],
+          related: Callable[[str, str], bool]) -> dict[str, Hold]:
+    """THE HOLD (section 7.5). `carriers`: {note: the Evidence of every live branch carrying it}; `parked`: the branches
+    a lane parked, which go nowhere and so never hold another; `unheld`: the branches in an UNHELD state; `standing`: the
+    holds the landing lane recorded whose step is not RELEASE (`hold_step`), each kept whatever the order says now, so a
+    held branch never holds its own winner; `related(a, b)`: one branch's tip contains the other's, so they are one line
+    of work and neither holds the other (the one lands through, or before, the other). Of each note's carriers, the
+    first `prefer` ranks that is neither parked nor held goes on, and it holds every carrier it outranks but an unheld
+    or a related one. -> {held branch: its Hold}."""
+    out = dict(standing)
+    for note, carried in sorted(carriers.items()):
+        ranked = prefer(carried)
+        win = next((i for i, e in enumerate(ranked) if e.branch not in parked and e.branch not in out), None)
+        if win is None:
+            continue
+        w = ranked[win]
+        for e in ranked[win + 1:]:
+            if e.branch not in unheld and e.branch not in out and not related(e.branch, w.branch):
+                out[e.branch] = Hold(e.branch, w.branch, note, (e.row(), w.row()))
+    return out
+
+
+def hold_step(winner: str | None, note_landed: bool) -> str:
+    """What the landing lane does with a recorded hold (section 7.5), from its winner's reading now: LANDED, PARKED
+    (a DECISION no finisher answers, an abandoned branch among them), LIVE, or None when no survey row reads it. ABANDON
+    once the winner landed or the note it carries did (the held branch's work is superseded); RELEASE when the winner is
+    parked, abandoned or gone with the note open (the held branch goes on); HOLD while the winner goes on."""
+    if winner == "LANDED" or note_landed:
+        return ABANDON
+    if winner in (None, "PARKED"):
+        return RELEASE
+    return HOLD
+
+
+def held(rows: Iterable) -> dict[str, str]:
+    """{branch: why} of every survey row the rule holds (state HELD, the why naming the branch that holds it): THE
+    question every starter asks before it starts an agent, a gate, a train or a landing on a branch (section 7.5). A row
+    is the survey's as the lanes read it (`land_lane.row_dicts`) or as the survey returns it (`prune_worktrees.Row`)."""
+    out = {}
+    for r in rows:
+        get = r.get if isinstance(r, dict) else (lambda k, r=r: getattr(r, k, None))
+        if get("state") == HELD:
+            out[str(get("name"))] = str(get("why") or "")
+    return out
+
+
+def abandon_text(branch: str, by: str, why: str, rows: Iterable[str]) -> str:
+    """AN ABANDON RECORD (section 7.5): its first line names the branch, the word ABANDONED, who abandoned it and why
+    (`abandons`), then the evidence rows the decision read."""
+    return f"`{branch}` ABANDONED by {by}: {why}\n\n" + "".join(f"- {r}\n" for r in rows)
+
+
+def abandons(text: str, branch: str) -> bool:
+    """Is `text` the abandon record of `branch` (`abandon_text`): its first line names exactly that branch."""
+    return text.startswith(f"`{branch}` ABANDONED by ")

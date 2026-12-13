@@ -131,8 +131,17 @@ who acts next:
                    its search named it red, or the landing refused it), whatever its age: the lane's own finisher job
                    owns it (jobs.turn_back; docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4) until that job
                    closes it READY, or the lane parks it, when it reads DECISION.
+  HELD             another live branch carrying the same note (its report's lead; a branch with no report, the open
+                   notes its commits name) has better recorded evidence (landing_states.holds, the rule of evidence:
+                   docs/rearchitecture/DESIGN-landing-pipeline.md section 7.5), and the row names it: no agent, no gate,
+                   no train or landing starts on the branch (landing_states.held, which every starter asks) until that
+                   branch lands, and the landing lane then abandons it (land_lane.step_held); if that branch is parked
+                   or abandoned first, it reads its own state again. A hold the lane recorded stands whatever the order
+                   says later (`hold_rows`).
   DECISION         everything else: a person or the operator decides — land it (via a finisher when SPLIT), or ABANDON it
-                   with the decision recorded in its kb/Work note — and then it is deleted. Each row prints its evidence.
+                   with the decision recorded (`land_lane.py abandon`, the one writer) — and then it is deleted. A branch
+                   the landing lane's record abandons reads DECISION whatever its report says, so nothing starts on it
+                   before `--apply --abandon` removes it. Each row prints its evidence.
   OTHER ACCOUNT    (owner.py) the survey is read FOR one account (live_survey's `account`, the lane this
                    process runs as), and each account runs its own branches start to finish. A row whose
                    report names another account's lane as its owner (its `**account:**` field, else a train's members, else
@@ -175,9 +184,10 @@ re-applying their commits):
 
 --apply unlocks and removes the worktree, then deletes the branch, of exactly the LANDED rows: never an IN FLIGHT branch,
 never a worktree with an uncommitted edit or an untracked file, never UNLANDED or CHECK (useful work is never lost by accident). The classification IS that protection; nothing is archived (a bundle serves no use and wastes disk space). A branch that is not landed is deleted only when it
-is ABANDONED: `--apply --abandon <branch>` removes a clean, idle DECISION row only when a kb/Work note already records
+is ABANDONED: `--apply --abandon <branch>` removes a clean, idle DECISION row only when a record already holds
 the decision (a line where the word ABANDONED directly follows the branch's name, with the reason; the word abandons
-that branch, never a successor the line names). Each removed branch's `origin/<branch>`
+that branch, never a successor the line names): the landing lane's record (`land_lane.abandon`, the one writer, under
+`<coord>/land-lane/abandoned/`) or a kb/Work note's line. Each removed branch's `origin/<branch>`
 goes with it unless it holds commits the local branch did not (drop_remote); --apply first drops the remote-tracking refs whose
 branch origin does not hold (prune_stale_remote_refs).
 ORIGIN'S BRANCHES ARE SURVEYED TOO (a branch that exists only on origin is invisible to a survey whose only unit is a
@@ -216,6 +226,7 @@ import gate_slot  # noqa: E402  (scripts/: THE reader of the git common dir)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
+import landing_states  # noqa: E402  (the rule of evidence and the held loser: DESIGN-landing-pipeline.md section 7.5)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
@@ -238,12 +249,13 @@ METH = re.compile(r'^\+\s*(?:' + csharp_modifiers.alternation(csharp_modifiers.M
 TEST = re.compile(r'^\+\s*public (?:async )?(?:void|Task)\s+(\w+)\s*\(')
 LANDED_CONTENT = ('MERGED', 'LANDED')
 STATES = ('IN FLIGHT', 'READY', 'TURNED BACK', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'ENQUEUED', 'NOT QUEUED',
-          'BOUNCED', 'LANDED', 'DECISION', owner_mod.OTHER_ACCOUNT, owner_mod.OWNER_UNKNOWN)
+          'BOUNCED', landing_states.HELD, 'LANDED', 'DECISION', owner_mod.OTHER_ACCOUNT, owner_mod.OWNER_UNKNOWN)
 #: THE STATES SOMEONE OF THE READING ACCOUNT WOULD ACT ON: a train, a reviewer, a landing, a finisher or
 #: a decision. A row in one of them whose branch another account owns reads OTHER ACCOUNT instead, and one whose owner
 #: cannot be read OWNER UNKNOWN (assign_owners; Row.own_state keeps the state it reads for its owner). IN FLIGHT, the
 #: queue's states and LANDED keep their own: nobody of either account acts on those.
-FOREIGN_OVER = ('READY', 'TURNED BACK', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'BOUNCED', 'DECISION')
+FOREIGN_OVER = ('READY', 'TURNED BACK', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'BOUNCED', landing_states.HELD,
+                'DECISION')
 #: live_survey's default `account`: the lane this process runs as (owner.mine).
 MINE = object()
 LOCK_PID = re.compile(r'\(pid (\d+)\)')
@@ -725,6 +737,10 @@ class Row:
                                     # what a report-less branch's WIP is for (reports.planner_continues)
     own_state: str = ''             # assign_owners(): the state the row reads for its owner, when the survey reads it
                                     # OTHER ACCOUNT or OWNER UNKNOWN instead (FOREIGN_OVER); '' otherwise
+    evidence: landing_states.Evidence | None = None   # hold_rows(): its recorded evidence, when another live branch
+                                    # carries one of its notes (notes_carried; landing_states.row_evidence)
+    hold: landing_states.Hold | None = None   # hold_rows(): the branch that holds it (state HELD, section 7.5)
+    abandoned: str = ''             # hold_rows(): the landing lane's abandon record of the branch (abandon_records)
 
 
 def register_path(path: str) -> bool:
@@ -961,6 +977,21 @@ def finisher_answers(row: Row) -> bool:
     planner continues (reports.planner_continues). The loop's chooser sends every other DECISION row to a `decide`
     unit (next_unit.triage); an unfinished branch whose lead is already landed is superseded, and that is a judgment."""
     return finisher_due(row) or (row.state == 'DECISION' and planner_continues(row.report, row.named))
+
+
+def lane_closes(row: Row) -> bool:
+    """The landing lane's `close_tip` closes the row's tip (DESIGN-landing-pipeline.md section 8.3, `jobs.subjects`): a
+    finished report names a head, the tip is past it (`report_since`), and the branch has a worktree to gate it in. A
+    commit past the report's head is the lane's to describe, never a judgment."""
+    return bool(row.report and row.report.finished and row.report.head and row.report_since and row.worktree and row.tip
+                and not row.foreign)
+
+
+def parked(row: Row) -> bool:
+    """A subject the lane parked: DECISION's one meaning (DESIGN-landing-pipeline.md section 7.4), the `decide` unit's.
+    A DECISION row no finisher answers (`finisher_answers`) and whose tip the lane does not close (`lane_closes`), or a
+    branch an abandon record ends (`abandoned`)."""
+    return bool(row.abandoned) or (row.state == 'DECISION' and not finisher_answers(row) and not lane_closes(row))
 
 
 def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bool:
@@ -1319,7 +1350,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
         if r.state == 'BOUNCED' and r.name in queue_foreseen and prs and r.name in prs and prs[r.name].in_queue:
             r.foreseen = (tuple((b, prs[b].head) for b in queue_foreseen[r.name].ahead)
                           or (('origin/main', 'origin/main'),))
-    contained(rows, graph, reports, pathlib.Path(repo) / 'kb' / 'Work')
+    cdir = pathlib.Path(coord_dir) if coord_dir else coord.coord_path()
+    contained(rows, graph, reports, pathlib.Path(repo) / 'kb' / 'Work', cdir)
     chain_links(rows, chains)   # before the landing holds below read WAITING TO LAND (kb/Work PB4396)
     import review_findings  # noqa: PLC0415  (scripts/orchestrator: the one reader of a findings file)
     scratch = (pathlib.Path(coord_dir) if coord_dir else coord.coord_path()) / 'scratch'
@@ -1331,6 +1363,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
                   f'the operator: {review_findings.remedy(pathlib.Path(v["file"]), v["line"])}', file=sys.stderr)
     carrying_findings(rows, graph, found, reports)
     carrying_landing_branch(rows, graph)
+    hold_rows(rows, lane.held, abandon_records([r.name for r in rows], None, cdir), green_at_tip, terminal, graph)
     if account is not None:   # LAST: every rule above reads the lifecycle a branch has for its owner
         assign_owners(rows, owner_mod.Accounts(account, coord.ledger_groups(scratch.parent),
                                                lambda b: newest_report(reports, b, None)))
@@ -1381,7 +1414,8 @@ CARRIER_STATES = ('IN FLIGHT', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED
 CARRIED_STATES = ('DECISION', 'READY', 'WAITING FOR REVIEW')
 
 
-def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], work_dir: pathlib.Path | None) -> None:
+def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], work_dir: pathlib.Path | None,
+              cdir: pathlib.Path | None) -> None:
     """A branch that lands THROUGH another one is IN FLIGHT, not a decision, not a review and not a second landing: its
     tip is an ancestor of the tip of a fix-lane branch (one a report names) that is IN FLIGHT, waiting or STOPPED
     (CARRIER_STATES) or whose review ended FINDINGS (finisher_due: the planner owns its finisher, and everything it
@@ -1436,7 +1470,7 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     # of origin/main, and it is an ancestor of a carrier's tip exactly when it is one of the commits that tip has beyond
     # origin/main (graph.beyond). With no origin/main (a repository that never fetched one) the graph excludes nothing:
     # every commit of the carrier's tip.
-    replay = survey_replays(rows, reports, graph, work_dir) if replayable else {}
+    replay = survey_replays(rows, reports, graph, work_dir, cdir) if replayable else {}
     by_name = {r.name: r for r in rows}
     for r in candidates:
         c = next((c for c in carriers if c.tip != r.tip and r.tip in graph.beyond(c.tip)), None)
@@ -1451,18 +1485,18 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
 
 
 def survey_replays(rows: list[Row], reports: list[IndexedReport], graph: Ancestry,
-                   work_dir: pathlib.Path | None) -> dict[str, Replay]:
+                   work_dir: pathlib.Path | None, cdir: pathlib.Path | None) -> dict[str, Replay]:
     """{branch: Replay} for the survey's unlanded branches, by the planner's own function (replay_view).
     A branch with a report is ranked by the position of its newest report in `reports` (oldest first), as the planner
-    ranks it; a branch with no report is carried but carries nothing. `work_dir` (kb/Work): where an ABANDONED branch
-    is recorded, which carries nothing and is no source (None: no register to read)."""
+    ranks it; a branch with no report is carried but carries nothing. `work_dir` (kb/Work) and `cdir` (the landing
+    lane's records): where an ABANDONED branch is recorded, which carries nothing and is no source (abandon_records)."""
     pos = {id(rep): i for i, rep in enumerate(reports)}
     unlanded = [r for r in rows if r.tip and r.content not in LANDED_CONTENT]
     ranked = {r.name: pos[id(r.report)] for r in unlanded if r.report and id(r.report) in pos}
     if not ranked:
         return {}   # nobody can carry
     names = [r.name for r in unlanded if r.content in ('UNLANDED', 'CHECK')]
-    abandoned = set(abandon_records(sorted(set(ranked) | set(names)), work_dir)) if work_dir and work_dir.is_dir() else set()
+    abandoned = set(abandon_records(sorted(set(ranked) | set(names)), work_dir, cdir))
     return replay_view(ranked, names, abandoned, graph)
 
 
@@ -1751,22 +1785,31 @@ def branch_name(branch: str) -> re.Pattern[str]:
     return re.compile(r'(?<![\w.\-/\\])' + re.escape(branch) + r'(?![\w.\-])')
 
 
-def abandon_record(branch: str, work_dir: pathlib.Path) -> str | None:
-    """The kb/Work note that records the decision to abandon `branch`: a line where the word ABANDONED directly
-    follows the branch (as a whole word), with only `RECORD_GAP` between them. A record names a successor too ("`old`
-    ABANDONED, superseded by `new`", or "`new` carries it, so `old` is ABANDONED"), and that line must not pass for a
-    decision to abandon `new`. The rule reads the line alone: a rule that asked the survey which other names were
-    branches would stop refusing once `old` itself was deleted, because the next survey would not know `old`. None when no note says so (the owner's rule: the decision is recorded BEFORE the
-    delete)."""
-    return abandon_records([branch], work_dir).get(branch)
+def abandon_record(branch: str, work_dir: pathlib.Path | None, cdir: pathlib.Path | None) -> str | None:
+    """Where the decision to abandon `branch` is recorded (abandon_records), or None when no record says so (the owner's
+    rule: the decision is recorded BEFORE the delete)."""
+    return abandon_records([branch], work_dir, cdir).get(branch)
 
 
-def abandon_records(branches: list[str], work_dir: pathlib.Path) -> dict[str, str]:
-    """{branch: the kb/Work note that records its abandonment} for each of `branches` that has one: abandon_record's
-    rule for a whole list in ONE pass over the notes (the planner asks it of every unlanded branch, and
-    most notes never say the word)."""
-    records = {b: re.compile(branch_name(b).pattern + RECORD_GAP + r'\babandoned\b', re.I) for b in branches}
+def abandon_records(branches: list[str], work_dir: pathlib.Path | None, cdir: pathlib.Path | None) -> dict[str, str]:
+    """{branch: where its abandonment is recorded} for each of `branches` that has a record: the landing lane's record
+    of it under `cdir` (land_lane.abandon_record_of, written by the one writer `land_lane.abandon`; its path under
+    `cdir`), else a line of a kb/Work note in `work_dir` (the note's id) where the word ABANDONED directly follows the
+    branch (as a whole word), with only `RECORD_GAP` between them. A note names a successor too ("`old` ABANDONED,
+    superseded by `new`", or "`new` carries it, so `old` is ABANDONED"), and that line must not pass for a decision to
+    abandon `new`; the rule reads the line alone, since a rule that asked the survey which other names were branches
+    would stop refusing once `old` itself was deleted. The notes are read in ONE pass for the whole list (the planner
+    asks it of every unlanded branch, and most notes never say the word). None for either directory reads none of it:
+    the survey reads the lane's records alone, the register being two seconds of reading."""
     found: dict[str, str] = {}
+    if cdir is not None:
+        import land_lane  # noqa: PLC0415  (scripts/orchestrator: it imports this module back, lazily; its records' place)
+        for b in branches:
+            if (p := land_lane.abandon_record_of(cdir, b)) is not None:
+                found[b] = p.relative_to(cdir).as_posix()
+    if work_dir is None or not work_dir.is_dir():
+        return found
+    records = {b: re.compile(branch_name(b).pattern + RECORD_GAP + r'\babandoned\b', re.I) for b in branches}
     for p in sorted([*work_dir.glob('*.md'), *work_dir.glob('*/*.md')]):   # a note and its addenda (kb/Work PB5110)
         text = p.read_text(encoding='utf-8', errors='replace')
         if 'abandoned' not in text.lower():
@@ -1778,18 +1821,92 @@ def abandon_records(branches: list[str], work_dir: pathlib.Path) -> dict[str, st
     return found
 
 
+def record_place(where: str) -> str:
+    """An abandon record's place as a line names it: the lane's file under the coordination directory, or a kb/Work
+    note."""
+    return where if '/' in where else f'kb/Work/{where}.md'
+
+
 def abandon_refused(r: Row, rows: list[Row], owner_words: str | None, green: Callable[[Row], bool]) -> str | None:
-    """landing_states.abandon_refusal for the row `r` against every other live row whose report carries the same lead
-    note (DESIGN-landing-pipeline.md section 7.5)."""
-    import landing_states  # noqa: PLC0415  (the one rule of evidence)
-    if r.report is None:
-        return None
-    live = [x for x in rows if x is not r and x.report is not None and x.report.lead == r.report.lead
-            and x.state != 'LANDED']
+    """landing_states.abandon_refusal for the row `r` against every other live row carrying one of its notes
+    (`notes_carried`, as hold_rows reads them; a LANDED or abandoned row is not live): DESIGN-landing-pipeline.md
+    section 7.5."""
+    notes = set(notes_carried(r))
+    live = [x for x in rows if x is not r and notes & set(notes_carried(x)) and x.state != 'LANDED' and not x.abandoned]
     if not live:
         return None
     return landing_states.abandon_refusal(landing_states.row_evidence(r, green),
                                           [landing_states.row_evidence(x, green) for x in live], owner_words)
+
+
+def notes_carried(row: Row) -> tuple[str, ...]:
+    """The notes a branch carries, as the rule of evidence compares branches (DESIGN-landing-pipeline.md section 7.5):
+    its report's lead while that note is open, or with no report the open notes its commits name (`named`): a landed
+    note is no longer work two branches compete for. A train carries none: its members were each weighed before they
+    rode (the train lane asks `landing_states.held`), and its name or its report's lead is one member's, never the
+    train's own."""
+    from train import TRAIN_PREFIX  # noqa: PLC0415  (scripts/orchestrator: it imports enqueue, as the survey does)
+    if row.name.startswith(TRAIN_PREFIX) or (row.report is not None and row.report.members):
+        return ()
+    if row.report is not None:
+        return (row.report.lead,) if row.report.lead and not row.report.lead_terminal else ()
+    return tuple(row.named)
+
+
+def hold_rows(rows: list[Row], recorded: dict[str, dict], abandoned: dict[str, str], green: Callable[[Row], bool],
+              terminal: Callable[[str], bool] | None, graph: Ancestry) -> None:
+    """THE HELD LOSER (DESIGN-landing-pipeline.md section 7.5), after every other rule of the survey and before the
+    owners. A branch the landing lane's record abandons (`abandoned`, abandon_records over the lane's records) reads
+    DECISION, so nothing starts on it before `--apply --abandon` removes it, unless an agent or the queue has it
+    (landing_states.UNHELD). Of the live branches carrying each note (`notes_carried`; not LANDED, not abandoned), and only
+    where two do, each gets its `evidence` (landing_states.row_evidence), and landing_states.holds holds every one the
+    first branch not `parked` outranks: it reads HELD, its row naming that branch, the note and both evidence rows
+    (`hold`). `recorded`: the landing lane's hold records ({branch: record}, land_lane.step_held): each stands while
+    its step (landing_states.hold_step, over its winner's row and `terminal(note)`) is not RELEASE, whatever the order
+    says now, and once its note landed the branch carries it no more. Two branches one of whose tips contains the
+    other's (`graph`) are one line of work, and neither holds the other."""
+    for r in rows:
+        if r.name in abandoned and r.state not in ('LANDED', *landing_states.UNHELD):
+            r.abandoned = abandoned[r.name]
+            r.state, r.why = 'DECISION', (f'ABANDONED ({record_place(r.abandoned)}): `prune_worktrees.py --apply '
+                                          f'--abandon {r.name}` removes it; ' + evidence(r))
+    live = [r for r in rows if r.tip and not r.abandoned and r.state != 'LANDED' and r.content not in LANDED_CONTENT]
+    live_names = {r.name for r in live}
+    by_name = {r.name: r for r in rows}
+
+    def reading(name: str) -> str | None:
+        w = by_name.get(name)
+        return None if w is None else 'LANDED' if w.state == 'LANDED' else 'PARKED' if parked(w) else 'LIVE'
+    standing = {}
+    for b, rec in recorded.items():
+        r = by_name.get(b)
+        if b not in live_names or r.state in landing_states.UNHELD:
+            continue
+        step = landing_states.hold_step(reading(rec['winner']), bool(terminal and terminal(rec['note'])))
+        if step != landing_states.RELEASE:
+            standing[b] = landing_states.Hold(b, rec['winner'], rec['note'], tuple(rec.get('rows') or ('', '')), step)
+    by_note: dict[str, list[Row]] = {}
+    for r in live:
+        for n in notes_carried(r):
+            by_note.setdefault(n, []).append(r)
+    shared = {n: rs for n, rs in by_note.items() if len(rs) > 1}
+    if not shared and not standing:
+        return
+    carriers = {}
+    for n, rs in shared.items():
+        for r in rs:
+            if r.evidence is None:
+                r.evidence = landing_states.row_evidence(r, green)
+        carriers[n] = [r.evidence for r in rs]
+    tips = {r.name: r.tip for r in live}
+
+    def related(a: str, b: str) -> bool:
+        return tips[a] in graph.beyond(tips[b]) or tips[b] in graph.beyond(tips[a])
+    for b, h in landing_states.holds(carriers, {r.name for r in live if parked(r)},
+                                     {r.name for r in live if r.state in landing_states.UNHELD}, standing,
+                                     related).items():
+        r = by_name[b]
+        r.hold, r.state, r.why = h, landing_states.HELD, h.why()
 
 
 def prune_stale_remote_refs(*, repo=REPO, say: Callable[[str], None] = print) -> int:
@@ -1847,14 +1964,14 @@ def green_at_tip(row: Row) -> bool:
 
 
 def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: list[str] = (), min_age: int = 180,
-          work_dir: pathlib.Path = REPO / 'kb' / 'Work', say: Callable[[str], None] = print, owner_words: str | None = None,
-          green: Callable[[Row], bool] = green_at_tip) -> int:
+          work_dir: pathlib.Path = REPO / 'kb' / 'Work', cdir: pathlib.Path | None, say: Callable[[str], None] = print,
+          owner_words: str | None = None, green: Callable[[Row], bool] = green_at_tip) -> int:
     """Remove the LANDED rows; with --include-locked also a landed, clean, idle worktree that is IN FLIGHT only because
-    it was locked by hand (no pid); and each branch named by --abandon that is a clean, idle DECISION row whose kb/Work
-    note records the decision to abandon it (abandon_record), unless the rule of evidence (landing_states.prefer,
-    DESIGN-landing-pipeline.md section 7.5) ranks it above a live branch carrying the same lead note and no owner's
-    words (`owner_words`, --owner) were passed. Nothing is archived: the classification IS the protection (a bundle
-    serves no use and wastes disk space).
+    it was locked by hand (no pid); and each branch named by --abandon that is a clean, idle DECISION row whose
+    decision to abandon it is recorded (abandon_record: the landing lane's record under `cdir`, or a kb/Work note),
+    unless the rule of evidence (landing_states.prefer, DESIGN-landing-pipeline.md section 7.5) ranks it above a live
+    branch carrying one of its notes and no owner's words (`owner_words`, --owner) were passed. Nothing is archived:
+    the classification IS the protection (a bundle serves no use and wastes disk space).
     Returns the count removed."""
     def hand_locked(r: Row) -> bool:
         return r.lock == '' and r.content in LANDED_CONTENT and not r.dirty and r.age_min >= min_age
@@ -1875,13 +1992,13 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
         if not decision or r.dirty or r.content == 'DETACHED':
             say(f'not abandoned: {b} is {"no branch" if r is None else r.state + (" with uncommitted edits" if r and r.dirty else "")}'
                 ' (only a clean DECISION row of this account, or of no readable owner, can be abandoned)')
-        elif not (note := abandon_record(b, work_dir)):
-            say(f'not abandoned: no kb/Work note records the decision to abandon {b} (a line where the word ABANDONED '
-                f'directly follows its name, with the reason); record it there first')
+        elif not (where := abandon_record(b, work_dir, cdir)):
+            say(f'not abandoned: no record holds the decision to abandon {b} (a line where the word ABANDONED '
+                f'directly follows its name, with the reason): record it first (`land_lane.py abandon {b} --why ...`)')
         elif refusal := abandon_refused(r, rows, owner_words, green):
             say(f'not abandoned: {refusal}')
         else:
-            say(f'abandoning {b}: decision recorded in kb/Work/{note}.md')
+            say(f'abandoning {b}: decision recorded in {record_place(where)}')
             doomed.append(r)
     removed = 0
     prune_stale_remote_refs(repo=repo, say=say)
@@ -1924,7 +2041,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--apply', action='store_true', help='remove the LANDED rows (and each --abandon branch)')
     ap.add_argument('--abandon', action='append', default=[], metavar='BRANCH',
-                    help='with --apply: also remove this DECISION branch, once a kb/Work note records it ABANDONED')
+                    help='with --apply: also remove this DECISION branch, once a record holds it ABANDONED '
+                         '(land_lane.py abandon)')
     ap.add_argument('--owner', metavar='WORDS', help="with --abandon: the owner's words that abandon a branch the rule of "
                                                      "evidence ranks above another carrying its note (section 7.5)")
     ap.add_argument('--include-locked', action='store_true', help='also take a LANDED worktree locked by hand (no pid)')
@@ -1965,9 +2083,10 @@ def main(argv=None):
     if not a.apply:
         if not a.brief:
             print('dry run: nothing removed. --apply removes the LANDED rows; --apply --abandon <branch> a DECISION row '
-                  'whose kb/Work note records it ABANDONED.')
+                  'a record holds ABANDONED (land_lane.py abandon).')
         return 0
-    apply(rows, include_locked=a.include_locked, abandon=a.abandon, min_age=a.min_age, owner_words=a.owner)
+    apply(rows, include_locked=a.include_locked, abandon=a.abandon, min_age=a.min_age, cdir=coord.coord_path(),
+          owner_words=a.owner)
     return 0
 
 
@@ -2356,9 +2475,9 @@ def self_test() -> int:
                                           f'**Review:** CLEAN w9998n-r1 {tips["succ"]}\n', 10),
                 ('w9998q-PB17-report.md', f'Status: DONE\nBranch: reviewed-stamped\nHEAD: {stamped_at[:12]}\n'
                                           f'**Review:** CLEAN w9998q-review-r1 {stamped_at[:12]}\n', 10),
-                ('w9989a-PB62-report.md', f'Status: DONE\nBranch: reviewed-noted\nHEAD: {scratch.git("rev-parse", "reviewed-noted")}\n'
+                ('w9989a-PB76-report.md', f'Status: DONE\nBranch: reviewed-noted\nHEAD: {scratch.git("rev-parse", "reviewed-noted")}\n'
                                           f'**Review:** CLEAN w9989a-review-r1 {noted_at[:12]}\n', 10),
-                ('w9989b-PB63-report.md', f'Status: DONE\nBranch: reviewed-noted-src\nHEAD: {scratch.git("rev-parse", "reviewed-noted-src")}\n'
+                ('w9989b-PB77-report.md', f'Status: DONE\nBranch: reviewed-noted-src\nHEAD: {scratch.git("rev-parse", "reviewed-noted-src")}\n'
                                           f'**Review:** CLEAN w9989b-review-r1 {noted_src_at[:12]}\n', 10),
                 # rewritten for the answers committed after the FINDINGS review (the report covers the
                 # tip, the stamp does not), and a FINDINGS stamp followed only by the DEVLOG stamp (it still covers)
@@ -2438,9 +2557,9 @@ def self_test() -> int:
                 # every DECISION that is an ancestor of a finished branch lands through it, whatever its report
                 ('w9990i-PB68-report.md', 'SPLIT\nBranch: cw-pred\n', 10),
                 ('w9990j-PB69-report.md', f'Status: DONE\nBranch: cw-stale\nHEAD: {scratch.git("rev-parse", "cw-stale")}\n', 30),
-                ('w9990k-PB70-report.md', f'Status: DONE\nBranch: cw-moved\nHEAD: {cw_moved_at}\n', 10),
+                ('w9990k-PB74-report.md', f'Status: DONE\nBranch: cw-moved\nHEAD: {cw_moved_at}\n', 10),
                 ('w9990l-PB4-report.md', f'Status: DONE\nBranch: cw-lost\nHEAD: {scratch.git("rev-parse", "cw-lost")}\n', 10),
-                ('w9990m-PB71-report.md', f'Status: DONE\nBranch: cw-succ\nHEAD: {scratch.git("rev-parse", "cw-succ")}\n'
+                ('w9990m-PB75-report.md', f'Status: DONE\nBranch: cw-succ\nHEAD: {scratch.git("rev-parse", "cw-succ")}\n'
                                           f'**Review:** CLEAN w9990m-r1 {scratch.git("rev-parse", "cw-succ")}\n', 10),
                 ('w9998b-PB2-report.md', 'SPLIT\nBranch: split-branch\n', 10),
                 ('w9998c-PB3-report-v2.md', 'Status: DONE\nBranch: orphan\n', 10),        # suffixed: invisible
@@ -3155,7 +3274,7 @@ def self_test() -> int:
               'the stale tracking ref of a branch origin deleted is the fixture of the apply below')
         out = []
         n = apply(list(rows.values()), repo=repo, abandon=['orphan', 'split-branch', 'fresh', 'dirty-merged'],
-                  work_dir=notes, say=out.append)
+                  work_dir=notes, cdir=None, say=out.append)
         left = set(scratch.git('branch', '--format=%(refname:short)').split())
         check(n == 13, f'--apply removed {n}, want 13 (11 LANDED + orphan + the origin-only ro-landed): {out}')
         # a branch of origin whose work is on main is deleted on origin, with no local branch to remove;
@@ -3213,13 +3332,13 @@ def self_test() -> int:
         check({b for b, s in want.items() if s != 'LANDED' and b != 'orphan' and not b.startswith('(')
                and not rows[b].origin} <= left,
               f'a branch neither landed nor recorded abandoned was removed: {sorted(left)}')
-        check(any('no kb/Work note records' in l and 'split-branch' in l for l in out),
+        check(any('no record holds the decision' in l and 'split-branch' in l for l in out),
               'an --abandon with no recorded decision is refused, said so')
         check(any('fresh is IN FLIGHT' in l for l in out) and any('uncommitted' in l for l in out),
               'an --abandon of an IN FLIGHT or dirty branch is refused, said so')
         # the guard reads the line alone: with `orphan` already deleted (nothing in the survey names it), the record
         # that abandoned it still does not abandon the branch it names (review finding)
-        check(abandon_record('orphan', notes) == 'PB8' and abandon_record('split-branch', notes) is None,
+        check(abandon_record('orphan', notes, None) == 'PB8' and abandon_record('split-branch', notes, None) is None,
               'a record abandons the branch the word follows, not the successor it names, with no survey to ask')
         shapes = tmp / 'Shapes'
         shapes.mkdir()
@@ -3228,7 +3347,7 @@ def self_test() -> int:
             '`new-b` carries it, so `old-b` is ABANDONED.\n'
             '`old-c` (successor `new-c`) ABANDONED: replaced.\n'
             'Branch `old-d` is not abandoned: `new-d` ABANDONED instead.\n', encoding='utf-8', newline='\n')
-        got = {b: abandon_record(b, shapes) for b in ('old-a', 'new-a', 'old-b', 'new-b', 'old-c', 'new-c', 'old-d', 'new-d')}
+        got = {b: abandon_record(b, shapes, None) for b in ('old-a', 'new-a', 'old-b', 'new-b', 'old-c', 'new-c', 'old-d', 'new-d')}
         check(got == {'old-a': 'PB1', 'new-a': None, 'old-b': 'PB1', 'new-b': None, 'old-c': 'PB1', 'new-c': None,
                       'old-d': None, 'new-d': 'PB1'}, f'record shapes: {got}')
         check(not list(tmp.rglob('*.bundle')), 'nothing was archived')

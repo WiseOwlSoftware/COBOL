@@ -268,7 +268,8 @@ class Triage:
     exactly one of `decide`, `abandon`, `finisher` and `answered`; a foreign row (another account's, or one whose owner
     cannot be read) is in none."""
     decide: list[str]      # `branch@tip` of each row that needs a judgment: the `decide` unit's input
-    abandon: list[str]     # branches a kb/Work note records ABANDONED: `prune_worktrees.py --apply --abandon`
+    abandon: list[str]     # branches an abandon record names (the landing lane's or a kb/Work note's): `prune_worktrees.py
+                           # --apply --abandon`
     finisher: list[str]    # branches a finisher answers (the planner's or the review lane's): no decision to make
     answered: list[str]    # `branch@tip` a done `decide` unit already had at this tip and whose answer changed
                            # nothing: never asked again, named in every choice (`held`), escalated to the operator
@@ -321,8 +322,9 @@ def pending_keys(history: list[dict], landings: list[dict]) -> set[str]:
 
 def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]], dict[str, str]],
            pending: set[str] | frozenset[str] = frozenset()) -> Triage:
-    """Sort the survey's own rows. `abandoned(branches)`: prune_worktrees.abandon_records over the register, asked
-    once for every DECISION branch; `pending` the rows whose answer is an enqueued pull request (`pending_keys`)."""
+    """Sort the survey's own rows. `abandoned(branches)`: prune_worktrees.abandon_records over the lane's records and the
+    register, asked once for every DECISION branch; `pending` the rows whose answer is an enqueued pull request
+    (`pending_keys`)."""
     own = [r for r in rows if not r.get("foreign")]
     decisions = [r for r in own if r.get("state") == "DECISION"]
     recorded = abandoned([r["name"] for r in decisions]) if decisions else {}
@@ -354,7 +356,7 @@ def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Pat
     import landing_measure  # noqa: PLC0415  (the landing records: a decide unit's enqueued answer)
     landings = landing_measure.read_all(cdir / landing_measure.FILE)
     return triage(lane.rows, answered_keys(history),
-                  lambda names: prune_worktrees.abandon_records(names, work_dir), pending_keys(history, landings)), ""
+                  lambda names: prune_worktrees.abandon_records(names, work_dir, cdir), pending_keys(history, landings)), ""
 
 
 def housekeeping(t: Triage | None) -> dict:

@@ -421,10 +421,11 @@ OVERFLOW_HELD = "IN FLIGHT (ITS OVERFLOW CONTINUES IT)"
 
 #: The branch survey's lifecycle states (prune_worktrees.lifecycle, MANDATORY-PRACTICES O10) of work NOBODY IS DOING: a
 #: DECISION branch (a SPLIT report's, a finding's, an idle or unreported one: it reads IN FLIGHT only while a live agent
-#: holds it or it was touched within `--min-age`) and a BOUNCED one (the queue removed it; a finisher works on it next). A
+#: holds it or it was touched within `--min-age`), a BOUNCED one (the queue removed it; a finisher works on it next) and a
+#: HELD one (a better-evidenced branch carries its note and holds that work: DESIGN-landing-pipeline.md section 7.5). A
 #: hold expires with its holder's activity: such a branch holds no member (`waits`), and the conflict finisher repairs
 #: a real conflict at landing, or the landing's merge combines the edits.
-IDLE_STATES = ("DECISION", "BOUNCED")
+IDLE_STATES = ("DECISION", "BOUNCED", "HELD")
 
 #: The branch survey's lifecycle states (prune_worktrees.lifecycle, MANDATORY-PRACTICES O10) of FINISHED work: a
 #: finished report covers the tip and nobody is working on it, so a group on its files continues it (merges it first).
@@ -456,8 +457,9 @@ def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports:
       - everything else is RUNNING, and a note whose claim shares a member with it waits (`waits`): a dispatch with no
         report yet, a branch IN FLIGHT (locked by a live agent, touched within the survey's --min-age, a dispatch's or an
         in-flight branch's), one STOPPED at its landing, or a detached worktree or owner the survey does not name; a
-        DECISION branch (unlanded work no session has decided, MANDATORY-PRACTICES O10) or a BOUNCED one (its finisher works
-        on it next) is in the set but IDLE (IDLE_STATES): nobody works on it, so it holds nothing;
+        DECISION branch (unlanded work no session has decided, MANDATORY-PRACTICES O10), a BOUNCED one (its finisher works
+        on it next) or a HELD one (the branch holding it carries its note and holds the work: DESIGN-landing-pipeline.md
+        section 7.5) is in the set but IDLE (IDLE_STATES): nobody works on it, so it holds nothing;
     `branch_notes` ({branch: the note ids its commit subjects name}, unlanded_branch_notes) and each branch's newest
     report's `notes` (answered_notes, plus what an unlanded branch closes, add_closed_notes) are the branch's notes:
     plan() never defers a group for work on its OWN notes. A dispatch's `members` are the member claims its ledger

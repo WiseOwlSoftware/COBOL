@@ -57,7 +57,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import owner  # noqa: E402  (the account a job belongs to: only its own lanes resume it)
-from landing_states import TURNED_BACK  # noqa: E402  (the state whose owner step is a job of this module's)
+from landing_states import TURNED_BACK, held  # noqa: E402  (the state whose owner step is a job of this module's; the
+# question every starter asks: a branch the rule of evidence holds gets no agent and no gate, section 7.5)
 from standard_streams import ensure_utf8  # noqa: E402
 
 JOBS = "jobs"
@@ -528,13 +529,15 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
     finished report that names a head, and a TURNED BACK branch whose finisher job returned DONE (`turn_back`: CLOSE).
     A finished job that worked in another worktree or on another branch than the one it was given names the worktree
     and branch it actually ran in (8.3, `finish`): the subject is read there, and the lane's write names them in the
-    report."""
+    report. A branch the survey reads HELD is none (`held`: no gate while a better-evidenced branch goes on)."""
     t = time.time() if now is None else now
     moved = {j.subject: j for j in jobs if j.outcome == "DONE" and j.worktree}
     out = []
+    evidence_held = held(rows)
     for r in rows:
         turned = r.get("state") == TURNED_BACK
-        if r.get("foreign") or not (r.get("finished") or turned) or not r.get("report") or not r.get("report_head"):
+        if r.get("foreign") or r.get("name") in evidence_held or not (r.get("finished") or turned) or not r.get("report") \
+                or not r.get("report_head"):
             continue
         if turned and turn_back(str(r["name"]), str(r["report_head"]), int(r.get("turn_backs") or 0), jobs,
                                 t).step != "CLOSE":
@@ -640,14 +643,15 @@ class RealRecover:
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]], say: Callable[[str], None]) -> None:
     """The landing lane's jobs step (land_lane.py step 5): every dead job of this account the lane can start again is
-    resumed or parked (8.2), then every subject past its report's head, and every turned-back one whose job returned
-    DONE, is closed (8.3). Neither step raises into the tick: a failure is
-    said and the next subject goes on."""
+    resumed or parked (8.2), but one whose branch the survey reads HELD (`held`: it waits, untouched, for the hold's
+    end), then every subject past its report's head, and every turned-back one whose job returned DONE, is closed (8.3).
+    Neither step raises into the tick: a failure is said and the next subject goes on."""
     now = time.time()
     rec = RealRecover(cdir, say)
     mine = owner.mine(cdir)
+    evidence_held = held(rows)
     for job in load(cdir):
-        if job.argv and job.outcome is None and job.account == mine:
+        if job.argv and job.outcome is None and job.account == mine and job.subject not in evidence_held:
             try:
                 recover(cdir, job, rec, now, say)
             except (OSError, ValueError) as exc:
