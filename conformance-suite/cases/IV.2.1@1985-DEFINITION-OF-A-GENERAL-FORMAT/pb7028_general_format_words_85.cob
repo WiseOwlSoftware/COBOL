@@ -34,8 +34,9 @@
       *> The program writes each condition twice, with the optional
       *> words IS, NOT and THAN written out and omitted, the
       *> arithmetic operators + and * as special character words, the
-      *> key words PICTURE, VALUE, ADD, TO and GIVING, the optional
-      *> words PICTURE IS and VALUE IS, and the figurative constants
+      *> key words PICTURE, VALUE, ADD and GIVING, the optional
+      *> words TO (not underlined in ADD format 2, §1985:VI.6.6.2),
+      *> PICTURE IS and VALUE IS, and the figurative constants
       *> ZERO, SPACE and ALL (the special purpose words). The
       *> data-names ADD-1 and SIZE-X contain reserved words as parts
       *> only: they are user-defined words, not reserved ones. Each

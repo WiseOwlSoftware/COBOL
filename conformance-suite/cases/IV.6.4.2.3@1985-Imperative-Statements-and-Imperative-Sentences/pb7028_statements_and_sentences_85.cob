@@ -57,7 +57,7 @@
            REPLACE ==RPLC== BY ==R1==.
            ADD 99 TO N
                ON SIZE ERROR
-                   MOVE "S" TO R1 MOVE "E" TO R2; DISPLAY "A " R1 R2
+                   MOVE "S" TO R1, MOVE "E" TO R2; DISPLAY "A " R1 R2
                    IF R1 = "S" DISPLAY "B NESTED" END-IF
                NOT ON SIZE ERROR
                    DISPLAY "A NOT"

@@ -4,10 +4,10 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> kb/Work PB7028: §1985:IV.6.4.2.1.1 item 8 (cite.py: OK): "A
+      *> kb/Work PB7028: §1985:IV.6.4.2.1.1 GR8 (cite.py: OK): "A
       *> CALL statement that specifies the ON OVERFLOW, ON EXCEPTION,
       *> or NOT ON EXCEPTION phrase." is a conditional statement, and
-      *> §1985:IV.6.4.2.1.1.1 item 7 (cite.py: OK) "ON OVERFLOW, ON
+      *> §1985:IV.6.4.2.1.1.1 GR7 (cite.py: OK) "ON OVERFLOW, ON
       *> EXCEPTION, or NOT ON EXCEPTION phrase when specified within a
       *> CALL statement" is a conditional phrase. A CALL statement
       *> with such a phrase, ended by its explicit scope terminator

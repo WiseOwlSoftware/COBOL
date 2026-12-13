@@ -8,8 +8,8 @@
       *> kb/Work PB7028: §1985:III.2 p317 (cite.py: OK): "Top Margin.
       *> An empty area which precedes the page body." The page body is
       *> "That part of the logical page in which lines can be written
-      *> and/or spaced" (§1985:III.2 p209, cite.py: OK;
-      *> §1985:VII.3.7.4 GR2, cite.py: OK), and the LINES AT TOP
+      *> and/or spaced" (§1985:III.2 p209, cite.py: OK; GR2 of §1985:VII.3.7.4 names
+      *> it the page body, cite.py: OK), and the LINES AT TOP
       *> phrase gives the number of lines of the top margin
       *> (§1985:VII.3.7.4 GR4, cite.py: OK: "specifies the number of
       *> lines that comprise the top margin on the logical page"). The

@@ -5,10 +5,9 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> kb/Work PB7028: §1985:IV.6.4.2.1.1 item 6 (cite.py: OK): "A
+      *> kb/Work PB7028: §1985:IV.6.4.2.1.1 GR6 (cite.py: OK): "A
       *> RECEIVE statement that specifies a NO DATA or WITH DATA
-      *> phrase." is a conditional statement, and §1985:IV.6.4.2.1.1.1
-      *> item 5 (cite.py: OK) "NO DATA or WITH DATA phrase when
+      *> phrase." is a conditional statement, and §1985:IV.6.4.2.1.1.1 GR5 (cite.py: OK) "NO DATA or WITH DATA phrase when
       *> specified within a RECEIVE statement." is a conditional
       *> phrase. The communication description entry names its CD with
       *> a cd-name, one of the user-defined word sets of

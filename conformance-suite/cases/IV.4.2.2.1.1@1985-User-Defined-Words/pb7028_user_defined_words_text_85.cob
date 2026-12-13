@@ -6,8 +6,9 @@
       *> files: [PB7028TX.cpy]
       *>---
       *> kb/Work PB7028: §1985:IV.4.2.2.1.1 (cite.py: OK) lists
-      *> "text-name" among the user-defined words, and a text-name
-      *> "identifies library text" (§1985:III.2 p315, cite.py: OK).
+      *> the text-names among the user-defined words, and (§1985:III.2
+      *> p315, cite.py: OK) "Text-Name. A user-defined word which
+      *> identifies library text."
       *> The COPY statement names the library text it copies by a
       *> text-name, here PB7028TX, formed of letters and digits, and
       *> the text is a file beside the program. The library text holds

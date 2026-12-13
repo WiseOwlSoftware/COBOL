@@ -44,7 +44,7 @@
        SPECIAL-NAMES.
            ALPHABET AL-1 IS "A" "B" "C"
            SYMBOLIC CHARACTERS SC-B IS 2 IN AL-1
-           CLASS DIGIT-CL IS "0" THRU "9".
+           CLASS DIGIT-CL IS "0123456789".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  REC-A.
