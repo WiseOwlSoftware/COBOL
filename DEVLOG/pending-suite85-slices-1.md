@@ -1,6 +1,6 @@
-## COBOL-85 suite slices land together: VI.2 to VI.5, VI.6, sequential, relative and indexed I-O, X to XII, XIII and XIV to XVI (PB7029 to PB7035)
+## COBOL-85 suite slices land together: VI.2 to VI.5, VI.6, sequential, relative and indexed I-O, X to XII, XIII and XIV to XVI, and III and IV (PB7028 to PB7035, with PB7027)
 
-These slices of the 85 suite land in one branch. Their derived records (the GnuCOBOL baseline and measurements, the points inputs, the status reads) conflicted only because every new test sorts beside every other; each is a per-test map, so the branch takes the union of main's entries and each slice's. On this tree `suite_status.py --edition 85` reads rows 186, points 522, NIST 2120 (main before: rows 666, points 1006, NIST 3927).
+These slices of the 85 suite land in one branch. Their derived records (the GnuCOBOL baseline and measurements, the points inputs, the status reads) conflicted only because every new test sorts beside every other; each is a per-test map, so the branch takes the union of main's entries and each slice's. On this tree `suite_status.py --edition 85` reads rows 148, points 522, NIST 1562 (main before: rows 666, points 1006, NIST 3927).
 
 ### COBOL-85 suite content: VI.2 to VI.5, 29 accepted 85-only tests (PB7029)
 PB7029's slice (the Nucleus's Identification, Environment and Data Division) owed 47 rows, 118 coverage points and 202 NIST
@@ -264,3 +264,41 @@ matched on it.
 accepted. Duplication: the MCS seed is repeated in four Communication tests by design (a test is one program). Looked for:
 tests reading an implementor value (none: only status 00, edited numbers, fixed text), unique PROGRAM-IDs (all `W85P7035*`),
 fixed-form margin (all lines 72 or shorter; one comment line of the RECEIVE test was not, and is rewrapped).
+
+### 1985 suite slice III and IV: twenty-seven new 85-only tests
+kb/Work PB7028 (the glossary's rules and the overall language concepts). After merging the combined branch the slice's share was 64 rows
+(plus 26 residue rows of PB7024), 17 points and 828 NIST units; this change adds twenty-seven accepted, portable, 85-only tests (the earlier seven were
+already on main) in the slice's case folders, each with its expected output derived from `specs/ANSI_COBOL_1985.md` before any run and each citation checked with
+`cite.py`: glossary words (data-name, implementor-name, key word, merge file, printable item, segment-number, top margin by LINAGE), the words of a
+general format, the quotation mark as a separator, the user-defined word sets and the system-name sets, literals and figurative constants, level-numbers, storage
+boundaries, subscripting, reference modification, function-identifiers, identifiers, uniqueness of reference, the external switch, statements and sentences, the
+conditional phrases of CALL and RECEIVE, the Identification paragraphs, execution order with declaratives, the level indicators in area A and the reserved
+words in their formats.
+
+Validation ran in two batches (12 and 15 tests). WiseOwl passed every test; GnuCOBOL 3.2.0 under WSL
+passed 24 of 27 and failed three, each recorded as `gnucobol-nonconformance` with its citation: `pb7028_call_conditional_phrases_85` (cobc runs
+NOT ON EXCEPTION after ON EXCEPTION, §1985:X.5.2.4 GR3a), `pb7028_reference_modifier_forms_85` (cobc refuses a reference modifier on FUNCTION MAX of
+alphanumeric arguments, §1985:IV.4.3.8.3.3 SR2), `pb7028_subscript_forms_85` (cobc has no ALL subscript at -std=cobol85, §1985:IV.4.3.8.2.3 SR7). The status
+readings of the four tests that do file input-output were recorded for the new tests only, merged into `wiseowl/status-reads/85.json`.
+
+`suite_status.py --edition 85`: rows 186 to 125 (this slice 80 to 3), NIST 2120 to 1509, points 522 unchanged, second compiler 0.
+
+What stays owed and why is in `kb/Work/PB7028/2026-12-12-slice-result.md`: the three library-name rows (the generator refuses a library folder in `cases/`;
+a test of them was written, passed on WiseOwl and was withdrawn), the 17 points (`coverage.py` credits no IV.4.3.8.2.2 point for a one-subscript reference and
+no function-with-reference-modifier point), and the behaviour read of the NIST units.
+
+### PB7027: the 59 awaiting NIST units fall to 1
+`suite_status.py --edition 85` read `awaiting 59`: units whose only unmet rows were `1985-GR-VII.4.4.4-9` (57) and `1989-RV-A.2.11.3-1` (2).
+
+**Re-probe.** All 17 programs are green in the NIST corpus and every golden reads NO TEST(S) FAILED, so the units pass on WiseOwl. The
+map, not the compiler, put them on non-support rows: every READ unit had been given all of READ's rows, GR9 included, though GR9's
+antecedent (the end of a reel/unit during a READ) cannot arise where every file is one host path. Refuter probe on this build: an
+ASSIGN naming two files is refused COBOL2256; CLOSE REEL and CLOSE UNIT FOR REMOVAL answer 07; READ has one end, status 10.
+
+**Fix.** GR9 leaves all 268 units that listed it (the sweep of the blanket mapping, not only the 57), IF107A F-WHENCOMP-02 leaves
+`1989-RV-A.2.11.3-1` (it compares two CURRENT-DATE values and reads no offset digit); each adjudicated basis records why. Both rows keep
+their DOCUMENTED-NON-SUPPORT verdicts (PB5164, PB5304); no derivation, which would need an independent refuter record. IF107A
+F-WHENCOMP-01 stays awaiting: its CON-OFFSET test reads the range PB191's determination departs from at +/-14:00. It is the owner
+question in kb/Work PB7027. DESIGN-conformance-suite.md section 6.3 states the rule.
+
+**Tests.** `crosswalk.py --check`: GREEN, 0 problems over 459 programs. `suite_status.py --edition 85`: awaiting 1.
