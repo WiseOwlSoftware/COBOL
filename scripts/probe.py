@@ -13,6 +13,12 @@ build, and runs exactly the named checks inside a gate slot of the `landing` cla
                         (ONLY_CASES): the host runs only the named cases;
   `audit::<NAME>`       an audit of the gate, through `gate.py --audits-only`.
 
+THE ONE SPELLING OF A CHECK is this module's (`check_of`), for every reader of a red. The landing lane spells with
+it the checks it reads from a failed merge-group run (`land_lane.red_checks`) and from a gate record
+(`land_lane.record_checks`): an audit as above, `selftest::<repository path>` for a script self-test file
+(`selftest::<job>` where the job's files are unread) and `step::<job>: <step>` for a step only CI runs. The probe
+runs neither of the last two: one handed to it is answered UNOBSERVED.
+
 THE ANSWER, per check: PASS, FAIL, UNOBSERVED (the run gave no result for it: a case its host did not report, an audit
 another red stopped) or NOT RUN (the merge conflicted, the build failed). Only PASS and FAIL are observations; the
 search takes an unobserved check again once and then sends it to the whole-population control. The answer file is
@@ -35,7 +41,9 @@ sys.path.insert(0, str(REPO / "scripts"))
 from standard_streams import ensure_utf8  # noqa: E402
 
 PASS, FAIL, UNOBSERVED, NOT_RUN = "PASS", "FAIL", "UNOBSERVED", "NOT RUN"
-AUDIT = "audit"
+#: The heads of a check that name no assembly: a gate audit, a script self-test, a step only CI runs.
+AUDIT, SELFTEST, STEP = "audit", "selftest", "step"
+HEADS = (AUDIT, SELFTEST, STEP)
 SEP = "::"
 #: The gate class a probe's slot is taken in (gate_slot.GATE_CLASSES): a probe serves a landing.
 PROBE_CLASS = "landing"
@@ -45,9 +53,11 @@ RESULTS = pathlib.Path("TestResults") / "probe"
 Say = Callable[[str], None]
 
 
-def check_of(asm: str, case: str) -> str:
-    """The spelling of a test case's check: what `train_lane.gate_checks` writes and `run` reads."""
-    return f"{asm}{SEP}{case}"
+def check_of(head: str, what: str) -> str:
+    """THE ONE SPELLING OF A CHECK, `<head>::<what>` (module doc): a test case under its assembly (what
+    `train_lane.gate_checks` writes and `run` reads), and under a head of HEADS an audit's AUDITS name, a self-test's
+    repository path or its job, or a CI step as `<job>: <step>`."""
+    return f"{head}{SEP}{what}"
 
 
 def audit_check(name: str) -> str:
@@ -55,20 +65,26 @@ def audit_check(name: str) -> str:
 
 
 def split(check: str) -> tuple[str, str]:
-    """(assembly or `audit`, the case or audit name); ValueError for a check with no `::`."""
+    """(the head: an assembly or one of HEADS, what it names); ValueError for a check with no `::`."""
     head, sep, tail = check.partition(SEP)
     if not sep or not head or not tail:
-        raise ValueError(f"{check!r} is no check: `<assembly>::<case>` or `audit::<NAME>`")
+        raise ValueError(f"{check!r} is no check: `<assembly>::<case>` or `<{'|'.join(HEADS)}>::<name>`")
     return head, tail
 
 
 def by_assembly(checks: Iterable[str]) -> dict[str, list[str]]:
-    """The checks grouped by what runs them: each assembly's cases, and `audit`'s names."""
+    """The checks grouped by head: each assembly's cases, and the names under each head of HEADS."""
     out: dict[str, list[str]] = {}
     for c in checks:
         head, tail = split(c)
         out.setdefault(head, []).append(tail)
     return out
+
+
+def hosted(groups: dict[str, list[str]]) -> dict[str, list[str]]:
+    """The groups a test host runs: every assembly's. A head of HEADS names no assembly, so no host is started for
+    it (the audits run through the gate's audits; a self-test or a CI step is left unanswered, UNOBSERVED)."""
+    return {a: cs for a, cs in groups.items() if a not in HEADS}
 
 
 def trx_outcomes(trx: pathlib.Path) -> dict[str, str]:
@@ -136,7 +152,7 @@ def run(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: S
     slot = GateSlots.for_repo(wt).acquire(f"probe {head[:12]}", say=say, gate_class=PROBE_CLASS)
     try:
         host = Host(wt)
-        tests = {a: cs for a, cs in groups.items() if a != AUDIT}
+        tests = hosted(groups)
         if tests and not host.build(slot.spawn_kwargs):
             return {"answers": {c: NOT_RUN for c in checks}, "detail": "the gate's build failed", "head": head}
         results = wt / RESULTS / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())

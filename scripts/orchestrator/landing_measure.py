@@ -45,7 +45,7 @@ stay as an earlier call left them, because no single tool sees the whole life of
   reds          each merge-queue red the landing lane CLASSIFIED: {run: the failed merge-group
                 run, class: one of RED_CLASSES, why, act: one of RED_ACTS (re-queued by the lane, left to a finisher, or
                 HELD for the root fix of its cause, kb/Work PB5483), ok, at, and optionally cases: the red cases (trx
-                cases and red checks, land_lane.check_name), cause: the kb/Work note id of the cause; a hold carries
+                cases and red checks, probe.check_of), cause: the kb/Work note id of the cause; a hold carries
                 cases or cause}, once per run
                 (`record_red`). An INFRA or RUNNER red is filed against the pipeline as the `infrastructure` bounce
                 cause in the same write: no finisher is woken to name it. `summary` counts the re-queues and holds PER
@@ -109,7 +109,7 @@ STALL_CAUSES = ("stuck-check-run", "not-queued", "closed")
 STALL_ACTS = ("rerun", "requeue", "alert")
 #: THE CLASS OF A MERGE-QUEUE RED (the rule of CLAUDE.md Testing), the record's vocabulary: the landing lane
 #: decides it (land_lane.classify_red) by comparing the failed run's red cases, its trx red cases and its red checks
-#: (a self-test file, an audit or a CI step that failed: land_lane.check_name), with the branch's GREEN gate record.
+#: (a self-test file, an audit or a CI step that failed: probe.check_of), with the branch's GREEN gate record.
 #: INFRA: no test and no check failed (a job died in machinery), or the run timed out. RUNNER: every red case ran GREEN
 #: in that record (or the record is the inert lane's), and the branch changes no red check's file. MERGE: a red case is
 #: not in the branch's population at its head. GENUINE: a red case the gate listed but did not run, or a red check whose
@@ -538,7 +538,7 @@ def after_figures(recs: list[dict]) -> dict:
 
 def red_causes(red: dict) -> list[str]:
     """THE ONE KEY OF A CAUSE (kb/Work PB5483), read by the per-cause figures and the hold alike: each red case
-    of one red, a trx case or a red check (land_lane.check_name), is a cause (the failing test is the cause's identity
+    of one red, a trx case or a red check (probe.check_of), is a cause (the failing test is the cause's identity
     across pull requests); a red with no case is keyed by its named kb/Work note, and a red that names neither (an INFRA
     red: no test and no check failed) has no cause."""
     return list(red.get("cases") or []) or ([str(red["cause"])] if red.get("cause") else [])
