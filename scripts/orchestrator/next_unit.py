@@ -19,7 +19,8 @@ first match wins:
      review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 4
      and 5 and the reason says so
   4. AGENT WORK for the enqueue unit                 -> enqueue: the landing lane's survey lists a branch WAITING FOR
-     REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to, or a lane attempt STOPPED or ENQUEUED is
+     REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to and no review lane finisher takes it (a
+     conflict, or a BOUNCE stop: land_lane.agent_work), or a lane attempt STOPPED or ENQUEUED is
      not yet collected (its finisher or reviewer, its leads, its landing record; a survey row STOPPED counts through
      that attempt). The landing lane lands every branch WAITING TO LAND itself, beside whatever unit runs
      (land_lane.py), so a handoff's DONE branches alone start no enqueue unit, unless the lane has no
@@ -425,8 +426,8 @@ def base_choice(h: dict, cdir: pathlib.Path, t: Triage | None) -> dict:
 def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
     """Rule 4: an `enqueue` unit only for what its agents (or its clerk and records) must do — the landing lane lands
     the branches WAITING TO LAND itself (land_lane.agent_work), and the review lane reviews the branches
-    WAITING FOR REVIEW and finishes the CONFLICT stops (review_lane.agent_work: only its holds, or its own work while it
-    is not ticking, reach the unit). DONE branches in a handoff start one
+    WAITING FOR REVIEW and finishes the CONFLICT, REFUSAL and BOUNCE stops (review_lane.agent_work: only its holds, or
+    its own work while it is not ticking, reach the unit). DONE branches in a handoff start one
     only while the lane has no survey younger than land_lane.SURVEY_MAX_AGE_MIN: the lane is not ticking, and the
     enqueue unit's step 3 ticks it."""
     import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset: only rules 2 and 4 need them)

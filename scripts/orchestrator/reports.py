@@ -104,15 +104,14 @@ LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
 #: THE LANES' TURN-BACKS (docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4, TURNED BACK): the headings
 #: `train.turn_split`, and nothing else, appends when a lane turns a READY report SPLIT. MERGE_CONFLICT: `train.select`
 #: merged the branch onto main and it conflicts (train_lane.plan); GATE_RED: a red train's search named it
-#: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build); REFUSED:
-#: `enqueue.py land` refused its train naming a path it changes (train.refuse, which closes the refused train's own
-#: report under the same heading). A SPLIT report whose newest turn-back is one of these is the lanes' subject, never an
+#: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build). A refusal at
+#: enqueue turns no member back: the refused train stays a train, STOPPED, and the review lane's refusal finisher fixes
+#: the train's branch (section 7.4). A SPLIT report whose newest turn-back is one of these is the lanes' subject, never an
 #: implementer's own SPLIT: `Report.turned_back`.
 MERGE_CONFLICT = "## Train merge CONFLICT"
 GATE_RED = "## Train gate RED"
 AUDIT_RED = "## Train audits RED"
-REFUSED = "## Refused at enqueue"
-TURN_BACKS = (MERGE_CONFLICT, GATE_RED, AUDIT_RED, REFUSED)
+TURN_BACKS = (MERGE_CONFLICT, GATE_RED, AUDIT_RED)
 
 
 def turn_backs(text: str) -> list[str]:
