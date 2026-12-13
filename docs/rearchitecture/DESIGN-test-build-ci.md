@@ -3069,7 +3069,7 @@ and `DEVLOG/pending-`) or inert, it is the SUITE LANE (`lane=suite`). An edited 
 compiler or any other test is not. The gate joins the audits (the generator's refusals, the points records and the coverage
 are among them), brings the generated suite up to date, builds the compiler's command-line project, and runs the added
 cases on it through the suite's own harness (`run.py --compiler wiseowl --test <id>...`, `Host.suite_cases`); it takes no
-slot and runs no whole population (`gate.py` `_suite`), and its record says `lane: suite`. Measured on PB7034's slice
+slot and runs no whole population (`gate.py` `_suite`), and its record says `lane: suite`. Measured on a 1985 slice
 (15 added cases): 128 s, 110 s of it a cold build, where the full lane queued 40 minutes for a slot before its population.
 
 **The tooling lane (PIPELINE-REVIEW §13, owner decision "Build the approved lane").** A change whose every
