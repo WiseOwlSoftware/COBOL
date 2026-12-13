@@ -614,6 +614,15 @@ jobs:
       - name: Script self-tests — every self-test under scripts/ and conformance-suite/harness/, discovered (self_tests.py)
         if: ${{ !cancelled() && matrix.group == 'selftests' }}
         run: python3 scripts/self_tests.py
+      # THE SELF-TESTS' VERDICT FILE (self_tests.py, THE VERDICT FILE): each discovered self-test's state, read by the
+      # landing lane when the merge group is red (land_lane.py red_facts). A leg that ran no self-test has no file and
+      # uploads nothing.
+      - name: Upload the self-tests' verdict file
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: test-results-${{ runner.os }}-audits-${{ matrix.group }}
+          path: TestResults/self-tests/
       - name: Work register — every kb/Work note well-formed (work.py check)
         if: ${{ !cancelled() && matrix.group == 'citations' }}
         run: python3 scripts/spec/work.py check
@@ -634,7 +643,7 @@ jobs:
           python3 .claude/skills/workstream/check_practices.py
 
   # ── ⛔ THE TEST MATRIX IS WEIGHTED SHARDS (kb/Work PB4329, step 6 of PB4323; DESIGN-test-build-ci.md §1.4). Every shard job
-  # builds the solution and runs EVERY test assembly (Unit, RepoDrift, Characterization, Conformance; and on Linux INV-1-strong) with
+  # builds the solution and runs EVERY test assembly (Unit, RepoDrift, Characterization, Conformance, BuildGraph; and on Linux INV-1-strong) with
   # WISEOWL_COBOL_SHARD=k/N, and the test framework of each host (tests/_shared/Gate/GateShard.cs) runs the cases of
   # the test classes the weights file (tests/_shared/test-weights.json, scripts/shard_weights.py generate) deals to shard k:
   # every class the file names, longest first, to the lightest shard so far, then a class it does not name at the file's
@@ -787,6 +796,13 @@ jobs:
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/RepoDrift.observations.log
         run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
+      # The tests that start a build (kb/Work PB7075): the build-graph target, keyed to the build files; the local gate runs it
+      # alone in its exclusive stage, and a shard runs its dealt classes as it runs any assembly's.
+      - name: BuildGraph, this shard
+        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'BuildGraph') }}
+        env:
+          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/BuildGraph.observations.log
+        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
       # Characterization gate (rearch P0): COMPARES the committed diagnostic + emitted-C# snapshots. CI must NEVER set
       # WISEOWL_COBOL_UPDATE_SNAPSHOTS (that would rewrite them); a real emit/diagnostic change re-seeds locally under review.
       - name: Characterization snapshots (behavior-neutrality gate), this shard
@@ -968,6 +984,13 @@ jobs:
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/RepoDrift.observations.log
         run: dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
+      # The tests that start a build (kb/Work PB7075): the build-graph target, keyed to the build files; the local gate runs it
+      # alone in its exclusive stage, and a shard runs its dealt classes as it runs any assembly's.
+      - name: BuildGraph, this shard
+        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'BuildGraph') }}
+        env:
+          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/BuildGraph.observations.log
+        run: dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Characterization snapshots (behavior-neutrality gate), this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'Characterization') }}
         env:
@@ -1037,6 +1060,12 @@ jobs:
           dotnet build tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj
       - name: Post-build script self-tests (self_tests.py --built)
         run: python3 scripts/self_tests.py --built
+      - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: test-results-${{ runner.os }}-built-self-tests
+          path: TestResults/self-tests/
 
   # ── Every script self-test on Windows, the Windows-only ones included (the orchestrator loop's test_orchestrate_*.ps1
   # and test_autostart.ps1), which the Linux audits job reports NOT RUN (kb/Work PB2563). ONLY WHEN THE CHANGE TOUCHES
@@ -1092,6 +1121,12 @@ jobs:
       - name: Script self-tests on Windows, this shard's half (self_tests.py --shard)
         shell: pwsh
         run: python scripts/self_tests.py --shard ${{ matrix.shard }}/2
+      - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: test-results-${{ runner.os }}-self-tests-${{ matrix.shard }}
+          path: TestResults/self-tests/
 
   # ── ⛔ EVERY CACHE IS SAVED UNDER MAIN, AND BY THE TWO JOBS BELOW ALONE (kb/Work PB3308, PB4007, PB4324;
   # .github/actions/setup-toolchain; scripts/ci_bounds.py). A merge group's run restores only what its own ref or main

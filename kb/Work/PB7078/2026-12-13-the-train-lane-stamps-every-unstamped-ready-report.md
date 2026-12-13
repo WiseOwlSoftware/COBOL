@@ -31,7 +31,7 @@ It finishes what the 2026-12-12 finding left: `Report.ready` requires the stamp 
 **Sites:**
 - `scripts/orchestrator/reports.py` (`Report.ready`, `Report.unstamped`, `IndexedReport`, `report_index`)
 - `scripts/orchestrator/train.py` (`UNSTAMPED`, `ready_branches`, `unstamped_branches`, `_readiness`, `waiting_ready`,
-  `refuse`, `STAMP_RED_SECTION`)
+  `STAMP_RED_SECTION`)
 - `scripts/orchestrator/ready.py` (`Unfit`, `Red`, `run_check`, `audit_findings`, `proved_head`, `stamp`, `Host`,
   `real_host`, `lane_stamp`, `launch`, `answer`, `main`)
 - `scripts/orchestrator/train_state.py` (`STAMPS`, `STAMP_ENTERS`, `EVENTS`, `Stamp`, `stamp_slug`, `stamp_path`,
@@ -41,6 +41,7 @@ It finishes what the 2026-12-12 finding left: `Report.ready` requires the stamp 
   `park_stamp`, `notify_parked`, `_stamp_guarded`, `STAMP_STEPS`, `stamp_rounds`, `real_effects`, `status`)
 - `scripts/orchestrator/lane_health.py` (`LANE_FAULTS`, `Health`, `account_health`, `lines`)
 - `scripts/prune_worktrees.py` (`lifecycle`, `survey`)
+- `scripts/selftests/orchestrator/land_lane/fixtures.py` (`TrainStop`: a train's member reports are stamped at their HEAD)
 - `scripts/orchestrator/lane_replay.py` (`World`, `World.phase`, `World.pending`, `World.outcome`, `World.fault_runs`,
   `SCENARIOS`, `world`, `incident`, `stamped_as_expected`) and six incidents under `testdata/lane_replay/stamp-*.json`
 - the three prompts that state READY's rule:

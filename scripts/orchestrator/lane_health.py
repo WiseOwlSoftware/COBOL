@@ -238,7 +238,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
-            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or [])} (no train is planned)")
+            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
         waiting = [w for w in (h.stalled, f"{len(h.stamping)} stamping" if h.stamping else "") if w]
         if driver != "ACT" and waiting:                 # nobody reads a stamp back while the driver is stopped
             past.append(f"driver {driver} while {' and '.join(waiting)}")
