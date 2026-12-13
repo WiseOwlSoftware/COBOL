@@ -7,32 +7,32 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:XIII.3.2.3 SR4 - no record description entry follows the
-      *> file description entry of a report file; SR5 - the file is
-      *> named in the Procedure Division only by USE, CLOSE and OPEN
-      *> OUTPUT or EXTEND; §1985:XIII.4.5.3 SR1 - OPEN of a report file
-      *> has only the OUTPUT or the EXTEND phrase; §1985:XIII.4.5.4 GR16
-      *> - OPEN updates the I-O status; §1985:XIII.4.8.3 SR1 - a USE
-      *> statement follows a section header in the declaratives, in a
-      *> sentence by itself; §1985:XIII.4.8.4 GR3 - a procedure-name of
-      *> a USE procedure is referenced from a nondeclarative procedure
-      *> only by PERFORM.
-      *> DERIVATION. Three report files (PRT1, PRT2, PRT3), each with a
-      *> REPORT clause and no record entry, the FD clauses written in
-      *> the order the format does not use (§1985:XIII.3.2.3 SR2).
+      *> §1985:XIII.3.2.3 SR4 - no record description entry follows
+      *> the file description entry of a report file; SR5 - the file
+      *> is named in the Procedure Division only by USE, CLOSE and
+      *> OPEN OUTPUT or EXTEND; §1985:XIII.4.5.3 SR1 - OPEN of a
+      *> report file has only the OUTPUT or the EXTEND phrase;
+      *> §1985:XIII.4.5.4 GR16 - OPEN updates the I-O status;
+      *> §1985:XIII.4.8.3 SR1 - a USE statement follows a section
+      *> header in the declaratives, in a sentence by itself;
+      *> §1985:XIII.4.8.4 GR3 - a procedure-name of a USE procedure is
+      *> referenced from a nondeclarative procedure only by PERFORM.
+      *> DERIVATION. Three report files (PRT1, PRT2, PRT3), each with
+      *> a REPORT clause and no record entry, the FD clauses written
+      *> in the order the format does not use (§1985:XIII.3.2.3 SR2).
       *> OPEN OUTPUT PRT1 PRT2 succeeds, so both I-O statuses read 00
-      *> (GR16). PERFORM D-PARA runs the USE procedure's paragraph: its
-      *> DISPLAY is the first line of the USE procedure's text, shown
-      *> once (§1985:XIII.4.8.4 GR3 allows PERFORM). CLOSE PRT2 UNIT
-      *> on a non-reel medium succeeds and leaves the file open
+      *> (GR16). PERFORM D-PARA runs the USE procedure's paragraph:
+      *> its DISPLAY is the first line of the USE procedure's text,
+      *> shown once (§1985:XIII.4.8.4 GR3 allows PERFORM). CLOSE PRT2
+      *> UNIT on a non-reel medium succeeds and leaves the file open
       *> (§1985:XIII.4.2.4 GR3) with I-O status 07 (a CLOSE with the
-      *> REEL/UNIT phrase on a non-reel/unit medium,
-      *> §1985:VII.1.3.5 GRL2.1d);
-      *> CLOSE PRT1 PRT2 then closes both, status 00 00. OPEN EXTEND PRT1 succeeds, status
-      *> 00. The statuses of the USE-covered PRT1 stay 00 throughout, so
-      *> the declaratives' other procedures never run.
-      *> Each leg fails if the FD clause set, the USE forms or the
-      *> OUTPUT/EXTEND phrases are refused, or a status is not 00.
+      *> REEL/UNIT phrase on a non-reel/unit medium, §1985:VII.1.3.5
+      *> GRL2.1d); CLOSE PRT1 PRT2 then closes both, status 00 00.
+      *> OPEN EXTEND PRT1 succeeds, status 00. The statuses of the
+      *> USE-covered PRT1 stay 00 throughout, so the declaratives'
+      *> other procedures never run. Each leg fails if the FD clause
+      *> set, the USE forms or the OUTPUT/EXTEND phrases are refused,
+      *> or a status is not 00.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7034A.
        ENVIRONMENT DIVISION.
@@ -53,7 +53,6 @@
            BLOCK CONTAINS 2 TO 4 CHARACTERS
            RECORD CONTAINS 10 TO 20 CHARACTERS
            LABEL RECORD IS STANDARD
-           VALUE OF IDA IS WS-N IDB IS "LIT"
            CODE-SET IS ALPH.
        FD  PRT2 BLOCK CONTAINS 3 RECORDS
            RECORD CONTAINS 20 CHARACTERS
@@ -63,7 +62,7 @@
        WORKING-STORAGE SECTION.
        01  ST1 PIC XX.
        01  ST2 PIC XX.
-       01  WS-N PIC X(4) VALUE "NAME".
+
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DETAIL LINE PLUS 1.
