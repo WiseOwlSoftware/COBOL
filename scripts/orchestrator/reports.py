@@ -112,29 +112,45 @@ LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
 #: merged the branch onto main and it conflicts (train_lane.plan); GATE_RED: a red train's search named it
 #: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build);
 #: TRAIN_PARKED: the lane parked a released train with commits of its own, which this member takes (`train.park_released`:
-#: the section names the train's branch, PARKED_TRAIN_FIELD, its head and the commits). A refusal at enqueue turns no
-#: member back: the refused train stays a train, STOPPED, and the review lane's refusal finisher fixes the train's branch
-#: (section 7.4). A SPLIT report whose newest turn-back is one of these is the lanes' subject, never an implementer's own
-#: SPLIT: `Report.turned_back`.
+#: the section names the train's branch, PARKED_TRAIN_FIELD, its head and the commits); and the fifth, STAMP_RED: the
+#: train lane's READY stamp found the report's head red (train_lane.ensure_stamp), written with that head
+#: (`stamp_red_heading`), so the mark is an ensure. A refusal at enqueue turns no member back: the refused train stays a
+#: train, STOPPED, and the review lane's refusal finisher fixes the train's branch (section 7.4). A SPLIT report whose
+#: newest turn-back (`is_turn_back`) is one of these is the lanes' subject, never an implementer's own SPLIT:
+#: `Report.turned_back`.
 MERGE_CONFLICT = "## Train merge CONFLICT"
 GATE_RED = "## Train gate RED"
 AUDIT_RED = "## Train audits RED"
 TRAIN_PARKED = "## Train PARKED"
 TURN_BACKS = (MERGE_CONFLICT, GATE_RED, AUDIT_RED, TRAIN_PARKED)
+STAMP_RED = "## Ready stamp RED"
+#: The stamp's heading as `stamp_red_heading` writes it: STAMP_RED, ` at ` and the first 12 characters of the head.
+STAMP_RED_LINE = re.compile(re.escape(STAMP_RED) + r" at [0-9a-f]{12}")
 #: The train a `## Train PARKED` section names, on the section's first line (`train.park_released` writes it).
 PARKED_TRAIN_FIELD = re.compile(r"^\*\*train:\*\* `([^`]+)`", re.M)
 
 
+def stamp_red_heading(head: str) -> str:
+    """The heading of the stamp's turn-back at `head` (train_lane.ensure_stamp writes it): one section per head."""
+    return f"{STAMP_RED} at {head[:12]}"
+
+
+def is_turn_back(line: str) -> bool:
+    """THE ONE READING of a turn-back heading: a whole line that is one of TURN_BACKS, or the stamp's heading with its
+    head (STAMP_RED_LINE). `turn_backs`, `parked_train` and `train.turn_split` read a heading through it."""
+    return line in TURN_BACKS or STAMP_RED_LINE.fullmatch(line) is not None
+
+
 def turn_backs(text: str) -> list[str]:
-    """The turn-back headings (TURN_BACKS) a report's text carries, oldest first: each is a whole line."""
-    return [line for line in text.splitlines() if line in TURN_BACKS]
+    """The turn-back headings (`is_turn_back`) a report's text carries, oldest first: each is a whole line."""
+    return [line for line in text.splitlines() if is_turn_back(line)]
 
 
 def parked_train(text: str) -> str | None:
     """The train branch whose commits a report takes: the PARKED_TRAIN_FIELD of its NEWEST turn-back section when that
     section is TRAIN_PARKED, else None."""
     lines = text.splitlines()
-    at = [i for i, line in enumerate(lines) if line in TURN_BACKS]
+    at = [i for i, line in enumerate(lines) if is_turn_back(line)]
     if not at or lines[at[-1]] != TRAIN_PARKED:
         return None
     end = next((i for i in range(at[-1] + 1, len(lines)) if lines[i].startswith("## ")), len(lines))

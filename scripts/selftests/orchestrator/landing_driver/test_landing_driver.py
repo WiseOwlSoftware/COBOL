@@ -36,10 +36,12 @@ from standard_streams import ensure_utf8
 ld = selftest_cases.subject(__file__)   # scripts/orchestrator/landing_driver.py
 import account  # noqa: E402
 import coord  # noqa: E402
+import jobs  # noqa: E402
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402
 import live_tools  # noqa: E402
 import review_findings  # noqa: E402
+import review_lane  # noqa: E402
 import train_state  # noqa: E402
 
 ORCH = Path(ld.__file__).resolve().parent
@@ -153,6 +155,15 @@ def _survey(c: Path, lane: str, *rows: tuple[str, str, str], foreign: str = "") 
     d.mkdir(parents=True, exist_ok=True)
     coord.write_json(land_lane.survey_path(c, lane), {"at": "2026-12-01T10:00:00+00:00", "rows": [
         {"name": n, "state": s, "tip": t, "foreign": foreign} for n, s, t in rows]})
+
+
+def _lane_job(c: Path, job_id: str, kind: str, branch: str, head: str, *, pid: int | None = None,
+              started: str | None = None) -> jobs.Job:
+    """A review lane agent's job (review_lane.launch's shape: its kind's role, its exit its result), with no result
+    yet: its agent runs, or the jobs step resumes it."""
+    return jobs.register(c, subject=branch, role=review_lane.JOB_ROLE[kind], job_id=job_id, head=head, pid=pid,
+                         argv=["claude", "-p", "--agent", review_lane.ROLE[kind]], ends_at_exit=True,
+                         now=dt.datetime.fromisoformat(started).timestamp() if started else None)
 
 
 def _train_lane(c: Path, lane: str = MYTHOS) -> Path:
@@ -485,11 +496,9 @@ def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
     coord.write_json(atts / "000002-q.json", {"branch": "q", "id": "2", "rc": 0, "watch": {"state": land_lane.IN_QUEUE}})
     expect.equal("a queue watch not yet ended is in flight", [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("q", "merge watch")])
     (atts / "000002-q.json").unlink()
-    runs = c / coord.REVIEW_LANE_DIR / "runs"
-    runs.mkdir(parents=True)
-    coord.write_json(runs / "000001-r.json", {"branch": "r", "id": "1", "kind": "review"})
+    reviewer = _lane_job(c, "000001-r", review_lane.REVIEW, "r", "f" * 40)
     expect.equal("a reviewer still running is in flight", [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("r", "review")])
-    (runs / "000001-r.json").unlink()
+    jobs.end_start(c, reviewer.id, rc=0, end_head="f" * 40)
     _survey(c, MYTHOS, ("s", "STOPPED", "a" * 40), ("w", "READY", "d" * 40))
     expect.equal("a READY branch the train lane builds next is in flight", [(x.path, x.step) for x in ld.paths(c, MYTHOS)],
                  [("w", "build")])
@@ -511,7 +520,7 @@ def _findings(c: Path, branch: str, head: str) -> Path:
 def case_110_every_path_of_a_lane_is_named_once_with_the_step_that_moves_it_next(expect):
     """THE PATH RECORDS (module doc): each lane's own per-path record, read into one list per lane that the run record
     carries after every cycle and `status` prints; a train's members are its path, never listed again from the survey;
-    an attempt or a review run (which carry no lane) is the path of the lane whose survey reads its branch as its own."""
+    an attempt or a review lane job is the path of the lane whose survey reads its branch as its own."""
     c = _cdir()
     jp = train_state.journal_path(_train_lane(c), "T1")
     train_state.append(jp, 0.0, "planned", train="T1", members=[["m1", "1" * 40], ["m2", "2" * 40]])
@@ -521,9 +530,7 @@ def case_110_every_path_of_a_lane_is_named_once_with_the_step_that_moves_it_next
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-y.json", {"branch": "y", "id": "1", "head": "f" * 40})   # no rc: running
     coord.write_json(atts / "000002-o.json", {"branch": "o", "id": "2", "head": "6" * 40})   # the operator's, running
-    runs = c / coord.REVIEW_LANE_DIR / "runs"
-    runs.mkdir(parents=True)
-    coord.write_json(runs / "000001-z.json", {"branch": "z", "id": "1", "kind": "conflict", "head": "1" * 40})
+    _lane_job(c, "000001-z", review_lane.CONFLICT, "z", "1" * 40)
     _survey(c, MYTHOS, ("m1", "READY", "2" * 40), ("x", "WAITING TO LAND", "3" * 40), ("y", "WAITING TO LAND", "f" * 40),
             ("b", "BOUNCED", "4" * 40), ("s", "STOPPED", "5" * 40), ("z", "STOPPED", "1" * 40))
     rows = coord.read_json(land_lane.survey_path(c, MYTHOS), {})
@@ -564,10 +571,8 @@ def case_120_findings_and_conflict_finishers_due_are_paths_in_flight_by_the_revi
                                               "end_head": "b" * 40})
     expect.equal("a FINDINGS verdict and a CONFLICT stop: each a path whose next step is its finisher",
                  [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("F", "finish"), ("K", "finish")])
-    runs = c / coord.REVIEW_LANE_DIR / "runs"
-    runs.mkdir(parents=True)
-    coord.write_json(runs / "000001-K.json", {"branch": "K", "id": "1", "kind": "conflict", "head": "b" * 40, "rc": 0,
-                                              "ended": "2026-12-01T10:05:00+00:00"})
+    finisher = _lane_job(c, "000001-K", review_lane.CONFLICT, "K", "b" * 40)
+    jobs.end_start(c, finisher.id, rc=0, end_head="b" * 40)
     expect.equal("a conflict finisher that already ran at this head: the CONFLICT stop waits for the operator",
                  [(x.path, x.step) for x in ld.paths(c, MYTHOS)], [("F", "finish")])
 
@@ -589,13 +594,9 @@ def case_140_a_released_train_is_reviewed_in_the_same_cycle_and_a_clean_review_l
         if name == "land_lane.py" and len(seen) == 1:      # cycle 1: the train lane's step released train T (GREEN)
             _survey(c, MYTHOS, ("train-T", "WAITING FOR REVIEW", "a" * 40))
         elif name == "review_lane.py" and len(seen) == 2:  # the review lane starts the ONE reviewer
-            runs = c / coord.REVIEW_LANE_DIR / "runs"
-            runs.mkdir(parents=True, exist_ok=True)
-            coord.write_json(runs / "000001-T.json", {"branch": "train-T", "id": "1", "kind": "review", "head": "a" * 40})
+            _lane_job(c, "000001-T", review_lane.REVIEW, "train-T", "a" * 40)
         elif name == "land_lane.py" and len(seen) == 3:    # cycle 2: the reviewer stamped CLEAN; the survey reads it
-            coord.write_json(c / coord.REVIEW_LANE_DIR / "runs" / "000001-T.json",
-                             {"branch": "train-T", "id": "1", "kind": "review", "head": "a" * 40, "rc": 0,
-                              "ended": "2026-12-01T10:05:00+00:00", "verdict": "CLEAN"})
+            jobs.end_start(c, "000001-T", rc=0, end_head="a" * 40, verdict="CLEAN")
             _survey(c, MYTHOS, ("train-T", "WAITING TO LAND", "a" * 40))
         return 0, ""
     wait1 = ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(runner))
@@ -750,12 +751,8 @@ def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_f
                        head=RESTART_HEAD, members=["worktree-wf_6973dfb2-66e-1"])
     _survey(c, MYTHOS, (f"train-{RESTART_TRAIN}", "WAITING TO LAND", RESTART_HEAD))
     _survey(c, OPERATOR, *[(branch, "STOPPED", head) for _, branch, head, _ in RESTART_FINISHERS])
-    runs = c / coord.REVIEW_LANE_DIR / "runs"
-    runs.mkdir(parents=True)
-    for run_id, branch, head, began in RESTART_FINISHERS:
-        coord.write_json(runs / f"{run_id}-conflict-{branch}.json",
-                         {"id": f"{run_id}-conflict-{branch}", "kind": "conflict", "branch": branch, "head": head,
-                          "started": began, "pid": DEAD_PID, "collected": False})
+    for run_id, branch, head, began in RESTART_FINISHERS:   # each finisher's job, its runner dead with the host
+        _lane_job(c, f"{run_id}-conflict-{branch}", review_lane.CONFLICT, branch, head, pid=DEAD_PID, started=began)
     started: list[list[str]] = []
     with _no_session_env():
         ld.ensure(c, Path("repo"), lambda s: None, start=lambda argv, log, cwd=None: started.append(argv) or 4242)
