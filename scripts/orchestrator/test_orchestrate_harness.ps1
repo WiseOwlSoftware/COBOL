@@ -43,9 +43,11 @@ $open = @($parts | Where-Object {
     (Get-Content $_.FullName -Raw).TrimEnd() -notmatch "Complete-OrchTest '$([regex]::Escape($name))'$" } | ForEach-Object Name)
 Check 'every part ends with Complete-OrchTest, which holds the end check' ($open -join ',') ''
 
-# 3. THE END CHECK ITSELF. testdata/fake-part.ps1 is a part that plants a driver under its root, a short-lived `ensure` under
-# it and a driver on a directory of this part's root, then ends as every part does. Its end must fail it for the first, with a
-# line naming the case directory and the pid, and leave the ensure (waited for) and the other driver (not its own) unnamed.
+# 3. THE END CHECK ITSELF, replaying the leftovers the host's process list recorded: a `landing_driver.py ... drive` on the case
+# directory bigstart of a self-test run's root. testdata/fake-part.ps1 is a part that plants such a driver under its root, a
+# short-lived `ensure` under it and a driver on a directory of this part's root, then ends as every part does. Its end must
+# fail it for the first, with a line naming the case directory and the pid, and leave the ensure (waited for) and the other
+# driver (not its own) unnamed.
 function Find-StandIn([int]$id, [string]$where) {
     if (-not (Get-OrchLive $id)) { return $false }
     $p = Get-CimInstance Win32_Process -Filter "ProcessId=$id"
@@ -61,8 +63,8 @@ try {
     foreach ($line in $run) { if ("$line" -match '^planted (\w+) pid=(\d+) coord=(.+)$') { $planted[$Matches[1]] = [pscustomobject]@{ id = [int]$Matches[2]; coord = $Matches[3].Trim() } } }
     Check 'the fake part planted its three stand-ins' (($planted.Keys | Sort-Object) -join ',') 'bystander,ensure,leftover'
     if ($planted.Count -eq 3) {
-        Check 'a part that leaves a landing driver running is RED' $code 1
-        Check 'its failure line names the case directory and the pid, and says the harness ended it' ($text -match
+        Check 'a part that leaves a landing driver on its bigstart case directory, as the host recorded at 21:35Z, is RED' $code 1
+        Check 'its failure line names the bigstart case directory and the pid, and says the harness ended it' ($text -match
             ("FAIL: a landing_driver\.py process was still running when the part ended: pid $($planted.leftover.id), case directory $([regex]::Escape($planted.leftover.coord)) \(the harness ended it\)")) $true
         Check 'it fails once, for that one driver' ($text -match 'orchestrate self-test \(fake\): 0/1 checks OK') $true
         Check 'the driver is gone' (Find-StandIn $planted.leftover.id $planted.leftover.coord) $false
