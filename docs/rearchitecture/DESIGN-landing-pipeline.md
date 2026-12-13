@@ -150,11 +150,13 @@ way, and never bisects a first hang.
 **A case observed only the second time holds the release until its defect exists.** A GREEN gate names in its record's
 `observed_again` each case and host its carried runs could not judge (a case by its name, a hang by the tests it named,
 a host by `gate_verdict.host_case`: `<assembly> host died`, `<assembly> host hung`); a defect names them in `flaky_cases`
-the same way. A train whose GREEN is composed
-from a second observation journals `unobserved` for each such case (the case, both runs, the members, the host
-reading), and `ensure_released` releases it only when an open kb/Work defect names the case in its `flaky_cases`
-frontmatter; until then the train waits in GREEN, `lane_health` prints ⛔ with the case and its evidence, and the
-account's lane is told once. One note per case covers every later train while it is open, and `work.py check` refuses
+the same way. A train whose GREEN is composed from a second observation journals `unobserved` for each such case (the
+case, both runs, the members, the host reading: `train_lane.journal_unobserved`, from the gate-reads, each carrying its
+run and `host_reading`), and `ensure_released` releases it only when an open kb/Work defect names the case in its
+`flaky_cases` frontmatter, in the lane's register or the gated worktree's (`hold_release`, `unfiled_flakes`); until then
+the train waits in GREEN (a phase that may wait), `lane_health` prints ⛔ with the case and its evidence
+(`unobserved_line`), and the account's lane is told once (one `notified` per held read: the mailbox is sent one notice,
+not one per tick). The base's control journals its own `unobserved` events and is not held: it releases nothing. One note per case covers every later train while it is open, and `work.py check` refuses
 closing it while the journal shows the case unobserved since its fix landed. The flake stays a defect fixed at its root
 (CLAUDE.md): what the second observation changes is that an unmeasured case names no member and spends no
 bisection, never that it is forgotten. No failed assertion is observed again anywhere.
@@ -392,7 +394,7 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 | NOT_BUILT | `build-failed` (the TrainError's kind) | `end_unbuilt` | `finished` with no outcome (the planner held HOLD_MIN unless the kind is CONFLICT); a subset: `located`, naming nobody | 2 ticks; fault |
 | BUILT | `built` | `ensure_gate` (try k) | `gate-launched` (pid, log, try) | 2 ticks; fault |
 | GATING | `gate-launched` | `read_gate` | `gate-read` (run, class, minutes, checks) | the gate lock's holder dead and no record: `gate-read` class NONE |
-| GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
+| GREEN | `gate-read` GREEN; `unobserved` (each case observed only the second time, section 3.1) | `ensure_released`; a GREEN composed from a second observation through `hold_release` | `released` (report); `notified` once while the release is held | 2 ticks; fault. A release held for its defect waits with no deadline, ⛔ in `lane_health` with its case and evidence |
 | RELEASED | `released` | `ensure_recorded` | `finished` green | 2 ticks; fault |
 | UNJUDGED | `gate-read` NOT RUN, HUNG or NONE | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
 | RED | `gate-read` RED (UNJUDGED TWICE included); `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, flake) | 2 ticks; fault |
@@ -615,7 +617,7 @@ merge queue bounced while the loop was stopped is seen by nobody.
   | red rate of trains, 7 days | over 15 % |
   | gate-hours not green, share, 7 days | over 20 % |
   | whole-population gates spent on attribution (section 4, step 4) | over 2 in 7 days |
-  | a train released over an unobserved case with no defect naming it; a train held twice | any |
+  | a release held for a case observed only the second time (its case and evidence); a train held twice | any |
   | the drift stage's median wall time | over 6 min |
   | a subject past the deadline of its state (section 7.4) | any, with its age |
   | faults, 24 h; a parked subject | any |
@@ -640,8 +642,9 @@ merge queue bounced while the loop was stopped is seen by nobody.
   must be refused); a finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review);
   a bounce while the driver observes (it must be journaled and printed). W2's are a train whose host hung twice in one
   test and one whose host died twice (each gated again in its own worktree, then RED and located from the base's gate),
-  and one whose second run was host-exhausted (one hold, the same train gated again, its member riding no other train;
-  `lane_replay.kept` reads a kept train's gates, holds and trains).
+  one whose second run was host-exhausted (one hold, the same train gated again, its member riding no other train), and
+  a GREEN composed from a second observation (held, told once, released on the tick an open defect names its case);
+  `lane_replay.kept` reads a kept train's gates, holds, trains, notices and `unobserved` events.
 - **The sweep.** For every phase of section 7.2 and every effect, the harness injects each of `SystemExit`, `OSError`
   and a kill, once before the effect and once after it and before its event, then ticks. It requires: a terminal state
   within K ticks; every effect's result applied once (one release, one record, one SPLIT per member); no fault repeated

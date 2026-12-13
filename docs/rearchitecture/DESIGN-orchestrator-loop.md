@@ -2709,7 +2709,10 @@ plans again, nothing dropped). **BUILT** ONE gate of the train's worktree, `pwsh
 BelowNormal` started detached as a `landing`-class gate, unless a gate of that worktree already runs or recorded since the
 phase began (that gate is the launch). **GATING** the outcome read back from the gate's own records. **GREEN**
 `train.release_train` (an ensure: a released report is the result), then **RELEASED**: recorded green, `finished`; the
-review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** the report
+review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. A GREEN composed from a second
+observation (a case or host a carried run of the tree could not judge, DESIGN-landing-pipeline.md section 3.1) journals
+`unobserved` for each and waits in GREEN, the account told once, until an open kb/Work defect names each in
+`flaky_cases`. **RED** the report
 shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
 `train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
 with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe

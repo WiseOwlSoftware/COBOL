@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
-threshold prints ⛔ with the subject behind it, and MAIN RED always does; the two figures flow_numbers.py owns are read from its reading, never
+threshold prints ⛔ with the subject behind it, and MAIN RED and a held release (its case and evidence) always do; the two figures flow_numbers.py owns are read from its reading, never
 computed; a hand event is journaled only without the driver's actor mark.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
@@ -109,6 +109,34 @@ def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):
 
 
 DAYS = 86400.0
+
+
+def case_027_a_held_release_prints_its_case_and_evidence_and_is_no_stall(expect):
+    """DESIGN-landing-pipeline.md sections 3.1 and 10: an open train waiting in GREEN for a defect that names a case its
+    gate observed only the second time prints ⛔ with the case, both runs with their host readings and the members, and
+    is not a stall however long it waits; the `unobserved` events of the window are counted on the line."""
+    cdir, lane = _world()
+    _train(lane, "G1", NOW - 3600)
+    _train(lane, "U1", NOW - 6 * 3600, extra=[("unobserved", {
+        "subject": "U1", "case": "Old.Case", "members": ["b"], "lost": [{"run": "000001-x", "host": "no resource signature"}],
+        "observed": {"run": "000002-x", "host": "no resource signature"}}), ("released", {"subject": "U1", "report": "r"})])
+    jp = ts.journal_path(lane, "H2")                                     # open in GREEN for 5 hours, held
+    ts.append(jp, NOW - 300 * 60, "planned", train="H2", members=[["b-a", "1" * 12], ["b-b", "2" * 12]], base="b")
+    ts.append(jp, NOW - 300 * 60, "gate-read", subject="H2", **{"class": "NONE"}, detail="d", minutes=50, members=["b-a", "b-b"],
+              run="000001-20261213T000000Z", host="no resource signature")
+    ts.append(jp, NOW - 240 * 60, "gate-read", subject="H2", **{"class": "GREEN"}, detail="d", minutes=20, members=["b-a", "b-b"],
+              run="000002-20261213T010000Z", host="no resource signature; peak commit 41.0 GiB", again=["N.Flaky.A"])
+    ts.append(jp, NOW - 239 * 60, "unobserved", subject="H2", case="N.Flaky.A", members=["b-a", "b-b"],
+              lost=[{"run": "000001-20261213T000000Z", "host": "no resource signature"}],
+              observed={"run": "000002-20261213T010000Z", "host": "no resource signature; peak commit 41.0 GiB"})
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("the held release is a stop naming the case, both runs with their host readings and the members",
+           line.startswith("⛔ ") and "release HELD until a kb/Work defect names in `flaky_cases` H2: N.Flaky.A: not judged "
+           "in 000001-20261213T000000Z (no resource signature); observed and passed in 000002-20261213T010000Z (no "
+           "resource signature; peak commit 41.0 GiB); members b-a, b-b" in line, line)
+    expect("four hours in GREEN waiting for its defect is no stall", "stalled" not in line.split(" — ")[1], line)
+    expect("the window's `unobserved` events are counted: the held one and the released one", "· 2 unobserved ·" in line,
+           line)
 
 
 def case_030_a_hand_event_is_journaled_only_without_the_drivers_mark(expect):
