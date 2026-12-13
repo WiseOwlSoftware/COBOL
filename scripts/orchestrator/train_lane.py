@@ -30,7 +30,9 @@ THE PHASES:
             `train.select`, which decides membership BY THE MERGE (`git merge-tree`, before any train exists): clean, a
             member; conflicting with the base, stale (its report turns SPLIT under `## Train merge CONFLICT`); conflicting
             only with a chosen member, it waits (journaled `waits-on`). When `train.train_due` says the chosen are due
-            (N of them, two or more, or one that waited its bound), `planned` opens the train with the tips and the base.
+            (N of them, two or more, or one that no branch of its account could join, `lone_partners` over the rows of
+            this tick's survey, or one that waited its bound while one could), `planned` opens the train with the tips
+            and the base, and a train of one with its possible partners.
   PLANNED   `train.build` of the planned members on the planned base (it adopts a train already built): `built`; a typed
             refusal is `build-failed`.
   NOT_BUILT the train ends (`finished`, no outcome): held HOLD_MIN unless the base merely moved (CONFLICT); a bisection
@@ -187,6 +189,8 @@ class Effects:
     main_head: Callable[[], str]                                  # origin/main's head now
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
+    survey: Callable[[], tuple[list[dict[str, Any]] | None, str]]  # this tick's survey rows (`tick_survey`), or (None, why they were not read)
+    shares: Callable[[str, str, str], bool]                       # (base, tip, tip) -> the two tips share a commit the base lacks (`shares_unlanded`)
     account: str                                                  # the account lane whose train this is (`lane_dir`)
     now: Callable[[], float] = time.time
 
@@ -196,6 +200,7 @@ class Effects:
 #: OBSERVE_READS, and the only effects `observed` lets through.
 PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     "plan": ("shelve", "ready", "carried", "size", "docs_only", "select", "mark", "lane_fault_closed", "main_head",
+             "survey", "shares",
              "probe", "probe_answer"),
     ts.OBSERVE: ("outcome", "hang", "probe_answer"),
     ts.PLANNED: ("build", "record_built", "build_control"),
@@ -363,6 +368,7 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
         say(f"train lane: no train planned: {why}")
         return False
     ready = fx.ready()
+    ready_names = {r.branch for r in ready}   # every branch that holds a READY report this lane trains: no partner
     blocked = {b: k for b, k in ts.twice_parked(ts.history(lane)).items() if not fx.lane_fault_closed(k)}
     for b in sorted(set(blocked) & {r.branch for r in ready}):
         say(f"train lane: {b}: parked twice at {blocked[b]}; it rides no train until a kb/Work note with `lane_fault: "
@@ -396,16 +402,38 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
             say("train lane: no branch merges clean onto main: no train is planned")
         return False
     oldest_min = (t - min(r.report.path.stat().st_mtime for r in chosen)) / 60
-    why = train.train_due(chosen, n, oldest_min, coord.rules()["train"], fx.docs_only)
+    partners, unread = lone_partners(chosen[0], ready_names, sel.base, fx) if len(chosen) == 1 else (None, "")
+    why = train.train_due(chosen, n, oldest_min, coord.rules()["train"], fx.docs_only, partners)
     if why is None:
         say(f"train lane: {len(chosen)} READY branch(es) wait for a second branch or the lone-branch bound "
-            f"(the oldest {oldest_min:.0f} min; train_due)")
+            f"(the oldest {oldest_min:.0f} min; train_due): {waits_for(partners, unread)}")
         return False
     tid = new_train_id(lane, t)
     ts.append(ts.journal_path(lane, tid), t, "planned", train=tid, members=[[r.branch, r.tip] for r in chosen],
-              base=sel.base, why=why, n=n)
+              base=sel.base, why=why, n=n, **({"partners": partners} if len(chosen) == 1 else {}))
     say(f"train lane: train {tid} planned ({why}): {', '.join(r.branch for r in chosen)}")
     return True
+
+
+def lone_partners(lone: train.Ready, ready_names: set[str], base: str, fx: Effects) -> tuple[list[str] | None, str]:
+    """The branches that could join the one READY branch's train (`train.possible_partners` over the rows of this tick's
+    survey, `fx.survey`): this account's branches in flight by their own work, holding no READY report (`ready_names`, and
+    the members a live train carries) and sharing no commit off `base` with it (`fx.shares`). (None, why) when the survey
+    was not read: then the bound applies (`train.train_due`)."""
+    rows, why = fx.survey()
+    if rows is None:
+        return None, why
+    return train.possible_partners(rows, ready_names | fx.carried(), lone.tip, fx.account,
+                                   lambda a, b: fx.shares(base, a, b)), ""
+
+
+def waits_for(partners: list[str] | None, unread: str) -> str:
+    """What a lone READY branch waits for, as the lane's waiting line says it: the branches that could join its train (at
+    most three named, then a count), or why the survey was not read (the bound applies)."""
+    if partners is None:
+        return f"the survey was not read ({unread}): the bound applies"
+    more = f" and {len(partners) - 3} more" if len(partners) > 3 else ""
+    return f"{len(partners)} branch(es) of the account could join: {', '.join(partners[:3])}{more}"
 
 
 def new_train_id(lane: pathlib.Path, t: float) -> str:
@@ -1208,6 +1236,38 @@ def flake_filed(check: str, repo: pathlib.Path) -> bool:
     return False
 
 
+def tick_survey(cdir: pathlib.Path) -> tuple[list[dict[str, Any]] | None, str]:
+    """The rows of the survey this account's landing tick wrote (`land_lane.view`, the reader of
+    `land_lane.survey_path`): the tick writes it before it steps this lane, so they are the same tick's. (None, why) when
+    there is none, it cannot be read (the view reads a file that is no JSON as none), or it is older than
+    land_lane.SURVEY_MAX_AGE_MIN: then nobody knows which branch could join a lone branch's train, and its bound
+    applies (`train.train_due`)."""
+    import land_lane  # noqa: PLC0415  (it imports this module back, lazily: only the planner of a lone branch reads it)
+    try:
+        lane = land_lane.view(cdir)
+        age = lane.survey_age_min()
+    except (OSError, ValueError, TypeError) as exc:   # a file the view reads cannot be read; the survey's `at` is no time
+        return None, f"the landing lane's survey is unreadable: {type(exc).__name__}: {exc}"
+    if age is None:
+        return None, "the landing lane has no survey it can read"
+    if age > land_lane.SURVEY_MAX_AGE_MIN:
+        return None, f"the landing lane's survey is {age:.0f} min old, over land_lane.SURVEY_MAX_AGE_MIN {land_lane.SURVEY_MAX_AGE_MIN}"
+    if not isinstance(lane.rows, list) or not all(isinstance(r, dict) for r in lane.rows):
+        return None, "the landing lane's survey holds rows that are no survey rows"
+    return lane.rows, ""
+
+
+def shares_unlanded(base: str, a: str, b: str, repo: pathlib.Path) -> bool:
+    """Whether the commits `a` and `b` share a commit `base` lacks (`train.possible_partners`, rule 4): a merge base of the
+    two that is no ancestor of the base. Two commits with no common ancestor share nothing. A question git cannot answer
+    (a commit it does not know) is False: the row stays a possible partner and the lone branch's bound applies, so an
+    unknown never shortens the wait."""
+    rc, out = train.git("merge-base", "--all", a, b, cwd=repo)
+    if rc != 0:
+        return False
+    return any(train.git("merge-base", "--is-ancestor", m, base, cwd=repo)[0] == 1 for m in out.split())
+
+
 def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     import measured_params  # noqa: PLC0415
     import probe as probe_mod  # noqa: PLC0415  (scripts/: the probe, started detached)
@@ -1295,7 +1355,8 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         notify=notify, lane_fault_closed=lambda key: lane_fault_closed(key, repo),
         probe=lambda req, answer: probe_mod.launch(repo / ".claude" / "worktrees" / f"lane-probe-{account}", req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
-        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since, account=account)
+        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since,
+        survey=lambda: tick_survey(cdir), shares=lambda base, a, b: shares_unlanded(base, a, b, repo), account=account)
 
 
 def adopt_cycle(cdir: pathlib.Path, account: str, now: float, say: Say) -> None:

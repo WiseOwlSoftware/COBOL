@@ -2790,9 +2790,11 @@ and appends the event that enters the next phase, so a crash before the append r
 membership BY THE MERGE before any train exists (`train.select`, `git merge-tree` in memory onto origin/main and the members
 already chosen: clean, a member; conflicting with main, stale, its report SPLIT under `## Train merge CONFLICT`;
 conflicting only with a chosen member, it waits READY, journaled `waits-on`), and opens a train (`planned`, with the tips
-and the base) when `train.train_due` says the chosen are due (N of them, two or more, or ONE that has waited
-`model_rules.json` `train.lone_wait_min`, or `train.docs_lone_wait_min` when its diff is only kb/, DEVLOG/ and docs/);
-nobody chosen, no train. **PLANNED** `train.build` on the planned base (a train already built is adopted, a half-built one
+and the base, and a train of one with its possible partners) when `train.train_due` says the chosen are due (N of them,
+two or more, ONE that no branch of its account could join, or ONE that has waited `model_rules.json`
+`train.lone_wait_min`, or `train.docs_lone_wait_min` when its diff is only kb/, DEVLOG/ and docs/, while one could:
+`train.possible_partners` over the rows of the landing tick's survey, DESIGN-landing-pipeline.md section 6.1); nobody
+chosen, no train. **PLANNED** `train.build` on the planned base (a train already built is adopted, a half-built one
 removed and built again; a merge that conflicts there is TrainError CONFLICT, the base moved: the train ends and the lane
 plans again, nothing dropped). **BUILT** ONE gate of the train's worktree, `pwsh scripts/build-local.ps1 -Priority
 BelowNormal` started detached as a `landing`-class gate, unless a gate of that worktree already runs or recorded since the
