@@ -101,7 +101,7 @@ driver a session started runs its steps as the scheduled task's would. Case 205.
 - `scripts/orchestrator/landing_measure.py` (`record_step`, `step_gaps`);
 - `scripts/orchestrator/lane_health.py` (`driver_state`, `driver_stale_s`, `waiting_rows`, `lanes_of`, `lines`, `main`);
 - `scripts/orchestrator/land_lane.py` (`loop_stop`, `view`);
-- `scripts/orchestrator/review_lane.py` (`tick`, `run_agent`, `stop_line`);
+- `scripts/orchestrator/review_lane.py` (`tick`, `stop_line`);
 - `scripts/orchestrator/coord.py` (`LOOP_SUPERVISOR`, `LOOP_LAST`, `FLEET_STOP_WRITER`, `loop_lane`, `loop_addresses`,
   `loop_fleet_stop`);
 - `scripts/orchestrator/owner.py` (`main`);
