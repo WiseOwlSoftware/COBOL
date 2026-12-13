@@ -322,7 +322,7 @@ def case_29_a_sidecar_beside_an_existing_case_runs_its_folder(expect):
                   ["conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT"]))
 
 
-def case_29_a_new_refusal_case_s_diagnostics_are_the_suite_lane_s(expect):
+def case_30_a_new_refusal_case_s_diagnostics_are_the_suite_lane_s(expect):
     new = "conformance-suite/cases/XIII.3@1985-SORT/pb1_sort_using_random_flagged_85.cob"
     expect.equal("the expected diagnostics of a case the change ADDS are the suite lane's; of a case it does not add, they "
                  "are not, and the refusal names the path",
@@ -334,7 +334,7 @@ def case_29_a_new_refusal_case_s_diagnostics_are_the_suite_lane_s(expect):
                         "it does not add"))
 
 
-def case_30_the_refusal_names_the_first_path_that_keeps_a_slice_out(expect):
+def case_31_the_refusal_names_the_first_path_that_keeps_a_slice_out(expect):
     expect.equal("a slice with an edited existing case, an edited C# test or a stray file is told which path keeps it out, "
                  "never a record the lane allows",
                  [lane_classification.suite_refusal(real, {**SLICE, extra: st}) for extra, st in (
