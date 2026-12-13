@@ -358,9 +358,15 @@ public sealed class ProcessObservationDriftTests
     /// <summary>What the burner spins for: far above what a waiting shell uses, small enough to cost little.</summary>
     private static readonly TimeSpan Burn = TimeSpan.FromMilliseconds(500);
 
+    /// <summary>What a reading of the tree may fall short of the burner's own clock by: the burner reads the precise process
+    /// clock, while <c>/proc</c> counts each of user and system time in whole clock ticks (10 ms at the usual 100 a second) and
+    /// Windows in its clock interval (15.6 ms).</summary>
+    private static readonly TimeSpan ReadingGrain = TimeSpan.FromMilliseconds(50);
+
     /// <summary>⛔ A SHELL WHOSE CHILD DOES THE WORK READS THE TREE'S PROCESSOR TIME, NOT THE SHELL'S. The shell runs a burner
-    /// that spins until it has used <see cref="Burn"/> and says so; the tree's reading then holds at least that, while the
-    /// shell's own stays below it, and the report a non-observation carries reads the tree. It replays
+    /// that spins until it has used <see cref="Burn"/> and says so; the tree's reading then holds that, short of it by no more
+    /// than a reading's grain (<see cref="ReadingGrain"/>), while the shell's own reading stays below it, and the report a
+    /// non-observation carries reads the tree. It replays
     /// <c>train-lane-20261203T015015Z-gate1.log</c> lines 51 to 67 (the child-no-output class): <c>ListingCliTests</c>' probe,
     /// <c>cmd.exe /c probe.cmd</c>, killed at 120 000 ms on both attempts, each reading "0.0 s of processor time itself" for
     /// the shell while the <c>cobol</c> it ran held the work.</summary>
@@ -382,8 +388,9 @@ public sealed class ProcessObservationDriftTests
 
             TimeSpan tree = shell.Tree.ProcessorTime();
             TimeSpan own = shell.Tree.Root.TotalProcessorTime;
-            Assert.True(tree >= Burn, $"the tree read {tree} of processor time, less than the {Burn} its burner spun for");
-            Assert.True(own < Burn, $"the shell itself read {own}: it did the work, so nothing is proven");
+            Assert.True(tree >= Burn - ReadingGrain,
+                $"the tree read {tree} of processor time, short of the {Burn} its burner spun for by more than {ReadingGrain}");
+            Assert.True(own < Burn - ReadingGrain, $"the shell itself read {own}: it did the work, so nothing is proven");
             Assert.Contains("its tree had used", shell.Tree.Describe(), StringComparison.Ordinal);
         }
         finally { ScratchDirectory.Remove(dir); }
