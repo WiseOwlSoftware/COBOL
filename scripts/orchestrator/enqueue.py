@@ -226,6 +226,7 @@ import coord  # noqa: E402
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 import gate_slot  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
+import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
 import git_merge  # noqa: E402  (scripts/: the one merge of main into a branch, plain git, PB5110)
 import train  # noqa: E402  (the READY branches waiting for a train: the solo landing's refusal, kb/Work PB6357)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
@@ -923,7 +924,7 @@ def gate_busy(wt: pathlib.Path) -> str:
     return f"the gate run {starting[-1].name} of this worktree is starting" if starting else ""
 
 
-def tested_locally(wt: pathlib.Path, head: str, base: str) -> Tested:
+def tested_locally(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> Tested:
     """THE EVIDENCE A LANDING READS INSTEAD OF A GATE (kb/Work PB3612; module doc, step 3): the worktree's gate
     runs (`TestResults/build-local/*/verdict.json`, newest first, written by gate.py) must hold one that
       * read GREEN, by the gate driver's one reader, with exit 0;
@@ -931,6 +932,11 @@ def tested_locally(wt: pathlib.Path, head: str, base: str) -> Tested:
         edits tested something no commit carries);
       * has a head that COVERS `head`: it IS `head`, or every later commit is main's, a clean merge of main or
         register-only (DEVLOG and kb/Work notes; `prune_worktrees.unreviewed_since`, the one coverage rule the review gate reads too).
+    `base` is what "main's" means, the base the coverage rule reads: origin/main (`git_batch.BASE`, the rule's own
+    default), so a reader that holds only a branch's tip (the rule of evidence, `prune_worktrees.green_at_tip`; the
+    lane's close, `jobs.RealClose.gate`) passes none. A caller passes another only for a branch built on another commit
+    of main, which it names (a train's base). Never the tip itself: no commit of a tip lies beyond the tip, so every
+    GREEN record of an ancestor would cover it.
     The newest run is not special: a REUSED answer is a run too, and a later RED does not unrecord an earlier GREEN of
     the same head. A run with no verdict file is no record (`gate_busy`, asked first, has told a gate still running or
     starting from one that died). There is no Linux half to require: CI's merge group runs the whole
