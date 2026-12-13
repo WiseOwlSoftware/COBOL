@@ -60,9 +60,12 @@ internal static class RecordPlans
     }
 
     /// <summary>Whether the entry is one elementary item of usage display or national whose length is decided at run time: a dynamic-length item (§2023:13.18.19), or
-    /// the unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6, held as one: <c>SequentialIoBinder.FormatEntryOf</c>). It has no items but itself,
-    /// of no class a FORMAT kind formats (§2023:13.18.24.4 GR4 - GR6: class alphabetic, alphanumeric, national and boolean of usage display cross the medium as they
-    /// are), so its plan is one step over the record's whole image, the length of the record. A usage bit item is no such item: its bits are formatted.</summary>
+    /// the unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6, held as one: <c>SequentialIoBinder.FormatEntryOf</c>). It has no items but itself.
+    /// FORMAT CHARACTER selects it for formatting (§2023:13.18.24.4 GR4: class alphabetic, alphanumeric, national and boolean of usage display), and the
+    /// representation this implementation gives such an item (GR10) is the item itself, an alphanumeric item's characters converted by the alphanumeric
+    /// CODE-SET alphabet and a national item's byte pairs (<c>RecordStepKind.Display</c>, <c>RecordStepKind.Raw</c>), the same translation for every one of its
+    /// characters wherever it falls. So its plan is one step over the record's whole image, the length of the record. A usage bit item is no such item: BIT
+    /// formats each of its bits (GR5).</summary>
     public static bool IsWholeItem(DataItem entry) =>
         entry is { IsElementary: true, IsDynamicLength: true, Pic.Usage: not Usage.Bit } && KindOf(entry) is RecordStepKind.Display or RecordStepKind.Raw;
 

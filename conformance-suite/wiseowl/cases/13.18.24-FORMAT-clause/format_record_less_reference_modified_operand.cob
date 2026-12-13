@@ -9,7 +9,8 @@
 *> 13.18.24.4 GR2 c): with no record description entry the items to format are those of the data description entry of the READ INTO or WRITE FROM operand. A
 *> reference-modified operand is an identifier, and reference modification "creates a unique data item" with "the same class, category, and usage as that defined
 *> for identifier-1" except that numeric categories are alphanumeric, or national under usage national (8.4.3.3.4 GR5, GR6): an alphanumeric item or a national
-*> item of the slice's length, which a FORMAT CHARACTER clause does not format, so the record on the medium is the slice as it is, of whatever length its bounds give.
+*> item of the slice's length. FORMAT CHARACTER selects it (13.18.24.4 GR4) and this implementation's representation of such an item is the item itself (GR10,
+*> Annex A.1 item 84), so the record on the medium is the slice's characters, of whatever length its bounds give.
 *> Constant bounds, a run-time length, a slice of a numeric item and a national slice are written and read back.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FMTRLRM.
