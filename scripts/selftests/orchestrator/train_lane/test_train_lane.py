@@ -1165,6 +1165,68 @@ def case_0778_a_record_naming_another_account_s_job_drops_it_once_that_fix_is_on
                  (jobs.main_id("after"), "THEIRS"))
 
 
+def _theirs_on_its_way(w: World) -> None:
+    """The other account's lane holds MAIN RED at an older base, its record naming its finisher job, which returned DONE
+    and was closed at FIX_TIP: the fix is on its way to main (READY, in a train or in the merge queue)."""
+    _main_job(w, base="older", account="other")
+    tl.lane_dir(w.cdir, "other").mkdir(parents=True, exist_ok=True)
+    tl.coord.write_json(tl.lane_dir(w.cdir, "other") / tl.MAIN_RED, {
+        "base": "older", "checks": ["Unit::T.main"], "train": "R0", "tries": 0, "job": jobs.main_id("older")})
+
+
+def _born_beside(theirs_landed: bool) -> World:
+    """A world whose first train finds Unit::T.main failing at its base alone, while the other account's fix of the
+    same red is on its way (`_theirs_on_its_way`), or already on main (`theirs_landed`); main passes again at the
+    heads of `w.healed`."""
+    w = World(["b-a", "b-b"])
+    _theirs_on_its_way(w)
+    if theirs_landed:
+        w.main_has.add(FIX_TIP)
+    w.main_red = ["Unit::T.main"]
+
+    def failing(members, base):
+        return ([] if base in w.healed else list(w.main_red)) + [f"Unit::{m}.red" for m in sorted(set(members) & w.red)]
+    w.failing = failing
+    w.run_out()
+    return w
+
+
+def case_0779_a_record_born_while_another_account_s_fix_is_on_its_way_names_that_job(expect):
+    """Section 4.1: one red base has one finisher job, whichever account's lane reads it, from the record's birth until
+    its fix is on main. The other account's job closed READY and its fix has not reached main: this lane's record is
+    born naming it, so its review lane starts no second job; the fix lands and the probe at the new head clears the
+    record. On the code before, the record named no job and the rule read START: a second job."""
+    w = _born_beside(theirs_landed=False)
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("the record is born naming the other account's job, so the one rule reads THEIRS: this lane's review "
+                 "lane starts no second job, and the account's notice says so",
+                 (rec.get("base"), rec.get("job"), red.step, red.job_id,
+                  any("A finisher job has this red already" in b and jobs.main_id("older") in b for b in w.bodies)),
+                 ("base", jobs.main_id("older"), "THEIRS", jobs.main_id("older"), True))
+    w.step(2)
+    expect.equal("while that fix is on its way, this lane plans no train, and its line names whose job has the red",
+                 (len(w.built), any("MAIN RED at base" in s and "account other's job has it" in s for s in w.said)),
+                 (1, True))
+    w.head = "moved"                       # the other account's train carried the fix to main, and it cleared the red
+    w.main_has.add(FIX_TIP)
+    w.healed.add("moved")
+    w.step(2)
+    w.run_out()
+    events = [e["event"] for e in ts.lane_events(lane)]
+    expect.equal("the fix landed: the probe at the new head passes, the record clears, and the READY branches that "
+                 "waited ride a train on the new base, GREEN; no job of this account was ever registered",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.built[-1][1],
+                  [r[1] for r in w.records], [j.id for j in jobs.load(w.cdir)]),
+                 (False, True, ["b-a", "b-b"], ["red", "green"], [jobs.main_id("older")]))
+    c = _born_beside(theirs_landed=True)
+    crec = tl.coord.read_json(tl.lane_dir(c.cdir, c.account) / tl.MAIN_RED, {})
+    expect.equal("CONTROL: a record born after that fix went to main names no job: the red at this base is a new job's "
+                 "(START)",
+                 ("job" in crec, jobs.main_red(crec, jobs.load(c.cdir), c.t, c.account).step), (False, "START"))
+
+
 def case_077_a_hang_is_gated_again_in_the_same_worktree_and_never_searched(expect):
     """DESIGN-landing-pipeline.md section 7.2, the UNJUDGED row: a HUNG gate is no verdict about the train (a hang is a
     sample, never a test red), so the train is gated again in the same worktree, where the pass carry runs only the hung
