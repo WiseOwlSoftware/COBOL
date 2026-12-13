@@ -131,7 +131,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import jobs  # noqa: E402  (a TURNED BACK branch's finisher is a job: its rule, its registration and its start)
-import landing_states  # noqa: E402  (section 7.4's states: a TURNED BACK row's deadline)
+import landing_states  # noqa: E402  (section 7.4's states: a TURNED BACK row's deadline; 7.5's held branches)
 import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts)
 import reports as reports_mod  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
@@ -875,6 +875,8 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             return 0
         atts = land_lane.by_branch(land_lane.attempts(cdir))
         cands: list[tuple[str, dict[str, Any], Plan, str]] = []
+        evidence_held = landing_states.held(rows)   # section 7.5: no agent starts on a branch the rule of evidence holds
+        rows = [r for r in rows if r["name"] not in evidence_held]
         for row in rows:
             cause = conflict_cause(row, atts.get(row["name"], []))
             if cause and row.get("worktree"):

@@ -53,6 +53,8 @@ class Rep:
     path: Path
     finished: bool = True
     ready: bool = False
+    members: tuple = ()
+    lead_terminal: bool = False
 
 
 @dataclasses.dataclass
@@ -62,6 +64,8 @@ class Row:
     report: Rep | None
     state: str = "DECISION"
     report_since: list | None = None
+    named: tuple = ()
+    abandoned: str = ""
 
 
 def case_020_replay_the_abandon_of_a_clean_green_branch_is_refused_without_the_owner_s_words(expect):

@@ -463,11 +463,15 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 | BOUNCED | landing lane `classify_bounce`: INFRA requeues once; any other class is a finisher job | merged, or the job closes | the job's recovery |
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
 | TURNED BACK | review lane (a finisher job from the lane's own brief) | its job returns DONE and `close_tip` writes READY at the tip | the job's recovery (8.2), then PARKED |
+| HELD | landing lane `step_held` (7.5: no agent, no gate, no train) | the branch holding it lands (the lane abandons it), or is parked or abandoned first (it goes on) | the holding branch's own deadlines |
 | PARKED | the `decide` unit and the operator | a recorded decision | ⛔ every probe |
 | LANDED | none: terminal | | |
 
 DECISION is left with one meaning: a subject the lane parked. The three orphans the measurement found (a BOUNCED branch
-whose finisher finished, NOT QUEUED, commits no report describes) each get an owner above.
+whose finisher finished, NOT QUEUED, commits no report describes) each get an owner above. The survey still reads
+DECISION for a branch a finisher answers (`finisher_answers`: its review findings, or a branch the planner continues)
+and for a finished branch whose tip is past its report's head (`lane_closes`: the landing lane closes it, 8.3);
+`prune_worktrees.parked` is the one meaning, a DECISION row neither of them owns, or a branch an abandon record ends.
 
 **TURNED BACK.** A branch whose READY report a lane turned SPLIT: dropped because it conflicts with the base alone
 (7.2), named by a red train's search (`locate`), dropped by the build's audit pre-check, or refused at enqueue. Its
@@ -517,6 +521,39 @@ takes the worktree's lease like every lane (9.1). The recorded case: a `decide` 
 review and a GREEN gate at its head in favor of a branch with no report and no gate, for a reason the abandoned
 branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the first.
 
+**The hold.** The survey's last rule before the owners (`prune_worktrees.hold_rows`) reads, for each note, the live
+branches that carry it (`notes_carried`: the report's lead while that note is open, or with no report the open notes
+the branch's commits name; a train carries none, its members having been weighed before they rode; a LANDED or
+abandoned branch is not live). Where two carry one note, `landing_states.holds` ranks them by `prefer`: the first that
+is not parked goes on (a parked branch goes nowhere, so it holds nothing), and it holds every carrier it outranks but a
+branch an agent or the queue has (IN FLIGHT, ENQUEUED: `UNHELD`) and a branch one of whose tips contains the other's
+(one line of work: the one lands through, or before, the other). A held row reads HELD, a row of the states table
+(7.4), its why naming the winner, the note and both evidence rows. HELD is one question every starter asks,
+`landing_states.held` over the survey's rows: the landing lane's landings, retries and re-arms, the jobs step's gate
+(`jobs.subjects`) and its recovery of a dead job, the review lane's agents, the train lane's riders
+(`train_lane.unheld`) and the planner's finishers (`plan_wave` waits on the held branch's unit, naming the winner).
+For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody works on it, so it holds no member.
+
+**The record and the end.** The landing lane's `step_held` (every tick, every mode, never fatal) records each hold of
+its own account under `<coord>/land-lane/held/<branch>.json`, so a hold stands whatever the order says later: the
+survey keeps a recorded hold while `landing_states.hold_step`, over its winner's reading, says HOLD (the winner goes
+on) or ABANDON (the winner LANDED, or the note it carries did). RELEASE (the winner parked, abandoned, or gone with the
+note open) ends it: the lane drops the record and the branch reads its own state again. In ACT (no stop, not OBSERVE)
+each branch whose step is ABANDON is abandoned through the one writer, its record carrying the hold's two evidence
+rows; the branches one winner held are abandoned together, so the refusal does not weigh them against each other.
+
+**The one writer.** `land_lane.abandon` writes `<coord>/land-lane/abandoned/<branch>.md`
+(`landing_states.abandon_text`: the branch, the word ABANDONED, who and why, then the evidence rows the decision read).
+It refuses another account's branch, and one `prefer` ranks above a live branch carrying one of its notes unless the
+owner's words are passed. The `decide` unit and the operator reach it through `land_lane.py abandon <branch> --why ...
+--by ...`, which refuses a survey older than SURVEY_MAX_AGE_MIN. A branch the record abandons reads DECISION, its why
+naming the record, until `prune_worktrees.py --apply --abandon` removes it. `prune_worktrees.abandon_records` reads the
+lane's record of a branch (the file of its slug whose first line names it) and, for the planner and the chooser, a
+kb/Work note's line; the survey reads the lane's records alone, the register being two seconds of reading. The replay
+of the recorded case carries it on (`scripts/selftests/orchestrator/landing_states/test_held.py`): the branch with no
+report and no gate reads HELD where the lifecycle alone reads a DECISION a finisher continues, nothing starts on it,
+the winner landing abandons it with both rows, and the winner parked or abandoned first lets it go on.
+
 ## 8. Jobs: the lane supervises its agents (W9)
 
 ### 8.1 The job record
@@ -553,7 +590,8 @@ tick, not read as an undescribed commit for eight hours. `jobs.recover` is the s
 command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and resumes the agent's
 session (`jobs.agent_argv`: the `--session-id` the lane gave the first start becomes `--resume`, else the session the
 agent reported). A job past its deadline is ended: the runner ends an agent still running `deadline_min` after its
-start, and the job, dead with no result, is the lane's to recover, then PARKED.
+start, and the job, dead with no result, is the lane's to recover, then PARKED. A dead job whose branch the survey
+reads HELD (7.5) is not recovered: it waits, untouched, for the hold's end.
 
 ### 8.3 The lane closes a job and writes the head
 
@@ -561,7 +599,8 @@ An agent returns a result file (`DONE` or `BLOCKED`, and prose); it does not edi
 two kinds of subject (`jobs.subjects`). A finished report's subject whose tip is past its report's head, whoever moved
 it: the lane gates it itself (step 3) and writes it DONE. A TURNED BACK branch whose finisher job returned DONE: closed at
 its tip whether or not the tip moved, never gated alone (step 3 is skipped: the train is the gate of a READY branch), and
-written READY. For each, `close_tip` runs:
+written READY. A branch the survey reads HELD is neither (7.5: no gate while the branch holding it goes on). For each,
+`close_tip` runs:
 
 1. No live job and no lease held: otherwise wait for the job.
 2. The tree is clean and the tip is pushed (`publish`, as now).
