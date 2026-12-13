@@ -4,14 +4,19 @@ and no agent turn, as the phases of one journal per train (docs/rearchitecture/D
 DESIGN-orchestrator-loop.md section 17.6). Deterministic, no model.
 
     python scripts/orchestrator/train_lane.py step      # one tick of the lane (what every landing-lane tick runs,
-                                                        # so the landing driver's `land` step)
-    python scripts/orchestrator/train_lane.py status    # the open train, the hold, the last trains
+                                                        # so the landing driver's `land` step), under the tick lock
+    python scripts/orchestrator/train_lane.py status    # the open train, the hold, the last trains (reads only)
 
 WHY. READY branches land only in trains: `enqueue.py land` refuses a non-train branch while a READY branch waits
 (exit 18, TRAIN WAITING), and the landing lane retries it only once none waits. So `land_lane.py tick` runs `step` every
 tick in which the driver acts, under its tick lock and after its stops, BEFORE it decides its landings, so a branch that a
 train just took is not waited on in the same tick. A tick under a stop, the queue's HALT or the driver's OBSERVE runs
 `observe` instead (OBSERVE below): it starts nothing, and a gate already running is read back when it ends.
+
+THE TICK LOCK (DESIGN-landing-pipeline.md section 9.3). `step` run by hand is a taker of the landing lane's tick lock
+(`hand_step`), the lock every tick steps this lane inside, so the journals have one writer at a time (section 7.1). It
+waits for the lock as every taker does (`land_lane.take_tick_lock`) and steps inside it; a wait that runs out says who holds
+the lock, writes and starts nothing, and exits 1. `status` takes no lock: it writes nothing.
 
 THE STATE IS THE JOURNAL (train_state.py). Each train has one append-only journal,
 `<coord>/train-lane/<account>/trains/<train id>.jsonl`; the open train is the newest one not FINISHED or PARKED, and its
@@ -115,6 +120,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import pathlib
 import sys
 import time
@@ -290,15 +296,20 @@ def hold(lane: pathlib.Path, until: float, why: str) -> None:
     coord.write_json(lane / HOLD, {"until": until, "why": why, "at": now_iso(until - HOLD_MIN * 60)})
 
 
-def held(lane: pathlib.Path, t: float) -> str | None:
-    """Why the lane plans no train now (a hold not yet expired), or None; an expired hold is removed."""
-    h = coord.read_json(lane / HOLD, None)
-    if not isinstance(h, dict):
-        return None
-    if t >= float(h.get("until", 0)):
-        (lane / HOLD).unlink(missing_ok=True)
+def hold_why(h: Any, t: float) -> str | None:
+    """Why the hold record `h` bars a plan at time `t`, or None when it is no hold or has expired. Reads only."""
+    if not isinstance(h, dict) or t >= float(h.get("until", 0)):
         return None
     return f"held until {now_iso(float(h['until']))}: {h.get('why')}"
+
+
+def held(lane: pathlib.Path, t: float) -> str | None:
+    """Why the lane plans no train now (a hold not yet expired), or None; an expired hold is removed. The planner's read:
+    `status` reads with `hold_why` and removes nothing."""
+    h = coord.read_json(lane / HOLD, None)
+    if isinstance(h, dict) and t >= float(h.get("until", 0)):
+        (lane / HOLD).unlink(missing_ok=True)
+    return hold_why(h, t)
 
 
 def open_train(cdir: pathlib.Path, account: str) -> ts.State | None:
@@ -1828,10 +1839,28 @@ def adopt_cycle(cdir: pathlib.Path, account: str, now: float, say: Say) -> None:
 
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:
-    """`step` with the loop's effects: what `land_lane.tick` calls."""
+    """`step` with the loop's effects: what `land_lane.tick` calls, inside its tick lock. Takes no lock itself: a caller
+    holds the landing lane's (`hand_step` for the verb)."""
     fx = real_effects(cdir, repo, say)
     adopt_cycle(cdir, fx.account, fx.now(), say)
     step(cdir, fx, say)
+
+
+def hand_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say, *, clock: Callable[[], float] = time.monotonic,
+              sleep: Callable[[float], None] = time.sleep) -> int:
+    """THE VERB `step`: `real_step` by hand, inside the landing lane's tick lock (DESIGN-landing-pipeline.md section 9.3),
+    so a journal has one writer at a time (section 7.1). The lock comes by `land_lane.take_tick_lock`, the one take of
+    every tick: at once, or after waiting for its holder up to the bound; a wait that runs out says who holds the lock
+    and ends 1 with nothing written and nothing started. -> the exit status: 0 stepped, 1 not."""
+    import land_lane  # noqa: PLC0415  (land_lane imports this module the same way: the cycle is broken at the call)
+    lock = land_lane.take_tick_lock(land_lane.lane_dir(cdir) / land_lane.TICK_LOCK,
+                                    f"train_lane.py step (pid {os.getpid()}, {land_lane.now_utc():%Y-%m-%d %H:%M:%S}Z)",
+                                    "train lane", say, clock=clock, sleep=sleep)
+    if lock is None:
+        return 1
+    with lock:
+        real_step(cdir, repo, say)
+    return 0
 
 
 def real_observe(cdir: pathlib.Path, repo: pathlib.Path, why: str, say: Say) -> None:
@@ -1846,7 +1875,7 @@ def status(cdir: pathlib.Path, say: Say) -> int:
     say(f"train lane ({account}): " + ("no open train" if st is None else
                                        f"train {st.train} {st.phase} ({st.subject}; {len(st.members)} member(s), "
                                        f"{st.bisect_gates} bisect gate(s), {st.faults} fault(s) in a row)"))
-    if why := held(lane, time.time()):
+    if why := hold_why(coord.read_json(lane / HOLD, None), time.time()):
         say(f"train lane: {why}")
     for past in ts.history(lane)[-10:]:
         say(f"  {past.train}: {past.phase} {past.outcome or ''} ({len(past.members)} member(s))")
@@ -1865,14 +1894,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
     ap.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
     sub = ap.add_subparsers(dest="verb", required=True)
-    sub.add_parser("step", help="one tick of the train lane (every landing-lane tick runs it)")
-    sub.add_parser("status", help="the open train, the hold and the last trains")
+    sub.add_parser("step", help="one tick of the train lane (every landing-lane tick runs it), inside the landing lane's "
+                                "tick lock: it waits for the lock, and exits 1 doing nothing when its holder keeps it")
+    sub.add_parser("status", help="the open train, the hold and the last trains (reads only)")
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
     if a.verb == "status":
         return status(cdir, print)
-    real_step(cdir, a.repo.resolve(), print)
-    return 0
+    return hand_step(cdir, a.repo.resolve(), print)
 
 
 if __name__ == "__main__":

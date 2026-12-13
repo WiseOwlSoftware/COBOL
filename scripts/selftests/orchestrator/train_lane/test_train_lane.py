@@ -8,20 +8,26 @@ stepping it, the observing half a tick in which the driver does not act runs (on
 acting tick will do with it; a stamp in flight read back and none started), the lane's READY stamp (section 5.2:
 an unstamped READY report stamped detached and read back, then carried; a red stamp SPLIT under its own heading;
 a dead or empty stamp started again once, then PARKED; faults; the read-back alone starting nothing; the journal
-holding the tip's whole sha, one round per sha), and the drift test: every command a loop refusal, wait or train
-report tells an operator to run is started by a function of this lane that `step` reaches. The crash sweep and the
-recorded incidents are lane_replay's.
+holding the tip's whole sha, one round per sha), the verb `step` run by hand (a taker of the landing lane's tick lock:
+it steps inside it, waits for a holder that lets go, and ends 1 doing nothing when the wait runs out; two at once launch
+one gate; `status` removes no hold), and the drift tests: every command a loop refusal, wait or train report tells an
+operator to run is started by a function of this lane that `step` reaches, and every caller of the lane's `real_step`
+holds the tick lock. The crash sweep and the recorded incidents are lane_replay's.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train_lane/test_train_lane.py"""
 from __future__ import annotations
 
 import ast
+import contextlib
+import dataclasses
 import datetime as dt
 import inspect
+import io
 import os
 import re
 import sys
 import time
 from pathlib import Path
+from unittest import mock
 
 import selftest_cases
 from scratch_repo import ScratchRepo, scratch_dir
@@ -33,6 +39,7 @@ import owner  # noqa: E402
 import reports  # noqa: E402
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
+from gate_slot import ExclusiveLock  # noqa: E402  (the lock a tick holds: a case plants its holder)
 
 ORCH = Path(tl.__file__).resolve().parent
 
@@ -2334,6 +2341,187 @@ def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelli
                  [(tip, f"{ts.stamp_slug('b')}-{tip[:12]}-1.json")])
     expect.equal("the RED heading names the tip's first 12 characters", w.sections.get("b"),
                  f"{train.STAMP_RED_SECTION} at {tip[:12]}")
+
+
+# ── the verb `step` and the tick lock (DESIGN-landing-pipeline.md section 9.3) ──────────────────────────────────────
+#: The landing ticks the driver's `steps.jsonl` recorded holding the tick lock: one let go 85 s into a wait, one held it
+#: past any wait (`None`: it never lets go).
+RECORDED_UNDER = ("land_lane.py tick (pid 484948, 2026-12-12 08:27:14Z)", 85.0)
+RECORDED_PAST = ("land_lane.py tick (pid 175508, 2026-12-10 10:00:41Z)", None)
+
+
+def _lock_clock(holder, release_after: float | None):
+    """The clock and the sleep a tick lock's wait runs on (`land_lane.take_tick_lock`), so no case sleeps: each sleep moves
+    the clock, and the planted `holder` lets go once the clock reaches `release_after` seconds (None: it keeps the lock
+    past any wait)."""
+    now = [0.0]
+
+    def sleep(s: float) -> None:
+        now[0] += s
+        if release_after is not None and now[0] >= release_after:
+            holder.release()
+    return (lambda: now[0]), sleep
+
+
+def _tick_lock(cdir: Path) -> Path:
+    return land_lane.lane_dir(cdir) / land_lane.TICK_LOCK
+
+
+def _held_by(cdir: Path) -> str | None:
+    """The label of whoever holds the landing lane's tick lock now, or None when it is free (a probe takes it and lets go)."""
+    probe = ExclusiveLock.try_take(_tick_lock(cdir), "probe")
+    if probe is None:
+        return ExclusiveLock.holder(_tick_lock(cdir))
+    probe.release()
+    return None
+
+
+def case_250_the_verb_step_steps_inside_the_landing_lanes_tick_lock(expect):
+    """Section 9.3: `train_lane.py step` by hand takes the landing lane's tick lock, the lock every tick steps this lane
+    inside (one writer of a journal at a time, section 7.1), steps while it holds it, and lets it go when the step ends."""
+    cdir = Path(scratch_dir("train-lane-verb-"))
+    seen: list[tuple[Path, str | None]] = []
+    with contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(tl, "real_step", lambda c, repo, say: seen.append((c, _held_by(c)))):
+            rc = tl.main(["--coord", str(cdir), "step"])
+    expect.equal("the verb steps once over the coordination directory and exits 0", (rc, [c for c, _ in seen]), (0, [cdir]))
+    held = [h for _, h in seen]
+    expect("while it steps the verb holds the tick lock, under its own label",
+           len(held) == 1 and (held[0] or "").startswith(f"train_lane.py step (pid {os.getpid()}, "), held)
+    expect("it lets the lock go when the step has ended", _held_by(cdir) is None)
+
+
+def case_251_a_lock_held_past_the_bound_is_named_and_nothing_is_written(expect):
+    """Section 9.3: a step that finds the tick lock held waits the bound and then does nothing: it says how long it waited
+    and who held the lock, exits 1, and writes no journal, record or event. The holder is the landing tick the driver
+    recorded holding the lock past the bound."""
+    label, release_after = RECORDED_PAST
+    cdir = Path(scratch_dir("train-lane-verb-"))
+    holder = ExclusiveLock.try_take(_tick_lock(cdir), label)
+    clock, sleep = _lock_clock(holder, release_after)
+    calls: list[str] = []
+    said: list[str] = []
+    try:
+        with mock.patch.object(tl, "real_step", lambda c, repo, say: calls.append("stepped")):
+            rc = tl.hand_step(cdir, Path("repo"), said.append, clock=clock, sleep=sleep)
+        held_after = ExclusiveLock.holder(_tick_lock(cdir))
+    finally:
+        holder.release()
+    bound = f"{land_lane.TICK_LOCK_WAIT_S:.0f}"
+    expect.equal("it steps nothing, exits 1, and says who held the lock and how long it waited",
+                 (rc, calls, said),
+                 (1, [], [f"train lane: a tick is already running ({label}); waited {bound} s, past the {bound} s bound: "
+                          "nothing done"]))
+    expect.equal("it wrote nothing: the coordination directory holds the lock file and no journal, hold or event",
+                 sorted(p.relative_to(cdir).as_posix() for p in cdir.rglob("*") if p.is_file()),
+                 [f"{land_lane.lane_dir(cdir).name}/{land_lane.TICK_LOCK}"])
+    expect("the holder keeps its lock and its label", held_after == label, held_after)
+
+
+def case_252_a_holder_that_lets_go_inside_the_bound_is_waited_for(expect):
+    """Section 9.3: a step waits for a holder that lets go inside the bound, says who it waited for, then steps inside the
+    lock it took. The holder is the landing tick the driver recorded letting go 85 s into a wait."""
+    label, release_after = RECORDED_UNDER
+    cdir = Path(scratch_dir("train-lane-verb-"))
+    holder = ExclusiveLock.try_take(_tick_lock(cdir), label)
+    clock, sleep = _lock_clock(holder, release_after)
+    held: list[str | None] = []
+    said: list[str] = []
+    try:
+        with mock.patch.object(tl, "real_step", lambda c, repo, say: held.append(_held_by(c))):
+            rc = tl.hand_step(cdir, Path("repo"), said.append, clock=clock, sleep=sleep)
+    finally:
+        holder.release()
+    expect("the bound is longer than the holder's hold", release_after < land_lane.TICK_LOCK_WAIT_S)
+    expect.equal("it exits 0 and says it waited the holder's 85 s", (rc, said),
+                 (0, [f"train lane: waited 85 s for the tick lock ({label})"]))
+    expect("it stepped once, holding the lock under its own label",
+           len(held) == 1 and (held[0] or "").startswith(f"train_lane.py step (pid {os.getpid()}, "), held)
+    expect("it lets the lock go when the step has ended", _held_by(cdir) is None)
+
+
+def case_253_two_steps_at_once_launch_one_gate(expect):
+    """THE REPLAY: two `train_lane.py step` at once over one coordination directory, the second begun at the instant the
+    first is about to start the train's gate. The second finds the tick lock held and, its wait set to zero, ends 1 doing
+    nothing: the train's journal holds ONE `gate-launched` and the lane started one gate. With no lock the second finds
+    no gate launched, starts one of its own, and the first starts another: two gates for one train."""
+    w = World(["b-a", "b-b"], age_min=0)
+    second: list[int] = []
+    begun: list[bool] = []
+
+    def planted(cdir, repo, say):
+        fx = w.effects()
+        launch = fx.launch
+
+        def launch_as_the_second_begins(wt, log, lease):
+            if not begun:
+                begun.append(True)
+                second.append(tl.main(["--coord", str(w.cdir), "step"]))
+            return launch(wt, log, lease)
+        tl.step(cdir, dataclasses.replace(fx, launch=launch_as_the_second_begins), say)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        with mock.patch.object(tl, "real_step", planted), mock.patch.object(land_lane, "TICK_LOCK_WAIT_S", 0.0):
+            first = tl.main(["--coord", str(w.cdir), "step"])
+    expect.equal("the first step exits 0 and the second, begun inside it, exits 1", (first, second), (0, [1]))
+    st = w.open()
+    events = w.events(st.train) if st else []
+    expect.equal("the train's journal holds one `gate-launched`, after its plan, lease and build", events,
+                 ["planned", "leased", "built", "gate-launched"])
+    expect.equal("one gate was started for the train", len(w.launched), 1)
+    expect("the second says it found a tick running, who held the lock, and that it did nothing",
+           f"train lane: a tick is already running (train_lane.py step (pid {os.getpid()}, " in out.getvalue()
+           and "past the 0 s bound: nothing done" in out.getvalue(), out.getvalue())
+    expect("both steps have let the lock go", _held_by(w.cdir) is None)
+
+
+def case_254_status_reads_a_hold_and_removes_none(expect):
+    """`status` takes no tick lock because it writes nothing: an expired hold stays for the planner's read (`held`, run
+    inside the lock) to remove, so a hold the lane writes in between is never removed from under it. A hold in force is
+    told."""
+    cdir = Path(scratch_dir("train-lane-hold-"))
+    lane = tl.lane_dir(cdir, owner.mine(cdir))
+    lane.mkdir(parents=True, exist_ok=True)
+    t = time.time()
+    tl.hold(lane, t - 5, "planted: a build failed")
+    said: list[str] = []
+    expect.equal("`status` exits 0", tl.status(cdir, said.append), 0)
+    expect("it tells no hold and leaves the expired one in place", (lane / tl.HOLD).is_file()
+           and not any("held until" in line for line in said), said)
+    expect("the planner's read finds none and removes it", tl.held(lane, t) is None and not (lane / tl.HOLD).exists())
+    tl.hold(lane, t + 600, "planted: a build failed")
+    said.clear()
+    tl.status(cdir, said.append)
+    expect("a hold in force is told, and `status` leaves it", (lane / tl.HOLD).is_file()
+           and any("held until" in line and "planted: a build failed" in line for line in said), said)
+
+
+def case_255_drift_every_caller_of_the_lanes_step_holds_the_tick_lock(expect):
+    """Section 9.3: the one writer of a train journal is a taker of the landing lane's tick lock. `real_step` takes no
+    lock, so each caller of it is a function that holds one: the landing tick's `step_trains` (called inside `tick`'s
+    lock) and the verb's `hand_step`. A new caller fails here until it takes the lock the same way."""
+    callers: set[tuple[str, str]] = set()
+    for path in sorted(ORCH.glob("*.py")):
+        for fn in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for node in ast.walk(fn):
+                own = path.name == "train_lane.py" and isinstance(node, ast.Name) and node.id == "real_step"
+                other = (isinstance(node, ast.Attribute) and node.attr == "real_step"
+                         and getattr(node.value, "id", None) == "train_lane")
+                if own or other:
+                    callers.add((path.name, fn.name))
+    expect.equal("the callers of the train lane's `real_step` are the landing tick's step and the verb's",
+                 sorted(callers), [("land_lane.py", "step_trains"), ("train_lane.py", "hand_step")])
+    verb = inspect.getsource(tl.hand_step)
+    expect("the verb takes the lock by the one mechanism, before it steps",
+           "land_lane.take_tick_lock(" in verb and verb.index("take_tick_lock(") < verb.index("real_step("), verb)
+    tick_src = inspect.getsource(land_lane.tick)
+    expect("the landing tick takes it the same way and steps the trains inside it",
+           "take_tick_lock(" in tick_src and tick_src.index("take_tick_lock(") < tick_src.index("with lock:")
+           < tick_src.index("step_trains("), tick_src)
+    expect("`main` runs the verb `step` through `hand_step` and steps nothing itself",
+           "hand_step" in _calls(tl.main) and not {"real_step", "step"} & _calls(tl.main), _calls(tl.main))
 
 
 if __name__ == "__main__":

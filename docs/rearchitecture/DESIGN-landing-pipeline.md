@@ -668,8 +668,9 @@ partners are asked of a train of one only.
 
 ### 7.1 The journal
 
-`<coord>/train-lane/<account>/trains/<train id>.jsonl` is the train's journal and its only state. One writer: the
-account's landing driver, inside the landing lane's tick lock. Each line is one event with a sequence number; the reader
+`<coord>/train-lane/<account>/trains/<train id>.jsonl` is the train's journal and its only state. One writer at a time:
+the account's landing driver in its tick, or `train_lane.py step` run by hand, each inside the landing lane's tick lock
+(section 9.3). Each line is one event with a sequence number; the reader
 ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle is the fold of the open train's journal
 (`train_state.fold`), and the history is every journal read in order (`train_lane.py status`, `lane_health`,
 `landing_measure`). `hold.json` and `main-red.json` are the lane's two own records, each written by one `ensure`. Each
@@ -1282,14 +1283,18 @@ reads.
 ### 9.3 The tick lock's wait
 
 Each lane's `tick.lock` (`land-lane/tick.lock`, `review-lane/tick.lock`) is an OS lock that its holder's death frees,
-with the holder's label at its start. It keeps one tick of a lane running at a time while the driver's steps for both
-account lanes (section 9.4) and a hand tick share one coordination directory. A tick that finds it held waits for it up
-to `land_lane.TICK_LOCK_WAIT_S` (90 s), trying again each `TICK_LOCK_POLL_S` (1 s), and then runs, saying how long it
+with the holder's label at its start. It keeps one cycle of a lane running at a time while the driver's steps for both
+account lanes (section 9.4) and a hand tick or step share one coordination directory. A taker that finds it held waits for
+it up to `land_lane.TICK_LOCK_WAIT_S` (90 s), trying again each `TICK_LOCK_POLL_S` (1 s), and then runs, saying how long it
 waited and for whom. Only a wait that runs out ends `nothing done`, saying how long it waited and who held the lock.
 Every taker waits by the one mechanism, `land_lane.take_tick_lock` over `gate_slot.ExclusiveLock.take` (the bounded wait
-`gate.py` takes the run store's lock with): the landing lane's tick, acting or observing, and the review lane's tick.
-The train lane's step runs inside the landing tick's lock and takes none of its own; `train_lane.py step` run by hand
-takes none either, a second writer that section 7.1 does not allow, open in kb/Work as a defect.
+`gate.py` takes the run store's lock with): the landing lane's tick, acting or observing, the review lane's tick, and the
+verb `train_lane.py step` run by hand (`train_lane.hand_step`). The train lane's step runs inside the landing lane's lock,
+the landing tick's own, and the verb takes that same lock and runs `real_step` inside it, so a train journal has one
+writer at a time (section 7.1). A step that cannot take the lock says who holds it and exits 1, having written and started
+nothing. `real_step` takes no lock itself: each caller of it is a taker, and a drift test holds the callers to the landing
+tick's `step_trains` and the verb's `hand_step`. `train_lane.py status` takes none because it writes nothing (an expired
+`hold.json` is removed by the planner's read inside the lock, never by `status`).
 
 The bound is measured from the landing driver's `steps.jsonl` over three days. The land step held the landing lane's
 lock 47.5 % of the time the driver ran: 2178 steps, median 34 s, 90th percentile 79 s, 99th 185 s, longest 407 s. The
