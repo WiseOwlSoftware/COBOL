@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1686_sum_counter_adds_like_add
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

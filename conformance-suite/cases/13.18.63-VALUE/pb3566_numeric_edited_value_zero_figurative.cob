@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3566_numeric_edited_value_zero_figurative
       *> rules: [SR-13.18.63.3-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3566 - the complement of

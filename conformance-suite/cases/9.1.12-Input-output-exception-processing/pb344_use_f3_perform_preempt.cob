@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb344_use_f3_perform_preempt
 *> rules: [GR-9.1.12-1, GR-9.1.12-2, GR-14.9.49.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

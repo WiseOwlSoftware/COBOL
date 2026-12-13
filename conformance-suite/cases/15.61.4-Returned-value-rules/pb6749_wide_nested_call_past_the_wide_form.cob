@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6749_wide_nested_call_past_the_wide_form
 *> rules: [RV-15.61.4-2, RV-15.62.4-1, RV-15.76.4-1, RV-15.88.4-1, RV-15.60.4-1, RV-15.59.4-1, RV-15.71.4-1, RV-15.77.4-1, RV-15.44.4-1, RV-15.64.4-1, DOC-A.1-123]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

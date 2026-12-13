@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5316-level-01-format-3-clauses-legal
       *> rules: [SR-13.15.3-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB5316 - 1985:XIII.3.9.3 SR4a: "The first entry that

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: da2_function_as_text
       *> rules: [RV-15.63.4-1, DOC-A.1-92]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

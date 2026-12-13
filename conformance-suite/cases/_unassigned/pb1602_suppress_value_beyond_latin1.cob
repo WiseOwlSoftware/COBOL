@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1602_suppress_value_beyond_latin1
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

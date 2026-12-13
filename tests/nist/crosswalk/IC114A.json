@@ -60,7 +60,6 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
@@ -125,7 +124,7 @@
     "1985-GR-X.5.4.4-3",
     "1985-GR-X.5.4.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test LINK 10) runs CALL (line 337); EXIT PROGRAM (lines IC115A:163, IC115A:190, IC115A:195, IC115A:208, IC115A:213); CLOSE SQ-FS3 (lines IC115A:158, IC115A:188, IC115A:211); OPEN INPUT SQ-FS3 (lines IC115A:168, IC115A:193); OPEN OUTPUT SQ-FS3 (line IC115A:149); READ SQ-FS3 (lines IC115A:170, IC115A:198); WRITE SQ-FS3 (line IC115A:152); the USING header of IC115A (§1985:X.5.1); the Linkage Section of IC115A (§1985:X.4.1); the initial state of a program (internal data or the initial attribute of IC115A, §1985:X.2.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LINK 10) runs CALL (line 337); EXIT PROGRAM (lines IC115A:163, IC115A:190, IC115A:195, IC115A:208, IC115A:213); CLOSE SQ-FS3 (lines IC115A:158, IC115A:188, IC115A:211); OPEN INPUT SQ-FS3 (lines IC115A:168, IC115A:193); OPEN OUTPUT SQ-FS3 (line IC115A:149); READ SQ-FS3 (lines IC115A:170, IC115A:198); WRITE SQ-FS3 (line IC115A:152); the USING header of IC115A (§1985:X.5.1); the Linkage Section of IC115A (§1985:X.4.1); the initial state of a program (internal data or the initial attribute of IC115A, §1985:X.2.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "LINK-TEST-11",
@@ -185,7 +184,6 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
@@ -250,7 +248,7 @@
     "1985-GR-X.5.4.4-3",
     "1985-GR-X.5.4.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test LINK 11) runs CALL (line 358); EXIT PROGRAM (lines IC115A:163, IC115A:190, IC115A:195, IC115A:208, IC115A:213); CLOSE SQ-FS3 (lines IC115A:158, IC115A:188, IC115A:211); OPEN INPUT SQ-FS3 (lines IC115A:168, IC115A:193); OPEN OUTPUT SQ-FS3 (line IC115A:149); READ SQ-FS3 (lines IC115A:170, IC115A:198); WRITE SQ-FS3 (line IC115A:152); the USING header of IC115A (§1985:X.5.1); the Linkage Section of IC115A (§1985:X.4.1); the initial state of a program (internal data or the initial attribute of IC115A, §1985:X.2.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LINK 11) runs CALL (line 358); EXIT PROGRAM (lines IC115A:163, IC115A:190, IC115A:195, IC115A:208, IC115A:213); CLOSE SQ-FS3 (lines IC115A:158, IC115A:188, IC115A:211); OPEN INPUT SQ-FS3 (lines IC115A:168, IC115A:193); OPEN OUTPUT SQ-FS3 (line IC115A:149); READ SQ-FS3 (lines IC115A:170, IC115A:198); WRITE SQ-FS3 (line IC115A:152); the USING header of IC115A (§1985:X.5.1); the Linkage Section of IC115A (§1985:X.4.1); the initial state of a program (internal data or the initial attribute of IC115A, §1985:X.2.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "LINK-TEST-12",
@@ -310,7 +308,6 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
@@ -375,7 +372,7 @@
     "1985-GR-X.5.4.4-3",
     "1985-GR-X.5.4.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test LINK 12) runs CALL (lines 382, 387, 440); EXIT PROGRAM (lines IC115A:163, IC115A:190, IC115A:195, IC115A:208, IC115A:213); CLOSE SQ-FS3 (lines IC115A:158, IC115A:188, IC115A:211); OPEN INPUT SQ-FS3 (lines IC115A:168, IC115A:193); OPEN OUTPUT SQ-FS3 (line IC115A:149); READ SQ-FS3 (lines IC115A:170, IC115A:198); WRITE SQ-FS3 (line IC115A:152); the USING header of IC115A (§1985:X.5.1); the Linkage Section of IC115A (§1985:X.4.1); the initial state of a program (internal data or the initial attribute of IC115A, §1985:X.2.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LINK 12) runs CALL (lines 382, 387, 440); EXIT PROGRAM (lines IC115A:163, IC115A:190, IC115A:195, IC115A:208, IC115A:213); CLOSE SQ-FS3 (lines IC115A:158, IC115A:188, IC115A:211); OPEN INPUT SQ-FS3 (lines IC115A:168, IC115A:193); OPEN OUTPUT SQ-FS3 (line IC115A:149); READ SQ-FS3 (lines IC115A:170, IC115A:198); WRITE SQ-FS3 (line IC115A:152); the USING header of IC115A (§1985:X.5.1); the Linkage Section of IC115A (§1985:X.4.1); the initial state of a program (internal data or the initial attribute of IC115A, §1985:X.2.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   }
  ]
 }

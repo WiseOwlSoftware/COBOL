@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1044_method_use_before_reporting
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

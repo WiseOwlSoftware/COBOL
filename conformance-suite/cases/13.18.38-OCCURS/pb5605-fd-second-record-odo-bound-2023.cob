@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5605-fd-second-record-odo-bound-2023
 *> rules: [GR-13.18.38.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

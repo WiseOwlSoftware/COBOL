@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb203_redefines_bit_window
 *> rules: [GR-13.18.44.4-2, FMT-13.18.44.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1508_options_printed_sequence
 *> rules: [FMT-11.9.2, FMT-11.9.10.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

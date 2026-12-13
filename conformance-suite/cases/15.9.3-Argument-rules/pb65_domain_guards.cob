@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb65_domain_guards
 *> rules: [AR-15.9.3-2, AR-15.74.3-2, AR-15.75.3-2, DOC-A.1-90]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

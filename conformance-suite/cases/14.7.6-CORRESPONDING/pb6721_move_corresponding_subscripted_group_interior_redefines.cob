@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6721_move_corresponding_subscripted_group_interior_redefines
       *> rules: [GR-14.7.6-4, SR-14.9.25.3-13]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.25.3 SR13 names the sending and receiving

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: declined_rw_present_varying_control
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

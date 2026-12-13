@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5622-case-reverse-zero-length
 *> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

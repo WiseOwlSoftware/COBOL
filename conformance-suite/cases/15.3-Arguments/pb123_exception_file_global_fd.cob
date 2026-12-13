@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb123_exception_file_global_fd
 *> rules: [AR-15.3-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1880_odo_read_bit_table
 *> rules: [GR-9.1.13.6-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

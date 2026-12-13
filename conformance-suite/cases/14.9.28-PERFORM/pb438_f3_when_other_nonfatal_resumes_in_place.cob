@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb438_f3_when_other_nonfatal_resumes_in_place
 *> rules: [GR-14.9.28.4-18, GR-14.9.28.4-19, GR-14.9.28.4-20]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

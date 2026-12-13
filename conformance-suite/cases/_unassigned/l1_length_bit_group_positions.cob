@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_length_bit_group_positions
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

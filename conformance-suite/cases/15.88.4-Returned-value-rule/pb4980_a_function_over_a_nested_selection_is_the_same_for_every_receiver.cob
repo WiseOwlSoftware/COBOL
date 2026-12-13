@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4980_a_function_over_a_nested_selection_is_the_same_for_every_receiver
       *> rules: [RV-15.88.4-1, RV-15.9.4-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4305_use_without_procedure_2002
       *> rules: [FMT-14.9.49.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

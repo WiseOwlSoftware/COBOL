@@ -3,7 +3,7 @@
       *> rules: [DOC-A.1-63, GR-12.4.5.10.3-2, GR-14.9.30.4-2,
       *>    GR-14.9.30.4-15, GR-14.9.30.4-21, GR-14.9.51.4-21,
       *>    GR-14.9.51.4-23, GR-14.9.51.4-3, GR-14.9.35.4-17]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

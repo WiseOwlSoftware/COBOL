@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4650_unused_actual_expansion_is_one_class
       *> rules: [GR-12.3.8.4-5, DOC-A.1-138, DOC-A.1-201]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [pb4650_unused_actual_lib.cbl, pb4650_unused_actual_callee.cbl]
       *> build: ["pb4650_unused_actual_lib.cbl > P4650LIB", "pb4650_unused_actual_callee.cbl > P4650CAL", "{self}"]
       *> source-format: fixed

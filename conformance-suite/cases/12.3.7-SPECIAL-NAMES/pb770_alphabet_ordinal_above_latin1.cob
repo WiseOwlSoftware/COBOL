@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb770_alphabet_ordinal_above_latin1
 *> rules: [GR-12.3.7.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

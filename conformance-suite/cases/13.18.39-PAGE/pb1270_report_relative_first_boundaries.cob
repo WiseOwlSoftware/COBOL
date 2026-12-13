@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1270_report_relative_first_boundaries
       *> rules: [GR-13.18.39.4-1, GR-13.18.39.4-2, GR-13.18.39.4-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

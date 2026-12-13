@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1007_function_temporary_character_receivers
       *> rules: []
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

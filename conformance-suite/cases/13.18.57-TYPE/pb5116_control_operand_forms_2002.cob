@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5116_control_operand_forms_2002
       *> rules: [SR-13.18.57.3-11]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

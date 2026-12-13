@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4305_inspect_converting_to_all_2002
       *> rules: [SR-14.9.22.3-9]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

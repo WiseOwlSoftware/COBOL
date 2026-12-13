@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2697_set_capacity_trailing_p
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

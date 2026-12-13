@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5884_computer_name_spelled_as_assign_name
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5079-page-footing-relative-first-line-legal
       *> rules: [SR-13.18.35.3-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

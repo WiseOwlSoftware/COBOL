@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_picture_currency_equivalent
       *> rules: [SR-12.3.7.3-20, SR-13.18.40.3-28]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

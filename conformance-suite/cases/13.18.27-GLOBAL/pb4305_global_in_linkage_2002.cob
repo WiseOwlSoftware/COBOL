@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4305_global_in_linkage_2002
       *> rules: [SR-13.18.27.3-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
