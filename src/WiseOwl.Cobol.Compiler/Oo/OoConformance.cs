@@ -386,9 +386,11 @@ public static class OoConformance
     {
         if (CobolNames.Same(interface1, interface2)) return null;
         if (ObjectClassNames.ReturningReference(m1) is not { } r1 || ObjectClassNames.ReturningReference(m2) is not { } r2) return null;
-        return table.Names.ReturningReaches(r1, interface2) && table.Names.ReturningReaches(r2, interface1)
-            ? $"the returning item of this method references '{interface2}' (through '{r1}') and the returning item of "
-              + $"the corresponding method references '{interface1}' (through '{r2}'), directly or indirectly (ISO "
+        var names = table.Names;
+        return names.ReturningReaches(r1, interface2) && names.ReturningReaches(r2, interface1)
+            ? $"the returning item of this method references '{names.DisplayNameOf(interface2)}' (through '{names.DisplayNameOf(r1)}') "
+              + $"and the returning item of the corresponding method references '{names.DisplayNameOf(interface1)}' (through "
+              + $"'{names.DisplayNameOf(r2)}'), directly or indirectly (ISO "
               + "§2023:9.3.8.2.3: the description of the returning item of the corresponding method in interface-2 \"shall "
               + "not directly or indirectly reference interface-1\")"
             : null;
