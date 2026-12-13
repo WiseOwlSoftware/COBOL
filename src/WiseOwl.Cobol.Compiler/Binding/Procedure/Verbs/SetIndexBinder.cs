@@ -28,7 +28,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         bool admitted = true;
         foreach (var dref in recvs)
         {
-            if (SetTargetOf(dref) is not { } t) return new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
+            if (host.Expr.SetTargetOf(dref) is not { } t) return new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
             admitted &= ScreenIndexAssignmentReceiver(t, WrittenSource.Of(dref), alternative, sender.Text);
             targets.Add(t);
         }
@@ -182,7 +182,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         var targets = new List<BoundSetTarget>();
         foreach (var dref in recvs)
         {
-            if (SetTargetOf(dref) is not { } t) return new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
+            if (host.Expr.SetTargetOf(dref) is not { } t) return new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
             targets.Add(t);
         }
         return new BoundSetUpDown(targets, host.Expr.BindIndexWindowExpr(amount), down);
@@ -228,17 +228,4 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         return ctx.Refs.ProbeDeclaration(dref) is not { Pic: { Category: PicCategory.Numeric, Scale: > 0 } }
             ? null : Constructs.SetArithmeticExpression2002;
     }
-
-    /// <summary>A Format-1 / Format-2 SET receiving operand: an INDEXED BY index-name (its <c>long</c> field) or a
-    /// resolvable data item (an index data item or an integer item — the emitter dispatches on its usage).
-    /// <para>It applies NO class screen, and that is deliberate: it is shared with PERFORM VARYING's induction
-    /// variable, whose class rule is a different one (§2023:14.9.28.3 SR2). Each caller asks the ONE operand-class
-    /// screen for its OWN position — <see cref="BindIndexAssignment"/> for §2023:14.9.39.3 SR1, the varying
-    /// phrase for §2023:14.9.28.3 SR2 / SR5 a). The FORMAT question is not carried here either —
-    /// <see cref="SetFormatSelection"/> has already established that every receiver belongs to Format 1's or
-    /// Format 2's brace.</para></summary>
-    internal BoundSetTarget? SetTargetOf(Core.DataReferenceContext dref) =>
-        host.Expr.IndexTargetOf(dref) is { } ix ? ix
-        : host.Expr.ResolveReceivingAtStore(dref) is { } p ? new SetPlaceTarget(p)   // a SET receiver IS a receiving operand, identified as it is set (GR2)
-        : null;
 }

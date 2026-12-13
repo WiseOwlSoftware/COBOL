@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -286,10 +287,11 @@ internal sealed class LinkageBinder(DataBinder data)
             yield return new(cls.BackingClrName, CallBridgeKind.Backing, g);
             if (cls.IsCellBacked)
                 yield return new(cls.BackingCellClrName, CallBridgeKind.Cell, g);
-            // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too.
+            // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too: the one the class
+            // is laid over (RedefinesClass.AreaFormal).
             if (cls.BasedPointerField is { } addr)
                 yield return new(addr, CallBridgeKind.Address, null,
-                    _formals.FirstOrDefault(f => f.IsArea && f.CarrierField == addr));
+                    _formals.FirstOrDefault(f => f.IsArea && ReferenceEquals(f.Item, cls.AreaFormal)));
         }
         else
         {
@@ -598,7 +600,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// "data-names, file-names, and record-names of items described with the EXTERNAL attribute".
     /// Each subject is a file connector or a record that §2023:13.18.22.4 GR5 gives an externalized name: the AS literal
     /// when the entry writes one, else the entry's own name, in the one case-insensitive spelling the run-unit
-    /// <c>ExternalStore</c> keys by. The FD-record cells ("FD::" keys) are the FILE's name, never a name of their
+    /// <c>ExternalStore</c> keys by. The FD-record cells (<see cref="FileRegistryKey.ExternalRecordAreaPrefix"/> keys) are the FILE's name, never a name of their
     /// own, so they are not subjects. Two consumers read it and no one else builds the population: the
     /// in-element uniqueness screen above (§2023:13.18.22.3 SR2) and the group-wide externalized-name namespace
     /// (<c>BinderDriver.CheckDefinitionNameUniqueness</c>, §2023:8.3.2.2 — "all instances of a given name that is
@@ -609,7 +611,7 @@ internal sealed class LinkageBinder(DataBinder data)
             if (file is { IsExternal: true, ExternalName: { } extName })
                 yield return new ExternalizedSubject(ExternalizedSubjectKind.File, extName, $"file '{file.DisplayName}'", file.EntryAt);
         foreach (var backing in _externalBackings)
-            if (!backing.ExternalName.StartsWith(FileModel.ExternalAreaPrefix, StringComparison.Ordinal))
+            if (!backing.ExternalName.StartsWith(FileRegistryKey.ExternalRecordAreaPrefix, StringComparison.Ordinal))
                 yield return new ExternalizedSubject(ExternalizedSubjectKind.DataItem, backing.ExternalName,
                     $"data item '{backing.Record.DisplayName}'", backing.Record.DeclaredAt);
     }

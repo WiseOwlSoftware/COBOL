@@ -368,7 +368,7 @@ public static class CompilerDriver
         // The external repository (ISO §2023:8.13; DESIGN-external-repository §9.3): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.
         string outputDll = options.OutputDll();
-        var repository = new Binding.RepositorySearchSpace(
+        var repository = new Binding.Repository.RepositorySearchSpace(
             options.RepositoryDirectories(),
             DirectoriesNamed: options.RepositoryPaths is not null,
             options.ReferencePaths ?? [], outputDll, options.RepositoryCheck, inputs);
