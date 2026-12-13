@@ -10,10 +10,19 @@ days: trains planned, red, the red rate; gate-hours read back and those not GREE
 train's own `fault` events and the planner's, `plan-fault` and `reshelve-fault` of the lane journal), parked trains, parked
 trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
 open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section 9.2),
-each with its age; the driver, with its mode (ACT, or OBSERVE and why: section 9.2); and MAIN RED (`main-red.json`,
-train_lane.py: a check of a red train failed at its base alone, so the lane plans no train), which always prints ⛔.
+each with its age; the driver as that lane sees it (THE DRIVER FIGURE); and MAIN RED (`main-red.json`, train_lane.py: a
+check of a red train failed at its base alone, so the lane plans no train), which always prints ⛔.
 Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
-and the subjects behind it. A lane inside every threshold prints one plain line.
+and the subjects behind it. A lane inside every threshold prints one plain line. A lane has a line when it has a train
+lane journal directory or a survey of its own (`land_lane.survey_path`), so a lane with work and no train still has one.
+
+THE DRIVER FIGURE (section 9.3), per lane, from the landing driver's run record: ACT; OBSERVE with its cause and why
+(the lane's plan in the record); or NOT RUNNING: no run record, a record whose process has ended (`coord.lock_held` on
+its pid and start, never a probe of the driver's lock), a live driver that has written no record for longer than its
+longest step, an idle wait and a hand-over together, or a driver that does not serve the lane. A driver that is not
+running, or a lane that observes for any cause but a stop, prints ⛔ while ANY subject of that lane is not terminal: an
+open train of its journals, or a row of its own survey whose state landing_states does not mark terminal. A stop is a
+person's decision, so a lane stopped on purpose is no alarm.
 
 Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
 its `trains_no_outcome` `per_100_built` and its `duplicate_work` `notes`) and never computed here: trains with no outcome
@@ -46,6 +55,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import lane_measure  # noqa: E402
+from landing_states import STATES  # noqa: E402  (which landing state is terminal)
 import train_state as ts  # noqa: E402
 from train_lane import MAIN_RED  # noqa: E402  (the lane's MAIN RED record: it stops the line)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -53,13 +63,12 @@ from standard_streams import ensure_utf8  # noqa: E402
 ACTOR_ENV = "COBOL_LANE_ACTOR"
 LANDING = pathlib.Path("landing")
 HAND = LANDING / "hand.jsonl"
-DRIVER_RUN = pathlib.Path("landing-driver") / "run.json"
 FLOW_CACHE = "flow-numbers.json"
 #: The flow_numbers.py reading's (section, field) of the two figures it owns, and their words on the line.
 FLOW_KEYS = {("trains_no_outcome", "per_100_built"): "trains with no outcome per 100 built",
              ("duplicate_work", "notes"): "notes on two branches"}
-#: A driver whose run record is older than this is not running.
-DRIVER_STALE_S = 15 * 60
+#: How many of a lane's waiting subjects the driver's ⛔ names (the rest are counted).
+SUBJECTS_SHOWN = 3
 DAY = 86400.0
 WAITS = (ts.GATING, ts.HELD, ts.PROBING)
 #: The lane journal's events that are faults of the planner (train_lane.plan's guard and reshelve_parked).
@@ -94,6 +103,7 @@ class Health:
     held_twice: list[str] = dataclasses.field(default_factory=list)
     stalled_min: float = 0.0
     stalled: str = ""
+    open: list[str] = dataclasses.field(default_factory=list)   # its trains not terminal, however old: subjects
 
     @property
     def red_pct(self) -> float:
@@ -133,6 +143,8 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7
         if st.phase == ts.PARKED and st.subject not in st.shelved and any(
                 str(e).startswith("shelve") for e in (st.parked or {}).get("errors") or []):
             h.unshelved.append(st.train)      # named however old: its members stay carried until it is shelved
+        if not st.terminal:
+            h.open.append(f"train {st.train} in {st.phase}")
         if float(events[-1].get("t") or 0) < since:
             continue
         planned = float(events[0].get("t") or 0)
@@ -169,16 +181,70 @@ def hand_count(cdir: pathlib.Path, now: float) -> int:
     return n
 
 
-def driver_state(cdir: pathlib.Path, now: float) -> str:
-    rec = coord.read_json(cdir / DRIVER_RUN, None)
-    if not isinstance(rec, dict) or not rec.get("at"):
-        return "STOPPED (no run record)"
-    at = dt.datetime.fromisoformat(str(rec["at"]).replace("Z", "+00:00")).timestamp()
-    if now - at > DRIVER_STALE_S:
-        return f"STOPPED ({(now - at) / 60:.0f} min since its last step)"
-    if rec.get("mode") == "OBSERVE":
-        return f"OBSERVE ({rec.get('why') or 'no reason recorded'})"
-    return "ACT"
+@dataclasses.dataclass(frozen=True)
+class Driver:
+    """The landing driver as one lane sees it (module doc, THE DRIVER FIGURE): `text` is ACT, OBSERVE (<cause>: <why>)
+    or NOT RUNNING (<why>); `stops` is whether it stops the line while the lane has a subject that is not terminal."""
+    text: str
+    stops: bool
+
+
+def driver_stale_s() -> int:
+    """The longest a live driver goes without writing its run record (module doc): its longest step, an idle wait and a
+    hand-over's wait, read from landing_driver.py, which owns all three."""
+    import landing_driver as ld  # noqa: PLC0415  (its run record and its waits: the driver owns them)
+    return ld.STEP_TIMEOUT_S + ld.IDLE_S + ld.HANDOVER_S
+
+
+def driver_state(cdir: pathlib.Path, now: float, lane: str) -> Driver:
+    """THE DRIVER FIGURE of `lane` (module doc), from the landing driver's run record."""
+    import landing_driver as ld  # noqa: PLC0415
+    try:
+        rec = coord.read_json(ld.driver_dir(cdir) / ld.RUN, None)
+    except ValueError as exc:
+        return Driver(f"NOT RUNNING (its run record cannot be read: {exc})", True)
+    if not isinstance(rec, dict):
+        return Driver("NOT RUNNING (no run record)", True)
+    pid = rec.get("pid")
+    if not coord.lock_held({"pid": pid, "started_at": rec.get("started")}):
+        return Driver(f"NOT RUNNING (its process, pid {pid}, has ended)", True)
+    try:
+        silent = now - dt.datetime.fromisoformat(str(rec.get("at"))).timestamp()
+    except ValueError:
+        silent = float("inf")
+    if silent > driver_stale_s():
+        return Driver(f"NOT RUNNING (pid {pid} has written no run record for {silent / 60:.0f} min)", True)
+    plan = (rec.get("lanes") or {}).get(lane)
+    if not isinstance(plan, dict):
+        return Driver(f"NOT RUNNING (the driver, pid {pid}, does not serve this lane)", True)
+    if plan.get("mode") == ld.OBSERVE:
+        cause = str(plan.get("cause") or "no cause recorded")
+        return Driver(f"OBSERVE ({cause}: {plan.get('why') or 'no reason recorded'})", cause != ld.STOP)
+    return Driver(ld.ACT, False)
+
+
+def waiting_rows(cdir: pathlib.Path, lane: str) -> list[str]:
+    """The rows of the lane's own survey (land_lane.survey_path; a row of another account is not its own) whose state
+    landing_states does not mark terminal, each as `<branch> <state>`. A survey that cannot be read is one subject: what
+    it holds is unknown."""
+    import land_lane  # noqa: PLC0415  (survey_path: THE survey file of a lane)
+    try:
+        survey = coord.read_json(land_lane.survey_path(cdir, lane), None)
+    except ValueError as exc:
+        return [f"its survey, which cannot be read ({exc})"]
+    rows = survey.get("rows") if isinstance(survey, dict) else None
+    return [f"{r.get('name')} {r.get('state')}" for r in rows or [] if isinstance(r, dict) and not r.get("foreign")
+            and not (str(r.get("state")) in STATES and STATES[str(r.get("state"))].terminal)]
+
+
+def lanes_of(cdir: pathlib.Path) -> list[str]:
+    """The lanes the line prints (module doc): each with a train lane journal directory, and each account lane
+    (mailbox.PARTIES) with a survey of its own."""
+    import land_lane  # noqa: PLC0415
+    import mailbox  # noqa: PLC0415  (PARTIES: the account lanes)
+    root = cdir / "train-lane"
+    named = {p.name for p in root.iterdir() if p.is_dir()} if root.is_dir() else set()
+    return sorted(named | {lane for lane in mailbox.PARTIES if land_lane.survey_path(cdir, lane).is_file()})
 
 
 def open_bounces(cdir: pathlib.Path, now: float) -> list[tuple[str, int, float]]:
@@ -213,14 +279,14 @@ def flow_figures(cdir: pathlib.Path) -> dict[tuple[str, str], Any]:
 
 def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
     """One line per account (module doc), ⛔ and the subjects behind each figure past its threshold."""
-    root = cdir / "train-lane"
     hands = hand_count(cdir, now)
-    driver = driver_state(cdir, now)
     bounces = open_bounces(cdir, now)
     flow = flow_figures(cdir)
     out = []
-    for lane in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
-        h = account_health(cdir, lane.name, now)
+    for name in lanes_of(cdir):
+        lane = cdir / "train-lane" / name
+        h = account_health(cdir, name, now)
+        driver = driver_state(cdir, now, name)
         past: list[str] = []
         if h.trains and h.red_pct > rules["red_rate_pct"]:
             past.append(f"red rate {h.red_pct:.0f} % > {rules['red_rate_pct']} %")
@@ -240,15 +306,17 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
             past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or [])} (no train is planned)")
-        if driver != "ACT" and h.stalled:
-            past.append(f"driver {driver} while {h.stalled}")
+        if driver.stops and (waiting := h.open + waiting_rows(cdir, name)):
+            more = len(waiting) - SUBJECTS_SHOWN
+            past.append(f"driver {driver.text} while {len(waiting)} subject(s) of this lane are not terminal: "
+                        + ", ".join(waiting[:SUBJECTS_SHOWN]) + (f" and {more} more" if more > 0 else ""))
         if bounces:
             past.append("bounce open: " + ", ".join(f"{b} #{n} {m:.0f} min" for b, n, m in bounces))
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
         text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
                 f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
                 f"{hands} hand · stalled max {h.stalled_min:.0f} min · {len(bounces)} bounce(s) open · {flow_txt} · "
-                f"driver {driver}")
+                f"driver {driver.text}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
     return out or ["no train lane journal yet"]
 
@@ -262,9 +330,9 @@ def main(argv: list[str] | None = None) -> int:
     now = time.time()
     rules = coord.rules()["lane_health"]
     if a.json:
-        root = cdir / "train-lane"
-        print(json.dumps({p.name: dataclasses.asdict(account_health(cdir, p.name, now)) for p in sorted(root.iterdir()) if p.is_dir()}
-                         if root.is_dir() else {}, indent=1))
+        print(json.dumps({name: {**dataclasses.asdict(account_health(cdir, name, now)),
+                                 "driver": dataclasses.asdict(driver_state(cdir, now, name)),
+                                 "waiting_rows": waiting_rows(cdir, name)} for name in lanes_of(cdir)}, indent=1))
         return 0
     for line in lines(cdir, now, rules):
         print(line)

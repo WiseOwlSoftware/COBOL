@@ -339,6 +339,41 @@ def case_090_a_lane_the_driver_cannot_act_as_observes_and_says_why(expect):
            and any("mythos: OBSERVE (cannot act as lane mythos: more than one account" in s for s in said2), said2)
 
 
+def case_095_replay_a_lane_that_cannot_act_the_health_line_stops_on_it_while_a_subject_waits(expect):
+    """Section 9.3 decisions 2 and 6, the replay of a lane nobody drives: one account with no config directory (the
+    real check), then one account whose quota is above its line. That lane observes and says why, the other acts, and
+    the health line (lane_health.py, over the run record this cycle wrote) prints ⛔ for the observing lane while a row
+    of its own waits, and a plain line saying ACT for the lane that acts."""
+    import lane_health
+    rules = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2}
+    missing = scratch_dir("landing-driver-noconfig-") / "missing"
+
+    def no_config(repo, acct, env):   # the real check, with account 2's config directory gone
+        return ld.can_act(repo, dataclasses.replace(acct, config_dir=missing), env) if acct.name == "account2" else ""
+    arms = (("no config directory", OPERATOR, {"check": no_config}, "account: cannot act as account2: its config directory"),
+            ("a quota above the line", MYTHOS, {"quota": lambda cd, name, days, tele: "hold-day" if name == "account1" else "go"},
+             "quota: account1's quota is above the line (hold-day)"))
+    for arm, lane, planted, why in arms:
+        other = MYTHOS if lane == OPERATOR else OPERATOR
+        c = _cdir()
+        _survey(c, OPERATOR, ("o1", "WAITING FOR REVIEW", "1" * 40))
+        _survey(c, MYTHOS, ("m1", "IN FLIGHT", "2" * 40))
+        _train_lane(c, OPERATOR), _train_lane(c, MYTHOS)   # each lane has a train lane directory, so each has a line
+        r, said = Runner(c), []
+        ld.cycle(c, Path("repo"), ld.now_iso(), said.append, _world(r, **planted))
+        expect.equal(f"{arm}: the {lane} lane runs its landing tick alone, in OBSERVE; the {other} lane runs both steps",
+                     sorted(r.scripts()), sorted([(lane, "land_lane.py"), (other, "land_lane.py"), (other, "review_lane.py")]))
+        expect(f"{arm}: it says why", any(f"driver: {lane}: OBSERVE (" in s for s in said), said)
+        run = coord.read_json(ld.driver_dir(c) / ld.RUN, {})
+        now = dt.datetime.fromisoformat(run["at"]).timestamp() + 1
+        got = {x.lstrip("⛔ ").split(" 7d:")[0]: x for x in lane_health.lines(c, now, rules)}
+        expect(f"{arm}: the health line stops on the {lane} lane while its own row waits, naming the cause",
+               got[lane].startswith("⛔ ") and f"driver OBSERVE ({why}" in got[lane]
+               and "while 1 subject(s) of this lane are not terminal: " in got[lane], got[lane])
+        expect(f"{arm}: the {other} lane's line is plain and says ACT", not got[other].startswith("⛔")
+               and got[other].endswith("driver ACT"), got[other])
+
+
 def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
     """STOPPED, NOT QUEUED after the watch ALERTED, and a review hold at the tip
     wait for the operator, so they keep the driver at IDLE_S; work the driver's cycle (or a running step) advances keeps
