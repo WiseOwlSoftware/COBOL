@@ -1071,10 +1071,15 @@ owed) restarts the supervisor too. When one differs, the supervisor re-executes
 `orchestrate.ps1` from the checkout, still between units: it releases the lock, runs the successor with its own arguments
 (`-Unit`, consumed at start, excepted; `-Cluster` as the lanes still running) plus the counters it keeps in memory
 (`-CarryFailures`, `-CarryRan`: the circuit breaker and `-MaxUnits` survive),
-and exits with the successor's exit code. The handoff files, the operator's steer and the unit log are on disk and need no
-carrying. A landing-lane attempt already running is detached and finishes on the code it started with; the successor's
-first tick supervises it. A dry run adopts nothing. The landing driver follows main the same way with its own files (the
-modules it has loaded from the checkout) and hands its lock to a successor on the adopted code
+and exits with the successor's exit code. The successor is handed only the arguments its own param block declares
+(read by `Get-Command`, never run): an argument the adopted script declares no parameter for, as when a landing
+deletes a parameter the running supervisor holds from its launch, is said (`not carried to the adopted supervisor, which
+declares no such parameter: -Name value`) and not carried, because an advanced script refuses an unknown parameter
+and never starts, and the lock is already released. A script that declares no parameter takes every argument. The
+handoff files, the operator's steer and the unit log are on disk and need no carrying. A landing-lane attempt already
+running is detached and finishes on the code it started with; the successor's first tick supervises it. A dry run adopts
+nothing. The landing driver follows main the same way with its own files (the modules it has loaded from the checkout)
+and hands its lock to a successor on the adopted code
 (DESIGN-landing-pipeline.md section 9.4).
 
 **The planners refuse a stale checkout.** The adopted commit is the floor: `plan_wave.py` calls
@@ -1088,7 +1093,8 @@ untracked file, ahead, diverged, off main, a dry run, the guard, a missing GitHu
 second adoption while the adopter's lock is held) and
 `test_orchestrate_adopt.ps1` (the supervisor against a scratch origin and a fake `-GhExe`: a stable landing adopted between
 units, a red main kept with the unit still running, a landing that changed the supervisor restarting it with its
-arguments, counters and lock, and a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
+arguments, counters and lock, an argument the adopted supervisor declares no parameter for said and not carried, and
+a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
 CURRENT commit and never for a KEPT one or a dry run).
 
 ## 5. The handoff (`handoff.schema.json`)

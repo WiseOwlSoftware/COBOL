@@ -38,6 +38,11 @@ driver running. A grants file problem stops the health line.
 **Deleted.** `-BorrowDays`, every `--borrow-days`, `Settings.borrow_days` and the `{BORROW_DAYS}` placeholder of the
 wave unit. A supervisor started with `-BorrowDays` now fails as an unknown parameter.
 
+**The supervisor's restart.** A supervisor started with `-BorrowDays` restarts in place when it adopts this change,
+into a script that no longer declares the parameter. An advanced script refuses an unknown parameter and never
+starts, and the predecessor has already released the lock, so the loop would end. `Restart-Supervisor` now hands the
+successor only the arguments its param block declares and says the rest, so deleting a parameter ends no loop.
+
 **Witnesses.** These fail on the base:
 - test_budget.py section 9 replays the incident's figures.
 - test_landing_driver.py cases 300 to 320:
@@ -46,3 +51,4 @@ wave unit. A supervisor started with `-BorrowDays` now fails as an unknown param
   - `ensure` without the flag.
 - test_lane_health.py case 090.
 - test_orchestrate_prompt.ps1 4c: a planted grant reaches the wave unit's own budget reading.
+- test_orchestrate_adopt.ps1 case 7: the successor starts without the argument it declares no parameter for.

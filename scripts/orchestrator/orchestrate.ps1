@@ -392,18 +392,28 @@ function Invoke-AdoptMain {
 # successor needs is on disk (handoff files, the operator's steer, units.jsonl); the few counters the loop keeps in memory
 # ride along as -Carry* parameters. A landing the lane started finishes on the code it started with (it runs detached);
 # the lock is released first (Release-Lock), so the successor takes it.
+# THE SUCCESSOR IS HANDED ONLY WHAT IT DECLARES: the adopted script's parameters are read from its param block (parsed by
+# Get-Command, never run). A launch parameter it does not declare is said and not carried, because an advanced script
+# refuses an unknown parameter and never starts, which would end the loop with its lock already released. A script that
+# declares no parameter takes every argument as $args and is handed them all.
 function Restart-Supervisor([int]$failures, [int]$ran) {
     $skip = 'Unit', 'Cluster', 'CarryFailures', 'CarryRan'   # -Unit was consumed at start; the rest are set below
+    $self = Join-Path (Join-Path (Join-Path $RepoDir 'scripts') 'orchestrator') 'orchestrate.ps1'
+    $declared = @(try { (Get-Command $self -ErrorAction Stop).Parameters.Keys } catch {
+        Say "the adopted supervisor's parameters cannot be read (every argument is carried): $_" })
     $argList = [Collections.Generic.List[string]]::new()
+    $dropped = [Collections.Generic.List[string]]::new()
     foreach ($k in $LaunchParameters.Keys) {
         if ($k -in $skip) { continue }
         $v = $LaunchParameters[$k]
-        if ($v -is [switch]) { if ($v) { $argList.Add("-$k") } } else { $argList.Add("-$k"); $argList.Add("$v") }
+        $given = @(if ($v -is [switch]) { if ($v) { "-$k" } } else { "-$k"; "$v" })
+        if ($declared.Count -and $k -notin $declared) { if ($given.Count) { $dropped.Add($given -join ' ') } }
+        else { foreach ($a in $given) { $argList.Add($a) } }
     }
+    if ($dropped.Count) { Say "not carried to the adopted supervisor, which declares no such parameter: $($dropped -join ', ')" }
     if ($Clusters.Count) { $argList.Add('-Cluster'); $argList.Add(($Clusters -join ',')) }
     $argList.Add('-CarryFailures'); $argList.Add("$failures")
     $argList.Add('-CarryRan'); $argList.Add("$ran")
-    $self = Join-Path (Join-Path (Join-Path $RepoDir 'scripts') 'orchestrator') 'orchestrate.ps1'
     Say "restarting the supervisor from the adopted checkout: pwsh -File $self $($argList -join ' ')"
     Release-Lock
     $script:HandedOver = $true
