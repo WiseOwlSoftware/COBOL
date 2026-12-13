@@ -28,7 +28,9 @@ A unit that failed, ended split or died leaves its branches to these rules: the 
 continues a SPLIT one as a finisher, and the lanes take the finished ones, so no rule re-reads the last unit's outcome.
 HELD (`held`, every choice that has one): the rows a done `decide` unit answered at their tip that are still DECISION
 there. Every answer of that unit changes the row's state (units/decide.md), so a row still there is a failed answer:
-the supervisor says it at every choice and asks the operator through the mailbox, once per row.
+the supervisor says it at every choice and asks the operator through the mailbox, once per row. A row whose `decide`
+unit enqueued a pull request that has not merged yet (a landing record enqueued while the unit ran, `pending_keys`) is
+PENDING, neither held nor asked again: its answer is on its way to main, which the survey reads.
 HOUSEKEEPING (`housekeeping`, every choice but an owner question): the survey's LANDED rows, which `prune_worktrees.py
 --apply` deletes once idle, and the DECISION rows a kb/Work note already records ABANDONED, which `--apply --abandon`
 removes. The supervisor runs it before the unit starts; it is a script's work, never a unit's.
@@ -269,6 +271,8 @@ class Triage:
     answered: list[str]    # `branch@tip` a done `decide` unit already had at this tip and whose answer changed
                            # nothing: never asked again, named in every choice (`held`), escalated to the operator
     landed: int            # LANDED rows: `prune_worktrees.py --apply` deletes each once it is idle
+    pending: list[str] = dataclasses.field(default_factory=list)   # `branch@tip` whose unit's answer is an
+                           # enqueued, unmerged pull request (`pending_keys`): neither held nor asked again
 
 
 def row_key(row: dict) -> str:
@@ -283,18 +287,51 @@ def answered_keys(history: list[dict]) -> set[str]:
             for k in r.get("decision_rows") or []}
 
 
-def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]], dict[str, str]]) -> Triage:
+#: How long after a `decide` unit ends a pull request it enqueued may be recorded (the enqueue's record is written as the
+#: unit hands off).
+PENDING_SLACK_MIN = 10
+
+
+def pending_keys(history: list[dict], landings: list[dict]) -> set[str]:
+    """The `branch@tip` keys of every done `decide` unit that enqueued a pull request still unmerged: a landing record
+    (landing_measure.py's) enqueued between the unit's start and PENDING_SLACK_MIN after its end, with no merged stamp.
+    The unit recorded its answer in kb/Work notes on that pull request's branch, and the survey reads main: until the
+    pull request merges the row still reads DECISION, and that is no failed answer."""
+    import landing_measure  # noqa: PLC0415  (the landing records' one reader)
+
+    def when(text: object) -> float | None:
+        try:
+            return landing_measure.iso_time(str(text)).timestamp()
+        except (ValueError, TypeError):
+            return None
+    open_at = [t for r in landings if not r.get("merged") and (t := when(r.get("enqueued"))) is not None]
+    out: set[str] = set()
+    for r in history:
+        if r.get("unit") != DECIDE or r.get("handoff_outcome") != "done":
+            continue
+        start, end = when(r.get("started_at")), when(r.get("ended_at"))
+        if start is None or end is None:
+            continue
+        if any(start <= t <= end + PENDING_SLACK_MIN * 60 for t in open_at):
+            out.update(r.get("decision_rows") or [])
+    return out
+
+
+def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]], dict[str, str]],
+           pending: set[str] | frozenset[str] = frozenset()) -> Triage:
     """Sort the survey's own rows. `abandoned(branches)`: prune_worktrees.abandon_records over the register, asked
-    once for every DECISION branch."""
+    once for every DECISION branch; `pending` the rows whose answer is an enqueued pull request (`pending_keys`)."""
     own = [r for r in rows if not r.get("foreign")]
     decisions = [r for r in own if r.get("state") == "DECISION"]
     recorded = abandoned([r["name"] for r in decisions]) if decisions else {}
-    out: dict[str, list[str]] = {"decide": [], "abandon": [], "finisher": [], "answered": []}
+    out: dict[str, list[str]] = {"decide": [], "abandon": [], "finisher": [], "answered": [], "pending": []}
     for r in decisions:
         if r["name"] in recorded:
             out["abandon"].append(r["name"])
         elif r.get("finisher"):
             out["finisher"].append(r["name"])
+        elif row_key(r) in pending:
+            out["pending"].append(row_key(r))
         elif row_key(r) in answered:
             out["answered"].append(row_key(r))
         else:
@@ -312,8 +349,10 @@ def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Pat
     age = lane.survey_age_min(now)
     if age is None or age > land_lane.SURVEY_MAX_AGE_MIN:
         return None, ("the landing lane has no survey" if age is None else f"the landing lane's survey is {age:.0f} min old")
+    import landing_measure  # noqa: PLC0415  (the landing records: a decide unit's enqueued answer)
+    landings = landing_measure.read_all(cdir / landing_measure.FILE)
     return triage(lane.rows, answered_keys(history),
-                  lambda names: prune_worktrees.abandon_records(names, work_dir)), ""
+                  lambda names: prune_worktrees.abandon_records(names, work_dir), pending_keys(history, landings)), ""
 
 
 def housekeeping(t: Triage | None) -> dict:

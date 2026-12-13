@@ -123,6 +123,15 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      and RUNNER are re-queued once by the lane, no agent woken; GENUINE, MERGE, UNCLASSIFIED and a second red of the
      landing end the watch BOUNCED with the class on its line, the enqueue unit's finisher; each red is recorded on the
      attempt (`watch.reds`) and in landing_measure.py's record (`reds`). Under a stop the watch reads but acts on nothing.
+     A BOUNCE IS AN EVENT (DESIGN-landing-pipeline.md section 9.2): every removal GitHub reports, watched attempt or not,
+     is appended once as `bounced` to the branch's landing journal (`<coord>/landing/<branch slug>.jsonl`,
+     `journal_bounces`), under a stop and in OBSERVE too, and `cleared` when the pull request is queued again, pushed
+     past or gone; lane_health.py prints each open one with its age.
+  5. CLOSE THE TIP (DESIGN-landing-pipeline.md section 8.3, jobs.close_tip), unless a stop or OBSERVE: a branch whose
+     pushed tip is past its finished report's head is published, gated when no GREEN gate covers it, and its report's
+     head, status and gate line written by the lane; a dead job with no outcome is resumed or parked (jobs.recover).
+`--observe WHY` is the landing driver's OBSERVE mode (section 9.2): the tick reaps, surveys, watches the queue and writes
+its journals, and starts nothing (no landing, no train step, no gate, no agent), as under a stop.
 `status` prints each branch's latest attempt; the enqueue unit reads it (units/enqueue.md step 3), sends each STOPPED
 attempt to a finisher or a reviewer, files the leads of each ENQUEUED one, and then `collect`s them. `agent_work` is
 next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCED branch the lane is neither landing nor
@@ -620,6 +629,9 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              # their owner here, which the lanes' passed-over lines name
              "owner": r.owner, "foreign": r.foreign, "own_state": r.own_state,
              "report": str(r.report.path) if r.report else None,
+             # what the lane's close of a tip past the report's head reads (jobs.subjects, section 8.3)
+             "report_head": r.report.head if r.report else None,
+             "finished": bool(r.report and r.report.finished),
              "findings_file": prune_worktrees.lane_findings_file(r, cdir),
              # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it
              "finisher": prune_worktrees.finisher_answers(r),
@@ -1379,6 +1391,72 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
         update(att, {"watch": w})
 
 
+LANDING_JOURNALS = "landing"
+BOUNCE_EVENTS = ("bounced", "cleared")
+
+
+def landing_journal(cdir: pathlib.Path, branch: str) -> pathlib.Path:
+    """A branch's landing journal (DESIGN-landing-pipeline.md section 9.2): `<coord>/landing/<branch slug>.jsonl`."""
+    return cdir / LANDING_JOURNALS / f"{slug(branch)}.jsonl"
+
+
+def landing_events(path: pathlib.Path) -> list[dict[str, Any]]:
+    """The events of one landing journal; a line that does not parse (a torn last write) is left out."""
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and ev.get("event") in BOUNCE_EVENTS:
+            out.append(ev)
+    return out
+
+
+def journal_bounces(cdir: pathlib.Path, prs: dict[str, Any] | None, now: dt.datetime, say: Say) -> list[str]:
+    """A BOUNCE IS AN EVENT (module doc, step 4): every pull request GitHub reports the merge queue REMOVED at its head
+    (`queue_facts.PullRequest.bounced`) is appended once as `bounced` (the pull request, GitHub's removal, the class
+    the facts already give: CONFLICT when GitHub cannot merge it, else UNCLASSIFIED until the watch classifies it) to
+    its branch's landing journal, watched attempt or not; a branch whose last event is `bounced` and whose pull request
+    no longer reads bounced (queued again, pushed past, merged or closed) gets `cleared`. An ENSURE over the journal:
+    a removal already journaled is never journaled again. Reads only GitHub's facts, so it runs under a stop and in
+    OBSERVE. -> the branches newly journaled bounced. Unobserved facts (None) journal nothing."""
+    if prs is None:
+        return []
+    out: list[str] = []
+    at = now.isoformat(timespec="seconds")
+    for branch, pr in sorted(prs.items()):
+        if not pr.bounced:
+            continue
+        path = landing_journal(cdir, branch)
+        evs = landing_events(path)
+        if any(e.get("event") == "bounced" and e.get("pr") == pr.number and e.get("removed") == pr.removed for e in evs):
+            continue
+        cls = "CONFLICT" if pr.conflicts else "UNCLASSIFIED"
+        _append(path, {"at": at, "t": now.timestamp(), "event": "bounced", "branch": branch, "pr": pr.number,
+                       "head": pr.head, "removed": pr.removed, "class": cls})
+        out.append(branch)
+        say(f"land lane: {branch}: pull request #{pr.number} was removed from the merge queue ({pr.removed}; {cls}): "
+            f"journaled as a bounce")
+    jdir = cdir / LANDING_JOURNALS
+    for path in sorted(jdir.glob("*.jsonl")) if jdir.is_dir() else []:
+        evs = landing_events(path)
+        if not evs or evs[-1].get("event") != "bounced":
+            continue
+        branch = str(evs[-1].get("branch") or "")
+        pr = prs.get(branch)
+        if pr is None or not pr.bounced:
+            _append(path, {"at": at, "t": now.timestamp(), "event": "cleared", "branch": branch, "pr": evs[-1].get("pr"),
+                           "why": "no open pull request" if pr is None else "queued again or pushed past its removal"})
+    return out
+
+
+def _append(path: pathlib.Path, ev: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(ev) + "\n")
+
+
 def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str, effects: WatchEffects, say: Say,
                     now: dt.datetime) -> None:
     """A merge-group red, classified and acted on (the class section above): its facts read
@@ -1527,9 +1605,13 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
          wait_free: Callable[[int | None, str], tuple[bool, str]] = wait_free,
          argv_for: Callable[[dict[str, Any]], list[str] | None] = lambda row: None,
          effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print,
-         trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None = None) -> int:
+         trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None = None,
+         jobs_step: Callable[[pathlib.Path, pathlib.Path, list[dict[str, Any]], Say], None] | None = None,
+         observe: str | None = None) -> int:
     """THE TICK (module doc). `trains(cdir, repo, say)` is the train lane's step(`train_lane.real_step`
-    unless a self-test plants one), run after the stops and before the landings are decided."""
+    unless a self-test plants one), run after the stops and before the landings are decided; `jobs_step(cdir, repo,
+    rows, say)` the jobs step (`jobs.real_step`, step 5). `observe` is why the landing driver observes (section 9.2): the
+    tick then starts nothing, as under a stop."""
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(d / TICK_LOCK, f"land_lane.py tick (pid {os.getpid()}, {now_utc():%Y-%m-%d %H:%M:%S}Z)")
@@ -1549,7 +1631,8 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
             return 1
         coord.write_json(survey_path(cdir), {"at": now_utc().isoformat(timespec="seconds"), "rows": rows, "landing_order": order})
         branches = by_branch(atts)
-        why = stop_reason(cdir)
+        why = stop_reason(cdir) or (f"the landing driver observes ({observe})" if observe else None)
+        journal_bounces(cdir, prs, now or now_utc(), say)   # a bounce is an event, whatever the mode (step 4)
         # THE QUEUE WATCH, on the facts this survey read: under a stop it reads, and acts on nothing.
         effects = effects or real_effects(cdir, say, repo)
         watch_queue(cdir, branches, rows, prs, effects, why, say, now)
@@ -1558,6 +1641,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
             say(f"land lane: {why}: no landing starts (a running one finishes)")
             return 0
         step_trains(cdir, repo, trains, say)
+        step_jobs(cdir, repo, rows, jobs_step, say)
         for line in owner.passed_over(rows, LANDS, "land lane"):
             say(line)
         pending = drop_stale_rearms(cdir, rows, say)
@@ -1603,6 +1687,22 @@ def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathli
         raise
     except BaseException as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
         say(f"train lane: the step failed ({type(exc).__name__}: {exc}); the landings go on")
+
+
+def step_jobs(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]],
+              jobs_step: Callable[[pathlib.Path, pathlib.Path, list[dict[str, Any]], Say], None] | None, say: Say) -> None:
+    """THE JOBS STEP (step 5, DESIGN-landing-pipeline.md section 8): dead jobs resumed or parked, and every tip past its
+    report's head closed by the lane (`jobs.real_step`). Never fatal, like the train step: a failure is said with its
+    cause and the landings go on."""
+    if jobs_step is None:
+        import jobs  # noqa: PLC0415  (it imports enqueue and train_lane lazily: only the tick needs it)
+        jobs_step = jobs.real_step
+    try:
+        jobs_step(cdir, repo, rows, say)
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
+        say(f"jobs: the step failed ({type(exc).__name__}: {exc}); the landings go on")
 
 
 # ── the runner ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1865,6 +1965,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="verb")
     t = sub.add_parser("tick", help="reap, survey, start every eligible landing")
     t.add_argument("--repo", type=pathlib.Path, default=coord.REPO, help="the repository (default: this checkout)")
+    t.add_argument("--observe", metavar="WHY", help="the landing driver's OBSERVE mode: read and journal, start nothing")
     st = sub.add_parser("status", help="each branch's latest attempt, one line each")
     st.add_argument("--json", action="store_true")
     co = sub.add_parser("collect", help="the enqueue unit handled these branches' finished attempts")
@@ -1890,7 +1991,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
     if a.verb == "tick":
-        return tick(cdir, a.repo.resolve())
+        return tick(cdir, a.repo.resolve(), observe=a.observe)
     if a.verb == "status":
         if a.json:
             lane = view(cdir)
