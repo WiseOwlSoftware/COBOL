@@ -30,7 +30,9 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
     commit stays in_progress, the queue empty, the merge state BLOCKED): `CheckRun.stuck`.
 `fetch_bounce_results` asks for the REDS of a bounce: it downloads the test results of the
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
-gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn).
+gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn), and
+keeps the run's failed jobs and steps beside them (the REST jobs API of the run), which the landing lane's
+classification reads (`bounce_jobs`; land_lane.py `red_facts`).
 `live_heads` asks which commits the queue is TESTING: it returns the head commit of each of the
 queue's current entries (`mergeQueue(branch: "main").entries.headCommit`: the merge-group commit its workflow run tests)
 for CI's `supersede` job (scripts/orchestrator/cancel_superseded.py), which cancels every unfinished merge-group run whose
@@ -290,9 +292,16 @@ MERGE_GROUP_BRANCH = re.compile(r'^gh-readonly-queue/[^/]+/pr-(\d+)-[0-9a-f]+$')
 #: A workflow run conclusion (REST) that is a test failure, so its artifacts hold the reds. `cancelled` is not one: the
 #: queue cancels a merge group when an earlier entry fails, and a case that never ran is no red.
 FAILED_RUNS = ('failure', 'timed_out')
-#: The artifacts of build-and-test.yml's test jobs (./.github/actions/upload-results): the TRX files of every shard.
+#: The artifacts of build-and-test.yml's test jobs (./.github/actions/upload-results): the TRX files of every shard, and
+#: the verdict file of every job that runs the script self-tests (scripts/self_tests.py, THE VERDICT FILE).
 RESULTS_PATTERN = 'test-results-*'
 BOUNCE_SOURCE = 'SOURCE.txt'
+#: The failed jobs of the bounce's run and the failed steps of each, kept beside its results: GitHub's jobs API of the
+#: run (`repos/<repo>/actions/runs/<id>/jobs`), reduced to what the landing lane classifies a red on (`bounce_jobs`).
+BOUNCE_JOBS = 'JOBS.json'
+#: A job or step conclusion (REST) that failed the run. `cancelled` is not one: a matrix cancels the rest of a leg that
+#: failed, and the queue cancels a merge group an earlier entry failed.
+FAILED_JOBS = ('failure', 'timed_out')
 #: The sibling directory a download lands in before it replaces the results directory.
 STAGING_SUFFIX = '.fetching'
 
@@ -324,7 +333,9 @@ def fetch_bounce_results(branch: str, dest: pathlib.Path, gh: Gh | None = None) 
     asked or the download fails (a non-observation changes nothing). The download goes into a sibling
     staging directory (`<dest>.fetching`) that replaces `dest` only once it is whole, so a download that fails, or dies
     half-way, never takes `dest`'s files with it and never leaves a partial result in it. It orders the gate and never
-    selects it, so a miss costs only the order."""
+    selects it, so a miss costs only the order. Beside the results it keeps the run's FAILED JOBS and their failed steps
+    (BOUNCE_JOBS, from the jobs API: `bounce_jobs` reads them), which the landing lane classifies the red on; a run
+    fetched before keeps them once they are read, with no second download."""
     run = gh or ruleset.real_gh
     try:
         rc, out, _ = run(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'])
@@ -352,7 +363,8 @@ def fetch_bounce_results(branch: str, dest: pathlib.Path, gh: Gh | None = None) 
         except OSError:
             fetched = False
         if fetched:   # a bounce's results are some 200 MB: a re-gate of the same bounce downloads them once
-            return BounceFetch(f'ci bounce: the failed merge-group run {newest["id"]} of pull request #{number}: its test results are already in {dest}', int(newest['id']))
+            jobs = '' if (dest / BOUNCE_JOBS).is_file() else _keep_jobs(run, repo, int(newest['id']), dest)
+            return BounceFetch(f'ci bounce: the failed merge-group run {newest["id"]} of pull request #{number}: its test results are already in {dest}{jobs}', int(newest['id']))
         staging = dest.with_name(dest.name + STAGING_SUFFIX)
         shutil.rmtree(staging, ignore_errors=True)   # a staging directory an earlier, killed fetch left behind
         try:
@@ -366,10 +378,11 @@ def fetch_bounce_results(branch: str, dest: pathlib.Path, gh: Gh | None = None) 
             (staging / BOUNCE_SOURCE).write_text(
                 f'{marker}merge group of pull request #{number}, {newest.get("conclusion")}, {newest.get("created_at") or "?"}); '
                 'fetched by queue_facts.fetch_bounce_results (kb/Work PB3644)\n', encoding='utf-8', newline='\n')
+            jobs = _keep_jobs(run, repo, int(newest['id']), staging)
             _swap_in(staging, dest)
         finally:
             shutil.rmtree(staging, ignore_errors=True)   # gone after a swap; a failed or interrupted download's partial files
-        return BounceFetch(f'ci bounce: the failed merge-group run {newest["id"]} of pull request #{number}: its test results are in {dest}', int(newest['id']))
+        return BounceFetch(f'ci bounce: the failed merge-group run {newest["id"]} of pull request #{number}: its test results are in {dest}{jobs}', int(newest['id']))
     except (ruleset.Unobserved, ValueError, KeyError, TypeError, AttributeError, OSError) as e:
         return BounceFetch(f'ci bounce: not observed ({type(e).__name__}: {str(e).splitlines()[0] if str(e) else ""}); {dest} left as it was')
 
@@ -397,6 +410,65 @@ def bounce_source(dest: pathlib.Path) -> BounceSource | None:
     except OSError:
         return None
     return BounceSource(int(m.group(1)), int(m.group(2) or 0), m.group(3) or '') if m else None
+
+
+@dataclasses.dataclass(frozen=True)
+class FailedStep:
+    """A step of a failed job that failed (FAILED_JOBS), as GitHub's jobs API names it."""
+    number: int
+    name: str
+
+
+@dataclasses.dataclass(frozen=True)
+class FailedJob:
+    """A job of a bounce's run that failed: its name as the jobs API gives it (a matrix leg's values in it), its
+    conclusion, the runner it ran on (a self-test verdict file names the same runner: scripts/self_tests.py) and its
+    failed steps in their order (none: it died outside its steps)."""
+    name: str
+    conclusion: str
+    runner: str
+    steps: tuple[FailedStep, ...]
+
+
+def _keep_jobs(gh: Gh, repo: str, run_id: int, where: pathlib.Path) -> str:
+    """Read the failed jobs of run `run_id` from GitHub's jobs API and keep them in `where` (BOUNCE_JOBS), reduced to
+    each failed job's name, conclusion, runner and failed steps. Returns what the fetch's line adds: the count kept, or
+    why none was kept (an unreadable or incomplete answer keeps NO file, so a reader never takes a run whose jobs are
+    unknown for one where no job failed). Raises OSError when the file cannot be written."""
+    try:
+        rc, out, err = gh(['api', f'repos/{repo}/actions/runs/{run_id}/jobs?per_page=100'])
+        listed = json.loads(out) if rc == 0 else None
+        jobs = listed.get('jobs') if isinstance(listed, dict) else None
+        if not isinstance(jobs, list):
+            return f'; its failed jobs were not read ({(err.strip().splitlines() or ["no jobs in the answer"])[0]})'
+        if int(listed.get('total_count', len(jobs))) > len(jobs):
+            return f'; its failed jobs were not read (the run has {listed["total_count"]} jobs, one page holds {len(jobs)})'
+        failed = [{'name': str(j['name']), 'conclusion': j['conclusion'], 'runner': str(j.get('runner_name') or ''),
+                   'steps': [{'number': int(s['number']), 'name': str(s['name'])} for s in j.get('steps') or []
+                             if s.get('conclusion') in FAILED_JOBS]}
+                  for j in jobs if j.get('conclusion') in FAILED_JOBS]
+    except (ruleset.Unobserved, ValueError, KeyError, TypeError, AttributeError) as e:
+        return f'; its failed jobs were not read ({type(e).__name__}: {str(e).splitlines()[0] if str(e) else ""})'
+    (where / BOUNCE_JOBS).write_text(json.dumps({'run': run_id, 'jobs': failed}, indent=1) + '\n', encoding='utf-8',
+                                     newline='\n')
+    return f'; its {len(failed)} failed job(s) beside them'
+
+
+def bounce_jobs(dest: pathlib.Path) -> tuple[FailedJob, ...] | None:
+    """THE ONE READER of a bounce's failed jobs (BOUNCE_JOBS, `_keep_jobs` writes them): None when `dest` keeps none,
+    or none of the run its provenance marker names, or a file that does not read, so a reader classifies nothing on
+    jobs it does not know."""
+    try:
+        kept = json.loads((dest / BOUNCE_JOBS).read_text(encoding='utf-8'))
+        src = bounce_source(dest)
+        if src is None or kept['run'] != src.run:
+            return None
+        return tuple(FailedJob(str(j['name']), str(j['conclusion']), str(j['runner']),
+                               tuple(sorted((FailedStep(int(s['number']), str(s['name'])) for s in j['steps']),
+                                            key=lambda s: s.number)))
+                     for j in kept['jobs'])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
 
 
 def _holds(dest: pathlib.Path) -> str:
@@ -590,7 +662,8 @@ def self_test() -> int:
                                                   'conclusion': concl, 'created_at': f'2026-10-24T10:{rid % 60:02d}:00Z'}
 
     def bounce_gh(runs: list[dict], *, pr: str = '547', download_rc: int = 0, runs_rc: int = 0,
-                  asked: list[list[str]] | None = None, partial: bool = False) -> Gh:
+                  asked: list[list[str]] | None = None, partial: bool = False, jobs: dict | None = None) -> Gh:
+        """`jobs`: the jobs API's answer for the run (None: HTTP 404)."""
         def gh(args: list[str]) -> tuple[int, str, str]:
             if asked is not None:
                 asked.append(list(args))
@@ -598,6 +671,8 @@ def self_test() -> int:
                 return 0, 'o/r\n', ''
             if args[:2] == ['pr', 'list']:
                 return 0, pr + '\n', ''
+            if args[0] == 'api' and '/jobs' in args[1]:
+                return (0, json.dumps(jobs), '') if jobs is not None else (1, '', 'HTTP 404: Not Found')
             if args[0] == 'api':
                 return (0, json.dumps({'workflow_runs': runs}), '') if runs_rc == 0 else (1, '', 'HTTP 502')
             if args[:2] == ['run', 'download']:
@@ -708,6 +783,41 @@ def self_test() -> int:
                "branches or malformed items",
                bounce_run(runs, 547)['id'] == 800 and bounce_run(runs, 5)['id'] == 900 and bounce_run(runs, 9) is None
                and bounce_run([None, {}, 'x', {'head_branch': 'main'}], 547) is None, str(bounce_run(runs, 547)))
+        # THE FAILED JOBS beside the results: the run's jobs API answer, reduced to each failed job and its failed steps.
+        api_jobs = {'total_count': 3, 'jobs': [
+            {'name': 'audits (selftests)', 'conclusion': 'failure', 'runner_name': 'GitHub Actions 7', 'steps': [
+                {'number': 1, 'name': 'Set up job', 'conclusion': 'success'},
+                {'number': 41, 'name': 'Script self-tests', 'conclusion': 'failure'},
+                {'number': 43, 'name': 'Work register', 'conclusion': 'skipped'}]},
+            {'name': 'audits (tree)', 'conclusion': 'success', 'runner_name': 'GitHub Actions 8', 'steps': []},
+            {'name': 'ci-gate', 'conclusion': 'failure', 'runner_name': 'GitHub Actions 9', 'steps': [
+                {'number': 7, 'name': 'Verdict', 'conclusion': 'failure'}]}]}
+        jobs_dir = pathlib.Path(tmp) / 'with-jobs'
+        kept = fetch_bounce_results('fix', jobs_dir, bounce_gh(runs, jobs=api_jobs))
+        expect("a bounce keeps its run's FAILED jobs beside its results, each with its runner and its failed steps in order "
+               "(the run's jobs API, reduced), and bounce_jobs reads them back",
+               '2 failed job(s) beside them' in kept.line and bounce_jobs(jobs_dir) == (
+                   FailedJob('audits (selftests)', 'failure', 'GitHub Actions 7', (FailedStep(41, 'Script self-tests'),)),
+                   FailedJob('ci-gate', 'failure', 'GitHub Actions 9', (FailedStep(7, 'Verdict'),))),
+               f'{kept.line} {bounce_jobs(jobs_dir)}')
+        no_jobs = pathlib.Path(tmp) / 'no-jobs'
+        unread_jobs = fetch_bounce_results('fix', no_jobs, bounce_gh(runs))
+        expect("a run whose jobs cannot be read (HTTP 404) still has its results fetched, says why, and keeps NO jobs "
+               "file: bounce_jobs reads None, never a run where no job failed",
+               'its test results are in' in unread_jobs.line and 'were not read (HTTP 404' in unread_jobs.line
+               and unread_jobs.run == 800 and not (no_jobs / BOUNCE_JOBS).exists() and bounce_jobs(no_jobs) is None,
+               unread_jobs.line)
+        asked.clear()
+        late = fetch_bounce_results('fix', no_jobs, bounce_gh(runs, asked=asked, jobs=api_jobs))
+        expect("a run fetched without its jobs keeps them once they are read, with no second download",
+               'already in' in late.line and '2 failed job(s)' in late.line and bounce_jobs(no_jobs) is not None
+               and not [a for a in asked if a[:2] == ['run', 'download']], f'{late.line} {asked}')
+        paged_dir = pathlib.Path(tmp) / 'paged'
+        paged = fetch_bounce_results('fix', paged_dir, bounce_gh(runs, jobs={**api_jobs, 'total_count': 150}))
+        expect("an incomplete page of jobs keeps no jobs file", 'not read (the run has 150 jobs' in paged.line
+               and bounce_jobs(paged_dir) is None, paged.line)
+        (jobs_dir / BOUNCE_JOBS).write_text(json.dumps({'run': 999, 'jobs': []}), encoding='utf-8', newline='\n')
+        expect("a jobs file of another run than the one the results' marker names reads None", bounce_jobs(jobs_dir) is None)
     # THE COMMITS THE QUEUE IS TESTING: CI's supersede job keeps exactly these runs.
     def queue_gh(queue: object, rc: int = 0) -> Gh:
         def gh(args: list[str]) -> tuple[int, str, str]:

@@ -130,6 +130,17 @@ recorded for <platform>, Python <v>` or `re-run: N input(s) changed since the ne
 how long it waited for a budget place when that was a second or more, so a gate log shows what a re-run cost and what
 caused it (50 of 75 re-ran in every first gate of wave 1062, the slowest 6 min, with no line saying why).
 Exit 0 GREEN, 1 RED, 2 NOT RUN (discovery or the submodule fetch failed), 3 HANG (no red, at least one hang).
+
+THE VERDICT FILE (DESIGN-test-build-ci.md §3.14.10): every run that reaches a verdict line also writes it as data,
+`self-tests.<platform>.<phase>[.<k>of<n>].json` in `--verdict-dir` (VERDICT_DIR under the repository by default; the
+gate passes its run directory, so a gate's record keeps what each self-test did). It names EVERY discovered self-test
+with its state in this run: GREEN, RED, HANG, REUSED, or NOT RUN and why (another platform's, the other phase's, another
+shard's, not named by `--only`); and the platform, the phase, the shard, the verdict line and the exit code; on a CI
+runner also the runner's name (RUNNER_NAME, the name GitHub's jobs API gives the job that ran it) and the run's id. Every
+CI job that runs this runner uploads the directory as a `test-results-*` artifact, the pattern
+queue_facts.fetch_bounce_results downloads, so the landing lane reads a merge-group red's self-tests from data
+(land_lane.py `red_facts`), never from a log. `read_verdict` is the file's one reader. A file that cannot be written is
+said on the console, and the verdict stands.
 """
 from __future__ import annotations
 
@@ -138,6 +149,7 @@ import ast
 import concurrent.futures
 import contextlib
 import datetime as dt
+import fnmatch
 import functools
 import hashlib
 import json
@@ -933,6 +945,78 @@ def verdict(results: list[Result], platform: str, wall: float,
     return 0, f"{VERDICT}GREEN — {done} in {wall:.0f}s{budget}{not_run} ==="
 
 
+# ── the verdict file (module docstring, THE VERDICT FILE) ────────────────────────────────────────────────────────────
+
+#: Where a run writes its verdict file when `--verdict-dir` names no other directory: under the repository, which CI's
+#: self-test jobs upload.
+VERDICT_DIR = Path("TestResults") / "self-tests"
+#: Every verdict file's name matches this (`verdict_name`): what a reader of a directory of them globs.
+VERDICT_GLOB = "self-tests.*.json"
+VERDICT_SCHEMA = 1
+STATES = (GREEN, RED, HANG, REUSED, NOT_RUN)
+
+
+def verdict_name(platform: str, built: bool, shard: tuple[int, int] | None) -> str:
+    """The verdict file of one run: its platform, its phase and its shard, so the runs of one job or one gate run
+    directory never write the same file."""
+    return f"self-tests.{platform}.{'built' if built else 'default'}{f'.{shard[0]}of{shard[1]}' if shard else ''}.json"
+
+
+def verdict_record(discovered: list[SelfTest], results: list[Result], platform: str, built: bool,
+                   shard: tuple[int, int] | None, only: list[str], rc: int, line: str) -> dict:
+    """THE VERDICT FILE's content: every `discovered` self-test with its state in this run and why it is that, the
+    platform, the phase, the shard, the verdict line and exit code, and the CI runner and run this ran on ("" off CI)."""
+    ran = {r.test.path: r for r in results}
+    files: dict[str, dict[str, str]] = {}
+    for i, t in enumerate(discovered):
+        r = ran.get(t.path)
+        if r is not None:
+            why = {NOT_RUN: f"{t.platform}-only: {t.platform_reason}", RED: f"exit {r.rc}" + (f"; {r.note}" if r.note else ""),
+                   HANG: r.note or "stopped by the hang detector"}.get(r.state, r.note)
+        elif only and t.path not in only:
+            why = "not named by --only"
+        elif shard and i % shard[1] != shard[0] - 1:
+            why = f"shard {i % shard[1] + 1}/{shard[1]} runs it"
+        elif t.needs_build != built:
+            why = "deferred to --built" if t.needs_build else "the default phase runs it, not --built"
+        else:
+            why = "the run ended before it ran"
+        files[t.path] = {"state": r.state if r is not None else NOT_RUN, "why": why}
+    return {"schema": VERDICT_SCHEMA, "platform": platform, "phase": "built" if built else "default",
+            "shard": f"{shard[0]}/{shard[1]}" if shard else "", "only": list(only), "rc": rc, "line": line,
+            "runner": os.environ.get("RUNNER_NAME", ""), "run": os.environ.get("GITHUB_RUN_ID", ""), "files": files}
+
+
+def write_verdict(directory: Path, record: dict) -> str:
+    """Write `record` (`verdict_record`) as its verdict file in `directory`, whole or not at all (a temporary file
+    replaced into place). Returns the console line that says where it is, or why it could not be written: the run's
+    verdict stands either way, and a reader that finds no file says so."""
+    shard = tuple(int(x) for x in record["shard"].split("/")) if record["shard"] else None
+    path = directory / verdict_name(record["platform"], record["phase"] == "built", shard)
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(path.name + ".part")
+        part.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        os.replace(part, path)
+    except OSError as e:
+        return f"self-tests: the verdict file {path} could not be written ({e}); the verdict stands"
+    return f"self-tests: the verdict file is {path}"
+
+
+def read_verdict(path: Path) -> dict:
+    """THE ONE READER of a verdict file: its record (`verdict_record`), or ValueError naming the file when it is not
+    one a reader can trust (unreadable, not JSON, another schema, or a file whose state is no runner state)."""
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"{path}: {e}") from e
+    files = record.get("files") if isinstance(record, dict) else None
+    if (not isinstance(files, dict) or record.get("schema") != VERDICT_SCHEMA
+            or not all(isinstance(v, dict) and v.get("state") in STATES for v in files.values())):
+        raise ValueError(f"{path}: not a schema-{VERDICT_SCHEMA} self-test verdict file")
+    return record
+
+
 def _places(text: str) -> int:
     """`--budget`'s value: a whole number of places, at least one (Budget refuses fewer)."""
     if not text.isdigit() or int(text) < 1:
@@ -980,32 +1064,41 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--shard", type=_shard, metavar="K/N",
                     help="run only shard K of N of the discovered self-tests (kb/Work PB6581: CI's windows-self-tests "
                          "job is a matrix of shards, so no one job holds the merge group)")
+    ap.add_argument("--verdict-dir", type=Path, default=REPO / VERDICT_DIR, metavar="DIR",
+                    help="where the run writes its verdict file (module docstring, THE VERDICT FILE; default "
+                         "TestResults/self-tests under the repository, which CI uploads; the gate passes its run directory)")
     ap.add_argument("--self-test", action="store_true", help="prove the discovery rule and the verdict")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     platform = this_platform()
+    discovered: list[SelfTest] = []
+    results: list[Result] = []
+
+    def finish(rc: int, line: str) -> int:
+        """The run's verdict: its file written (never for `--list`, which runs nothing), then its line, the last."""
+        if not args.list:
+            print(write_verdict(args.verdict_dir, verdict_record(discovered, results, platform, args.built, args.shard,
+                                                                 args.only, rc, line)), flush=True)
+        print(line, flush=True)
+        return rc
     try:
         refused = selftest_layout.check_repo(py_handles_flag, REPO, git_env())
     except (OSError, subprocess.CalledProcessError) as e:
-        print(f"{VERDICT}NOT RUN — the case layout cannot be read: {e} ===")
-        return 2
+        return finish(2, f"{VERDICT}NOT RUN — the case layout cannot be read: {e} ===")
     if refused:  # no gate, CI job or hand run runs the self-tests of a tree that breaks the layout (DESIGN-orchestrator-loop.md section 16.2)
         for line in refused:
             print(f"layout: {line}")
-        print(f"{VERDICT}RED — layout: {len(refused)} refusal(s), the first: {refused[0]} ===")
-        return 1
+        return finish(1, f"{VERDICT}RED — layout: {len(refused)} refusal(s), the first: {refused[0]} ===")
     try:
-        tests = discover(REPO)
+        tests = discovered = discover(REPO)
     except (OSError, subprocess.CalledProcessError) as e:
-        print(f"{VERDICT}NOT RUN — discovery failed: {e} ===")
-        return 2
+        return finish(2, f"{VERDICT}NOT RUN — discovery failed: {e} ===")
     if args.only:
         known = {t.path: t for t in tests}
         unknown = [p for p in args.only if p not in known]
         if unknown:
-            print(f"{VERDICT}NOT RUN — --only names no discovered self-test: {', '.join(unknown)} ===")
-            return 2
+            return finish(2, f"{VERDICT}NOT RUN — --only names no discovered self-test: {', '.join(unknown)} ===")
         tests = [known[p] for p in dict.fromkeys(args.only)]
     if args.shard:
         tests = shard_of(tests, args.shard)
@@ -1019,24 +1112,20 @@ def main(argv: list[str] | None = None) -> int:
     say = lambda s: print(s, flush=True)  # noqa: E731
     failure = ensure_submodule(REPO, say)
     if failure:
-        print(f"{VERDICT}NOT RUN — {failure} ===")
-        return 2
+        return finish(2, f"{VERDICT}NOT RUN — {failure} ===")
     phase, deferred = select(tests, args.built)
     start, cpu = time.monotonic(), HostCpu.sample()
     try:
         runner = Runner(REPO, platform, say, reuse=args.reuse, budget=Budget.for_repo(REPO, args.budget))
     except (OSError, ValueError, subprocess.CalledProcessError) as e:  # the tree or a declared read cannot be read
-        print(f"{VERDICT}NOT RUN — the inputs of the self-tests cannot be read: {e} ===")
-        return 2
+        return finish(2, f"{VERDICT}NOT RUN — the inputs of the self-tests cannot be read: {e} ===")
     try:
         results = runner.run(phase)
     except OSError as e:  # the run's scratch or its temp junction (aliased_temp) could not be made
-        print(f"{VERDICT}NOT RUN — {e} ===")
-        return 2
+        return finish(2, f"{VERDICT}NOT RUN — {e} ===")
     rc, line = verdict(results, platform, time.monotonic() - start, None if args.built else deferred,
                        runner.budget.cap, HostCpu.describe(cpu, HostCpu.sample()))
-    print(line, flush=True)
-    return rc
+    return finish(rc, line)
 
 
 # ── the self-test: the discovery rule, the platform marker, the isolation and the verdict ─────────────────────────
@@ -1193,6 +1282,36 @@ def self_test() -> int:
         line = verdict(greens, this_platform(), 1.0, None, 3, "the host's 4 processors 97% busy")[1]
         check("arm: a GREEN line names the budget and how busy the host's processors were (kb/Work PB3585)",
               "(budget 3 places machine-wide; 0s waited for places; the host's 4 processors 97% busy)" in line, True)
+        # THE VERDICT FILE: every discovered self-test, with its state in this run and why
+        rc, line = verdict(results, this_platform(), 1.0)
+        said_file = write_verdict(root / "verdicts", verdict_record(tests, results, this_platform(), False, None, [], rc, line))
+        got = read_verdict(root / "verdicts" / verdict_name(this_platform(), False, None))
+        check("arm: the verdict file names every discovered self-test with its state and why, the platform, the phase, "
+              "the verdict line and exit code, and the CI runner it ran on",
+              (said_file.endswith(str(root / "verdicts" / f"self-tests.{this_platform()}.default.json")),
+               {p: v["state"] for p, v in got["files"].items()}, got["files"]["scripts/elsewhere.py"]["why"],
+               got["files"]["scripts/test_red.py"]["why"].startswith("exit 1"),
+               (got["platform"], got["phase"], got["shard"], got["rc"], got["line"]),
+               got["runner"] == os.environ.get("RUNNER_NAME", "")),
+              (True, {"scripts/elsewhere.py": NOT_RUN, "scripts/test_green.py": GREEN, "scripts/test_red.py": RED},
+               f"{other}-only: planted", True, (this_platform(), "default", "", 1, line), True))
+        dealt = verdict_record(tests, [], "linux", False, (2, 2), [], 0, "x")
+        named = verdict_record(tests, [], "linux", True, None, ["scripts/test_red.py"], 0, "x")
+        check("arm: a self-test this run did not run is NOT RUN with why: another shard's, not named by --only, or the "
+              "other phase's; the shard is in the file's name",
+              ([v["why"] for v in dealt["files"].values()], [v["why"] for v in named["files"].values()],
+               verdict_name("windows", False, (2, 2)), verdict_name("linux", True, None)),
+              (["shard 1/2 runs it", "the run ended before it ran", "shard 1/2 runs it"],
+               ["not named by --only", "not named by --only", "the default phase runs it, not --built"],
+               "self-tests.windows.default.2of2.json", "self-tests.linux.built.json"))
+        (root / "verdicts" / "self-tests.bad.json").write_text('{"schema": 1, "files": {"x": {"state": "BLUE"}}}',
+                                                              encoding="utf-8", newline="\n")
+        try:
+            read_verdict(root / "verdicts" / "self-tests.bad.json")
+            refused_bad = False
+        except ValueError as e:
+            refused_bad = "self-tests.bad.json" in str(e)
+        check("arm: read_verdict refuses a file it cannot trust, naming it, never reading it as no red", refused_bad, True)
 
     # the layout rule is the run's first step, and `--only` names discovered files
     import contextlib  # noqa: PLC0415
@@ -1212,9 +1331,15 @@ def self_test() -> int:
         selftest_layout.check_repo = real_layout
     check("arm: a layout refusal is the run's RED verdict, before any self-test is found or run (kb/Work PB5428)",
           (rc, said_layout.strip().splitlines()[-1].startswith(VERDICT + "RED — layout: 1 refusal(s)")), (1, True))
-    rc, said_only = main_says("--only", "scripts/no_such_selftest.py")
+    with tempfile.TemporaryDirectory() as d:
+        rc, said_only = main_says("--only", "scripts/no_such_selftest.py", "--verdict-dir", d)
+        written = read_verdict(Path(d) / verdict_name(this_platform(), False, None))
     check("arm: `--only` naming no discovered self-test is NOT RUN, never an empty GREEN",
           (rc, "names no discovered self-test: scripts/no_such_selftest.py" in said_only), (2, True))
+    check("arm: a run that ends NOT RUN writes its verdict file too (in --verdict-dir), its line the console's last",
+          (written["rc"], written["line"] == said_only.strip().splitlines()[-1],
+           {v["state"] for v in written["files"].values()}, "scripts/self_tests.py" in written["files"]),
+          (2, True, {NOT_RUN}, True))
     dealt = [shard_of(list(range(10)), (k, 3)) for k in (1, 2, 3)]
     check("arm: `--shard K/N` deals the population to N shards that partition it exactly, each test once (kb/Work PB6581)",
           (sorted(x for s in dealt for x in s), dealt[0], [_refused(_shard, v) for v in ("0/3", "4/3", "x", "2")]),
@@ -1371,6 +1496,26 @@ def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
            any("self_tests.py" in r for j in ("windows-shard", "linux-shard") for r in runs(j)),
            "dotnet build" in by["windows-self-tests"].code),
           (True, True, True, ["ubuntu", "ubuntu", "windows"], False, False))
+    # THE VERDICT FILE reaches the landing lane: each job that runs this runner uploads VERDICT_DIR after the run, as an
+    # artifact the bounce fetch downloads (queue_facts.RESULTS_PATTERN) and ci-gate never reads as a test shard's.
+    results_pattern = _module_literal(scripts / "orchestrator" / "queue_facts.py", "RESULTS_PATTERN")
+    shard_pattern = next(p for s in by["ci-gate"].steps if (p := s.input("pattern")))
+
+    def sample(name: str) -> str:
+        """An artifact name with each `${{ … }}` expression standing for one value."""
+        return re.sub(r"\$\{\{[^}]*\}\}", "1", name)
+
+    def uploads_verdict(steps: list) -> bool:
+        after = steps[next(i for i, s in enumerate(steps) if "scripts/self_tests.py" in s.code) + 1:]
+        return any(s.value("uses") == "./.github/actions/upload-results"
+                   and (s.input("path") or "").rstrip("/") == VERDICT_DIR.as_posix()
+                   and fnmatch.fnmatch(sample(s.input("name") or ""), results_pattern)
+                   and not fnmatch.fnmatch(sample(s.input("name") or ""), shard_pattern) for s in after)
+    running = [j for j in by.values() if any("scripts/self_tests.py" in s.code for s in j.steps)]
+    check("arm: every CI job that runs this runner uploads its verdict file after the run, under the pattern the bounce "
+          "fetch downloads and never one ci-gate reads as a test shard's",
+          (sorted(j.id for j in running), [j.id for j in running if not uploads_verdict(j.steps)]),
+          (["audits", "linux-built-self-tests", "windows-self-tests"], []))
     tests = discover(REPO)
     planted = [SelfTest("scripts/x.py", True, None, ""), SelfTest("scripts/o/test_y.ps1", False, None, "")]
     check("arm: a self-test named in an entry point is found: a flag-handling one with its flag, a standalone one at all; "
