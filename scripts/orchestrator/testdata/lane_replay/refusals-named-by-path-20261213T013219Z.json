@@ -13,11 +13,11 @@
   "findings": {
     "worktree-wf_b67b516c-edd-5": [
       "audit::POINTS RECORD 85",
-      "REFUSED cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob:4: accept lists every edition from 2023 on: write {from: 2023}, which the editions added later inherit (§3.5)"
+      "REFUSED cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob:4: accept lists every edition from 2023 on: write {from: 2023}"
     ],
     "worktree-wf_a12e6688-8e0-1": [
       "audit::POINTS RECORD 85",
-      "REFUSED cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob:5: accept lists every edition from 2002 on: write {from: 2002}, which the editions added later inherit (§3.5)"
+      "REFUSED cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob:5: accept lists every edition from 2002 on: write {from: 2002}"
     ]
   },
   "paths": {

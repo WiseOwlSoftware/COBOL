@@ -562,7 +562,7 @@ def case_132_a_path_is_named_in_a_ci_log_s_absolute_spelling_and_a_tool_s_relati
                  sorted(tr.path_offenders(["E:\\COBOL\\.claude\\worktrees\\x\\src\\A.cs(12,3): error"],
                                           {"b": ["src/A.cs"], "c": ["A.cs"]})), ["b"])
     refused = ["REFUSED cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob:4: accept lists every edition from "
-               "2023 on: write {from: 2023}, which the editions added later inherit (§3.5)"]
+               "2023 on: write {from: 2023}"]
     expect.equal("a generator's path relative to conformance-suite/ names the member that added the case; the same "
                  "relative words under another top-level directory, or deeper, do not",
                  sorted(tr.path_offenders(refused, {

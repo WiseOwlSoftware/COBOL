@@ -12,7 +12,7 @@
   "findings": {
     "worktree-wf_a12e6688-8e0-1": [
       "audit::POINTS RECORD 85",
-      "REFUSED cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob:5: accept lists every edition from 2002 on: write {from: 2002}, which the editions added later inherit (§3.5)"
+      "REFUSED cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob:5: accept lists every edition from 2002 on: write {from: 2002}"
     ]
   },
   "paths": {
