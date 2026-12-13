@@ -32,8 +32,9 @@ longest step, an idle wait and a hand-over together, or a driver that does not s
 running, or a lane that observes for any cause but a stop, prints ⛔ while ANY subject of that lane is not terminal: an
 open train of its journals (one an OBSERVE hold holds among them), or a row of its own survey whose state landing_states
 does not mark terminal, and beside a driver that is not running at all a stamp that runs (THE STAMPS: nobody reads it
-back). A stop is a person's decision, so a lane stopped on purpose is no alarm. After the lanes' lines, while the host's
-scheduled task is not registered, one more line says so with the one command that registers it
+back). A subject is one branch: a stamp that runs stands for its branch's survey row (it says more), so the stop counts
+and names each branch once. A stop is a person's decision, so a lane stopped on purpose is no alarm. After the lanes'
+lines, while the host's scheduled task is not registered, one more line says so with the one command that registers it
 (landing_driver.task_line).
 
 Two figures belong to flow_numbers.py, which owns them, and are asked of it at every print, never computed here and never
@@ -152,7 +153,7 @@ class Health:
     stalled: str = ""
     held: str = ""          # the open train an OBSERVE hold holds: the train, the phase under the hold, how long, why
     open: list[str] = dataclasses.field(default_factory=list)   # its trains not terminal, however old: subjects
-    stamping: list[str] = dataclasses.field(default_factory=list)       # branches whose stamp runs: never stalled
+    stamping: dict[str, str] = dataclasses.field(default_factory=dict)  # {branch: words}: its stamp runs, never stalled
     stamp_parked: list[str] = dataclasses.field(default_factory=list)   # branches whose stamp was parked in the window
 
     @property
@@ -231,7 +232,7 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = W
         st = ts.fold_stamp(branch, events)
         h.faults_24h += sum(1 for ev in events if ev["event"] == "fault" and float(ev.get("t") or 0) >= now - DAY)
         if st is not None and st.phase == ts.STAMPING:
-            h.stamping.append(f"{branch} (try {st.tries}, {(now - st.entered) / 60:.0f} min)")
+            h.stamping[branch] = f"{branch} (try {st.tries}, {(now - st.entered) / 60:.0f} min)"
         if st is not None and st.phase == ts.PARKED and st.entered >= since:
             h.stamp_parked.append(branch)
     return h
@@ -394,18 +395,19 @@ def driver_state(cdir: pathlib.Path, now: float, lane: str) -> Driver:
     return Driver(ld.ACT, False, True)
 
 
-def waiting_rows(cdir: pathlib.Path, lane: str) -> list[str]:
-    """The rows of the lane's own survey (land_lane.survey_path; a row of another account is not its own) whose state
-    landing_states does not mark terminal, each as `<branch> <state>`. A survey that cannot be read is one subject: what
-    it holds is unknown."""
+def waiting_rows(cdir: pathlib.Path, lane: str) -> dict[str, str]:
+    """{branch: `<branch> <state>`} of the rows of the lane's own survey (land_lane.survey_path; a row of another account
+    is not its own) whose state landing_states does not mark terminal. A survey that cannot be read is one subject, keyed
+    by the empty name, since it is no branch: what it holds is unknown."""
     import land_lane  # noqa: PLC0415  (survey_path: THE survey file of a lane)
     try:
         survey = coord.read_json(land_lane.survey_path(cdir, lane), None)
     except ValueError as exc:
-        return [f"its survey, which cannot be read ({exc})"]
+        return {"": f"its survey, which cannot be read ({exc})"}
     rows = survey.get("rows") if isinstance(survey, dict) else None
-    return [f"{r.get('name')} {r.get('state')}" for r in rows or [] if isinstance(r, dict) and not r.get("foreign")
-            and not (str(r.get("state")) in STATES and STATES[str(r.get("state"))].terminal)]
+    return {str(r.get("name")): f"{r.get('name')} {r.get('state')}" for r in rows or []
+            if isinstance(r, dict) and not r.get("foreign")
+            and not (str(r.get("state")) in STATES and STATES[str(r.get("state"))].terminal)}
 
 
 def lanes_of(cdir: pathlib.Path) -> list[str]:
@@ -487,9 +489,11 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
             past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
-        # a driver that is not running reads no stamp back (THE STAMPS): each stamp that runs is a subject of its stop
-        stamps = [] if driver.reads else [f"stamp {s}" for s in h.stamping]
-        if driver.stops and (waiting := h.open + stamps + waiting_rows(cdir, name)):
+        # a driver that is not running reads no stamp back (THE STAMPS): each stamp that runs is a subject of its stop, and
+        # stands for its branch's survey row: one subject is one branch, named once
+        stamps = {} if driver.reads else {b: f"stamp {words}" for b, words in h.stamping.items()}
+        rows = [words for b, words in waiting_rows(cdir, name).items() if b not in stamps]
+        if driver.stops and (waiting := h.open + list(stamps.values()) + rows):
             more = len(waiting) - SUBJECTS_SHOWN
             past.append(f"driver {driver.text} while {len(waiting)} subject(s) of this lane are not terminal: "
                         + ", ".join(waiting[:SUBJECTS_SHOWN]) + (f" and {more} more" if more > 0 else ""))

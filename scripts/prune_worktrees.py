@@ -136,8 +136,9 @@ who acts next:
                    (reports.Report.unstamped) is READY too, and its evidence says the train lane stamps it before a
                    train carries it, or is stamping it now (its round, train_lane.stamp_rounds): the lane's work, never
                    a decision, until the lane PARKS its stamp, which reads DECISION with the park's reason.
-  TURNED BACK      its newest report is SPLIT under a lane's turn-back heading (reports.TURN_BACKS: a train dropped it,
-                   its search named it red, or the landing refused it), whatever its age: the lane's own finisher job
+  TURNED BACK      its newest report is SPLIT under a lane's turn-back heading (reports.is_turn_back: a train dropped it,
+                   its search named it red, or the landing refused it; or the train lane's READY stamp found its head
+                   red), whatever its age: the lane's own finisher job
                    owns it (jobs.turn_back; docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4) until that job
                    closes it READY, or the lane parks it, when it reads DECISION.
   HELD             another live branch carrying the same note (its report's lead; a branch with no report, the open
