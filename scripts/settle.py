@@ -24,18 +24,22 @@ and the gate that follows judges the tree as merged.
 from __future__ import annotations
 
 import argparse
+import collections
 import dataclasses
+import json
 import pathlib
 import subprocess
 import sys
-from typing import Callable, Sequence
+from typing import Callable, Hashable, Sequence
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from standard_streams import ensure_utf8  # noqa: E402
+import git_batch  # noqa: E402  (scripts/: the blobs a settle commit changed, read to prove it only shrank)
 
-#: The commit message's first word: review coverage excuses a commit whose message starts with it, like the other
-#: mechanical commits (prune_worktrees.mechanical).
+#: The commit message's first word. Review coverage excuses a commit whose message starts with it AND whose every change
+#: is a settler's file only losing entries (`settled_commit`), like the other mechanical commits
+#: (prune_worktrees.mechanical); the subject alone excuses nothing.
 SUBJECT = "settle:"
 #: The extensions of source a settler may never write (the self-test holds the table to it).
 SOURCE_SUFFIXES = (".cs", ".py", ".ps1", ".sh", ".g4", ".csproj", ".props", ".targets", ".cob", ".cbl", ".js", ".mjs")
@@ -47,13 +51,17 @@ class Settler:
     argv: tuple[str, ...]          # a script under the worktree and its arguments, run with this Python from its root
     writes: tuple[str, ...]        # the repository paths (a trailing `/` is a directory) it may write
     proof: str                     # why its output is a function of the tree alone and can only shrink
+    entry: Callable[[object], Hashable]  # the identity of one entry of a file it writes (a JSON list of entries): a
+                                   # committed file holding an identity its parent did not is growth (`shrinks`)
 
 
 SETTLERS: tuple[Settler, ...] = (
     Settler("citation-baseline", ("scripts/spec/audit_code_citations.py", "--write-baseline"),
             ("scripts/spec/data/cite-resolve-baseline/",),
             "audit_code_citations.write_baseline rewrites the baseline from the merged tree's own RESOLVE scan and refuses "
-            "to add an entry (without --grow): it can only drop an entry that no longer fails and move an entry's line"),
+            "to add an entry (without --grow): it can only drop an entry that no longer fails and move an entry's line",
+            # audit_code_citations.Resolved.key less the file, which the baseline file's own path names
+            lambda e: (e["citation"], e["kind"])),
 )
 
 
@@ -85,6 +93,40 @@ def changed_paths(wt: pathlib.Path) -> list[str]:
 
 def owned(path: str, writes: Sequence[str]) -> bool:
     return any(path.startswith(w) if w.endswith("/") else path == w for w in writes)
+
+
+def shrinks(s: Settler, before: bytes | None, after: bytes | None) -> bool:
+    """Whether one file settler `s` owns changed from `before` to `after` (None: the file is absent) only by losing
+    entries: each is a JSON list, and the entries of `after` (by `s.entry`) are a sub-multiset of those of `before`, so
+    a moved line or a rewritten reason is no growth and a new entry is. Content that is not such a list is not a shrink."""
+    def identities(raw: bytes | None) -> collections.Counter:
+        entries = [] if raw is None else json.loads(raw)
+        if not isinstance(entries, list):
+            raise ValueError("not a JSON list")
+        return collections.Counter(map(s.entry, entries))
+    try:
+        return not (identities(after) - identities(before))
+    except (ValueError, TypeError, KeyError, IndexError):
+        return False
+
+
+def settled_commit(repo: pathlib.Path | str, commit: str, parent: str, subject: str, paths: Sequence[str],
+                   settlers: Sequence[Settler] = SETTLERS) -> bool:
+    """THE REVIEW EXCUSE OF A SETTLE COMMIT (DESIGN-landing-pipeline.md section 5.3; prune_worktrees.mechanical): the
+    one-parent `commit` (over `parent`, changing `paths`) is the settlers' own only when its subject starts with
+    SUBJECT, every path is a file a settler owns, and every such file only lost entries (`shrinks`, read from the two
+    commits' blobs). A path's ownership alone excuses nothing: a hand-grown baseline committed under any subject is a
+    ratchet raised, which a reviewer must see."""
+    if not subject.startswith(SUBJECT) or not paths:
+        return False
+    owner = {p: next((s for s in settlers if owned(p, s.writes)), None) for p in paths}
+    if None in owner.values():
+        return False
+    after, before = git_batch.path_ids(repo, commit, paths), git_batch.path_ids(repo, parent, paths)
+    if after is None or before is None:
+        return False
+    content = dict(git_batch.blobs(repo, [*after.values(), *before.values()]))
+    return all(shrinks(owner[p], content.get(before.get(p, "")), content.get(after.get(p, ""))) for p in paths)
 
 
 def _put_back(wt: pathlib.Path, paths: Sequence[str]) -> None:
@@ -142,6 +184,7 @@ def table_findings(settlers: Sequence[Settler] = SETTLERS) -> list[str]:
         bad += [f"{s.name}: writes nothing it names (an empty `writes`)"] if not s.writes else []
         bad += [f"{s.name}: runs with --grow, which may add an entry"] if "--grow" in s.argv else []
         bad += [f"{s.name}: carries no proof that it only shrinks"] if not s.proof.strip() else []
+        bad += [f"{s.name}: names no entry identity, so no commit of it can be proven a shrink"] if not callable(s.entry) else []
     return bad
 
 

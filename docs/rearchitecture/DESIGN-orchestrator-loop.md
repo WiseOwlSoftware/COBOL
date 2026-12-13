@@ -616,10 +616,13 @@ one period. **The timer is not bound to a unit**: `Step-Lane` runs from every pl
 loops, while a unit runs (`Invoke-Unit`), between units (the top of the loop, before the adoption and the budget read),
 through a budget hold (`Wait-Until`, which sleeps no longer than the time to the next call) and through a failure backoff
 (the same `Wait-Until`). `Wait-Until` checks STOP before it steps the timer, so no call starts once the loop's STOP or the
-owner's global stop exists, and neither `ensure` nor the driver starts anything under any stop file (step 3); a quota hold
-is no reason to stop the lane (it spends no unit's tokens). The driver lives as long as the supervisor process (4.9.2):
-the supervisor's exits (STOP, the circuit breaker's 4, an owner question's 5, `-MaxUnits`) end it within 5 s, and the
-landings it already started run on, detached. A tick an operator or the enqueue unit runs by hand still works beside the
+owner's global stop exists, and the driver starts nothing under any stop file (step 3): it OBSERVES (4.9.2;
+DESIGN-landing-pipeline.md section 9.2), and so it does above the quota line and with no supervisor. The supervisor's
+exits (STOP, the circuit breaker's 4, an owner question's 5, `-MaxUnits`) turn its driver to OBSERVE within one cycle,
+the landings it already started run on, detached, and every removal the merge queue makes is journaled as `bounced` in
+`<coord>/landing/<branch slug>.jsonl` (`land_lane.journal_bounces`), watched attempt or not; `lane_health.py` prints each
+open bounce with its age. The tick's step 5 closes every tip past its finished report's head (`jobs.close_tip`,
+DESIGN-landing-pipeline.md section 8.3): the lane, not an agent, writes the report's head. A tick an operator or the enqueue unit runs by hand still works beside the
 driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere, and a second says so and does nothing.
 `test_orchestrate_lane.ps1` drives a failure backoff over a fake `python` that records each `ensure` (the Nth creates STOP:
 the wait ends and no further call starts), and `landing_rules.py --self-test` holds that `Step-Lane` is called from
@@ -961,14 +964,19 @@ next `ensure` starts a new one, which resumes each path at the step its own lane
 imports it too). `landing_measure.py summary` prints the steps recorded and every wait above a minute between two steps of
 one cycle as a DEFECT line (a wait between cycles is the driver's by design); `landing_measure.py gaps` prints only those.
 
-**The driver lives and dies with its supervisor.** `ensure` starts it only for the supervisor holding the loop lock
-(`orchestrate.lock`, judged by `coord.lock_held`, so a reused PID is no supervisor) and passes that holder's pid and
-`started_at` to `drive`. The driver ends, before each step and within POLL_S (5 s) of its wait, once the lock is gone (the
-supervisor exited by its circuit breaker, an owner question, `-MaxUnits` or Ctrl+C, none of which writes a stop file) or
-names another supervisor (Restart-Supervisor's successor, or a new start with other `-LandLaneSeconds` or `-ReviewAgents`).
-So no driver starts reviewers, finishers or landings with no supervisor alive, and a restarted supervisor's own `ensure`
-starts a driver on the adopted code with the successor's arguments. Under any stop (`land_lane.loop_stop`) the driver ends
-and starts no step.
+**The driver acts or observes (DESIGN-landing-pipeline.md section 9.2).** `ensure` needs no live supervisor: the
+supervisor calls it every lane period and the session-start hook (`scripts/hooks/session_start.py`, an attended operator
+or Mythos session) calls it too. It binds the driver to the supervisor holding the loop lock (`orchestrate.lock`, judged
+by `coord.lock_held`, so a reused PID is no supervisor), passing its pid and `started_at` to `drive`, or to none. Each
+cycle reads the driver's mode (`landing_driver.mode`): ACT while its own supervisor holds the lock, no stop stands
+(`land_lane.loop_stop`) and the quota's decision is `go` (`budget.py` at the supervisor's `--borrow-days`); otherwise
+OBSERVE, whose cycle is the landing tick with `--observe <why>` alone: it reaps, surveys, watches the merge queue and
+journals every bounce (4.9), and starts no agent, gate, train or landing. The driver ends, before each step and within
+POLL_S (5 s) of its wait, only once the lock names another live supervisor (Restart-Supervisor's successor, a new start
+with other `-LandLaneSeconds` or `-ReviewAgents`, or the first supervisor after an observing driver), whose own `ensure`
+starts a driver on the adopted code with its arguments. So no driver starts reviewers, finishers or landings with no
+supervisor alive, and none goes blind while the loop is stopped. `run.json` carries the mode and why; `lane_health.py`
+prints `driver OBSERVE (<why>)`.
 
 **The supervisor's git work shares no ref with the driver's ticks.** The `land` step's survey fetches the shared
 `refs/remotes/origin/main` at any moment a path is in flight, so the supervisor's adoption (4.10) and its ledger check
@@ -2755,7 +2763,10 @@ plans again, nothing dropped). **BUILT** ONE gate of the train's worktree, `pwsh
 BelowNormal` started detached as a `landing`-class gate, unless a gate of that worktree already runs or recorded since the
 phase began (that gate is the launch). **GATING** the outcome read back from the gate's own records. **GREEN**
 `train.release_train` (an ensure: a released report is the result), then **RELEASED**: recorded green, `finished`; the
-review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** (and **HUNG**) the report
+review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. A GREEN composed from a second
+observation (a case or host a carried run of the tree could not judge, DESIGN-landing-pipeline.md section 3.1) journals
+`unobserved` for each and waits in GREEN, the account told once, until an open kb/Work defect names each in
+`flaky_cases`. **RED** the report
 shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
 `train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
 with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
@@ -2766,9 +2777,11 @@ check that fails at the base: `main-red.json`, and no train is planned until a p
 `origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
 members' train finishes carrying its REMAINDER (the members neither named nor released), planned at once as the next train
-and gated once. A HUNG train starts at the base's gate and searches UNCONFIRMED (a hang is a sample, not a verdict); the
-hung tests and the code on their stacks go to the journal's `gate-read` as evidence and clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with
-its worktree, and gated again from try 1. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
+and gated once. A red that names no check (a host lost twice, `RED — UNJUDGED TWICE`) starts at the base's gate.
+**UNJUDGED** a gate with no verdict about the train (NOT RUN, its gate dead, or HUNG: a hang is a sample, never a test red)
+is relaunched once in the same worktree, where the pass carry runs only what it could not judge; the second time the train
+is HELD an hour, kept with its worktree and its members, and gated again from try 1. The hung tests and the code on their
+stacks go to the journal's `gate-read` as evidence and clear nobody. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
 OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in a row in one phase PARK the train (its
 report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
 lane; members parked twice at one phase with one error type ride no train until a kb/Work note carrying that

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// The REPOSITORY half of the registry-shape guard (kb/Work PB5230): the traceability inventory's store is one file per
 /// rule, named by its rule-id (kb/Work PB5110), and every pin and baseline holds entries only, never a scalar summary
-/// of them (DESIGN-landing-pipeline.md section 5.3). The construct catalogue's and the suite sidecars' shape stay in Unit's
+/// of them (DESIGN-landing-pipeline.md section 5.4). The construct catalogue's and the suite sidecars' shape stay in Unit's
 /// <c>RegistryShapeDriftTests</c>.
 /// </summary>
 [Trait("Sweep", "tree")]

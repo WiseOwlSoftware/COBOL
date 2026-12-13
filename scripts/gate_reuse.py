@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from test_population import GATED_ASSEMBLIES, PopulationError, UnreadableTrx, check as check_population, failed_results, passed_cases, parse_listing  # noqa: E402
 from test_leg_report import verdict_of  # noqa: E402  — THE reader of a host's verdict line
-from gate_verdict import HOST_PASSED, PREFLIGHT_PREFIX, Outcome, audit_reasons, result_outcomes  # noqa: E402
+from gate_verdict import HOST_PASSED, PREFLIGHT_PREFIX, Outcome, audit_reasons, host_case, result_outcomes  # noqa: E402
 from gate_host import GATE_CONFIGURATION, Host  # noqa: E402
 from gate_runs import ORIGINAL_VERDICT_FILE, SCHEMA_WHOLE, VERDICT_FILE, read_record, record_schema, run_dirs, run_started  # noqa: E402
 
@@ -38,12 +38,26 @@ class Rederived:
 @dataclass
 class Carry:
     """WHAT EARLIER RUNS OF THIS WORKTREE LEFT AT EACH TARGET'S KEY (kb/Work PB5099, PB5218; `PassCarry.carry`): the runs they
-    are, newest first, and each assembly's passes there."""
+    are, newest first, and each assembly's passes there; and what they could not judge there, handed forward to the
+    verdict's arm RED — UNJUDGED TWICE (DESIGN-landing-pipeline.md section 3.1)."""
     runs: list[str]
     passed: dict[str, Counter]
     red_hosts: set[str] = field(default_factory=set)   # assemblies whose host was RED in a run whose passes are carried
-    #: per assembly the cases a carried run left UNOBSERVED (its record's `unobserved`, DESIGN-landing-pipeline.md section 3.1)
+    #: per assembly the cases such a run left UNOBSERVED (its record's `unobserved`)
     unobserved: dict[str, set[str]] = field(default_factory=dict)
+    #: per assembly the names its hangs named (its record's `hung`, read by `hang_names`)
+    hung: dict[str, set[str]] = field(default_factory=dict)
+    #: per assembly the runs whose host of it DIED (its record's `died`, by file stem)
+    died: dict[str, set[str]] = field(default_factory=dict)
+
+
+def hang_names(hang: dict) -> tuple[str, set[str]]:
+    """A HANG'S IDENTITY (DESIGN-landing-pipeline.md section 3.1): (its assembly, the names it named), from a record's
+    `hung` entry (`gate_watchdog.Hang`): the tests its stacks name, or, when they name none, the host itself
+    (`host_case(<assembly>, "hung")`). A host HUNG again in a name a carried hang named is RED — UNJUDGED TWICE."""
+    asm = str(hang.get("name") or "").removeprefix(PREFLIGHT_PREFIX)
+    tests = {str(t) for t in hang.get("tests") or [] if t}
+    return asm, tests or {host_case(asm, "hung")}
 
 
 class PassCarry:
@@ -89,13 +103,17 @@ class PassCarry:
         of an assembly count when it recorded that assembly's key as this one and that key did not move while it ran
         (its tree did not change, or its `keys_end` names the same key).
         `_tested` then runs only the listed cases those passes do not cover. The per-case evidence stays in this worktree's
-        run directories in stage 1 (kb/Work PB5218): the store holds whole-target passes only. None when no run
-        qualifies."""
+        run directories in stage 1 (kb/Work PB5218): the store holds whole-target passes only.
+        WHAT SUCH A RUN COULD NOT JUDGE at a target's key is handed forward whether or not it passed a case there
+        (DESIGN-landing-pipeline.md section 3.1): the cases it left UNOBSERVED, the names its hangs named (`hang_names`;
+        a hung host usually wrote no trx at all) and the runs whose host of it DIED. None when no run qualifies."""
         if not out.tree or not out.keys:
             return None
         runs: list[str] = []
         red_hosts: set[str] = set()
         unobserved: dict[str, set[str]] = {}
+        hung: dict[str, set[str]] = {}
+        died: dict[str, set[str]] = {}
         passed = {asm: Counter() for asm in GATED_ASSEMBLIES}
         for p in reversed(run_dirs(self.run_root)):
             rec = read_record(p) if p != current else None
@@ -107,17 +125,23 @@ class PassCarry:
             # at the end tree equals its key at the start.
             still = keys if rec["tree_end"] == rec["tree"] else (
                 rec.get("keys_end") if isinstance(rec.get("keys_end"), dict) else {})
+            same = [asm for asm in todo if keys.get(asm) == out.keys.get(asm) and still.get(asm) == keys.get(asm)]
             found = {}
             try:
-                for asm in todo:
+                for asm in same:
                     # its population's trx and its preflight's (a target the preflight ran whole has no
                     # population trx at all)
-                    trxs = [f for f in (p / f"{asm}.trx", p / f"{PREFLIGHT_PREFIX}{asm}.trx") if f.is_file()]
-                    if keys.get(asm) == out.keys.get(asm) and still.get(asm) == keys.get(asm) and trxs:
+                    if trxs := [f for f in (p / f"{asm}.trx", p / f"{PREFLIGHT_PREFIX}{asm}.trx") if f.is_file()]:
                         found[asm] = passed_cases(trxs)
             except UnreadableTrx as e:
                 self.say(f"build-local: ⚠ run {p.name}'s passes are not carried ({e})")
                 continue
+            for h in rec.get("hung") or []:
+                if isinstance(h, dict) and (named := hang_names(h))[0] in same:
+                    hung.setdefault(named[0], set()).update(named[1])
+            for stem in rec.get("died") or {}:
+                if (asm := str(stem).removeprefix(PREFLIGHT_PREFIX)) in same:
+                    died.setdefault(asm, set()).add(p.name)
             if found:
                 runs.append(p.name)
                 for asm, names in found.items():
@@ -134,7 +158,8 @@ class PassCarry:
                 for asm in found:
                     if isinstance(left.get(asm), list):
                         unobserved.setdefault(asm, set()).update(str(c) for c in left[asm])
-        return Carry(runs, passed, red_hosts=red_hosts, unobserved=unobserved) if runs else None
+        return (Carry(runs, passed, red_hosts=red_hosts, unobserved=unobserved, hung=hung, died=died)
+                if runs or hung or died else None)
 
     def end_keys(self, out: Outcome) -> dict[str, str]:
         """EACH TARGET'S KEY AT THE END TREE: `out.keys` itself when the tree did not move; else the keys

@@ -1,0 +1,19 @@
+{
+  "why": "Train 20261129T182540Z (account mythos; logs/train-lane-20261129T182540Z-gate1.log): one member; its gate's Unit test host DIED after 136 min (vstest: \"The active test run was aborted. Reason: Test host process crashed\"; 43,220 of 43,249 listed cases reported), the gate read the death as `RED — Unit RED; Unit POPULATION NOT EXACT`, and the lane named its one member red on that one gate. A death is no verdict about the train (NOT RUN [host-died]): the lane gates the same worktree again, where the carry runs Unit whole; the host dying there again is RED — UNJUDGED TWICE, a red that names no check, so the base's own gate decides: GREEN, and the train of one names its member.",
+  "train": "20261129T182540Z",
+  "account": "mythos",
+  "ready": ["worktree-agent-ad37fdd65681429c7"],
+  "verdicts": {"train#1": "NONE", "train#2": "RED"},
+  "ticks": 12,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": ["control", "located", "marked", "finished"],
+    "not_events": ["probe-launched", "held", "fault"],
+    "own_gates": 2,
+    "sequence": ["gate-read", "gate-launched", "gate-read", "shelved"],
+    "marked": ["worktree-agent-ad37fdd65681429c7"],
+    "attribution_gates": 1,
+    "probes": 0
+  }
+}
