@@ -87,8 +87,9 @@ class Legs:
         self.tracked: Path | None = None
 
     def list_tracked(self, run: Path) -> None:
-        """Write the run's tracked-file list once, before any test host starts (`Host.tracked_files`), and hand it to
-        every host this gate starts from then on (`run_hosts`, `gate_host.host_env`)."""
+        """Write the run's tracked-file list once, of the head the gate measures and before any host that measures it
+        starts (`Host.tracked_files`), and hand it to every host this gate starts from then on (`run_hosts`,
+        `gate_host.host_env`)."""
         self.tracked = self.host.tracked_files(run)
 
     def plan(self, out: Outcome, run: Path, listings: dict[str, Counter], carry: Carry | None,

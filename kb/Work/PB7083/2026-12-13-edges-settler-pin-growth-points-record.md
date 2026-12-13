@@ -13,7 +13,9 @@ before the audits-known-red check; `Gate._record` writes `settled_from`), `scrip
 `tests/WiseOwl.Cobol.Tests.RepoDrift/ArchitectureEdgesDriftTests.cs` (`WriteIfChanged`). Where the design was silent:
 the gate settles before it fixes the head it measures, waits for the first audits only when there is something to
 commit, and records the settle commit as `head` with the head it began at as `settled_from`; a filtered settler
-runs only when `filter_population.check` finds a test its filter names (section 5.3). The gate's audits found the
+runs only when `filter_population.check` finds a test its filter names (section 5.3); the settle step comes before the
+tracked-file list (section 3.3) and the exclusive stage (section 3.2), so every stage reads the head the gate measures
+and the settle commit is measured once. The gate's audits found the
 missing scrub and guard (`test_population.py` arm 6 and the filtered-run arm, RED at 9caebdadbd); both are fixed in
 `settle.run`, the one place a settler's command starts.
 
@@ -60,7 +62,8 @@ included), `git add conformance-suite/wiseowl/points`, `python conformance-suite
 
 **Witnesses.** `scripts/selftests/settle/test_settle.py` (case j replays the design's merge: both branches lower 18
 to 17, the tree holds 16, the settle commit holds 16; case d a caller's test channel kept from the command; case k a
-dead filter refused before it writes), `scripts/selftests/gate/test_settle_step.py`,
+dead filter refused before it writes), `scripts/selftests/gate/test_settle_step.py` (`case_04`: the list is written
+once, at the settle commit, and the exclusive stage's host is handed it; it fails when the list is taken first),
 `scripts/selftests/orchestrator/train_lane/test_train_lane.py` (`case_105`),
 `scripts/selftests/orchestrator/plan_wave/test_planner.py` (the GATE-PENDING case),
 `scripts/selftests/pin_growth/test_pin_growth.py` (case f replays the design's 135 to 136 on both branches, true 137),

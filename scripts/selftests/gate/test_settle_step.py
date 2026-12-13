@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""THE GATE'S BUILT SETTLERS on a planted machine (DESIGN-landing-pipeline.md section 5.3): after the build and before any
-test host, the edges ratchet runs when the gate tests RepoDrift; a settle commit becomes the head the gate measures (its
-trees, keys and audits fixed again there, the head it began with recorded as `settled_from`); the commit waits for the
-audits of the head the gate began with, and a RED one keeps the tree as merged; a settle that changes nothing, a target
-up to date and a worktree no settler may commit in change nothing; a target whose key the settle moved is tested."""
+"""THE GATE'S BUILT SETTLERS on a planted machine (DESIGN-landing-pipeline.md section 5.3): after the build and before
+everything that measures the head (the tracked-file list, the exclusive stage, the preflight, the population), the edges
+ratchet runs when the gate tests RepoDrift; a settle commit becomes the head the gate measures (its trees, keys and
+audits fixed again there, the head it began with recorded as `settled_from`); the commit waits for the audits of the
+head the gate began with, and a RED one keeps the tree as merged; a settle that changes nothing, a target up to date and
+a worktree no settler may commit in change nothing; a target whose key the settle moved is tested."""
 import json
 import sys
 
@@ -38,10 +39,12 @@ def case_00_the_settle_commit_is_the_head_the_gate_measures(expect):
            "the output of each is printed",
            [c[1] for c in h.audits_seen] == ["tree-1", "tree-settled"] and said("the gate measures the settle commit")
            and sum("PLANTED-AUDIT-OUTPUT" in line for line in sink) == 2, str(h.audits_seen))
-    expect("the keys are the settle commit's: RepoDrift's moved with the file, the others did not, and the passes are "
-           "recorded at the settled keys",
+    expect("the keys are the settle commit's: RepoDrift's moved with the file, the others did not, and the pass of every "
+           "target the gate ran is recorded at its settled key (the exclusive stage's, up to date at the build files, ran "
+           "in no host)",
            "tree-settled" in o.keys["RepoDrift"] and all("tree-1" in o.keys[a] for a in ("Unit", "Conformance", "Characterization"))
-           and set(o.recorded) == set(o.keys) and fixtures.hosted_once(h), f"{o.keys} {o.recorded}")
+           and set(o.recorded) == set(fixtures.RAN) and fixtures.hosted_once(h)
+           and h.store().lookup(h.targets()["RepoDrift"].name, o.keys["RepoDrift"]) is not None, f"{o.keys} {o.recorded}")
 
 
 def case_01_the_commit_waits_for_the_audits_of_the_head_the_gate_began_with(expect):
@@ -96,6 +99,23 @@ def case_03_an_up_to_date_target_runs_no_settler_and_a_moved_key_is_tested(expec
            o.verdict == "GREEN" and o.settled_from == "head-1" and "Unit" not in o.up_to_date
            and sorted(n for n in h.hosts_run if not n.startswith("preflight-")) == ["RepoDrift", "Unit"]
            and any("Unit is no longer UP TO DATE" in line for line in lines), f"{o.line} {h.hosts_run}")
+
+
+def case_04_the_list_and_both_stages_read_the_settle_commit(expect):
+    """A build-file change plants the exclusive stage (section 3.2) beside a settle; the settle commit leaves the
+    build-graph target's key, which is the build files."""
+    root, sink, gate, said = fixtures.world()
+    keys = {"tree-settled": {**SETTLED_KEYS["tree-settled"], "BuildGraph": "tree-1"}}
+    o, h = gate("settled-exclusive", plant={"settle", "build-graph"}, trees=["tree-1", "tree-settled"], keys=keys)
+    run = run_dirs(root / "settled-exclusive" / "runs")[-1]
+    expect("the tracked-file list is written once, at the settle commit, and handed to the exclusive stage's host, which "
+           "runs first and alone; then the preflight and the population: every target in one host, at the settle commit",
+           o.verdict == "GREEN" and o.head == "settled-1" and o.settled_from == "head-1" and h.listed_at == ["settled-1"]
+           and h.envs["BuildGraph"].get("WISEOWL_COBOL_TRACKED_FILES") == str(run / "tracked-files.z")
+           and h.events[-3:] == ["build", "widen", "narrow"] and h.hosts_widened == ["BuildGraph"]
+           and h.hosts_run[0] == "BuildGraph" and h.hosts_run[1] == "preflight-Characterization"
+           and sorted(h.hosts_run[2:]) == sorted(a for a in fixtures.RAN if a != "Characterization")
+           and len(h.cases_run) == len(set(h.cases_run)), f"{o.line} {h.listed_at} {h.hosts_run} {h.events}")
 
 
 if __name__ == "__main__":

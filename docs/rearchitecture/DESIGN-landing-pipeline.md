@@ -192,9 +192,9 @@ build keeps its analyzer dll open so the retry cannot reset the directory.
 - The job is the child's from its birth (`CreateProcessW` with `PROC_THREAD_ATTRIBUTE_JOB_LIST`): `HostBoundChildren`
   records why a job assigned after `Process.Start` loses a race to a child that has made a job of its own.
 - `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
-  (`git ls-files -z` in the gate's own process, before any host) and sets the variable in `gate_host.host_env`. Outside a
-  gate the test lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the
-  loaded phase.
+  (`git ls-files -z` in the gate's own process, after the settle step of section 5.3, so it lists the head the gate
+  measures, and before any host that measures it) and sets the variable in `gate_host.host_env`. Outside a gate the test
+  lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the loaded phase.
 
 ## 4. Attribution: locate by probe (W3)
 
@@ -354,9 +354,11 @@ gate is red on a pin nobody mis-edited.
   its merge "is never a line edit"), and a conflict in it stays the finisher's with `abi_pin.py settle`. A hand-judged
   pin has no settler: its red is a member's and is located.
 - The settlers that read the tree alone (`settle.MERGED`) run after a merge git completed clean: `train.build`'s merges
-  and `enqueue.land`'s merge of `main`. A built settler runs in the gate (`Gate._settle`), after the build and before any
-  test host (so before the drift stage, 5.1), when the gate tests the target whose build it reads
-  (`settle.built_for`: the edges ratchet when RepoDrift is not up to date at its key).
+  and `enqueue.land`'s merge of `main`. A built settler runs in the gate (`Gate._settle`), after the build and before
+  everything that measures the head: the tracked-file list (3.3), the exclusive stage (3.2), the drift stage (5.1) and
+  the population. It runs when the gate tests the target whose build it reads (`settle.built_for`: the edges ratchet
+  when RepoDrift is not up to date at its key). Its own run is the one host not handed the list: the edges ratchet reads
+  the build and the census, not the list.
 - **The gate settles before it fixes the head it measures.** The settler runs in the gate's slot, from the environment a
   test host starts from (`gate_host.product_clear_env`); `settle.run` drops every variable that narrows a `dotnet test`
   run from whatever environment it is handed (`test_population.scrubbed_env`). When it changed something, the commit
