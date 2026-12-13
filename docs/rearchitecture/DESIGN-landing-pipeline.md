@@ -21,7 +21,7 @@ workstream (W1 to W11, section 12).
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | list BUILT; tree designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs, the held loser of 7.5, the finisher brief and the `decide` unit (the note's addendum) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | PARTLY BUILT: the job record, `close_tip` and the lane's head, the gate finisher job of 8.3 (started and resumed by the lane), the states table and the rule of evidence (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`). OPEN (kb/Work PB7080's addenda): the review lane's runs as jobs, without which its conflict, refusal, findings and bounce finishers are not resumed by `recover` (8.2's recorded case), the held loser of 7.5, the finisher brief and the `decide` unit |
 | The worktree lease | 9.1 | W10 | designed |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (the note's addendum) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 
@@ -545,7 +545,8 @@ branches carrying one note exist anyway, which one goes on is decided by `landin
 recorded evidence, never by a unit's reading. The order, first difference wins:
 
 1. a review stamp CLEAN that covers the tip;
-2. a GREEN gate record at the tip (`enqueue.tested_locally`);
+2. a GREEN gate record at the tip (`enqueue.tested_locally` against main, as 8.3 step 3 reads it: a GREEN gate of an
+   ancestor covers the tip only when every commit since is main's or mechanical);
 3. a finished report (DONE) whose head covers the tip, then a READY stamp (5.2);
 4. the older report.
 
@@ -585,10 +586,15 @@ lane's to recover, in the tick that sees it:
    The lease passes to the new runner.
 3. After the last resume fails, the subject is PARKED with the job's logs.
 
-A dead conflict finisher that committed its merge of `main` is therefore resumed at that commit by the lane within one
-tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
-command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and passes the agent's
-session (`--resume`) when the job knows it.
+`jobs.recover` is the step. It reaches the jobs that carry their agent's command (`argv`, `cwd`: `register`'s
+parameters, `jobs.py register --argv '<json list>' --cwd <dir>`), which the lane starts itself through `jobs.py run`
+(a heartbeat each poll; on a resume the agent's own session, `--resume`, in place of the fresh `--session-id` of the
+first start, `jobs.job_argv`). Today that is the gate finisher job of 8.3 step 3. A job registered with no command (an
+implementer the dispatch registers) is supervised, alive or dead, and never started again. The design's recorded case, a
+dead conflict finisher that committed its merge of `main` and was read as an undescribed commit for eight hours, is
+resumed this way only once the review lane's run record IS the job record (8.1): the review lane starts every
+conflict, refusal, findings and bounce finisher, registers no job for it, and recovers it by its own rule below. That
+move is the open part of W9 (section 0; kb/Work PB7080's addendum).
 
 Until the review lane's run record is the job record (section 8.1), its finishers recover by the lane's own rule: a
 CONFLICT finisher that ends with the head unchanged is a hold; a REFUSAL, BOUNCE or FINDINGS finisher that does is
@@ -603,8 +609,14 @@ whose tip is past its report's head, whoever moved it, `close_tip` runs:
 
 1. No live job and no lease held: otherwise wait for the job.
 2. The tree is clean and the tip is pushed (`publish`, as now).
-3. A GREEN gate record covers the tip (`enqueue.tested_locally`). If none does, the lane gates the worktree itself, the
-   way it gates a train (a detached gate, read back). A RED gate starts a finisher job with the reds.
+3. A GREEN gate record covers the tip (`enqueue.tested_locally` against main, `git_batch.BASE`: a commit after the gated
+   head counts unless main holds it or it is mechanical). If none does, the lane gates the worktree itself, the way it
+   gates a train (a detached gate, read back). A RED gate starts ONE gate finisher job per tip (`RealClose.finisher`):
+   registered with its agent's command (a `cobol-finisher` headless session, `review_lane.claude_argv`), its brief
+   (`jobs.gate_brief`: the finisher brief's UNTESTED stop with the RED line, its own scratch directory, the result
+   through `jobs.py finish`) and its own session id, and started at once through `jobs.py run`, so `recover` resumes it
+   when it dies. Once it has an outcome while the tip is unchanged and still RED, the subject is HELD (`Close` state
+   `HELD`): the account's mailbox is told and no second finisher starts at that tip.
 4. The lane writes the report: `**HEAD:**` the tip, `Status: DONE`, the gate's line, `## Commits since <old head>` from
    `git log`, and the job's prose under `## Finisher`. It commits nothing in the branch for this: the report lives in the
    coordination directory. The head is the lane's own header line, `**Lane:** head `<sha>` · gate: <line> · closed <time>`

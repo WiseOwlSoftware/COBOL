@@ -98,9 +98,9 @@ def case_020_a_conflict_finisher_dead_after_its_merge_commit_is_resumed_at_it_th
     main and nothing resumed them for 8 h. The lane resumes the job within the tick that sees it dead, at that commit."""
     c = _cdir("recover")
     j = jobs.register(c, subject="w1a-branch", role="conflict", now=NOW, worktree="E:/wt/w1a", head="0ld",
-                      job_id="000781-conflict", pid=777)
-    j.argv = ["claude", "-p"]
-    jobs.save(c, j)
+                      job_id="000781-conflict", pid=777, argv=["claude", "-p"], cwd="E:/COBOL")
+    expect.equal("the registration carries the agent's command and directory (a job the lane starts and resumes)",
+                 (jobs.get(c, j.id).argv, jobs.get(c, j.id).cwd), (["claude", "-p"], "E:/COBOL"))
     fx, said = Recover(["9f9f9f Merge origin/main into w1a-branch"]), []
     gone = NOW + jobs.HEARTBEAT_MAX_S + 1
     expect.equal("dead with no outcome: resumed", jobs.recover(c, jobs.get(c, j.id), fx, gone, said.append), "resumed")
@@ -169,6 +169,7 @@ class World:
         self.origin, self.wt_head, self.gates, self._live, self._clean = origin, wt_head, gates, live, clean
         self.ff, self.published, self.launched, self.finishers, self.written = [], [], [], [], []
         self.ancestry: set[tuple[str, str]] = set()
+        self.held: str | None = None
 
     def live(self, s):
         return self._live
@@ -210,6 +211,7 @@ class World:
 
     def finisher(self, s, tip, line):
         self.finishers.append((s.branch, tip))
+        return self.held
 
     def prose(self, s):
         return "merged main; no conflict"
@@ -294,6 +296,9 @@ def case_060_close_tip_waits_for_a_live_job_gates_an_ungated_tip_and_sends_a_red
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("RED", "run 7: RED")})
     expect.equal("a RED gate starts a finisher job with the reds and writes nothing",
                  (jobs.close_tip(s, w).state, w.finishers, w.written), ("FINISHER", [("b", "n3w")], []))
+    w.held = "its gate finisher job ended DONE with the tip still RED"
+    expect.equal("a finisher job that ended with the tip still RED holds the subject: HELD, said, nothing written",
+                 (jobs.close_tip(s, w).state, w.written), ("HELD", []))
     covered = jobs.Subject("b", "wt", "r.md", "0ld", "n3w", past_head=False)
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("GREEN", "run 8: GREEN")})
     expect.equal("a tip past the head only by mechanical commits (a merge of main, a DEVLOG stamp) is covered: nothing",
@@ -396,6 +401,79 @@ def case_100_observe_reaches_no_effect_that_starts_a_process(expect):
                    wait_free=lambda rc, wt: (True, ""))
     expect.equal("CONTROL: the same tick acting starts the landing, the train step and the jobs step",
                  (len(started), len(trains), len(jobs_ran)), (1, 1, 1))
+
+
+# ── review round 1 (train-20261213T182238Z): the evidence base, and a RED arm that starts its agent ─────────────────
+def _gated_branch(tag: str):
+    """A scratch repository whose origin/main is the base, a worktree on `topic` with a code commit h1 gated GREEN (a
+    planted verdict record of the committed head's own tree), then an UNGATED code commit h2."""
+    import gate_runs  # noqa: PLC0415  (scripts/: the run store's record schema)
+    from scratch_repo import ScratchRepo  # noqa: PLC0415
+    root = scratch_dir(f"jobs-{tag}-")
+    repo = ScratchRepo.init(root / "repo")
+    repo.commit("base", {"src/A.cs": "class A {}\n"})
+    repo.origin(root / "origin.git")
+    repo.git("push", "-q", "origin", "main")
+    wt = repo.worktree(root / "wt", branch="topic").path
+    repo.commit("h1: code", {"src/B.cs": "class B {}\n"}, cwd=wt)
+    h1 = repo.git("rev-parse", "HEAD", cwd=wt)
+    run = Path(wt) / gate_runs.RUN_ROOT / "000001-20261213T000000Z"
+    run.mkdir(parents=True)
+    (run / "verdict.json").write_text(json.dumps({
+        "schema": gate_runs.RECORD_SCHEMA, "verdict": "GREEN", "line": "=== planted ===", "exit_code": 0, "head": h1,
+        "tree": "T", "head_tree": "T", "lane": "full"}), encoding="utf-8", newline="\n")
+    repo.commit("h2: more code, never gated", {"src/C.cs": "class C {}\n"}, cwd=wt)
+    return root, repo, Path(wt), h1, repo.git("rev-parse", "HEAD", cwd=wt)
+
+
+def case_110_review_r1_1_a_green_gate_at_an_ancestor_is_not_a_green_gate_at_the_tip(expect):
+    """R1-1: the rule of evidence (7.5) and close_tip (8.3) read a GREEN gate AT THE TIP against main, never against the
+    tip itself (which excludes every commit, so any ancestor's GREEN read as the tip's)."""
+    import enqueue  # noqa: PLC0415
+    import prune_worktrees  # noqa: PLC0415
+    root, repo, wt, h1, h2 = _gated_branch("evidence")
+
+    def row(tip: str) -> "prune_worktrees.Row":
+        return prune_worktrees.Row("topic", "UNLANDED", [], [], 2, str(wt), None, 0, 0.0, "", tip=tip)
+    expect("CONTROL: with the tip as the base, the ancestor's GREEN covers the ungated tip (the reading the fix removes)",
+           enqueue.tested_locally(wt, h2, h2).ok)
+    expect.equal("green_at_tip: GREEN at the gated head, not at a tip with an ungated code commit after it",
+                 (prune_worktrees.green_at_tip(row(h1)), prune_worktrees.green_at_tip(row(h2))), (True, False))
+    fx = jobs.RealClose(_cdir("evidence-close"), root / "repo", lambda s: None, NOW, start=lambda job, pre: 1)
+    expect.equal("close_tip's gate reads the same evidence: GREEN at h1, no GREEN at h2 (the lane gates it)",
+                 (fx.gate(str(wt), h1)[0], fx.gate(str(wt), h2)[0]), ("GREEN", "NONE"))
+
+
+def case_120_review_r1_2_a_red_gate_starts_a_resumable_finisher_job_and_holds_once_it_ends(expect):
+    """R1-2: the RED arm registers ONE gate finisher job per tip WITH its agent's command, starts it (`jobs.py run`), is
+    alive while it runs, resumes it through `recover` when it dies, and HOLDS the subject once it ended at that tip."""
+    c = _cdir("redarm")
+    started, said = [], []
+    fx = jobs.RealClose(c, Path("E:/COBOL"), said.append, NOW, start=lambda job, pre: started.append(job.id) or 4242)
+    s = jobs.Subject("train-x", "E:/wt/train-x", str(c / "scratch" / "reports" / "x.md"), "0ld", "n3wt1p", past_head=True)
+    expect.equal("the first RED reading starts the finisher: nothing held", fx.finisher(s, "n3wt1p", "run 3: RED"), None)
+    j = jobs.get(c, "red-train-x-n3wt1p")
+    brief = Path(j.brief).read_text(encoding="utf-8")
+    expect.equal("the job is the lane's: a cobol-finisher command, the repository as its directory, its pid, its session",
+                 (j.role, j.argv[:4], j.cwd, j.pid, j.session == j.argv[j.argv.index("--session-id") + 1], started),
+                 ("gate", ["claude", "-p", "--agent", "cobol-finisher"], str(Path("E:/COBOL")), 4242, True, [j.id]))
+    expect("its brief carries the RED line, the finisher brief's UNTESTED stop, its own scratch and the result verb",
+           "run 3: RED" in brief and "UNTESTED stop" in brief and str(c / "scratch" / "gate-train-x") in brief
+           and f"jobs.py finish {j.id} --outcome" in brief and Path(j.scratch).is_dir())
+    expect.equal("a second RED reading while it runs starts nothing more", (fx.finisher(s, "n3wt1p", "run 3: RED"), started),
+                 (None, [j.id]))
+    rec = Recover([])
+    gone = NOW + jobs.HEARTBEAT_MAX_S + 1
+    expect.equal("dead with no result: `recover` resumes it (the job carries its command)",
+                 jobs.recover(c, jobs.get(c, j.id), rec, gone, said.append, pid_alive=lambda p: False), "resumed")
+    resumed = jobs.get(c, j.id)
+    expect.equal("the resume continues the agent's own session, not a fresh one",
+                 (jobs.job_argv(j)[-2:] != ["--resume", j.session], "--session-id" in jobs.job_argv(resumed),
+                  jobs.job_argv(resumed)[-2:]), (True, False, ["--resume", j.session]))
+    jobs.finish(c, j.id, "DONE", prose="nothing to fix")
+    held = fx.finisher(s, "n3wt1p", "run 3: RED")
+    expect("a finisher that ended with the tip unchanged and still RED HOLDS the subject; no second one starts",
+           held is not None and "held for the operator" in held and started == [j.id])
 
 
 if __name__ == "__main__":

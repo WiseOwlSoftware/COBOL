@@ -11,14 +11,17 @@ REGISTRATION: `make_dispatch_specs.py` registers an implementer job per group na
 prompts naming no `msg-w<wave>-<letter>.txt` and scratch two levels under `scratch/` (`acct1-pre/w20262477/a`), so
 `group_agents` and `group_activity` both found nothing and the 12:34 and 14:36 mails said NOT STARTED, "release it".
 The replay (`hand-dispatch-no-spec-20261212.json`) reads 3 NOT STARTED with no registration and 3 RUNNING with it. A dead
-job is resumed by `jobs.recover` under the lane's preamble (the commits since its start, the tree's state), at most twice,
-then PARKED; the design's dead conflict finisher after its merge commit is its case.
+job that carries its agent's command (`register`'s `argv` and `cwd`) is resumed by `jobs.recover` under the lane's
+preamble (the commits since its start, the tree's state), at most twice, then PARKED. Only the lane's own gate finisher
+jobs carry one today: the design's dead conflict finisher after its merge commit is resumed only once the review lane's
+runs are job records, which is left (below), so W9 reads PARTLY BUILT and PB7080 `half`.
 
 **The lane writes the head (8.3).** `jobs.close_tip` runs as the landing tick's step 5 for every finished report whose
 pushed tip is past its head: it reads `origin/<branch>` and fast-forwards a clean lanes' worktree to it (the w20262483a
 finisher pushed from its own worktree), reads a finished job's own worktree and branch (w20262482a cut
-`worktree-wf_2327fab6-89e-1`), publishes, gates when no GREEN record covers the tip, sends a RED gate to a finisher job,
-and writes the report through `reports.write_lane_head`: `DONE`, a `**Lane:** head` line the report reader reads before
+`worktree-wf_2327fab6-89e-1`), publishes, gates when no GREEN record covers the tip (read against main), starts ONE gate
+finisher job per RED tip (a `cobol-finisher` session through `jobs.py run`, resumable, its brief `jobs.gate_brief`) and
+HOLDS the subject once that job ended with the tip still RED, and writes the report through `reports.write_lane_head`: `DONE`, a `**Lane:** head` line the report reader reads before
 any agent-written head, `## Commits since` from git and the job's prose.
 
 **States and evidence (7.4, 7.5).** `scripts/orchestrator/landing_states.py`: `STATES`, held by a drift test against
@@ -45,6 +48,14 @@ with, so it is ready when the train lands. Three things PB7120 left for this bra
 (kb/Work/PB7120/2026-12-13-joined-the-jobs-branch.md): the STOPPED and BOUNCED rows of `STATES` and of section 7.4 name
 the stop finishers' owners and `review_lane.plan_stop`'s recovery; `test_refused_train.py` checks that the driver in
 OBSERVE runs the observing landing tick alone; and `train.path_offenders`' docstring names its real callers.
+
+**Review round 1 (three findings, all fixed).** R1-1: `prune_worktrees.green_at_tip` passed the tip as the coverage
+base, so a GREEN gate at any ancestor read as one at the tip and `prefer` ranked on it; it and `RealClose.gate` (whose
+fallback did the same when `merge-base` failed) now read against `git_batch.BASE`. R1-2: the RED arm only registered a
+job with no command, which nothing started and which read alive for 30 minutes; it now starts the gate finisher job
+above. R1-3: the design said a dead conflict finisher is resumed within one tick, which no code could do; section 8.2,
+the W9 row and the note now say what is built. Cases 110 and 120 of `test_jobs.py` replay them (110's CONTROL arm shows
+the old reading).
 
 **Self-review.** Architecture: one job record, one rule of evidence (`prefer`), one bounce writer, one mode reader; the
 review lane keeps its own recovery until its runs move (no second recovery of one run). Duplication: `close_tip` reuses
