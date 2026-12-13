@@ -92,7 +92,7 @@ internal sealed class UnitEmitters
         Set = new SetEmitter(Ctx, Num, Arith, Ptr, Move, Brackets, Debug);
         TableHold = new TableHoldEmitter(Ctx, Arith, Statements);   // the held form of a table(ALL) function argument
         SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, Arith, Ec, Move, Statements, Debug, Cond);
-        KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Arith, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
+        KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo);   // APPLY COMMIT, COMMIT, ROLLBACK
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
         Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, Arith, Statements);   // the asynchronous messaging facility

@@ -288,19 +288,11 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // so the DEPENDING ON item has a value to judge, and a count that makes the record too long ends the
             // retrieval with '34'. The loop's exit then reads that status as the as-if READ's, and §2023:9.1.13.1's fatal
             // default (the one table, RuleFor) terminates the statement. A file with no such record pays nothing.
-            if (seqIo.Read.OdoRecordExceedsMaximum(input) is { } tooLong)
-            {
-                seqIo.Read.EmitImplicitReadLanding(input, tmp);
-                using (w.Block($"if ({tooLong})"))
-                {
-                    w.Line($"{RuntimeApi.FileReadExceedsRecordMaximum(f)};   // §2023:9.1.13.6 item 4 b) — the as-if READ is unsuccessful");
-                    w.Line("break;");
-                }
-            }
+            seqIo.Read.EmitRecordLanding(input, tmp, ReadEmitter.ReadVerdict.EndTransfer.Instance, onlyWhenJudged: true);
             // §2023:14.9.30.4 GR25 — a sequential READ of a RELATIVE file MOVEs the relative record number of the record made
             // available into the RELATIVE KEY data item, and the as-if READ NEXT does the same (after the
             // statement the item is undefined, §2023:14.9.40.4 GR12c, so the per-record store is within the rule).
-            EmitRelativeKeyStore(input);
+            seqIo.Read.EmitRelativeKeyStore(input);
             // ⛔ A SUCCESSFUL as-if READ IS A READ TOO. §2023:9.1.13.1 sets the I-O status "during the
             // execution of a CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE statement", §2023:12.4.5.8.4 GR1
             // carries it into the FILE STATUS item, and "Any I-O status associated with an unsuccessful completion or
@@ -348,16 +340,6 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // CLOSE ('00') ran no declarative at all.
         if (seqIo.EmitStoreFileStatus(input) is { } statusStore) w.Node(statusStore);
         EmitTransferHook(input, RuntimeApi.FileStatus(f), TransferIo.UsingRead, tx, atEndHandled: true);
-    }
-
-    /// <summary>The RELATIVE KEY data item receives the relative record number the connector just read or wrote — the
-    /// store a sequential READ (§2023:14.9.30.4 GR25) and a sequential WRITE (§2023:14.9.51.4 GR29a) make through the MOVE rules,
-    /// here for the as-if READ NEXT / WRITE of a USING / GIVING relative file. Nothing for any other organization or a
-    /// relative file with no RELATIVE KEY clause (optional for sequential access).</summary>
-    private void EmitRelativeKeyStore(FileModel file)
-    {
-        if (file.Organization == FileOrganization.Relative && places.RelativeKeyOf(file) is { } rkPlace)
-            arith.StoreArith(rkPlace, new NumX(RuntimeApi.FileRelativeSlot(FileKeyExpr(file)), 0), CobolRounding.Truncation);
     }
 
     /// <summary>The as-if CLOSE that ends one USING file's processing (SORT GR12 c) / MERGE GR7 c)) — its own step so
@@ -443,7 +425,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // after every successful write (§2023:14.9.51.4 GR29a).
             if (output.Organization == FileOrganization.Relative)
                 using (w.Block($"if ({IoStatusClass.Successful(ws)})"))
-                    EmitRelativeKeyStore(output);
+                    seqIo.Read.EmitRelativeKeyStore(output);
             using (w.Block($"if ({IoStatusClass.Unsuccessful(ws)})"))
             {
                 var hook = EmitTransferUse(output, TransferIo.GivingWrite, tx);
