@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using System.Globalization;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -87,7 +88,7 @@ public sealed class ProcessObservationDriftTests
         Assert.True(obs.Outcome is ProcessOutcome.TimedOut or ProcessOutcome.SurvivedKill, $"{obs.Outcome}: {obs.Detail}");
         if (obs.Outcome == ProcessOutcome.SurvivedKill)
             Assert.True(obs.Survivor!.WaitForExit(ProcessObserver.SurvivorWaitMs),
-                $"the killed process {obs.Survivor.Id} is still alive {ProcessObserver.SurvivorWaitMs} ms after its kill: {obs.Detail}");
+                $"the killed {obs.Survivor} still alive {ProcessObserver.SurvivorWaitMs} ms after its tree's kill: {obs.Detail}");
         else
             Assert.Null(obs.Survivor);
         // ⛔ And it is EMPTY on purpose: the partial stdout of a killed run is exactly what must never reach a
@@ -95,25 +96,24 @@ public sealed class ProcessObservationDriftTests
         Assert.Equal("", obs.Stdout);
     }
 
-    // ── A killed process that has not exited ──────────────────────────────────────────────
+    // ── A killed tree that has not ended ──────────────────────────────────────────────
     //
-    // The observer reads the result of its wait after the kill. The three arms are driven by an in-process stand-in whose
-    // exit is chosen by the test (no child, no clock decides which arm runs): the process exits within the wait after its
-    // kill; it exits after that wait, while the retry waits for it; it never exits.
+    // The observer reads the result of its wait after the tree's kill: the processes of the tree still alive then. The three
+    // arms are driven by in-process stand-ins whose survivors and exits are chosen by the test (no child, no clock decides
+    // which arm runs): the tree ends within the wait after its kill; a process of it exits after that wait, while the retry
+    // waits for it; it never exits.
 
-    /// <summary>Arm 1: the process exits within the wait after its kill. The observation is the timeout it always was, with
-    /// no survivor, and its detail may say "killed".</summary>
+    /// <summary>Arm 1: the tree ends within the wait after its kill. The observation is a timeout with no survivor, and its
+    /// detail says the process was killed with its tree.</summary>
     [Fact]
-    public void AKilledProcessThatExitsWithinTheWait_IsATimeoutWithNoSurvivor()
+    public void AKilledTreeThatEndsWithinTheWait_IsATimeoutWithNoSurvivor()
     {
-        var waits = new List<int>();
-        var obs = ProcessObserver.ReportKilled(4242, 1_000, "measured", ms => { waits.Add(ms); return true; },
+        var obs = ProcessObserver.ReportKilled([], 1_000, "measured",
             (_, _) => throw new InvalidOperationException("no survivor to wait for"));
 
         Assert.Equal(ProcessOutcome.TimedOut, obs.Outcome);
         Assert.Null(obs.Survivor);
-        Assert.Equal([ProcessObserver.KillWaitMs], waits);
-        Assert.Contains("did not exit within 1000 ms and was killed; measured", obs.Detail, StringComparison.Ordinal);
+        Assert.Contains("did not exit within 1000 ms and was killed with its tree; measured", obs.Detail, StringComparison.Ordinal);
     }
 
     /// <summary>A killed process's output goes to the observation log as its tail: the last
@@ -136,25 +136,29 @@ public sealed class ProcessObservationDriftTests
         Assert.Equal("stdout: (nothing written) || stderr: (nothing written)", ProcessObserver.KilledTail("", " \n"));
     }
 
-    /// <summary>Arm 2a: the process is still alive when the wait after its kill ends. The observation does not claim a
-    /// completed kill: it names the process and carries it for the retry to wait for.</summary>
+    /// <summary>Arm 2a: a process of the tree is still alive when the wait after the kill ends. The observation does not
+    /// claim a completed kill: it names every survivor and carries them for the retry to wait for.</summary>
     [Fact]
-    public void AKilledProcessStillAliveAfterTheWait_IsASurvivedKillThatNamesIt()
+    public void AKilledTreeStillAliveAfterTheWait_IsASurvivedKillThatNamesItsSurvivors()
     {
         var byId = new List<(int id, int ms)>();
-        var obs = ProcessObserver.ReportKilled(4242, 1_000, "measured", _ => false, (id, ms) => { byId.Add((id, ms)); return true; });
+        var obs = ProcessObserver.ReportKilled([new TreeMember(4242, "cobol"), new TreeMember(4343, "dotnet")], 1_000, "measured",
+            (id, ms) => { byId.Add((id, ms)); return true; });
 
         Assert.Equal(ProcessOutcome.SurvivedKill, obs.Outcome);
         Assert.False(obs.Completed);
         Assert.NotNull(obs.Survivor);
-        Assert.Equal(4242, obs.Survivor!.Id);
-        Assert.Contains("process 4242", obs.Detail, StringComparison.Ordinal);
+        Assert.Equal([4242, 4343], obs.Survivor!.Processes.Select(p => p.Id));
+        Assert.Contains("process 4242 (cobol), process 4343 (dotnet)", obs.Detail, StringComparison.Ordinal);
         Assert.Contains("STILL ALIVE", obs.Detail, StringComparison.Ordinal);
-        Assert.DoesNotContain("and was killed", obs.Detail, StringComparison.Ordinal);   // the claim that was untrue
+        Assert.DoesNotContain("killed with its tree;", obs.Detail, StringComparison.Ordinal);  // the timeout's claim, untrue here
         Assert.Equal("", obs.Stdout);                                                    // partial output is never returned
 
-        Assert.True(obs.Survivor.WaitForExit(77));                                       // the survivor waits by id
-        Assert.Equal([(4242, 77)], byId);
+        Assert.True(obs.Survivor.WaitForExit(77));                                       // each survivor is waited for by id
+        Assert.Equal(4242, byId[0].id);
+        Assert.Equal(77, byId[0].ms);                                                    // the first wait has the whole allowance
+        Assert.Equal(4343, byId[1].id);
+        Assert.InRange(byId[1].ms, 0, 77);                                               // the next, what is left of it
     }
 
     /// <summary>A survivor that exits during the retry's wait (a transient hold): the directory the survivor
@@ -168,7 +172,7 @@ public sealed class ProcessObservationDriftTests
             var events = new List<string>();
             int calls = 0;
             string? createdSeenByRetry = null;
-            var survivor = new SurvivingProcess(4242, (id, ms) => { events.Add($"wait {id} {ms}"); return true; });
+            var survivor = new SurvivingTree([new TreeMember(4242, "cobol")], (id, ms) => { events.Add($"wait {id} {ms}"); return true; });
 
             var obs = ProcessObserver.ObserveWithRetry("probe", OneSecond, run, () =>
             {
@@ -199,7 +203,7 @@ public sealed class ProcessObservationDriftTests
         try
         {
             int calls = 0;
-            var survivor = new SurvivingProcess(4242, (_, _) => false);
+            var survivor = new SurvivingTree([new TreeMember(4242, "cobol")], (_, _) => false);
             var ex = Assert.Throws<HarnessNonObservationException>(() => ProcessObserver.ObserveWithRetry("probe", OneSecond, run, () =>
             {
                 ++calls;
@@ -218,104 +222,200 @@ public sealed class ProcessObservationDriftTests
     }
 
     /// <summary>The real by-id wait: a process that is running is waited for and reported alive; once it has exited (or
-    /// when no process has the id) it is reported exited. A one-millisecond wait cannot outlast a 30 s sleeper, so no clock
-    /// decides the first assertion.</summary>
+    /// when no process has the id) it is reported exited. A one-millisecond wait cannot outlast a sleeper that never ends by
+    /// itself, so no clock decides the first assertion.</summary>
     [Fact]
     public void TheSurvivorsWaitById_SeesALiveProcessAliveAndAnExitedOneExited()
     {
-        using var sleeper = Process.Start(RunsForever())!;
-        int id = sleeper.Id;
-        try
+        int id;
+        using (var sleeper = LiveProcess.Start(RunsForever()))
         {
-            Assert.False(SurvivingProcess.WaitForExitById(id, 1));
-            sleeper.Kill(entireProcessTree: true);
-            sleeper.WaitForExit();
-        }
-        finally { if (!sleeper.HasExited) sleeper.Kill(entireProcessTree: true); }
-        Assert.True(SurvivingProcess.WaitForExitById(id, ObservationBudget.UnitMs));
+            id = sleeper.Id;
+            Assert.False(ChildTree.WaitForExitById(id, 1));
+        }                                                   // disposed: its tree killed and waited for until it is empty
+        Assert.True(ChildTree.WaitForExitById(id, ObservationBudget.UnitMs));
     }
 
-    /// <summary>⛔ A child the host started dies with the host. The host's death closes every handle it held;
-    /// closing the job's last handle here is that event, so a sleeper in the job must exit, its own child (cmd's ping) with it.
-    /// It ran for ever before the job existed: NIST DB205A busy-looped five hours after its host and worktree were gone. On
-    /// a host that is not Windows the job does not exist (the decision in <see cref="HostBoundChildren"/>), and says so.</summary>
+    // ── The tree: the child and every process it starts (ChildTree) ─────────────────────────────────────────────
+    //
+    // Each witness stands for one class of the gate reds the landing pipeline's measurement counted
+    // (DESIGN-landing-pipeline.md §1 and §3.3) and names a gate log that recorded one. The children are python scripts
+    // written to a scratch directory, so each order of events is a line the test reads, never a delay.
+
+    /// <summary>⛔ A TREE RELEASED WITHOUT A KILL DIES, AS IT DOES WHEN ITS HOST DIES. On Windows the host's death closes the
+    /// tree's job's last handle, and releasing the tree here is that event, so the child and the sleeper it started both
+    /// exit (NIST DB205A, run without its MCS definitions, busy-looped a core for five hours after its host and worktree
+    /// were gone). On Linux releasing the tree kills its group; a dead host does not, by decision (<see cref="ChildTree"/>).</summary>
     [Fact]
-    public void AChildInTheHostsJob_DiesWhenTheJobsLastHandleCloses()
+    public void ATreeReleasedWithoutAKill_Dies_AsWhenItsHostDies()
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            Assert.Throws<PlatformNotSupportedException>(KillOnCloseJob.Create);
-            return;
-        }
-        using var sleeper = Process.Start(RunsForever())!;
+        string dir = ScratchDirectory.Create("child-tree-release-");
         try
         {
-            using (var job = KillOnCloseJob.Create())
+            var psi = Python(Script(dir, "start.py", StartsASleeper));
+            psi.RedirectStandardInput = psi.RedirectStandardOutput = true;
+            int root, sleeper;
+            using (var tree = ChildTree.Start(psi))
             {
-                job.Assign(sleeper);
-                Assert.False(sleeper.WaitForExit(0), "the sleeper ended before its job closed: nothing was proven");
+                root = tree.Root.Id;
+                string? said = null;
+                using var read = new ManualResetEventSlim();
+                _ = StreamPump.Run(() =>
+                {
+                    try { said = tree.Root.StandardOutput.ReadLine(); }
+                    finally { read.Set(); }
+                }, "released tree's stdout");
+                Assert.True(read.Wait(ObservationBudget.UnitMs), $"process {root} named no sleeper within {ObservationBudget.UnitMs} ms");
+                Assert.True(int.TryParse(said, NumberStyles.None, CultureInfo.InvariantCulture, out sleeper),
+                    $"process {root} named no sleeper: it said '{said}'");
+                Assert.Contains(tree.Live(), m => m.Id == sleeper);
             }
-            Assert.True(sleeper.WaitForExit(ObservationBudget.UnitMs),
-                "the job's last handle closed and its process is still running: a dead host would orphan its children");
+            Assert.True(ChildTree.WaitForExitById(root, ObservationBudget.UnitMs), $"process {root} still runs after its tree was released");
+            Assert.True(ChildTree.WaitForExitById(sleeper, ObservationBudget.UnitMs),
+                $"process {sleeper}, which process {root} started, still runs after its tree was released: a dead host would orphan it");
         }
-        finally { if (!sleeper.HasExited) sleeper.Kill(entireProcessTree: true); }
+        finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ The host is in its kill-on-close job before its first child starts, so a child is born
-    /// in it and nothing the child does first can keep it out. The binding does not assign each child after
-    /// <c>Process.Start</c>: that is a race a fast child can win, and under that shape the host is never in the job.</summary>
+    /// <summary>⛔ A FILE A GRANDCHILD HOLDS AFTER ITS PARENT EXITS IS READ AFTER THE TREE ENDS. The child starts a grandchild
+    /// that inherits none of the observer's pipes (its standard handles the null device, every other handle closed) and
+    /// exits at once; the grandchild writes the file, holds it, and finishes it. The observation ends with the tree, so the
+    /// read that follows finds the file finished and free; an observer that ends with the root reads it while the
+    /// grandchild still writes. It stands for the file-in-use class of gate reds (3 gates):
+    /// <c>train-lane-20261201T184213Z-gate1.log</c> line 70, an <see cref="IOException"/> at <c>OemConsoleCli.Run</c>'s read
+    /// of a <c>stdout.bin</c> another process still held.</summary>
     [Fact]
-    public void TheHost_IsInItsJobBeforeItStartsAChild()
+    public void AFileAGrandchildHoldsAfterItsParentExits_IsReadAfterTheTreeEnds()
     {
-        HostBoundChildren.BindHost();
-        if (!OperatingSystem.IsWindows())
-        {
-            Assert.Null(HostBoundChildren.Job);
-            return;
-        }
-        Assert.True(HostBoundChildren.Job!.ContainsCurrentProcess(),
-            "the test host is not in its own kill-on-close job: a child bound after its start can join a job of its own first");
-    }
-
-    /// <summary>⛔ A child that joins a job of its own as its first act is still in the host's job, and
-    /// the race the old shape lost is reproduced without a clock. The child (python, through the same Win32 call libuv makes
-    /// for node's first spawn) creates a job and joins it, then says so on stdout; only then does the test act, so the
-    /// order is a message, never a delay. The host's job holds the child, because the child was born in it. And a job
-    /// that already holds a process, as the host's job did when it bound each child after its start, now refuses the
-    /// child with ERROR_ACCESS_DENIED, which is the five gate reds' error, named in the exception as the fix requires.</summary>
-    [Fact]
-    public void AChildThatJoinsAJobOfItsOwnFirst_IsStillInTheHostsJob()
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            Assert.Throws<PlatformNotSupportedException>(KillOnCloseJob.Create);
-            return;
-        }
-        var psi = new ProcessStartInfo("python");
-        psi.ArgumentList.Add("-c");
-        psi.ArgumentList.Add(
-            "import ctypes, sys; from ctypes import wintypes; k = ctypes.WinDLL('kernel32', use_last_error=True); "
-            + "k.CreateJobObjectW.restype = wintypes.HANDLE; k.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]; "
-            + "k.GetCurrentProcess.restype = wintypes.HANDLE; k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]; "
-            + "job = k.CreateJobObjectW(None, None); "
-            + "print('JOINED' if k.AssignProcessToJobObject(job, k.GetCurrentProcess()) else 'REFUSED %d' % ctypes.get_last_error(), flush=True); "
-            + "sys.stdin.readline()");
-        using var child = LiveProcess.Start(psi);
-        Assert.Equal("JOINED", child.ExpectLine());
-        using var handle = Process.GetProcessById(child.Id);
-        Assert.True(HostBoundChildren.Job!.Contains(handle),
-            "a child that joined a job of its own is not in the host's job: the host's death would orphan it");
-
-        using var sleeper = Process.Start(RunsForever())!;
+        string dir = ScratchDirectory.Create("child-tree-file-");
         try
         {
-            using var late = KillOnCloseJob.Create();
-            late.Assign(sleeper);
-            var refused = Assert.Throws<System.ComponentModel.Win32Exception>(() => late.Assign(handle));
-            Assert.Equal(5, refused.NativeErrorCode);                          // ERROR_ACCESS_DENIED
-            Assert.Contains("Win32 error 5 (", refused.Message, StringComparison.Ordinal);
+            string file = Path.Combine(dir, "held.txt");
+            var run = ProcessObserver.ObserveOrThrow(
+                Python(Script(dir, "spawn.py", StartsADetachedHolder), Script(dir, "hold.py", WritesHoldsAndFinishes), file));
+            Assert.Equal(0, run.ExitCode);
+            Assert.Equal("started\ndone\n", HeldFile.ReadAllText(file));
         }
-        finally { if (!sleeper.HasExited) sleeper.Kill(entireProcessTree: true); }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>⛔ A FILE STILL HELD AFTER THE TREE NAMES ITS HOLDER. A process outside the observed tree holds the file (a
+    /// live process of the test's own, holding it open for writing and, on Linux, under the exclusive lock a .NET reader's
+    /// share is refused by). The read is a <see cref="HarnessNonObservationException"/> that names a process of the holder's
+    /// tree (Windows: the Restart Manager's list; Linux: the descriptors <c>/proc</c> shows), never an
+    /// <see cref="IOException"/> a test reports as its own red; once the holder is gone the same read returns the file.</summary>
+    [Fact]
+    public void AFileStillHeldAfterTheTree_IsANonObservationThatNamesItsHolder()
+    {
+        string dir = ScratchDirectory.Create("child-tree-holder-");
+        try
+        {
+            string file = Path.Combine(dir, "held.txt");
+            File.WriteAllText(file, "x");
+            using (var holder = LiveProcess.Start(Python(Script(dir, "hold.py", HoldsUntilStdinCloses), file)))
+            {
+                Assert.Equal("HELD", holder.ExpectLine());
+                var refused = Assert.Throws<HarnessNonObservationException>(() => HeldFile.ReadAllBytes(file));
+                Assert.Contains("held by : ", refused.Message, StringComparison.Ordinal);
+                IReadOnlyList<TreeMember> tree = holder.Tree.Live();
+                Assert.True(tree.Any(m => refused.Message.Contains($"process {m.Id} (", StringComparison.Ordinal)),
+                    $"the non-observation names no process of the holder's tree ({string.Join(", ", tree)}): {refused.Message}");
+            }
+            Assert.Equal("x", HeldFile.ReadAllText(file));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>⛔ A TREE WHOSE ROOT IS KILLED DIES WHOLE, AN ORPHANED GRANDCHILD WITH IT. The child starts a middle process
+    /// that starts a sleeper and exits, so the sleeper is an orphan: no process of the tree is its parent. A kill that walks
+    /// the root's descendants by parent (<c>Process.Kill(entireProcessTree: true)</c>) misses it, and it runs on holding
+    /// what it holds into the next attempt and the next test; the tree's kill ends it and returns with no survivor. It
+    /// stands for the child-no-output class of gate reds (9 gates), whose kills walked parents and waited for the root
+    /// alone: <c>train-lane-20261129T065133Z-gate1.log</c> line 48, a holder that printed nothing within its 120 000 ms.</summary>
+    [Fact]
+    public void ATreeWhoseRootIsKilled_DiesWhole_AnOrphanedGrandchildWithIt()
+    {
+        string dir = ScratchDirectory.Create("child-tree-orphan-");
+        try
+        {
+            using var root = LiveProcess.Start(Python(Script(dir, "orphan.py", OrphansASleeper)));
+            string said = root.ExpectLine();
+            Assert.StartsWith("ORPHANED ", said, StringComparison.Ordinal);
+            int orphan = int.Parse(said["ORPHANED ".Length..], CultureInfo.InvariantCulture);
+            Assert.Contains(root.Tree.Live(), m => m.Id == orphan);
+
+            root.Tree.Root.Kill(entireProcessTree: true);                    // the kill by parent
+            root.Tree.Root.WaitForExit();
+            Assert.False(ChildTree.WaitForExitById(orphan, 0),
+                $"process {orphan} died with its root: the kill by parent did not miss it, so nothing is proven");
+
+            Assert.Empty(root.Tree.Kill(ObservationBudget.UnitMs));           // the tree's kill leaves no survivor
+            Assert.True(ChildTree.WaitForExitById(orphan, 0), $"process {orphan} outlived its tree's kill");
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>What the burner spins for: far above what a waiting shell uses, small enough to cost little.</summary>
+    private static readonly TimeSpan Burn = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>⛔ A SHELL WHOSE CHILD DOES THE WORK READS THE TREE'S PROCESSOR TIME, NOT THE SHELL'S. The shell runs a burner
+    /// that spins until it has used <see cref="Burn"/> and says so; the tree's reading then holds at least that, while the
+    /// shell's own stays below it, and the report a non-observation carries reads the tree. It replays
+    /// <c>train-lane-20261203T015015Z-gate1.log</c> lines 51 to 67 (the child-no-output class): <c>ListingCliTests</c>' probe,
+    /// <c>cmd.exe /c probe.cmd</c>, killed at 120 000 ms on both attempts, each reading "0.0 s of processor time itself" for
+    /// the shell while the <c>cobol</c> it ran held the work.</summary>
+    [Fact]
+    public void AShellWhoseChildBurnsProcessorTime_ReportsTheTreesTime_NotTheShells()
+    {
+        string dir = ScratchDirectory.Create("child-tree-burn-");
+        try
+        {
+            string burner = Script(dir, "burn.py", BurnsProcessorTime);
+            string python = PythonInstrument.Interpreter.Value;
+            string seconds = Burn.TotalSeconds.ToString(CultureInfo.InvariantCulture);
+            // cmd.exe's /s keeps the quoted command after /c as it is written; sh's "; exit $?" keeps the shell from exec'ing python.
+            var psi = OperatingSystem.IsWindows()
+                ? new ProcessStartInfo("cmd.exe", $"/d /s /c \"\"{python}\" \"{burner}\" {seconds}\"")
+                : new ProcessStartInfo("/bin/sh") { ArgumentList = { "-c", $"'{python}' '{burner}' {seconds}; exit $?" } };
+            using var shell = LiveProcess.Start(psi);
+            Assert.Equal("BURNED", shell.ExpectLine());
+
+            TimeSpan tree = shell.Tree.ProcessorTime();
+            TimeSpan own = shell.Tree.Root.TotalProcessorTime;
+            Assert.True(tree >= Burn, $"the tree read {tree} of processor time, less than the {Burn} its burner spun for");
+            Assert.True(own < Burn, $"the shell itself read {own}: it did the work, so nothing is proven");
+            Assert.Contains("its tree had used", shell.Tree.Describe(), StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>⛔ A CHILD THAT MAKES A JOB OF ITS OWN AT ITS START IS IN ITS TREE FROM BIRTH, AND SO IS WHAT IT STARTS. On
+    /// Windows the child's first act is what libuv does for node's first spawn: it makes a job (breakaway allowed and silent,
+    /// kill on close) and joins it; then it starts a child of its own, which breaks away from that job silently. The launch
+    /// is not refused, the child's join is not refused, and both processes are in the tree's job, because the child was put
+    /// in it before it ran an instruction and the tree's job lets nothing break away. A job assigned after the start loses
+    /// that race with ERROR_ACCESS_DENIED: the five gate reds of <c>ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm</c>
+    /// (node running <c>test_wf_r2_review.mjs</c>, whose first statement spawns python), and 25 refusals in 40 starts when
+    /// a probe held the assignment back up to 100 ms. On Linux there is no job, and the child and what it starts are in the
+    /// tree's process group.</summary>
+    [Fact]
+    public void AChildThatMakesAJobOfItsOwnAtItsStart_IsInItsTreeFromBirth_AndSoIsWhatItStarts()
+    {
+        string dir = ScratchDirectory.Create("child-tree-job-");
+        try
+        {
+            using var root = LiveProcess.Start(Python(Script(dir, "job.py", JoinsAJobOfItsOwnThenStartsAChild)));
+            string said = root.ExpectLine();
+            Assert.StartsWith(OperatingSystem.IsWindows() ? "JOINED " : "NOJOB ", said, StringComparison.Ordinal);
+            int child = int.Parse(said[(said.LastIndexOf(' ') + 1)..], CultureInfo.InvariantCulture);
+            IReadOnlyList<TreeMember> members = root.Tree.Live();
+            Assert.Contains(members, m => m.Id == root.Id);
+            Assert.Contains(members, m => m.Id == child);
+
+            root.Kill();
+            Assert.True(ChildTree.WaitForExitById(child, 0), $"process {child} outlived its tree's kill");
+        }
+        finally { ScratchDirectory.Remove(dir); }
     }
 
     // ── The retry of a program that WRITES────────────────────────────────────────────────
@@ -550,7 +650,8 @@ public sealed class ProcessObservationDriftTests
         var ex = Assert.Throws<HarnessNonObservationException>(
             () => ProcessObserver.ObserveOrThrow(RunsForever(), budget: OneSecond));
         Assert.Contains("budget  : 1000 ms for a probe (1 unit(s) of 1000 ms", ex.Message, StringComparison.Ordinal);
-        Assert.Contains("of processor time itself", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("its tree had used", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("live process(es)", ex.Message, StringComparison.Ordinal);
         Assert.Contains("durable flush on the run volume:", ex.Message, StringComparison.Ordinal);
         // child-budget-exempt: the expected text of HostLoad's report, sizes nothing.
         Assert.Contains($"host: {Environment.ProcessorCount} logical processor(s)", ex.Message, StringComparison.Ordinal);
@@ -645,4 +746,110 @@ public sealed class ProcessObservationDriftTests
     /// one whatever the host's load: a 30 s child could still exit before a wait that a starved test host began late.</summary>
     private static ProcessStartInfo RunsForever() =>
         Shell("ping -t 127.0.0.1 >nul", "exec sleep infinity");
+
+    /// <summary>The interpreter that launches here (<see cref="PythonInstrument.Interpreter"/>) running <paramref name="arguments"/>.</summary>
+    private static ProcessStartInfo Python(params string[] arguments)
+    {
+        var psi = new ProcessStartInfo(PythonInstrument.Interpreter.Value);
+        foreach (string argument in arguments) psi.ArgumentList.Add(argument);
+        return psi;
+    }
+
+    /// <summary>Write <paramref name="text"/> as <paramref name="name"/> in <paramref name="directory"/>, and return its path.</summary>
+    private static string Script(string directory, string name, string text)
+    {
+        string path = Path.Combine(directory, name);
+        File.WriteAllText(path, text);
+        return path;
+    }
+
+    /// <summary>Starts a sleeper that inherits none of this process's handles, names it, and waits for its stdin.</summary>
+    private const string StartsASleeper = """
+        import subprocess, sys
+        sleeper = subprocess.Popen([sys.executable, '-c', 'import time\nwhile True: time.sleep(1)'], stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+        print(sleeper.pid, flush=True)
+        sys.stdin.readline()
+        """;
+
+    /// <summary>Starts the script its first argument names, with its second, as a grandchild that inherits none of this
+    /// process's handles (its standard handles the null device, every other handle closed), and exits at once.</summary>
+    private const string StartsADetachedHolder = """
+        import subprocess, sys
+        subprocess.Popen([sys.executable, sys.argv[1], sys.argv[2]], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, close_fds=True)
+        """;
+
+    /// <summary>Writes the file its argument names, holds it open through a pause its parent's exit falls in, and finishes it.</summary>
+    private const string WritesHoldsAndFinishes = """
+        import sys, time
+        with open(sys.argv[1], 'wb') as f:
+            f.write(b'started\n')
+            f.flush()
+            time.sleep(2)
+            f.write(b'done\n')
+        """;
+
+    /// <summary>Holds the file its argument names open for writing (on Linux under the exclusive lock a .NET reader's share
+    /// is refused by), says so, and keeps it until its stdin closes.</summary>
+    private const string HoldsUntilStdinCloses = """
+        import sys
+        f = open(sys.argv[1], 'ab')
+        if sys.platform != 'win32':
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX)
+        print('HELD', flush=True)
+        sys.stdin.readline()
+        """;
+
+    /// <summary>Starts a middle process that starts a sleeper and exits, so the sleeper is an orphan whose parent is gone;
+    /// then names the sleeper and waits for its stdin.</summary>
+    private const string OrphansASleeper = """
+        import subprocess, sys
+        sleeper = "import time\nwhile True: time.sleep(1)"
+        middle = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', sys.argv[1]], stdin=subprocess.DEVNULL, "
+                  "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); print(p.pid)")
+        pid = subprocess.run([sys.executable, '-c', middle, sleeper], capture_output=True, text=True, check=True).stdout.strip()
+        print('ORPHANED ' + pid, flush=True)
+        sys.stdin.readline()
+        """;
+
+    /// <summary>Spins until it has used the processor time its argument names in seconds, says so, and waits for its stdin.</summary>
+    private const string BurnsProcessorTime = """
+        import sys, time
+        while time.process_time() < float(sys.argv[1]):
+            pass
+        print('BURNED', flush=True)
+        sys.stdin.readline()
+        """;
+
+    /// <summary>On Windows makes a job of its own as its first act, with the limits libuv gives node's (breakaway allowed and
+    /// silent, kill on close: JOBOBJECT_EXTENDED_LIMIT_INFORMATION, 144 bytes, its LimitFlags at offset 16) and joins it;
+    /// then starts a child, prints the join's result and the child's id, and waits for its stdin.</summary>
+    private const string JoinsAJobOfItsOwnThenStartsAChild = """
+        import subprocess, sys
+        status = 'NOJOB'
+        if sys.platform == 'win32':
+            import ctypes
+            from ctypes import wintypes
+            k = ctypes.WinDLL('kernel32', use_last_error=True)
+            k.CreateJobObjectW.restype = wintypes.HANDLE
+            k.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
+            k.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+            k.GetCurrentProcess.restype = wintypes.HANDLE
+            k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+            job = k.CreateJobObjectW(None, None)
+            limits = (ctypes.c_byte * 144)()
+            ctypes.c_uint32.from_buffer(limits, 16).value = 0x800 | 0x1000 | 0x2000
+            if not k.SetInformationJobObject(job, 9, limits, 144):
+                status = 'LIMITS-REFUSED %d' % ctypes.get_last_error()
+            elif k.AssignProcessToJobObject(job, k.GetCurrentProcess()):
+                status = 'JOINED'
+            else:
+                status = 'REFUSED %d' % ctypes.get_last_error()
+        child = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.readline()'], stdin=subprocess.PIPE,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print('%s %d' % (status, child.pid), flush=True)
+        sys.stdin.readline()
+        """;
 }
