@@ -2658,8 +2658,10 @@ of reports sees a `.pending` file, so nothing reviews or lands a train the gate 
 gate runs ONCE in the train's worktree (the train lane starts it, 17.6); `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
 finds a GREEN record covering the train's tip (a RED train, and a bisection's subset, stay unreleased until their own gate is GREEN).
 The existing review lane then reviews that ONE branch, and the landing lane lands it with `enqueue.py land`, whose `devlog.py stamp` folds the members' pending entries into ONE DEVLOG entry. A red train
-is bisected by halves (`train.py bisect`: gate the first half as its own train; GREEN puts the red in the second half, RED
-in the first; about log2 N gates), the red branch drops to the next train, and the rest is re-gated as that train.
+is located by PROBES of its failed checks (`train.locate`, DESIGN-landing-pipeline.md section 4): at its base first (a
+check that fails there is MAIN RED and stops the line), with each member alone, then on prefixes of the merge; only a red
+no probe reproduces costs whole-population gates (the base's own, then halves). The named branches drop to the next train,
+and the rest ride as its remainder train, gated once.
 **The solo refusal:** `enqueue.py land <branch>` is refused (exit 18, a wait the landing lane retries once none waits; nothing ran, no report line) when the branch is no train and READY
 branches it does not contain wait (`train.solo_refusal`; a branch a live train carries is not waiting: it waits on a gate or a
 landing the loop runs); `--lane`, `--fix-first`, the owner's `--solo "<his words>"` and an INERT change (`train.inert_change`:
@@ -2747,13 +2749,18 @@ BelowNormal` started detached as a `landing`-class gate, unless a gate of that w
 phase began (that gate is the launch). **GATING** the outcome read back from the gate's own records. **GREEN**
 `train.release_train` (an ensure: a released report is the result), then **RELEASED**: recorded green, `finished`; the
 review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** (and **HUNG**) the report
-shelved (`train.shelve_train`, an ensure), then the bisection by halves (`train.bisect_next`), each half planned, built and
-gated as a subset `<id>-b<k>` in the same journal; a GREEN subset is released, a RED one shelved, and the search ends
-(**LOCATED**) on ONE branch, whose newest report `train.mark_red` turns SPLIT (an ensure), or on nobody: NOT REPRODUCED
-(the account told to file the failure as a defect), or a subset member not READY. A member is named only by a gate
-that holds it and failed: one left by ELIMINATION is gated alone first. A HUNG train starts the search UNCONFIRMED (a hang
-is a sample, not a verdict); the hung tests and the code on their stacks go to the journal's `gate-read` as evidence and
-clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with
+shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
+`train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
+with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
+reproduces the red, the base's own whole-population gate (`<id>-c`, cached per base) and, GREEN there, halves gated as
+subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends (**LOCATED**) on the members it names,
+whose newest reports `train.mark_red` turns SPLIT (an ensure; a member that is not READY is not marked), on MAIN RED (a
+check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks passes at a newer
+`origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
+flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
+members' train finishes carrying its REMAINDER (the members neither named nor released), planned at once as the next train
+and gated once. A HUNG train starts at the base's gate and searches UNCONFIRMED (a hang is a sample, not a verdict); the
+hung tests and the code on their stacks go to the journal's `gate-read` as evidence and clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with
 its worktree, and gated again from try 1. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
 OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in a row in one phase PARK the train (its
 report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
