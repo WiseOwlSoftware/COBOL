@@ -392,6 +392,29 @@ def case_050_a_green_train_is_released_and_recorded(expect):
                  (1, [tid], [(tid, "green", 0)], [], [], None, ["gate-read", "released", "finished"]))
 
 
+def case_055_the_gate_read_carries_the_drift_stage_s_wall_time_from_the_gate_record(expect):
+    """DESIGN-landing-pipeline.md sections 5.1 and 10: the gate's record says how long its drift stage ran (its
+    `timings`); the gate-read carries those seconds as the record's evidence (`gate_checks`), None when it ran no stage."""
+    got = []
+    for timings in ({"preflight_s": 251.0, "drift_stage_s": 248.4}, {"preflight_s": 3.1}):
+        w = World(["b-a", "b-b"])
+        rec = {"verdict": "GREEN — planted", "reasons": [], "timings": timings}
+        planted = w.effects
+
+        def effects(planted=planted, rec=rec):
+            fx = planted()
+            fx.outcome = lambda g, now: ("GREEN", "run 1: GREEN", tl.gate_checks(rec))
+            return fx
+
+        w.effects = effects
+        w.run_out()
+        read = next(e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), w.built[0][0]))
+                    if e["event"] == "gate-read")
+        got.append(read.get("drift_stage_s", "absent"))
+    expect.equal("the stage's seconds from the record's timings, and None from a record of a gate that ran no stage",
+                 got, [248.4, None])
+
+
 def case_059_the_other_accounts_driver_never_steps_a_red_train(expect):
     """A train carries only its own account's branches, and its journal is that account's (`lane_dir`): the other
     account's driver, stepping the same coordination directory, reads no open train and never shelves, bisects or records
@@ -865,7 +888,7 @@ def case_0914_a_probe_s_answers_and_the_red_gate_s_checks(expect):
                  tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}, "audit_reds": ["CITATIONS RED"]},
                                 run),
                  {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"],
-                  "checks": ["RepoDrift::R.D.Fail", "Unit::N.T.Fail", "audit::CITATIONS"]})
+                  "checks": ["RepoDrift::R.D.Fail", "Unit::N.T.Fail", "audit::CITATIONS"], "drift_stage_s": None})
     text = "--- audit CITATIONS (2.0s) ---\nbad\n=== CITATIONS: RED (see above) ===\n--- audit LINE ENDINGS (1.0s) ---\nok\n"
     expect.equal("an audits-only run's answers: RED is FAIL, a printed block PASS, an audit that never printed unanswered",
                  probe.audit_outcomes(text, ["CITATIONS", "LINE ENDINGS", "WORK"]), {"CITATIONS": "FAIL", "LINE ENDINGS": "PASS"})
@@ -1023,7 +1046,7 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
     expect.equal("a gate record's failed reasons and unjudged cases are the gate-read's evidence (no run directory: no checks)",
                  tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}}),
-                 {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"], "checks": []})
+                 {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"], "checks": [], "drift_stage_s": None})
     run(3, now - 5, "GREEN — 72000 passed")
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")

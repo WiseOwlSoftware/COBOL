@@ -192,7 +192,7 @@ class Effects:
     record_built: Callable[[str, int, dict[str, Any]], None]      # (train id, N, the built record): landing_measure, an upsert
     launch: Callable[[str, pathlib.Path], int]                    # (worktree, log) -> the gate launcher's pid
     gate_since: Callable[[dict[str, Any], float], bool]           # a gate of {worktree, head} running, or recorded, since t
-    outcome: Callable[[dict[str, Any], float], tuple[str, str, dict[str, list[str]]]]   # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail, `gate_checks`)
+    outcome: Callable[[dict[str, Any], float], tuple[str, str, dict[str, Any]]]   # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail, `gate_checks`)
     hang: Callable[[dict[str, Any]], list[dict[str, Any]]]        # a HUNG gate's `hung` records
     release: Callable[[str], str]                                 # id -> the released report's name (ensure)
     shelve: Callable[[str, str], None]                            # (id, why): its pending report becomes .red (ensure)
@@ -559,7 +559,7 @@ def read_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     _append(lane, st, fx, "gate-read", subject=st.subject, **{"class": state}, detail=detail,
             minutes=round((fx.now() - float(g.get("launched") or fx.now())) / 60, 1), members=g.get("members") or [],
             failed=checks.get("failed") or [], unjudged=checks.get("unjudged") or [], checks=checks.get("checks") or [],
-            findings=checks.get("findings") or [], **extra)
+            findings=checks.get("findings") or [], drift_stage_s=checks.get("drift_stage_s"), **extra)
     say(f"train lane: {st.subject}: {state} ({detail})" + (f" in {', '.join(extra['tests'])}" if extra else ""))
     return True
 
@@ -1064,13 +1064,14 @@ def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str
 MAX_CHECKS = 40
 
 
-def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[str, list[str]]:
+def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[str, Any]:
     """What a gate record says failed (its `reasons`: an audit, a leg or a test) and what it could not judge (its
     `unjudged` cases and hosts): the `gate-read` event's evidence (DESIGN-landing-pipeline.md section 10); the CHECKS
     the search probes (section 4), in probe.py's spelling: each failed case of the run's trx files (`<asm>.trx` and the
-    preflight's `preflight-<asm>.trx`) as `<asm>::<case>`, and each red audit as `audit::<NAME>`; and the FINDINGS, the
+    preflight's `preflight-<asm>.trx`) as `<asm>::<case>`, and each red audit as `audit::<NAME>`; the FINDINGS, the
     lines the verdict itemizes under its first (a generator's `REFUSED <path>:<line>: ...`), which the search's step 0
-    reads for a path a member changes."""
+    reads for a path a member changes; and the drift stage's wall time (`drift_stage_s`, the record's `timings`; None for
+    a gate that ran no drift stage), whose median lane_health prints (section 5.1)."""
     import probe  # noqa: PLC0415  (scripts/: the spelling of a check)
     from test_population import UnreadableTrx, red_cases  # noqa: PLC0415
     unjudged = rec.get("unjudged") or {}
@@ -1091,10 +1092,11 @@ def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[st
     findings = [ln.strip() for ln in str(rec.get("line") or "").splitlines()[1:] if ln[:1].isspace() and ln.strip()]
     return {"failed": [str(r) for r in rec.get("reasons") or []][:20], "findings": findings[:MAX_CHECKS],
             "unjudged": sorted(str(k) for k in unjudged)[:20] if isinstance(unjudged, dict) else [str(u) for u in unjudged][:20],
-            "checks": list(dict.fromkeys(checks))[:MAX_CHECKS]}
+            "checks": list(dict.fromkeys(checks))[:MAX_CHECKS],
+            "drift_stage_s": (rec.get("timings") or {}).get("drift_stage_s")}
 
 
-def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str, dict[str, list[str]]]:
+def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str, dict[str, Any]]:
     """The train's gate, read back from the gate's own records: RUNNING while the worktree's gate lock is held or the
     launch is young or its launcher lives; then this launch's newest record at the gated head, or NONE; with the
     record's `gate_checks`."""

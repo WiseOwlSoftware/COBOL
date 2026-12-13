@@ -33,6 +33,11 @@ FAULT_MAX faults) is a stop: ⛔ `stamp parked:` and the branch, and so is a sto
 reads it back). A stamp journal's `fault` events and the lane journal's `stamp-fault` count among the faults of the 24
 hours.
 
+THE DRIFT STAGE (sections 5.1 and 10). The gate records the drift stage's wall time in its record's `timings`
+(`drift_stage_s`, gate_legs.Legs.preflight, only when the stage ran), and the train lane's `gate-read` carries it
+(train_lane.gate_checks). The line prints its median over the window's gates that ran the stage (`drift_stage`), ⛔ past
+`drift_stage_min` with the gates past it, slowest first; a window with no such gate prints it UNMEASURED with the reason.
+
 THE HAND EVENT. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py build`,
 `release` or `record`, `land_lane.py rearm` or `clear-halt`) appends one line to `<coord>/landing/hand.jsonl`
 (`hand_event`): the lanes count what an operator did for them.
@@ -45,6 +50,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import statistics
 import sys
 import time
 from typing import Any
@@ -176,6 +182,52 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7
     return h
 
 
+#: The most gates past `drift_stage_min` the stop names, the slowest first.
+DRIFT_NAMED = 5
+
+
+@dataclasses.dataclass
+class DriftStage:
+    """The drift stage's wall time over one account's window (`drift_stage`)."""
+    gates: int                                                                  # the gates of the window read back
+    runs: list[tuple[str, float]] = dataclasses.field(default_factory=list)    # (subject, seconds) of each that ran the stage
+    median_min: float | None = None                                             # the median of `runs`; None: none ran it
+
+    def words(self) -> str:
+        """The figure on the line: the median and how many gates it is of, or UNMEASURED and why."""
+        if self.median_min is None:
+            why = f"none of the window's {self.gates} gate(s) recorded the stage" if self.gates else "no gate in the window"
+            return f"drift stage UNMEASURED ({why})"
+        return f"drift stage median {self.median_min:.1f} min ({len(self.runs)} gate(s))"
+
+    def past(self, limit_min: float) -> str:
+        """The stop when the median is past `limit_min`, naming the gates past it, the slowest first; "" when it is not."""
+        if self.median_min is None or self.median_min <= limit_min:
+            return ""
+        over = sorted(((s, subject) for subject, s in self.runs if s / 60 > limit_min), reverse=True)
+        named = ", ".join(f"{subject} {s / 60:.1f} min" for s, subject in over[:DRIFT_NAMED])
+        more = f" and {len(over) - DRIFT_NAMED} more" if len(over) > DRIFT_NAMED else ""
+        return f"drift stage median {self.median_min:.1f} min > {limit_min:g} min: {named}{more}"
+
+
+def drift_stage(cdir: pathlib.Path, account: str, now: float, days: float = 7) -> DriftStage:
+    """THE DRIFT STAGE'S MEDIAN WALL TIME (module doc) over the window `account_health` reads: each `gate-read` of the
+    account's train journals in the window is a gate read back, and one whose gate ran the stage carries its seconds
+    (`drift_stage_s`); the median is theirs, in minutes."""
+    since = now - days * DAY
+    d = DriftStage(0)
+    for path in ts.journals(cdir / "train-lane" / account):
+        for ev in ts.read(path):
+            if ev["event"] != "gate-read" or float(ev.get("t") or 0) < since:
+                continue
+            d.gates += 1
+            if isinstance(s := ev.get("drift_stage_s"), (int, float)) and not isinstance(s, bool):
+                d.runs.append((str(ev.get("subject")), float(s)))
+    if d.runs:
+        d.median_min = round(statistics.median(s for _, s in d.runs) / 60, 1)
+    return d
+
+
 def hand_count(cdir: pathlib.Path, now: float) -> int:
     path = cdir / HAND
     n = 0
@@ -218,6 +270,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
     out = []
     for lane in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
         h = account_health(cdir, lane.name, now)
+        drift = drift_stage(cdir, lane.name, now)
         past: list[str] = []
         if h.trains and h.red_pct > rules["red_rate_pct"]:
             past.append(f"red rate {h.red_pct:.0f} % > {rules['red_rate_pct']} %")
@@ -233,6 +286,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append("held twice: " + ", ".join(h.held_twice))
         if h.stamp_parked:
             past.append("stamp parked: " + ", ".join(h.stamp_parked))
+        if stop := drift.past(rules["drift_stage_min"]):
+            past.append(stop)
         if h.stalled_min > rules["stalled_min"]:
             past.append(f"stalled {h.stalled_min:.0f} min: {h.stalled}")
         if hands > rules["hand_24h"]:
@@ -245,6 +300,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
         text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
                 f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
+                f"{drift.words()} · "
                 f"{hands} hand · stalled max {h.stalled_min:.0f} min · {len(h.stamping)} stamping · {flow_txt} · "
                 f"driver {driver}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
@@ -261,8 +317,9 @@ def main(argv: list[str] | None = None) -> int:
     rules = coord.rules()["lane_health"]
     if a.json:
         root = cdir / "train-lane"
-        print(json.dumps({p.name: dataclasses.asdict(account_health(cdir, p.name, now)) for p in sorted(root.iterdir()) if p.is_dir()}
-                         if root.is_dir() else {}, indent=1))
+        print(json.dumps({p.name: {**dataclasses.asdict(account_health(cdir, p.name, now)),
+                                   "drift_stage": dataclasses.asdict(drift_stage(cdir, p.name, now))}
+                          for p in sorted(root.iterdir()) if p.is_dir()} if root.is_dir() else {}, indent=1))
         return 0
     for line in lines(cdir, now, rules):
         print(line)

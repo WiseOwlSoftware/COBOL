@@ -325,9 +325,12 @@ class Legs:
         THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1) joins it: `listed` (`pool_listings`) is
         joined first and every drift class of each such assembly's listing (`buildgraph.Graph.drift_stage`, by rule) runs in its
         preflight host beside the declared classes, so a stale pin or census ratchet is RED before the population, never
-        after it; a listing that fails raises PopulationError (the caller's NOT RUN)."""
+        after it; a listing that fails raises PopulationError (the caller's NOT RUN). Its wall time is `drift_stage_s`:
+        the stage's hosts start together, so it is the finish of the last of them, recorded only when the stage ran and
+        its hosts were not stopped (lane_health.drift_stage takes the median)."""
         fresh = [asm for asm in todo if not (carry is not None and carry.passed.get(asm) and asm not in carry.red_hosts)]
         declared = {asm: classes for asm, classes in self.host.preflight().items() if asm in fresh}
+        stage: dict[str, tuple[str, ...]] = {}
         if listed is not None and fresh:
             stage, left = self.host.graph().drift_stage(
                 {asm: {listed_class(n) for n in listed[asm].result()[0]} for asm in fresh})
@@ -347,6 +350,8 @@ class Legs:
         out.timings["preflight_s"] = round(time.monotonic() - started, 1)
         if self.host.hosts_live.stopped_any():
             return []
+        if staged := [r.finished_s for r in runs if r.asm in stage]:
+            out.timings["drift_stage_s"] = round(max(staged), 1)
         reds: list[str] = []
         # its hosts' runs, each with its file stem, so a later carry reads a red one exactly as a population host's
         # (`PassCarry.carry`'s red hosts, `red_explained`)
