@@ -1,6 +1,6 @@
-## COBOL-85 suite slices land together: VI.2 to VI.5, VI.6, X to XII and XIII (PB7029, PB7030, PB7033, PB7034)
+## COBOL-85 suite slices land together: VI.2 to VI.5, VI.6, relative and indexed I-O, X to XII and XIII (PB7029, PB7030, PB7032, PB7033, PB7034)
 
-These slices of the 85 suite land in one branch. Their derived records (the GnuCOBOL baseline and measurements, the points inputs, the status reads) conflicted only because every new test sorts beside every other; each is a per-test map, so the branch takes the union of main's entries and each slice's. On this tree `suite_status.py --edition 85` reads rows 374, points 611, NIST 2896 (main before: rows 666, points 1006, NIST 3927).
+These slices of the 85 suite land in one branch. Their derived records (the GnuCOBOL baseline and measurements, the points inputs, the status reads) conflicted only because every new test sorts beside every other; each is a per-test map, so the branch takes the union of main's entries and each slice's. On this tree `suite_status.py --edition 85` reads rows 288, points 531, NIST 2533 (main before: rows 666, points 1006, NIST 3927).
 
 ### COBOL-85 suite content: VI.2 to VI.5, 29 accepted 85-only tests (PB7029)
 PB7029's slice (the Nucleus's Identification, Environment and Data Division) owed 47 rows, 118 coverage points and 202 NIST
@@ -94,3 +94,50 @@ PB7033 is the X, XI and XII slice of the COBOL-85 conformance suite's content. I
 **What is left, and why the note stays open** (`kb/Work/PB7033/2026-12-12-what-remains.md`): the library-name and text-name rows (`SR-X.1.3.8-L2.1`, `-L2.2`, `-p3`, tree-only: where a library lives is the implementor's choice, so no portable test exists; they need a ruling); NIST site OBIC3A:333, a CCVS print subprogram's table-driven PAR-NAME move for which `crosswalk.py` has no disposition (NC107A, NC210A and DB105A carry the same kind of site); and 75 coverage points whose formats the catalog's trees mis-nest (`DEPENDING ON` as a sibling of VARYING in the RECORD clause, two OCCURS forms in one sequence), so no legal source credits them.
 
 **Targeted checks** (verdict lines in the report): `generate.py --check` GREEN, `coverage.py --edition 85 --check` CURRENT, `crosswalk.py --check` GREEN, `work.py check`, the Conformance in-process run over the 23 tests, `preflight.py`, `gate.py --audits-only`. Re-recorded derived files: `conformance-suite/wiseowl/status-reads/85.json`, `conformance-suite/wiseowl/points-inputs.json`, `conformance-suite/wiseowl/points/*.json` (the record for the 23 tests), `conformance-suite/measurements/gnucobol.json`, `conformance-suite/baselines/gnucobol.json`.
+
+### COBOL-85 suite content: Relative I-O and Indexed I-O (PB7032)
+One content slice of the COBOL-85 conformance suite (kb/Work PB7032, sections VIII and IX): 18 new spec-derived tests under
+`conformance-suite/cases/VIII.*@1985-*` and `cases/IX.*@1985-*`, no change to the compiler.
+
+**Method.** Each expected output was derived from `specs/ANSI_COBOL_1985.md` before any compiler ran; the I-O status values
+come from the I-O Status paragraphs (VIII.1.3.4, IX.1.3.4). Every test passed WiseOwl at the first or second probe: no
+WiseOwl defect found. The one real correction went the other way: an indexed REWRITE without INVALID KEY was refused with
+COBOL6826 and the compiler was right (§1985:IX.4.6.3 SR3), so the test was fixed.
+
+**Batch 1 (11 tests):** access modes and clause forms (RESERVE with AREA, AREAS and bare; `RELATIVE IS`, `STATUS IS`),
+invalid-key and USE for a relative and an indexed file (status 22, 23, 21, 46 and a USE procedure that ends the run),
+sequential statements (EXTEND, REWRITE, DELETE, READ INTO, WRITE FROM a function, an OPTIONAL file that is absent: 05, 10,
+23), FD record forms, I-O-CONTROL (RERUN with each form, SAME AREA), and duplicate alternate keys (release order kept by
+REWRITE of an unchanged key, a changed key placed last among its duplicates). **Batch 2 (7 tests):** an indexed external
+file shared by a container and its contained program (§1985:IX.2.4.4 GR5, IX.2.5.4 GR5, IX.2.7.4 GR4), a SORT whose USING
+file is a relative or an indexed file read by sequential access with its flagged twin whose file is ACCESS MODE RANDOM
+(§1985:VIII.2.4.3 SR4, §1985:IX.2.4.3 SR1; WiseOwl refuses it with COBOL1757), and RERUN-only I-O-CONTROL paragraphs.
+
+**Portability measures that shaped the sources.** The lint reads a status or relative key declared as `STATUS IS` or
+`RELATIVE IS` as an item read and never written, so those items carry a VALUE; a START by an ordering relation on a
+nonnumeric key needs values that sort alike in ASCII and EBCDIC, so the key is one elementary X(2) with a one-character
+REDEFINES and the alternate-key values are digits; a SORT key is numeric.
+
+**Second compiler (GnuCOBOL 3.2 in WSL), 7 failures adjudicated.** `pb7032_relative_invalid_key_and_use_85`: DELETE and REWRITE
+of an absent relative record report success (§1985:VIII.4.3.4 GR3). Two FD tests: READ INTO a RECORD VARYING file moves the
+whole area, not the DEPENDING length (§1985:VII.3.8.4 GR12). `pb7032_indexed_external_file_85`: the WRITE that creates a
+duplicate alternate key ends 00, not 02 (§1985:IX.1.3.4 GRL2.1b). Two RERUN forms tests: GnuCOBOL refuses CLOCK-UNITS and a
+condition-name; §1985:VII.2.12.4 GR2 lets an implementor provide only one RERUN form, so these are classed
+`non-portable-test`, not a GnuCOBOL defect. Two flagged SORT tests: GnuCOBOL does not diagnose the RANDOM file (outside the
+measured population). The two RERUN-only tests keep to the RECORDS form and pass on both.
+
+**Refuters** (read-only `cobol-refuter`, one per batch): batch 1 upheld all 11 lines of output; batch 2 refuted two RERUN
+clauses by reading EVERY and OF as required words; they are optional words in the printed format (underlined RERUN, ON,
+RECORDS and CLOCK-UNITS only), which the 1985 points catalog also carries. Header fixes taken from both: citation forms
+(`GR3`, not `(3)b`; the status list's sub-items are `GRL2.1b`), a stale sentence in two SORT headers, the GR9 argument in the
+OPTIONAL-file test.
+
+**Derived records re-recorded:** `wiseowl/status-reads/85.json` (a header edit changes a test's hash, so it is recorded
+once, last), `wiseowl/points-inputs.json`, `measurements/gnucobol.json` and the GnuCOBOL baseline.
+
+**What stays owed and why (16 coverage points, no test can earn them).** `omit:AREA` and `omit:AREAS` of `RESERVE n`: the
+matcher credits only `omit:AREA+AREAS` (neither) and the two `written:` points. The RELATIVE KEY phrase of VIII.2.4.2 (10
+points): the grammar parses `RELATIVE KEY IS data-name` as its own clause, so the `accessModeClause` node the format's
+frame reads never holds it. `omit:SAME+RECORD+AREA#2` of the I-O-CONTROL formats: the second `opt` sits inside the `rep` of the
+first; no I-O-CONTROL paragraph omits it. These are `coverage.py` and points-catalog defects, reported in the PB7032 report,
+not worked around in a test.
