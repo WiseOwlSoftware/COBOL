@@ -1010,8 +1010,9 @@ BOUNCE_FINISHER = "the review lane's bounce finisher"   # who answers a watch th
 # cancelled while it ran; a verdict never comes from the clock), died there, and its later failures and stops are that
 # death's; a stopped step after a failed check is no check either. A failed job with no such step died outside its
 # steps. A failed self-test step's red files are its job's verdict file's (scripts/self_tests.py, THE VERDICT FILE),
-# found under the artifact the job's own upload step names. The drift test holds every MACHINERY_* entry and every
-# self-test and audit step of the workflow to these rules.
+# found under the artifact the job's own upload step names, its `runner.os` the one its runner label gives (RUNNER_OS:
+# the Linux and the Windows self-test jobs upload the same name but for it). The drift test holds every MACHINERY_*
+# entry and every self-test and audit step of the workflow to these rules.
 #: The kinds of a failed step (`step_kind`) that are no check of their own. A red check's kind is its head:
 #: probe.SELFTEST, probe.AUDIT or probe.STEP.
 MACHINERY, TEST = "machinery", "test"
@@ -1022,7 +1023,7 @@ MACHINERY_ACTIONS = ("actions/checkout", "actions/cache/restore", "actions/cache
                      UPLOAD_ACTION, "./.github/actions/download-results")
 GITHUB_STEPS = ("Set up job", "Complete job")
 MACHINERY_STEPS = {
-    "audits": ("Python packages for the tooling self-tests (pyyaml, numpy, pinned)",),
+    "linux-self-tests": ("Python packages for the script self-tests (pyyaml, numpy, pinned)",),
     "windows-self-tests": ("Python packages for the script self-tests (tzdata, pyyaml, numpy, pinned)",),
     "linux-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
     "windows-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
@@ -1030,6 +1031,8 @@ MACHINERY_STEPS = {
 }
 EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
 DOTNET_TEST = re.compile(r"\bdotnet\s+test\b")   # a step's code that runs the .NET tests (TEST)
+#: `runner.os` on a GitHub-hosted runner, by the first word of its `runs-on` label (`ubuntu-26.04`, `windows-2025-vs2026`).
+RUNNER_OS = {"ubuntu": "Linux", "windows": "Windows", "macos": "macOS"}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1137,12 +1140,15 @@ def job_verdicts(workflow: list[Any], job_name: str, dest: pathlib.Path) -> list
     """The self-test verdict files the job GitHub shows as `job_name` uploaded into the run's results `dest`, each read
     (self_tests.read_verdict) or why it does not read: those under an artifact the job's own upload of the verdict
     directory names, the values of its `${{ … }}` expressions agreeing with the job's shown name (a matrix leg's
-    artifact is that leg's)."""
+    artifact is that leg's) and `runner.os` with its runner label (RUNNER_OS: a Linux job's artifact is never the
+    Windows job's of the same shard)."""
     import self_tests  # noqa: PLC0415  (scripts/: THE verdict file and its one reader)
     job = _placed(workflow, job_name)
     if job is None or not dest.is_dir():
         return []
     values = _job_shows(job, job_name) or {}
+    if (os_name := RUNNER_OS.get(_unquoted(job.value("runs-on") or "").split("-", 1)[0])) is not None:
+        values = {**values, "runner.os": os_name}
     names = [_unquoted(s.input("name") or "") for s in job.steps
              if _unquoted(s.value("uses") or "").split("@", 1)[0] == UPLOAD_ACTION
              and _unquoted(s.input("path") or "").rstrip("/") == self_tests.VERDICT_DIR.as_posix()]

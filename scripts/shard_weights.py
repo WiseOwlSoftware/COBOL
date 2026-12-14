@@ -697,8 +697,8 @@ def self_test() -> int:
         check("a run whose shard artifacts hold no trx is UNMEASURED and named, never an inert run left out (R1-1)",
               (code, "UNMEASURED" in line, "run 8:" in line), (2, True, True))
         tooling = Path(scratch) / "tooling"
-        (tooling / "9" / "test-results-Linux-audits-selftests").mkdir(parents=True)
-        (tooling / "9" / "test-results-Linux-audits-selftests" / "self-tests.linux.default.json").write_text(
+        (tooling / "9" / "test-results-Linux-self-tests-1").mkdir(parents=True)
+        (tooling / "9" / "test-results-Linux-self-tests-1" / "self-tests.linux.default.1of4.json").write_text(
             "{}", encoding="utf-8", newline="\n")
         check("a run whose only artifacts are self-test verdict files ran no shard: it is no shard run, never UNMEASURED",
               gather(tooling), {})
