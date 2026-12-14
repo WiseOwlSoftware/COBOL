@@ -1003,9 +1003,11 @@ def read_survey(cdir: pathlib.Path, now: dt.datetime) -> tuple[list[dict[str, An
     return lane.rows, lane.survey_age_min(now)
 
 
-def budget_decision(borrow_days: int, telemetry_dir: str | None) -> str:
+def budget_decision(cdir: pathlib.Path, telemetry_dir: str | None) -> str:
+    """budget.py's decision for the account this tick runs as, at the owner's grant in force for it in `cdir`
+    (budget.grant_in_force: the one statement of borrowed days)."""
     import budget  # noqa: PLC0415  (it reads the telemetry sink: only a tick that would spend asks)
-    return str(budget.current(borrow_days=borrow_days, **({"telemetry_dir": telemetry_dir} if telemetry_dir else {}))["decision"])
+    return str(budget.current(coord_dir=str(cdir), **({"telemetry_dir": telemetry_dir} if telemetry_dir else {}))["decision"])
 
 
 def launch(cdir: pathlib.Path, repo: pathlib.Path, kind: str, row: dict[str, Any], plan: Plan, prompt: Callable[[dict], str],
@@ -2070,7 +2072,6 @@ def main(argv: list[str] | None = None) -> int:
                    "word (the supervisor resolves -ClaudeExe, a test seam, into them); default `claude`")
     p.add_argument("--permission-mode", default="bypassPermissions")
     p.add_argument("--max-agents", type=int, default=MAX_AGENTS)
-    p.add_argument("--borrow-days", type=int, default=0)
     p.add_argument("--telemetry-dir")
     p = sub.add_parser("status"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("collect"); p.add_argument("branches", nargs="+")
@@ -2089,7 +2090,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         return tick(cdir, a.repo, claude=a.claude or ["claude"], mode=a.permission_mode, max_agents=a.max_agents,
-                    budget=lambda: budget_decision(a.borrow_days, a.telemetry_dir))
+                    budget=lambda: budget_decision(cdir, a.telemetry_dir))
     except (land_lane.LaneError, OSError, subprocess.SubprocessError) as exc:
         print(f"review lane: nothing launched: {exc}")
         return 1

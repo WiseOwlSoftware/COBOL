@@ -258,10 +258,16 @@ def integration(name: str) -> bool:
 def integration_carried(rows: Iterable) -> dict[str, str]:
     """{branch: the hand integration that carries it} of every survey row one carries (section 6.2): IN FLIGHT, its
     `carrier` an integration's (prune_worktrees.contained). The integration lands it and answers what it owes, so no
-    starter takes it up: no train and no stamp (its row is not READY, train_lane.offered), no planned finisher of its
-    review findings (plan_wave's FINDINGS arm, through this reader). A row is read by `_field`."""
+    starter takes it up: no train and no stamp (its row is not READY, train_lane.offered), and no planner arm reads it
+    (plan_wave.plan_held, through this reader). A row is read by `_field`."""
     return {str(_field(r, "name")): carrier for r in rows
             if _field(r, "state") == "IN FLIGHT" and integration(carrier := str(_field(r, "carrier") or ""))}
+
+
+def carried_why(carrier: str) -> str:
+    """What the planner says of a branch the hand integration `carrier` carries (section 6.2): its note's waiting
+    reason. The train lane says the survey row's own why (train_lane.offered)."""
+    return f"contained in {carrier} (a hand integration), which lands it"
 
 
 def abandon_text(branch: str, by: str, why: str, rows: Iterable[str]) -> str:

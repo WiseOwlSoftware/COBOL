@@ -37,6 +37,10 @@ public sealed class FlagPassResolutionDriftTests
     // The subject an abbreviated relation omits is the one the condition binder inserted (InsertedSubjectOf);
     // the pass keeps no copy of its own (a RelationSubject threaded through the condition walk, `subject.Operand = left`).
     [InlineData(@"\bRelationSubject\b|\.Operand\s*=\s*\w", "a carried abbreviation subject")]
+    // An entry's category, length, usage and level are the bound item's (DescriptionDemand.ItemOf), never re-derived from
+    // the clauses written on the entry, which a TYPE clause, a group's USAGE and an implied PICTURE all leave behind.
+    [InlineData(@"\.(pictureClause|usageClause|blankWhenZeroClause|levelNumber)\(\)|\bPictureAnalyzer\.",
+        "a data-description fact re-derived from the written clauses")]
     public void ThePass_ResolvesNoName(string pattern, string what)
     {
         var rx = new Regex(pattern);

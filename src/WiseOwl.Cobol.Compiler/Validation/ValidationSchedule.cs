@@ -1,0 +1,65 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Frontend.Parsing;
+
+namespace WiseOwl.Cobol.Compiler.Validation;
+
+/// <summary>
+/// ⛔ THE VALIDATION SCHEDULE'S PRE-BIND PHASE (docs/rearchitecture/DESIGN-architecture-review.md §8.1 layer 10 and DESIGN-architecture-review §8.3's
+/// BinderDriver row): the six syntax screens that read only the raw parse tree, the edition and the directive sites, run in
+/// one fixed order before the group is bound. They run first because a malformed structure (a level-number outside its section's set,
+/// a zero integer-n, a conditional statement as an imperative operand) would otherwise reach the binder and fail there, preempting
+/// the screen's diagnostic; no <c>BoundCompilation</c> exists yet, so they are a phase of their own beside the post-bind passes.
+/// </summary>
+public static class ValidationSchedule
+{
+    /// <summary>Run the pre-bind syntax screens over <paramref name="tree"/>, reporting into <paramref name="edition"/> in the order
+    /// the screens are written below; <paramref name="directiveSites"/> are the front end's directive sites
+    /// (<see cref="DirectiveResults.DirectiveSites"/>).</summary>
+    public static void Screen(CobolParserCore.CompilationUnitContext tree, EditionContext edition, IReadOnlyList<DirectiveSite> directiveSites)
+    {
+        // The LEVEL-NUMBER screen (ISO §2023:13.18.33.3) — run FIRST, before any binding. It is a pure SYNTAX rule
+        // (a token plus the entry's section ancestry) and needs nothing the binder produces, while a level-number
+        // outside its section's permitted set makes the storage tree it heads meaningless: `78 K VALUE 5.` would
+        // bind as a memberless group nested under the preceding entry and survive to a RUN-time abort. Screening
+        // first means the user sees the level-number error instead of that cascade, and no bind-time failure on the
+        // malformed structure can preempt it. The post-bind passes run after binding only because they consume the bound
+        // model; this one has no such reason to wait.
+        // ⛔ ONE FUSED WALK for the four raw-tree screens (LevelNumberPass, AreaPlacementPass, IntegerOperandPass, ProcedureFormatPass):
+        // they are independent of one another and of the binder, so the tree is walked once, each screen reporting into a
+        // lane of its own, and the lanes are replayed below in the order the four separate walks reported in (FusedRuleWalk).
+        var level = LevelNumberPass.For(edition);
+        var area = AreaPlacementPass.For(edition);
+        var integer = IntegerOperandPass.For(edition);
+        var procedureFormat = ProcedureFormatPass.For(edition);
+        var preBind = FusedRuleWalk.Run(edition, [tree],
+            area is null ? [level, integer, procedureFormat] : [level, area, integer, procedureFormat]);
+        int lane = 0;
+        edition.Replay(preBind[lane++]);   // LevelNumberPass
+        // COBOL-85's areas A and B: where each token begins its fixed-form line, against the item it
+        // heads. Pre-bind for the level-number screen's reason — a pure syntax rule over the raw tree — and silent from
+        // COBOL-2002 on, which has no areas (ISO §2023:6.3.1).
+        if (area is not null) edition.Replay(preBind[lane++]);   // AreaPlacementPass
+        // ISO §2023:5.5 SR1 — every integer-n is NONZERO unless an associated rule says otherwise. Pre-bind
+        // for the level-number screen's reason: a pure syntax rule over the raw tree, and a zero OCCURS bound left to
+        // the binder would reach Roslyn as CS0029 in generated C#.
+        edition.Replay(preBind[lane++]);   // IntegerOperandPass
+        // The procedure division's general-format screens the superset grammar leaves to a named refusal:
+        // a conditional statement as an imperative-statement operand (§2023:14.5.1) and a body mixing
+        // §2023:14.2.1 Format 1 and Format 2 (§2023:14.4.1). Pre-bind for the same reason: pure syntax over the raw tree.
+        edition.Replay(preBind[lane++]);   // ProcedureFormatPass
+        // ISO §2023:10.7.3 — every end marker against the definition it ends, and SR1's presence rule.
+        // Pre-bind for the same reason: a pure syntax rule over the raw tree, asked once of EVERY definition the
+        // source states (parameterized skeletons included) before the OO table renames anything.
+        EndMarkerPass.Run(tree, edition);
+        // WHERE a directive may be written, for the placement rules that need the parse tree:
+        // PUSH ALL / POP ALL (§2023:7.3.22.3 SR3, §2023:7.3.20.3 SR3), FLAG-02 / FLAG-14 (§2023:7.3.14.3 SR1,
+        // §2023:7.3.15.3 SR1) between clauses and statements; LEAP-SECOND / PROPAGATE outside every compilation unit
+        // (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1); a PUSH/POP naming one inherits its rule (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Each
+        // rule is data on the directive's the construct catalogue row; a pure position rule over the tree and the directive
+        // sites, with no tree walk unless the source has a site the pass judges.
+        DirectivePlacementPass.Run(tree, directiveSites, edition);
+    }
+}

@@ -439,8 +439,10 @@ def case_100_observe_reaches_no_effect_that_starts_a_process(expect):
     process (no landing runner, no train step, no jobs step), with a candidate WAITING TO LAND and no stop file."""
     c = _cdir("observe")
     acct = lambda lane: (landing_driver.account.by_name("account1"), "")  # noqa: E731  (the planted lane's account)
-    over = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None, lambda *a: "hold-day", lambda *a: "")
-    unchecked = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None, lambda *a: "go", lambda *a: "gh is not signed in")
+    over = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None,
+                                    lambda *a: landing_driver.QuotaRead("hold-day"), lambda *a: "")
+    unchecked = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None, lambda *a: landing_driver.QuotaRead("go"),
+                                         lambda *a: "gh is not signed in")
     expect.equal("a lane above its quota line, and one the driver cannot act as, both observe, each saying why",
                  [(p.mode, p.cause) for p in (over, unchecked)],
                  [(landing_driver.OBSERVE, landing_driver.QUOTA), (landing_driver.OBSERVE, landing_driver.ACCOUNT)])

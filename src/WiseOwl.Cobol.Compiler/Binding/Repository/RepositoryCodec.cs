@@ -114,7 +114,7 @@ internal static class RepositoryCodec
     /// decoded in the publishing element's own scope
     /// (slice 4's round trip): its object references keep their written words, and none is typed as a CARRIED class's interface,
     /// a fact of the class table the record's descriptions do not state. An importing group passes the word it gives
-    /// each class or interface identity the record names (<c>MetadataRepositoryProvider</c>, §2023:8.7), with the class's
+    /// each class or interface identity the record names (<c>ImportedOoSymbols</c>, §2023:8.7), with the class's
     /// CLR name and carried fact (<see cref="IdentityName"/>), so the decoded object references are compared in ITS word space
     /// and typed as its binder types them; an identity absent from <paramref name="words"/> keeps the written word.</summary>
     public static DecodedRecord Decode(RepositoryRecord record,

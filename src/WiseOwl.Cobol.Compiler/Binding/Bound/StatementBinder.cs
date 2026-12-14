@@ -61,6 +61,14 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private CommunicationBinder Communication => _communicationBinder ??= new CommunicationBinder(Ctx, this);
     private PtrBinder? _ptrBinder;
     internal PtrBinder Ptr => _ptrBinder ??= new PtrBinder(Ctx, this);
+    private AddressIdentifierBinder? _addressIdentifierBinder;
+    /// <summary>The ONE binder of the §2023:8.4.3.11, §2023:8.4.3.12 and §2023:8.4.3.13 address-identifier formats, asked by
+    /// every surface that takes one (SET, CALL, INVOKE, a relation, EVALUATE, a function argument).</summary>
+    internal AddressIdentifierBinder AddressId => _addressIdentifierBinder ??= new AddressIdentifierBinder(Ctx, this);
+    private PointerStoreScreen? _pointerStoreScreen;
+    /// <summary>The ONE §2023:14.9.39.3 restriction verdict of a pointer store, asked by the SET pointer formats and by
+    /// INITIALIZE … REPLACING's implicit SET.</summary>
+    internal PointerStoreScreen PointerStore => _pointerStoreScreen ??= new PointerStoreScreen(Ctx, this);
     private KeyedIoBinder? _keyedIoBinder;
     private KeyedIoBinder KeyedIo => _keyedIoBinder ??= new KeyedIoBinder(Ctx, this, FileLock);
     private SequentialIoBinder? _seqIoBinder;

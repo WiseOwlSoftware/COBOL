@@ -185,7 +185,8 @@ def _replay(attempt: str) -> list[tuple[str, bool, str]]:
     out.append((f"{attempt}: the tick after it starts none, and the train and its members' reports still stand",
                 again == [] and w.untouched(), f"{again} {w.said}"))
     acct = lambda lane: (landing_driver.account.by_name("account1"), "")  # noqa: E731  (the planted lane's account)
-    plan = landing_driver.plan_lane(w.c, Path("repo"), owner.mine(w.c), acct, None, lambda *a: "hold-day", lambda *a: "")
+    plan = landing_driver.plan_lane(w.c, Path("repo"), owner.mine(w.c), acct, None,
+                                    lambda *a: landing_driver.QuotaRead("hold-day"), lambda *a: "")
     steps = landing_driver.cycle_steps(w.c, Path("repo"), list(plan.args), plan.review,
                                        plan.why if plan.mode == landing_driver.OBSERVE else None)
     out.append((f"{attempt}: in OBSERVE (here its quota above the line) the driver's cycle is the lane's observing "
