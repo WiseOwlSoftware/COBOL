@@ -390,6 +390,7 @@ def _windows_caller_arms(root: pathlib.Path, expect) -> None:
     import ctypes  # noqa: PLC0415
     from ctypes import wintypes  # noqa: PLC0415
     import process_job as pj  # noqa: PLC0415  (scripts/: THE definitions of the Job object calls and structures)
+    import sharedfile  # noqa: PLC0415  (scripts/: the one read of a file another process writes)
     here = str(pathlib.Path(__file__).resolve().parent)
     kill_on_close, breakaway_ok = pj._JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, pj._JOB_OBJECT_LIMIT_BREAKAWAY_OK
 
@@ -443,8 +444,7 @@ def _windows_caller_arms(root: pathlib.Path, expect) -> None:
         try:
             pj._check(pj._k32.AssignProcessToJobObject(job, wintypes.HANDLE(int(caller._handle))))
             go.touch()
-            _wait_for((root / f"{name}.pid").exists, f"{name}'s target pid file")
-            target = int((root / f"{name}.pid").read_text(encoding="utf-8"))
+            target = int(sharedfile.await_text(root / f"{name}.pid", f"{name}'s target pid file"))
             gone.touch()
             caller.wait()
             kept = REFUSED_NOTE in log.read_text(encoding="utf-8", errors="replace")
@@ -480,6 +480,7 @@ def _windows_caller_arms(root: pathlib.Path, expect) -> None:
     log7, pids7, unsafe = root / "console-end.log", root / "console-end.pids", root / "console-end.unsafe"
     caller_src = ("import ctypes, os, pathlib, subprocess, sys, time\n"
                   f"sys.path.insert(0, {here!r})\n"
+                  "import sharedfile\n"
                   "from detached import spawn_detached\n"
                   "control = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
                   f"spawn_detached([sys.executable, '-c', {target_src('console-end')!r}], pathlib.Path({str(log7)!r}))\n"
@@ -488,7 +489,7 @@ def _windows_caller_arms(root: pathlib.Path, expect) -> None:
                   "ids = (ctypes.c_uint * 64)()\n"
                   "n = k.GetConsoleProcessList(ids, 64)\n"
                   "attached = sorted(ids[:n])\n"
-                  f"pathlib.Path({str(pids7)!r}).write_text(str(control.pid), encoding='utf-8')\n"
+                  f"sharedfile.replace_text(pathlib.Path({str(pids7)!r}), str(control.pid))\n"
                   "if attached != sorted([os.getpid(), control.pid]):\n"
                   f"    pathlib.Path({str(unsafe)!r}).write_text(repr(attached), encoding='utf-8')\n"
                   "    control.kill()\n"
@@ -500,9 +501,8 @@ def _windows_caller_arms(root: pathlib.Path, expect) -> None:
     target = control = None
     try:
         caller_rc = caller.wait()
-        _wait_for(pids7.exists, "the console caller's control pid")
-        control = int(pids7.read_text(encoding="utf-8"))
-        target = int((root / "console-end.pid").read_text(encoding="utf-8"))
+        control = int(sharedfile.await_text(pids7, "the console caller's control pid"))
+        target = int(sharedfile.await_text(root / "console-end.pid", "the console caller's target pid"))
         _wait_for(lambda: not pid_alive(control), "the control child's end")
         alive = pid_alive(target)
         survived = outcome("console-end", log7, target)
@@ -541,6 +541,7 @@ def _windows_caller_arms(root: pathlib.Path, expect) -> None:
 
 def self_test() -> int:
     from scratch_repo import remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
+    import sharedfile  # noqa: PLC0415  (scripts/: the one read of a file another process writes)
     failures: list[str] = []
 
     def expect(label: str, ok: bool, detail: str = "") -> None:
@@ -589,8 +590,7 @@ def self_test() -> int:
              f"spawn_detached([sys.executable, '-c', {target!r}], __import__('pathlib').Path({str(log)!r}))\n"
              "time.sleep(3600)\n"],
             start_new_session=os.name != "nt")
-        _wait_for(mark.exists, "the detached target's pid file")
-        survivor = int(mark.read_text(encoding="utf-8"))
+        survivor = int(sharedfile.await_text(mark, "the detached target's pid file"))
         kill_tree(caller.pid)
         caller.wait()
         alive_after_kill = pid_alive(survivor)
@@ -757,7 +757,7 @@ def self_test() -> int:
             except subprocess.TimeoutExpired:
                 timed_out = True
             limit *= 4
-        grand = int(gpid.read_text(encoding="utf-8"))
+        grand = int(sharedfile.await_text(gpid, "the grandchild's pid file", limit_s=0.0))
         _wait_for(lambda: not pid_alive(grand), "the grandchild's end")
         expect("a bounded wait kills the whole tree at its deadline: the grandchild holding the child's pipes never "
                "finishes, and the wait raises TimeoutExpired", timed_out and not gdone.exists(),
