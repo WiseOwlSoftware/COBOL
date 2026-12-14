@@ -9,17 +9,16 @@ using Xunit.Abstractions;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE THREAD'S ALLOCATION COUNTER IS EXACT IN THIS TEST HOST, EVEN WHILE ANOTHER THREAD'S GEN2 COLLECTIONS RUN (kb/Work
-/// PB7172). Every zero-allocation witness of this assembly (<see cref="Store.WeightedKeyOrderLocaleTests"/>,
-/// <c>NumericImageAllocationTests</c>, <c>SequentialReadAllocationDriftTests</c> and the rest) reads
-/// <see cref="GC.GetAllocatedBytesForCurrentThread"/> around code that allocates nothing. Under a BACKGROUND (concurrent) GC
+/// ⛔ THE THREAD'S ALLOCATION COUNTER IS EXACT IN THIS TEST HOST, EVEN WHILE ANOTHER THREAD'S GEN2 COLLECTIONS RUN.
+/// Every zero-allocation witness of this assembly (<see cref="Store.WeightedKeyOrderLocaleTests"/>,
+/// <c>NumericImageAllocationTests</c>, <c>SequentialReadAllocationDriftTests</c> and the rest) reads <see
+/// cref="GC.GetAllocatedBytesForCurrentThread"/> around code that allocates nothing. Under a BACKGROUND (concurrent) GC
 /// that counter is not an allocation count: a background gen2 collection that completes inside the window retires the
 /// measured thread's allocation context and the counter adds its unused remainder, with no object allocated
-/// (dotnet/runtime#134724). That is the merge-group red of run 49352810591: 1,832 bytes over 1,000 comparisons of
-/// cached keys, with no key rebuilt. The test host therefore runs blocking collections only (tests/Directory.Build.props,
-/// <c>ConcurrentGarbageCollection</c> false), and this class forces the condition: a worker requests non-blocking gen2
-/// collections while the measured thread, its allocation context fresh before each window, runs the locale key order's
-/// comparisons of cached keys.
+/// (dotnet/runtime#134724), and a parallel test's collection turns a witness red with no key rebuilt. The test host
+/// therefore runs blocking collections only (tests/Directory.Build.props, <c>ConcurrentGarbageCollection</c> false),
+/// and this class forces the condition: a worker requests non-blocking gen2 collections while the measured thread, its
+/// allocation context fresh before each window, runs the locale key order's comparisons of cached keys.
 /// </summary>
 [Collection("process-globals")]   // resolves the cs locale, which reads WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR
 public sealed class AllocationCounterHostTests(ITestOutputHelper output)
