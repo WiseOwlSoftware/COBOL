@@ -442,15 +442,19 @@ against the measured 3.6 gates per partly released train.
 
 A check that fails at the base means every train fails it. The lane writes `<coord>/train-lane/<account>/main-red.json`
 (the base, the checks, the red train and its journal, which holds the probes and the control that showed them), plans no
-train while it stands but the one that carries its fix (below), tells the account, and `lane_health` prints ⛔. The
-record clears when a probe of the checks at a newer `origin/main` finds each one passing or ABSENT there (tried when
-`main` moves: a check the new head does not have, its test deleted there, is no red of `main`'s, as the search reads
-it, and the `main-red-cleared` event names it under `absent`); a record whose
-control named no check a probe can ask clears when `main` moves, since nothing can be probed and the new base gets its
-own control from the next red train. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay the
-oldest READY branches, so the first train planned when the record clears carries them on the new `main` (a remainder
-built on the red base would only fail again). The record's probe at a newer head that observes nothing PROBE_TRIES times
-moves its base to that head, as a FAIL does.
+train while it stands but the one that carries its fix (below), tells the account, and `lane_health` prints ⛔. When
+`main` moves, the lane probes the record's checks at the new head and keeps each answer in the record (`probes`), read
+as the search reads repeated probes (`train.observed`): a check passing there or ABSENT there (the new head does not
+have it, its test deleted there) is no red of `main`'s, and one no probe there observed is asked again, PROBE_TRIES
+times in all. The record clears when no check of it is red there (the `main-red-cleared` event names each ABSENT one
+under `absent`). Once a check fails there, or no check is left to ask, the record moves its base to the new head with
+only the checks still `main`'s: each one failing there, and each one no probe there observed, since nothing was learned
+of it. A check passing or ABSENT there leaves the record, and the move's `main-red-moved` event names each one that left
+with its answer (`left`) and each one kept unobserved (`unobserved`). A record whose control named no check a probe can
+ask clears when `main` moves, since nothing can be probed and the new base gets its own control from the next red
+train. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay the oldest READY branches, so the
+first train planned when the record clears carries them on the new `main` (a remainder built on the red base would only
+fail again).
 
 **The finisher job for `main`.** A record with checks a probe can ask is a job's: role `main`, id `main-<base12>`
 (`jobs.main_id`), a function of the record's base, so two ticks register one job (`jobs.register` is an ensure on its
@@ -461,12 +465,16 @@ a worktree of its own (`train.add_worktree`, which makes a train's), and the job
 the close and a later turn-back read it as any branch's job. Its brief is the lane's own text
 (`review_lane.main_prompt`), as a turned-back branch's is: the checks as the probe spells them, and the record's evidence
 from the red train's journal (`train_lane.main_red_evidence`: each probe of the base with its answers, its answer file
-and its log, and the control's run directory when the base's own gate was the control). Its task: reproduce each check
-at the base; fix it at its root, or revert the landed change that brought it when that is the root; file a kb/Work
-defect note for it (`alloc.py pb`); commit, push, and return through `jobs.py finish`. It runs no whole gate (the train
-of its branch gates it), touches no other branch and lands nothing. A record that names no check starts no job, since
-nothing tells a finisher what to fix: the red is the account's (`--fix-first`), and the notice and the lane's line say
-so.
+and its log, and the control's run directory when the base's own gate was the control), followed, once the record has
+moved with `main`, by its own probes of its new base. Its task: reproduce each check at the base; fix it at its root,
+or revert the landed change that brought it when that is the root; file a kb/Work defect note for it (`alloc.py pb`);
+commit, push, and return through `jobs.py finish`. It runs no whole gate (the train of its branch gates it), touches no
+other branch and lands nothing. A record that names no check starts no job, since nothing tells a finisher what to fix:
+the red is the account's (`--fix-first`), and the notice and the lane's line say so. A record that narrows as it moves
+leaves a job already started on the wider set as it is: its brief, written once at its start and read again on a
+resume (8.2), names the checks at the base its branch was made from, where each one still fails; the record keeps
+naming the job, so no second job starts; and the train of its fix carries the narrowed record (`fixes`, below), so
+only a check still in it names the fix at once when that train fails it.
 
 **Who has the red** is one rule, `jobs.main_red`, over the record, the job records and the fix's row of the landing
 lane's survey, never a second record: the review lane's START, the train lane's planner and its waiting line, and

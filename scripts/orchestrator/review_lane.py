@@ -746,7 +746,8 @@ def turn_back_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, 
 def main_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, evidence: str) -> str:
     """THE BRIEF the lane writes for the finisher job of `main` (DESIGN-landing-pipeline.md section 4.1), from the train
     lane's MAIN RED record: the checks that fail at the base as the probe spells them (`r['checks']`), the lane's
-    evidence from the red train's journal (`evidence`, train_lane.main_red_evidence), and the task. The agent returns
+    evidence (`evidence`, train_lane.main_red_evidence: the red train's journal, and the record's own probes of the base
+    it moved to with origin/main), and the task. The agent returns
     through `jobs.py finish`; the lane writes the branch's first report, READY at its pushed head (section 8.3), the
     train lane stamps it (section 5.2), and the train of the branch alone is its gate."""
     checks = "\n".join(f"- {c}" for c in r["checks"])
@@ -767,7 +768,8 @@ def main_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, evide
             f"`python scripts/orchestrator/jobs.py finish {r['job']} --outcome DONE|BLOCKED --prose <a file in your "
             "scratch directory>` (DONE: the fix is pushed; BLOCKED: what stops you, which the account reads); your LAST "
             "message is the line `FINISHER RESULT: <DONE|BLOCKED> <head>`. THE CHECKS THAT FAIL AT THE BASE (as the probe "
-            f"spells them):\n\n{checks}\n\nTHE LANE'S EVIDENCE (the red train's journal {r['journal']}):\n\n"
+            f"spells them):\n\n{checks}\n\nTHE LANE'S EVIDENCE (the red train's journal {r['journal']}, and the "
+            "record's own probes when it moved with origin/main):\n\n"
             + evidence.strip() + "\n")
 
 

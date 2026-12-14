@@ -414,7 +414,8 @@ def bisect_next(state: dict, green: bool | None) -> dict:
 #: not red on that tree (NOT_RED, as a PASS is): at the base it is not main's and is left to the members, with no
 #: whole-population control asked for it; with a member or a prefix of the merge, that tree does not fail it. UNOBSERVED
 #: and NOT RUN answer nothing and are taken again once (PROBE_TRIES), and a check no probe could observe goes to the
-#: whole-population control.
+#: whole-population control. MAIN RED reads its probes of a newer main the same way (`observed`,
+#: train_lane.main_red_stands): a check NOT_RED there leaves the record, and one no probe there could observe stays.
 NOT_RED = (PASS, ABSENT)
 PROBE_TRIES = 2
 #: The probe targets: the base alone, the base with one member merged, the base with a prefix of the members merged.

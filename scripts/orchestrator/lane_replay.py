@@ -177,7 +177,7 @@ class World:
                                           closed="c" * 40 if theirs_job == "DONE" else None))
             tl.lane_dir(self.cdir, other).mkdir(parents=True, exist_ok=True)
             tl.coord.write_json(tl.lane_dir(self.cdir, other) / tl.MAIN_RED,
-                                {"base": "older", "checks": list(main_red), "train": "T0", "tries": 0,
+                                {"base": "older", "checks": list(main_red), "train": "T0",
                                  "job": jobs.main_id("older")})
         if main_job is not None:
             jobs.save(self.cdir, jobs.Job(jobs.main_id("base"), jobs.main_branch("base"), jobs.MAIN, EPOCH, EPOCH,

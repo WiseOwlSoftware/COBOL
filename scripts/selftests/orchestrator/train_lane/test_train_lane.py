@@ -145,6 +145,7 @@ class World:
         self.filed: set[str] = set()         # checks an open kb/Work defect names
         self.healed: set[str] = set()        # heads where a MAIN RED world's checks pass again (_main_red_world)
         self.absent: dict[str, set[str]] = {}   # head -> the checks it lacks: a probe of it alone answers ABSENT
+        self.unseen: dict[str, set[str]] = {}   # head -> the checks a probe of it alone answers UNOBSERVED
         self.worktrees: set[str] = set()     # the worktrees standing (a build or a probe creates one)
         self.leases: dict[str, tuple[str, str]] = {}   # worktree -> (holder, id): the train leases the locks hold
         self.foreign: dict[str, str] = {}    # worktree -> another holder's live lease standing there
@@ -224,8 +225,9 @@ class World:
             req = self.probes[str(p["answer"])]
             fails = self.failing([m for m, _ in req["merge"]], req["base"])
             lacks = self.absent.get(req["base"], set()) if not req["merge"] else set()
-            return "DONE", {c: probe_mod.ABSENT if c in lacks else probe_mod.FAIL if c in fails else probe_mod.PASS
-                            for c in req["checks"]}, "planted"
+            blind = self.unseen.get(req["base"], set()) if not req["merge"] else set()
+            return "DONE", {c: probe_mod.UNOBSERVED if c in blind else probe_mod.ABSENT if c in lacks
+                            else probe_mod.FAIL if c in fails else probe_mod.PASS for c in req["checks"]}, "planted"
 
         def build_control(sid, base):
             wt = str(self.d / sid)
@@ -868,6 +870,98 @@ def case_064_main_red_stops_the_line_until_a_probe_at_a_newer_main_passes(expect
         (r["target"], r["base"], r["checks"]) for r in w.probes.values()][-1], ("base", "moved", ["Unit::T.main"]))
 
 
+def case_0650_a_record_that_moves_with_main_keeps_only_the_checks_main_still_fails(expect):
+    """DESIGN-landing-pipeline.md section 4.1: a MAIN RED record that moves to a newer main keeps only the checks still
+    main's there, each one failing there and each one no probe there observed (nothing was learned of it); a check
+    passing or ABSENT there leaves it, and the move's `main-red-moved` event names each one with its answer. The
+    finisher job started on the wider set keeps the red, the evidence a later brief reads carries the probe of the new
+    base, the train of the fix carries the narrowed record, and the next head is asked only its checks. On the code
+    before, the record moved with every check."""
+    K, P, A, U = "Unit::T.keep", "Unit::T.passes", "Unit::T.deleted", "Unit::T.unseen"
+    w = World(["b-a", "b-b", FIX])
+    w.gone.add(FIX)                        # the fix is READY only once the case lets it
+    w.main_red = [K, P, A, U]
+
+    def failing(members, base):
+        broken = [] if FIX in members else w.main_red if base == "base" else [K] if base == "moved" else []
+        return list(broken) + [f"Unit::{m}.red" for m in sorted(set(members) & w.red)]
+    w.failing = failing
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("CONTROL: the four checks fail at the base alone: MAIN RED names them",
+                 tl.coord.read_json(lane / tl.MAIN_RED, {}).get("checks"), [K, P, A, U])
+    _main_job(w)                           # the finisher job of the base, started on the four: DONE, closed
+    w.step()
+    w.head = "moved"                       # main moves: K still fails there, P passes, A is gone, U is not observed
+    w.absent, w.unseen = {"moved": {A}}, {"moved": {U}}
+    w.step(2)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    moved = [e for e in ts.lane_events(lane) if e["event"] == "main-red-moved"]
+    expect.equal("one probe at the new head asks the four; the record moves there with K, failing there, and U, which "
+                 "no probe observed; P (PASS) and A (ABSENT) leave it, and the move's event names each with its answer",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "moved"], rec.get("base"), rec.get("checks"),
+                  [(e["was"], e["base"], e["checks"], e["left"], e["unobserved"]) for e in moved]),
+                 ([[K, P, A, U]], "moved", [K, U], [("base", "moved", [K, U], {P: "PASS", A: "ABSENT"}, [U])]))
+    expect("the lane says what stays and what left",
+           any(f"still failing there: {K}" in s and f"kept: {U}" in s and f"left the record: {P} (PASS), {A} (ABSENT)"
+               in s for s in w.said), w.said)
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("the finisher job started on the four still has the red at the new base: the record keeps its job, "
+                 "the one rule reads it (RIDES), and no second job is registered",
+                 (rec.get("job"), red.step, [j.id for j in jobs.load(w.cdir)]),
+                 (jobs.main_id("base"), "RIDES", [jobs.main_id("base")]))
+    evidence = tl.main_red_evidence(rec)
+    expect("the evidence a later brief reads ends on the probe of the record's new base, its answers and its log",
+           f"the probe of origin/main moved, where the record moved with main: {K} FAIL, {P} PASS, {A} ABSENT, {U} "
+           "UNOBSERVED" in evidence.splitlines()[-1] and evidence.splitlines()[-1].endswith(".log"), evidence)
+    w.gone.discard(FIX)                    # the jobs step wrote the fix READY
+    w.step()
+    paths = ts.journals(lane)
+    planned = ts.read(paths[-1])[0] if len(paths) == 2 else {}
+    expect.equal("the train of its fix alone carries the narrowed record",
+                 ([m[0] for m in planned.get("members", [])], (planned.get("fixes") or {}).get("checks")),
+                 ([FIX], [K, U]))
+    w.run_out()
+    w.head, w.landed = "after", w.landed | {FIX}
+    w.main_has.add(FIX_TIP)
+    w.step(3)
+    expect.equal("the fix went to main: the probe at the next head asks the record's two checks alone, both pass, and "
+                 "the record clears",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "after"], (lane / tl.MAIN_RED).exists()),
+                 ([[K, U]], False))
+
+
+def case_0651_a_check_one_probe_at_the_new_head_observed_is_not_asked_again(expect):
+    """DESIGN-landing-pipeline.md section 4.1: the record reads its probes of a newer main as the search reads repeated
+    probes (`train.observed`): a check one probe there observed is not asked again, and one PROBE_TRIES probes there
+    could not observe stays in the record when it moves there, while a check that passed there leaves it. On the code
+    before, every probe asked every check, and the record moved with all of them."""
+    P, U = "Unit::T.passes", "Unit::T.unseen"
+    w = World(["b-a", "b-b"])
+    w.main_red = [P, U]
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("CONTROL: both checks fail at the base alone: MAIN RED names them",
+                 tl.coord.read_json(lane / tl.MAIN_RED, {}).get("checks"), [P, U])
+    w.head = "moved"                       # nothing fails there: P passes, and no probe there observes U
+    w.unseen = {"moved": {U}}
+    w.step(4)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    moved = [e for e in ts.lane_events(lane) if e["event"] == "main-red-moved"]
+    expect.equal("the first probe there asks both and sees P pass; the second asks U alone, which neither observed: "
+                 "the record moves there with U, and P leaves it",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "moved"], rec.get("base"), rec.get("checks"),
+                  [(e["left"], e["unobserved"]) for e in moved]),
+                 ([[P, U], [U]], "moved", [U], [({P: "PASS"}, [U])]))
+    expect("between the two probes the lane says U is taken again",
+           any(f"observed nothing of {U}" in s for s in w.said), w.said)
+    w.head = "after"                       # main moves again, and U passes there
+    w.step(3)
+    expect.equal("at the next head the probe asks U alone, it passes, and the record clears",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "after"], (lane / tl.MAIN_RED).exists()),
+                 ([[U]], False))
+
+
 def case_065_a_main_red_check_the_newer_main_does_not_have_clears_the_record(expect):
     """MAIN RED's probe at a newer main reads ABSENT as the search does (DESIGN-landing-pipeline.md section 4.1): a
     check the new head does not have (its test deleted there: the probe answers ABSENT) is not main's red, so the
@@ -1221,7 +1315,7 @@ def _theirs_on_its_way(w: World) -> None:
     _main_job(w, base="older", account="other")
     tl.lane_dir(w.cdir, "other").mkdir(parents=True, exist_ok=True)
     tl.coord.write_json(tl.lane_dir(w.cdir, "other") / tl.MAIN_RED, {
-        "base": "older", "checks": ["Unit::T.main"], "train": "R0", "tries": 0, "job": jobs.main_id("older")})
+        "base": "older", "checks": ["Unit::T.main"], "train": "R0", "job": jobs.main_id("older")})
 
 
 def _born_beside(theirs_landed: bool) -> World:
