@@ -1,4 +1,4 @@
-## The READ record landing is written once (ReadEmitter.EmitRecordLanding)
+## Entry 4756 — 2026-12-13 17:54 PST — The READ record landing is written once (ReadEmitter.EmitRecordLanding)
 
 This is a behavior-neutral restructure of the lowering (wave 20262476, group E, kb/Work PB6323). The architecture oracle
 proves it: `=== ARCH-ORACLE: IDENTICAL — 24756 cases (baseline 46a3187cbb6b, new 46a3187cbb6b-dirty) ===`, and again
@@ -32,3 +32,4 @@ The gate's CITATIONS audit refused the moved `§2023:9.1.13.6 item 4 b)` spellin
 `§2023:9.1.13.6 GR4b`, and the resolve baseline lost its 14 entries for the old sites (1705 to 1691). This one change is
 intended in the emitted C#: the oracle then reported `DIFFERENT — 10 of 24756 cases`, and a sweep of all ten captures
 (CSHARP and TREE) found no difference except that comment.
+
