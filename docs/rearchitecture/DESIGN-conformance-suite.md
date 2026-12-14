@@ -585,9 +585,11 @@ denominator is fixed first.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
   the catalog's point numbers as ranges (a test credits hundreds of points; ids would weigh megabytes) and what they were
   measured from, each a digest: the test's text, the catalog, and the reading (the catalog's frames and the source of every
-  module the measure is built from: `coverage.measure_sources` follows the module-level imports from `coverage.py`, so the
-  row-to-frame mapping, the matcher, the formats, the text frames and the source reader `cobol_text.py` are all in it,
-  and a helper added later is in it once imported; the lint in `cobol_source.py` decides no credit and is not). One file per test, as `wiseowl/diagnostics/` is, holding its
+  harness module the measure is built from: `coverage.measure_sources` follows the module-level imports from `coverage.py`
+  within the harness, so the row-to-frame mapping, the matcher, the formats, the text frames and the source reader
+  `cobol_text.py` are all in it, and a harness helper added later is in it once imported; the lint in `cobol_source.py`,
+  the transcription readers in `scripts/spec` that build the catalog (its digest is keyed beside this one) and the
+  console helper decide no credit and are not, and a harness module shadowed on the import path is refused). One file per test, as `wiseowl/diagnostics/` is, holding its
   own inputs: two changes that record different tests write different files, and a test recorded under an older catalog
   or reading is stale by its own record however the two branches merged. `coverage.unmet` raises, never counts, when a
   test accepted at the edition has no record, changed since, or names another catalog or reading, naming every such test.

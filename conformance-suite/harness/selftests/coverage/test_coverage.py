@@ -427,31 +427,41 @@ def case_29_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_s
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         (root / "start.py").write_text("import helper\nimport json\n\ndef audit():\n    import audited\n", encoding="utf-8", newline="\n")
-        (root / "helper.py").write_text("from deeper import X\n", encoding="utf-8", newline="\n")
+        (root / "helper.py").write_text("from deeper import X\nimport catalog_reader\n", encoding="utf-8", newline="\n")
         (root / "deeper.py").write_text("X = 1\n", encoding="utf-8", newline="\n")
         (root / "audited.py").write_text("Y = 2\n", encoding="utf-8", newline="\n")
+        outside = root / "outside"
+        outside.mkdir()
+        (outside / "catalog_reader.py").write_text("Z = 1\n", encoding="utf-8", newline="\n")
         saved = T.REPO
         T.REPO = root
+
+        def key() -> dict:
+            return T.measure_sources(root / "start.py", root, (outside,))
         try:
-            before = T.measure_sources(root / "start.py", (root,))
-            expect.equal("the module-level closure, the standard library and function-level imports left out",
-                         sorted(before), ["deeper.py", "helper.py", "start.py"])
+            before = key()
+            expect.equal("the harness's module-level closure: the standard library, a module outside the harness and "
+                         "function-level imports left out", sorted(before), ["deeper.py", "helper.py", "start.py"])
             (root / "audited.py").write_text("Y = 3\n", encoding="utf-8", newline="\n")
-            expect.equal("a module imported inside a function does not move the key",
-                         T.measure_sources(root / "start.py", (root,)), before)
+            expect.equal("a module imported inside a function does not move the key", key(), before)
+            (outside / "catalog_reader.py").write_text("Z = 2\n", encoding="utf-8", newline="\n")
+            expect.equal("a module outside the harness does not move the key", key(), before)
             (root / "deeper.py").write_text("X = 2\n", encoding="utf-8", newline="\n")
-            expect("a change two imports deep moves the key", T.measure_sources(root / "start.py", (root,)) != before)
+            expect("a change two imports deep moves the key", key() != before)
             (root / "deeper.py").write_bytes(b"X = 2\r\n")
-            expect.equal("a CRLF checkout keys as LF", T.measure_sources(root / "start.py", (root,))["deeper.py"], "X = 2\n")
+            expect.equal("a CRLF checkout keys as LF", key()["deeper.py"], "X = 2\n")
+            (outside / "deeper.py").write_text("X = 9\n", encoding="utf-8", newline="\n")
+            try:
+                key()
+                expect("a harness module shadowed on the import path is refused", False)
+            except RuntimeError as e:
+                expect("a harness module shadowed on the import path is refused, naming both",
+                       "outside/deeper.py shadows deeper.py" in str(e), str(e))
         finally:
             T.REPO = saved
-    real = T.measure_sources()
-    for module in ("conformance-suite/harness/coverage.py", "conformance-suite/harness/formats.py",
-                   "conformance-suite/harness/text_frames.py", "conformance-suite/harness/cobol_text.py",
-                   "conformance-suite/harness/points.py"):
-        expect(f"the measure's key holds {module}", module in real, sorted(real))
-    for module in ("conformance-suite/harness/cobol_source.py", "conformance-suite/harness/obligations.py"):
-        expect(f"the key leaves out {module}, which decides no credit", module not in real, sorted(real))
+    expect.equal("the measure's key is exactly the harness modules it is built from (no lint, no catalog builder outside "
+                 "the harness, no console helper)", sorted(T.measure_sources()),
+                 [f"conformance-suite/harness/{m}.py" for m in ("cobol_text", "coverage", "formats", "points", "text_frames")])
 
 
 if __name__ == "__main__":
