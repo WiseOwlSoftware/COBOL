@@ -1313,7 +1313,8 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
 - **Who takes one.** Every gate (one shape, kb/Work PB3022). The BATTERY never takes a slot and never waits.
   `gate_slot.py status` prints the cap with who set it, EVERY held slot (one taken under an earlier, higher cap included) and
   the live tickets in queue order. ⛔ The cap does not span operating systems: a Windows lock and a WSL lock on a drvfs mount
-  do not see each other, so the hand-run Linux tool (§3.15) is not counted against it.
+  do not see each other. So the Linux tool (§3.15) takes its slot on the host it is started on: on the Windows host, around its
+  hand-off to WSL (`gate_slot.py run`, a hold of the kind `linux-gate.sh`), where it is counted against the cap like a gate.
 - **A rolling wave runs as many implementers as the cap in force.** `plan_wave.py wave_concurrency` returns the
   cap, never fewer than 1; it is NOT reduced by the slots held or tickets waiting when the wave is planned, because an
   implementer codes far longer than it gates, so the planning-time holds say nothing about the slots free when its gates
@@ -2592,6 +2593,20 @@ the Linux `selftests` leg and CI's audits job.
 **Verdict.** One `=== LINUX GATE: GREEN|RED|NOT RUN [<cause>] ===` line naming the HEAD it tested; NOT RUN is never green and
 its cause's class is `gate_verdict.NOT_RUN_CAUSES`' (§3.14.3). All four legs run by default, about 3–4 minutes for the three test
 assemblies and about 6 with the guard leg (unit 137 s, characterization 10 s, conformance 127 s, guard 81 s).
+**The record.** A run that tested a head, GREEN or RED, writes `TestResults/linux-gate/record.json` before its verdict line
+(`end_gate`; `scripts/linux_gate_record.py` is the record's one writer and reader): the head the run cloned, the verdict line,
+each leg's status (the `<leg>.status` file the leg wrote) and when the run ended. The results directory holds only the newest
+run, so the record is the newest run's. A run that stops before its legs (NOT RUN, BUSY) tested nothing and writes none. A
+GREEN run whose record cannot be written ends RED naming `record`: the record is what a later reader has of the run.
+`python scripts/linux_gate_record.py show` prints it.
+
+**The slot.** A run builds two clones and runs its legs on every core, so it holds ONE gate slot (§3.14.6) from before its
+clone to its verdict and never runs beside more gates than the cap allows. Started on the Windows host, the form every
+session uses, it takes the slot around its hand-off to WSL (`run_on_linux`: `gate_slot.py run -- wsl.exe …`, and the run it
+starts is told `--slot-held`). Started on a Linux host it runs itself again inside a slot of that host's pool (`hold_slot`).
+A pool is a host's own: a run started inside WSL on a tree of a Windows drive cannot take the Windows pool's slot, so it
+holds none and says so.
+
 **Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the tool
 runs Debug where CI also runs Release : it catches platform assumptions, and
 CI's merge-group run remains the proof.
