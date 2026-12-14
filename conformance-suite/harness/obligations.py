@@ -16,8 +16,9 @@ first witness kind that holds:
     derivation           a standing derivation settles the row (no test owed)
     implementor-only     every effect a program can show of the row is the implementor's choice, so no portable test can
                          witness it: the row is ruled so in `implementor-only.json` (the 1985 citation that leaves the effect
-                         to the implementor, the argument, and an UPHELD refuter record), and a `cases/` test that accepts
-                         at 85 pins WiseOwl's own choice (a ruled row with no such test is refused: nothing would pin it)
+                         to the implementor, the argument, and an UPHELD refuter record), and a test of either tree that
+                         accepts it at 85, or that WiseOwl refuses there, pins WiseOwl's own choice (a ruled row with no
+                         such test is refused: nothing would pin it)
     accepted-uncleared   a `cases/` test that accepts at 85 names it, none of them cleared yet (Stage 2 clears them)
     wiseowl-tree-only    only accepted-at-85 tests of the `wiseowl/` tree name it: that tree joins no suite
                          (`generate.Case.in_suite`), so no clearing pass can witness the row; it needs a `cases/` test
@@ -142,8 +143,11 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
              test_refs: Callable[[dict[str, Any]], list[str]], edition: str = "85",
              implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False) -> list[RowFacts]:
     """Every row of one edition's catalog with its obligation and its witness kind (the module docstring). A row ruled
-    `implementor-only` with no `cases/` test that accepts at the edition is refused (ValueError): the ruling stands in for
-    the portable test only beside the test that pins WiseOwl's choice, and a count that hid the missing pin is no measure."""
+    `implementor-only` that no test names at the edition is refused (ValueError): the ruling stands in for the portable
+    test only beside the test that pins WiseOwl's choice, and a count that hid the missing pin is no measure. The pin is a
+    test of either tree that accepts the row at the edition or that WiseOwl refuses there: a choice of the implementor's
+    is WiseOwl's own, so its test belongs to the `wiseowl/` tree as readily as to `cases/`, and refusing a form the
+    implementor may decline (ENTER) is a choice a refusal test pins."""
     cases = list(cases)
     by_id = {c.test_id: c for c in cases}
     named: dict[str, list[Any]] = {}
@@ -165,9 +169,9 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
         elif derived(row):
             witness = "derivation"
         elif implementor_only(row):
-            if not any(c.tree == SUITE_TREE for c in accepted):
-                raise ValueError(f"{rule_id} is ruled implementor-only, but no `{SUITE_TREE}/` test that accepts at "
-                                 f"{edition} names it to pin WiseOwl's choice")
+            if not accepted and not any(refused_at(c, diagnostics, edition) for c in tests):
+                raise ValueError(f"{rule_id} is ruled implementor-only, but no test that accepts it at {edition}, or "
+                                 f"that WiseOwl refuses there, names it to pin WiseOwl's choice")
             witness = "implementor-only"
         elif any(c.tree == SUITE_TREE for c in accepted):
             witness = "accepted-uncleared"
