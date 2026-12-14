@@ -500,6 +500,25 @@ def waiting_rows(cdir: pathlib.Path, lane: str) -> dict[str, str]:
             and not (str(r.get("state")) in STATES and STATES[str(r.get("state"))].terminal)}
 
 
+def refused_report_line(cdir: pathlib.Path) -> str | None:
+    """THE REFUSED REPORTS (coord.refused_report_names): a file in the reports directory that looks like a fix-lane report
+    and that REPORT_NAME refuses is invisible to every lane, so its branch reads "no report" and nothing starts on it. One
+    ⛔ line names each such file and the name the lanes need, for the branches the lanes' surveys hold that have no report
+    (the survey rows' `refused`); a survey that cannot be read names none (waiting_rows says so)."""
+    said: dict[str, str] = {}
+    for lane in lanes_of(cdir):
+        try:
+            rows = survey_rows(cdir, lane)
+        except ValueError:
+            continue
+        for r in rows:
+            if r.get("refused") and not r.get("foreign"):
+                said[str(r["refused"])] = str(r.get("name"))
+    if not said:
+        return None
+    return "⛔ report name refused: " + "; ".join(f"{why} (branch {branch})" for why, branch in sorted(said.items()))
+
+
 def lanes_of(cdir: pathlib.Path) -> list[str]:
     """The lanes the line prints (module doc): each with a train lane journal directory, and each account lane
     (mailbox.PARTIES) with a survey of its own."""
@@ -629,7 +648,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
                 + f"{len(bounces)} bounce(s) open · {len(h.stamping)} stamping · {flow_txt} · driver {driver.text}"
                 + (f" · {grant}" if grant else ""))
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
-    more = [line for line in (linux_wait_line(cdir), lease_line(cdir, now), finisher_line(cdir, now)) if line]
+    more = [line for line in (linux_wait_line(cdir), lease_line(cdir, now), finisher_line(cdir, now),
+                               refused_report_line(cdir)) if line]
     return (out or ["no train lane journal yet"]) + more
 
 
