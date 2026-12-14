@@ -904,6 +904,91 @@ def case_125_the_runner_ends_a_job_whose_exit_is_its_result_and_stops_its_agent_
         jobs.POLL_S = poll
 
 
+def _exited_finisher(c: Path, inc: dict, wt: str, end_head: str, job_id: str | None = None) -> str:
+    """The incident's findings job as its runner and the review lane's judge left it: registered at the reviewed head,
+    its exit its result, ENDED at `end_head` with the record's exit code, verdict and end, published and judged."""
+    rec = inc["job"]
+    jid = job_id or rec["id"]
+    jobs.register(c, subject=rec["subject"], role=rec["role"], now=NOW, worktree=wt, branch=rec["subject"],
+                  head=rec["head"], job_id=jid, ends_at_exit=True, round=rec["round"], account=rec["account"],
+                  findings=str(c / "scratch" / "review-suite85-points-key.jsonl"))
+    jobs.end_start(c, jid, rc=rec["rc"], end_head=end_head, verdict=rec["verdict"], end=rec["end"], now=NOW + 1080)
+
+    def judged(j: jobs.Job) -> None:
+        j.published, j.judged = rec["published"], rec["judged"]
+    jobs.update(c, jid, judged)
+    return jid
+
+
+def case_130_replay_a_findings_finisher_that_ended_after_another_session_moved_the_head_is_closed_done_at_that_head(
+        expect):
+    """Section 8.3, a review-lane finisher's exit (`jobs.exit_answer`): findings job 000869 ENDED rc 0 at fdae71edc9,
+    a head another session committed and pushed past the reviewed ca6521a2ec while it oriented; the report read WORKING
+    and already named fdae71edc9. The close took no subject (the report was not finished, and its head was the tip),
+    so the branch read DECISION with no lane on it for 12 h. Fixed: the job holds the branch until the lane closes it
+    at its end head, gated and written DONE, once, so the survey reads it WAITING FOR REVIEW and round 2 reviews it.
+    Controls: a findings finisher that pushed its own commit past a DONE report's head closes as before, and one that
+    ended at the head it was given is no subject (the review lane starts it once more, then holds)."""
+    inc = _incident("findings-head-moved-by-another-20261214")
+    rec, end_head = inc["job"], inc["job"]["end_head"]
+    c = _cdir("exit-moved")
+    wt = str(c.parent / "wt" / rec["subject"])
+    rep = c / "scratch" / "reports" / inc["report"]
+    rep.write_text("\n".join(inc["report_header"]).replace("{worktree}", wt)
+                   + "\n\n# PB7148: the points freshness key\n\n## Review findings\n- R1-1 FIXED in fdae71edc9\n",
+                   encoding="utf-8", newline="\n")
+    jid = _exited_finisher(c, inc, wt, end_head)
+    row = {**inc["row"], "report": str(rep), "worktree": wt}
+    expect.equal("the report reads as the survey read it: no finished status, its head the tip",
+                 (reports.parse_report(rep).finished, reports.same_commit(reports.parse_report(rep).head, end_head)),
+                 (False, True))
+    got = jobs.subjects([row], jobs.load(c), lambda w: end_head, NOW + 1200, lambda s: None)
+    expect.equal("the jobs step takes the branch as the subject its ENDED finisher answers, though its report is "
+                 "unfinished and names the tip", [(s.branch, s.job, s.tip) for s in got], [(rec["subject"], jid, end_head)])
+    expect.equal("until the lane closes it the job has the branch, so the survey reads it IN FLIGHT, not parked",
+                 getattr(jobs.holding(c, rec["subject"], NOW + 1200), "id", None), jid)
+    w = _world(origin={rec["subject"]: end_head}, wt_head={wt: end_head}, gates={end_head: tuple(inc["gate"])})
+    said: list[str] = []
+    jobs.close_step(c, [row], w, lambda p: w.wt_head.get(p), NOW + 1200, said.append)
+    parsed = reports.parse_report(rep)
+    expect.equal("the lane writes the report DONE at the end head with the gate's line, launching no gate (a GREEN "
+                 "record covers the tip)", (w.written, parsed.status, reports.same_commit(parsed.head, end_head),
+                                            w.launched), ([(rec["subject"], end_head)], "DONE", True, []))
+    expect.equal("the job is closed at that head, so no second close answers it and it holds the branch no more",
+                 (jobs.get(c, jid).closed, jobs.subjects([row], jobs.load(c), lambda p: end_head, NOW + 1300,
+                                                         said.append), jobs.holding(c, rec["subject"], NOW + 1300)),
+                 (end_head, [], None))
+    review = parsed.review
+    expect.equal("the round-1 FINDINGS stamp stands at the reviewed head, so the DONE tip is unreviewed: WAITING FOR "
+                 "REVIEW, round 2", (review.verdict, reports.same_commit(review.sha, end_head)), ("FINDINGS", False))
+
+    # CONTROL 1: the finisher's own commit past a DONE report's head is closed as before, and its job closed once.
+    c1 = _cdir("exit-own-commit")
+    own = inc["control_commit"]
+    rep1 = _report(c1, inc["report"], rec["subject"], rec["head"], wt)
+    jid1 = _exited_finisher(c1, inc, wt, own)
+    row1 = {**inc["row"], "state": "DECISION", "report": str(rep1), "worktree": wt, "tip": own,
+            "report_head": rec["head"], "finished": True, "past_head": True, "parked": False}
+    w1 = _world(origin={rec["subject"]: own}, wt_head={wt: own}, gates={own: tuple(inc["gate"])})
+    jobs.close_step(c1, [row1], w1, lambda p: own, NOW + 1200, said.append)
+    expect.equal("CONTROL: a finisher that pushed its own commit past a DONE report's head is closed DONE there",
+                 (w1.written, reports.parse_report(rep1).status), ([(rec["subject"], own)], "DONE"))
+    expect.equal("and the close now answers its job, so it is closed once at that head", jobs.get(c1, jid1).closed, own)
+
+    # CONTROL 2: ENDED at the head it was given: no subject and no holder; the review lane retries, then holds.
+    c2 = _cdir("exit-unmoved")
+    rep2 = _report(c2, inc["report"], rec["subject"], rec["head"], wt)
+    _exited_finisher(c2, inc, wt, rec["head"])
+    row2 = {**inc["row"], "report": str(rep2), "worktree": wt, "tip": rec["head"], "report_head": rec["head"],
+            "finished": True}
+    w2 = _world(origin={rec["subject"]: rec["head"]}, wt_head={wt: rec["head"]}, gates={})
+    expect.equal("CONTROL: a finisher that ended at the head it was given is answered by no close (the report covers "
+                 "the tip: NOTHING) and holds nothing",
+                 ([(s.job, jobs.close_tip(s, w2).state) for s in
+                   jobs.subjects([row2], jobs.load(c2), lambda p: rec["head"], NOW + 1200, said.append)],
+                  jobs.holding(c2, rec["subject"], NOW + 1200), w2.written), ([("", "NOTHING")], None, []))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

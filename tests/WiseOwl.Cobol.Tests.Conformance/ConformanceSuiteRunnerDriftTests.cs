@@ -82,6 +82,23 @@ public sealed class ConformanceSuiteRunnerDriftTests
             $"{adapter} must set {CutRunner.McsDirectoryVariable} to {{work}}, as CutRunner.RunExit sets it to the run's working directory");
     }
 
+    /// <summary>The variables a test's <c>environment</c> may not set are the ones the in-process runner sets itself: the generator's
+    /// <c>RUNNER_ENVIRONMENT</c> names exactly the variables of <see cref="CutRunner.ProgramPins(string, IReadOnlyDictionary{string, string?}?)"/>,
+    /// so a pin added to one runner is refused in a header or the list is corrected. The two runners then apply an accepted test's
+    /// <c>environment</c> over the same pins: <see cref="CutRunner.RunExit"/> through <c>ProgramPins</c>'s <c>env</c>, <c>run.py</c> in its
+    /// operation for a run (its self-test holds that), and <see cref="RunnerReplay"/> compares the two environments of every replayed run.</summary>
+    [Fact]
+    public void TheGeneratorRefusesAHeaderThatSetsExactlyTheVariablesTheRunnerPins()
+    {
+        const string Code = "import json, sys; sys.path.insert(0, sys.argv[1]); import generate; print(json.dumps(generate.RUNNER_ENVIRONMENT))";
+        ProcessObservation python = PythonInstrument.Run(ObservationBudget.OneProcess, "-c", Code, Path.GetDirectoryName(ConformanceSuite.Harness)!);
+        Assert.True(python.ExitCode == 0, $"the generator's RUNNER_ENVIRONMENT could not be read:\n{python.Stdout}\n{python.Stderr}");
+        string[] refused = JsonSerializer.Deserialize<string[]>(python.Stdout.Trim())!;
+        string[] pinned = [.. CutRunner.ProgramPins("work").Keys.Order(StringComparer.Ordinal)];
+        Assert.True(refused.Order(StringComparer.Ordinal).SequenceEqual(pinned),
+            $"generate.py RUNNER_ENVIRONMENT ({string.Join(", ", refused)}) must name exactly the variables CutRunner.ProgramPins sets ({string.Join(", ", pinned)})");
+    }
+
     [Fact]
     public void BothNormalizations_MapTheSharedFixtureToItsStatedResults()
     {
