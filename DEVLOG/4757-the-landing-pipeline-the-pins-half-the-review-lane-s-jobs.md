@@ -1,4 +1,4 @@
-## The landing pipeline: the pins half, the review lane's jobs, the quota grant and the hand integration land as one branch
+## Entry 4757 — 2026-12-13 19:31 PST — The landing pipeline: the pins half, the review lane's jobs, the quota grant and the hand integration land as one branch
 
 The rest of the landing pipeline's build that was written by 2026-12-13
 (docs/rearchitecture/DESIGN-landing-pipeline.md) lands here as one branch, `acct1-pipeline-all`, with one local gate
@@ -85,6 +85,15 @@ same race in another branch's gate, an empty read of a pid file its writer wrote
 writer by hand (191931044f); the merge of `main` keeps the write through `sharedfile.replace_text`. That merge also met
 the citation baseline, which `main` still edits as one file and this branch holds one file per source: the single file
 was removed and the settler dropped the entries that no longer fail, 1,690 allowed on both sides.
+
+Its fourth gate ran every test host green (Conformance 31,108, Unit 46,173, RepoDrift 351, Characterization 39) and
+155 of 156 self-tests, and ended red on the lease's own test. A gate holds its worktree's lease and presents it to its
+children in an environment variable; a hold's release puts that variable back as it found it; the case asserted the
+variable absent after a release, which holds only for a process that presented no lease when it started. The gates
+before had reused a hand run's PASS of that file, so this was its first run as a gate's child. The test now drops the
+variable at the start of each world, as its sibling `test_job_lease.py` does, and holds both ends of the rule: no lease
+presented leaves none, and the child of a run that presents one gives that one back (kb/Work PB7079's addendum).
+Reproduced before the fix by running the file with the variable set; green both ways after.
 
 **What it does not carry.** A finisher job for a red `main` (PB7134); the hand verbs as takers of the tick lock
 (PB7121); one opener for every shared appender (PB7126); the semgrep baseline as identities (PB7124); the three
@@ -740,3 +749,4 @@ Witnesses: the base's startup part GREEN in 66.5s with nothing left; the big-sta
 RED (`FAIL: a landing_driver.py process was still running when the part ended: pid 204032, case directory <root>\bigstart (the
 harness ended it)`, `0/1 checks OK`); `self_tests.py --only` the startup, lane and harness parts: `SELF-TESTS: GREEN - 3 ran in 55s`,
 and the harness part alone once more after its planted leftover took the case name `bigstart`: `GREEN in 18.0s`.
+
