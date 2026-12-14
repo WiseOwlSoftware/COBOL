@@ -17,7 +17,9 @@ This runs them the way the gate does, so the two cannot disagree:
   * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`), its failed cases classed by the
     gate's table over the run's one judgement of its red hosts (`gate_legs.host_judgement`): a case a host-resource
     signature explains, or one the harness could not observe, is no red and no pass (DESIGN-landing-pipeline.md
-    section 3.1).
+    section 3.1);
+  * a RED line says what it observed in the gate's own words (`gate_legs.observed`): the first failed case's own named
+    cause, and the meaning of a declared class's red only of a red no message explains.
 THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1). Beside the declared classes it runs the drift
 layer by RULE, not by a query over the diff: every class of every test target whose name ends `DriftTests` or
 `RatchetTests`, and the classes build_targets.json adds under `preflight.drift_stage` because they pin a file under
@@ -35,7 +37,9 @@ NIST differential, the version matrix, ...), so no drift index names them for th
 READY on the oracle, its targeted tests and this preflight, and its first whole gate was RED on REPO-11. The listing is
 the population's one authority (`Host.listing`, the gate's own), so a class the branch adds is in it.
 
-It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED|NOT RUN ... ===`, naming each red class: exit 0, 1 or 2. A run
+It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED|NOT RUN ... ===`, naming each red class: exit 0, 1 or 2. Before
+it, a red run prints each FAILED case as `preflight: red case <assembly>::<case>` and each red no case accounts for as
+`preflight: red, no case: <reason>` (RED_CASE, RED_CASELESS), the READY stamp's reading of its red. A run
 whose failed cases are all unjudged (`NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`, the gate's own verdicts and
 words for them) is no verdict either way: run it again. It is a targeted-test helper, not a gate mode (gate.py's ONE SHAPE
 audit allows one gate shape): it records nothing and carries nothing into a gate. An empty declaration is exit 2, never
@@ -56,8 +60,9 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402
 import gate_differential  # noqa: E402
 from gate_host import Host, host_env  # noqa: E402
-from gate_legs import TRUNCATION, host_judgement, listed_class, read_preflight  # noqa: E402
+from gate_legs import TRUNCATION, host_judgement, listed_class, observed, read_preflight  # noqa: E402
 from gate_verdict import NOT_RUN_CAUSES, unjudged_named, unobserved_named  # noqa: E402
+from probe import check_of  # noqa: E402  (THE one spelling of a check: a red case's line)
 from test_population import PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -66,6 +71,10 @@ from standard_streams import ensure_utf8  # noqa: E402
 Runner = Callable[[str, dict[str, str], Path], int]
 
 PREFIX = "preflight-"
+#: The lines a red run prints before its verdict: each FAILED case in the probe's spelling of a check (`check_of`), and
+#: each red reason no failed case accounts for (`PreflightReading.caseless`). The READY stamp's base control asks each red
+#: case at the branch's merge base and decides nothing on a caseless red (scripts/orchestrator/ready.py).
+RED_CASE, RED_CASELESS = "preflight: red case ", "preflight: red, no case: "
 
 def diff_paths(base: str = "origin/main") -> list[str]:
     """The repo-relative paths the committed head changes against its merge base with `base`."""
@@ -182,6 +191,7 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
         return 2, "=== PREFLIGHT: NOT RUN - build_targets.json declares no preflight class: the read is broken ==="
     if not build():
         return 1, "=== PREFLIGHT: RED - the build failed (run `dotnet build WiseOwl.Cobol.Gate.slnf` and read its errors) ==="
+    pinned = declared   # the targets file's own classes, before the listed ones join them (`observed`)
     if after_build is not None:
         started = time.monotonic()
         try:
@@ -213,9 +223,16 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
     unjudged = {a: reads[a].unjudged for a in declared if reads[a].unjudged}
     unobserved = {a: reads[a].unobserved for a in declared if reads[a].unobserved}
     apart = ([unjudged_named(judged, unjudged)] if unjudged else []) + ([unobserved_named(unobserved)] if unobserved else [])
+    for a in declared:
+        for case in reads[a].failed:
+            say(f"{RED_CASE}{check_of(a, case)}")
+        for red in reads[a].caseless:
+            say(f"{RED_CASELESS}{red}")
     if reds:
+        seen = observed(reads, pinned)
         return 1, (f"=== PREFLIGHT: RED - {len(red_classes)} of {total} class(es) red: "
                    + (", ".join(red_classes) or "none named") + " - " + "; ".join(reds)
+                   + (f" - observed: {seen}" if seen else "")
                    + "".join(f"; {w}" for w in apart) + f" (logs in {results}) ===")
     if apart:
         cause = NOT_RUN_CAUSES["host-exhausted" if unjudged else "unobserved"].verdict

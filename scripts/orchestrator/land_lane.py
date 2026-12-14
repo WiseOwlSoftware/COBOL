@@ -28,7 +28,8 @@ tick waits for (`take_tick_lock`).
 STATE, all under `<coord>/land-lane/` (the coordination directory, never a worktree):
   attempts/<id>.json  one per `enqueue.py land` run, <id> = `<n>-<UTC stamp>-<branch>` (n: the attempt NUMBER, one
                       past every attempt, taken under the tick lock; the order of attempts, never the clock):
-                      branch, head (its tip at launch), worktree, argv, log
+                      branch, head (its tip at launch), worktree, argv, `linux_first` (the attempt is the lane's
+                      own landing: its runner makes the Linux run the landing will ask for, below), log
                       (`<coord>/logs/land-lane-<id>.log`), runner pid (the runner is ALIVE only while that pid's
                       process is a Python whose command line names this record: `runner_alive`, so a pid the OS
                       reused for another program never reads RUNNING), and once it ends rc, the log's
@@ -111,13 +112,15 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 starting when the landing would write the worktree   is free (`wait_free`; a gate holds it until;
                nothing written,   its verdict is written); never the enqueue
                 nothing red                                          unit's
-       exit 2 (main moved under every catch-up, the branch could not be read, or a clean merge of main could not be
-                completed for a cause in the ENVIRONMENT), exit 9 (GitHub refused the push, the PR or
+       exit 2 (main moved under every catch-up, the branch could not be read, a clean merge of main could not be
+                completed for a cause in the ENVIRONMENT, or the Linux run the landing asks for measured nothing for a
+                cause outside the branch: `linux_first`), exit 9 (GitHub refused the push, the PR or
                 the queue), exit 16 (STORE NOT PUBLISHED: the passes could not reach origin's store ref, kb/Work
                 PB5235), or a runner that DIED                   retried ONCE at this head (enqueue.md's own rule)
        exit 8 — QUEUE NOT ACTIVE                                   HALT (above); relaunched once the halt is cleared
        anything else — CONFLICT 4, MERGE NOT COMPLETED BRANCH-CARRIED 5, a landing check's refusal 6 (or
-                NO ENTRY), UNREVIEWED 11, UNTESTED 14 (no recorded GREEN local gate covers the tip, kb/Work PB3612),
+                NO ENTRY), UNREVIEWED 11, UNTESTED 14 (no recorded GREEN local gate covers the tip, kb/Work PB3612,
+                or no GREEN Linux run does for a change that touches a script),
                 an exit 2 or 9 retried once already               STOPPED: never relaunched at this head unless
                                                                    re-armed; a train's branch as any other (no stop
                                                                    dissolves a train). Exit 4 and exit 6 are the
@@ -133,6 +136,16 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
      launch that outlives its caller's tree kill), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)
+     THE LINUX RUN FIRST (`linux_first`, DESIGN-test-build-ci.md section 3.15): `enqueue.py land` refuses a change that
+     touches a script until the worktree's Linux run is recorded GREEN at its tip, and it starts no run. So the runner
+     of the lane's own landing asks what the landing will ask (enqueue.linux_tested) and, when the answer is a run not
+     yet made, makes it before the landing (linux_gate_record.run: the tool at the committed tip, in a gate slot of
+     the landing class, its output in the attempt's log). It makes none while a gate of the worktree runs: the landing
+     answers GATE BUSY, and the retry makes the run. A run that ends GREEN or RED leaves the answer to the landing,
+     which reads the record. One that measured nothing for a cause outside the branch (the tool's NOT RUN of an
+     ENVIRONMENT cause, a tool that could not start or left no verdict, another run of the tree still running after
+     LINUX_BUSY_TRIES tries) ends the attempt exit 2 with the verdict `LINUX NOT RUN` and no landing: no finisher
+     fixes a host.
      A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (`close_shelved_trains`, DESIGN-landing-pipeline.md section 7.4),
      right after the queue watch (step 4), on the facts the survey read: each open pull request into main whose head
      branch is a train whose report is shelved and that no live train report names (`train.shelved_branches`) is closed
@@ -192,7 +205,7 @@ import re
 import subprocess
 import sys
 import time
-from typing import Any, Callable
+from typing import IO, Any, Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -203,8 +216,10 @@ import owner  # noqa: E402  (THE owning account of a branch: the lane lands only
 import sharedfile  # noqa: E402  (scripts/: a text file written whole or not at all)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
-from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
+                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, linux_tested,
+                     one_line)  # noqa: E402  (the landing's contract)
+from gate_slot import CLASS_ENV, ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
+from gate_slot import LANDING as LANDING_CLASS  # noqa: E402  (the gate class of the Linux run a landing asks for)
 from detached import open_shared_log, open_shared_text, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of a file several processes append to)
 import probe  # noqa: E402  (scripts/: THE one spelling of a check, `probe.check_of`)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
@@ -725,8 +740,9 @@ def gate_lock_free(worktree: str) -> tuple[bool, str]:
     gate_host.Host.lock_path) is free, taken and released at once (an OS lock, freed when its holder dies, so a
     lock that reads held is a live gate). That lock is also `gate_runs.live_gate`'s reader, the one the landing
     answers exit 12 by (a gate holds it until its verdict file is written); a gate process id is
-    never read (Windows reuses them). A hand run of linux-gate.sh holds no lock and gates nothing a landing reads,
-   so it is not waited on."""
+    never read (Windows reuses them). A run of linux-gate.sh holds no lock of the worktree and writes nothing a
+    gate reads, so no landing waits on one: the lane's runner makes the run a landing asks for before the landing
+    starts (`linux_first`)."""
     import gate_host  # noqa: PLC0415  (scripts/: the gate driver owns its lock's path)
     return lock_free(lambda: gate_host.Host(pathlib.Path(worktree)).lock_path(), f"the gate lock of {worktree}")
 
@@ -2099,6 +2115,7 @@ def launch(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any], why: str
     log = cdir / "logs" / f"land-lane-{aid}.log"
     rec = {"id": aid, "branch": row["name"], "head": row["tip"], "worktree": row["worktree"], "why": why,
            "argv": argv or [sys.executable, str(HERE / "enqueue.py"), "land", row["name"], "--worktree", row["worktree"]],
+           "linux_first": argv is None,   # the lane's own landing, never a planted command
            "cwd": str(repo), "log": str(log), "started": now.isoformat(timespec="seconds"), "pid": None,
            "collected": False}
     coord.write_json(path, rec)   # a new record: no other writer knows its path yet
@@ -2401,17 +2418,86 @@ def abandon_command(cdir: pathlib.Path, branch: str, why: str, by: str, owner_wo
 
 
 # ── the runner ─────────────────────────────────────────────────────────────────────────────────────────────────────
+#: THE LINUX RUN BEFORE A LANDING (`linux_first`). While another Linux run of the tree holds it (the tool's BUSY) the
+#: runner asks again every LINUX_BUSY_POLL_S seconds, LINUX_BUSY_TRIES times in all: 30 minutes, three times the
+#: 9.5 minutes one run of the asked legs measured on this host.
+LINUX_BUSY_POLL_S = 60.0
+LINUX_BUSY_TRIES = 30
+#: The outcome of an attempt whose Linux run measured nothing for a cause outside the branch: no landing started.
+LINUX_NOT_RUN = ("LINUX NOT RUN — {why}: nothing landed and nothing is red; the lane retries it once at this head, and "
+                 "a second is the operator's, who reads the host with `python scripts/toolchain.py linux-host`")
+
+
+def linux_first(rec: dict[str, Any], log: IO[bytes], *,
+                needs: Callable[[pathlib.Path, str], Any] = linux_tested,
+                gate_free: Callable[[str], tuple[bool, str]] = gate_lock_free,
+                run: Callable[[pathlib.Path, IO[bytes], dict[str, str]], int] | None = None,
+                sleep: Callable[[float], None] = time.sleep,
+                say: Say = lambda line: print(line, flush=True)) -> str | None:
+    """THE LINUX RUN A LANDING WILL ASK FOR, MADE FIRST (module doc; DESIGN-test-build-ci.md section 3.15) -> None: the
+    landing starts, and reads the record itself; else the outcome the attempt ends on, with NO landing.
+    `needs(worktree, tip)` is the landing's own question (enqueue.linux_tested). No run is made when the change owes
+    none, when its run is recorded GREEN, when a run recorded AT this tip ended RED (a finisher's: the same run of the
+    same commit proves nothing new) and while a gate of the worktree runs (`gate_free`: the landing answers GATE BUSY,
+    and the lane's retry makes the run): the landing words each of those. Otherwise `run(worktree, log, environment)`
+    makes it (linux_gate_record.run) in the landing class of the gate slots, and the RECORD says what it found, never
+    its exit code: asked again, a GREEN or a RED record of the tip starts the landing. A run that left no such record
+    measured nothing: BUSY (another run of the tree) is waited for and the question asked again, since that run's
+    record may be the proof; a RED the tool could not record, and a NOT RUN of a cause the BRANCH carries
+    (gate_verdict.NOT_RUN_CAUSES: the tree's own tool), are the branch's, so the landing starts and refuses it, a
+    finisher's; anything else is the host's, which no finisher can fix, and ends the attempt (LINUX_NOT_RUN)."""
+    import gate_verdict  # noqa: PLC0415  (scripts/: the one classification of a NOT RUN's cause)
+    import linux_gate_record  # noqa: PLC0415  (scripts/: the record, the tool's verdict line, the one start of the run)
+    run = run or linux_gate_record.run
+    wt = pathlib.Path(rec["worktree"])
+    for _ in range(LINUX_BUSY_TRIES):
+        tip = tip_of(rec["worktree"])
+        need = needs(wt, tip) if tip else None
+        if need is None or need.ok or need.red or not gate_free(rec["worktree"])[0]:
+            return None
+        say(f"land lane: {rec['branch']}: {need.text}: `{linux_gate_record.COMMAND}` runs before the landing")
+        logged = pathlib.Path(rec["log"]).stat().st_size
+        try:
+            rc = run(wt, log, {**os.environ, CLASS_ENV: LANDING_CLASS})
+        except OSError as exc:
+            return LINUX_NOT_RUN.format(why=f"the tool could not be started ({one_line(str(exc), 200)})")
+        after = needs(wt, tip)
+        if after is None or after.ok or after.red:
+            return None
+        with open(rec["log"], "rb") as f:
+            f.seek(logged)
+            line = linux_gate_record.last_line(f.read().decode("utf-8", errors="replace"))
+        said = linux_gate_record.verdict_of(line) if line else None
+        if said == gate_verdict.BUSY_READING:
+            sleep(LINUX_BUSY_POLL_S)
+            continue
+        if said is not None and (said == gate_verdict.RED_READING or said.branch_carried):
+            return None
+        told = one_line(line.removeprefix(linux_gate_record.PREFIX).removesuffix(" ==="), 300) if line else "no verdict line"
+        return LINUX_NOT_RUN.format(why=f"the run left no record of {tip[:12]} (exit {rc}; the tool said: {told})")
+    return LINUX_NOT_RUN.format(why=f"another Linux run of the tree was still running after {LINUX_BUSY_TRIES} tries "
+                                    f"{LINUX_BUSY_POLL_S:.0f} s apart")
+
+
 def run_attempt(path: pathlib.Path) -> int:
     """Run the attempt's argv to completion, its output appended to the attempt's log (handed over explicitly: a
     detached Windows process's own standard handles are not inherited by a child it starts without redirection), then
-    record rc, the verdict and the branch's tip after it."""
+    record rc, the verdict and the branch's tip after it. The lane's own landing (`linux_first` on the record) is
+    preceded by the Linux run it will ask for; when that run measured nothing for a cause outside the branch, the
+    attempt ends there, exit 2 with its verdict line, and no landing starts."""
     rec = coord.read_json(path, None)
     if not isinstance(rec, dict):
         print(f"land lane: {path} is not an attempt record")
         return 2
     with open_shared_log(rec["log"]) as log:
-        rc = subprocess.run(rec["argv"], cwd=rec.get("cwd") or None, stdin=subprocess.DEVNULL, stdout=log,
-                            stderr=subprocess.STDOUT).returncode
+        ended = linux_first(rec, log) if rec.get("linux_first") else None
+        if ended is None:
+            rc = subprocess.run(rec["argv"], cwd=rec.get("cwd") or None, stdin=subprocess.DEVNULL, stdout=log,
+                                stderr=subprocess.STDOUT).returncode
+        else:
+            log.write((verdict_line.render(ended, rec["branch"]) + "\n").encode("utf-8"))
+            log.flush()
+            rc = EXIT_STATE
     current = update({**rec, "_path": str(path)},
                      {"rc": rc, "ended": now_utc().isoformat(timespec="seconds"), "end_head": tip_of(rec.get("worktree")),
                       "verdict": last_verdict(pathlib.Path(rec["log"])), "pr": queued_pr(pathlib.Path(rec["log"]))})
@@ -2436,7 +2522,7 @@ ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT or REFUSAL o
                    "handoff)",
           DONE: "the lane's queue watch follows its pull request into the merge queue; the enqueue unit's: file its "
                 "leads (step 5), complete its landing record (step 6b), then collect it",
-          FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free and no Linux gate of the tree runs; exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch carries)",
+          FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free; exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch carries)",
           ONCE: "the lane retries it once at this head",
           HALTED: "HALT: the operator clears it once the merge queue is ACTIVE",
           "running": "being landed"}

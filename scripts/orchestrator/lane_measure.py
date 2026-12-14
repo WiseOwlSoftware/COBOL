@@ -14,6 +14,14 @@ minutes from launch to verdict). A train older than the journal is read from the
 `history.jsonl`, never written again) and its gate logs (`<coord>/logs/train-lane-<id>[-b<k>]-gate<n>.log`: the verdict
 line, the run's start stamp to the log's last write). The self-test plants one train in both forms and holds the two
 readings equal.
+
+THE PHASES OF A JOB (section 10.1). After an account's trains the command prints where its jobs' wall time went, per role
+and the conflict finisher first: the gaps between a job's consecutive facts (jobs.py, THE FACTS OF A JOB), each under
+the phase the earlier fact begins (PHASE), so a job's phases sum to its wall time. Per phase: the jobs that had it, its
+median and 90th percentile in minutes, and its share of the role's wall time. The jobs are the account's that ended
+and were registered in the window: from `--since` when it is given, else over the last jobs.RETAIN_DAYS days, the
+retired store read inside it (jobs.load_retired). A job with fewer than two facts (one registered before the facts
+were recorded) has no phase and is counted apart.
 """
 from __future__ import annotations
 
@@ -24,13 +32,16 @@ import datetime as dt
 import json
 import pathlib
 import re
+import statistics
 import sys
+import time
 from typing import Any, Iterable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import jobs  # noqa: E402  (a job's facts: the phases of its wall time)
 import train_state as ts  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -64,6 +75,86 @@ class Train:
     source: str           # journal | legacy
     probes: int = 0       # the search's probes (journal only)
     unprobed_names: int = 0   # members named with no control probe at the base nor a base gate (journal only)
+
+
+#: What a job was doing in the gap that FOLLOWS each kind of fact (module doc, THE PHASES OF A JOB).
+PHASE = {jobs.REGISTERED: "waiting for its start", jobs.START: "at work, before its first recorded act",
+         jobs.MERGE: "after its merge", jobs.GATE_START: "gating", jobs.GATE_END: "after a gate",
+         jobs.PUSH: "after its push", jobs.FINISH: "after its finish", jobs.END: "ended, waiting for the lane",
+         jobs.CLOSE: "after its close"}
+#: The role the phases print first: the largest block of agent time on a landing.
+FIRST_ROLE = "conflict"
+
+
+def phases(job: jobs.Job, now: float | None = None) -> dict[str, float]:
+    """THE PHASES OF ONE JOB (module doc): the seconds between each fact of it and the next in time, summed under the
+    phase the earlier fact begins, so they sum to the time from its first fact to its last. With `now`, a job in
+    flight: the gap after its newest fact runs to `now`."""
+    facts = sorted((float(at), i, str(kind)) for i, (kind, at) in enumerate(job.facts))
+    if now is not None and facts:
+        facts.append((max(now, facts[-1][0]), len(facts), ""))
+    out: dict[str, float] = collections.defaultdict(float)
+    for (t0, _, kind), (t1, _, _) in zip(facts, facts[1:]):
+        out[PHASE[kind]] += t1 - t0
+    return dict(out)
+
+
+def phase_now(job: jobs.Job) -> str | None:
+    """The phase a job in flight is in: the one its newest fact begins; None for a job with no fact."""
+    facts = sorted((float(at), i, str(kind)) for i, (kind, at) in enumerate(job.facts))
+    return PHASE[facts[-1][2]] if facts else None
+
+
+def percentile90(xs: list[float]) -> float:
+    """The 90th percentile by the nearest rank: the smallest value at or above nine tenths of them."""
+    ordered = sorted(xs)
+    return ordered[max(0, -(-9 * len(ordered) // 10) - 1)]
+
+
+def phase_table(js: Iterable[jobs.Job]) -> dict[str, dict[str, Any]]:
+    """{role: its ended jobs' phases} (module doc): `jobs` that have phases, `unmeasured` that have none, `wall_min`,
+    and per phase the jobs that had it, its median and 90th percentile in minutes and its share of the wall time."""
+    by_role: dict[str, list[dict[str, float]]] = collections.defaultdict(list)
+    unmeasured: dict[str, int] = collections.Counter()
+    for j in js:
+        if j.outcome is None:
+            continue
+        ph = phases(j)
+        if ph:
+            by_role[j.role].append(ph)
+        else:
+            unmeasured[j.role] += 1
+    table: dict[str, dict[str, Any]] = {}
+    for role in sorted({*by_role, *unmeasured}):
+        measured = by_role.get(role, [])
+        wall = sum(sum(ph.values()) for ph in measured)
+        rows = {}
+        for name in PHASE.values():
+            mins = [ph[name] / 60 for ph in measured if name in ph]
+            if mins:
+                rows[name] = {"jobs": len(mins), "median_min": round(statistics.median(mins), 1),
+                              "p90_min": round(percentile90(mins), 1),
+                              "share": round(60 * sum(mins) / wall, 3) if wall else 0.0}
+        table[role] = {"jobs": len(measured), "unmeasured": unmeasured.get(role, 0), "wall_min": round(wall / 60, 1),
+                       "phases": rows}
+    return table
+
+
+def render_phases(table: dict[str, dict[str, Any]]) -> list[str]:
+    out = []
+    for role in sorted(table, key=lambda r: (r != FIRST_ROLE, -table[r]["wall_min"], r)):
+        t = table[role]
+        out.append(f"  phases, {role}: {t['jobs']} job(s), {t['wall_min'] / 60:.1f} h of wall time"
+                   + (f"; {t['unmeasured']} more with no facts" if t["unmeasured"] else ""))
+        out += [f"    {name}: {p['jobs']} job(s), median {p['median_min']} min, p90 {p['p90_min']} min, "
+                f"{100 * p['share']:.0f} % of the wall time" for name, p in t["phases"].items()]
+    return out
+
+
+def window_jobs(cdir: pathlib.Path, account: str, since: float, until: float) -> list[jobs.Job]:
+    """The account's jobs registered in [since, until], the retired store's among them (jobs.load_retired)."""
+    return [j for j in [*jobs.load_retired(cdir, since), *jobs.load(cdir)]
+            if j.account == account and since <= j.started <= until]
 
 
 def stamp(s: str) -> float:
@@ -182,14 +273,16 @@ def main(argv: list[str] | None = None) -> int:
     root = cdir / "train-lane"
     accounts = [a.account] if a.account else sorted(p.name for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
     out: dict[str, Any] = {}
+    since = stamp(a.since) if a.since else time.time() - jobs.RETAIN_DAYS * 86400
+    until = stamp(a.until) if a.until else float("inf")
     for acct in accounts:
         sel = [t for t in trains(cdir, acct) if t.train >= a.since and (not a.until or t.train <= a.until)]
-        out[acct] = measure(sel)
+        out[acct] = {**measure(sel), "phases": phase_table(window_jobs(cdir, acct, since, until))}
     if a.json:
         print(json.dumps(out, indent=1))
     else:
         for acct, m in out.items():
-            print("\n".join(render(acct, m)))
+            print("\n".join([*render(acct, m), *render_phases(m["phases"])]))
     return 0
 
 

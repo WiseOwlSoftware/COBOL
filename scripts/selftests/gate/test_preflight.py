@@ -19,12 +19,12 @@ from gate_host import ONLY_CASES
 from gate_runs import VERDICT_FILE, run_dirs
 from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT, read_verdict
 from host_resources import GENUINE_TEXT
-from test_population import failed_texts, read_trx
+from test_population import CAUSE_CHARS, failed_texts, failure_cause, read_trx
 
 #: THE RECORDED PREFLIGHT: the trx and log of a gate's RepoDrift preflight host (the drift stage), cut to its four failed
 #: cases and three of its passed ones, every text as the host wrote it. Each failure is a harness non-observation: the
 #: child killed at its limit in both attempts, the host 100 % busy across each (the starved-child signature). Read as
-#: test reds, they end a gate `RED — PREFLIGHT RED ... a derived or pinned file is stale`, the population not run.
+#: test reds, they would end a gate `RED — PREFLIGHT RED`, the population not run.
 RECORDED = Path(__file__).resolve().parents[2] / "testdata" / "gate" / "000002-20261213T180817Z"
 #: The recorded preflight's classes, both drift classes of the RepoDrift preflight host.
 RECORDED_CLASSES = ("WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests",
@@ -52,9 +52,14 @@ def case_00_a_preflight_red_ends_the_gate_before_the_population(expect):
            and "the whole population did NOT run" in o.line and h.hosts_run == ["preflight-Characterization"]
            and not o.runs and not o.populations and h.slots_taken == 1 and h.built and sink[-1] == o.line
            and read_verdict(o.line.split(": ", 1)[1].removesuffix(" ===")).word == "RED", o.line)
+    expect("its case's message names no cause and its class is a declared one, so the line says what such a red means, "
+           "as the declaration's meaning, and that no message names a cause",
+           f"— fail-fast: {gate_legs.STALE_PIN}, what a red of a class scripts/build_targets.json declares means; no "
+           "failed case's message names its cause; the whole population did NOT run" in o.line, o.line)
     expect("the record says PREFLIGHT: its verdict, the red case, the classes it ran and its seconds, and the first red "
            "is the preflight's, so a later measurement can count what the stage saved",
            rec["preflight"]["verdict"] == "RED" and rec["preflight"]["red"] == ["Characterization: N.Char.A"]
+           and rec["preflight"]["observed"].startswith(gate_legs.STALE_PIN)
            and rec["preflight"]["classes"] == {"Characterization": ["N.Char"]}
            and rec["preflight"]["cases"] == {"Characterization": 2}
            and "preflight_s" in rec["timings"] and "first_red_s" in rec["timings"] and "tests_s" not in rec["timings"]
@@ -455,6 +460,63 @@ def case_14_a_red_beside_an_unjudged_preflight_keeps_the_gate_red(expect):
     expect("a test red of the exclusive stage beside a PREFLIGHT RED is named on its line too, with the unobserved cases",
            o.verdict == "RED" and f"{PREFLIGHT} RED: RepoDrift {genuine} —" in o.line and "; BuildGraph RED" in o.line
            and "UNOBSERVED: 3 case(s)" in o.line, o.line)
+
+
+#: A failed case's message as xunit writes it when the compiler refuses a torn runtime: an exception's type and message.
+TORN_RUNTIME = ("WiseOwl.Cobol.Compiler.Backend.CompilerDeploymentException : The WiseOwl COBOL compiler's runtime "
+                "X:/w/bin/ReadyToRun/win-x64/WiseOwl.Cobol.Runtime.dll is not a whole assembly: the file is 0 bytes. A "
+                "build or an install stopped while it wrote the file leaves it so.")
+
+
+def case_15_the_fail_fast_verdict_says_what_was_observed(expect):
+    """DESIGN-test-build-ci.md section 3.14.15: a red preflight's line carries the first failed case's own named cause,
+    never the meaning of a declared class's red in its place. The replay: a torn ReadyToRun runtime fails every compile
+    of the declared oracle class, and the compiler's refusal names the file; a line that said only that a derived or
+    pinned file is stale would send its reader to the pins."""
+    root, sink, gate, said = fixtures.world()
+    o, h = gate("named", failures={"Characterization": {"N.Char.A": TORN_RUNTIME}})
+    rec = json.loads((run_dirs(root / "named" / "runs")[-1] / VERDICT_FILE).read_text(encoding="utf-8"))
+    expect("a declared class's red whose message names its cause: the line carries that cause, from the case's own "
+           "message, and not the meaning of the class's red; the record holds it",
+           o.verdict == "RED" and o.exit_code == 1
+           and f"{PREFLIGHT} RED: Characterization N.Char.A — fail-fast: N.Char.A: {TORN_RUNTIME}; the whole population "
+           "did NOT run" in o.line and gate_legs.STALE_PIN not in o.line
+           and rec["preflight"]["observed"] == f"N.Char.A: {TORN_RUNTIME}", o.line)
+    o, h = gate("carried", failures={"Characterization": {
+        "N.Char.A": GENUINE_TEXT,
+        "N.Char.B": "System.TypeInitializationException : The type initializer for 'N.Char' threw an exception.\n"
+                    "---- System.InvalidOperationException : the table holds no row for N.Char.B"}})
+    expect("the FIRST failed case with a named cause: a bare assertion names none, and an exception that only carries "
+           "another names the one it carries",
+           "fail-fast: N.Char.B: System.InvalidOperationException : the table holds no row for N.Char.B; the whole "
+           "population did NOT run" in o.line, o.line)
+    d = root / "drift-unnamed"
+    d.mkdir()
+    h = FakeHost(d, d / "gate.lock", plant={"drift-red"})
+    h.POPULATION = {**h.POPULATION, "RepoDrift": [*h.POPULATION["RepoDrift"], "N.Repo.ShapeDriftTests.A"]}
+    o = Gate(h, d / "runs", say=sink.append).run()
+    expect("a red of the drift stage alone (no class the targets file declares) whose message names no cause says so, "
+           "and not what a declared class's red means",
+           o.verdict == "RED" and "— fail-fast: no failed case's message names its cause; the whole population did NOT "
+           "run" in o.line and gate_legs.STALE_PIN not in o.line, o.line)
+
+
+def case_16_a_failed_case_s_cause_is_its_message_s_own_first_line(expect):
+    """`test_population.failure_cause`, the one reading of a failed case's named cause: an exception's or an
+    assertion's own message line, never a bare assertion's header, never a carrier's."""
+    expect.equal("an exception's line, whole", failure_cause(TORN_RUNTIME + "\n   at N.Char.A()"), TORN_RUNTIME)
+    expect.equal("an assertion given a message: that message",
+                 failure_cause("the pin is stale: run gen-pin\nExpected: True\nActual:   False"),
+                 "the pin is stale: run gen-pin")
+    expect("a bare assertion's header, an empty message and a carrier with nothing carried name no cause",
+           failure_cause(GENUINE_TEXT) is None and failure_cause("") is None and failure_cause(" \n ") is None
+           and failure_cause("System.AggregateException : One or more errors occurred. (x)") is None)
+    expect.equal("two carriers deep: the line of the exception they carry",
+                 failure_cause("System.Reflection.TargetInvocationException : Exception has been thrown.\n"
+                               "---- System.TypeInitializationException : The type initializer threw.\n"
+                               "-------- System.IO.InvalidDataException : the pin holds no header"),
+                 "System.IO.InvalidDataException : the pin holds no header")
+    expect.equal("a cause is cut at CAUSE_CHARS characters", len(failure_cause("x" * (CAUSE_CHARS * 2))), CAUSE_CHARS)
 
 
 if __name__ == "__main__":

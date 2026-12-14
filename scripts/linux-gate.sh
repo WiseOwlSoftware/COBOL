@@ -55,6 +55,16 @@
 #   === LINUX GATE: BUSY — … ===  (exit 3: another gate of this tree is running; this run touched nothing)
 # Exit 0 only on GREEN. A NOT RUN names its cause by tag, one row of gate_verdict.NOT_RUN_CAUSES, which classifies it
 # ONCE (ENVIRONMENT or BRANCH); the driver's self-test holds every NOT RUN line here to a known tag.
+#
+# THE RECORD (scripts/linux_gate_record.py; DESIGN-test-build-ci.md §3.15). A run that tested a head, GREEN or RED,
+# writes TestResults/linux-gate/record.json before its verdict line (end_gate): the head it cloned, the verdict line and
+# each leg's status. A run that stops before its legs (NOT RUN, BUSY) tested nothing and writes none.
+#
+# THE SLOT (scripts/gate_slot.py; DESIGN-test-build-ci.md §3.14.6). A run builds two clones and runs its legs on every
+# core, so it holds ONE gate slot of the host it was started on, from before its clone to its verdict: started on the
+# Windows host it takes the slot around its hand-off to WSL (run_on_linux), and started on a Linux host it runs itself
+# again inside one (hold_slot). The pool is a host's own: a run started INSIDE WSL on a tree of a Windows drive cannot
+# take the Windows pool's slot (a lock taken in WSL is not one Windows sees), holds none, and says so.
 set -u
 
 # ⛔ THE GATE PUTS ITSELF ON ITS HOST: it does not check after the fact that the correct host was invoked.
@@ -76,9 +86,26 @@ run_on_linux() {  # the script's own arguments
     echo "=== LINUX GATE: NOT RUN [host] (this host is $host, not Linux, and has no WSL to run the gate on) ==="; exit 2
   fi
   here="$(cygpath -w "$(pwd)" 2>/dev/null || pwd)"
-  echo "linux-gate: this host is $host, not Linux: running the gate under WSL (Ubuntu) in $here"
-  MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu --cd "$here" --exec bash -lc 'bash scripts/linux-gate.sh "$@"' linux-gate "$@"
+  resolve_py "this host's own, which takes the run's gate slot: install the toolchain.env version"
+  echo "linux-gate: this host is $host, not Linux: running the gate under WSL (Ubuntu) in $here, inside a gate slot"
+  MSYS_NO_PATHCONV=1 "$PY" scripts/gate_slot.py run --label "linux-gate.sh $*" -- \
+    wsl.exe -d Ubuntu --cd "$here" --exec bash -lc 'bash scripts/linux-gate.sh "$@"' linux-gate --slot-held "$@"
   exit $?
+}
+
+# hold_slot <the script's own arguments>: THE SLOT of a run started on a Linux host (the header). A run whose starter
+# already holds a slot for it (--slot-held: the Windows host's hand-off, or this function's own second run) goes on.
+# Reads slot_held, winroot and PY.
+hold_slot() {
+  [ -n "$slot_held" ] && return 0
+  case "$winroot" in
+    [A-Za-z]:\\*)
+      echo "linux-gate: started inside WSL on a tree of a Windows drive: this run holds NO gate slot (the pool is the" \
+           "Windows host's, and a lock taken here is not one it sees); start it from the Windows host to hold one" ;;
+    *)
+      "$PY" scripts/gate_slot.py run --label "linux-gate.sh $*" -- bash scripts/linux-gate.sh --slot-held "$@"
+      exit $? ;;
+  esac
 }
 
 # Every --legs name ($legs) is one of the selectable legs, into `wanted`, checked before anything is cloned or built: an
@@ -101,9 +128,9 @@ check_legs() {
 # RUN. A bare `command -v python3 || command -v python` accepts any name on PATH: a python3 below the
 # floor the scripts are written for (3.12) would be taken, and the legs would then fail on their syntax instead of refusing. The
 # resolver runs in a subshell, so a host with none ends on this gate's verdict line (exit 2, as every NOT RUN does).
-resolve_py() {
+resolve_py() {   # [what to do about it on this host; default: the Linux host's setup]
   if ! PY="$(. "$(dirname "$0")/python-resolve.sh" && printf '%s' "$PY")"; then
-    echo "=== LINUX GATE: NOT RUN [interpreter] (python-resolve.sh found no runnable Python here — run scripts/wsl/setup-wsl.sh once) ==="
+    echo "=== LINUX GATE: NOT RUN [interpreter] (python-resolve.sh found no runnable Python here — ${1:-run scripts/wsl/setup-wsl.sh once}) ==="
     exit 2
   fi
 }
@@ -314,20 +341,56 @@ pin_origin() {   # <clone> <the tree's origin/main sha, or empty> <the tree's or
   git -C "$1" remote set-url --push origin "$CLONE_PUSH_URL"
 }
 
-# The hand-off, measured with stand-ins for uname, wsl.exe and cygpath (shell functions, so no fake program and no
-# setting is needed, and it runs the same on every host): a Windows host hands every argument to WSL verbatim and
-# returns WSL's status; a host with no WSL is NOT RUN, never RED; a Linux host does not hand off.
+# end_gate: THE RECORD, THEN THE VERDICT (the header): the run's last act. A GREEN run whose record cannot be written
+# is RED: it proves nothing a landing can read. Reads head, out, tree, ran, bad and PY.
+end_gate() {
+  local line why
+  if [ -z "$bad" ]; then
+    line="=== LINUX GATE: GREEN (legs$ran; HEAD ${head:0:9}) ==="
+    if why="$("$PY" "$tree/scripts/linux_gate_record.py" write --results "$out" --head "$head" --verdict "$line" 2>&1)"; then
+      echo "$line"; exit 0
+    fi
+    echo "record: RED — the run's record could not be written, and a landing reads the record: ${why:-no output}"
+    bad=" record"
+  fi
+  line="=== LINUX GATE: RED (failed or not run:$bad; HEAD ${head:0:9}; logs in TestResults/linux-gate/) ==="
+  "$PY" "$tree/scripts/linux_gate_record.py" write --results "$out" --head "$head" --verdict "$line" > /dev/null 2>&1 \
+    || echo "linux-gate: the run's record could not be written"
+  echo "$line"; exit 1
+}
+
+# The hand-off, measured with stand-ins for uname, the interpreter, wsl.exe and cygpath (shell functions, so no fake
+# program and no setting is needed, and it runs the same on every host): a Windows host hands every argument to WSL
+# verbatim, inside a gate slot, and returns WSL's status; a host with no WSL is NOT RUN, never RED; a Linux host does
+# not hand off.
 if [ "${1:-}" = "--self-test" ]; then
   fails=0
   check() { if [ "$2" = "$3" ]; then echo "  ok    $1"; else echo "  FAIL  $1"; echo "        want: $3"; echo "        got:  $2"; fails=$((fails + 1)); fi; }
-  got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }
-          wsl.exe() { printf '%s|' "$@"; echo; echo "MSYS_NO_PATHCONV=${MSYS_NO_PATHCONV:-unset}"; return 7; }
+  got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }; wsl.exe() { :; }
+          resolve_py() { PY=slot_runner; }
+          slot_runner() { printf '%s|' "$@"; echo; echo "MSYS_NO_PATHCONV=${MSYS_NO_PATHCONV:-unset}"; return 7; }
           run_on_linux --legs unit --nice; )"
   rc=$?
-  check "a Windows host hands its arguments to WSL verbatim, in this tree" "$(echo "$got" | sed -n 2p)" \
-        "-d|Ubuntu|--cd|E:\\tree|--exec|bash|-lc|bash scripts/linux-gate.sh \"\$@\"|linux-gate|--legs|unit|--nice|"
+  check "a Windows host hands its arguments to WSL verbatim, in this tree, inside a gate slot, and tells the run so" \
+        "$(echo "$got" | sed -n 2p)" \
+        "scripts/gate_slot.py|run|--label|linux-gate.sh --legs unit --nice|--|wsl.exe|-d|Ubuntu|--cd|E:\\tree|--exec|bash|-lc|bash scripts/linux-gate.sh \"\$@\"|linux-gate|--slot-held|--legs|unit|--nice|"
   check "the hand-off turns Git Bash's path rewriting off" "$(echo "$got" | sed -n 3p)" "MSYS_NO_PATHCONV=1"
   check "the hand-off's status is WSL's" "$rc" "7"
+  got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }; wsl.exe() { echo "handed off"; }
+          python3() { return 1; }; python() { return 1; }; PYTHON=""; run_on_linux --nice 2>/dev/null; )"
+  rc=$?
+  check "a Windows host with no interpreter to take the slot is NOT RUN, and hands nothing off" "$got $rc" \
+        "=== LINUX GATE: NOT RUN [interpreter] (python-resolve.sh found no runnable Python here — this host's own, which takes the run's gate slot: install the toolchain.env version) === 2"
+  got="$( slot_held=1; winroot=''; PY=slot_runner; slot_runner() { echo "took a slot"; }; hold_slot --nice; echo "went on" )"
+  check "a run whose starter holds its slot takes none" "$got" "went on"
+  got="$( slot_held=''; winroot=''; PY=slot_runner; slot_runner() { printf '%s|' "$@"; echo; return 5; }
+          hold_slot --legs repo-drift; echo "went on" )"
+  rc=$?
+  check "a run started on a Linux host runs itself again inside a gate slot, and its status is that run's" "$got $rc" \
+        "scripts/gate_slot.py|run|--label|linux-gate.sh --legs repo-drift|--|bash|scripts/linux-gate.sh|--slot-held|--legs|repo-drift| 5"
+  got="$( slot_held=''; winroot='E:\tree'; PY=slot_runner; slot_runner() { echo "took a slot"; }; hold_slot --nice; echo "went on" )"
+  check "a run started inside WSL on a tree of a Windows drive holds no slot, says so and goes on" \
+        "$(echo "$got" | sed -n '1s/:.*//p;2p' | tr '\n' '|')" "linux-gate|went on|"
   got="$( uname() { echo Darwin; }; PATH=/nonexistent; run_on_linux --nice; )"
   rc=$?
   check "a host with no WSL is NOT RUN" "$got" "=== LINUX GATE: NOT RUN [host] (this host is Darwin, not Linux, and has no WSL to run the gate on) ==="
@@ -355,6 +418,23 @@ if [ "${1:-}" = "--self-test" ]; then
   # THE GATE'S FOOTPRINT, on real directories and real processes in a scratch root of its own.
   st_root="$(mktemp -d "${TMPDIR:-/tmp}/linux-gate-self-test.XXXXXX")"
   trap 'rm -rf "$st_root" "$st_root.sync"' EXIT
+  # THE RECORD, THEN THE VERDICT, with a stand-in for the record's writer that leaves its arguments in a scratch file.
+  record_writer() { printf '%s|' "$@" > "$st_root/record.args"; return "${record_rc:-0}"; }
+  got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests repo-drift"; bad=""; PY=record_writer; end_gate )"
+  rc=$?
+  check "a green run prints its verdict after its record is written, exit 0" "$got $rc" \
+        "=== LINUX GATE: GREEN (legs selftests repo-drift; HEAD 012345678) === 0"
+  check "the record's writer is given the results directory, the whole head and the verdict line" "$(cat "$st_root/record.args")" \
+        "/tree/scripts/linux_gate_record.py|write|--results|/results|--head|0123456789abcdef|--verdict|=== LINUX GATE: GREEN (legs selftests repo-drift; HEAD 012345678) ===|"
+  got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests"; bad=" repo-drift"; PY=record_writer; end_gate )"
+  rc=$?
+  check "a red run writes its record too, exit 1" "$got $rc|$(cat "$st_root/record.args")" \
+        "=== LINUX GATE: RED (failed or not run: repo-drift; HEAD 012345678; logs in TestResults/linux-gate/) === 1|/tree/scripts/linux_gate_record.py|write|--results|/results|--head|0123456789abcdef|--verdict|=== LINUX GATE: RED (failed or not run: repo-drift; HEAD 012345678; logs in TestResults/linux-gate/) ===|"
+  got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests"; bad=""; PY=record_writer; record_rc=1; end_gate )"
+  rc=$?
+  check "a green run whose record cannot be written is RED, naming the record, exit 1" "$(echo "$got" | tail -1) $rc" \
+        "=== LINUX GATE: RED (failed or not run: record; HEAD 012345678; logs in TestResults/linux-gate/) === 1"
+  rm -f "$st_root/record.args"   # the arms below count what a gate leaves in this root
   # Each exit path of a gate removes its directory: its verdict (0 GREEN, 1 RED, 2 a NOT RUN after the clone) through
   # the EXIT trap, and a signal mid-way through on_signal, which first ends the legs (a background job and the process
   # under it) so nothing writes into the clone while it goes.
@@ -507,10 +587,13 @@ run_on_linux "$@"
 
 legs="unit,repo-drift,characterization,conformance,build-graph,guard"
 nice_prefix=()
+slot_held=""
+given=()   # the arguments as given, less --slot-held: what hold_slot hands the run it starts inside a slot
 while [ $# -gt 0 ]; do
   case "$1" in
-    --legs) legs="$2"; shift 2 ;;
-    --nice) nice_prefix=(nice -n 10); shift ;;   # an implementer's run yields the cores to the lander's
+    --slot-held) slot_held=1; shift ;;   # the starter holds this run's gate slot (THE SLOT, the header)
+    --legs) legs="$2"; given+=(--legs "$2"); shift 2 ;;
+    --nice) nice_prefix=(nice -n 10); given+=(--nice); shift ;;   # an implementer's run yields the cores to the lander's
     *) echo "linux-gate: unknown argument '$1'"; echo "=== LINUX GATE: NOT RUN [arguments] (bad arguments) ==="; exit 2 ;;
   esac
 done
@@ -568,6 +651,7 @@ case "$winroot" in
     wgit() { git -c safe.directory='*' --no-optional-locks -C "$tree" "$@"; }
     wpath() { printf '%s' "$1"; } ;;
 esac
+hold_slot "${given[@]}"
 head="$(wgit rev-parse HEAD 2>/dev/null | tr -d '\r')"
 common="$(wgit rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
 [ -n "$common" ] && common="$(wpath "$common")"
@@ -832,7 +916,4 @@ fi
 
 repo_written && bad="$bad repository-written"
 
-if [ -z "$bad" ]; then
-  echo "=== LINUX GATE: GREEN (legs$ran; HEAD ${head:0:9}) ==="; exit 0
-fi
-echo "=== LINUX GATE: RED (failed or not run:$bad; HEAD ${head:0:9}; logs in TestResults/linux-gate/) ==="; exit 1
+end_gate

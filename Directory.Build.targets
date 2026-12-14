@@ -1,0 +1,105 @@
+<Project>
+
+  <!--
+    ⛔ AN OUTPUT IS TRUSTED ONLY WHEN THE STEP THAT WROTE IT FINISHED (docs/rearchitecture/DESIGN-test-build-ci.md section
+    3.16). An incremental step trusts an output it finds newer than its inputs. A build stopped while a step writes (a kill,
+    a cancelled gate, a restart of the host) leaves that output torn, empty or cut short or at full length with bytes never
+    written, and newer than its inputs: the next build keeps it and hands it on, and whatever reads it fails far from the
+    cause. Its length proves nothing. Every project of the repository imports this file (src/Directory.Build.targets
+    imports it for the src tree), and two rules keep a torn output out of its builds:
+
+    * A COMPLETION RECORD, for a step whose writer the build does not own (the SDK's crossgen): a file with one line per
+      output, `<full path>|<last write time in UTC ticks>`, written only after the step succeeded. Before the step's
+      up-to-date check, every output with no matching line is deleted, so the step writes it again. Where an output is
+      handed on instead of rebuilt (the runtime's ReadyToRun images, src/WiseOwl.Cobol.Runtime), one with no matching line
+      is an error that names it. A step declares its record and its outputs in a target that sets CompletionRecord and
+      @(CompletionRecordOutput); _UnfinishedOutputs is the record's one reader and _WriteCompletionRecord its one writer.
+      MSBuild runs a target once in a project instance, so an instance declares one such step, and a second declaration
+      fails the build. A writer the build owns writes under a temporary name and renames instead (the ANTLR generator,
+      src/WiseOwl.Cobol.Frontend).
+    * A COPY BY EQUALITY: a copy replaces its destination when the two differ in size or write time (IfDifferent), never
+      only when the source is newer (PreserveNewest). A copy stopped part way leaves its destination with a write time of
+      its own, newer than the source: PreserveNewest keeps that file, IfDifferent replaces it. The SDK marks PreserveNewest
+      what it adds itself (an application host, a referenced application's runtimeconfig.json and deps.json, the published
+      assembly, its references and their ReadyToRun images), so every copy into an output or a publish directory is made
+      by equality below, whatever its item says.
+  -->
+
+  <!-- The outputs of the step this instance declares that are present and match no line of its record. -->
+  <Target Name="_UnfinishedOutputs">
+    <ItemGroup>
+      <_CompletionRecordPresent Include="@(CompletionRecordOutput)" Condition="Exists('%(FullPath)')" />
+      <_CompletionRecordPresent>
+        <CompletionKey>%(FullPath)|$([System.IO.File]::GetLastWriteTimeUtc('%(FullPath)').Ticks)</CompletionKey>
+      </_CompletionRecordPresent>
+    </ItemGroup>
+    <ReadLinesFromFile File="$(CompletionRecord)" Condition="Exists('$(CompletionRecord)')">
+      <Output TaskParameter="Lines" ItemName="_CompletionRecordLine" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_CompletionRecordLine>
+        <CompletionKey>%(Identity)</CompletionKey>
+      </_CompletionRecordLine>
+      <UnfinishedOutput Include="@(_CompletionRecordPresent)" />
+      <UnfinishedOutput Remove="@(_CompletionRecordLine)" MatchOnMetadata="CompletionKey" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The record of the step this instance declares, one line per output present, with the key _UnfinishedOutputs reads.
+       Hooked only where the step has succeeded: a step that failed leaves the record it found. -->
+  <Target Name="_WriteCompletionRecord">
+    <ItemGroup>
+      <_CompletionRecordWritten Include="@(CompletionRecordOutput)" Condition="Exists('%(FullPath)')" />
+      <_CompletionRecordWritten>
+        <CompletionKey>%(FullPath)|$([System.IO.File]::GetLastWriteTimeUtc('%(FullPath)').Ticks)</CompletionKey>
+      </_CompletionRecordWritten>
+    </ItemGroup>
+    <WriteLinesToFile File="$(CompletionRecord)" Lines="@(_CompletionRecordWritten->'%(CompletionKey)')" Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <!-- THE CROSSGEN STEP: the SDK's _CreateR2RImages (and _CreateR2RSymbols), in every ReadyToRun publish (the runtime's
+       per-platform images, the CLI's compiler images). Its outputs are the ones the SDK's own up-to-date check reads, the
+       images and their native symbols; its record lies beside its intermediate output. CreateReadyToRunImages fails the
+       build when any image fails, so the record is written only when every image is. -->
+  <Target Name="_ReadyToRunCompletionRecord">
+    <Error Condition="'$(CompletionRecord)' != ''"
+           Text="$(MSBuildProjectFile) declares a second completion-recorded step, crossgen, in a project instance that declared $(CompletionRecord): Directory.Build.targets reads one record per instance." />
+    <PropertyGroup>
+      <CompletionRecord>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'ReadyToRun.completion'))</CompletionRecord>
+    </PropertyGroup>
+    <ItemGroup>
+      <CompletionRecordOutput Include="@(_ReadyToRunCompileList->'%(OutputR2RImage)');@(_ReadyToRunCompileList->'%(OutputPDBImage)');@(_ReadyToRunSymbolsCompileList->'%(OutputPDBImage)')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="DiscardUnfinishedReadyToRunOutputs" BeforeTargets="_CreateR2RImages"
+          DependsOnTargets="_ReadyToRunCompletionRecord;_UnfinishedOutputs">
+    <Message Importance="high" Condition="'@(UnfinishedOutput)' != ''"
+             Text="$(MSBuildProjectName): deleting what a crossgen run that did not finish wrote, to compile it again: @(UnfinishedOutput, ', ')" />
+    <Delete Files="@(UnfinishedOutput)" />
+  </Target>
+
+  <Target Name="RecordReadyToRunOutputs" AfterTargets="CreateReadyToRunImages" Condition="'@(_ReadyToRunCompileList)' != ''"
+          DependsOnTargets="_WriteCompletionRecord" />
+
+  <!-- Every copy into the output directory by equality: the PreserveNewest list this instance copies (its own items and
+       those its references hand it) joins the IfDifferent list before either copy runs. -->
+  <Target Name="CopyOutputFilesByEquality" AfterTargets="GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <_SourceItemsToCopyToOutputDirectoryIfDifferent Include="@(_SourceItemsToCopyToOutputDirectory)" />
+      <_SourceItemsToCopyToOutputDirectory Remove="@(_SourceItemsToCopyToOutputDirectory)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Every copy into a publish directory by equality, after the publish list is complete (its ReadyToRun images
+       included) and before it is split by copy kind. -->
+  <Target Name="CopyPublishFilesByEquality" BeforeTargets="_ComputeResolvedFilesToPublishTypes">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(ResolvedFileToPublish.CopyToPublishDirectory)' == 'PreserveNewest'">
+        <CopyToPublishDirectory>IfDifferent</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+</Project>

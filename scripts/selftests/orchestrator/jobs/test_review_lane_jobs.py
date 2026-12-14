@@ -100,10 +100,11 @@ class Spawns:
         return [a for a in self.argvs if job_id in a]
 
 
-def _jobs_step(c: Path, rows: list[dict], said: list) -> Spawns:
-    """One tick of the landing lane's jobs step (jobs.real_step): adoption, recovery, the close."""
+def _jobs_step(c: Path, rows: list[dict], said: list, at: dt.datetime | None = None) -> Spawns:
+    """One tick of the landing lane's jobs step (jobs.real_step): adoption, recovery, the close, the housekeeping; at
+    the recorded time `at` when the case reads what the step leaves against answers pinned at that time."""
     with Spawns() as s:
-        jobs.real_step(c, REPO, rows, said.append)
+        jobs.real_step(c, REPO, rows, said.append, at.timestamp() if at else None)
     return s
 
 
@@ -386,7 +387,7 @@ def case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_ru
     rows, records = _plant_runs(c, inc)
     said: list[str] = []
     with Runners(set(RUNNER_PIDS.values())):
-        spawned = _jobs_step(c, rows, said)
+        spawned = _jobs_step(c, rows, said, at)
     expect.equal("one jobs step adopted every record, left none and started nothing (the live runs' runners run)",
                  (sorted(j.id for j in jobs.load(c)),
                   [p.name for p in (review_lane.lane_dir(c) / "runs").glob("*.json")], spawned.argvs),

@@ -32,7 +32,8 @@ Every later section describes one mechanism of it in detail.
    A gate runs detached, records its head, its measured tree and its base, and a re-gate of an unchanged tree answers
    `REUSED` from its GREEN record (§3.14.12).
 2. **The landing reads that record and gates nothing** (`python scripts/orchestrator/enqueue.py land <branch>`, §3.17.2
-   step 3; kb/Work PB3612). It refuses a tip no GREEN record covers (exit 14) and, before it reads the record
+   step 3; kb/Work PB3612). It refuses a tip no GREEN record covers (exit 14), a tip of a change that
+   touches a script that no GREEN Linux run covers (exit 14 too, §3.15) and, before it reads the record
    and before every later write of the worktree, a gate of the worktree that runs or is starting (exit 12, whatever
    record exists); it merges `origin/main` in with plain git (`git_merge.py`), stamps the DEVLOG entry, runs
    the landing checks and queues one pull request in GitHub's merge queue. It never gates the merged head, a true
@@ -210,10 +211,19 @@ could not start, with the OS error), and only "not on PATH" is ABSENT. A tool on
 and the gate stops `NOT RUN [toolchain-unread]`, its own ENVIRONMENT cause, which gives no install advice: the tool is
 not shown to be missing. `scripts/python-resolve.sh` and `.ps1` accept exactly
 `PYTHON_VERSION`. The SessionStart readiness check (`scripts/hooks/tooling_check.py`) prints the same comparison for
-every tool, ASK-OWNER on a mismatch or an absent tool, UNREAD on a tool whose version was unread. Identical holds at every commit; LATEST holds within a day. `nightly.yml`'s `latest` job
+every tool, ASK-OWNER on a mismatch or an absent tool, UNREAD on a tool whose version was unread. On a Windows box it
+prints a second line for the box's Linux host, the WSL distribution `scripts/linux-gate.sh` runs itself in
+(`toolchain.linux_host`: the gate scope, each version command run there through `wsl.exe` in a login shell, the
+interpreter by `python3`; `python scripts/toolchain.py linux-host` prints the same rows and a verdict). A WSL the last
+bump's host update did not reach stops that script NOT RUN, and this line is where a session hears of it before a
+landing needs the tool: ASK-OWNER names each tool off the manifest and what it stops. A host that does not answer is
+asked once and is UNREAD; a box with no WSL, a Linux host and a cloud session print N/A. Identical holds at every commit; LATEST holds within a day. `nightly.yml`'s `latest` job
 runs `python scripts/toolchain.py latest` every day. It asks each publisher for its newest stable release (the newest
-SDK of the .NET release index's GA channel of the manifest's major; actions/python-versions' stable list, so the target
-is one setup-python can install; Oracle's current releases; GitHub's `releases/latest`; for each runner image's git,
+SDK of the .NET release index's GA channel of the manifest's major; for CPython the newest stable release EVERY
+installer of the manifest can supply, so the target is one each host can reach: actions/python-versions' stable list
+(setup-python, in CI) and the download list of uv's newest release for Linux x86-64 glibc (`toolchain.uv_pythons`:
+WSL and the cloud image install the manifest's CPython with uv), a newer release that only one of them carries being a
+warning that names the installer lacking it, as is a manifest that already names one; Oracle's current releases; GitHub's `releases/latest`; for each runner image's git,
 the image's newest release; PyPI for semgrep). The run is red, naming each tool, while the manifest is behind or a publisher cannot be read.
 A newer GA .NET major is a warning on the run, never red: moving to it also moves `global.json` and every
 TargetFramework, an owner's decision, and a standing red would hide the next release `bump` can take. An image's git
@@ -1304,7 +1314,8 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
 - **Who takes one.** Every gate (one shape, kb/Work PB3022). The BATTERY never takes a slot and never waits.
   `gate_slot.py status` prints the cap with who set it, EVERY held slot (one taken under an earlier, higher cap included) and
   the live tickets in queue order. ⛔ The cap does not span operating systems: a Windows lock and a WSL lock on a drvfs mount
-  do not see each other, so the hand-run Linux tool (§3.15) is not counted against it.
+  do not see each other. So the Linux tool (§3.15) takes its slot on the host it is started on: on the Windows host, around its
+  hand-off to WSL (`gate_slot.py run`, a hold of the kind `linux-gate.sh`), where it is counted against the cap like a gate.
 - **A rolling wave runs as many implementers as the cap in force.** `plan_wave.py wave_concurrency` returns the
   cap, never fewer than 1; it is NOT reduced by the slots held or tickets waiting when the wave is planned, because an
   implementer codes far longer than it gates, so the planning-time holds say nothing about the slots free when its gates
@@ -1398,10 +1409,18 @@ the content of everything it read, in ONE store shared by every checkout of the 
   (`rev-parse <rev>`, `log`) the object each revision it names resolves to (`rev:<expression>`, `HEAD` for a log naming
   none). An object is immutable, so a PASS reused while every named revision resolves to the same object is sound: a
   `rev-parse HEAD` reader re-runs on every new commit, which is the price of reading the real checkout's history.
+  The tracer records a git child's path arguments from the directory git resolves them in: the child's own working
+  directory, then each leading `-C` pair in turn, never the tracing process's. A git child in one of the run's own
+  directories outside the repository reads a scratch repository the self-test made, and no key: those directories are
+  the temp directory the runner hands the self-test and the runner's scratch (`traced_env`'s `scratch`,
+  `TRACE_SCRATCH_ENV`), under their canonical names;
 - **unkeyed** — anything else a trace records is an UNKEYED READ (`UnkeyedRead`): a subcommand, option or argument form
   the grammar does not declare (`git diff`, `ls-files --with-tree`, `grep -f`), pathspec magic it does not model
   (`:(icase)`, `:(attr:…)`), a global option such as `--git-dir`, a path outside the repository or past its top, a trace
-  line that is not one whole record (cut short, of no known kind or of the wrong shape). `self_tests.py` turns a passing
+  line that is not one whole record (cut short, of no known kind or of the wrong shape), and a `git` child whose
+  directory is neither the repository nor one of the run's own (`OUTSIDE`): it asks git about whatever that path is on
+  this host, a directory of the host's or none, so the same self-test has a verdict per host (the recorded case: the
+  command-guard's self-test ran git in the paths its cases name, two of them repositories of the host's own). `self_tests.py` turns a passing
   run that has one into a RED labelled `UNKEYED READ`, naming each command and its directory, and records no PASS. ⛔ It is never keyed as the whole tree (the owner decision: "If it
   cannot be resolved, there is a problem/bug"): that would hide a self-test's hermeticity defect as a test that re-runs on
   every gate; and never as a path no tracked file can appear under, whose key would never change (`Tree.under` refuses
@@ -2287,9 +2306,18 @@ is shared with its population host (the two run one after the other), so the han
 
 **A red preflight** (a FAILED case, a host red that no case accounts for, or a declared class that ran no case: a stale
 declaration fails loudly) ends the gate at once: `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: Characterization
-<case> — fail-fast: a derived or pinned file is stale; the whole population did NOT run (preflight 14.9 s) · slot … ===`. The record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
-host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases and the
-reasons; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
+<case> — fail-fast: <what it observed>; the whole population did NOT run (preflight 14.9 s) · slot … ===`. ⛔ What it
+observed is never a guess at the cause (`gate_legs.observed`, the one rule, which `scripts/preflight.py`'s RED line
+shares): the first FAILED case whose own error message names a cause carries it, `<case>: <that line>`
+(`test_population.failure_cause`: the message's first line, past an exception that only carries another, never a bare
+assertion's `Assert.X() Failure` header); else, when every FAILED case is of a class the targets file declares, what
+such a red means, said as the declaration's meaning (`a derived or pinned file is stale, what a red of a class
+scripts/build_targets.json declares means; no failed case's message names its cause`); else `no failed case's message
+names its cause`; and nothing when no case FAILED, whose reds already say what was seen. A torn runtime, which makes
+every compile of a declared class fail, is named so by the compiler's own refusal (§3.16), never as a stale pin. The
+record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
+host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases, the
+reasons and, for a red one, `observed`, the words its line carries; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
 when the drift stage ran, `drift_stage_s`, its wall time (the finish of the last of its hosts), whose median
 `lane_health` prints (DESIGN-landing-pipeline.md section 5.1). The
 record also measures its tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes
@@ -2374,7 +2402,10 @@ BUILDS first (`Host.build`), so the verdict is of the tree as it stands; it star
 `Host.run_host` on the gate's retry file and `host_env`; and it reads the trx through `gate_legs.read_preflight`, the one copy of
 the RED rules the gate also uses (a FAILED case by the gate's table over the run's one judgement of its red hosts, a host red
 that no case accounts for, an unreadable trx, a declared class that ran no case). It prints one
-`=== PREFLIGHT: GREEN|RED|NOT RUN ... ===` line naming each red class; a run whose failed cases are all unjudged prints the
+`=== PREFLIGHT: GREEN|RED|NOT RUN ... ===` line naming each red class, a red one after a line per FAILED case,
+`preflight: red case <assembly>::<case>` (`preflight.RED_CASE`, the probe's spelling of a check), and a line per red no
+case accounts for, `preflight: red, no case: <reason>` (`preflight.RED_CASELESS`), which the READY stamp reads
+(DESIGN-landing-pipeline.md section 5.2); a run whose failed cases are all unjudged prints the
 gate's `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]` and its words (`gate_verdict.unjudged_named`,
 `unobserved_named`), exit 2: no verdict, run it again; an empty declaration is exit 2. It is a
 targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a second gate shape, and this records nothing and
@@ -2519,15 +2550,24 @@ the facts' refusals, a prefix naming nothing, and the repository's three lanes. 
 the fragment on a GREEN verdict line and in the record, a lane the gate cannot run RED before the slot, the build and any host,
 and the inert and tooling lanes deciding no lane.
 
-### 3.15 THE LINUX REPRODUCTION TOOL — CI's Linux legs under WSL, run by hand
+### 3.15 THE LINUX TOOL — CI's Linux legs under WSL, run by hand and before a script change lands
 
-> ⛔ **The Linux gate is a HAND-RUN reproduction tool, and no per-change gate runs it (owner decision;
-> PIPELINE-REVIEW.md section 7).** The local gate once ran a LINUX HALF OF THE TARGETED LEG in a WSL
+> ⛔ **No per-change gate runs anything on Linux, and a change that touches a script lands only with a GREEN run of the
+> Linux tool, which the landing lane makes (owner decisions: PIPELINE-REVIEW.md section 7, and kb/Work PB7154 for the
+> script change's run).** The local gate once ran a LINUX HALF OF THE TARGETED LEG in a WSL
 > clone; it re-ran the leg Windows had just run, cost 167 s a gate serially and was red once in 78 records (a
 > population-check false red), and no compiler test was red on Linux alone in October's 31 incidents. CI's merge group runs
 > the whole Linux population and every Linux self-test (the `audits` job). `linux-gate.sh` keeps its whole-leg form as the
 > tool that reproduces a Linux CI red on this box (`reference wsl_linux_repro`); a host-I-O group runs its unit and
-> conformance legs at its own gate (MANDATORY-PRACTICES I8). **Accepted risk:** a Linux-only compiler red is found in the
+> conformance legs at its own gate (MANDATORY-PRACTICES I8). **The script self-tests are a population of their own:** one
+> is green on Windows and red on Linux for a drive-letter path Linux reads as relative, or a fixture's path of one host's
+> form, and three pull requests in 27 hours bounced in the merge queue on such a red of a self-test they changed. So a
+> change that touches `scripts/**` owes ONE run of the tool, `bash scripts/linux-gate.sh --legs repo-drift` at its head
+> (every script self-test in the Linux clone, RepoDrift and the inert watch: about 9.5 minutes on this host, 7 of them the
+> self-tests): `enqueue.py land` refuses its tip until that run is recorded GREEN, and the landing lane's runner makes
+> the run before it starts the landing ("The landing's Linux evidence", below). A change that touches no script runs
+> nothing on Linux, no gate starts the tool, and no Linux leg of the compiler tests is in any gate.
+> **Accepted risk:** a Linux-only compiler red is found in the
 > queue at the cost of one group, expected 0 to 1 a month; if two months show more than 2 a month, the response is a nightly
 > whole-population WSL run on main, never a per-change Linux half.
 
@@ -2575,9 +2615,50 @@ the Linux `selftests` leg and CI's audits job.
 **Verdict.** One `=== LINUX GATE: GREEN|RED|NOT RUN [<cause>] ===` line naming the HEAD it tested; NOT RUN is never green and
 its cause's class is `gate_verdict.NOT_RUN_CAUSES`' (§3.14.3). All four legs run by default, about 3–4 minutes for the three test
 assemblies and about 6 with the guard leg (unit 137 s, characterization 10 s, conformance 127 s, guard 81 s).
+**The record.** A run that tested a head, GREEN or RED, writes `TestResults/linux-gate/record.json` before its verdict line
+(`end_gate`; `scripts/linux_gate_record.py` is the record's one writer and reader): the head the run cloned, the verdict line,
+each leg's status (the `<leg>.status` file the leg wrote) and when the run ended. The results directory holds only the newest
+run, so the record is the newest run's. A run that stops before its legs (NOT RUN, BUSY) tested nothing and writes none. A
+GREEN run whose record cannot be written ends RED naming `record`: the record is what a later reader has of the run.
+`python scripts/linux_gate_record.py show` prints it.
+
+**The slot.** A run builds two clones and runs its legs on every core, so it holds ONE gate slot (§3.14.6) from before its
+clone to its verdict and never runs beside more gates than the cap allows. Started on the Windows host, the form every
+session uses, it takes the slot around its hand-off to WSL (`run_on_linux`: `gate_slot.py run -- wsl.exe …`, and the run it
+starts is told `--slot-held`). Started on a Linux host it runs itself again inside a slot of that host's pool (`hold_slot`).
+A pool is a host's own: a run started inside WSL on a tree of a Windows drive cannot take the Windows pool's slot, so it
+holds none and says so.
+
+**The landing's Linux evidence.** A branch whose change against its merge base with `origin/main` touches a path under
+`scripts/` lands only when its worktree's record is proof (`enqueue.linux_tested`, the landing's step after the gate's
+record): the run read GREEN, each leg a landing asks for is GREEN (`selftests`, `repo-drift`, `inert-watch`:
+`linux_gate_record.REQUIRED`, the legs of `bash scripts/linux-gate.sh --legs repo-drift`), and the run's head covers the
+tip by the gate record's own coverage rule (it IS the tip, or every later commit is main's, a clean merge of main or
+register-only). Anything else is exit 14, `UNTESTED ON LINUX`, before anything is merged, and the report gains
+`BLOCKED: enqueue — no Linux run is recorded GREEN at this tip …` with the command; a RED record at the tip names the
+legs' logs instead and is a finisher's. A change that touches no script owes no run. Neither does a branch that carries
+the record's writer (`scripts/linux_gate_record.py`) neither at its tip nor at its merge base: its own tool can leave no
+record, the landing says so, and the branch is held to the rule from its first merge of main.
+
+**The landing starts no run; the landing lane does.** The runner of the lane's own landing (`land_lane.linux_first`)
+asks the landing's question first and, when the answer is a run not yet made, makes it: `linux_gate_record.run`, the
+tool's ONE start by a script, in the landing class of the gate slots, its output copied into the attempt's log through a
+pipe (the log is opened for append alone, and Git for Windows' bash cannot write to such a handle). Then it starts the
+landing, which reads the record. It makes no run while a gate of the worktree runs (the landing answers GATE BUSY and
+the lane's retry makes the run), and none when the record at the tip is RED (the same run of the same commit proves
+nothing new). Another Linux run of the tree (BUSY) is waited for and the question asked again, since that run's record
+may be the proof. A run that measured nothing for a cause outside the branch (a NOT RUN of an ENVIRONMENT cause, a
+tool that could not start or left no verdict) ends the attempt exit 2 with the verdict `LINUX NOT RUN` and starts no
+landing: the lane retries it once at the head, and a second is named in the handoff for the operator, who reads the host
+with `python scripts/toolchain.py linux-host`; no finisher is sent to fix a host. A RED the tool could not record, and
+a NOT RUN of a cause the branch carries, are the branch's: the landing starts, refuses, and a finisher has it. A landing
+by hand runs the command by hand, after its Windows gate. `scripts/test_linux_gate.py` holds the tool to that one
+starter: no gate or landing script names its path in a command, and `linux_gate_record.run` has one caller.
+
 **Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the tool
 runs Debug where CI also runs Release : it catches platform assumptions, and
-CI's merge-group run remains the proof.
+CI's merge-group run remains the proof. The landing lane's run has no time bound of its own: a WSL that hangs holds
+the attempt and its gate slot until its process is ended, and `gate_slot.py status` marks the slot `LONG HOLD`.
 
 ### 3.16 THE READYTORUN RUNTIME — the gates and the package run the same precompiled runtime (kb/Work PB2528)
 
@@ -2595,14 +2676,54 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   platforms in parallel. Crossgen2 compiles each platform's image from any host (a Windows build produces the
   Linux image too). The images carry no source-control stamp, as Debug assemblies do not (§3.12): an image is a
   function of its sources, so a commit that does not touch the runtime leaves it byte-identical. Incremental through
-  the SDK's own Inputs/Outputs: the compile and crossgen rerun exactly when the runtime's sources or build files
-  change, with no manual step. `RuntimeIdentifiers` and `PublishReadyToRun` are static properties so that restore
+  the SDK's own Inputs/Outputs, held to the completion record below: the compile and crossgen rerun exactly when the
+  runtime's sources or build files change, or when an image is not one its step finished, with no manual step.
+  `RuntimeIdentifiers` and `PublishReadyToRun` are static properties so that restore
   fetches the crossgen2 pack and each platform's runtime pack (`DisableTransitiveFrameworkReferenceDownloads` keeps
   it to `Microsoft.NETCore.App`).
 - **Flow.** Target `_CobolReadyToRunContent` adds each image as a content item linked at
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
   the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package packs
   (`PackAsTool` publishes, then packs; DESIGN-USER-DOCUMENTATION §6).
+- **⛔ An output is trusted only when the step that wrote it finished (the repository's `Directory.Build.targets`).** An
+  incremental step trusts an output newer than its inputs, and a build stopped while a step writes (a kill, a cancelled
+  gate, a restart of the host; none runs a cleanup) leaves that output torn, empty or cut short or whole in length with
+  bytes never written, and newer than every input. A build that trusts such an image copies it on, and the compiler
+  references it: every program fails to compile with an error on every runtime name. The test of an output is never
+  its length. Every project imports the file (`src/Directory.Build.targets` imports it for the src tree; the test
+  projects and `tools/` find it themselves), and it holds two rules:
+  - *A completion record* for a step whose writer the build does not own. Crossgen writes each image in place (the SDK's
+    `_CreateR2RImages`), so no temporary name can be renamed over it. `RecordReadyToRunOutputs`, after
+    `CreateReadyToRunImages` (which fails the build when any image failed; no after-target runs after a failed
+    target), writes `obj/<configuration>/<tfm>/<rid>/ReadyToRun.completion`: one line per image and symbol file, its
+    full path and its write time in UTC ticks. Before `_CreateR2RImages` reads its Inputs and Outputs,
+    `DiscardUnfinishedReadyToRunOutputs` deletes every image present that no line matches, so the SDK finds it missing
+    and crossgen compiles it again, and only it. The CLI's precompiled assemblies (§3.19) are the same SDK step under
+    the same record. The images' publish has a record of its own: `RecordRuntimeReadyToRunImages` writes
+    `bin/ReadyToRun/images.completion` after `CobolRuntimeReadyToRunImages` finished, and where the images are handed to
+    a copy (`GetCopyToOutputDirectoryItems`, `GetCopyToPublishDirectoryItems`, which every referencing project calls,
+    one with `BuildProjectReferences=false` among them), `RefuseUnfinishedRuntimeImages` is an `<Error>` that names an
+    image no line matches. `_UnfinishedOutputs` is the one reader of a record and `_WriteCompletionRecord` its one
+    writer; a project instance declares one recorded step, and a second declaration fails the build.
+  - *A copy by equality.* A copy that replaces its destination only when the source is newer (`PreserveNewest`) keeps a
+    torn destination, which a copy stopped part way leaves with a write time of its own, newer than the source.
+    `CopyOutputFilesByEquality` and `CopyPublishFilesByEquality` make every copy into an output or a publish directory
+    replace its destination when the two differ in size or write time (`IfDifferent`), the copies the SDK adds itself
+    included (an application host, a referenced application's `runtimeconfig.json` and `deps.json`, a publish's
+    assemblies and images); the runtime's image items and the compiler's reference-assembly items say `IfDifferent`
+    themselves. The CLI's copy of its images back beside `cobol.exe` is the same comparison (`SkipUnchangedFiles`).
+
+  A writer the build owns writes whole files instead: the ANTLR generator
+  (`src/WiseOwl.Cobol.Frontend/Invoke-Antlr4CSharp.ps1`) generates into `obj/antlr-out/`, which each run empties first,
+  and renames each file into `Generated/` only after both generations succeeded, so a file there is whole or absent and
+  an absent one regenerates (DESIGN-frontend-grammar §3.5). A file the build rewrites whenever its text differs from
+  what it should hold heals itself: a torn stamp (`WriteOnlyWhenDifferent`, the ANTLR generation stamp) is rewritten by
+  the next build, and a torn completion record matches no output, so the step runs again. The SDK's other incremental
+  steps are not under a record: the compile (`CoreCompile`), the generated assembly attributes, the application host and
+  the `deps.json` and `runtimeconfig.json` files. Each writes its file at the end of its step, so only a stop inside
+  that write tears it; a torn one is trusted by the next build as a torn image would be, and its reader refuses it by
+  name (a referencing compile's CS0009, the loader, the host's JSON reader) until a build of the project's emptied
+  `obj/` writes it again.
 - **Selector: `src/WiseOwl.Cobol.Compiler/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
   (`ReadyToRunPlatform`: the operating-system family and processor architecture, which is what decides whether an
   image's native code is usable, not `RuntimeInformation.RuntimeIdentifier`, which a distribution-built .NET reports as
@@ -2611,13 +2732,31 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   is dropped from the reference set) and `Package` deploys it, so a program runs with the file it was compiled
   against. The compiled-program cache keys on it (`CompiledProgramCache.ToolFiles`, §3.12), because it is not the
   assembly loaded into the test host.
+- **⛔ The compiler reads its deployment only when it is whole (`AssemblyPackager.WholeAssembly`).** The runtime it
+  selects and each framework reference assembly (`ReferenceAssemblyPaths`) is checked once per process, at its first
+  read: the file exists, is not empty, its PE headers read, every section's raw data lies within the file, and its
+  metadata reads as an assembly's. A file that fails is a `CompilerDeploymentException` whose message names the file,
+  what is wrong with it, how a file comes to be so and what replaces it; the torn image found is never passed over for
+  the portable assembly, which would hide it. `RoslynBackend` adds the runtime to every compile's references with no
+  existence test, so a missing or torn runtime is that one diagnostic, never an error per runtime name, and `cobol`
+  prints the message alone with exit status 72 (EX_OSFILE), never as an internal compiler error. The check reads headers
+  and metadata, never whole files: 177 files take about 12 ms (27 ms on a first, cold pass), once per process. A copy
+  stopped part way can leave the whole length with bytes never written; when its headers and metadata survived the
+  check passes it, and the next build replaces it, since every build copy is by equality.
 - **Guard 1: `CobolAssertReadyToRunRuntimePublished`** in `src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj` fails a CLI publish
   that would ship without any declared platform's image.
-- **Guard 2: `ReadyToRunRuntimeDriftTests`** (Unit) reads the PE headers rather than the build's naming: the runtime
+- **Guard 2: `ReadyToRunRuntimeDriftTests`** (RepoDrift) reads the PE headers rather than the build's naming: the runtime
   the compiler deploys is this platform's ReadyToRun image (managed native header present, machine field equal to
   the architecture combined with the operating-system code of the .NET runtime's `pedecoder.h`) with no source stamp;
   every declared platform's image is in the test host and in the CLI output, byte-identical; and the declared
   platforms cover every `runs-on:` runner in `.github/workflows/` (a runner the test cannot name fails it).
+- **Guard 3: `InterruptedBuildDriftTests`** (BuildGraph, the gate's exclusive stage) replays a stopped build: it builds
+  the runtime in a staged copy of the tree, requires a second build of the unchanged tree to write no image, then tears
+  each image in turn as a stopped writer leaves it, with a write time newer than every input (crossgen's at 0 bytes, the
+  publish's copy cut short, the output's copy whole in length with its second half never written), builds again and
+  requires every copy to be the finished image; and a torn publish copy handed to a copy with no publish before it
+  (`-t:GetCopyToOutputDirectoryItems`) is an error that names it. `CompilerDeploymentTests` (Unit) refuses each torn
+  shape at the compiler, and `AntlrGenerationDriftTests` pins the generator's rename.
 - **Off switch: `CobolRuntimeReadyToRun=false`.** It is the condition of the CLI's publish guard (Guard 1);
   nothing in the tree sets it now (the impact recorder that did was deleted with the impact map).
 
@@ -2715,7 +2854,9 @@ one-file-per-entry DEVLOG stand.
    (`prune_worktrees.unreviewed_since`). A record the branch's older driver wrote before a field the landing requires existed
    (`gate_runs.LANDING_FIELDS`, schema below `LANDABLE_SCHEMA`) is its own reason, "written by a gate older than this lander"
    (`gate_runs.predates_landing`), and its remedy is to merge origin/main into the branch FIRST and gate the merged head. A later RED
-   does not unrecord an earlier GREEN of the same head. ⛔ **BEFORE it reads the record, and before every later write of the
+   does not unrecord an earlier GREEN of the same head. **A change that touches a script owes a second record, the Linux
+   run's** (`enqueue.linux_tested`; §3.15, "The landing's Linux evidence"): with none GREEN that covers the tip it is exit
+   14 too, `UNTESTED ON LINUX`, and the landing lane's runner makes that run before it starts the landing. ⛔ **BEFORE it reads the record, and before every later write of the
    worktree, it asks the gate lock** (`enqueue.gate_busy`): exit 12, never a red, when a gate of the worktree runs (the gate
    lock held, `gate_runs.live_gate`; never a process id, which Windows reuses) or is STARTING (spawned moments ago), WHATEVER record exists (an older GREEN record once let a landing merge main into a worktree
    under a running gate); the lane retries it once the lock is free. A lane I10 does not review gates its own tip.
@@ -3406,7 +3547,7 @@ flow analysis in parallel.
 - **Mechanism.** `WiseOwl.Cobol.Cli.csproj` target `CobolCliReadyToRunImages` (after Build) runs the SDK's ReadyToRun publish of the
   CLI itself for the host's portable platform (`NETCoreSdkPortableRuntimeIdentifier`; a host outside `RuntimeIdentifiers`, which
   restore fetched, keeps the IL and the build says so) as a nested build (`BuildProjectReferences=false`, as the runtime's images
-  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: the publish copies by timestamp), then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
+  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: each publish copies its own images into it, so a shared one would be rewritten by every build of the other), then copies those assemblies over the IL beside `cobol.exe` in the project's output, by equality (`SkipUnchangedFiles`); crossgen's outputs are under the completion record of §3.16. That directory is the compiler every
   harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
   Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
   WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
