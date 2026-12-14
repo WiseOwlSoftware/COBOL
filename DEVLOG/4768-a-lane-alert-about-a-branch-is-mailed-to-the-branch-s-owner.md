@@ -1,4 +1,4 @@
-## A lane alert about a branch is mailed to the branch's owner
+## Entry 4768 — 2026-12-14 12:39 PST — A lane alert about a branch is mailed to the branch's owner
 
 The 2026-12-14 incident: `integration-pipeline-6`, account 1's, read BOUNCED for 61 minutes and the review lane's stall
 alert went to `operator`, account 2's inbox (kb/Work PB7174).
@@ -16,3 +16,4 @@ account reads it OTHER ACCOUNT. Design: DESIGN-landing-pipeline.md 6.2 and 9.4.
 Replay: `test_owner.py` cases 090-110. On the old code case 090 reads `{mythos: [], operator: [both stalls]}` and 110 reads
 owner `''`; on the new code both pass, with the operator-owned control. Re-probes of the other callers: none was wrong in
 a one-account process; they now name their owner explicitly.
+
