@@ -346,9 +346,24 @@ def failed_texts(paths: list[str | Path]) -> dict[str, str]:
     return {n: "\n".join(t) for n, t in texts.items()}
 
 
-#: A bare xunit assertion's own first line (`Assert.Equal() Failure: Values differ`): it names the assertion that failed,
-#: never why. An assertion given a message starts with that message, and an exception with its type and its message.
-_ASSERTION_HEADER = re.compile(r"Assert\.\w+\(\) Failure\b")
+#: An xunit assertion's own first line (`Assert.Equal() Failure: Values differ`): it names the assertion that failed and,
+#: after the colon, in what way; what it compared is on the lines under it (`_COMPARED`). An assertion given a message
+#: starts with that message, and an exception with its type and its message. `Assert.True()` and `Assert.False()` have no
+#: way to give (`Assert.True() Failure`): the lines under them only restate the header (`Expected: True`).
+_ASSERTION_HEADER = re.compile(r"Assert\.\w+\(\) Failure(?P<how>: \S)?")
+#: A line under an assertion's header that says what it compared: a label of words and a colon, then the value
+#: (`Expected: 1`, `Actual:   2`, `Collection: [1, 2, 3]`, `Not found:  4`). xunit pads each value with spaces to
+#: align the lines. An `Assert.All` lists each item that failed, its index before the label (`[1]: Item:  2`, padded to
+#: the width of the widest index), then the item's `Error:`, the message of the assertion that failed on it.
+_COMPARED = re.compile(r"(?P<item>\[\d+\]: +)?[A-Z][a-z]*(?: [a-z]+)*:(?: |$)")
+#: The line xunit draws above or below the lines of a comparison, an arrow at the column of the first difference
+#: (`↓ (pos 3)`): a line of the comparison's own, which says nothing the lines it points at do not.
+_POSITION_MARK = re.compile(r"[↓↑]")
+#: A string xunit quotes (`"a  b"`, its escapes included) or a run of spaces outside one: a run outside a string is
+#: padding, and one inside is the string's own.
+_PADDING = re.compile(r'("(?:\\.|[^"\\])*")| {2,}')
+#: What joins the header and the lines under it in the one line a cause is.
+_JOIN = " | "
 #: The exceptions that only carry another. xunit writes each exception an exception carries on a line of its own,
 #: `---- <type> : <message>`, with one more `----` for each level.
 _CARRIERS = frozenset({"System.AggregateException", "System.TypeInitializationException",
@@ -357,10 +372,52 @@ _CARRIERS = frozenset({"System.AggregateException", "System.TypeInitializationEx
 CAUSE_CHARS = 400
 
 
+def _cut(text: str, room: int) -> str:
+    """`text` cut to `room` characters, an ellipsis in the place of the rest."""
+    return text if len(text) <= room else text[:room - 1] + "…"
+
+
+def _share(lengths: list[int], room: int) -> list[int]:
+    """`room` characters shared out fairly among lines of these lengths: a line no longer than its share keeps its whole
+    length, and what it leaves is shared equally by the longer ones, so every line keeps its start."""
+    shares = [0] * len(lengths)
+    for served, i in enumerate(sorted(range(len(lengths)), key=lengths.__getitem__)):
+        shares[i] = min(lengths[i], room // (len(lengths) - served))
+        room -= shares[i]
+    return shares
+
+
+def _compared(header: str, below: list[str]) -> str | None:
+    """THE CAUSE OF AN ASSERTION whose header says in what way it failed and whose next lines say what it compared: the
+    header and the lines of `below` that follow it directly (`_COMPARED`, the position marks among them left out; the run
+    ends at the first line of another kind, a carried exception's `----` line among them, and before the second item an
+    `Assert.All` lists: the first item that failed names the cause), each with its padding collapsed (`_PADDING`),
+    joined into one line (`_JOIN`) and cut to CAUSE_CHARS so that the start of every line is kept (`_share`). None when
+    no line follows the header that says what it compared."""
+    compared: list[str] = []
+    items = 0
+    for line in below:
+        if _POSITION_MARK.match(line):
+            continue
+        label = _COMPARED.match(line)
+        items += bool(label and label["item"])
+        if not label or items > 1:
+            break
+        compared.append(line)
+    if not compared:
+        return None
+    lines = [_PADDING.sub(lambda m: m[1] or " ", line) for line in (header, *compared)]
+    shares = _share([len(line) for line in lines], CAUSE_CHARS - len(_JOIN) * (len(lines) - 1))
+    return _JOIN.join(_cut(line, share) for line, share in zip(lines, shares))
+
+
 def failure_cause(message: str) -> str | None:
     """THE CAUSE A FAILED CASE'S OWN ERROR MESSAGE NAMES: its first line, or, when that line is an exception that only
-    carries another (`_CARRIERS`), the first line of the one it carries; None when the message is empty or that line is
-    a bare assertion's header (`_ASSERTION_HEADER`), which names no cause. At most CAUSE_CHARS characters."""
+    carries another (`_CARRIERS`), the first line of the one it carries; for an assertion's header
+    (`_ASSERTION_HEADER`), which says in what way it failed and not what it compared, that header with the lines under it
+    that say what the assertion compared (`_compared`). None when the message is empty, or when its assertion's header
+    stands alone: with no way given, or with no line under it that says what was compared. At most CAUSE_CHARS
+    characters."""
     lines = [line.strip() for line in message.splitlines() if line.strip()]
     for i, line in enumerate(lines):
         if i and not line.startswith("----"):   # the carrier's own message past its first line
@@ -368,9 +425,9 @@ def failure_cause(message: str) -> str | None:
         text = line.lstrip("-").strip()
         if text.partition(" : ")[0] in _CARRIERS:
             continue
-        if _ASSERTION_HEADER.match(text):
-            return None
-        return text if len(text) <= CAUSE_CHARS else text[:CAUSE_CHARS - 1] + "…"
+        if header := _ASSERTION_HEADER.match(text):
+            return _compared(text, lines[i + 1:]) if header["how"] else None
+        return _cut(text, CAUSE_CHARS)
     return None
 
 
@@ -866,6 +923,18 @@ def synthetic_listing(path: Path, names: list[str]) -> str:
     return str(path)
 
 
+#: xunit.assert's own message for two collections that differ at their first element (a drift test comparing a list of
+#: files with what the tree holds), as a failed case's trx holds it: the lines end CR LF, as xunit writes them on
+#: Windows, and the marks above and below the values point at the first element.
+COLLECTIONS_DIFFER = "\r\n".join((
+    "Assert.Equal() Failure: Collections differ",
+    " " * 43 + "↓ (pos 0)",
+    'Expected: string[]                        ["IlDisassembler.cs", "MetadataNames.cs", "ObjectCodeMapReader.cs", '
+    '"RepositoryIndex.cs", "RepositoryReader.cs"]',
+    'Actual:   OrderedIterator<string, string> ["AssemblyPackager.cs", "IlDisassembler.cs", "MetadataNames.cs", '
+    '"ObjectCodeMapReader.cs", "RepositoryIndex.cs", ···]',
+    " " * 43 + "↑ (pos 0)"))
+
 
 def self_test() -> int:
     from scratch_repo import remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
@@ -1165,6 +1234,178 @@ def self_test() -> int:
             all(ord(ch) < 0x80 for ch in XML_RANGE) and _IS_XML.match("\ud7ff") and _IS_XML.match("\ue000")
             and _IS_XML.match("\ufffd") and not _IS_XML.match("\uffff") and _NOT_XML.search("\uffff")
             and _NOT_XML.search("\U0001d15e") and not _NOT_XML.search("\t\n\r ~"), XML_RANGE)
+
+    # THE CAUSE A MESSAGE NAMES (`failure_cause`): the messages are xunit.assert 2.9.2's own for a failed assertion, one
+    # arm for each shape of what it compared. A mark (`↓ (pos 3)`) is a line of its own; an indent is xunit's alignment.
+    def says(*lines: str) -> str | None:
+        return failure_cause("\n".join(lines))
+
+    got = failure_cause(COLLECTIONS_DIFFER)
+    arm("failure_cause: two collections that differ at their first element, a list of files and what the tree holds: the "
+        "header, the expected and the actual in one line, each whole with its padding collapsed, so the element the "
+        "actual holds that the expected does not is on the line",
+        got == ("Assert.Equal() Failure: Collections differ | Expected: string[] [\"IlDisassembler.cs\", "
+                "\"MetadataNames.cs\", \"ObjectCodeMapReader.cs\", \"RepositoryIndex.cs\", \"RepositoryReader.cs\"] | "
+                "Actual: OrderedIterator<string, string> [\"AssemblyPackager.cs\", \"IlDisassembler.cs\", "
+                "\"MetadataNames.cs\", \"ObjectCodeMapReader.cs\", \"RepositoryIndex.cs\", ···]"), repr(got))
+    shapes = (
+        ("two values", (
+            "Assert.Equal() Failure: Values differ", "Expected: 1", "Actual:   2"),
+         "Assert.Equal() Failure: Values differ | Expected: 1 | Actual: 2"),
+        ("two strings, a mark above them and one below", (
+            "Assert.Equal() Failure: Strings differ", "              ↓ (pos 3)", 'Expected: "abcdef"',
+            'Actual:   "abcxyz"', "              ↑ (pos 3)"),
+         'Assert.Equal() Failure: Strings differ | Expected: "abcdef" | Actual: "abcxyz"'),
+        ("two strings, the mark below them alone (the shorter ends where the other goes on)", (
+            "Assert.Equal() Failure: Strings differ", 'Expected: "abc"', 'Actual:   "abcd"', "              ↑ (pos 3)"),
+         'Assert.Equal() Failure: Strings differ | Expected: "abc" | Actual: "abcd"'),
+        ("two strings that differ in a run of spaces, which is the string's own and stays", (
+            "Assert.Equal() Failure: Strings differ", "             ↓ (pos 2)", 'Expected: "a  b"', 'Actual:   "a b"',
+            "             ↑ (pos 2)"),
+         'Assert.Equal() Failure: Strings differ | Expected: "a  b" | Actual: "a b"'),
+        ("two strings with runs of spaces and escapes of their own, the run beside the difference left whole", (
+            "Assert.Equal() Failure: Strings differ", "                               ↓ (pos 20)",
+            'Expected: "INE < THAN SPACE    PASS  SEQ-TEST-GF-6\\n "',
+            'Actual:   "INE < THAN SPACE    FAIL* SEQ-TEST-GF-6\\n\\n"', "                               ↑ (pos 20)"),
+         'Assert.Equal() Failure: Strings differ | Expected: "INE < THAN SPACE    PASS  SEQ-TEST-GF-6\\n " | '
+         'Actual: "INE < THAN SPACE    FAIL* SEQ-TEST-GF-6\\n\\n"'),
+        ("two collections, the window xunit cuts around the first difference", (
+            "Assert.Equal() Failure: Collections differ", "                        ↓ (pos 17)",
+            "Expected: [···, 16, 17, 18, 19, 20, ···]", "Actual:   [···, 16, 17, 999, 19, 20, ···]",
+            "                        ↑ (pos 17)"),
+         "Assert.Equal() Failure: Collections differ | Expected: [···, 16, 17, 18, 19, 20, ···] | "
+         "Actual: [···, 16, 17, 999, 19, 20, ···]"),
+        ("an item not found in a collection", (
+            "Assert.Contains() Failure: Item not found in collection", "Collection: [1, 2, 3]", "Not found:  4"),
+         "Assert.Contains() Failure: Item not found in collection | Collection: [1, 2, 3] | Not found: 4"),
+        ("a sub-string not found", (
+            "Assert.Contains() Failure: Sub-string not found", 'String:    "Hello World"', 'Not found: "foo"'),
+         'Assert.Contains() Failure: Sub-string not found | String: "Hello World" | Not found: "foo"'),
+        ("an item that was found, the mark between the header and the lines", (
+            "Assert.DoesNotContain() Failure: Item found in collection", "                ↓ (pos 1)",
+            "Collection: [1, 2, 3]", "Found:      2"),
+         "Assert.DoesNotContain() Failure: Item found in collection | Collection: [1, 2, 3] | Found: 2"),
+        ("a collection that held more than one item", (
+            "Assert.Single() Failure: The collection contained 2 items", "Collection: [1, 2]"),
+         "Assert.Single() Failure: The collection contained 2 items | Collection: [1, 2]"),
+        ("a collection that was not empty", (
+            "Assert.Empty() Failure: Collection was not empty", "Collection: [1, 2, 3]"),
+         "Assert.Empty() Failure: Collection was not empty | Collection: [1, 2, 3]"),
+        ("a value outside its range", (
+            "Assert.InRange() Failure: Value not in range", "Range:  (1 - 3)", "Actual: 9"),
+         "Assert.InRange() Failure: Value not in range | Range: (1 - 3) | Actual: 9"),
+        ("a count that differs, a label of two words", (
+            "Assert.Collection() Failure: Mismatched item count", "Collection:     [1, 2, 3]", "Expected count: 1",
+            "Actual count:   3"),
+         "Assert.Collection() Failure: Mismatched item count | Collection: [1, 2, 3] | Expected count: 1 | "
+         "Actual count: 3"),
+        ("an exception that was not thrown, the expected alone", (
+            "Assert.Throws() Failure: No exception was thrown",
+            "Expected: typeof(System.InvalidOperationException)"),
+         "Assert.Throws() Failure: No exception was thrown | Expected: typeof(System.InvalidOperationException)"),
+        ("an inspector that failed, its own assertion nested: the run ends at the stack trace", (
+            "Assert.Collection() Failure: Item comparison failure", "                ↓ (pos 1)", "Collection: [1, 2]",
+            "Error:      Assert.Equal() Failure: Values differ", "            Expected: 5", "            Actual:   2",
+            "            Stack Trace:", "               at N.Case.Inspect(Int32 x)"),
+         "Assert.Collection() Failure: Item comparison failure | Collection: [1, 2] | "
+         "Error: Assert.Equal() Failure: Values differ | Expected: 5 | Actual: 2"),
+        ("the items an Assert.All lists, the first alone: its index, its item and its error, the assertion nested under "
+         "the error read as any other", (
+            "Assert.All() Failure: 2 out of 3 items in the collection did not pass.", "[1]: Item:  2",
+            "     Error: Assert.Equal() Failure: Values differ", "            Expected: 1", "            Actual:   2",
+            "[2]: Item:  3", "     Error: Assert.Equal() Failure: Values differ", "            Expected: 1",
+            "            Actual:   3"),
+         "Assert.All() Failure: 2 out of 3 items in the collection did not pass. | [1]: Item: 2 | "
+         "Error: Assert.Equal() Failure: Values differ | Expected: 1 | Actual: 2"),
+        ("an Assert.All whose item failed with a message of the test's own", (
+            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "b.cs"',
+            "     Error: b.cs must start with a"),
+         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "b.cs" | '
+         "Error: b.cs must start with a"),
+        ("an Assert.All whose item failed on two strings, the marks inside its error left out", (
+            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "abd"',
+            "     Error: Assert.Equal() Failure: Strings differ", "                         ↓ (pos 2)",
+            '            Expected: "abc"', '            Actual:   "abd"', "                         ↑ (pos 2)"),
+         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "abd" | '
+         'Error: Assert.Equal() Failure: Strings differ | Expected: "abc" | Actual: "abd"'),
+        ("an Assert.All whose item is a collection: a `[` after the label is the item's value, not another index", (
+            "Assert.All() Failure: 1 out of 1 items in the collection did not pass.", "[0]: Item:  [1, 2]",
+            "     Error: Assert.Single() Failure: The collection contained 2 items", "            Collection: [1, 2]"),
+         "Assert.All() Failure: 1 out of 1 items in the collection did not pass. | [0]: Item: [1, 2] | "
+         "Error: Assert.Single() Failure: The collection contained 2 items | Collection: [1, 2]"),
+        ("an Assert.All whose indexes xunit pads to one width: the first item's lines alone", (
+            "Assert.All() Failure: 3 out of 12 items in the collection did not pass.", "[9]:  Item:  9",
+            "      Error: item 9 is too big", "[10]: Item:  10", "      Error: item 10 is too big", "[11]: Item:  11",
+            "      Error: item 11 is too big"),
+         "Assert.All() Failure: 3 out of 12 items in the collection did not pass. | [9]: Item: 9 | "
+         "Error: item 9 is too big"),
+        ("an Assert.All whose item failed with a message of several lines: its first line, xunit not indenting the rest", (
+            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "b"',
+            "     Error: line one", "line two", "line three"),
+         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "b" | Error: line one'),
+        ("an Assert.All inside an Assert.All: the inner items are items too, so the run ends at the first of them", (
+            "Assert.All() Failure: 2 out of 2 items in the collection did not pass.", "[0]: Item:  [1, 2]",
+            "     Error: Assert.All() Failure: 1 out of 2 items in the collection did not pass.",
+            "            [1]: Item:  2", "                 Error: x is 2", "[1]: Item:  [3, 4]",
+            "     Error: Assert.All() Failure: 2 out of 2 items in the collection did not pass.",
+            "            [0]: Item:  3", "                 Error: x is 3", "            [1]: Item:  4",
+            "                 Error: x is 4"),
+         "Assert.All() Failure: 2 out of 2 items in the collection did not pass. | [0]: Item: [1, 2] | "
+         "Error: Assert.All() Failure: 1 out of 2 items in the collection did not pass."),
+        ("an exception of another type, which xunit carries on a `----` line the run ends at", (
+            "Assert.Throws() Failure: Exception type was not an exact match",
+            "Expected: typeof(System.InvalidOperationException)", "Actual:   typeof(System.ArgumentException)",
+            "---- System.ArgumentException : the value (Parameter 'x')"),
+         "Assert.Throws() Failure: Exception type was not an exact match | "
+         "Expected: typeof(System.InvalidOperationException) | Actual: typeof(System.ArgumentException)"),
+        ("an assertion a carrier carries, its header on a `----` line", (
+            "System.TypeInitializationException : The type initializer for 'N.Char' threw an exception.",
+            "---- Assert.Equal() Failure: Collections differ", "                ↓ (pos 1)", 'Expected: ["a", "b"]',
+            'Actual:   ["a", "c"]', "                ↑ (pos 1)"),
+         'Assert.Equal() Failure: Collections differ | Expected: ["a", "b"] | Actual: ["a", "c"]'),
+        ("an assertion an AggregateException carries, the header and its lines also inside the carrier's own first line", (
+            "System.AggregateException : One or more errors occurred. (Assert.Equal() Failure: Values differ",
+            "Expected: 1", "Actual:   2)", "---- Assert.Equal() Failure: Values differ", "Expected: 1", "Actual:   2"),
+         "Assert.Equal() Failure: Values differ | Expected: 1 | Actual: 2"),
+    )
+    for shape, lines, want in shapes:
+        got = says(*lines)
+        arm(f"failure_cause: {shape}: the header and the lines that say what it compared, in one line, the marks and "
+            "the padding left out", got == want, repr(got))
+    stands_alone = (("Assert.Single() Failure: The collection was empty",), ("Assert.NotEmpty() Failure: Collection was empty",),
+                    ("Assert.Equal() Failure: Values differ",), ("Assert.Equal() Failure: Values differ", "↓ (pos 0)"),
+                    ("Assert.True() Failure", "Expected: True", "Actual:   False"),
+                    ("Assert.False() Failure", "Expected: False", "Actual:   True"))
+    arm("failure_cause: a header that stands alone names no cause: nothing under it, only a mark, or the lines that "
+        "restate a header that gives no way (Assert.True, Assert.False)",
+        [says(*lines) for lines in stands_alone] == [None] * len(stands_alone), repr([says(*lines) for lines in stands_alone]))
+    every = [line for i in range(40) for line in (f"{f'[{i}]:':<5} Item:  {i}", "      Error: Assert.Equal() Failure: Values differ",
+                                                  "             Expected: -1", f"             Actual:   {i}")]
+    got = says("Assert.All() Failure: 40 out of 40 items in the collection did not pass.", *every)
+    arm("failure_cause: an Assert.All that fails on every item: the first item's lines alone, not a cut over the forty",
+        got == "Assert.All() Failure: 40 out of 40 items in the collection did not pass. | [0]: Item: 0 | "
+               "Error: Assert.Equal() Failure: Values differ | Expected: -1 | Actual: 0", repr(got))
+    many = lambda tag: "[" + ", ".join(f'"{tag}{i:03}"' for i in range(100)) + "]"   # noqa: E731  (far past CAUSE_CHARS)
+    got = says("Assert.Equal() Failure: Collections differ", "Expected: " + many("a"), "Actual:   " + many("b"))
+    parts = (got or "").split(_JOIN)
+    arm("failure_cause: two collections far longer than CAUSE_CHARS: the cause is CAUSE_CHARS long, the header whole, "
+        "and the expected and the actual each keep their start in an equal share, an ellipsis where they were cut",
+        got is not None and len(got) == CAUSE_CHARS and [len(p) for p in parts] == [42, 176, 176]
+        and parts[0] == "Assert.Equal() Failure: Collections differ" and parts[1].startswith('Expected: ["a000", "a001", ')
+        and parts[2].startswith('Actual: ["b000", "b001", ') and parts[1].endswith("…") and parts[2].endswith("…"), repr(got))
+    got = says("Assert.Contains() Failure: Item not found in collection", "Collection: " + many("a"), "Not found:  99")
+    parts = (got or "").split(_JOIN)
+    arm("failure_cause: a short line beside a long one keeps its whole length and the long one takes what it leaves",
+        got is not None and len(got) == CAUSE_CHARS and [len(p) for p in parts] == [55, 326, 13]
+        and parts[2] == "Not found: 99" and parts[1].startswith('Collection: ["a000", "a001", ') and parts[1].endswith("…"),
+        repr(got))
+    header = "Assert.Equal() Failure: Values differ"
+    fit = CAUSE_CHARS - len(header) - len(_JOIN) - len("Expected: ")
+    whole, cut = says(header, "Expected: " + "x" * fit), says(header, "Expected: " + "x" * (fit + 1))
+    arm("failure_cause: a cause of exactly CAUSE_CHARS characters is whole, and one character more is cut to CAUSE_CHARS "
+        "with the header whole",
+        whole == f"{header} | Expected: {'x' * fit}" and len(whole) == CAUSE_CHARS
+        and cut == f"{header} | Expected: {'x' * (fit - 1)}…" and len(cut) == CAUSE_CHARS, f"{whole!r} {cut!r}")
 
     # THE REAL TREE (these three audits). Each must
     # also SEE its population: a scan that stopped seeing the callers, writers or readers it names would report a clean
