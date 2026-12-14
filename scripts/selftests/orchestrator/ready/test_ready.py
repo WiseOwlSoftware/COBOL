@@ -429,7 +429,7 @@ def _with_finding(audits: str, block: str, line: str) -> str:
 
 
 #: THE RECORDED CENSUS PIN (scripts/orchestrator/testdata/lane_replay/census-pin-red-on-main-20261212T074209Z.json): the
-#: Unit drift case main had moved under, which failed at train 20261212T074209Z's base (its MAIN RED probe), its class.
+#: Unit drift case main had moved under, which failed at its train's base (that train's MAIN RED probe), its class.
 CENSUS_PIN = "WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families.CilAdmissionCensusDriftTests.EveryFactAdmissionReads_IsPinned"
 CENSUS_CLASS = CENSUS_PIN.rsplit(".", 1)[0]
 TRX_NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
@@ -460,10 +460,10 @@ def case_i_a_red_no_path_explains_is_decided_at_the_branch_s_merge_base(expect):
     """DESIGN-landing-pipeline.md section 5.2: a red check is the branch's red (RED, its report turned back) when a red
     audit's finding line names a path the branch changes against its merge base with origin/main (train.audit_offenders,
     the attribution a train's audit pre-check makes). Any other red is decided by THE BASE CONTROL: the same check run
-    again, alone, at the branch's merge base in the lane's stamp worktree. THE RECORDED RED of train 20261213T013219Z:
+    again, alone, at the branch's merge base in the lane's stamp worktree. THE RECORDED RED of the stamp's incident:
     POINTS RECORD 85's block names no path the member changes, and the bisection's gates of the train without the
     member were green on it, so it passes at the base: RED, its control named. THE RECORDED CENSUS PIN fails at the base
-    too (MAIN RED of train 20261212T074209Z): the red is the base's, and the report is stamped by the base's stamp. A
+    too (its train's MAIN RED): the red is the base's, and the report is stamped by the base's stamp. A
     red self-test the base has no file of is the branch's own."""
     repo, report, fallback = _lane("lane-red")
     own, fb = str(repo.path), str(fallback)
@@ -980,8 +980,8 @@ def case_q_a_worktree_whose_only_change_is_the_harness_settings_file_is_stamped_
 
 # ── the base control by the lane ───────────────────────────────────────────────────────────────────────────────────
 def case_r_a_red_green_at_the_base_is_turned_back_and_a_control_that_did_not_judge_is_refused(expect):
-    """DESIGN-landing-pipeline.md section 5.2, by the train lane: THE RECORDED RED (train 20261213T013219Z) passing at the
-    base is the branch's: one stamp, RED, the report SPLIT under the stamp's heading, its section naming the red, its
+    """DESIGN-landing-pipeline.md section 5.2, by the train lane: THE RECORDED RED passing at the base is the
+    branch's: one stamp, RED, the report SPLIT under the stamp's heading, its section naming the red, its
     findings and the control. A control that did not judge (UNOBSERVED at the base, never kept) decides nothing: the
     stamp is REFUSED, the round's second stamp asks the control again, and then the round is PARKED and its account told
     once, the report READY throughout and never turned back."""
