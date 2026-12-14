@@ -2079,7 +2079,11 @@
   {
    "line": 1808,
    "text": "MOVE TAB-LOC TO PAR-NAME",
-   "reason": "a PAR-NAME move naming no literal: its units are owed"
+   "reason": "a PAR-NAME move naming no literal: its units are owed",
+   "basis": "adjudicated: NC107A's VALUE-TEST-3 paragraph reports each of its 100 table cases by one table-driven move of TAB-LOC to PAR-NAME (line 1808); the cases are the VALUE tests of the `VALUE TESTS 1, 2 & 3` unit (line 1794), moved under the same ANSI-REFERENCE (VI-50 5.15.6 (6)), so the site carries that unit's row (PB7092)",
+   "rows": [
+    "1985-GR-VI.5.15.6-6"
+   ]
   }
  ]
 }

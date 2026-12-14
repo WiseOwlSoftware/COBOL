@@ -47,8 +47,12 @@ public static class ParseNodeReader
     public const string NestedStatement = "<statement>";
 
     /// <summary>The grammar rule every statement is wrapped in (<c>statement</c>, the alternatives of <c>statementBlock</c>): a context
-    /// of it nested in a node is one statement of that node's text, whichever statement it holds.</summary>
+    /// of it nested in a node is one statement of that node's text, whichever statement it holds (NEXT SENTENCE, which the formats print
+    /// as words, is the exception).</summary>
     private const string StatementRule = "statement";
+
+    /// <summary>The grammar rule of <c>NEXT SENTENCE</c>, held as a nested statement though a general format prints it as words.</summary>
+    private const string NextSentenceRule = "nextSentenceStatement";
 
     /// <summary>Parse <paramref name="options"/>' source under its edition and read the nodes <paramref name="selection"/> names.
     /// A node whose rule and tokens repeat one already read is read once.</summary>
@@ -87,7 +91,7 @@ public static class ParseNodeReader
                 return;
             case ParserRuleContext context:
                 string rule = RuleName(context);
-                if (!isRoot && rule == StatementRule)
+                if (!isRoot && rule == StatementRule && !IsNextSentence(context))
                 {
                     tokens.Add(new Token(NestedStatement, PlaceholderType));
                     return;
@@ -103,6 +107,11 @@ public static class ParseNodeReader
                 return;
         }
     }
+
+    /// <summary>Whether a <c>statement</c> context is NEXT SENTENCE, which the general formats print as two words of the statement that
+    /// holds it (<c>{imperative-statement-2 | NEXT SENTENCE}</c>) and not as a statement: the reader keeps its words.</summary>
+    private static bool IsNextSentence(ParserRuleContext statement) =>
+        statement.ChildCount == 1 && statement.GetChild(0) is ParserRuleContext only && RuleName(only) == NextSentenceRule;
 
     /// <summary>The grammar's name of a context's rule: the generated class's name without <c>Context</c>, first letter lower case.</summary>
     private static string RuleName(ParserRuleContext context)
