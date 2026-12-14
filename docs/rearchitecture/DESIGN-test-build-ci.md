@@ -1044,8 +1044,8 @@ longest first by the committed weights file. The growth trigger reads the
 
 - **One host per assembly, three at once**: `dotnet test <built dll> --results-directory <run> --logger
   trx;LogFileName=<assembly>.trx` (on the BUILT assembly, `Host.test_dll`, so no MSBuild evaluation of the project runs at any of an assembly's up to three starts: listing, preflight, population; `HOST_STARTS_PER_ASSEMBLY`), its whole output to `<run>/<assembly>.log`, inside the gate slot (`Slot.spawn_kwargs`)
-  at the gate's priority, each host leading its own process group so a RED audit stops its whole tree
-  (`Host.stop_hosts`). Each host's report is printed through `scripts/test_leg_report.py` (a green host
+  at the gate's priority, each host the root of a ProcessJob (`scripts/process_job.py`) so a RED audit stops its
+  whole tree (`Host.stop_hosts`). Each host's report is printed through `scripts/test_leg_report.py` (a green host
   its verdict line, a red one its complete output), in a fixed order.
 - **The exclusive stage** (DESIGN-landing-pipeline.md section 3.2): a test that starts a build (`dotnet
   build|publish|pack|msbuild` with a target) lives in `tests/WiseOwl.Cobol.Tests.BuildGraph/`, the `build-graph` target of
@@ -1511,15 +1511,18 @@ took its place (counted from the place, so waiting behind other gates never coun
 and reported HANG with its output so far: `=== SELF-TESTS: HANG — … ===`, exit 3, the gate's reason `SELF-TESTS HANG`, never
 `SELF-TESTS RED`. ⛔ The stop ends the self-test's WHOLE process tree: each self-test, each audit and each
 test host runs as the root of a `scripts/process_job.py` ProcessJob (Windows: started suspended, put in its own
-kill-on-close Job object, then resumed; POSIX: a new session), so a kill reaches an orphaned grandchild that
-`taskkill /T` cannot, and their output goes to FILES, never pipes, because a pipe an orphan still holds blocks its reader
-(a HANG stop itself once waited 87 minutes on one). A kill RETURNS ONLY ONCE EVERY PROCESS OF THE TREE IS GONE,
-so the caller can read, move or delete the files the tree wrote: `TerminateJobObject` and `killpg` only
-request the end, and Windows drops a process from the job's pid list before it closes that process's handles, so on Windows
-the kill holds a SYNCHRONIZE handle to every member before terminating the job and waits on each process object (signaled
-only after its handle table is run down), and on POSIX it waits until no live member is left; a member still running 30 s
-after the kill fails it loudly, naming the pid. A self-test that exits leaving processes of its tree running has them
-killed, and its output names them.
+kill-on-close Job object, then resumed, and a job a member starts nests in it; POSIX: a new session whose environment
+carries the job's mark, which every process of the tree inherits and a job a member starts extends, so on Linux a member
+stays in the tree at any depth of jobs, whatever session it starts and after its parent exits; the module's THE
+MECHANISM states the rule and what it does not reach), so a kill reaches an orphaned grandchild that
+`taskkill /T` cannot, and a self-test's own jobs with it, and their output goes to FILES, never pipes, because a pipe an
+orphan still holds blocks its reader (a HANG stop itself once waited 87 minutes on one). A kill RETURNS ONLY ONCE EVERY
+PROCESS OF THE TREE IS GONE, so the caller can read, move or delete the files the tree wrote: `TerminateJobObject` and
+SIGKILL only request the end, and Windows drops a process from the job's pid list before it closes that process's
+handles, so on Windows the kill holds a SYNCHRONIZE handle to every member before terminating the job and waits on each
+process object (signaled only after its handle table is run down), and on POSIX it stops every member, kills each, and
+reads the tree again until no member runs; a member still running 30 s after the kill fails it loudly, naming the pid. A
+self-test that exits leaving processes of its tree running has them killed, and its output names them.
 
 ⛔ **No process of a gate runs power-throttled**. Windows 11 applies EcoQoS (execution-speed throttling)
 to the processes of a session it judges background, which an agent's or the loop's session is, at any priority: measured on
@@ -1743,7 +1746,8 @@ AWAITED by the orchestrator, never left to an agent's turn budget.
 **1. Detached, and followed.** `gate.py` (what `build-local.ps1` and `.sh` run) makes the run directory and starts the gate
 itself (`--run <run>`) through `scripts/detached.py`, THE one launch that outlives its caller: a launcher that starts the
 target and exits at once (Windows: its own process group and a console with no window, out of the caller's job where the job
-allows it; POSIX: its own session). The landing lane starts its runners through the same function (DESIGN-orchestrator-loop.md
+allows it; POSIX: its own session, still in any process job the caller is in). The landing lane starts its runners
+through the same function (DESIGN-orchestrator-loop.md
 4.9). The run directory holds `gate.log`, `gate.pid`, the self-tests' verdict files (§3.14.10) and, at the end,
 `verdict.json`. The caller FOLLOWS it: it echoes the log
 as it grows and exits with the gate's own exit code once the verdict file is written, so every caller that blocks on the
