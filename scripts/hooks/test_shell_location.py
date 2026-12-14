@@ -6,7 +6,7 @@ The parser is shared by worktree_rm_allow.py and forbidden_commands.py, so a cas
 that resolves to the wrong directory here is a false deny (a build refused in its own worktree), a false allow (a build of
 a tree a fleet is probing) or a guard that checks the wrong tree. Paths are built from a temporary directory, so every
 case means the same on Windows and on Linux. Run: python scripts/hooks/test_shell_location.py (the gate's audits, CI's
-audits job and the Linux gate's hooks leg run it).
+self-test jobs and the Linux gate's hooks leg run it).
 """
 import os
 import pathlib

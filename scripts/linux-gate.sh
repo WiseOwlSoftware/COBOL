@@ -625,7 +625,7 @@ if [ "${1:-}" = "--self-test" ]; then
   done
   # The signal arm reads every process's /proc entry, which the gate's host (Linux, where run_on_linux puts every gate)
   # serves at once and Cygwin's emulation of it on Windows at about half a second each: there it is said, not run. It
-  # runs in the Linux gate's selftests leg and in CI's audits job on Linux.
+  # runs in the Linux gate's selftests leg and in CI's linux-self-tests job.
   if [ "$(uname -s)" != "Linux" ]; then
     echo "  n/a   a gate stopped by a signal mid-way ends its legs' process trees and removes its clone" \
          "(on $(uname -s); it runs on Linux, the gate's only host)"
