@@ -124,6 +124,7 @@ class FakeHost(Host):
         self.tooling_seen: bool | None = None   # what `audits` was told about the change
         self.change_seen: tuple[str, str] | None = None   # the (base, measured tree) `audits` was handed (kb/Work PB5225)
         self.only_seen: tuple[str, ...] | None = None   # the audits `audits` was handed by name (`only`), None for all
+        self.at_once_seen = False   # whether `audits` was handed a red self-test's callback (`at_once`)
         #: Set when the gate stops the hosts for a RED audit; and when a test host starts (the "audit-late" arm's order).
         self.stopped_by_audit, self.host_started = threading.Event(), threading.Event()
         #: Set when every planted test host has returned: the "audit-after-hosts" arm's audit turns RED only then.
@@ -357,8 +358,9 @@ class FakeHost(Host):
     def measured_tree(self) -> str | None:
         return self.trees.pop(0) if len(self.trees) > 1 else self.trees[0]
 
-    def audits(self, spawn, say, tooling, change, only=None) -> list[str]:
+    def audits(self, spawn, say, tooling, change, only=None, at_once=None) -> list[str]:
         self.audited, self.tooling_seen, self.change_seen, self.only_seen = True, tooling, change, only
+        self.at_once_seen = at_once is not None
         self.audits_seen.append(change)
         say("PLANTED-AUDIT-OUTPUT")
         if "audit-settle" in self.plant and len(self.audits_seen) == 1:   # red once the settler runs: its commit waits
