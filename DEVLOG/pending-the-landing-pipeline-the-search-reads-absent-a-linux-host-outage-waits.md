@@ -37,3 +37,24 @@ The message that filed the note now reads `Assert.Equal() Failure: Collections d
 ...]`. The recorded messages are xunit.assert 2.9.2's own, produced by the pinned package. No drift test holds them to
 the package: when a new xunit changes a message's shape the rule answers nothing, the verdict says what it said
 before, and the leg's output still carries the message.
+
+### A Linux host outage is a wait the lane clears itself (PB7160)
+
+Since the fourth integration a script change lands only with a GREEN Linux run, which the landing lane makes. When the
+Linux host could not make the run, the attempt ended exit 2 and was retried once; after that every script branch
+needed a hand. The tool now answers a question, `bash scripts/linux-gate.sh --legs repo-drift --ready`: the run's own
+refusals by the same code, with no gate slot, no clone and nothing written. It answered READY in 8.61 seconds through
+WSL. The lane's runner asks it before the run. A no of the host's ends the attempt in LINUX WAIT, exit 19: the account
+is told once per outage, `lane_health` and `land_lane.py status` name the cause, and the tick asks again, at most once a
+tick, in the worktree asked longest ago, until READY starts every waiting landing with no re-arm. A run that began on
+READY and left no record still ends exit 2: a wait the question clears at once would start it again every tick.
+
+One answer is not a prediction of the run: `NOT RUN [arguments]`. Every other refusal is decided by the same code for
+the question and for the run, and the question differs from the run by exactly one argument. So the run is made on that
+answer, and its own verdict is read. Without this rule every script branch cut before this change and landed after it
+would have been refused as untested on Linux and handed to a finisher, for a tool that makes the run perfectly well.
+
+Two siblings in the tool. The built self-tests leg read both test assemblies, ran only when `--legs` named both, and
+said that the legs asked for "neither" when one was named; it runs when either is named, and its statements agree. And
+a run of `--legs repo-drift`, the lane's own, built the whole solution a second time in the audit clone, 1 minute 51
+seconds beside the first build, for no leg that reads it; the audit clone is built only for a leg that does.
