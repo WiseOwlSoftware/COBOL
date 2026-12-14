@@ -1,0 +1,14 @@
+[
+ {
+  "line": 248,
+  "citation": "§2023:8.1.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 379,
+  "citation": "§2023:8.1.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ }
+]

@@ -215,7 +215,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a branch that moved since the survey is left for the next tick',
         'at most max-agents agents run at once, in survey order',
         "another reviewer's `start` at the head (no verdict, young) is a lease: no second reviewer",
-        "the same `start` past the reviewer ceiling is a dead reviewer's: the lane reviews",
+        "the same `start` past the reviewer's deadline is a dead reviewer's: the lane reviews",
         'a verdict at the head in any findings file means reviewed: nothing starts',
         "kb/Work PB6580: a report written this minute is reviewed in this tick (no rolling wave reviews its own branch, "
         "so no other reviewer is coming)",
@@ -227,8 +227,8 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "a tick that read a stale survey is not a tick: the lane still reports not ticking and the survey is the unit's to take",
         'a 15 min old survey is fresh to agent_work and to the tick alike',
         'a hold names the findings file a hand-dispatched reviewer records in, and `status` prints it (R1-5)',
-        'the next tick reaps it DIED, mends the cut-off append and starts the SAME round again, with no hand repair',
-        "the restart's prompt lists what the dead reviewer recorded and does not record it again",
+        'the next tick mends the cut-off append and starts the SAME round again, with no hand repair',
+        "the restart's prompt lists what the ended reviewer recorded and does not record it again",
         "a tear before more lines is the operator's: a HOLD, nothing started, the file untouched",
         "a mended torn-file hold with the unit's reviewer open in the lane's own file starts NO second reviewer",
         'once the unit has collected the hold, its reviewer gone, the lane starts the open round again',
@@ -237,10 +237,36 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'an exit-4 stop and a DIRTY bounce each start a conflict finisher; a bounce for failed checks does not',
         'the lane collects the exit-4 attempt it started a finisher for',
         'ONE finisher per head: the same conflict at the same head starts none',
-        'a finisher that ended (here DIED) with the head where it found it is a HOLD for the enqueue unit',
+        'a finisher that ended with the head where it found it is a HOLD for the enqueue unit',
+        'a conflict finisher its recovery PARKED at the head is a HOLD of kind conflict, and none starts again',
         'never ticked and a branch waits: the unit ticks it once',
-        "an agent past its CEILING is KILLED (its rc is the kill's, never the stub's own 3) and recorded STALLED",
-        "a loop stop KILLS a running agent (its rc is the kill's, never the stub's own 3), recorded STOPPED",
+        "a finisher in a worktree another holder leases is not started, naming the holder; one in a free worktree "
+        "starts under a job lease its job record names",
+        'the next tick asks again and says nothing new (once per holder), the waiting job taking no agent slot',
+        'the hand lease released, the next tick starts it under a job lease of its own',
+    ),
+    'scripts/orchestrator/jobs.py': (
+        'case_125_the_runner_ends_a_job_whose_exit_is_its_result_and_stops_its_agent_past_its_deadline_or_on_a_stop',
+        'case_010_replay_a_conflict_finisher_dead_after_its_merge_of_main_is_resumed_at_it_within_one_tick',
+        'case_020_replay_a_reviewer_dead_with_no_verdict_is_resumed_never_restarted_then_its_branch_held',
+        'case_030_replay_a_review_ended_with_no_verdict_twice_at_one_head_is_held_from_the_jobs_alone',
+        'case_040_replay_the_live_run_records_are_adopted_once_as_jobs_their_runners_kept',
+        'case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_run_records',
+        # DESIGN-landing-pipeline.md sections 8.2 and 9.1: the job runner is the one holder of a job's lease, and an
+        # operator's hold starts and resumes no job
+        'case_010_every_role_has_one_answer_to_whether_its_job_takes_its_worktree_s_lease',
+        'case_020_a_reviewer_s_job_takes_no_lease',
+        'case_030_a_red_gate_s_finisher_and_a_decide_job_each_start_under_a_job_lease_their_prompt_names',
+        'case_040_replay_a_worktree_a_hand_leases_starts_no_job_says_so_once_and_starts_it_once_released',
+        'case_050_replay_a_dead_job_resumes_under_its_own_lease_with_no_take_over',
+        'case_060_replay_a_job_s_own_stale_lease_is_taken_over_by_its_resume_and_the_health_line_names_the_job',
+        'case_070_replay_another_holder_took_the_worktree_and_the_dead_job_waits_unparked_with_no_resume_counted',
+        'case_080_the_runner_presents_its_lease_beats_it_and_gives_it_back_whatever_the_end',
+        'case_090_replay_a_gate_beside_a_running_finisher_job_is_busy_and_a_landing_refused_while_its_own_gate_nests',
+        'case_100_the_close_names_another_holder_s_live_lease_and_reads_a_busy_gate_as_no_verdict',
+        'case_110_replay_a_dead_job_in_a_worktree_the_operator_holds_is_neither_resumed_nor_parked_until_the_hold_is_'
+        'lifted',
+        'case_120_the_close_reads_the_live_holder_under_a_dead_gate_s_layer',
     ),
     'scripts/test_held_analyzer_output.py': (
         'the generator project builds from a scratch copy',
@@ -296,6 +322,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         # RESOLVE: every citation of every edition through cite.resolve, and its shrink-only baseline
         '("no-ordinal", "the SORT statement (§1985:XI.4.4.4 GR99)")', '("no-rule-list", "COMPUTE (§2023:14.9.8 GR1)")',  # citation-audit: example
         'the baseline allows its entries wherever their line moves',
+        'the baseline reader refuses an entry carrying a key no entry has',
         '("CITATION",', 'BARE fires on a bare 2023 citation',  # the edition form and its phase-2 refusal
         '("DIAG-NO-RULE",', '("DIAG-UNQUALIFIED",',  # the DIAGNOSTIC-STRING family
         # CONSTRUCT-CODE: a construct citation names the ISO rule only. One arm per kind of token it refuses.

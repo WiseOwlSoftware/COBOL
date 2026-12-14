@@ -3,8 +3,8 @@
 `decision-class-20261212` of `scripts/selftests/orchestrator/jobs/fixtures.py`: a `decide` unit abandoned a branch
 reviewed CLEAN and gated GREEN at its tip for one that carried the same note with no report and no gate, and finishers
 were sent onto the latter. Carried on to the three ends of a hold: the survey holds the branch the rule of evidence ranks
-lower (the code before read it DECISION, a finisher's to continue), and every starter asks `landing_states.held` and
-starts nothing on it; when the winner lands, the landing lane abandons it with a record carrying both evidence rows;
+lower (the code before read it DECISION, a finisher's to continue), and every starter asks `landing_states.held` (the
+train lane, whether its row reads READY: `train_lane.offered`) and starts nothing on it; when the winner lands, the landing lane abandons it with a record carrying both evidence rows;
 when the winner is parked first, it goes on. Then the one writer's refusal, the branches the rule never holds (an
 agent's, a job's, the queue's), and a hold recorded while its branch was unheld, which never lets that branch hold its
 own winner (the two branches held by each other that the code before reached in three surveys).
@@ -77,19 +77,22 @@ def _plant(tag: str) -> Path:
 
 
 def _rows(c: Path, *, landed: bool = False, past: list[str] | None = None, kept_worktree: bool = True,
-          taken_idle_min: float = 600.0, extra: list[pw.Row] = ()) -> list[pw.Row]:
+          taken_idle_min: float = 600.0, extra: list[pw.Row] = (), taken_report: bool = False) -> list[pw.Row]:
     """The survey's rows, each state read by `prune_worktrees.lifecycle`: the kept branch with its report (LANDED, its
     note with it, once `landed`; `past`: commits past its report's head), the taken one with no report, its commits
-    naming the note while the note is open."""
+    naming the note while the note is open; with `taken_report`, the taken one carries the report `c` holds for it
+    (its lead the same note) and its tip is that report's head."""
     terminal = (lambda n: n == NOTE) if landed else (lambda n: False)
-    rep = reports.report_index(c / "scratch" / "reports", terminal)[-1]
+    index = reports.report_index(c / "scratch" / "reports", terminal)
+    rep = reports.newest_report(index, KEPT, None)
     kept = pw.Row(KEPT, "LANDED" if landed else "UNLANDED", [], [], 2, f"E:/wt/{KEPT}" if kept_worktree else None, None,
                   0, 600.0, "x", report=rep, tip=KEPT_TIP, report_since=past or [])
-    taken = pw.Row(TAKEN, "UNLANDED", [], [], 1, f"E:/wt/{TAKEN}", None, 0, taken_idle_min, "x", tip=TAKEN_TIP,
-                   named=() if landed else (NOTE,))
+    own = reports.newest_report(index, TAKEN, None) if taken_report else None
+    taken = pw.Row(TAKEN, "UNLANDED", [], [], 1, f"E:/wt/{TAKEN}", None, 0, taken_idle_min, "x",
+                   tip=own.head if own else TAKEN_TIP, report=own, named=() if landed or own else (NOTE,))
     rows = [kept, taken, *extra]
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0)
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None), now=T0)
     return rows
 
 
@@ -205,23 +208,71 @@ def case_020_every_starter_asks_and_starts_nothing_on_a_held_branch(expect):
         coord.write_json(land_lane.survey_path(ca), {"at": T0.isoformat(timespec="seconds"), "rows": rows,
                                                      "landing_order": []})
         started[arm] = []
-        review_lane.tick(ca, REPO, budget=lambda: "go", alive=lambda r: False,
+        review_lane.tick(ca, REPO, budget=lambda: "go",
                          start=lambda argv, log, arm=arm: started[arm].append(argv) or 61000 + len(started[arm]),
                          tip={r["worktree"]: r["tip"] for r in rows}.get,
                          argv_for=lambda k: ["claude", "-p", "--agent", review_lane.ROLE[k]],
                          brief_for=lambda b: "", files_for=lambda r: [], now=T0, say=lambda s: None)
     expect.equal("the review lane starts a findings finisher on the branch unheld (CONTROL), and none once it is HELD",
                  (len(started["free"]), len(started["held"])), (1, 0))
-    mine = owner.mine(c)
-    ready = [train.Ready(TAKEN, None, TAKEN_TIP, mine), train.Ready(KEPT, None, KEPT_TIP, mine)]
+    ready = [train.Ready(TAKEN, None, TAKEN_TIP, owner.mine(c))]
     said = []
     expect.equal("the train lane carries the HELD branch on no train, and says why",
-                 ([r.branch for r in train_lane.unheld(ready, c, said.append)],
-                  any(s.startswith(f"train lane: {TAKEN}: rides no train: HELD by {KEPT}") for s in said)), ([KEPT], True))
-    coord.write_json(land_lane.survey_path(c), {"at": T0.isoformat(timespec="seconds"), "rows": [free],
-                                                "landing_order": []})
-    expect.equal("CONTROL: unheld, it rides", [r.branch for r in train_lane.unheld(ready, c, lambda s: None)],
-                 [TAKEN, KEPT])
+                 ([r.branch for r in train_lane.offered(ready, c, said.append)],
+                  any(s.startswith(f"train lane: {TAKEN}: rides no train: HELD by {KEPT}") for s in said)), ([], True))
+    coord.write_json(land_lane.survey_path(c), {
+        "at": T0.isoformat(timespec="seconds"), "landing_order": [],
+        "rows": [{**free, "state": "READY", "why": f"{TAKEN}: READY, waits for a train"}]})
+    expect.equal("CONTROL: unheld and READY, it rides", [r.branch for r in train_lane.offered(ready, c, lambda s: None)],
+                 [TAKEN])
+
+
+def case_025_replay_a_red_member_the_survey_holds_is_turned_back_and_its_finisher_starts_when_the_hold_ends(expect):
+    """DESIGN-landing-pipeline.md sections 7.4 and 7.5: a red train's search named the taken branch while the survey
+    held it, and the train lane marked it all the same (`train_lane.ensure_marked`: its own cases replay the mark): the
+    branch's READY report is turned SPLIT under `## Train gate RED` by the lane's own writer, `train.mark_red`. Held, the
+    review lane starts no finisher job for it; the winner parked, the hold is released, the survey reads the branch
+    TURNED BACK, and the review lane's tick registers and starts its one finisher job."""
+    c = _plant("red-member")
+    head = TAKEN_TIP.ljust(40, "0")
+    report = c / "scratch" / "reports" / f"w1b-{NOTE}-report.md"
+    report.write_text(f"READY\n# {NOTE}\n**Status:** READY · **branch:** `{TAKEN}` · **HEAD:** `{head}` · "
+                      f"**account:** `{owner.mine(c)}`\n**ready-check:** `{head}` · audits GREEN · preflight GREEN "
+                      "(9 classes)\n\n## Rule\nx\n", encoding="utf-8", newline="\n")
+    train.mark_red(reports.parse_report(report), "train 20261201T000000Z's gate failed (RED): Unit::Red, and the "
+                   "shortest failing prefix ended on this branch", reports.GATE_RED)
+    started: list = []
+    said: list[str] = []
+
+    def review(dicts: list[dict]) -> None:
+        """One review lane tick over the survey: its agents' command fixed, its spawn recorded."""
+        review_lane.tick(c, REPO, budget=lambda: "go",
+                         start=lambda argv, log: started.append(argv) or 61000 + len(started),
+                         tip={d["worktree"]: d["tip"] for d in dicts}.get,
+                         argv_for=lambda k: ["claude", "-p", "--agent", review_lane.ROLE[k]],
+                         brief_for=lambda b: "", files_for=lambda r: [], now=T0, say=said.append)
+    rows = _rows(c, taken_report=True)
+    expect.equal("CONTROL, the lifecycle alone: the turned-back branch reads TURNED BACK, naming the lane's heading",
+                 (rows[1].state, reports.GATE_RED in rows[1].why), ("TURNED BACK", True))
+    dicts = _survey(c, rows)
+    expect.equal("the rule of evidence holds it (both carry the note, the kept branch's evidence ranks higher): HELD",
+                 (rows[1].state, rows[1].hold.winner), (ls.HELD, KEPT))
+    _tick(c, dicts, said)
+    review(dicts)
+    expect.equal("held, the review lane registers and starts no finisher job for it", (jobs.load(c), started), ([], []))
+    rows = _rows(c, past=["e1e1e1e a commit no report describes"], kept_worktree=False, taken_report=True)
+    dicts = _survey(c, rows)
+    expect.equal("the winner is parked, so the hold ends: the survey reads the branch TURNED BACK again",
+                 (rows[0].state, rows[1].state, rows[1].hold), ("DECISION", "TURNED BACK", None))
+    _tick(c, dicts, said)
+    review(dicts)
+    job = jobs.turn_back_id(TAKEN, head, 1)
+    expect.equal("the review lane registers its ONE finisher job, and starts it once",
+                 ([j.id for j in jobs.load(c)], [j.role for j in jobs.load(c)], len(started)),
+                 ([job], [jobs.TURN_BACK], 1))
+    review(dicts)
+    expect.equal("a second tick registers and starts none: the job holds the subject",
+                 ([j.id for j in jobs.load(c)], len(started)), ([job], 1))
 
 
 # ── the winner lands ────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,20 @@
+[
+ {
+  "line": 73,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 92,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 99,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ }
+]

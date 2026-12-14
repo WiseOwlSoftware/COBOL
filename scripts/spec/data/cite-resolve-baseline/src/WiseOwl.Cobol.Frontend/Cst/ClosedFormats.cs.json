@@ -1,0 +1,20 @@
+[
+ {
+  "line": 272,
+  "citation": "§2002:8.3.1.1",
+  "kind": "designator-not-canonical",
+  "reason": "the designator ends its string literal and the string is concatenated, so its text may continue"
+ },
+ {
+  "line": 272,
+  "citation": "§2014:8.3.1.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 272,
+  "citation": "§2023:8.3.2.1",
+  "kind": "designator-not-canonical",
+  "reason": "the designator ends its string literal and the string is concatenated, so its text may continue"
+ }
+]

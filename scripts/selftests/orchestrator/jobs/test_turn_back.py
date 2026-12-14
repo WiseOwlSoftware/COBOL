@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Cases of the TURNED BACK state (DESIGN-landing-pipeline.md section 7.4) and the replays of the recorded turn-backs
-(`fixtures.TURN_BACKS`): a member a train's build dropped for its merge conflict, and one a red train's bisection named.
+(`fixtures.TURN_BACKS`): a member a train's build dropped for its merge conflict, one a red train's bisection named, and
+one the train lane's READY stamp found red (its heading names the head: the fifth turn-back, `reports.is_turn_back`).
 For each: the survey reads TURNED BACK where the code before read a DECISION nobody owned (its first check, which the
 code before fails; the control arm reads the same report with no lane's heading, the DECISION every SPLIT was), the
 review lane's tick registers one finisher job from the lane's own brief, a second tick registers none, neither the
 OBSERVE cycle nor a tick under a stop or above the quota line registers one, and the job's close leaves the report READY
-at the new tip, ungated, a READY branch the next train reads. Then the rule's own bounds: the third turn-back of one
-report parks the branch, a job registered and never started is started again, a report that cannot be read or no
-longer carries its turn-back is named and never ends the tick, and a branch with no worktree is parked, said.
+at the new tip, ungated and unstamped, a READY branch the train lane stamps before a train carries it. Then the rule's
+own bounds: the third turn-back of one report parks the branch, a job registered and never started is started again, a
+report that cannot be read, or that carries no turn-back when the tick reads it, is named and never ends the tick, and
+a branch with no worktree is parked, said.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_turn_back.py"""
 from __future__ import annotations
 
@@ -64,7 +66,7 @@ def _row(c: Path, inc: dict, tip: str, worktree: str | None = "") -> pw.Row:
 def _state(row: pw.Row, lane_jobs: list) -> tuple[str, str]:
     """The lifecycle of one row; the job records are passed when there are any (a row no job has reads none)."""
     kw = {"lane_jobs": lane_jobs} if lane_jobs else {}
-    return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0, **kw)
+    return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None), now=T0, **kw)
 
 
 def _own_split(name: str) -> pw.Row:
@@ -91,7 +93,7 @@ def _survey(c: Path, row: pw.Row, lane_jobs: list) -> list[dict]:
 def _tick(c: Path, inc: dict, dicts: list[dict], started: list, said: list, budget=lambda: "go") -> int:
     """One review lane tick over the planted survey: its agents' command fixed, its spawn recorded."""
     return review_lane.tick(c, REPO, budget=budget, start=lambda argv, log: started.append(argv) or 61000 + len(started),
-                            alive=lambda r: False, tip={d["worktree"]: d["tip"] for d in dicts}.get,
+                            tip={d["worktree"]: d["tip"] for d in dicts}.get,
                             argv_for=lambda k: ["claude", "-p", "--agent", review_lane.ROLE[k], "--session-id", "S1"],
                             brief_for=lambda b: f"THE CONFLICT BRIEF of {b}",
                             files_for=lambda row: list(inc.get("conflicted") or []), now=T0, say=said.append)
@@ -173,10 +175,11 @@ def _replay(name: str):
     brief = Path(registered[0].brief).read_text(encoding="utf-8") if registered else ""
     merge = inc["heading"] == reports.MERGE_CONFLICT
     yield (f"{name}: the brief is the lane's own record: its turn-back section verbatim, "
-           + ("the conflict brief against origin/main" if merge else "the gate run that named it")
+           + ("the conflict brief against origin/main" if merge else
+              "the stamp's reds and its red audits' findings" if inc.get("reds") else "the gate run that named it")
            + ", and the result through `jobs.py finish`, never the report's status or HEAD",
            (f"{inc['heading']}\n{inc['section']}" in brief, f"THE CONFLICT BRIEF of {branch}" in brief,
-            inc.get("gate_log", "") in brief, f"jobs.py finish {jid}" in brief,
+            all(e in brief for e in (inc.get("gate_log", ""), *inc.get("reds", ()))), f"jobs.py finish {jid}" in brief,
             "Never write the report's status or HEAD" in brief),
            (True, merge, True, True, True))
     dicts = _survey(c, _row(c, inc, head), jobs.load(c))
@@ -201,10 +204,14 @@ def _replay(name: str):
             [ln for ln in header if reports.STATUS_WORD.match(ln.strip()) and "SPLIT" in ln]),
            ("CLOSED", [(branch, FIXED, "READY")], [], [], "READY", FIXED, None, []))
     reps = reports.load_reports(c / "scratch" / "reports")
-    ready, refused = train.ready_branches(reps, {branch: FIXED}.get, lambda b: False,
-                                          accounts=owner.Accounts.of("mythos", reps))
-    yield (f"{name}: ... and the next train reads it READY at the new tip (train.ready_branches, the train's input)",
-           ([(r.branch, r.tip) for r in ready], refused), ([(branch, FIXED)], {}))
+    accounts = owner.Accounts.of("mythos", reps)
+    ready, refused = train.ready_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
+    to_stamp = train.unstamped_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
+    yield (f"{name}: ... and the train lane takes it at the new tip to stamp it (train.unstamped_branches): READY "
+           "with no stamp at that head, so no train carries it until the lane's stamp is GREEN (train.ready_branches, "
+           "the train's input, refuses it UNSTAMPED)",
+           ([(r.branch, r.tip) for r in to_stamp], [(r.branch, r.tip) for r in ready], refused),
+           ([(branch, FIXED)], [], {branch: train.UNSTAMPED}))
 
 
 # ── the replays ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -215,6 +222,13 @@ def case_010_replay_a_member_train_20261213T005509Z_dropped_for_its_merge_confli
 
 def case_020_replay_the_member_red_train_20261213T013219Z_s_bisection_named(expect):
     for what, got, want in _replay("named-red-20261213T013219Z"):
+        expect.equal(what, got, want)
+
+
+def case_025_replay_the_member_the_train_lane_s_ready_stamp_found_red(expect):
+    """The fifth turn-back (`reports.is_turn_back`): a report the READY stamp turned SPLIT under
+    `## Ready stamp RED at <tip12>` is TURNED BACK, the lane's, never a DECISION nobody owns and never the planner's."""
+    for what, got, want in _replay("stamp-red-20261213T013219Z"):
         expect.equal(what, got, want)
 
 
@@ -256,23 +270,23 @@ def case_040_the_one_rule_of_a_turned_back_branch(expect):
     b, h, h2 = "wt-b", "a" * 40, "b" * 40
     t = T0.timestamp()
     first = jobs.turn_back_id(b, h, 1)
-    gone = lambda pid: False  # noqa: E731
+    gone = lambda job: False  # noqa: E731
     expect.equal("no job: START", jobs.turn_back(b, h, 1, [], t).step, "START")
-    expect.equal("its job alive: WAIT", jobs.turn_back(b, h, 1, [_job(first, b)], t, pid_alive=lambda p: True).step,
+    expect.equal("its job alive: WAIT", jobs.turn_back(b, h, 1, [_job(first, b)], t, stands=lambda job: True).step,
                  "WAIT")
     expect.equal("its job dead with no result: WAIT, for the jobs step's recovery (8.2), never a second start",
-                 jobs.turn_back(b, h, 1, [_job(first, b)], t + jobs.HEARTBEAT_MAX_S + 1, pid_alive=gone).step, "WAIT")
-    expect.equal("its job DONE: CLOSE", jobs.turn_back(b, h, 1, [_job(first, b, "DONE")], t, pid_alive=gone).step,
+                 jobs.turn_back(b, h, 1, [_job(first, b)], t + jobs.HEARTBEAT_MAX_S + 1, stands=gone).step, "WAIT")
+    expect.equal("its job DONE: CLOSE", jobs.turn_back(b, h, 1, [_job(first, b, "DONE")], t, stands=gone).step,
                  "CLOSE")
     expect.equal("its job BLOCKED or PARKED (recovery gave up past its deadline): PARKED",
-                 [jobs.turn_back(b, h, 1, [_job(first, b, o)], t, pid_alive=gone).step for o in ("BLOCKED", "PARKED")],
+                 [jobs.turn_back(b, h, 1, [_job(first, b, o)], t, stands=gone).step for o in ("BLOCKED", "PARKED")],
                  ["PARKED", "PARKED"])
     expect.equal("the lane wrote READY at a new head and a train turned it back again: a new job is STARTed",
-                 jobs.turn_back(b, h2, 2, [_job(first, b, "DONE")], t, pid_alive=gone),
+                 jobs.turn_back(b, h2, 2, [_job(first, b, "DONE")], t, stands=gone),
                  jobs.TurnBack("START", jobs.turn_back_id(b, h2, 2),
                                "no finisher job yet: the review lane starts one from the lane's brief"))
     expect.equal("turned back again at the head its DONE job left: PARKED, never a second finisher on an unchanged head",
-                 jobs.turn_back(b, h, 2, [_job(first, b, "DONE")], t, pid_alive=gone).step, "PARKED")
+                 jobs.turn_back(b, h, 2, [_job(first, b, "DONE")], t, stands=gone).step, "PARKED")
 
 
 def case_050_a_parked_turn_back_is_the_decide_unit_s_decision(expect):
@@ -330,10 +344,10 @@ def case_080_the_third_turn_back_of_one_report_parks_the_branch_with_its_records
     b, t = "wt-b", T0.timestamp()
     heads = ["a" * 40, "b" * 40, "c" * 40]
     done = [_job(jobs.turn_back_id(b, heads[0], 1), b, "DONE"), _job(jobs.turn_back_id(b, heads[1], 2), b, "DONE")]
-    gone = lambda pid: False  # noqa: E731
+    gone = lambda job: False  # noqa: E731
     expect.equal("CONTROL: the second turn-back at a new head starts a finisher (the lane wrote READY and a train turned "
-                 "it back again)", jobs.turn_back(b, heads[1], 2, done[:1], t, pid_alive=gone).step, "START")
-    third = jobs.turn_back(b, heads[2], jobs.TURN_BACK_MAX, done, t, pid_alive=gone)
+                 "it back again)", jobs.turn_back(b, heads[1], 2, done[:1], t, stands=gone).step, "START")
+    third = jobs.turn_back(b, heads[2], jobs.TURN_BACK_MAX, done, t, stands=gone)
     expect.equal("the TURN_BACK_MAX-th turn-back with no landing between them starts none: PARKED, the report's sections "
                  "its records", (third.step, f"carries {jobs.TURN_BACK_MAX} turn-backs" in third.why), ("PARKED", True))
     c, inc, path = _plant("dropped-at-build-20261213T005509Z")
@@ -358,8 +372,8 @@ def case_090_a_job_registered_and_never_started_is_started_again_never_resumed(e
                  (False, "unstarted"))
     begun = dataclasses.replace(never, pid=7)
     expect.equal("CONTROL: the same job once started is alive while its runner lives, and WAITed on",
-                 (jobs.alive(begun, t + 60, lambda p: True), jobs.turn_back(b, h, 1, [begun], t + 60,
-                                                                            pid_alive=lambda p: True).step),
+                 (jobs.alive(begun, t + 60, lambda job: True), jobs.turn_back(b, h, 1, [begun], t + 60,
+                                                                            stands=lambda job: True).step),
                  (True, "WAIT"))
 
 

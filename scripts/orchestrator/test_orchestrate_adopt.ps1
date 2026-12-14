@@ -4,7 +4,8 @@
 # no real session. Proves (DESIGN-orchestrator-loop.md section 4.10): a main commit that landed while the loop
 # ran is fast-forwarded into the checkout BETWEEN units once CI's push run on it succeeded; a red main is not adopted and
 # the unit still runs on the checkout as it is; a landing that changed the supervisor's own script RESTARTS the supervisor
-# from the adopted checkout, carrying its arguments and counters and releasing the lock to the successor; a dry run adopts
+# from the adopted checkout, carrying its arguments and counters and releasing the lock to the successor, and an argument
+# the adopted script declares no parameter for is said and not carried, so the successor starts; a dry run adopts
 # nothing. The repository is a scratch clone of a scratch bare origin, never this machine's real one.
 # One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
 # Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_adopt.ps1, or every
@@ -118,6 +119,24 @@ Check 'refs: the landing was adopted' ($r.out -match 'adopt main: adopted') $tru
 Check 'refs: the shared remote-tracking ref is untouched by the adoption and the ledger check' ((& git -C $Checkout rev-parse --verify -q refs/remotes/origin/main) -join '') $shared
 Check 'refs: the adoption and the ledger check each fetched into their own ref' (
     [bool](& git -C $Checkout rev-parse --verify -q refs/adopt-main/main) -and [bool](& git -C $Checkout rev-parse --verify -q refs/ledger-state/origin/main)) $true
+
+# 7. AN ARGUMENT THE ADOPTED SUPERVISOR DECLARES NO PARAMETER FOR IS SAID AND NOT CARRIED. A landing that deletes one of
+#    the supervisor's parameters meets a running supervisor started with it: the successor is an advanced script, which
+#    refuses an unknown parameter and never starts, and the predecessor has already released the lock, so the loop ends.
+#    The adopted stub declares every parameter of this orchestrate.ps1 but -IdleCloseSeconds, which every run of the
+#    harness passes.
+$params = [System.Management.Automation.Language.Parser]::ParseFile($Orch, [ref]$null, [ref]$null).ParamBlock.Parameters |
+    Where-Object { $_.Name.VariablePath.UserPath -ne 'IdleCloseSeconds' } |
+    ForEach-Object { $(if ($_.StaticType -eq [switch]) { '[switch]' } else { '' }) + '$' + $_.Name.VariablePath.UserPath }
+Land $Lander 'scripts/orchestrator/orchestrate.ps1' ("[CmdletBinding()]`nparam($($params -join ', '))`n" +
+    'Write-Host "STUB-SUPERVISOR v4 bound: $($PSBoundParameters.Keys -join '' '')"; exit 0')
+$env:FAKE_GH_JSON = $Green
+$r = Run-Orch 'adoptdropped' 'good' $unitArgs
+Check 'dropped: the supervisor says the argument it does not carry' ($r.out -match 'not carried to the adopted supervisor, which declares no such parameter: -IdleCloseSeconds 1') $true
+Check 'dropped: the adopted supervisor started, handed every argument it declares' ($r.out -match 'STUB-SUPERVISOR v4 bound: .*CoordDir.*CarryRan') $true
+Check 'dropped: and not the one it does not declare' ($r.out -match 'STUB-SUPERVISOR v4 bound: .*IdleCloseSeconds') $false
+Check 'dropped: the exit code is the successors' $r.code 0
+Check 'dropped: the lock was handed over, not left behind' (Test-Path (Join-Path $r.coord 'orchestrate.lock')) $false
 
 Remove-Item Env:FAKE_GH_JSON -ErrorAction SilentlyContinue
 Complete-OrchTest 'adopt'
