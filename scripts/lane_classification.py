@@ -88,11 +88,12 @@ does not apply to it. The declaration is checked against the trace (scripts/self
 the whole repository (the tracer records a read of directory "") is RED, and a self-test that ran such a command WITHOUT
 the declaration is judged like any other, so its specific reads (abi_pin.py's ABI pin) are
 TOOLING_READS entries, not a blind spot. A population reader still reads every Markdown
-file, so a change to a document only it reads is first seen by CI's audits job; (b) THE CORPORA (`CORPORA`), DEVLOG/ and
+file, so a change to a document only it reads is first seen by CI's linux-self-tests job; (b) THE CORPORA (`CORPORA`),
+DEVLOG/ and
 kb/, which the planner, make_dispatch_specs, ledger_plan and pruning self-tests read: every landing adds to both, the audits
 that govern an entry (`devlog.py check`, `work.py check`, `rendered_views.py --check`) run in every lane, and a change to
-how they are read is a script edit, so a notes-only landing stays the inert lane and CI's audits job, which runs every
-self-test in each merge group, is where such a read is first seen. Since nothing else under an INERT entry
+how they are read is a script edit, so a notes-only landing stays the inert lane and CI's linux-self-tests job, which runs
+every Linux self-test in each merge group, is where such a read is first seen. Since nothing else under an INERT entry
 is excused: the docs/ data four self-tests read until then without an entry (the conformance pages, the CI design
 ci_bounds.py cites, the fleet-optimization evidence, the 1985 and 2002 reconciliation records) are TOOLING_READS entries,
 the tooling lane; (c) a directory LISTING (`entries:`) records names, which
@@ -584,7 +585,8 @@ CLASSIFICATION = Classification(inert={
    },
    # ⛔ CORPORA: THE ACCEPTED RESIDUE (b) (module docstring): the two INERT trees every
    # landing grows. A script self-test may read them without a TOOLING_READS entry, so a change to only them stays the inert
-   # lane; the audits that govern them run in every lane, and CI's audits job runs every self-test in each merge group.
+   # lane; the audits that govern them run in every lane, and CI's linux-self-tests job runs every Linux self-test in each
+   # merge group.
    # Nothing else is excused.
    corpora={
        "DEVLOG/": "devlog.py check (the DEVLOG audit), in every lane; the planner and pruning self-tests read entries",

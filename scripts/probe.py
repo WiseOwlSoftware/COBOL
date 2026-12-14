@@ -25,10 +25,12 @@ no CI step and no self-test named by its job: one handed to it is answered UNOBS
 THE ANSWER, per check: PASS, FAIL, ABSENT (the tree has no such check: its gate has no audit of that name, no file
 stands at that self-test's path or its runner discovers no self-test in it, its assembly's listing has no case of that
 test method), UNOBSERVED (the run gave no result for it: a case its host did not report, a self-test that hung, an
-audit run that printed no line for it) or NOT RUN (the merge conflicted; for a case, the build failed). Only PASS
-and FAIL are observations to the search, which takes an unobserved check again once and then sends it to the
-whole-population control. The answer file is written whole when the probe ends ({"answers", "detail",
-"head"}); `answer` reads it, and a probe whose process died with no answer file answers UNOBSERVED for every check.
+audit run that printed no line for it) or NOT RUN (the merge conflicted; for a case, the build failed). PASS, FAIL
+and ABSENT are observations to the search (`train.locate`): a check ABSENT at the base is not main's, and one ABSENT
+with a member or a prefix merged is not red on that tree. The search takes a check UNOBSERVED or NOT RUN again once
+and then sends it to the whole-population control. The answer file is written whole when the probe ends
+({"answers", "detail", "head"}); `answer` reads it, and a probe whose process died with no answer file answers
+UNOBSERVED for every check.
 
 THE OBSERVATION (`observe`) is one function for both of its callers: the probe's run (`run_leased`), after its checkout,
 and the READY stamp's base control (ready.py, DESIGN-landing-pipeline.md section 5.2), which asks each red of a branch's

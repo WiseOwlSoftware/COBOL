@@ -14,7 +14,7 @@ from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 pf = selftest_cases.subject(__file__)   # scripts/preflight.py
-from test_population import failed_texts, synthetic_trx  # noqa: E402
+from test_population import COLLECTIONS_DIFFER, failed_texts, synthetic_trx  # noqa: E402
 
 DECLARED = {"Unit": ("N.SnapshotTests", "N.PinTests")}
 
@@ -305,6 +305,22 @@ def case_14_a_red_line_says_what_was_observed(expect):
     expect("a listed class's red whose message names no cause says so, never the declared classes' meaning",
            rc == 1 and " - observed: no failed case's message names its cause (logs in " in line and "stale" not in line,
            line)
+
+
+def case_15_an_assertion_that_compared_two_lists_says_what_they_were(expect):
+    """DESIGN-test-build-ci.md section 3.14.15: an assertion's message names its cause under its header, in what it
+    compared. The replay: a drift test compared a list of files with the tree, and xunit's message
+    (`test_population.COLLECTIONS_DIFFER`, written through the one fixture writer) says in its header only that the
+    collections differ; the file the actual list holds that the expected does not is on the lines under it."""
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": COLLECTIONS_DIFFER}))
+    expect("RED, the line carrying the assertion's header and the first file the actual list holds that the expected does "
+           "not", rc == 1 and "Collections differ" in line and "AssemblyPackager.cs" in line, line)
+    expect("the observation is that cause, header then expected then actual in one line, and neither the words of a "
+           "message that names none nor the meaning of the declared class's red",
+           ' - observed: N.SnapshotTests.A: Assert.Equal() Failure: Collections differ | Expected: string[] '
+           '["IlDisassembler.cs", ' in line and ' | Actual: OrderedIterator<string, string> ["AssemblyPackager.cs", '
+           in line and "no failed case's message names its cause" not in line and "is stale" not in line, line)
 
 
 if __name__ == "__main__":

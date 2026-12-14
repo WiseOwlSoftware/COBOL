@@ -62,8 +62,9 @@ changed inputs, never the change that broke it), is left to the gate and its bis
 HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
 
 THE GATE RED. A red train is located by `locate` (DESIGN-landing-pipeline.md section 4; the train lane runs what it asks):
-probes of the gate's failed checks at the base (a check failing there is MAIN RED), with each member alone, then on
-prefixes of the merge; only a red no probe reproduces is searched with whole-population gates, the base's own and then
+probes of the gate's failed checks at the base (a check failing there is MAIN RED; one the base does not have, ABSENT,
+is the members'), with each member alone, then on prefixes of the merge; only a red no probe reproduces is searched with
+whole-population gates, the base's own (none when the base has no check of the red) and then
 halves (`bisect_next`: the first half gated as its own train, `build --members`; GREEN means the red is in the second
 half, RED means the first). Each named branch drops to the next train (`mark_red`: its report turns SPLIT with the
 evidence, TURNED BACK, so the lane's finisher job takes it, and it is no READY branch until the lane writes READY at a
@@ -112,6 +113,7 @@ import reports as reports_mod  # noqa: E402
 from reports import TRAIN_FIELD, Report, report_order, same_commit, train_members  # noqa: E402  (a train report's fields)
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import AUDITS_VERDICT, TEST_RUNS  # noqa: E402  (scripts/: the audits-only run's verdict line and the audits whose red names no cause)
+from probe import ABSENT, FAIL, PASS, UNOBSERVED  # noqa: E402,F401  (scripts/: a probe's answers, the lane's too)
 
 REPO = coord.REPO
 TRAIN_PREFIX = "train-"
@@ -406,10 +408,15 @@ def bisect_next(state: dict, green: bool | None) -> dict:
     return {**out, "ask": members[lo:lo + (hi - lo + 1) // 2]}
 
 
-#: A probe's answer for one check (scripts/probe.py). Only PASS and FAIL are observations; UNOBSERVED and NOT RUN answer
-#: nothing and are taken again once (PROBE_TRIES), and a check no probe could observe goes to the whole-population control.
-#: The search reads the probe's ABSENT (a check the probed tree does not have) as it reads UNOBSERVED.
-PASS, FAIL, UNOBSERVED, NOT_RUN = "PASS", "FAIL", "UNOBSERVED", "NOT RUN"
+#: A probe's answer for one check (scripts/probe.py), as the search reads it. PASS, FAIL and ABSENT are observations.
+#: ABSENT says the probed tree does not have the check (its gate has no audit of that name, no file stands at that
+#: self-test's path or its runner discovers none there, its assembly has no case of that test method), so the check is
+#: not red on that tree (NOT_RED, as a PASS is): at the base it is not main's and is left to the members, with no
+#: whole-population control asked for it; with a member or a prefix of the merge, that tree does not fail it. UNOBSERVED
+#: and NOT RUN answer nothing and are taken again once (PROBE_TRIES), and a check no probe could observe goes to the
+#: whole-population control. MAIN RED reads its probes of a newer main the same way (`observed`,
+#: train_lane.main_red_stands): a check NOT_RED there leaves the record, and one no probe there could observe stays.
+NOT_RED = (PASS, ABSENT)
 PROBE_TRIES = 2
 #: The probe targets: the base alone, the base with one member merged, the base with a prefix of the members merged.
 BASE, MEMBER, PREFIX = "base", "member", "prefix"
@@ -417,15 +424,15 @@ BASE, MEMBER, PREFIX = "base", "member", "prefix"
 
 def observed(probes: Sequence[Mapping[str, Any]], target: str, members: Sequence[str],
              checks: Sequence[str]) -> tuple[dict[str, str], list[str], list[str]]:
-    """What the probes of (`target`, `members`) observed of `checks` -> ({check: PASS|FAIL}, the checks to probe (again),
-    the checks PROBE_TRIES probes could not observe)."""
+    """What the probes of (`target`, `members`) observed of `checks` -> ({check: PASS|FAIL|ABSENT}, the checks to probe
+    (again), the checks PROBE_TRIES probes could not observe)."""
     seen: dict[str, str] = {}
     tries: dict[str, int] = {}
     for p in probes:
         if p.get("target") != target or list(p.get("members") or []) != list(members):
             continue
         for c, a in (p.get("answers") or {}).items():
-            if a in (PASS, FAIL):
+            if a == FAIL or a in NOT_RED:
                 seen[c] = a
             else:
                 tries[c] = tries.get(c, 0) + 1
@@ -437,20 +444,23 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
            control: Mapping[str, Any] | None = None,
            offenders: Mapping[str, tuple[str, str]] | None = None) -> dict[str, Any]:
     """THE SEARCH OF A RED TRAIN (DESIGN-landing-pipeline.md section 4). Pure: the lane runs what it asks and journals each
-    answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far, each
-    {target, members, answers: {check: PASS|FAIL|UNOBSERVED|NOT RUN}}; `control`: the base's whole-population gate once
-    read ({class: GREEN or RED, failed: the probe-spelled checks it failed}; a HUNG control is a sample the lane gates
-    again, never an answer); `offenders`: {member: (path, line)}, each member a finding line of the red gate names a
-    changed path of (`path_offenders`, step 0): they are named at once, with no probe and no gate. A red that names no
-    check (a host lost twice, RED — UNJUDGED TWICE) has nothing a probe can ask, so its search starts at step 4.
+    answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far,
+    each {target, members, answers: {check: PASS|FAIL|ABSENT|UNOBSERVED|NOT RUN}}; `control`: the base's
+    whole-population gate once read ({class: GREEN or RED, failed: the probe-spelled checks it failed}; a HUNG control
+    is a sample the lane gates again, never an answer); `offenders`: {member: (path, line)}, each member a finding line
+    of the red gate names a changed path of (`path_offenders`, step 0): they are named at once, with no probe and no
+    gate. A red that names no check (a host lost twice, RED — UNJUDGED TWICE) has nothing a probe can ask, so its
+    search starts at step 4.
     -> the next thing to do:
       {"probe": {"target", "members", "checks"}}  a probe of the base (step 1), one member (2) or a prefix of the merge (3);
-      {"control": True}                           the base's whole-population gate (4);
+      {"control": True}                           the base's whole-population gate (4), never asked when the base has
+                                                  no check of F (each ABSENT there);
       {"halves": True}                            the train searched by halves with whole-population gates (4);
       {"located": {"named": {member: [checks]}, "beside": {member: [the members merged before it]}, "main": [checks],
                    "main_red": whether the base itself is red (a RED control may name no probe-spelled check), "why"}}.
-    Past step 0, a member is named only when a check passes at the base and fails with it, both observed by a probe. A probe's red on
-    a check outside F is no answer to this search: only the checks of F are asked and read."""
+    Past step 0, a member is named only when a check is not red at the base (it passes there, or the base does not have
+    it: NOT_RED) and fails with the member, both observed by a probe; the `why` says which the base answered. A probe's
+    red on a check outside F is no answer to this search: only the checks of F are asked and read."""
     F = list(dict.fromkeys(failed))
     n = len(members)
     if named_by := [m for m in members if m in (offenders or {})]:
@@ -459,12 +469,13 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
                             "why": "the red gate's finding names a path its member changes: "
                                    + "; ".join(f"{line.strip()[:200]} names {path}, which {m} changes"
                                                for m, (path, line) in hits.items())}}
+    at_base: dict[str, str] = {}
     if F:
-        seen, todo, lost = observed(probes, BASE, [], F)
+        at_base, todo, lost = observed(probes, BASE, [], F)
         if todo:
             return {"probe": {"target": BASE, "members": [], "checks": todo}}
-        main = [c for c in F if seen.get(c) == FAIL]
-        left = [c for c in F if seen.get(c) == PASS]
+        main = [c for c in F if at_base.get(c) == FAIL]
+        left = [c for c in F if at_base.get(c) in NOT_RED]
         named: dict[str, list[str]] = {}
         beside: dict[str, list[str]] = {}
         for m in members:
@@ -486,45 +497,52 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
                 beside[red] = list(members[:k - 1])
         if named or main:
             rest = [c for c in F if c not in main and not any(c in v for v in named.values())]
+            says = {PASS: "passes", ABSENT: "is absent"}
             said = [*(f"{c} fails at the base (MAIN RED)" for c in main),
-                    *(f"{', '.join(v)} passes at the base and fails with {m}"
-                      + (f" merged after {', '.join(beside[m])}" if m in beside else "") for m, v in named.items())]
+                    *(f"{', '.join(cs)} {says[a]} at the base and fails with {m}"
+                      + (f" merged after {', '.join(beside[m])}" if m in beside else "")
+                      for m, v in named.items() for a in NOT_RED if (cs := [c for c in v if at_base.get(c) == a]))]
             why = "a probe reproduced the red: " + "; ".join(said)
             if rest:
                 why += f"; no probe reproduced {', '.join(rest)}, which the remainder's gate tests again"
             return {"located": {"named": named, "beside": beside, "main": main, "main_red": bool(main), "why": why}}
-    # step 4: no probe reproduced the red, so the whole population is its control
-    if control is None:
+    # step 4: no probe reproduced the red, so the whole population is its control; but a check the base does not have
+    # cannot be main's red, so when the base has no check of F no control is asked, and the red is the members' as it
+    # is after a GREEN control: a train of one names its member, a longer one is searched by halves
+    absent = bool(F) and all(at_base.get(c) == ABSENT for c in F)
+    if control is None and not absent:
         return {"control": True}
-    if control.get("class") == "RED":
-        failed = list(control.get("failed") or [])
-        checks = [c for c in failed if c in F] or failed
-        return {"located": {"named": {}, "beside": {}, "main": checks, "main_red": True,
-                            "why": "the base's own whole-population gate is RED (MAIN RED)"
-                                   + ("" if checks else ", naming no check a probe can ask: the record clears when "
-                                                        "origin/main moves")}}
-    if control.get("class") != "GREEN":
-        raise ValueError(f"the base's control reads {control.get('class')}: only a GREEN or RED control is an answer "
-                         "(a HUNG one is a sample, gated again)")
+    if control is not None:
+        if control.get("class") == "RED":
+            failed = list(control.get("failed") or [])
+            checks = [c for c in failed if c in F] or failed
+            return {"located": {"named": {}, "beside": {}, "main": checks, "main_red": True,
+                                "why": "the base's own whole-population gate is RED (MAIN RED)"
+                                       + ("" if checks else ", naming no check a probe can ask: the record clears when "
+                                                            "origin/main moves")}}
+        if control.get("class") != "GREEN":
+            raise ValueError(f"the base's control reads {control.get('class')}: only a GREEN or RED control is an "
+                             "answer (a HUNG one is a sample, gated again)")
     if n == 1:
+        base = ("the base's whole-population gate is GREEN" if control is not None
+                else f"the base does not have {', '.join(F)} (ABSENT), so the red is not main's")
         return {"located": {"named": {members[0]: F or ["the train's gate"]}, "beside": {}, "main": [],
-                            "why": "no probe reproduced the red; the base's whole-population gate is GREEN and this train "
-                                   "of one is RED: its member"}}
+                            "why": f"no probe reproduced the red; {base}, and this train of one is RED: its member"}}
     return {"halves": True}
 
 
 def _shortest_failing_prefix(probes: Sequence[Mapping[str, Any]], members: Sequence[str],
                              checks: list[str]) -> dict[str, Any]:
     """Step 3: the shortest prefix of the merge, by halves, on which a probe fails a check of `checks` (a prefix of one
-    is its member alone, which passed). -> {"probe": ...} to ask, {"k": its length}, or {} when the whole merge passes or
-    cannot be observed (the red is the population's: step 4)."""
+    is its member alone, which did not fail it). -> {"probe": ...} to ask, {"k": its length}, or {} when the whole merge
+    does not fail them (each passes or is absent there) or cannot be observed (the red is the population's: step 4)."""
     def answer(k: int) -> bool | None | dict[str, Any]:
         seen, todo, _ = observed(probes, PREFIX, members[:k], checks)
         if any(seen.get(c) == FAIL for c in checks):
             return True
         if todo:
             return {"probe": {"target": PREFIX, "members": list(members[:k]), "checks": todo}}
-        return False if all(seen.get(c) == PASS for c in checks) else None
+        return False if all(seen.get(c) in NOT_RED for c in checks) else None
     whole = answer(len(members))
     if isinstance(whole, dict):
         return whole
