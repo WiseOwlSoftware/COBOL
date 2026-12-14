@@ -11,14 +11,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE THREAD'S ALLOCATION COUNTER IS EXACT IN THIS TEST HOST, EVEN WHILE ANOTHER THREAD'S GEN2 COLLECTIONS RUN.
 /// Every zero-allocation witness of this assembly (<see cref="Store.WeightedKeyOrderLocaleTests"/>,
-/// <c>NumericImageAllocationTests</c>, <c>SequentialReadAllocationDriftTests</c> and the rest) reads <see
-/// cref="GC.GetAllocatedBytesForCurrentThread"/> around code that allocates nothing. Under a BACKGROUND (concurrent) GC
+/// <c>NumericImageAllocationTests</c>, <c>SequentialReadAllocationDriftTests</c> and the rest) reads
+/// <see cref="GC.GetAllocatedBytesForCurrentThread"/> around code that allocates nothing. Under a BACKGROUND (concurrent) GC
 /// that counter is not an allocation count: a background gen2 collection that completes inside the window retires the
 /// measured thread's allocation context and the counter adds its unused remainder, with no object allocated
 /// (dotnet/runtime#134724), and a parallel test's collection turns a witness red with no key rebuilt. The test host
 /// therefore runs blocking collections only (tests/Directory.Build.props, <c>ConcurrentGarbageCollection</c> false),
-/// and this class forces the condition: a worker requests non-blocking gen2 collections while the measured thread, its
-/// allocation context fresh before each window, runs the locale key order's comparisons of cached keys.
+/// and this class forces the condition: each trial requests a non-blocking gen2 collection, allocates while it runs,
+/// and measures the locale key order's comparisons of cached keys until the collection has completed.
 /// </summary>
 [Collection("process-globals")]   // resolves the cs locale, which reads WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR
 public sealed class AllocationCounterHostTests(ITestOutputHelper output)
@@ -40,57 +40,35 @@ public sealed class AllocationCounterHostTests(ITestOutputHelper output)
         var cache = CollationKeyCache.For(collation.Resolve());
         long missesBefore = cache.Misses;
 
-        using var stop = new CancellationTokenSource();
-        using var ready = new ManualResetEventSlim();
-        int requests = 0;
-        var worker = new Thread(() =>
-        {
-            // A live heap a gen2 collection has to mark (27 MB at most), then a large allocation and a non-blocking gen2
-            // request every few milliseconds: dotnet/runtime#134724's reproduction.
-            byte[][] ring = new byte[16][];
-            for (int i = 0; i < ring.Length; i++) ring[i] = new byte[1024 * 1024];
-            object[] roots = new object[262_144];
-            for (int i = 0; i < roots.Length; i++) roots[i] = new object();
-            ready.Set();
-            for (int i = 0; !stop.IsCancellationRequested; i++)
-            {
-                ring[i % ring.Length] = new byte[1024 * 1024];
-                Interlocked.Increment(ref requests);
-                GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: false);
-                Thread.Sleep(4);
-            }
-            GC.KeepAlive(roots);
-            GC.KeepAlive(ring);
-        }) { IsBackground = true };
-        worker.Start();
-        Assert.True(ready.Wait(TimeSpan.FromSeconds(30)), "the collecting worker did not start");
+        // A live heap a gen2 collection has to mark, so a background one is still running when the windows begin.
+        object[] roots = new object[262_144];
+        for (int i = 0; i < roots.Length; i++) roots[i] = new object();
 
-        const int Windows = 600;
+        const int Trials = 24, BatchesPerTrial = 2000;
         var nonzero = new List<long>();
-        object? anchor = null;
-        try
+        int completedInside = 0;
+        for (int t = 0; t < Trials; t++)
         {
-            for (int w = 0; w < Windows; w++)
+            long collected = GC.GetGCMemoryInfo(GCKind.Any).Index;
+            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: false);
+            object anchor = new byte[37];   // allocated while the collection runs: the context it retires on completion
+            long allocated = 0;
+            for (int batch = 0; batch < BatchesPerTrial; batch++)
             {
-                anchor = new byte[37];   // the measured thread holds a fresh allocation context, as after a warm-up
                 long before = GC.GetAllocatedBytesForCurrentThread();
-                for (int i = 0; i < 1000; i++)
+                for (int i = 0; i < 100; i++)
                     sum += order.Compare(left, right) + probe.Against(left) + partial.Against(left) + order.ComparePrefix(left, right.AsSpan(0, 2));
-                long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-                if (allocated != 0) nonzero.Add(allocated);
-                Thread.Sleep(2);
+                allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+                if (GC.GetGCMemoryInfo(GCKind.Any).Index != collected) { completedInside++; break; }
             }
+            GC.KeepAlive(anchor);
+            if (allocated != 0) nonzero.Add(allocated);
         }
-        finally
-        {
-            stop.Cancel();
-            worker.Join();
-        }
-        GC.KeepAlive(anchor);
-        output.WriteLine($"{requests} gen2 requests; {nonzero.Count} of {Windows} windows nonzero: {string.Join(",", nonzero)}");
+        GC.KeepAlive(roots);
+        output.WriteLine($"{completedInside} of {Trials} collections completed inside the measurement; {nonzero.Count} trials nonzero: {string.Join(",", nonzero)}");
         Assert.NotEqual(0, sum);
         Assert.Equal(missesBefore, cache.Misses);   // no key was rebuilt: the comparisons themselves allocate nothing
-        Assert.True(requests > 0, "the worker requested no collection");
+        Assert.True(completedInside > 0, "no collection completed while the comparisons were measured");
         Assert.Empty(nonzero);
     }
 }

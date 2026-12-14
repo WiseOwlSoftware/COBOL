@@ -1236,8 +1236,9 @@ scaling probe), never by assuming.
   a background gen2 collection that completes inside the window retires the measured thread's allocation context and the
   counter adds its unused remainder, with no object allocated (dotnet/runtime#134724). `tests/Directory.Build.props`
   sets `ConcurrentGarbageCollection` false for every test host but the benchmark host, so each collection is a blocking
-  one, for which the counter is exact. `AllocationCounterHostTests` replays the condition (non-blocking gen2 requests
-  beside the locale key order's comparisons of cached keys) and asserts the host's latency mode is `Batch`.
+  one, for which the counter is exact. `AllocationCounterHostTests` replays the condition (a non-blocking gen2 collection
+  completing while the locale key order's comparisons of cached keys are measured) and asserts the host's latency mode is
+  `Batch`.
 - **M7 — the long poles.** `pb505-table-value-dynamic-span-levels` (266 s; 29.6 s alone through the CLI for a 26-line
   program) and `DynamicWithoutTo_HigherSubscriptsShallBeEqual_1946` (116 s) were one product defect: `TableValueOdometer.Resolve`
   filled up to 64,000,000 elements before reaching the SR23 violation that `COBOL1946` reports (ISO §2023:13.18.63.3 SR23). The

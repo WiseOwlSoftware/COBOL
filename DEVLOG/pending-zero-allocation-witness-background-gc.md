@@ -17,11 +17,12 @@ is not an allocation count. A background gen2 collection that completes inside t
 allocation context, and the counter adds the context's unused remainder with no object allocated. The test hosts run
 Server GC with background collection on, and the red ran beside three compile-heavy classes.
 
-**The replay.** `AllocationCounterHostTests` forces the condition: a worker requests non-blocking gen2 collections over a
-27 MB live heap while the measured thread, with a fresh allocation context before each of 600 windows, runs the same
-comparisons, and the cache's miss count must stay unchanged. With background collection on it is RED in 5 of 5 runs on
-Windows (3 to 12 windows nonzero) and 3 of 3 on Linux (3 to 7 windows, values such as 1,776, 1,888 and 2,064 bytes), with
-no key rebuilt. Off, it is GREEN in 5 of 5 and 3 of 3, with 0 of 600 windows nonzero.
+**The replay.** `AllocationCounterHostTests` forces the condition: each of 24 trials requests a non-blocking gen2
+collection over a live heap, allocates while it runs, and measures 100-comparison batches of the same cached keys until
+the collection has completed, and the cache's miss count must stay unchanged. With background collection on
+(`DOTNET_gcConcurrent=1`) it is RED_SUMMARY. Off, it is GREEN_SUMMARY. A first shape (a worker requesting
+collections every 4 ms beside 600 windows) also went red, but under blocking collections it stopped the host for 42 s,
+so the replay was made per trial.
 
 **The fix.** The product allocates nothing and was not changed. The instrument's precondition is fixed:
 `tests/Directory.Build.props` sets `ConcurrentGarbageCollection` false for every test host but the benchmark host, so
