@@ -457,6 +457,11 @@ WIRING: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("scripts/orchestrator/orchestrate.ps1", "", (r"\[int\]\$ReviewAgents\s*=\s*[1-9]\d*",), ()),
     ("scripts/orchestrator/units/enqueue.md", "step 2",
      (r"review_lane\.py status", r"review_lane\.py tick", r"review_lane\.py collect"), ()),
+    # Step 4 registers a finisher's job under an id that names its brief, then writes the brief, then starts the job: a
+    # session that dies between the steps leaves a job the lanes read, never a brief no job owns (DESIGN-landing-pipeline.md
+    # section 8.1).
+    ("scripts/orchestrator/units/enqueue.md", "step 4",
+     (r"(?s)jobs\.py\s+register\s+--id\s+<id>\s.*\bThen\s+write\s+the\s+brief\b.*\bjobs\.py\s+start\s+<id>",), ()),
     # The retired wording: step 2 dispatched a reviewer for EVERY WAITING FOR REVIEW row.
     ("scripts/orchestrator/units/enqueue.md", "", (), (r"REVIEW FIRST",)),
 )

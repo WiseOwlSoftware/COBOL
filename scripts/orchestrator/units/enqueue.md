@@ -113,13 +113,20 @@ leads, the records and the ledger.
 4. FINISHERS. For each branch that stopped in step 3, and each BOUNCED branch `land_lane.py status --json` names in its
    `agent_work` (`bounced: ...`: a pull request a required check failed on before the queue took it, or one the lane did
    not queue at that head; GitHub's reason named), start ONE finisher JOB, never an Agent-tool dispatch (a job is what
-   the lanes supervise, resume and close: DESIGN-landing-pipeline.md section 8). Write its brief to a file in the
-   scratch directory from `.claude/skills/workstream/templates/finisher-brief.md`, naming the branch, its worktree, its
-   report, the stop line verbatim (or the PR number and the bounce reason, with the merge group's failed run from
-   `gh run list --event merge_group --limit 20`) and both stop files, then `python scripts/orchestrator/jobs.py register
-   --subject <branch> --role stop --agent cobol-finisher --model opus --worktree <worktree> --branch <branch> --head
-   <tip> --brief <file> --why "<the stop line>"` and `python scripts/orchestrator/jobs.py start <the id it printed>` (the
-   review lane starts a registered job nobody started: `jobs.due`). NOT a `CONFLICT` (exit 4) or a
+   the lanes supervise, resume and close: DESIGN-landing-pipeline.md section 8): REGISTER it, then WRITE its brief, then
+   START it, in that order, so that a session that dies part-way leaves a registered job the lanes read (`jobs.py list`;
+   the review lane starts a registered job nobody started once its brief exists: `jobs.due`) and never a brief no job
+   owns. The job's id is its brief's name, `<role>-<branch>-<tip>` (role `stop` here, `conflict` for the finisher
+   below): each character of the branch name outside A-Z a-z 0-9 . _ - becomes `-`, and the tip is its first 12
+   characters. `register` returns a job already registered under an id as it stands, so a unit that finds its own
+   earlier job registered and never started (`jobs.py list`) goes on with it, and a finisher for a tip whose earlier
+   finisher ended takes `-2`, `-3` ... after the tip. First `python
+   scripts/orchestrator/jobs.py register --id <id> --subject <branch> --role stop --agent cobol-finisher --model opus
+   --worktree <worktree> --branch <branch> --head <tip> --brief '{SCRATCH}\<id>-brief.md' --why "<the stop line>"`. Then
+   write the brief to that file from `.claude/skills/workstream/templates/finisher-brief.md`, naming the branch, its
+   worktree, its report, the stop line verbatim (or the PR number and the bounce reason, with the merge group's failed
+   run from `gh run list --event merge_group --limit 20`) and both stop files. Then `python
+   scripts/orchestrator/jobs.py start <id>`. NOT a `CONFLICT` (exit 4) or a
    refusal (exit 6, its finisher briefed by the refusing check's own lines), not a BOUNCE stop (the review lane's
    bounce finisher, briefed by the queue watch's record) or a bounce HELD for its cause's fix, and not
    a BOUNCED pull request that conflicts with main (merge state DIRTY), or a queued one whose head the survey FORESEES
