@@ -158,7 +158,34 @@ INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull req
         'roles': {'reviewer': 624, 'conflict': 169, 'findings': 75, 'turn-back': 8, 'bounce': 1},
         'outcomes': {'ENDED': 869, 'DONE': 7, 'BLOCKED': 1},
         'past_the_window': 459,
-        'facts': 0}}
+        'facts': 0},
+ 'findings-head-moved-by-another-20261214': {
+        'why': 'The review lane stamped suite85-points-key FINDINGS 1 at ca6521a2ec and started findings job 000869. '
+               'While it oriented, the owning session committed and pushed the fixes itself as fdae71edc9 and wrote '
+               'the report WORKING at that head. The finisher made no commit of its own, gated fdae71edc9 GREEN and '
+               'ended rc 0: outcome ENDED, end_head fdae71edc9, published PUSHED, judged, no verdict and no prose. '
+               'Its report was not finished and already named the tip, so no close took it, the FINDINGS stamp no '
+               'longer covered the tip, and the branch read DECISION with no path in flight for 12 h.',
+        'recorded': 'E:/COBOL-coord/jobs/000869-20261214T050541Z-findings-suite85-points-key.json; '
+                    'w20261214op24-PB7148-report.md; survey-operator.json',
+        'job': {'id': '000869-20261214T050541Z-findings-suite85-points-key', 'subject': 'suite85-points-key',
+                'role': 'findings', 'head': 'ca6521a2ecf52d62c6b5b3bd04855e2a1b5539dd', 'round': 1, 'rc': 0,
+                'end_head': 'fdae71edc96ab9f6e5f23ae2d47e6d971a525fc5', 'verdict': None, 'end': None,
+                'prose': None, 'published': 'PUSHED', 'judged': True, 'account': 'operator'},
+        'report': 'w20261214op24-PB7148-report.md',
+        'report_header': ['WORKING',
+                          '**Review:** FINDINGS 1 lane-review-suite85-points-key-r1-868 '
+                          'ca6521a2ecf52d62c6b5b3bd04855e2a1b5539dd review-suite85-points-key.jsonl',
+                          '**account:** `operator`',
+                          '**Status:** WORKING (R1-1, R1-2 fixed by the operator at fdae71edc9 before it saw findings '
+                          'job 000869; mythos mailed)',
+                          '**Branch:** suite85-points-key (pushed) · worktree {worktree}',
+                          '**Head:** fdae71edc9'],
+        'row': {'name': 'suite85-points-key', 'state': 'DECISION', 'tip': 'fdae71edc96ab9f6e5f23ae2d47e6d971a525fc5',
+                'report_head': 'fdae71edc9', 'past_head': False, 'finished': False, 'turned_back': None,
+                'findings_file': None, 'foreign': '', 'abandoned': '', 'parked': True},
+        'gate': ['GREEN', 'run 000004-20261214T051151Z: === BUILD-LOCAL GATE: GREEN ==='],
+        'control_commit': 'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0'}}
 
 #: The recorded TURN-BACKS the TURNED BACK cases replay (section 7.4): a READY report a lane turned SPLIT, as the lane
 #: left it, and the branch's idle time in the survey that read it. `control` is what the code before section 7.4's

@@ -89,8 +89,10 @@ waiting): a branch whose review FINDINGS stamp covers its tip is a DECISION row 
 review_findings.finisher_due: blocking findings, not the capped round). The lane starts ONE `cobol-finisher` for it per
 head (`plan_findings`), before the reviews and after the conflict finishers, with the findings file and round in its
 prompt; one that ends with the head unchanged is tried once more, then a FINDINGS HOLD (the operator told once; so
-is one its recovery parked) that hands the branch back to the planner (`prune_worktrees.findings_handed_back`, read by lane_findings_file). The
-finisher's commits make the branch WAITING FOR REVIEW and the lane reviews that tip at once, the next round of the file whose verdict the finisher answered (`review_file`), until CLEAN
+is one its recovery parked) that hands the branch back to the planner (`prune_worktrees.findings_handed_back`, read by lane_findings_file). A
+finisher of any arm that ENDED with the head moved, by its own commits or by anyone's, is closed at the tip by the landing
+lane's jobs step whatever its report reads (jobs.exit_answer, DESIGN-landing-pipeline.md section 8.3): written DONE, the
+branch reads WAITING FOR REVIEW and the lane reviews that tip at once, the next round of the file whose verdict the finisher answered (`review_file`), until CLEAN
 or the capped round, which stays the planner's: it plans a finisher for a FINDINGS branch only when the lane does not
 answer it (plan_wave `lane_findings`, prune_worktrees.lane_findings_file, the same function), so no two dispatch.
 
