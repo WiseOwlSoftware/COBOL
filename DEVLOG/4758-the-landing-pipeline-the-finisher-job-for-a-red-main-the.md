@@ -41,9 +41,10 @@ moved, and the case sets the lock's time on the clock it runs at.
 **What is left of the build.** A torn ReadyToRun image left by an interrupted build (PB7145); the retention of a
 closed job's record, the finisher's hour measured by phase and the review lane's narration of a waiting job (PB7137);
 the stamp's base control (section 0.1); the read tracer's resolution of a git child's path arguments, and its placing
-of a git child by the host's own path rules (PB7147 and its addendum); and a Linux run of what a landing changed,
-required before it is queued (PB7154).
-Each has its note; none is built. One question is measured and not decided: whether a gate whose change touches tooling
+of a git child by the host's own path rules (PB7147 and its addendum); and a WSL host whose Python is not the
+manifest's, so that the Linux reproduction tool cannot run on it (PB7155).
+Each has its note; none is built. One question is the owner's: whether a landing that touches `scripts/**` must first
+pass that tool (PB7154). One question is measured and not decided: whether a gate whose change touches tooling
 should wait for its audits before it takes the slot (PB7153). The second integration's fourth gate knew its one red
 self-test 76.5 s into that test's run and gave its verdict about 21 minutes later; its hosts' passes were recorded and
 its re-gate took about six minutes, so the order cost the wait for the verdict, not the hosts' work. This branch ran
@@ -74,7 +75,25 @@ audit phase on every host (`source_reads.PATH_DECLARATIONS`; kb/Work PB7124's se
 The plan this integration ran under asked for a Linux run of each changed self-test before the landing, and it was not
 run. Run after the landing, it found the first red before the merge group did; it could not have found the second.
 `scripts/linux-gate.sh --legs repo-drift` runs both halves, every Linux self-test and RepoDrift under the watch, and
-nothing requires it of a landing: kb/Work PB7154 files that, with what a landing should require. It is not built here.
+nothing requires it of a landing. Whether a landing that touches `scripts/**` should be held to it is the owner's
+question, since the owner's decision is that nothing runs on Linux per change (DESIGN-test-build-ci.md section 3.15):
+kb/Work PB7154 puts it, with the measurement (three pull requests in 27 hours bounced by a Linux-only red of a
+self-test the pull request itself changed), and nothing of it is built.
+
+**The second landing's proof.** On Windows the gate's audits alone at the fixed head: `=== GATE AUDITS: GREEN — the
+gate's 45 audit(s) (full lane, base 2aa4ca44cc73) in 806.5s`, with `=== SELF-TESTS: GREEN — 98 ran, 204 reused`. On
+Linux the tool was asked first and could not run: `=== LINUX GATE: NOT RUN [interpreter]`. `toolchain.env` has named
+Python 3.15.3 since the bump of 2026-12-11, WSL has 3.15.2, and the setup script installs with a uv that lists no
+3.15.3, so the tool has not been runnable on this host since (kb/Work PB7155, filed here and not fixed here; nothing on
+the host was changed). Its two halves were made by hand in a WSL clone of the committed head, under 3.15.2. The watch,
+around an open of the file the merge group named: at the head before the fix `opened: scripts/semgrep/baseline.json`
+and `=== INERT WATCH: RED — 1 watched path(s) were opened`; at the fixed head `=== INERT WATCH: GREEN — no inert or
+tooling-lane path was opened (1521 director(ies) watched; command exit 0)`. The self-tests, all of them through the one
+runner in 7 minutes 39 seconds: 278 of 282 green, `test_review_lane_jobs.py` and the five inert-lane self-tests among
+them. The four red (`guard-verify.sh`, `hooks/test_forbidden_commands.py`, `hooks/tooling_check.py`, `linux-gate.sh`)
+are the clone's and not the change's: three stop on the interpreter's version and one on a clone whose origin is not
+GitHub, each is red with the same failures at the head before the fix in the same clone, and each was green in the
+merge group at that head.
 
 ### While MAIN RED stands, the lane's finisher job fixes `main` and its fix is the one train (PB7134)
 
