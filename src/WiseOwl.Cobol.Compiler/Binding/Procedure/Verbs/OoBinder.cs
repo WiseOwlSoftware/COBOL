@@ -576,7 +576,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         const string subject = "INVOKE NULL USING argument";
         if (arg.Omitted) return true;   // SR18 asks a formal parameter's OPTIONAL phrase; there is no formal
         if (arg.Address is { } addrCtx)   // SR9's address-identifier, a sending operand by SR19
-            return host.Ptr.BindAddressIdentifier(addrCtx, "INVOKE USING") is not null;
+            return host.AddressId.BindAddressIdentifier(addrCtx, "INVOKE USING") is not null;
         if (arg.Self)
         {
             if (RefuseUnreservedPredefinedObject(arg.Arith?.Start, isSuper: false)) return false;
@@ -1029,7 +1029,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     {
         foreach (var a in site.Args)
         {
-            if (a.Address is { } addrCtx) _ = host.Ptr.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
+            if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
             else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null)
                 _ = host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
         }
@@ -1282,7 +1282,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // reads (PtrBinder.AddressConformanceReason).
         if (arg.Address is { } addrCtx)
         {
-            if (host.Ptr.BindAddressIdentifier(addrCtx, verb + " USING") is not { } ao) return null;
+            if (host.AddressId.BindAddressIdentifier(addrCtx, verb + " USING") is not { } ao) return null;
             // The conformance regime is the passing mode's (§2023:14.8.2.3.2 BY REFERENCE, §2023:14.8.2.3.3 BY CONTENT / BY VALUE): the
             // formal's BY VALUE or a written BY CONTENT is a sending value; a written or implied BY REFERENCE is §2023:14.8.2.3.2's.
             var addressMode = byValue ? CobolPassMode.Value : arg.ByContentWritten ? CobolPassMode.Content : CobolPassMode.Reference;
@@ -1778,7 +1778,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // box is never copied back.
             if (a.Address is { } addrCtx)
             {
-                if (host.Ptr.BindAddressIdentifier(addrCtx, "INVOKE USING") is not { } ao)
+                if (host.AddressId.BindAddressIdentifier(addrCtx, "INVOKE USING") is not { } ao)
                     return BoundRejected.Reported(ctx.Edition);
                 args.Add(new BoundUniversalArg(null,
                     ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.ProgramRestrictionOf(ao.Program)))
@@ -1921,7 +1921,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>⛔ THE ONE REPORT OF §2023:14.9.39.3 SR10/SR12's OBJECT-REFERENCE STORE — a sender object reference into a
     /// receiver one, as a written SET Format 5 (<see cref="OoBindSetObjectRef"/>) and as the implicit SET of
-    /// INITIALIZE … REPLACING OBJECT-REFERENCE (<c>SetPointerBinder.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4) both
+    /// INITIALIZE … REPLACING OBJECT-REFERENCE (<c>PointerStoreScreen.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4) both
     /// ask it, so the two statements cannot answer differently. <paramref name="statement"/> is the text the message
     /// opens with. True when the pair conforms; otherwise COBOL0867 is reported and false returned.</summary>
     internal bool ScreenObjectRefAssignment(PicInfo sender, PicInfo receiver, string statement)
