@@ -1,4 +1,4 @@
-## The 1985 coverage measure credits every point a legal program can earn, and emits none it cannot
+## Entry 4754 — 2026-12-13 17:21 PST — The 1985 coverage measure credits every point a legal program can earn, and emits none it cannot
 
 Five notes (PB7026, PB7092, PB7093, PB7094, PB7095) were one defect seen five ways: `coverage.py`'s catalog held points the matcher
 could not credit, or the catalog's figure reading made a point no legal text could earn. The points term was 522 owed; it is 299.
@@ -36,3 +36,4 @@ PB7030 8, PB7031 3, PB7032 0, PB7033 54, PB7034 7, PB7035 133; PB7026's slice (1
 
 **Tests.** `selftests/coverage` (cases 22 to 27 new, 11, 12 and 17 rewritten), `selftests/crosswalk` case_28, `selftests/cobol_source`
 comment-entry counts, `selftests/suite_slices`: all green; `coverage.py --edition 85 --check` prints `POINTS 85: CURRENT`.
+
