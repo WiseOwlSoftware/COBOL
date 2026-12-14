@@ -86,6 +86,15 @@ writer by hand (191931044f); the merge of `main` keeps the write through `shared
 the citation baseline, which `main` still edits as one file and this branch holds one file per source: the single file
 was removed and the settler dropped the entries that no longer fail, 1,690 allowed on both sides.
 
+Its fourth gate ran every test host green (Conformance 31,108, Unit 46,173, RepoDrift 351, Characterization 39) and
+155 of 156 self-tests, and ended red on the lease's own test. A gate holds its worktree's lease and presents it to its
+children in an environment variable; a hold's release puts that variable back as it found it; the case asserted the
+variable absent after a release, which holds only for a process that presented no lease when it started. The gates
+before had reused a hand run's PASS of that file, so this was its first run as a gate's child. The test now drops the
+variable at the start of each world, as its sibling `test_job_lease.py` does, and holds both ends of the rule: no lease
+presented leaves none, and the child of a run that presents one gives that one back (kb/Work PB7079's addendum).
+Reproduced before the fix by running the file with the variable set; green both ways after.
+
 **What it does not carry.** A finisher job for a red `main` (PB7134); the hand verbs as takers of the tick lock
 (PB7121); one opener for every shared appender (PB7126); the semgrep baseline as identities (PB7124); the three
 single-file records of the 1985 slices as one file per test (PB7125); the help texts (PB7129); a torn ReadyToRun

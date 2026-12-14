@@ -29,8 +29,10 @@ wl = selftest_cases.subject(__file__)   # scripts/worktree_lease.py
 
 
 def _world(name: str):
-    """(repo, worktree, coordination directory): a scratch repository with one linked worktree."""
+    """(repo, worktree, coordination directory): a scratch repository with one linked worktree. The cases' own process
+    presents no lease: a gate that runs this file holds its worktree's lease and presents it to its children."""
     isolate()
+    os.environ.pop(wl.PRESENT_ENV, None)
     root = scratch_dir(f"lease-{name}-")
     repo = ScratchRepo.init(root / "repo")
     repo.commit("base", {"a.txt": "a"})
@@ -86,6 +88,17 @@ def case_b_gate_nests_and_writes_back(expect):
     held.release()
     expect("its release gives the lease back and the environment with it",
            wl.read_reason(wt) is None and os.environ.get(wl.PRESENT_ENV) is None)
+    outer = "L-the-lease-of-the-run-this-one-is-a-child-of"
+    os.environ[wl.PRESENT_ENV] = outer
+    try:
+        inner = wl.hold(wt, "land", "enqueue", "a landing")
+        expect("a run that is the child of a run presenting a lease presents its own while it holds it",
+               os.environ.get(wl.PRESENT_ENV) == inner.lease.id != outer)
+        inner.release()
+        expect("its release gives the lease back and presents the outer run's lease again",
+               wl.read_reason(wt) is None and os.environ.get(wl.PRESENT_ENV) == outer)
+    finally:
+        os.environ.pop(wl.PRESENT_ENV, None)
     expect("the main checkout takes no lease", wl.hold(repo.path, "gate", "gate", "x") is None)
 
 
