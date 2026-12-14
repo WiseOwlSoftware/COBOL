@@ -162,6 +162,30 @@ def agent_model(role: str, agents_dir: pathlib.Path | None = None) -> str:
 #: highest wave number taken from the names in the directory.
 REPORT_NAME = re.compile(r"^w(?P<wave>\d+)(?P<letter>[a-z0-9]*)-(?P<lead>PB\d+)-report\.md$")
 
+#: A file that LOOKS LIKE a fix-lane report and that REPORT_NAME refuses: the wave namespace (`w<digits>`, the one every
+#: lane's report starts with) and a `-report` word, e.g. `w20261214op25-suite85-pins-report.md` (no `PB<lead>`) or
+#: `w9998c-PB3-report-v2.md` (a suffix).
+#: The other roles' files in the directory (`clerk-...`, `golden-...`, `records-...`, `answer-...`) never start `w<digit>`,
+#: so this cannot flag them, and a name needs no header read to decide. THE one rule: reports.refused_reports reads it,
+#: and every reader that skips a refused name says so through that function.
+REFUSED_REPORT_NAME = re.compile(r"^w\d.*-report.*\.md$")
+
+
+def refused_report_names(reports_dir: pathlib.Path | None) -> list[pathlib.Path]:
+    """The files of `reports_dir` that look like a fix-lane report (REFUSED_REPORT_NAME) and that REPORT_NAME refuses,
+    sorted by name; none when the directory is absent."""
+    if not reports_dir or not reports_dir.is_dir():
+        return []
+    return sorted(p for p in reports_dir.iterdir()
+                  if REFUSED_REPORT_NAME.match(p.name) and not REPORT_NAME.match(p.name))
+
+
+def refused_report_message(name: str) -> str:
+    """The sentence naming the file `name` and the name the lanes need (its wave and letter kept, a `PB<lead>` added)."""
+    m = re.match(r"^(w\d+[a-z0-9]*)", name)
+    return (f"{name} looks like a fix-lane report but its name is refused, so the lanes cannot see it: rename it to "
+            f"w<wave><letter>-PB<lead note>-report.md (coord.REPORT_NAME), e.g. {m.group(1) if m else 'w<wave><letter>'}-PB1234-report.md")
+
 #: The dispatch ledger's file name in the coordination directory.
 DISPATCH_LEDGER = "inflight-groups.json"
 

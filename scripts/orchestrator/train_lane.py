@@ -2024,7 +2024,8 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def notify(subject: str, body: str) -> None:
         import land_lane  # noqa: PLC0415  (the account's mailbox, one message per subject)
-        land_lane.notify_account(cdir, subject, body, str(lane_dir(cdir, account) / ts.JOURNALS), say)
+        land_lane.notify_account(cdir, subject, body, str(lane_dir(cdir, account) / ts.JOURNALS), say,
+                                owner_lane=account)
 
     def build_control(sid: str, base: str) -> dict[str, Any]:
         """The base's own worktree for its whole-population gate (section 4 step 4): detached at `base`, no report, no
