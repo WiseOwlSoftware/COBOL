@@ -5,7 +5,8 @@
       *>    1985-SR-XIV.2.2.3-8, 1985-SR-XIV.2.2.3-9,
       *>    1985-SR-XIV.2.2.3-10, 1985-SR-XIV.2.2.3-11,
       *>    1985-SR-XIV.2.2.3-12, 1985-SR-XIV.2.2.3-15,
-      *>    1985-FMT-XIV.2.2.2]
+      *>    1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.1.1-p1,
+      *>    1985-SR-XIV.2.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -44,6 +45,16 @@
       *>     referenced only by subscripting").
       *>   CIO, FOR I-O, is the third format of §1985:XIV.2.2.2, with
       *>     its terminal and status data-names.
+      *> The program runs no message statement. It also shows the
+      *> shape of §1985:XIV.2.1.1 p1, "The Communication Section
+      *> header is followed by a communication description entry
+      *> consisting of a level indicator (CD), a cd-name, and a series
+      *> of independent clauses": each CD above is a level indicator,
+      *> a cd-name and its clauses. The record descriptions that
+      *> follow (O1-REC-A with its subordinate items, CBARE-REC,
+      *> O1-REC-B) are the §1985:XIV.2.1.2 p2 "set of data description
+      *> entries which describe the characteristics of a particular
+      *> record", each item moved to and displayed.
       *> Expected: each MOVE is read back from its own data item (the
       *> queue and source areas, wider than the text, by their first
       *> positions).

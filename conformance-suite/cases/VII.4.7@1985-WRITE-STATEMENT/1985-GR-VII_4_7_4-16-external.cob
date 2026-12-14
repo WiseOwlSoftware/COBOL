@@ -3,84 +3,50 @@
       *> rules: [1985-GR-VII.4.7.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: it reads a print file back and counts the lines the
-      *>   advancing left in it, but "automatic advancing will be provided by
-      *>   the implementor" (§1985:VII.4.7.4 GR16), so the representation of the
-      *>   printed page on the medium is the implementor's.
-      *> kb/Work PB5570 -- §1985:VII.4.7.4 GR16: a WRITE without the
-      *> ADVANCING phrase acts as AFTER ADVANCING 1 LINE, also for an
-      *> EXTERNAL file whose ADVANCING WRITE is in ANOTHER program of
-      *> the run unit (one connector per run unit, so one print file).
-      *>   python scripts/spec/cite.py --check "§1985:VII.4.7.4 GR16"
-      *>   "If the ADVANCING phrase is not used, automatic advancing
-      *>   will be provided by the implementor to act as if the user
-      *>   had specified AFTER ADVANCING 1 LINE."        -> OK
-      *> EXTA writes P1 and P2 plain, EXTB writes A2 AFTER ADVANCING 2
-      *> LINES, EXTA writes P3 plain. Each record is preceded by its
-      *> advance (1, 1, 2, 1 lines) and CLOSE ends the last line, so
-      *> the file is LF P1 LF P2 LF LF A2 LF P3 LF: lines "", P1, P2,
-      *> "", A2, P3. A file whose P1 and P2 share a line fails GR16.
+      *> §1985:VII.4.7.4 GR16: a WRITE without the ADVANCING phrase
+      *> acts as AFTER ADVANCING 1 LINE, also for an EXTERNAL file
+      *> whose ADVANCING WRITE is in ANOTHER program of the run unit
+      *> (an external file has one file connector in the run unit, so
+      *> its LINAGE-COUNTER is one). The counter of §1985:VII.3.7.4
+      *> GR9c shows it: PB5570A writes P1 and P2 plain (counter 2, 3),
+      *> PB5570B writes A2 AFTER ADVANCING 2 LINES (5, GR9c2) and
+      *> PB5570A writes P3 plain (6, GR9c3). A plain WRITE that did
+      *> not advance by one gives another value at the second, third
+      *> or last line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5570A.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SYMBOLIC CHARACTERS SYM-CR SYM-LF
-               ARE 14 11.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT P-FILE ASSIGN TO "pb5570a.prt".
-           SELECT RD-FILE ASSIGN TO "pb5570a.prt"
-               ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  P-FILE IS EXTERNAL.
+       FD  P-FILE IS EXTERNAL LINAGE IS 20 LINES.
        01  P-REC PIC X(4).
-       FD  RD-FILE.
-       01  RD-REC PIC X.
        WORKING-STORAGE SECTION.
-       01  WS-EOF PIC X VALUE "N".
-       01  WS-LINE PIC X(4) VALUE SPACES.
-       01  WS-PTR PIC 99 VALUE 1.
-       01  WS-LINE-NO PIC 99 VALUE 1.
-       01  WS-LINE-NO-E PIC Z9.
+       01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        PROCEDURE DIVISION.
        P-PRINT.
            OPEN OUTPUT P-FILE.
            MOVE "P1" TO P-REC.
            WRITE P-REC.
+           PERFORM P-SHOW.
            MOVE "P2" TO P-REC.
            WRITE P-REC.
+           PERFORM P-SHOW.
            CALL "PB5570B".
+           PERFORM P-SHOW.
            MOVE "P3" TO P-REC.
            WRITE P-REC.
+           PERFORM P-SHOW.
            CLOSE P-FILE.
-       P-SHOW.
-           OPEN INPUT RD-FILE.
-           PERFORM P-SHOW-CHAR UNTIL WS-EOF = "Y".
-           CLOSE RD-FILE.
-           IF WS-PTR > 1
-               PERFORM P-SHOW-LINE.
            STOP RUN.
-       P-SHOW-CHAR.
-           READ RD-FILE
-               AT END MOVE "Y" TO WS-EOF
-           END-READ.
-           IF WS-EOF = "N"
-               IF RD-REC = SYM-LF
-                   PERFORM P-SHOW-LINE
-               ELSE
-                   IF RD-REC NOT = SYM-CR
-                       STRING RD-REC DELIMITED BY SIZE INTO WS-LINE
-                           WITH POINTER WS-PTR.
-       P-SHOW-LINE.
-           MOVE WS-LINE-NO TO WS-LINE-NO-E
-           DISPLAY "PRINT LINE " WS-LINE-NO-E " [" WS-LINE "]".
-           ADD 1 TO WS-LINE-NO.
-           MOVE SPACES TO WS-LINE.
-           MOVE 1 TO WS-PTR.
+       P-SHOW.
+           MOVE LINAGE-COUNTER TO WS-LC.
+           MOVE WS-LC TO WS-LC-E.
+           DISPLAY "LC " WS-LC-E.
        END PROGRAM PB5570A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5570B.
@@ -90,7 +56,7 @@
            SELECT P-FILE ASSIGN TO "pb5570a.prt".
        DATA DIVISION.
        FILE SECTION.
-       FD  P-FILE IS EXTERNAL.
+       FD  P-FILE IS EXTERNAL LINAGE IS 20 LINES.
        01  P-REC PIC X(4).
        PROCEDURE DIVISION.
        B-PARA.

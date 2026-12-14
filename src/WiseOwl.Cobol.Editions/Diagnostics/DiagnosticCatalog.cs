@@ -895,7 +895,7 @@ public static class DiagnosticCatalog
         + "(§2023:8.3.3.2.2; §2023:8.8.3.3 GR3), so they are admitted; a national or boolean literal, a figurative constant and "
         + "the zero-length literal are not.",
         "ISO §2023:12.4.5.2 SR4",
-        Rule1985: "§1985:IV.4.2.2.2.1 / §1985:VII.2.3.3 SR3 / §1985:XI.2.3.3");
+        Rule1985: "§1985:IV.4.2.2.2.1 / §1985:VII.2.3.3 SR3 / §1985:VIII.2.3.3 SR3 / §1985:IX.2.3.3 SR3 / §1985:XIII.2.3.3 SR3 / §1985:XI.2.3.3");
 
     /// <summary>COBOL2644 — an OO definition's environment division carries a part its kind may not.
     /// ONE code for the one placement table, <c>OoEnvironmentRules.Screen</c>, its only reporter.</summary>
