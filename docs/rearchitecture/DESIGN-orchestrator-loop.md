@@ -634,7 +634,8 @@ the landings it already started run on, detached, and every removal the merge qu
 open bounce with its age. The tick's step 5 closes every tip past its finished report's head (`jobs.close_tip`,
 DESIGN-landing-pipeline.md section 8.3): the lane, not an agent, writes the report's head. A tick an operator or the enqueue unit runs by hand still works beside the
 driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere; a second waits for it up to its bound and
-then says so and does nothing (`land_lane.take_tick_lock`, DESIGN-landing-pipeline.md section 9.3).
+then says so and does nothing (`land_lane.take_tick_lock`, DESIGN-landing-pipeline.md section 9.3). `train_lane.py step`
+run by hand takes the same lock the same way.
 `test_orchestrate_lane.ps1` drives a failure backoff over a fake `python` that records each `ensure` (the Nth creates STOP:
 the wait ends and no further call starts), and `landing_rules.py --self-test` holds that `Step-Lane` is called from
 `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop, and that `orchestrate.ps1` names no lane's script. A tick:
@@ -933,7 +934,9 @@ and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.j
 
 **What stays with the enqueue unit.** `review_lane.agent_work` is `next_unit.py`'s second reader (rule 4): the lane's
 uncollected HOLDS (each names the findings file a hand-dispatched reviewer records in), and, while the lane has not ticked in 30 minutes, the branches that wait for it (the unit ticks it
-once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold. units/enqueue.md step 2 does nothing else
+once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold, through `land_lane.update`: the
+tick writes and removes a hold under the same lock, so a hold it replaced at a new head or removed since the unit read it
+is left as the tick left it (DESIGN-landing-pipeline.md section 9.3). units/enqueue.md step 2 does nothing else
 about reviews; the finishers of every other stop (GATE RED, UNTESTED, a
 required check that failed before the queue took the pull request) stay its step 4.
 
@@ -2873,12 +2876,15 @@ OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in 
 report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
 lane; members parked twice at one phase with one error type ride no train until a kb/Work note carrying that
 `lane_fault` key is closed. `train.py` raises `train.TrainError`, never SystemExit, below `main`. `train_lane.py status`
-prints the open train and the last ones. A train the operator builds by hand is respected (`live_trains` carries its
-members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command the solo refusal, the landing
-lane's waits and a train report tell an operator to run and requires each in `train_lane.STARTED_BY`, its starter reached
-from `step`; holds each phase's step to its row of `train_lane.PHASE_EFFECTS`; and holds `no_exit_in_library`. The replay
-harness (`scripts/orchestrator/lane_replay.py`, its incidents under `scripts/orchestrator/testdata/lane_replay/`) replays
-the recorded incidents and sweeps a crash before and after every effect of every phase.
+prints the open train and the last ones and writes nothing; `train_lane.py step` run by hand takes the landing lane's tick
+lock (`train_lane.hand_step`, DESIGN-landing-pipeline.md section 9.3), refuses under a stop, journals a hand event when it
+acts, and the drift test holds every caller of `real_step` to a taker. A train the operator builds by hand is respected
+(`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command
+the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
+`train_lane.STARTED_BY`, its starter reached from `step`; holds each phase's step to its row of
+`train_lane.PHASE_EFFECTS`; and holds `no_exit_in_library`. The replay harness (`scripts/orchestrator/lane_replay.py`, its
+incidents under `scripts/orchestrator/testdata/lane_replay/`) replays the recorded incidents and sweeps a crash before and
+after every effect of every phase.
 
 **17.7 The gate's audits before READY and before the train's gate.** A train gates the merged tree, so one
 member's audit slip reds every member, and an implementer's cheap audits are the gate's own audits, not a hand-copied subset (work.py check, the semgrep verify,
