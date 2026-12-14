@@ -95,17 +95,17 @@ internal sealed class OoDriver(BindSession session)
         var edition = session.Edition;
         // The environment-division placement of each definition of the class, judged once.
         var classCtx = session.Sources.Of(cls.Symbol);
-        OoEnvironmentRules.Screen(OoDefinition.Class, $"class '{cls.Name}'", classCtx.environmentDivision(), edition);
-        OoEnvironmentRules.Screen(OoDefinition.Factory, $"class '{cls.Name}' FACTORY paragraph",
+        OoEnvironmentRules.Screen(OoDefinition.Class, $"class '{cls.Symbol.DisplayName}'", classCtx.environmentDivision(), edition);
+        OoEnvironmentRules.Screen(OoDefinition.Factory, $"class '{cls.Symbol.DisplayName}' FACTORY paragraph",
             classCtx.factoryParagraph()?.environmentDivision(), edition);
-        OoEnvironmentRules.Screen(OoDefinition.Instance, $"class '{cls.Name}' OBJECT paragraph",
+        OoEnvironmentRules.Screen(OoDefinition.Instance, $"class '{cls.Symbol.DisplayName}' OBJECT paragraph",
             classCtx.objectParagraph()?.environmentDivision(), edition);
         // The DATA-division twin: a factory or instance definition carries no LINKAGE or LOCAL-STORAGE SECTION
         // (§2023:13.7.3 SR1, §2023:13.6.3 SR1) and no GLOBAL clause in any entry (§2023:13.18.27.3 SR4).
         // Its methods' own data divisions are asked in OoDataBinder.BindMethodData.
-        OoDefinitionRules.Screen(OoDefinition.Factory, $"class '{cls.Name}' FACTORY paragraph",
+        OoDefinitionRules.Screen(OoDefinition.Factory, $"class '{cls.Symbol.DisplayName}' FACTORY paragraph",
             classCtx.factoryParagraph()?.dataDivision(), edition);
-        OoDefinitionRules.Screen(OoDefinition.Instance, $"class '{cls.Name}' OBJECT paragraph",
+        OoDefinitionRules.Screen(OoDefinition.Instance, $"class '{cls.Symbol.DisplayName}' OBJECT paragraph",
             classCtx.objectParagraph()?.dataDivision(), edition);
         // ⛔ THE CLASS DEFINITION IS A SOURCE ELEMENT OF ITS OWN. §2023:10.5: "A source element is a source
         // unit excluding any contained source units", and the factory and instance definitions are source units the

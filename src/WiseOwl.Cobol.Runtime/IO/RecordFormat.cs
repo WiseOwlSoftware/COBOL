@@ -33,9 +33,9 @@ public enum RecordFormatKinds
 [GeneratedCodeCallable]
 public enum RecordStepKind : byte
 {
-    /// <summary>Bytes no clause converts: a national item (its UTF-16BE pairs cross the medium as they are, both alphabets of
-    /// a CODE-SET being identity over the national positions this implementation supports), slack between items, and every
-    /// other item a FORMAT clause does not name. GR7: "transferred as is".</summary>
+    /// <summary>Bytes no clause converts: a national item (CHARACTER selects it, GR4, and its representation is its UTF-16BE pairs, GR10,
+    /// both alphabets of a CODE-SET being identity over the national positions this implementation supports), slack between items,
+    /// and every other item a FORMAT clause does not select. GR7: "transferred as is".</summary>
     Raw = 0,
 
     /// <summary>An item of class alphabetic or alphanumeric, or a boolean item of usage display: characters on the medium
@@ -108,10 +108,20 @@ public sealed class RecordPlan
     [GeneratedCodeCallable]
     public bool National { get; init; }
 
+    /// <summary>Whether the entry is one elementary alphanumeric or national item of run-time length (a dynamic-length item, or the data item reference modification creates,
+    /// §2023:8.4.3.3.4 GR5), the plan's one step stretching over the whole image of the record whatever its length (§2023:13.18.24.4 GR2c): CHARACTER selects such
+    /// an item (GR4) and its representation is itself (GR10), its characters converted by the alphanumeric CODE-SET alphabet when it has one.</summary>
+    [GeneratedCodeCallable]
+    public bool WholeItem { get; init; }
+
     /// <summary>The value of the data item an OCCURS DEPENDING ON table of the entry depends on, when that data item is not in the entry
     /// (<see cref="RecordGuard.Outside"/>): the number of occurrences a WRITE puts on the medium (§2002:13.16.36.3 GR7, GR9).</summary>
     [GeneratedCodeCallable]
     public Func<int>? OutsideCount { get; init; }
+
+    /// <summary>Whether a step of the plan is in an occurrence of an OCCURS DEPENDING ON table whose data item is outside the entry (<see cref="RecordGuard.Outside"/>):
+    /// a record read from the medium then holds as many occurrences as its length shows.</summary>
+    internal bool ReadsOutsideCount => OutsideCount is not null || Steps.Any(s => s.Guard is { Outside: true });
 
     /// <summary>The plan of a record description whose image is <paramref name="width"/> bytes.</summary>
     [GeneratedCodeCallable]
@@ -138,7 +148,7 @@ public sealed class RecordPlan
 /// is its sign, <c>+</c> or <c>-</c> and always present for a signed item (GR8: "Signs are presented as SIGN IS LEADING
 /// SEPARATE"), then its UNSCALED digits, zero-filled to the digit count; the decimal point stays implied. A floating-point
 /// item is the sign and an <c>E</c> exponent form of 17 (binary64) or 9 (binary32) significant digits, which restores the
-/// value exactly. A BIT item is one <c>0</c> or <c>1</c> for each bit. An alphabetic or alphanumeric item is itself. An item
+/// value exactly. A BIT item is one <c>0</c> or <c>1</c> for each bit. An alphabetic, alphanumeric or national item is itself. An item
 /// no kind selects, and the bytes between items, cross the medium as they are (GR7). Reading restores each selected item
 /// to the same internal representation (GR11); the exclusions, Annex A.1 item 85: the filler bits that complete a byte of
 /// BIT items are restored as zero, and a signed zero is restored as positive.</para>
@@ -276,8 +286,10 @@ public sealed class RecordFormat
     /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), or <see cref="BySelectWhen"/>.</param>
     /// <param name="operandEntry">The key of the FROM operand's entry the statement names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
+    /// <param name="operandOutsideCount">The value of the data item outside the operand's entry that an OCCURS DEPENDING ON table of it depends on, which the statement
+    /// read (<see cref="FileRegistry.NameOperandOutsideCount"/>); a plan registered with its own <see cref="RecordPlan.OutsideCount"/> reads that instead.</param>
     /// <returns><see cref="Failure.None"/> and the external image, or the reason there is none.</returns>
-    public Failure ToExternal(string internalImage, out string external, int namedEntry = BySelectWhen, string? operandEntry = null)
+    public Failure ToExternal(string internalImage, out string external, int namedEntry = BySelectWhen, string? operandEntry = null, int operandOutsideCount = 0)
     {
         external = "";
         RecordPlan plan;
@@ -290,8 +302,14 @@ public sealed class RecordFormat
             plan = _plans[index];
         }
         else plan = _plans[0];
+        if (plan.WholeItem)
+        {
+            if (plan.Steps[0].Kind is RecordStepKind.Raw) { external = internalImage; return Failure.None; }
+            if (!Converted(internalImage, out external)) return Failure.CharacterWithoutImage;
+            return Failure.None;
+        }
         if (internalImage.Length < plan.Width) internalImage = internalImage.PadRight(plan.Width);
-        int outside = plan.OutsideCount?.Invoke() ?? 0;
+        int outside = plan.OutsideCount?.Invoke() ?? operandOutsideCount;
         var text = new StringBuilder(plan.Width + 16);
         foreach (var step in plan.Steps)
         {
@@ -442,10 +460,15 @@ public sealed class RecordFormat
 
     private Failure Decode(RecordPlan plan, string external, int stopAfterOffset, out string internalImage)
     {
+        if (plan.WholeItem)
+        {
+            internalImage = plan.Steps[0].Kind is RecordStepKind.Raw ? external : Restored(external);
+            return Failure.None;
+        }
         var image = new char[plan.Width];
         Array.Fill(image, StorageByte.ToChar(0));
         int at = 0;   // the position in the external image
-        int outside = plan.OutsideCount is null ? 0 : OutsideCountOf(plan, external);
+        int outside = plan.ReadsOutsideCount ? OutsideCountOf(plan, external) : 0;
         int end = 0;  // the end of the last step the record holds: the occurrences of a table the record does not have are not in the record area's record
         foreach (var step in plan.Steps)
         {

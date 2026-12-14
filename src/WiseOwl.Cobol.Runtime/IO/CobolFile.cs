@@ -376,6 +376,10 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void NameOperandEntry(string name, string entry) => _reg.NameOperandEntry(name, entry);
 
+    /// <summary>Tell the connector the count of occurrences of an OCCURS DEPENDING ON table of the named operand entry whose data item is outside the entry (<see cref="FileRegistry.NameOperandOutsideCount"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void NameOperandOutsideCount(string name, int count) => _reg.NameOperandOutsideCount(name, count);
+
     /// <summary>Whether the record description entry a file's SELECT WHEN clauses select for an image is national (<see cref="FileRegistry.SelectedRecordIsNational"/>).</summary>
     [GeneratedCodeCallable]
     public static bool SelectedRecordIsNational(string name, string internalImage) => _reg.SelectedRecordIsNational(name, internalImage);

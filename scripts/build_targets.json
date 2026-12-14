@@ -87,7 +87,9 @@
         "@tooling-lane": "no compiler test, build or generator reads it (the watch and the INERT LANE audit)"
       },
       "judged": {
-        "conformance-suite/harness/generate.py|Reader._library_text|path.is_file()": "self.root is the suite (Reader(SUITE)): a test's declared library file beside it, under conformance-suite/",
+        "conformance-suite/harness/generate.py|load_implementor_only|path.is_file()": "IMPLEMENTOR_ONLY_PATH, conformance-suite/implementor-only.json (a self-test plants its own under a temporary directory)",
+        "conformance-suite/harness/generate.py|load_implementor_only|file.is_file()": "a refuter record file the register names, confined to conformance-suite/ by the is_relative_to refusal just before it; conformance-suite/implementor-only-refutations/",
+        "conformance-suite/harness/generate.py|Reader._library_text|path.is_file()":"self.root is the suite (Reader(SUITE)): a test's declared library file beside it, under conformance-suite/",
         "conformance-suite/harness/generate.py|Reader.read_tree|(self.root / TREES['cases']).is_dir()": "conformance-suite/cases (self.root is SUITE)",
         "conformance-suite/harness/generate.py|Reader.read_tree|base.is_dir()": "conformance-suite/cases and conformance-suite/wiseowl/cases (TREES under SUITE)",
         "conformance-suite/harness/generate.py|Reader.read_tree|folder.is_dir()": "each entry the traced listing of a tree under conformance-suite/ returned",

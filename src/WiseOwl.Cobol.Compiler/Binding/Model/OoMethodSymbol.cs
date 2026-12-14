@@ -104,13 +104,21 @@ public sealed record OoMethodSymbol
     public char Accessor { get; init; }
     public string? PropertyName { get; init; }
 
-    /// <summary>The METHOD-ID's word as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>): the method-name, or the
-    /// property-name of a property method; null for a standard, imported or generated method, which no word of this group declares.</summary>
+    /// <summary>The word this group wrote for the method (<c>CobolWordRule.WrittenSpelling</c>): the METHOD-ID's method-name, the
+    /// property-name of a property method, or the data-name a PROPERTY clause's accessor is generated from as its entry wrote it;
+    /// null for a standard or imported method, which no word of this group declares.</summary>
     public string? WrittenName { get; init; }
 
     /// <summary>The name a diagnostic prints for <see cref="Name"/>: the method-name as written (<see cref="WrittenName"/>, which at 2002
-    /// differs from the comparison spelling for a letter Annex D does not fold); an accessor's implementor-defined roster name as it is.</summary>
-    public string DisplayName => Accessor == '\0' ? WrittenName ?? Name : Name;
+    /// differs from the comparison spelling for a letter Annex D does not fold); for an accessor, the implementor-defined roster name
+    /// (§2023:11.7.4 GR1a) formed from the property-name as written, so no stand-in reaches the message either.</summary>
+    public string DisplayName => (Accessor, WrittenName) switch
+    {
+        (_, null) => Name,
+        ('G', var w) => NamingConvention.GetAccessorName(w),
+        ('S', var w) => NamingConvention.SetAccessorName(w),
+        (_, var w) => w,
+    };
 
     /// <summary>The method as the SOURCE names it, for a diagnostic: <c>GET PROPERTY p</c> / <c>SET PROPERTY p</c>
     /// for an accessor (whose <see cref="Name"/> is the implementor-defined roster name of §2023:11.7.4 GR1a), never
