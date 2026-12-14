@@ -92,6 +92,8 @@ class PreflightReading(NamedTuple):
     unobserved: list[str]     #: its UNOBSERVED cases: the harness could not observe them, so neither a red nor a pass
     unjudged: list[str]       #: its UNJUDGED (host) cases: a host-resource signature explains them, neither a red nor a
                               #: pass; `*` when the host could not run at all (`Judgement.whole_host`)
+    caseless: tuple[str, ...] = ()   #: the RED reasons no FAILED case accounts for: a host red, a trx that cannot be
+                                     #: read, a declared class that ran no case
 
 
 def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, lost: bool, log: str,
@@ -110,11 +112,13 @@ def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool
         ran = read_trx(trx).definitions if trx.is_file() else Counter()
         cases = classed(trx.stem, failed_texts([trx]) if trx.is_file() else {}, judged)
     except UnreadableTrx as e:
-        return PreflightReading(0, [], [f"{asm}: its preflight trx cannot be read ({e})"], [], [], [])
+        unread = f"{asm}: its preflight trx cannot be read ({e})"
+        return PreflightReading(0, [], [unread], [], [], [], (unread,))
     # the host's whole: the host ran out and its red no case explains, so every case it did not pass is unjudged
     whole = trx.stem in judged.whole_host and judged.host_is_the_hosts(trx.stem)
     failed, apart = list(cases.failed), (list(cases.unobserved), ["*"] if whole else list(cases.unjudged))
     reds: list[str] = []
+    caseless: list[str] = []
     red_classes = [c for c in classes if any(in_classes(n, (c,)) for n in failed)]
     if failed:
         reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
@@ -122,12 +126,12 @@ def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool
         return PreflightReading(sum(ran.values()), failed, [], [], *apart)
     elif host_red and not (judged.host_is_the_hosts(trx.stem)
                            or (cases.unobserved and PassCarry.red_explained(trx.parent, trx.stem))):
-        reds.append(f"{asm}: its preflight host ended red with no red case ({log})")
+        caseless.append(f"{asm}: its preflight host ended red with no red case ({log})")
     if missing := [c for c in classes if not any(in_classes(n, (c,)) for n in ran)]:
-        reds.append(f"{asm}: declared class(es) {', '.join(missing)} ran no case (scripts/build_targets.json "
-                    "declares a class this assembly does not run)")
+        caseless.append(f"{asm}: declared class(es) {', '.join(missing)} ran no case (scripts/build_targets.json "
+                        "declares a class this assembly does not run)")
         red_classes += missing
-    return PreflightReading(sum(ran.values()), failed, reds, red_classes, *apart)
+    return PreflightReading(sum(ran.values()), failed, reds + caseless, red_classes, *apart, tuple(caseless))
 
 
 class Legs:

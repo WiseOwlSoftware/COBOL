@@ -408,6 +408,7 @@ def bisect_next(state: dict, green: bool | None) -> dict:
 
 #: A probe's answer for one check (scripts/probe.py). Only PASS and FAIL are observations; UNOBSERVED and NOT RUN answer
 #: nothing and are taken again once (PROBE_TRIES), and a check no probe could observe goes to the whole-population control.
+#: The search reads the probe's ABSENT (a check the probed tree does not have) as it reads UNOBSERVED.
 PASS, FAIL, UNOBSERVED, NOT_RUN = "PASS", "FAIL", "UNOBSERVED", "NOT RUN"
 PROBE_TRIES = 2
 #: The probe targets: the base alone, the base with one member merged, the base with a prefix of the members merged.
@@ -761,11 +762,14 @@ def shelve_train(train_id: str, why: str, reports_dir: pathlib.Path) -> pathlib.
 @dataclasses.dataclass(frozen=True)
 class AuditRun:
     """One audits-only run (`gate.py --audits-only`) of a train's worktree: its verdict line (AUDITS_VERDICT,
-    or "" when the run printed none), the audits it reports RED or HANG, and each audit's finding lines (its block less the
-    lines that report a passed or reused self-test)."""
+    or "" when the run printed none), the audits it reports RED or HANG, each audit's finding lines (its block less the
+    lines that report a passed or reused self-test), the audits a red stopped before they judged (`stopped`), and the
+    audits it printed a block of (`ran`: each judged the tree)."""
     verdict: str
     reds: tuple[str, ...]
     findings: dict[str, tuple[str, ...]]
+    stopped: tuple[str, ...] = ()
+    ran: tuple[str, ...] = ()
 
     @property
     def green(self) -> bool:
@@ -774,21 +778,28 @@ class AuditRun:
 
 AUDIT_BLOCK = re.compile(r"^--- audit (.+?) \(\d+(?:\.\d+)?s\) ---$")
 AUDIT_RED = re.compile(r"^=== (.+?): (?:RED|HANG) \(see above\) ===$")
+#: An audit the gate stopped when another went red (gate_host.Host.audits): it did not judge the tree.
+AUDIT_STOPPED = re.compile(r"^--- audit (.+?): STOPPED after ")
 #: A line of an audit's block that names a path without blaming it: a self-test that passed or was reused.
 NOT_A_FINDING = re.compile(r":\s(?:GREEN|REUSED|PASS)\b")
 
 
 def parse_audits(text: str) -> AuditRun:
     """The audits-only run's output, read: the gate prints each audit's block whole (`--- audit <NAME> (<s>s) ---`, then its
-    output), each red one's `=== <NAME>: RED (see above) ===`, and the run its one verdict line."""
+    output), each red one's `=== <NAME>: RED (see above) ===`, each one a red stopped `--- audit <NAME>: STOPPED after
+    ...`, and the run its one verdict line."""
     blocks: dict[str, list[str]] = {}
     name: str | None = None
     reds: list[str] = []
+    stopped: list[str] = []
     verdict = ""
     for line in text.splitlines():
         if (m := AUDIT_BLOCK.match(line)) is not None:
             name = m.group(1)
             blocks[name] = []
+        elif (m := AUDIT_STOPPED.match(line)) is not None:
+            stopped.append(m.group(1))
+            name = None
         elif (m := AUDIT_RED.match(line)) is not None:
             reds.append(m.group(1))
             name = None
@@ -796,7 +807,7 @@ def parse_audits(text: str) -> AuditRun:
             verdict = line
         elif name is not None and not NOT_A_FINDING.search(line):
             blocks[name].append(line)
-    return AuditRun(verdict, tuple(reds), {r: tuple(blocks.get(r, ())) for r in reds})
+    return AuditRun(verdict, tuple(reds), {r: tuple(blocks.get(r, ())) for r in reds}, tuple(stopped), tuple(blocks))
 
 
 def gate_audits(worktree: pathlib.Path, base: str) -> AuditRun:

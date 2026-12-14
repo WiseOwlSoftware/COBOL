@@ -85,9 +85,13 @@ reads them too, `observe_stamps`), then an acting tick ensures one for each unst
 gate slot, in the branch's worktree under its lease (or the account's stamp worktree, `lane-stamp-<account>`, at the
 HEAD), journaled `stamping` in the branch's stamp journal (train_state.STAMPS, whose every event names the branch tip's
 whole sha, never the report's spelling of it); never run inside the tick, one at a time per branch, as many at once as
-the gate slots allow. GREEN is `stamped-by-lane` and the branch is planned like any READY branch; RED turns the report
-SPLIT under `## Ready stamp RED at <tip12>` (the tip's first 12 characters, reports.stamp_red_heading), the fifth
-turn-back: the report is TURNED BACK and the review lane's finisher job takes it. A stamp that died or stamped nothing,
+the gate slots allow. A red no path of the branch explains is decided by the stamp's BASE CONTROL, each red run alone at
+the branch's merge base in the stamp worktree (ready.py's module doc), its answers kept per base and check in the
+lane's `controls/` (CONTROLS). GREEN, or a red that fails at the base too (the base's stamp), is `stamped-by-lane` and
+the branch is planned like any READY branch; RED (a path names it, or the control finds it green or absent at the
+base) turns the report SPLIT under `## Ready stamp RED at <tip12>` (the tip's first 12 characters,
+reports.stamp_red_heading), naming each red and its control, the fifth turn-back: the report is TURNED BACK and the
+review lane's finisher job takes it. A stamp that died or stamped nothing (a check or a control that did not judge),
 or a READY written again at the head whose red the lane marked, is started again, STAMP_TRIES in all, then the branch
 is PARKED and its account told.
 THE GUARD. A step that raises (a TrainError, an OSError, a SystemExit from anything it calls) is journaled `fault` and
@@ -169,7 +173,8 @@ MAX_STEPS = 16
 #: A probe running longer than this, counted in ticks in which the driver acts (`State.acting_s`), is a fault (section
 #: 7.3: no wait without an end).
 PROBE_MAX_S = 90 * 60
-#: The lane's MAIN RED record (DESIGN-landing-pipeline.md section 4) and its cache of the base's whole-population gates.
+#: The lane's MAIN RED record (DESIGN-landing-pipeline.md section 4) and its cache of the base's whole-population gates
+#: (`<base>.json`), beside which the READY stamp keeps its base controls, one file per check (`<base>/`, ready.py).
 MAIN_RED = "main-red.json"
 CONTROLS = "controls"
 PROBES = "probes"
@@ -1425,9 +1430,9 @@ def read_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """THE STAMPS READ BACK, the half of the stamp an observing tick runs too (section 9.2, `observe_stamps`): each stamp
     in flight (a round in STAMPING) read the way a gate is read back, by its answer file and its process
     (`fx.stamp_answer`, ready.answer). RUNNING waits; an answer journals `stamped-by-lane` (WRITTEN), `stamp-red` (RED) or
-    `stamp-refused` (REFUSED), and a stamp that ended with no answer `stamp-died`. It starts, marks and tells nothing. A
-    read that raises is a `fault` of that branch's round (`ensure_stamps` parks a round FAULT_MAX faults in a row), and
-    the other rounds are read."""
+    `stamp-refused` (REFUSED), with its base control (`control`), and a stamp that ended with no answer `stamp-died`. It
+    starts, marks and tells nothing. A read that raises is a `fault` of that branch's round (`ensure_stamps` parks a
+    round FAULT_MAX faults in a row), and the other rounds are read."""
     for st in ts.stamps(lane).values():
         if st.phase == ts.STAMPING:
             _stamp_guarded(lane, st, STAMP_READ, fx, say, lambda st=st: read_stamp(lane, st, fx, say))
@@ -1453,7 +1458,7 @@ def observe_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
 
 
 #: The answer's fields a read-back journals (its head is the round's).
-STAMP_ANSWER = ("verdict", "line", "already", "reds", "findings", "merge_base", "worktree", "fell", "why")
+STAMP_ANSWER = ("verdict", "line", "already", "reds", "findings", "merge_base", "control", "worktree", "fell", "why")
 
 
 def read_stamp(lane: pathlib.Path, st: ts.Stamp, fx: Effects, say: Say) -> None:
@@ -1468,12 +1473,11 @@ def read_stamp(lane: pathlib.Path, st: ts.Stamp, fx: Effects, say: Say) -> None:
         ts.append(path, fx.now(), "stamp-died", head=st.head, why=got.get("why", ""))
         say(f"train lane: {st.branch}: its stamp at {st.head[:12]} died ({got.get('why', '')})")
         return
-    event = {"WRITTEN": "stamped-by-lane", "RED": "stamp-red", "UNATTRIBUTED": "stamp-unattributed"}.get(
-        str(got.get("verdict")), "stamp-refused")
+    event = {"WRITTEN": "stamped-by-lane", "RED": "stamp-red"}.get(str(got.get("verdict")), "stamp-refused")
     ts.append(path, fx.now(), event, head=st.head, **{k: got[k] for k in STAMP_ANSWER if k in got})
     say(f"train lane: {st.branch}: its stamp at {st.head[:12]} answered {got.get('verdict')}"
         + (f": {'; '.join(got.get('reds') or [])}" if event == "stamp-red" else
-           f": {got.get('why')}" if event in ("stamp-refused", "stamp-unattributed") else ""))
+           f": {got.get('why')}" if event == "stamp-refused" else ""))
 
 
 def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
@@ -1515,8 +1519,8 @@ STAMP_OWED = ("START", "WAIT", "AGAIN")
 def stamp_next(st: ts.Stamp | None) -> str:
     """THE ROUND'S NEXT ACT, the one reading `ensure_stamp` acts on and `stamps_owed` asks, of a branch's round at its
     tip (`st`; None: no round at this head), the branch listed READY with no stamp there: PARKED (the lane parked
-    it), FAULTS (FAULT_MAX faults in a row: park it), START (no stamp started), WAIT (a stamp in flight), UNATTRIBUTED
-    (a red the stamp did not show to be the branch's: park it, nothing marked), RED (the branch's red, not yet marked:
+    it), FAULTS (FAULT_MAX faults in a row: park it), START (no stamp in flight or answered in the round: none started,
+    or the round reopened, train_state.fold_stamp), WAIT (a stamp in flight), RED (the branch's red, not yet marked:
     its report turns SPLIT, TURNED BACK), AGAIN (a stamp died or ended with nothing stamped, or its red was marked and
     the report is READY again at this head, the turn-back's job having closed with nothing pushed; and a try is left)
     or TRIES (STAMP_TRIES stamps left nothing stamped: park it)."""
@@ -1528,8 +1532,6 @@ def stamp_next(st: ts.Stamp | None) -> str:
         return "START"
     if st.phase == ts.STAMPING:
         return "WAIT"
-    if st.phase == ts.STAMP_UNATTRIBUTED:
-        return "UNATTRIBUTED"
     if st.phase == ts.STAMP_RED and not st.marked:
         return "RED"
     return "AGAIN" if st.tries < STAMP_TRIES else "TRIES"
@@ -1550,12 +1552,12 @@ def stamps_owed(lane: pathlib.Path, unstamped: list[train.Ready]) -> set[str]:
 
 
 def ensure_stamp(lane: pathlib.Path, r: train.Ready, st: ts.Stamp | None, fx: Effects, say: Say) -> None:
-    """ONE BRANCH'S ROUND, an ENSURE: no round at this HEAD starts the first stamp (`start_stamp`); a stamp in flight is
-    waited for (one at a time per branch); one whose red is not shown to be the branch's (UNATTRIBUTED, ready.attribute)
-    PARKS the round with its red named, its account told once, nothing marked and no stamp started again at this head;
-    a RED one (the branch's red) turns the report SPLIT under `## Ready stamp RED at <head>`
-    (reports.stamp_red_heading, the fifth turn-back: the report is TURNED BACK, and the review lane's finisher job takes
-    it) with its reds, its findings and the journal (`fx.mark`, then `marked`); one that died, or ended with nothing
+    """ONE BRANCH'S ROUND, an ENSURE: no round at this HEAD starts the first stamp (`start_stamp`), and a round
+    reopened (train_state.fold_stamp) its next, numbered after the ones it started; a stamp in flight is waited for (one
+    at a time per branch); a RED one (the branch's red: a path names it, or its base control finds it green or absent
+    at the merge base) turns the report SPLIT under `## Ready stamp RED at <head>` (reports.stamp_red_heading, the
+    fifth turn-back: the report is TURNED BACK, and the review lane's finisher job takes it) with its reds, its
+    findings, each red check's control and the journal (`fx.mark`, then `marked`); one that died, or ended with nothing
     stamped (a REFUSED answer, or a WRITTEN one whose stamp the report does not carry), or whose marked red finds the
     report READY again at this head, is started again up to STAMP_TRIES in all, and then, or after FAULT_MAX faults in
     a row, the branch is PARKED and its account told once (`park_stamp`). The round's head is the branch tip's whole
@@ -1573,19 +1575,21 @@ def ensure_stamp(lane: pathlib.Path, r: train.Ready, st: ts.Stamp | None, fx: Ef
                                  f"{fault.get('text')})")
         return
     if act == "START":
-        start_stamp(lane, r, head, 1, fx, say)
+        start_stamp(lane, r, head, (st.tries if st is not None else 0) + 1, fx, say)
         return
     if act == "WAIT":
         return                           # one stamp at a time: `read_stamps` reads it back
-    if act == "UNATTRIBUTED":
-        park_stamp(lane, st, fx, str((st.answer or {}).get("why")))
-        return
     if act == "RED":
         got = st.answer or {}
+        control = got.get("control") or {}
         fx.mark(r.branch, stamp_red_heading(head),
                 f"The train lane's READY stamp (`ready.py stamp`) ran at `{head[:12]}` in {got.get('worktree')} and "
                 f"is not GREEN: {'; '.join(got.get('reds') or [])}."
                 + "".join(f"\n- {line}" for line in got.get("findings") or [])
+                + (f"\nIts base control, each red run alone at the branch's merge base "
+                   f"`{str(got.get('merge_base') or '')[:12]}` (PASS or ABSENT there: the branch brought it):"
+                   + "".join(f"\n- `{check}`: {answer} at the base" for check, answer in control.items())
+                   if control else "")
                 + f"\nThe stamp journal: {ts.stamp_path(lane, r.branch)}. No train carries a report that is not "
                 "stamped: fix it at its root; the lane writes READY at the new head when its finisher job closes, and "
                 "stamps it.")
@@ -1925,8 +1929,9 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:
         """The lane's stamp of one report (ready.py's lane form, detached): in the report's own worktree, else in the
-        account's stamp worktree."""
-        return ready_mod.launch(pathlib.Path(req["report"]), answer, lane_worktree(repo, "stamp", account))
+        account's stamp worktree, where its base control runs too, its answers kept in the lane's CONTROLS."""
+        return ready_mod.launch(pathlib.Path(req["report"]), answer, lane_worktree(repo, "stamp", account),
+                                lane_dir(cdir, account) / CONTROLS)
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
         _, base = train.git("rev-parse", "origin/main")

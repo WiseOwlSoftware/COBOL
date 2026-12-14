@@ -55,8 +55,9 @@ its journal alone.
 THE STAMPS (section 5.2). The train lane stamps each READY report that has no stamp at its HEAD
 (train_lane.ensure_stamps), one journal per branch (`<coord>/train-lane/<account>/stamps/*.jsonl`). A branch whose
 stamp runs is counted `stamping`: it waits for its stamp as a train waits for its gate, so it is never stalled and
-never a stop. A stamp the lane PARKED in the window (two stamps started at one HEAD and none left it stamped, a red
-not shown to be the branch's, or FAULT_MAX faults) is a stop: ⛔ `stamp parked:` and the branch. A stamp that runs is a subject of the driver's stop
+never a stop. A stamp the lane PARKED in the window (two stamps started at one HEAD and none left it stamped, or
+FAULT_MAX faults) is a stop: ⛔ `stamp parked:` and the branch; a round a retired answer reopened (train_state.RETIRED)
+reads as the lane's work again, no stop. A stamp that runs is a subject of the driver's stop
 while the driver is not running at all (THE DRIVER FIGURE): nobody reads it back. A driver that observes does (section
 9.2), so beside it a stamp that runs stays a plain figure. A stamp journal's `fault` events and the lane journal's
 `stamp-fault` count among the faults of the 24 hours.

@@ -2920,7 +2920,11 @@ its member could have seen in seconds. Three parts, one list. (1) `python script
 is the gate's audit phase alone: the same base, measured tree and lane (`Host.lane`), the same change scope (`gate.audit_change`,
 shared with `Gate._audits`) and the same `Host.audits` over `gate_audits.AUDITS`, with no lock, run directory, slot, build, test
 host or record; it prints the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
-(`gate_audits.AUDITS_VERDICT`). The drift test (`scripts/selftests/gate/test_audits_only.py`) plants the gate and the run over
+(`gate_audits.AUDITS_VERDICT`). With `--audit <NAME>` (repeatable) it runs only the named audits, each alone and none
+stopped by another's red (`gate.named_audits`, `Host.audits`' `only`); a name that is no audit of the tree is said
+ABSENT (`gate_audits.ABSENT_AUDIT`), and the verdict is RED when a named audit is red (exit 1), NOT RUN when none is
+and a name is absent (exit 2), else GREEN. The READY stamp runs it to judge the audits a red stopped, and the probe to
+observe an audit at another commit (DESIGN-landing-pipeline.md sections 4 and 5.2). The drift test (`scripts/selftests/gate/test_audits_only.py`) plants the gate and the run over
 one world and requires the same tooling flag and change scope at `Host.audits`, a body that names no audit, and the three READY
 texts naming the command. (2) READY requires it GREEN at the committed head (`cobol-implementer.md` step 8, the dispatch-spec
 template, the report template's Gate section). (3) `train.build` runs it on the merged train from the train's own tree
