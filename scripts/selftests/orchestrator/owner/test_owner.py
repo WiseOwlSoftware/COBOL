@@ -386,6 +386,101 @@ def case_080_lane_prints_this_process_s_lane_alone_for_the_supervisor_s_lock(exp
                  "operator-session.json names: mythos)", got, {"account2": (0, f"{OP}\n", OP), "default": (0, f"{MY}\n", MY)})
 
 
+def _as_operator(cdir: Path):
+    """The environment of a process that runs as account 2 (`operator-session.json` names its config dir), restored after."""
+    import contextlib  # noqa: PLC0415
+    import account  # noqa: PLC0415
+
+    @contextlib.contextmanager
+    def run():
+        coord.write_json(cdir / "operator-session.json", {"account": "account2",
+                                                       "config_dir": str(account.by_name("account2").config_dir)})
+        saved = os.environ.get(account.ENV)
+        os.environ[account.ENV] = str(account.by_name("account2").config_dir)
+        try:
+            yield
+        finally:
+            if saved is None:
+                os.environ.pop(account.ENV, None)
+            else:
+                os.environ[account.ENV] = saved
+    return run()
+
+
+def case_090_replay_a_stalled_branch_of_account_1_is_mailed_to_account_1_whichever_account_the_driver_runs_under(expect):
+    """The incident it pins: integration-pipeline-6 (account 1's, lane `mythos`) read BOUNCED for 61 minutes and the
+    review lane mailed `Branch stalled` to `operator`, account 2's inbox, which forwarded it by hand: notify_account
+    addressed every alert to "the account the loop runs under". One driver ticks both accounts' lanes, so the alert goes
+    to the account that owns the branch (owner.alert_lane); the control is account 2's own branch."""
+    import mailbox  # noqa: PLC0415
+    d = scratch_dir("owner-stall-")
+    cdir = d / "coord"
+    (cdir / "scratch").mkdir(parents=True)
+    (cdir / "logs").mkdir()
+    at = dt.datetime(2026, 12, 14, 9, 0, tzinfo=dt.timezone.utc)
+    rows = [{"name": "integration-pipeline-6", "state": "BOUNCED", "tip": "a" * 40, "worktree": str(d / "wt-1"), "owner": MY},
+            {"name": "operator-branch", "state": "BOUNCED", "tip": "b" * 40, "worktree": str(d / "wt-2"), "owner": OP}]
+    said: list[str] = []
+    with _as_operator(cdir):
+        review_lane.stalled(cdir, rows, [], at, said.append)
+        review_lane.stalled(cdir, rows, [], at + dt.timedelta(minutes=review_lane.IDLE_ALERT_MIN + 1), said.append)
+        inbox = {lane: sorted(m["subject"] for m in mailbox.listing(cdir, lane)) for lane in (MY, OP)}
+    expect.equal("each account's inbox holds the stall of its own branch alone, the process running as account 2",
+                 inbox, {MY: ["Branch stalled: integration-pipeline-6"], OP: ["Branch stalled: operator-branch"]})
+    expect.equal("and nothing is said of a missing owner", [s for s in said if "no owning account" in s], [])
+
+
+def case_100_an_alert_with_no_readable_owner_goes_to_the_running_account_and_says_so(expect):
+    import mailbox  # noqa: PLC0415
+    d = scratch_dir("owner-stall-unknown-")
+    cdir = d / "coord"
+    (cdir / "scratch").mkdir(parents=True)
+    (cdir / "logs").mkdir()
+    said: list[str] = []
+    with _as_operator(cdir):
+        land_lane.notify_account(cdir, "Branch stalled: ownerless", "why", "ref", said.append, owner_lane=None)
+        got = {lane: [m["subject"] for m in mailbox.listing(cdir, lane)] for lane in (MY, OP)}
+    expect.equal("the running account (operator) is mailed", got, {MY: [], OP: ["Branch stalled: ownerless"]})
+    expect.equal("and the line names the alert and the remedy", [s for s in said if "no owning account could be read" in s
+                                                                  and "Branch stalled: ownerless" in s and ow.REMEDY in s],
+                 said)
+    expect.equal("one line", len(said), 1)
+
+
+def case_110_a_hand_integration_belongs_to_the_account_whose_branches_it_carries(expect):
+    """integration-pipeline-6 had no report, so no owner: every account's lane read it as its own and the stall alert had
+    no addressee but the running account. It is owned by the one account that owns every part it carries."""
+    d = scratch_dir("owner-integration-")
+    base = _rows(d)
+    by = {r.name: r for r in base}
+
+    def survey(carried_by: list[str], me: str) -> pw.Row:
+        rows = copy.deepcopy(base)
+        integ = pw.Row("integration-pipeline-6", "CHECK", [], [], 1, str(d / "wt-int"), None, 0, 999.0, "", None, "BOUNCED",
+                       "its own evidence", tip="e" * 12)
+        for r in rows:
+            if r.name in carried_by:
+                r.carrier = integ.name
+        rows.append(integ)
+        pw.assign_owners(rows, ow.Accounts(me, [], {}.get))
+        return integ
+    mine = survey(["mythos-ready", "mythos-stopped"], MY)
+    expect.equal("account 1's own integration: owner mythos, its state and no foreign mark",
+                 (mine.owner, mine.state, mine.foreign), (MY, "BOUNCED", ""))
+    theirs = survey(["mythos-ready", "mythos-stopped"], OP)
+    expect.equal("seen from account 2: owner mythos, and it reads OTHER ACCOUNT, BOUNCED kept for its owner",
+                 (theirs.owner, theirs.state, theirs.own_state, theirs.foreign), (MY, ow.OTHER_ACCOUNT, "BOUNCED", ow.OTHER_ACCOUNT))
+    control = survey(["operator-ready"], OP)
+    expect.equal("control: account 2's integration is account 2's own", (control.owner, control.state, control.foreign),
+                 (OP, "BOUNCED", ""))
+    mixed = survey(["mythos-ready", "operator-ready"], OP)
+    expect.equal("parts of two accounts: no owner, and no foreign mark (alert_lane then says so)",
+                 (mixed.owner, mixed.state, mixed.foreign), ("", "BOUNCED", ""))
+    none = survey([], OP)
+    expect.equal("a carrier of nothing has no owner", none.owner, "")
+    expect.equal("a report-less branch of another name has no owner either", by["nobody-waiting-to-land"].owner, "")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
