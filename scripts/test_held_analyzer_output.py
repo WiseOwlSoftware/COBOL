@@ -47,10 +47,12 @@ def expect(label: str, ok: bool, detail: str = "") -> None:
 
 def stage(out: pathlib.Path) -> pathlib.Path:
     """A scratch copy of the generator project with the repository-root files that configure its build (the SDK pin,
-    the central package versions, the package sources and the shared properties) and src/'s own props and targets (which
-    define the held-output target every src Roslyn component runs), so the build runs the targets the project gets in the
-    repository and writes nothing into it. Returns the copied project file."""
-    for name in ("Directory.Build.props", "Directory.Packages.props", "global.json", "nuget.config"):
+    the central package versions, the package sources, the shared properties and the shared targets, which src/'s own
+    targets import) and src/'s own props and targets (which define the held-output target every src Roslyn component
+    runs), so the build runs the targets the project gets in the repository and writes nothing into it. Returns the
+    copied project file."""
+    for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json",
+                 "nuget.config"):
         shutil.copy2(REPO / name, out / name)
     (out / "nuget-feed").mkdir()                       # nuget.config names this local source
     project = out / "src" / PROJECT.parent.name
