@@ -2,10 +2,12 @@
 """Self-test for budget.py: the week and day boundaries, fixed UTC instants read here in America/Los_Angeles across a
 daylight saving change, the anchor, the token-to-point
 conversion, each of the four decisions, borrowing, --record, and the ACCOUNT: each account's own
-weekly reset, readings and telemetry.
+weekly reset, readings and telemetry; and THE OWNER'S GRANT, the one statement of borrowed days: when one is in force,
+what never revives one, a file it cannot read, and the line that says it.
 Run: python scripts/orchestrator/test_budget.py   (no submodule, no build, no telemetry sink)."""
 import copy
 import datetime as dt
+import inspect
 import json
 import os
 import pathlib
@@ -326,6 +328,151 @@ check("PB6806: spend after the confirmation is still added on top of the bound",
       after["weekly_est_pct"] > bounded["weekly_est_pct"], True)
 check("PB6806: the note says the figure is still shown", budget.anchor_note(bounded, now),
       " (anchored on the status line's 83 % of 10.0 h ago, still shown 5 min ago + telemetry since)")
+
+# 9. THE OWNER'S GRANT, replayed from the landing driver's run record of 2026-12-13T21:53:26Z: the mythos lane OBSERVED
+#    for account 1's quota (hold-day) at about 30 % of its week on day 1 (its week starts Sunday 10:00 UTC, daily_pct
+#    14.3), though the owner had allowed it to exceed its quota, because no record carried that allowance.
+G_NOW = dt.datetime(2026, 12, 13, 21, 53, 26, tzinfo=dt.timezone.utc)
+G_SET = dt.datetime(2026, 12, 13, 21, 0, tzinfo=dt.timezone.utc)
+G_EXPIRES = "2026-12-14T06:00:00+00:00"
+G_AFTER = dt.datetime(2026, 12, 14, 6, 30, tzinfo=dt.timezone.utc)   # past the expiry, still day 1 (until 10:00)
+G_WORDS = "You are allowed to exceed quota to complete all this work"
+G_BY = "the operator session"
+G_TELEMETRY = TMP / "telemetry-none"
+G_TELEMETRY.mkdir(exist_ok=True)
+
+
+def grant_world(name, weekly=30.0):
+    """A coordination directory whose one reading puts account 1 at `weekly` % at 21:50 on day 1."""
+    d = TMP / f"coord-grant-{name}"
+    d.mkdir(exist_ok=True)
+    (d / "readings.json").write_text(json.dumps([{"noted_at": "2026-12-13T21:50:00+00:00", "account": "account1",
+                                                   "weekly_pct": weekly, "session_pct": 1.0, "session_reset": None}]),
+                                     encoding="utf-8", newline="\n")
+    return d
+
+
+def grant(d, set_at=G_SET, days=3, expires_at=G_EXPIRES, account="account1"):
+    return budget.record_grant(d, account, G_BY, set_at, days=days, expires_at=expires_at, owner_words=G_WORDS)
+
+
+def plant(d, entries):
+    (d / budget.GRANTS).write_text(entries if isinstance(entries, str) else json.dumps(entries), encoding="utf-8",
+                                   newline="\n")
+
+
+def est(d, at=G_NOW, name="account1"):
+    return budget.current(name, now=at, coord_dir=str(d), telemetry_dir=G_TELEMETRY)
+
+
+saved_resolve = accounts.resolve
+accounts.resolve = lambda name=None, rules=None, **_k: A1 if name in (None, "account1") else A2
+try:
+    bare = est(grant_world("none"))
+    granted_dir = grant_world("granted")
+    entry = grant(granted_dir)
+    granted = est(granted_dir)
+    expired = est(granted_dir, G_AFTER)
+    ended_dir = grant_world("ended")
+    grant(ended_dir)
+    budget.record_grant(ended_dir, "account1", G_BY, G_SET + dt.timedelta(minutes=30), end=True, why="the work landed")
+    ended = est(ended_dir)
+    revive_dir = grant_world("no-revive")
+    grant(revive_dir, set_at=G_SET - dt.timedelta(hours=1))
+    short = grant(revive_dir, days=1, expires_at="2026-12-13T21:30:00+00:00")
+    not_revived = est(revive_dir)
+    other_dir = grant_world("other")
+    grant(other_dir, account="account2")
+    other_account = est(other_dir)
+    other_own = est(other_dir, name="account2")
+    later_end_dir = grant_world("later-end")
+    grant(later_end_dir)
+    budget.record_grant(later_end_dir, "account1", G_BY, G_NOW + dt.timedelta(minutes=5), end=True)
+    not_yet_ended = est(later_end_dir)
+    tie_dir = grant_world("tie")
+    plant(tie_dir, [entry, {"account": "account1", "days": 0, "set_at": entry["set_at"], "set_by": G_BY, "why": ""}])
+    tie_end = est(tie_dir)
+    plant(tie_dir, [{"account": "account1", "days": 0, "set_at": entry["set_at"], "set_by": G_BY, "why": ""}, entry])
+    tie_grant = est(tie_dir)
+    capped_dir = grant_world("cap", weekly=97.5)
+    grant(capped_dir, days=6)
+    capped = est(capped_dir)
+    bad_dir = grant_world("malformed")
+    malformed = {}
+    for label, bad in (("a zoneless expiry", {**entry, "expires_at": "2026-12-14T06:00:00"}),
+                       ("days out of range", {**entry, "days": 9}),
+                       ("no owner's words", {k: v for k, v in entry.items() if k != "owner_words"}),
+                       ("no account", {k: v for k, v in entry.items() if k != "account"}),
+                       ("an account that is no text", {**entry, "account": 1}),
+                       ("an entry that is no object", "a grant")):
+        plant(bad_dir, [entry, bad])
+        malformed[label] = est(bad_dir)
+    plant(bad_dir, [entry, {**entry, "account": "account2", "days": 9}])
+    other_malformed = est(bad_dir)
+    for label, text in (("not JSON", "[{"), ("not a list", json.dumps(entry))):
+        plant(bad_dir, text)
+        malformed[label] = est(bad_dir)
+    refused_append = None
+    try:
+        grant(bad_dir, set_at=G_SET)
+    except ValueError as e:
+        refused_append = str(e)
+    left = (bad_dir / budget.GRANTS).read_text(encoding="utf-8")
+finally:
+    accounts.resolve = saved_resolve
+
+check("grant: with no record the incident holds the day (30 % over day 1's 14.3 %), borrowing nothing",
+      (bare["decision"], bare["borrow_days"], bare["allowance_pct"], bare["plan_allowance_pct"], bare["grant"],
+       bare["grant_expired"], bare["grant_problem"], bare["grant_note"]), ("hold-day", 0, 14.3, 14.3, None, None, None, ""))
+check("grant: a grant of 3 days in force goes, at an allowance of 57.2 % beside the plan's 14.3 %",
+      (granted["decision"], granted["borrow_days"], granted["allowance_pct"], granted["plan_allowance_pct"]),
+      ("go", 3, 57.2, 14.3))
+check("grant: the estimate carries the entry in force, as recorded",
+      (granted["grant"], entry), ({"account": "account1", "days": 3, "expires_at": G_EXPIRES, "set_at": G_SET.isoformat(),
+                                   "set_by": G_BY, "owner_words": G_WORDS},) * 2)
+check("grant: the line says the grant, who set it, the owner's words and the plan's line",
+      f"of an allowance of 57.2 % (day 1, borrowing 3 days by the owner's grant until {G_EXPIRES}, set by {G_BY}: "
+      f"\"{G_WORDS}\"; the plan's line is 14.3 %); session" in budget.line(granted), True)
+check("grant: past its expiry the same grant moves nothing, and the estimate names it",
+      (expired["decision"], expired["borrow_days"], expired["grant"], expired["grant_expired"]),
+      ("hold-day", 0, None, entry))
+check("grant: the line says the expired grant", f" (day 1) (the owner's grant of 3 days expired {G_EXPIRES}); session"
+      in budget.line(expired), True)
+check("grant: a newer end ends it", (ended["decision"], ended["grant"], ended["grant_expired"], ended["grant_note"]),
+      ("hold-day", None, None, ""))
+check("grant: a newer grant that has expired never revives the older one still before its expiry",
+      (not_revived["decision"], not_revived["grant"], not_revived["grant_expired"]), ("hold-day", None, short))
+check("grant: another account's grant moves nothing", (other_account["decision"], other_account["borrow_days"]),
+      ("hold-day", 0))
+check("grant: and is that account's own", (other_own["grant"] or {}).get("account"), "account2")
+check("grant: an entry set after now is not yet one", (not_yet_ended["decision"], not_yet_ended["borrow_days"]), ("go", 3))
+check("grant: two entries set at one time: the later in the file decides (an end)", tie_end["grant"], None)
+check("grant: two entries set at one time: the later in the file decides (a grant)", tie_grant["grant"], entry)
+check("grant: a grant moves the day line only: the weekly cap stands",
+      (capped["decision"], capped["allowance_pct"]), ("stop-week", 97.0))
+for label, out in malformed.items():
+    check(f"grant: {label}: no grant is in force and the estimate says what is wrong",
+          (out["decision"], out["grant"], out["grant_expired"], bool(out["grant_problem"])), ("hold-day", None, None, True))
+check("grant: a malformed entry is named by its place and its account", malformed["a zoneless expiry"]["grant_problem"],
+      f"{bad_dir / budget.GRANTS} entry 1 (account1) is malformed: its expires_at ('2026-12-14T06:00:00') is not an "
+      "ISO time with a zone")
+check("grant: an entry whose account cannot be read is a problem for every account",
+      "(whose account cannot be read) is malformed: it has no account" in malformed["no account"]["grant_problem"], True)
+check("grant: an account that is no text is named as such, never as empty",
+      "(whose account cannot be read) is malformed: its account (1) is not text"
+      in malformed["an account that is no text"]["grant_problem"], True)
+check("grant: the line says the problem", " (GRANT FILE PROBLEM: " in budget.line(malformed["not a list"]), True)
+check("grant: another account's malformed entry moves nothing here", (other_malformed["decision"],
+                                                                      other_malformed["grant"]), ("go", entry))
+check("grant: nothing is appended to a file that is not a list", (bool(refused_append), left), (True, json.dumps(entry)))
+check("grant: the estimate takes no borrowed days but the grant's", "borrow_days" in inspect.signature(budget.current).parameters,
+      False)
+# Its own coordination directory, account and telemetry: a parser that took the flag would read nothing outside them.
+r = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--borrow-days", "2", "--account", "account1",
+                    "--telemetry-dir", str(G_TELEMETRY)], env=dict(os.environ, COBOL_COORD_DIR=str(grant_world("flag"))),
+                   capture_output=True, text=True)
+check("grant: --borrow-days is no argument of budget.py", (r.returncode, "unrecognized arguments: --borrow-days" in r.stderr),
+      (2, True))
 
 for f in fails:
     print("FAIL:", f)

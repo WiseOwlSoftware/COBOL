@@ -421,6 +421,30 @@ public sealed class FlagPopulationTests
         Assert.Empty(Warnings(source, "COBOL1621"));
     }
 
+    // ── FLAG-14 k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4k): "A figurative constant specified in the VALUE clause of a data
+    //    item with no specified length shall be flagged." The length is the bound description's: a USAGE that fixes one
+    //    (§2023:13.16.3 SR8) specifies it, as a PICTURE does; USAGE DISPLAY or NATIONAL alone does not, nor does the PICTURE
+    //    the VALUE clause implies (§2023:13.16.3 SR9); a group has its subordinates' length. ──
+
+    [Theory]
+    [InlineData("01 D VALUE SPACE.", true)]
+    [InlineData("01 D USAGE DISPLAY VALUE SPACE.", true)]
+    [InlineData("01 D USAGE NATIONAL VALUE SPACE.", true)]
+    [InlineData("01 D PIC X(3) VALUE SPACE.", false)]
+    [InlineData("01 D USAGE BINARY-LONG VALUE ZERO.", false)]
+    [InlineData("01 D USAGE COMP-1 VALUE ZERO.", false)]
+    [InlineData("01 D VALUE SPACE.|   05 E PIC X(3).", false)]
+    public void ValueFigConLength_ReadsTheBoundDescriptionsLength(string entries, bool flagged)
+    {
+        string source = Src([
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. FLGLEN.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+            ">>FLAG-14 VALUE-FIG-CON-LENGTH ON", .. entries.Split('|'), "PROCEDURE DIVISION.", "    STOP RUN."]);
+        var warnings = Warnings(source, "COBOL1621");
+        if (!flagged) { Assert.Empty(warnings); return; }
+        Assert.Single(warnings);
+        Assert.True(AtLine(warnings[0], LineOf(source, "01 D")), warnings[0]);
+    }
+
     [Fact]
     public void NumericEdited_AnEditingSymbolThatIsTheUnitsCurrencySign_IsNumericEdited()
     {

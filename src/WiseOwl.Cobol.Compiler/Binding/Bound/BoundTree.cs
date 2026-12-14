@@ -2059,7 +2059,7 @@ public sealed record AddressRefMod(RefModSpec Spec, int? Positions, int UnitBits
 /// EXTERNALIZED name — §2023:8.4.3.13.4 GR2) or by the run-time content of <paramref name="NamePlace"/>
 /// (identifier-1, GR1a). <paramref name="Prototype"/> is set exactly for the program-prototype-name-1 arm, which
 /// GR3 makes a program-pointer RESTRICTED to that prototype. Produced by the ONE operand binder
-/// (<c>SetAddressBinder.BindProgramAddressOperand</c>) for both surfaces that take it — the SET Format-9 sender and the
+/// (<c>AddressIdentifierBinder.BindProgramAddress</c>) for both surfaces that take it — the SET Format-9 sender and the
 /// CALL argument.</summary>
 public sealed record BoundProgramAddress(string? NameLiteral, Place? NamePlace, string? Prototype);
 
@@ -2069,7 +2069,7 @@ public sealed record BoundProgramAddress(string? NameLiteral, Place? NamePlace, 
 /// data item of class pointer", which is why it is a <see cref="BoundOperand"/> of its own rather than a
 /// <see cref="BoundFieldOperand"/>: the item has no storage of the program's, so there is no <see cref="Place"/>
 /// to read or write, and §2023:8.4.3.11.3 SR5 / §2023:8.4.3.13.3 SR4 forbid it as a receiving operand.
-/// <para>Produced by the ONE binder of the rule (<c>PtrBinder.BindAddressIdentifier</c>) for every surface that
+/// <para>Produced by the ONE binder of the rule (<c>AddressIdentifierBinder.BindAddressIdentifier</c>) for every surface that
 /// takes the identifier as an operand — the relation condition (§2023:8.8.4.2.2 Format 3) and the INVOKE argument
 /// (§2023:14.9.23.3 SR9/SR19). The CALL argument carries the same two arms on
 /// <c>BoundCallArg.DataAddress</c> / <c>ProgramAddress</c>.</para></summary>

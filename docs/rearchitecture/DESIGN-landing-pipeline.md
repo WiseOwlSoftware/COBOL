@@ -739,15 +739,19 @@ first, then a train that lists the READY branch, then an integration, then the r
 reported carrier and an integration is the nearer carrier's. A report-less branch of any other name carries nothing, so
 a successor in flight never holds its READY predecessor. No lane trains, stamps, reviews or decides what an integration
 carries, and no finisher is planned for it. A carried branch reads IN FLIGHT, so no reviewer is sent over it and no
-`decide` unit is asked about it. The starters that read the reports ask the survey through one reader,
-`landing_states.integration_carried`: the train lane the survey the landing tick wrote, the planner its own. The train
-lane offers a carried READY branch no train and starts it no stamp (5.2): `train_lane.offered`, the one test of both
-lists the lane starts work from, keeps it off them, since its row reads IN FLIGHT and not READY, as it keeps a held one
-(7.5), and says so once per tick: a stamp of a branch that rides no train is a heavy run for nothing. A stamp already running when the branch became carried is
-read back as a held branch's is: a RED round stays unmarked while the branch is off the list, and turns its report back
-once the branch is listed again. The integration answers what its parts owe: a part's open review findings are answered
-on the integration before it lands, so the planner's FINDINGS arm (`plan_wave.plan_held`) plans no finisher for a
-carried branch and says why (`<branch>: review FINDINGS at its tip; integration-<slug> carries it and answers them`).
+`decide` unit is asked about it. The train lane offers a carried READY branch no train and starts it no stamp (5.2):
+`train_lane.offered`, the one test of both lists the lane starts work from, reads its row in the survey the landing tick
+wrote, IN FLIGHT and not READY, keeps it off them as it keeps a held one (7.5), and says so once per tick with the row's
+why: a stamp of a branch that rides no train is a heavy run for nothing. The planner reads what an integration carries
+through `landing_states.integration_carried`, over its own survey. A stamp already running when the branch became
+carried is read back as a held branch's is: a RED round stays unmarked while the branch is off the list, and turns its report back
+once the branch is listed again. The integration answers what its parts owe: a part's unfinished work, its open review
+findings and its commits past its report's head are answered on the integration before it lands, so the planner reads no
+carried branch. One test in `plan_wave.plan_held`, before every arm, keeps it off them all: each note the part holds
+waits with one line (`<branch>: contained in integration-<slug> (a hand integration), which lands it and answers what it
+owes`), and no finisher, rider, landing wait or judgment row is planned from it. A TURNED BACK, STOPPED or BOUNCED part
+is in no carried state and keeps its own finisher: once that finisher moves it, the part's tip is a commit the
+integration never merged, and the integration merges the new tip or lands without it.
 
 Its own row keeps its own lifecycle: IN FLIGHT while it changes, then DECISION once idle, decided as any DECISION is
 (7.4), and its decision decides what it carries. An operator who keeps one idle past the survey's age rule holds its
@@ -758,8 +762,8 @@ a record abandons it (the landing lane's record, `land_lane.py abandon`, or a kb
 branch waits for its reviewer. The replays are in the self-test of `scripts/prune_worktrees.py`: the READY branch a
 fresh, report-less integration merged; the integration idle, with no report and with a status-less one naming it; the
 same graph under another name; and the release, abandoned and landed. The lanes' replays: `test_train_lane.py` stamps a
-carried READY branch only once its integration is abandoned, and `test_planner.py` plans a carried FINDINGS branch's
-finisher only then.
+carried READY branch only once its integration is abandoned, and `test_planner.py` plans from a carried part (FINDINGS
+at its tip, a SPLIT report, a commit past its report's head naming a note) only then.
 
 ## 7. The train lane's state machine (W7)
 
@@ -1532,8 +1536,11 @@ The driver therefore serves every account, acts on its own, and is started by th
      records its writer (`{writer, pid, started_at, why}`) and ends with that supervisor, which removes it as it ends; a
      reader that finds its writer ended removes it (`coord.loop_fleet_stop`; a fleet stop that names no writer is the
      loop lock's holder's). The OBSERVE line names who wrote the stop.
-  2. *Its account's quota above its line*: `budget.py` read as that account, at 0 borrowed days unless a live
-     supervisor of that lane passed others. A quota that cannot be read counts as above the line.
+  2. *Its account's quota above its line*: `budget.py` read as that account (`quota_decision`), at the owner's grant
+     in force for it (section 9.5), the one statement of borrowed days: no setting passes any. A quota that cannot
+     be read counts as above the line. The OBSERVE names the grant its line is (`hold-day; no owner's grant in force`,
+     the grant that expired, a grant file problem, or the grant in force when even its line is passed), and a lane
+     that ACTs by a grant names it.
   3. *The driver cannot act as its account* (`can_act`): the account's config directory exists and names a signed-in
      account, `gh auth status` succeeds and `git ls-remote origin HEAD` answers, both run in the account's environment
      with every prompt turned off. Checked each cycle, never assumed.
@@ -1551,13 +1558,14 @@ The driver therefore serves every account, acts on its own, and is started by th
   deadline its whole tree is killed and its pipes are read for a bounded time: `subprocess.run(timeout=)` kills the
   child alone, and a grandchild that inherited its pipes (git's `git-remote-https`) would keep the wait open.
 - **The supervisor configures; it does not own.** No driver is bound to a supervisor, and none ends with one. The
-  supervisor's `ensure --supervisor-pid $PID` passes `--claude`, `--permission-mode`, `--max-agents`, `--borrow-days`
-  and `--telemetry-dir`; `ensure` records them, with the supervisor and its lane, in `landing-driver/supervisor.json`
+  supervisor's `ensure --supervisor-pid $PID` passes `--claude`, `--permission-mode`, `--max-agents` and
+  `--telemetry-dir`; `ensure` records them, with the supervisor and its lane, in `landing-driver/supervisor.json`
   when that supervisor holds the loop's lock (`configure`), and they are that lane's settings for as long as it holds
   the lock (`settings_in_force`). The lane is the one the supervisor's lock names, never the environment of the
   `ensure` that passes the settings; a lock that names no lane records nothing, and says so. `--max-agents 0`
   (`-ReviewAgents 0`) gives that lane no review step. Every other lane, and every lane whose supervisor is gone, runs
-  on the lanes' own tick defaults at 0 borrowed days. Settings passed without `--supervisor-pid` are refused;
+  on the lanes' own tick defaults. No setting carries borrowed days: the owner's grant does (section 9.5). Settings
+  passed without `--supervisor-pid` are refused;
   `-LandLaneSeconds 0` calls nothing.
 - **`ensure` is the one way the driver starts.** Anything may call it, and it is idempotent under the driver's OS lock
   (`landing-driver/driver.lock`): the supervisor every lane period, the session-start hook, `autostart.ps1` (before its
@@ -1638,6 +1646,66 @@ The driver therefore serves every account, acts on its own, and is started by th
   Every live worktree merges main, so no supervisor or session in it runs an older `ensure`, which starts its own
   checkout's driver.
 
+### 9.5 The owner's quota grant
+
+The quota plan is `CLAUDE.md`'s, and its line is borrow 0: an account above `budget.py`'s line at borrow 0 starts no
+worker, fleet or landing. When the owner allows an account to spend past that line, the allowance is the owner's own
+words, recorded with an expiry. That record is the one statement of borrowed days. No flag, setting or argument of a
+supervisor, a driver, a lane, the planner or a review tool carries borrowed days, so an allowance cannot be held by
+one process and missed by the others.
+
+- **The record.** `<coord>/quota-grants.json` (`budget.GRANTS`) is a JSON list that is only appended to; no entry is
+  ever edited. A GRANT is `{account, days, expires_at, set_at, set_by, owner_words}`: `days` a whole number from 1
+  to 6 (`budget.MAX_GRANT_DAYS`), both times ISO with a zone, `owner_words` the owner's quote. An END is
+  `{account, days: 0, set_at, set_by, why}`. The write is `budget.record_grant`, beside `budget.record`, with the
+  same file discipline as `readings.json`: the list read, the entry appended, the file replaced.
+- **When a grant is in force.** At a time `now`, take the account's entries whose `set_at` is at or before `now`.
+  The newest of them (by `set_at`; on a tie, the later in the file) decides alone: a grant is in force when it is a
+  GRANT and `now` is before its `expires_at`. An END ends it. An older grant never revives: once a newer entry
+  exists, whether a grant that has expired or an end, the older grant is history.
+- **One reader.** `budget.grant_in_force(cdir, account, now)` returns the grant in force, the newest grant when
+  it has expired, and what is wrong with the file, the way `live_reading` treats the meter file. A missing file
+  means "no grant", quietly. A file that cannot be read, is not a list, or holds a malformed entry of that account
+  (a missing field, a time without a zone, days out of range) leaves NO grant in force, and every output says what
+  is wrong (`GRANT FILE PROBLEM: ...`). An entry whose account cannot be read is treated as malformed for every
+  account, because the reader never guesses whose it is. Another account's entry moves nothing, well-formed or
+  not. `budget.current` reads the grant of the account it estimates and passes its days to `estimate`, whose
+  `borrow_days` stays the pure function's argument.
+  Its output carries `borrow_days`, `grant`, `grant_expired`, `grant_problem`, `grant_note` (the words every line
+  prints: `GrantReading.words`) and `plan_allowance_pct`, the allowance at borrow 0. budget.py's line reads, for
+  example, `account1: weekly ≈ 30.0 % of an allowance of 57.2 % (day 1, borrowing 3 days by the owner's grant
+  until <expiry>, set by <who>: "<words>"; the plan's line is 14.3 %)`. An expired newest grant adds `(the owner's
+  grant of 3 days expired <expiry>)`, and a problem adds `(GRANT FILE PROBLEM: ...)`. Every reader of the quota
+  reads it this way: the driver's `quota_decision`, each lane's own tick through `budget.current` as its account,
+  the supervisor's gate, `plan_wave.py --from-budget` (which passes its `--coord`), and the R2 tools' room.
+- **What a grant moves.** It moves only the day line: `allowance = min(weekly cap, (day + days) × daily_pct)`. The
+  weekly cap and the session's soft and hard stops stand. `stop-week` stays `stop-week`, and a session above its
+  stop still holds.
+- **The verb.** `landing_driver.py grant --account NAME --days N --expires ISO --by WHO --owner-words TEXT` records
+  a grant, and `grant --account NAME --end --by WHO [--why TEXT]` records an end. The verb records the owner's
+  words and decides nothing. Each refusal exits 2 with one line and writes nothing. It refuses:
+  - an account that is no row of `model_rules.json` `accounts`;
+  - days outside 1 to 6;
+  - an expiry without a zone, or not after now;
+  - an empty `--by`;
+  - missing or empty `--owner-words` (the owner's quote is required);
+  - `--end` with days, an expiry or owner's words, and a grant with `--why`;
+  - a grants file that cannot be read as a list (nothing is appended to a record that cannot be read).
+
+  A recorded entry prints budget.py's line for that account (`budget.line`; its telemetry from `--telemetry-dir`, a
+  test seam as budget.py's own) and wakes the driver (`wake`), so its next cycle plans at the new line.
+  `landing_driver.py status` prints, under each lane, its account's grant in force or its expired newest grant (or a
+  grant file problem), read from the record.
+- **The driver.** `plan_lane` reads each lane's quota as its own account, with that account's grant
+  (`QuotaRead`). An ACT by a grant carries the grant's words in the plan, the run record (`grant`) and the cycle's
+  line (`driver: mythos: ACT (borrowing 3 days by the owner's grant until ...)`). An OBSERVE for the quota says
+  which case holds: `(hold-day; no owner's grant in force)`, `(hold-day; the owner's grant of 3 days expired
+  <expiry>)`, a grant file problem, or `(hold-day; borrowing 3 days by the owner's grant until ...)` when even the
+  grant's line is passed.
+- **The health line** (`lane_health.lane_grants`) ends each account lane's line with its account's grant in force.
+  It reads the grant from the record through `budget.grant_in_force`, never from the driver's run record, so the
+  line is right with no driver running. A grant file problem prints ⛔ on the line.
+
 ## 10. Observability (W1)
 
 - **Events.** The train journal's `gate-read` carries the gate's class, its minutes from launch to verdict, its failed
@@ -1683,6 +1751,7 @@ The driver therefore serves every account, acts on its own, and is started by th
   | a lease stolen (its holder died holding it), 24 h | any: a line of its own after the accounts', each stolen lease with its holder and its taker, and the hand takes counted; none stolen, no line |
   | trains with no outcome per 100 built; notes carried by two live branches (both asked of `flow_numbers.py`, which owns them: never computed a second time here) | none: `flow_numbers.py` and `model_rules.json` define no threshold for them, so the line prints both and ⛔ never names them |
   | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.4) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, a held one among them, or a row of its own survey; beside a driver that is not running at all, a stamp that runs: nobody reads it back) is not terminal; a subject is one branch, so a stamp that runs stands for its branch's survey row (it says more), and the stop counts and names each branch once |
+  | the owner's grant in force for the lane's account, in its words, read from the record (section 9.5) | a grants file that cannot be read (`GRANT FILE PROBLEM`) |
 
   The thresholds are the acceptance measures of the workstreams (section 12): a lane inside them prints one plain line.
 

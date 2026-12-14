@@ -71,5 +71,12 @@
    "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing: DialectBehavior.FileSharingFacility; at 85 run-unit OPEN conflicts are keyed to the physical file (41), which governs a same-named INTERNAL file opened beside the external one, not the connector sharing itself"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#ExternalFileBand",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#ExternalFileBand",
+   "digest": "5a1bc0e1bedcd40ae4d7e9fe2d359c1aa235bf9d8435b1232a8a7aceb22d61ed"
+  }
+ ]
 }

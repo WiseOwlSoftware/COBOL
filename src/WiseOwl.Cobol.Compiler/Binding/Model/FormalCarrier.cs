@@ -24,11 +24,11 @@ public closed record FormalCarrier
     public static string AreaPointerName(DataItem item) => $"__lnk{item.Uid}";
 
     /// <summary>⛔ THE ONE AREA-FORMAL RULE (ISO §2023:14.2.3 GR8): a formal that is not carrier-resident
-    /// is an AREA formal when its class was claimed onto a cell whose implicit data-address pointer IS
-    /// <see cref="AreaPointerName"/> (<c>PtrBindBasedAndAddressablesPass</c>), so the binder and the emitter cannot disagree
-    /// about which formals are areas, in either arm.</summary>
+    /// is an AREA formal when its class was claimed onto a cell for THIS formal (<see cref="RedefinesClass.AreaFormal"/>, set by
+    /// <c>PtrBindBasedAndAddressablesPass</c>), so the binder and the emitter cannot disagree about which formals are areas, in
+    /// either arm.</summary>
     public static bool IsAreaFormal(DataItem item, bool carrierResident) =>
-        !carrierResident && item.Class?.BasedPointerField == AreaPointerName(item);
+        !carrierResident && ReferenceEquals(item.Class?.AreaFormal, item);
 
     /// <summary>The PROGRAM arm: the program class's carrier member, <paramref name="MemberClrName"/>
     /// (<c>LinkageFormal.CarrierField</c>, set by <c>LinkageBinder.CallBindLinkage</c>).</summary>
