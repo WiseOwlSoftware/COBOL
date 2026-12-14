@@ -77,7 +77,8 @@ READY), alone, its `planned` carrying the record (`fixes`); a red of that train 
 member at once. One red base has one finisher job, whichever account's lane reads it, from the record's birth until its
 fix is on main: a record born while another standing record names a job whose fix is on its way names that job
 (`fix_on_its_way`), so no lane starts a second. When `origin/main` moves the planner probes the checks there, and the
-record clears when each one passes there or is ABSENT there (DESIGN-landing-pipeline.md section 4.1).
+record clears when each one passes there or is ABSENT there; while main is still red there, it moves there with only
+the checks still main's, those failing there and those no probe observed (DESIGN-landing-pipeline.md section 4.1).
 THE STAMP (DESIGN-landing-pipeline.md section 5.2). A train carries only a READY report stamped at its HEAD
 (reports.Report.ready); the lane stamps every other READY report itself, so none is stranded. Every tick first reads the
 stamps in flight back (`read_stamps`: by the answer file and the process, as a gate is read back; an observing tick
@@ -646,9 +647,13 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
     the record names the job that has it (`job`: born naming a job whose fix is on its way, `fix_on_its_way`; written
     here once one does, and kept when the base moves until its fix has gone to main, `fix_landed`), and a job that ended
     short, or a fix the turn-back rule parked, is told to the account once (`main-red-told` in the lane journal). When
-    origin/main moves past its base, the checks are probed there; each one passing there or ABSENT there (the new head
-    does not have it: `train.NOT_RED`) clears the record, a FAIL moves its base to the new head (main is still red), a
-    probe that observes nothing PROBE_TRIES times does the same. A record with no check (a RED control that named none a
+    origin/main moves past its base, its checks are probed there, and the record keeps each answer (`probes`) and reads
+    them as the search reads repeated probes (`train.observed`): a check passing there or ABSENT there (the new head
+    does not have it: `train.NOT_RED`) is not main's red; one no probe there observed is asked again, PROBE_TRIES times
+    in all. A record none of whose checks is red there clears. Once a check fails there, or no check is left to ask,
+    the record moves its base to the new head with only the checks still main's: each one failing there and each one
+    no probe there observed (nothing was learned of it); a check passing or ABSENT there leaves it, and the move's
+    `main-red-moved` event names each one with its answer. A record with no check (a RED control that named none a
     probe can ask) clears when origin/main moves: nothing can be probed, and the new base gets its own control from the
     next red train.
     -> (the record, who has it) while it stands, else None."""
@@ -684,56 +689,96 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
         say(f"train lane: MAIN RED cleared: origin/main moved to {head[:12]}; the red at {str(rec.get('base'))[:12]} "
             "named no check a probe can ask, so a red train on the new base gates its own control")
         return None
-    probe = rec.get("probe")
-    if not isinstance(probe, dict) or not same_commit(str(probe.get("base")), head):
-        req = {"subject": f"main-{head[:12]}", "target": train.BASE, "members": [], "base": head, "merge": [],
-               "checks": list(rec.get("checks") or [])}
-        answer = lane / PROBES / f"main-{head[:12]}-{int(rec.get('tries') or 0) + 1}.json"
-        pid = fx.probe(req, answer)
-        coord.write_json(path, {**rec, "probe": {**req, "pid": pid, "launched": fx.now(), "answer": str(answer)}})
-        say(f"train lane: ⛔ MAIN RED: origin/main moved to {head[:12]}; probing {', '.join(req['checks'])} there")
-        return rec, red
-    state, answers, detail = fx.probe_answer(probe, fx.now())
-    if state == "RUNNING":
-        say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} runs ({detail})")
-        return rec, red
     checks = list(rec.get("checks") or [])
-    if checks and all(answers.get(c) in train.NOT_RED for c in checks):
+    probe = rec.get("probe")
+    at = probes_at(rec, head)
+    asked = isinstance(probe, dict) and same_commit(str(probe.get("base")), head)
+    detail = ""
+    if asked:
+        state, answers, detail = fx.probe_answer(probe, fx.now())
+        if state == "RUNNING":
+            say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} runs ({detail})")
+            return rec, red
+        # a check the probe left unanswered is one it did not observe: a try, as the search counts one
+        asks = list(probe.get("checks") or [])
+        at.append({"target": train.BASE, "members": [], "base": head, "checks": asks,
+                   "answers": {c: answers.get(c, train.UNOBSERVED) for c in asks}, "answer": probe.get("answer"),
+                   "detail": detail})
+    seen, todo, _ = train.observed(at, train.BASE, [], checks)
+    left = {c: seen[c] for c in checks if seen.get(c) in train.NOT_RED}
+    kept = [c for c in checks if c not in left]
+    failing = [c for c in kept if seen.get(c) == train.FAIL]
+    if not kept:
         # each check passes at the new head, or the new head does not have it (ABSENT): main is not red on it
-        absent = [c for c in checks if answers.get(c) == train.ABSENT]
         path.unlink(missing_ok=True)
-        ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=checks, was=rec.get("base"), absent=absent)
+        ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=checks, was=rec.get("base"),
+                      absent=[c for c in checks if left[c] == train.ABSENT])
         say(f"train lane: MAIN RED cleared: origin/main {head[:12]} is not red on "
-            + ", ".join(f"{c} ({answers.get(c)})" for c in checks))
+            + ", ".join(f"{c} ({left[c]})" for c in checks))
         return None
-    tries = int(rec.get("tries") or 0) + 1
-    observed = any(answers.get(c) == train.FAIL for c in checks)
-    keep = {k: v for k, v in rec.items() if k != "probe"}
-    if observed or tries >= train.PROBE_TRIES:
-        # the job that has the red keeps it at the new base while its fix has not gone to main: a fix READY, in a
-        # train or in the merge queue is still the one train the planner may plan, never a second job's
-        gone = fix_landed(red, fx)
-        rec = {**{k: v for k, v in keep.items() if not (gone and k == "job")}, "base": head, "tries": 0}
-        coord.write_json(path, rec)
-        say(f"train lane: ⛔ MAIN RED stands at {head[:12]}: " + (detail if observed else "the probe observed nothing")
-            + (f"; its fix {red.branch} went to main and did not clear it: the red at the new base is a new job's"
-               if gone else ""))
-        return rec, jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account, rows=rows) if gone else red
-    coord.write_json(path, {**keep, "tries": tries})
-    say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} observed nothing ({detail}); it is taken again")
-    return rec, red
+    rest = {k: v for k, v in rec.items() if k not in ("probe", "probes")}
+    if todo and not failing:
+        # nothing fails at the new head yet, and a check no probe there observed is asked (PROBE_TRIES times in all);
+        # the record keeps its own base's probes beside the new head's
+        probes = [*probes_at(rec, str(rec.get("base") or "")), *at]
+        if asked:
+            coord.write_json(path, {**rest, "probes": probes})
+            say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} observed nothing of {', '.join(todo)} ({detail}): "
+                "asked again")
+            return rec, red
+        req = {"subject": f"main-{head[:12]}", "target": train.BASE, "members": [], "base": head, "merge": [],
+               "checks": todo}
+        answer = lane / PROBES / f"main-{head[:12]}-{len(at) + 1}.json"
+        pid = fx.probe(req, answer)
+        coord.write_json(path, {**rest, "probes": probes,
+                                "probe": {**req, "pid": pid, "launched": fx.now(), "answer": str(answer)}})
+        say(f"train lane: ⛔ MAIN RED: origin/main moved to {head[:12]}; probing {', '.join(todo)} there")
+        return rec, red
+    # main is still red at the new head: the record moves there with the checks still main's, each one failing there
+    # and each one no probe there observed (nothing was learned of it); one passing or ABSENT there leaves it. The job
+    # that has the red keeps it at the new base while its fix has not gone to main: a fix READY, in a train or in the
+    # merge queue is still the one train the planner may plan, never a second job's
+    gone = fix_landed(red, fx)
+    unseen = [c for c in kept if c not in failing]
+    was = rec.get("base")
+    rec = {**{k: v for k, v in rest.items() if not (gone and k == "job")}, "base": head, "checks": kept, "probes": at}
+    coord.write_json(path, rec)
+    ts.lane_event(lane, fx.now(), "main-red-moved", base=head, was=was, checks=kept, left=left, unobserved=unseen)
+    say(f"train lane: ⛔ MAIN RED stands at {head[:12]}: "
+        + "; ".join([*([f"still failing there: {', '.join(failing)}"] if failing else []),
+                     *([f"observed by no probe there, kept: {', '.join(unseen)}"] if unseen else []),
+                     *([f"left the record: {', '.join(f'{c} ({a})' for c, a in left.items())}"] if left else []),
+                     *([f"the probe: {detail}"] if detail else [])])
+        + (f"; its fix {red.branch} went to main and did not clear it: the red at the new base is a new job's"
+           if gone else ""))
+    return rec, jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account, rows=rows) if gone else red
+
+
+def probes_at(rec: dict[str, Any], head: str) -> list[dict[str, Any]]:
+    """The MAIN RED record's answered probes of origin/main at `head` (`probes`, each a probe as the search reads one:
+    `train.observed`): the probes of a newer head while the record decides on it, and once it has moved there, the
+    probes of its base that moved it."""
+    return [p for p in rec.get("probes") or [] if same_commit(str(p.get("base")), head)]
 
 
 def main_red_evidence(rec: dict[str, Any]) -> str:
     """THE RECORD'S EVIDENCE, for the brief of the finisher job of `main` (DESIGN-landing-pipeline.md section 4.1), read
     from the red train's journal (`rec['journal']`): each probe of the base with its answers, its answer file and its
     log, and the run directory and log of the base's own gate when it was the control (`<train>-c`), or the cached
-    control of the base when an earlier train gated it; or why the journal cannot be read."""
+    control of the base when an earlier train gated it; or why the journal cannot be read. A record that moved with
+    origin/main adds its own probes of its base, which moved it there (`probes_at`), each with its answers, its answer
+    file and its log: a check passing or ABSENT there left the record."""
     import gate_runs  # noqa: PLC0415  (scripts/: a gate's run directory under its worktree)
+    base = str(rec.get("base") or "")
+    moved = [f"- the probe of origin/main {base[:12]}, where the record moved with main: "
+             + ", ".join(f"{c} {a}" for c, a in (p.get("answers") or {}).items())
+             + f"; its answer {p.get('answer')}; its log {pathlib.Path(str(p.get('answer'))).with_suffix('.log')}"
+             for p in probes_at(rec, base)]
     journal = pathlib.Path(str(rec.get("journal") or ""))
     events = ts.read(journal) if rec.get("journal") and journal.is_file() else []
     if not events:
-        return f"The red train's journal ({journal}) cannot be read: probe the checks at the base yourself.\n"
+        return (f"The red train's journal ({journal}) cannot be read: probe the checks at the base yourself.\n"
+                + "".join(f"{line}\n" for line in moved))
     lines, launched = [], None
     for e in events:
         if e.get("event") == "probe-launched":
@@ -753,7 +798,8 @@ def main_red_evidence(rec: dict[str, Any]) -> str:
     elif cached := next((e for e in events if e.get("event") == "control" and e.get("cached")), None):
         lines.append(f"- the base's own gate, cached from an earlier train on this base: {cached.get('class')}, "
                      f"{cached.get('detail')}")
-    return "\n".join(lines or ["- the journal holds no probe of the base and no control: probe the checks there"]) + "\n"
+    return "\n".join([*(lines or ["- the journal holds no probe of the base and no control: probe the checks there"]),
+                      *moved]) + "\n"
 
 
 def fix_landed(red: jobs.MainRed, fx: Effects) -> bool:
@@ -1222,8 +1268,7 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
         # one red base, one finisher job: a red whose fix is on its way, any account's, is born naming that job
         has = fix_on_its_way(lane, fx) if main else None
         coord.write_json(lane / MAIN_RED, {"base": st.base, "checks": main, "train": st.train, "journal": str(journal),
-                                           "at": now_iso(fx.now()), "tries": 0,
-                                           **({"job": has.job_id} if has is not None else {})})
+                                           "at": now_iso(fx.now()), **({"job": has.job_id} if has is not None else {})})
         fx.notify(f"Train lane: ⛔ MAIN RED at {st.base[:12]}",
                   f"train {st.train}'s red reproduces on its base alone: "
                   + (f"{', '.join(main)} fail at origin/main {st.base[:12]} ({loc.get('why')}). Every train would fail "
