@@ -70,7 +70,7 @@
       "env": "WISEOWL_COBOL_GATE_SUITE",
       "facets": ["toolchain"],
       "inputs": {
-        "conformance-suite/": "the generator and the modules it imports (harness/generate.py, config.py, cobol_source.py), every test's header and expected outputs (cases/, wiseowl/cases/), WiseOwl's refusals and compile options (wiseowl/diagnostics/, wiseowl/options/), the adapters, profiles and baselines it checks, and implementor-defined.json (traced)",
+        "conformance-suite/": "the generator and the modules it imports (harness/generate.py, config.py, cobol_source.py, cobol_text.py), every test's header and expected outputs (cases/, wiseowl/cases/), WiseOwl's refusals and compile options (wiseowl/diagnostics/, wiseowl/options/), the adapters, profiles and baselines it checks, and implementor-defined.json (traced)",
         "tests/version-matrix/": "the traceability inventory of every held edition (inventory/, inventory-1985/, inventory-2002/), inventory-schema.json, the construct catalogue (constructs/), reserved-words.json, annex-a2-undefined.json and conformance-register.json (traced), and the files the schema names; the evidence records beside them (derivation-refutations/, lineage-screen-labels-<year>.json, the read records lineage-reads-<year>/ of kb/Work PB5597, the code reads code-reads-<year>/ of kb/Work PB5759) are under the same entry, read by the gate's audits, not by the generator",
         "docs/rearchitecture/spec-rule-catalog.json": "the inventory view (scripts/spec/inventory_view.py; traced)",
         "docs/rearchitecture/spec-rule-catalog-1985.json": "the inventory view of 1985 (traced)",
@@ -208,7 +208,8 @@
         "@inert": "no test reads it (the inert lane's watch)",
         "@tooling-lane": "no compiler test or build reads it (the watch and the INERT LANE audit)",
         "conformance-suite/harness/generate.py": "the generator: conformance-suite's program, reached only through it (the gate hands its output to the host in WISEOWL_COBOL_GATE_SUITE; SuiteManifest runs it only when no gate did)",
-        "conformance-suite/harness/cobol_source.py": "imported by generate.py alone"
+        "conformance-suite/harness/cobol_source.py": "imported by generate.py alone",
+        "conformance-suite/harness/cobol_text.py": "imported by generate.py and by cobol_source.py, which generate.py imports: reached only through the generator"
       },
       "judged": {
         "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCache.cs|.Append(typeof(Backends).Assembly.Location)   // the host that composes the back end (kb/Work PB6855, F8): its own bits, never its references, which name every back end": "the cobol command's own assembly, keyed as a compiler input of the cache (src/, which @build covers): a build output, no repository file",
