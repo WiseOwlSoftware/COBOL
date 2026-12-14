@@ -238,8 +238,17 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'case_018_red_facts_results_of_an_older_bounce_are_never_t',
         'case_020_queue_watch_an_infra_red_is_re_queued_once_by_th',
         'case_010_a_run_not_yet_made_is_made_then_the_landing_starts',
-        'case_020_a_run_the_host_could_not_make_ends_the_attempt',
-        'case_050_the_runner_ends_an_attempt_the_host_could_not_test',
+        'case_020_a_question_the_host_answers_no_ends_the_attempt_in_the_wait',
+        'case_022_a_question_answered_not_run_arguments_predicts_nothing_of_the_run_which_is_made',
+        'case_025_a_run_that_began_on_ready_and_left_nothing_ends_exit_2',
+        'case_050_a_planted_tool_answering_not_run_toolchain_ends_the_attempt_in_the_wait',
+        'case_055_a_run_that_died_stays_exit_2_retried_once',
+        'case_070_two_landings_waiting_for_the_linux_host_start_nothing_and_the_account_is_told_once',
+        'case_080_once_the_question_answers_ready_both_landings_start_at_the_next_tick',
+        'case_085_a_question_the_asked_branch_carries_frees_that_branch_alone',
+        'case_087_a_question_answered_not_run_arguments_lands_the_branch_with_no_wait_no_refusal_and_no_notice',
+        'case_090_drift_the_linux_wait_is_the_runner_s_own_exit',
+        'case_095_drift_decide_asks_what_a_branch_waits_on_exactly_when_waits_at_names_it',
     ),
     'scripts/orchestrator/queue_facts.py': (
         'auto-merge on is NOT in the queue',
@@ -572,11 +581,16 @@ def self_test() -> int:
     begin = linux.find("\nbegin_gate() {")
     busy = linux.find('busy_line "$other"', begin)
     owner = linux.find('> "$gate/owner"', begin)
+    start = linux.find("\nstart_gate() {")
     expect("a second Linux gate of one tree answers its one BUSY line before it registers itself, and the results "
            "directory is emptied only after begin_gate (kb/Work PB3310, PB3649)",
            0 < begin < busy < owner and "=== LINUX GATE: BUSY — another Linux gate of this tree is running" in linux
            and "probe_tree" not in linux
-           and linux.find('rm -rf "$out"; mkdir -p "$out"') > linux.find('\nbegin_gate "$GATES_ROOT" "$tree"'))
+           and 0 < start < linux.find('\nstart_gate\nrm -rf "$out"; mkdir -p "$out"\n'))
+    expect("THE QUESTION (`--ready`) is the run's own refusals: start_gate, the one flow of a run and of the question, "
+           "ends at begin_gate, which answers READY after the BUSY check and before a run registers its gate",
+           linux[start:linux.find("\n}\n", start)].rstrip().endswith('begin_gate "$GATES_ROOT" "$tree"')
+           and busy < linux.find("ready_line; exit 0", begin) < owner)
 
     # The instrument is recorded right (kb/Work PB3028).
     ok, detail = clean("retired train writer", 1000)
