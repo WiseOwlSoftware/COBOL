@@ -2040,7 +2040,8 @@ class RealRecover:
 
     def park(self, job: Job, why: str) -> None:
         import land_lane  # noqa: PLC0415  (the account's mailbox: notify_account)
-        land_lane.notify_account(self.cdir, f"Job parked: {job.subject}", why, str(_path(self.cdir, job.id)), self.say)
+        land_lane.notify_account(self.cdir, f"Job parked: {job.subject}", why, str(_path(self.cdir, job.id)), self.say,
+                                owner_lane=job.account)
 
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]], say: Callable[[str], None],

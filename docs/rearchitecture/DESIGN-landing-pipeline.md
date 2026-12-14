@@ -979,6 +979,11 @@ same graph under another name; and the release, abandoned and landed. The lanes'
 carried READY branch only once its integration is abandoned, and `test_planner.py` plans from a carried part (FINDINGS
 at its tip, a SPLIT report, a commit past its report's head naming a note) only then.
 
+A hand integration has no report, so no `**account:**` field: it belongs to the one account that owns every part it
+carries (`prune_worktrees.assign_integration_owners`, after the carriers are set). Seen from the other account it reads
+OTHER ACCOUNT like any foreign branch, and its alerts (below, section 9.4) go to its owner. An integration whose parts
+are two accounts', or carry no readable owner, has no owner: the alert goes to the running account and says so.
+
 ## 7. The train lane's state machine (W7)
 
 ### 7.1 The journal
@@ -1916,6 +1921,14 @@ The driver therefore serves every account, acts on its own, and is started by th
   (`steps.jsonl`) and the run record name the lane; `landing_measure.step_gaps` measures the wait between two steps of
   one lane in one cycle. A lane's paths in flight (`paths`) are its open train and the branches its own survey reads
   as its own, the attempts and review runs among them.
+- **An alert about a branch is mailed to the account that owns the branch**, never to "the account the loop runs under":
+  one driver process ticks both accounts' lanes, so the process's own account names nobody's branch. The one function that
+  decides it is `owner.alert_lane`, and `land_lane.notify_account` (every lane alert's one writer) requires the owning lane
+  (`owner_lane`): a survey row's `owner` (the review lane's stall and hold), a job's `account` (a parked job), the train's
+  account (the train lane's notices), and the running lane (`owner.mine`) for an alert that is about the lane itself (the
+  queue watch, a halted landing lane, the Linux wait). An owner that cannot be read falls back to the running account's lane
+  and the tick says so, with the remedy (`owner.REMEDY`). `mailbox.TO_ACCOUNT` is the command line's `--to account`
+  (a session writing to its own lane) and addresses no alert.
 - **A lane acts unless something says it cannot**, read each cycle in this order (`plan_lane`); an OBSERVE names its
   cause (`stop`, `quota`, `account`) and why:
   1. *A stop addressed to it* (`land_lane.loop_stop(cdir, lane)`, which the landing tick and the review lane read for
