@@ -1,4 +1,5 @@
 #Requires -Version 7.0
+
 <#
 .SYNOPSIS
 Open one Windows Terminal tab per Workflow subagent, in ONE named window, and keep opening tabs as agents start.

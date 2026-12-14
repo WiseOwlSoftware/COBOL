@@ -7,7 +7,8 @@ aside; the commit waits for the caller's word and holds the settlers' writes alo
 writes a source file or a classification or may grow, and its edges row is the drift test's own ratchet command over
 the build of the target that reads the file; the edges file's identity excuses a fall and nothing else; the design's
 merge (both branches lower a count 18 to 17, the tree holds 16) is settled to 16; a filtered settler runs only when its
-filter names a test; and no caller's test channel reaches a settler's command.
+filter names a test; no caller's test channel reaches a settler's command; and the semgrep baseline's row is verify.py's
+own --update-baseline, a commit of it excused only where it drops findings.
 Run: python scripts/self_tests.py --only scripts/selftests/settle/test_settle.py"""
 from __future__ import annotations
 
@@ -505,6 +506,40 @@ def case_l_the_commit_holds_the_settlers_writes_and_nothing_else(expect):
            and files == ["baseline/a.txt.json", "baseline/b.txt.json"]
            and repo.git("status", "--porcelain", "--", ".claude").strip() == "M .claude/settings.local.json"
            and repo.git("diff", "--cached", "--name-only").split() == ["src/b.txt"], f"{out} {files}")
+
+
+def case_m_the_semgrep_row_is_verifys_own_shrink(expect):
+    """The semgrep baseline's settler runs verify.py's own --update-baseline over its one file after a clean merge, and
+    a settle of it is proven by verify.py's own identity of an entry: a dropped finding or a reworded reason is a shrink;
+    an added finding, or one whose match or ordinal moved, is growth, read by a reviewer."""
+    semgrep = next(s for s in st.SETTLERS if s.name == "semgrep-baseline")
+    expect("the row runs `verify.py --update-baseline` after a clean merge, writes the baseline alone, and identifies an "
+           "entry as verify.py does",
+           semgrep.argv == (st.PYTHON, "scripts/semgrep/verify.py", "--update-baseline") and semgrep in st.MERGED
+           and semgrep.writes == ("scripts/semgrep/baseline.json",)
+           and semgrep.entries is st.semgrep_verify.baseline_identities, str(semgrep))
+    isolate()
+    repo = ScratchRepo.init(scratch_dir("settle-semgrep-") / "repo")
+    path = "scripts/semgrep/baseline.json"
+
+    def row(match: str, ordinal: int = 1, reason: str = "a site that stands") -> dict:
+        return {"rule": "wiseowl-cobol-no-biginteger", "path": "src/a.cs", "match": match, "ordinal": ordinal,
+                "reason": reason}
+    repo.commit("base", {path: json.dumps({"note": "n", "findings": [row("A"), row("B"), row("B", 2)]}, indent=2) + "\n"})
+
+    def judged(findings: object) -> bool:
+        before = repo.git("rev-parse", "HEAD")
+        doc = {"note": "n", "findings": findings} if isinstance(findings, list) else findings
+        repo.commit("settle: semgrep-baseline", {path: json.dumps(doc, indent=2) + "\n"})
+        ok = st.settled_commit(repo.path, repo.git("rev-parse", "HEAD"), before, "settle: semgrep-baseline", [path])
+        repo.git("reset", "-q", "--hard", before)
+        return ok
+
+    expect("a finding dropped and a reason reworded are a settle the review excuses",
+           judged([row("A", reason="reworded"), row("B")]))
+    expect("an added finding, an ordinal that moved and a count per rule are not",
+           [judged([row("A"), row("B"), row("B", 2), row("C")]), judged([row("A"), row("B"), row("B", 3)]),
+            judged({"wiseowl-cobol-no-biginteger": 2})] == [False, False, False])
 
 
 if __name__ == "__main__":

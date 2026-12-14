@@ -87,7 +87,8 @@ sys.path.insert(0, str(HERE))
 import coord  # noqa: E402
 import measured_params  # noqa: E402  (the measured train size and group cap these records feed, kb/Work PB6357)
 import ruleset  # noqa: E402
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = HERE.parents[1]
@@ -417,7 +418,7 @@ def record_step(cdir: pathlib.Path, name: str, event: str, **fields: object) -> 
     """Append one driver step record (`event` start or end) to `<coord>/landing-driver/steps.jsonl`."""
     d = cdir / DRIVER_DIR
     d.mkdir(parents=True, exist_ok=True)
-    with (d / DRIVER_STEPS).open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(d / DRIVER_STEPS) as fh:
         fh.write(json.dumps({"at": now_iso(), "step": name, "event": event, **fields}) + "\n")
 
 

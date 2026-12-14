@@ -3,7 +3,9 @@
 `cobol-reviewer` in its own headless session, and every CONFLICT, REFUSAL or BOUNCE stop and review FINDINGS verdict gets ONE
 `cobol-finisher`, the moment each is ready and while whatever unit runs keeps running (DESIGN-orchestrator-loop.md section 4.9.1). Every
 TURNED BACK branch (a report a lane turned SPLIT) gets ONE `cobol-finisher` as a job (jobs.turn_back, jobs.py run), from
-the lane's own brief (`turn_back_prompt`; DESIGN-landing-pipeline.md section 7.4). The
+the lane's own brief (`turn_back_prompt`; DESIGN-landing-pipeline.md section 7.4), and so does MAIN RED, the train lane's
+record of checks that fail at origin/main alone: ONE `cobol-finisher` job for `main` on the lane's own branch
+(jobs.main_red, `start_main`, `main_prompt`; DESIGN-landing-pipeline.md section 4.1), first of this lane's starts. The
 sibling of land_lane.py (the landing lane) and built the same way: deterministic, state on disk, a detached runner per
 agent. The lane DISPATCHES agents; it decides nothing a script cannot.
 
@@ -141,7 +143,9 @@ start beside it and a log per start in `<coord>/logs/`. Under `<coord>/review-la
   runs/<id>.json    a run record, the record of an agent that is not a job: `adopt_runs` turns each into its job once
                     and removes it, and nothing else reads it
   prompts/<id>.md   those runs' prompts: an adopted job's brief
-  holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected
+  holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected. Written by the
+                    tick (`hold`, `drop_stale_holds`) and marked collected by `collect` (`land_lane.update`), each under
+                    the hold's own lock, `holds/<slug>.lock`, so no write undoes another's.
   last-tick.json    when the lane last ticked (`status` says a lane that is not ticking, the enqueue unit ticks it once)
   tick.lock         an OS lock: one tick at a time; a tick that finds it held waits for it up to the landing lane's
                     bound (land_lane.take_tick_lock, DESIGN-landing-pipeline.md section 9.3)
@@ -176,7 +180,7 @@ import owner  # noqa: E402  (THE owning account of a branch: the lane reviews on
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts, the tick lock's take)
 import reports as reports_mod  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
 import review_findings  # noqa: E402  (the one reader of the findings files)
-import train  # noqa: E402  (a released train's park: train.park_released)
+import train  # noqa: E402  (a released train's park, train.park_released; a worktree git refuses, train.TrainError)
 from enqueue import EXIT_REFUSED, refusing_output  # noqa: E402  (the landing's refusal and its one reader of the refusing lines)
 from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -195,6 +199,9 @@ REFUSAL = "refusal"
 BOUNCE = "bounce"
 #: A TURNED BACK branch's finisher (DESIGN-landing-pipeline.md section 7.4): a job (jobs.py), never a run record.
 TURN_BACK = jobs.TURN_BACK
+#: The finisher of `main` itself while the train lane's MAIN RED record stands (DESIGN-landing-pipeline.md section 4.1):
+#: a job (jobs.main_red), never a run record.
+MAIN = jobs.MAIN
 #: A lane job registered with its command and brief and never started (jobs.due): a red gate's finisher at the lane's
 #: close (DESIGN-landing-pipeline.md section 8.3), or a job whose own starter did not start it. Its START is this lane's.
 DUE = "due"
@@ -203,10 +210,11 @@ DUE = "due"
 REVIEWS = ("WAITING FOR REVIEW", "STOPPED", "BOUNCED")
 #: The agent each kind runs: `.claude/agents/<role>.md` (its model, effort, hooks and turn cap are the role's own).
 ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher", FINDINGS: "cobol-finisher", REFUSAL: "cobol-finisher",
-        BOUNCE: "cobol-finisher", TURN_BACK: "cobol-finisher"}
-#: The kinds whose agent commits (every kind but the review; the turn-back's job is jobs.turn_back's): an ENDED job of one
-#: that moved its branch's head is checked until origin holds that head (`moved_unpublished`, `unpublished_note`).
-FINISHERS = frozenset(ROLE) - {REVIEW, TURN_BACK}
+        BOUNCE: "cobol-finisher", TURN_BACK: "cobol-finisher", MAIN: "cobol-finisher"}
+#: The kinds whose agent commits (every kind but the review; the turn-back's job is jobs.turn_back's and `main`'s is
+#: jobs.main_red's): an ENDED job of one that moved its branch's head is checked until origin holds that head
+#: (`moved_unpublished`, `unpublished_note`).
+FINISHERS = frozenset(ROLE) - {REVIEW, TURN_BACK, MAIN}
 #: Each kind's agent is a job of this role (jobs.ROLES; DESIGN-landing-pipeline.md section 8.1), registered by `launch`
 #: with `ends_at_exit`: its exit is its result. `agents` reads the lane's own among every job.
 JOB_ROLE = {REVIEW: "reviewer", CONFLICT: "conflict", FINDINGS: "findings", REFUSAL: jobs.REFUSAL, BOUNCE: "bounce"}
@@ -725,6 +733,34 @@ def turn_back_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, 
             + r["section"] + (f"\n\nTHE CONFLICT BRIEF (`land_lane.py conflict-brief`, verbatim):\n\n{conflict}" if merge else ""))
 
 
+def main_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, evidence: str) -> str:
+    """THE BRIEF the lane writes for the finisher job of `main` (DESIGN-landing-pipeline.md section 4.1), from the train
+    lane's MAIN RED record: the checks that fail at the base as the probe spells them (`r['checks']`), the lane's
+    evidence from the red train's journal (`evidence`, train_lane.main_red_evidence), and the task. The agent returns
+    through `jobs.py finish`; the lane writes the branch's first report, READY at its pushed head (section 8.3), the
+    train lane stamps it (section 5.2), and the train of the branch alone is its gate."""
+    checks = "\n".join(f"- {c}" for c in r["checks"])
+    return (AUTH + f"You are the FINISHER of `main` itself (DESIGN-landing-pipeline.md section 4.1): the train lane found "
+            f"checks that fail at origin/main {r['base']} alone (MAIN RED), so it plans no train but the one that "
+            f"carries your fix. Your brief is {repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: "
+            f"read it WHOLE and follow it, the MAIN RED stop first. Branch {r['branch']}, which the lane made from "
+            f"origin/main at the base; worktree {r['worktree']}; your job {r['job']}. {stop_line(cdir)}checkpoint-commit, "
+            "push, and return BLOCKED through `jobs.py finish` saying where you stopped. " + scratch_line(r) +
+            "Reproduce each check below at the base; fix it at its root, or revert the landed change that brought it when "
+            "that change is the root. File a kb/Work defect note for it (`python scripts/orchestrator/alloc.py pb 1` gives "
+            "its id) and commit the note on the branch: the lane names the branch's report by that note, and a DONE whose "
+            "branch adds no note is parked. Run each check and the audits (`python scripts/gate.py --audits-only`) until "
+            "they pass, and no whole gate: the train of this branch alone gates it. Push your commits to the branch "
+            f"(`git push origin {r['branch']}`, never main); touch no other branch and land nothing. Never write a report: "
+            "when you return DONE the lane writes the branch's report, READY at your pushed head, the train lane stamps "
+            "it, and then the train of this branch alone carries it. Return through "
+            f"`python scripts/orchestrator/jobs.py finish {r['job']} --outcome DONE|BLOCKED --prose <a file in your "
+            "scratch directory>` (DONE: the fix is pushed; BLOCKED: what stops you, which the account reads); your LAST "
+            "message is the line `FINISHER RESULT: <DONE|BLOCKED> <head>`. THE CHECKS THAT FAIL AT THE BASE (as the probe "
+            f"spells them):\n\n{checks}\n\nTHE LANE'S EVIDENCE (the red train's journal {r['journal']}):\n\n"
+            + evidence.strip() + "\n")
+
+
 def conflict_model(files: list[str] | None) -> str | None:
     """The model a conflict finisher runs on: LIGHT_MODEL when the conflict leaves at most LIGHT_CONFLICT_MAX files to
     resolve by hand (TOOL_RESOLVED files are regenerated by their tools), else None, the role's own model. Files that could
@@ -766,17 +802,30 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
     a FINDINGS hold the planner (`prune_worktrees.findings_handed_back`). `findings` is the findings file the hold
     concerns (default: the lane's own file)."""
     path = lane_dir(cdir) / coord.REVIEW_LANE_HOLDS / f"{land_lane.slug(row['name'])}.json"
-    old = coord.read_json(path, None)
-    if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
-        return
     path.parent.mkdir(parents=True, exist_ok=True)
-    coord.write_json(path, {"branch": row["name"], "head": row["tip"], "kind": kind, "why": why, "collected": False,
-                            # a hand-dispatched reviewer records here; a FINDINGS hold's finisher answers its verdict
-                            "findings": str(findings or findings_path(cdir, row["name"])),
-                            "at": land_lane.now_utc().isoformat(timespec="seconds")})
+    with coord.locked(path.parent, f"{path.stem}.lock"):   # the hold's own lock: `collect` marks a hold under it
+        old = coord.read_json(path, None)
+        if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
+            return
+        coord.write_json(path, {"branch": row["name"], "head": row["tip"], "kind": kind, "why": why, "collected": False,
+                                # a hand-dispatched reviewer records here; a FINDINGS hold's finisher answers its verdict
+                                "findings": str(findings or findings_path(cdir, row["name"])),
+                                "at": land_lane.now_utc().isoformat(timespec="seconds")})
     say(f"review lane: {row['name']} @{row['tip'][:12]}: HOLD — {why}")
     land_lane.notify_account(cdir, f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
                               str(path), say)
+
+
+def drop_stale_holds(cdir: pathlib.Path, named: dict[str, dict[str, Any]]) -> None:
+    """A hold lasts while the branch is at its head: remove each whose branch is gone from the survey `named` or has moved.
+    Each is removed under its own lock, which `hold` takes to write a hold and `land_lane.update` takes to mark one
+    collected (`collect`), so a mark is never written over a hold the tick removed, nor over the next hold it wrote."""
+    for h in coord.review_lane_holds(cdir):
+        row = named.get(h["branch"])
+        if row is None or not same_commit(row["tip"], h["head"]):
+            gone = pathlib.Path(h["_path"])
+            with coord.locked(gone.parent, f"{gone.stem}.lock"):
+                gone.unlink(missing_ok=True)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1089,11 +1138,54 @@ def due_starts(rows: list[dict[str, Any]], lane_jobs: list[jobs.Job], mine: str,
     """The survey rows whose newest job this lane STARTs (jobs.due: registered with its command and brief, never
     started): this account's own job on a branch this account owns, a red gate's finisher at the lane's close
     (DESIGN-landing-pipeline.md section 8.3) or a job whose own starter did not start it. A turned-back branch's job is
-    `turn_back_starts`'s."""
+    `turn_back_starts`'s, and `main`'s is `main_start`'s."""
     newest = {j.subject: j for j in lane_jobs}   # in start order (jobs.load): each subject's newest job
     return [(row, job) for row in rows
             if not row.get("foreign") and (job := newest.get(row["name"])) is not None and job.account == mine
-            and job.role != jobs.TURN_BACK and jobs.due(job, now.timestamp())]
+            and job.role not in (jobs.TURN_BACK, jobs.MAIN) and jobs.due(job, now.timestamp())]
+
+
+def main_start(cdir: pathlib.Path, lane_jobs: list[jobs.Job], now: dt.datetime) -> tuple[dict[str, Any], jobs.MainRed] | None:
+    """This account's MAIN RED record (the train lane's `main-red.json`) when its owner step is START (jobs.main_red, the
+    one rule: no job has the red, or its job was registered and never started), with the rule's answer; else None."""
+    import train_lane  # noqa: PLC0415  (the record's one writer: where it stands)
+    mine = owner.mine(cdir)
+    rec = coord.read_json(train_lane.lane_dir(cdir, mine) / train_lane.MAIN_RED, None)
+    if not isinstance(rec, dict):
+        return None
+    red = jobs.main_red(rec, lane_jobs, now.timestamp(), mine)
+    return (rec, red) if red.step == "START" else None
+
+
+def start_main(cdir: pathlib.Path, repo: pathlib.Path, rec: dict[str, Any], job_id: str, argv: list[str],
+               start: Callable[[list[str], pathlib.Path], int], now: dt.datetime, say: Say) -> jobs.Job:
+    """START the finisher job for `main` (DESIGN-landing-pipeline.md section 4.1): the brief the lane writes from its
+    record (`main_prompt`) beside the job record, its branch made from origin/main at the record's base in a worktree of
+    its own, born leased to the job before the job is registered (jobs.born_leased: the job's `job` lease is the lock
+    from the worktree's creation; a worktree that stands is adopted), the job registered (jobs.register: an ENSURE on
+    its id) with the agent's command and its deadline (`model_rules.json` `train.main_fix_deadline_min`), and its first
+    start (jobs.start_registered), whose take goes on under that lease: no second starter takes the worktree between
+    its creation and the job's start. A start that fails after the registration leaves the job registered and never
+    started: `jobs.main_red` reads START, and the next tick starts the same job."""
+    import train_lane  # noqa: PLC0415  (the record's evidence: the red train's journal)
+    base = str(rec["base"])
+    branch = jobs.main_branch(base)
+    worktree = jobs.branch_worktree(repo, branch)
+    scratch = scratch_path(cdir, MAIN, branch)
+    scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
+    brief = jobs.jobs_dir(cdir) / f"{job_id}-brief.md"
+    brief.parent.mkdir(parents=True, exist_ok=True)
+    brief.write_text(main_prompt({"branch": branch, "worktree": str(worktree), "base": base, "job": job_id,
+                                  "scratch": str(scratch), "checks": list(rec["checks"]), "journal": rec.get("journal")},
+                                 cdir, repo, train_lane.main_red_evidence(rec)),
+                     encoding="utf-8", newline="\n")
+    jobs.born_leased(cdir, job_id, MAIN, branch, worktree, base)
+    job = jobs.register(cdir, subject=branch, role=MAIN, now=now.timestamp(), worktree=str(worktree), branch=branch,
+                        scratch=str(scratch), brief=str(brief), head=base, job_id=job_id,
+                        why=f"MAIN RED at {base[:12]}: {', '.join(rec['checks'])} fail at origin/main alone",
+                        argv=argv, cwd=str(repo), deadline_min=int(coord.rules()["train"]["main_fix_deadline_min"]))
+    jobs.start_registered(cdir, job.id, say, start, now.timestamp())
+    return jobs.get(cdir, job.id) or job
 
 
 def end_overtaken(cdir: pathlib.Path, lane_jobs: list[jobs.Job], named: dict[str, dict[str, Any]],
@@ -1168,12 +1260,9 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         named = {r["name"]: r for r in rows}
         judge(cdir, agents(jobs.load(cdir)), named, say, publication_of, push)
         end_overtaken(cdir, jobs.load(cdir), named, tip, owner.mine(cdir), now, say)
-        all_jobs = jobs.load(cdir)   # a turned-back branch's or a red gate's finisher is a job too: a slot while alive
+        all_jobs = jobs.load(cdir)   # a turned-back branch's, a red gate's or main's finisher is a job too: a slot while alive
         ours = agents(all_jobs)
-        for h in coord.review_lane_holds(cdir):   # a hold lasts while the branch is at its head
-            row = named.get(h["branch"])
-            if row is None or not same_commit(row["tip"], h["head"]):
-                pathlib.Path(h["_path"]).unlink(missing_ok=True)
+        drop_stale_holds(cdir, named)
         why = land_lane.loop_stop(cdir, owner.mine(cdir))
         if why:
             say(f"review lane: {why}: no agent starts")
@@ -1197,8 +1286,13 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             return 0
         atts = land_lane.by_branch(land_lane.attempts(cdir))
         cands: list[tuple[str, dict[str, Any], Plan, str]] = []
-        evidence_held = landing_states.held(rows)   # section 7.5: no agent starts on a branch the rule of evidence holds
-        rows = [r for r in rows if r["name"] not in evidence_held]
+        # no agent starts on a branch the rule of evidence holds (section 7.5) or on one a carrier carries (section 7.4:
+        # the carrier's, whoever it is), a registered job of it included (`due_starts` reads no state)
+        untouched = {**landing_states.held(rows), **landing_states.carried(rows)}
+        rows = [r for r in rows if r["name"] not in untouched]
+        if (red := main_start(cdir, all_jobs, now)) is not None:   # MAIN RED holds every train of the account: first
+            rec, mr = red
+            cands.append((MAIN, {"name": mr.branch, "tip": str(rec["base"]), "record": rec}, Plan(True, mr.why), mr.job_id))
         for row in rows:
             cause = conflict_cause(row, atts.get(row["name"], []))
             if cause and row.get("worktree"):
@@ -1282,6 +1376,19 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                 except OSError as exc:
                     failed += 1
                     say(f"review lane: {row['name']}: job {cause} did not start ({exc})")
+                continue
+            if kind == MAIN:   # the lane's own branch, made at the record's base: no survey row has it yet
+                try:
+                    job = start_main(cdir, repo, row["record"], cause,
+                                     (argv_for or (lambda k: claude_argv(list(claude), ROLE[k], mode)))(kind), start, now,
+                                     say)
+                except (OSError, ValueError, train.TrainError) as exc:
+                    failed += 1
+                    say(f"review lane: MAIN RED at {row['tip'][:12]}: its finisher job did not start ({exc})")
+                    continue
+                if jobs.started(job):   # else its start said why its worktree refused it, once per cause
+                    say(f"review lane: MAIN RED at {row['tip'][:12]}: {ROLE[kind]} job {job.id} started on {job.branch} "
+                        f"({plan.why}; pid {job.pid})")
                 continue
             if tip(row["worktree"]) != row["tip"]:
                 say(f"review lane: {row['name']}: moved since the survey; left for the next tick")
@@ -1367,7 +1474,11 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
 
 
 def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
-    """The enqueue unit has handled these branches' holds."""
+    """The enqueue unit has handled these branches' holds. Each is marked through `land_lane.update`, which re-reads the
+    hold under its own lock and sets `collected` only on the hold that was handled (the head the unit read). The tick writes
+    a hold (`hold`) and removes one (`drop_stale_holds`) under the same lock, so a hold it replaced at a new head, or removed,
+    since the unit read it is left as the tick left it, never written over or written back, and is said as not collected
+    (exit 1)."""
     rc = 0
     for b in branches:
         mine_ = [h for h in coord.review_lane_holds(cdir) if h["branch"] == b and not h.get("collected")]
@@ -1375,8 +1486,14 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
             say(f"review lane: {b}: no uncollected hold")
             rc = 1
         for h in mine_:
-            coord.write_json(pathlib.Path(h["_path"]), {k: v for k, v in h.items() if k != "_path"} | {"collected": True})
-            say(f"review lane: {b}: hold collected")
+            path, head = pathlib.Path(h["_path"]), h.get("head")
+            land_lane.update(h, lambda fresh: ({"collected": True}
+                                               if path.is_file() and same_commit(fresh.get("head"), head) else {}))
+            if h.get("collected"):
+                say(f"review lane: {b}: hold collected")
+            else:
+                say(f"review lane: {b}: its hold changed since it was read (the tick replaced or removed it): nothing collected")
+                rc = 1
     return rc
 
 
@@ -1790,6 +1907,74 @@ def self_test() -> int:
         expect("a finisher that moved the head is judged and holds nothing", not any(h["branch"] == "F2" for h in coord.review_lane_holds(c10)), str(coord.review_lane_holds(c10)))
         expect("`collect` clears a hold from the unit's work", collect(c10, ["F1"], say=lambda s: None) == 0
                and not [w for w in agent_work(c10, t0) if "F1" in w])
+        # `collect` marks the hold it read and no other: a hold the tick replaced at a new head, or removed, between the
+        # unit's read and its write is left as the tick left it (the listing is where the tick's write is planted)
+        listed = coord.review_lane_holds
+        for what, new_tip in (("replaced at a new head", "h2h2h2h"), ("removed", None)):
+            ch = fresh()
+            hold(ch, row("H1", "BOUNCED", "h1h1h1h"), "the unit's to handle", lambda _m: None)
+            path_h = pathlib.Path(listed(ch)[0]["_path"])
+            ticked: list[bool] = []
+
+            def listing_then_the_tick(cdir_: pathlib.Path, _ch: pathlib.Path = ch, _tip: str | None = new_tip,
+                                      _path: pathlib.Path = path_h, _ticked: list[bool] = ticked) -> list[dict[str, Any]]:
+                out = listed(cdir_)
+                if not _ticked:
+                    _ticked.append(True)
+                    _path.unlink()
+                    if _tip:
+                        hold(_ch, row("H1", "BOUNCED", _tip), "the tick's own", lambda _m: None)
+                return out
+            said_h: list[str] = []
+            coord.review_lane_holds = listing_then_the_tick
+            try:
+                rc_h = collect(ch, ["H1"], say=said_h.append)
+            finally:
+                coord.review_lane_holds = listed
+            now_h = coord.read_json(path_h, None)
+            expect(f"`collect` of a hold the tick {what} after the unit read it: exit 1, nothing collected, said",
+                   rc_h == 1 and any("its hold changed since it was read" in m for m in said_h), f"{rc_h} {said_h}")
+            if new_tip:
+                expect("the tick's new hold stands as the tick wrote it (its head, its words, uncollected)",
+                       isinstance(now_h, dict) and now_h.get("head") == new_tip and now_h.get("why") == "the tick's own"
+                       and now_h.get("collected") is False, str(now_h))
+            else:
+                expect("the hold the tick removed is not written back", now_h is None and not path_h.exists(), str(now_h))
+        # the tick's own writes of a hold take the lock `land_lane.update` marks it under: while `update` holds it, a hold at
+        # a new head and the removal of a hold wait for it, and fail loudly when it stays held (the stale-lock age is raised
+        # past any clock the self-test is run under, the wait cut short)
+        ck = fresh()
+        hold(ck, row("H2", "BOUNCED", "h1h1h1h"), "the unit's to handle", lambda _m: None)
+        under: list[str] = []
+
+        def the_tick_writes(_fresh: dict[str, Any]) -> dict[str, Any]:
+            for what, act in (("a hold at a new head", lambda: hold(ck, row("H2", "BOUNCED", "h2h2h2h"), "next", lambda _m: None)),
+                              ("the removal of a hold", lambda: drop_stale_holds(ck, {}))):
+                try:
+                    act()
+                    under.append(f"{what}: written")
+                except SystemExit:
+                    under.append(f"{what}: waited")
+            return {}
+        lock_bounds = (coord.LOCK_WAIT_S, coord.LOCK_STALE_S)
+        coord.LOCK_WAIT_S, coord.LOCK_STALE_S = 0.2, 1e12
+        try:
+            land_lane.update(coord.review_lane_holds(ck)[0], the_tick_writes)
+        finally:
+            coord.LOCK_WAIT_S, coord.LOCK_STALE_S = lock_bounds
+        left = coord.review_lane_holds(ck)
+        expect("while `collect`'s `land_lane.update` holds a hold's lock, the tick's write of a hold at a new head and its "
+               "removal of a hold wait for it and write nothing",
+               under == ["a hold at a new head: waited", "the removal of a hold: waited"]
+               and [(x["head"], x["collected"]) for x in left] == [("h1h1h1h", False)], f"{under} {left}")
+        hold(ck, row("H2", "BOUNCED", "h2h2h2h"), "next", lambda _m: None)
+        expect("the lock let go, the tick writes the hold at the new head", [x["head"] for x in coord.review_lane_holds(ck)] == ["h2h2h2h"],
+               str(coord.review_lane_holds(ck)))
+        drop_stale_holds(ck, {"H2": row("H2", "BOUNCED", "h2h2h2h")})
+        expect("a hold whose branch is at its head is kept, and one whose branch moved or left the survey is removed",
+               len(coord.review_lane_holds(ck)) == 1
+               and (drop_stale_holds(ck, {"H2": row("H2", "BOUNCED", "h3h3h3h")}), not coord.review_lane_holds(ck))[1],
+               str(coord.review_lane_holds(ck)))
         # a conflict finisher whose agent died and whose recovery PARKED it (jobs.recover) resolved nothing either
         c10p = fresh()
         att_p = land_lane.lane_dir(c10p) / land_lane.ATTEMPTS

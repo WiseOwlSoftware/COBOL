@@ -15,14 +15,15 @@ the role, the worktree and branch the agent actually works in, its scratch direc
 the runner's pid, the agent's session id, a heartbeat, the resumes so far and the outcome. The agents that are jobs the
 lane starts and resumes (they carry the agent's command, `argv`): the review lane's reviewer and its conflict, refusal,
 bounce and findings finishers (`review_lane.launch`), a red gate's finisher (`RealClose.finisher`), a turned-back
-branch's finisher (the review lane's `start_turn_back`), the `decide` unit's finisher (`start_decided`) and any agent
-registered with `jobs.py register --agent` (the enqueue unit's finisher of a landing stop). A dispatch's implementer is
-a job with no command: the dispatch registers it to bind its group and starts its agent itself, and the lane neither
-starts nor resumes it. A field any reader or rule reads after the start is a field of this one shape, whatever the role
-(a reviewer's round and findings file, the end of a start); what only the agent's prompt reads stays in its brief. A
-job binds its agent to its subject by REGISTRATION: whoever starts the agent registers the job, so nothing reads the
-subject back out of the agent's prompt (a prompt that named no dispatch spec left three running groups NOT STARTED,
-`progress.py`). Every write after the registration is `update`'s: the record read again under its lock.
+branch's finisher (the review lane's `start_turn_back`), the finisher of `main` while MAIN RED stands (the review
+lane's `start_main`), the `decide` unit's finisher (`start_decided`) and any agent registered with `jobs.py register
+--agent` (the enqueue unit's finisher of a landing stop). A dispatch's implementer is a job with no command: the
+dispatch registers it to bind its group and starts its agent itself, and the lane neither starts nor resumes it. A
+field any reader or rule reads after the start is a field of this one shape, whatever the role (a reviewer's round
+and findings file, the end of a start); what only the agent's prompt reads stays in its brief. A job binds its agent
+to its subject by REGISTRATION: whoever starts the agent registers the job, so nothing reads the subject back out of
+the agent's prompt (a prompt that named no dispatch spec left three running groups NOT STARTED, `progress.py`). Every
+write after the registration is `update`'s: the record read again under its lock.
 
 ALIVE, DEAD, RESUMED (8.2). A job the lane starts (it carries its agent's command) is alive while it has no outcome and
 its runner stands (`runner_stands`: the recorded pid is a running Python whose command line names the job,
@@ -61,7 +62,10 @@ each poll, and gives it back once its agent has exited, whatever the end. Anothe
 nothing of the start is written, the refusal is recorded (`refused`) and said once per holder, and the start is asked
 again each tick (`due`: at once; `recover`: no resume counted, nothing parked). A resume goes on under the job's own
 live lease, which its dead runner left; a stale one (another boot's, or quiet past worktree_lease.JOB_QUIET_S) is taken
-over, journaled `lease-stolen`.
+over, journaled `lease-stolen`. A writing job never starts without its worktree: where none holds its branch, its
+starter makes one before it registers the job, born leased to it (`born_leased`: `main`'s, the review lane's
+`start_main`, and a parked branch's `decide` job, `start_decided`), and every start's take goes on under that lease;
+`jobs.py register --agent` refuses a writing role that names no worktree.
 
 AN OPERATOR'S HOLD (DESIGN-landing-pipeline.md sections 8.2 and 9.1). A worktree an operator holds (a `HELD` lock, read
 by the survey's one reader of a hold, prune_worktrees.hold_of, on top of the lock or under the leases nested over it:
@@ -79,6 +83,15 @@ own: the next train gates it), and a job that ended BLOCKED or PARKED, a turn-ba
 DONE, or the TURN_BACK_MAX-th turn-back of one report (no landing between them), leaves the branch PARKED: the survey
 reads DECISION, the `decide` unit's.
 
+MAIN RED (DESIGN-landing-pipeline.md section 4.1). While the train lane's `main-red.json` stands with checks a probe can
+ask, the red is a `main` job's, `main_id(base)`: one per red base, so two ticks and the two accounts' lanes register one.
+`main_red` is the one rule of who has the red now (START, THEIRS, WAIT, CLOSE, RIDES, PARKED; NONE for a record that
+names no check, the account's): the review lane STARTs the job on the lane's own branch (`main_branch`), the jobs step
+closes its DONE READY at the tip, ungated and with no stamp there (`main_subjects`: the lane writes the branch's first
+report, `main_report`, its lead the note the finisher filed, `main_lead`), the train lane stamps it and plans the train
+of that branch alone, and `lane_health` names the job. A fix a train or its READY stamp turned back is the turn-back
+rule's while its report stands so (`turn_back`): its PARKED is the red's.
+
 A JOB'S FIRST START. A job registered with its agent's command and brief and never started (`due`) is started by the
 review lane's START, the step that starts a turned-back branch's job, within its MAX_AGENTS (`lane_finishers_running`),
 under no stop, in ACT and with the quota line's `go`: a red gate's finisher (`RealClose.finisher`), and any job whose
@@ -88,12 +101,12 @@ the review lane's tick instead (`end_overtaken`), never started.
 
 THE `decide` UNIT'S FINISH (DESIGN-landing-pipeline.md section 7.5). A PARKED subject (the survey's `parked`) is the
 `decide` unit's and the operator's, and their FINISH answer is a job: `jobs.py decide <branch>` (`start_decided`, the one
-start of a `decide` job, refused unless the fresh survey reads the branch parked with a report naming its head). From its
-registration until the lane closes its DONE the job holds the subject (`holding`), so the survey reads it IN FLIGHT and
-the chooser asks no unit about it; the lane closes that DONE at the tip, moved or not, once (`subjects`, `close_job`):
-gated and written DONE, or written READY when a lane turned the branch back. A DONE that names no worktree holds
-nothing: the lane cannot read the branch it closes. A job that ended BLOCKED holds nothing, and the branch is the
-`decide` unit's again.
+start of a `decide` job, refused unless the fresh survey reads the branch parked with a report naming its head; a
+branch no worktree holds is checked out in one born leased to the job, `born_leased`). From its registration until the
+lane closes its DONE the job holds the subject (`holding`), so the survey reads it IN FLIGHT and the chooser asks no
+unit about it; the lane closes that DONE at the tip, moved or not, once (`subjects`, `close_job`): gated and written
+DONE, or written READY when a lane turned the branch back. A DONE that names no worktree holds nothing: the lane cannot
+read the branch it closes. A job that ended BLOCKED holds nothing, and the branch is the `decide` unit's again.
 
 THE LANE CLOSES A JOB AND WRITES THE HEAD (8.3). An agent returns a result (`finish`: DONE or BLOCKED, and prose) and
 never edits a field a lane decides by. For every subject whose pushed tip is past its report's head, whoever moved it,
@@ -120,6 +133,7 @@ import dataclasses
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 from typing import Any, Callable, Iterable, Protocol
@@ -129,8 +143,9 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import owner  # noqa: E402  (the account a job belongs to: only its own lanes resume it)
-from landing_states import STATES, TURNED_BACK, held  # noqa: E402  (the state whose owner step is a job of this module's; the
-# question every starter asks: a branch the rule of evidence holds gets no agent and no gate, section 7.5)
+from landing_states import STATES, TURNED_BACK, carried, held  # noqa: E402  (the state whose owner step is a job of this
+# module's; the questions every starter asks: a branch the rule of evidence holds gets no agent and no gate, section 7.5,
+# and a branch a carrier carries is the carrier's, section 7.4)
 from standard_streams import ensure_utf8  # noqa: E402
 import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, which a writing job's every start takes)
 
@@ -154,19 +169,22 @@ RED_GATE_MAX = 2
 #: The enqueue unit's finisher of a landing stop no lane finisher takes (units/enqueue.md step 4): registered and
 #: started through this command, never an Agent-tool dispatch, so the lane resumes it and closes its DONE.
 STOP = "stop"
+#: The finisher of `main` itself while the train lane's MAIN RED record stands (section 4.1, `main_red`), which the
+#: review lane starts from the record.
+MAIN = "main"
 #: The review lane's finisher of a landing check's refusal (review_lane.REFUSAL), which only that lane starts.
 REFUSAL = "refusal"
-ROLES = ("implementer", "reviewer", "conflict", "findings", REFUSAL, "bounce", "main", STOP, DECIDE, TURN_BACK, RED_GATE)
+ROLES = ("implementer", "reviewer", "conflict", "findings", REFUSAL, "bounce", MAIN, STOP, DECIDE, TURN_BACK, RED_GATE)
 #: THE ROLES WHOSE AGENT WRITES ITS WORKTREE, every role's answer (section 9.1): a job of one that works in a linked
 #: worktree starts only under that worktree's lease (`take_lease`). An implementer and every finisher commit, merge and
 #: push there; a reviewer reads the worktree and records in the coordination directory alone.
 WRITES = {"implementer": True, "reviewer": False, "conflict": True, "findings": True, REFUSAL: True, "bounce": True,
-          "main": True, STOP: True, DECIDE: True, TURN_BACK: True, RED_GATE: True}
+          MAIN: True, STOP: True, DECIDE: True, TURN_BACK: True, RED_GATE: True}
 #: `jobs.py start`'s exit, and `start_registered`'s answer, when the job's worktree refused its start: an operator's
 #: hold on it (`operator_hold`), or another holder's live lease (section 9.1). The job stays registered and not started.
 EXIT_REFUSED = 3
 #: The roles only a lane step or the `decide` command registers (their ids and briefs are the lane's own).
-LANE_ROLES = (DECIDE, TURN_BACK, RED_GATE, REFUSAL)
+LANE_ROLES = (DECIDE, TURN_BACK, RED_GATE, REFUSAL, MAIN)
 #: A job whose exit is its result (`Job.ends_at_exit`) has ENDED once its runner recorded the end of its start
 #: (`end_start`); every other outcome is an agent's `finish` or the lane's PARKED.
 ENDED = "ENDED"
@@ -303,19 +321,24 @@ def register(cdir: pathlib.Path, *, subject: str, role: str, now: float | None =
              argv: list[str] | None = None, cwd: str | None = None, deadline_min: int | None = None,
              ends_at_exit: bool = False, round: int | None = None, findings: str | None = None,
              account: str | None = None) -> Job:
-    """Register one job (8.1) and return it. An ENSURE on `job_id`: a job already registered under it is returned as
-    it stands, so a starter that crashed after the registration registers nothing twice. `argv` (the agent's command,
-    run in `cwd`) makes it a job the lane starts and resumes (`launch`, `recover`); `brief` is then the file holding
-    the agent's whole prompt. The job is `account`'s, by default the registering process's (owner.mine)."""
+    """Register one job (8.1) and return it. An ENSURE on `job_id`, one step under the record's lock (the lock `update`
+    takes): a job already registered under it is returned as it stands, so a starter that crashed after the
+    registration registers nothing twice, and of two starters that register one id at once the second gets the first's
+    record. `argv` (the agent's command, run in `cwd`) makes it a job the lane starts and resumes (`launch`,
+    `recover`); `brief` is then the file holding the agent's whole prompt. The job is `account`'s, by default the
+    registering process's (owner.mine)."""
     if role not in ROLES:
         raise ValueError(f"{role!r} is not a job role ({', '.join(ROLES)})")
     t = time.time() if now is None else now
     jid = job_id or f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(t))}-{role}-{coord_slug(subject)}"
-    if (old := get(cdir, jid)) is not None:
-        return old
-    return save(cdir, Job(jid, subject, role, t, t, worktree, branch, scratch, brief, head, pid, session, why=why,
-                          argv=argv, cwd=cwd, deadline_min=deadline_min, account=account or owner.mine(cdir),
-                          ends_at_exit=ends_at_exit, round=round, findings=findings))
+    d = jobs_dir(cdir)
+    d.mkdir(parents=True, exist_ok=True)
+    with coord.locked(d, f"{jid}.lock"):
+        if (old := get(cdir, jid)) is not None:
+            return old
+        return save(cdir, Job(jid, subject, role, t, t, worktree, branch, scratch, brief, head, pid, session, why=why,
+                              argv=argv, cwd=cwd, deadline_min=deadline_min, account=account or owner.mine(cdir),
+                              ends_at_exit=ends_at_exit, round=round, findings=findings))
 
 
 def coord_slug(text: str) -> str:
@@ -533,16 +556,16 @@ def holding(cdir: pathlib.Path, subject: str, now: float, jobs: Iterable[Job] | 
             stands: Callable[[Job], bool] = runner_stands) -> Job | None:
     """THE JOB THAT HAS A SUBJECT NOW (8.2), or None: the subject's newest job (`for_subject`) while it has no outcome
     and is alive or carries the command the lane starts or resumes it by (`argv`: `due`, `recover`), or while it is a
-    `decide` job whose DONE the lane has not closed yet and can close (`subjects`, `Job.closed`: the DONE names the
-    worktree the lane reads the branch in). A parked subject a job has is that job's, never the `decide` unit's again
-    (DESIGN-landing-pipeline.md section 7.5): the survey reads it IN FLIGHT (`prune_worktrees.job_rows`) and the chooser
-    asks no unit about it (`next_unit.triage`)."""
+    `decide` or `main` job whose DONE the lane has not closed yet and can close (`subjects`, `main_subjects`,
+    `Job.closed`: the DONE names the worktree the lane reads the branch in). A parked subject a job has is that job's,
+    never the `decide` unit's again (DESIGN-landing-pipeline.md section 7.5): the survey reads it IN FLIGHT
+    (`prune_worktrees.job_rows`) and the chooser asks no unit about it (`next_unit.triage`)."""
     job = for_subject(cdir, subject, jobs)
     if job is None:
         return None
     if job.outcome is None:
         return job if job.argv or alive(job, now, stands) else None
-    return job if job.role == DECIDE and job.outcome == "DONE" and not job.closed and job.worktree else None
+    return job if job.role in (DECIDE, MAIN) and job.outcome == "DONE" and not job.closed and job.worktree else None
 
 
 # ── 8.2: a dead job is resumed, then parked ────────────────────────────────────────────────────────────────────────
@@ -731,9 +754,9 @@ def turn_back_id(branch: str, head: str, n: int) -> str:
 
 
 def lane_finishers_running(jobs: Iterable[Job], now: float, stands: Callable[[Job], bool] = runner_stands) -> int:
-    """The finisher jobs the review lane starts (a turned-back branch's, a red gate's) alive now: its MAX_AGENTS counts
-    them."""
-    return sum(1 for j in jobs if j.role in (TURN_BACK, RED_GATE) and alive(j, now, stands))
+    """The finisher jobs the review lane starts (a turned-back branch's, a red gate's, `main`'s) alive now: its
+    MAX_AGENTS counts them."""
+    return sum(1 for j in jobs if j.role in (TURN_BACK, RED_GATE, MAIN) and alive(j, now, stands))
 
 
 def turn_back(branch: str, head: str, n: int, jobs: Iterable[Job], now: float,
@@ -774,6 +797,103 @@ def turn_back(branch: str, head: str, n: int, jobs: Iterable[Job], now: float,
     return TurnBack("PARKED", jid, f"its finisher job {jid} ended {job.outcome}" + (f" ({job.why})" if job.why else ""))
 
 
+# ── 4.1 MAIN RED: the lane's finisher job of `main` itself ─────────────────────────────────────────────────────────
+@dataclasses.dataclass(frozen=True)
+class MainRed:
+    """Who has MAIN RED now (`main_red`): NONE (the record names no check a probe can ask: the account's), START (the
+    review lane starts the lane's finisher job for `main`), THEIRS (another account's job has it: this lane starts
+    none), WAIT (the job, or a later finisher job of its branch, has no result: alive, registered, or dead and resumed;
+    or the fix was turned back and the review lane has yet to start its finisher job), CLOSE (it returned DONE: the
+    jobs step writes its branch READY), RIDES (closed: the train lane plans the train of its branch alone) or PARKED (it
+    ended short, or the turn-back rule parked the fix: the red is the account's again). `job_id` is the `main` job's id,
+    and `job` the job the step reads: the `main` job, or a later finisher job of its branch; None before one is
+    registered."""
+    step: str
+    job_id: str
+    branch: str
+    why: str
+    job: Job | None = None
+
+
+#: The id prefix of the finisher job of MAIN RED (`main_id`), and the prefix of its branch (`main_branch`).
+MAIN_PREFIX = "main-"
+MAIN_BRANCH_PREFIX = "fix-main-"
+
+
+def main_id(base: str) -> str:
+    """The finisher job of MAIN RED at `base`: a function of the base, so two ticks, and the two accounts' lanes when
+    each holds a record of one base, register one job (`register` is an ensure on its id)."""
+    return f"{MAIN_PREFIX}{base[:12]}"
+
+
+def main_branch(base: str) -> str:
+    """The lane's branch of the fix of MAIN RED at `base`, made from `origin/main` at the base."""
+    return f"{MAIN_BRANCH_PREFIX}{base[:12]}"
+
+
+def job_age(job: Job, now: float) -> str:
+    """A job's age against its deadline, as the lines print it."""
+    age = f"{max(0.0, now - job.started) / 60:.0f} min old"
+    return f"{age}, its deadline {job.deadline_min} min a start" if job.deadline_min else age
+
+
+def main_red(rec: dict[str, Any], jobs: Iterable[Job], now: float, mine: str,
+             stands: Callable[[Job], bool] = runner_stands, rows: Iterable[dict[str, Any]] | None = None) -> MainRed:
+    """THE ONE RULE OF WHO HAS MAIN RED (DESIGN-landing-pipeline.md section 4.1), over the train lane's record (`rec`,
+    `main-red.json`) and the job records, never a second record: the review lane's START, the train lane's planner and
+    its waiting line, and lane_health read it. The red's job is the `main` job the record names (`job`: the train lane
+    writes it once a job has the red, and keeps it while the base moves and the fix has not landed), else the job of the
+    record's base (`main_id`), else a `main` job that started and has no result: never a second job beside a live one.
+    Its state is its branch's newest finisher job's (a turn-back's, once the fix was turned back), and while the
+    fix's report stands turned back, the turn-back rule's (`turn_back`, section 7.4), read from the fix's row of the
+    landing lane's survey (`rows`, land_lane.row_dicts: `turned_back`, `report_head`, `turn_backs`): PARKED once that
+    rule parks it, WAIT while the review lane has yet to start its finisher job. Rows that are not read, or hold no row
+    of the fix, leave the job records alone to answer; they never change a START. `mine` is the reading account
+    (owner.mine): another account's job is THEIRS, whatever its state."""
+    base = str(rec.get("base") or "")
+    if not rec.get("checks"):
+        return MainRed("NONE", "", "", "the record names no check a probe can ask, so no finisher is told what to fix: "
+                                       "the red is the account's (--fix-first)")
+    jobs = list(jobs)
+    by_id = {j.id: j for j in jobs}
+    live = [j for j in jobs if j.role == MAIN and j.outcome is None and started(j)]
+    job = by_id.get(str(rec.get("job") or "")) or by_id.get(main_id(base)) or (live[-1] if live else None)
+    if job is None:
+        return MainRed("START", main_id(base), main_branch(base),
+                       "no job has it: the review lane starts the lane's finisher job for main")
+    branch = job.branch or job.subject
+    if job.outcome is None and not started(job):
+        step, last, why = "START", job, f"job {job.id} is registered and not started: the review lane starts it"
+    else:
+        last = [j for j in jobs if j.subject == job.subject and j.role in FINISHER_ROLES][-1]
+        row = next((r for r in rows or () if r.get("name") == branch), None)
+        if row is not None and row.get("turned_back") and row.get("report_head"):
+            tb = turn_back(branch, str(row["report_head"]), int(row.get("turn_backs") or 0), jobs, now, stands)
+            last = next((j for j in jobs if j.id == tb.job_id), last)
+            step = "WAIT" if tb.step == "START" else tb.step
+            why = (f"{branch} was turned back under `{row['turned_back']}`: {tb.why}"
+                   + (": the red is the account's again" if tb.step == "PARKED" else ""))
+        elif last.outcome is None:
+            step, why = "WAIT", (
+                f"job {last.id} ({last.role}) is alive, {job_age(last, now)}" if alive(last, now, stands) else
+                f"job {last.id} ({last.role}) is registered and not started: the review lane starts it"
+                if not started(last) else
+                f"job {last.id} ({last.role}) is dead with no result, {job_age(last, now)}: the jobs step resumes it "
+                f"({last.resumes} of {RESUME_MAX} resumes so far)")
+        elif last.outcome in SHORT:
+            step, why = "PARKED", (f"job {last.id} ({last.role}) ended {last.outcome}"
+                                   + (f" ({last.why})" if last.why else "") + ": the red is the account's again")
+        elif not last.closed:
+            step, why = "CLOSE", f"job {last.id} ({last.role}) returned DONE: the jobs step writes {branch} READY"
+        else:
+            step, why = "RIDES", (f"job {last.id} ({last.role}) is closed at {last.closed[:12]}: {branch} rides the "
+                                  "train the lane plans for it alone")
+    if job.account and job.account != mine:
+        return MainRed("THEIRS", job.id, branch, f"account {job.account}'s job has it: {why}; this lane starts none",
+                       last)
+    return MainRed(step, job.id, branch, why, last)
+
+
 class HeldByOperator(Exception):
     """An operator's hold on a job's worktree (`operator_hold`): no start of the job, whatever its role. Its text names
     the worktree and gives the hold's own words (`held_by_operator`)."""
@@ -809,9 +929,9 @@ def take_lease(cdir: pathlib.Path, job: Job) -> worktree_lease.Lease | None:
     job whose role writes its worktree (WRITES): a `job` lease held by the job's id, its heartbeat a file beside the
     lock that the runner touches each poll, a take-over journaled in this coordination directory. The resume rule is the
     lease's own (`worktree_lease.own`): the job's live lease, wherever it stands in the lock (its runner died while it
-    was fresh), is the one the start goes on under; a stale one is taken over (`lease-stolen`); another holder's live
-    lease raises worktree_lease.LeaseHeld. None for a role that writes nothing, and for a path that is no linked
-    worktree (the main checkout keeps no worktree lock)."""
+    was fresh, or its starter made the worktree born leased to it, `born_leased`), is the one the start goes on under;
+    a stale one is taken over (`lease-stolen`); another holder's live lease raises worktree_lease.LeaseHeld. None for a
+    role that writes nothing, and for a path that is no linked worktree (the main checkout keeps no worktree lock)."""
     if not WRITES[job.role] or not job.worktree:
         return None
     try:
@@ -819,6 +939,36 @@ def take_lease(cdir: pathlib.Path, job: Job) -> worktree_lease.Lease | None:
                                   worktree_lease.heartbeat_file(job.worktree, job.id), coord_dir=cdir)
     except worktree_lease.NotLinked:
         return None
+
+
+def branch_worktree(repo: pathlib.Path, branch: str) -> pathlib.Path:
+    """The worktree a starter makes for a branch no worktree holds (`born_leased`): `<repo>/.claude/worktrees/<branch>`,
+    a `/` of the branch's name no directory (`coord_slug`)."""
+    return repo / ".claude" / "worktrees" / coord_slug(branch)
+
+
+def born_leased(cdir: pathlib.Path, job_id: str, role: str, branch: str, worktree: pathlib.Path,
+                base: str | None = None) -> worktree_lease.Lease | None:
+    """A WRITING JOB'S WORKTREE, BORN LEASED TO IT (module doc, THE WORKTREE'S LEASE; DESIGN-landing-pipeline.md section
+    9.1). A job whose role writes its worktree (WRITES) never starts without one, so where none stands its starter makes
+    it before it registers the job: the job's `job` lease minted (worktree_lease.mint, held by the job's id, its
+    heartbeat a file beside the job's record, which stands before the worktree's git directory does) and given to git as
+    the lock's reason (train.add_worktree, the lanes' one creator of a worktree), so no take but the job's own succeeds
+    between the worktree's creation and the job's start. `branch` is made at `base` (`main`'s fix,
+    review_lane.start_main), or with no `base` checked out where it stands (a parked branch's `decide` job,
+    `start_decided`). Every start's take (`take_lease`: the resume rule, by kind and holder) goes on under that lease,
+    and the runner beats it, presents it and gives it back. -> the lease minted, or None when the worktree stands (an
+    earlier run of its starter made it, and the take is the runner's alone). ValueError for a role that writes no
+    worktree; train.TrainError GIT when git refuses."""
+    if not WRITES[role]:
+        raise ValueError(f"a {role} job writes no worktree, so its starter makes none born leased to it")
+    if (worktree / ".git").exists():
+        return None
+    import train  # noqa: PLC0415  (the lanes' one creator of a branch in a worktree)
+    lease = worktree_lease.mint("job", job_id, f"the {role} job of {branch}",
+                                worktree_lease.heartbeat_in(jobs_dir(cdir), job_id))
+    train.add_worktree(branch, worktree, base, lock=lease.reason())
+    return lease
 
 
 def lease_line(worktree: str, lease: worktree_lease.Lease) -> str:
@@ -947,6 +1097,12 @@ class Subject:
     #: the job (its id) whose DONE this close answers, '' when no job's DONE moved the tip: its prose, and no other job's,
     #: is the report's `## Finisher` section, and the lane closes it once (`close_job`)
     job: str = ""
+    #: the lead of a `main` job's branch (`main_subjects`), '' for any other subject: its report is the lane's own, which
+    #: the close creates (`main_report`) and writes READY at the tip, ungated, as a turned-back branch's
+    main_lead: str = ""
+    #: the survey reads the branch LANDED (`subjects`): its content is on main, so the job's DONE is closed as landed,
+    #: with nothing published, gated or written
+    landed: bool = False
 
 
 class CloseEffects(Protocol):
@@ -1037,7 +1193,12 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
     turned-back subject (`Subject.turned_back`) is closed READY at its tip even when the tip did not move, and is not
     gated: the train it rides gates it. A decided one (`Subject.decided`) is closed at its tip even when the tip did not
     move and, unless a lane turned it back too, gated like any other: a stale branch the `decide` unit finished is the
-    review lane's again."""
+    review lane's again. A `main` job's (`Subject.main_lead`) is closed READY at its tip, ungated, in the report the
+    write creates (section 4.1: the train of its branch alone is its gate). A LANDED one (`Subject.landed`) is closed
+    as landed before any effect is read: its content is on main, so nothing is published, gated or written."""
+    if s.landed:
+        return Close("CLOSED", "the branch is LANDED (its content is on main): the job's DONE is closed as landed, with "
+                               "nothing published, gated or written", s.tip)
     tip = s.tip
     origin = fx.pushed(s.branch)
     if origin and not same_commit(origin, tip) and fx.ancestor(tip, origin):
@@ -1048,9 +1209,9 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
         if err := fx.fast_forward(s.worktree, origin):
             return Close("WAIT", f"the worktree could not be fast-forwarded to origin/{s.branch} {origin[:12]}: {err}")
         tip = origin
-    elif not s.past_head and not s.turned_back and not s.decided:
+    elif not s.past_head and not s.turned_back and not s.decided and not s.main_lead:
         return Close("NOTHING", "the report covers the tip", tip)
-    if same_commit(tip, s.report_head) and not s.turned_back and not s.decided:
+    if same_commit(tip, s.report_head) and not s.turned_back and not s.decided and not s.main_lead:
         return Close("NOTHING", "the report's head is the tip", tip)
     if why := fx.live(s):
         return Close("WAIT", why, tip)
@@ -1058,7 +1219,7 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
         return Close("WAIT", "the worktree is not clean", tip)
     if not same_commit(origin, tip) and (err := fx.publish(s.worktree, s.branch, tip)):
         return Close("WAIT", f"the tip {tip[:12]} is not published: {err}", tip)
-    if s.turned_back:
+    if s.turned_back or s.main_lead:
         fx.write(s, tip, TRAIN_GATES, fx.commits(s.worktree, s.report_head, tip), fx.prose(s), "READY")
         return Close("CLOSED", f"the lane wrote the report's head {tip[:12]} and Status READY: the next train gates it",
                      tip)
@@ -1186,6 +1347,10 @@ class RealClose:
 
     def write(self, s: Subject, tip: str, gate_line: str, commits: list[str], prose: str, status: str) -> None:
         import reports  # noqa: PLC0415
+        if s.main_lead and not pathlib.Path(s.report).is_file() and (job := get(self.cdir, s.job)) is not None:
+            # a `main` job's branch has no report before its close: the lane writes the first one (8.3)
+            pathlib.Path(s.report).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(s.report).write_text(main_report_text(s, job), encoding="utf-8", newline="\n")
         moved = s.report_branch and s.report_branch != s.branch
         reports.write_lane_head(pathlib.Path(s.report), tip, s.report_head, gate_line, commits, prose,
                                 branch=s.branch if moved else None, worktree=s.worktree if moved else None, status=status)
@@ -1270,24 +1435,35 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
     finished report that names a head, a TURNED BACK branch whose finisher job returned DONE (`turn_back`: CLOSE), and a
     branch with a report naming a head whose newest job is a `decide` job that returned DONE in a worktree it names and
     that the lane has not closed (`Job.closed`): the `decide` unit's FINISH of a parked branch (section 7.5), which has
-    the branch until then (`holding`: the survey reads it IN FLIGHT). An abandoned or LANDED branch is closed for nobody,
-    and so is one whose newest job ended BLOCKED or PARKED (`ended_short`: the survey reads it parked).
+    the branch until then (`holding`: the survey reads it IN FLIGHT). An abandoned branch is closed for nobody, and so is
+    one whose newest job ended BLOCKED or PARKED (`ended_short`: the survey reads it parked). A LANDED branch is
+    published, gated and written for nobody: the DONE of its job that worked on it in its own worktree is closed as
+    landed (`Subject.landed`), once.
     The job a close answers (`answered`) that worked in another worktree or on another branch than the one it was given
     names the worktree and branch it actually ran in (8.3, `finish`): the subject is read there, and the lane's write
     names them in the report. A branch the survey reads HELD is none (`held`: no gate while a better-evidenced branch goes
-    on). A subject whose worktree or tip cannot be read is said, never closed: the survey parks it (no worktree to gate
-    it in), or reads where the job's DONE says it worked."""
+    on), and nor is one it reads carried (`carried`, section 7.4: its carrier's, whoever the carrier is): no publish, no
+    gate and no head line for a tip past the report's head, and the DONE of its job stays as it is until the carrier
+    lands (the branch reads LANDED, and the DONE is closed as landed) or carries it no more (the close goes on as
+    before); each such branch is said, with the row's own why, in the tick that reads it. A subject whose worktree or tip
+    cannot be read is said, never closed: the survey parks it (no worktree to gate it in), or reads where the job's DONE
+    says it worked."""
     t = time.time() if now is None else now
     out = []
-    evidence_held = held(rows)
+    evidence_held, carriers = held(rows), carried(rows)
     for r in rows:
         name = str(r.get("name"))
         turned = r.get("state") == TURNED_BACK
+        landed = r.get("state") == "LANDED"
         j = answered(name, jobs)
-        decided = j.id if (j is not None and j.role == DECIDE and j.worktree
-                           and not r.get("abandoned") and r.get("state") != "LANDED") else ""
-        if r.get("foreign") or name in evidence_held or not (r.get("finished") or turned or decided) \
-                or not r.get("report") or not r.get("report_head") or ended_short(name, jobs) is not None:
+        decided = j.id if (j is not None and j.role == DECIDE and j.worktree and not landed) else ""
+        if r.get("foreign") or r.get("abandoned") or name in evidence_held \
+                or not (r.get("finished") or turned or decided) or not r.get("report") or not r.get("report_head") \
+                or ended_short(name, jobs) is not None:
+            continue
+        if name in carriers:
+            if r.get("past_head") or j is not None:
+                say(f"jobs: {name}: no close while its carrier carries it: {r.get('why') or ''}")
             continue
         if turned and turn_back(name, str(r["report_head"]), int(r.get("turn_backs") or 0), jobs, t).step != "CLOSE":
             continue
@@ -1296,6 +1472,10 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
         if j is not None and j.worktree and (j.worktree != wt or (j.branch and j.branch != branch)):
             branch, wt, tip = j.branch or branch, j.worktree, tip_of(str(j.worktree)) or ""
             past = past or not same_commit(tip, str(r["report_head"]))
+        elif j is not None and landed:
+            out.append(Subject(name, str(wt or ""), str(r["report"]), str(r["report_head"]), tip or str(r["report_head"]),
+                               name, job=j.id, landed=True))
+            continue
         if not (wt and tip):
             if past or turned or decided:
                 say(f"jobs: {name}: the lane cannot close it: " + (f"no tip can be read in {wt}" if wt else "no worktree")
@@ -1303,6 +1483,86 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
             continue
         out.append(Subject(branch, str(wt), str(r["report"]), str(r["report_head"]), tip, name, past,
                            turned or bool(decided and r.get("turned_back")), decided, j.id if j is not None else ""))
+    return out
+
+
+#: A path a `main` job's branch adds under kb/Work: a note (`kb/Work/PB<n>.md`) or a finding beside one
+#: (`kb/Work/PB<n>/<file>`), the lead of the report the lane writes for it (`main_lead`).
+MAIN_NOTE = re.compile(r"^kb/Work/PB(?P<n>\d+)(?:(?P<note>\.md)|/[^/]+\.md)$")
+
+
+def main_lead(paths: Iterable[str]) -> str | None:
+    """The lead of the report the lane writes for a `main` job's branch (8.3): the lowest kb/Work id whose note the
+    branch adds, else the lowest whose note it adds a finding beside (MAIN_NOTE), over the paths it adds since the base;
+    None when it adds neither."""
+    notes: set[int] = set()
+    findings: set[int] = set()
+    for p in paths:
+        if m := MAIN_NOTE.match(p.strip().replace("\\", "/")):
+            (notes if m.group("note") else findings).add(int(m.group("n")))
+    pick = notes or findings
+    return f"PB{min(pick)}" if pick else None
+
+
+def added_paths(worktree: str, base: str, tip: str) -> list[str] | None:
+    """The kb/Work paths the branch in `worktree` adds from `base` to `tip` (`main_subjects`), None when git cannot
+    read them."""
+    rc, out = RealClose._git(worktree, "diff", "--name-only", "--diff-filter=A", f"{base}..{tip}", "--", "kb/Work")
+    return out.splitlines() if rc == 0 else None
+
+
+def main_report(cdir: pathlib.Path, base: str, lead: str) -> pathlib.Path:
+    """THE REPORT OF A `main` JOB'S BRANCH, which the lane's close creates (8.3): `w0main<base12>-<lead>-report.md` in
+    the reports directory (wave 0, since no wave dispatched it; the base keeps two reds' reports apart)."""
+    return coord.reports_dir(str(cdir)) / f"w0main{base[:12]}-{lead}-report.md"
+
+
+def main_report_text(s: Subject, job: Job) -> str:
+    """The header the lane writes for a `main` job's branch before its close writes the head (`write_lane_head`): the
+    status, the branch, its worktree, the base, the job's account (the owner rule reads it, so the job's account
+    trains the branch) and the lead."""
+    return (f"READY\n# {s.main_lead}: the fix of MAIN RED at {s.report_head[:12]}\n"
+            f"**Status:** READY · **branch:** `{s.branch}` · **worktree:** `{s.worktree}` · **base:** `{s.report_head}` · "
+            f"**account:** `{job.account}` · **lead:** `{s.main_lead}`\n\n"
+            f"## MAIN RED\n\nThe lane's finisher job {job.id} fixed the checks that failed at origin/main "
+            f"{s.report_head[:12]} (DESIGN-landing-pipeline.md section 4.1). The lane wrote this report at its DONE "
+            "(section 8.3), and the train of this branch alone is its gate.\n")
+
+
+def main_subjects(cdir: pathlib.Path, jobs: list[Job], mine: str, tip_of: Callable[[str], str | None],
+                  added: Callable[[str, str, str], list[str] | None], say: Callable[[str], None] = print) -> list[Subject]:
+    """The `main` jobs' subjects `close_tip` closes (8.3, section 4.1): each `main` job of this account (`mine`) that
+    returned DONE, that the lane has not closed and that is its branch's newest finisher job (`answered`), read in the
+    worktree it names, at the base it started from (`Job.head`). Its report is the lane's own (`main_report`), whose lead
+    is the note the finisher filed (`main_lead` over `added(worktree, base, tip)`, the paths the branch adds since the
+    base). A DONE whose branch adds no note is PARKED (`ended_short`): nothing names its report, and the red is the
+    account's again. A job whose tip or added paths cannot be read is said, and closed for nobody this tick."""
+    out = []
+    for job in jobs:
+        if job.role != MAIN or job.account != mine or job.outcome != "DONE" or job.closed:
+            continue
+        if (j := answered(job.subject, jobs)) is None or j.id != job.id:
+            continue
+        branch, wt, base = job.branch or job.subject, job.worktree, job.head
+        tip = tip_of(wt) if wt else None
+        if not (wt and tip and base):
+            say(f"jobs: {branch}: the lane cannot close main job {job.id}: "
+                + (f"no tip can be read in {wt}" if wt else "it names no worktree" if base else "it names no base"))
+            continue
+        paths = added(wt, base, tip)
+        if paths is None:
+            say(f"jobs: {branch}: the paths it adds since {base[:12]} cannot be read: main job {job.id} is not closed")
+            continue
+        if (lead := main_lead(paths)) is None:
+            why = (f"it returned DONE and {branch} adds no kb/Work note since {base[:12]}: nothing names its report "
+                   "(DESIGN-landing-pipeline.md section 8.3)")
+
+            def parked(j: Job, why: str = why) -> None:
+                j.outcome, j.why = "PARKED", why
+            update(cdir, job.id, parked)
+            say(f"jobs: {branch}: main job {job.id} PARKED: {why}")
+            continue
+        out.append(Subject(branch, wt, str(main_report(cdir, base, lead)), base, tip, job=job.id, main_lead=lead))
     return out
 
 
@@ -1514,12 +1774,11 @@ def decide_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, tas
               "pushed head and the next train gates it. " if r["turned_back"] else
               "When you return DONE the lane gates your pushed head when no GREEN gate record covers it, and writes the "
               "report DONE: the review lane then reviews it. ")
-    worktree = r["worktree"] or "none: add one for the branch, and name it when you finish"
     return (review_lane.AUTH + f"You are the FINISHER of branch {r['branch']}, which the landing lane parked and the "
             "`decide` unit decided to finish (DESIGN-landing-pipeline.md section 7.5). Your brief is "
             f"{repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: read it WHOLE and follow "
-            f"it, the PARKED stop first. Branch {r['branch']}; worktree {worktree}; its report {r['report']}; head "
-            f"{r['head']}; your job {r['job']}. {review_lane.stop_line(cdir)}"
+            f"it, the PARKED stop first. Branch {r['branch']}; worktree {r['worktree']}; its report {r['report']}; "
+            f"head {r['head']}; your job {r['job']}. {review_lane.stop_line(cdir)}"
             "checkpoint-commit, push, and return BLOCKED through `jobs.py finish` saying where you stopped. "
             + review_lane.scratch_line(r) + turned + f"Push your commits to the branch (`git push origin {r['branch']}`, "
             "never main). Never write the report's status or HEAD: the lane writes them. Return through "
@@ -1538,9 +1797,11 @@ def start_decided(cdir: pathlib.Path, repo: pathlib.Path, branch: str, task: str
     a `decide` job at the same tip already ended; registered as `decide_id` (an ENSURE) with the finisher's command, the
     branch's worktree and tip and a scratch directory of its own, then started (`start_registered`, under the
     worktree's lease; a start that fails, or that its worktree refuses, leaves it `due`, for the review lane's START).
-    The job holds the subject from its registration (`holding`), the jobs step resumes it dead (8.2) and closes its DONE
-    (`subjects`). -> 0 started (or already), 1 refused, 2 not started, EXIT_REFUSED registered and not started while an
-    operator's hold or another holder's lease holds the worktree."""
+    A branch no worktree holds is checked out, before the job is registered, in a worktree born leased to it
+    (`born_leased`, at `branch_worktree`), so the agent never starts without one. The job holds the subject from its
+    registration (`holding`), the jobs step resumes it dead (8.2) and closes its DONE (`subjects`). -> 0 started (or
+    already), 1 refused (nothing registered: the survey's refusal, or a worktree git would not make), 2 not started,
+    EXIT_REFUSED registered and not started while an operator's hold or another holder's lease holds the worktree."""
     t = time.time() if now is None else now
     if rows is None:
         import land_lane  # noqa: PLC0415  (the survey's one reader; it imports this module back)
@@ -1558,17 +1819,25 @@ def start_decided(cdir: pathlib.Path, repo: pathlib.Path, branch: str, task: str
         say(f"jobs: no {DECIDE} job on {branch}: its {DECIDE} job {jid} at this tip ended {old.outcome}, and a FINISH at "
             "an unchanged tip repeats it: answer what its prose says, ABANDON it, or ask the owner")
         return 1
+    worktree = str(row.get("worktree") or branch_worktree(repo, branch))
+    if not row.get("worktree"):
+        import train  # noqa: PLC0415  (git's refusal of a worktree: train.TrainError)
+        try:
+            born_leased(cdir, jid, DECIDE, branch, pathlib.Path(worktree))
+        except train.TrainError as exc:
+            say(f"jobs: no {DECIDE} job on {branch}: no worktree holds it, and git made none at {worktree} ({exc})")
+            return 1
     scratch = cdir / "scratch" / f"{DECIDE}-{coord_slug(branch)}"
     scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
     brief = jobs_dir(cdir) / f"{jid}-brief.md"
     brief.parent.mkdir(parents=True, exist_ok=True)
     if get(cdir, jid) is None:
-        brief.write_text(decide_prompt({"branch": branch, "worktree": row.get("worktree"), "report": row["report"],
+        brief.write_text(decide_prompt({"branch": branch, "worktree": worktree, "report": row["report"],
                                         "head": tip, "job": jid, "scratch": str(scratch),
                                         "turned_back": row.get("turned_back")}, cdir, repo, task),
                          encoding="utf-8", newline="\n")
     import review_lane  # noqa: PLC0415  (the one headless command of an agent: claude_argv)
-    job = register(cdir, subject=branch, role=DECIDE, now=t, worktree=row.get("worktree"), branch=branch,
+    job = register(cdir, subject=branch, role=DECIDE, now=t, worktree=worktree, branch=branch,
                    scratch=str(scratch), brief=str(brief), head=tip, job_id=jid,
                    why=f"the `decide` unit's FINISH of a parked branch at {tip[:12]}",
                    argv=review_lane.claude_argv(["claude"], "cobol-finisher", "bypassPermissions", model), cwd=str(repo),
@@ -1604,10 +1873,10 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]]
     """The landing lane's jobs step (land_lane.py step 5): the review lane's run records adopted as jobs first
     (review_lane.adopt_runs, so no agent of one is missed below), then every dead job of this account the lane can start
     again is resumed or parked (8.2), but one whose branch the survey reads HELD (`held`: it waits, untouched, for the
-    hold's end) and one whose worktree an operator holds (`recover`: it waits for that hold's end), then every subject
-    past its report's head, every turned-back one whose job returned DONE, and every parked one whose `decide` job
-    returned DONE, is closed (8.3; the job the close answers is marked closed, `close_job`). No step raises into the
-    tick: a failure is said and the next subject goes on."""
+    hold's end) or carried (`carried`, section 7.4: it waits, untouched, for its carrier to land or to carry it no more)
+    and one whose worktree an operator holds (`recover`: it waits for that hold's end), then the close (`close_step`)
+    of the survey's subjects and of the branch of every `main` job that returned DONE (`main_subjects`). No step
+    raises into the tick: a failure is said and the next subject goes on."""
     now = time.time()
     import review_lane  # noqa: PLC0415  (its run records' one-time adoption; it imports this module back)
     try:
@@ -1616,15 +1885,26 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]]
         say(f"jobs: the review lane's run records were not adopted ({type(exc).__name__}: {exc})")
     rec = RealRecover(cdir, say)
     mine = owner.mine(cdir)
-    evidence_held = held(rows)
+    untouched = {**held(rows), **carried(rows)}
     for job in load(cdir):
-        if job.argv and job.outcome is None and job.account == mine and job.subject not in evidence_held:
+        if job.argv and job.outcome is None and job.account == mine and job.subject not in untouched:
             try:
                 recover(cdir, job, rec, now, say)
             except (OSError, ValueError) as exc:
                 say(f"jobs: {job.id}: not recovered ({type(exc).__name__}: {exc})")
-    fx = RealClose(cdir, repo, say, now)
-    for s in subjects(rows, load(cdir), lambda wt: RealClose._git(wt, "rev-parse", "HEAD")[1] or None, now, say):
+    head_of = lambda wt: RealClose._git(wt, "rev-parse", "HEAD")[1] or None  # noqa: E731
+    close_step(cdir, rows, RealClose(cdir, repo, say, now), head_of, now, say,
+               also=main_subjects(cdir, load(cdir), mine, head_of, added_paths, say))
+
+
+def close_step(cdir: pathlib.Path, rows: list[dict[str, Any]], fx: CloseEffects, tip_of: Callable[[str], str | None],
+               now: float, say: Callable[[str], None], also: Iterable[Subject] = ()) -> None:
+    """THE JOBS STEP'S CLOSE (8.3) over the effects `fx`: every subject past its report's head, every turned-back one
+    whose job returned DONE, every parked one whose `decide` job returned DONE and every LANDED one whose job returned
+    DONE (`subjects`), then the subjects `also` (the branch of every `main` job that returned DONE, `main_subjects`), is
+    closed (`close_tip`), each close that did something is said, and the job a CLOSED close answers is marked closed
+    (`close_job`). A close that raises is said, and the next subject goes on."""
+    for s in [*subjects(rows, load(cdir), tip_of, now, say), *also]:
         try:
             c = close_tip(s, fx)
         except (OSError, ValueError) as exc:
@@ -1645,7 +1925,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--subject", required=True)
     r.add_argument("--role", required=True, choices=[x for x in ROLES if x not in LANE_ROLES],
                    help=f"a `{DECIDE}` job starts through `decide`, which refuses a branch the survey does not read "
-                        f"parked; `{TURN_BACK}`, `{RED_GATE}` and `{REFUSAL}` jobs are the lanes' own")
+                        f"parked; `{TURN_BACK}`, `{RED_GATE}`, `{REFUSAL}` and `{MAIN}` jobs are the lanes' own")
     for f in ("worktree", "branch", "scratch", "head", "brief", "session", "id", "why", "model"):
         r.add_argument(f"--{f}")
     r.add_argument("--pid", type=int)
@@ -1680,6 +1960,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.verb == "register":
         argv = None
         if a.agent:
+            if WRITES[a.role] and not a.worktree:
+                ap.error(f"a {a.role} job writes its worktree, and its agent never starts without one: name it "
+                         "(--worktree; DESIGN-landing-pipeline.md section 9.1)")
             import review_lane  # noqa: PLC0415  (the one headless command of an agent: claude_argv)
             argv = review_lane.claude_argv(["claude"], a.agent, "bypassPermissions", a.model)
         job = register(cdir, subject=a.subject, role=a.role, worktree=a.worktree, branch=a.branch, scratch=a.scratch,
