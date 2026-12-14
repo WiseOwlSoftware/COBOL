@@ -8,6 +8,7 @@ NOT RUN, never RED or GREEN."""
 import os
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import selftest_cases
 from scratch_repo import scratch_dir
@@ -20,20 +21,25 @@ NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 DECLARED = {"Unit": ("N.SnapshotTests", "N.PinTests")}
 
 
-def _write(trx, cases):
+def _write(trx, cases, messages=None):
+    """A trx of `cases` (name -> outcome), each failed case named in `messages` with that error message."""
     rows = "".join(f'<UnitTest name="{n}" id="{i}"><TestMethod className="{n.rsplit(".", 1)[0]}"/></UnitTest>'
                    for i, n in enumerate(cases))
-    results = "".join(f'<UnitTestResult testId="{i}" outcome="{o}"/>' for i, o in enumerate(cases.values()))
+    results = "".join(f'<UnitTestResult testId="{i}" outcome="{o}">'
+                      + (f"<Output><ErrorInfo><Message>{escape(messages[n])}</Message></ErrorInfo></Output>"
+                         if n in (messages or {}) else "") + "</UnitTestResult>"
+                      for i, (n, o) in enumerate(cases.items()))
     trx.write_text(f'<?xml version="1.0"?><TestRun xmlns="{NS}"><Results>{results}</Results>'
                    f'<TestDefinitions>{rows}</TestDefinitions></TestRun>', encoding="utf-8", newline="\n")
 
 
-def _runner(cases, rc=0, seen=None):
-    """A host that ran `cases` (display name -> outcome), exits `rc` and records the environment it was handed."""
+def _runner(cases, rc=0, seen=None, messages=None):
+    """A host that ran `cases` (display name -> outcome), exits `rc` and records the environment it was handed; each
+    failed case `messages` names fails with that error message."""
     def run(asm, env, results):
         if seen is not None:
             seen.append(env)
-        _write(results / f"preflight-{asm}.trx", cases)
+        _write(results / f"preflight-{asm}.trx", cases, messages)
         return rc
     return run
 
@@ -259,6 +265,28 @@ def case_12_a_run_whose_failures_are_all_unjudged_is_not_run_and_names_them(expe
         message, "<Message>Assert.Equal() Failure: Values differ", 1)))
     expect("a FAILED case beside the others: RED on it alone, exit 1, the three UNOBSERVED named apart",
            rc == 1 and line.startswith("=== PREFLIGHT: RED - 1 of 2 class(es) red: ") and "UNOBSERVED: 3 case(s)" in line,
+           line)
+
+
+def case_13_a_red_line_says_what_was_observed(expect):
+    """The gate's words (`gate_legs.observed`): a failed case's own named cause first; the meaning of a declared
+    class's red only when no message names one and every failed case is of a declared class; a listed class's red whose
+    message names none says so."""
+    cause = "System.InvalidOperationException : the runtime image is 0 bytes"
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": cause + "\n   at N.SnapshotTests.A()"}))
+    expect("RED, carrying the failed case's own cause and not the meaning of the class's red",
+           rc == 1 and f" - observed: N.SnapshotTests.A: {cause} (logs in " in line and "stale" not in line, line)
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": "Assert.Equal() Failure: Strings differ"}))
+    expect("a declared class's red whose message names no cause: what such a red means, said as the declaration's",
+           rc == 1 and " - observed: a derived or pinned file is stale, what a red of a class scripts/build_targets.json "
+           "declares means; no failed case's message names its cause (logs in " in line, line)
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed",
+                                      "N.ShapeDriftTests.C": "Failed"}, rc=1),
+                   after_build=lambda: {"Unit": ("N.ShapeDriftTests",)})
+    expect("a listed class's red whose message names no cause says so, never the declared classes' meaning",
+           rc == 1 and " - observed: no failed case's message names its cause (logs in " in line and "stale" not in line,
            line)
 
 

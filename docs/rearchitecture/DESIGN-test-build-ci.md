@@ -2287,9 +2287,18 @@ is shared with its population host (the two run one after the other), so the han
 
 **A red preflight** (a FAILED case, a host red that no case accounts for, or a declared class that ran no case: a stale
 declaration fails loudly) ends the gate at once: `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: Characterization
-<case> — fail-fast: a derived or pinned file is stale; the whole population did NOT run (preflight 14.9 s) · slot … ===`. The record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
-host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases and the
-reasons; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
+<case> — fail-fast: <what it observed>; the whole population did NOT run (preflight 14.9 s) · slot … ===`. ⛔ What it
+observed is never a guess at the cause (`gate_legs.observed`, the one rule, which `scripts/preflight.py`'s RED line
+shares): the first FAILED case whose own error message names a cause carries it, `<case>: <that line>`
+(`test_population.failure_cause`: the message's first line, past an exception that only carries another, never a bare
+assertion's `Assert.X() Failure` header); else, when every FAILED case is of a class the targets file declares, what
+such a red means, said as the declaration's meaning (`a derived or pinned file is stale, what a red of a class
+scripts/build_targets.json declares means; no failed case's message names its cause`); else `no failed case's message
+names its cause`; and nothing when no case FAILED, whose reds already say what was seen. A torn runtime, which makes
+every compile of a declared class fail, is named so by the compiler's own refusal (§3.16), never as a stale pin. The
+record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
+host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases, the
+reasons and, for a red one, `observed`, the words its line carries; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
 when the drift stage ran, `drift_stage_s`, its wall time (the finish of the last of its hosts), whose median
 `lane_health` prints (DESIGN-landing-pipeline.md section 5.1). The
 record also measures its tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes
@@ -2595,14 +2604,54 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   platforms in parallel. Crossgen2 compiles each platform's image from any host (a Windows build produces the
   Linux image too). The images carry no source-control stamp, as Debug assemblies do not (§3.12): an image is a
   function of its sources, so a commit that does not touch the runtime leaves it byte-identical. Incremental through
-  the SDK's own Inputs/Outputs: the compile and crossgen rerun exactly when the runtime's sources or build files
-  change, with no manual step. `RuntimeIdentifiers` and `PublishReadyToRun` are static properties so that restore
+  the SDK's own Inputs/Outputs, held to the completion record below: the compile and crossgen rerun exactly when the
+  runtime's sources or build files change, or when an image is not one its step finished, with no manual step.
+  `RuntimeIdentifiers` and `PublishReadyToRun` are static properties so that restore
   fetches the crossgen2 pack and each platform's runtime pack (`DisableTransitiveFrameworkReferenceDownloads` keeps
   it to `Microsoft.NETCore.App`).
 - **Flow.** Target `_CobolReadyToRunContent` adds each image as a content item linked at
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
   the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package packs
   (`PackAsTool` publishes, then packs; DESIGN-USER-DOCUMENTATION §6).
+- **⛔ An output is trusted only when the step that wrote it finished (the repository's `Directory.Build.targets`).** An
+  incremental step trusts an output newer than its inputs, and a build stopped while a step writes (a kill, a cancelled
+  gate, a restart of the host; none runs a cleanup) leaves that output torn, empty or cut short or whole in length with
+  bytes never written, and newer than every input. A build that trusts such an image copies it on, and the compiler
+  references it: every program fails to compile with an error on every runtime name. The test of an output is never
+  its length. Every project imports the file (`src/Directory.Build.targets` imports it for the src tree; the test
+  projects and `tools/` find it themselves), and it holds two rules:
+  - *A completion record* for a step whose writer the build does not own. Crossgen writes each image in place (the SDK's
+    `_CreateR2RImages`), so no temporary name can be renamed over it. `RecordReadyToRunOutputs`, after
+    `CreateReadyToRunImages` (which fails the build when any image failed; no after-target runs after a failed
+    target), writes `obj/<configuration>/<tfm>/<rid>/ReadyToRun.completion`: one line per image and symbol file, its
+    full path and its write time in UTC ticks. Before `_CreateR2RImages` reads its Inputs and Outputs,
+    `DiscardUnfinishedReadyToRunOutputs` deletes every image present that no line matches, so the SDK finds it missing
+    and crossgen compiles it again, and only it. The CLI's precompiled assemblies (§3.19) are the same SDK step under
+    the same record. The images' publish has a record of its own: `RecordRuntimeReadyToRunImages` writes
+    `bin/ReadyToRun/images.completion` after `CobolRuntimeReadyToRunImages` finished, and where the images are handed to
+    a copy (`GetCopyToOutputDirectoryItems`, `GetCopyToPublishDirectoryItems`, which every referencing project calls,
+    one with `BuildProjectReferences=false` among them), `RefuseUnfinishedRuntimeImages` is an `<Error>` that names an
+    image no line matches. `_UnfinishedOutputs` is the one reader of a record and `_WriteCompletionRecord` its one
+    writer; a project instance declares one recorded step, and a second declaration fails the build.
+  - *A copy by equality.* A copy that replaces its destination only when the source is newer (`PreserveNewest`) keeps a
+    torn destination, which a copy stopped part way leaves with a write time of its own, newer than the source.
+    `CopyOutputFilesByEquality` and `CopyPublishFilesByEquality` make every copy into an output or a publish directory
+    replace its destination when the two differ in size or write time (`IfDifferent`), the copies the SDK adds itself
+    included (an application host, a referenced application's `runtimeconfig.json` and `deps.json`, a publish's
+    assemblies and images); the runtime's image items and the compiler's reference-assembly items say `IfDifferent`
+    themselves. The CLI's copy of its images back beside `cobol.exe` is the same comparison (`SkipUnchangedFiles`).
+
+  A writer the build owns writes whole files instead: the ANTLR generator
+  (`src/WiseOwl.Cobol.Frontend/Invoke-Antlr4CSharp.ps1`) generates into `obj/antlr-out/`, which each run empties first,
+  and renames each file into `Generated/` only after both generations succeeded, so a file there is whole or absent and
+  an absent one regenerates (DESIGN-frontend-grammar §3.5). A file the build rewrites whenever its text differs from
+  what it should hold heals itself: a torn stamp (`WriteOnlyWhenDifferent`, the ANTLR generation stamp) is rewritten by
+  the next build, and a torn completion record matches no output, so the step runs again. The SDK's other incremental
+  steps are not under a record: the compile (`CoreCompile`), the generated assembly attributes, the application host and
+  the `deps.json` and `runtimeconfig.json` files. Each writes its file at the end of its step, so only a stop inside
+  that write tears it; a torn one is trusted by the next build as a torn image would be, and its reader refuses it by
+  name (a referencing compile's CS0009, the loader, the host's JSON reader) until a build of the project's emptied
+  `obj/` writes it again.
 - **Selector: `src/WiseOwl.Cobol.Compiler/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
   (`ReadyToRunPlatform`: the operating-system family and processor architecture, which is what decides whether an
   image's native code is usable, not `RuntimeInformation.RuntimeIdentifier`, which a distribution-built .NET reports as
@@ -2611,13 +2660,31 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   is dropped from the reference set) and `Package` deploys it, so a program runs with the file it was compiled
   against. The compiled-program cache keys on it (`CompiledProgramCache.ToolFiles`, §3.12), because it is not the
   assembly loaded into the test host.
+- **⛔ The compiler reads its deployment only when it is whole (`AssemblyPackager.WholeAssembly`).** The runtime it
+  selects and each framework reference assembly (`ReferenceAssemblyPaths`) is checked once per process, at its first
+  read: the file exists, is not empty, its PE headers read, every section's raw data lies within the file, and its
+  metadata reads as an assembly's. A file that fails is a `CompilerDeploymentException` whose message names the file,
+  what is wrong with it, how a file comes to be so and what replaces it; the torn image found is never passed over for
+  the portable assembly, which would hide it. `RoslynBackend` adds the runtime to every compile's references with no
+  existence test, so a missing or torn runtime is that one diagnostic, never an error per runtime name, and `cobol`
+  prints the message alone with exit status 72 (EX_OSFILE), never as an internal compiler error. The check reads headers
+  and metadata, never whole files: 177 files take about 12 ms (27 ms on a first, cold pass), once per process. A copy
+  stopped part way can leave the whole length with bytes never written; when its headers and metadata survived the
+  check passes it, and the next build replaces it, since every build copy is by equality.
 - **Guard 1: `CobolAssertReadyToRunRuntimePublished`** in `src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj` fails a CLI publish
   that would ship without any declared platform's image.
-- **Guard 2: `ReadyToRunRuntimeDriftTests`** (Unit) reads the PE headers rather than the build's naming: the runtime
+- **Guard 2: `ReadyToRunRuntimeDriftTests`** (RepoDrift) reads the PE headers rather than the build's naming: the runtime
   the compiler deploys is this platform's ReadyToRun image (managed native header present, machine field equal to
   the architecture combined with the operating-system code of the .NET runtime's `pedecoder.h`) with no source stamp;
   every declared platform's image is in the test host and in the CLI output, byte-identical; and the declared
   platforms cover every `runs-on:` runner in `.github/workflows/` (a runner the test cannot name fails it).
+- **Guard 3: `InterruptedBuildDriftTests`** (BuildGraph, the gate's exclusive stage) replays a stopped build: it builds
+  the runtime in a staged copy of the tree, requires a second build of the unchanged tree to write no image, then tears
+  each image in turn as a stopped writer leaves it, with a write time newer than every input (crossgen's at 0 bytes, the
+  publish's copy cut short, the output's copy whole in length with its second half never written), builds again and
+  requires every copy to be the finished image; and a torn publish copy handed to a copy with no publish before it
+  (`-t:GetCopyToOutputDirectoryItems`) is an error that names it. `CompilerDeploymentTests` (Unit) refuses each torn
+  shape at the compiler, and `AntlrGenerationDriftTests` pins the generator's rename.
 - **Off switch: `CobolRuntimeReadyToRun=false`.** It is the condition of the CLI's publish guard (Guard 1);
   nothing in the tree sets it now (the impact recorder that did was deleted with the impact map).
 
@@ -3406,7 +3473,7 @@ flow analysis in parallel.
 - **Mechanism.** `WiseOwl.Cobol.Cli.csproj` target `CobolCliReadyToRunImages` (after Build) runs the SDK's ReadyToRun publish of the
   CLI itself for the host's portable platform (`NETCoreSdkPortableRuntimeIdentifier`; a host outside `RuntimeIdentifiers`, which
   restore fetched, keeps the IL and the build says so) as a nested build (`BuildProjectReferences=false`, as the runtime's images
-  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: the publish copies by timestamp), then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
+  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: each publish copies its own images into it, so a shared one would be rewritten by every build of the other), then copies those assemblies over the IL beside `cobol.exe` in the project's output, by equality (`SkipUnchangedFiles`); crossgen's outputs are under the completion record of §3.16. That directory is the compiler every
   harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
   Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
   WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
