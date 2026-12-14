@@ -1,8 +1,9 @@
-## The landing pipeline: the red train's search reads ABSENT, a Linux host outage waits, a red self-test is said at once, the compile's completion record, a verdict that names an assertion's cause, and the merge group's self-test legs
+## The landing pipeline: the red train's search reads ABSENT, a Linux host outage waits, a red self-test is said at once, every recorded build step has a completion record, a verdict names an assertion's cause, the self-test legs leave the merge group's critical path, and a process job's kill on Linux reaches its nested jobs
 
 The fifth integration of the landing pipeline's work: the items the fourth filed open, and those found while it was
-gated and queued. Each was built on its own branch by a builder and merged here once. The verdict lines quoted in a
-section are its builder's runs on that branch; the checks made at the head that lands are in the last section.
+gated and queued or while this one was built. Each was built on its own branch by a builder and merged here once. The
+verdict lines quoted in a section are its builder's runs on that branch; the checks made at the head that lands are in
+the last section.
 
 ### The red train's search reads the probe's ABSENT (PB7161)
 
@@ -93,16 +94,62 @@ Each sharded job states its count once, as its matrix list: `self_tests.ci_shard
 for the values the matrix lists, so a leg that is gone stops counting against its job's limit. Every job runs on the
 runner label it had.
 
-The counts: `linux-self-tests` in four shards, predicted to end 9.9 minutes after the run's creation, and
-`windows-self-tests` in five, predicted at 17.1 minutes against 22.3. No count reaches the 12-minute target on Windows.
-A whole file is the unit of the deal, `test_lane_replay.py` alone runs 10.8 minutes there and `test_runs_and_locks.py`
-7.5, and no deal puts the slowest shard under the longest file: longest-first from the measured seconds gives 10.8 too.
-The second file is also about 400 of the 412 seconds of the Linux run the lane makes before every script landing, and
-465 to 544 seconds of a pre-check that finds it stale. Splitting both into case files the deal can spread is PB7166,
-filed here and in work on its own branch. A full group is 36 to 38 jobs now, so two groups at once ask for more than
-the organization's 60 concurrent jobs and about a dozen jobs wait some minutes for a runner.
+With the files as they were, no count reached the 12-minute target on Windows: four Linux shards were predicted to end
+9.9 minutes after the run's creation and five Windows shards at 17.1, against 22.3. A whole file is the unit of the
+deal, `test_lane_replay.py` alone ran 10.8 minutes there and `test_runs_and_locks.py` 7.5, and no deal puts the slowest
+shard under the longest file: longest-first from the measured seconds gave 10.8 too. So the two files were cut (the
+next section) and the shards dealt again.
 
-No run of this layout exists before this branch's own merge group; its measured wall is written under PB7164 then.
+### The two longest self-test files, and a planted gate order that never came (PB7166)
+
+Those two files set the floor of every self-test run, not CI's alone: the second was about 400 of the 412 seconds of
+the Linux run the lane makes before every script landing, and 465 to 544 seconds of a pre-check that found it stale.
+
+Most of `test_runs_and_locks.py` was not work. Three gates of one arm each waited out a 60-second bound, 180 of a
+run's 222 seconds: the fake gate host counted four test hosts for a planted order of events, but one of the four is
+planted up to date and never starts, so the order never came and the wait ran to its bound. `gate_fake_host.py` now
+states once which hosts a planted world starts, and a planted order that never comes turns the gate RED, which a
+control proves. The 820-line case is 13 cases in three files, the same 69 expectation lines and the new case with its
+control. The lane replay's sweep runs as six case files, one kind of crash at one point each, and a guard holds the
+six to the kinds and points the replay declares.
+
+On this host, through the runner with the clock proof: `test_lane_replay.py` went from 203.6 seconds to 1.5 and six
+files of 32.1 to 42.3; `test_runs_and_locks.py` from 438.7 to three files of 15.1, 30.6 and 29.9. Dealt again from the
+new seconds, by the rule that neither self-test job ends after the last Linux test shard: `linux-self-tests` in two
+shards, predicted to end 7.7 minutes after the run's creation, and `windows-self-tests` in six, predicted at 10.4. The
+next floor is `enqueue.py`'s own self-test, 303 seconds on the Windows runner. A full group is 41 to 42 jobs with 35 to
+37 running at once, and the busiest moment of the 30 measured groups would ask for 69 runners where the
+organization's limit is 60, so some jobs wait a few minutes for one.
+
+Two limits the nightly's `Job limits` check also named were set by its rule, twice the longest recent run: the Linux
+test shard's 30 minutes to 35, and the nightly self-tests' 60 to 65. The check reads GREEN on this branch.
+
+None of the predicted ends is a CI measurement. This branch's own merge group is the first run of the layout; its wall
+is written under PB7164 then.
+
+### A process job's kill on Linux reaches every job its members start (PB7167)
+
+Found while PB7157 was built. `ProcessJob` promises that its kill ends the root and every process of its tree and
+returns only once all are gone. On Windows the tree is a job object, and a job inside it belongs to it. On POSIX the
+tree was the process group the root leads, and a job a member starts leads a session and a group of its own: the outer
+kill neither signalled it nor listed it, and returned as though the tree were gone. The self-test runner starts every
+self-test as a process job and many self-tests start jobs, so a self-test stopped on Linux left its nested jobs
+running. `detached.kill_tree` had the same fault.
+
+On Linux a process is now a member when it is in the root's group while that group stands, or its environment as
+`/proc` reads it names one of the tree's jobs, or its parent is a member; a job's id names the process that owns it, so
+the tree's jobs are its own and every job a member started. `ProcessJob.start` adds the id whatever environment its
+caller passes. `alive`, `cpu_seconds` and the kill read that one membership. The kill first stops every member, until a
+read finds none running unstopped, so no child started during the kill is lost with its parent; then it kills each.
+Every signal goes through a pidfd to the process the read found, never to an id another process took. The residue is
+stated and pinned by a case: a process outside the group whose environment names no job of the tree and whose parent
+is no member.
+
+The replay is in the module's own self-test and runs on both systems: a job in a job, three deep with the mark removed
+from each environment, an orphan adopted outside the tree, a member that starts a session and exits, and the residue.
+On Linux, with the mechanism before put back under the new self-test, 13 lines fail. One case of the gate's self-tests
+passed whether or not the runner's stop reached its slower self-test, which ended by itself; it now expects that
+self-test gone when the audits return.
 
 ### Every step whose output the next build trusts is under a completion record (PB7159)
 
@@ -153,7 +200,7 @@ under `auditSources` raises NU1905 beside it, so a third fact refuses an audit s
 
 ### What the pre-check found at the merged head
 
-Three runs of `gate.py --audits-only`, each at the head that held the branches merged so far.
+Each run of `gate.py --audits-only` was made at the head that held the branches merged so far.
 
 The first ended `GATE AUDITS: RED — CITATIONS RED` in 124.5 seconds: two section numbers of a design doc in a builder's
 note, written with no document's name beside them, which the audit reads as clauses of the standard cited without an
@@ -167,24 +214,22 @@ files it changed. It was also PB7157's first use on itself: the gate printed
 `⛔ SELF-TESTS: scripts/selftests/_tree/one_opener/test_no_plain_append.py ended RED` nine to eleven minutes before the
 audit ended.
 
-The third, at the head that holds every branch of this entry, ended
+The third, with the completion record merged, ended
 `=== GATE AUDITS: GREEN — the gate's 45 audit(s) (full lane, base 1026d6e217e3) in 982.3s`, with
-`=== SELF-TESTS: GREEN — 304 ran, 2 reused (inputs unchanged since a recorded PASS) in 846s`.
+`=== SELF-TESTS: GREEN — 304 ran, 2 reused (inputs unchanged since a recorded PASS) in 846s`. The fourth, with the two
+long files cut, ended GREEN in 317.4 seconds: `72 ran, 242 reused ... in 306s`.
 
 ### The completion records on a tree built before them
 
-Every worktree built before this change holds the two records of the fourth integration under their old names and
-none of the nine. Replayed in such a worktree at this entry's head: the first build of the solution ended `Build
-succeeded.` in 122.8 seconds with 256 calls of `CompletionRecord`, 23 compiles and 21 crossgen runs, and wrote every
-record; the second ended in 12.3 seconds with no call, no compile and no crossgen run. The two files of the old names
-stay where they were, read by nothing.
+Every worktree built before this change holds the two records of the fourth integration under their old names and none
+of the nine. Replayed in such a worktree at the head that merged the records: the first build of the solution ended
+`Build succeeded.` in 122.8 seconds with 256 calls of `CompletionRecord`, 23 compiles and 21 crossgen runs, and wrote
+every record; the second ended in 12.3 seconds with no call, no compile and no crossgen run. The two files of the old
+names stay where they were, read by nothing.
 
-### In work for the next landing
+### Filed open
 
-- PB7166, the two self-test files that set the floor of every self-test run (above).
-- PB7167, found while PB7157 was built: on POSIX a process job's kill does not reach a member that leads a session of
-  its own, so a nested job's processes outlive the kill and the kill reports the tree gone. No gate meets it and no red
-  was traced to it; the fix is a membership a member cannot leave by starting a session.
-
-Still open: PB7158 (the conflict phases' redesign waits for 20 measured jobs or seven days of them) and PB6581 (the
-merge queue's target, until a merge group measures it).
+- PB7168, the sibling PB7167's sweep named and did not fix: the test hosts' C# child tree is the process group alone on
+  Linux, so a member that starts a session is neither killed nor listed. In work on a branch of its own.
+- PB7158, the conflict phases' redesign, waits for 20 measured jobs or seven days of them.
+- PB6581, the merge queue's target, stays open until a merge group measures it.
