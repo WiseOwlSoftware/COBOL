@@ -303,6 +303,19 @@ caches a merge group restores. A save runs only after the step that produced wha
 run that hits an exact key never saves it again. `scripts/ci_bounds.py` holds all of it: `--check` over every workflow and action, and a
 `--self-test` that fires each audit on the shape it forbids before it runs them over the real tree .
 
+**⛔ A restore fails for what the package audit finds, never because the audit cannot reach its source
+(`Directory.Build.props`, `RestoreAuditDriftTests`).** NuGet audits every restore's packages against the vulnerability
+data of its sources, and the repository makes every warning an error but one: NU1900, the audit could not reach a
+source. That is the network's state, not the tree's, and as an error it would fail every fresh restore while nuget.org
+is unreachable: each CI job's (the package cache restores the packages, not the audit's data) and each staged build of
+the build-graph tests. What the audit finds stays an error (NU1901 to NU1904, a package with a known vulnerability), so
+a newly published advisory fails the first restore that sees it. `WarningsNotAsErrors` holds NU1900, which NuGet reads
+and MSBuild's own list (`MSBuildWarningsNotAsErrors`) defaults to. A restore that must download a package still needs
+nuget.org: a job whose package cache missed fails in an outage with NU1301, which names the source. The repository names
+no audit source (`auditSources`): an unreachable one would also raise NU1905 (it gave no vulnerability data), which a
+reachable source that serves none raises too, the tree's fault, so it stays an error (`RestoreAuditDriftTests` refuses
+an audit source in `nuget.config`).
+
 **⛔ The tests run as weighted shards, and `ci-gate` proves they ran the population (`GateLegDriftTests` `Shard_*`, `test_population.py --self-test`'s filtered-run audit).** Each shard job builds the solution and runs every
 test assembly (`scripts/build_targets.json`'s targets, and on Linux INV-1-strong's `FullyQualifiedName~NistProgram_MatchesGolden`
 under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 16 on Linux and 8 on Windows (§1.4). The
@@ -1042,9 +1055,14 @@ longest first by the committed weights file. The growth trigger reads the
   preflight (`Legs.exclusive`): it gives its slot back and queues for the whole gate pool (`GateSlots.widen`: a ticket in
   service order, served when no slot is held, so two widening gates never each hold one slot and wait for the other's), lists
   and runs the target alone, and narrows back to one slot (`Slot.narrow`) whatever the host did; a hang there ends the gate
-  HUNG with the population not run. The audits go on beside it (they are no test host). `NoBuildInThePopulationDriftTests`
-  (RepoDrift) refuses a build started from any other test project; an MSBuild evaluation (`-getProperty:`/`-getItem:` and no
-  target) is no build.
+  HUNG with the population not run. The audits go on beside it (they are no test host).
+  `NoBuildInThePopulationDriftTests` (RepoDrift) refuses a build started from any other test project; an MSBuild
+  evaluation (`-getProperty:`/`-getItem:` and no target) is no build. A staged build audits no package
+  (`StagedRepository` runs every build with `NuGetAudit=false` in its environment): the tree's own restore audits the
+  tree's packages, and with the audit off a staged restore whose packages the global packages folder holds, as it does
+  after any build of the solution, asks the network nothing (NuGet logs no request, not even a cache read, where the
+  same restore with the audit on reads the vulnerability data of nuget.org). `RestoreAuditDriftTests` turns the audit on
+  for the one case that tests it.
 - **The gate's build** is `dotnet build WiseOwl.Cobol.Gate.slnf`: the solution less the Benchmarks project, which
   no gated target reads (about 10 s). **The compiler server stays off** (`BUILD_SERVERS_OFF`), a measured choice: a per-gate
   private server (`UseSharedCompilation=true`, `SharedCompilationId` per run) took a cold solution build from 121-131 s to 115 s
@@ -2771,35 +2789,78 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   platforms in parallel. Crossgen2 compiles each platform's image from any host (a Windows build produces the
   Linux image too). The images carry no source-control stamp, as Debug assemblies do not (§3.12): an image is a
   function of its sources, so a commit that does not touch the runtime leaves it byte-identical. Incremental through
-  the SDK's own Inputs/Outputs, held to the completion record below: the compile and crossgen rerun exactly when the
-  runtime's sources or build files change, or when an image is not one its step finished, with no manual step.
+  the SDK's own Inputs/Outputs, held to the completion records below: the compile and crossgen rerun exactly when the
+  runtime's sources or build files change, or when an output is not one its step finished, with no manual step.
   `RuntimeIdentifiers` and `PublishReadyToRun` are static properties so that restore
   fetches the crossgen2 pack and each platform's runtime pack (`DisableTransitiveFrameworkReferenceDownloads` keeps
   it to `Microsoft.NETCore.App`).
 - **Flow.** Target `_CobolReadyToRunContent` adds each image as a content item linked at
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
-  the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package packs
-  (`PackAsTool` publishes, then packs; DESIGN-USER-DOCUMENTATION §6).
+  the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package of
+  DESIGN-USER-DOCUMENTATION §6 packs (`PackAsTool` publishes, then packs). The CLI project sets no `PackAsTool`
+  (publishing the tool is the owner's decision), so a `dotnet pack` of it makes the library package `cobol`: its
+  assembly, with the projects it references as package dependencies, and no image.
 - **⛔ An output is trusted only when the step that wrote it finished (the repository's `Directory.Build.targets`).** An
   incremental step trusts an output newer than its inputs, and a build stopped while a step writes (a kill, a cancelled
   gate, a restart of the host; none runs a cleanup) leaves that output torn, empty or cut short or whole in length with
   bytes never written, and newer than every input. A build that trusts such an image copies it on, and the compiler
-  references it: every program fails to compile with an error on every runtime name. The test of an output is never
-  its length. Every project imports the file (`src/Directory.Build.targets` imports it for the src tree; the test
-  projects and `tools/` find it themselves), and it holds two rules:
-  - *A completion record* for a step whose writer the build does not own. Crossgen writes each image in place (the SDK's
-    `_CreateR2RImages`), so no temporary name can be renamed over it. `RecordReadyToRunOutputs`, after
-    `CreateReadyToRunImages` (which fails the build when any image failed; no after-target runs after a failed
-    target), writes `obj/<configuration>/<tfm>/<rid>/ReadyToRun.completion`: one line per image and symbol file, its
-    full path and its write time in UTC ticks. Before `_CreateR2RImages` reads its Inputs and Outputs,
-    `DiscardUnfinishedReadyToRunOutputs` deletes every image present that no line matches, so the SDK finds it missing
-    and crossgen compiles it again, and only it. The CLI's precompiled assemblies (§3.19) are the same SDK step under
-    the same record. The images' publish has a record of its own: `RecordRuntimeReadyToRunImages` writes
-    `bin/ReadyToRun/images.completion` after `CobolRuntimeReadyToRunImages` finished, and where the images are handed to
-    a copy (`GetCopyToOutputDirectoryItems`, `GetCopyToPublishDirectoryItems`, which every referencing project calls,
-    one with `BuildProjectReferences=false` among them), `RefuseUnfinishedRuntimeImages` is an `<Error>` that names an
-    image no line matches. `_UnfinishedOutputs` is the one reader of a record and `_WriteCompletionRecord` its one
-    writer; a project instance declares one recorded step, and a second declaration fails the build.
+  references it: every program fails to compile with an error on every runtime name. A torn compile output fails every
+  compile that reads it until the project's `obj/` is emptied, and a generated attribute file stopped at 0 bytes (what a
+  stop between the file's creation and its one write leaves) compiles, without a word, into an assembly with no version.
+  The test of an output is never its length. Every project imports the file (`src/Directory.Build.targets` imports it
+  for the src tree; the test projects and `tools/` find it themselves), and it holds two rules:
+  - *A completion record* for every step whose writer the build does not own, the SDK's. A step's record,
+    `<step>.completion` beside its intermediate output, holds one line per output, its full path and its write time in
+    UTC ticks, written only after the step succeeded (no hook runs after a failed target). Before the step reads its
+    Inputs and Outputs, every output present that no line matches is deleted, so the SDK finds it missing and that step,
+    and only it, writes it again. Each step has a target that names its outputs and two hooks, `DiscardUnfinished…`
+    before it and `Record…` after it. The recorded steps, each the SDK's target, and their outputs:
+    - `CoreCompile`: the assembly, its symbols, its reference assembly (`refint/`) and its documentation, in `obj/`.
+    - `CopyFilesToOutputDirectory`, for its `CopyRefAssembly`: the copy of the reference assembly that referencing
+      projects compile against (`obj/<configuration>/<tfm>/ref/`). It is the one copy of a build that is not by
+      equality: it keeps its destination when the two MVIDs are equal, and a reference assembly carries its MVID in its
+      first section, so a copy stopped anywhere after that section would be kept.
+    - `CoreGenerateAssemblyInfo`: the project's generated attributes (`<project>.AssemblyInfo.cs`).
+    - `GenerateTargetFrameworkMonikerAttribute`: the target framework's attribute file, whose one input is the SDK's
+      `Microsoft.Common.targets`, so a torn one would be kept until the SDK changed.
+    - `_CreateAppHost`: an executable's application host (`obj/<configuration>/<tfm>/apphost`, with the platform's
+      extension).
+    - `GenerateBuildDependencyFile` and `GenerateBuildRuntimeConfigurationFiles`: `<assembly>.deps.json` and
+      `<assembly>.runtimeconfig.json` (with its development file where one is written), in the output directory.
+    - `GeneratePublishDependencyFile`: the `deps.json` a publish writes for itself when it does not take the build's
+      (the runtime's per-platform publishes), in `obj/` until the publish copies it.
+    - `_CreateR2RImages` and `_CreateR2RSymbols`, recorded after `CreateReadyToRunImages` (which fails the build when
+      any image fails): crossgen's images and native symbols, in every ReadyToRun publish, the runtime's per-platform
+      images and the CLI's precompiled assemblies (§3.19) alike.
+
+    The images' publish has a record of its own: `RecordRuntimeReadyToRunImages` writes
+    `bin/ReadyToRun/CobolRuntimeReadyToRunImages.completion` after `CobolRuntimeReadyToRunImages` finished, and where
+    the images are handed to a copy (`GetCopyToOutputDirectoryItems`, `GetCopyToPublishDirectoryItems`, which every
+    referencing project calls, one with `BuildProjectReferences=false` among them), `RefuseUnfinishedRuntimeImages` is
+    an `<Error>` that names an image no line matches. Both run only when an image present is newer than the record, or
+    the record is missing.
+
+
+    **The shape: one target, called, behind MSBuild's own comparison.** MSBuild runs a target once in a project
+    instance, and one instance runs several recorded steps (every project compiles, generates and copies; every
+    ReadyToRun publish also runs crossgen), so the records' one reader and one writer is a target every hook calls
+    through the MSBuild task: `CompletionRecord`, with the repository's `Directory.Build.targets` as the project, so
+    each call is an instance of its own, named by its global properties (the mode, the record, the step's outputs).
+    `Discard` deletes each output present that no line matches and names it in the log; `Read` returns those, for the
+    images' `<Error>`; `Write` writes the record from the outputs present. A call costs about what a small project's
+    build does, so a hook calls only when it must: its Inputs are its step's outputs that exist (`->Exists()`: one never
+    written has nothing to delete or record, and the SDK runs a step whose output is missing) and its Output is the
+    record, and MSBuild skips it unless one of them is newer than the record or the record is missing. A record is
+    written after every output it holds, so in a build that changes nothing every hook is skipped and no record is read
+    or written (Guard 3 counts the calls of a second build, which must be none), and a torn output, written after its
+    record, is always seen. A project with no record yet runs each recorded step once. A design-time build (an editor's)
+    reads and writes no record. An inline task (`RoslynCodeTaskFactory`) would serve as the reader and writer too, but
+    it compiles once in every MSBuild process that runs a hook, about 0.7 s and 2 s of CPU in each, on the path of an
+    incremental build; a call takes milliseconds. The SDK's other incremental steps run in neither configuration's build
+    of the solution (a publish's own host, a single-file bundle, satellite assemblies, a COM host): a step a build comes
+    to run goes under a record with its outputs target, its two hooks and its case in Guard 3. A detailed log of a
+    second build lists every step that found its outputs up to date ("Skipping target … because all output files are
+    up-to-date"), so a step not yet under a record shows there by name.
   - *A copy by equality.* A copy that replaces its destination only when the source is newer (`PreserveNewest`) keeps a
     torn destination, which a copy stopped part way leaves with a write time of its own, newer than the source.
     `CopyOutputFilesByEquality` and `CopyPublishFilesByEquality` make every copy into an output or a publish directory
@@ -2812,13 +2873,10 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   (`src/WiseOwl.Cobol.Frontend/Invoke-Antlr4CSharp.ps1`) generates into `obj/antlr-out/`, which each run empties first,
   and renames each file into `Generated/` only after both generations succeeded, so a file there is whole or absent and
   an absent one regenerates (DESIGN-frontend-grammar §3.5). A file the build rewrites whenever its text differs from
-  what it should hold heals itself: a torn stamp (`WriteOnlyWhenDifferent`, the ANTLR generation stamp) is rewritten by
-  the next build, and a torn completion record matches no output, so the step runs again. The SDK's other incremental
-  steps are not under a record: the compile (`CoreCompile`), the generated assembly attributes, the application host and
-  the `deps.json` and `runtimeconfig.json` files. Each writes its file at the end of its step, so only a stop inside
-  that write tears it; a torn one is trusted by the next build as a torn image would be, and its reader refuses it by
-  name (a referencing compile's CS0009, the loader, the host's JSON reader) until a build of the project's emptied
-  `obj/` writes it again.
+  what it should hold heals itself: a torn stamp or cache (`WriteOnlyWhenDifferent`: the ANTLR generation stamp, the
+  SDK's compile-inputs cache, generated global usings and editor configuration) is rewritten by the next build. A torn
+  completion record is one stopped after its step finished, so the outputs it names are whole; once one of them is
+  newer, its lines match none and its step runs again.
 - **Selector: `src/WiseOwl.Cobol.Compiler/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
   (`ReadyToRunPlatform`: the operating-system family and processor architecture, which is what decides whether an
   image's native code is usable, not `RuntimeInformation.RuntimeIdentifier`, which a distribution-built .NET reports as
@@ -2845,13 +2903,19 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   the architecture combined with the operating-system code of the .NET runtime's `pedecoder.h`) with no source stamp;
   every declared platform's image is in the test host and in the CLI output, byte-identical; and the declared
   platforms cover every `runs-on:` runner in `.github/workflows/` (a runner the test cannot name fails it).
-- **Guard 3: `InterruptedBuildDriftTests`** (BuildGraph, the gate's exclusive stage) replays a stopped build: it builds
-  the runtime in a staged copy of the tree, requires a second build of the unchanged tree to write no image, then tears
-  each image in turn as a stopped writer leaves it, with a write time newer than every input (crossgen's at 0 bytes, the
-  publish's copy cut short, the output's copy whole in length with its second half never written), builds again and
-  requires every copy to be the finished image; and a torn publish copy handed to a copy with no publish before it
-  (`-t:GetCopyToOutputDirectoryItems`) is an error that names it. `CompilerDeploymentTests` (Unit) refuses each torn
-  shape at the compiler, and `AntlrGenerationDriftTests` pins the generator's rename.
+- **Guard 3: `InterruptedBuildDriftTests`** (BuildGraph, the gate's exclusive stage) replays a stopped build. It builds
+  the runtime and a minimal executable (the probe: the runtime is a library, with no application host and no runtime
+  configuration) in a staged copy of the tree and requires a second build of the unchanged tree to run no compile and no
+  crossgen, write no output again, rewrite no record and call `CompletionRecord` not once. Then it tears each output in
+  turn as a stopped writer leaves it, with a write time newer than every input: crossgen's image at 0 bytes, the
+  publish's copy cut short and the output's copy whole in length with its second half never written, and the publish's
+  own `deps.json` cut short; the probe's assembly, symbols, reference assembly and that assembly's copy, its two
+  generated attribute files, its application host and its `deps.json` and `runtimeconfig.json`, each cut short, at 0
+  bytes or half never written. It builds again and requires every output and every copy to be the finished file; and a
+  torn publish copy handed to a copy with no publish before it (`-t:GetCopyToOutputDirectoryItems`) is an error that
+  names it. It finds each output by the SDK's own layout, never a name it assumes (the host's extension is the one the
+  build gave it), so it runs unchanged on every platform. `CompilerDeploymentTests` (Unit) refuses each torn shape at
+  the compiler, and `AntlrGenerationDriftTests` pins the generator's rename.
 - **Off switch: `CobolRuntimeReadyToRun=false`.** It is the condition of the CLI's publish guard (Guard 1);
   nothing in the tree sets it now (the impact recorder that did was deleted with the impact map).
 
@@ -2861,8 +2925,10 @@ so no check is lost; the Debug portable assembly is still what the test hosts lo
 
 **Measured** (shared host; 24 stride-sampled `tests/conformance/2023` programs, 21 runs each, the two runtimes
 interleaved): a program start's median fell from 104.7 ms (Debug portable runtime) to 74.5 ms (ReadyToRun), −29 %. A change to a
-runtime source costs about **+4 s** of build (two Release compiles and two crossgens, in parallel); a no-op build is unchanged,
-and a clean restore downloads the crossgen2 pack and the two runtime packs once.
+runtime source costs about **+4 s** of build (two Release compiles and two crossgens, in parallel), and a clean restore
+downloads the crossgen2 pack and the two runtime packs once. A no-op `dotnet build WiseOwl.Cobol.sln` (Debug, three runs each,
+back to back on the shared host) takes a median of 5.38 s with every step under a record, against 6.21 s with crossgen's
+alone: no hook calls in it.
 
 ### 3.17 THE LANDING PIPELINE — one whole-population gate at the head, the merge group as the first run of the merged tree, one pull request per branch through GitHub's merge queue (owner decisions)
 

@@ -5,18 +5,21 @@
     3.16). An incremental step trusts an output it finds newer than its inputs. A build stopped while a step writes (a kill,
     a cancelled gate, a restart of the host) leaves that output torn, empty or cut short or at full length with bytes never
     written, and newer than its inputs: the next build keeps it and hands it on, and whatever reads it fails far from the
-    cause. Its length proves nothing. Every project of the repository imports this file (src/Directory.Build.targets
-    imports it for the src tree), and two rules keep a torn output out of its builds:
+    cause, or reads it without a word (an attribute file stopped at 0 bytes compiles into an assembly with no version). Its
+    length proves nothing. Every project of the repository imports this file (src/Directory.Build.targets imports it for
+    the src tree), and two rules keep a torn output out of its builds:
 
-    * A COMPLETION RECORD, for a step whose writer the build does not own (the SDK's crossgen): a file with one line per
-      output, `<full path>|<last write time in UTC ticks>`, written only after the step succeeded. Before the step's
-      up-to-date check, every output with no matching line is deleted, so the step writes it again. Where an output is
-      handed on instead of rebuilt (the runtime's ReadyToRun images, src/WiseOwl.Cobol.Runtime), one with no matching line
-      is an error that names it. A step declares its record and its outputs in a target that sets CompletionRecord and
-      @(CompletionRecordOutput); _UnfinishedOutputs is the record's one reader and _WriteCompletionRecord its one writer.
-      MSBuild runs a target once in a project instance, so an instance declares one such step, and a second declaration
-      fails the build. A writer the build owns writes under a temporary name and renames instead (the ANTLR generator,
-      src/WiseOwl.Cobol.Frontend).
+    * A COMPLETION RECORD for every step whose writer the build does not own (the SDK's steps below): a file of one line
+      per output, `<full path>|<last write time in UTC ticks>`, written only after the step succeeded. Before the step's
+      up-to-date check, every output present that no line matches is deleted, so the step writes it again. Where an
+      output is handed on instead of rebuilt (the runtime's ReadyToRun images, src/WiseOwl.Cobol.Runtime), one that no
+      line matches is an error that names it. Each step has a record of its own, <step>.completion, a target that names
+      its outputs, and two hooks: Discard before the step and Record after it (no hook runs after a step that failed). A
+      hook's Inputs are the step's outputs that exist and its Output the record, so it runs only when one of them is
+      newer than the record or the record is missing: a record is written after every output it holds, so a build that
+      changes nothing skips every hook and reads and writes no record. The target CompletionRecord is every record's one
+      reader and one writer. A writer the build owns writes under a temporary name and renames instead (the ANTLR
+      generator, src/WiseOwl.Cobol.Frontend).
     * A COPY BY EQUALITY: a copy replaces its destination when the two differ in size or write time (IfDifferent), never
       only when the source is newer (PreserveNewest). A copy stopped part way leaves its destination with a write time of
       its own, newer than the source: PreserveNewest keeps that file, IfDifferent replaces it. The SDK marks PreserveNewest
@@ -25,63 +28,245 @@
       by equality below, whatever its item says.
   -->
 
-  <!-- The outputs of the step this instance declares that are present and match no line of its record. -->
-  <Target Name="_UnfinishedOutputs">
+  <!-- THE RECORDS' ONE READER AND ONE WRITER: the target CompletionRecord, which every hook calls through the MSBuild task
+       with this file as the project. MSBuild runs a target once in a project instance, and one project's build runs
+       several recorded steps, so each call is an instance of its own, named by its global properties: CompletionRecordMode,
+       CompletionRecord (the record, a full path) and CompletionRecordOutputs (the step's outputs, full paths joined by
+       %3B). Discard deletes each output present that no line of the record matches and names it in the log (loudly when the
+       record exists, so its step did not finish; at normal verbosity when the step has kept no record yet); Read returns
+       those and deletes nothing; Write writes the record from the outputs present. Given no output present, none of them
+       reads or writes. A call runs only from a hook that found an output newer than its record, or no record, so a build
+       that changes nothing makes none, and this file must evaluate as a project of its own. -->
+  <Target Name="CompletionRecord" DependsOnTargets="_CompletionRecord$(CompletionRecordMode)" Returns="@(_CompletionRecordUnfinished)" />
+
+  <Target Name="_CompletionRecordPresent">
+    <Error Condition="!$([System.IO.Path]::IsPathRooted('$(CompletionRecord)'))" Text="CompletionRecord: the record '$(CompletionRecord)' is not a full path." />
     <ItemGroup>
-      <_CompletionRecordPresent Include="@(CompletionRecordOutput)" Condition="Exists('%(FullPath)')" />
+      <_CompletionRecordPresent Include="$([MSBuild]::Unescape($(CompletionRecordOutputs)))" />
+      <_CompletionRecordPresent Remove="@(_CompletionRecordPresent)" Condition="!Exists('%(FullPath)')" />
       <_CompletionRecordPresent>
-        <CompletionKey>%(FullPath)|$([System.IO.File]::GetLastWriteTimeUtc('%(FullPath)').Ticks)</CompletionKey>
+        <Key>%(FullPath)|$([System.IO.File]::GetLastWriteTimeUtc('%(FullPath)').Ticks)</Key>
       </_CompletionRecordPresent>
     </ItemGroup>
-    <ReadLinesFromFile File="$(CompletionRecord)" Condition="Exists('$(CompletionRecord)')">
+    <PropertyGroup>
+      <_CompletionRecordStep>$([System.IO.Path]::GetFileNameWithoutExtension('$(CompletionRecord)'))</_CompletionRecordStep>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_CompletionRecordUnfinished" DependsOnTargets="_CompletionRecordPresent">
+    <ReadLinesFromFile File="$(CompletionRecord)" Condition="'@(_CompletionRecordPresent)' != '' and Exists('$(CompletionRecord)')">
       <Output TaskParameter="Lines" ItemName="_CompletionRecordLine" />
     </ReadLinesFromFile>
     <ItemGroup>
       <_CompletionRecordLine>
-        <CompletionKey>%(Identity)</CompletionKey>
+        <Key>%(Identity)</Key>
       </_CompletionRecordLine>
-      <UnfinishedOutput Include="@(_CompletionRecordPresent)" />
-      <UnfinishedOutput Remove="@(_CompletionRecordLine)" MatchOnMetadata="CompletionKey" />
+      <_CompletionRecordUnfinished Include="@(_CompletionRecordPresent->Distinct())" />
+      <_CompletionRecordUnfinished Remove="@(_CompletionRecordLine)" MatchOnMetadata="Key" />
     </ItemGroup>
   </Target>
 
-  <!-- The record of the step this instance declares, one line per output present, with the key _UnfinishedOutputs reads.
-       Hooked only where the step has succeeded: a step that failed leaves the record it found. -->
-  <Target Name="_WriteCompletionRecord">
+  <Target Name="_CompletionRecordDiscard" DependsOnTargets="_CompletionRecordUnfinished">
+    <Message Condition="'@(_CompletionRecordUnfinished)' != '' and Exists('$(CompletionRecord)')" Importance="high"
+             Text="Deleting what a run of $(_CompletionRecordStep) that did not finish wrote, so $(_CompletionRecordStep) writes it again: @(_CompletionRecordUnfinished, ', ') (no line of $(CompletionRecord) holds its path and write time)" />
+    <Message Condition="'@(_CompletionRecordUnfinished)' != '' and !Exists('$(CompletionRecord)')"
+             Text="$(_CompletionRecordStep) has no record of a finished run yet ($(CompletionRecord)), so it writes again what it finds: @(_CompletionRecordUnfinished, ', ')" />
+    <Delete Files="@(_CompletionRecordUnfinished)" ContinueOnError="true" />
+    <Error Condition="Exists('%(_CompletionRecordUnfinished.FullPath)')"
+           Text="Cannot delete %(_CompletionRecordUnfinished.FullPath), which no line of $(CompletionRecord) holds (its path and write time), so $(_CompletionRecordStep) cannot write it again." />
+  </Target>
+
+  <Target Name="_CompletionRecordRead" DependsOnTargets="_CompletionRecordUnfinished" />
+
+  <Target Name="_CompletionRecordWrite" DependsOnTargets="_CompletionRecordPresent">
+    <WriteLinesToFile Condition="'@(_CompletionRecordPresent)' != ''" File="$(CompletionRecord)"
+                      Lines="@(_CompletionRecordPresent->'%(Key)'->Distinct())" Overwrite="true" />
+  </Target>
+
+  <!-- Where this project's steps keep their records: beside their intermediate output. A design-time build (an editor's)
+       compiles nothing to disk, so it reads and writes no record. -->
+  <PropertyGroup>
+    <CompletionRecordProject>$(MSBuildThisFileFullPath)</CompletionRecordProject>
+    <CompletionRecordDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</CompletionRecordDirectory>
+    <_CompletionRecorded Condition="'$(DesignTimeBuild)' != 'true'">true</_CompletionRecorded>
+  </PropertyGroup>
+
+  <!-- Each recorded step: the target that names its outputs (run by its hooks, after the step's own dependencies, so a path
+       a dependency sets is set) and its two hooks, whose Inputs are those outputs that exist and whose Output is the
+       record, and which call CompletionRecord with them. -->
+
+  <!-- THE COMPILE (CoreCompile): the assembly, its reference assembly, its symbols and its documentation, in obj/. -->
+  <Target Name="_CompileOutputs">
     <ItemGroup>
-      <_CompletionRecordWritten Include="@(CompletionRecordOutput)" Condition="Exists('%(FullPath)')" />
-      <_CompletionRecordWritten>
-        <CompletionKey>%(FullPath)|$([System.IO.File]::GetLastWriteTimeUtc('%(FullPath)').Ticks)</CompletionKey>
-      </_CompletionRecordWritten>
+      <_CompileOutput Include="@(IntermediateAssembly);@(IntermediateRefAssembly);@(_DebugSymbolsIntermediatePath);@(DocFileItem);@(CustomAdditionalCompileOutputs)" />
     </ItemGroup>
-    <WriteLinesToFile File="$(CompletionRecord)" Lines="@(_CompletionRecordWritten->'%(CompletionKey)')" Overwrite="true"
-                      WriteOnlyWhenDifferent="true" />
-  </Target>
-
-  <!-- THE CROSSGEN STEP: the SDK's _CreateR2RImages (and _CreateR2RSymbols), in every ReadyToRun publish (the runtime's
-       per-platform images, the CLI's compiler images). Its outputs are the ones the SDK's own up-to-date check reads, the
-       images and their native symbols; its record lies beside its intermediate output. CreateReadyToRunImages fails the
-       build when any image fails, so the record is written only when every image is. -->
-  <Target Name="_ReadyToRunCompletionRecord">
-    <Error Condition="'$(CompletionRecord)' != ''"
-           Text="$(MSBuildProjectFile) declares a second completion-recorded step, crossgen, in a project instance that declared $(CompletionRecord): Directory.Build.targets reads one record per instance." />
     <PropertyGroup>
-      <CompletionRecord>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'ReadyToRun.completion'))</CompletionRecord>
+      <_CompileRecord>CompletionRecord=$(CompletionRecordDirectory)CoreCompile.completion;CompletionRecordOutputs=@(_CompileOutput->'%(FullPath)', '%3B')</_CompileRecord>
     </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedCompileOutputs" BeforeTargets="CoreCompile" DependsOnTargets="_CompileOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_CompileOutput->Exists())" Outputs="$(CompletionRecordDirectory)CoreCompile.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_CompileRecord)" />
+  </Target>
+  <Target Name="RecordCompileOutputs" AfterTargets="CoreCompile" DependsOnTargets="_CompileOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_CompileOutput->Exists())" Outputs="$(CompletionRecordDirectory)CoreCompile.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_CompileRecord)" />
+  </Target>
+
+  <!-- THE COPY OF THE REFERENCE ASSEMBLY that referencing projects compile against (CopyFilesToOutputDirectory's
+       CopyRefAssembly, obj/ref/ or bin/ref/). It is the one copy of a build that is not by equality: it keeps its
+       destination when the two assemblies' MVIDs are equal, and a copy stopped part way can leave the MVID whole and other
+       bytes never written. -->
+  <Target Name="_ReferenceAssemblyCopyOutputs">
     <ItemGroup>
-      <CompletionRecordOutput Include="@(_ReadyToRunCompileList->'%(OutputR2RImage)');@(_ReadyToRunCompileList->'%(OutputPDBImage)');@(_ReadyToRunSymbolsCompileList->'%(OutputPDBImage)')" />
+      <_ReferenceAssemblyCopyOutput Include="$(TargetRefPath)" Condition="'$(ProduceReferenceAssembly)' == 'true'" />
     </ItemGroup>
+    <PropertyGroup>
+      <_ReferenceAssemblyCopyRecord>CompletionRecord=$(CompletionRecordDirectory)CopyRefAssembly.completion;CompletionRecordOutputs=@(_ReferenceAssemblyCopyOutput->'%(FullPath)', '%3B')</_ReferenceAssemblyCopyRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedReferenceAssemblyCopy" BeforeTargets="CopyFilesToOutputDirectory" DependsOnTargets="_ReferenceAssemblyCopyOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_ReferenceAssemblyCopyOutput->Exists())" Outputs="$(CompletionRecordDirectory)CopyRefAssembly.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_ReferenceAssemblyCopyRecord)" />
+  </Target>
+  <Target Name="RecordReferenceAssemblyCopy" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="_ReferenceAssemblyCopyOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_ReferenceAssemblyCopyOutput->Exists())" Outputs="$(CompletionRecordDirectory)CopyRefAssembly.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_ReferenceAssemblyCopyRecord)" />
   </Target>
 
-  <Target Name="DiscardUnfinishedReadyToRunOutputs" BeforeTargets="_CreateR2RImages"
-          DependsOnTargets="_ReadyToRunCompletionRecord;_UnfinishedOutputs">
-    <Message Importance="high" Condition="'@(UnfinishedOutput)' != ''"
-             Text="$(MSBuildProjectName): deleting what a crossgen run that did not finish wrote, to compile it again: @(UnfinishedOutput, ', ')" />
-    <Delete Files="@(UnfinishedOutput)" />
+  <!-- THE GENERATED ASSEMBLY ATTRIBUTES, sources of the compile: the project's (CoreGenerateAssemblyInfo, version and
+       product) and the target framework's (GenerateTargetFrameworkMonikerAttribute, whose only input is the SDK's
+       Microsoft.Common.targets, so a torn one would be kept until the SDK changes). -->
+  <Target Name="_AssemblyInfoOutputs">
+    <ItemGroup>
+      <_AssemblyInfoOutput Include="$(GeneratedAssemblyInfoFile)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_AssemblyInfoRecord>CompletionRecord=$(CompletionRecordDirectory)CoreGenerateAssemblyInfo.completion;CompletionRecordOutputs=@(_AssemblyInfoOutput->'%(FullPath)', '%3B')</_AssemblyInfoRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedAssemblyInfo" BeforeTargets="CoreGenerateAssemblyInfo" DependsOnTargets="_AssemblyInfoOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_AssemblyInfoOutput->Exists())" Outputs="$(CompletionRecordDirectory)CoreGenerateAssemblyInfo.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_AssemblyInfoRecord)" />
+  </Target>
+  <Target Name="RecordAssemblyInfo" AfterTargets="CoreGenerateAssemblyInfo" DependsOnTargets="_AssemblyInfoOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_AssemblyInfoOutput->Exists())" Outputs="$(CompletionRecordDirectory)CoreGenerateAssemblyInfo.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_AssemblyInfoRecord)" />
   </Target>
 
-  <Target Name="RecordReadyToRunOutputs" AfterTargets="CreateReadyToRunImages" Condition="'@(_ReadyToRunCompileList)' != ''"
-          DependsOnTargets="_WriteCompletionRecord" />
+  <Target Name="_TargetFrameworkAttributeOutputs">
+    <ItemGroup>
+      <_TargetFrameworkAttributeOutput Include="$(TargetFrameworkMonikerAssemblyAttributesPath)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_TargetFrameworkAttributeRecord>CompletionRecord=$(CompletionRecordDirectory)GenerateTargetFrameworkMonikerAttribute.completion;CompletionRecordOutputs=@(_TargetFrameworkAttributeOutput->'%(FullPath)', '%3B')</_TargetFrameworkAttributeRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedTargetFrameworkAttribute" BeforeTargets="GenerateTargetFrameworkMonikerAttribute" DependsOnTargets="_TargetFrameworkAttributeOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_TargetFrameworkAttributeOutput->Exists())" Outputs="$(CompletionRecordDirectory)GenerateTargetFrameworkMonikerAttribute.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_TargetFrameworkAttributeRecord)" />
+  </Target>
+  <Target Name="RecordTargetFrameworkAttribute" AfterTargets="GenerateTargetFrameworkMonikerAttribute" DependsOnTargets="_TargetFrameworkAttributeOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_TargetFrameworkAttributeOutput->Exists())" Outputs="$(CompletionRecordDirectory)GenerateTargetFrameworkMonikerAttribute.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_TargetFrameworkAttributeRecord)" />
+  </Target>
+
+  <!-- THE APPLICATION HOST of an executable (_CreateAppHost, obj/apphost, named for the platform). Its path is set by the
+       step's own dependencies, which run before its hooks; no other step writes that file. -->
+  <Target Name="_AppHostOutputs">
+    <ItemGroup>
+      <_AppHostOutput Include="$(AppHostIntermediatePath)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_AppHostRecord>CompletionRecord=$(CompletionRecordDirectory)_CreateAppHost.completion;CompletionRecordOutputs=@(_AppHostOutput->'%(FullPath)', '%3B')</_AppHostRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedAppHost" BeforeTargets="_CreateAppHost" DependsOnTargets="_AppHostOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_AppHostOutput->Exists())" Outputs="$(CompletionRecordDirectory)_CreateAppHost.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_AppHostRecord)" />
+  </Target>
+  <Target Name="RecordAppHost" AfterTargets="_CreateAppHost" DependsOnTargets="_AppHostOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_AppHostOutput->Exists())" Outputs="$(CompletionRecordDirectory)_CreateAppHost.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_AppHostRecord)" />
+  </Target>
+
+  <!-- THE DEPENDENCY AND RUNTIME CONFIGURATION FILES the host reads (GenerateBuildDependencyFile: <assembly>.deps.json;
+       GenerateBuildRuntimeConfigurationFiles: <assembly>.runtimeconfig.json and the development file, where the project
+       asks for one), in the output directory. -->
+  <Target Name="_DependencyFileOutputs">
+    <ItemGroup>
+      <_DependencyFileOutput Include="$(ProjectDepsFilePath)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_DependencyFileRecord>CompletionRecord=$(CompletionRecordDirectory)GenerateBuildDependencyFile.completion;CompletionRecordOutputs=@(_DependencyFileOutput->'%(FullPath)', '%3B')</_DependencyFileRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedDependencyFile" BeforeTargets="GenerateBuildDependencyFile" DependsOnTargets="_DependencyFileOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_DependencyFileOutput->Exists())" Outputs="$(CompletionRecordDirectory)GenerateBuildDependencyFile.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_DependencyFileRecord)" />
+  </Target>
+  <Target Name="RecordDependencyFile" AfterTargets="GenerateBuildDependencyFile" DependsOnTargets="_DependencyFileOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_DependencyFileOutput->Exists())" Outputs="$(CompletionRecordDirectory)GenerateBuildDependencyFile.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_DependencyFileRecord)" />
+  </Target>
+
+  <Target Name="_RuntimeConfigurationOutputs">
+    <ItemGroup>
+      <_RuntimeConfigurationOutput Include="$(ProjectRuntimeConfigFilePath);$(ProjectRuntimeConfigDevFilePath)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_RuntimeConfigurationRecord>CompletionRecord=$(CompletionRecordDirectory)GenerateBuildRuntimeConfigurationFiles.completion;CompletionRecordOutputs=@(_RuntimeConfigurationOutput->'%(FullPath)', '%3B')</_RuntimeConfigurationRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedRuntimeConfiguration" BeforeTargets="GenerateBuildRuntimeConfigurationFiles" DependsOnTargets="_RuntimeConfigurationOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_RuntimeConfigurationOutput->Exists())" Outputs="$(CompletionRecordDirectory)GenerateBuildRuntimeConfigurationFiles.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_RuntimeConfigurationRecord)" />
+  </Target>
+  <Target Name="RecordRuntimeConfiguration" AfterTargets="GenerateBuildRuntimeConfigurationFiles" DependsOnTargets="_RuntimeConfigurationOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_RuntimeConfigurationOutput->Exists())" Outputs="$(CompletionRecordDirectory)GenerateBuildRuntimeConfigurationFiles.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_RuntimeConfigurationRecord)" />
+  </Target>
+
+  <!-- A PUBLISH'S OWN DEPENDENCY FILE (GeneratePublishDependencyFile, in a publish that does not take the build's: the
+       runtime's per-platform publishes), in obj/ until the publish copies it. Its path is set only by the step's own
+       dependencies, which run before its hooks and only when the step runs, so where it does not its hooks name no file. -->
+  <Target Name="_PublishDependencyFileOutputs">
+    <ItemGroup>
+      <_PublishDependencyFileOutput Include="$(IntermediateDepsFilePath)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_PublishDependencyFileRecord>CompletionRecord=$(CompletionRecordDirectory)GeneratePublishDependencyFile.completion;CompletionRecordOutputs=@(_PublishDependencyFileOutput->'%(FullPath)', '%3B')</_PublishDependencyFileRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedPublishDependencyFile" BeforeTargets="GeneratePublishDependencyFile" DependsOnTargets="_PublishDependencyFileOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_PublishDependencyFileOutput->Exists())" Outputs="$(CompletionRecordDirectory)GeneratePublishDependencyFile.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_PublishDependencyFileRecord)" />
+  </Target>
+  <Target Name="RecordPublishDependencyFile" AfterTargets="GeneratePublishDependencyFile" DependsOnTargets="_PublishDependencyFileOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_PublishDependencyFileOutput->Exists())" Outputs="$(CompletionRecordDirectory)GeneratePublishDependencyFile.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_PublishDependencyFileRecord)" />
+  </Target>
+
+  <!-- CROSSGEN: the SDK's _CreateR2RImages (and _CreateR2RSymbols), in every ReadyToRun publish (the runtime's per-platform
+       images, the CLI's compiler images). Its outputs are the ones the SDK's own up-to-date check reads, the images and their
+       native symbols. CreateReadyToRunImages fails the build when any image fails, so the record is written only when every
+       image is. -->
+  <Target Name="_ReadyToRunOutputs">
+    <ItemGroup>
+      <_ReadyToRunOutput Include="@(_ReadyToRunCompileList->'%(OutputR2RImage)');@(_ReadyToRunCompileList->'%(OutputPDBImage)');@(_ReadyToRunSymbolsCompileList->'%(OutputPDBImage)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_ReadyToRunRecord>CompletionRecord=$(CompletionRecordDirectory)CreateReadyToRunImages.completion;CompletionRecordOutputs=@(_ReadyToRunOutput->'%(FullPath)', '%3B')</_ReadyToRunRecord>
+    </PropertyGroup>
+  </Target>
+  <Target Name="DiscardUnfinishedReadyToRunOutputs" BeforeTargets="_CreateR2RImages" DependsOnTargets="_ReadyToRunOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_ReadyToRunOutput->Exists())" Outputs="$(CompletionRecordDirectory)CreateReadyToRunImages.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Discard;$(_ReadyToRunRecord)" />
+  </Target>
+  <Target Name="RecordReadyToRunOutputs" AfterTargets="CreateReadyToRunImages" DependsOnTargets="_ReadyToRunOutputs" Condition="'$(_CompletionRecorded)' == 'true'"
+          Inputs="@(_ReadyToRunOutput->Exists())" Outputs="$(CompletionRecordDirectory)CreateReadyToRunImages.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_ReadyToRunRecord)" />
+  </Target>
 
   <!-- Every copy into the output directory by equality: the PreserveNewest list this instance copies (its own items and
        those its references hand it) joins the IfDifferent list before either copy runs. -->

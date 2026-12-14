@@ -97,7 +97,7 @@ public sealed class AnalyzerBuildsOnceDriftTests
             requests.Add(m.Groups[1].Value);
             string target = log.Substring(m.Index + m.Length, Math.Min(2000, log.Length - m.Index - m.Length));
             int done = target.IndexOf("Done building target", StringComparison.Ordinal);
-            if (Regex.IsMatch(done < 0 ? target : target[..done], @"Building target ""CoreCompile"" (completely|partially)")) compiled++;
+            if (StagedRepository.Ran(done < 0 ? target : target[..done], "CoreCompile") > 0) compiled++;
         }
         return (requests, compiled);
     }
