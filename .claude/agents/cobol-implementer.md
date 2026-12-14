@@ -24,6 +24,11 @@ rendered spec carries only what differs by group), and CLAUDE.md and the rows of
   at the turn cap with your OWN gate (a re-gate your pred told you to run) still running on your committed head and nothing
   uncommitted, hand the gate over and return `GATE-PENDING` with `gate_run` and `head` (MANDATORY-PRACTICES P2).
 - Your last action is the StructuredOutput call; a report file is not your result.
+- Your worktree is yours alone (DESIGN-landing-pipeline.md section 9.1): right after you create it (or, resuming, before your first edit), take its lease,
+  `python scripts/worktree_lease.py take <worktree> --kind implementer --holder <branch> --why "<wave> <group>"`, which prints
+  its id (a refusal names the agent already working there: stop and report it, never work beside it). A gate you are told to run
+  presents it (`--lease <id>`, or `WISEOWL_COBOL_LEASE=<id>` for `build-local`); release it (`release <worktree> --id <id>`) just
+  before you return.
 
 Why these settings (owner decision, kb/Work tooling note): effort `medium`, every role's default (owner decision: "By default, all model work should be using effort level 'medium' as this session is configured to use"),
 and a 1-hour prompt cache because an implementer blocks 5–10 minutes on a long job and a 5-minute cache would re-read
@@ -70,12 +75,17 @@ its whole context uncached after every one.
 8. TARGETED TESTS AND CHEAP AUDITS, NOT THE GATE (kb/Work PB6357): you do NOT run the whole-population gate; the train does, once, for N READY branches. Run (output redirected to a log in your scratch
    directory, the counts read): `dotnet test --filter` over the tests that cover what you changed (MANDATORY-PRACTICES P12's filter rules), including each golden and negative you ADDED (quote its `UnitTestResult`
    from the run's `Conformance.trx`: `generate.py --check` proves a test well-formed, not that it ran, I7); `python scripts/self_tests.py --only <the self-test of a script you changed>`;
-   `python scripts/semgrep/verify.py`, which must not increase any rule's count; `python scripts/preflight.py` (it builds, then runs the classes `scripts/build_targets.json` declares as the gate's PREFLIGHT, the derived and pinned files, in the gate's own host environment, and with them every drift class that governs a file your branch changes: the census ratchets a topic filter never picks, and, when your diff changes anything the Conformance target reads beyond a suite case's own files (the compiler, the runtime, the harness, the build), every Conformance class but the suite's in-process judgement: the programs held in a test's own source;
+   `python scripts/semgrep/verify.py`, which must not increase any rule's count; `python scripts/preflight.py` (it builds, then runs the classes `scripts/build_targets.json` declares as the gate's PREFLIGHT, the derived and pinned files, in the gate's own host environment, and with them the DRIFT STAGE, every `*DriftTests` and `*RatchetTests` class of every target and the ones `preflight.drift_stage` adds (DESIGN-landing-pipeline.md §5.1): the census ratchets a topic filter never picks, and, when your diff changes anything the Conformance target reads beyond a suite case's own files (the compiler, the runtime, the harness, the build), every Conformance class but the suite's in-process judgement: the programs held in a test's own source;
    4 of 6 branches went READY and the gate went RED on one in seconds: a new architecture edge, an emitted-C# snapshot). A re-record is the ONE rule of DESIGN-test-build-ci.md §3.3 (its table names every switch and class):
    legitimate when your change INTENDS the output change, so say so in the report and name each re-recorded file in the DEVLOG; for a behaviour-neutral conversion only after the oracle or a test proved the IL identical;
    and LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (it must print `=== PREFLIGHT: GREEN`) and `python scripts/gate.py --audits-only` (any edit after either voids it), the gate's own audit set (gate_audits.AUDITS: work.py check,
    check_practices, the citations, line endings, retired names, build targets and every other audit the gate runs before any test, the script self-tests among them when you touched a script), which must print
    `=== GATE AUDITS: GREEN` before you report READY (six train gates went RED on audits a member could have seen in seconds; the train now drops a member whose path an audit names).
+   READY IS A STAMP (DESIGN-landing-pipeline.md §5.2): with the READY report written and nothing uncommitted, run `python scripts/orchestrator/ready.py stamp <report>` as your LAST check; it runs both at
+   the report's HEAD and writes the report's `**ready-check:**` line only when both are GREEN (it must print `=== READY STAMP: WRITTEN`); a commit after it voids the stamp.
+   A train carries only a READY report stamped at its HEAD. One left unstamped is stamped by the train lane, which runs the same two checks detached before any train carries it; a red
+   a finding ties to a path your branch changes turns the report SPLIT under `## Ready stamp RED at <head>` with the reds, for a finisher, and a red not shown to be your branch's turns
+   nothing back (the lane parks the stamp and tells its account). Stamp it yourself and it rides the next train with no wait.
    Linux is the merge group's (CI), never yours, unless your spec names a LINUX GATE paragraph.
 9. REGISTER, IN THE COMMIT THAT LANDS A NOTE: flip each note's `status` and write its `closes_rows`; a row the fix re-verdicted LEAVES `inventory_rows` and ARRIVES in `closes_rows`, and a landing that
    closed none writes `closes_rows: []` with a `closes_rows_reason:`. Every inventory change is a `record_verdicts` BATCH under your scratch directory (`python scripts/spec/record_verdicts.py --dry-run <batch>`, then apply;

@@ -23,7 +23,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// emission — the runtime file facade dispatches to the keyed connectors.
 /// </summary>
 internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places,
-    ArithmeticEmitter arith, MoveEmitter move, SequentialIoEmitter seqIo, IStatementSink statements, DebugTriggerEmitter debug)
+    MoveEmitter move, SequentialIoEmitter seqIo, IStatementSink statements, DebugTriggerEmitter debug)
 {
     // ── Registration (Main start) ──────────────────────────────────────────────────────────────────────────────
 
@@ -253,28 +253,17 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         using (w.Block($"if ({IoStatusClass.Successful(st)})"))
         {
-            seqIo.EmitRecordAreaStore(file, area, img, RuntimeApi.FileCurrentRecord(name), RuntimeApi.FileCurrentRecordExtents(name));
-            // §2023:9.1.13.6 item 4 b): the record has landed; an OCCURS DEPENDING ON item that makes it
-            // exceed the file's maximum makes the READ unsuccessful — '34' — so the success-only steps below follow
-            // the verdict. The status local is the statement's own, and every later phrase test reads it. The record
-            // area therefore HOLDS the landed record after that '34' — an unsuccessful READ's area content is undefined
-            // (§2023:14.9.30.4 GR18), so it is within the standard; the area-untouched posture is for the denials that
-            // come BEFORE the landing (a '51', above), and ReadEmitter.EmitRead states the exception.
-            string? tooLong = seqIo.Read.OdoRecordExceedsMaximum(file);
-            if (tooLong is not null)
-                using (w.Block($"if ({tooLong})"))
-                    w.Line($"{st} = {RuntimeApi.FileReadExceedsRecordMaximum(name)};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful");
-            void SuccessSteps()
-            {
-                seqIo.Read.EmitReadLengthStore(file);   // §2023:13.18.43.4 GR15 — the just-read length into DEPENDING
-                // §2023:14.9.30.4 GR25 — a sequential READ of a relative file MOVEs the RRN of the record made available
-                // into the RELATIVE KEY data item (MOVE rules — the canonical numeric store path).
-                if (rd.Kind != ReadKind.Random && file.Organization == FileOrganization.Relative
-                    && places.RelativeKeyOf(file) is { } rkPlace)
-                    arith.StoreArith(rkPlace, new NumX(RuntimeApi.FileRelativeSlot(name), 0), CobolRounding.Truncation);
-            }
-            if (tooLong is null) SuccessSteps();
-            else using (w.Block($"if ({IoStatusClass.Successful(st)})")) SuccessSteps();
+            // THE ONE record-landing protocol (ReadEmitter.EmitRecordLanding): the area store, then §2023:9.1.13.6
+            // item 4 b)'s verdict on the landed record, held in the statement's own status local, which every later
+            // phrase test reads. The record area therefore HOLDS the landed record after that '34' — an unsuccessful
+            // READ's area content is undefined (§2023:14.9.30.4 GR18), so it is within the standard; the area-untouched
+            // posture is for the denials that come BEFORE the landing (a '51', above), and ReadEmitter.EmitRead states
+            // the exception. The success-only steps (the DEPENDING length, GR25's RELATIVE KEY store for a READ that
+            // retrieves sequentially) follow the verdict.
+            bool judged = seqIo.Read.EmitRecordLanding(file, img, new ReadEmitter.ReadVerdict.StatusLocal(st));
+            bool sequentialRetrieval = rd.Kind != ReadKind.Random;
+            if (!judged) seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval);
+            else using (w.Block($"if ({IoStatusClass.Successful(st)})")) seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval);
         }
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "READ", atEndHandled: rd.AtEnd is not null, invalidKeyHandled: rd.InvalidKey?.Invalid is not null);
@@ -364,10 +353,9 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg, RuntimeApi.FileStatus(name));
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
         // item during execution of the WRITE.
-        if (file.Organization == FileOrganization.Relative && file.AccessMode == FileAccessMode.Sequential
-            && places.RelativeKeyOf(file) is { } rkPlace)
+        if (file.AccessMode == FileAccessMode.Sequential && seqIo.Read.StoresRelativeKey(file))
             using (w.Block($"if ({IoStatusClass.Successful(st)})"))
-                arith.StoreArith(rkPlace, new NumX(RuntimeApi.FileRelativeSlot(name), 0), CobolRounding.Truncation);
+                seqIo.Read.EmitRelativeKeyStore(file);
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "WRITE", invalidKeyHandled: wr.InvalidKey?.Invalid is not null);
         seqIo.EmitInvalid(st, wr.InvalidKey, hook);

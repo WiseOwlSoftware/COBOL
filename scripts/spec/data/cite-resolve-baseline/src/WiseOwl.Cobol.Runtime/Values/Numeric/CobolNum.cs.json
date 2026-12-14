@@ -1,0 +1,14 @@
+[
+ {
+  "line": 1083,
+  "citation": "§2023:15.2",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1208,
+  "citation": "§2023:14.9.25.4 GR6",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ }
+]

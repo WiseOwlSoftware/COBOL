@@ -89,6 +89,12 @@ def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
 HEAD, BASE = sha_field("head"), sha_field("base")
 
 
+#: The header's READY STAMP (DESIGN-landing-pipeline.md section 5.2): the line `ready.py stamp` writes
+#: when the gate's audits and the preflight (with its drift stage) are GREEN at a clean committed head,
+#: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`. Its sha is the head it proved.
+READY_CHECK = re.compile(r"(?im)^[ \t]*\*\*ready-check:\*\*[ \t]*`?([0-9a-f]{7,40})\b")
+
+
 #: The header's ACCOUNT field: the mailbox lane of the account that dispatched the branch and runs it
 #: start to finish (`**account:** `operator`` in the report template, `Account: mythos` in an attended header), read at
 #: a field position like BRANCH_FIELD. The word is read as written; owner.py decides whether it names an account lane.
@@ -106,29 +112,46 @@ LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
 #: merged the branch onto main and it conflicts (train_lane.plan); GATE_RED: a red train's search named it
 #: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build);
 #: TRAIN_PARKED: the lane parked a released train with commits of its own, which this member takes (`train.park_released`:
-#: the section names the train's branch, PARKED_TRAIN_FIELD, its head and the commits). A refusal at enqueue turns no
-#: member back: the refused train stays a train, STOPPED, and the review lane's refusal finisher fixes the train's branch
-#: (section 7.4). A SPLIT report whose newest turn-back is one of these is the lanes' subject, never an implementer's own
-#: SPLIT: `Report.turned_back`.
+#: the section names the train's branch, PARKED_TRAIN_FIELD, its head and the commits); and the fifth, STAMP_RED: the
+#: train lane's READY stamp found the report's head red with a red the branch brought (ready.attribute;
+#: train_lane.ensure_stamp), written with that head
+#: (`stamp_red_heading`), so the mark is an ensure. A refusal at enqueue turns no member back: the refused train stays a
+#: train, STOPPED, and the review lane's refusal finisher fixes the train's branch (section 7.4). A SPLIT report whose
+#: newest turn-back (`is_turn_back`) is one of these is the lanes' subject, never an implementer's own SPLIT:
+#: `Report.turned_back`.
 MERGE_CONFLICT = "## Train merge CONFLICT"
 GATE_RED = "## Train gate RED"
 AUDIT_RED = "## Train audits RED"
 TRAIN_PARKED = "## Train PARKED"
 TURN_BACKS = (MERGE_CONFLICT, GATE_RED, AUDIT_RED, TRAIN_PARKED)
+STAMP_RED = "## Ready stamp RED"
+#: The stamp's heading as `stamp_red_heading` writes it: STAMP_RED, ` at ` and the first 12 characters of the head.
+STAMP_RED_LINE = re.compile(re.escape(STAMP_RED) + r" at [0-9a-f]{12}")
 #: The train a `## Train PARKED` section names, on the section's first line (`train.park_released` writes it).
 PARKED_TRAIN_FIELD = re.compile(r"^\*\*train:\*\* `([^`]+)`", re.M)
 
 
+def stamp_red_heading(head: str) -> str:
+    """The heading of the stamp's turn-back at `head` (train_lane.ensure_stamp writes it): one section per head."""
+    return f"{STAMP_RED} at {head[:12]}"
+
+
+def is_turn_back(line: str) -> bool:
+    """THE ONE READING of a turn-back heading: a whole line that is one of TURN_BACKS, or the stamp's heading with its
+    head (STAMP_RED_LINE). `turn_backs`, `parked_train` and `train.turn_split` read a heading through it."""
+    return line in TURN_BACKS or STAMP_RED_LINE.fullmatch(line) is not None
+
+
 def turn_backs(text: str) -> list[str]:
-    """The turn-back headings (TURN_BACKS) a report's text carries, oldest first: each is a whole line."""
-    return [line for line in text.splitlines() if line in TURN_BACKS]
+    """The turn-back headings (`is_turn_back`) a report's text carries, oldest first: each is a whole line."""
+    return [line for line in text.splitlines() if is_turn_back(line)]
 
 
 def parked_train(text: str) -> str | None:
     """The train branch whose commits a report takes: the PARKED_TRAIN_FIELD of its NEWEST turn-back section when that
     section is TRAIN_PARKED, else None."""
     lines = text.splitlines()
-    at = [i for i, line in enumerate(lines) if line in TURN_BACKS]
+    at = [i for i, line in enumerate(lines) if is_turn_back(line)]
     if not at or lines[at[-1]] != TRAIN_PARKED:
         return None
     end = next((i for i in range(at[-1] + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
@@ -217,18 +240,32 @@ class Report:
     gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over
     account: str | None = None    # the header's ACCOUNT field as written, None when it has none
     members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
+    ready_check: str | None = None  # the head the READY STAMP proved (READY_CHECK), None when the header has none
     closed: tuple[str, ...] = ()   # the notes its unlanded branch flips to a terminal status (add_closed_notes), () until read
     turned_back: str | None = None  # a SPLIT report's newest turn-back heading (TURN_BACKS): a lane turned it back
     turn_backs: int = 0            # the turn-back headings the report carries: the lane's finisher job is one per turn-back
     parked_by: str | None = None   # a SPLIT report turned back under TRAIN_PARKED: the train branch whose commits it takes
 
     @property
+    def stamped(self) -> bool:
+        """The READY STAMP is about exactly this report's HEAD (ready.py stamp): a commit after the stamp is unproved."""
+        return same_commit(self.ready_check, self.head)
+
+    @property
     def ready(self) -> bool:
-        """A READY report (kb/Work PB6357 item 1): the implementer's branch is complete, its goldens and targeted tests
-        pass and the cheap audits are green, and the WHOLE-population gate has NOT run: the branch waits for a train
+        """THE ONE "READY FOR A TRAIN" PREDICATE: the report says READY and its READY STAMP is at its HEAD (`stamped`):
+        the implementer's branch is complete, its goldens and targeted tests pass, the gate's audits and the preflight
+        are GREEN at the committed head, and the WHOLE-population gate has NOT run: the branch waits for a train
         (train.py), which gates it once with its siblings. Never `finished`: no review, landing or finisher reads it as
         DONE, and the branch survey names it READY."""
-        return self.status == "READY"
+        return self.status == "READY" and self.stamped
+
+    @property
+    def unstamped(self) -> bool:
+        """The report says READY and no READY STAMP is at its HEAD (written before the stamp existed, by an implementer
+        that did not stamp it, or stamped at an older head): no train carries it until the train lane has stamped it
+        (train_lane.ensure_stamps)."""
+        return self.status == "READY" and not self.stamped
 
     @property
     def finished(self) -> bool:
@@ -247,7 +284,8 @@ class Report:
         """The gate a GATE-PENDING report's agent handed over at its turn cap, read from its run
         directory (`gate_runs.resolve_run`: a relative name is the report's WORKTREE's run, never the reader's
         checkout's) through the gate's ONE reader (`gate_runs.watch`, no wait): GREEN — its verdict record is GREEN
-        (exit 0) for this report's HEAD and measured that commit's own tree, unchanged while it ran (the measured tree
+        (exit 0) for this report's HEAD (`answers_for`: its head, or a settle commit made over it) and measured the
+        commit it names as its head, its own tree, unchanged while it ran (the measured tree
         leaves out coord.NEVER_WORK, so the harness's edit of its tracked settings file is no difference); RUNNING — no
         verdict yet and the gate holds its worktree's gate lock (or has taken none yet); ENDED — any other end (RED, NOT
         RUN, BUSY, a gate that DIED, a GREEN of another head or tree), or no run named: a finisher's work. NONE for any other
@@ -262,11 +300,12 @@ class Report:
         if code == gate_runs.AWAIT_PENDING_EXIT:
             return "RUNNING"
         rec = gate_runs.read_record(run) if code == 0 else None
-        if not rec or not same_commit(str(rec.get("head") or ""), self.head):
+        # the commit is the report's worktree's; one since pruned leaves it in the object store this checkout shares
+        wheres = ([self.worktree] if self.worktree and pathlib.Path(self.worktree).is_dir() else []) + [str(REPO)]
+        if not rec or not answers_for(rec, self.head, wheres[0]):
             return "ENDED"
         committed = None
-        # the commit is the report's worktree's; one since pruned leaves it in the object store this checkout shares
-        for where in ([self.worktree] if self.worktree and pathlib.Path(self.worktree).is_dir() else []) + [str(REPO)]:
+        for where in wheres:
             p = subprocess.run(["git", "-C", where, "rev-parse", "--verify", "--quiet", f"{rec['head']}^{{tree}}"],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
             if p.returncode == 0 and p.stdout.strip():
@@ -278,6 +317,19 @@ class Report:
 def same_commit(a: str | None, b: str | None) -> bool:
     """Two shas name one commit: equal, or one an abbreviation of the other (a report writes 9 or 12 characters)."""
     return bool(a) and bool(b) and (a.startswith(b) or b.startswith(a))
+
+
+def answers_for(rec: dict, head: str, repo: pathlib.Path | str) -> bool:
+    """THE HEADS A GATE RECORD ANSWERS FOR (DESIGN-landing-pipeline.md section 5.3): a gate launched at `head` answers
+    with a record that measured it, that began there and whose built settlers committed over it (`settled_from`), or
+    that measured a commit `head` reaches through settle commits alone (`settle.settled_over`, read in `repo`): a try
+    that settled and ended without a verdict leaves its worktree at the settle commit, and the next try measures that
+    commit with nothing left to settle."""
+    measured = str(rec.get("head") or "")
+    if same_commit(measured, head) or same_commit(str(rec.get("settled_from") or ""), head):
+        return True
+    import settle  # noqa: PLC0415  (scripts/: the settle commit's one definition)
+    return bool(measured) and settle.settled_over(repo, head, measured)
 
 
 def header_lines(lines: list[str]) -> list[str]:
@@ -334,6 +386,7 @@ def parse_report(p: pathlib.Path) -> Report | None:
                   (g.group(1) if (g := GATE_RUN.search(unstamped)) else None),
                   (a.group(1) if (a := ACCOUNT_FIELD.search(unstamped)) else None),
                   tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else (),
+                  (c.group(1) if (c := READY_CHECK.search(unstamped)) else None),
                   turned_back=backs[-1] if backs and status == "SPLIT" else None, turn_backs=len(backs),
                   parked_by=parked_train(full) if status == "SPLIT" else None)
 
@@ -477,16 +530,13 @@ class IndexedReport:
     turned_back: str | None = None  # Report.turned_back: the newest turn-back heading of a SPLIT report a lane turned back
     turn_backs: int = 0             # Report.turn_backs: how many turn-back headings it carries
     parked_by: str | None = None    # Report.parked_by: the parked train whose commits it takes
+    ready: bool = False             # Report.ready: READY with its stamp at its HEAD, a branch waiting for a train
+    unstamped: bool = False         # Report.unstamped: READY with no stamp at its HEAD, a branch the train lane stamps
 
     @property
     def name(self) -> str:
         """The file name, w<wave><letter>-PB<lead>-report.md: what the survey's evidence prints."""
         return self.path.name
-
-    @property
-    def ready(self) -> bool:
-        """Report.ready: the report says READY, a branch waiting for a train (kb/Work PB6357 item 1)."""
-        return self.status == "READY"
 
 
 def unfinished(r: Report) -> bool:
@@ -519,7 +569,7 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
         header = header_lines(read_text(r.path).splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
                                  r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members,
-                                 r.turned_back, r.turn_backs, r.parked_by))
+                                 r.turned_back, r.turn_backs, r.parked_by, r.ready, r.unstamped))
     return out
 
 

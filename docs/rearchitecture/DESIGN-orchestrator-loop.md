@@ -303,8 +303,7 @@ exits; it starts nothing and, past a hold, says what it would run after it), `-C
 seam pointing at a fake that emits canned stream-json, not a wrapper; a `.ps1` or `.cmd` is launched through its
 shell), `-CoordDir`, `-RepoDir` (default the repository containing the script), `-MaxContextTokens` (the SOFT
 context cap, default 200000) and `-HardContextTokens` (the HARD cap, default 500000; section 4.3), `-MaxUnits` (default unlimited), `-PermissionMode` (default `bypassPermissions`), `-GraceMinutes` (default 30; a `wave` or `campaign`
-unit gets three times this, because a lander train must be allowed to finish), `-BorrowDays` (passed to
-`budget.py`), `-Unit` (the first unit: written as the operator's steer through `steer.ps1`, section 4.8; a dry run writes it into its own directory under the coordination directory, section 4.8), `-Cluster <lead>[,<lead>...]` (the campaign lanes, section 9.1: comma-separated because `pwsh -File` passes `-Cluster A,B` as one string; each validated at start), `-ConfigDir` (the Claude account the loop spends, section 2.1: default `account.py`'s resolution of `CLAUDE_CONFIG_DIR`; an unknown dir exits 2 before anything starts; every child runs with exactly that account's `CLAUDE_CONFIG_DIR`, unset for the default account; the log header and every `units.jsonl` line name the account), `-Watch` (section 13), `-Python`, and the
+unit gets three times this, because a lander train must be allowed to finish), `-Unit` (the first unit: written as the operator's steer through `steer.ps1`, section 4.8; a dry run writes it into its own directory under the coordination directory, section 4.8), `-Cluster <lead>[,<lead>...]` (the campaign lanes, section 9.1: comma-separated because `pwsh -File` passes `-Cluster A,B` as one string; each validated at start), `-ConfigDir` (the Claude account the loop spends, section 2.1: default `account.py`'s resolution of `CLAUDE_CONFIG_DIR`; an unknown dir exits 2 before anything starts; every child runs with exactly that account's `CLAUDE_CONFIG_DIR`, unset for the default account; the log header and every `units.jsonl` line name the account), `-Watch` (section 13), `-Python`, and the
 test seams `-TelemetryDir` (passed to `budget.py`), `-WorkDir` (the register `next_unit.py` and `work.py` read for `-Cluster`), `-IdleCloseSeconds` (default 20, section 4.6), `-CheckpointSeconds` (default 300, section 5.1), `-LandLaneSeconds` (default 300: how often the supervisor ensures the landing driver; 0 starts none, section 4.9) and `-FastFailSeconds` (default 120; a unit under it fails only without a `done` handoff) and `-BackoffBaseSeconds`
 (default 60), `-GhExe` (the GitHub CLI `adopt_main.py` asks for CI's state of main; a test seam, section 4.10) and the restart's carried counters `-CarryFailures` and `-CarryRan` (set by the supervisor re-executing itself, never by hand, section 4.10). Exit codes: 0 stopped (`STOP`, `-MaxUnits`, `stop-week`, `-DryRun`), 3 another instance runs,
 4 circuit breaker, 5 an owner question is waiting, 2 `-Cluster` names no cluster any kb/Work note names (or `-Unit campaign` without `-Cluster`).
@@ -337,8 +336,9 @@ Each iteration, in this order:
    deterministic checks.
 6. **Run it**: `claude -p <prompt> --model <unit model> --permission-mode <mode> --permission-prompts none
    --output-format stream-json --verbose --session-id <fresh GUID>` from the repository root. The prompt is `units/common.md` followed by `units/<unit>.md` (`units/wave.md` for a `campaign` unit), with the substitutions `{COORD}`,
-   `{HANDOFF}`, `{STOP_UNIT}`, `{PREV_HANDOFF}`, `{SCRATCH}`, `{FLEET_STOP}`, `{GLOBAL_STOP}` (section 4.6), `{TASKS_DIR}`, `{CLUSTER_ARG}` (` --cluster <lead>` for a `campaign` unit, empty otherwise) and `{BORROW_DAYS}` (the supervisor's `-BorrowDays`, so the
-   `wave` unit's `plan_wave.py --from-budget` sees the same allowance the supervisor's gate used). The stream goes to `logs\<time>-<unit>.jsonl`,
+   `{HANDOFF}`, `{STOP_UNIT}`, `{PREV_HANDOFF}`, `{SCRATCH}`, `{FLEET_STOP}`, `{GLOBAL_STOP}` (section 4.6), `{TASKS_DIR}`, `{CLUSTER_ARG}` (` --cluster <lead>` for a `campaign` unit, empty otherwise). No
+   substitution carries borrowed days: the `wave` unit's `plan_wave.py --from-budget` reads the owner's grant from the
+   coordination directory, as the supervisor's gate does (section 8), so both see the same allowance. The stream goes to `logs\<time>-<unit>.jsonl`,
    stderr to `logs\<time>-<unit>.stderr.txt`.
    While it runs, the supervisor reads every `assistant` event's `usage` (counting each message id once: the
    stream repeats a call's usage on each content block) and keeps the running context estimate =
@@ -807,7 +807,8 @@ nothing and is not recorded as a tick (`last-tick.json`), so `agent_work` still 
 (default 3) gives the supervisor's lane no review step, and `-LandLaneSeconds 0` calls nothing; the enqueue unit then takes the
 survey (`land_lane.py tick`) before it ticks the review lane. The tick:
 
-1. REAPS the runs whose detached runner is gone without an exit code (DIED) and JUDGES each finished run once.
+1. ADOPTS each run record the lane's directory still holds as its job (`adopt_runs`, DESIGN-landing-pipeline.md
+   section 8.1) and JUDGES each ended job of the lane once.
 2. Starts nothing under a stop addressed to its lane (`land_lane.loop_stop`: the owner's global stop, or the loop's STOP
    or its fleet stop for the loop's lane, the same rule the landing lane obeys) or when `budget.py` does not say `go`:
    the landing costs no tokens and ticks through a budget hold; a reviewer or finisher spends the tick's account (the
@@ -815,18 +816,23 @@ survey (`land_lane.py tick`) before it ticks the review lane. The tick:
 3. LAUNCHES, at most `-ReviewAgents` alive at once, conflict finishers first, then refusal and bounce finishers, findings finishers and reviews in survey order. Only this account's rows are candidates: an OTHER ACCOUNT or OWNER UNKNOWN row is neither reviewed nor
    given a finisher, and the tick says once each such WAITING FOR REVIEW, STOPPED or BOUNCED row it passes over
    (`owner.passed_over`). A launch
-   writes `review-lane/runs/<id>.json` and the prompt, and starts `review_lane.py run <record>` DETACHED
-   (`scripts/detached.py`), which runs `claude -p --agent cobol-reviewer|cobol-finisher` in the main checkout with the
-   prompt on stdin (the role's own definition carries its model, hooks and turn cap) and `COBOL_LOOP_UNIT=review-lane`
-   (`review_lane.LANE_UNIT`), the loop-session mark a unit gets from `orchestrate.ps1`: the agent answers no inbox, the
-   inbox Stop hook never holds its turn end for a watcher, and the SessionStart hook names it no skill. Unmarked, the
-   agents read as the attended operator, armed the operator's watcher and idled past their result, each holding a slot to
-   its ceiling and re-woken by every message. The runner kills the agent at the role's ceiling
-   (`REVIEWER_CEILING_MIN` 90, the finisher's 240: STALLED) or on a loop stop (STOPPED), and records rc, the end head and
-   the verdict the findings file holds.
+   registers a JOB (`<coord>/jobs/<id>.json`, role `reviewer`, `conflict`, `refusal`, `bounce` or `findings`, whose exit
+   is its result: DESIGN-landing-pipeline.md section 8.1) with the agent's command and its brief, and starts the job
+   runner, `jobs.py run <id>`, DETACHED (`jobs.start_registered`, `scripts/detached.py`), which runs `claude -p --agent
+   cobol-reviewer|cobol-finisher` in the main checkout with the prompt on stdin (the role's own definition carries its
+   model, hooks and turn cap) and `COBOL_LOOP_UNIT=review-lane` (`jobs.LANE_UNIT`), the loop-session mark a unit gets
+   from `orchestrate.ps1`: the agent answers no inbox, the inbox Stop hook never holds its turn end for a watcher, and
+   the SessionStart hook names it no skill. Unmarked, an agent reads as the attended operator, arms the operator's
+   watcher and idles past its result, holding a slot to its deadline and re-woken by every message. The runner beats the
+   job's heartbeat each poll, ends the agent at its deadline (its state's row of DESIGN-landing-pipeline.md section 7.4,
+   `review_lane.deadline_min`: 90 minutes for a reviewer, 240 for a finisher; STALLED) or on a loop stop (STOPPED), and
+   records on the job rc, the end head and the verdict the findings file holds. A job whose runner died with no result
+   is the landing lane's jobs step's (`jobs.recover`: the agent's own session resumed under the lane's preamble, at most
+   twice, then PARKED), never started again from nothing.
 
-**The lease, per branch head.** A reviewer is reviewing a head when the lane's runner for it is alive, or ANY findings
-file that names the branch holds a `start` at the head with no verdict younger than the reviewer ceiling (another
+**The lease, per branch head.** A reviewer is reviewing a head when the lane's reviewer job at that head has no
+result, or ANY findings file that names the branch holds a `start` at the head with no verdict younger than the
+reviewer's deadline (another
 reviewer: an enqueue unit's or an operator's; the survey reads one WAITING FOR REVIEW); a verdict at the
 head in any file means reviewed: its reviewer stamps the report within `STAMP_GRACE_MIN` (5 minutes), and a verdict older
 than that whose stamp never came (a reviewer killed between the two), in the lane's own file or another, is stamped by the
@@ -836,14 +842,17 @@ the tick that first reads it. `review_findings.rounds` is the one reader. The la
 hold it records into the lane's OWN file, where `standing` grants no lease to an open round, so once the operator mends the
 file the lane would read the unit's open round as its own killed one and start a second reviewer of the round. The lane waits for the unit's `collect`, whatever the hold's reason.
 
-**Restart-safe.** A reviewer killed mid-review leaves its `start` (and perhaps findings, and perhaps a cut-off last
-line) in the file; no hand repair follows. The next tick finds the run DIED, mends a tear that is the file's LAST line
-only (`review_findings.repair_interrupted_append`; any other tear is a HOLD for the operator, and a torn file is never
-read for a verdict), and starts the SAME round again: `review_findings.py start` allows a second `start` of a round with
-no verdict, the findings already recorded stand and count at the verdict, and the prompt tells the new reviewer to list
-them (`show`) and record only new ones. Two runs that end with no verdict at one head are a HOLD, not a third; a run a
-loop stop ended (STOPPED) is not one of the two, for reviewer and finisher alike: the stop restarts it however often it
-came.
+**Restart-safe.** A reviewer whose runner died with it is resumed in its own session by the jobs step
+(`jobs.recover`); one its runner ended before a verdict (past its deadline, or an agent that exited without one) leaves
+its `start` (and perhaps findings, and perhaps a cut-off last line) in the file; no hand repair follows. The next tick
+reads the job ENDED with no verdict, mends a tear that is the file's LAST line only
+(`review_findings.repair_interrupted_append`; any other tear is a HOLD for the operator, and a torn file is never read
+for a verdict), and starts the SAME round again: `review_findings.py start` allows a second `start` of a round with no
+verdict, the findings already recorded stand and count at the verdict, and the prompt tells the new reviewer to list
+them (`show`) and record only new ones. Two reviewer jobs that ENDED with no verdict at one head are a HOLD, not a
+third; one a loop stop ended (STOPPED) is not one of the two, for reviewer and finisher alike: the stop restarts it
+however often it came. A reviewer job its recovery PARKED (its agent died three times) is a HOLD at once, naming the job
+and its logs.
 
 **Rounds.** Round 1 reviews the whole branch; a later round (the lane's file holds the previous round's verdict at an
 older head) reviews the diff since that head. Blocking severities are `critical,high,medium` up to
@@ -857,7 +866,8 @@ branch whose FINDINGS stamp covers its tip is a DECISION row; `land_lane.row_dic
 (`prune_worktrees.lane_findings_file`: the DECISION, a worktree and a report, and a last verdict
 `review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round). The tick
 launches ONE `cobol-finisher` per head for it (`plan_findings`; a finisher a loop stop cut off is started again, one that
-ended with the head unchanged is tried once more, then a FINDINGS HOLD posted to the mailbox that hands the branch back to
+ended with the head unchanged is tried once more, then (at once for one its recovery PARKED) a FINDINGS HOLD posted to
+the mailbox that hands the branch back to
 the planner: `prune_worktrees.findings_handed_back`, read by `lane_findings_file`, takes it out of the lane's rows and of
 the planner's `lane_findings`, so the next wave plans its finisher with the findings
 file the hold names), after the conflict finishers and
@@ -875,7 +885,8 @@ reads BOUNCED with `conflicts` (merge state DIRTY), gets ONE `cobol-finisher` pe
 `land_lane.py conflict-brief <branch>` verbatim and the stop line, under the same cap
 and runner as a reviewer. The lane collects the exit-4 attempt it took and no other (a DIRTY bounce's latest attempt is
 the ENQUEUED one, whose leads and landing record stay the unit's); the landing lane's `agent_work` leaves the DIRTY
-bounces to it. A finisher that ends with the head unchanged is a HOLD. The finisher's commits make the branch
+bounces to it. A finisher that ends with the head unchanged, or that its recovery PARKED there, is a HOLD. The
+finisher's commits make the branch
 WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. Its model follows the conflict
 (`conflict_model`): when the dry merge leaves at most `LIGHT_CONFLICT_MAX` (3) files to resolve by hand,
 not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--model sonnet`. It is measured against what the
@@ -888,7 +899,8 @@ section 7.4: no stop dissolves a train), its prompt carrying the attempt's verdi
 lines of its log (`review_lane.refusal_brief` over `enqueue.refusing_output`) and the stop line, under the same cap and
 runner as a reviewer. The lane collects the exit-6 attempt when it starts the finisher. Its commits make the branch
 WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. A finisher that ends with the head
-unchanged is started once more; the second is a REFUSAL hold (`plan_stop`), and a released train's branch is PARKED
+unchanged is started once more; the second (or one its recovery PARKED) is a REFUSAL hold (`plan_stop`), and a released
+train's branch is PARKED
 with it (`review_lane.park_train`, `train.park_released`: each member that takes the train's own commits turned back
 under `## Train PARKED`, then the report shelved under `## Parked`, so the next train carries the other members;
 DESIGN-landing-pipeline.md section 7.4).
@@ -901,20 +913,21 @@ bounce's own record verbatim (`review_lane.bounce_brief`: the attempt, the watch
 run, removal, class, why and act, and the failed run's results in `gate_host.CI_BOUNCE_RESULTS` with the run their
 provenance marker names), under the same cap and runner as a reviewer. Starting it collects nothing: the ENQUEUED
 attempt's leads and landing record stay the enqueue unit's. Its recovery is the refusal finisher's (`plan_stop`): a
-finisher that ends with the head unchanged is started once more, and the second is a BOUNCE hold, which parks nothing:
+finisher that ends with the head unchanged is started once more, and the second (or one its recovery PARKED) is a
+BOUNCE hold, which parks nothing:
 a train dissolved for a red its Windows gate cannot see would be built, gated, reviewed and bounced again, so it stays
 held, a train, until the enqueue unit or the operator re-arms it (`land_lane.py rearm`). A red HELD for its cause's fix
 (`HOLD_BOUNCE`) gets no finisher: it waits for that fix on main, the operator's alert.
 
 **A finisher's work is published before it counts.** A finisher is told to push its commits to the branch
 (`finisher-brief.md` step 4: `git push origin <branch>`, never main, never forced), and the lane does not take its word. A finished
-CONFLICT, REFUSAL, BOUNCE or FINDINGS run that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
+CONFLICT, REFUSAL, BOUNCE or FINDINGS job that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
 (`review_lane.publication`, the one predicate: PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN; `status` asks the same
 function, and both read its answer through `Publication.published`): PUSHED and BEHIND (origin holds the end head under later
 commits, as after the landing lane's merge of main and DEVLOG stamp) need nothing, nor does UNPUBLISHED (origin has no such
 branch, a review finisher before its first landing); AHEAD (a fast-forward) is pushed by the lane (`push_tip`: plain, never
 forced, never main) so the review and the landing read the new tip; DIVERGED and UNKNOWN are a HOLD (kind conflict, the
-operator mailed) naming both heads. The run's `published` field ends the check. The same tick runs the stall detector (`stalled`): a branch the survey reads WAITING FOR REVIEW, STOPPED,
+operator mailed) naming both heads. The job's `published` field ends the check. The same tick runs the stall detector (`stalled`): a branch the survey reads WAITING FOR REVIEW, STOPPED,
 BOUNCED or a findings DECISION that stands at one head and state for `IDLE_ALERT_MIN` (60) minutes with no lane agent running
 and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.json` records only when it was first read so.
 
@@ -925,10 +938,20 @@ about reviews; the finishers of every other stop (GATE RED, UNTESTED, a
 required check that failed before the queue took the pull request) stay its step 4.
 
 **Measure.** DONE -> review stamp latency per branch (`review_findings.py summary`, `landing_measure.py`);
-`review_lane.py status` lists every run with its log and verdict.
+`review_lane.py status` lists every job of the lane with its log and verdict.
+
+**The worktree lease.** A conflict or findings finisher writes in the branch's worktree, so `launch` takes the worktree's
+lease first (`scripts/worktree_lease.py`, DESIGN-landing-pipeline.md section 9.1): a `job` lease named by
+the run's id, whose heartbeat file the runner touches each poll. Another holder's live lease (an operator's agent, an
+implementer, a gate, a landing) starts no finisher and writes no record; the tick says `not started` with the holder. The
+run record carries the lease's id, the runner presents it to the agent (WISEOWL_COBOL_LEASE: the finisher's gate and
+commits run under it) and releases it when the agent ends. A reviewer is read-only and takes none.
 
 **Tests.** `review_lane.py --self-test` (discovered and run by `scripts/self_tests.py` in every gate and in CI) drives
-the tick over planted surveys and stubbed spawn/liveness/budget collaborators, and the runner over a stub agent;
+the tick over planted surveys and stubbed spawn and budget collaborators; the job runner over a stub agent (its deadline,
+a loop stop, a job whose exit is its result) is `test_jobs.py`'s, and the replays of the lane's agents as jobs (a dead
+finisher resumed at its merge, a dead reviewer resumed then held, two reviews with no verdict held, the adoption of the
+run records and the readers over it) are `test_review_lane_jobs.py`'s;
 `test_orchestrate_lane.ps1` proves the supervisor names itself and hands the driver the review lane's arguments,
 `--max-agents 0` at `-ReviewAgents 0`, and `test_landing_driver.py` that its lane then runs no review step;
 `scripts/self_test_arms.py` holds the supervisor's chaining and the enqueue unit's step 2 (its `WIRING`) and the
@@ -952,7 +975,7 @@ cycle, a reviewer running -> FAST_S, CLEAN -> the next `land` step; FINDINGS and
 **One driver, many paths: the path records.** The decision of PB6579 reads "one driver per path"; the driver is one per
 coordination directory instead, because the paths share what serializes them anyway (one gate slot pool, one train
 cycle at a time, one `-ReviewAgents` cap) and because each lane already keeps a record PER PATH that names its step and its
-head: a train's journal, a landing's attempt, a reviewer's or finisher's run, the survey row of a branch. Per-path
+head: a train's journal, a landing's attempt, a reviewer's or finisher's job, the survey row of a branch. Per-path
 processes would duplicate those records and race on the same locks. `landing_driver.paths` reads them, for one account
 lane (its open train and the branches its own survey reads as its own), into one list, a
 `PathStep` per path (its branch or `train <id>`, the step that moves it next: `gate`, `land`, `review`, `finish`, `merge
@@ -979,8 +1002,8 @@ settings are recorded for its own lane (the lane its lock names) while it holds 
 by `coord.lock_held`, so a reused PID is no supervisor), and the session-start hook (`scripts/hooks/session_start.py`), `autostart.ps1` (10a) and
 the host's scheduled task (`install-driver-task.ps1`) call it too, each the main checkout's. Each cycle
 reads each lane's mode (`landing_driver.plan_lane`): ACT unless a stop addresses the lane (`land_lane.loop_stop`), its
-account's quota is above its line (`budget.py` as that account, at 0 borrowed days unless its live supervisor passed
-others) or the driver cannot act as its account (`can_act`); otherwise OBSERVE, whose steps are the lane's landing tick
+account's quota is above its line (`budget.py` as that account, at the owner's grant in force for it: section 8 and
+DESIGN-landing-pipeline.md section 9.5) or the driver cannot act as its account (`can_act`); otherwise OBSERVE, whose steps are the lane's landing tick
 with `--observe <why>` alone: it reaps, surveys, watches the merge queue and journals every bounce (4.9), and starts no
 agent, gate, train or landing. A supervisor's exit changes no lane's mode and ends no driver. `run.json` carries each
 lane's mode, why and cause.
@@ -1048,10 +1071,15 @@ owed) restarts the supervisor too. When one differs, the supervisor re-executes
 `orchestrate.ps1` from the checkout, still between units: it releases the lock, runs the successor with its own arguments
 (`-Unit`, consumed at start, excepted; `-Cluster` as the lanes still running) plus the counters it keeps in memory
 (`-CarryFailures`, `-CarryRan`: the circuit breaker and `-MaxUnits` survive),
-and exits with the successor's exit code. The handoff files, the operator's steer and the unit log are on disk and need no
-carrying. A landing-lane attempt already running is detached and finishes on the code it started with; the successor's
-first tick supervises it. A dry run adopts nothing. The landing driver follows main the same way with its own files (the
-modules it has loaded from the checkout) and hands its lock to a successor on the adopted code
+and exits with the successor's exit code. The successor is handed only the arguments its own param block declares
+(read by `Get-Command`, never run): an argument the adopted script declares no parameter for, as when a landing
+deletes a parameter the running supervisor holds from its launch, is said (`not carried to the adopted supervisor, which
+declares no such parameter: -Name value`) and not carried, because an advanced script refuses an unknown parameter
+and never starts, and the lock is already released. A script that declares no parameter takes every argument. The
+handoff files, the operator's steer and the unit log are on disk and need no carrying. A landing-lane attempt already
+running is detached and finishes on the code it started with; the successor's first tick supervises it. A dry run adopts
+nothing. The landing driver follows main the same way with its own files (the modules it has loaded from the checkout)
+and hands its lock to a successor on the adopted code
 (DESIGN-landing-pipeline.md section 9.4).
 
 **The planners refuse a stale checkout.** The adopted commit is the floor: `plan_wave.py` calls
@@ -1065,7 +1093,8 @@ untracked file, ahead, diverged, off main, a dry run, the guard, a missing GitHu
 second adoption while the adopter's lock is held) and
 `test_orchestrate_adopt.ps1` (the supervisor against a scratch origin and a fake `-GhExe`: a stable landing adopted between
 units, a red main kept with the unit still running, a landing that changed the supervisor restarting it with its
-arguments, counters and lock, and a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
+arguments, counters and lock, an argument the adopted supervisor declares no parameter for said and not carried, and
+a dry run, plus section 8b: the impact-map lane is asked once for an ADOPTED and a
 CURRENT commit and never for a KEPT one or a dry run).
 
 ## 5. The handoff (`handoff.schema.json`)
@@ -1165,7 +1194,7 @@ turn it on (open decision D5), because it changes the landing contract.
 
 ## 8. The budget estimator (`budget.py`)
 
-`python scripts/orchestrator/budget.py [--json] [--borrow-days N] [--now ISO]` and
+`python scripts/orchestrator/budget.py [--json] [--now ISO] [--account NAME] [--coord DIR]` and
 `python scripts/orchestrator/budget.py --record --weekly W --session S --session-reset ISO` (appends a reading).
 
 - **One account.** Every estimate is one account's (section 2.1): the account `account.py` resolves from
@@ -1191,25 +1220,32 @@ turn it on (open decision D5), because it changes the landing contract.
   Because the meter shows whole percents, the week had not reached the next percent by then, so the estimate is at most
   the figure + 1 + the points spent after `seen_at`. Without the bound, a calibration that over-counts adds up while
   the figure stands for hours and the estimate runs past the meter, stopping work with quota unspent. The budget line says "still shown <age> ago" when the bound applies.
-- **Allowance** = day N × 14.3 % (day 1 starts at the account's weekly reset), plus `--borrow-days` days the owner
-  allowed for that run (none stands, kb/Work PB5357: an account above its day line holds until the
-  line passes its reading, and spends its remainder by the late evening before its own reset), capped at the weekly cap (`weekly_cap_pct`, 97 by the owner's instruction, kb/Work R69 §6).
+- **Allowance** = (day N + the days of the owner's grant in force for the account) × 14.3 % (day 1 starts at the
+  account's weekly reset), capped at the weekly cap (`weekly_cap_pct`, 97 by the owner's instruction, kb/Work R69 §6).
+  The plan's line is borrow 0 (kb/Work PB5357: an account above its day line holds until the line passes its
+  reading, and spends its remainder by the late evening before its own reset). The owner's grant, recorded with an
+  expiry in `<coord>/quota-grants.json` by `landing_driver.py grant`, is the one statement of borrowed days
+  (`budget.grant_in_force`; DESIGN-landing-pipeline.md section 9.5): no argument of the supervisor, a unit, the
+  planner or a review tool carries any. The output names the grant in force, or the expired newest one, or what is
+  wrong with the grants file, and the plan's line beside the allowance in force (`plan_allowance_pct`).
 - **The quota in force** is `Account.quota_at(now)`: the shared quota, the account row's `quota` keys, then each of
   the row's `quota_overrides` whose window holds `now` (`from` <= now < `until`). An override is the owner's dated
   special case: it carries the keys it sets and `_source`, the owner's words. `account.py` refuses an entry with no
   source, no quota key, an unknown key or a time without a zone. It lapses by itself at its `until`, so taking it
   back needs no second change. Every reader of the quota asks `quota_at`: the supervisor's budget check, the wave
   planner's headroom (`plan_wave.py --from-budget`) and a unit's own `budget.py` call. So an override lands once
-  and governs them all at their next call, with no loop restart and no argument threaded through the prompts. `-BorrowDays` and `-OverrideHold` stay per-run arguments, but neither lifts the cap: a
-  `stop-week` ends the loop under both.
+  and governs them all at their next call, with no loop restart and no argument threaded through the prompts. The
+  owner's grant reaches them the same way. `-OverrideHold` stays a per-run argument, but neither it nor a grant lifts
+  the cap: a `stop-week` ends the loop under both.
 - **Session estimate** = the anchor's session % (when its `session_reset` is still in the future) plus points since
   the anchor × `session_pct_per_weekly_pct`; after the reset it starts from 0 at the reset.
 - **Decision**: `stop-week` when weekly ≥ the cap; `hold-day` when weekly ≥ the allowance; `hold-session` when the
   session estimate ≥ the soft stop (97 %); else `go`. The hard stop (99 %) is reported as `session_hard_stop_pct`
   (the supervisor does not yet act on it inside a unit; the soft stop before each unit is the guard). `resume_at`
   names when a hold ends.
-- Output: `{weekly_est_pct, allowance_pct, headroom_pct, session_est_pct, decision, resume_at, week_start, day,
-  account, telemetry_account, unstamped_readings, anchor, spend}`.
+- Output: `{weekly_est_pct, allowance_pct, plan_allowance_pct, headroom_pct, session_est_pct, decision, resume_at,
+  week_start, day, borrow_days, grant, grant_expired, grant_problem, grant_note, account, telemetry_account,
+  unstamped_readings, anchor, spend}`.
 
 The estimate drifts from the meter between readings; each status line measurement re-anchors it. A reading refits nothing
 automatically: the constants change only by an explicit edit of `model_rules.json` with its date and source (open
@@ -1728,6 +1764,19 @@ does not, and a loop unit's second launch is refused; `test_orchestrate_stop.ps1
 temp HOME). They need PowerShell 7 and are Windows-only (Windows Terminal, `Win32_Process`, `USERPROFILE`, junctions), which
 each part declares in its header (`# SELF-TEST-PLATFORM: windows — …`).
 
+**The harness is the one place a supervisor under test is configured, and the one end every part takes.** `Get-OrchArgs`
+gives the supervisor's command line and `Invoke-OrchEnv` its environment; `Run-Orch` waits for it, and a case that must
+bound a hang (the startup part's big-start case) starts its own process with the same two. Each default holds unless the case
+names the parameter: no real landing driver (`-LandLaneSeconds 0`; a driver is a detached process that no supervisor owns and
+that runs until something ends it), the scratch repository, no failure backoff, and a `gh` that fails at once first on
+`PATH`. Every part ends through `Complete-OrchTest`, which ends any `landing_driver.py` process still running on a
+coordination directory under the part's root (a path component named like the root, in whatever spelling the runner's
+aliased temp directory gives it) and fails the part with a line naming the case directory and the pid, so a driver a case
+starts and leaves is a failed self-test and never a quiet process; a case that asks for a driver ends it itself with
+`Stop-OrchDrivers`. `test_orchestrate_harness.ps1` holds it: no part builds a supervisor command line of its own, every part
+ends through `Complete-OrchTest`, and a stand-in driver planted by `testdata/fake-part.ps1` is ended and fails its part,
+while a driver on a directory outside the root keeps running.
+
 **Every one of them runs in every gate and in CI, found by discovery.** `scripts/self_tests.py` finds
 each `test_*.py`/`test_*.ps1` and each script that handles `--self-test` under `scripts/` and runs them all in parallel,
 each with a private `COBOL_COORD_DIR`, so none touches the live coordination directory. It is one of the gate driver's
@@ -2152,7 +2201,7 @@ predecessor-merge instructions, now `groups.py`'s), and the §2 component table.
 
 | Module | The job it owns | What moves there |
 |---|---|---|
-| `scripts/orchestrator/branch_classify.py` | The git facts of a branch and of origin: landed by ancestry or by content, the graph, replays, the train records, origin's branches | `absent_from`, `main_names`, `_trains`, `merges_to_main_unchanged`, `train_heads`, `train_clusters`, `carried`, `Replay`, `replays`, `replay_view`, `branch_graph`, `classify`, `LANDED_CONTENT`, `Tree`, `worktrees`, `worktree_git_dir`, `uncommitted`, `live_lock`, `LOCK_PID`, `git` (the one runner the fixtures wrap), `ORIGIN_REFS`, `ORIGIN_SKIP`, `ORIGIN_SKIP_PREFIX`, `fetch_origin`, `origin_branches` |
+| `scripts/orchestrator/branch_classify.py` | The git facts of a branch and of origin: landed by ancestry or by content, the graph, replays, the train records, origin's branches | `absent_from`, `main_names`, `_trains`, `merges_to_main_unchanged`, `train_heads`, `train_clusters`, `carried`, `Replay`, `replays`, `replay_view`, `branch_graph`, `classify`, `LANDED_CONTENT`, `Tree`, `worktrees`, `worktree_git_dir`, `uncommitted`, `live_holder`, `LOCK_PID`, `git` (the one runner the fixtures wrap), `ORIGIN_REFS`, `ORIGIN_SKIP`, `ORIGIN_SKIP_PREFIX`, `fetch_origin`, `origin_branches` |
 | `scripts/orchestrator/review_coverage.py` | Whether a review covers a branch's head and answers its findings: the mechanical-commit rule, the unreviewed range, the stamp, the findings rule | `DECL`, `METH`, `TEST`, `register_path`, `mechanical`, `unreviewed_since`, `review_holds`, `stamp_covers`, `report_since`, `Coverage`, `findings_open`, `review_answers`, `answered_by_carrier`, `findings_answered_by` |
 | `scripts/orchestrator/branch_lifecycle.py` | The lifecycle state machine of one row: the states, the landing state, a one-file chain's links, who acts next | `STATES`, `CARRIER_STATES`, `CARRIED_STATES`, `Row`, `lane_latest`, `at_tip`, `not_queued`, `landing_state`, `stamp_held`, `finisher_due`, `lifecycle`, `evidence`, `note_terminal`, `ChainRecord`, `chain_records`, `chain_links` |
 | `scripts/orchestrator/branch_survey.py` | The survey: every branch measured and given its state, the holds between branches, the queue foreseen | `UNREAD`, `survey`, `live_survey`, `survey_json`, `in_flight_slugs`, `contained`, `survey_replays`, `findings_lead`, `carrying_findings`, `carrying_landing_branch`, `owned`, `locked`, `verdict`, `note_rank`, `landing_order`, `foresee_queued` |
@@ -2309,8 +2358,8 @@ plant its reader): `scripts/spec/inventory_schema.py` (`REGISTER_PATH`, `registe
 (none: the completeness report reads section 7's keys through `Schema.register_items`, which reads the registers' extract,
 never the Markdown). Data that names it: `tests/version-matrix/inventory-schema.json`
 (`anchor-template` `docs/CONFORMANCE.md#{rule-id}` and `#DRV-{rule-id}`, and the anchor pattern of the
-`docs/CONFORMANCE.md` key), `scripts/spec/data/cite-resolve-baseline.json` (the CITATIONS audit's debt, keyed by FILE and
-LINE, with entries in `docs/CONFORMANCE.md`). Its lane: `docs/**/*.md` is inert (`inert_lane.MARKDOWN_ENTRY`).
+`docs/CONFORMANCE.md` key), `scripts/spec/data/cite-resolve-baseline/` (the CITATIONS audit's debt, one file per source keyed by
+LINE, with entries for `docs/CONFORMANCE.md`). Its lane: `docs/**/*.md` is inert (`inert_lane.MARKDOWN_ENTRY`).
 
 **Who names it** (`git grep -c "CONFORMANCE\.md" -- src tests scripts docs .claude conformance-suite`):
 4,184 mentions in 2,327 files; 62 of them are string literals in `src/` that a user reads (`git grep -n
@@ -2809,9 +2858,10 @@ shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pip
 with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
 reproduces the red, the base's own whole-population gate (`<id>-c`, cached per base) and, GREEN there, halves gated as
 subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends (**LOCATED**) on the members it names,
-whose newest reports `train.mark_red` turns SPLIT (an ensure; a member that is not READY is not marked), on MAIN RED (a
-check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks passes at a newer
-`origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
+whose newest reports `train.mark_red` turns SPLIT (an ensure, from the train's own record, not the survey's reading of
+the branch, DESIGN-landing-pipeline.md section 4; a member that is no READY branch at the tip the train merged, or
+that a hand integration carries, is not marked), on MAIN RED (a check that fails at the base: `main-red.json`, and no train is planned until a probe of the
+checks passes at a newer `origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
 members' train finishes carrying its REMAINDER (the members neither named nor released), planned at once as the next train
 and gated once. A red that names no check (a host lost twice, `RED — UNJUDGED TWICE`) starts at the base's gate.
@@ -2843,7 +2893,7 @@ texts naming the command. (2) READY requires it GREEN at the committed head (`co
 template, the report template's Gate section). (3) `train.build` runs it on the merged train from the train's own tree
 (`train.gate_audits`) before the gate: `train.parse_audits` reads the blocks as `Host.audits` prints them, and
 `train.audit_offenders` names each member whose changed path (the register's included) a red audit's finding line spells; those
-members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, the drop a red bisection makes, section 17.6, so no plan retakes them and the planner schedules their finisher), the train is reset to its base and rebuilt without
+members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, one of the turn-backs `reports.TURN_BACKS` names, as a red search's mark is under `## Train gate RED`, section 17.6: no plan retakes them, and the lane's turn-back finisher job answers each, DESIGN-landing-pipeline.md section 7.4), the train is reset to its base and rebuilt without
 them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
 its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
 inputs changed since its newest PASS and its traceback, none of which says which member broke it. The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the

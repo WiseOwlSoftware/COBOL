@@ -1,0 +1,20 @@
+[
+ {
+  "line": 42,
+  "citation": "§2023:9.1.15",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 195,
+  "citation": "§2023:9.1.13.9 item 1",
+  "kind": "designator-not-canonical",
+  "reason": "its canonical form §2023:9.1.13.9 item 1e is refused (item-is-a-rule): derive the designator"
+ },
+ {
+  "line": 195,
+  "citation": "§2023:9.1.13.9 item 1",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.9 item 1: the catalog holds that item as the numbered rule GR1 of 9.1.13.9: cite §2023:9.1.13.9 GR1"
+ }
+]
