@@ -106,7 +106,7 @@ def _plant(checks: list[str] = CHECKS) -> Planted:
     ts.append(jp, t + 5, "finished", outcome="red", bisect_gates=0, red=None)
     record = lane / train_lane.MAIN_RED
     coord.write_json(record, {"base": base, "checks": list(checks), "train": TRAIN, "journal": str(jp),
-                              "at": ts.now_iso(t + 5), "tries": 0})
+                              "at": ts.now_iso(t + 5)})
     _survey(c)
     return Planted(c, repo, base, record, answer, d / "control" / gate_runs.RUN_ROOT / "000123-planted")
 

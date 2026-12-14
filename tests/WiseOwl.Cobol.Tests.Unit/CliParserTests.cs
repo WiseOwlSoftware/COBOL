@@ -449,6 +449,42 @@ public sealed class CliParserTests
         Assert.Contains("WiseOwl.Cobol.Tests.Unit.CliParserTests", error.ToString());
     }
 
+    /// <summary>A file of the compiler's own deployment that is missing or not whole (a runtime a stopped build leaves empty) is no
+    /// defect of a pass: the user reads one line, the fault's own message naming the file and what replaces it, with status 72
+    /// (EX_OSFILE), never an internal compiler error and its stack. A batch whose every entry met it reads the same line once.</summary>
+    [Fact]
+    public void ADeploymentFault_IsReportedAsItsOwnOneLine_WithStatus72()
+    {
+        const string message = "The WiseOwl COBOL compiler's runtime X:/r/WiseOwl.Cobol.Runtime.dll is not a whole assembly: the file is 0 bytes.";
+        foreach (Func<int> invoke in (Func<int>[])[
+                     () => throw new CompilerDeploymentException(message),
+                     () => throw new AggregateException(new CompilerDeploymentException(message), new CompilerDeploymentException(message))])
+        {
+            var error = new StringWriter();
+
+            int status = Program.RunGuarded(["x.cob"], invoke, error);
+
+            Assert.Equal(72, status);
+            Assert.Equal(Program.DeploymentFaultExitCode, status);
+            Assert.Equal($"cobol: {message}{Environment.NewLine}", error.ToString());
+        }
+    }
+
+    /// <summary>A batch in which another fault rode beside a deployment fault is an internal error, printed whole: the deployment
+    /// line would hide the other.</summary>
+    [Fact]
+    public void ABatchWithAnotherFaultBesideADeploymentFault_IsAnInternalCompilerError()
+    {
+        var error = new StringWriter();
+
+        int status = Program.RunGuarded(["check-batch", "m.tsv"], () => throw new AggregateException(
+            new CompilerDeploymentException("torn"), new InvalidOperationException("the pass fell over")), error);
+
+        Assert.Equal(Program.InternalErrorExitCode, status);
+        Assert.Contains("internal compiler error", error.ToString());
+        Assert.Contains("the pass fell over", error.ToString());
+    }
+
     /// <summary>What a parallel loop does with an entry's throw: it surfaces as the one inner exception of an <see cref="AggregateException"/>.</summary>
     private static void ThrowWrapped()
     {

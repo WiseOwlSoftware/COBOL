@@ -171,6 +171,35 @@ def toolchain_line(run=None) -> tuple[str, str, str]:
     return ("ASK-OWNER" if found.bad else "UNREAD"), "toolchain (toolchain.env)", " · ".join(said)
 
 
+def linux_host_line(run=None, wsl: bool | None = None) -> tuple[str, str, str]:
+    """(status, what, detail) for the LINUX HOST of this box, the WSL distribution scripts/linux-gate.sh runs itself
+    in, against the manifest the gate holds a host to (scripts/toolchain.py linux_host, the gate scope: what that script
+    checks before it runs a leg). OK when each tool there reports the manifest's version; ASK-OWNER naming each that is
+    absent or of another version, and what that stops: the Linux reproduction tool is NOT RUN on this box, and nothing
+    else says so before a landing needs it; UNREAD when the host could not be read just now; N/A on a host that is
+    Linux itself, a cloud session, or a Windows box with no WSL (`wsl`: whether it has one, by default whether
+    `wsl.exe` is on PATH)."""
+    import toolchain   # scripts/, on the path above
+    what = "toolchain of the Linux host (WSL)"
+    if CLOUD or os.name != "nt":
+        return "N/A", what, "this host is not a Windows box: the line above is its own toolchain"
+    if not (shutil.which("wsl.exe") is not None if wsl is None else wsl):
+        return "N/A", what, "this box has no WSL: scripts/linux-gate.sh cannot run on it"
+    try:
+        manifest = toolchain.expected().manifest
+    except (OSError, ValueError) as exc:
+        return "ASK-OWNER", what, f"the manifest cannot be read: {exc}"
+    found = toolchain.linux_host(manifest, *([run] if run else []))
+    if not found.bad and not found.unread:
+        return "OK", what, f"{toolchain.summary(manifest, 'gate', 'Linux')}: scripts/linux-gate.sh can run here"
+    said = []
+    if found.bad:
+        said.append(f"{'; '.join(found.bad)} — {toolchain.LINUX_HOST_OFF}, so ask the owner")
+    if found.unread:
+        said.append(f"{'; '.join(found.unread)} — {toolchain.UNREAD_ADVICE}")
+    return ("ASK-OWNER" if found.bad else "UNREAD"), what, " · ".join(said)
+
+
 #: The directory git runs this repository's hooks from: the tracked `.githooks/`, whose pre-push hook
 #: refuses a push that would publish a per-copy licence stamp. Relative, so each worktree runs its own checkout's copy.
 #: Set in the repository's own config, which overrides a global `core.hooksPath` (this host's names a directory that
@@ -221,6 +250,9 @@ def check(payload: dict | None = None):
     # CI and every host run toolchain.env's versions, and the gate stops NOT RUN [toolchain] on a host
     # that does not, so the session hears of a drifted tool here first, from what each tool itself reports.
     add(*toolchain_line())
+    # The Linux reproduction tool runs in WSL on this box, under the same manifest: a WSL the last toolchain bump left
+    # behind stops it NOT RUN, and the session hears of it here, before a landing needs the tool.
+    add(*linux_host_line())
 
     proj = load(REPO / ".claude" / "settings.json")
     hooks = json.dumps(proj.get("hooks", {}))
@@ -444,6 +476,28 @@ def self_test() -> int:
     python_matches = toolchain.platform.python_version() == manifest["PYTHON_VERSION"]
     if (status == "OK") != python_matches:
         fails.append(f"a host whose tools all report the manifest's versions is not OK: {status} — {detail}")
+    # THE LINUX HOST'S LINE (a Windows box's; N/A elsewhere, whatever the host answers).
+    if os.name == "nt" and not CLOUD:
+        linux = {**reports, "git": f"git version {manifest['GIT_LINUX_VERSION']}"}
+
+        def on_linux(python: str):
+            return lambda command: (toolchain.Answered(python, 0) if command == toolchain.LINUX_INTERPRETER
+                                    else toolchain.Answered(linux[command[0]], 0))
+        status, _, detail = linux_host_line(on_linux(manifest["PYTHON_VERSION"]), wsl=True)
+        if status != "OK" or "scripts/linux-gate.sh can run here" not in detail:
+            fails.append(f"a Linux host on the manifest is not OK: {status} — {detail}")
+        status, _, detail = linux_host_line(on_linux("3.0.0"), wsl=True)
+        if (status != "ASK-OWNER" or f"python 3.0.0 (toolchain.env {manifest['PYTHON_VERSION']})" not in detail
+                or "scripts/linux-gate.sh stops NOT RUN on this box" not in detail or "ask the owner" not in detail):
+            fails.append(f"a Linux host off the manifest is not ASK-OWNER naming the tool and what it stops: {status} — {detail}")
+        status, _, detail = linux_host_line(lambda command: toolchain.TimedOut(toolchain.PROBE_LIMIT_S), wsl=True)
+        if status != "UNREAD" or "absent" in detail:
+            fails.append(f"a Linux host that does not answer is not UNREAD: {status} — {detail}")
+        status, _, detail = linux_host_line(lambda command: toolchain.NotOnPath(), wsl=False)
+        if status != "N/A" or "no WSL" not in detail:
+            fails.append(f"a box with no WSL is not N/A: {status} — {detail}")
+    elif linux_host_line(lambda command: toolchain.NotOnPath(), wsl=True)[0] != "N/A":
+        fails.append("the Linux host's line is not N/A on a host that is no Windows box")
     for f in fails:
         print(f"FAIL  {f}")
     print(f"=== TOOLING_CHECK SELF-TEST: {'GREEN' if not fails else f'RED ({len(fails)})'} ===")

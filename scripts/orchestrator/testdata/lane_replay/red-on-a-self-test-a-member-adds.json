@@ -1,0 +1,45 @@
+{
+  "why": "A planted train of two members whose red is a self-test the second one adds, and which fails: the base and the first member alone do not have it, so a probe there answers ABSENT. The search reads ABSENT as an observation (DESIGN-landing-pipeline.md section 4): at the base the check is not main's and is left to the members, with the first member it is not red, and with the second it fails, so the second is named from three probes, with no whole-population gate, and the first rides the remainder. Read as a probe that observed nothing, the base was probed twice and the base's own whole-population gate was asked for, then the halves.",
+  "train": "self-test-added",
+  "account": "mythos",
+  "ready": [
+    "b-first",
+    "b-second"
+  ],
+  "merge_only": {
+    "selftest::scripts/selftests/planted/test_second.py": [
+      "b-second"
+    ]
+  },
+  "adds": {
+    "b-second": [
+      "selftest::scripts/selftests/planted/test_second.py"
+    ]
+  },
+  "n": 2,
+  "ticks": 10,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": [
+      "probe",
+      "located",
+      "marked",
+      "finished"
+    ],
+    "not_events": [
+      "bisect",
+      "control",
+      "fault"
+    ],
+    "marked": [
+      "b-second"
+    ],
+    "attribution_gates": 0,
+    "probes": 3,
+    "main_red": false,
+    "planned_again": [
+      "b-first"
+    ]
+  }
+}

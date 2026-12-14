@@ -141,7 +141,9 @@ def case_00_await_reads_verdict_file_line_exit_code(expect):
         "verdict line, NOT RUN [launch], exit 2, and starts no gate",
         code == 2 and refused[-1].startswith(f"{VERDICT}{NOT_RUN_CAUSES['launch'].verdict} — ")
         and "PLANTED-GATE-OUTPUT" not in refused, str(refused))
-    go, run2 = d / "go", d / "r2"
+    # The follower is killed once `launch_and_follow` has named the gate it started: `spawn_detached` has returned, so
+    # its launcher has exited and the gate is no descendant of the follower by parent link (kill_tree's tree).
+    go, run2, named = d / "go", d / "r2", d / "named"
     follower = subprocess.Popen([sys.executable, "-c", "\n".join([
         "import pathlib, sys",
         f"sys.path.insert(0, {str(REPO / 'scripts')!r})",
@@ -150,12 +152,15 @@ def case_00_await_reads_verdict_file_line_exit_code(expect):
         "def make():",
         "    run.mkdir()",
         "    return run",
-        f"sys.exit(g.launch_and_follow(make, lambda r: {planted_gate(run2, go)!r}, print))"])],
+        "def say(line):",
+        "    if 'the gate runs DETACHED' in line:",
+        f"        pathlib.Path({str(named)!r}).touch()",
+        f"sys.exit(g.launch_and_follow(make, lambda r: {planted_gate(run2, go)!r}, say))"])],
         stdout=subprocess.DEVNULL, start_new_session=os.name != "nt")
-    t = time.monotonic()
-    while read_pid(run2) is None and time.monotonic() - t < 120:  # a hang guard: the arm names what it never saw
+    t = time.monotonic()   # a hang guard: the arm names what it never saw
+    while (read_pid(run2) is None or not named.exists()) and time.monotonic() - t < 120:
         time.sleep(0.05)
-    gate_pid = read_pid(run2)
+    gate_pid = read_pid(run2) if named.exists() else None
     kill_tree(follower.pid)
     follower.wait()
     survived = gate_pid is not None and pid_alive(gate_pid)
@@ -163,7 +168,7 @@ def case_00_await_reads_verdict_file_line_exit_code(expect):
     handed = watch(run2, 120, lock_running(run2, plock))
     expect("a detached gate OUTLIVES its follower's tree kill and its verdict is read from the run directory",
         survived and handed == (1, f"{VERDICT}RED — planted ==="),
-        f"survived {survived}; {handed}")
+        f"the follower named its gate {named.exists()}; survived {survived}; {handed}")
 
 
 if __name__ == "__main__":

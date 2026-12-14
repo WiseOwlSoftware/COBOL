@@ -20,7 +20,7 @@ ALL_STEPS = ("rename", "tooling", "listings", "imports", "case_files")
 
 def case_00_command_reads_inert_file_red_naming(expect):
     if not sys.platform.startswith("linux"):
-        expect("the inotify arms run on Linux only (CI's audits job and the Linux gate)", True)
+        expect("the inotify arms run on Linux only (CI's linux-self-tests job and the Linux gate)", True)
         return
     root, repo, base = fixtures.world(*ALL_STEPS)
     out: list[str] = []
@@ -31,7 +31,7 @@ def case_00_command_reads_inert_file_red_naming(expect):
 
 def case_01_command_lists_inert_directory_red(expect):
     if not sys.platform.startswith("linux"):
-        expect("the inotify arms run on Linux only (CI's audits job and the Linux gate)", True)
+        expect("the inotify arms run on Linux only (CI's linux-self-tests job and the Linux gate)", True)
         return
     root, repo, base = fixtures.world(*ALL_STEPS)
     out: list[str] = []
@@ -42,7 +42,7 @@ def case_01_command_lists_inert_directory_red(expect):
 
 def case_02_command_reads_only_read_path_code_green(expect):
     if not sys.platform.startswith("linux"):
-        expect("the inotify arms run on Linux only (CI's audits job and the Linux gate)", True)
+        expect("the inotify arms run on Linux only (CI's linux-self-tests job and the Linux gate)", True)
         return
     root, repo, base = fixtures.world(*ALL_STEPS)
     out: list[str] = []
@@ -55,7 +55,7 @@ def case_02_command_reads_only_read_path_code_green(expect):
 
 def case_03_command_imports_tooling_lane_module_red_naming(expect):
     if not sys.platform.startswith("linux"):
-        expect("the inotify arms run on Linux only (CI's audits job and the Linux gate)", True)
+        expect("the inotify arms run on Linux only (CI's linux-self-tests job and the Linux gate)", True)
         return
     root, repo, base = fixtures.world(*ALL_STEPS)
     out: list[str] = []
@@ -72,7 +72,7 @@ def case_03_command_imports_tooling_lane_module_red_naming(expect):
 
 def case_04_import_system_s_listing_directory_holds_code(expect):
     if not sys.platform.startswith("linux"):
-        expect("the inotify arms run on Linux only (CI's audits job and the Linux gate)", True)
+        expect("the inotify arms run on Linux only (CI's linux-self-tests job and the Linux gate)", True)
         return
     root, repo, base = fixtures.world(*ALL_STEPS)
     out: list[str] = []

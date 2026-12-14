@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 using WiseOwl.Cobol.Runtime.Repository;
 
@@ -38,11 +40,18 @@ public static class AssemblyPackager
     /// the compiler at <c>ReadyToRun/&lt;rid&gt;/</c>, because a COBOL program is its own process and would otherwise
     /// JIT-compile the runtime's methods at every start. On a platform the build precompiled nothing for, it is the
     /// portable assembly beside the compiler, the same source compiled by the JIT at run time, which is also what a
-    /// build with <c>CobolRuntimeReadyToRun=false</c> deploys.</para></summary>
-    /// <remarks>Public because the Conformance runner's compiled-program cache keys on this file. Declared after
-    /// <see cref="ReadyToRunPlatform"/>, which its initializer reads: static initializers run in declaration
-    /// order.</remarks>
-    public static string RuntimePath { get; } = ResolveRuntimePath();
+    /// build with <c>CobolRuntimeReadyToRun=false</c> deploys.</para>
+    /// <para>⛔ It is a WHOLE ASSEMBLY or nothing is (<see cref="WholeAssembly"/>): a file a stopped build leaves torn is a
+    /// <see cref="CompilerDeploymentException"/> naming it at the first read, which every back end's first compile makes,
+    /// never a reference that compiles every program to errors on every runtime name. The image found is the one checked;
+    /// a torn image is never passed over for the portable assembly, which would hide it.</para></summary>
+    /// <exception cref="CompilerDeploymentException">The file is missing or not a whole assembly.</exception>
+    /// <remarks>Public because the Conformance runner's compiled-program cache keys on this file. Resolved and checked once
+    /// per process, at the first read, so a fault is the reader's exception and never a type initializer's.</remarks>
+    public static string RuntimePath => s_runtimePath.Value;
+
+    private static readonly Lazy<string> s_runtimePath =
+        new(() => WholeAssembly(ResolveRuntimePath(), "runtime"), LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The directory of the compiler's deployment that holds the framework's reference assemblies.</summary>
     internal const string ReferenceAssemblyDirectoryName = "reference-assemblies";
@@ -54,9 +63,9 @@ public static class AssemblyPackager
     /// does, so a .NET host project can reference it (DOC-A.1-141's host mechanism); compiled against the compiler's
     /// own implementation assemblies it referenced <c>System.Private.CoreLib</c>, which no host's reference set
     /// holds. Sorted by file name, so the reference set, and the deterministic assembly built from it, do not depend
-    /// on the directory's enumeration order.</summary>
-    /// <exception cref="InvalidOperationException">The deployment lacks the directory, or the directory holds no
-    /// assembly: the compiler cannot compile a program without its reference set.</exception>
+    /// on the directory's enumeration order. Each is a whole assembly (<see cref="WholeAssembly"/>).</summary>
+    /// <exception cref="CompilerDeploymentException">The deployment lacks the directory, the directory holds no
+    /// assembly, or one of them is not whole: the compiler cannot compile a program without its reference set.</exception>
     /// <remarks>Public because the Conformance runner's compiled-program cache keys on these files and its host
     /// tests compile a .NET host against exactly this set.</remarks>
     public static IReadOnlyList<string> ReferenceAssemblyPaths => s_referenceAssemblyPaths.Value;
@@ -71,10 +80,62 @@ public static class AssemblyPackager
             ? Directory.GetFiles(dir, "*.dll")   // not a compilation input: the compiler's own deployment, keyed by the cache's tool files; not a COBOL word: a file-system pattern
             : [];
         if (files.Length == 0)
-            throw new InvalidOperationException($"The WiseOwl COBOL compiler's deployment has no framework reference "
-                + $"assemblies at {dir} (kb/Work PB4047): the compiler project build lays them there.");
+            throw new CompilerDeploymentException($"The WiseOwl COBOL compiler's deployment has no framework reference "
+                + $"assemblies at {dir}: the compiler project's build lays them there. Build the compiler again, or reinstall the tool.");
         Array.Sort(files, StringComparer.Ordinal);
+        foreach (string file in files)
+            WholeAssembly(file, "framework reference assembly");
         return files;
+    }
+
+    /// <summary>⛔ A FILE OF THE COMPILER'S OWN DEPLOYMENT IS READ ONLY WHEN IT IS A WHOLE ASSEMBLY: <paramref name="path"/>
+    /// when it is (<see cref="WhyNotWhole"/>), else a <see cref="CompilerDeploymentException"/> naming the file, what is wrong
+    /// with it, how a file comes to be so and what replaces it. A build stopped while it wrote a file leaves it empty or cut
+    /// short, with a write time newer than its inputs (DESIGN-test-build-ci §3.16); a runtime reference read so would compile
+    /// every program to an error on every name the runtime defines.</summary>
+    /// <param name="role">What the file is to the compiler, in the message: <c>runtime</c>, <c>framework reference assembly</c>.</param>
+    internal static string WholeAssembly(string path, string role) =>
+        WhyNotWhole(path) is { } fault
+            ? throw new CompilerDeploymentException($"The WiseOwl COBOL compiler's {role} {path} is not a whole assembly: {fault}. "
+                + "A build or an install stopped while it wrote the file leaves it so. Build the compiler again, or reinstall the "
+                + "tool, to replace it; no program is compiled against it.")
+            : path;
+
+    /// <summary>Why the file at <paramref name="path"/> is not a whole assembly, or null when it is: it exists and is not
+    /// empty, its PE headers read, every section's raw data lies within its length (a file cut short ends inside one), and
+    /// its metadata reads as an assembly's. Never its length alone: a torn file can have any length. A copy stopped part way
+    /// can leave the whole length with bytes never written; when its headers and metadata survived it passes here, and the
+    /// next build replaces it, since every build copy is by equality of size and write time (DESIGN-test-build-ci §3.16).
+    /// It reads the headers and the metadata, never the whole file.</summary>
+    internal static string? WhyNotWhole(string path)
+    {
+        var file = new FileInfo(path);   // not a compilation input: the compiler's own deployment
+        if (!file.Exists)
+            return "the file does not exist";
+        if (file.Length == 0)
+            return "the file is 0 bytes";
+        try
+        {
+            using FileStream stream = File.OpenRead(path);   // not a compilation input: the compiler's own deployment
+            using var pe = new PEReader(stream);
+            foreach (SectionHeader section in pe.PEHeaders.SectionHeaders)
+            {
+                long end = (long)section.PointerToRawData + section.SizeOfRawData;
+                if (end > file.Length)
+                    return $"the file is {file.Length} bytes and its section {section.Name} ends at byte {end}";
+            }
+            if (!pe.HasMetadata)
+                return $"the file ({file.Length} bytes) holds no assembly metadata";
+            return pe.GetMetadataReader().IsAssembly ? null : $"the file ({file.Length} bytes) holds a module, not an assembly";
+        }
+        catch (BadImageFormatException e)
+        {
+            return $"the file ({file.Length} bytes) is not a readable PE image ({e.Message})";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return $"the file cannot be read ({e.Message})";
+        }
     }
 
     private static string ResolveRuntimePath()
@@ -112,8 +173,7 @@ public static class AssemblyPackager
     public static string? DeployRuntime(string outputDllPath)
     {
         string dest = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outputDllPath))!, RuntimeFileName);
-        if (string.Equals(RuntimePath, dest, StringComparison.OrdinalIgnoreCase)   // not a COBOL word: two file-system paths
-            || !File.Exists(RuntimePath))   // not a compilation input: the runtime is part of the compiler's own deployment
+        if (string.Equals(RuntimePath, dest, StringComparison.OrdinalIgnoreCase))   // not a COBOL word: two file-system paths
             return null;
         if (IsDeployed(dest))
             return dest;
