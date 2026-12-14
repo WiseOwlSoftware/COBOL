@@ -288,7 +288,8 @@ class World:
 
         def stamp_answer(started):
             """Each stamp RUNNING at its first read, then its scripted answer, fixed: WRITTEN stamps the report (the
-            branch is READY), RED and REFUSED write nothing, DIED is a stamp that ended with no answer file."""
+            branch is READY), RED and REFUSED write nothing, DIED is a stamp that ended with no answer file; a scripted
+            answer that is a dict is the answer itself (a base control's, say), WRITTEN stamping the report."""
             key = str(started["answer"])
             self.stamp_reads[key] = self.stamp_reads.get(key, 0) + 1
             if self.stamp_reads[key] == 1:
@@ -297,7 +298,13 @@ class World:
                 req = self.stamps[key]
                 script = self.stamp_script.get(req["branch"]) or []
                 verdict = script.pop(0) if script else "WRITTEN"
-                if verdict == "DIED":
+                if isinstance(verdict, dict):
+                    self.stamp_answers[key] = ("DONE", {"worktree": "wt", "fell": [], **verdict})
+                    if verdict["verdict"] == "WRITTEN":
+                        got = next(r for r in self.unstamped if r.branch == req["branch"])
+                        self.unstamped.remove(got)
+                        self.readies.append(got)
+                elif verdict == "DIED":
                     self.stamp_answers[key] = ("DIED", {"why": "planted: it ended with no answer file"})
                 elif verdict == "RED":
                     self.stamp_answers[key] = ("DONE", {
@@ -2807,6 +2814,49 @@ def case_205_a_red_stamp_turns_the_report_split_under_its_own_heading(expect):
                  (w.marked, len(w.stamps), _stamp_events(w, "b")), (["b"], 1, ["stamping", "stamp-red", "marked"]))
 
 
+#: The answer of a stamp whose base control found the red green at the merge base: the branch brought it.
+CONTROLLED_RED = {"verdict": "RED", "reds": ["=== GATE AUDITS: RED — POINTS RECORD 85 ==="],
+                  "findings": ["POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree ==="],
+                  "merge_base": "c" * 40, "control": {"audit::POINTS RECORD 85": "PASS"},
+                  "why": "not stamped: the red is the branch's: the base control at cccccccccccc: audit::POINTS RECORD 85 "
+                         "PASS"}
+#: The answer of a stamp whose every red fails at the merge base too: the base's stamp written.
+BASE_STAMPED = {"verdict": "WRITTEN", "merge_base": "c" * 40, "control": {"audit::WORK REGISTER": "FAIL"},
+                "line": "**ready-check:** `planted` · audits RED · preflight GREEN (9 classes) · red at its base "
+                        "`cccccccccccc` too: audit::WORK REGISTER",
+                "why": "every red of the head fails at its merge base too"}
+
+
+def case_206_a_red_its_base_control_decided_is_turned_back_naming_the_control(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a RED the stamp's base control decided (the red check PASS at the
+    branch's merge base) is turned back as a red a path names is: the report SPLIT under the stamp's heading, its section
+    naming each red check and its answer at the base, the journal's `stamp-red` carrying the control."""
+    w = World([], unstamped=["b"], stamps={"b": [CONTROLLED_RED]})
+    w.step(3)
+    lane = tl.lane_dir(w.cdir, w.account)
+    why = w.whys.get("b", "")
+    expect.equal("RED: marked once, no train", (w.marked, _stamp_events(w, "b"), w.built),
+                 (["b"], ["stamping", "stamp-red", "marked"], []))
+    expect("its section names the merge base and each red check's control there",
+           "Its base control" in why and "`audit::POINTS RECORD 85`: PASS at the base" in why and "c" * 12 in why, why)
+    red = next(e for e in ts.read(ts.stamp_path(lane, "b")) if e["event"] == "stamp-red")
+    expect.equal("the journal's answer carries the control and the merge base",
+                 (red.get("control"), red.get("merge_base")), (CONTROLLED_RED["control"], "c" * 40))
+
+
+def case_207_a_red_that_fails_at_the_base_too_is_stamped_and_carried(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a stamp whose every red fails at the branch's merge base too writes the
+    base's stamp (WRITTEN): `stamped-by-lane` with its control, and the branch rides a train like any stamped one; no
+    park, no notice, no turn-back."""
+    w = World([], unstamped=["b"], stamps={"b": [BASE_STAMPED]})
+    _run_ticks(w)
+    lane = tl.lane_dir(w.cdir, w.account)
+    stamped = next(e for e in ts.read(ts.stamp_path(lane, "b")) if e["event"] == "stamped-by-lane")
+    expect.equal("stamped by the base's stamp, carried, nothing parked, told or marked",
+                 (_stamp_events(w, "b"), [m for _, m in w.built], w.notes, w.marked, stamped.get("control")),
+                 (["stamping", "stamped-by-lane"], [["b"]], [], [], BASE_STAMPED["control"]))
+
+
 def case_210_a_dead_stamp_is_started_again_once_then_the_branch_is_parked(expect):
     w = World([], unstamped=["b"], stamps={"b": ["DIED", "WRITTEN"]})
     _run_ticks(w)
@@ -2940,6 +2990,37 @@ def case_240_a_round_is_the_events_that_carry_one_tip(expect):
                  "try, phase and notices",
                  (second.head, second.tries, second.phase, second.parked, second.notified, second.entered),
                  (new, 1, ts.STAMPED, None, set(), 210.0))
+
+
+def case_241_a_round_parked_on_a_retired_answer_is_reopened_and_decided_by_one_stamp(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a round the lane parked on a red no path explained, before the stamp's
+    base control (`stamp-unattributed`, train_state.RETIRED, then `parked` and its notice), folds REOPENED: no phase, so
+    the survey lists the branch READY and the lane owes its stamp, its one stamp counted. The next acting tick starts
+    the round's second stamp, its answer file numbered after the retired one's, and that stamp decides it: here the base
+    control stamps it, and it rides a train; no second park and no second notice."""
+    w = World([], unstamped=["b"], stamps={"b": [BASE_STAMPED]})
+    lane = tl.lane_dir(w.cdir, w.account)
+    head = w.unstamped[0].tip
+    path = ts.stamp_path(lane, "b")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    retired = lane / ts.STAMPS / f"{ts.stamp_slug('b')}-{head[:12]}-1.json"
+    events = [("stamping", {"pid": 7, "answer": str(retired), "launched": 1.0, "report": "r.md", "try": 1}),
+              ("stamp-unattributed", {"verdict": "UNATTRIBUTED", "reds": ["=== GATE AUDITS: RED — WORK REGISTER ==="],
+                                      "why": "not stamped: the red is not shown to be the branch's"}),
+              ("parked", {"why": "the red is not shown to be the branch's", "tries": 1}), ("notified", {"key": "parked"})]
+    path.write_text("".join(json.dumps({"seq": i, "at": "2026-12-14T00:00:00Z", "t": float(i), "event": e, "head": head,
+                                        **f}) + "\n" for i, (e, f) in enumerate(events, start=1)),
+                    encoding="utf-8", newline="\n")
+    st = ts.stamps(lane)["b"]
+    expect.equal("folded reopened: no phase and no park, its one stamp counted; its next act START, a stamp the lane owes",
+                 (st.phase, st.parked, st.tries, tl.stamp_next(st), tl.stamps_owed(lane, w.unstamped)),
+                 ("", None, 1, "START", {"b"}))
+    _run_ticks(w)
+    expect.equal("one stamp, the round's second, decides it: stamped by the base's stamp and carried, nobody told again",
+                 (_stamp_events(w, "b")[4:], [r["try"] for r in w.stamps.values()], [m for _, m in w.built], w.notes),
+                 (["stamping", "stamped-by-lane"], [2], [["b"]], []))
+    expect("the second stamp's answer file is its own, never the retired one's",
+           [a for a in w.stamps] == [str(lane / ts.STAMPS / f"{ts.stamp_slug('b')}-{head[:12]}-2.json")], list(w.stamps))
 
 
 def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelling(expect):

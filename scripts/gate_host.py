@@ -596,7 +596,7 @@ class Host:
         return cmd
 
     def audits(self, spawn: Spawn, say: Callable[[str], None], tooling: bool,
-               change: tuple[str, str] | None) -> list[str]:
+               change: tuple[str, str] | None, only: tuple[str, ...] | None = None) -> list[str]:
         """The audits (`audit_commands`), every one of them, CONCURRENTLY, once their prerequisites
         (`audit_prerequisites`, run first and in order) are ready, each in its gate form (`gate_form`: the self-tests
         reuse recorded PASSes, a CHANGE_SCOPED audit reads only `change`, the (base, measured tree) pair or None).
@@ -604,12 +604,17 @@ class Host:
         ⛔ THE FIRST RED STOPS THE REST: the audits still running are stopped, process trees and all
         (`_Live.stop_all`), and reported STOPPED — never RED — so a red found in 23 s is the verdict in 23 s and not
         after the slowest audit (the self-tests: 5–9 min in every first gate of wave 1062). Returns the RED reasons in
-        AUDITS order; a hung self-test is `SELF-TESTS HANG`, never RED."""
+        AUDITS order; a hung self-test is `SELF-TESTS HANG`, never RED.
+        `only`: THE NAMED AUDITS (gate.named_audits): exactly these of every audit (`audit_commands(True)`: a
+        TOOLING_ONLY one runs when it is named), each to its own verdict: no red stops another, so each named audit
+        judges the tree alone."""
         if not_ready := self._prepared(spawn, say):
             return not_ready
         reds: dict[str, str] = {}
         live = _Live()
-        commands = [(name, self.gate_form(name, cmd, change)) for name, cmd in self.audit_commands(tooling)]
+        listed = self.audit_commands(tooling) if only is None else [
+            (name, cmd) for name, cmd in self.audit_commands(True) if name in only]
+        commands = [(name, self.gate_form(name, cmd, change)) for name, cmd in listed]
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(commands)) as pool:
             futures = {pool.submit(self._captured, cmd, spawn, live): name for name, cmd in commands}
             for f in concurrent.futures.as_completed(futures):
@@ -628,7 +633,8 @@ class Host:
                     state = "HANG" if name == "SELF-TESTS" and rc == SELF_TESTS_HANG_EXIT else "RED"
                     say(f"=== {name}: {state} (see above) ===")
                     reds[name] = f"{name} {state}"
-                    self._stop_the_rest(live, name, state, say)
+                    if only is None:
+                        self._stop_the_rest(live, name, state, say)
         return [reds[name] for name, _ in commands if name in reds]
 
     @staticmethod

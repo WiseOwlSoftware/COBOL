@@ -262,6 +262,31 @@ def case_12_a_run_whose_failures_are_all_unjudged_is_not_run_and_names_them(expe
            line)
 
 
+def case_13_a_red_run_names_each_red_case_and_each_caseless_red_before_its_verdict(expect):
+    """The READY stamp's reading of a red preflight (scripts/orchestrator/ready.py): each FAILED case is said in the
+    probe's spelling of a check, each red no case accounts for (a class that ran no case, a host red with every case
+    passed) is said as caseless, and a green run says neither."""
+    import probe
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A(x: 1)": "Failed", "N.PinTests.B": "Passed"}, rc=1), said=said)
+    expect.equal("a failed case: one red case line in the probe's spelling, no caseless line",
+                 (rc, [s for s in said if s.startswith((pf.RED_CASE, pf.RED_CASELESS))]),
+                 (1, [pf.RED_CASE + probe.check_of("Unit", "N.SnapshotTests.A(x: 1)")]))
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed"}), said=said)
+    expect("a class that ran no case: a caseless line naming it, no red case line",
+           rc == 1 and not any(s.startswith(pf.RED_CASE) for s in said)
+           and any(s.startswith(pf.RED_CASELESS) and "N.PinTests" in s for s in said), said)
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed"}, rc=1), said=said)
+    expect("a host red with every case passed: a caseless line, no red case line",
+           rc == 1 and not any(s.startswith(pf.RED_CASE) for s in said)
+           and any(s.startswith(pf.RED_CASELESS) and "no red case" in s for s in said), said)
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed"}), said=said)
+    expect("a green run: neither line", rc == 0 and not any(s.startswith(("preflight: red")) for s in said), said)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

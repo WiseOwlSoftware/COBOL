@@ -359,6 +359,41 @@ class Result:
     waited: float = 0.0       # seconds it waited for a budget place before it ran
 
 
+def report_line(r: Result) -> str:
+    """THE REPORT LINE of one self-test's result, the line every run prints for it (`Runner._report`) and `reported`
+    reads back: its path, its state and what the run adds."""
+    flag = " --self-test" if r.test.handles_flag else ""
+    state = f"RED (exit {r.rc})" if r.state == RED else r.state
+    return (f"self-test {r.test.path}{flag}: {state}"
+            + (f" in {r.seconds:.1f}s" if r.state not in (REUSED, NOT_RUN) else "")
+            + (f" (after {r.waited:.1f}s waiting for a budget place)" if r.waited >= 1.0 else "")
+            + (f" — {r.note}" if r.note else ""))
+
+
+#: A report line (`report_line`) at the start of a line: the self-test's path and its state. A red or hung self-test's
+#: own output follows its line indented, so no line of it is read as a report.
+REPORTED = re.compile(r"^self-test (\S+?)(?: --self-test)?: (GREEN|RED|HANG|REUSED|NOT RUN)\b")
+
+
+#: The verdict's words for a run whose `--only` names a path no discovered self-test has (`undiscovered` reads it back).
+ONLY_UNKNOWN = "NOT RUN — --only names no discovered self-test: "
+
+
+def undiscovered(output: str) -> list[str]:
+    """The paths a run's `--only` named that no discovered self-test has (its NOT RUN verdict, ONLY_UNKNOWN), [] for any
+    other run: the probe answers each ABSENT at the commit it observes (probe.observe)."""
+    head = VERDICT + ONLY_UNKNOWN
+    line = next((ln for ln in output.splitlines() if ln.startswith(head)), "")
+    return line[len(head):].removesuffix(" ===").split(", ") if line else []
+
+
+def reported(output: str) -> dict[str, str]:
+    """{self-test path: its state} of every report line in a run's output (`report_line`): GREEN, RED, HANG, REUSED or
+    NOT RUN. The READY stamp reads a red self-test audit's red tests by it, and the probe a self-test's answer at
+    another commit (probe.observe)."""
+    return {m.group(1): m.group(2) for line in output.splitlines() if (m := REPORTED.match(line))}
+
+
 def private_git_config(scratch: Path) -> Path:
     """A private global git config holding only an identity and NO_AUTO_MAINTENANCE. A self-test that commits in a
     scratch repository then behaves the same on a developer's machine (whose global config names a user, an editor,
@@ -689,12 +724,7 @@ class Runner:
         return sorted(results, key=lambda r: r.test.path)
 
     def _report(self, r: Result) -> None:
-        flag = " --self-test" if r.test.handles_flag else ""
-        state = f"RED (exit {r.rc})" if r.state == RED else r.state
-        self.say(f"self-test {r.test.path}{flag}: {state}"
-                 + (f" in {r.seconds:.1f}s" if r.state not in (REUSED, NOT_RUN) else "")
-                 + (f" (after {r.waited:.1f}s waiting for a budget place)" if r.waited >= 1.0 else "")
-                 + (f" — {r.note}" if r.note else ""))
+        self.say(report_line(r))
         if r.state in (RED, HANG):  # a red or hung self-test's COMPLETE output, as for a red gate leg
             for line in r.output.rstrip().splitlines():
                 self.say(f"    {line}")
@@ -1099,7 +1129,7 @@ def main(argv: list[str] | None = None) -> int:
         known = {t.path: t for t in tests}
         unknown = [p for p in args.only if p not in known]
         if unknown:
-            return finish(2, f"{VERDICT}NOT RUN — --only names no discovered self-test: {', '.join(unknown)} ===")
+            return finish(2, f"{VERDICT}{ONLY_UNKNOWN}{', '.join(unknown)} ===")
         tests = [known[p] for p in dict.fromkeys(args.only)]
     if args.shard:
         tests = shard_of(tests, args.shard)
@@ -1335,8 +1365,11 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as d:
         rc, said_only = main_says("--only", "scripts/no_such_selftest.py", "--verdict-dir", d)
         written = read_verdict(Path(d) / verdict_name(this_platform(), False, None))
-    check("arm: `--only` naming no discovered self-test is NOT RUN, never an empty GREEN",
-          (rc, "names no discovered self-test: scripts/no_such_selftest.py" in said_only), (2, True))
+    check("arm: `--only` naming no discovered self-test is NOT RUN, never an empty GREEN, and `undiscovered` reads the "
+          "path it names back",
+          (rc, "names no discovered self-test: scripts/no_such_selftest.py" in said_only, undiscovered(said_only),
+           undiscovered("=== SELF-TESTS: GREEN — 1 self-test(s) ===")),
+          (2, True, ["scripts/no_such_selftest.py"], []))
     check("arm: a run that ends NOT RUN writes its verdict file too (in --verdict-dir), its line the console's last",
           (written["rc"], written["line"] == said_only.strip().splitlines()[-1],
            {v["state"] for v in written["files"].values()}, "scripts/self_tests.py" in written["files"]),
@@ -1369,6 +1402,16 @@ def self_test() -> int:
     check("arm: --budget takes a whole number of places, at least one",
           ([_places(v) for v in ("1", "12")], [_refused(_places, v) for v in ("0", "-2", "x", "1.5")]),
           ([1, 12], [True] * 4))
+    shown = [Result(SelfTest("scripts/a.py", True, None, ""), RED, 1, 2.0, "", "1 input(s) changed"),
+             Result(SelfTest("scripts/s/test_b.py", False, None, ""), GREEN, 0, 1.0, ""),
+             Result(SelfTest("scripts/s/test_c.py", False, None, ""), HANG, None, 900.0, ""),
+             Result(SelfTest("scripts/s/test_d.py", False, None, ""), REUSED, None, 0.0, "", "unchanged since a PASS")]
+    lines = [report_line(shown[0]), "    self-test scripts/quoted.py: RED (exit 1) in 1.0s"] + [
+        report_line(r) for r in shown[1:]]
+    check("arm: every report line a run prints is read back by `reported` (its path and its state), and a red test's "
+          "indented output that quotes such a line is none",
+          reported("\n".join(lines)),
+          {"scripts/a.py": RED, "scripts/s/test_b.py": GREEN, "scripts/s/test_c.py": HANG, "scripts/s/test_d.py": REUSED})
 
     fleet_arms(check)
     net_arms(check)

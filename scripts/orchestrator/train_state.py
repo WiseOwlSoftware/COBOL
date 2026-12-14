@@ -39,8 +39,8 @@ count no fault and end no run of faults, and the time a train spends under one i
 
 THE STAMP JOURNALS (section 5.2), one per branch whose READY report the lane stamps, use the same `read` and `append`; a
 round's phases: STAMPING `stamping` (a stamp started), STAMPED `stamped-by-lane`, STAMP_RED `stamp-red` (the branch's
-red), STAMP_UNATTRIBUTED `stamp-unattributed` (a red not shown to be the branch's), STAMP_REFUSED `stamp-refused`,
-STAMP_DIED `stamp-died` (it ended with no answer), PARKED `parked` (`fold_stamp`).
+red), STAMP_REFUSED `stamp-refused`, STAMP_DIED `stamp-died` (it ended with no answer), PARKED `parked` (`fold_stamp`).
+A RETIRED answer (`stamp-unattributed`) is read and never written: it reopens its round.
 """
 from __future__ import annotations
 
@@ -85,13 +85,18 @@ HOLD_ENDED = "hold-ended"
 #: starts a new ROUND, and the branch's stamp state is the fold of its newest round (`fold_stamp`). `marked`,
 #: `notified`, `parked` and `fault` mean there what they mean in a train's journal.
 STAMPS = "stamps"
-STAMPING, STAMPED, STAMP_RED, STAMP_UNATTRIBUTED, STAMP_REFUSED, STAMP_DIED = (
-    "STAMPING", "STAMPED", "STAMP_RED", "STAMP_UNATTRIBUTED", "STAMP_REFUSED", "STAMP_DIED")
+STAMPING, STAMPED, STAMP_RED, STAMP_REFUSED, STAMP_DIED = (
+    "STAMPING", "STAMPED", "STAMP_RED", "STAMP_REFUSED", "STAMP_DIED")
 #: The events that read a stamp's answer back (or its death), each entering its phase.
-STAMP_ANSWERS = {"stamped-by-lane": STAMPED, "stamp-red": STAMP_RED, "stamp-unattributed": STAMP_UNATTRIBUTED,
-                 "stamp-refused": STAMP_REFUSED, "stamp-died": STAMP_DIED}
+STAMP_ANSWERS = {"stamped-by-lane": STAMPED, "stamp-red": STAMP_RED, "stamp-refused": STAMP_REFUSED,
+                 "stamp-died": STAMP_DIED}
 #: The event that enters each phase of a round: a stamp started, then its answer read back (or its death).
 STAMP_ENTERS = {"stamping": STAMPING, **STAMP_ANSWERS, "parked": PARKED}
+#: A RETIRED STAMP ANSWER, which no stamp gives any more and a journal may still hold: `stamp-unattributed`, a red no path
+#: of the branch explained, which the lane parked with nothing decided. `read` accepts it and `append` refuses it; it
+#: REOPENS its round (`fold_stamp`), so the next acting tick starts the round's next stamp and its base control decides
+#: the red (DESIGN-landing-pipeline.md section 5.2).
+RETIRED = ("stamp-unattributed",)
 EVENTS = (*ENTERS, "gate-read", *WITHIN, HOLD_ENDED, *(e for e in STAMP_ENTERS if e not in ENTERS))
 
 
@@ -124,8 +129,8 @@ def journal_path(lane: pathlib.Path, train: str) -> pathlib.Path:
 
 
 def read(path: pathlib.Path) -> list[dict[str, Any]]:
-    """The events of a journal in order. A last line that does not parse is a torn write and is ignored; any other is a
-    JournalError (the journal has one writer that writes whole lines)."""
+    """The events of a journal in order, a RETIRED one among them. A last line that does not parse is a torn write and is
+    ignored; any other is a JournalError (the journal has one writer that writes whole lines)."""
     if not path.is_file():
         return []
     lines = path.read_text(encoding="utf-8").split("\n")
@@ -135,7 +140,7 @@ def read(path: pathlib.Path) -> list[dict[str, Any]]:
     for i, line in enumerate(lines):
         try:
             ev = json.loads(line)
-            if not isinstance(ev, dict) or ev.get("event") not in EVENTS:
+            if not isinstance(ev, dict) or ev.get("event") not in (*EVENTS, *RETIRED):
                 raise ValueError(f"not an event: {line[:120]}")
         except ValueError as exc:
             if i == len(lines) - 1:
@@ -147,7 +152,7 @@ def read(path: pathlib.Path) -> list[dict[str, Any]]:
 
 def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str, Any]:
     """Append one event (the next sequence number, its time) to the journal at `path`; -> the event. A torn last line is
-    cut first, so the new event starts a line of its own."""
+    cut first, so the new event starts a line of its own. A RETIRED event is never written."""
     if event not in EVENTS:
         raise ValueError(f"{event!r} is not a journal event")
     events = read(path)
@@ -458,12 +463,21 @@ def stamp_path(lane: pathlib.Path, branch: str) -> pathlib.Path:
 def fold_stamp(branch: str, events: Iterable[dict[str, Any]]) -> Stamp | None:
     """The branch's newest round (`Stamp`), folded from its stamp journal; None for a journal with no event. A round is
     the events that carry one head, the tip's whole sha the lane wrote into `stamping` and copied into each later event,
-    so plain equality tells one round from the next."""
+    so plain equality tells one round from the next. A RETIRED answer REOPENS the round: it keeps its report and the
+    stamps it started (`tries`, so the next is numbered after them) and enters no phase, and the park and notice the lane
+    gave that answer are none of the reopened round's, up to its next `stamping`."""
     st: Stamp | None = None
+    reopened = False
     for ev in events:
         kind, head = ev["event"], str(ev.get("head") or "")
         if st is None or (head and head != st.head):
-            st = Stamp(branch=branch, head=head)
+            st, reopened = Stamp(branch=branch, head=head), False
+        if kind in RETIRED:
+            st, reopened = Stamp(branch=branch, head=st.head, report=st.report, tries=st.tries), True
+            continue
+        if reopened and kind in ("parked", "notified"):
+            continue
+        reopened = reopened and kind != "stamping"
         if kind == "stamping":
             st.stamp = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
             st.tries = int(ev.get("try") or st.tries + 1)
