@@ -942,7 +942,9 @@ CALLER_STUB = ("import os, pathlib, sys, time\n"
                "from gate_slot import ExclusiveLock\n"
                "lock = ExclusiveLock.try_take(pathlib.Path({lock!r}), f'landing_driver.py drive (pid {{os.getpid()}})')\n"
                "assert lock is not None, 'the driver lock was taken'\n"
-               "pathlib.Path({mark!r}).write_text(str(os.getpid()), encoding='utf-8')\n"
+               "tmp = pathlib.Path({mark!r} + '.tmp')\n"
+               "tmp.write_text(str(os.getpid()), encoding='utf-8')\n"
+               "os.replace(tmp, {mark!r})\n"
                "while not pathlib.Path({release!r}).exists(): time.sleep(0.05)\n")
 #: The caller: a supervisor as orchestrate.ps1 is one (its loop lock, as Take-Lock writes it), whose `ensure` records its
 #: settings and starts the stub through the real detached launch.
