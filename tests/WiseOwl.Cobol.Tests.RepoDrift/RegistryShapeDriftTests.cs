@@ -86,13 +86,38 @@ public sealed class RegistryShapeDriftTests
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(file));
             read++;
-            if (doc.RootElement.ValueKind != JsonValueKind.Object) continue;
-            foreach (JsonProperty p in doc.RootElement.EnumerateObject())
-                if (p.Value.ValueKind == JsonValueKind.Number && ScalarSummary.IsMatch(p.Name))
-                    bad.Add($"{Path.GetRelativePath(TestRepo.Root, file).Replace('\\', '/')}: `{p.Name}` = {p.Value}");
+            bad.AddRange(ScalarSummaries(doc.RootElement).Select(s => $"{Path.GetRelativePath(TestRepo.Root, file).Replace('\\', '/')}: {s}"));
         }
         Assert.True(read > 3, $"the pin census read {read} file(s): the citation baseline's directory or the named pins are missing");
         Assert.True(bad.Count == 0, "a pin holds entries only, never a count beside them (kb/Work PB7083): " + string.Join("; ", bad));
+    }
+
+    /// <summary>The scalar summaries among a pin's top-level properties: a number named as a count, a total or a ceiling
+    /// (<see cref="ScalarSummary"/>), and every number of a pin that holds numbers alone, a count per name (a rule, a file)
+    /// whatever the names. Two branches that each fix one finding of a rule both lower its count from 17 to 16, git sees
+    /// one identical edit, and the tree holds 15.</summary>
+    internal static List<string> ScalarSummaries(JsonElement pin)
+    {
+        if (pin.ValueKind != JsonValueKind.Object) return [];
+        var properties = pin.EnumerateObject().ToList();
+        bool countsAlone = properties.Count > 0 && properties.All(p => p.Value.ValueKind == JsonValueKind.Number);
+        return properties.Where(p => p.Value.ValueKind == JsonValueKind.Number && (countsAlone || ScalarSummary.IsMatch(p.Name)))
+                         .Select(p => $"`{p.Name}` = {p.Value}").ToList();
+    }
+
+    /// <summary>The census's reading of a pin's top level, on planted pins: a number named as a count is a summary beside
+    /// the entries, a pin of numbers alone is a count per name, and a schema version beside the entries is neither.</summary>
+    [Fact]
+    public void AScalarSummary_IsANumberNamedAsOne_OrEveryNumberOfAPinOfNumbersAlone()
+    {
+        using var named = JsonDocument.Parse("""{ "note": "n", "entryCount": 3, "entries": [] }""");
+        using var perRule = JsonDocument.Parse("""{ "wiseowl-cobol-no-biginteger": 17, "wiseowl-cobol-no-decimal": 2 }""");
+        using var versioned = JsonDocument.Parse("""{ "schema": 1, "rows": [] }""");
+        using var listed = JsonDocument.Parse("""[ { "line": 3 } ]""");
+        Assert.Equal(["`entryCount` = 3"], ScalarSummaries(named.RootElement));
+        Assert.Equal(["`wiseowl-cobol-no-biginteger` = 17", "`wiseowl-cobol-no-decimal` = 2"], ScalarSummaries(perRule.RootElement));
+        Assert.Empty(ScalarSummaries(versioned.RootElement));
+        Assert.Empty(ScalarSummaries(listed.RootElement));
     }
 
     /// <summary>The declaration names a file by its path and a directory by its path and a closing <c>/</c>, every

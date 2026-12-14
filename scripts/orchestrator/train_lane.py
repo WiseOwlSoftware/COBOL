@@ -4,14 +4,21 @@ and no agent turn, as the phases of one journal per train (docs/rearchitecture/D
 DESIGN-orchestrator-loop.md section 17.6). Deterministic, no model.
 
     python scripts/orchestrator/train_lane.py step      # one tick of the lane (what every landing-lane tick runs,
-                                                        # so the landing driver's `land` step)
-    python scripts/orchestrator/train_lane.py status    # the open train, the hold, the last trains
+                                                        # so the landing driver's `land` step), under the tick lock
+    python scripts/orchestrator/train_lane.py status    # the open train, the hold, the last trains (reads only)
 
 WHY. READY branches land only in trains: `enqueue.py land` refuses a non-train branch while a READY branch waits
 (exit 18, TRAIN WAITING), and the landing lane retries it only once none waits. So `land_lane.py tick` runs `step` every
 tick in which the driver acts, under its tick lock and after its stops, BEFORE it decides its landings, so a branch that a
 train just took is not waited on in the same tick. A tick under a stop, the queue's HALT or the driver's OBSERVE runs
 `observe` instead (OBSERVE below): it starts nothing, and a gate already running is read back when it ends.
+
+THE VERB `step` (DESIGN-landing-pipeline.md section 9.3). Run by hand it is a taker of the landing lane's tick lock
+(`hand_step`), the lock every tick steps this lane inside, so the journals have one writer at a time (section 7.1). It
+waits for the lock as every taker does (`land_lane.take_tick_lock`) and steps inside it; it obeys the stops a tick obeys
+(`land_lane.stop_reason`); and a step that acts journals one hand event (`lane_health.hand_event`). Exit: 0 stepped; 1
+nothing done and nothing written, a stop standing or the lock held past its wait, each said with what or who. `status`
+takes no lock: it writes nothing.
 
 THE STATE IS THE JOURNAL (train_state.py). Each train has one append-only journal,
 `<coord>/train-lane/<account>/trains/<train id>.jsonl`; the open train is the newest one not FINISHED or PARKED, and its
@@ -63,8 +70,13 @@ THE PHASES:
             (notified `main-red`); a red nothing reproduced is a `flake`; the account is told, the train recorded red and
             `finished`, carrying the REMAINDER (the members neither named nor released) when a member was named: its
             `planned` opens the next journal, and its one gate is the only whole-population gate the red adds.
-MAIN RED STOPS THE LINE. While `main-red.json` stands the planner plans nothing; when `origin/main` moves it probes the
-checks there, and the record clears when they pass.
+MAIN RED STOPS THE LINE. While `main-red.json` stands the planner plans no train but the one that carries its fix: the
+branch of the lane's finisher job for `main` (jobs.main_red: the review lane starts it, the jobs step writes its branch
+READY), alone, its `planned` carrying the record (`fixes`); a red of that train on the record's own checks names its
+member at once. One red base has one finisher job, whichever account's lane reads it, from the record's birth until its
+fix is on main: a record born while another standing record names a job whose fix is on its way names that job
+(`fix_on_its_way`), so no lane starts a second. When `origin/main` moves the planner probes the checks there, and the
+record clears when they pass (DESIGN-landing-pipeline.md section 4.1).
 THE STAMP (DESIGN-landing-pipeline.md section 5.2). A train carries only a READY report stamped at its HEAD
 (reports.Report.ready); the lane stamps every other READY report itself, so none is stranded. Every tick first reads the
 stamps in flight back (`read_stamps`: by the answer file and the process, as a gate is read back; an observing tick
@@ -119,6 +131,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import pathlib
 import sys
 import time
@@ -128,6 +141,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import jobs  # noqa: E402  (who has MAIN RED: jobs.main_red, the one rule the planner, the review lane and lane_health read)
 import mailbox  # noqa: E402  (PARTIES: the account lanes)
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
@@ -250,6 +264,7 @@ class Effects:
     probe_answer: Callable[[dict[str, Any], float], tuple[str, dict[str, str], str]]   # the launched probe -> (RUNNING|DONE, answers, detail)
     build_control: Callable[[str, str], dict[str, Any]]           # (subject, base) -> the base's own worktree, as `build` answers
     main_head: Callable[[], str]                                  # origin/main's head now
+    on_main: Callable[[str], bool]                                # origin/main holds the commit (False: unknown)
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
     survey: Callable[[], tuple[list[dict[str, Any]] | None, str]]  # this tick's survey rows (`tick_survey`), or (None, why they were not read)
@@ -270,7 +285,7 @@ class Effects:
 PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     "plan": ("shelve", "ready", "carried", "size", "docs_only", "select", "mark", "lane_fault_closed", "main_head",
              "survey", "shares", "unstamped",
-             "probe", "probe_answer", "unlease"),
+             "probe", "probe_answer", "unlease", "notify", "on_main"),
     ts.OBSERVE: ("outcome", "hang", "probe_answer", "stamp_answer"),
     ts.PLANNED: ("build", "record_built", "build_control"),
     ts.NOT_BUILT: ("notify",),
@@ -282,7 +297,7 @@ PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     ts.PROBING: ("probe_answer",),
     ts.UNJUDGED: ("gate_since", "launch", "notify", "lease"),
     ts.HELD: ("gate_since", "launch", "lease"),
-    ts.LOCATED: ("markable", "mark", "notify", "record"),
+    ts.LOCATED: ("markable", "mark", "notify", "record", "on_main"),
     ts.PARKED: ("shelve", "notify"),
     STAMP_READ: ("stamp_answer",),
     STAMP: ("unstamped", "stamp", "mark", "notify"),
@@ -295,15 +310,20 @@ def hold(lane: pathlib.Path, until: float, why: str) -> None:
     coord.write_json(lane / HOLD, {"until": until, "why": why, "at": now_iso(until - HOLD_MIN * 60)})
 
 
-def held(lane: pathlib.Path, t: float) -> str | None:
-    """Why the lane plans no train now (a hold not yet expired), or None; an expired hold is removed."""
-    h = coord.read_json(lane / HOLD, None)
-    if not isinstance(h, dict):
-        return None
-    if t >= float(h.get("until", 0)):
-        (lane / HOLD).unlink(missing_ok=True)
+def hold_why(h: Any, t: float) -> str | None:
+    """Why the hold record `h` bars a plan at time `t`, or None when it is no hold or has expired. Reads only."""
+    if not isinstance(h, dict) or t >= float(h.get("until", 0)):
         return None
     return f"held until {now_iso(float(h['until']))}: {h.get('why')}"
+
+
+def held(lane: pathlib.Path, t: float) -> str | None:
+    """Why the lane plans no train now (a hold not yet expired), or None; an expired hold is removed. The planner's read:
+    `status` reads with `hold_why` and removes nothing."""
+    h = coord.read_json(lane / HOLD, None)
+    if isinstance(h, dict) and t >= float(h.get("until", 0)):
+        (lane / HOLD).unlink(missing_ok=True)
+    return hold_why(h, t)
 
 
 def open_train(cdir: pathlib.Path, account: str) -> ts.State | None:
@@ -374,8 +394,8 @@ def offered(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[trai
     in a gate slot, so it is a starter), only a branch whose row in the landing lane's survey (land_lane.view, the
     survey the tick this step runs in wrote) reads READY (SURVEY_READY). Every other reading keeps it off, said with the
     row's own evidence (`real_effects` says it once per tick): HELD (landing_states.held, section 7.5: the
-    better-evidenced branch carrying its note goes on), IN FLIGHT in a hand integration that lands it
-    (landing_states.integration_carried, section 6.2), DECISION (an abandon record, land_lane.step_held; a parked
+    better-evidenced branch carrying its note goes on), IN FLIGHT with a carrier that lands it
+    (landing_states.carried, section 7.4: a hand integration or a branch a report names), DECISION (an abandon record, land_lane.step_held; a parked
     stamp), LANDED, and a branch the survey has no row for."""
     import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
     rows = {str(row.get("name")): row for row in land_lane.view(cdir).rows if isinstance(row, dict)}
@@ -457,13 +477,26 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     unlease_ended(lane, fx, say)
     if ensure_remainder(lane, fx, say):
         return True
-    if main_red_stands(lane, fx, say):
+    stands = main_red_stands(lane, fx, say)
+    if stands is not None and stands[1].step != "RIDES":
         return False
     if why := held(lane, t):
         say(f"train lane: no train planned: {why}")
         return False
     ready = fx.ready()
     ready_names = {r.branch for r in ready}   # every branch that holds a READY report this lane trains: no partner
+    if stands is not None:
+        # MAIN RED stands: the one branch a train may carry is the fix of its job (DESIGN-landing-pipeline.md 4.1)
+        fix = stands[1].branch
+        ready = [r for r in ready if r.branch == fix]
+        if not ready:
+            say(f"train lane: ⛔ MAIN RED: its fix {fix} "
+                + ("rides a train on its way to main: no other train is planned until main moves" if fix in fx.carried()
+                   else "went to main: no train is planned until the probe at the new head answers"
+                   if fix_landed(stands[1], fx) else
+                   "is READY and the lane stamps it (section 5.2): no train is planned until its stamp is GREEN"
+                   if fix in stamps_owed(lane, fx.unstamped()) else "is not READY: no train is planned until it is"))
+            return False
     blocked = {b: k for b, k in ts.twice_parked(ts.history(lane)).items() if not fx.lane_fault_closed(k)}
     for b in sorted(set(blocked) & {r.branch for r in ready}):
         say(f"train lane: {b}: parked twice at {blocked[b]}; it rides no train until a kb/Work note with `lane_fault: "
@@ -497,15 +530,20 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
             say("train lane: no branch merges clean onto main: no train is planned")
         return False
     oldest_min = (t - min(r.report.path.stat().st_mtime for r in chosen)) / 60
-    partners, unread = lone_partners(lane, chosen[0], ready_names, sel.base, fx) if len(chosen) == 1 else (None, "")
-    why = train.train_due(chosen, n, oldest_min, coord.rules()["train"], fx.docs_only, partners)
+    fixes = {"base": stands[0].get("base"), "checks": list(stands[0].get("checks") or []), "job": stands[1].job_id,
+             "branch": stands[1].branch} if stands is not None else None
+    lone = len(chosen) == 1 and fixes is None   # the fix of MAIN RED rides alone at once: no partner is asked (6.1)
+    partners, unread = lone_partners(lane, chosen[0], ready_names, sel.base, fx) if lone else (None, "")
+    why = (f"MAIN RED at {str(fixes['base'])[:12]}: its fix rides alone" if fixes is not None else
+           train.train_due(chosen, n, oldest_min, coord.rules()["train"], fx.docs_only, partners))
     if why is None:
         say(f"train lane: {len(chosen)} READY branch(es) wait for a second branch or the lone-branch bound "
             f"(the oldest {oldest_min:.0f} min; train_due): {waits_for(partners, unread)}")
         return False
     tid = new_train_id(lane, t)
     ts.append(ts.journal_path(lane, tid), t, "planned", train=tid, members=[[r.branch, r.tip] for r in chosen],
-              base=sel.base, why=why, n=n, **({"partners": partners} if len(chosen) == 1 else {}))
+              base=sel.base, why=why, n=n,
+              **({"fixes": fixes} if fixes is not None else {"partners": partners} if lone else {}))
     say(f"train lane: train {tid} planned ({why}): {', '.join(r.branch for r in chosen)}")
     return True
 
@@ -595,22 +633,41 @@ def ensure_remainder(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     return True
 
 
-def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
-    """MAIN RED STOPS THE LINE (DESIGN-landing-pipeline.md section 4): while `main-red.json` stands no train is planned.
-    When origin/main moves past its base, the checks are probed there; all PASS clears the record, a FAIL moves its base
-    to the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. A record with no
+def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str, Any], jobs.MainRed] | None:
+    """MAIN RED STOPS THE LINE (DESIGN-landing-pipeline.md section 4.1): while `main-red.json` stands the planner plans
+    no train but its fix's (`plan`), and who has the red is the one rule's answer (`jobs.main_red`, over the job records
+    and this tick's survey, whose row of a fix turned back makes it the turn-back rule's), which the waiting line says:
+    the record names the job that has it (`job`: born naming a job whose fix is on its way, `fix_on_its_way`; written
+    here once one does, and kept when the base moves until its fix has gone to main, `fix_landed`), and a job that ended
+    short, or a fix the turn-back rule parked, is told to the account once (`main-red-told` in the lane journal). When
+    origin/main moves past its base, the checks are probed there; all PASS clears the record, a FAIL moves its base to
+    the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. A record with no
     check (a RED control that named none a probe can ask) clears when origin/main moves: nothing can be probed, and the
-    new base gets its own control from the next red train. -> whether it still stands."""
+    new base gets its own control from the next red train.
+    -> (the record, who has it) while it stands, else None."""
     path = lane / MAIN_RED
     rec = coord.read_json(path, None)
     if not isinstance(rec, dict):
-        return False
+        return None
+    rows, _ = fx.survey()
+    red = jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account, rows=rows)
+    if red.step not in ("NONE", "START") and rec.get("job") != red.job_id:
+        rec = {**rec, "job": red.job_id}
+        coord.write_json(path, rec)
+    if red.step == "PARKED" and red.job is not None and not any(
+            e.get("event") == "main-red-told" and e.get("job") == red.job.id for e in ts.lane_events(lane)):
+        fx.notify(f"Train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]}: its finisher job is parked",
+                  f"{red.why}. {', '.join(rec.get('checks') or [])} fail at origin/main {str(rec.get('base'))[:12]}, and "
+                  "the lane plans no train until main moves and a probe of these checks passes there: fix main "
+                  f"(--fix-first). The job: {jobs.jobs_dir(lane.parents[1]) / (red.job.id + '.json')}; the record: {path}.")
+        ts.lane_event(lane, fx.now(), "main-red-told", job=red.job.id, base=rec.get("base"))
     head = fx.main_head()
     if same_commit(head, str(rec.get("base") or "")):
         say(f"train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]} "
-            f"({', '.join(rec.get('checks') or []) or 'its own gate, naming no check'}): no train is planned until "
-            "origin/main moves" + (" and a probe of these checks passes there" if rec.get("checks") else ""))
-        return True
+            f"({', '.join(rec.get('checks') or []) or 'its own gate, naming no check'}): no train is planned "
+            + ("but its fix's, until origin/main moves and a probe of these checks passes there"
+               if rec.get("checks") else "until origin/main moves") + f"; {red.why}")
+        return rec, red
     if not rec.get("checks"):
         # a RED control that named no check a probe can ask: no probe can clear it, and the new head is a new base
         # whose own control decides the next red train
@@ -618,7 +675,7 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
         ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=[], was=rec.get("base"))
         say(f"train lane: MAIN RED cleared: origin/main moved to {head[:12]}; the red at {str(rec.get('base'))[:12]} "
             "named no check a probe can ask, so a red train on the new base gates its own control")
-        return False
+        return None
     probe = rec.get("probe")
     if not isinstance(probe, dict) or not same_commit(str(probe.get("base")), head):
         req = {"subject": f"main-{head[:12]}", "target": train.BASE, "members": [], "base": head, "merge": [],
@@ -627,27 +684,95 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
         pid = fx.probe(req, answer)
         coord.write_json(path, {**rec, "probe": {**req, "pid": pid, "launched": fx.now(), "answer": str(answer)}})
         say(f"train lane: ⛔ MAIN RED: origin/main moved to {head[:12]}; probing {', '.join(req['checks'])} there")
-        return True
+        return rec, red
     state, answers, detail = fx.probe_answer(probe, fx.now())
     if state == "RUNNING":
         say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} runs ({detail})")
-        return True
+        return rec, red
     checks = list(rec.get("checks") or [])
     if checks and all(answers.get(c) == train.PASS for c in checks):
         path.unlink(missing_ok=True)
         ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=checks, was=rec.get("base"))
         say(f"train lane: MAIN RED cleared: {', '.join(checks)} pass at origin/main {head[:12]}")
-        return False
+        return None
     tries = int(rec.get("tries") or 0) + 1
     observed = any(answers.get(c) == train.FAIL for c in checks)
     keep = {k: v for k, v in rec.items() if k != "probe"}
     if observed or tries >= train.PROBE_TRIES:
-        coord.write_json(path, {**keep, "base": head, "tries": 0})
-        say(f"train lane: ⛔ MAIN RED stands at {head[:12]}: " + (detail if observed else "the probe observed nothing"))
-    else:
-        coord.write_json(path, {**keep, "tries": tries})
-        say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} observed nothing ({detail}); it is taken again")
-    return True
+        # the job that has the red keeps it at the new base while its fix has not gone to main: a fix READY, in a
+        # train or in the merge queue is still the one train the planner may plan, never a second job's
+        gone = fix_landed(red, fx)
+        rec = {**{k: v for k, v in keep.items() if not (gone and k == "job")}, "base": head, "tries": 0}
+        coord.write_json(path, rec)
+        say(f"train lane: ⛔ MAIN RED stands at {head[:12]}: " + (detail if observed else "the probe observed nothing")
+            + (f"; its fix {red.branch} went to main and did not clear it: the red at the new base is a new job's"
+               if gone else ""))
+        return rec, jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account, rows=rows) if gone else red
+    coord.write_json(path, {**keep, "tries": tries})
+    say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} observed nothing ({detail}); it is taken again")
+    return rec, red
+
+
+def main_red_evidence(rec: dict[str, Any]) -> str:
+    """THE RECORD'S EVIDENCE, for the brief of the finisher job of `main` (DESIGN-landing-pipeline.md section 4.1), read
+    from the red train's journal (`rec['journal']`): each probe of the base with its answers, its answer file and its
+    log, and the run directory and log of the base's own gate when it was the control (`<train>-c`), or the cached
+    control of the base when an earlier train gated it; or why the journal cannot be read."""
+    import gate_runs  # noqa: PLC0415  (scripts/: a gate's run directory under its worktree)
+    journal = pathlib.Path(str(rec.get("journal") or ""))
+    events = ts.read(journal) if rec.get("journal") and journal.is_file() else []
+    if not events:
+        return f"The red train's journal ({journal}) cannot be read: probe the checks at the base yourself.\n"
+    lines, launched = [], None
+    for e in events:
+        if e.get("event") == "probe-launched":
+            launched = e
+        elif e.get("event") == "probe" and e.get("target") == train.BASE and launched is not None:
+            answer = pathlib.Path(str(launched.get("answer")))
+            lines.append(f"- the probe of the base {str(launched.get('base'))[:12]}: "
+                         + ", ".join(f"{c} {a}" for c, a in (e.get("answers") or {}).items())
+                         + f"; its answer {answer}; its log {answer.with_suffix('.log')}")
+    control = f"{rec.get('train')}-c"
+    gates = [e for e in events if e.get("event") == "gate-launched" and e.get("subject") == control]
+    reads = [e for e in events if e.get("event") == "gate-read" and e.get("subject") == control]
+    if gates and reads:
+        run = pathlib.Path(str(gates[-1].get("worktree"))) / gate_runs.RUN_ROOT / str(reads[-1].get("run"))
+        lines.append(f"- the base's own gate ({control}): {reads[-1].get('class')}, {reads[-1].get('detail')}; its run "
+                     f"directory {run}; its log {gates[-1].get('log')}")
+    elif cached := next((e for e in events if e.get("event") == "control" and e.get("cached")), None):
+        lines.append(f"- the base's own gate, cached from an earlier train on this base: {cached.get('class')}, "
+                     f"{cached.get('detail')}")
+    return "\n".join(lines or ["- the journal holds no probe of the base and no control: probe the checks there"]) + "\n"
+
+
+def fix_landed(red: jobs.MainRed, fx: Effects) -> bool:
+    """The fix of MAIN RED went to main (DESIGN-landing-pipeline.md section 4.1): origin/main holds the commit at which
+    the lane closed the newest finisher job of its branch (`Job.closed`, the tip its READY report names and a train
+    carries), whichever account's train carried it. A fix still on its way (READY, in a train, in the merge queue),
+    turned back, or never closed has not, and neither has one git cannot tell. A base that moves after that is a new
+    red, a new job's."""
+    return red.job is not None and bool(red.job.closed) and fx.on_main(str(red.job.closed))
+
+
+def fix_on_its_way(lane: pathlib.Path, fx: Effects) -> jobs.MainRed | None:
+    """ONE RED BASE, ONE FINISHER JOB (DESIGN-landing-pipeline.md section 4.1), whichever account's lane reads it, from
+    the record's birth until its fix is on main: the newest job a standing MAIN RED record of the lanes names
+    (`<coord>/train-lane/*/main-red.json`, its `job`) while its fix has not gone to main, read by the one rule
+    (`jobs.main_red`: the job and its branch's newest finisher job) and `fix_landed`; else None. The record born while
+    one stands names that job (`ensure_marked`), so no lane's review lane starts a second job beside a fix on its way:
+    a live job is the rule's own reading of any record, but a closed one needs `origin/main` to tell."""
+    every = jobs.load(lane.parents[1])
+    found: jobs.MainRed | None = None
+    for path in sorted(lane.parent.glob(f"*/{MAIN_RED}")):
+        rec = coord.read_json(path, None)
+        if not isinstance(rec, dict) or not rec.get("job"):
+            continue
+        red = jobs.main_red(rec, every, fx.now(), fx.account)
+        if red.job is None or fix_landed(red, fx):   # no job, or its fix is on main already
+            continue
+        if found is None or found.job is None or red.job.started > found.job.started:
+            found = red
+    return found
 
 
 def ensure_built(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
@@ -885,11 +1010,21 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     it (`located`). Its first step reads the red's finding lines for a path a member changes (`path_offenders`, step 0),
     which names that member with no probe and no gate. A red whose every check an earlier train journaled `flake` is
     searched again only once an open kb/Work defect names each check (step 5): until then it is located as a recurring
-    flake, naming nobody."""
+    flake, naming nobody. The train of the fix of MAIN RED (`State.fixes`) red on the record's own checks names its
+    member at once (section 4.1): those checks fail at the base by the record, so a probe there decides nothing, and the
+    fix did not fix them."""
     red = st.red_read or st.read or {}
     F = [str(c) for c in red.get("checks") or []]
     members = list((st.train_built or st.built or {}).get("merged") or st.subject_members)
     first = st.control is None and not st.probes
+    if first and st.fixes and (kept := [c for c in F if c in set(st.fixes.get("checks") or [])]):
+        fix = str(st.fixes.get("branch"))
+        _append(lane, st, fx, "located", red=fix, named={fix: kept}, beside={}, main=[], main_red=False, flake=[],
+                unreproduced=False, why=f"{', '.join(kept)} fail at origin/main {str(st.fixes.get('base'))[:12]} by the "
+                                        "MAIN RED record and still fail with its fix merged: the fix did not fix them "
+                                        "(DESIGN-landing-pipeline.md section 4.1)")
+        say(f"train lane: train {st.train}: located: its fix of MAIN RED, {fix}, did not fix {', '.join(kept)}")
+        return True
     offenders = path_offenders(st, red, members, fx) if first else {}
     if F and first and not offenders:
         past = ts.flaked(h for h in ts.history(lane) if h.train != st.train)
@@ -916,9 +1051,16 @@ def search(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
         return next_subset(lane, st, fx, say, train.bisect_next(start, None))
     loc = nxt["located"]
     named = {m: list(c) for m, c in loc["named"].items()}
-    _append(lane, st, fx, "located", red=next(iter(named), None), named=named, beside=loc["beside"], main=loc["main"],
-            main_red=bool(loc.get("main_red")), flake=[], unreproduced=False, why=loc["why"])
-    say(f"train lane: train {st.train}: located: {loc['why']}")
+    main, main_red, why = list(loc["main"]), bool(loc.get("main_red")), str(loc["why"])
+    if st.fixes and main_red:
+        # the train of the fix of MAIN RED: the record's job has main's red while it stands, so a check failing at the
+        # base names its fix too, and no second record is written (DESIGN-landing-pipeline.md section 4.1)
+        fix = str(st.fixes.get("branch"))
+        named[fix] = list(dict.fromkeys([*named.get(fix, []), *(main or F)]))
+        main, main_red, why = [], False, f"{why}; while MAIN RED stands its fix answers it"
+    _append(lane, st, fx, "located", red=next(iter(named), None), named=named, beside=loc["beside"], main=main,
+            main_red=main_red, flake=[], unreproduced=False, why=why)
+    say(f"train lane: train {st.train}: located: {why}")
     return True
 
 
@@ -1066,8 +1208,11 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
     main = list(loc.get("main") or [])
     main_red = bool(main) or bool(loc.get("main_red"))
     if main_red and not any(e == "main-red" for e in st.notified):
+        # one red base, one finisher job: a red whose fix is on its way, any account's, is born naming that job
+        has = fix_on_its_way(lane, fx) if main else None
         coord.write_json(lane / MAIN_RED, {"base": st.base, "checks": main, "train": st.train, "journal": str(journal),
-                                           "at": now_iso(fx.now()), "tries": 0})
+                                           "at": now_iso(fx.now()), "tries": 0,
+                                           **({"job": has.job_id} if has is not None else {})})
         fx.notify(f"Train lane: ⛔ MAIN RED at {st.base[:12]}",
                   f"train {st.train}'s red reproduces on its base alone: "
                   + (f"{', '.join(main)} fail at origin/main {st.base[:12]} ({loc.get('why')}). Every train would fail "
@@ -1075,7 +1220,12 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
                      if main else
                      f"origin/main {st.base[:12]}'s own gate is red ({loc.get('why')}). The lane plans no train until "
                      "main moves; the next red train's control then decides the new base.")
-                  + f" Fix main (--fix-first). The journal: {journal}.")
+                  + (f" A finisher job has this red already, its fix not yet on main (DESIGN-landing-pipeline.md "
+                     f"section 4.1), so the review lane starts none: {has.why}." if has is not None else
+                     " The lane's finisher job for main takes it (DESIGN-landing-pipeline.md section 4.1): the review "
+                     "lane starts it, and the train of its fix is the one train the lane plans while the record stands."
+                     if main else " It names no check a finisher could be told to fix: fix main (--fix-first).")
+                  + f" The journal: {journal}.")
         _append(lane, st, fx, "notified", key="main-red")
         return True
     flake = list(loc.get("flake") or [])
@@ -1846,6 +1996,9 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         _, head = train.git("rev-parse", "origin/main")
         return head
 
+    def on_main(commit: str) -> bool:
+        return train.git("merge-base", "--is-ancestor", commit, "origin/main")[0] == 0
+
     def record_built(tid: str, n: int, built: dict[str, Any]) -> None:
         merged = [m for m in members_of([[b, ""] for b in built["merged"]])]
         train.record_built(cdir, tid, n, merged, built["dropped"])
@@ -1863,7 +2016,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         notify=notify, lane_fault_closed=lambda key: lane_fault_closed(key, repo),
         probe=lambda req, answer: probe_mod.launch(probe_wt, req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
-        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since,
+        on_main=on_main, flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since,
         survey=lambda: tick_survey(cdir), shares=lambda base, a, b: shares_unlanded(base, a, b, repo), lease=lease,
         unlease=lambda wt, lease_id: worktree_lease.surrender(wt, lease_id), probe_worktree=str(probe_wt),
         unstamped=unstamped, stamp=stamp, stamp_answer=ready_mod.answer, account=account)
@@ -1904,10 +2057,44 @@ def adopt_cycle(cdir: pathlib.Path, account: str, now: float, say: Say) -> None:
 
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:
-    """`step` with the loop's effects: what `land_lane.tick` calls."""
+    """`step` with the loop's effects: what `land_lane.tick` calls, inside its tick lock. Takes no lock itself: a caller
+    holds the landing lane's (`hand_step` for the verb)."""
     fx = real_effects(cdir, repo, say)
     adopt_cycle(cdir, fx.account, fx.now(), say)
     step(cdir, fx, say)
+
+
+def hand_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say, *, clock: Callable[[], float] = time.monotonic,
+              sleep: Callable[[float], None] = time.sleep) -> int:
+    """THE VERB `step`: `real_step` by hand, a taker of the landing lane's tick lock as every tick is
+    (DESIGN-landing-pipeline.md section 9.3), so a journal has one writer at a time (section 7.1). It obeys the stops a
+    tick obeys, read by the tick's own reader (`land_lane.stop_reason`): before it takes the lock, so a stop that stands
+    costs no lock, and again inside it, for one written while it waited. A stop is said with its file and the step ends 1
+    having written nothing. The lock comes by `land_lane.take_tick_lock`, the one take of every tick: at once, or after
+    waiting for its holder up to the bound; a wait that runs out says who holds the lock and ends 1 with nothing written
+    and nothing started. A step that acts journals one hand event first (`lane_health.hand_event`, as every lane verb
+    run by hand does); a refused one journals none. -> the exit status: 0 stepped, 1 not."""
+    import land_lane  # noqa: PLC0415  (land_lane imports this module the same way: the cycle is broken at the call)
+
+    def stopped() -> bool:
+        stood = land_lane.stop_reason(cdir)
+        if stood:
+            say(f"train lane: {stood}: nothing done (a step by hand obeys the stops a tick does)")
+        return bool(stood)
+    if stopped():
+        return 1
+    lock = land_lane.take_tick_lock(land_lane.lane_dir(cdir) / land_lane.TICK_LOCK,
+                                    f"train_lane.py step (pid {os.getpid()}, {land_lane.now_utc():%Y-%m-%d %H:%M:%S}Z)",
+                                    "train lane", say, clock=clock, sleep=sleep)
+    if lock is None:
+        return 1
+    with lock:
+        if stopped():
+            return 1
+        import lane_health  # noqa: PLC0415  (lane_health imports this module: the cycle is broken at the call)
+        lane_health.hand_event(cdir, "train_lane.py step")
+        real_step(cdir, repo, say)
+    return 0
 
 
 def real_observe(cdir: pathlib.Path, repo: pathlib.Path, why: str, say: Say) -> None:
@@ -1922,7 +2109,7 @@ def status(cdir: pathlib.Path, say: Say) -> int:
     say(f"train lane ({account}): " + ("no open train" if st is None else
                                        f"train {st.train} {st.phase} ({st.subject}; {len(st.members)} member(s), "
                                        f"{st.bisect_gates} bisect gate(s), {st.faults} fault(s) in a row)"))
-    if why := held(lane, time.time()):
+    if why := hold_why(coord.read_json(lane / HOLD, None), time.time()):
         say(f"train lane: {why}")
     for past in ts.history(lane)[-10:]:
         say(f"  {past.train}: {past.phase} {past.outcome or ''} ({len(past.members)} member(s))")
@@ -1941,14 +2128,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
     ap.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
     sub = ap.add_subparsers(dest="verb", required=True)
-    sub.add_parser("step", help="one tick of the train lane (every landing-lane tick runs it)")
-    sub.add_parser("status", help="the open train, the hold and the last trains")
+    sub.add_parser("step", help="one tick of the train lane (every landing-lane tick runs it), inside the landing lane's "
+                                "tick lock: it obeys the stops a tick does, waits for the lock, and exits 1 doing nothing "
+                                "when a stop stands or the lock's holder keeps it")
+    sub.add_parser("status", help="the open train, the hold and the last trains (reads only)")
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
     if a.verb == "status":
         return status(cdir, print)
-    real_step(cdir, a.repo.resolve(), print)
-    return 0
+    return hand_step(cdir, a.repo.resolve(), print)
 
 
 if __name__ == "__main__":

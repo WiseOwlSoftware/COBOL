@@ -156,6 +156,7 @@ from fuzz_ollama import (ABORTED, DEGENERATE, DEGENERATE_FORMS, DEGENERATE_LINES
                          NUM_CTX, NUM_PREDICT, OllamaError, PauseGate, lossless, ollama_chat, parse_model_options,
                          read_pauses, unload)  # — the model's side: the streaming chat, the degenerate-reply watch, the PAUSE file
 from fuzz_undefined import CITATIONS as UNDEFINED_CITATIONS, undefined_results  # noqa: E402  — the programs whose result is undefined
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 import spec_pdf  # noqa: E402  (scripts/spec, on sys.path above: the one edition table)
@@ -1289,7 +1290,7 @@ class Fuzz:
         with self.lock:
             if self.s.writer == "claude":
                 rec["spent_usd"] = round(fuzz_claude.spent(), 4)    # the run's spend when this row closed
-            with self.results_path.open("a", encoding="utf-8", newline="\n") as f:
+            with open_shared_text(self.results_path) as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             self.done += 1
             print(f"[{self.done}] {rec['id']} {rec['clause']:<10} {rec['verdict']:<14} "

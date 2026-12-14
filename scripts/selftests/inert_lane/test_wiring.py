@@ -7,6 +7,7 @@ from pathlib import Path
 import fixtures
 import lane_classification
 import selftest_cases
+import source_reads
 from standard_streams import ensure_utf8
 
 REPO = lane_classification.REPO
@@ -93,6 +94,11 @@ def _wiring(root: Path) -> list[str]:
          "scripts/self_tests.py records a PASS before the tooling flag's proof")
     for rel in ("scripts/selftests/orchestrator/plan_wave/test_planner.py",):
         need("# SELF-TEST-POPULATION: tree" in text(rel), f"{rel} no longer declares its population")
+    # A declaration the static twin reads paths from is a file of the tree: one renamed away would leave the twin
+    # reading no path through it, and saying nothing.
+    for declaration in source_reads.PATH_DECLARATIONS:
+        need((root / declaration).is_file(), f"source_reads.PATH_DECLARATIONS names {declaration}, which is no file of "
+                                             "the tree: the INERT LANE audit reads no path through it")
     return bad
 
 
@@ -100,7 +106,8 @@ def case_00_the_wiring_of_the_real_tree(expect):
     expect.equal("THE WIRING (the real tree): CI's changes job and the gate decide through this classification and carry no "
                  "path list; every Linux dotnet test step and the Linux gate's legs run under the watch; the gate's inert and "
                  "tooling lanes take no slot and build nothing; CI's audits job runs the self-tests and the check; the tooling "
-                 "flag reaches windows-self-tests and the gate; self_tests.py proves the flag before it records a PASS",
+                 "flag reaches windows-self-tests and the gate; self_tests.py proves the flag before it records a PASS; each "
+                 "declaration the static twin reads paths from is a file of the tree",
                  _wiring(REPO), [])
 
 
