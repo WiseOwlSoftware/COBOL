@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Cases of lane_replay.py: the recorded incidents replayed against the train lane (each `scripts/orchestrator/testdata/lane_replay/*.json` must hold),
-the crash sweep over every phase and effect of `train_lane.PHASE_EFFECTS` and the OBSERVED runs (no failure), and the
-teeth of each: a lane that launched a gate without first reading whether that launch already happened is caught; a tick
-in which the driver does not act and that reads nothing, starts work, or journals its hold twice is caught; and one
-that takes a lease, or gives the train's back, is caught while the train's lease stays its own across the hold.
+that the crash sweep's case files run every kind at every point, each once (THE SWEEP and its OBSERVED runs are in
+`test_sweep_<kind>_<when>.py`, one part each, fixtures.SWEEP_PARTS), and the teeth of each: a lane that launched a
+gate without first reading whether that launch already happened is caught; a tick in which the driver does not act and
+that reads nothing, starts work, or journals its hold twice is caught; and one that takes a lease, or gives the
+train's back, is caught while the train's lease stays its own across the hold.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_replay/test_lane_replay.py"""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import fixtures
 import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
@@ -47,15 +49,20 @@ def case_015_a_gate_that_ended_while_the_driver_did_not_act_is_read_by_the_obser
            and any("minutes are 45.5" in f for f in late) and any("not journaled inside a hold" in f for f in late), late)
 
 
-def case_020_the_sweep_finds_nothing(expect):
-    runs, failures = lr.sweep(scratch_dir("replay-sweep-"))
-    pairs = sum(len(v) for v in tl.PHASE_EFFECTS.values())
-    expect("the sweep ran every kind at both points of every reached (phase, effect) pair, the OBSERVE row's included",
-           runs >= pairs * len(lr.KINDS) * len(lr.WHENS) and tl.ts.OBSERVE in tl.PHASE_EFFECTS, (runs, pairs))
-    expect.equal("a crash (SystemExit, OSError, a kill) before or after any effect of any phase changes nothing the lane "
-                 "did: no train left open, the world as with no crash, no fault run past FAULT_MAX, no pair unswept; and "
-                 "every scenario with ticks in which the driver does not act before each acting tick ends as with acting "
-                 "ticks alone", failures, [])
+def case_020_the_sweep_s_case_files_run_every_kind_at_every_point_once(expect):
+    """THE SWEEP runs in parts, one (kind, when) per case file (fixtures.SWEEP_PARTS), so the runner's deal spreads it:
+    together they must be the whole sweep once: a kind or a point added to lane_replay is red until a part runs it."""
+    here = Path(__file__).resolve().parent
+    expect.equal("the sweep's case files run every kind of lane_replay.KINDS at every point of WHENS, each once, "
+                 "and SWEEP_PARTS names exactly the sweep case files here", fixtures.parts_findings(here), [])
+    dropped = {f: part for f, part in fixtures.SWEEP_PARTS.items() if f != "test_sweep_kill_after.py"}
+    twice = {**fixtures.SWEEP_PARTS, "test_sweep_kill_again.py": ("kill", "after")}
+    expect.equal("CONTROL: a part no file runs, and a part two files run, are each named",
+                 (fixtures.parts_findings(here, dropped),
+                  [f for f in fixtures.parts_findings(here, twice) if "each sweep" in f]),
+                 (["no case file sweeps kill after",
+                   "test_sweep_kill_after.py is a sweep case file SWEEP_PARTS does not name"],
+                  ["test_sweep_kill_after.py and test_sweep_kill_again.py each sweep kill after"]))
 
 
 def case_030_the_sweep_catches_a_lane_that_launches_twice(expect):

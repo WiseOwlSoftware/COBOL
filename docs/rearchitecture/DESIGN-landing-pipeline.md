@@ -2256,7 +2256,10 @@ read is one the line says nothing of, and the window's ended jobs are read only 
   and a kill, once before the effect and once after it and before its event, then ticks. It requires: a terminal state
   within K ticks; every effect's result applied once (one release, one record, one SPLIT per member); no fault repeated
   past FAULT_MAX without a park. A phase or an effect added to the lane is swept without a new case, because the sweep
-  enumerates the table.
+  enumerates the table. The self-test runs it in parts, one kind at one point each (`lane_replay.sweep`'s `kinds` and
+  `whens`), each part a case file of its own (`test_sweep_<kind>_<when>.py`), so the self-test runner deals the parts
+  as it deals files; `test_lane_replay.py` holds the parts to `KINDS` x `WHENS`, each once, so a kind or a point added
+  to the sweep is red until a part runs it.
 - **The observed runs.** Each scenario also runs with OBSERVING (2) ticks in which the driver does not act before every
   acting tick, and each injection into an effect of the `observe` row (a gate's, a probe's or a stamp's read) runs
   that way. Such a run must end as the acting run alone ended (the same outcome and faults, a stamp journal's among

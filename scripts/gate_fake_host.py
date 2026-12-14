@@ -26,6 +26,10 @@ from host_resources import GENUINE_TEXT, OBSERVED
 UNOBSERVED_TEXT = OBSERVED["starved-child"].replace("100 % busy", "58 % busy")
 
 
+#: THE BOUND OF A PLANTED ORDER: the longest an arm waits for the event its order needs, one the gate's own progress
+#: sets (`FakeHost._ordered`). A wait that reaches it means the order never came: the arm says so, never green late.
+ORDER_WAIT_S = 60.0
+
 #: THE PLANTED HUNG HOST: a process that blocks for ever and uses no CPU, the shape of a hung Unit host.
 HANG_FOREVER = (sys.executable, "-c", "import threading; threading.Event().wait()")
 
@@ -127,13 +131,16 @@ class FakeHost(Host):
         self.at_once_seen = False   # whether `audits` was handed a red self-test's callback (`at_once`)
         #: Set when the gate stops the hosts for a RED audit; and when a test host starts (the "audit-late" arm's order).
         self.stopped_by_audit, self.host_started = threading.Event(), threading.Event()
-        #: Set when every planted test host has returned: the "audit-after-hosts" arm's audit turns RED only then.
+        #: Set when every population host the gate starts has returned (`population_hosts`): the "audit-after-hosts"
+        #: arm's audit turns RED only then.
         self.hosts_done, self._hosts_returned, self._population_returned = threading.Event(), 0, 0
         #: Set by the "slow-host" arm's console once the gate has written a heartbeat line: its planted
         #: hosts stay in their test phase until then.
         self.beat_seen = threading.Event()
         self.reflog: list[tuple[str, int]] = [("head-1", 0)]   # `head_reflog`: (commit, Unix time HEAD moved to it)
         self.slot_taken = threading.Event()   # the "audit-slot" arm's ordering: the audit is red once the gate is queued
+        #: The bound of every planted order's wait (`ORDER_WAIT_S`), and each arm whose wait reached it (`_ordered`).
+        self.order_wait_s, self.orders_missed = ORDER_WAIT_S, []
         self.ticket_live = False              # the "audit-slot" arm: the gate's ticket is in the planted queue
         #: The order the MAIN thread drove the host in: fetch, slot, build. The audits run beside it, in a thread of their
         #: own, so they are `audited`, never an event of this order.
@@ -335,10 +342,8 @@ class FakeHost(Host):
         """THE EXCLUSIVE STAGE'S TARGETS ARE UP TO DATE unless the arm plants `build-graph` (DESIGN-landing-pipeline.md section 3.2): their key
         is the build files, which no other planted change touches, so the store holds their pass at it, as a host's
         store holds one from the last change that touched a build file."""
-        if "build-graph" in self.plant:
-            return keys
         store = self.store()
-        for asm in self.graph().exclusive():
+        for asm in self.exclusive_passed():
             name, k = self.graph().by_assembly()[asm].name, keys.get(asm)
             if k and store.lookup(name, k) is None:
                 store.record(name, k, {"assembly": asm, "run": "planted", "worktree": "planted",
@@ -364,18 +369,27 @@ class FakeHost(Host):
         self.audits_seen.append(change)
         say("PLANTED-AUDIT-OUTPUT")
         if "audit-settle" in self.plant and len(self.audits_seen) == 1:   # red once the settler runs: its commit waits
-            self.settle_started.wait(60)
-            return ["RENDERED VIEWS RED"]
+            return self._arm_red(self.settle_started, "audit-settle", "RENDERED VIEWS RED")
         if "audit-late" in self.plant:   # red only once a test host is running, so the hosts have to be STOPPED
-            self.host_started.wait(60)
-            return ["RENDERED VIEWS RED"]
+            return self._arm_red(self.host_started, "audit-late", "RENDERED VIEWS RED")
         if "audit-slot" in self.plant:   # red only once the gate is queued for the slot: it must withdraw and build nothing
-            self.slot_taken.wait(60)
-            return ["RENDERED VIEWS RED"]
+            return self._arm_red(self.slot_taken, "audit-slot", "RENDERED VIEWS RED")
         if "audit-after-hosts" in self.plant:   # a self-test that hangs past the last host: no host to stop
-            self.hosts_done.wait(60)
-            return ["SELF-TESTS HANG"]
+            return self._arm_red(self.hosts_done, "audit-after-hosts", "SELF-TESTS HANG")
         return ["RENDERED VIEWS RED"] if "audit" in self.plant else []
+
+    def _ordered(self, event: threading.Event, arm: str) -> bool:
+        """Wait for the order the `arm` plants: `event`, which the gate's own progress sets. False when the wait reached
+        its bound (`order_wait_s`): the order never came, and `orders_missed` names the arm."""
+        if event.wait(self.order_wait_s):
+            return True
+        self.orders_missed.append(arm)
+        return False
+
+    def _arm_red(self, event: threading.Event, arm: str, red: str) -> list[str]:
+        """The arm's planted RED once its order came; else a RED that names the missed order, so a case that reads the
+        arm's reason is RED, never green a bound later as if the order had held."""
+        return [red] if self._ordered(event, arm) else [f"PLANTED ORDER NEVER CAME: {arm}"]
 
     def stop_hosts(self) -> int:
         n = super().stop_hosts()
@@ -391,10 +405,11 @@ class FakeHost(Host):
         return [], ["--- post-build self-tests (0.0s) ---"]
 
     def fetch_corpus(self, spawn, say) -> list[str]:
+        missed = []
         if "audit" in self.plant:   # the real fetch takes longer than the audits: the red is known before the slot
-            self.stopped_by_audit.wait(60)
+            missed = [] if self._ordered(self.stopped_by_audit, "audit") else ["PLANTED ORDER NEVER CAME: audit"]
         self.events.append("fetch")
-        return []
+        return missed
 
     def suite_cases(self, base, tree, run, handed, spawn, say):
         """The planted suite lane's test: `suite-red` plants a changed case that fails; it records what it was handed."""
@@ -456,7 +471,7 @@ class FakeHost(Host):
                         self._population_returned += 1
         if "audit-late" in self.plant:   # a host that runs until the gate stops it (Host.stop_hosts), writing nothing
             self.host_started.set()
-            self.hosts_live.stopping.wait(60)
+            self._ordered(self.hosts_live.stopping, "audit-late")
             with self.hosts_live.lock:
                 self.hosts_live.stopped.add(-1)   # what `_Live.stop_all` records for a real host it kills
             return 1
@@ -467,7 +482,7 @@ class FakeHost(Host):
                 self._hosts_returned += 1
                 if name == asm:   # the population's hosts (a preflight host is none of them)
                     self._population_returned += 1
-                if self._population_returned == len(GATED_ASSEMBLIES) - len(self.planted_preflight_whole()):
+                if self._population_returned == len(self.population_hosts()):
                     self.hosts_done.set()
 
     def hang_window(self, asm):
@@ -483,6 +498,18 @@ class FakeHost(Host):
         stacks = NO_TEST_STACKS if "stacks-no-test" in self.plant else PLANTED_STACKS
         out.write_text(stacks, encoding="utf-8", newline="\n")
         return stacks, ""
+
+    def exclusive_passed(self) -> tuple[str, ...]:
+        """The exclusive stage's targets the store holds a pass for at their key (`_build_graph_passed`): every one,
+        unless the arm plants `build-graph`. A gate starts no host for them."""
+        return () if "build-graph" in self.plant else self.graph().exclusive()
+
+    def population_hosts(self) -> list[str]:
+        """The assemblies whose population host a gate in a fresh directory starts: every gated one but those
+        `exclusive_passed` names and those the planted preflight runs whole (`planted_preflight_whole`). The
+        "audit-after-hosts" arm's order is that each of them has returned (`hosts_done`)."""
+        skip = set(self.exclusive_passed()) | set(self.planted_preflight_whole())
+        return sorted(a for a in GATED_ASSEMBLIES if a not in skip)
 
     def planted_preflight_whole(self) -> list[str]:
         """The assemblies the planted preflight runs whole (every planted case is of a declared class): their population
@@ -526,7 +553,7 @@ class FakeHost(Host):
             with open(env["WISEOWL_COBOL_HARNESS_LOG"], "a", encoding="utf-8", newline="\n") as log:
                 log.write(f"2026-11-11T00:00:00Z\t1\t{buildgraph.OWN_GENERATION}  suite :: planted\n")
         if "slow-host" in self.plant:   # a host in its test phase, silent, until the gate's heartbeat line has been seen
-            self.beat_seen.wait(60)
+            self._ordered(self.beat_seen, "slow-host")
         only = env.get(ONLY_CASES)   # a RETRY (kb/Work PB5099): the host runs exactly the cases its file names
         if "ignore-only" in self.plant and stem == asm:   # a population host that runs its whole assembly whatever it
             only = None                                   # is handed (the preflight's cases run twice)

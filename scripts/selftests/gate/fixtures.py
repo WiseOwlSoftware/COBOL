@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The gate's planted worlds (DESIGN-orchestrator-loop.md section 16.2): `world()` is a scratch directory and
 the helpers a case runs a `gate.Gate` over a `gate_fake_host.FakeHost` with (`gate(name, **fake)` runs one gate in its own
-directory of the world and clears the console sink; `said(text)` asks the sink), `audit_shape_arms`, the ONE SHAPE audit on a
-planted tree, and the real self-test runner over a planted tree as the SELF-TESTS audit of the real `Host.audits`
-(`planted_self_tests`, `red_once`, `RealAudits`). No case lives here."""
+directory of the world and clears the console sink; `said(text)` asks the sink), `regate(sink, d, **fake)`, one more gate
+in a directory an earlier gate ran in, `audit_shape_arms`, the ONE SHAPE audit on a planted tree, and the real self-test
+runner over a planted tree as the SELF-TESTS audit of the real `Host.audits` (`planted_self_tests`, `red_once`,
+`RealAudits`). No case lives here."""
 from __future__ import annotations
 
 import tempfile
@@ -32,6 +33,14 @@ Gate = gate_mod.Gate
 from gate_audits import audit_shape
 
 
+def regate(sink: list[str], d: Path, **fake) -> tuple[Outcome, FakeHost]:
+    """One gate over a fake host planted with `fake` in directory `d`, which an earlier gate of the case may have run in
+    (its runs and its store are the re-gate's), the console sink cleared first."""
+    host = FakeHost(d, d / "gate.lock", **fake)
+    sink.clear()
+    return Gate(host, d / "runs", say=sink.append).run(), host
+
+
 def world():
     """(root, sink, gate, said): a scratch directory of this case's own, the console lines of the last gate run in it, and the helpers."""
     isolate()  # ⛔ hermetic: the cases make git repositories (scratch_repo.isolate)
@@ -41,9 +50,7 @@ def world():
     def gate(name: str, **fake) -> tuple[Outcome, FakeHost]:
         d = root / name
         d.mkdir()
-        host = FakeHost(d, d / "gate.lock", **fake)
-        sink.clear()
-        return Gate(host, d / "runs", say=sink.append).run(), host
+        return regate(sink, d, **fake)
 
     def said(text: str) -> bool:
         return any(text in line for line in sink)
