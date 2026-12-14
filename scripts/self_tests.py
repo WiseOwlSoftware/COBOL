@@ -141,6 +141,16 @@ runner also the run's id (GITHUB_RUN_ID). Every CI job that runs this runner upl
 artifact of its own, the pattern queue_facts.fetch_bounce_results downloads, so the landing lane reads a merge-group
 red's self-tests from data, the job that ran them named by the artifact (land_lane.py `red_checks`), never from a log. `read_verdict` is the file's one reader. A file that cannot be written is
 said on the console, and the verdict stands.
+
+THE RED FILE (DESIGN-test-build-ci.md §3.14.10): with `--red-file PATH` a run says each self-test that ends RED the
+moment it ends, as one whole line appended to PATH (`RedFile`: the self-test's path and its first failing line,
+`first_failure`) once its report is on the console, so a reader learns of the red while the run goes on to its end and
+its verdict, and a run stopped after it said a red has already printed that red's report: the gate's SELF-TESTS audit
+reads it, prints the red at once and stops its test hosts (gate_host.Host.audits). It is a FILE, never a pipe: an
+append never waits for a reader, so a slow or dead reader cannot hold the run; the reader takes only whole lines, each
+once, so it never reads a line half-written and misses none, however late it looks (the gate reads the file once more
+after the run ends). Only a RED is said: a hung self-test is HANG, never a red. A line that cannot be written is said on
+the console, and the run and its verdict go on.
 """
 from __future__ import annotations
 
@@ -182,6 +192,8 @@ from standard_streams import ensure_utf8
 REPO = Path(__file__).resolve().parents[1]
 FLAG = "--self-test"
 VERDICT = "=== SELF-TESTS: "
+#: The option that names THE RED FILE (module docstring); the gate's form of the SELF-TESTS audit passes it.
+RED_FILE_OPTION = "--red-file"
 #: The submodule `check_practices.py` lives in (the plan_wave fixtures import it).
 SUBMODULE = "tools/claude-skills"
 #: ⛔ A HANG DETECTOR, NEVER A VERDICT ON SPEED (module docstring): counted from the moment the self-test holds its
@@ -375,6 +387,83 @@ def reported(output: str) -> dict[str, str]:
     NOT RUN. The READY stamp reads a red self-test audit's red tests by it, and the probe a self-test's answer at
     another commit (probe.observe)."""
     return {m.group(1): m.group(2) for line in output.splitlines() if (m := REPORTED.match(line))}
+
+
+# ── THE RED FILE (module docstring) ─────────────────────────────────────────────────────────────────────────────────
+
+#: A line of a red self-test's output that says what failed (`first_failure`): a FAIL line (a case file's, this runner's
+#: own arms', a PowerShell test's) or a ⛔ line (the runner's own: a PASS it cannot record, an UNKEYED READ, a clock proof).
+FAILURE_LINE = re.compile(r"^\s*(?:FAIL(?:ED)?\b|⛔)")
+#: The header of a Python traceback, whose exception line is the first line after it indented no deeper than it.
+TRACEBACK = "Traceback (most recent call last):"
+#: The longest first failing line a red's line carries; a longer one is cut and ends in `…`.
+FIRST_FAILURE_CHARS = 240
+
+
+def first_failure(output: str) -> str:
+    """The first line of a red self-test's `output` that says what failed: its first FAILURE_LINE, else the exception
+    line of its first Python traceback, else "" (nothing the runner can point at). Stripped, and cut to
+    FIRST_FAILURE_CHARS."""
+    lines = output.splitlines()
+    first = next((line.strip() for line in lines if FAILURE_LINE.match(line)), "")
+    if not first:
+        for i, line in enumerate(lines):
+            if line.strip() == TRACEBACK:
+                depth = len(line) - len(line.lstrip())
+                first = next((after.strip() for after in lines[i + 1:]
+                              if after.strip() and len(after) - len(after.lstrip()) <= depth), "")
+                break
+    return first if len(first) <= FIRST_FAILURE_CHARS else first[:FIRST_FAILURE_CHARS - 1] + "…"
+
+
+@dataclass(frozen=True)
+class Red:
+    """One red self-test as THE RED FILE says it: its repository path and its first failing line ("" when its output
+    has none, `first_failure`)."""
+    test: str
+    first: str
+
+
+class RedFile:
+    """THE RED FILE (module docstring) at `path`: the run appends each red self-test as one whole line (`append`); a
+    reader takes the reds of the whole lines written since it last looked (`heard`). One line is one JSON object,
+    `{"first": …, "test": …}`, in ASCII (JSON escapes the rest), so no line holds a line break."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self._taken = 0   # the reader's place: the bytes of the whole lines it has taken
+
+    def append(self, red: Red) -> None:
+        """Append `red` as one whole line, in one write; OSError when the file cannot be written."""
+        line = json.dumps({"first": red.first, "test": red.test}, sort_keys=True) + "\n"
+
+        def write() -> None:
+            with open(self.path, "a", encoding="ascii", newline="\n") as f:
+                f.write(line)
+        sharedfile.retry(write)
+
+    def heard(self) -> list[Red]:
+        """The reds of the whole lines written since the last call, in the order they were written; [] while the file
+        does not exist. A line still being written is taken by a later call, whole. ValueError naming the file for a
+        line that is no red's."""
+        def read() -> bytes:
+            with open(self.path, "rb") as f:
+                f.seek(self._taken)
+                return f.read()
+        try:
+            data = sharedfile.retry(read)
+        except FileNotFoundError:
+            return []
+        whole = data[:data.rfind(b"\n") + 1]
+        self._taken += len(whole)
+        reds = []
+        for line in whole.decode("ascii", errors="replace").splitlines():
+            try:
+                record = json.loads(line)
+                reds.append(Red(record["test"], record["first"]))
+            except (ValueError, KeyError, TypeError) as e:
+                raise ValueError(f"{self.path}: {line[:200]!r} is no line of a red file ({e})") from e
+        return reds
 
 
 def private_git_config(scratch: Path) -> Path:
@@ -664,6 +753,8 @@ class Runner:
     by: str = ""
     #: What counts as tooling when a PASS is recorded (`_record`'s proof); the fleet arms plant their own.
     classification: lane_classification.Classification = lane_classification.CLASSIFICATION
+    #: THE RED FILE (module docstring): where each red self-test is said the moment it ends; None: nowhere.
+    red_file: RedFile | None = None
 
     def __post_init__(self) -> None:
         self.budget = self.budget or Budget.for_repo(self.repo)
@@ -711,6 +802,12 @@ class Runner:
         if r.state in (RED, HANG):  # a red or hung self-test's COMPLETE output, as for a red gate leg
             for line in r.output.rstrip().splitlines():
                 self.say(f"    {line}")
+        if r.state == RED and self.red_file is not None:   # THE RED FILE: said the moment its report is on the console
+            try:
+                self.red_file.append(Red(r.test.path, first_failure(r.output)))
+            except OSError as e:
+                self.say(f"self-tests: the red file {self.red_file.path} could not be written ({e}); the run goes on, "
+                         f"and its verdict stands")
 
     def run_one(self, test: SelfTest, scratch: Path, git_config: Path, tracer: Path, why: str = "",
                 temp: Path | None = None) -> Result:
@@ -1125,6 +1222,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--verdict-dir", type=Path, default=REPO / VERDICT_DIR, metavar="DIR",
                     help="where the run writes its verdict file (module docstring, THE VERDICT FILE; default "
                          "TestResults/self-tests under the repository, which CI uploads; the gate passes its run directory)")
+    ap.add_argument(RED_FILE_OPTION, type=Path, metavar="PATH",
+                    help="append each self-test that ends RED to PATH the moment it ends, one whole line each (module "
+                         "docstring, THE RED FILE): the gate reads it while the run goes on")
     ap.add_argument("--self-test", action="store_true", help="prove the discovery rule and the verdict")
     args = ap.parse_args(argv)
     if args.self_test:
@@ -1174,7 +1274,8 @@ def main(argv: list[str] | None = None) -> int:
     phase, deferred = select(tests, args.built)
     start, cpu = time.monotonic(), HostCpu.sample()
     try:
-        runner = Runner(REPO, platform, say, reuse=args.reuse, budget=Budget.for_repo(REPO, args.budget))
+        runner = Runner(REPO, platform, say, reuse=args.reuse, budget=Budget.for_repo(REPO, args.budget),
+                        red_file=RedFile(args.red_file) if args.red_file else None)
     except (OSError, ValueError, subprocess.CalledProcessError) as e:  # the tree or a declared read cannot be read
         return finish(2, f"{VERDICT}NOT RUN — the inputs of the self-tests cannot be read: {e} ===")
     try:
@@ -1440,6 +1541,7 @@ def self_test() -> int:
           reported("\n".join(lines)),
           {"scripts/a.py": RED, "scripts/s/test_b.py": GREEN, "scripts/s/test_c.py": HANG, "scripts/s/test_d.py": REUSED})
 
+    red_file_arms(check)
     fleet_arms(check)
     net_arms(check)
     entry_point_arms(check)
@@ -1639,6 +1741,105 @@ def _max_overlap(spans: list[tuple[float, float]]) -> int:
     return most
 
 
+def red_file_arms(check: Callable[[str, object, object], None]) -> None:
+    """THE RED FILE (module docstring) over a planted tree: a self-test RED at once beside a slower one that ends only
+    once it has read the first one's line in the red file (a hang guard of 60 s, never a verdict: it says which way it
+    ended), so the order is proved by what the slower one saw; a green pair; a red file that cannot be written; the
+    reader's whole lines; and the first failing line."""
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as s:
+        root, reds_path = Path(d), Path(s) / "reds.jsonl"
+        (root / "scripts").mkdir()
+        slow = ("import pathlib, sys, time\n"
+                f"reds = pathlib.Path({str(reds_path)!r})\n"
+                "def said():\n"
+                "    try:\n"
+                "        return 'scripts/test_quick.py' in reds.read_text(encoding='ascii')\n"
+                "    except OSError:\n"
+                "        return False\n"
+                "end = time.monotonic() + 60\n"
+                "while not said() and time.monotonic() < end:\n"
+                "    time.sleep(0.05)\n"
+                "print('FAIL     planted: the slow red ' + ('read the quick red in the red file before it ended'"
+                " if said() else 'never read the quick red'))\n"
+                "sys.exit(1)\n")
+        for name, body in (("test_quick.py", "import sys\nprint('PASS     planted: a line before the failure')\n"
+                                             "print('FAIL     planted: the quick red')\nsys.exit(1)\n"),
+                           ("test_slow.py", slow),
+                           ("test_green_a.py", "print('PASS     planted: green')\n"),
+                           ("test_green_b.py", "print('PASS     planted: green')\n")):
+            (root / "scripts" / name).write_text(body, encoding="utf-8", newline="\n")
+        ScratchRepo.init(root).git("add", "-A")
+        found = {t.path: t for t in discover(root)}
+        budget = Budget(root / ".git" / BUDGET_DIR, 2)   # both planted self-tests run at once on any host
+
+        def run(names: list[str], reds: Path, said: list[str]) -> list[Result]:
+            return Runner(root, this_platform(), said.append, budget=budget,
+                          red_file=RedFile(reds)).run([found[f"scripts/{n}"] for n in names])
+        said: list[str] = []
+        results = run(["test_quick.py", "test_slow.py"], reds_path, said)
+        by = {r.test.path: r for r in results}
+        check("arm: THE RED FILE says a red self-test the moment it ends, while the run goes on: the slower one read the "
+              "line before it ended",
+              ("read the quick red in the red file before it ended" in by["scripts/test_slow.py"].output,
+               [r.state for r in results]), (True, [RED, RED]))
+        check("arm: THE RED FILE holds one whole line per red self-test, in the order they ended, each with its path and "
+              "its first failing line",
+              RedFile(reds_path).heard(),
+              [Red("scripts/test_quick.py", "FAIL     planted: the quick red"),
+               Red("scripts/test_slow.py", "FAIL     planted: the slow red read the quick red in the red file before it "
+                                           "ended")])
+        check("arm: the run still reports every red self-test on its console and its verdict names both",
+              (reported("\n".join(said)), verdict(results, this_platform(), 1.0)[1].startswith(
+                  f"{VERDICT}RED — 2 of 2 failed: scripts/test_quick.py, scripts/test_slow.py")),
+              ({"scripts/test_quick.py": RED, "scripts/test_slow.py": RED}, True))
+        greens = Path(s) / "greens.jsonl"
+        green = run(["test_green_a.py", "test_green_b.py"], greens, [])
+        check("arm: a run with no red self-test writes nothing to THE RED FILE",
+              ([r.state for r in green], greens.exists()), ([GREEN, GREEN], False))
+        nowhere = Path(s) / "no such directory" / "reds.jsonl"
+        said = []
+        unwritten = run(["test_quick.py"], nowhere, said)
+        check("arm: a red file that cannot be written is said on the console, and the run and its verdict go on",
+              (unwritten[0].state, any(line.startswith(f"self-tests: the red file {nowhere} could not be written")
+                                       for line in said), any(REPORTED.match(line) for line in said)), (RED, True, True))
+    with tempfile.TemporaryDirectory() as s:
+        path = Path(s) / "reds.jsonl"
+        reader = RedFile(path)
+        before = reader.heard()
+        RedFile(path).append(Red("scripts/a.py", "FAIL     a ⛔ and a … survive"))
+        with open(path, "a", encoding="ascii", newline="\n") as f:
+            f.write('{"first": "", "test": "scripts/b')   # a line still being written
+        half = reader.heard()
+        with open(path, "a", encoding="ascii", newline="\n") as f:
+            f.write('.py"}\n')
+        rest, again = reader.heard(), reader.heard()
+        with open(path, "a", encoding="ascii", newline="\n") as f:
+            f.write("not a red\n")
+        try:
+            reader.heard()
+            refused = False
+        except ValueError as e:
+            refused = str(path) in str(e)
+    check("arm: the reader takes only whole lines, each once: none before the file exists, a line still being written "
+          "when it is whole, and a line that is no red's is refused naming the file",
+          (before, half, rest, again, refused),
+          ([], [Red("scripts/a.py", "FAIL     a ⛔ and a … survive")], [Red("scripts/b.py", "")], [], True))
+    long = "FAIL     " + "x" * 400
+    check("arm: a red's first failing line is its first FAIL or ⛔ line, else its first traceback's exception line, else "
+          "none; a long one is cut",
+          [first_failure(o) for o in (
+              "PASS     a\n  FAIL     b: got 1, want 2\nFAIL     c\n",
+              "ok\n\n⛔ UNKEYED READ: scripts/x.py passed\n",
+              "    Traceback (most recent call last):\n      File \"x.py\", line 1, in <module>\n        f()\n"
+              "    ValueError: planted\n",
+              "Traceback (most recent call last):\n  File \"x.py\", line 1\nKeyError: 'a'\n\nDuring handling of the above"
+              " exception, another exception occurred:\n\nTraceback (most recent call last):\nValueError: b\n",
+              "PASS     a FAIL in a label is no failure\nsome output\n",
+              long)],
+          ["FAIL     b: got 1, want 2", "⛔ UNKEYED READ: scripts/x.py passed", "ValueError: planted", "KeyError: 'a'", "",
+           long[:FIRST_FAILURE_CHARS - 1] + "…"])
+
+
 def fleet_arms(check: Callable[[str, object, object], None]) -> None:
     """the self-test phase from N CONCURRENT simulated gates over one planted repository — every gate
     its own Runner, Budget and PassStore objects (separate processes in life) over the SAME shared directories. One
@@ -1750,10 +1951,11 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
                                             tooling_reads={"data/": "the fleet arms' fixtures"})
         budget_dir, store_dir = root / ".git" / BUDGET_DIR, root / ".git" / PASS_STORE_DIR
 
-        def gate(reuse: bool, said: list[str], hang_after_s: float = HANG_AFTER_S, which=None) -> list[Result]:
+        def gate(reuse: bool, said: list[str], hang_after_s: float = HANG_AFTER_S, which=None,
+                 red_file: Path | None = None) -> list[Result]:
             return Runner(root, plat, said.append, reuse=reuse, budget=Budget(budget_dir, _FLEET_CAP),
                           store=PassStore(store_dir), hang_after_s=hang_after_s, by="fleet arm",
-                          classification=planted).run(which or tests)
+                          classification=planted, red_file=RedFile(red_file) if red_file else None).run(which or tests)
 
         def fleet(reuse: bool, which=None) -> list[list[Result]]:
             barrier = threading.Barrier(_FLEET_GATES)
@@ -1844,10 +2046,12 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         check("arm: a self-test whose recorded PASSes are all unusable says so — never `first run` (train 1063 review)",
               (other[0].state, other[0].note.startswith("re-run: 1 recorded PASS(es)")), (GREEN, True))
         said: list[str] = []
-        hung = gate(False, said, hang_after_s=1.0, which=[found["test_hang.py"]])
+        hung_reds = Path(s) / "hung-reds.jsonl"
+        hung = gate(False, said, hang_after_s=1.0, which=[found["test_hang.py"]], red_file=hung_reds)
         rc, line = verdict(hung, plat, 1.0)
         check("arm: a self-test still running past the hang detector is HANG — its own state, verdict and exit code, "
               "never RED", (hung[0].state, rc, line.startswith(VERDICT + "HANG")), (HANG, HANG_EXIT, True))
+        check("arm: a hung self-test is never said in THE RED FILE: a HANG is no red", hung_reds.exists(), False)
         check("arm: a hung self-test's output names the hang",
               any("HANG: still running" in s for s in said), True)
         from detached import pid_alive  # noqa: PLC0415  (this directory's: the one liveness probe)
@@ -1883,11 +2087,16 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
               "what it left, and the runner kills it (kb/Work PB5098: an orphan held the runner's pipe 87 minutes)",
               (orphan[0].state, "process(es) of its tree running" in orphan[0].output, tree_dead("orphan.pid")),
               (GREEN, True, True))
-        stray = gate(False, [], which=[found["test_stray.py"]])
+        stray_reds = Path(s) / "stray-reds.jsonl"
+        stray = gate(False, [], which=[found["test_stray.py"]], red_file=stray_reds)
         check("arm: a self-test that passes but read a file the tooling flag does not see is RED, naming the file and "
               "TOOLING_READS, and records no PASS (kb/Work PB4326, review R1-1)",
               (stray[0].state, "elsewhere/x.txt" in stray[0].output and "TOOLING_READS" in stray[0].output,
                PassStore(store_dir).find("scripts/test_stray.py", plat, inputs.Tree.load(root))), (RED, True, None))
+        said_red = RedFile(stray_reds).heard()
+        check("arm: a red the runner finds after the self-test passed is said in THE RED FILE too, by the runner's ⛔ line",
+              [(r.test, r.first.startswith("⛔ it passed, but its PASS cannot be recorded: it read elsewhere/x.txt"))
+               for r in said_red], [("scripts/test_stray.py", True)])
         walker = gate(False, [], which=[found["test_walker.py"]])
         check("arm: a self-test that walks the whole tree with git WITHOUT declaring a population is judged like any "
               "other: RED, naming the file and the declaration, and records no PASS (kb/Work PB4326, review R2-1)",

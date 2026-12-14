@@ -21,9 +21,12 @@ REPO = Path(__file__).resolve().parents[1]
 #: phase costs its slowest audit, not their sum.
 #: ⛔ AND THE FIRST RED STOPS THE REST: the moment one audit exits non-zero, every audit still running
 #: is stopped — its whole process tree, so the self-test runner's children go with it — and reported STOPPED, never
-#: RED. Wave 1062's agents A and B each had CITATIONS RED at 23 s and their verdict 5–7 min later, after the
-#: self-tests. A stopped self-test run loses nothing: every self-test that finished has recorded its PASS, which the
-#: re-gate reuses; the rest run then.
+#: RED, so a red found in seconds is the verdict in seconds, not after the self-tests. A stopped self-test run loses
+#: nothing: every self-test that finished has recorded its PASS, which the re-gate reuses; the rest run then.
+#: ⛔ A RED SELF-TEST IS SAID AT ONCE: the runner says each self-test that ends RED the moment it ends (self_tests.py,
+#: THE RED FILE), and the gate prints its line and stops the test hosts then, as for an audit that ends RED. It is no
+#: audit's end, so it stops no audit: the runner runs on to its end and its block names every red self-test; a runner
+#: an audit's red stops after it said a red has judged the tree, so it is RED, never STOPPED (gate_host.Host.audits).
 #: ⛔ SELF-TESTS is EVERY script self-test, found by discovery (scripts/self_tests.py) — never a self-test
 #: named here by hand: this tuple once named five while eleven orchestrator self-tests ran in no gate at all. The few
 #: that read the BUILT assemblies run beside the test hosts of a gate that builds (`self_tests.py --built`,
