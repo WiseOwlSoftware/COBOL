@@ -1,6 +1,12 @@
 <Project>
 
   <!--
+    src-tree targets. MSBuild stops at the FIRST Directory.Build.targets found walking up, so the repository-root one (every
+    project's copy and completion rules, docs/rearchitecture/DESIGN-test-build-ci.md section 3.16) is imported explicitly.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
     A LONG-LIVED PROCESS THAT LOADED A ROSLYN COMPONENT MUST NOT BLOCK THE NEXT BUILD (kb/Work PB3674). A C# language
     server (csharp-ls, the LSP tool of MANDATORY-PRACTICES P13) loads each src Roslyn component's assembly (the compiler's
     source generator, the build's analyzers) straight from bin\ and keeps it

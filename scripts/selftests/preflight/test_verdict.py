@@ -14,26 +14,24 @@ from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 pf = selftest_cases.subject(__file__)   # scripts/preflight.py
-from test_population import failed_texts  # noqa: E402
+from test_population import failed_texts, synthetic_trx  # noqa: E402
 
-NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 DECLARED = {"Unit": ("N.SnapshotTests", "N.PinTests")}
 
 
-def _write(trx, cases):
-    rows = "".join(f'<UnitTest name="{n}" id="{i}"><TestMethod className="{n.rsplit(".", 1)[0]}"/></UnitTest>'
-                   for i, n in enumerate(cases))
-    results = "".join(f'<UnitTestResult testId="{i}" outcome="{o}"/>' for i, o in enumerate(cases.values()))
-    trx.write_text(f'<?xml version="1.0"?><TestRun xmlns="{NS}"><Results>{results}</Results>'
-                   f'<TestDefinitions>{rows}</TestDefinitions></TestRun>', encoding="utf-8", newline="\n")
+def _write(trx, cases, messages=None):
+    """A trx of `cases` (name -> outcome) by the one fixture writer (`test_population.synthetic_trx`), each failed case
+    named in `messages` with that error message."""
+    synthetic_trx(trx, [(n, [o]) for n, o in cases.items()], messages=messages)
 
 
-def _runner(cases, rc=0, seen=None):
-    """A host that ran `cases` (display name -> outcome), exits `rc` and records the environment it was handed."""
+def _runner(cases, rc=0, seen=None, messages=None):
+    """A host that ran `cases` (display name -> outcome), exits `rc` and records the environment it was handed; each
+    failed case `messages` names fails with that error message."""
     def run(asm, env, results):
         if seen is not None:
             seen.append(env)
-        _write(results / f"preflight-{asm}.trx", cases)
+        _write(results / f"preflight-{asm}.trx", cases, messages)
         return rc
     return run
 
@@ -285,6 +283,28 @@ def case_13_a_red_run_names_each_red_case_and_each_caseless_red_before_its_verdi
     said = []
     rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed"}), said=said)
     expect("a green run: neither line", rc == 0 and not any(s.startswith(("preflight: red")) for s in said), said)
+
+
+def case_14_a_red_line_says_what_was_observed(expect):
+    """The gate's words (`gate_legs.observed`): a failed case's own named cause first; the meaning of a declared
+    class's red only when no message names one and every failed case is of a declared class; a listed class's red whose
+    message names none says so."""
+    cause = "System.InvalidOperationException : the runtime image is 0 bytes"
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": cause + "\n   at N.SnapshotTests.A()"}))
+    expect("RED, carrying the failed case's own cause and not the meaning of the class's red",
+           rc == 1 and f" - observed: N.SnapshotTests.A: {cause} (logs in " in line and "stale" not in line, line)
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": "Assert.Equal() Failure: Strings differ"}))
+    expect("a declared class's red whose message names no cause: what such a red means, said as the declaration's",
+           rc == 1 and " - observed: a derived or pinned file is stale, what a red of a class scripts/build_targets.json "
+           "declares means; no failed case's message names its cause (logs in " in line, line)
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed",
+                                      "N.ShapeDriftTests.C": "Failed"}, rc=1),
+                   after_build=lambda: {"Unit": ("N.ShapeDriftTests",)})
+    expect("a listed class's red whose message names no cause says so, never the declared classes' meaning",
+           rc == 1 and " - observed: no failed case's message names its cause (logs in " in line and "stale" not in line,
+           line)
 
 
 if __name__ == "__main__":

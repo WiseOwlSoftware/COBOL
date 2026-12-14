@@ -239,7 +239,9 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// host project can build against it) and the WiseOwl COBOL runtime the program is deployed with.
     /// CACHED for the process lifetime — both are stable per process, and building the set does ~160
     /// <see cref="MetadataReference.CreateFromFile(string)"/> calls; the in-process test battery compiles thousands
-    /// of times per run (rearchitecture P0 step 2).
+    /// of times per run (rearchitecture P0 step 2). ⛔ Every file of it is there and whole, or the set is not built: the two
+    /// paths are checked (<see cref="CompilerDeploymentException"/>), and the runtime is never left out of the set, which
+    /// would compile every program to an error on every runtime name.
     /// </summary>
     private static readonly Lazy<ImmutableArray<MetadataReference>> _referenceAssemblies =
         new(BuildReferenceAssemblies, LazyThreadSafetyMode.ExecutionAndPublication);
@@ -252,8 +254,7 @@ public sealed class RoslynBackend : TreePrinterBackend
             .Select(static p => (MetadataReference)MetadataReference.CreateFromFile(p))
             .ToList();
         // The WiseOwl COBOL runtime the generated program calls (CobolNum / CobolString).
-        if (File.Exists(AssemblyPackager.RuntimePath))   // not a compilation input: the runtime is part of the compiler's own deployment
-            refs.Add(MetadataReference.CreateFromFile(AssemblyPackager.RuntimePath));
+        refs.Add(MetadataReference.CreateFromFile(AssemblyPackager.RuntimePath));
         return [.. refs];
     }
 }
