@@ -560,7 +560,11 @@ gate is red on a pin nobody mis-edited.
   kind of `pin_growth.CLASSIFICATIONS`, named by its file or by a directory that holds it: each entry is a decision) or
   write a source file, and a built one whose assembly is no test target's or whose files that target does not read.
 - The table holds two settlers. The citation baseline's (`audit_code_citations.py --write-baseline`) reads the tree
-  alone: its entries are `(citation, kind)` per source, the audit's own key. The edges ratchet's is
+  alone: its entries are `(citation, kind)` per source, the audit's own key, read by the audit's own reader of a
+  baseline file (`audit_code_citations.baseline_entries`). An entry's source is the path of the file that holds it,
+  never a key of its own: the reader refuses an entry carrying a key the format does not have (a `file` naming another
+  source would move its toleration there with its identity unchanged), so neither the audit nor a settled commit reads
+  one. The edges ratchet's is
   `ArchitectureEdgesDriftTests.RatchetCommand`, word for word (a run of `EveryProductDependency` with
   `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1` over the RepoDrift build): it deletes the pairs the walk does not measure, lowers
   `uses` and `walkUses` to what the census and the walk count, deletes a row both count at zero, and keys the file to the
@@ -1292,11 +1296,17 @@ evidence: a `decide` unit's answer that is an enqueued, unmerged pull request is
 reason holding a double quote or a backslash is C-quoted by `git worktree list --porcelain`, which every porcelain reader
 would then have to undo): the lease's id, the holder's kind (`job`, `implementer`, `train`, `gate`, `land`, `probe`,
 `hand`), its id (the job id, the implementer's branch, the train's subject or the train lane), the host's boot time, the
-time taken, why, its heartbeat, and the reason it nests over (`under`). `worktree_lease.lock_kind` is the one classification of every reason the file holds
-(a live or stale lease, a hold, a live or dead agent harness's lock, a hand lock); `prune_worktrees` reads it. The survey's IN FLIGHT rule, `git worktree remove` and the
-operator's `HELD` holds already read that file; the lease gives it one writer and one shape. The lease lives in the
-worktree, never in a process's environment: the implementers of one wave are subagents of one session and share its
-environment and its pid.
+time taken, why, its heartbeat, and the reason it nests over (`under`). `worktree_lease.lock_kind` is the one
+classification of a layer of the lock (a live or stale lease, a hold, a live or dead agent harness's lock, a hand lock);
+`worktree_lease.layers` is the one walk of the lock's stack, top first, and `worktree_lease.live_holder` the one reading
+of who holds the worktree: the stack read through its stale layers to the first live one, so a gate killed over an
+implementer's lease leaves the implementer holding it. The take, the survey's IN FLIGHT rule
+(`prune_worktrees.lifecycle` and `locked`), the dispatch and commit guards, the close (`jobs.lock_holder`), the stamp's
+refused take and `worktree_lease.py show` read the live holder; a holder's own lease wherever it stands (`own`,
+`surrender`, `beat`, `train.unlease_own`) and an operator's hold at the stack's bottom (`jobs.operator_hold`,
+`prune_worktrees.hold_lines`) are read on the same walk. `git worktree remove` and the operator's `HELD` holds already
+read that file; the lease gives it one writer and one shape. The lease lives in the worktree, never in a process's
+environment: the implementers of one wave are subagents of one session and share its environment and its pid.
 
 - **Exclusion is at the take.** `worktree_lease.take` is an atomic create and refuses a worktree that holds a live
   lease, naming the holder. Every starter of work in a worktree takes it first and starts nothing on a refusal: the
@@ -1305,13 +1315,14 @@ environment and its pid.
   creates an implementer's worktree; the train lane's stamp (`ready.py stamp`'s lane form, section 5.2) for the branch's
   worktree and the lane's stamp worktree; `worktree_lease.py take <worktree> --why "<words>"` by hand, journaled as a
   hand event. The dispatch guard hook (`scripts/hooks/dispatch_guard.py`) refuses any Agent call whose prompt names a
-  worktree with a live lease the call does not present (the lease's id is in the prompt the starter wrote: each start
-  of a job names it, `jobs.lease_line`), so an operator's hand dispatch into a leased worktree is refused before the
-  agent exists.
+  worktree whose live holder is a lease the call does not present (the lease's id is in the prompt the starter wrote:
+  each start of a job names it, `jobs.lease_line`), so an operator's hand dispatch into a leased worktree is refused
+  before the agent exists, under a killed gate's stale layer too.
 - **A gate, a landing and a probe are holders too.** `gate.py`, `enqueue.py land` and `probe.py run` take the lease
   for their run when it is free, and run under another holder's lease only when handed its id (`--lease`); the
-  `pre-commit` and `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose lease is a `gate`'s, a
-  `land`'s or a `probe`'s. A commit made mid-gate by another agent, the TreeMoved red, is refused at the commit.
+  `pre-commit` and `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose live holder is a
+  `gate`'s, a `land`'s or a `probe`'s lease (a killed gate's layer over a landing's lease leaves the landing's). A commit
+  made mid-gate by another agent, the TreeMoved red, is refused at the commit.
 - **Nesting.** A gate, a landing or a probe handed a lease's id, and one that finds a lock that is no lease (an agent
   harness's `(pid N)` lock, an operator's hold), nests: its lease records the old reason in `under`, and its release
   writes it back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a
@@ -1337,8 +1348,11 @@ environment and its pid.
   holder is the subject the lane acts for: the train, a bisection subset (`<train>-b<k>`), the base's control
   (`<train>-c`); the account's probe worktree, which every train of the lane probes in, is held by the lane itself
   (`train-lane <account>`). The build creates the subject's worktree born leased, or takes the lease of the one standing
-  (`train.build`'s `lock`; `train.adopt` gives back the train's own lease before git removes a half-built worktree); the
-  gate and the probe take theirs before they start (`take_lease`). Each take is journaled `leased` (a take that
+  (`train.build`'s `lock`; `train.adopt` gives back the train's own lease, wherever it stands in the stack, before git
+  removes a half-built worktree). The build's lease reaches the journal only through its answer, journaled `leased`
+  before the step's other effects (`ensure_built`), so a build that ends any other way, a TrainError or anything else
+  it raises, gives the lease back itself, and a train parked on such faults leaves no lock. The gate and the probe take
+  theirs before they start (`take_lease`). Each take is journaled `leased` (a take that
   resumes the lease the journal holds is not journaled again), and the lease is held across the train's phases. The gate the lane starts presents the lease (`WISEOWL_COBOL_LEASE` in its
   environment) and nests its own over it; the probe gets it as `--lease` and nests a `probe` lease, its process the
   heartbeat (MAIN RED's probe, started by the planner with no train open, takes its own alone).

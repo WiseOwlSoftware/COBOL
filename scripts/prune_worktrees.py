@@ -15,8 +15,10 @@ change is not accepted, we either fix it, then merge, or decide it's not the rig
 branch if we decide to abandon that approach." So every branch is in exactly one LIFECYCLE state, and each state names
 who acts next:
 
-  IN FLIGHT        a live dispatch owns it: its worktree is locked by an agent whose process is alive (the harness
-                   writes `claude agent <id> (pid N)`; a lock with no pid was placed by hand and counts as live), a
+  IN FLIGHT        a live dispatch owns it: its worktree's lock has a live holder, read through the stale layers
+                   nested over it (worktree_lease.live_holder: a live lease, an operator's hold, an agent whose process
+                   is alive, as the harness writes `claude agent <id> (pid N)`, or a lock with no pid, placed by hand
+                   and counted as live; a gate killed over an implementer's lease leaves the implementer's), a
                    dispatch-ledger wave group still in flight names it (`<coord>/inflight-groups.json`, the planner's
                    ledger, read through inflight.inflight_file_sets; the branch name starts with the group's slug
                    `w<wave><letter>`), or it was touched in the last --min-age minutes (its HEAD reflog or STATUS.md) and its work is not on
@@ -242,7 +244,7 @@ import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of ma
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
 import landing_states  # noqa: E402  (the rule of evidence and the held loser: DESIGN-landing-pipeline.md section 7.5)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
-from worktree_lease import HOLD, LOCK_KINDS, LOCK_PID, Lease, live_lock, lock_kind  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
+from worktree_lease import HOLD, LOCK_KINDS, LOCK_PID, Holder, Lease, layers, live_holder, lock_kind  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
 import settle  # noqa: E402  (scripts/: THE settlers, and the proof that a commit is their own shrink)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
@@ -664,8 +666,9 @@ def _count(n: int, noun: str) -> str:
 
 
 def lock_owner(reason: str, today: dt.date | None = None) -> str:
-    """Who holds a LIVE lock (live_lock true), in words for the survey and the planner: a hold with its
-    setter, age and reason; a live agent with its lock; a hand lock as one."""
+    """The live holder of a lock (the reason worktree_lease.live_holder reads through the stale layers), in words for
+    the survey and the planner: a hold with its setter, age and reason; a live lease as it describes itself; a live
+    agent with its lock; a hand lock as one."""
     h = hold_of(reason)
     if h:
         return f"an operator's hold, not an agent ({h.describe(today or dt.date.today())})"
@@ -678,9 +681,10 @@ def lock_owner(reason: str, today: dt.date | None = None) -> str:
 
 def hold_lines(trees: Iterable['Tree'], today: dt.date | None = None) -> list[str]:
     """Every hold on a worktree, a due one first and marked as the owner's question: session_probe.py
-    prints these, so no hold waits without an owner."""
+    prints these, so no hold waits without an owner. A hold is read at the bottom of its lock's stack
+    (worktree_lease.layers): a hold nests over nothing, and a gate run over it, live or killed, still leaves it held."""
     today = today or dt.date.today()
-    holds = [(t, h) for t in trees if (h := hold_of(t.lock))]
+    holds = [(t, h) for t in trees if (stack := layers(t.lock)) and (h := hold_of(stack[-1]))]
     out = []
     for t, h in sorted(holds, key=lambda x: (not x[1].due(today), x[0].path)):
         tag = '⛔ OWNER QUESTION: keep or release? ' if h.due(today) else ''
@@ -1089,7 +1093,7 @@ def foresee_queued(prs: dict[str, PullRequest] | None, repo=REPO) -> dict[str, g
 
 
 def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours: float = 24,
-              live: Callable[[str | None], bool] = live_lock,
+              live: Callable[[str | None], Holder] = live_holder,
               prs: dict[str, PullRequest] | None = None, lane: Lane | None = None,
               now: dt.datetime | None = None,
               foreseen: dict[str, git_merge.Foreseen] | None = None,
@@ -1101,8 +1105,8 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     the time a NOT QUEUED row's wait is measured to (default: now). `foreseen`: foresee_queued's answer. `lane_jobs`:
     the coordination directory's jobs (jobs.load), which a TURNED BACK branch's owner step reads (jobs.turn_back).
     `stamps`: the train lane's stamp rounds (train_lane.stamp_rounds: {branch: its newest round})."""
-    if live(row.lock):
-        return 'IN FLIGHT', f'worktree locked by {lock_owner(row.lock or "")}'
+    if (held := live(row.lock)).kind is not None:
+        return 'IN FLIGHT', f'worktree locked by {lock_owner(held.reason or "")}'
     pr = (prs or {}).get(row.name)
     if pr and row.content not in LANDED_CONTENT:
         if pr.in_queue and (fs := (foreseen or {}).get(row.name)) and (not row.tip or row.tip == pr.head):
@@ -1312,7 +1316,7 @@ def in_flight_slugs(coord_dir: pathlib.Path | None, terminal: Callable[[str], bo
 
 def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir: pathlib.Path | None = None,
                 terminal: Callable[[str], bool] | None = None, min_age: int = 180, stale_hours: float = 24,
-                live: Callable[[str | None], bool] = live_lock, gh=None,
+                live: Callable[[str | None], Holder] = live_holder, gh=None,
                 prs: dict[str, PullRequest] | None | object = UNREAD, fetching: Future | None = None,
                 account: str | None | object = MINE) -> list[Row]:
     """THE lifecycle as every production reader takes it: this module's main, the landing lane (land_lane.survey) and
@@ -1348,7 +1352,7 @@ def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir
 
 def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: list[IndexedReport] = (),
            slugs: set[str] = frozenset(), min_age: int = 180, stale_hours: float = 24,
-           live: Callable[[str | None], bool] = live_lock, coord_dir: pathlib.Path | None = None,
+           live: Callable[[str | None], Holder] = live_holder, coord_dir: pathlib.Path | None = None,
            chains: Iterable[ChainRecord] = (), account: str | None,
            terminal: Callable[[str], bool] | None = None, shelved: dict[str, str] | None = None) -> list[Row]:
     """Every local branch but main, every branch of origin (Row.origin) and every detached worktree, measured and given its lifecycle state. `prs`:
@@ -1878,18 +1882,18 @@ def owned(rows: list[Row]) -> set[str]:
     return {r.name for r in rows if r.state == 'IN FLIGHT' and not r.carrier and not r.waits_on and not r.chain}
 
 
-def locked(rows: list[Row], live: Callable[[str | None], bool] = live_lock) -> dict[str, str]:
-    """{branch: its lock reason}: the LOCK-ONLY half of owned(), the branches whose worktree a live lock
-    holds (live_lock, the
-    one liveness rule lifecycle() reads first). owned() folds three signals into one set: this lock, a dispatch-ledger
+def locked(rows: list[Row], live: Callable[[str | None], Holder] = live_holder) -> dict[str, str]:
+    """{branch: the reason of its lock's live holder}: the LOCK-ONLY half of owned(), the branches whose worktree a live
+    lock holds (worktree_lease.live_holder, the lock read through its stale layers: the one liveness rule lifecycle()
+    reads first). owned() folds three signals into one set: this lock, a dispatch-ledger
     group still out, and a touch inside --min-age. The planner's finisher arm needs them apart. A ledger dispatch
     leaves its own record (dispatch_ledger.held_by_dispatch), and a just-touched SPLIT branch is the normal state of one
     whose agent has just returned (holding it would stall every finisher for --min-age), but a lock is someone working
     IN that worktree right now with no record anywhere else, e.g. an agent the operator started by hand on a SPLIT
     branch: a finisher planned over it would cherry-pick the same commits twice (plan_wave.plan's branch-unit hold).
     The reason says WHO holds it (lock_owner: an operator's hold, a live agent, a hand lock).
-    `live`: the survey's liveness probe (a self-test's fake)."""
-    return {r.name: r.lock or '' for r in rows if live(r.lock)}
+    `live`: the survey's reader of a lock's live holder (a self-test's fake)."""
+    return {r.name: held.reason or '' for r in rows if (held := live(r.lock)).kind is not None}
 
 
 def verdict(rows: list[Row]) -> str:
@@ -2841,7 +2845,7 @@ def self_test() -> int:
             os.utime(d / 'logs' / 'HEAD', (hours(10), hours(10)))
         os.utime(common / 'logs' / 'refs' / 'heads' / 'stale-done', (hours(40), hours(40)))  # idle since before its report
         alive = {101: 'claude.exe', 102: None}
-        live = lambda reason: live_lock(reason, alive_pid=lambda pid: alive.get(pid))  # noqa: E731
+        live = lambda reason: live_holder(reason, alive_pid=lambda pid: alive.get(pid))  # noqa: E731
         terminal = lambda n: n == 'PB4'  # noqa: E731
         rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
                                           stale_hours=24, live=live, coord_dir=landed_coord, prs=None, account=None)}
@@ -3069,6 +3073,22 @@ def self_test() -> int:
                                                   'HELD by x 2026-11-01: names claude agent (pid 102)', 'by hand')]
               == [None, 'hold', 'agent', 'dead agent', 'hold', 'hand'],
               'lock_kind tells a hold, a live agent, a dead pid and a hand lock apart, a HELD reason first')
+        # the IN FLIGHT rule reads the lock's live holder through its stale layers (worktree_lease.live_holder)
+        taken = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+        gone = {'pid': 2 ** 31 - 3, 'started_at': taken}
+        imp = Lease('L-imp', 'implementer', 'pb1-branch', None, taken, 'an implementer', {}, None)
+        killed = lambda under: Lease('L-gate', 'gate', 'gate.py', None, taken, 'a gate killed mid-run', gone,  # noqa: E731
+                                     under).reason()
+        layered = lambda name, under: Row(name, 'UNLANDED', [], [], 1, f'E:/w/{name}', killed(under), 0, 10_000.0,  # noqa: E731
+                                          'c0ffee')
+        over_live = layered('pb1-branch', imp.reason())
+        over_stale = layered('pb2-branch', dataclasses.replace(imp, heartbeat=gone).reason())
+        check(lifecycle(over_live, in_flight_slugs=set(), min_age=180)
+              == ('IN FLIGHT', f'worktree locked by {imp.describe()}')
+              and lifecycle(over_stale, in_flight_slugs=set(), min_age=180)[0] != 'IN FLIGHT'
+              and locked([over_live, over_stale]) == {'pb1-branch': imp.reason()},
+              'a gate killed over an implementer\'s live lease leaves the worktree IN FLIGHT, locked by the implementer '
+              '(and `locked` names its lease); over a stale lease nothing holds it')
         today = dt.date(2026, 11, 29)
         h1 = hold_of('HELD by the resume unit 2026-11-27: 2002 frozen; re-ask 2026-12-10')
         h2 = hold_of('HELD: pinned tree of wave 4, Mythos session 2026-11-12')
@@ -3085,6 +3105,11 @@ def self_test() -> int:
         check(len(lines) == 2 and lines[0].startswith('⛔ OWNER QUESTION: keep or release? (detached) pin — HELD by Mythos session')
               and lines[1].startswith('a — HELD by the resume unit, set 2 days ago, re-ask 2026-12-10:'),
               f"hold_lines lists every hold, a due one first as the owner's question, and no other lock: {lines}")
+        gated = Lease('L-gate', 'gate', 'gate.py', None, taken, 'a gate run over a hold', gone, h1.reason).reason()
+        under_gate = hold_lines([Tree('E:/w/a', 'a', gated, ''), Tree('E:/w/e', 'e', imp.reason(), '')], today)
+        check(len(under_gate) == 1 and under_gate[0].startswith('a — HELD by the resume unit'),
+              f'a hold a gate nested over, live or killed, is still listed: it lies at the bottom of the stack; a lease '
+              f'is no hold: {under_gate}')
         # no hold. A predecessor reviewed CLEAN keeps its own lifecycle inside an unreviewed successor;
         # a successor carrying another note's unanswered FINDINGS waits on that branch; a finisher of the SAME note
         # (fnd-fix, above) carries them to answer them and lands

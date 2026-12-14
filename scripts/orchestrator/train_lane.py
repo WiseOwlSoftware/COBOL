@@ -84,9 +84,11 @@ report is shelved, the account told, and the next tick plans the next train. A m
 the same error type rides no train until a kb/Work note carrying that `lane_fault` key is closed.
 THE LEASE (DESIGN-landing-pipeline.md section 9.1). Every act of the lane in a worktree is done under the worktree's
 lease (scripts/worktree_lease.py), kind `train`: the build creates its worktree born leased to the subject it builds (the
-train, a subset, the base's control) or takes the one standing (`fx.build` reports the lease), and the gate and the probe
-take theirs first (`take_lease`): the subject's, and the lane's own (`lane_holder`) for the account's probe worktree,
-which every train of the lane probes in. Each take is journaled `leased`, and the lease is held across the train's phases.
+train, a subset, the base's control) or takes the one standing (`fx.build` reports the lease, journaled before the step's
+other effects, and gives it back itself however a build ends unbuilt: a TrainError, or anything else it raises, which
+the guard below counts), and the gate and the probe take theirs first (`take_lease`): the subject's, and the lane's own
+(`lane_holder`) for the account's probe worktree, which every train of the lane probes in. Each take is journaled
+`leased`, and the lease is held across the train's phases.
 After a crash the lane re-reads it by its holder (section 7.3): its own is resumed. Another holder's live lease refuses
 the take: journaled `lease-refused` once, said, and the train waits on it (LeaseWait), never a fault and never a steal. A
 gate the lane starts presents the lease (WISEOWL_COBOL_LEASE) and nests its own over it; so does a probe (`--lease`). The
@@ -642,7 +644,9 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
 def ensure_built(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     """PLANNED: the train (or the bisection's subset, or the base's control) built, adopted when it already is
     (`train.build`), in its worktree's lease: the build creates the worktree born leased or takes the one standing, and
-    reports it (`leased`); another holder's live lease there refuses it (`lease_refused`)."""
+    reports it, journaled `leased` before any other effect of the step (a record that cannot be written faults the step
+    with the lease already the train's, which the planner gives back if the train parks); a build that does not end
+    built gives the lease back itself; another holder's live lease there refuses it (`lease_refused`)."""
     members = [m for m in st.members if m[0] in st.subject_members]
     try:
         built = (fx.build_control(st.subject, st.base) if is_control(st) else fx.build(st.subject, members, st.base))
@@ -652,11 +656,11 @@ def ensure_built(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> boo
         return True
     except worktree_lease.LeaseHeld as exc:
         lease_refused(lane, st, fx, say, None, exc)
-    if st.subject == st.train:
-        fx.record_built(st.train, st.n, built)
     if built.get("lease") and (st.leases.get(str(built["worktree"])) != built["lease"] or st.refused is not None):
         _append(lane, st, fx, "leased", subject=st.subject, worktree=built["worktree"], lease=built["lease"],
                 holder=st.subject)
+    if st.subject == st.train:
+        fx.record_built(st.train, st.n, built)
     _append(lane, st, fx, "built", subject=st.subject, **built)
     say(f"train lane: {st.subject} built: {len(built['merged'])} member(s), {len(built['dropped'])} dropped")
     return True
@@ -1739,9 +1743,13 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 if (rep := train.newest_by_branch(reps()).get(b)) is not None]
 
     def build(sid: str, branches: list[list[str]], base: str) -> dict[str, Any]:
+        """The subject built under its worktree's lease, which reaches the journal only through the answer
+        (`ensure_built`): a build that ends any other way (a TrainError, or anything else it raises) gives the lease
+        back, so a train parked on its faults leaves no lock behind."""
         wt = worktree_of(sid)
         why = f"the train lane's build of {sid}"
         held = leased(wt, sid, why)
+        built: dict[str, Any] | None = None
         try:
             if (done := train.adopt(sid, wt, rdir, members_of(branches))) is not None:
                 branch, merged, dropped = done
@@ -1750,12 +1758,13 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 wave = max(m.report.wave for m in members)
                 k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
                 branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lock=held.reason())
-        except train.TrainError:
-            train.unlease_own(wt, sid)   # a build that failed holds nothing: its train ends (NOT_BUILT)
-            raise
-        _, head = train.git("rev-parse", "HEAD", cwd=wt)
-        return {"branch": branch, "worktree": str(wt), "head": head, "base": base,
-                "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
+            _, head = train.git("rev-parse", "HEAD", cwd=wt)
+            built = {"branch": branch, "worktree": str(wt), "head": head, "base": base,
+                     "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
+        finally:
+            if built is None:
+                train.unlease_own(wt, sid)   # a build that did not end built holds nothing (NOT_BUILT, or a fault)
+        return built
 
     def mark(branch: str, heading: str, why: str) -> None:
         rep = train.newest_by_branch(reports_mod.load_reports(rdir, None)).get(branch)
@@ -1773,6 +1782,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         wt = worktree_of(sid)
         why = f"the train lane's control of {sid}"
         held = leased(wt, sid, why)
+        built: dict[str, Any] | None = None
         try:
             if not (wt / ".git").exists():
                 rc, out = train.git("worktree", "add", "--detach", "--lock", "--reason", held.reason(), str(wt), base)
@@ -1781,11 +1791,12 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
             _, head = train.git("rev-parse", "HEAD", cwd=wt)
             if not same_commit(head, base):
                 raise train.TrainError(train.TrainError.GIT, f"{wt} holds {head[:12]}, not the base {base[:12]}")
-        except train.TrainError:
-            train.unlease_own(wt, sid)
-            raise
-        return {"branch": None, "worktree": str(wt), "head": head, "base": base, "merged": [], "dropped": {},
-                "lease": leased(wt, sid, why).id}
+            built = {"branch": None, "worktree": str(wt), "head": head, "base": base, "merged": [], "dropped": {},
+                     "lease": leased(wt, sid, why).id}
+        finally:
+            if built is None:
+                train.unlease_own(wt, sid)   # as `build`: however the control's build ends unbuilt
+        return built
 
     def main_head() -> str:
         _, head = train.git("rev-parse", "origin/main")

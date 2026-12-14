@@ -66,7 +66,7 @@ def _row(c: Path, inc: dict, tip: str, worktree: str | None = "") -> pw.Row:
 def _state(row: pw.Row, lane_jobs: list) -> tuple[str, str]:
     """The lifecycle of one row; the job records are passed when there are any (a row no job has reads none)."""
     kw = {"lane_jobs": lane_jobs} if lane_jobs else {}
-    return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0, **kw)
+    return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None), now=T0, **kw)
 
 
 def _own_split(name: str) -> pw.Row:

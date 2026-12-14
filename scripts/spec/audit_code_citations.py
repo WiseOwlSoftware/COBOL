@@ -526,8 +526,12 @@ def file_findings(rel: str, lines: list[str], universe: set[str]) -> list[tuple[
 #: THE REGISTRY SHAPE (DESIGN-landing-pipeline.md section 5.4): one file per source file,
 #: `<RESOLVE_BASELINE>/<the source's repository path>.json`, a JSON list of that source's entries (line, citation, kind,
 #: reason), with no count beside them: two landings that touch different sources touch different files, and a count two
-#: branches both lower is a value plain git merges wrongly. A source with no entry has no file.
+#: branches both lower is a value plain git merges wrongly. A source with no entry has no file. An entry's source is the
+#: path of the file that holds it, never a key of its own (BASELINE_KEYS, `baseline_entries`).
 RESOLVE_BASELINE = REPO / "scripts" / "spec" / "data" / "cite-resolve-baseline"
+#: The keys a baseline entry may carry (`write_baseline` writes all four). No `file`: an entry naming a source of its own
+#: would move its toleration to that source in a commit whose identities the settlers read as unchanged.
+BASELINE_KEYS = frozenset({"line", "citation", "kind", "reason"})
 #: The DEVLOG entries the sweep reads besides the gate's population (history, never gated: an entry is a record).
 SWEEP_DEVLOG_DAYS = 31
 
@@ -666,14 +670,33 @@ def baseline_file(source: str, path: pathlib.Path = RESOLVE_BASELINE) -> pathlib
     return path.joinpath(*source.split("/")).with_name(source.rsplit("/", 1)[-1] + ".json")
 
 
+def baseline_entries(doc: object) -> list[dict]:
+    """THE READER OF ONE BASELINE FILE (parsed JSON): its entries as `write_baseline` writes them. ValueError for any
+    other shape: a document that is no list of objects, or an entry carrying a key BASELINE_KEYS does not hold (a
+    `file` of its own among them). The settlers read an entry's identity through it (settle.citation_entries)."""
+    if not isinstance(doc, list) or not all(isinstance(e, dict) for e in doc):
+        raise ValueError("not a JSON list of entries")
+    for e in doc:
+        if extra := sorted(set(e) - BASELINE_KEYS):
+            raise ValueError(f"an entry carries {', '.join(extra)}, which no baseline entry has (its keys: "
+                             f"{', '.join(sorted(BASELINE_KEYS))}; its source is the file that holds it): {e}")
+    return doc
+
+
 def read_baseline(path: pathlib.Path = RESOLVE_BASELINE) -> list[dict]:
-    """Every entry of the baseline, each with its source's `file`, in path order then line order."""
+    """Every entry of the baseline, each with `file` its source, which the path of the baseline file holding it names
+    and nothing in the entry overrides (`baseline_entries` refuses an entry of another shape: ValueError naming the
+    file), in path order then line order."""
     if not path.is_dir():
         return []
     out: list[dict] = []
     for f in sorted(path.rglob("*.json")):
         source = f.relative_to(path).as_posix()[:-len(".json")]
-        out += [{"file": source, **e} for e in json.loads(f.read_text(encoding="utf-8"))]
+        try:
+            entries = baseline_entries(json.loads(f.read_text(encoding="utf-8")))
+        except ValueError as e:
+            raise ValueError(f"{f.relative_to(path).as_posix()} in {path}: {e}") from None
+        out += [{**e, "file": source} for e in entries]
     return out
 
 
@@ -886,7 +909,21 @@ def resolve_self_test() -> bool:
         per_source = (baseline_file("docs/x.md", probe).is_file() and not (probe / "docs" / "y.md.json").exists()
                       and json.loads(baseline_file("docs/x.md", probe).read_text(encoding="utf-8"))
                       == [{"line": 3, "citation": a.citation, "kind": a.kind, "reason": a.message}])
+        held = baseline_file("docs/x.md", probe)
+        kept = held.read_text(encoding="utf-8")
+        held.write_text(json.dumps([{**json.loads(kept)[0], "file": "docs/y.md"}]), encoding="utf-8", newline="\n")
+        try:
+            moved_away = read_baseline(probe)
+        except ValueError as e:
+            moved_away = str(e)
+        held.write_text(kept, encoding="utf-8", newline="\n")
+        foreign = (isinstance(moved_away, str) and "docs/x.md.json" in moved_away and "an entry carries file" in moved_away
+                   and baseline_entries(json.loads(kept)) == json.loads(kept))
         emptied = write_baseline([], probe) == 0 and not list(probe.rglob("*.json")) and not (probe / "docs").exists()
+    print(f"  {'ok  ' if foreign else 'FAIL'} the baseline reader refuses an entry carrying a key no entry has (a `file` "
+          "naming another source): an entry's source is the file that holds it"
+          + ("" if foreign else f" (read: {moved_away})"))
+    ok &= foreign
     history = not resolve_line("the receiver (§2023:14.9.25.4 rule 6) is stored", form=False)  # citation-audit: example
     print(f"  {'ok  ' if history else 'FAIL'} a work-register note's body is not read for the designator form")
     ok &= history
