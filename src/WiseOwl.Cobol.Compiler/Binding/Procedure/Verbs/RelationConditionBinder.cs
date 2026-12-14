@@ -208,7 +208,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// operand. A refused operand has been reported by that binder.</para>
     internal BoundOperand ComparisonOperand(Core.ComparisonOperandContext operand) =>
         operand.addressIdentifier() is { } ai
-            ? host.Ptr.AddressIdentifierOperand(ai, "a relation condition")
+            ? host.AddressId.AddressIdentifierOperand(ai, "a relation condition")
             : ComparisonOperandOf(operand.valueOperand());
 
     /// <summary>Bind a <c>valueOperand</c> as a comparison operand: the ONE body of <see cref="ComparisonOperand"/>,
