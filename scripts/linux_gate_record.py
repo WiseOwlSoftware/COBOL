@@ -23,7 +23,9 @@ the run makes before it tests anything, in the run's own flow, and answers READY
 would have ended on; it takes no gate slot, clones nothing and writes nothing in the results directory. Its one start by
 a script is `ready`, the landing lane's too: its runner asks it before it makes the run, and its tick asks it while a
 landing waits for the Linux host (land_lane.py, THE LINUX WAIT). A READY line is no verdict of a run (`verdict_of` reads
-none in it).
+none in it). Every refusal is the same code for the question and the run but one: the question's own argument,
+`--ready`, which the run is not given. So a question answered NOT RUN [arguments] predicts nothing of the run
+(`no_prediction`): the lane makes the run and reads its record, as on READY.
 """
 from __future__ import annotations
 
@@ -120,6 +122,12 @@ def verdict_of(line: str) -> gate_verdict.Reading | None:
     if not line.startswith(PREFIX) or is_ready(line):
         return None
     return gate_verdict.read_verdict(line.removeprefix(PREFIX))
+
+
+def no_prediction(answer: str) -> bool:
+    """The question's answer `answer` predicts nothing of the run (module doc, THE QUESTION): a refusal of its
+    arguments, which hold the one argument the run is not given."""
+    return verdict_of(answer) == gate_verdict.not_run("arguments")
 
 
 def words(line: str) -> str:

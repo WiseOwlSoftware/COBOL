@@ -90,9 +90,9 @@ leads, the records and the ledger.
      I10): it goes back to step 2's reviewer (dispatched by hand, as the review lane does not review a STOPPED row),
      never to a finisher and never landed another way. A repeated exit 2 or
      9 (main kept moving, GitHub refused twice at one head, a gate NOT RUN twice for a cause in the environment or
-     one main fails the same way, or `LINUX NOT RUN` twice: the Linux run a landing of a script change asks for began,
-     the Linux tool's question having answered READY, and left neither a record nor a verdict; its lines are in the
-     log, and no finisher fixes a host): name it in the handoff with its log.
+     one main fails the same way, or `LINUX NOT RUN` twice: the Linux run a landing of a script change asks for began
+     and left neither a record nor a verdict; its lines are in the log, and no finisher fixes a host): name it in the
+     handoff with its log.
    - `RETRY-WHEN-FREE` (exit 12, `GATE BUSY`:
      another gate held the worktree's gate lock, the branch's own gate has not written its verdict yet, nothing ran and
      nothing is red; or exit 13: another

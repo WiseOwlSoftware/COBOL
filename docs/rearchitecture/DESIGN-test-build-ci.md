@@ -2578,7 +2578,9 @@ projects CI's Linux jobs run and the scripts they run: leg `guard` runs `bash sc
 the clone, leg `selftests` runs `scripts/self_tests.py` in the clone as CI's `audits` job does, and `selftests-built` runs
 `self_tests.py --built` against the audit clone's own build of the whole solution when `--legs` asks for unit or
 conformance, the two assemblies it reads (NOT RUN, said in its line, when `--legs` asks for neither, as the landing's
-`--legs repo-drift` run does). `scripts/test_linux_gate.py` holds the default legs equal to
+`--legs repo-drift` run does). The audit clone is built only when `--legs` asks for a leg that reads that build, the
+guard, unit or conformance (`audit_built_legs`; `linux-gate.sh --self-test` holds it), so the landing's run builds the
+solution once, in the test legs' clone. `scripts/test_linux_gate.py` holds the default legs equal to
 the workflows': every `dotnet test` project of a Linux job of `build-and-test.yml` and every `run: bash scripts/….sh` step of
 a Linux job of it or of `nightly.yml` is a default leg.
 
@@ -2626,7 +2628,9 @@ Its answer is `=== LINUX GATE: READY (HEAD …, legs …: …) ===` and exit 0, 
 run would have ended on. It takes no gate slot (the Windows host hands it to WSL with none), clones nothing and leaves
 `TestResults/linux-gate` as it was; like a run, it removes what ended gates left before it measures the disk. One real
 `bash scripts/linux-gate.sh --legs repo-drift --ready` on the Windows host, through WSL, answered READY in 8.6 s. A READY
-line is no verdict of a run: `linux_gate_record.verdict_of` reads none in it. `linux-gate.sh --self-test` holds the
+line is no verdict of a run: `linux_gate_record.verdict_of` reads none in it. One answer predicts nothing of the run:
+`NOT RUN [arguments]`, since the question's own argument, `--ready`, is the one the run is not given; the landing lane
+makes the run then and reads its record, as on READY (`linux_gate_record.no_prediction`). `linux-gate.sh --self-test` holds the
 question on the run's own functions: its parse, its hand-off to WSL with no slot, its BUSY and READY in `begin_gate`, and
 the whole `start_gate` in a scratch tree, which leaves no gate and the results directory as it was.
 **The record.** A run that tested a head, GREEN or RED, writes `TestResults/linux-gate/record.json` before its verdict line
@@ -2636,7 +2640,7 @@ run, so the record is the newest run's. A run that stops before its legs (NOT RU
 GREEN run whose record cannot be written ends RED naming `record`: the record is what a later reader has of the run.
 `python scripts/linux_gate_record.py show` prints it.
 
-**The slot.** A run builds two clones and runs its legs on every core, so it holds ONE gate slot (§3.14.6) from before its
+**The slot.** A run makes two clones, builds one or both, and runs its legs on every core, so it holds ONE gate slot (§3.14.6) from before its
 clone to its verdict and never runs beside more gates than the cap allows. Started on the Windows host, the form every
 session uses, it takes the slot around its hand-off to WSL (`run_on_linux`: `gate_slot.py run -- wsl.exe …`, and the run it
 starts is told `--slot-held`). Started on a Linux host it runs itself again inside a slot of that host's pool (`hold_slot`).
@@ -2657,7 +2661,8 @@ record, the landing says so, and the branch is held to the rule from its first m
 **The landing starts no run; the landing lane does.** The runner of the lane's own landing (`land_lane.linux_first`)
 asks the landing's question first and, when the answer is a run not yet made, asks the tool's question
 (`linux_gate_record.ready`: `--ready` in the worktree through `host_bash.bash()`, its answer read through a pipe and
-never written to the attempt's log, bounded at `READY_LIMIT_S`, 120 s). On READY it makes the run:
+never written to the attempt's log, bounded at `READY_LIMIT_S`, 120 s). On READY, or on the answer that predicts nothing
+of the run (`NOT RUN [arguments]`, above), it makes the run:
 `linux_gate_record.run`, in the landing class of the gate slots, its output copied into the attempt's log through a pipe
 (the log is opened for append alone, and Git for Windows' bash cannot write to such a handle). Then it starts the
 landing, which reads the record. It asks and makes nothing while a gate of the worktree runs (the landing answers GATE
@@ -2666,11 +2671,12 @@ proves nothing new). Another Linux run of the tree (BUSY, to the question or to 
 question asked again, since that run's record may be the proof. A no the host gives (a NOT RUN of an ENVIRONMENT cause,
 no line of the tool's own, no answer within the bound, no bash to ask it with, BUSY past the tries) ends the attempt in
 THE LINUX WAIT: exit 19, the runner's own, with a verdict `LINUX WAIT — …` that names the tool's answer and the question
-that clears it, and no landing; no finisher is sent to fix a host, and no re-arm is needed (below). A run that began on
-READY and left neither a record nor a verdict of the branch's ends exit 2, `LINUX NOT RUN`, retried once at the head (a
-second is the operator's): a wait would be cleared by the next READY at once and start it again every tick. A RED the
-tool could not record, and a NOT RUN of a cause the branch carries (to the question or to the run), are the branch's: the
-landing starts, refuses, and a finisher has it. A landing by hand runs the command by hand, after its Windows gate.
+that clears it, and no landing; no finisher is sent to fix a host, and no re-arm is needed (below). A run that began and
+left neither a record nor a verdict of the branch's ends exit 2, `LINUX NOT RUN`, retried once at the head (a
+second is the operator's): a wait would be cleared by the next answer at once and start it again every tick. A RED the
+tool could not record, and a NOT RUN of a cause the branch carries (to the run, or any but `arguments` to the question),
+are the branch's: the landing starts, refuses, and a finisher has it. A landing by hand runs the command by hand, after
+its Windows gate.
 `scripts/test_linux_gate.py` holds the tool to its ONE STARTER: no gate or landing script names its path in a command, and
 the run (`linux_gate_record.run`) and the question (`linux_gate_record.ready`) are each called by `land_lane.py` alone.
 
@@ -2682,8 +2688,10 @@ writes `<coord>/land-lane/linux-wait.json` (the tool's answer, since when, the l
 tells the running account through the mailbox, once for the outage, in the tool's own words; READY, or no landing
 waiting, removes it, so the next outage is told again. `lane_health.py` prints one ⛔ line from it, the cause and how many
 landings wait, and `land_lane.py status` a `LINUX WAIT` line beside each waiting branch's own verdict. A NOT RUN the asked
-branch carries says nothing of the host: it frees that branch alone, whose landing refuses it, and leaves the record as it
-was. Its cost is one question a tick while a landing waits on it, 8.6 s on this host (above), and nothing otherwise.
+branch carries says nothing of the host: it frees that branch alone, whose runner reads it as above (it makes the run on
+`NOT RUN [arguments]`; the landing refuses any other), clears no other branch's wait and leaves the record as it was. A
+question that holds no answer within its bound is a no of the host's: the landings wait and the next tick asks again.
+Its cost is one question a tick while a landing waits on it, 8.6 s on this host (above), and nothing otherwise.
 
 **Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the tool
 runs Debug where CI also runs Release : it catches platform assumptions, and
@@ -3453,7 +3461,7 @@ above them), so a script a test imports is opened as source at least once per ru
 run's `__pycache__` (measured: without it the Linux tool's watch missed `scripts/standard_streams.py`).
 CI's four Linux `dotnet test` steps run under it, and the hand-run Linux tool runs one watch over its parallel test legs (the
 `inert-watch` leg) in a clone that runs those legs and nothing else, with the script self-tests and the guard in a second
-clone with its own build. Windows has no open events, so the Windows runs carry no watch. The answer to a RED
+clone, built only for the legs that read a build. Windows has no open events, so the Windows runs carry no watch. The answer to a RED
 watch is a READ entry naming the reader (the path leaves the inert lane) or making the reader an audit, and for a tooling-lane
 path a CODE_READS entry naming it or making the reader a script's self-test, never deleting the watch.
 

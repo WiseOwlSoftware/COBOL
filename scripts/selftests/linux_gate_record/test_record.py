@@ -163,6 +163,7 @@ def case_060_the_one_start_runs_the_tool_with_its_legs_in_the_worktree(expect):
 READY_LINE = "=== LINUX GATE: READY (HEAD 012345678, legs repo-drift: planted) ==="
 TOOLCHAIN = "=== LINUX GATE: NOT RUN [toolchain] (planted) ==="
 BUSY = "=== LINUX GATE: BUSY — another Linux gate of this tree is running (pid 7); this run touched nothing ==="
+ARGUMENTS = "=== LINUX GATE: NOT RUN [arguments] (planted) ==="
 
 
 def case_070_the_question_s_one_start_reads_the_tool_s_answer_through_a_pipe(expect):
@@ -200,6 +201,11 @@ def case_070_the_question_s_one_start_reads_the_tool_s_answer_through_a_pipe(exp
                                          "scripts/linux-gate.sh: line 9: x: unbound variable")})
     expect.equal("a READY line is no verdict of a run: verdict_of reads none in it, and a log's newest verdict line is "
                  "read past it", (lr.verdict_of(READY_LINE), lr.last_line(f"{RED}\n{READY_LINE}\n")), (None, RED))
+    expect.equal("NOT RUN [arguments] alone predicts nothing of the run (no_prediction): the question's own argument is "
+                 "the one the run is not given; every other answer, and a line that is none of the tool's, does",
+                 [lr.no_prediction(x) for x in (ARGUMENTS, TOOLCHAIN, BUSY, READY_LINE, GREEN, RED, got["silent"][1],
+                                                hung[1])],
+                 [True, False, False, False, False, False, False, False])
 
 
 if __name__ == "__main__":
