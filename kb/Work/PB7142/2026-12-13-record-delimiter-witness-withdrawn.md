@@ -34,3 +34,26 @@ allows (none of these is a 1985 reserved word):
 - `SYSIN`: `VI.6.5@1985-ACCEPT-STATEMENT/g85_z05`, `VI.6.5@1985-ACCEPT-STATEMENT/pb7030_accept_from_mnemonic_85`.
 - `CONSOLE`: `IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_2-1`, `VI.6.5@1985-ACCEPT-STATEMENT/1985-FMT-VI_6_5_2`,
   `_unassigned/pb301_screen_words_as_user_words_85`.
+
+**The candidates judged (adjudicator, 2026-12-13; verdicts kept in the follow-up branch's evidence).** All 12 are NOT
+PORTABLE. Each writes the spelling as an implementor-name, never as a user word: in a SPECIAL-NAMES entry
+`implementor-name IS mnemonic-name`, or in `RECORD DELIMITER IS implementor-name` (§1985:C.2 items 12 and 53). None is
+already withdrawn. GnuCOBOL 3.2.0 refuses a SPECIAL-NAMES name it does not define (`invalid system-name`). It gives
+LINE-SEQUENTIAL its own length method, so `pb5903_line_delimited_length_conflict_85` prints different statuses there.
+What each withdrawal costs, and the repair:
+- **1985-GR-VII.2.8.4-1 loses every portable witness** (pb5903, pb5914 and both pb5984 tests). It is not implementor-only:
+  GR1 governs whatever method is in force, including the default. **Repair:** rewrite pb5903 and the LINAGE pb5984 test
+  with no RECORD DELIMITER clause, keeping the expected output, as `w85_pb7142_rd_absent_lengths_read_back` does for GR4.
+  The LINAGE rewrite also restores **1985-GR-VII.3.7.4-9**, which no other test names.
+- `1985-GR-IV_6_2_1-p1` (an unused `SYSOUT IS OUT-DEV`): **repair** by deleting the entry.
+- `pb845_national_bit_user_words` and `pb301_screen_words_as_user_words_85`: **repair** by making NATIONAL and CRT data-names,
+  not mnemonic-names.
+- `g85_z05`, `pb7030_accept_from_mnemonic_85` (ACCEPT FROM a SYSIN mnemonic) and `1985-FMT-VI_6_5_2` (a CONSOLE mnemonic):
+  the FROM mnemonic-name arm can be reached only through an implementor-name. **Ruling candidates:** 1985-SR-VI.6.5.3-1,
+  following the upheld GR-VII.2.8.4-6 argument, and the FROM mnemonic-name arm of 1985-FMT-VI.6.5.2. Its DATE, DAY,
+  DAY-OF-WEEK and TIME arms are portable.
+- `1985-GR-IV_4_2_2_1_2-1` (CONSOLE and the computer-name MY-COMPUTER-2): **ruling candidates** 1985-GR-IV.4.2.2.1.2-1 and
+  -2, because every witness has to write a system-name.
+- `pb292_record_delimiter_witness` accepts 85, but all its rows are 2023 rows. It is not portable at any edition.
+
+The repairs and rulings follow, after account 1's integration 2 lands, because they write the 1985 records.
