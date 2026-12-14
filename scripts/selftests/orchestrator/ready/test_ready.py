@@ -444,8 +444,13 @@ def case_j_the_lane_reads_a_stamp_back_by_its_answer_file_and_its_process(expect
     ans = root / "stamps" / "w9990a-x-0123456789ab-1.json"
     ans.parent.mkdir(parents=True)
     report, fallback = root / "w9990a-PB9990-report.md", root / "lane-stamp-operator"
-    proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)", str(ans)])
+    # The sleeper says `ready` once Python runs, and the case waits for it: Popen returns when execve closes the child's
+    # close-on-exec pipe, before Linux has set the new image's argument area, so /proc/<pid>/cmdline can still read
+    # empty, and an unreadable command line reads as alive: the stranger below would read RUNNING.
+    proc = subprocess.Popen([sys.executable, "-c", "import time; print('ready', flush=True); time.sleep(120)", str(ans)],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True)
     try:
+        proc.stdout.readline()
         expect.equal("its process runs (its command line names the answer file): RUNNING",
                      rd.answer({"pid": proc.pid, "answer": str(ans)})[0], "RUNNING")
         expect.equal("a process on the pid that names another answer file is a stranger: DIED",
@@ -461,6 +466,7 @@ def case_j_the_lane_reads_a_stamp_back_by_its_answer_file_and_its_process(expect
     finally:
         proc.kill()
         proc.wait()
+        proc.stdout.close()
     expect.equal("an answered stamp launched again is that launch even with its process gone",
                  (rd.launch(report, ans, fallback), ans.with_suffix(".log").exists()), (proc.pid, False))
     ans.unlink()
