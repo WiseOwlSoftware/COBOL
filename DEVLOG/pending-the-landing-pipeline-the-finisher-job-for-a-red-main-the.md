@@ -12,8 +12,9 @@ writing job's worktree born leased to it, which also answers the last finding of
 PB7124); the three single-file records of the 1985 suite as one file per test, with the resolver that carries a branch
 that still adds to the old files (`pb7125-keyed-records`, PB7125); the help of the PowerShell scripts and the texts an
 operator is told to run (`pb7129-help-and-texts`, PB7129); a carried row as its carrier's in every lane step that
-starts a gate, an agent or a write (the follow-up of PB7139); and a job's registration as one step under the record's
-lock (PB7143). With the finisher for `main` every part of the jobs workstream is built, and kb/Work PB7080 reads
+starts a gate, an agent or a write (the follow-up of PB7139); a job's registration as one step under the record's
+lock (PB7143); and the landing's pull request body within GitHub's limit, which the second integration's own landing
+was refused for (PB7152). With the finisher for `main` every part of the jobs workstream is built, and kb/Work PB7080 reads
 `landed`; DESIGN-landing-pipeline.md sections 0 and 0.1 state what is built and the two items that are not.
 
 **How it was made.** By hand, in one worktree, by the decision of kb/Work PB7114's addendum
@@ -357,3 +358,23 @@ waits for the branch that holds it. It is not: its rows are loop design 3.2's, a
 and the survey still reads DECISION. A HELD row never reaches it, and its subject and body name only DECISION and the
 decide unit's three answers, so the text is unchanged. The word names two states in the two designs; the note of the
 change says where.
+
+### The landing's pull request body is kept within GitHub's limit (PB7152)
+
+**What happened.** The second integration's landing passed its nine landing checks, stamped its entry, pushed and
+published, and stopped at the last step: `gh pr create failed (exit 1): pull request create failed: GraphQL: Body is too
+long (maximum is 65536 characters)`, `NOT QUEUED (exit 9)`. `enqueue.pull_request_text` built the body from the whole
+DEVLOG entry and the commit list with no bound, and an integration's entry is its members' entries folded into one:
+79,489 characters here. A second `land` would have built the same body, and exit 9 is an exit the landing lane retries
+once, so a lane would have met the refusal again. The dry run stops before `gh pr create` and so never saw it.
+
+**The fix.** `enqueue.bounded_body` builds the body in the first shape that fits: the entry, the branch and the commit
+list; else the commit list as its count; else the entry cut after its last whole paragraph that fits, with a line that
+names the entry's file, which the pull request adds. `body_size` counts UTF-8 bytes with each line end as two, so it is
+never under GitHub's count. The fix-first line, which `land` appended after the body was built, is inside the bound.
+`queue` refuses a `--body-file` past the limit with exit 2 before it pushes or opens anything.
+
+**The replay.** `enqueue.py --self-test` lands an entry longer than the limit: the control is that the entry alone is
+past it; the body is within it, keeps whole paragraphs only and as many as fit, and ends with the pointer, the branch and
+the commits' count. The recorded landing, replayed with the fixed tool over the same range, gives 64,348 characters, the
+body pull request 2777 was opened with through the tool's `queue` verb.
