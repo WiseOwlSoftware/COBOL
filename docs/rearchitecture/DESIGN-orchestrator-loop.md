@@ -2891,14 +2891,17 @@ observation (a case or host a carried run of the tree could not judge, DESIGN-la
 `flaky_cases`. **RED** the report
 shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
 `train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
-with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
-reproduces the red, the base's own whole-population gate (`<id>-c`, cached per base) and, GREEN there, halves gated as
-subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends (**LOCATED**) on the members it names,
+with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe` (a check the probed
+tree does not have, ABSENT, is not red there, and ABSENT at the base is not `main`'s); when no probe reproduces the
+red, the base's own whole-population gate (`<id>-c`, cached per base; none when the base has no check of the red) and,
+GREEN there, halves gated as subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends
+(**LOCATED**) on the members it names,
 whose newest reports `train.mark_red` turns SPLIT (an ensure, from the train's own record, not the survey's reading of
 the branch, DESIGN-landing-pipeline.md section 4; a member that is no READY branch at the tip the train merged, or
 that a hand integration carries, is not marked), on MAIN RED (a
-check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks passes at a newer
-`origin/main`, but the train of the lane's fix of `main` alone: the review lane starts a finisher job for `main` from the
+check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks at a newer
+`origin/main` finds each one passing or ABSENT there, but the train of the lane's fix of `main` alone: the review lane
+starts a finisher job for `main` from the
 record, the lane writes its branch READY, and its train's gate is the proof, DESIGN-landing-pipeline.md section 4.1), or
 on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named

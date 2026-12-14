@@ -83,8 +83,9 @@ Two questions the measurement answers directly:
    failed is never observed again to turn it green, and a case judged only the second time holds its train until a
    kb/Work defect names it.
 3. **A red names a member only against a control.** The failing cases are run on the train's base first. A case that
-   fails there is `main`'s and stops the line; a member is named only when the case passes at the base and fails with
-   the member, both observed the same way (a probe against a probe, or a whole gate against a whole gate).
+   fails there is `main`'s and stops the line; a member is named only when the case passes at the base, or the base
+   does not have it, and fails with the member, both observed the same way (a probe against a probe, or a whole gate
+   against a whole gate).
 4. **The journal is the state.** Each subject (a train, a branch) has one append-only journal with one writer. A state
    is the fold of its journal; no second file is written beside it.
 5. **Every effect is an `ensure`.** It reads the world first and does nothing when its result already exists, so it runs
@@ -388,13 +389,19 @@ and no self-test named by its job (`selftest::<job>`, no path): one handed to it
    generate.py prints a case of `conformance-suite/`), is named at once with that line, with no probe and no gate; the
    members not named ride the remainder.
 1. **Control.** Probe B with F. Each check that fails at B is `main`'s: it leaves F and enters the MAIN RED record
-   (4.1). The result is cached by (B, check) for every train built on B.
+   (4.1). A check B does not have (ABSENT: a self-test, a case or an audit a member adds) cannot be `main`'s red: it
+   stays in F for the members, as a check that passes at B does, and no control is asked for it. The result is cached
+   by (B, check) for every train built on B.
 2. **Each member alone.** For each member, a train of one included, probe B merged with that member, with the F that is
-   left. A member with a FAIL is named: the check passes at the base and fails with the member, both observed the same
-   way.
-3. **The merge.** If F is not explained (some check passed at B and with every member alone), probe the prefixes of M
-   in merge order, by halves, to the shortest prefix that fails: its last member is named "red beside" the members before
-   it, which are not blamed.
+   left. A member with a FAIL is named: the check passes at the base, or the base does not have it, and fails with the
+   member, both observed the same way; the `located` event's `why` says which the base answered ("passes at the base"
+   or "is absent at the base"). A member alone that does not have the check (ABSENT) does not fail it.
+3. **The merge.** If F is not explained (some check passed at B or was ABSENT there, and with every member alone passed
+   or was ABSENT), probe the prefixes of M in merge order, by halves, to the shortest prefix that fails: its last member
+   is named "red beside" the members before it, which are not blamed. A check ABSENT at B and with every member alone
+   (it exists only once members are merged together) takes the path a check passing with every member alone takes:
+   these prefixes, then, when no prefix fails it, step 4's halves, with no control asked for it (B does not have it). A
+   prefix that does not have the check does not fail it.
 4. **Red only in the population.** If no probe fails a check of F (or F is empty: a red that named no check, such as a
    host lost twice, which no probe can ask), the red needs the whole population beside it (an order, a shared
    resource), and a probe cannot be its control. The control is then a whole-population gate of B itself (`<id>-c`, a
@@ -402,18 +409,20 @@ and no self-test named by its job (`selftest::<job>`, no path): one handed to it
    train built on B. RED there: MAIN RED, its checks the probe-spelled checks that gate failed (never its reasons: a leg
    or a points record is no check a probe can ask). HUNG there is a sample, not B's verdict: the control is gated again
    as a gate with no verdict is (UNJUDGED), never cached and never MAIN RED. GREEN: the train's own gate against it is a
-   full control. A train of one names its member; a longer train is searched by halves with whole-population gates,
-   the one case that still pays them, and `lane_measure` counts each (`-b<k>` and `-c` are its attribution gates).
-   When probes named somebody or MAIN RED, a check of F they did not reproduce is not searched further: it is said in
-   the `located` event, and the remainder's one gate tests it again.
+   full control. When B has no check of F (each ABSENT there), B cannot be red on it and no control is asked: the red is
+   the members' as after a GREEN control. A train of one names its member; a longer train is searched by halves with
+   whole-population gates, the one case that still pays them, and `lane_measure` counts each (`-b<k>` and `-c` are its
+   attribution gates). When probes named somebody or MAIN RED, a check of F they did not reproduce is not searched
+   further: it is said in the `located` event, and the remainder's one gate tests it again.
 5. **Unreproduced.** When the halves of step 4 are all GREEN, nothing reproduced the red and nobody is named. The lane
    journals `flake` with the check; the green halves are released as trains, and the check must be named by an open
    kb/Work defect (`flake_filed`: an open defect note that names the case or audit) before a later train that fails it the
    same way is searched again: until then such a train is located as a recurring flake, naming nobody, and the planner
    holds HOLD_MIN.
 
-An UNOBSERVED, ABSENT or NOT RUN probe answers nothing and is taken again once; a second one sends the search to
-step 4.
+PASS, FAIL and ABSENT are a probe's observations (`train.observed`; PASS and ABSENT are `train.NOT_RED`: the check is
+not red on that tree). An UNOBSERVED or NOT RUN probe answers nothing and is taken again once; a second one sends the
+search to step 4.
 A probe counts as a reproduction only on a check of F: a different red in a probe is journaled and decides nothing here
 (the subset red on another case that the bisection counted as a reproduction).
 
@@ -433,13 +442,19 @@ against the measured 3.6 gates per partly released train.
 
 A check that fails at the base means every train fails it. The lane writes `<coord>/train-lane/<account>/main-red.json`
 (the base, the checks, the red train and its journal, which holds the probes and the control that showed them), plans no
-train while it stands but the one that carries its fix (below), tells the account, and `lane_health` prints ⛔. The
-record clears when a probe of the checks at a newer `origin/main` passes (tried when `main` moves); a record whose
-control named no check a probe can ask clears when `main` moves, since nothing can be probed and the new base gets its
-own control from the next red train. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay the
-oldest READY branches, so the first train planned when the record clears carries them on the new `main` (a remainder
-built on the red base would only fail again). The record's probe at a newer head that observes nothing PROBE_TRIES times
-moves its base to that head, as a FAIL does.
+train while it stands but the one that carries its fix (below), tells the account, and `lane_health` prints ⛔. When
+`main` moves, the lane probes the record's checks at the new head and keeps each answer in the record (`probes`), read
+as the search reads repeated probes (`train.observed`): a check passing there or ABSENT there (the new head does not
+have it, its test deleted there) is no red of `main`'s, and one no probe there observed is asked again, PROBE_TRIES
+times in all. The record clears when no check of it is red there (the `main-red-cleared` event names each ABSENT one
+under `absent`). Once a check fails there, or no check is left to ask, the record moves its base to the new head with
+only the checks still `main`'s: each one failing there, and each one no probe there observed, since nothing was learned
+of it. A check passing or ABSENT there leaves the record, and the move's `main-red-moved` event names each one that left
+with its answer (`left`) and each one kept unobserved (`unobserved`). A record whose control named no check a probe can
+ask clears when `main` moves, since nothing can be probed and the new base gets its own control from the next red
+train. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay the oldest READY branches, so the
+first train planned when the record clears carries them on the new `main` (a remainder built on the red base would only
+fail again).
 
 **The finisher job for `main`.** A record with checks a probe can ask is a job's: role `main`, id `main-<base12>`
 (`jobs.main_id`), a function of the record's base, so two ticks register one job (`jobs.register` is an ensure on its
@@ -450,12 +465,16 @@ a worktree of its own (`train.add_worktree`, which makes a train's), and the job
 the close and a later turn-back read it as any branch's job. Its brief is the lane's own text
 (`review_lane.main_prompt`), as a turned-back branch's is: the checks as the probe spells them, and the record's evidence
 from the red train's journal (`train_lane.main_red_evidence`: each probe of the base with its answers, its answer file
-and its log, and the control's run directory when the base's own gate was the control). Its task: reproduce each check
-at the base; fix it at its root, or revert the landed change that brought it when that is the root; file a kb/Work
-defect note for it (`alloc.py pb`); commit, push, and return through `jobs.py finish`. It runs no whole gate (the train
-of its branch gates it), touches no other branch and lands nothing. A record that names no check starts no job, since
-nothing tells a finisher what to fix: the red is the account's (`--fix-first`), and the notice and the lane's line say
-so.
+and its log, and the control's run directory when the base's own gate was the control), followed, once the record has
+moved with `main`, by its own probes of its new base. Its task: reproduce each check at the base; fix it at its root,
+or revert the landed change that brought it when that is the root; file a kb/Work defect note for it (`alloc.py pb`);
+commit, push, and return through `jobs.py finish`. It runs no whole gate (the train of its branch gates it), touches no
+other branch and lands nothing. A record that names no check starts no job, since nothing tells a finisher what to fix:
+the red is the account's (`--fix-first`), and the notice and the lane's line say so. A record that narrows as it moves
+leaves a job already started on the wider set as it is: its brief, written once at its start and read again on a
+resume (8.2), names the checks at the base its branch was made from, where each one still fails; the record keeps
+naming the job, so no second job starts; and the train of its fix carries the narrowed record (`fixes`, below), so
+only a check still in it names the fix at once when that train fails it.
 
 **Who has the red** is one rule, `jobs.main_red`, over the record, the job records and the fix's row of the landing
 lane's survey, never a second record: the review lane's START, the train lane's planner and its waiting line, and
@@ -2206,8 +2225,12 @@ read is one the line says nothing of, and the window's ended jobs are read only 
   host-exhausted (one hold, the same train gated again, its member riding no other train), and a GREEN composed from a
   second observation (held, told once, released on the tick an open defect names its case); `lane_replay.kept` reads a
   kept train's gates, holds, trains, notices and `unobserved` events, an OBSERVE hold's events none of them
-  (`train_state.observe_hold`). The stamp's (section 5.2): the two members whose trees `generate.py` refuses, which
-  cost two recorded trains five bisection gates (`stamp-red-refused-generation-20261213T013219Z.json`), replayed
+  (`train_state.observe_hold`). The search's reading of ABSENT (section 4): a train of two whose red is a self-test its
+  second member adds (`red-on-a-self-test-a-member-adds.json`: ABSENT at the base and with the first member alone, FAIL
+  with the second; the second is named from three probes, with no control and no attribution gate, and the first rides
+  the remainder), beside `locate`'s own cases in `train_lane/test_train_lane.py`. The stamp's (section 5.2): the two
+  members whose trees `generate.py` refuses, which cost two recorded trains five bisection gates
+  (`stamp-red-refused-generation-20261213T013219Z.json`), replayed
   unstamped with their recorded audit blocks, which name no path either member changes (each stamp's base control finds
   POINTS RECORD 85 passing at the member's merge base: RED, each report turned back under the stamp's heading naming
   its control, nothing parked, the train planned without them, no attribution gate); the base control's own replays

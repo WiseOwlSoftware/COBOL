@@ -169,7 +169,7 @@ def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str,
 
 def lane_event(lane: pathlib.Path, t: float, event: str, **fields: Any) -> None:
     """One event of the lane that belongs to no train (lane.jsonl): `waits-on`, `stale`, `plan-fault`, `reshelve-fault`,
-    `stamp-fault`, `adopted`, `main-red-cleared`, `main-red-told`, `jobs-retired`."""
+    `stamp-fault`, `adopted`, `main-red-cleared`, `main-red-moved`, `main-red-told`, `jobs-retired`."""
     lane.mkdir(parents=True, exist_ok=True)
     with open_shared_text(lane / LANE_JOURNAL) as fh:
         fh.write(json.dumps({"at": now_iso(t), "t": t, "event": event, **fields}) + "\n")
