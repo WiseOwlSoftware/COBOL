@@ -109,6 +109,22 @@ The Unit leg's 274 seconds on Linux are not a figure for the read's cost: the fi
 ran no Conformance leg beside its Unit leg and this one did. The measured read is the figure, and the merge group's
 Linux shards, in the section above, are the like-for-like comparison.
 
+### The checks at the head that lands
+
+All at 7f9ad06c70, the head with the fixture's fix, as one chain that stops at the first check that is not green.
+
+- The pre-check: `=== GATE AUDITS: GREEN — the gate's 45 audit(s) (full lane, base 7c3cfd78c464) in 791.4s`, with
+  `=== SELF-TESTS: GREEN — 161 ran, 153 reused (inputs unchanged since a recorded PASS) in 682s`.
+- The Linux run, through the landing lane's own start: `=== LINUX GATE: GREEN (legs selftests repo-drift build-graph
+  inert-watch; HEAD 7f9ad06c7) ===`. `leg selftests: GREEN in 102s` (294 ran, the two the fix touches among them),
+  `leg repo-drift: GREEN in 84s` (355), `leg build-graph: GREEN in 86s` (12).
+- The gate, run 000002-20261214T173134Z: `=== BUILD-LOCAL GATE: GREEN — Conformance 31,108/31,108 ran · Unit up to
+  date (run 000001-20261214T163027Z of integration-pipeline-6, 46,203 cases) · RepoDrift 355/355 ran ·
+  Characterization up to date ... · BuildGraph up to date ... (skipped 0) ... PREFLIGHT GREEN: 1,267 case(s) of 94
+  class(es) in 247.4 s, before the population`.
+
+The chain ran from 17:12:32Z to 17:41:18Z with no red.
+
 ### Filed open
 
 Nothing new. PB6581 waits for four more merge groups under its target, and PB7158 for a window of conflict-finisher
