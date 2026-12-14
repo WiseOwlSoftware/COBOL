@@ -77,7 +77,7 @@ SHELVED_REPORT = (
     "\n## Members\n- `w20262477c-pins` (PB1, report w20262477c-PB1-report.md, tip `03b76de1e265`)\n"
     "\n## Refused at enqueue\nREFUSED at enqueue (exit 6): NO ENTRY — the branch adds no single stamped DEVLOG entry to "
     "title its pull request (land-lane attempt 001666-20261213T081048Z-train-20261213T002418Z)\n")
-RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2}
+RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2, "drift_stage_min": 6}
 
 
 def _train_report(train_id: str, status: str = "DONE") -> str:
@@ -252,7 +252,8 @@ def case_035_an_observing_tick_closes_nothing_writes_no_record_and_the_line_says
     branch, number = INCIDENT["branch"], INCIDENT["pr"]
     github = _GitHub({branch: _pr(number, INCIDENT["pr_head"])})
     github.refuse = "HTTP 502: planted"   # a close tried here fails, and its failure is recorded for the health line
-    why = "account1's quota is above the line (hold-day)"   # landing_driver.plan_lane's quota OBSERVE
+    # landing_driver.plan_lane's quota OBSERVE, with no owner's grant in force
+    why = "account1's quota is above the line (hold-day; no owner's grant in force)"
     said = _tick(c, github, observe=why)
     expect("in a tick in which the landing driver observes, a close is a write: nothing is closed, no record of a "
            "close is written, and the line says what it would close and why not",

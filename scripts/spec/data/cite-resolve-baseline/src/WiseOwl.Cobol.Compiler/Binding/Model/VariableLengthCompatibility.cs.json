@@ -1,0 +1,26 @@
+[
+ {
+  "line": 332,
+  "citation": "§2023:8.5.1.12.1",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 336,
+  "citation": "§2023:8.5.1.12.1",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 340,
+  "citation": "§2023:8.5.1.12.1",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 344,
+  "citation": "§2023:8.5.1.12.1",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ }
+]

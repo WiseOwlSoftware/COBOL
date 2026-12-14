@@ -41,7 +41,7 @@ room left is refused, nothing is written, and the estimate is printed with the b
 Usage:
     python scripts/arch/r2_inputs.py --pin <built tree at the pin> --out <dir>            # shards + mechanical + inputs
     python scripts/arch/r2_inputs.py --out <dir> --batch 1 --shards a,b,c [--duplication] [--width 8]
-                                     [--borrow-days N] [--session-reserve P]
+                                     [--session-reserve P]
     python scripts/arch/r2_inputs.py --self-test
 
 The last line printed is the verdict: `=== R2 INPUTS: ... ===`.
@@ -685,7 +685,6 @@ def main():
         est = r2_cost.size(r2_collect.plan_of(args, {}, {}), r2_cost.rules(), r2_cost.budget_from(a), a.session_reserve)
         flags = "".join((" --duplication" if a.duplication else "", " --width %d" % a.width if a.width != 8 else "",
                          " --dimensions %s" % a.dimensions if a.dimensions != ",".join(DIMENSIONS) else "",
-                         " --borrow-days %d" % a.borrow_days if a.borrow_days else "",
                          " --session-reserve %g" % a.session_reserve if a.session_reserve else ""))
         def part_command(p, i):
             # the clone pass is `--duplication`, never a shard id; a part of only the clone pass names no shard

@@ -1,0 +1,20 @@
+[
+ {
+  "line": 52,
+  "citation": "§2023:5.4 item 2",
+  "kind": "no-item",
+  "reason": "§2023:5.4 prints no item 2 (its numbered items: none)"
+ },
+ {
+  "line": 56,
+  "citation": "§2023:5.4 item 2",
+  "kind": "no-item",
+  "reason": "§2023:5.4 prints no item 2 (its numbered items: none)"
+ },
+ {
+  "line": 65,
+  "citation": "§2023:5.4 item 3",
+  "kind": "no-item",
+  "reason": "§2023:5.4 prints no item 3 (its numbered items: none)"
+ }
+]

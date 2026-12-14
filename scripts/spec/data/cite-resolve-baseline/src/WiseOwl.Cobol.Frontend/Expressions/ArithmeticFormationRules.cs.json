@@ -1,0 +1,14 @@
+[
+ {
+  "line": 61,
+  "citation": "§2023:8.3.3.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 208,
+  "citation": "§2023:8.3.3.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ }
+]
