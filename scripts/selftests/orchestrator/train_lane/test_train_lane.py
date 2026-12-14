@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Cases of train_lane.py: the loop's train lane as the phases of one journal per train (DESIGN-landing-pipeline.md
 section 7) over planted effects: plan by the merge (stale, waits, nobody chosen), build, the one gate, release on GREEN,
-the bisection of a RED train down to its red member, a gate with no verdict or a hang (gated again in the same
+the bisection of a RED train down to its red member, MAIN RED (no train planned but the fix of the job that has the
+red, which the lane stamps first, rides alone, is named at once when red on the record's checks, and clears the record
+when it lands; the record keeps its job until its fix is on main, another account's too, and a parked job, or a fix
+the turn-back rule parked, is told once), a gate with no verdict or a hang (gated again in the same
 worktree, then held with the train kept; a hang again in its test is a red searched from the base's gate), the guard (a fault journaled, FAULT_MAX parks, a park never holds the lane, a member parked twice waits for its
 lane defect; a build that raises anything gives its lease back, and a built train's lease is journaled before the
 step's other effects, so a park leaves no lock), the cycle file adopted as a journal, the train files it writes through
@@ -40,6 +43,7 @@ from scratch_repo import ScratchRepo, scratch_dir
 from standard_streams import ensure_utf8
 
 tl = selftest_cases.subject(__file__)   # scripts/orchestrator/train_lane.py
+import jobs  # noqa: E402
 import land_lane  # noqa: E402
 import lane_health  # noqa: E402  (the writer of a hand verb's line in landing/hand.jsonl)
 import owner  # noqa: E402
@@ -109,6 +113,7 @@ class World:
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
         self.held: set[str] = set()          # READY branches the landing survey reads HELD: no starter takes them
         self.landed: set[str] = set()        # members whose released train is on main (no live train carries them)
+        self.main_has: set[str] = set()      # the commits origin/main holds (`on_main`): the tips that went to main
         self.stale: dict[str, str] = {}      # branch -> the conflict with the base
         self.waits: dict[str, str] = {}      # branch -> the chosen member it conflicts with
         self.built: list[tuple[str, list[str]]] = []
@@ -122,6 +127,7 @@ class World:
         self.records: list[tuple] = []
         self.built_records: dict[str, tuple] = {}
         self.notes: list[str] = []
+        self.bodies: list[str] = []          # each notice's body, beside its subject in `notes`
         self.said: list[str] = []
         self.verdicts: list[str] = []        # planted outcomes, consumed first; then RED/GREEN by membership
         self.verdict_checks: list[list[str]] = []   # the failed checks each planted outcome carries, consumed beside it
@@ -136,6 +142,7 @@ class World:
         self.probes: dict[str, dict] = {}    # answer file -> request
         self.controls: list[str] = []        # the base controls built
         self.filed: set[str] = set()         # checks an open kb/Work defect names
+        self.healed: set[str] = set()        # heads where a MAIN RED world's checks pass again (_main_red_world)
         self.worktrees: set[str] = set()     # the worktrees standing (a build or a probe creates one)
         self.leases: dict[str, tuple[str, str]] = {}   # worktree -> (holder, id): the train leases the locks hold
         self.foreign: dict[str, str] = {}    # worktree -> another holder's live lease standing there
@@ -262,6 +269,10 @@ class World:
             self.shares_asked.append((a, b))
             return (a, b) in self.shared or (b, a) in self.shared
 
+        def notify(subject, body):
+            self.notes.append(subject)
+            self.bodies.append(body)
+
         def unstamped():
             if self.unstamped_fail > 0:
                 self.unstamped_fail -= 1
@@ -314,8 +325,9 @@ class World:
             outcome=outcome, hang=lambda g: list(self.hangs),
             unfiled=lambda cases, wt: [c for c in cases if c not in self.flaky_filed], release=release, shelve=shelve,
             mark=mark, record=record,
-            notify=lambda subject, body: self.notes.append(subject), lane_fault_closed=lambda k: k in self.closed_faults,
+            notify=notify, lane_fault_closed=lambda k: k in self.closed_faults,
             probe=probe, probe_answer=probe_answer, build_control=build_control, main_head=lambda: self.head,
+            on_main=lambda commit: commit in self.main_has,
             flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], survey=survey, shares=shares,
             lease=lease, unlease=unlease, probe_worktree=self.probe_wt, unstamped=unstamped, stamp=stamp,
             stamp_answer=stamp_answer,
@@ -956,6 +968,278 @@ def case_0771_a_red_control_naming_no_check_stops_the_line_until_main_moves(expe
                  ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.probes, len(w.built),
                   [r[1] for r in w.records]),
                  (False, True, {}, 2, ["red", "green"]))
+    expect.equal("the account is told to fix main itself: no finisher job can be told what to fix",
+                 any("It names no check a finisher could be told to fix: fix main (--fix-first)" in b for b in w.bodies),
+                 True)
+
+
+#: The lane's branch of the fix of MAIN RED at the world's base `base` (jobs.main_branch).
+FIX = jobs.main_branch("base")
+#: The tip at which the jobs step closed the fix's finisher job (`Job.closed`): what a train carries to main.
+FIX_TIP = "f" * 40
+
+
+def _main_red_world(fixes: bool = True, stamped: bool = True) -> World:
+    """A world whose first train finds Unit::T.main failing at origin/main `base` alone (MAIN RED), with the lane's fix
+    branch FIX among its reports, READY only once a case lets it (`w.gone`), and stamped at its head unless `stamped` is
+    False (then the lane stamps it, section 5.2); main passes again at the heads of `w.healed`, and a train carrying FIX
+    passes too when `fixes`."""
+    w = World(["b-a", "b-b", FIX]) if stamped else World(["b-a", "b-b"], unstamped=[FIX])
+    w.gone.add(FIX)
+    w.main_red = ["Unit::T.main"]
+
+    def failing(members, base):
+        broken = [] if base in w.healed or (fixes and FIX in members) else list(w.main_red)
+        return broken + [f"Unit::{m}.red" for m in sorted(set(members) & w.red)]
+    w.failing = failing
+    w.run_out()
+    return w
+
+
+def _main_job(w: World, outcome: str | None = "DONE", closed: bool = True, base: str = "base",
+              account: str | None = None) -> None:
+    """The finisher job for main at `base`, as the review lane of `account` (the world's) registers it, ended `outcome`,
+    closed at FIX_TIP by the jobs step when `closed` (its branch then READY: the case lets it)."""
+    jobs.save(w.cdir, jobs.Job(jobs.main_id(base), jobs.main_branch(base), jobs.MAIN, w.t, w.t,
+                               worktree=str(w.d / "fix"), branch=jobs.main_branch(base), head=base, pid=1,
+                               outcome=outcome, closed=FIX_TIP if closed else None, argv=["claude"], deadline_min=240,
+                               account=account or w.account, why="planted"))
+
+
+def case_0772_while_main_red_stands_the_one_train_is_its_fix_alone_and_its_landing_clears_the_record(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    expect.equal("CONTROL: the first train found MAIN RED; the account is told the lane's finisher job for main takes it",
+                 (rec.get("checks"), len(w.built), any("The lane's finisher job for main takes it" in b for b in w.bodies)),
+                 (["Unit::T.main"], 1, True))
+    evidence = tl.main_red_evidence(rec)
+    expect.equal("the record's evidence for the job's brief is read from the red train's journal: the probe of the base, "
+                 "its answers, its answer file and its log",
+                 ("the probe of the base base: Unit::T.main FAIL" in evidence, ".log" in evidence), (True, True))
+    w.step(2)
+    expect.equal("while no job has the red, no train is planned, and the line says the review lane starts its job",
+                 (len(w.built), any("MAIN RED at base" in s and "no job has it" in s for s in w.said)), (1, True))
+    _main_job(w)
+    w.gone.discard(FIX)                    # the jobs step closed the job's DONE: the lane wrote its branch READY
+    w.survey = []                          # a survey that would be read, were a partner asked
+    reads = w.survey_reads
+    w.step()
+    paths = ts.journals(lane)
+    planned = ts.read(paths[-1])[0] if len(paths) == 2 else {}
+    expect.equal("the plan is the train of the job's branch alone, at once: no partner is asked, the survey is read "
+                 "once, for the fix's row (jobs.main_red), and its `planned` carries the record (`fixes`)",
+                 ([m[0] for m in planned.get("members", [])], planned.get("fixes"), "partners" in planned,
+                  w.survey_reads - reads),
+                 ([FIX], {"base": "base", "checks": ["Unit::T.main"], "job": jobs.main_id("base"), "branch": FIX},
+                  False, 1))
+    expect.equal("the record names the job that has the red",
+                 tl.coord.read_json(lane / tl.MAIN_RED, {}).get("job"), jobs.main_id("base"))
+    w.run_out()
+    expect.equal("its gate is the proof: GREEN and released, and the READY branches that wait ride no train beside it",
+                 ([r[1] for r in w.records], w.released, [b for _, b in w.built]),
+                 (["red", "green"], [w.built[-1][0]], [["b-a", "b-b"], [FIX]]))
+    w.step(2)
+    expect.equal("while it is on its way to main no other train is planned, and that is said",
+                 (len(w.built), any(f"its fix {FIX} rides a train on its way to main" in s for s in w.said)), (2, True))
+    w.head, w.landed = "moved", w.landed | {FIX}
+    w.main_has.add(FIX_TIP)
+    w.healed.add("moved")
+    w.step()
+    expect.equal("the fix went to main: while the probe at the new head runs no train is planned, and that is said",
+                 (len(w.built), any(f"its fix {FIX} went to main: no train is planned until the probe" in s
+                                    for s in w.said)), (2, True))
+    w.step(2)
+    w.run_out()
+    events = [e["event"] for e in ts.lane_events(lane)]
+    expect.equal("the fix merged: the probe at the new head passes, the record clears, and the next plan carries the "
+                 "READY branches that waited, GREEN on the new base",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.built[-1][1], [r[1] for r in w.records]),
+                 (False, True, ["b-a", "b-b"], ["red", "green", "green"]))
+
+
+def case_0773_a_fix_red_on_the_record_s_checks_is_named_at_once_and_turned_back(expect):
+    w = _main_red_world(fixes=False)
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w)
+    w.gone.discard(FIX)
+    probes, controls = len(w.probes), len(w.controls)
+    w.run_out()
+    loc = next((e for e in ts.read(ts.journal_path(lane, w.built[-1][0])) if e["event"] == "located"), {})
+    expect.equal("the fix's train is RED on the record's own check: the search names the fix at once, with no probe and "
+                 "no base control, and its report turns back to its finisher (a turn-back job of the lane)",
+                 (w.built[-1][1], loc.get("named"), loc.get("main_red"), len(w.probes) - probes,
+                  len(w.controls) - controls, w.marked, w.sections.get(FIX)),
+                 ([FIX], {FIX: ["Unit::T.main"]}, False, 0, 0, [FIX], reports.GATE_RED))
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    expect.equal("... and no second record is written: its base, its checks and its job stand",
+                 (rec.get("base"), rec.get("checks"), rec.get("job")), ("base", ["Unit::T.main"], jobs.main_id("base")))
+
+
+def case_0774_the_record_keeps_its_job_while_main_moves_before_the_fix_lands_and_drops_it_after(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w)                           # closed: its branch READY is the next thing the lane writes
+    w.step()
+    w.head = "moved"                       # main moves, its checks still failing there
+    w.step(3)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    expect.equal("main moved before the fix went to main: the record stands at the new head and keeps its job",
+                 (rec.get("base"), rec.get("job"), len(w.built)), ("moved", jobs.main_id("base"), 1))
+    w.gone.discard(FIX)
+    w.run_out()
+    expect.equal("... so the fix it waits for is still the one train planned, on the new base",
+                 ([b for _, b in w.built][-1], [r[1] for r in w.records][-1]), ([FIX], "green"))
+    w.head, w.landed = "after", w.landed | {FIX}       # the fix went to main, and the checks still fail there
+    w.main_has.add(FIX_TIP)
+    w.step(3)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("its fix went to main and did not clear it: the record drops the job, and the red at the new base is a "
+                 "new job's (START), said",
+                 (rec.get("base"), "job" in rec, red.step, red.job_id,
+                  any(f"its fix {FIX} went to main and did not clear it" in s for s in w.said)),
+                 ("after", False, "START", jobs.main_id("after"), True))
+
+
+def case_0775_a_parked_job_is_told_to_the_account_once_and_no_train_is_planned(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w, outcome="BLOCKED", closed=False)
+    w.gone.discard(FIX)                    # whatever its report says, a parked job's branch rides nothing
+    notes = len(w.notes)
+    w.step(3)
+    told = [e for e in ts.lane_events(lane) if e.get("event") == "main-red-told"]
+    expect.equal("its finisher job ended BLOCKED: the account is told once (one notice, one `main-red-told`), the line "
+                 "names the parked job, and no train is planned",
+                 (w.notes[notes:], [e.get("job") for e in told],
+                  any(f"job {jobs.main_id('base')} (main) ended BLOCKED" in s for s in w.said), len(w.built)),
+                 (["Train lane: ⛔ MAIN RED at base: its finisher job is parked"], [jobs.main_id("base")], True, 1))
+
+
+def case_0776_the_fix_the_close_wrote_ready_is_stamped_before_its_train_and_the_line_says_so(expect):
+    w = _main_red_world(stamped=False)
+    _main_job(w)
+    w.gone.discard(FIX)                    # the jobs step closed the job's DONE: READY at its tip, with no stamp there
+    w.step()
+    expect.equal("the close wrote the fix READY with no stamp: the lane stamps it, no train is planned meanwhile, and "
+                 "the line says the fix is being stamped",
+                 (len(w.stamps), len(w.built),
+                  any(f"its fix {FIX} is READY and the lane stamps it" in s for s in w.said)), (1, 1, True))
+    w.step(2)
+    paths = ts.journals(tl.lane_dir(w.cdir, w.account))
+    planned = ts.read(paths[-1])[0] if len(paths) == 2 else {}
+    expect.equal("its stamp GREEN, the fix's train is planned alone, carrying the record",
+                 ([b for _, b in w.built], (planned.get("fixes") or {}).get("branch")), ([["b-a", "b-b"], [FIX]], FIX))
+
+
+def case_0777_a_fix_the_turn_back_rule_parked_is_told_to_the_account_once_and_the_line_says_why(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w)                           # closed at FIX_TIP: its branch rode its train, which turned it back
+    again = jobs.Job(jobs.turn_back_id(FIX, FIX_TIP, 1), FIX, jobs.TURN_BACK, w.t + 1, w.t + 1,
+                     worktree=str(w.d / "fix"), branch=FIX, head=FIX_TIP, pid=1, outcome="DONE", closed=FIX_TIP,
+                     argv=["claude"], account=w.account, why="planted")
+    jobs.save(w.cdir, again)               # its turn-back finisher returned DONE with the head unchanged, closed READY
+    w.survey = [{"name": FIX, "state": "DECISION", "owner": w.account, "tip": FIX_TIP, "report_head": FIX_TIP,
+                 "turned_back": reports.GATE_RED, "turn_backs": 2}]   # and a train turned it back again
+    notes = len(w.notes)
+    w.step(3)
+    told = [e.get("job") for e in ts.lane_events(lane) if e.get("event") == "main-red-told"]
+    expect.equal("the turn-back rule parked the fix: the account is told once (the turn-back finisher's job named), the "
+                 "line says why, and no train is planned",
+                 (w.notes[notes:], told,
+                  any("returned DONE at this head and a train turned it back again" in s for s in w.said), len(w.built)),
+                 (["Train lane: ⛔ MAIN RED at base: its finisher job is parked"], [again.id], True, 1))
+
+
+def case_0778_a_record_naming_another_account_s_job_drops_it_once_that_fix_is_on_main(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w, account="other")          # the other account's lane registered the job of the base first
+    w.step()
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("CONTROL: another account's job has the red: the record names it (THEIRS), and no train is planned",
+                 (rec.get("job"), red.step, len(w.built)), (jobs.main_id("base"), "THEIRS", 1))
+    w.head = "after"                       # its fix went to main through that account's train; the checks still fail
+    w.main_has.add(FIX_TIP)
+    w.step(3)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("that fix went to main and did not clear the red: the record drops the older job at the new base, and "
+                 "the red there is a new job's (START), said",
+                 (rec.get("base"), "job" in rec, red.step, red.job_id,
+                  any(f"its fix {FIX} went to main and did not clear it" in s for s in w.said)),
+                 ("after", False, "START", jobs.main_id("after"), True))
+    _main_job(w, outcome=None, closed=False, base="after", account="other")
+    w.step()
+    expect.equal("... and once that account's lane registers the job of the new base, the record names it: THEIRS",
+                 (tl.coord.read_json(lane / tl.MAIN_RED, {}).get("job"),
+                  jobs.main_red(tl.coord.read_json(lane / tl.MAIN_RED, {}), jobs.load(w.cdir), w.t, w.account).step),
+                 (jobs.main_id("after"), "THEIRS"))
+
+
+def _theirs_on_its_way(w: World) -> None:
+    """The other account's lane holds MAIN RED at an older base, its record naming its finisher job, which returned DONE
+    and was closed at FIX_TIP: the fix is on its way to main (READY, in a train or in the merge queue)."""
+    _main_job(w, base="older", account="other")
+    tl.lane_dir(w.cdir, "other").mkdir(parents=True, exist_ok=True)
+    tl.coord.write_json(tl.lane_dir(w.cdir, "other") / tl.MAIN_RED, {
+        "base": "older", "checks": ["Unit::T.main"], "train": "R0", "tries": 0, "job": jobs.main_id("older")})
+
+
+def _born_beside(theirs_landed: bool) -> World:
+    """A world whose first train finds Unit::T.main failing at its base alone, while the other account's fix of the
+    same red is on its way (`_theirs_on_its_way`), or already on main (`theirs_landed`); main passes again at the
+    heads of `w.healed`."""
+    w = World(["b-a", "b-b"])
+    _theirs_on_its_way(w)
+    if theirs_landed:
+        w.main_has.add(FIX_TIP)
+    w.main_red = ["Unit::T.main"]
+
+    def failing(members, base):
+        return ([] if base in w.healed else list(w.main_red)) + [f"Unit::{m}.red" for m in sorted(set(members) & w.red)]
+    w.failing = failing
+    w.run_out()
+    return w
+
+
+def case_0779_a_record_born_while_another_account_s_fix_is_on_its_way_names_that_job(expect):
+    """Section 4.1: one red base has one finisher job, whichever account's lane reads it, from the record's birth until
+    its fix is on main. The other account's job closed READY and its fix has not reached main: this lane's record is
+    born naming it, so its review lane starts no second job; the fix lands and the probe at the new head clears the
+    record. On the code before, the record named no job and the rule read START: a second job."""
+    w = _born_beside(theirs_landed=False)
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("the record is born naming the other account's job, so the one rule reads THEIRS: this lane's review "
+                 "lane starts no second job, and the account's notice says so",
+                 (rec.get("base"), rec.get("job"), red.step, red.job_id,
+                  any("A finisher job has this red already" in b and jobs.main_id("older") in b for b in w.bodies)),
+                 ("base", jobs.main_id("older"), "THEIRS", jobs.main_id("older"), True))
+    w.step(2)
+    expect.equal("while that fix is on its way, this lane plans no train, and its line names whose job has the red",
+                 (len(w.built), any("MAIN RED at base" in s and "account other's job has it" in s for s in w.said)),
+                 (1, True))
+    w.head = "moved"                       # the other account's train carried the fix to main, and it cleared the red
+    w.main_has.add(FIX_TIP)
+    w.healed.add("moved")
+    w.step(2)
+    w.run_out()
+    events = [e["event"] for e in ts.lane_events(lane)]
+    expect.equal("the fix landed: the probe at the new head passes, the record clears, and the READY branches that "
+                 "waited ride a train on the new base, GREEN; no job of this account was ever registered",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.built[-1][1],
+                  [r[1] for r in w.records], [j.id for j in jobs.load(w.cdir)]),
+                 (False, True, ["b-a", "b-b"], ["red", "green"], [jobs.main_id("older")]))
+    c = _born_beside(theirs_landed=True)
+    crec = tl.coord.read_json(tl.lane_dir(c.cdir, c.account) / tl.MAIN_RED, {})
+    expect.equal("CONTROL: a record born after that fix went to main names no job: the red at this base is a new job's "
+                 "(START)",
+                 ("job" in crec, jobs.main_red(crec, jobs.load(c.cdir), c.t, c.account).step), (False, "START"))
 
 
 def case_077_a_hang_is_gated_again_in_the_same_worktree_and_never_searched(expect):

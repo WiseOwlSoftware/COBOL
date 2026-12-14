@@ -1188,6 +1188,18 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
+def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lock: str | None = None) -> None:
+    """THE LANES' ONE CREATOR OF A BRANCH IN A WORKTREE OF ITS OWN: `branch` made at `base` and checked out in `worktree`
+    (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main), or with no `base` the branch that stands,
+    checked out where it stands (a parked branch's `decide` job, jobs.start_decided). `lock` is the reason of the lease
+    its holder mints (worktree_lease.mint): the worktree is born leased to that holder, with no moment unlocked
+    (DESIGN-landing-pipeline.md section 9.1; a job's, jobs.born_leased). TrainError GIT when git refuses."""
+    made = ("-b", branch, str(worktree), base) if base is not None else (str(worktree), branch)
+    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), *made)
+    if rc:
+        raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
+
+
 def unlease_own(worktree: pathlib.Path, train_id: str) -> None:
     """Give back the train's own lease on its worktree (worktree_lease: kind `train`, its holder the train id), the lock
     a worktree the lane built is born with (DESIGN-landing-pipeline.md section 9.1): git removes no locked worktree. The
@@ -1229,9 +1241,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     branch = f"{TRAIN_PREFIX}{train_id}"
     if base is None:
         _, base = git("rev-parse", "origin/main")
-    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), "-b", branch, str(worktree), base)
-    if rc:
-        raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
+    add_worktree(branch, worktree, base, lock)
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:

@@ -164,7 +164,7 @@ def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str,
 
 def lane_event(lane: pathlib.Path, t: float, event: str, **fields: Any) -> None:
     """One event of the lane that belongs to no train (lane.jsonl): `waits-on`, `stale`, `plan-fault`, `reshelve-fault`,
-    `stamp-fault`, `adopted`."""
+    `stamp-fault`, `adopted`, `main-red-cleared`, `main-red-told`."""
     lane.mkdir(parents=True, exist_ok=True)
     with open_shared_text(lane / LANE_JOURNAL) as fh:
         fh.write(json.dumps({"at": now_iso(t), "t": t, "event": event, **fields}) + "\n")
@@ -226,6 +226,7 @@ class State:
     events: int = 0
     leases: dict[str, str] = dataclasses.field(default_factory=dict)   # worktree -> the id of the lease the train holds
     refused: str | None = None           # the standing refusal of a take (`lease-refused`), until a lease is taken
+    fixes: dict[str, Any] | None = None  # the MAIN RED record whose fix this train carries alone (`planned`'s `fixes`)
 
     @property
     def terminal(self) -> bool:
@@ -262,7 +263,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         if kind == "planned":
             st = State(train=ev["train"], members=[list(m) for m in ev["members"]], base=ev.get("base", ""),
                        why=ev.get("why", ""), n=int(ev.get("n") or 0), parent=ev.get("parent"), subject=ev["train"],
-                       subject_members=[m[0] for m in ev["members"]])
+                       subject_members=[m[0] for m in ev["members"]], fixes=ev.get("fixes"))
         if st is None:
             continue
         st.events += 1
