@@ -816,7 +816,8 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
     attributed for free, where a bisection would cost about log2(N) gates and drop a member at the end of it. A red no
     member's path explains (main's own, a prerequisite) attributes nobody, and neither does a red of a TEST_RUNS audit (a
     self-test that failed: its lines name the test, its changed inputs and its traceback, never the change that broke
-    it): the gate and its bisection decide it."""
+    it): the gate and its bisection decide it. The READY stamp attributes its own red by it too, its one member the
+    branch (ready.attribute)."""
     out: dict[str, str] = {}
     for audit in run.reds:
         if audit in TEST_RUNS:
@@ -831,8 +832,9 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
 def path_offenders(lines: Iterable[str], paths: dict[str, Iterable[str]]) -> dict[str, tuple[str, str]]:
     """{member: (the path, the first line naming it)} — each member a line of a CHECK's finding names a path of
     (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash
-    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and
-    the train lane's search, whose first step (`train_lane.path_offenders`) hands `locate` its `offenders`."""
+    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check and the READY stamp
+    (`audit_offenders`, ready.attribute) and the train lane's search, whose first step (`train_lane.path_offenders`)
+    hands `locate` its `offenders`."""
     out: dict[str, tuple[str, str]] = {}
     for line in lines:
         tokens = path_tokens(line)

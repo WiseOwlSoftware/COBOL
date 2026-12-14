@@ -38,8 +38,9 @@ count no fault and end no run of faults, and the time a train spends under one i
 (`State.acting_s`).
 
 THE STAMP JOURNALS (section 5.2), one per branch whose READY report the lane stamps, use the same `read` and `append`; a
-round's phases: STAMPING `stamping` (a stamp started), STAMPED `stamped-by-lane`, STAMP_RED `stamp-red`, STAMP_REFUSED
-`stamp-refused`, STAMP_DIED `stamp-died` (it ended with no answer), PARKED `parked` (`fold_stamp`).
+round's phases: STAMPING `stamping` (a stamp started), STAMPED `stamped-by-lane`, STAMP_RED `stamp-red` (the branch's
+red), STAMP_UNATTRIBUTED `stamp-unattributed` (a red not shown to be the branch's), STAMP_REFUSED `stamp-refused`,
+STAMP_DIED `stamp-died` (it ended with no answer), PARKED `parked` (`fold_stamp`).
 """
 from __future__ import annotations
 
@@ -80,11 +81,13 @@ HOLD_ENDED = "hold-ended"
 #: starts a new ROUND, and the branch's stamp state is the fold of its newest round (`fold_stamp`). `marked`,
 #: `notified`, `parked` and `fault` mean there what they mean in a train's journal.
 STAMPS = "stamps"
-STAMPING, STAMPED, STAMP_RED, STAMP_REFUSED, STAMP_DIED = (
-    "STAMPING", "STAMPED", "STAMP_RED", "STAMP_REFUSED", "STAMP_DIED")
+STAMPING, STAMPED, STAMP_RED, STAMP_UNATTRIBUTED, STAMP_REFUSED, STAMP_DIED = (
+    "STAMPING", "STAMPED", "STAMP_RED", "STAMP_UNATTRIBUTED", "STAMP_REFUSED", "STAMP_DIED")
+#: The events that read a stamp's answer back (or its death), each entering its phase.
+STAMP_ANSWERS = {"stamped-by-lane": STAMPED, "stamp-red": STAMP_RED, "stamp-unattributed": STAMP_UNATTRIBUTED,
+                 "stamp-refused": STAMP_REFUSED, "stamp-died": STAMP_DIED}
 #: The event that enters each phase of a round: a stamp started, then its answer read back (or its death).
-STAMP_ENTERS = {"stamping": STAMPING, "stamped-by-lane": STAMPED, "stamp-red": STAMP_RED, "stamp-refused": STAMP_REFUSED,
-                "stamp-died": STAMP_DIED, "parked": PARKED}
+STAMP_ENTERS = {"stamping": STAMPING, **STAMP_ANSWERS, "parked": PARKED}
 EVENTS = (*ENTERS, "gate-read", *WITHIN, HOLD_ENDED, *(e for e in STAMP_ENTERS if e not in ENTERS))
 
 
@@ -460,7 +463,7 @@ def fold_stamp(branch: str, events: Iterable[dict[str, Any]]) -> Stamp | None:
             st.stamp = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
             st.tries = int(ev.get("try") or st.tries + 1)
             st.report = str(ev.get("report") or st.report)
-        elif kind in ("stamped-by-lane", "stamp-red", "stamp-refused", "stamp-died"):
+        elif kind in STAMP_ANSWERS:
             st.answer = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
         elif kind == "marked":
             st.marked = True
