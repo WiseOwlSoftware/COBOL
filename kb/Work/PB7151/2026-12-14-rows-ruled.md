@@ -25,3 +25,5 @@ switches and feature names.
 
 The lint refused one draft: `DISPLAY WS-CODE` of a numeric item. Its line is now printed by a comparison, with the same
 output.
+
+The four are now pinned by `w85_pb7151_pin_switch_status` (SWITCH-36 and UPSI-7 from their documented default, then SET ON and OFF; DOC-A.1-191) and `w85_pb7151_pin_write_feature` (C01 and CSP advancing a print file, its bytes in an expected file; DOC-A.1-190, -221, -222). Each fails its control run. With them, `obligations.py` reads 5 of 2921 observable rows unmet, with 50 implementor-only.
