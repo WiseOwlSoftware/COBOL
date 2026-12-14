@@ -1611,6 +1611,15 @@ runs once and keeps the proof's day and horizon, an edit to the time helper or t
 starts importing `time` in the edit runs both, a run without `--reuse` runs both, and an expired proof under an unchanged
 key runs both).
 
+**6. A file another process writes is awaited through one function.** A self-test that starts a process and reads a
+file it writes calls `sharedfile.await_text(path, what)`: a name that is not there yet is looked for again, and a read
+Windows refuses is retried, as every read of a shared file is (`scripts/sharedfile.py`). The writer replaces the file
+whole (`sharedfile.replace_text`, or a temp file renamed onto the name), so the reader never sees part of it. A wait
+for the name followed by a plain read loses a race under load: the rename's own handle holds the file for an instant
+after the name appears, and Python opens a file without `FILE_SHARE_DELETE`, so the open is refused. *Proof.*
+`sharedfile.py --self-test` replays the refusal with a handle opened as a rename opens it, and fails on a path whose
+`.exists` a wait asks and that the same function then reads plainly, anywhere under `scripts/`.
+
 #### 3.14.11 The one Python interpreter the gate scripts run
 
 **The rule.** A name on PATH is not an interpreter: on the Windows dev box `python3` is the Microsoft Store alias,
