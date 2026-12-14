@@ -111,7 +111,8 @@ def _prompt(argv: list[str]) -> str:
 
 class Runners:
     """The old runners planted: a pid in `running` is a live process (`detached.pid_alive`) running
-    `review_lane.py run <record>` for the run record its command line names (`coord.runs_python`)."""
+    `review_lane.py run <runs>/<id>.json` for its own run (RUNNER_PIDS), so its command line names that record and that
+    id (`coord.runs_python`: the adoption asks for the record, jobs.runner_stands for the job's id)."""
 
     def __init__(self, running: set[int]) -> None:
         self.running = running
@@ -125,7 +126,7 @@ class Runners:
         coord.runs_python, detached.pid_alive = self.real
 
     def runs(self, pid: int, mark: str) -> bool:
-        return pid in self.running and mark.endswith(".json")
+        return pid in self.running and any(p == pid and rid in mark for rid, p in RUNNER_PIDS.items())
 
     def alive(self, pid: int) -> bool:
         return pid in self.running or self.real[1](pid)
@@ -340,7 +341,7 @@ def case_040_replay_the_live_run_records_are_adopted_once_as_jobs_their_runners_
                                    bool(r.get("judged")), True)
                                for i, j in adopted.items() for r in [records[i]]), "")
     expect("a run with no end stays alive under its own runner (the adoption beats its job while that runner runs)",
-           all(jobs.alive(adopted[i], at.timestamp(), pid_alive=lambda p: True) and adopted[i].heartbeat == at.timestamp()
+           all(jobs.alive(adopted[i], at.timestamp(), stands=lambda job: True) and adopted[i].heartbeat == at.timestamp()
                for i in live), str([(adopted[i].heartbeat, at.timestamp()) for i in live]))
     news = [j for j in review_lane.agents(jobs.load(c)) if j.id not in records]
     expect.equal("no second agent starts for a run with no end: the tick starts the stops' finishers and the waiting "

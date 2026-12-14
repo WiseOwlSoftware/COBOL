@@ -1038,7 +1038,7 @@ def parked(row: Row) -> bool:
 
 
 def job_rows(rows: list[Row], lane_jobs: list[jobs_mod.Job], cdir: pathlib.Path, now: float,
-             pid_alive: Callable[[int], bool] = jobs_mod.pid_alive) -> None:
+             stands: Callable[[jobs_mod.Job], bool] = jobs_mod.runner_stands) -> None:
     """A PARKED row a job has reads IN FLIGHT (DESIGN-landing-pipeline.md section 7.5): its newest job (jobs.holding:
     with no outcome, alive or resumable, or a `decide` job whose DONE the lane has not closed yet) is a decision already
     taken on it (the `decide` unit's FINISH, `jobs.py decide`), so it is that job's until the lane closes its DONE
@@ -1047,12 +1047,12 @@ def job_rows(rows: list[Row], lane_jobs: list[jobs_mod.Job], cdir: pathlib.Path,
     branch's own rule reads a live job itself (jobs.turn_back: TURNED BACK while one is alive). Every row a job has
     carries it (`Row.job`), whatever its state: hold_rows holds none of them."""
     for r in rows:
-        job = jobs_mod.holding(cdir, r.name, now, lane_jobs, pid_alive)
+        job = jobs_mod.holding(cdir, r.name, now, lane_jobs, stands)
         r.job = job.id if job is not None else ''
         if parked(r) and job is not None:
             r.state, r.why = 'IN FLIGHT', (f'job {job.id} ({job.role}) has it: '
                                            + ('it returned DONE, and the lane closes it at its tip' if job.outcome else
-                                              'alive' if jobs_mod.alive(job, now, pid_alive) else
+                                              'alive' if jobs_mod.alive(job, now, stands) else
                                               'registered and not started: the review lane starts it'
                                               if not jobs_mod.started(job) else
                                               'dead with no result, so the jobs step resumes it') + '; ' + evidence(r))

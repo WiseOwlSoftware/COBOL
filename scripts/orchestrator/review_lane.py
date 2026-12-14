@@ -45,7 +45,10 @@ and no second survey is taken. In order:
      REFUSAL and BOUNCE finishers first (a stopped or bounced landing, already past its gate and review, costs most to
      leave), then the reviews in survey order. Each candidate is decided by `plan_review` / `plan_conflict` / `plan_stop`,
      from the disk: the survey row, this lane's jobs, and every findings file that names the branch (the lease below). The tip is read again just before the launch; a branch that
-     moved since the survey is left for the next tick. A branch another account owns, or whose owner cannot be read,
+     moved since the survey is left for the next tick. The free slots count STARTS: a candidate whose start its worktree
+     refuses, or that is left for the next tick, takes none, and the next candidate is tried. A job registered and never
+     started that the lane moved past (jobs.overtaken: a newer job of its branch, or a head that is not the branch's
+     tip) is ENDED OVERTAKEN before the candidates are read, never started (`end_overtaken`). A branch another account owns, or whose owner cannot be read,
      reads OTHER ACCOUNT or OWNER UNKNOWN in the survey (owner.py) and no `findings_file`, so it is no
      candidate of any arm, and the tick says each one it passes over (`owner.passed_over`).
 
@@ -436,11 +439,16 @@ def conflict_cause(row: dict[str, Any], atts: list[dict[str, Any]]) -> str | Non
     return None
 
 
+def attempt(j: jobs.Job) -> bool:
+    """A job the lane's attempts at a head count (`plan_conflict`, `plan_stop`, `plan_findings`, `judge`): not one a loop
+    stop cut off (STOPPED: started again, like a reviewer), and not one OVERTAKEN before it started (it ran nothing)."""
+    return j.end != jobs.STOPPED and j.outcome != jobs.OVERTAKEN
+
+
 def plan_conflict(row: dict[str, Any], js: list[jobs.Job]) -> Plan:
     """ONE conflict finisher per head: a job already started at this head (with no result, ended, or parked by its
     recovery) is never repeated; an ended or parked one that moved nothing is a hold (judge), a new head is a new case."""
-    started = [j for j in mine(js, row["name"], CONFLICT) if same_commit(j.head, row["tip"])
-               and j.end != jobs.STOPPED]   # a finisher a loop stop cut off is started again, like a reviewer
+    started = [j for j in mine(js, row["name"], CONFLICT) if same_commit(j.head, row["tip"]) and attempt(j)]
     if started:
         return Plan(False, f"its conflict finisher ({started[-1].id}) "
                            f"{'is running' if started[-1].outcome is None else 'already ran at this head'}")
@@ -481,7 +489,7 @@ def plan_stop(kind: str, row: dict[str, Any], js: list[jobs.Job]) -> Plan:
     finisher that moves the head leaves this head behind), then a HOLD: the stop's recovery is exhausted, as it is at
     once when the job's own recovery PARKED it (its agent died RESUME_MAX + 1 times). A finisher a loop stop cut off is
     started again."""
-    here = [j for j in mine(js, row["name"], kind) if same_commit(j.head, row["tip"]) and j.end != jobs.STOPPED]
+    here = [j for j in mine(js, row["name"], kind) if same_commit(j.head, row["tip"]) and attempt(j)]
     if running := [j for j in here if j.outcome is None]:
         return Plan(False, f"its {kind} finisher ({running[-1].id}) is running")
     if parked := [j for j in here if j.outcome == "PARKED"]:
@@ -563,7 +571,7 @@ def plan_findings(row: dict[str, Any], js: list[jobs.Job]) -> Plan:
         return Plan(False, f"{file} holds no verdict a review finisher answers ({(v or {}).get('verdict') or 'none'}"
                            f"{', capped' if v and v.get('capped') else ''}): the planner's")
     # a loop stop that cut a finisher off is no failure: started again, like a reviewer
-    here = [j for j in mine(js, branch, FINDINGS) if same_commit(j.head, tip) and j.end != jobs.STOPPED]
+    here = [j for j in mine(js, branch, FINDINGS) if same_commit(j.head, tip) and attempt(j)]
     if any(j.outcome is None for j in here):
         return Plan(False, "its findings finisher is running")
     if parked := [j for j in here if j.outcome == "PARKED"]:
@@ -875,7 +883,7 @@ def judge(cdir: pathlib.Path, js: list[jobs.Job], rows: dict[str, dict[str, Any]
         if j.outcome is None or j.judged:
             continue
         found = j.end_head if j.outcome == jobs.ENDED else (rows.get(j.subject) or {}).get("tip")
-        if kind_of(j) == CONFLICT and same_commit(found, j.head) and j.subject in rows and j.end != jobs.STOPPED:
+        if kind_of(j) == CONFLICT and same_commit(found, j.head) and j.subject in rows and attempt(j):
             hold(cdir, {"name": j.subject, "tip": j.head},
                  f"the conflict finisher {j.id} ended ({end_word(j)}) with the head unchanged: read its report; a stop it "
                  f"resolved with no commit is re-armed (`land_lane.py rearm`)", say, kind=CONFLICT)
@@ -1088,6 +1096,20 @@ def due_starts(rows: list[dict[str, Any]], lane_jobs: list[jobs.Job], mine: str,
             and job.role != jobs.TURN_BACK and jobs.due(job, now.timestamp())]
 
 
+def end_overtaken(cdir: pathlib.Path, lane_jobs: list[jobs.Job], named: dict[str, dict[str, Any]],
+                  tip: Callable[[str | None], str | None], mine: str, now: dt.datetime, say: Say) -> None:
+    """THE DUE JOBS THE LANE MOVED PAST (DESIGN-landing-pipeline.md section 8.2): each of this account's jobs registered
+    and never started (jobs.due) that a newer job of its branch replaced, or whose head is not the tip of its worktree
+    (its own, else its survey row's), is ENDED OVERTAKEN (jobs.overtaken, jobs.end_overtaken): never started, said and
+    journaled once. A turned-back branch's job is its own rule's (jobs.turn_back)."""
+    for j in lane_jobs:
+        if j.account != mine or j.role == jobs.TURN_BACK or not jobs.due(j, now.timestamp()):
+            continue
+        wt = j.worktree or (named.get(j.subject) or {}).get("worktree")
+        if why := jobs.overtaken(j, lane_jobs, tip(wt) if wt else None):
+            jobs.end_overtaken(cdir, j, why, say, now.timestamp())
+
+
 def start_turn_back(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any], job_id: str, argv: list[str],
                     conflict: Callable[[str], str], start: Callable[[list[str], pathlib.Path], int],
                     now: dt.datetime, say: Say) -> jobs.Job:
@@ -1145,6 +1167,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         coord.write_json(d / LAST_TICK, {"at": land_lane.now_utc().isoformat(timespec="seconds")})
         named = {r["name"]: r for r in rows}
         judge(cdir, agents(jobs.load(cdir)), named, say, publication_of, push)
+        end_overtaken(cdir, jobs.load(cdir), named, tip, owner.mine(cdir), now, say)
         all_jobs = jobs.load(cdir)   # a turned-back branch's or a red gate's finisher is a job too: a slot while alive
         ours = agents(all_jobs)
         for h in coord.review_lane_holds(cdir):   # a hold lasts while the branch is at its head
@@ -1240,13 +1263,22 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         if decision != "go":
             say(f"review lane: budget decision {decision}: no agent starts ({len(cands)} waiting)")
             return 0
-        failed = 0
-        for kind, row, plan, cause in cands[:slots]:
-            if kind == DUE:   # the job carries its own command, brief and worktree: the row's tip decides nothing; a
-                # start its worktree refuses is no failure (jobs.start_registered says it once per cause)
+        failed = starts = 0
+        for kind, row, plan, cause in cands:
+            if starts >= slots:   # a slot is a start: a refused or deferred candidate takes none (module doc, LAUNCH)
+                break
+            if kind == DUE:   # the job carries its own command, brief and worktree: its head, read against the tip
+                # there, decides (jobs.overtaken); a start its worktree refuses is no failure (jobs.start_registered
+                # says it once per cause)
+                job = jobs.get(cdir, cause)
+                if job is not None and (gone := jobs.overtaken(job, all_jobs, tip(job.worktree or row["worktree"]))):
+                    jobs.end_overtaken(cdir, job, gone, say, now.timestamp())
+                    continue
                 try:
                     rc = jobs.start_registered(cdir, cause, say, start, now.timestamp())
                     failed += rc not in (0, jobs.EXIT_REFUSED)
+                    after = jobs.get(cdir, cause)
+                    starts += rc == 0 and after is not None and jobs.started(after)
                 except OSError as exc:
                     failed += 1
                     say(f"review lane: {row['name']}: job {cause} did not start ({exc})")
@@ -1266,6 +1298,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                     say(f"review lane: {row['name']}: its turn-back finisher job did not start ({exc})")
                     continue
                 if jobs.started(job):   # else its start said why its worktree refused it, once per cause
+                    starts += 1
                     say(f"review lane: {row['name']} @{row['tip'][:12]}: {ROLE[kind]} job {job.id} started ({plan.why}"
                         f"{f'; on {model}' if model else ''}; pid {job.pid})")
                 continue
@@ -1289,6 +1322,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             if not jobs.started(job):   # a new job's first refusal: said here once, and asked again each tick (DUE)
                 say(f"review lane: {row['name']}: its {kind} job {job.id} is registered and not started: {job.refused}")
                 continue
+            starts += 1
             say(f"review lane: {row['name']} @{row['tip'][:12]}: {ROLE[kind]} started ({plan.why}"
                 f"{f'; on {model}' if model else ''}; job {job.id}, pid {job.pid}, {job.logs[-1] if job.logs else 'no log'})")
         return 1 if failed else 0

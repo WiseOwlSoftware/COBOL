@@ -21,7 +21,7 @@ workstream (W1 to W11, section 12).
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | BUILT (the list: `scripts/gate_host.py` `host_env` hands it and `tests/_shared/TrackedTree.cs` reads it; the tree: `tests/_shared/ProcessObserver.cs` owns and ends the whole process tree of what it observes) |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | built (`settle.py` and its table, run after every clean merge by `train.build` and `enqueue.py land`; `pin_growth.py`; the citation baseline is one file per source; `RegistryShapeDriftTests`) but the semgrep baseline's count per rule and the three single-file records every 1985 slice writes |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT (`jobs.py`: `launch`, `run_job`, `recover`, `close_tip`, `subjects`; the review lane's reviewer and its conflict, refusal, findings and bounce finishers are jobs, `review_lane.tick` and `jobs.start_registered`; an operator's hold stops a job, `jobs.operator_hold`; `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`), less the finisher job for `main` (W3) |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT (`jobs.py`: `claim`, `launch`, `run_job`, `recover`, `end_agent`, `close_tip`, `subjects`; the review lane's reviewer and its conflict, refusal, findings and bounce finishers are jobs, `review_lane.tick` and `jobs.start_registered`; an operator's hold stops a job, `jobs.operator_hold`; `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`), less the finisher job for `main` (W3) |
 | The worktree lease | 9.1 | W10 | BUILT (`worktree_lease.py`: `take`, `own`, `mint`, `beat`; its takers: `gate.py`, `enqueue.py land`, `probe.py run`, the train lane, the lane's stamp and the job runner, `jobs.launch` and `jobs.run_job`; the dispatch guard `scripts/hooks/dispatch_guard.py`; the commit hooks under `.githooks/`) |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT (`landing_driver.plan_lane`, `land_lane.py tick --observe`, the train lane's observing tick `train_lane.observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 | The lone branch's wait: a lone READY branch waits only while a branch of its account could join its train | 6.1 | | BUILT (`train.possible_partners`, `train.train_due`, the lane's `survey` and `shares` effects) |
@@ -1157,7 +1157,8 @@ the operator; a FINISH that pushed past the head and ended BLOCKED is closed for
 ### 8.1 The job record
 
 A job is `<coord>/jobs/<id>.json`: the subject, the role, the worktree and its lease, the brief, the head at the start,
-the runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
+the runner's pid and when that process started, the agent's process the runner started, the open claim of the next
+start (8.2), the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
 There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id; `beat`;
 `finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually worked in; `update`, the
 one writer of a field after the registration, which re-reads the record under its lock). The record names the account
@@ -1215,23 +1216,45 @@ recorded, a runner gone resumed; and every reader gives the answers the run-reco
 
 ### 8.2 Alive, dead, resumed
 
-A job is alive while its runner's pid names that runner and its heartbeat is fresh; a job that carries its agent's
-command and never started (`jobs.started`: no runner's pid, no start's log) runs no agent and is not alive. Such a job
+A job the lane starts (it carries its agent's command) is alive while it has no outcome and its runner stands
+(`jobs.runner_stands`: the recorded pid is a running Python whose command line names the job, started when the record
+says it was), whatever its heartbeat's age: a host that slept, or a lane that did not tick, for longer than
+`HEARTBEAT_MAX_S` leaves the runner and its agent at work, and a resume beside them would be a second paid agent in one
+worktree. Any other job (an agent a session dispatched, which beats for itself) is alive while its pid is alive and its
+last act is under `HEARTBEAT_MAX_S` (30 min) old. A job that carries its agent's command and never started
+(`jobs.started`: no runner's pid, no start's log) runs no agent and is not alive. Such a job
 is DUE once `DUE_GRACE_S` (120 s) passed since its registration, its registrar's time to start it (`jobs.due`), or at
 once when its worktree refused its start (`refused`: an operator's hold on it, or another holder's live lease, section
 9.1): the review lane's START starts it (`review_lane.due_starts`, `jobs.start_registered`, an ensure), within its
 MAX_AGENTS, under no stop, in ACT and with the quota line's `go`, a start that fails said and counted, never an end of
 the tick. A refusal is no failure: said once per cause, asked again each tick, and the job takes no agent slot while it
-waits. A job dead with no outcome after a start is the lane's to recover, in the tick that sees it, unless an operator
+waits. The lane's free slots count starts: a candidate whose worktree refuses its start, or that is left for the next
+tick, takes none, and the next candidate is tried. A due job the lane moved past is never started: one a newer job of
+its subject replaced, or whose head is not its branch's tip (`jobs.overtaken`), is ENDED OVERTAKEN by the review lane's
+tick (`jobs.end_overtaken`, journaled `job-overtaken`), and counts as no attempt of anything.
+
+**One start runs one runner, and one runner one agent.** Every start, the first and each resume, is claimed under the
+record's lock before anything is spawned (`jobs.claim`): a job that ended, whose start another starter claimed, or that
+was started since it was read is not started. The start's record completes the claim (`jobs.start_recorded`), or the
+runner's own first act does (`jobs.take_start`): a runner of a job with an outcome, or of a start another runner took,
+starts no agent. The runner records its agent's process on the job at the spawn (`Job.agent`: the pid and when it
+started). However its loop ends other than at its agent's exit (an exception, or its lease gone from the worktree's lock
+on `LEASE_MISSES` polls running), the runner ends its agent's process tree and writes why on the job; it records no end,
+so the job is dead with no result.
+
+A job dead with no outcome after a start is the lane's to recover, in the tick that sees it, unless an operator
 holds its worktree (below):
 
-1. The lane reads the worktree: the commits since the job's start head, and whether the tree is clean.
-2. It starts the job again (`resumes` + 1, at most 2): the same brief under a preamble the lane writes (the commits the
+1. An agent of the job's last start that outlived its runner is ended first (`jobs.end_agent`: its process tree, read
+   with its start time so a stranger on a reused pid is not it; journaled `job-agent-ended`). While it stands, nothing
+   is resumed and nothing is parked.
+2. The lane reads the worktree: the commits since the job's start head, and whether the tree is clean.
+3. It starts the job again (`resumes` + 1, at most 2): the same brief under a preamble the lane writes (the commits the
    dead agent made, the tree's status, "continue from here"), resuming the agent's own session when its id is known.
    The new runner goes on under the job's own lease (section 9.1, a job's resume rule); another holder's live lease of
    the worktree refuses the resume, which waits: not resumed this tick, no resume counted, not parked, said once per
    holder.
-3. After the last resume fails, the subject is PARKED with the job's logs.
+4. After the last resume fails, the subject is PARKED with the job's logs.
 
 **An operator's hold starts nothing.** A worktree an operator holds (a `git worktree lock` whose reason begins `HELD`,
 the hold `prune_worktrees.hold_of` reads and `prune_worktrees.py --holds` lists, on top of the lock or under the leases

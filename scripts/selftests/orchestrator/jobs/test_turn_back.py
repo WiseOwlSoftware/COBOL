@@ -270,23 +270,23 @@ def case_040_the_one_rule_of_a_turned_back_branch(expect):
     b, h, h2 = "wt-b", "a" * 40, "b" * 40
     t = T0.timestamp()
     first = jobs.turn_back_id(b, h, 1)
-    gone = lambda pid: False  # noqa: E731
+    gone = lambda job: False  # noqa: E731
     expect.equal("no job: START", jobs.turn_back(b, h, 1, [], t).step, "START")
-    expect.equal("its job alive: WAIT", jobs.turn_back(b, h, 1, [_job(first, b)], t, pid_alive=lambda p: True).step,
+    expect.equal("its job alive: WAIT", jobs.turn_back(b, h, 1, [_job(first, b)], t, stands=lambda job: True).step,
                  "WAIT")
     expect.equal("its job dead with no result: WAIT, for the jobs step's recovery (8.2), never a second start",
-                 jobs.turn_back(b, h, 1, [_job(first, b)], t + jobs.HEARTBEAT_MAX_S + 1, pid_alive=gone).step, "WAIT")
-    expect.equal("its job DONE: CLOSE", jobs.turn_back(b, h, 1, [_job(first, b, "DONE")], t, pid_alive=gone).step,
+                 jobs.turn_back(b, h, 1, [_job(first, b)], t + jobs.HEARTBEAT_MAX_S + 1, stands=gone).step, "WAIT")
+    expect.equal("its job DONE: CLOSE", jobs.turn_back(b, h, 1, [_job(first, b, "DONE")], t, stands=gone).step,
                  "CLOSE")
     expect.equal("its job BLOCKED or PARKED (recovery gave up past its deadline): PARKED",
-                 [jobs.turn_back(b, h, 1, [_job(first, b, o)], t, pid_alive=gone).step for o in ("BLOCKED", "PARKED")],
+                 [jobs.turn_back(b, h, 1, [_job(first, b, o)], t, stands=gone).step for o in ("BLOCKED", "PARKED")],
                  ["PARKED", "PARKED"])
     expect.equal("the lane wrote READY at a new head and a train turned it back again: a new job is STARTed",
-                 jobs.turn_back(b, h2, 2, [_job(first, b, "DONE")], t, pid_alive=gone),
+                 jobs.turn_back(b, h2, 2, [_job(first, b, "DONE")], t, stands=gone),
                  jobs.TurnBack("START", jobs.turn_back_id(b, h2, 2),
                                "no finisher job yet: the review lane starts one from the lane's brief"))
     expect.equal("turned back again at the head its DONE job left: PARKED, never a second finisher on an unchanged head",
-                 jobs.turn_back(b, h, 2, [_job(first, b, "DONE")], t, pid_alive=gone).step, "PARKED")
+                 jobs.turn_back(b, h, 2, [_job(first, b, "DONE")], t, stands=gone).step, "PARKED")
 
 
 def case_050_a_parked_turn_back_is_the_decide_unit_s_decision(expect):
@@ -344,10 +344,10 @@ def case_080_the_third_turn_back_of_one_report_parks_the_branch_with_its_records
     b, t = "wt-b", T0.timestamp()
     heads = ["a" * 40, "b" * 40, "c" * 40]
     done = [_job(jobs.turn_back_id(b, heads[0], 1), b, "DONE"), _job(jobs.turn_back_id(b, heads[1], 2), b, "DONE")]
-    gone = lambda pid: False  # noqa: E731
+    gone = lambda job: False  # noqa: E731
     expect.equal("CONTROL: the second turn-back at a new head starts a finisher (the lane wrote READY and a train turned "
-                 "it back again)", jobs.turn_back(b, heads[1], 2, done[:1], t, pid_alive=gone).step, "START")
-    third = jobs.turn_back(b, heads[2], jobs.TURN_BACK_MAX, done, t, pid_alive=gone)
+                 "it back again)", jobs.turn_back(b, heads[1], 2, done[:1], t, stands=gone).step, "START")
+    third = jobs.turn_back(b, heads[2], jobs.TURN_BACK_MAX, done, t, stands=gone)
     expect.equal("the TURN_BACK_MAX-th turn-back with no landing between them starts none: PARKED, the report's sections "
                  "its records", (third.step, f"carries {jobs.TURN_BACK_MAX} turn-backs" in third.why), ("PARKED", True))
     c, inc, path = _plant("dropped-at-build-20261213T005509Z")
@@ -372,8 +372,8 @@ def case_090_a_job_registered_and_never_started_is_started_again_never_resumed(e
                  (False, "unstarted"))
     begun = dataclasses.replace(never, pid=7)
     expect.equal("CONTROL: the same job once started is alive while its runner lives, and WAITed on",
-                 (jobs.alive(begun, t + 60, lambda p: True), jobs.turn_back(b, h, 1, [begun], t + 60,
-                                                                            pid_alive=lambda p: True).step),
+                 (jobs.alive(begun, t + 60, lambda job: True), jobs.turn_back(b, h, 1, [begun], t + 60,
+                                                                            stands=lambda job: True).step),
                  (True, "WAIT"))
 
 
