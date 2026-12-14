@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """train_state.py — THE TRAIN'S JOURNAL AND ITS FOLD (docs/rearchitecture/DESIGN-landing-pipeline.md sections 7.1 to 7.3).
 
-A train's state is one append-only journal, `<coord>/train-lane/<account>/trains/<train id>.jsonl`, with one writer: the
-account's landing driver, inside the landing lane's tick lock (train_lane.py). Each line is one event with a sequence
-number; a torn last line (a writer killed mid-write) is ignored. The state is the fold of the journal (`fold`): there is
-no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
+A train's state is one append-only journal, `<coord>/train-lane/<account>/trains/<train id>.jsonl`, with one writer at a
+time: whoever holds the landing lane's tick lock (train_lane.py: the account's landing driver in its tick, or the verb
+`step` run by hand). Each line is one event with a sequence number; a torn last line (a writer killed mid-write) is
+ignored. The state is the fold of the journal (`fold`): there is no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
 of the planner) go to `<coord>/train-lane/<account>/lane.jsonl`. THE JOURNAL OF UNOBSERVED CASES (`unobserved_events`,
 DESIGN-landing-pipeline.md section 3.1) is every account's `unobserved` events, read here, so `work.py check` reads it
 with no lane code.

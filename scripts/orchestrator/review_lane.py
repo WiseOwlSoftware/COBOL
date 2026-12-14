@@ -141,7 +141,9 @@ start beside it and a log per start in `<coord>/logs/`. Under `<coord>/review-la
   runs/<id>.json    a run record, the record of an agent that is not a job: `adopt_runs` turns each into its job once
                     and removes it, and nothing else reads it
   prompts/<id>.md   those runs' prompts: an adopted job's brief
-  holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected
+  holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected. Written by the
+                    tick (`hold`, `drop_stale_holds`) and marked collected by `collect` (`land_lane.update`), each under
+                    the hold's own lock, `holds/<slug>.lock`, so no write undoes another's.
   last-tick.json    when the lane last ticked (`status` says a lane that is not ticking, the enqueue unit ticks it once)
   tick.lock         an OS lock: one tick at a time; a tick that finds it held waits for it up to the landing lane's
                     bound (land_lane.take_tick_lock, DESIGN-landing-pipeline.md section 9.3)
@@ -766,17 +768,30 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
     a FINDINGS hold the planner (`prune_worktrees.findings_handed_back`). `findings` is the findings file the hold
     concerns (default: the lane's own file)."""
     path = lane_dir(cdir) / coord.REVIEW_LANE_HOLDS / f"{land_lane.slug(row['name'])}.json"
-    old = coord.read_json(path, None)
-    if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
-        return
     path.parent.mkdir(parents=True, exist_ok=True)
-    coord.write_json(path, {"branch": row["name"], "head": row["tip"], "kind": kind, "why": why, "collected": False,
-                            # a hand-dispatched reviewer records here; a FINDINGS hold's finisher answers its verdict
-                            "findings": str(findings or findings_path(cdir, row["name"])),
-                            "at": land_lane.now_utc().isoformat(timespec="seconds")})
+    with coord.locked(path.parent, f"{path.stem}.lock"):   # the hold's own lock: `collect` marks a hold under it
+        old = coord.read_json(path, None)
+        if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
+            return
+        coord.write_json(path, {"branch": row["name"], "head": row["tip"], "kind": kind, "why": why, "collected": False,
+                                # a hand-dispatched reviewer records here; a FINDINGS hold's finisher answers its verdict
+                                "findings": str(findings or findings_path(cdir, row["name"])),
+                                "at": land_lane.now_utc().isoformat(timespec="seconds")})
     say(f"review lane: {row['name']} @{row['tip'][:12]}: HOLD — {why}")
     land_lane.notify_account(cdir, f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
                               str(path), say)
+
+
+def drop_stale_holds(cdir: pathlib.Path, named: dict[str, dict[str, Any]]) -> None:
+    """A hold lasts while the branch is at its head: remove each whose branch is gone from the survey `named` or has moved.
+    Each is removed under its own lock, which `hold` takes to write a hold and `land_lane.update` takes to mark one
+    collected (`collect`), so a mark is never written over a hold the tick removed, nor over the next hold it wrote."""
+    for h in coord.review_lane_holds(cdir):
+        row = named.get(h["branch"])
+        if row is None or not same_commit(row["tip"], h["head"]):
+            gone = pathlib.Path(h["_path"])
+            with coord.locked(gone.parent, f"{gone.stem}.lock"):
+                gone.unlink(missing_ok=True)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1170,10 +1185,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         end_overtaken(cdir, jobs.load(cdir), named, tip, owner.mine(cdir), now, say)
         all_jobs = jobs.load(cdir)   # a turned-back branch's or a red gate's finisher is a job too: a slot while alive
         ours = agents(all_jobs)
-        for h in coord.review_lane_holds(cdir):   # a hold lasts while the branch is at its head
-            row = named.get(h["branch"])
-            if row is None or not same_commit(row["tip"], h["head"]):
-                pathlib.Path(h["_path"]).unlink(missing_ok=True)
+        drop_stale_holds(cdir, named)
         why = land_lane.loop_stop(cdir, owner.mine(cdir))
         if why:
             say(f"review lane: {why}: no agent starts")
@@ -1367,7 +1379,11 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
 
 
 def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
-    """The enqueue unit has handled these branches' holds."""
+    """The enqueue unit has handled these branches' holds. Each is marked through `land_lane.update`, which re-reads the
+    hold under its own lock and sets `collected` only on the hold that was handled (the head the unit read). The tick writes
+    a hold (`hold`) and removes one (`drop_stale_holds`) under the same lock, so a hold it replaced at a new head, or removed,
+    since the unit read it is left as the tick left it, never written over or written back, and is said as not collected
+    (exit 1)."""
     rc = 0
     for b in branches:
         mine_ = [h for h in coord.review_lane_holds(cdir) if h["branch"] == b and not h.get("collected")]
@@ -1375,8 +1391,14 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
             say(f"review lane: {b}: no uncollected hold")
             rc = 1
         for h in mine_:
-            coord.write_json(pathlib.Path(h["_path"]), {k: v for k, v in h.items() if k != "_path"} | {"collected": True})
-            say(f"review lane: {b}: hold collected")
+            path, head = pathlib.Path(h["_path"]), h.get("head")
+            land_lane.update(h, lambda fresh: ({"collected": True}
+                                               if path.is_file() and same_commit(fresh.get("head"), head) else {}))
+            if h.get("collected"):
+                say(f"review lane: {b}: hold collected")
+            else:
+                say(f"review lane: {b}: its hold changed since it was read (the tick replaced or removed it): nothing collected")
+                rc = 1
     return rc
 
 
@@ -1790,6 +1812,74 @@ def self_test() -> int:
         expect("a finisher that moved the head is judged and holds nothing", not any(h["branch"] == "F2" for h in coord.review_lane_holds(c10)), str(coord.review_lane_holds(c10)))
         expect("`collect` clears a hold from the unit's work", collect(c10, ["F1"], say=lambda s: None) == 0
                and not [w for w in agent_work(c10, t0) if "F1" in w])
+        # `collect` marks the hold it read and no other: a hold the tick replaced at a new head, or removed, between the
+        # unit's read and its write is left as the tick left it (the listing is where the tick's write is planted)
+        listed = coord.review_lane_holds
+        for what, new_tip in (("replaced at a new head", "h2h2h2h"), ("removed", None)):
+            ch = fresh()
+            hold(ch, row("H1", "BOUNCED", "h1h1h1h"), "the unit's to handle", lambda _m: None)
+            path_h = pathlib.Path(listed(ch)[0]["_path"])
+            ticked: list[bool] = []
+
+            def listing_then_the_tick(cdir_: pathlib.Path, _ch: pathlib.Path = ch, _tip: str | None = new_tip,
+                                      _path: pathlib.Path = path_h, _ticked: list[bool] = ticked) -> list[dict[str, Any]]:
+                out = listed(cdir_)
+                if not _ticked:
+                    _ticked.append(True)
+                    _path.unlink()
+                    if _tip:
+                        hold(_ch, row("H1", "BOUNCED", _tip), "the tick's own", lambda _m: None)
+                return out
+            said_h: list[str] = []
+            coord.review_lane_holds = listing_then_the_tick
+            try:
+                rc_h = collect(ch, ["H1"], say=said_h.append)
+            finally:
+                coord.review_lane_holds = listed
+            now_h = coord.read_json(path_h, None)
+            expect(f"`collect` of a hold the tick {what} after the unit read it: exit 1, nothing collected, said",
+                   rc_h == 1 and any("its hold changed since it was read" in m for m in said_h), f"{rc_h} {said_h}")
+            if new_tip:
+                expect("the tick's new hold stands as the tick wrote it (its head, its words, uncollected)",
+                       isinstance(now_h, dict) and now_h.get("head") == new_tip and now_h.get("why") == "the tick's own"
+                       and now_h.get("collected") is False, str(now_h))
+            else:
+                expect("the hold the tick removed is not written back", now_h is None and not path_h.exists(), str(now_h))
+        # the tick's own writes of a hold take the lock `land_lane.update` marks it under: while `update` holds it, a hold at
+        # a new head and the removal of a hold wait for it, and fail loudly when it stays held (the stale-lock age is raised
+        # past any clock the self-test is run under, the wait cut short)
+        ck = fresh()
+        hold(ck, row("H2", "BOUNCED", "h1h1h1h"), "the unit's to handle", lambda _m: None)
+        under: list[str] = []
+
+        def the_tick_writes(_fresh: dict[str, Any]) -> dict[str, Any]:
+            for what, act in (("a hold at a new head", lambda: hold(ck, row("H2", "BOUNCED", "h2h2h2h"), "next", lambda _m: None)),
+                              ("the removal of a hold", lambda: drop_stale_holds(ck, {}))):
+                try:
+                    act()
+                    under.append(f"{what}: written")
+                except SystemExit:
+                    under.append(f"{what}: waited")
+            return {}
+        lock_bounds = (coord.LOCK_WAIT_S, coord.LOCK_STALE_S)
+        coord.LOCK_WAIT_S, coord.LOCK_STALE_S = 0.2, 1e12
+        try:
+            land_lane.update(coord.review_lane_holds(ck)[0], the_tick_writes)
+        finally:
+            coord.LOCK_WAIT_S, coord.LOCK_STALE_S = lock_bounds
+        left = coord.review_lane_holds(ck)
+        expect("while `collect`'s `land_lane.update` holds a hold's lock, the tick's write of a hold at a new head and its "
+               "removal of a hold wait for it and write nothing",
+               under == ["a hold at a new head: waited", "the removal of a hold: waited"]
+               and [(x["head"], x["collected"]) for x in left] == [("h1h1h1h", False)], f"{under} {left}")
+        hold(ck, row("H2", "BOUNCED", "h2h2h2h"), "next", lambda _m: None)
+        expect("the lock let go, the tick writes the hold at the new head", [x["head"] for x in coord.review_lane_holds(ck)] == ["h2h2h2h"],
+               str(coord.review_lane_holds(ck)))
+        drop_stale_holds(ck, {"H2": row("H2", "BOUNCED", "h2h2h2h")})
+        expect("a hold whose branch is at its head is kept, and one whose branch moved or left the survey is removed",
+               len(coord.review_lane_holds(ck)) == 1
+               and (drop_stale_holds(ck, {"H2": row("H2", "BOUNCED", "h3h3h3h")}), not coord.review_lane_holds(ck))[1],
+               str(coord.review_lane_holds(ck)))
         # a conflict finisher whose agent died and whose recovery PARKED it (jobs.recover) resolved nothing either
         c10p = fresh()
         att_p = land_lane.lane_dir(c10p) / land_lane.ATTEMPTS
