@@ -10,7 +10,7 @@ section 9.1).
 STORAGE. git's own worktree lock, `<git dir>/worktrees/<name>/locked`, whose text is the lock's reason. A lease's reason
 is `lease ` and percent-encoded `key=value` fields (`Lease.reason`): its id, the holder's kind (KINDS) and id, the
 host's boot time, when it was taken, why, its heartbeat, and the reason it nests over (`under`). `git worktree list`,
-`git worktree remove`, the survey's IN FLIGHT rule (prune_worktrees.live_lock) and an operator's `HELD` hold all read
+`git worktree remove`, the survey's IN FLIGHT rule (prune_worktrees.lifecycle) and an operator's `HELD` hold all read
 that one file, so the lease needs no second store. It lives in the worktree, never in a process's environment: the
 implementers of one wave are subagents of one session and share its environment and its pid.
 
@@ -23,10 +23,17 @@ it was taken under another boot) and a dead agent's harness lock are taken over:
 atomic step only one taker wins (the taker checks that what it moved is what it read), and a `lease-stolen` event is
 journaled, naming every stale layer it took over. Stale layers nested over a live lock (a gate killed under a train's
 lease or an operator's hold) are no holder: they are set aside, the lock reverts to that live lock, and the take reads
-it. A starter of
-work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another agent or an
-operator's hold. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add --lock --reason`),
-with no moment unlocked.
+it. A starter of work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another
+agent or an operator's hold. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add
+--lock --reason`), with no moment unlocked.
+
+THE LIVE HOLDER (`live_holder`). Who holds a worktree is its lock read down through the stale layers nested over it to the
+first live one: a gate killed over an implementer's lease leaves a stale top layer, and the implementer still holds the
+worktree. The take, the survey's IN FLIGHT rule, the dispatch and commit guards, the close's lock reading
+(jobs.lock_holder), the stamp's reading of a refused take and `show` all read it there; no reader classifies the top
+layer alone. Every reading below the top walks the lock's one stack (`layers`): the live holder, a holder's own lease
+wherever it stands (`own`, `surrender`, `beat`, train.unlease_own) and an operator's hold at its bottom
+(jobs.operator_hold, prune_worktrees.hold_lines).
 
 A HOLDER THAT OUTLIVES ITS PROCESSES (the train lane: its state is its journal, DESIGN-landing-pipeline.md section 7.3;
 a job, whose runner the lane starts again after it died, jobs.take_lease) re-reads its lease after a crash by its kind
@@ -42,9 +49,9 @@ fresh within `quiet_s`, the take itself counting as their newest write, or `none
 until released or the host restarts).
 
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
-in a worktree whose live lease is a gate's or a landing's unless the committer presents its id; the dispatch guard
-(scripts/hooks/dispatch_guard.py) refuses an Agent call whose prompt names a worktree with a live lease the prompt does
-not present.
+in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id; the
+dispatch guard (scripts/hooks/dispatch_guard.py) refuses an Agent call whose prompt names a worktree whose live holder is
+a lease the prompt does not present.
 """
 from __future__ import annotations
 
@@ -214,9 +221,10 @@ def alive(lease: Lease, *, boot: int | None = None, now: float | None = None,
 
 def lock_kind(reason: str | None, alive_pid: Callable[[int], str | None] = coord.process_name, *,
               lease_alive: Callable[[Lease], bool] = alive) -> str | None:
-    """THE classification of a worktree lock (LOCK_KINDS; None: not locked). A lease is live or stale (`alive`); a HELD
-    reason is a hold whatever else it names; a harness lock names its agent's pid, which must be a live claude process
-    (a reused pid is some other image), else the lock is a dead agent's; any other reason was placed by hand."""
+    """THE classification of one layer of a worktree lock (LOCK_KINDS; None: not locked). A lease is live or stale
+    (`alive`); a HELD reason is a hold whatever else it names; a harness lock names its agent's pid, which must be a live
+    claude process (a reused pid is some other image), else the lock is a dead agent's; any other reason was placed by
+    hand. Who holds the worktree is the first live layer (`live_holder`), never the top layer's kind alone."""
     if reason is None:
         return None
     if (lease := Lease.parse(reason)) is not None:
@@ -230,9 +238,50 @@ def lock_kind(reason: str | None, alive_pid: Callable[[int], str | None] = coord
     return "agent" if name and "claude" in name.lower() else "dead agent"
 
 
-def live_lock(reason: str | None, alive_pid: Callable[[int], str | None] = coord.process_name) -> bool:
-    """Does this lock keep its branch IN FLIGHT? Every kind but a dead agent's and a stale lease (`lock_kind`)."""
-    return lock_kind(reason, alive_pid) not in (None, *TAKEN_OVER)
+def layers(reason: str | None) -> list[str]:
+    """THE STACK of a worktree lock: its reason and each reason nested under it, top first. A lease's `under` is the
+    layer beneath it; a reason that is no lease (a hold, an agent harness's lock, a hand lock) nests over nothing and is
+    the bottom. Every reading of a lock below its top layer walks it here."""
+    out: list[str] = []
+    while reason is not None:
+        out.append(reason)
+        lease = Lease.parse(reason)
+        reason = lease.under if lease else None
+    return out
+
+
+def leases(reason: str | None) -> list[Lease]:
+    """The leases of a lock's stack (`layers`), top first: every layer but a bottom that is no lease."""
+    return [lease for r in layers(reason) if (lease := Lease.parse(r)) is not None]
+
+
+@dataclasses.dataclass(frozen=True)
+class Holder:
+    """A worktree lock read through its stale layers (`live_holder`): the live layer's reason and kind (LOCK_KINDS less
+    TAKEN_OVER), both None when no layer is live (no lock, or every layer stale), and the stale layers over it, top
+    first."""
+    reason: str | None
+    kind: str | None
+    stale: tuple[str, ...] = ()
+
+    @property
+    def lease(self) -> Lease | None:
+        """The live lease that holds the worktree, or None when its live holder is no lease or nothing holds it."""
+        return Lease.parse(self.reason)
+
+
+def live_holder(reason: str | None, alive_pid: Callable[[int], str | None] = coord.process_name, *,
+                lease_alive: Callable[[Lease], bool] = alive) -> Holder:
+    """THE LIVE HOLDER of a worktree lock (module doc): its stack (`layers`) read down through each stale layer
+    (`lock_kind`: a stale lease, a dead agent's lock) to the first live one. A lock whose every layer is stale holds
+    nothing."""
+    stale: list[str] = []
+    for layer in layers(reason):
+        kind = lock_kind(layer, alive_pid, lease_alive=lease_alive)
+        if kind not in TAKEN_OVER:
+            return Holder(layer, kind, tuple(stale))
+        stale.append(layer)
+    return Holder(None, None, tuple(stale))
 
 
 def presented(explicit: str | None = None) -> str | None:
@@ -298,18 +347,6 @@ def mint(kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = No
                  dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), why, dict(heartbeat or {}), None)
 
 
-def _stale_layers(reason: str | None, alive_pid: Callable[[int], str | None],
-                  lease_alive: Callable[[Lease], bool]) -> tuple[list[str], str | None]:
-    """A stale lock read down through what it nested over -> (each stale layer, the live lock beneath them or None).
-    Stale layers over a live lock are no holder: the lock reverts to it (module doc)."""
-    layers: list[str] = []
-    while reason is not None and lock_kind(reason, alive_pid, lease_alive=lease_alive) in TAKEN_OVER:
-        layers.append(reason)
-        lease = Lease.parse(reason)
-        reason = lease.under if lease else None
-    return layers, reason
-
-
 def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
          present: str | None = None, coord_dir: pathlib.Path | None = None,
          alive_pid: Callable[[int], str | None] = coord.process_name,
@@ -320,31 +357,31 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
     path = lock_path(worktree)
     for _ in range(8):
         reason = read_reason(worktree)
-        lk = lock_kind(reason, alive_pid, lease_alive=lease_alive)
-        old = Lease.parse(reason)
+        held = live_holder(reason, alive_pid, lease_alive=lease_alive)
         new = minted
-        if lk is None:
+        if reason is None:
             if _create(path, new.reason()):
                 return new
             continue   # another taker created it between the read and the create: read it again
-        if lk in TAKEN_OVER:
-            layers, beneath = _stale_layers(reason, alive_pid, lease_alive)
-            if not _set_aside(path, reason or ""):
+        if held.stale:
+            if not _set_aside(path, reason):
                 continue
-            if beneath is not None:
-                _create(path, beneath)
+            if held.reason is not None:
+                _create(path, held.reason)
                 continue
             if not _create(path, new.reason()):
                 continue
             journal("lease-stolen", worktree, coord_dir=coord_dir, lease=new.id, kind=kind, holder=holder,
-                    stale="; over ".join(le.describe() if (le := Lease.parse(r)) else r for r in layers))
+                    stale="; over ".join(le.describe() if (le := Lease.parse(r)) else r for r in held.stale))
             return new
+        old = held.lease
         mine = old is not None and present is not None and present == old.id
-        if mine or (kind in NESTING and lk != "lease"):
+        if mine or (kind in NESTING and held.kind != "lease"):
             new = dataclasses.replace(new, under=reason)
             _replace(path, new.reason())
             return new
-        raise LeaseHeld(f"{worktree} is held by {old.describe() if old else f'a live {lk} lock ({reason or 'no reason'})'}"
+        raise LeaseHeld(f"{worktree} is held by "
+                        f"{old.describe() if old else f'a live {held.kind} lock ({reason or 'no reason'})'}"
                         + ("" if old is None else f"; a holder's own process presents its id ({PRESENT_ENV} or --lease)"))
     raise LeaseHeld(f"{worktree}: its lock changed under eight takes in a row; nothing taken")
 
@@ -376,10 +413,8 @@ def own(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbea
     the lease reverts a killed one's layer); anything else goes to `take` (free or stale: taken, journaled
     `lease-stolen` when stale; another holder's live lease: LeaseHeld)."""
     def mine() -> Lease | None:
-        lease = Lease.parse(read_reason(worktree))
-        while lease is not None and not ((lease.kind, lease.holder) == (kind, holder) and lease_alive(lease)):
-            lease = Lease.parse(lease.under)
-        return lease
+        return next((lease for lease in leases(read_reason(worktree))
+                     if (lease.kind, lease.holder) == (kind, holder) and lease_alive(lease)), None)
     if (lease := mine()) is not None:
         return lease
     try:
@@ -389,14 +424,6 @@ def own(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbea
         if (lease := mine()) is not None:
             return lease
         raise
-
-
-def _beneath(lease: Lease) -> list[str]:
-    """The ids of the leases nested under `lease`, nearest first."""
-    out: list[str] = []
-    while (lease := Lease.parse(lease.under)) is not None:   # type: ignore[assignment]
-        out.append(lease.id)
-    return out
 
 
 def surrender(worktree: str | pathlib.Path, lease_id: str, *,
@@ -411,9 +438,10 @@ def surrender(worktree: str | pathlib.Path, lease_id: str, *,
             reason = read_reason(worktree)
         except NotLinked:
             return True
-        top = Lease.parse(reason)
-        if top is None or (top.id != lease_id and lease_id not in _beneath(top)):
+        stack = leases(reason)
+        if lease_id not in (lease.id for lease in stack):
             return True
+        top = stack[0]   # a stack that holds a lease has a lease on top: no other reason nests over anything
         if top.id == lease_id:
             if release(worktree, lease_id):
                 return True
@@ -430,11 +458,9 @@ def beat(worktree: str | pathlib.Path, lease_id: str) -> bool:
     on top, or under the layers nested over it (its agent's own gate), so it is alive when that layer writes it back.
     False when the lock does not hold this lease."""
     try:
-        lease = Lease.parse(read_reason(worktree))
+        lease = next((lease for lease in leases(read_reason(worktree)) if lease.id == lease_id), None)
     except NotLinked:
         return False
-    while lease is not None and lease.id != lease_id:
-        lease = Lease.parse(lease.under)
     if lease is None or not lease.heartbeat.get("files"):
         return False
     p = pathlib.Path(lease.heartbeat["files"][0])
@@ -512,8 +538,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "show":
             reason = read_reason(args.worktree)
-            print(f"{args.worktree}: {lock_kind(reason) or 'not locked'}"
-                  + (f": {Lease.parse(reason).describe() if Lease.parse(reason) else reason}" if reason is not None else ""))
+            held = live_holder(reason)
+            words = lambda r: le.describe() if (le := Lease.parse(r)) else (r or "no reason")  # noqa: E731
+            print(f"{args.worktree}: "
+                  + ("not locked" if reason is None else f"{held.kind}: {words(held.reason)}" if held.kind else
+                     "nothing holds it")
+                  + "".join(f"; over it, stale: {words(r)}" for r in held.stale))
             return 0
         if args.cmd == "take":
             holder = args.holder or f"{os.environ.get('USERNAME') or os.environ.get('USER') or 'operator'}"

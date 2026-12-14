@@ -1190,13 +1190,16 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
 
 def unlease_own(worktree: pathlib.Path, train_id: str) -> None:
     """Give back the train's own lease on its worktree (worktree_lease: kind `train`, its holder the train id), the lock
-    a worktree the lane built is born with (DESIGN-landing-pipeline.md section 9.1): git removes no locked worktree."""
+    a worktree the lane built is born with (DESIGN-landing-pipeline.md section 9.1): git removes no locked worktree. The
+    lease is the train's wherever it stands in the lock's stack (worktree_lease.leases), live or stale: on top, or
+    under the layers a killed gate or probe left over it, which `surrender` sets aside."""
     import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease)
     try:
-        lease = worktree_lease.Lease.parse(worktree_lease.read_reason(worktree))
+        own = [le for le in worktree_lease.leases(worktree_lease.read_reason(worktree))
+               if (le.kind, le.holder) == ("train", train_id)]
     except worktree_lease.NotLinked:
         return
-    if lease is not None and (lease.kind, lease.holder) == ("train", train_id):
+    for lease in own:
         worktree_lease.surrender(worktree, lease.id)
 
 

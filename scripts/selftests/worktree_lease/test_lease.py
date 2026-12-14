@@ -6,7 +6,8 @@ and journaled; an operator's hold and a live agent's lock refuse a starter; the 
 holder that outlives its processes resumes its own lease by kind and holder (section 7.3), a host restart frees it;
 a dead gate's layer over a live lock reverts to that lock; `surrender` gives a lease back wherever it stands; a worktree
 is born leased from a minted lease, and a probe nests over the train's lease; a job's beat reaches its lease under its
-own gate; and a lease is alive from its take beside older heartbeat files.
+own gate; a lease is alive from its take beside older heartbeat files; and a worktree's holder is the first live layer
+of its lock, read through the stale layers over it.
 Run: python scripts/self_tests.py --only scripts/selftests/worktree_lease/test_lease.py"""
 from __future__ import annotations
 
@@ -139,9 +140,10 @@ def case_d_locks_that_are_not_leases(expect):
     expect("lock_kind reads every kind; a malformed lease is a hand lock, honoured",
            kinds == [None, "hold", "agent", "dead agent", "hand", "lease", "hand"]
            and wl.lock_kind(lease.reason(), lease_alive=lambda le: False) == "stale lease", str(kinds))
-    expect("live_lock keeps a live lease IN FLIGHT and frees a stale one",
-           wl.live_lock(lease.reason())
-           and not wl.live_lock(dataclasses.replace(lease, heartbeat={"pid": 2 ** 31 - 3, "started_at": lease.taken}).reason()))
+    expect("live_holder holds a live lease and nothing for a stale one",
+           wl.live_holder(lease.reason()).kind == "lease"
+           and wl.live_holder(dataclasses.replace(lease, heartbeat={"pid": 2 ** 31 - 3, "started_at": lease.taken})
+                              .reason()).kind is None)
 
 
 def case_e_the_command(expect):
@@ -323,6 +325,49 @@ def case_k_the_take_is_a_sign_of_life_beside_older_heartbeat_files(expect):
     imp = wl.take(wt, "implementer", "pb1-branch", "a resumed implementer", wl.implementer_heartbeat(wt), coord_dir=cdir)
     expect("an implementer's lease taken in a worktree whose index is hours old is alive from its take",
            wl.alive(imp) and not wl.alive(imp, now=time.time() + wl.IMPLEMENTER_QUIET_S + 60))
+    wl.release(wt, imp.id)
+
+
+def case_l_the_live_holder_is_read_through_stale_layers(expect):
+    """THE LIVE HOLDER (module doc): a gate killed over an implementer's lease leaves a stale top layer, and the
+    implementer still holds the worktree (`live_holder` names it, `show` prints it, a starter is refused by it); the same
+    dead gate over a stale lease holds nothing; the stack (`layers`, `leases`) is every layer top first, a hold at its
+    bottom."""
+    repo, wt, cdir = _world("holder")
+    imp = wl.take(wt, "implementer", "pb1-branch", "an implementer", wl.implementer_heartbeat(wt), coord_dir=cdir)
+    gone = {"pid": 2 ** 31 - 3, "started_at": imp.taken}
+    gate = wl.take(wt, "gate", "gate.py", "a gate killed mid-run", gone, present=imp.id, coord_dir=cdir)
+    held = wl.live_holder(wl.read_reason(wt))
+    expect.equal("a dead gate's layer over a live implementer lease: the implementer holds the worktree, the gate's layer "
+                 "read as stale over it", (held.kind, held.lease == imp, [wl.Lease.parse(r).id for r in held.stale]),
+                 ("lease", True, [gate.id]))
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        wl.main(["show", str(wt)])
+    expect("`show` names the live holder and the stale layer over it",
+           f"lease: {imp.describe()}" in out.getvalue() and f"over it, stale: {gate.describe()}" in out.getvalue(),
+           out.getvalue())
+    try:
+        wl.take(wt, "job", "review-lane F1", "finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir)
+        expect("a starter is refused by the implementer beneath", False)
+    except wl.LeaseHeld as e:
+        expect("a starter is refused by the implementer beneath", "pb1-branch" in str(e), str(e))
+    quiet = pathlib.Path(cdir) / "quiet-heartbeat"
+    quiet.parent.mkdir(parents=True, exist_ok=True)
+    quiet.write_text("", encoding="utf-8", newline="\n")
+    long_ago = time.time() - wl.IMPLEMENTER_QUIET_S - 120
+    os.utime(quiet, (long_ago, long_ago))
+    stale = wl.Lease("L-quiet", "implementer", "pb1-branch", wl.boot_time(),
+                     dt.datetime.fromtimestamp(long_ago, dt.timezone.utc).isoformat(timespec="seconds"),
+                     "an implementer gone quiet", {"files": [str(quiet)], "quiet_s": wl.IMPLEMENTER_QUIET_S})
+    over_stale = dataclasses.replace(gate, under=stale.reason()).reason()
+    held = wl.live_holder(over_stale)
+    expect.equal("the same dead gate over a stale lease: nothing holds the worktree, both layers stale",
+                 (held.kind, held.reason, held.stale), (None, None, (over_stale, stale.reason())))
+    hold = "HELD by owner 2026-12-01: frozen"
+    over_hold = dataclasses.replace(gate, under=hold).reason()
+    expect.equal("a dead gate over an operator's hold: the hold holds it; the stack is both layers, its one lease the "
+                 "gate's", (wl.live_holder(over_hold).kind, wl.layers(over_hold), [le.id for le in wl.leases(over_hold)]),
+                 ("hold", [over_hold, hold], [gate.id]))
     wl.release(wt, imp.id)
 
 

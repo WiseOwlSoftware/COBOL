@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Self-test for dispatch_guard.py — a loop unit launches no fleet after its supervisor's STOP-UNIT, a write-capable agent is
-not dispatched into a worktree another holder's live lease holds (DESIGN-landing-pipeline.md section 9.1), and the hook refuses nothing else: how
-a session delegates is its own judgment (kb/Work PB5112).
+not dispatched into a worktree another holder's live lease holds (DESIGN-landing-pipeline.md section 9.1), read through
+the stale layer a killed gate leaves over it, and the hook refuses nothing else: how a session delegates is its own
+judgment (kb/Work PB5112).
 Run: python scripts/hooks/test_dispatch_guard.py"""
 import json
 import os
@@ -97,8 +98,40 @@ LEASED = [
     ("a dispatch into another worktree passes", agent("cobol-finisher", f"Resume in {OTHER}"), ATTENDED, PASSES),
 ]
 
+# A gate killed over a lease leaves its layer on top of the lock, stale (its pid gone): the guard reads the lock's live
+# holder through it (worktree_lease.live_holder). Over an implementer's live lease the implementer still holds the
+# worktree and a second agent is refused; over a stale lease nothing holds it.
+UNDER = TMP / "worktrees" / "agent-under"
+REPO.worktree(UNDER, branch="under")
+IMPL = worktree_lease.take(UNDER, "implementer", "pb1-branch", "an implementer", worktree_lease.implementer_heartbeat(UNDER),
+                           coord_dir=TMP / "lease-coord")
+GONE = {"pid": 2 ** 31 - 3, "started_at": IMPL.taken}
+DEAD_GATE = worktree_lease.take(UNDER, "gate", "gate.py", "a gate killed mid-run", GONE, present=IMPL.id,
+                                coord_dir=TMP / "lease-coord")
+QUIET_DIR = TMP / "worktrees" / "agent-quiet"
+REPO.worktree(QUIET_DIR, branch="quiet")
+QUIET_FILE = TMP / "quiet-heartbeat"
+QUIET_FILE.write_text("", encoding="utf-8", newline="\n")
+LONG_AGO = 1_000_000_000   # long past: an implementer that has written nothing in its worktree since
+os.utime(QUIET_FILE, (LONG_AGO, LONG_AGO))
+STALE = worktree_lease.Lease("L-quiet", "implementer", "pb2-branch", worktree_lease.boot_time(),
+                             "2001-09-09T01:46:40+00:00", "an implementer gone quiet",
+                             {"files": [str(QUIET_FILE)], "quiet_s": worktree_lease.IMPLEMENTER_QUIET_S})
+worktree_lease.lock_path(QUIET_DIR).write_text(
+    worktree_lease.Lease(DEAD_GATE.id, "gate", "gate.py", worktree_lease.boot_time(), IMPL.taken, "a gate killed mid-run",
+                         GONE, STALE.reason()).reason() + "\n", encoding="utf-8", newline="\n")
+LAYERED = [
+    ("a dead gate's layer over an implementer's live lease: a finisher dispatched there is refused",
+     agent("cobol-finisher", f"Resume the merge in {UNDER}"), ATTENDED, REFUSED),
+    ("the implementer's own dispatch there, carrying its lease's id, passes",
+     agent("cobol-implementer", f"Work in {UNDER} under lease {IMPL.id}"), ATTENDED, PASSES),
+    ("a dead gate's layer over a stale lease: nothing holds the worktree, and a dispatch there passes",
+     agent("cobol-finisher", f"Resume the merge in {QUIET_DIR}"), ATTENDED, PASSES),
+]
+
 fails = [f"{n} (exit {got})" for n, p, env, want in FREE if (got := answer(p, env)) != want]
 fails += [f"{n} (exit {got})" for n, p, env, want in LEASED if (got := answer(p, env)) != want]
+fails += [f"{n} (exit {got})" for n, p, env, want in LAYERED if (got := answer(p, env)) != want]
 worktree_lease.release(WT, LEASE.id)
 if (got := answer(agent("cobol-finisher", f"Resume the merge in {WT}"), ATTENDED)) != PASSES:
     fails.append(f"a dispatch after the lease is released passes (exit {got})")
@@ -110,6 +143,6 @@ if sorted(p.name for p in COORD.iterdir()):
     fails.append("the hook wrote into the coordination directory")
 for n in fails:
     print(f"FAIL: {n}")
-TOTAL = len(FREE) + len(STOPPED) + len(LEASED) + 2
+TOTAL = len(FREE) + len(STOPPED) + len(LEASED) + len(LAYERED) + 2
 print(f"dispatch guard self-test: {TOTAL - len(fails)}/{TOTAL} cases OK")
 sys.exit(1 if fails else 0)

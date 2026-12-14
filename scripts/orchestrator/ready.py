@@ -249,10 +249,11 @@ def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Ru
 @dataclasses.dataclass
 class Host:
     """What the lane's stamp holds and runs, the self-test's to plant: the worktree's lease (`take` -> the held lease, None
-    when the path is no linked worktree, or worktree_lease.LeaseHeld; `release`), the kind of the lock a refused take met
-    (`lock_kind`), the lane's stamp worktree (`create` when it is absent, `checkout` at a head under its lease; each ->
-    None or why it is not there), a gate slot (`slot` -> the held slot; its `abandon` predicate ends the wait with
-    gate_slot.QueueAbandoned), the checks inside the slot (`run`), and the wait between two takes."""
+    when the path is no linked worktree, or worktree_lease.LeaseHeld; `release`), the kind of the live holder a refused
+    take met (`lock_kind`: the lock read through its stale layers, worktree_lease.live_holder), the lane's stamp
+    worktree (`create` when it is absent, `checkout` at a head under its lease; each -> None or why it is not there), a
+    gate slot (`slot` -> the held slot; its `abandon` predicate ends the wait with gate_slot.QueueAbandoned), the checks
+    inside the slot (`run`), and the wait between two takes."""
     take: Callable[[pathlib.Path, str], Any]
     release: Callable[[Any], None]
     lock_kind: Callable[[pathlib.Path], str | None]
@@ -286,7 +287,7 @@ def real_host(say: Say, create_lock: pathlib.Path) -> Host:
 
     return Host(take=lambda wt, holder: worktree_lease.hold(wt, "train", holder, "ready.py stamp for the train lane"),
                 release=lambda held: held.release(),
-                lock_kind=lambda wt: worktree_lease.lock_kind(worktree_lease.read_reason(wt)),
+                lock_kind=lambda wt: worktree_lease.live_holder(worktree_lease.read_reason(wt)).kind,
                 create=create, checkout=lambda wt, head: probe.checkout(wt, head, [], say), slot=slot,
                 run=lambda held, wt, argv: run_check(wt, argv, **held.spawn_kwargs()))
 
@@ -295,7 +296,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, say: Sa
     """THE TRAIN LANE'S STAMP (module doc) -> its answer: the report's own worktree first, then the lane's stamp
     worktree `fallback`; `fell` names each worktree passed over and why it could not prove the HEAD."""
     import gate_slot  # noqa: PLC0415  (scripts/: QueueAbandoned)
-    import worktree_lease  # noqa: PLC0415  (scripts/: LeaseHeld, TAKEN_OVER)
+    import worktree_lease  # noqa: PLC0415  (scripts/: LeaseHeld)
     first = reports.parse_report(report)
     if first is None or first.status != "READY" or not first.head:
         return {"verdict": REFUSED, "head": first.head if first else None, "fell": [],
@@ -339,7 +340,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, say: Sa
             try:
                 held = host.take(wt, holder)
             except worktree_lease.LeaseHeld as exc:
-                if host.lock_kind(wt) not in (None, "lease", *worktree_lease.TAKEN_OVER):
+                if host.lock_kind(wt) not in (None, "lease"):
                     fell.append({"worktree": str(wt), "why": str(exc)})   # an agent's, an operator's or a hand's lock
                     return None
                 say(f"ready stamp: {exc}; asked again in {LEASE_POLL_S} s")

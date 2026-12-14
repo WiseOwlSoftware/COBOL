@@ -592,21 +592,20 @@ class HeldByOperator(Exception):
 
 def operator_hold(worktree: str | None) -> str | None:
     """AN OPERATOR'S HOLD ON A JOB'S WORKTREE (module doc): the hold's own words (the lock's whole reason), or None. The
-    hold is read by the survey's one reader of it (prune_worktrees.hold_of) on the worktree lock's reason, on top of the
-    lock or under the leases nested over it (a gate run over a hold). No lock, no hold, and a path that is no linked
+    hold is read by the survey's one reader of it (prune_worktrees.hold_of) on the bottom of the worktree lock's stack
+    (worktree_lease.layers): a hold is no lease and nests over nothing, so it is the bottom, on top of the lock or under
+    the leases nested over it (a gate run over a hold), live or stale. No lock, no hold, and a path that is no linked
     worktree hold nothing."""
     if not worktree:
         return None
     try:
-        reason = worktree_lease.read_reason(worktree)
+        stack = worktree_lease.layers(worktree_lease.read_reason(worktree))
     except worktree_lease.NotLinked:
         return None
-    while (lease := worktree_lease.Lease.parse(reason)) is not None:
-        reason = lease.under
-    if reason is None:
+    if not stack:
         return None
     import prune_worktrees  # noqa: PLC0415  (scripts/: THE reader of an operator's hold; it imports this module back)
-    hold = prune_worktrees.hold_of(reason)
+    hold = prune_worktrees.hold_of(stack[-1])
     return hold.reason if hold is not None else None
 
 
@@ -855,22 +854,21 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
 
 def lock_holder(worktree: str) -> str | None:
     """What holds the worktree's lock (DESIGN-landing-pipeline.md section 9.1) that the close waits for (8.3 step 1), or
-    None: an operator's hold in its own words (`operator_hold`, wherever it stands in the lock), a live lease naming its
-    holder (a job's, an implementer's, a train's, a hand's: `Lease.describe`), any other live lock its kind and reason
-    (an agent harness's lock). A stale lease and a dead agent's lock hold nothing: the gate the close starts takes them
-    over. A path that is no linked worktree has no lock."""
+    None: an operator's hold in its own words (`operator_hold`, wherever it stands in the lock), else the lock's live
+    holder read through its stale layers (worktree_lease.live_holder): a live lease naming its holder (a job's, an
+    implementer's, a train's, a hand's: `Lease.describe`), any other live lock its kind and reason (an agent harness's
+    lock). A lock every layer of which is stale holds nothing: the gate the close starts takes it over. A path that is
+    no linked worktree has no lock."""
     if (hold := operator_hold(worktree)) is not None:
         return f"the worktree is held by the operator ({hold})"
     try:
-        reason = worktree_lease.read_reason(worktree)
+        held = worktree_lease.live_holder(worktree_lease.read_reason(worktree))
     except worktree_lease.NotLinked:
         return None
-    kind = worktree_lease.lock_kind(reason)
-    if kind is None or kind in worktree_lease.TAKEN_OVER:
+    if held.kind is None:
         return None
-    lease = worktree_lease.Lease.parse(reason)
-    return (f"the worktree is leased to another holder: {lease.describe()}" if lease is not None else
-            f"the worktree is locked: a live {kind} lock ({reason or 'no reason'})")
+    return (f"the worktree is leased to another holder: {held.lease.describe()}" if held.lease is not None else
+            f"the worktree is locked: a live {held.kind} lock ({held.reason or 'no reason'})")
 
 
 class RealClose:

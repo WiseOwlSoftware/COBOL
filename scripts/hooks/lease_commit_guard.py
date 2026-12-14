@@ -4,14 +4,17 @@ landing holds its lease.
 
 A gate measures the tree at its head; a commit made beside it by another agent moves that head mid-gate and the gate ends
 RED on a moved tree it never judged (TreeMoved, the review lane's conflict finisher and a hand merge). A landing merges
-main and stamps the DEVLOG in the worktree; a commit beside it races the merge. So while the worktree's live lease
-(scripts/worktree_lease.py) is a `gate`'s or a `land`'s, a commit is refused unless the committing process presents that
-lease's id (WISEOWL_COBOL_LEASE, which the holder sets for its own children: the landing's own merge and stamp commits).
+main and stamps the DEVLOG in the worktree; a commit beside it races the merge. So while the worktree's live holder
+(scripts/worktree_lease.py `live_holder`: the lock read through its stale layers, so a gate killed over a landing's lease
+leaves the landing holding it) is a `gate`'s, a `land`'s or a `probe`'s lease (NO_COMMIT), a commit is refused unless
+the committing process presents that lease's id (WISEOWL_COBOL_LEASE, which the holder sets for its own children: the
+landing's own merge and stamp commits).
 
     python scripts/hooks/lease_commit_guard.py              # the hook: exit 1 refuses the commit
 
-A worktree that is not linked, a lock that is no lease, a stale lease and any other holder's lease pass: those holders'
-own work is commits. Anything unreadable passes with a line on stderr (a hook must never wedge every commit).
+A worktree that is not linked, a live holder that is no lease, a lock every layer of which is stale and any other
+holder's lease pass: those holders' own work is commits. Anything unreadable passes with a line on stderr (a hook must
+never wedge every commit).
 """
 from __future__ import annotations
 
@@ -28,12 +31,10 @@ from standard_streams import ensure_utf8  # noqa: E402
 def refusal(worktree: pathlib.Path, present: str | None) -> str | None:
     """Why a commit in `worktree` is refused now, or None."""
     try:
-        lease = worktree_lease.Lease.parse(worktree_lease.read_reason(worktree))
+        lease = worktree_lease.live_holder(worktree_lease.read_reason(worktree)).lease
     except worktree_lease.NotLinked:
         return None
     if lease is None or lease.kind not in worktree_lease.NO_COMMIT or present == lease.id:
-        return None
-    if not worktree_lease.alive(lease):
         return None
     return (f"COMMIT REFUSED (kb/Work PB7079): {worktree} is under {lease.describe()}. A commit now moves the tree the "
             f"{lease.kind} is judging. Wait for it to end (`python scripts/worktree_lease.py show {worktree}`), then commit.")

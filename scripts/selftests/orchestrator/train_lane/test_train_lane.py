@@ -3,7 +3,9 @@
 section 7) over planted effects: plan by the merge (stale, waits, nobody chosen), build, the one gate, release on GREEN,
 the bisection of a RED train down to its red member, a gate with no verdict or a hang (gated again in the same
 worktree, then held with the train kept; a hang again in its test is a red searched from the base's gate), the guard (a fault journaled, FAULT_MAX parks, a park never holds the lane, a member parked twice waits for its
-lane defect), the cycle file adopted as a journal, the train files it writes through train.py, the landing lane's tick
+lane defect; a build that raises anything gives its lease back, and a built train's lease is journaled before the
+step's other effects, so a park leaves no lock), the cycle file adopted as a journal, the train files it writes through
+train.py, the landing lane's tick
 stepping it, the observing half a tick in which the driver does not act runs (one hold, the read inside it, and what the
 acting tick will do with it; a stamp in flight read back and none started), the lane's READY stamp (section 5.2:
 an unstamped READY report stamped detached and read back, then carried; a red stamp SPLIT under its own heading;
@@ -2165,6 +2167,99 @@ def case_167_a_worktree_removed_under_its_lease_is_given_back_by_the_next_take(e
                  (on[:3], asked[:3], w.marked, w.leases),
                  ([("leased", "L-2", None), ("unleased", "L-2", True), ("leased", "L-3", None)], ["L-2", None, "L-3"],
                   ["b-c"], {}))
+
+
+def case_168_a_build_that_raises_anything_else_gives_its_lease_back_and_the_train_parks_with_no_lock(expect):
+    """THE LEASE over the real build effect: a build that raises something other than a TrainError after its worktree is
+    born leased (an OSError of its settle, here) gives the lease back however it ends, so FAULT_MAX of them park the
+    train with no lock on its worktree; the base control's build likewise. The lease reaches the journal only through
+    the build's answer, so a build that gives it back on a TrainError alone leaves `train-<id>` locked until a host
+    restart."""
+    import types
+    import worktree_lease as wl
+    d = scratch_dir("train-lane-build-raises-")
+    repo = ScratchRepo.init(d / "repo")
+    repo.commit("base", {"src/A.cs": "a\n"})
+    start = repo.git("rev-parse", "HEAD")   # the World's base is a name; the stub builds from the repository's commit
+    coord_dir = d / "coord"
+    (coord_dir / "scratch" / "reports").mkdir(parents=True)
+    real = tl.real_effects(coord_dir, repo.path, lambda line: None)
+    raised: list[str] = []
+
+    def resolve(branches, reps, account, tip_of):
+        return [types.SimpleNamespace(report=types.SimpleNamespace(wave=1))]
+
+    def built_then_raised(members, sid, wt, wave, k, rdir, base=None, lock=None, **_):
+        repo.git("worktree", "add", "-q", "--lock", "--reason", lock, "-b", f"{train.TRAIN_PREFIX}{sid}", str(wt), start)
+        raised.append(sid)
+        raise OSError("planted: the settle could not write its file")
+
+    def head_unread(a, b):
+        raise OSError("planted: the control's head could not be read")
+
+    w = World(["b-a"])
+    fakes = w.effects
+
+    def effects() -> "tl.Effects":
+        fx = fakes()
+        fx.build = real.build
+        return fx
+    w.effects = effects
+    lane = tl.lane_dir(w.cdir, w.account)
+    saved = (train.REPO, train.resolve_members, train.build, tl.same_commit)
+    train.REPO, train.resolve_members, train.build = repo.path, resolve, built_then_raised
+    try:
+        for _ in range(2 * tl.FAULT_MAX):
+            w.step()
+            if any(s.phase == ts.PARKED for s in ts.history(lane)):
+                break
+        tl.same_commit = head_unread
+        try:
+            real.build_control("T9-c", start)
+            control = "built"
+        except OSError as e:
+            control = str(e)
+    finally:
+        train.REPO, train.resolve_members, train.build, tl.same_commit = saved
+    worktrees = repo.path / ".claude" / "worktrees"
+    sid = raised[0] if raised else "(none)"
+    expect.equal("FAULT_MAX builds that raise an OSError park the train, and no lock is left on its worktree",
+                 (ts.history(lane)[0].phase, raised[:tl.FAULT_MAX],
+                  {t: wl.read_reason(worktrees / f"{train.TRAIN_PREFIX}{t}") for t in raised}),
+                 (ts.PARKED, [sid] * tl.FAULT_MAX, {t: None for t in raised}))
+    expect.equal("a control's build that raises after its worktree is born leased leaves no lock either",
+                 (control, wl.read_reason(worktrees / f"{train.TRAIN_PREFIX}T9-c")),
+                 ("planted: the control's head could not be read", None))
+
+
+def case_169_a_built_train_whose_record_cannot_be_written_holds_a_journaled_lease_the_planner_gives_back(expect):
+    """The build's lease is journaled `leased` before the step's other effects: a train built and leased whose record
+    cannot be written (an OSError of `record_built`) faults with its lease already the train's, so its park gives the
+    lease back. A record written before the `leased` event parks the train, after FAULT_MAX of them, with its lease
+    never journaled."""
+    w = World(["b-a"])
+    fakes = w.effects
+
+    def effects() -> "tl.Effects":
+        fx = fakes()
+
+        def unwritable(tid, n, built):
+            raise OSError("planted: the train record could not be written")
+        fx.record_built = unwritable
+        return fx
+    w.effects = effects
+    lane = tl.lane_dir(w.cdir, w.account)
+    for _ in range(2 * tl.FAULT_MAX + 1):
+        w.step()
+        if any(s.phase == ts.PARKED for s in ts.history(lane)):
+            w.effects = fakes
+            w.step()                     # the planner's step after the park gives back what the train holds
+            break
+    tid = w.built[0][0]
+    names = w.events(tid)
+    expect.equal("parked on its faults, its lease journaled before them, and given back by the planner the step after",
+                 (names.count("leased"), names[names.index("parked"):][:2] if "parked" in names else names[-2:],
+                  str(w.d / tid) in w.leases), (1, ["parked", "unleased"], False))
 
 
 def _stamp_events(w: World, branch: str) -> list[str]:

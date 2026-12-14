@@ -34,3 +34,29 @@ case_k (the take is alive).
 
 On the code before, the case file fails all eleven cases (no job takes a lease, and the close waits on a stale lease
 naming no holder), and `test_lease.py` fails case_j and case_k.
+
+**The lock's live holder.** A read-only review of the integration's head found the dispatch guard reading only the top
+layer of a nested lock: a gate killed over an implementer's live lease left a stale layer on top, the guard read a dead
+lease, and a second agent was let into the worktree. The survey's IN FLIGHT rule and its `locked` map, the commit
+guard, the close's lock reading, `train.unlease_own`, `show` and the hold listing read the same top layer; only the
+take walked down. `worktree_lease.layers` is now the lock's one stack and `worktree_lease.live_holder` the one reading
+of who holds a worktree, the stack read through its stale layers to the first live one; every reader goes through
+them, and `live_lock`, `_stale_layers` and `_beneath` are deleted. Replays: `test_lease.py` case_l, the dispatch guard's
+layered cases, `test_guard.py` case_c, `test_job_lease.py` case_120, `test_train.py` case_026 and the survey's inline
+cases; on `fde9719655` each fails (the guard passes the second agent, exit 0; the survey reads the worktree free).
+
+**A train's lease, however its build ends.** `train_lane.real_effects`' `build` and `build_control` gave the lease
+back only on `TrainError`; anything else they raised was a fault, and three of them parked the train with `train-<id>`
+locked and no `leased` event to give it back from. Both now give it back in a `finally` whenever the build did not end
+built, and `ensure_built` journals `leased` before `record_built`. Replays: `test_train_lane.py` case_168 and
+case_169.
+
+**A baseline entry's source is its file.** `audit_code_citations.read_baseline` let an entry's own `file` key override
+the baseline file it sits in, and the settled-commit test keyed entries by citation and kind alone, so a hand-made
+`settle:` commit could move a toleration to another file unreviewed. `audit_code_citations.baseline_entries` is the one
+reader of a baseline file's entries: it refuses a key the format does not have, `read_baseline` sets `file` from the
+file's own name, and `settle.citation_entries` reads through it. Replays: the audit's inline case and `test_settle.py`
+case_g.
+
+**Line endings.** Four Python text-mode writers in the self-tests this branch brought stated no `newline=`
+(`line_endings.py --fix-writers`).
