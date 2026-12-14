@@ -1043,7 +1043,8 @@ def parked(row: Row) -> bool:
 def job_rows(rows: list[Row], lane_jobs: list[jobs_mod.Job], cdir: pathlib.Path, now: float,
              stands: Callable[[jobs_mod.Job], bool] = jobs_mod.runner_stands) -> None:
     """A PARKED row a job has reads IN FLIGHT (DESIGN-landing-pipeline.md section 7.5): its newest job (jobs.holding:
-    with no outcome, alive or resumable, or a `decide` job whose DONE the lane has not closed yet) is a decision already
+    with no outcome, alive or resumable, a `decide` job whose DONE the lane has not closed yet, or a review-lane finisher
+    that ENDED with the head moved, jobs.exit_answer, the lane has not closed yet) is a decision already
     taken on it (the `decide` unit's FINISH, `jobs.py decide`), so it is that job's until the lane closes its DONE
     (jobs.subjects): no `decide` unit is asked about it, the planner holds its notes (inflight.IDLE_STATES), no hold
     weighs it (landing_states.UNHELD). A job that ended BLOCKED leaves it the `decide` unit's again. A turned-back
@@ -1054,7 +1055,9 @@ def job_rows(rows: list[Row], lane_jobs: list[jobs_mod.Job], cdir: pathlib.Path,
         r.job = job.id if job is not None else ''
         if parked(r) and job is not None:
             r.state, r.why = 'IN FLIGHT', (f'job {job.id} ({job.role}) has it: '
-                                           + ('it returned DONE, and the lane closes it at its tip' if job.outcome else
+                                           + (f'it ENDED at {str(job.end_head)[:12]}, past the head it was given, and '
+                                              'the lane closes it at its tip' if jobs_mod.exit_answer(job) else
+                                              'it returned DONE, and the lane closes it at its tip' if job.outcome else
                                               'alive' if jobs_mod.alive(job, now, stands) else
                                               'registered and not started: the review lane starts it'
                                               if not jobs_mod.started(job) else
