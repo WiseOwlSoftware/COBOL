@@ -48,9 +48,11 @@
     <AntlrGrammar Include="Grammar/**/*.g4" />
   </ItemGroup>
 
-  <!-- Generated/ is a BUILD OUTPUT (.gitignored, never checked in): ANTLR generates DIRECTLY into it
-       (DEVLOG 555/556 — each grammar runs from its own directory with a bare filename, the portable fix for
-       ANTLR's separator-keyed output mirroring; the parser's -lib inputs stage under obj/antlr-lib/). A fresh
+  <!-- Generated/ is a BUILD OUTPUT (.gitignored, never checked in): ANTLR generates into obj/antlr-out/ and the
+       generator renames each file into Generated/ when both generations succeeded, so a run stopped part way leaves
+       each output whole or absent, never a torn file newer than its inputs (DESIGN-test-build-ci.md section 3.16).
+       Each grammar runs from its own directory with a bare filename, the portable fix for ANTLR's separator-keyed
+       output mirroring; the parser's -lib inputs stage under obj/antlr-lib/. A fresh
        checkout regenerates, so java + pwsh are build prerequisites on every platform, and a failed generation
        FAILS the build (no stale-parser fallback — the DEVLOG-554 CI break). -->
 

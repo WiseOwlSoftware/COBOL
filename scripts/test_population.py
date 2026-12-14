@@ -322,22 +322,69 @@ def red_cases(paths: list[str | Path]) -> set[str]:
 _FAILURE_TEXT_TAGS = frozenset(TRX_NS + t for t in ("Message", "StackTrace", "StdOut", "StdErr"))
 
 
+def _failed_results(paths: list[str | Path]):
+    """Every Failed `<UnitTestResult>` in these trx files, with its definition's `name` (`red_cases`' spelling). A file
+    that cannot be read raises `UnreadableTrx` naming it."""
+    for path in paths:
+        root = trx_root(path)
+        names = {u.get("id", ""): u.get("name", "") for u in root.iter(TRX_NS + "UnitTest")}
+        for r in root.iter(TRX_NS + "UnitTestResult"):
+            if r.get("outcome") == "Failed":
+                yield names.get(r.get("testId", ""), r.get("testName", "")), r
+
+
 def failed_texts(paths: list[str | Path]) -> dict[str, str]:
     """EVERY FAILED CASE'S TEXT in these trx files, by the definition's `name` (`red_cases`' spelling):
     each Failed result's error message, stack trace and standard output and error, joined; a case failed in several
     results keeps every text. What `host_resources.judge` reads to tell a host's resource exhaustion from a test red. A
     file that cannot be read raises `UnreadableTrx` naming it."""
     texts: dict[str, list[str]] = defaultdict(list)
-    for path in paths:
-        root = trx_root(path)
-        names = {u.get("id", ""): u.get("name", "") for u in root.iter(TRX_NS + "UnitTest")}
-        for r in root.iter(TRX_NS + "UnitTestResult"):
-            if r.get("outcome") != "Failed":
-                continue
-            out = r.find(TRX_NS + "Output")
-            parts = [] if out is None else [e.text for e in out.iter() if e.text and e.tag in _FAILURE_TEXT_TAGS]
-            texts[names.get(r.get("testId", ""), r.get("testName", ""))].append("\n".join(parts))
+    for name, r in _failed_results(paths):
+        out = r.find(TRX_NS + "Output")
+        parts = [] if out is None else [e.text for e in out.iter() if e.text and e.tag in _FAILURE_TEXT_TAGS]
+        texts[name].append("\n".join(parts))
     return {n: "\n".join(t) for n, t in texts.items()}
+
+
+#: A bare xunit assertion's own first line (`Assert.Equal() Failure: Values differ`): it names the assertion that failed,
+#: never why. An assertion given a message starts with that message, and an exception with its type and its message.
+_ASSERTION_HEADER = re.compile(r"Assert\.\w+\(\) Failure\b")
+#: The exceptions that only carry another. xunit writes each exception an exception carries on a line of its own,
+#: `---- <type> : <message>`, with one more `----` for each level.
+_CARRIERS = frozenset({"System.AggregateException", "System.TypeInitializationException",
+                       "System.Reflection.TargetInvocationException"})
+#: The most characters of a cause a verdict line carries (`failure_cause`).
+CAUSE_CHARS = 400
+
+
+def failure_cause(message: str) -> str | None:
+    """THE CAUSE A FAILED CASE'S OWN ERROR MESSAGE NAMES: its first line, or, when that line is an exception that only
+    carries another (`_CARRIERS`), the first line of the one it carries; None when the message is empty or that line is
+    a bare assertion's header (`_ASSERTION_HEADER`), which names no cause. At most CAUSE_CHARS characters."""
+    lines = [line.strip() for line in message.splitlines() if line.strip()]
+    for i, line in enumerate(lines):
+        if i and not line.startswith("----"):   # the carrier's own message past its first line
+            continue
+        text = line.lstrip("-").strip()
+        if text.partition(" : ")[0] in _CARRIERS:
+            continue
+        if _ASSERTION_HEADER.match(text):
+            return None
+        return text if len(text) <= CAUSE_CHARS else text[:CAUSE_CHARS - 1] + "…"
+    return None
+
+
+def failure_causes(paths: list[str | Path]) -> dict[str, str]:
+    """EACH FAILED CASE'S OWN NAMED CAUSE in these trx files (`failure_cause` of the error message of its first Failed
+    result that names one), by the definition's `name`; a case whose messages name none is absent. What the preflight's
+    verdict says it observed (`gate_legs.read_preflight`). A file that cannot be read raises `UnreadableTrx` naming
+    it."""
+    causes: dict[str, str] = {}
+    for name, r in _failed_results(paths):
+        message = r.find(f"{TRX_NS}Output/{TRX_NS}ErrorInfo/{TRX_NS}Message")
+        if name not in causes and message is not None and (cause := failure_cause(message.text or "")):
+            causes[name] = cause
+    return causes
 
 
 # ── RED AT THE PREVIOUS GATE MEANS ANY HOST'S: the sources of the first classes ──────

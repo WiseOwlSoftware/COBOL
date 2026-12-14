@@ -126,6 +126,25 @@ public sealed class AntlrGenerationDriftTests
         Assert.Null(compile[1].Exclude);
     }
 
+    /// <summary>⛔ A FILE APPEARS IN <c>Generated/</c> ONLY WHOLE (DESIGN-test-build-ci §3.16). The target trusts every output newer
+    /// than its inputs, and a run stopped while ANTLR writes into <c>Generated/</c> (a kill runs no trap) would leave a torn file
+    /// newer than all of them, compiled by every later build. So ANTLR writes only into a staging directory under <c>obj/</c>
+    /// (<c>-o</c>, the one output flag), which the run empties first, and the one write into the output directory is the rename
+    /// of each staged file after both generations succeeded: each output is whole or absent, and an absent one regenerates.</summary>
+    [Fact]
+    public void TheGenerator_PutsAFileInTheOutputDirectoryOnlyByRenamingAWholeOne()
+    {
+        string script = GeneratorText(Project());
+        Assert.Matches(new Regex(@"^\$stageDir = Join-Path \$PSScriptRoot 'obj' 'antlr-out'\s*$", RegexOptions.Multiline), script);
+        Assert.Equal(["-o $stageDir"], Regex.Matches(script, @"(?<![\w-])-o \$\w+").Select(m => m.Value));
+        Assert.Equal(["Get-ChildItem -LiteralPath $stageDir -File | Move-Item -Destination $OutputDir -Force"],
+            script.Split('\n').Select(l => l.Trim()).Where(l => l.Contains("Move-Item", StringComparison.Ordinal)));
+        int rename = script.IndexOf("Move-Item", StringComparison.Ordinal);
+        Assert.True(script.LastIndexOf("Invoke-AntlrStep $grammarDir", StringComparison.Ordinal) < rename,
+            "the rename into the output directory comes after the parser's generation, the last one");
+        Assert.Matches(new Regex(@"foreach \(\$dir in @\(\$libDir, \$stageDir\)\)"), script);
+    }
+
     [Fact]
     public void TheGenerator_IsTheProjectsOnlyScript()
     {
