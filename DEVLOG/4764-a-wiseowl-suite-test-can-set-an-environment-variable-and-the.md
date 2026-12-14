@@ -1,4 +1,4 @@
-## A WiseOwl suite test can set an environment variable, and the message control system's schedule rows are pinned
+## Entry 4764 — 2026-12-14 11:01 PST — A WiseOwl suite test can set an environment variable, and the message control system's schedule rows are pinned
 
 kb/Work PB7146. Account 2, 1985 content.
 
@@ -30,3 +30,4 @@ scheduled as T1 over an `mcs.json` in which T1 holds ALPHA then BETA and T2 hold
 Both rows joined `conformance-suite/implementor-only.json` (26 rows to 28), each with the refuter's record of kb/Work PB7024.
 `obligations.py` went from 7 of 2945 observable rows lacking a cleared test (no-test 5, implementor-only 26) to 5 of 2943 (no-test 3,
 implementor-only 28). Row 1985-GR-VII.4.7.4-14 (a full medium) stays owed. kb/Work PB7146 stays open for it.
+
