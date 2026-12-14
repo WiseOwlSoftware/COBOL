@@ -266,6 +266,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'case_100_the_close_names_another_holder_s_live_lease_and_reads_a_busy_gate_as_no_verdict',
         'case_110_replay_a_dead_job_in_a_worktree_the_operator_holds_is_neither_resumed_nor_parked_until_the_hold_is_'
         'lifted',
+        'case_120_the_close_reads_the_live_holder_under_a_dead_gate_s_layer',
     ),
     'scripts/test_held_analyzer_output.py': (
         'the generator project builds from a scratch copy',
@@ -321,6 +322,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         # RESOLVE: every citation of every edition through cite.resolve, and its shrink-only baseline
         '("no-ordinal", "the SORT statement (§1985:XI.4.4.4 GR99)")', '("no-rule-list", "COMPUTE (§2023:14.9.8 GR1)")',  # citation-audit: example
         'the baseline allows its entries wherever their line moves',
+        'the baseline reader refuses an entry carrying a key no entry has',
         '("CITATION",', 'BARE fires on a bare 2023 citation',  # the edition form and its phase-2 refusal
         '("DIAG-NO-RULE",', '("DIAG-UNQUALIFIED",',  # the DIAGNOSTIC-STRING family
         # CONSTRUCT-CODE: a construct citation names the ISO rule only. One arm per kind of token it refuses.

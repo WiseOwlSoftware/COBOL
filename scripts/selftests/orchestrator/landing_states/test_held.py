@@ -89,7 +89,7 @@ def _rows(c: Path, *, landed: bool = False, past: list[str] | None = None, kept_
                    named=() if landed else (NOTE,))
     rows = [kept, taken, *extra]
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0)
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None), now=T0)
     return rows
 
 
