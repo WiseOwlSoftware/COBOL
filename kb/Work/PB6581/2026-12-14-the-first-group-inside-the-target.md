@@ -16,3 +16,11 @@ count.
 
 `ci_bounds.py --durations` reads GREEN on the landed tree, and the audit partition is held by
 `gate_audits.ci_audit_group_findings`.
+
+## The group after it
+
+Merge group run 49340045610 (pull request 2781) was red on a flake in a script self-test (PB7169) and took 14 minutes
+55 seconds, so it is no group of the five. Its wall was one Linux test shard, 4/16, at 744 seconds against 353 in the
+group before, and 220 of those seconds were that shard's restore of the package cache, before any test started. The
+other fifteen shards ran 5,744 seconds in sum against 5,711. A slow restore on one shard is enough to put a group past
+12 minutes.

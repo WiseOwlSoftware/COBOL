@@ -1706,8 +1706,10 @@ Windows refuses is retried, as every read of a shared file is (`scripts/sharedfi
 whole (`sharedfile.replace_text`, or a temp file renamed onto the name), so the reader never sees part of it. A wait
 for the name followed by a plain read loses a race under load: the rename's own handle holds the file for an instant
 after the name appears, and Python opens a file without `FILE_SHARE_DELETE`, so the open is refused. *Proof.*
-`sharedfile.py --self-test` replays the refusal with a handle opened as a rename opens it, and fails on a path whose
-`.exists` a wait asks and that the same function then reads plainly, anywhere under `scripts/`.
+`sharedfile.py --self-test` replays the refusal with a handle opened as a rename opens it, and fails on a path a wait
+asks about and that the same function then reads plainly, anywhere under `scripts/`. A wait is a call handed a
+predicate that asks whether the path is there, whatever the callee is named, or a `while` loop whose test asks; the
+question is the path's own `.exists` or `.is_file`, or `os.path.exists` or `os.path.isfile` given the path.
 
 #### 3.14.11 The one Python interpreter the gate scripts run
 
