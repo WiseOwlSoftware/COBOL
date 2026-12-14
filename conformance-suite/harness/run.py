@@ -406,7 +406,12 @@ class Run:
         argv = tuple(fill(a, values) for a in template) if template is not None else None
         # Only the program's run reads the test's declared input (§3.1 `stdin`); a compile always sees it closed.
         stdin = (self.root / entry["stdin"]).read_bytes() if op == "run" and "stdin" in entry else None
-        ctx = StepContext(op, argv, work, self.environment_for(entry, work, values), self.timeout, values, stdin)
+        environment = self.environment_for(entry, work, values)
+        # The variables a test sets in its program's process (§3.1 `environment`): the run's alone, never a compile's, and this
+        # test's alone, since each process gets its own copy.
+        if op == "run":
+            environment.update(entry.get("environment", {}))
+        ctx = StepContext(op, argv, work, environment, self.timeout, values, stdin)
         hook = getattr(self.adapter.hook, op, None) if self.adapter.hook is not None else None
         if callable(hook):
             step = hook(ctx)
@@ -864,6 +869,8 @@ if op == "run":
             sys.stdout.buffer.write((rest + "   " + chr(13) + chr(10)).encode("utf-8"))
         elif word == "stdin":
             out.append("STDIN=" + repr(sys.stdin.read()))
+        elif word == "printenv":
+            out.append(rest + "=" + repr(os.environ.get(rest)))
         elif word == "run-hang":
             time.sleep(60)
         elif word == "run-flood":
@@ -986,7 +993,7 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
 def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, ...] = (), requires: tuple[str, ...] = (),
            words: tuple[str, ...] = (), outputs: dict[str, str] | None = None, items: tuple[int, ...] = (),
            line: int = 0, control: str = "", stdin: str | None = None,
-           output_file: tuple[str, str] | None = None) -> dict[str, Any]:
+           output_file: tuple[str, str] | None = None, environment: dict[str, str] | None = None) -> dict[str, Any]:
     entry: dict[str, Any] = {"id": test_id, "clause": clause, "source": f"cases/{clause}/{test_id}.cob",
                              "source-format": "fixed", "rules": ["GR-1.1.1-1"],
                              "files": [f"cases/{clause}/{f}" for f in files], "requires": list(requires),
@@ -998,6 +1005,8 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
             entry["stdin"] = f"cases/{clause}/{stdin}"
         if output_file is not None:
             entry["output-file"] = {"name": output_file[0], "expected": f"cases/{clause}/{output_file[1]}"}
+        if environment is not None:
+            entry["environment"] = environment
     else:
         entry.update({"expect": "flag", "flag": "syntax", "line": line, "control": control})
     return entry
@@ -1064,6 +1073,13 @@ def self_test() -> int:
         "stdin": (["run stdin"], "STDIN=''\n", _entry("stdin", c)),
         # A declared standard input (§3.1 `stdin`, kb/Work PB5755): the run is fed the file, byte for byte.
         "stdin-fed": (["run stdin"], "STDIN='L1\\nL2\\n'\n", _entry("stdin-fed", c, stdin="fed.in")),
+        # A declared environment (§3.1 `environment`): the run's process holds the variable; another test's run, a compile
+        # and the harness's own process do not.
+        "env-set": (["run printenv STUB_ENV_VAR"], "STUB_ENV_VAR='T1'\n",
+                    _entry("env-set", c, environment={"STUB_ENV_VAR": "T1"})),
+        "env-unset": (["run printenv STUB_ENV_VAR"], "STUB_ENV_VAR=None\n", _entry("env-unset", c)),
+        "env-compile-blind": (["env STUB_ENV_VAR=T1", "run out x"], "x\n",
+                              _entry("env-compile-blind", c, environment={"STUB_ENV_VAR": "T1"})),
         # A declared output file (§3.1 `output-file`, kb/Work PB5765): judged after the process ends, in addition to stdout.
         "of-pass": (["run write R.DAT A|B"], "", _entry("of-pass", c, output_file=("R.DAT", "of-pass.exp"))),
         "of-differs": (["run write R.DAT A|C"], "", _entry("of-differs", c, output_file=("R.DAT", "of-pass.exp"))),
@@ -1110,7 +1126,7 @@ def self_test() -> int:
     }
     expected = {
         "passes": PASS, "differs": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
-        "stdin": PASS, "stdin-fed": PASS, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
+        "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,

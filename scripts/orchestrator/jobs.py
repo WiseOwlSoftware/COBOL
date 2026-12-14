@@ -119,9 +119,11 @@ when that tip's reds have been asked already or RED_GATE_MAX have been asked sin
 that left it RED is PARKED; the close's line says which); then the lane writes the report
 (`reports.write_lane_head`) with the prose of the job its close answers, and of no other. The subject is then WAITING
 FOR REVIEW by the survey's own rule; a turned-back subject is written READY, ungated and with no stamp at the new head:
-the train lane stamps it (DESIGN-landing-pipeline.md section 5.2), then a train carries it. A branch whose newest job
-ended BLOCKED or PARKED (`ended_short`) is closed for nobody: its agent stopped short, and the branch is parked, the
-`decide` unit's.
+the train lane stamps it (DESIGN-landing-pipeline.md section 5.2), then a train carries it. A review-lane finisher
+returns no result but its exit (ENDED): one that ended with its branch's head moved, by its own commit or anyone's, is
+answered as a DONE (`exit_answer`): it holds the subject until the lane closes it at the tip, whatever the report's
+status or head says, gated and written DONE, once. A branch whose newest job ended BLOCKED or PARKED (`ended_short`)
+is closed for nobody: its agent stopped short, and the branch is parked, the `decide` unit's.
 
 THE FACTS OF A JOB (DESIGN-landing-pipeline.md section 10.1). A job's record holds what happened to it and when
 (`Job.facts`), each fact written at its source: its registration, each start, each start's end, its agent's `finish`
@@ -686,7 +688,8 @@ def holding(cdir: pathlib.Path, subject: str, now: float, jobs: Iterable[Job] | 
     """THE JOB THAT HAS A SUBJECT NOW (8.2), or None: the subject's newest job (`for_subject`) while it has no outcome
     and is alive or carries the command the lane starts or resumes it by (`argv`: `due`, `recover`), or while it is a
     `decide` or `main` job whose DONE the lane has not closed yet and can close (`subjects`, `main_subjects`,
-    `Job.closed`: the DONE names the worktree the lane reads the branch in). A parked subject a job has is that job's,
+    `Job.closed`: the DONE names the worktree the lane reads the branch in), or a review-lane finisher that ENDED with
+    the head moved (`exit_answer`) and that the lane has not closed yet. A parked subject a job has is that job's,
     never the `decide` unit's again (DESIGN-landing-pipeline.md section 7.5): the survey reads it IN FLIGHT
     (`prune_worktrees.job_rows`) and the chooser asks no unit about it (`next_unit.triage`)."""
     job = for_subject(cdir, subject, jobs)
@@ -694,7 +697,8 @@ def holding(cdir: pathlib.Path, subject: str, now: float, jobs: Iterable[Job] | 
         return None
     if job.outcome is None:
         return job if job.argv or alive(job, now, stands) else None
-    return job if job.role in (DECIDE, MAIN) and job.outcome == "DONE" and not job.closed and job.worktree else None
+    answers = (job.role in (DECIDE, MAIN) and job.outcome == "DONE") or exit_answer(job)
+    return job if answers and not job.closed and job.worktree else None
 
 
 # ── 8.2: a dead job is resumed, then parked ────────────────────────────────────────────────────────────────────────
@@ -1233,6 +1237,16 @@ class Subject:
     #: the survey reads the branch LANDED (`subjects`): its content is on main, so the job's DONE is closed as landed,
     #: with nothing published, gated or written
     landed: bool = False
+    #: the job the close answers is a review-lane finisher that ENDED with the head moved (`exit_answer`): the subject
+    #: is closed at its tip as a `decide` job's is, whether or not its report reads finished or names the tip, gated
+    #: and written DONE (READY when a lane turned it back), once (`close_job`)
+    exited: bool = False
+
+    @property
+    def at_tip(self) -> bool:
+        """Closed at the tip whether or not the tip moved past the report's head: a turned-back subject, a `decide`
+        job's, a `main` job's, and a review-lane finisher's that ENDED with the head moved."""
+        return self.turned_back or bool(self.decided) or bool(self.main_lead) or self.exited
 
 
 class CloseEffects(Protocol):
@@ -1323,7 +1337,8 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
     turned-back subject (`Subject.turned_back`) is closed READY at its tip even when the tip did not move, and is not
     gated: the train it rides gates it. A decided one (`Subject.decided`) is closed at its tip even when the tip did not
     move and, unless a lane turned it back too, gated like any other: a stale branch the `decide` unit finished is the
-    review lane's again. A `main` job's (`Subject.main_lead`) is closed READY at its tip, ungated, in the report the
+    review lane's again. So is one a review-lane finisher ENDED at with the head moved (`Subject.exited`): its tip is
+    new work whatever the report's status or head reads. A `main` job's (`Subject.main_lead`) is closed READY at its tip, ungated, in the report the
     write creates (section 4.1: the train of its branch alone is its gate). A LANDED one (`Subject.landed`) is closed
     as landed before any effect is read: its content is on main, so nothing is published, gated or written."""
     if s.landed:
@@ -1339,9 +1354,9 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
         if err := fx.fast_forward(s.worktree, origin):
             return Close("WAIT", f"the worktree could not be fast-forwarded to origin/{s.branch} {origin[:12]}: {err}")
         tip = origin
-    elif not s.past_head and not s.turned_back and not s.decided and not s.main_lead:
+    elif not s.past_head and not s.at_tip:
         return Close("NOTHING", "the report covers the tip", tip)
-    if same_commit(tip, s.report_head) and not s.turned_back and not s.decided and not s.main_lead:
+    if same_commit(tip, s.report_head) and not s.at_tip:
         return Close("NOTHING", "the report's head is the tip", tip)
     if why := fx.live(s):
         return Close("WAIT", why, tip)
@@ -1544,19 +1559,32 @@ class RealClose:
 
 
 #: The finisher roles (8.3): a DONE of one of them is what a close answers (`answered`), and one that ended short of it
-#: parks its subject (`ended_short`). The review lane's finishers end at their exit (ENDED, never DONE), so a close
-#: answers none of them, and one its recovery PARKED parks its subject like any other. An implementer writes its own
-#: report, and a reviewer commits nothing.
+#: parks its subject (`ended_short`). The review lane's finishers end at their exit (ENDED, never DONE): one that ended
+#: with its branch's head moved is answered as a DONE is (`exit_answer`), and one that ended at the head it was given is
+#: the review lane's to start once more and then hold. One its recovery PARKED parks its subject like any other. An
+#: implementer writes its own report, and a reviewer commits nothing.
 FINISHER_ROLES = ("conflict", "findings", REFUSAL, "bounce", "main", STOP, DECIDE, TURN_BACK, RED_GATE)
+
+
+def exit_answer(job: Job) -> bool:
+    """A finisher job whose exit is its result (`ends_at_exit`: the review lane's) that ENDED with the worktree's head
+    past the head it was given (8.3): the head moved while it ran, by its own commit or by anyone's, so the tip is new
+    work no report describes and no review covers. Whatever its exit code or prose, the lane closes it at the tip as a
+    DONE (gated, written DONE, then reviewed), whether or not the report reads finished or already names the tip; the
+    review lane's findings, conflict, refusal and bounce arms read a branch only at the head their finisher was given,
+    so no other step ever takes such a tip."""
+    return (job.ends_at_exit and job.role in FINISHER_ROLES and job.outcome == ENDED and bool(job.head)
+            and bool(job.end_head) and not same_commit(job.end_head, job.head))
 
 
 def answered(subject: str, jobs: Iterable[Job]) -> Job | None:
     """THE JOB A CLOSE OF `subject` ANSWERS (8.3), or None: its newest finisher job (FINISHER_ROLES), when it returned
-    DONE and the lane has not closed it yet (`close_job`). Its prose, and no older job's, is the report's `## Finisher`
-    section; its worktree and branch are where the subject is read. `jobs` in start order (`load`)."""
+    DONE, or ENDED at its exit with the head moved (`exit_answer`), and the lane has not closed it yet (`close_job`).
+    Its prose, and no older job's, is the report's `## Finisher` section; its worktree and branch are where the subject
+    is read. `jobs` in start order (`load`)."""
     mine = [j for j in jobs if j.subject == subject and j.role in FINISHER_ROLES]
     job = mine[-1] if mine else None
-    return job if job is not None and job.outcome == "DONE" and not job.closed else None
+    return job if job is not None and (job.outcome == "DONE" or exit_answer(job)) and not job.closed else None
 
 
 def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str], str | None],
@@ -1565,7 +1593,10 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
     finished report that names a head, a TURNED BACK branch whose finisher job returned DONE (`turn_back`: CLOSE), and a
     branch with a report naming a head whose newest job is a `decide` job that returned DONE in a worktree it names and
     that the lane has not closed (`Job.closed`): the `decide` unit's FINISH of a parked branch (section 7.5), which has
-    the branch until then (`holding`: the survey reads it IN FLIGHT). An abandoned branch is closed for nobody, and so is
+    the branch until then (`holding`: the survey reads it IN FLIGHT), and likewise a branch with a report naming a head
+    whose newest finisher job is a review-lane finisher that ENDED with the head moved and that the lane has not closed
+    (`exit_answer`, `Subject.exited`): whatever its report's status, since no other step takes that tip; one whose
+    branch has no report naming a head is said, never skipped in silence. An abandoned branch is closed for nobody, and so is
     one whose newest job ended BLOCKED or PARKED (`ended_short`: the survey reads it parked). A LANDED branch is
     published, gated and written for nobody: the DONE of its job that worked on it in its own worktree is closed as
     landed (`Subject.landed`), once.
@@ -1587,9 +1618,14 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
         landed = r.get("state") == "LANDED"
         j = answered(name, jobs)
         decided = j.id if (j is not None and j.role == DECIDE and j.worktree and not landed) else ""
+        exited = j is not None and exit_answer(j) and not landed
+        if exited and not r.get("foreign") and not (r.get("report") and r.get("report_head")):
+            say(f"jobs: {name}: the lane cannot close it: job {j.id} ENDED at {str(j.end_head)[:12]}, past the head "
+                f"{str(j.head)[:12]} it was given, and the branch has no report naming a head to write")
+            continue
         if r.get("foreign") or r.get("abandoned") or name in evidence_held \
-                or not (r.get("finished") or turned or decided) or not r.get("report") or not r.get("report_head") \
-                or ended_short(name, jobs) is not None:
+                or not (r.get("finished") or turned or decided or exited) or not r.get("report") \
+                or not r.get("report_head") or ended_short(name, jobs) is not None:
             continue
         if name in carriers:
             if r.get("past_head") or j is not None:
@@ -1607,12 +1643,13 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
                                name, job=j.id, landed=True))
             continue
         if not (wt and tip):
-            if past or turned or decided:
+            if past or turned or decided or exited:
                 say(f"jobs: {name}: the lane cannot close it: " + (f"no tip can be read in {wt}" if wt else "no worktree")
                     + (f" (job {j.id}'s DONE)" if j is not None else ""))
             continue
         out.append(Subject(branch, str(wt), str(r["report"]), str(r["report_head"]), tip, name, past,
-                           turned or bool(decided and r.get("turned_back")), decided, j.id if j is not None else ""))
+                           turned or bool((decided or exited) and r.get("turned_back")), decided,
+                           j.id if j is not None else "", exited=exited))
     return out
 
 

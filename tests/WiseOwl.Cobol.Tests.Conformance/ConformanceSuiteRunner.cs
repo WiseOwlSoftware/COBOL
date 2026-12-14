@@ -175,11 +175,13 @@ internal static class ConformanceSuiteRunner
 
         // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is not judged (§2023:3.2).
         using var servers = RunningServers.Start(test.Servers ?? [], work);
+        // The test's declared environment (its header's `environment`, design §3.1) is set in the program's process alone, so no other test and no compile sees it.
         // The test's declared standard input is fed to the run (its header's `stdin`, design §3.1); with none, input is closed.
         string stdout;
         try
         {
-            (_, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin));
+            (_, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin),
+                test.Environment?.ToDictionary(v => v.Key, v => (string?)v.Value));
         }
         catch (HarnessNonObservationException)
         {
