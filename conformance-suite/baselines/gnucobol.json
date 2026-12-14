@@ -2342,6 +2342,7 @@
       "pb7032_indexed_io_control_rerun_only_85": "PASS",
       "pb7032_indexed_sequential_statements_85": "PASS",
       "pb7032_indexed_sort_using_85": "PASS",
+      "pb7032_indexed_sort_using_random_flagged_85": "FAIL",
       "pb7032_relative_access_modes_85": "PASS",
       "pb7032_relative_fd_record_forms_85": "FAIL",
       "pb7032_relative_invalid_key_and_use_85": "FAIL",
@@ -2349,6 +2350,7 @@
       "pb7032_relative_io_control_rerun_only_85": "PASS",
       "pb7032_relative_sequential_statements_85": "PASS",
       "pb7032_relative_sort_using_85": "PASS",
+      "pb7032_relative_sort_using_random_flagged_85": "FAIL",
       "pb7033_call_forms_85": "FAIL",
       "pb7033_cancel_forms_85": "PASS",
       "pb7033_cd_names_local_85": "FAIL",
@@ -2449,7 +2451,6 @@
       "w85_pb1041_trig_log_arc_exact_argument": "PASS",
       "w85_pb1247_line_placement_unpaged_85": "FAIL",
       "w85_pb212_operand_class_screens": "FAIL",
-      "w85_pb292_record_delimiter_witness": "NOT APPLICABLE",
       "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph": "PASS",
       "w85_pb362_declaratives_reference_boundary": "PASS",
       "w85_pb370_read_relative_invalid_key": "PASS",
@@ -2500,7 +2501,8 @@
       "w85_pb7035_segment_number_range_and_declaratives": "PASS",
       "w85_pb7035_sort_procedure_segments": "PASS",
       "w85_pb7035_when_compiled_contained_program": "PASS",
-      "w85_pb704_sort_duplicates_in_order_85": "PASS"
+      "w85_pb704_sort_duplicates_in_order_85": "PASS",
+      "w85_pb7142_rd_absent_lengths_read_back": "PASS"
     },
     "2002": {
       "allocate-standard-sdidi-amount": "FAIL",

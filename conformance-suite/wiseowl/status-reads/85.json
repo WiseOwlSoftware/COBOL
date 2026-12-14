@@ -4629,10 +4629,6 @@
    "inputs": "f2e520535043",
    "verdict": "none"
   },
-  "w85_pb292_record_delimiter_witness": {
-   "inputs": "357a6a6d70da",
-   "verdict": "none"
-  },
   "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph": {
    "inputs": "e969a9fa67b3",
    "verdict": "none"
@@ -4703,6 +4699,10 @@
   },
   "w85_pb704_sort_duplicates_in_order_85": {
    "inputs": "9ec2a208b1a8",
+   "verdict": "none"
+  },
+  "w85_pb7142_rd_absent_lengths_read_back": {
+   "inputs": "fce283dc0a93",
    "verdict": "none"
   }
  }

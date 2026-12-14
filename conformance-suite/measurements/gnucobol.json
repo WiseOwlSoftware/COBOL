@@ -2371,7 +2371,8 @@
         "w85_pb7035_send_formats_both_output_cd_kinds": "FAIL",
         "w85_pb7035_sort_procedure_segments": "PASS",
         "w85_pb7035_when_compiled_contained_program": "PASS",
-        "w85_pb704_sort_duplicates_in_order_85": "PASS"
+        "w85_pb704_sort_duplicates_in_order_85": "PASS",
+        "w85_pb7142_rd_absent_lengths_read_back": "PASS"
       },
       "failures": {
         "1985-FMT-IV_4_3_8_5_2": {"bucket": "compile: COMMUNICATION SECTION is not implemented [-Wpending]", "cause": "non-portable-test"},
