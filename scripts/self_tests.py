@@ -92,7 +92,7 @@ config. On Windows each self-test's TEMP (and TMP, TMPDIR) is a junction to a di
 (`aliased_temp`): CI's `windows-self-tests` runner hands every process the 8.3 alias `C:\\Users\\RUNNER~1\\...` as TEMP,
 a spelling that is not the directory's canonical path, so a self-test that compares a path it built under TEMP with one
 a tool resolved is red there, and with a junction it is red here too (#714's bounce row 25).
-On Windows `bash` is Git for Windows' own (from `git --exec-path`), never System32's WSL launcher, which a
+On Windows `bash` is Git for Windows' own (host_bash.py), never System32's WSL launcher, which a
 PATH lookup can find first. The public-skills submodule some of them import (`tools/claude-skills`:
 `check_practices.py`) is fetched once when absent, as CI's fleet-practices step does.
 
@@ -149,7 +149,6 @@ import concurrent.futures
 import contextlib
 import datetime as dt
 import fnmatch
-import functools
 import hashlib
 import json
 import os
@@ -165,6 +164,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator
 
+import host_bash  # this directory's: the bash a host runs a repository script with
 import process_job  # this directory's: the self-test's whole process tree, stopped as one
 import sharedfile  # this directory's: the one Windows share-retry rule for files several processes read and replace
 import live_tools  # this directory's: the one list of the live tools' trees, which discovery reads
@@ -211,27 +211,9 @@ SH_FLAG_RE = re.compile(r"""^(?!\s*#).*(?:^|\s)--self-test\)|^(?!\s*#).*=\s*["']
 
 
 def _tool(name: str) -> str:
-    """The interpreter the PATH names. On Windows, `bash` is Git Bash (`_git_bash`), never a PATH lookup."""
-    if name == "bash" and os.name == "nt":
-        return _git_bash()
-    return shutil.which(name) or name
-
-
-@functools.cache
-def _git_bash() -> str:
-    """Git for Windows' own bash, found from git's install directory (`git --exec-path` is
-    <root>/mingw64/libexec/git-core). A bare `bash` handed to CreateProcess is System32's WSL launcher, which runs the
-    script in Linux (exit 127 for a Windows path), and a PATH lookup finds that launcher first on a host whose PATH puts
-    System32 ahead of Git (a CI runner's can); git's own directory names the same bash on every Windows host."""
-    r = subprocess.run(["git", "--exec-path"], capture_output=True, text=True, encoding="utf-8")
-    exec_path = r.stdout.strip()
-    if r.returncode != 0 or not exec_path:
-        raise OSError(f"`git --exec-path` failed (exit {r.returncode}): {r.stderr.strip()}")
-    root = Path(exec_path).parents[2]
-    for candidate in (root / "bin" / "bash.exe", root / "usr" / "bin" / "bash.exe"):
-        if candidate.is_file():
-            return str(candidate)
-    raise OSError(f"no Git Bash under git's install directory {root} (from `git --exec-path` = {exec_path})")
+    """The interpreter the PATH names; `bash` is the host's own (host_bash.bash: on Windows Git Bash, never a PATH
+    lookup)."""
+    return host_bash.bash() if name == "bash" else shutil.which(name) or name
 
 
 def this_platform() -> str:

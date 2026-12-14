@@ -32,7 +32,8 @@ Every later section describes one mechanism of it in detail.
    A gate runs detached, records its head, its measured tree and its base, and a re-gate of an unchanged tree answers
    `REUSED` from its GREEN record (§3.14.12).
 2. **The landing reads that record and gates nothing** (`python scripts/orchestrator/enqueue.py land <branch>`, §3.17.2
-   step 3; kb/Work PB3612). It refuses a tip no GREEN record covers (exit 14) and, before it reads the record
+   step 3; kb/Work PB3612). It refuses a tip no GREEN record covers (exit 14), a tip of a change that
+   touches a script that no GREEN Linux run covers (exit 14 too, §3.15) and, before it reads the record
    and before every later write of the worktree, a gate of the worktree that runs or is starting (exit 12, whatever
    record exists); it merges `origin/main` in with plain git (`git_merge.py`), stamps the DEVLOG entry, runs
    the landing checks and queues one pull request in GitHub's merge queue. It never gates the merged head, a true
@@ -2549,15 +2550,24 @@ the facts' refusals, a prefix naming nothing, and the repository's three lanes. 
 the fragment on a GREEN verdict line and in the record, a lane the gate cannot run RED before the slot, the build and any host,
 and the inert and tooling lanes deciding no lane.
 
-### 3.15 THE LINUX REPRODUCTION TOOL — CI's Linux legs under WSL, run by hand
+### 3.15 THE LINUX TOOL — CI's Linux legs under WSL, run by hand and before a script change lands
 
-> ⛔ **The Linux gate is a HAND-RUN reproduction tool, and no per-change gate runs it (owner decision;
-> PIPELINE-REVIEW.md section 7).** The local gate once ran a LINUX HALF OF THE TARGETED LEG in a WSL
+> ⛔ **No per-change gate runs anything on Linux, and a change that touches a script lands only with a GREEN run of the
+> Linux tool, which the landing lane makes (owner decisions: PIPELINE-REVIEW.md section 7, and kb/Work PB7154 for the
+> script change's run).** The local gate once ran a LINUX HALF OF THE TARGETED LEG in a WSL
 > clone; it re-ran the leg Windows had just run, cost 167 s a gate serially and was red once in 78 records (a
 > population-check false red), and no compiler test was red on Linux alone in October's 31 incidents. CI's merge group runs
 > the whole Linux population and every Linux self-test (the `audits` job). `linux-gate.sh` keeps its whole-leg form as the
 > tool that reproduces a Linux CI red on this box (`reference wsl_linux_repro`); a host-I-O group runs its unit and
-> conformance legs at its own gate (MANDATORY-PRACTICES I8). **Accepted risk:** a Linux-only compiler red is found in the
+> conformance legs at its own gate (MANDATORY-PRACTICES I8). **The script self-tests are a population of their own:** one
+> is green on Windows and red on Linux for a drive-letter path Linux reads as relative, or a fixture's path of one host's
+> form, and three pull requests in 27 hours bounced in the merge queue on such a red of a self-test they changed. So a
+> change that touches `scripts/**` owes ONE run of the tool, `bash scripts/linux-gate.sh --legs repo-drift` at its head
+> (every script self-test in the Linux clone, RepoDrift and the inert watch: about 9.5 minutes on this host, 7 of them the
+> self-tests): `enqueue.py land` refuses its tip until that run is recorded GREEN, and the landing lane's runner makes
+> the run before it starts the landing ("The landing's Linux evidence", below). A change that touches no script runs
+> nothing on Linux, no gate starts the tool, and no Linux leg of the compiler tests is in any gate.
+> **Accepted risk:** a Linux-only compiler red is found in the
 > queue at the cost of one group, expected 0 to 1 a month; if two months show more than 2 a month, the response is a nightly
 > whole-population WSL run on main, never a per-change Linux half.
 
@@ -2619,9 +2629,36 @@ starts is told `--slot-held`). Started on a Linux host it runs itself again insi
 A pool is a host's own: a run started inside WSL on a tree of a Windows drive cannot take the Windows pool's slot, so it
 holds none and says so.
 
+**The landing's Linux evidence.** A branch whose change against its merge base with `origin/main` touches a path under
+`scripts/` lands only when its worktree's record is proof (`enqueue.linux_tested`, the landing's step after the gate's
+record): the run read GREEN, each leg a landing asks for is GREEN (`selftests`, `repo-drift`, `inert-watch`:
+`linux_gate_record.REQUIRED`, the legs of `bash scripts/linux-gate.sh --legs repo-drift`), and the run's head covers the
+tip by the gate record's own coverage rule (it IS the tip, or every later commit is main's, a clean merge of main or
+register-only). Anything else is exit 14, `UNTESTED ON LINUX`, before anything is merged, and the report gains
+`BLOCKED: enqueue — no Linux run is recorded GREEN at this tip …` with the command; a RED record at the tip names the
+legs' logs instead and is a finisher's. A change that touches no script owes no run. Neither does a branch that carries
+the record's writer (`scripts/linux_gate_record.py`) neither at its tip nor at its merge base: its own tool can leave no
+record, the landing says so, and the branch is held to the rule from its first merge of main.
+
+**The landing starts no run; the landing lane does.** The runner of the lane's own landing (`land_lane.linux_first`)
+asks the landing's question first and, when the answer is a run not yet made, makes it: `linux_gate_record.run`, the
+tool's ONE start by a script, in the landing class of the gate slots, its output copied into the attempt's log through a
+pipe (the log is opened for append alone, and Git for Windows' bash cannot write to such a handle). Then it starts the
+landing, which reads the record. It makes no run while a gate of the worktree runs (the landing answers GATE BUSY and
+the lane's retry makes the run), and none when the record at the tip is RED (the same run of the same commit proves
+nothing new). Another Linux run of the tree (BUSY) is waited for and the question asked again, since that run's record
+may be the proof. A run that measured nothing for a cause outside the branch (a NOT RUN of an ENVIRONMENT cause, a
+tool that could not start or left no verdict) ends the attempt exit 2 with the verdict `LINUX NOT RUN` and starts no
+landing: the lane retries it once at the head, and a second is named in the handoff for the operator, who reads the host
+with `python scripts/toolchain.py linux-host`; no finisher is sent to fix a host. A RED the tool could not record, and
+a NOT RUN of a cause the branch carries, are the branch's: the landing starts, refuses, and a finisher has it. A landing
+by hand runs the command by hand, after its Windows gate. `scripts/test_linux_gate.py` holds the tool to that one
+starter: no gate or landing script names its path in a command, and `linux_gate_record.run` has one caller.
+
 **Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the tool
 runs Debug where CI also runs Release : it catches platform assumptions, and
-CI's merge-group run remains the proof.
+CI's merge-group run remains the proof. The landing lane's run has no time bound of its own: a WSL that hangs holds
+the attempt and its gate slot until its process is ended, and `gate_slot.py status` marks the slot `LONG HOLD`.
 
 ### 3.16 THE READYTORUN RUNTIME — the gates and the package run the same precompiled runtime (kb/Work PB2528)
 
@@ -2817,7 +2854,9 @@ one-file-per-entry DEVLOG stand.
    (`prune_worktrees.unreviewed_since`). A record the branch's older driver wrote before a field the landing requires existed
    (`gate_runs.LANDING_FIELDS`, schema below `LANDABLE_SCHEMA`) is its own reason, "written by a gate older than this lander"
    (`gate_runs.predates_landing`), and its remedy is to merge origin/main into the branch FIRST and gate the merged head. A later RED
-   does not unrecord an earlier GREEN of the same head. ⛔ **BEFORE it reads the record, and before every later write of the
+   does not unrecord an earlier GREEN of the same head. **A change that touches a script owes a second record, the Linux
+   run's** (`enqueue.linux_tested`; §3.15, "The landing's Linux evidence"): with none GREEN that covers the tip it is exit
+   14 too, `UNTESTED ON LINUX`, and the landing lane's runner makes that run before it starts the landing. ⛔ **BEFORE it reads the record, and before every later write of the
    worktree, it asks the gate lock** (`enqueue.gate_busy`): exit 12, never a red, when a gate of the worktree runs (the gate
    lock held, `gate_runs.live_gate`; never a process id, which Windows reuses) or is STARTING (spawned moments ago), WHATEVER record exists (an older GREEN record once let a landing merge main into a worktree
    under a running gate); the lane retries it once the lock is free. A lane I10 does not review gates its own tip.
