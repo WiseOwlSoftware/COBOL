@@ -3111,6 +3111,21 @@ def case_253_an_abandoned_branch_ready_at_its_tip_is_offered_no_train_and_no_sta
                  control, (["b-gone-stamped"], ["b-gone-unstamped"], []))
 
 
+def case_254_a_branch_a_reported_carrier_carries_gets_no_stamp_until_the_carrier_carries_it_no_more(expect):
+    """DESIGN-landing-pipeline.md sections 5.2 and 7.4: a READY branch the survey reads carried is its carrier's,
+    whoever the carrier is. A branch a report names (here a successor that merged it, WAITING FOR REVIEW) lands it as a
+    hand integration does, so `offered` keeps it off both lists the same way, saying the row's own why; once the survey
+    reads it READY again it is stamped (`_stamp_kept_off`). A filter of a hand integration's parts alone starts its
+    stamp in the first tick."""
+    carried = {"name": "b-pred", "state": "IN FLIGHT", "carrier": "b-succ",
+               "why": "contained in b-succ (WAITING FOR REVIEW), which lands it; idle 2.0 h"}
+    said, readings = _stamp_kept_off(carried, "carried", "carried no more")
+    for what, got, want in readings:
+        expect.equal(what, got, want)
+    expect.equal("the line is the row's own why, which names the carrier", said,
+                 [f"train lane: b-pred: rides no train: {carried['why']}"])
+
+
 def case_255_a_ready_written_again_at_the_head_the_stamp_found_red_is_stamped_again(expect):
     """DESIGN-landing-pipeline.md sections 5.2 and 7.4: the stamp's RED is a turn-back, and its finisher job's close
     writes READY at the tip even when the finisher pushed nothing. That READY, at the head whose red the lane marked, is

@@ -866,23 +866,25 @@ tip contains, that very commit included, reads IN FLIGHT: its `carrier` is the i
 `contained in integration-<slug> (a hand integration, <its state>), which lands it`. A carrier a report names comes
 first, then a train that lists the READY branch, then an integration, then the replay arm: a branch inside both a
 reported carrier and an integration is the nearer carrier's. A report-less branch of any other name carries nothing, so
-a successor in flight never holds its READY predecessor. No lane trains, stamps, reviews or decides what an integration
-carries, and no finisher is planned for it. A carried branch reads IN FLIGHT, so no reviewer is sent over it and no
-`decide` unit is asked about it. The train lane offers a carried READY branch no train and starts it no stamp (5.2):
-`train_lane.offered`, the one test of both lists the lane starts work from, reads its row in the survey the landing tick
-wrote, IN FLIGHT and not READY, keeps it off them as it keeps a held one (7.5), and says so once per tick with the row's
-why: a stamp of a branch that rides no train is a heavy run for nothing. The planner reads what an integration carries
-through `landing_states.integration_carried`, over its own survey. A stamp already running when the branch became
-carried is read back as a held branch's is: a RED round stays unmarked while the branch is off the list, and turns its report back
-once the branch is listed again. The integration answers what its parts owe: a part's unfinished work, its open review
-findings and its commits past its report's head are answered on the integration before it lands, so the planner reads no
-carried branch. One test in `plan_wave.plan_held`, before every arm, keeps it off them all: each note the part holds
-waits with one line (`<branch>: contained in integration-<slug> (a hand integration), which lands it and answers what it
-owes`), and no finisher, rider, landing wait or judgment row is planned from it. A TURNED BACK, STOPPED or BOUNCED part
-is in no carried state and keeps its own finisher: once that finisher moves it, the part's tip is a commit the
-integration never merged, and the integration merges the new tip or lands without it.
-A red train's mark of a carried member is withheld the same way (section 4): it would turn the branch back, and a
-turned-back branch is no carried one, so a finisher job would start for a branch the integration lands.
+a successor in flight never holds its READY predecessor. No lane trains, stamps, reviews, closes or decides what an
+integration carries, and no finisher is planned for it: a carried row is its carrier's (7.4). A carried branch reads IN
+FLIGHT, so no reviewer is sent over it and no `decide` unit is asked about it. The train lane offers a carried READY
+branch no train and starts it no stamp (5.2): `train_lane.offered`, the one test of both lists the lane starts work
+from, reads its row in the survey the landing tick wrote, IN FLIGHT and not READY, keeps it off them as it keeps a held
+one (7.5), and says so once per tick with the row's why: a stamp of a branch that rides no train is a heavy run for
+nothing. The steps that read the jobs ask that survey through one reader, `landing_states.carried` (7.4); the planner
+reads what an integration carries through `landing_states.integration_carried`, the same reading over its own survey, of
+the carriers that are integrations. A stamp already running when the branch became carried is read back as a held
+branch's is: a RED round stays unmarked while the branch is off the list, and turns its report back once the branch is
+listed again. The integration answers what its parts owe: a part's unfinished work, its open review findings and its
+commits past its report's head are answered on the integration before it lands, so the planner reads no carried branch.
+One test in `plan_wave.plan_held`, before every arm, keeps it off them all: each note the part holds waits with one line
+(`<branch>: contained in integration-<slug> (a hand integration), which lands it and answers what it owes`), and no
+finisher, rider, landing wait or judgment row is planned from it. A TURNED BACK, STOPPED or BOUNCED part is in no
+carried state and keeps its own finisher: once that finisher moves it, the part's tip is a commit the integration never
+merged, and the integration merges the new tip or lands without it. A red train's mark of a carried member is withheld
+the same way (section 4): it would turn the branch back, and a turned-back branch is no carried one, so a finisher job
+would start for a branch the integration lands.
 
 Its own row keeps its own lifecycle: IN FLIGHT while it changes, then DECISION once idle, decided as any DECISION is
 (7.4), and its decision decides what it carries. An operator who keeps one idle past the survey's age rule holds its
@@ -1015,21 +1017,41 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 
 **The survey reads READY where the train lane takes the branch.** `lifecycle` reads READY by `train.ready_branches`' own
 test: the branch's newest report says READY and its HEAD is the tip (`reports.same_commit`), and the branch is not on
-`main`. The report's coverage (`report_since`) is not that test: it reads a tip past the HEAD by mechanical commits alone
-(a clean merge of `main`, a register-only commit) as covered, the train lane takes no such tip, and a READY row no lane
-takes would hold the driver at its fast cadence. A train carries its READY members whatever its own state, as
-`train.live_trains` does (`prune_worktrees.contained`): a READY member of a released train that reads DECISION is in that
-train, whose own row has the owner. A hand integration carries what its tip contains whatever its own state (6.2), and
-the train lane offers no train a READY branch one carries. The survey indexes no pending train report, so the members of
-the train being gated read READY, and `landing_driver.paths` names them once, as that train's path. A READY report the
-tip moved past, by any commit, is the table's row "the tip is past the report's head". `close_tip` (8.3) takes a
-finished report alone (`jobs.subjects`), never a READY one, so the survey reads it IN FLIGHT while it is fresh, then
-DECISION naming the commits since the HEAD; it measures `report_since` for a finished or a READY report and for no other.
+`main`. The report's coverage (`report_since`) is not that test: it reads a tip past the HEAD by mechanical commits
+alone (a clean merge of `main`, a register-only commit) as covered, the train lane takes no such tip, and a READY row no
+lane takes would hold the driver at its fast cadence. A train carries its READY members whatever its own state, as
+`train.live_trains` does (`prune_worktrees.contained`): a READY member of a released train that reads DECISION is in
+that train, whose own row has the owner. A hand integration carries what its tip contains whatever its own state (6.2),
+and the train lane offers no train a READY branch the survey reads carried, whoever carries it (below). The survey
+indexes no pending train report, so the members of the train being gated read READY, and `landing_driver.paths` names
+them once, as that train's path. A READY report the tip moved past, by any commit, is the table's row "the tip is past
+the report's head". `close_tip` (8.3) takes a finished report alone (`jobs.subjects`), never a READY one, so the survey
+reads it IN FLIGHT while it is fresh, then DECISION naming the commits since the HEAD; it measures `report_since` for a
+finished or a READY report and for no other.
+
+**A carried row is its carrier's: no lane step acts on it.** The survey computes carriage into the row: IN FLIGHT, its
+`carrier` named (`prune_worktrees.contained`: a train's member, a branch a reported carrier contains or replays, a hand
+integration's part, 6.2; `prune_worktrees.carrying_landing_branch`: a branch an enqueued pull request contains). Whoever
+the carrier is, it lands the row's commits, so no lane step makes a subject of the row. The train lane offers it no train and starts it no
+stamp, since its row is not READY (`train_lane.offered`, 5.2). Each step that reads no state asks the one reader,
+`landing_states.carried`: the review lane starts it no agent, a registered job's start included (its tick keeps the
+carried rows off every arm, beside the HELD ones), and the jobs step resumes no dead job of it and closes nothing of it
+(`jobs.real_step`, `jobs.subjects`, 8.3), saying so once per tick, with the row's own why. The steps that read a state
+take no carried row, since it reads IN FLIGHT: a reviewer starts on WAITING FOR REVIEW, a conflict, refusal or bounce
+finisher on STOPPED or BOUNCED, a findings finisher on a FINDINGS DECISION (`prune_worktrees.lane_findings_file`), the
+landing lane on WAITING TO LAND, NOT QUEUED and BOUNCED, and the `decide` unit on a parked row (`next_unit.triage`,
+`jobs.decide_refusal`). The planner keeps a hand integration's part off every arm (6.2); a part a reported carrier
+carries keeps the planner's arms that name its carrier, since such a carrier answers neither its findings nor its
+unfinished work. Once the carrier lands, the row reads LANDED by content; once the carrier carries it no more, the row
+goes back to its own lifecycle. The replays, for a hand integration and a reported carrier alike: `test_jobs.py` (no
+close of a carried part; its job's DONE closed as landed, or as before once the carrier is abandoned),
+`test_review_lane_jobs.py` (no start of its registered job, no resume of its dead one) and `test_train_lane.py` (no
+stamp).
 
 | State | Owner step | Leaves on | Past its deadline |
 |---|---|---|---|
-| READY with no stamp at its HEAD | train lane `ensure_stamps` (section 5.2) | stamped: READY; a RED stamp: TURNED BACK; a hand integration carries it (section 6.2) | `STAMP_TRIES` stamps, then PARKED (⛔ in `lane_health`, a DECISION in the survey) |
-| READY | train lane `plan` (while MAIN RED stands, the fix of `main` alone, section 4.1) | a train carries it, or a hand integration does (section 6.2) | the lone bound builds the train |
+| READY with no stamp at its HEAD | train lane `ensure_stamps` (section 5.2) | stamped: READY; a RED stamp: TURNED BACK; a carrier carries it (above) | `STAMP_TRIES` stamps, then PARKED (⛔ in `lane_health`, a DECISION in the survey) |
+| READY | train lane `plan` (while MAIN RED stands, the fix of `main` alone, section 4.1) | a train carries it, or another carrier does (above) | the lone bound builds the train |
 | in a train | the train's journal | `finished`, `parked`, or named | section 7.3 |
 | WAITING FOR REVIEW | review lane `launch` (a reviewer job) | the stamp at the tip | its runner ends it (ENDED STALLED); one that ended with no verdict at the tip is started again, and `ATTEMPT_LIMIT` such ends are a hold (`review_lane.plan_review`); one dead with no end is resumed (section 8.2), and PARKED it is a hold |
 | FINDINGS | review lane (a findings finisher job) | the tip moves and the lane closes it (section 8.3) | the finisher's recovery (resumed dead, section 8.2; started once more when it ended at an unchanged head: `review_lane.plan_findings`), then a hold, which hands the branch back to the planner |
@@ -1280,9 +1302,11 @@ the operator; a FINISH that pushed past the head and ended BLOCKED is closed for
 A job is `<coord>/jobs/<id>.json`: the subject, the role, the worktree and its lease, the brief, the head at the start,
 the runner's pid and when that process started, the agent's process the runner started, the open claim of the next
 start (8.2), the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
-There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id; `beat`;
-`finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually worked in; `update`, the
-one writer of a field after the registration, which re-reads the record under its lock). The record names the account
+There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id, read
+and created in one step under the record's lock, so of two starters that register one id at once the second gets the
+first's record; `beat`; `finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually
+worked in; `update`, the one writer of a field after the registration, which re-reads the record under that lock). The
+record names the account
 that registered it (`owner.mine`): only that account's jobs step resumes it, as each account's lanes act only on their
 own branches. A job that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane starts and resumes:
 `jobs.launch` writes the prompt beside the record and starts `jobs.py run` detached, for the first start
@@ -1422,24 +1446,29 @@ round starts again mended.
 ### 8.3 The lane closes a job and writes the head
 
 An agent returns a result file (`DONE` or `BLOCKED`, and prose); it does not edit the report's header. The lane closes
-four kinds of subject (`jobs.subjects`, `jobs.main_subjects`). A finished report's subject whose tip is past its report's head, whoever moved
-it: the lane gates it itself (step 3) and writes it DONE. A TURNED BACK branch whose finisher job returned DONE: closed at
-its tip whether or not the tip moved, never gated alone (step 3 is skipped: the train is the gate of a READY branch), and
-written READY. The branch of a `main` job that returned DONE (4.1), this account's: closed at its tip and written READY,
-never gated alone, as a turned-back branch is: the train of it alone is its gate, and a gate at the close would gate one
-tree twice; with no stamp at that tip, the train lane stamps it (section 5.2) before its train carries it. It has no
-fix-lane report before the job, so the close writes the first one (`jobs.main_report`): the lane writes it, in the
-reports directory, named `w0main<base12>-<lead>-report.md` (wave 0, since no wave dispatched it; the
-base keeps two reds' reports apart), its header the status, `**branch:**`, `**worktree:**`, `**base:**` (the record's
-base), `**account:**` (the job's: the owner rule reads it, so the job's account trains it) and `**lead:**`, the note
-the finisher filed: the lowest kb/Work id whose note the branch adds since the base (`kb/Work/PB<n>.md`), else the
-lowest whose note it adds a finding beside (`kb/Work/PB<n>/...`), read from git (`jobs.main_lead`). A DONE whose branch
-adds no note since the base is PARKED (`ended_short`): nothing names its report, and the red is the account's
-again. A branch whose newest job is a `decide` job that returned DONE (the `decide` unit's FINISH of a parked
-branch, 7.5): closed at its tip whether or not the tip moved, gated like the first and written DONE (READY and ungated
-when a lane turned it back), once: the lane marks the job closed (`jobs.close_job`), and until then the job has the
-branch. A branch the survey reads HELD is none of them (7.5: no gate while the branch holding it goes on), and an
-abandoned or LANDED one is closed for nobody. Nor is a branch whose newest finisher job ended BLOCKED or PARKED
+four kinds of subject (`jobs.subjects`, `jobs.main_subjects`). A finished report's subject whose tip is past its
+report's head, whoever moved it: the lane gates it itself (step 3) and writes it DONE. A TURNED BACK branch whose
+finisher job returned DONE: closed at its tip whether or not the tip moved, never gated alone (step 3 is skipped: the
+train is the gate of a READY branch), and written READY. The branch of a `main` job that returned DONE (4.1), this
+account's: closed at its tip and written READY, never gated alone, as a turned-back branch is: the train of it alone is
+its gate, and a gate at the close would gate one tree twice; with no stamp at that tip, the train lane stamps it
+(section 5.2) before its train carries it. It has no fix-lane report before the job, so the close writes the first one
+(`jobs.main_report`): the lane writes it, in the reports directory, named `w0main<base12>-<lead>-report.md` (wave 0,
+since no wave dispatched it; the base keeps two reds' reports apart), its header the status, `**branch:**`,
+`**worktree:**`, `**base:**` (the record's base), `**account:**` (the job's: the owner rule reads it, so the job's
+account trains it) and `**lead:**`, the note the finisher filed: the lowest kb/Work id whose note the branch adds since
+the base (`kb/Work/PB<n>.md`), else the lowest whose note it adds a finding beside (`kb/Work/PB<n>/...`), read from git
+(`jobs.main_lead`). A DONE whose branch adds no note since the base is PARKED (`ended_short`): nothing names its report,
+and the red is the account's again. A branch whose newest job is a `decide` job that returned DONE (the `decide` unit's
+FINISH of a parked branch, 7.5): closed at its tip whether or not the tip moved, gated like the first and written DONE
+(READY and ungated when a lane turned it back), once: the lane marks the job closed (`jobs.close_job`), and until then
+the job has the branch. A branch the survey reads HELD is none of them (7.5: no gate while the branch holding it goes
+on), and nor is one it reads carried (7.4: a carried row is its carrier's): its tip past its report's head is not
+published, gated or written, and the DONE of its job stays as it is until the carrier lands (the branch reads LANDED,
+and the DONE is closed as landed) or carries it no more (the close goes on as before); the step says so once per tick,
+with the row's own why. An abandoned branch is closed for nobody, and a LANDED one is published, gated and written for
+nobody: the DONE of its job that worked on it in its own worktree is closed as landed (`jobs.Subject.landed`), once, so
+no later subject of the name reads it as its answer. Nor is a branch whose newest finisher job ended BLOCKED or PARKED
 (`jobs.ended_short` over `FINISHER_ROLES`): its agent stopped short of DONE, so the tip it left is no DONE of anyone's;
 the survey reads it parked (`Row.ended` keeps `lane_closes` false), the `decide` unit's until a newer job answers it.
 The job a close answers is the subject's newest finisher job when it returned DONE and is not closed (`jobs.answered`):
