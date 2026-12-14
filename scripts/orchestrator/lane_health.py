@@ -84,6 +84,11 @@ account that runs as the lane, in its words (`borrowing 3 days by the owner's gr
 driver's run record, so the line is right with no driver running (`lane_grants`). A grants file budget.py cannot read
 is a stop: ⛔ `GRANT FILE PROBLEM:` and what is wrong.
 
+THE LINUX WAIT (DESIGN-orchestrator-loop.md section 4.9). While landings wait for the Linux host (land_lane.py's exit
+19: the Linux tool's question answers no), one more line follows the accounts', always with ⛔: the tool's answer in its
+own words, since when, and how many landings wait and which, read from the landing lane's record
+(`<coord>/land-lane/linux-wait.json`, coord.LAND_LINUX_WAIT), never by asking the question. No landing waiting, no line.
+
 THE LEASES (DESIGN-landing-pipeline.md section 9.1). The lease journal (`<coord>/landing/leases.jsonl`) holds each
 `lease-stolen` event (a holder died holding a worktree's lease and the next taker took it over) and each hand take. When
 the last 24 hours hold a stolen lease, one more line follows the accounts', always with ⛔: the stolen leases and the
@@ -396,6 +401,23 @@ def finisher_line(cdir: pathlib.Path, now: float, days: float = WINDOW_DAYS,
     return f"⛔ finishers past their phase, {days:g} d: " + "; ".join(past) if past else None
 
 
+def linux_wait_line(cdir: pathlib.Path) -> str | None:
+    """THE LINUX WAIT's one line (module doc), from the landing lane's record, None when no landing waits for the Linux
+    host; a record that cannot be read is a line saying so."""
+    path = cdir / coord.LAND_LANE_DIR / coord.LAND_LINUX_WAIT
+    try:
+        rec = coord.read_json(path, None)
+    except ValueError as exc:
+        return f"⛔ Linux host: the landing lane's wait record {path} cannot be read ({exc})"
+    if not isinstance(rec, dict):
+        return None
+    import linux_gate_record  # noqa: PLC0415  (scripts/: the tool's answer in its own words)
+    waiting = rec.get("waiting") or []
+    return (f"⛔ Linux host: {len(waiting)} landing(s) wait for it since {rec.get('since')} — "
+            f"{linux_gate_record.words(str(rec.get('cause')))} (the tool's question, asked {rec.get('at')}; each lands "
+            f"by itself once it answers READY: {', '.join(waiting)})")
+
+
 def unclosed_prs(cdir: pathlib.Path) -> list[str]:
     """Each pull request of a train that is over that the landing lane's last tick to act could not close (module doc),
     as `#<n> <branch> (<shelved report>): <GitHub's answer>`; a record that cannot be read is one entry saying so."""
@@ -607,7 +629,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
                 + f"{len(bounces)} bounce(s) open · {len(h.stamping)} stamping · {flow_txt} · driver {driver.text}"
                 + (f" · {grant}" if grant else ""))
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
-    more = [line for line in (lease_line(cdir, now), finisher_line(cdir, now)) if line]
+    more = [line for line in (linux_wait_line(cdir), lease_line(cdir, now), finisher_line(cdir, now)) if line]
     return (out or ["no train lane journal yet"]) + more
 
 

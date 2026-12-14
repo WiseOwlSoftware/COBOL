@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Cases of linux_gate_record.py: a run's record is written from the statuses its legs left and read back whole; a
 worktree with no run holds none; a file that is no record of this schema is said, never read as a run or as none; a
-record is proof for a landing only when it reads GREEN with every leg the landing asks for; and the one start of that
-run hands the tool its legs, the caller's environment and the caller's log.
+record is proof for a landing only when it reads GREEN with every leg the landing asks for; the one start of that
+run hands the tool its legs, the caller's environment and the caller's log; and the one start of the question reads the
+tool's answer through a pipe: READY only at exit 0, else the line the run would have ended on, or what happened instead,
+and a READY line is no verdict of a run.
 Run: python scripts/self_tests.py --only scripts/selftests/linux_gate_record/test_record.py"""
 from __future__ import annotations
 
@@ -156,6 +158,48 @@ def case_060_the_one_start_runs_the_tool_with_its_legs_in_the_worktree(expect):
                  "prints is appended to the caller's shared log in order, and its exit code is the answer",
                  (rc, log.read_text(encoding="utf-8").splitlines()),
                  (7, ["an earlier line", "args: --legs repo-drift", "class: landing", f"in: {wt.name}", "a later line"]))
+
+
+READY_LINE = "=== LINUX GATE: READY (HEAD 012345678, legs repo-drift: planted) ==="
+TOOLCHAIN = "=== LINUX GATE: NOT RUN [toolchain] (planted) ==="
+BUSY = "=== LINUX GATE: BUSY — another Linux gate of this tree is running (pid 7); this run touched nothing ==="
+
+
+def case_070_the_question_s_one_start_reads_the_tool_s_answer_through_a_pipe(expect):
+    wt = scratch_dir("linux-record-ready")
+    (wt / "scripts").mkdir()
+    (wt / lr.TOOL).write_text("\n".join(('echo "$*" > args.txt', 'echo "linux-gate: a line before the answer"',
+                                         "read -r mode < mode.txt", 'case "$mode" in',
+                                         f'  ready) echo "{READY_LINE}"; exit 0 ;;',
+                                         f'  late) echo "{READY_LINE}"; exit 1 ;;',
+                                         f'  toolchain) echo "{TOOLCHAIN}"; exit 2 ;;',
+                                         f'  busy) echo "{BUSY}"; exit 3 ;;', "  hang) sleep 60 ;;", "esac",
+                                         'echo "scripts/linux-gate.sh: line 9: x: unbound variable" >&2; exit 1', "")),
+                              encoding="utf-8", newline="\n")
+    got = {}
+    for mode in ("ready", "late", "toolchain", "busy", "silent"):
+        (wt / "mode.txt").write_text(mode + "\n", encoding="utf-8", newline="\n")
+        got[mode] = lr.ready(wt)
+    (wt / "mode.txt").write_text("hang\n", encoding="utf-8", newline="\n")
+    bound, lr.READY_LIMIT_S = lr.READY_LIMIT_S, 2
+    try:
+        hung = lr.ready(wt)
+    finally:
+        lr.READY_LIMIT_S = bound
+    expect.equal("a question the tool does not answer within its bound is a no that says so (its tree is ended)",
+                 hung, (False, f"the tool did not answer `{lr.QUESTION}` within 2 s"))
+    expect.equal("the question is the tool with the asked leg and --ready, in the worktree",
+                 ((wt / "args.txt").read_text(encoding="utf-8").strip(), lr.QUESTION),
+                 ("--legs repo-drift --ready", "bash scripts/linux-gate.sh --legs repo-drift --ready"))
+    expect.equal("READY at exit 0 is the one yes; the run's own NOT RUN and BUSY lines are the no, as the tool printed "
+                 "them; READY at another exit and no line of the tool's own are a no that says what happened",
+                 got, {"ready": (True, READY_LINE),
+                       "late": (False, f"the tool answered READY with exit 1, not 0: {READY_LINE}"),
+                       "toolchain": (False, TOOLCHAIN), "busy": (False, BUSY),
+                       "silent": (False, f"the tool printed no line of its own for `{lr.QUESTION}` (exit 1): "
+                                         "scripts/linux-gate.sh: line 9: x: unbound variable")})
+    expect.equal("a READY line is no verdict of a run: verdict_of reads none in it, and a log's newest verdict line is "
+                 "read past it", (lr.verdict_of(READY_LINE), lr.last_line(f"{RED}\n{READY_LINE}\n")), (None, RED))
 
 
 if __name__ == "__main__":
