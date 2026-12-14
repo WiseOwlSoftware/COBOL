@@ -227,6 +227,27 @@ of the nine. Replayed in such a worktree at the head that merged the records: th
 every record; the second ended in 12.3 seconds with no call, no compile and no crossgen run. The two files of the old
 names stay where they were, read by nothing.
 
+### The checks at the head that lands
+
+All at 63001036ff, the head that holds every branch of this entry, one after the other and each once.
+
+- The pre-check: `=== GATE AUDITS: GREEN — the gate's 45 audit(s) (full lane, base 1026d6e217e3) in 767.8s`, with
+  `=== SELF-TESTS: GREEN — 170 ran, 144 reused (inputs unchanged since a recorded PASS) in 638s`.
+- The lane's readiness question: `=== LINUX GATE: READY (HEAD 63001036f, legs repo-drift: a run would start now ...` in
+  4.0 seconds.
+- The Linux run, made through the landing lane's own start with the unit and build-graph legs asked for too:
+  `=== LINUX GATE: GREEN (legs selftests unit repo-drift build-graph selftests-built inert-watch; HEAD 63001036f) ===`.
+  `leg selftests: GREEN in 108s` (294 ran in 93 seconds; the fourth integration's two runs took 412 and 416), `leg unit:
+  GREEN in 180s` (46,390 passed), `leg repo-drift: GREEN in 111s` (354), `leg build-graph: GREEN in 112s` (12), `leg
+  selftests-built: GREEN in 180s`, one build of the solution in 119 seconds. `linux_gate_record.py show` answers `proof
+  for a landing of a tip that head covers`.
+- The one gate, run 000001-20261214T152536Z, about eleven minutes: `=== BUILD-LOCAL GATE: GREEN — Conformance
+  31,108/31,108 ran · Unit 46,202/46,202 ran · RepoDrift 354/354 ran · Characterization 39/39 ran · BuildGraph 12/12 ran
+  (skipped 0) ... PREFLIGHT GREEN: 32,815 case(s) of 628 class(es) in 121.7 s, before the population`.
+
+The pre-check was red twice on the way and the gate not once: both reds were found, fixed and re-run on what the fix
+touched before any gate began.
+
 ### Filed open
 
 - PB7168, the sibling PB7167's sweep named and did not fix: the test hosts' C# child tree is the process group alone on
