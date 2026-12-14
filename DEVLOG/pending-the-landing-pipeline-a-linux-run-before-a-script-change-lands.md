@@ -172,6 +172,26 @@ Two statements said that a landing answering exit 12 also waits on a Linux gate:
 branch and the exit table of DESIGN-orchestrator-loop.md. No landing has waited on one since the Linux half left the
 per-change gate. Both are reworded. The note had been retired in a mass retirement without its fix.
 
+### What the pre-check found before the gate (PB7162, PB7145)
+
+The pre-check (`python scripts/gate.py --audits-only`) at the branch's head ended `SELF-TESTS: RED — 2 of 283 failed`
+in 15 minutes 30 seconds, before any gate slot was taken.
+
+One was the branch's own. `scripts/test_held_analyzer_output.py` builds a scratch copy of the source generator's
+project and stages the build's shared files by name. The torn-output fix added a targets file at the repository's root
+that src's targets import, and the list did not have it: `error MSB4020` at the import. The list has it now, and the
+import stays unconditional, so a staged copy without the file fails by name.
+
+The other was older than the branch and would have looked like a flake to run again. The control arm of
+`scripts/process_job.py`'s self-test started a plain child and read at once that it may be throttled. Its comment said
+the child ran outside every watched job. Under the runner it never does: each self-test is the root of a watched job,
+and each watching job's sweep opts every descendant out of power throttling every 0.2 s. The control passed only while
+it won that race. A control experiment showed it: outside a watched job a plain child reads throttle-able at every
+delay; inside one it reads so up to 0.1 s and not from 0.3 s on. A watching job acts on a process once, so the control
+now puts its process back in the default state and reads again until the reading stands, with no wait. Replayed with
+every process handed back half a second late inside a watched job, the old code fails and the new passes (kb/Work
+PB7162).
+
 ### Filed open from this work
 
 kb/Work PB7157 (the gate says nothing of a red self-test until its whole audit ends), PB7158 (the conflict finisher's
