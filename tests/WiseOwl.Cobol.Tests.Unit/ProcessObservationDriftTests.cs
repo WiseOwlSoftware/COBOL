@@ -304,7 +304,7 @@ public sealed class ProcessObservationDriftTests
     /// <summary>⛔ A TREE RELEASED WITHOUT A KILL DIES, AS IT DOES WHEN ITS HOST DIES. On Windows the host's death closes the
     /// tree's job's last handle, and releasing the tree here is that event, so the child and the sleeper it started both
     /// exit (NIST DB205A, run without its MCS definitions, busy-looped a core for five hours after its host and worktree
-    /// were gone). On Linux releasing the tree kills its group; a dead host does not, by decision (<see cref="ChildTree"/>).</summary>
+    /// were gone). On Linux releasing the tree kills its members; a dead host does not, by decision (<see cref="ChildTree"/>).</summary>
     [Fact]
     public void ATreeReleasedWithoutAKill_Dies_AsWhenItsHostDies()
     {
@@ -439,11 +439,12 @@ public sealed class ProcessObservationDriftTests
     }
 
     /// <summary>⛔ AN OUTPUT A PROCESS OUTSIDE THE TREE HOLDS IS A NON-OBSERVATION THAT NAMES IT. On Linux a descendant that
-    /// leaves the group with <c>setsid</c> (Python's <c>start_new_session</c>, node's <c>detached</c>, a daemon) keeps the
-    /// stdout and stderr it inherited, so the group reads empty while the pipes stay open, and a read of the output to its
-    /// end waits for as long as that process lives. The observer reads it <see cref="ProcessObserver.DrainWaitMs"/> after the
-    /// tree has ended and reports <see cref="ProcessOutcome.OutputHeld"/>, naming the holder and returning no output. On
-    /// Windows no process outside the tree can hold the pipe: every descendant is in the job, which nothing leaves.</summary>
+    /// leaves the tree (THE RESIDUE, <see cref="ChildTree"/>: in a session of its own, its environment without the tree's mark,
+    /// its parent exited) keeps the stdout and stderr it inherited, so the tree ends while the pipes stay open, and a read of
+    /// the output to its end waits for as long as that process lives. The observer reads it
+    /// <see cref="ProcessObserver.DrainWaitMs"/> after the tree has ended and reports <see cref="ProcessOutcome.OutputHeld"/>,
+    /// naming the holder and returning no output. On Windows no process outside the tree can hold the pipe: every descendant
+    /// is in the job, which nothing leaves.</summary>
     [Fact]
     public void AnOutputAProcessOutsideTheTreeHolds_IsANonObservationThatNamesIt()
     {
@@ -453,7 +454,7 @@ public sealed class ProcessObservationDriftTests
         try
         {
             string named = Path.Combine(dir, "escaped.pid");
-            var obs = ProcessObserver.Observe(Python(Script(dir, "escape.py", LeavesTheGroupHoldingItsOutput), named), null,
+            var obs = ProcessObserver.Observe(Python(Script(dir, "escape.py", LeavesTheTreeHoldingItsOutput), named), null,
                 ObservationBudget.OneProcess);
             escaped = int.Parse(File.ReadAllText(named), NumberStyles.None, CultureInfo.InvariantCulture);
             Assert.Equal(ProcessOutcome.OutputHeld, obs.Outcome);
@@ -480,7 +481,7 @@ public sealed class ProcessObservationDriftTests
         LiveProcess? root = null;
         try
         {
-            root = LiveProcess.Start(Python(Script(dir, "escape.py", LeavesTheGroupHoldingItsOutput)));
+            root = LiveProcess.Start(Python(Script(dir, "escape.py", LeavesTheTreeHoldingItsOutput), Path.Combine(dir, "escaped.pid")));
             escaped = int.Parse(root.ExpectLine(), NumberStyles.None, CultureInfo.InvariantCulture);
             var unended = Assert.Throws<HarnessNonObservationException>(root.Kill);
             Assert.Contains($"process {escaped} (", unended.Message, StringComparison.Ordinal);
@@ -522,6 +523,42 @@ public sealed class ProcessObservationDriftTests
             Assert.True(orphan.WaitForExit(0), $"{orphan} outlived its tree's kill");
         }
         finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>⛔ A PROCESS IN A SESSION OF ITS OWN IS IN THE TREE, AND DIES WITH IT. The child starts a sleeper that leads a
+    /// session of its own (on Linux <c>setsid</c>, as Python's <c>start_new_session</c>, a process job's root and a daemon do;
+    /// on Windows a process group of its own with no console), names it and exits, so the sleeper is in no group of the tree
+    /// and no process of the tree is its parent. It is the tree's all the same: <see cref="ChildTree.Live"/> lists it, a wait
+    /// for the tree's end does not answer that the tree ended while it runs, and the tree's kill ends it and returns with no
+    /// survivor. On Linux it is the tree's by the mark it inherited (<see cref="JobMark"/>); a tree that is the process group
+    /// alone misses it all three ways, and it runs on after the kill, holding what it holds. A run that fails leaves no process
+    /// behind either: a sleeper the tree did not end is ended by its id.</summary>
+    [Fact]
+    public void AProcessInASessionOfItsOwn_IsInTheTree_AndDiesWithIt()
+    {
+        string dir = ScratchDirectory.Create("child-tree-session-");
+        int id = 0;
+        HeldProcess? session = null;
+        try
+        {
+            using var root = LiveProcess.Start(Python(Script(dir, "session.py", StartsASessionAndExits)));
+            id = int.Parse(root.ExpectLine(), NumberStyles.None, CultureInfo.InvariantCulture);
+            session = Held(id);
+            Assert.Equal(0, root.WaitForExit());               // no process of the tree is its parent now
+            IReadOnlyList<TreeMember> live = root.Tree.Live();
+            Assert.True(live.Any(m => m.Id == id),
+                $"{session}, in a session of its own, is not among the tree's live processes ({string.Join(", ", live)})");
+            using (SurvivingTree running = root.Tree.AwaitEnd(0))
+                Assert.True(running.Processes.Any(m => m.Id == id), $"the tree read ended while {session} ran");
+            root.Kill();                                       // returns once the tree is empty, or raises naming a survivor
+            Assert.True(session.WaitForExit(0), $"{session} outlived its tree's kill");
+        }
+        finally
+        {
+            if (session is not null && !session.WaitForExit(0)) EndEscaped(id);    // unheld: it had ended or was never named
+            session?.Dispose();
+            ScratchDirectory.Remove(dir);
+        }
     }
 
     /// <summary>What the burner spins for: far above what a waiting shell uses, small enough to cost little.</summary>
@@ -576,8 +613,8 @@ public sealed class ProcessObservationDriftTests
     /// assigned after the start loses that race with
     /// ERROR_ACCESS_DENIED: the five gate reds of <c>ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm</c>
     /// (node running <c>test_wf_r2_review.mjs</c>, whose first statement spawns python), and 25 refusals in 40 starts when
-    /// a probe held the assignment back up to 100 ms. On Linux there is no job, and the child and what it starts are in the
-    /// tree's process group.</summary>
+    /// a probe held the assignment back up to 100 ms. On Linux there is no job, and the child and what it starts are the
+    /// tree's members, in the process group the child leads.</summary>
     [Fact]
     public void AChildThatMakesAJobOfItsOwnAtItsStart_IsInItsTreeFromBirth_AndSoIsWhatItStarts()
     {
@@ -625,7 +662,7 @@ public sealed class ProcessObservationDriftTests
     [Fact]
     public void ABirthThatFails_KillsItsRoot_AndRaisesItsOwnError()
     {
-        if (!OperatingSystem.IsWindows()) return;                       // a birth in a job is Windows'; Linux's tree is a group
+        if (!OperatingSystem.IsWindows()) return;                       // a birth in a job is Windows'; Linux's tree is read
         // Before the look is set: the interpreter is found by a run of its own, a birth the look would refuse too.
         ProcessStartInfo psi = Python("-c", "pass");
         var refusal = new InvalidOperationException("the witness refuses the birth");
@@ -1130,18 +1167,33 @@ public sealed class ProcessObservationDriftTests
         sys.stdin.readline()
         """;
 
-    /// <summary>Starts a sleeper in a session and group of its own (<c>setsid</c>), which keeps the stdout and stderr it
-    /// inherits; then writes the sleeper's id to the file its argument names and exits, or, with no argument, prints the id
-    /// and waits for its stdin.</summary>
-    private const string LeavesTheGroupHoldingItsOutput = """
+    /// <summary>Plants THE RESIDUE (<see cref="ChildTree"/>): runs a middle process that starts a sleeper in a session and
+    /// group of its own (<c>setsid</c>), its environment without the tree's mark (<see cref="JobMark.Variable"/>), which keeps
+    /// the stdout and stderr it inherits, writes the sleeper's id to the file its argument names and exits; then, the
+    /// sleeper's parent gone, prints the id and waits for its stdin.</summary>
+    private const string LeavesTheTreeHoldingItsOutput = $$"""
         import subprocess, sys
-        escaped = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3600)'], start_new_session=True)
-        if len(sys.argv) > 1:
-            with open(sys.argv[1], 'w') as f:
-                f.write(str(escaped.pid))
-        else:
-            print(escaped.pid, flush=True)
-            sys.stdin.readline()
+        middle = ("import os, subprocess, sys\n"
+                  "unmarked = {k: v for k, v in os.environ.items() if k != '{{JobMark.Variable}}'}\n"
+                  "escaped = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3600)'], start_new_session=True, "
+                  "env=unmarked)\n"
+                  "with open(sys.argv[1], 'w') as f:\n"
+                  "    f.write(str(escaped.pid))\n")
+        subprocess.run([sys.executable, '-c', middle, sys.argv[1]], check=True)
+        with open(sys.argv[1]) as f:
+            print(f.read(), flush=True)
+        sys.stdin.readline()
+        """;
+
+    /// <summary>Starts a sleeper that leads a session of its own (Windows: a process group of its own with no console) and
+    /// inherits none of this process's handles, names it, and exits.</summary>
+    private const string StartsASessionAndExits = """
+        import subprocess, sys
+        own = ({'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS} if sys.platform == 'win32'
+               else {'start_new_session': True})
+        sleeper = subprocess.Popen([sys.executable, '-c', 'import time\nwhile True: time.sleep(1)'], stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, **own)
+        print(sleeper.pid, flush=True)
         """;
 
     /// <summary>Spins until it has used the processor time its argument names in seconds, says so, and waits for its stdin.</summary>

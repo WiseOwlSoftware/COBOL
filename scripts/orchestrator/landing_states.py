@@ -226,11 +226,15 @@ def holds(carriers: dict[str, list[Evidence]], cannot_win: set[str], unheld: set
     return out
 
 
-def hold_step(winner: str | None, note_landed: bool) -> str:
+def hold_step(winner: str | None, note_landed: bool, carried: bool) -> str:
     """What the landing lane does with a recorded hold (section 7.5), from its winner's reading now: LANDED, PARKED
-    (a DECISION no finisher answers, an abandoned branch among them), LIVE, or None when no survey row reads it. ABANDON
-    once the winner landed or the note it carries did (the held branch's work is superseded); RELEASE when the winner is
-    parked, abandoned or gone with the note open (the held branch goes on); HOLD while the winner goes on."""
+    (a DECISION no finisher answers, an abandoned branch among them), LIVE, or None when no survey row reads it, and
+    whether the held branch still carries the hold's note (`carried`, prune_worktrees.carries_note). RELEASE when it
+    carries the note no more (its own report leads another note: its work is its own, whatever became of the winner);
+    ABANDON once the winner landed or the note it carries did (the held branch's work is superseded); RELEASE when the
+    winner is parked, abandoned or gone with the note open (the held branch goes on); HOLD while the winner goes on."""
+    if not carried:
+        return RELEASE
     if winner == "LANDED" or note_landed:
         return ABANDON
     if winner in (None, "PARKED"):
@@ -289,6 +293,29 @@ def abandon_text(branch: str, by: str, why: str, rows: Iterable[str]) -> str:
     """AN ABANDON RECORD (section 7.5): its first line names the branch, the word ABANDONED, who abandoned it and why
     (`abandons`), then the evidence rows the decision read."""
     return f"`{branch}` ABANDONED by {by}: {why}\n\n" + "".join(f"- {r}\n" for r in rows)
+
+
+#: Who abandons a held branch whose winner landed (`land_lane.step_held`), as its abandon record names it.
+HOLD_ABANDONER = "the landing lane"
+
+
+def hold_abandon_why(winner: str, note: str) -> str:
+    """The why of the abandon record the landing lane writes when a held branch's winner landed (`land_lane.step_held`):
+    the winner and the hold's note, which `hold_abandon_note` reads back."""
+    return f"`{winner}` carried {note} with better evidence, and landed"
+
+
+def hold_abandon_note(text: str, branch: str) -> str | None:
+    """The hold's note of `text` when it is the abandon record of `branch` that the landing lane wrote for a hold whose
+    winner landed (`abandon_text` over `hold_abandon_why`), else None: a record the `decide` unit or the operator wrote
+    is theirs, and is never read as a hold's."""
+    import re  # noqa: PLC0415
+    head = f"`{branch}` ABANDONED by {HOLD_ABANDONER}: "
+    first = text.split("\n", 1)[0]
+    if not first.startswith(head):
+        return None
+    m = re.fullmatch(r"`[^`]+` carried (\S+) with better evidence, and landed", first[len(head):])
+    return m.group(1) if m else None
 
 
 def abandons(text: str, branch: str) -> bool:
