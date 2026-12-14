@@ -1,4 +1,4 @@
-## The close's gate launch binds to the launcher, and a hold no longer abandons a branch for a note it stopped carrying
+## Entry 4769 — 2026-12-14 15:00 PST — The close's gate launch binds to the launcher, and a hold no longer abandons a branch for a note it stopped carrying
 
 Two live lane faults of 2026-12-14, each fixed at its root with a replay in its module's self-test file.
 
@@ -32,3 +32,4 @@ own commit 989edf6c20 names PB7142 too (it adds an addendum beside it); its repo
 
 Design: DESIGN-landing-pipeline.md section 8.3 step 3 (the close's gate presents no lease) and section 7.5 (the hold's
 carriage, the abandon record's rows, the withdrawal).
+
