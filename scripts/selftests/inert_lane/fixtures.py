@@ -2,8 +2,10 @@
 """The planted worlds of the lanes' tests (DESIGN-orchestrator-loop.md section 16.2): `world(*steps)` is a scratch
 repository holding the base commit and then each named step, in the order the old self-test made them, so a case asks for the
 repository as it stood at the point it checks; `refused` is whether a constructor refuses its arguments."""
+import json
 from collections.abc import Callable
 
+import source_reads
 from scratch_repo import ScratchRepo, scratch_dir
 
 
@@ -81,7 +83,24 @@ def _case_files(repo):
         "tests/J.cs": "class J { string c = TestRepo.Scripts(\"selftests/lib/tool/test_w.py\"); }\n"})
 
 
-_STEPS = {'rename': _rename, 'tooling': _tooling, 'listings': _listings, 'imports': _imports, 'case_files': _case_files}
+def _declarations(repo):
+    # A PATH DECLARATION (source_reads.PATH_DECLARATIONS): the pin census opens each path the declaration names, a file
+    # or every file under a directory, by a name it computes from the declaration. A pin outside the tooling trees is
+    # no tooling read, and a file the declaration does not name is not read.
+    declaration, (holder, _) = next(iter(source_reads.PATH_DECLARATIONS.items()))
+    pins = {"scripts/pinned.json": "findings", "scripts/pins/": "citations", "src/held.json": "members"}
+    repo.commit("declarations", {
+        declaration: json.dumps({"about": "the pins", holder: pins}) + "\n",
+        "scripts/pinned.json": "{}\n", "scripts/pins/a.json": "{}\n", "scripts/pins/deep/b.json": "{}\n",
+        "scripts/unpinned.json": "{}\n", "src/held.json": "{}\n"})
+
+
+def _no_holder(repo):
+    repo.commit("a declaration without its object", {next(iter(source_reads.PATH_DECLARATIONS)): "{\"about\": \"the pins\"}\n"})
+
+
+_STEPS = {'rename': _rename, 'tooling': _tooling, 'listings': _listings, 'imports': _imports, 'case_files': _case_files,
+          'declarations': _declarations, 'no_holder': _no_holder}
 
 
 def world(*steps: str):

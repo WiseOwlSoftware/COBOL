@@ -21,13 +21,14 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/measurements.py` | Records a second compiler's verdicts over the tests an edition's catalog rows name, with each failure's bucket and cause, and counts what is still unrecorded or unclassified; a run of some tests re-measures only those and keeps the rest |
 | `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
-| `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader |
+| `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The output normalization's one fixture, which both runners' normalizations are held to |
 | `harness/computer-name-fixture.json` | The computer-name placeholder's one fixture, which both runners' substitutions of `SUITE-COMPUTER` are held to |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
-| `baselines/<compiler>.json` | A compiler's recorded verdicts, against which a run reports its changes |
-| `measurements/<compiler>.json` | A compiler's verdicts over every test an edition's catalog rows name (cleared or not), each failure with its bucket and cause |
+| `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
+| `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket and cause; `measurements/<compiler>/record.json` holds the compiler's version line and the editions whose record is complete |
+| `wiseowl/status-reads/<edition>/<test id>.json` | Whether a portable test that declares a file goes on past a critical I-O status (design §3.3), as WiseOwl's run of it read it |
 | `suites/` | Build output, never committed: `suites/<edition>/manifest.json`, `suites/wiseowl/manifest.json`, `completeness.json` |
 | `results/` | Build output, never committed: `results/<compiler>/results.json` and `junit.xml` |
 
@@ -156,7 +157,7 @@ line), **NOT APPLICABLE** (the profile lacks the edition, a required module or e
 compiler reserves beyond the standard; or a flagged test's control did not compile) or **NO VERDICT** (the compiler
 crashed, a process exceeded the hang guard, or the harness could not run the test). Results go to
 `results/<compiler>/` as JSON and JUnit XML, with totals per edition and per clause and the changes against
-`baselines/<compiler>.json`: a run is RED only when a verdict became worse than the recorded one (or, with no
+`baselines/<compiler>/`: a run is RED only when a verdict became worse than the recorded one (or, with no
 baseline, on any FAIL or NO VERDICT). `--record-baseline` with `--editions` re-records only those editions and keeps
 the others' verdicts; it cannot be combined with `--test`.
 

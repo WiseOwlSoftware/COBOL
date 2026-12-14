@@ -30,23 +30,29 @@ or less, STOP RUN begins or the run unit ends outside it. A critical status insi
 judged the same way at its own depth. A test that sets no critical status is `none`; a run that never reached the run unit's end
 is `unrun` and no verdict.
 
-THE RECORD, `wiseowl/status-reads/<edition>.json`: `{"reading": <digest of classify>, "tests": {<id>: {"inputs": <digest of
-the test's source, declared files and standard input>, "verdict": ..., "why": ...}}}`, one entry for each portable test accepted at
-the edition whose program declares a file (a program with no SELECT sets no I-O status and is not run). The record is a
-measurement of the tests as they stand, as the coverage record is (coverage.py): `check_tree`, which `generate.py --check` runs,
-compares the digests and refuses a portable test whose verdict is `continues` or `unrun`, a test with no entry, and an entry for no
-such test, so a new test cannot enter the portable suite in this shape; `status_reads.py --record` on a built tree rewrites the
-whole record.
+THE RECORD, `wiseowl/status-reads/<edition>/<test id>.json`, one file per test (config.py, ONE FILE PER TEST): `{"inputs":
+<digest of the test's source, declared files and standard input>, "reading": <digest of classify>, "verdict": ..., "why": ...}`
+(`entry_of`), one for each portable test accepted at the edition whose program declares a file (a program with no SELECT sets no
+I-O status and is not run). Each entry names the reading it was made by, so an entry measured under another reading of the trace
+is stale wherever it came from. The record is a measurement of the tests as they stand, as the coverage record is (coverage.py):
+`check_tree`, which `generate.py --check` runs, compares the digests and refuses a portable test whose verdict is `continues` or
+`unrun`, a test with no entry, and an entry for no such test, so a new test cannot enter the portable suite in this shape;
+`status_reads.py --record` on a built tree rewrites the edition's whole record.
 """
 from __future__ import annotations
 
 import hashlib
 import inspect
-import json
+import sys
 from pathlib import Path
 from typing import Any, Iterable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import config  # noqa: E402  (this directory's: the one reader of a record of one file per test)
+
 DIRECTORY = Path("wiseowl") / "status-reads"
+#: An entry's fields: `why` only when it says something.
+ENTRY_FIELDS = ("inputs", "reading", "verdict", "why")
 #: The word a program that declares a file holds (`generate.Case.words`): a program with none sets no I-O status.
 FILE_WORD = "SELECT"
 
@@ -130,7 +136,12 @@ def population(cases: Iterable[Any], edition: str) -> list[Any]:
 
 
 def path_of(root: Path, edition: str) -> Path:
-    return root / DIRECTORY / f"{edition}.json"
+    return root / DIRECTORY / edition
+
+
+def entry_of(inputs: str, made_by: str, verdict: str, why: str = "") -> dict[str, str]:
+    """One test's file: what its run measured (`inputs_of`), the reading that made it (`reading`), its verdict and why."""
+    return {"inputs": inputs, "reading": made_by, "verdict": verdict, **({"why": why} if why else {})}
 
 
 def case_inputs(root: Path, case: Any) -> str:
@@ -138,34 +149,33 @@ def case_inputs(root: Path, case: Any) -> str:
     return inputs_of(root, case.path, [folder / f for f in case.files], folder / case.stdin if case.stdin else None)
 
 
-def load(path: Path) -> dict[str, Any] | None:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return None
-
-
 def check_tree(root: Path, cases: list[Any], editions: Iterable[str]) -> list[tuple[str, str]]:
-    """Every problem of the records under `root`, as `(path, message)`: a portable test with no current entry, one whose
-    verdict says the run unit goes on past a critical status (or never reached its end), and an entry for no such test."""
-    out: list[tuple[str, str]] = []
+    """Every problem of the records under `root`, as `(path, message)`: a file of the wrong shape, a portable test with no
+    current entry, an edition's entries made by another reading, one whose verdict says the run unit goes on past a critical
+    status (or never reached its end), and an entry for no such test."""
+    records, out = config.load_editions(root / DIRECTORY, root)
+    records = records or {}
     current = reading()
     for edition in editions:
         pop = population(cases, edition)
-        record = load(path_of(root, edition))
-        rel = (DIRECTORY / f"{edition}.json").as_posix()
+        rel = (DIRECTORY / edition).as_posix()
         how = f"python conformance-suite/harness/status_reads.py --edition {edition} --record"
-        if record is None:
-            out += [(c.path.as_posix(), f"no status reading of the {edition} suite ({rel}): run `{how}` on a built tree") for c in pop[:1]]
+        entries = records.get(edition)
+        if entries is None:
+            out += [(c.path.as_posix(), f"no status reading of the {edition} suite ({rel}/): run `{how}` on a built tree") for c in pop[:1]]
             continue
-        if record.get("reading") != current:
-            out.append((rel, f"the record was made by another reading of the trace; run `{how}`"))
+        malformed = sorted(t for t, e in entries.items() if not (
+            isinstance(e, dict) and set(ENTRY_FIELDS[:3]) <= set(e) <= set(ENTRY_FIELDS) and all(isinstance(v, str) for v in e.values())))
+        out += [(f"{rel}/{config.sidecar_name(t)}", f"an entry is {{{', '.join(ENTRY_FIELDS[:3])}[, why]}}, each a text") for t in malformed]
+        entries = {t: e for t, e in entries.items() if t not in malformed}
+        if other := sorted(t for t, e in entries.items() if e["reading"] != current):
+            out.append((rel, f"{len(other)} entr{'y was' if len(other) == 1 else 'ies were'} made by another reading of the trace "
+                             f"({', '.join(other[:5])}{', ...' if len(other) > 5 else ''}); run `{how}`"))
             continue
-        entries = record.get("tests", {})
         for case in pop:
             entry = entries.get(case.test_id)
-            if entry is None or entry.get("inputs") != case_inputs(root, case):
-                out.append((case.path.as_posix(), f"{case.test_id} has no current status reading at {edition} ({rel}); run `{how}`"))
+            if entry is None or entry["inputs"] != case_inputs(root, case):
+                out.append((case.path.as_posix(), f"{case.test_id} has no current status reading at {edition} ({rel}/); run `{how}`"))
             elif entry["verdict"] == CONTINUES:
                 out.append((case.path.as_posix(), f"portable test goes on past a critical I-O status at {edition}: {entry.get('why', '')}. "
                             f"What the run unit does next is the implementor's (§1985:IX.1.3.4, §1985:C.2 item 43; "
@@ -174,6 +184,7 @@ def check_tree(root: Path, cases: list[Any], editions: Iterable[str]) -> list[tu
             elif entry["verdict"] not in PORTABLE:
                 out.append((case.path.as_posix(), f"{case.test_id} at {edition}: its run has no verdict ({entry.get('why', '')}); run `{how}`"))
         ids = {c.test_id for c in pop}
-        out += [(rel, f"{edition} {t}: an entry for a test that is not a portable test of the suite that declares a file")
+        out += [(f"{rel}/{config.sidecar_name(t)}", f"{edition} {t}: an entry for a test that is not a portable test of the suite "
+                                                    f"that declares a file")
                 for t in sorted(set(entries) - ids)]
     return out

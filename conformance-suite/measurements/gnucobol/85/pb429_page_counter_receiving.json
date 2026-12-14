@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected PAGE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.19.3"}

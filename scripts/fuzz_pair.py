@@ -56,6 +56,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import differential_fuzz as df  # noqa: E402  (when run through differential_fuzz.py this is the running module: main() registers it)
 from differential_fuzz import Observation  # noqa: E402
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 
 #: The back ends a pair may name: the spellings of `cobol --backend` (BackendNames, src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs;
 #: the self-test reads that file and fails when the two differ).
@@ -402,7 +403,7 @@ def replay(a: argparse.Namespace, ap: argparse.ArgumentParser, pair: PairMode, o
     with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
         for fut in as_completed([pool.submit(work, p) for p in todo]):
             row = fut.result()
-            with lock, results.open("a", encoding="utf-8", newline="\n") as f:
+            with lock, open_shared_text(results) as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 count += 1
                 print(f"[{count}/{len(todo)}] {row['id']} {row['verdict']}", flush=True)

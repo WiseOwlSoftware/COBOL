@@ -475,11 +475,13 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   is not executed; it returned, by falling off its end or EXIT PROGRAM; another input-output statement ran at d or less; STOP RUN or
   the end of the run unit came outside it). A critical status inside a USE procedure is judged the same way at its own depth, so a
   nested one whose procedure returns into the outer procedure is a continuation too, and a status the USE procedure merely counts
-  and returns from is as much a continuation as one the program displays. The reading's output is a RECORD, `wiseowl/status-reads/<edition>.json`
-  (one entry per portable test the edition accepts whose program declares a file: the digest of its source, declared files and
-  standard input, its verdict and why), recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests) and read by
+  and returns from is as much a continuation as one the program displays. The reading's output is a RECORD of one file per test
+  (§4), `wiseowl/status-reads/<edition>/<test id>.json`, for each portable test the edition accepts whose program declares a file:
+  the digest of its source, declared files and standard input, the reading that made it (a digest of the classifier), its verdict
+  and why. It is recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests) and read by
   `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a
-  stale one, or a verdict of `continues` is refused, so a new test cannot enter a portable suite in this shape. `--survey OUT.json`
+  stale one, an entry another reading made, or a verdict of `continues` is refused, so a new test cannot enter a portable suite
+  in this shape. `--survey OUT.json`
   runs every test an edition accepts and records nothing, the sweep that finds what to withdraw. An output-matching sweep (what the
   program DISPLAYs of a FILE STATUS item against the expected text) is no reading of this rule: it missed a status that is only
   counted and a USE procedure that leaves by EXIT PROGRAM, so the run replaced it.
@@ -837,13 +839,16 @@ conformance-suite/
                                 <edition>/<compiler>/ its grouped programs; suites/wiseowl/; completeness.json
   profiles/<compiler>.json      per edition: claims with evidence, A.1 values, DISPLAY conversion, extra reserved words
   adapters/<compiler>.json      compile, run, flag and conformance commands, the driver as entry, edition map (§5)
-  baselines/<compiler>.json     the compiler's recorded verdicts, per test (§5)
-  measurements/<compiler>.json  the compiler's verdicts over every test an edition's catalog rows name, and each failure's bucket and cause (§5)
+  baselines/<compiler>/<edition>/<test id>.json     the compiler's recorded verdict of one test at one edition (§5)
+  measurements/<compiler>/<edition>/<test id>.json  the compiler's verdict of one test an edition's catalog rows name, and a
+                                failure's bucket and cause (§5)
+  measurements/<compiler>/record.json  the version line of the compiler measured and the editions whose record is complete (§5)
   harness/                      the generator, its sibling modules, the runner
   wiseowl/diagnostics/<file>.jsonl  WiseOwl's diagnoses, one line per test (§3.2)
   wiseowl/points/<test id>.json points WiseOwl's parse credits, per test and accepted edition, as catalog point numbers, with
                                 what they were measured from: the test's text, the catalog, the reading of the parse (§3.4); generated
   wiseowl/options/<file>.json   WiseOwl compile options keyed by test id (and build step); such a test runs solo
+  wiseowl/status-reads/<edition>/<test id>.json  whether a portable test goes on past a critical I-O status (§3.3); recorded
   wiseowl/cases/<clause>/       WiseOwl-only case files: documented non-support, no normative rule, not portable
 scripts/spec/data/format-points-1985.json   every 1985 FMT row's formats and points (§3.4; the other editions' catalogs are S14's)
 scripts/spec/facility.py               the one facility resolver (§3.5)
@@ -861,6 +866,20 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   shares. Of 778 landings measured at main 04b40a165, 200
   touched a clause folder, and 9 times two consecutive ones touched one folder within an hour
   (`check17/merge_contention.py`). `RegistryShapeDriftTests` keeps every registry one file per entry and `.gitattributes` free of `merge=` (kb/Work PB5110).
+- **ONE FILE PER TEST.** Every record a landing writes for the tests it adds holds each test's entry in a file of its own,
+  `<test id>.json`, one line of JSON: the refusals and options (`wiseowl/diagnostics/`, `wiseowl/options/`), the points
+  (`wiseowl/points/`), and, under a directory per edition, the baselines, the measurements and the status reads. Two
+  branches that record neighbouring tests add two files, which plain git merges, locally and in the merge queue; only two
+  branches that change one test's entry at one edition conflict, on that file alone, which is a real conflict. The rule
+  that names a file, its one reader and its one writer are `config.py`'s (`sidecar_name`, `load_sidecars`,
+  `write_sidecars`, and `load_editions` and `write_editions` for a record per edition); the writer rewrites a file only
+  when its entry changes. What is not a test's entry is derived or kept apart: each status read names the reading that
+  made it (a merge cannot mix two readings unseen), and the measurement's version line and its complete editions are
+  `measurements/<compiler>/record.json`, which `record` rewrites only when either changes. A summary every slice rewrites
+  (a count, a digest of the whole) is no part of a record. `RegistryShapeDriftTests` holds the rule: each record's
+  directory is one object per file, and no JSON file under `conformance-suite/` but the generated suites holds the
+  entries of two tests. A branch that still writes a record's single file meets its directory at its merge of main; §8
+  states what it does.
 - **The generator and its siblings.** `harness/generate.py` (with `harness/cobol_source.py` for facts read from program
   text) is the ONE reader of blocks and `.flagged.jsonl` lines, the one writer of manifests and the one place
   refusals are raised. At 1,936 lines it is already large, so revision 3's derivations go to sibling modules that take
@@ -1013,22 +1032,24 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   profile to build its group, and a runner does so for a solo test, reading no program.
 - **A second compiler's measurement** is not its baseline. A baseline names only tests the edition's suite
   holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date), and Stage 2 has yet to clear most tests, so
-  `measurements/<compiler>.json` records, per held edition, the verdict of every test of `cases/` that accepts the edition
-  and whose header names a row of that edition's own text (GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
+  `measurements/<compiler>/<edition>/<test id>.json` records, one file per test (§4), the verdict of every test of `cases/`
+  that accepts the edition and whose header names a row of that edition's own text (GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
   one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
-  **No test lands unmeasured:** the first `record` that covers an edition's whole population writes
-  `complete: true` into that edition's record (`record` keeps it; nothing writes it by hand), and from then on
+  **No test lands unmeasured:** the first `record` that covers an edition's whole population names the edition in the
+  record's `complete` list (`measurements/<compiler>/record.json`, beside the compiler's version line; `record` keeps it and
+  nothing writes it by hand), and from then on
   `generate.py --check` reports each test of the population with no recorded verdict (`measurements.unrecorded_verdicts`),
   naming the test and the command: like a stale record it leaves the tree RED but the generator still writes the suites,
   because `run.py` needs the new test's suite to measure it (a refusal would stop the suites and make the test unmeasurable). The verdict is therefore recorded by the one who adds the test, in the change that adds it,
   at the same step as its golden (conformance-suite/README.md, 'Adding a test'); a host with no `cobc` records nothing and
-  its test is refused until a host that has one does (the gate host runs `cobc` under WSL; CI only reads the record). The
-  record is re-recorded, never hand-merged, after merging main. `harness/measurements.py record` writes the file
+  its test is refused until a host that has one does (the gate host runs `cobc` under WSL; CI only reads the record). Two
+  branches that record different tests merge with plain git; two that record one test differently conflict on its file,
+  which the later one resolves by re-running that test (§8). `harness/measurements.py record` writes the tests' files
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
   into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and refuses a failure with no bucket
   or cause, a cause outside the three and a citation off its own edition's text. An edition's records may join runs over
@@ -1756,8 +1777,18 @@ note lists by id: III and IV; VI.2 to VI.5; VI.6; VII; VIII and IX; X, XI and XI
 amendment's functions. Three notes it lists take what cuts across the families: the Stage 2 residue (the rows whose
 only accepted tests stay `portable: unverified`, most of them withdrawn because their expected lines are the implementor's,
 bucketed by cause), the second compiler's unrecorded verdicts, and the documented non-support rows the `awaiting` units
-wait on. No slice blocks another; the derived records every slice writes (`measurements/gnucobol.json`,
-`baselines/gnucobol.json`) are re-recorded after merging main, never hand-merged.
+wait on. No slice blocks another: the records every slice writes (the baselines, the measurements, the status reads and the
+points) are one file per test (§4), so two slices that record different tests merge with plain git, and two that record one
+test differently conflict on that test's file alone, a real conflict, resolved by recording that test again on the merged tree.
+**A branch that still writes a record's single file** (`baselines/gnucobol.json`, `measurements/gnucobol.json`,
+`wiseowl/status-reads/<edition>.json`) meets a modify/delete conflict on it at its merge of main: main deleted the file and
+the branch changed entries in it. The usual case is a branch that ADDED tests: in the conflicted worktree,
+`python scripts/carry_retired_registers.py` writes each entry the branch added as that test's file, exactly as the branch
+recorded it, removes the single file, and prints for each record the entries it added, changed and removed and the conflicts.
+It carries an entry the branch changed or removed the same way when main's file still holds the merge base's entry; a test
+whose entry main changed too is a conflict it names, with the branch's entry and main's file, leaving the single file
+unmerged so the merge cannot be committed until that file is resolved, `git add`ed, and the single file `git rm`ed. It
+re-records nothing: it runs no test and no compiler, and every file it writes holds an entry as one side recorded it.
 
 **At 85 the portable suite flags only obsolete elements and nonstandard extensions.** 1985 requires those two warning
 mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-rule violation, so a test of a violation at
