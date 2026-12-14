@@ -275,11 +275,16 @@ def case_21_verify_sees_a_parse_that_changed_under_an_unchanged_test(expect):
         T.accepted, T.read_record, T.check, T.measure = saved
 
 
-def case_22_an_unchosen_optional_of_an_alternative_and_an_omitted_bracket_credit_their_omissions(expect):
-    """The format notation: `{ [a] | [b] }` written as a leaves b omitted; an omitted `[ { [x] | y } ]` omits x too."""
+def case_22_an_alternative_written_empty_and_an_omitted_bracket_credit_their_omissions(expect):
+    """The format notation: `{ [a] | [b] }` written as a credits a alone, since the omission of b is the text that chose b and left it
+    out (a different text); written as nothing it credits both; an omitted `[ { [x] | y } ]` omits x too."""
     alt = [F.SEQ, [F.WORD, "A"], [F.ALT, [F.OPT, [F.WORD, "X"]], [F.OPT, [F.WORD, "Y"]]]]
-    expect.equal("the chosen optional is written, the other omitted", _credit(alt, _kw("A", "X")), ["f1", "f1/written:X", "f1/omit:Y"])
+    expect.equal("the chosen optional is written, the unchosen one credits nothing", _credit(alt, _kw("A", "X")), ["f1", "f1/written:X"])
     expect.equal("neither chosen, both omitted", _credit(alt, _kw("A")), ["f1", "f1/omit:X", "f1/omit:Y"])
+    block = [F.SEQ, [F.WORD, "BLOCK"], [F.OPERAND, "integer"], [F.ALT, [F.WORD, "RECORDS"], [F.OPTIONAL, "CHARACTERS"]]]
+    expect.equal("BLOCK 3 RECORDS does not credit CHARACTERS left out", _credit(block, _kw("BLOCK") + [("", "int")] + _kw("RECORDS")),
+                 ["f1", "f1/written:RECORDS"])
+    expect.equal("BLOCK 3 does", _credit(block, _kw("BLOCK") + [("", "int")]), ["f1", "f1/omit:CHARACTERS"])
     inner = [F.SEQ, [F.WORD, "A"], [F.OPT, [F.ALT, [F.OPT, [F.WORD, "X"]], [F.WORD, "Y"]]]]
     expect.equal("an alternative inside an omitted bracket is omitted with it", _credit(inner, _kw("A")),
                  ["f1", "f1/omit:X+Y", "f1/omit:X"])
@@ -314,6 +319,20 @@ def case_25_a_windowed_format_is_credited_inside_its_entry(expect):
     # the ACCESS MODE clause"; written first it is the 2002 clause, §2002:F.2 item 112): the window starts at ACCESS and leaves it out.
     first = T.Catalog.windows(tree, _kw("SELECT", "KEY", "ACCESS", "MODE", "ASSIGN"))
     expect.equal("a phrase written before the format's first word is outside every window", first, [_kw("ACCESS", "MODE")])
+
+
+def case_25b_the_record_clause_depending_phrase_belongs_to_its_varying_alternative(expect):
+    """Pages X-16 and XI-7 print `[DEPENDING ON data-name-1]` under `IS VARYING IN SIZE ...`: RECORD CONTAINS 2 CHARACTERS credits no
+    DEPENDING point, RECORD IS VARYING IN SIZE credits its omission, and RECORD alone is no RECORD clause."""
+    for key in [("1985-FMT-X.4.2.2", 1), ("1985-FMT-X.4.2.2", 2), ("1985-FMT-X.4.2.2", 3), ("1985-FMT-XI.3.2.2", 1)]:
+        clause = next(k for k in T.formats.DECIDED_READINGS[key][1:] if k[0] == F.OPT and k[1][1] == [F.WORD, "RECORD"])
+        expect.equal(f"{key}: the RECORD clause is the shared reading", clause, T.formats._record_clause())
+    tree = T.formats._record_clause()[1]
+    contains = _credit(tree, _kw("RECORD", "CONTAINS") + [("", "int")] + _kw("CHARACTERS"))
+    expect("CONTAINS n CHARACTERS credits no DEPENDING point", bool(contains) and not any("DEPENDING" in p for p in contains), str(contains))
+    varying = _credit(tree, _kw("RECORD", "IS", "VARYING"))
+    expect("IS VARYING credits DEPENDING ON left out", "f1/omit:DEPENDING+ON" in varying, str(varying))
+    expect.equal("RECORD alone derives nothing", _credit(tree, _kw("RECORD")), [])
 
 
 def case_26_a_printed_misprint_reads_as_the_word_it_stands_for(expect):

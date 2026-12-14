@@ -346,9 +346,6 @@ class Matcher:
                 if j in self.ends(c, i):
                     self.events.add((id(c), "written" if j > i else "omit"))
                     self._mark(c, i, j)
-                elif i in self.ends(c, i):                 # a branch the text did not take, that can be written with nothing, is left out
-                    self.events.add((id(c), "omit"))
-                    self._mark(c, i, i)
         elif k == formats.OPT:
             body = node.kids[0]
             if j == i:
