@@ -875,7 +875,7 @@ read "none 0" at 85, so the report adds these axes.
 the newest edition's rows banded at it (revision 4): `harness/obligations.py` counts each row once under the
 first witness kind that holds, non-support, suite (a cleared test that accepts the edition names it), determination,
 derivation, implementor-only (every effect a program can show of the row is the implementor's choice: ruled so in
-`implementor-only.json`, §6.1, beside a `cases/` test that accepts the edition and pins WiseOwl's choice), accepted-uncleared
+`implementor-only.json`, §6.1, beside a test of either tree, accepted or refused at the edition, that pins WiseOwl's choice), accepted-uncleared
 (only `cases/` tests not yet cleared), wiseowl-tree-only (only `wiseowl/` tests, a tree that joins no suite, so authoring), refusal-only (only a test WiseOwl refuses or the suite flags),
 other-edition-only, then, for a row no header names, header-omits (its inventory `test-ref` names a test that accepts the
 edition ALONE and sits in `cases/`, whose header only lacks the row: `obligations.py --repair-headers` writes it, no agent), shared-test (the
@@ -1077,13 +1077,15 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   system's queues, the object-time debugging switch, an ordinal position in the native character set, where margin R lies):
   no suite test, because any expected line would pin one implementor's choice as the standard's answer (§3.3). Such a row
   is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the 1985 (or 1989
-  amendment) citation that leaves the effect to the implementor, its quotation (which the rule the citation names must hold: the
+  amendment) citation that leaves the effect to the implementor, its quotation (which the cited clause, or the rule when the citation names one, must hold: the
   PAIRS arm of `scripts/spec/audit_doc_citations.py`, `cite.py`'s ruling, in the gate), the argument that every program showing the effect depends on that choice, and the repository file of an
   independent refuter pass that tried to write the portable witness and failed, whose record of the row attacked this
   question (`"ruling": "implementor-only"`) and is UPHELD (a record of another question, such as a derivation's refutation,
   does not count). The generator refuses an entry that lacks any of these, names a row of no held older edition, or names a
-  refuter file outside `conformance-suite/` (`generate.load_implementor_only`), and `obligations.py` refuses a ruled row that no `cases/` test accepting
-  the edition names, since that WiseOwl-only test is what pins WiseOwl's own choice. The row then owes no suite test
+  refuter file outside `conformance-suite/` (`generate.load_implementor_only`), and `obligations.py` refuses a ruled row that no test names at the edition,
+  accepted there or refused by WiseOwl, since that test is what pins WiseOwl's own choice. The pin may be a test of
+  either tree: a choice of the implementor's is WiseOwl's alone, so a `wiseowl/` test pins it as well as a `cases/` one,
+  and declining a form the implementor may decline (ENTER, §1985:I.1.5.2.5.5) is a choice a refusal test pins. The row then owes no suite test
   (`obligations.UNOBSERVABLE`), and a NIST unit mapped to it is met (`crosswalk.MET`): what the unit checks is the
   implementor's choice, and WiseOwl's own test checks WiseOwl's. A row with ANY consequence no implementor choice changes
   (under every collating sequence `FUNCTION ORD (FUNCTION CHAR (n))` is n) is not implementor-only: it owes the portable
