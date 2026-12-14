@@ -30,6 +30,7 @@ import landing_driver  # noqa: E402
 import owner  # noqa: E402
 import review_findings  # noqa: E402
 import review_lane  # noqa: E402
+import verdict_line  # noqa: E402  (scripts/: the one writer of a landing's verdict line)
 
 from fixtures import REVIEW_LANE  # noqa: E402
 
@@ -154,7 +155,7 @@ def case_010_replay_a_conflict_finisher_dead_after_its_merge_of_main_is_resumed_
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-a1.json", {
         "id": "000001-a1", "branch": run["branch"], "head": head, "worktree": str(wt.path), "rc": land_lane.EXIT_CONFLICT,
-        "end_head": head, "verdict": f"=== ENQUEUE: CONFLICT ({run['branch']})", "collected": False})
+        "end_head": head, "verdict": verdict_line.render("CONFLICT", run["branch"]), "collected": False})
     started, said = [], []
     _tick(c, rows, started, said, t0, brief_for=lambda b: inc["brief"])
     found = [j for j in jobs.load(c) if j.role == "conflict" and j.subject == run["branch"]]
@@ -284,7 +285,7 @@ def _plant_runs(c: Path, inc: dict) -> tuple[list[dict], dict[str, dict]]:
     for n, b, rc, word in ((1, "e1", 4, "CONFLICT"), (2, "f1", 6, "REFUSED")):
         coord.write_json(atts / f"00000{n}-{b}.json", {"id": f"00000{n}-{b}", "branch": b, "head": _h(b),
                                                        "worktree": wt(b), "rc": rc, "end_head": _h(b),
-                                                       "verdict": f"=== ENQUEUE: {word} ({b})", "collected": True})
+                                                       "verdict": verdict_line.render(word, b), "collected": True})
     lane = c / coord.REVIEW_LANE_DIR
     (lane / coord.REVIEW_LANE_HOLDS).mkdir(parents=True)
     coord.write_json(lane / coord.REVIEW_LANE_HOLDS / "d1.json",
