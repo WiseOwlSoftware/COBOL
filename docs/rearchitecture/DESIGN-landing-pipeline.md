@@ -13,21 +13,23 @@ workstream (W1 to W11, section 12).
 
 | Part | Section | Workstream | State |
 |---|---|---|---|
-| The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the flow figures are asked of `flow_numbers.py`; the figures of W5 and W10 arrive with their events) |
+| The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the flow figures are asked of `flow_numbers.py`; the stamps, the drift stage's wall time and the leases are lines of `lane_health.py`) |
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | BUILT (`Gate._verdict` and `Gate._twice`, the carry of `gate_reuse`, the lane's hold `train_lane.regate`, the held release `train_lane.hold_release`, `work.unobserved_since_fix`) |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | BUILT (`probe.py`, `train.locate`, the base control `<id>-c` cached in `controls/`, `main-red.json` and `train_lane.main_red_stands`); no lane starts a finisher for `main`: the red is the account's to fix |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | BUILT |
-| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | built but `Report.ready` requiring the stamp and the lane's detached stamp |
+| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | BUILT (the drift stage runs before the population and ends the gate on a red; `ready.py stamp`, `Report.stamped`, `Report.ready`; the train lane stamps every unstamped READY report: `train_lane.read_stamps`, `ensure_stamps`, `stamp_next`, `stamps_owed`) |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | BUILT (the list: `scripts/gate_host.py` `host_env` hands it and `tests/_shared/TrackedTree.cs` reads it; the tree: `tests/_shared/ProcessObserver.cs` owns and ends the whole process tree of what it observes) |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
-| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | built but the edges ratchet's settler and the base-scoped growth audit |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs: its reviewer and its conflict, refusal, findings and bounce finishers are runs its own rule recovers, and no lane starts a `main` finisher (the note's addenda) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
-| The worktree lease | 9.1 | W10 | built but the jobs' take (W9) |
+| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | built (`settle.py` and its table, run after every clean merge by `train.build` and `enqueue.py land`; `pin_growth.py`; the citation baseline is one file per source; `RegistryShapeDriftTests`) but the semgrep baseline's count per rule and the three single-file records every 1985 slice writes |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT (`jobs.py`: `launch`, `run_job`, `recover`, `close_tip`, `subjects`; the review lane's reviewer and its conflict, refusal, findings and bounce finishers are jobs, `review_lane.tick` and `jobs.start_registered`; an operator's hold stops a job, `jobs.operator_hold`; `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`), less the finisher job for `main` (W3) |
+| The worktree lease | 9.1 | W10 | BUILT (`worktree_lease.py`: `take`, `own`, `mint`, `beat`; its takers: `gate.py`, `enqueue.py land`, `probe.py run`, the train lane, the lane's stamp and the job runner, `jobs.launch` and `jobs.run_job`; the dispatch guard `scripts/hooks/dispatch_guard.py`; the commit hooks under `.githooks/`) |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT (`landing_driver.plan_lane`, `land_lane.py tick --observe`, the train lane's observing tick `train_lane.observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 | The lone branch's wait: a lone READY branch waits only while a branch of its account could join its train | 6.1 | | BUILT (`train.possible_partners`, `train.train_due`, the lane's `survey` and `shares` effects) |
 | Every state of a branch has an owner step: TURNED BACK, HELD, SHELVED; DECISION is a subject a lane parked | 7.4, 7.5 | | BUILT (`landing_states.STATES`, `landing_states.held`, `jobs.turn_back`, `review_lane.start_turn_back`, `land_lane.step_held`, `train.park_released`, `train.shelved_branches`, `land_lane.close_shelved_trains`) |
 | The tick lock's wait | 9.3 | | BUILT (`land_lane.take_tick_lock`) |
 | One driver serves every account lane and needs no session | 9.4 | | BUILT (`landing_driver.py`, `install-driver-task.ps1`, `adopt_main.py`); the owner registers the host's task once, by the one command the health line prints |
+| The owner's quota grant: a recorded, expiring grant is the one statement of borrowed days | 9.5 | | BUILT (`budget.grant_in_force`, `budget.record_grant`, `landing_driver.py grant`, `plan_lane`'s grant words, `lane_health.lane_grants`) |
+| A hand integration carries what its tip contains, in every state, until it lands or is abandoned | 6.2 | | BUILT (`landing_states.INTEGRATION_PREFIX`, `integration`, `integration_carried`; `prune_worktrees.contained`; `train_lane.unheld`; `plan_wave.plan_held`) |
 
 ### 0.1 The order of what is left
 
@@ -37,10 +39,11 @@ than with one.
 
 | Order | Item | What it removes | Where |
 |---|---|---|---|
-| 1 | W8, with `conformance-suite/wiseowl/points-inputs.json` among its registries; W5; W10 | conflicts at the landing in derived registries; drift reds after the population; a READY that no code checked; two writers in one worktree | sections 5 and 9.1 |
-| 2 | W9's last part: the review lane's own runs are jobs | a reviewer or a finisher of the review lane that dies is started again from nothing, under a second rule of recovery | section 8 |
-| 3 | W3's last part: MAIN RED starts a finisher job for `main` | READY branches that wait behind a red `main` for a person | sections 4 and 8 |
-| 4 | The conflict finisher's hour, measured by phase from the job records of item 2 before it is designed | the largest block of agent time on a landing | section 8 |
+| 1 | W8's last parts: the three single-file records every 1985 slice writes become one file per test; the semgrep baseline lists identities, not a count per rule | conflicts at the landing in records two slices both write; a count two branches both moved | section 5.4 |
+| 2 | W3's last part: MAIN RED starts a finisher job for `main`, its worktree born leased | READY branches that wait behind a red `main` for a person | sections 4 and 8 |
+| 3 | The stamp's base control: a READY stamp's red that no path of the branch explains is decided against the branch's base | a READY branch parked on a red that is not shown to be its own | section 5.2 |
+| 4 | The conflict finisher's hour, measured by phase from the job records before it is designed; a closed job's record is retired past the measurement's window | the largest block of agent time on a landing; a tick whose cost grows with the lanes' history | sections 8 and 10 |
+| 5 | The hand verbs are takers of the tick lock; every appender of a file two processes share goes through one opener | two hand steps that start two gates; records lost between two appenders | sections 9.3 and 10 |
 
 ## 1. The measured basis
 
