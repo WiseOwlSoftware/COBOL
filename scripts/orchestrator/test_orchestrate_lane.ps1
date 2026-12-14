@@ -12,17 +12,11 @@ $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
 function Run-Lane([string]$case, [string[]]$extra) {
-    # Run-Orch fixes -BackoffBaseSeconds, which these cases set themselves, so the supervisor is started here.
-    $coord = Join-Path $Root $case
-    New-Item -ItemType Directory -Force -Path $coord | Out-Null
-    $env:FAKE_CLAUDE_MODE = 'fastfail'
-    $env:FAKE_CLAUDE_MARK = Join-Path $coord 'fake-invocations.txt'
-    $out = & pwsh -NoProfile -File $Orch -ClaudeExe $Fake -CoordDir $coord -RepoDir $FxRepo -TelemetryDir $Tele -IdleCloseSeconds 1 `
-        -FastFailSeconds 120 -Unit wave -Python $FakePython @extra 2>&1
-    $code = $LASTEXITCODE
-    $calls = Join-Path $coord 'fake-python-driver-calls.txt'
-    return [pscustomobject]@{ code = $code; out = ($out -join "`n"); coord = $coord
-        runs = $(if (Test-Path $env:FAKE_CLAUDE_MARK) { @(Get-Content $env:FAKE_CLAUDE_MARK).Count } else { 0 })
+    # The fake python answers every `landing_driver.py ensure` the supervisor makes and records it. These cases name
+    # -BackoffBaseSeconds and -LandLaneSeconds themselves, which Get-OrchArgs then leaves to them.
+    $r = Run-Orch $case 'fastfail' (@('-FastFailSeconds', '120', '-Unit', 'wave', '-Python', $FakePython) + $extra)
+    $calls = Join-Path $r.coord 'fake-python-driver-calls.txt'
+    return [pscustomobject]@{ code = $r.code; out = $r.out; coord = $r.coord; runs = $r.runs
         calls = $(if (Test-Path $calls) { @(Get-Content $calls) } else { @() }) }
 }
 

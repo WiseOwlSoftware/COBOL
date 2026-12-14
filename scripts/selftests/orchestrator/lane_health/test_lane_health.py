@@ -10,7 +10,9 @@ a stamp that runs among it, one subject with its branch's survey row; the line n
 the host's task while it is not registered; a train the driver's OBSERVE holds prints as held, never as stalled or a
 fault, and a held release under that hold still prints ⛔ with its case; a lease stolen in the last 24 hours prints a
 line of its own, with its holder and its taker, and a hand take of a lease is counted; beside an OBSERVE hold, a stamp
-parked, a stamp that runs and a stolen lease, every figure and every stop prints once.
+parked, a stamp that runs and a stolen lease, every figure and every stop prints once; the owner's grant in force
+ends a lane's line, read from its record with no driver running, and a grants file that cannot be read stops the
+line.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
@@ -397,11 +399,12 @@ def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobod
     expect("the lane with a waiting row of its own stops on it; the other account's row and a landed one are no subjects",
            "while 1 subject(s) of this lane are not terminal: o1 WAITING FOR REVIEW" in _line(cdir, "operator")
            and "x1" not in _line(cdir, "operator"), _line(cdir, "operator"))
-    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA, "why": "account2's quota is above the line (hold-day)"}
+    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA,
+             "why": f"account2's quota is above the line (hold-day; {ld.NO_GRANT})"}
     _run(cdir, lanes={"operator": quota, "mythos": {"mode": ld.ACT}})
     expect("a lane that observes on its quota stops on its waiting row, naming the cause and why",
            _line(cdir, "operator").startswith("⛔ ") and "driver OBSERVE (quota: account2's quota is above the line "
-           "(hold-day)) while 1 subject(s)" in _line(cdir, "operator"), _line(cdir, "operator"))
+           "(hold-day; no owner's grant in force)) while 1 subject(s)" in _line(cdir, "operator"), _line(cdir, "operator"))
     expect("the lane that acts prints a plain line", _line(cdir, "mythos").startswith("mythos 7d:")
            and _line(cdir, "mythos").endswith("driver ACT"), _line(cdir, "mythos"))
     _run(cdir, lanes={"operator": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "STOP (the owner)"}, "mythos": {"mode": ld.ACT}})
@@ -684,6 +687,45 @@ def case_085_a_figure_its_owner_cannot_measure_prints_the_owners_reason_never_a_
            "unreadable" in unreadable[fn.UNMEASURED]
            and f"0.0 trains with no outcome per 100 built · notes on two branches {fn.why_unmeasured(unreadable)}"
            in lh.lines(cdir, NOW, RULES)[0], unreadable)
+
+
+def case_090_each_lane_s_line_names_the_owner_s_grant_in_force_read_from_the_record(expect):
+    """Section 9.5: an account lane's line ends with the owner's grant in force for the account that runs as the lane,
+    read from the record (budget.grant_in_force), never from the driver's run record, so it prints with no driver
+    running; a grants file that cannot be read is a stop (⛔ GRANT FILE PROBLEM) on the line of every lane whose
+    account it leaves with no grant it can read."""
+    import contextlib
+    import io
+    import account
+    import budget
+    cdir = scratch_dir("lane-health-grant-")
+    lh.coord.write_json(cdir / "operator-session.json", {"account": "account2",
+                                                         "config_dir": str(account.by_name("account2").config_dir)})
+    _survey(cdir, "operator", ("o1", "LANDED"))
+    _survey(cdir, "mythos", ("m1", "LANDED"))
+    expires = (END + dt.timedelta(hours=8)).isoformat()
+    budget.record_grant(cdir, "account1", "the operator session", END - dt.timedelta(hours=1), days=3, expires_at=expires,
+                        owner_words="exceed the quota to finish this work")
+    words = (f"borrowing 3 days by the owner's grant until {expires}, set by the operator session: "
+             "\"exceed the quota to finish this work\"")
+    expect("with no driver running, the mythos lane's line ends with the grant in force for its account, and stays plain",
+           _line(cdir, "mythos") == _line(cdir, "mythos").lstrip("⛔ ")
+           and _line(cdir, "mythos").endswith(f"driver NOT RUNNING (no run record) · {words}"), _line(cdir, "mythos"))
+    expect("the operator lane's account has no grant, and its line names none",
+           "owner's grant" not in _line(cdir, "operator"), _line(cdir, "operator"))
+    expect("past its expiry the grant is in force no more, and the line names none",
+           "owner's grant" not in next(x for x in lh.lines(cdir, NOW + 9 * 3600, RULES) if x.startswith("mythos")))
+    (cdir / budget.GRANTS).write_text("[{", encoding="utf-8", newline="\n")
+    expect.equal("a grants file that cannot be read stops both lanes' lines, saying what is wrong, and names no grant",
+                 [(x.startswith("⛔ "), "GRANT FILE PROBLEM: " in x and "is not JSON" in x, "borrowing" in x)
+                  for x in lh.lines(cdir, NOW, RULES)], [(True, True, False), (True, True, False)])
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        lh.main(["--coord", str(cdir), "--json"])
+    got = json.loads(out.getvalue())
+    expect("--json carries each lane's grant and the grants file's problem",
+           got["mythos"]["grant"]["in_force"] == "" and got["mythos"]["grant"]["problem"].startswith("GRANT FILE PROBLEM: "),
+           got.get("mythos", {}).get("grant"))
 
 
 if __name__ == "__main__":

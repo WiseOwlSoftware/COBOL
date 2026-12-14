@@ -221,10 +221,10 @@ internal static class BackendContract
             // the assemblies the compilation imported a class or interface from, and an external file connector's §2023:12.4.5.3
             // GR1 identity, which the runtime compares across describers: answers the binder writes
             "Model.ImportedTypes.Assemblies", "Model.FileModel.SelectFingerprint",
-            // a class's run-unit keys and file-connector key bands, which the runtime recognizes, and the assembly an imported
-            // class came from (in compiler.model)
-            "Model.OoClassSymbol.RunUnitKey", "Model.OoClassSymbol.HalfKey()", "Model.NamingConvention.ExternalFileBand",
-            "Model.NamingConvention.InstanceFileBand", "Model.NamingConvention.FactoryFileBand", "Model.ImportedFrom.AssemblyFile",
+            // a class's run-unit keys and the file-connector key bands an owner qualifies its files' keys with (the runtime's
+            // FileRegistryKey constants, which the runtime recognizes), and the assembly an imported class came from (in compiler.model)
+            "Model.OoClassSymbol.RunUnitKey", "Model.OoClassSymbol.HalfKey()", "Model.FileKeyOwner.HostBand", "Model.FileKeyOwner.SortBand",
+            "Model.ImportedFrom.AssemblyFile",
             // the externalized names of a source element's REPOSITORY program-specifiers, which a CALL hands the program table
             // (ISO §2023:12.3.8.4 GR10; DataBindResult)
             "Model.ConfigurationFacts.ProgramSpecifierNames",
@@ -288,8 +288,8 @@ internal static class BackendContract
             "Model.ExternalClauseName.Of()",
             "Model.ExternalDataItemIdentity.Key",
             // the run-unit storage an external record lies in, the Record part of that identity: an FD IS EXTERNAL file's
-            // record-area cell, keyed FD::<file> for every describer of the file
-            "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()", "Model.FileModel.ExternalAreaPrefix",
+            // record-area cell, keyed FileRegistryKey.ExternalRecordAreaPrefix + <file> for every describer of the file
+            "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()",
             // an expansion's key and the labeled digests it is made of: compared for identity, written as attribute strings
             "Model.ExpansionIdentity.Key", "Model.ExpansionIdentity.Parts",
             // a copied class's definition digest: compared at run time with the deployed class's, written as a string literal
