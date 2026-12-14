@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text;
 using Microsoft.Win32.SafeHandles;
 
 namespace WiseOwl.Cobol.Tests.Shared;
@@ -89,6 +90,46 @@ internal sealed class SurvivingTree(IReadOnlyList<HeldProcess> processes) : IDis
 }
 
 /// <summary>
+/// ⛔ THE TREE'S MARK ON LINUX, ONE CONTRACT ACROSS TWO LANGUAGES: the environment variable a child tree's root carries and
+/// every process of the tree inherits (<see cref="ChildTree"/>), which the scripts' process job writes and reads too
+/// (<c>scripts/process_job.py</c>, <c>JOBS_ENV</c>), so a process job inside a test's tree and a test's tree inside a process
+/// job are each in the other's. Its value is the ids of the jobs a process is in, outermost first, joined by ':'. An id names
+/// the job's OWNER, the process that started it, as <c>&lt;pid&gt;.&lt;start&gt;.&lt;n&gt;</c>: its id, its start in clock
+/// ticks since the host booted (no other process of the boot has both) and the count of its jobs. Each member has its twin
+/// there (<c>format_job_id</c>, <c>job_owner</c>, <c>parse_jobs</c>, <c>mark_value</c>), and the RepoDrift drift test
+/// <c>ProcessObservationDriftTests.TheTreesMark_IsTheProcessJobsMark</c> holds each pair equal.
+/// </summary>
+internal static class JobMark
+{
+    /// <summary>The variable. It is no product variable, so no scrub of the product's environment drops it.</summary>
+    internal const string Variable = "WISEOWL_PROCESS_JOBS";
+
+    /// <summary>The id of the <paramref name="n"/>th job of the process <paramref name="pid"/> that started at
+    /// <paramref name="start"/> (clock ticks since boot).</summary>
+    internal static string Id(int pid, long start, long n) => string.Create(CultureInfo.InvariantCulture, $"{pid}.{start}.{n}");
+
+    /// <summary>The owner of the job id <paramref name="id"/> (<see cref="Id"/>): its process's id and start. Null for another
+    /// shape of id (an id has three parts, the first two ASCII digits), and for a number too large to be a process's id or
+    /// start, which names no process either way.</summary>
+    internal static (int Pid, long Start)? Owner(string id)
+    {
+        string[] parts = id.Split('.');
+        return parts.Length == 3
+               && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int pid)
+               && long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out long start)
+            ? (pid, start)
+            : null;
+    }
+
+    /// <summary>The ids a mark's <paramref name="value"/> names, in order; none for no value.</summary>
+    internal static string[] Parse(string? value) => (value ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>The value of the mark of a job started by a process whose own mark's value is <paramref name="inherited"/>:
+    /// the jobs it names, outermost first, and the job's own id <paramref name="own"/> after them.</summary>
+    internal static string Value(string? inherited, string own) => string.Join(':', Parse(inherited).Append(own));
+}
+
+/// <summary>
 /// ⛔ THE ONE LAUNCHER OF A TEST'S CHILD, AND THE TREE OF PROCESSES IT OWNS (DESIGN-landing-pipeline.md §3.3). The two
 /// child-process instruments, <see cref="ProcessObserver"/> and <see cref="LiveProcess"/>, start every child a test runs
 /// through <see cref="Start"/>; the one child .NET's start cannot give, a Windows pseudoconsole's, is started suspended by
@@ -106,12 +147,23 @@ internal sealed class SurvivingTree(IReadOnlyList<HeldProcess> processes) : IDis
 /// <c>ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm</c>. The host's death closes the job's last handle, and the
 /// operating system kills the tree with it (NIST DB205A, run without its MCS definitions, busy-looped a core for five hours
 /// after its host and worktree were gone).</para>
-/// <para>ON LINUX the tree is a process group: the child calls <c>setsid</c> between its fork and its exec
-/// (<see cref="ProcessStartInfo.StartDetached"/>), so it leads a session and a group of its own, and every descendant is in the
-/// group unless it makes one of its own (a daemon's <c>setsid</c>). The members are read from <c>/proc</c>; a zombie holds
-/// nothing and is not a member (a CI runner's subreaper reaps late). A host that dies does not take the group with it, by
-/// decision: the equivalent, <c>PR_SET_PDEATHSIG</c>, fires when the forking THREAD ends, which would kill a healthy child when
-/// a test's pool thread retires; the Linux runs are CI's merge group and WSL legs, whose runner ends every process it started.</para>
+/// <para>ON LINUX the tree is what <c>/proc</c> reads of it, by the membership <c>scripts/process_job.py</c>'s process job reads.
+/// The child calls <c>setsid</c> between its fork and its exec (<see cref="ProcessStartInfo.StartDetached"/>), so it leads a
+/// session and a group of its own, and its environment carries the tree's MARK (<see cref="JobMark"/>): the ids of the jobs
+/// this host is in, with the tree's own id added. Every process of the tree inherits the mark, and a job a member starts (a
+/// process job of the scripts', a test host's tree) keeps it and adds its own id. A process is a MEMBER when it is in the
+/// child's group while that group stands, or its environment names one of the tree's jobs (its own, and every job a member
+/// started: a job's id names its owner), or its parent is a member; so a member that starts a session of its own stays in the
+/// tree at any depth, and so does one whose parent exits. <see cref="Live"/>, <see cref="ProcessorTime"/>,
+/// <see cref="AwaitEnd"/> and the kill read that one membership. A zombie holds nothing and runs no more (a CI runner's
+/// subreaper reaps late). The kill freezes the tree before it kills it, and each signal goes through a pidfd to the process the
+/// read found, never to one given its id after the read. THE RESIDUE, a stated limit: a process outside the child's group
+/// whose environment names no job of the tree (its environment was replaced at an exec, as <c>env -i</c> and <c>sudo</c> do,
+/// or it is not this host's to read) and whose parent is no member (it exited) is outside the tree: the kill does not reach
+/// it, <see cref="Live"/> does not list it, and the tree's end does not wait for it. A host that dies does not take the tree
+/// with it, by decision: the equivalent, <c>PR_SET_PDEATHSIG</c>, fires when the forking THREAD ends, which would kill a
+/// healthy child when a test's pool thread retires; the Linux runs are CI's merge group and WSL legs, whose runner ends every
+/// process it started.</para>
 /// <para>ONLY THE CHILD'S OWN STANDARD HANDLES ARE INHERITED. The start names an explicit handle list
 /// (<see cref="ProcessStartInfo.InheritedHandles"/>, empty: the three standard handles and nothing else), which .NET starts under
 /// the shared side of its process-start lock. A start that inherits every inheritable handle (the runtime's
@@ -124,7 +176,7 @@ internal sealed class SurvivingTree(IReadOnlyList<HeldProcess> processes) : IDis
 internal sealed class ChildTree : IDisposable
 {
     /// <summary>How long a wait for the tree's end sleeps before it looks again when nothing it holds can be waited on (a
-    /// process it could not open on Windows; every process on Linux, where the group is read, not waited on).</summary>
+    /// process it could not open on Windows; every process on Linux, where the tree is read, not waited on).</summary>
     private const int PollMs = 10;
 
     private readonly Members _members;
@@ -140,17 +192,20 @@ internal sealed class ChildTree : IDisposable
 
     /// <summary>Start <paramref name="psi"/> as the root of a tree of its own. A start the operating system refuses throws
     /// as <see cref="Process.Start(ProcessStartInfo)"/> does (a <see cref="Win32Exception"/> for a program that cannot be
-    /// run); a job the operating system refuses throws a <see cref="Win32Exception"/> naming its call.</summary>
+    /// run); a job the operating system refuses throws a <see cref="Win32Exception"/> naming its call. On Linux the root's
+    /// environment carries the tree's mark (<see cref="JobMark.Value"/>), whatever <paramref name="psi"/> says of it.</summary>
     public static ChildTree Start(ProcessStartInfo psi)
     {
         psi.UseShellExecute = false;
         psi.InheritedHandles = [];
         if (OperatingSystem.IsWindows()) return StartInJob(psi);
         if (!OperatingSystem.IsLinux())
-            throw new PlatformNotSupportedException("a child's tree is a job object on Windows and a process group read from /proc on Linux");
+            throw new PlatformNotSupportedException("a child's tree is a job object on Windows and the processes /proc reads on Linux");
         psi.StartDetached = true;
+        string job = ProcMembers.NewJob();
+        psi.Environment[JobMark.Variable] = JobMark.Value(Environment.GetEnvironmentVariable(JobMark.Variable), job);
         var root = Process.Start(psi) ?? throw new InvalidOperationException($"no process started for '{ProcessObserver.CommandLine(psi)}'");
-        return new ChildTree(root, new GroupMembers(root.Id));
+        return new ChildTree(root, ProcMembers.Rooted(root.Id, job));
     }
 
     [SupportedOSPlatform("windows")]
@@ -230,8 +285,8 @@ internal sealed class ChildTree : IDisposable
     public IReadOnlyList<TreeMember> Live() => _members.Live();
 
     /// <summary>The processor time the tree has used. On Windows the job's own accounting: every process that ran in it,
-    /// ended or not. On Linux the group's processes and the children they reaped; a process reaped outside the group (an
-    /// orphan the subreaper takes) takes its time with it.</summary>
+    /// ended or not. On Linux every member's, a zombie's included, and that of the children each has reaped; a member reaped
+    /// by a process outside the tree (an orphan a subreaper takes) takes its time with it.</summary>
     public TimeSpan ProcessorTime() => _members.ProcessorTime();
 
     /// <summary>The tree as a report names it: its processor time and its live processes. Near the budget is spinning, near
@@ -285,7 +340,7 @@ internal sealed class ChildTree : IDisposable
     {
         if (OperatingSystem.IsWindows()) return JobMembers.Hold(id);
         if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException("a process is held on Windows and Linux");
-        return GroupMembers.Hold(id);
+        return ProcMembers.Hold(id);
     }
 
     /// <summary>Whether a refusal to open a process by its id says the process has ended: only <c>ERROR_INVALID_PARAMETER</c>
@@ -298,7 +353,8 @@ internal sealed class ChildTree : IDisposable
 
     private static int Remaining(long deadline) => (int)Math.Clamp(deadline - Environment.TickCount64, 0, int.MaxValue);
 
-    /// <summary>The processes of the tree as the operating system keeps them: a job object, or a process group.</summary>
+    /// <summary>The processes of the tree as the operating system keeps them: a job object, or what <c>/proc</c> reads of the
+    /// group, the mark and the parent link.</summary>
     private abstract class Members : IDisposable
     {
         /// <summary>The tree's live processes now.</summary>
@@ -618,89 +674,235 @@ internal sealed class ChildTree : IDisposable
         private static extern bool CloseHandle(IntPtr handle);
     }
 
-    /// <summary>The tree as a Linux process group whose id is the root's: every process <c>/proc</c> reads in the group, a zombie
-    /// excepted. The kill is one <c>kill(-group, SIGKILL)</c>, and the end is the group read empty. A group read empty is
-    /// never read or signaled again: its id may then go to another process's group.</summary>
+    /// <summary>
+    /// The tree as Linux's <c>/proc</c> reads it, the membership <c>scripts/process_job.py</c>'s <c>_PosixTree</c> reads (the
+    /// <see cref="ChildTree"/> summary): THE ONE READ of its members (<see cref="Read"/>), which <see cref="Live"/>,
+    /// <see cref="ProcessorTime"/>, <see cref="AwaitEnd"/> and the kill all use. The tree's jobs are its own and every job a
+    /// member started, read to a fixpoint, and a process read once as a member stays the owner of the jobs it started after it
+    /// has exited. THE GROUP STANDS until a read finds it empty (<c>kill(-group, 0)</c> answers ESRCH) or finds its id held by
+    /// a process that started at another time than the root: a group's id is never handed to another process while the group
+    /// holds one, so a group read empty, or an id reused, is never read or signaled again. A tree read with no member running
+    /// has ended and is not read again: what is left of it is zombies, which start nothing.
+    /// </summary>
     [SupportedOSPlatform("linux")]
-    private sealed class GroupMembers(int group) : Members
+    private sealed class ProcMembers(int group, long? rootStart, string job) : Members
     {
         private const int SigKill = 9;
+        private const int SigStop = 19;
         private const int NoSignal = 0;                         // kill's existence probe: no signal is sent
-        private const int NoSuchProcess = 3;                    // ESRCH: the group has no process left
+        private const int NotPermitted = 1;                     // EPERM: a process this host may not signal
+        private const int NoSuchProcess = 3;                    // ESRCH: no such process, or a group with none left
         private const int ClockTicksName = 2;                   // _SC_CLK_TCK
 
-        /// <summary>The longest sleep of a wait for a group that has not ended: each look reads every <c>/proc/&lt;id&gt;/stat</c>
-        /// of the host, so a wait for a lingering process looks ever less often, up to this.</summary>
+        /// <summary>The longest sleep of a wait for a tree that has not ended: each look reads every process of the host in
+        /// <c>/proc</c>, so a wait for a lingering process looks ever less often, up to this.</summary>
         private const int MaxPollMs = 200;
+
+        /// <summary>How long the release's kill goes on freezing a tree whose members keep starting processes: past it, what
+        /// it stopped is killed and the rest runs on, as it would after the host's death.</summary>
+        private const int ReleaseBoundMs = 5_000;
 
         /// <summary>The clock ticks per second <c>/proc</c> counts processor time in.</summary>
         private static readonly Lazy<long> ClockTicks = new(() => SysConf(ClockTicksName) is > 0 and long ticks
             ? ticks
             : throw new Win32Exception(Marshal.GetLastPInvokeError(), "sysconf(_SC_CLK_TCK) failed"));
 
-        /// <summary>The group was read empty.</summary>
+        /// <summary>This host's start, in clock ticks since boot: with its id, the owner its jobs' ids name.</summary>
+        private static readonly Lazy<long> HostStart = new(() => Stat(Environment.ProcessId)?.StartTime
+            ?? throw new IOException($"/proc/{Environment.ProcessId}/stat, this host's own, cannot be read"));
+
+        /// <summary>The entry of an environment block that sets the mark, up to its value.</summary>
+        private static readonly byte[] MarkEntry = Encoding.ASCII.GetBytes(JobMark.Variable + "=");
+
+        /// <summary>The count of the jobs this host has started (<see cref="NewJob"/>).</summary>
+        private static long s_jobs;
+
+        /// <summary>Held by a read: a report may read the tree while the test's thread kills it.</summary>
+        private readonly Lock _reading = new();
+
+        /// <summary>The tree's jobs: its own, and every job a process read as a member started.</summary>
+        private readonly HashSet<string> _jobs = [job];
+
+        /// <summary>Every process a read found a member, by its id and start: the owners of the jobs the tree holds.</summary>
+        private readonly HashSet<(int Id, long Start)> _owners = [];
+
+        /// <summary>A read found the group empty, or its id held by a process that is not the root.</summary>
+        private bool _groupEnded;
+
+        /// <summary>A read found no member running.</summary>
         private bool _ended;
 
-        /// <summary>The group's processor time when it was last read: what an ended group reports.</summary>
+        /// <summary>The tree's processor time when it was last read: what an ended tree reports.</summary>
         private TimeSpan _processorTime;
 
-        public override IReadOnlyList<TreeMember> Live() => _ended ? [] : [.. Scan().Where(p => !p.Zombie).Select(p => p.Member)];
+        /// <summary>The id of a job this host starts (<see cref="JobMark.Id"/>), which names this host as its owner.</summary>
+        public static string NewJob() => JobMark.Id(Environment.ProcessId, HostStart.Value, Interlocked.Increment(ref s_jobs));
+
+        /// <summary>The tree of the root <paramref name="id"/>, started with the mark of its own job <paramref name="job"/>.
+        /// The group's id is the root's, and the root's start, read now, tells the group's own leader from a later process
+        /// given its id. A root already gone (the runtime reaps an exited child at once) leaves its start unknown, and the
+        /// group is then known ended only when a read finds it empty.</summary>
+        public static ProcMembers Rooted(int id, string job) => new(id, Stat(id)?.StartTime, job);
+
+        public override IReadOnlyList<TreeMember> Live() => _ended ? [] : [.. Read().Where(p => !p.Zombie).Select(p => p.Member)];
 
         public override TimeSpan ProcessorTime()
         {
-            if (!_ended) _processorTime = TimeSpan.FromSeconds(Scan().Sum(p => p.Ticks) / (double)ClockTicks.Value);
+            if (!_ended) _processorTime = TimeSpan.FromSeconds(Read().Sum(p => p.Ticks) / (double)ClockTicks.Value);
             return _processorTime;
         }
 
-        public override SurvivingTree AwaitEnd(long deadline)
+        public override SurvivingTree AwaitEnd(long deadline) => Await(deadline, killed: null);
+
+        public override SurvivingTree KillAndAwaitEnd(long deadline) => Await(deadline, FreezeAndKill(deadline));
+
+        public override void Dispose()
+        {
+            if (!_ended) FreezeAndKill(Environment.TickCount64 + ReleaseBoundMs);
+        }
+
+        /// <summary>Wait until no member runs, or <paramref name="deadline"/> passes. A kill's wait names what the kill
+        /// signaled in <paramref name="killed"/>, and a member it reads still running that the kill did not signal is killed
+        /// too. Returns the members running when the wait ended, held: none when the tree has ended.</summary>
+        private SurvivingTree Await(long deadline, HashSet<(int Id, long Start)>? killed)
         {
             for (int poll = PollMs; ; poll = Math.Min(poll * 2, MaxPollMs))
             {
-                List<GroupProcess> live = Empty() ? [] : [.. Scan().Where(p => !p.Zombie)];
-                if (live.Count == 0)
+                List<ProcStat> running = _ended ? [] : [.. Read().Where(p => !p.Zombie)];
+                if (running.Count == 0)
                 {
                     _ended = true;
                     return new SurvivingTree([]);
                 }
-                if (Environment.TickCount64 >= deadline) return new SurvivingTree([.. live.Select(Holding)]);
+                if (killed is not null)
+                    foreach (ProcStat p in running)
+                        if (p.Member.Id != Environment.ProcessId && killed.Add((p.Member.Id, p.StartTime)))
+                            SignalExact(p.Member.Id, p.StartTime, SigKill);
+                if (Environment.TickCount64 >= deadline) return new SurvivingTree([.. running.Select(Holding)]);
                 Thread.Sleep(Math.Min(poll, Remaining(deadline)));
             }
         }
 
-        public override SurvivingTree KillAndAwaitEnd(long deadline)
+        /// <summary>Kill every member, FREEZE then KILL, as <c>_PosixTree.end</c> does. Each running member is stopped
+        /// (SIGSTOP) and the tree read again, until a read finds no running member it has not stopped: a stopped process
+        /// starts nothing, and a child one started before its stop is read with that parent still there to link it, so the last
+        /// read holds every member, and each is then killed (SIGKILL). A kill without the freeze can end a parent before its
+        /// newest child is read, and that child, given to another parent, then falls outside the read. Past
+        /// <paramref name="deadline"/> the freeze stops and what it stopped is killed. No signal goes to this host, and each
+        /// goes to a process the read just found (<see cref="SignalExact"/>). Returns the processes it signaled.</summary>
+        private HashSet<(int Id, long Start)> FreezeAndKill(long deadline)
         {
-            KillGroup();
-            return AwaitEnd(deadline);
-        }
-
-        public override void Dispose()
-        {
-            if (Live().Count > 0) KillGroup();
-        }
-
-        /// <summary>Whether the group holds no process at all, a zombie included: <c>kill(-group, 0)</c> answers ESRCH. The
-        /// common end (the root exited and was reaped, and started nothing that outlived it) is then known with no read of
-        /// <c>/proc</c>.</summary>
-        private bool Empty() => _ended || (SysKill(-group, NoSignal) != 0 && Marshal.GetLastPInvokeError() == NoSuchProcess);
-
-        /// <summary>Kill the group. It is probed IMMEDIATELY before the signal: a kill on a timeout follows seconds of
-        /// diagnostics, and a group that emptied in them is read empty and never signaled, its id being free to lead
-        /// another process's group.</summary>
-        private void KillGroup()
-        {
-            if (Empty())
+            var stopped = new HashSet<(int Id, long Start)>();
+            try
             {
-                _ended = true;
-                return;
+                while (true)
+                {
+                    List<(int Id, long Start)> fresh = [.. Read()
+                        .Where(p => !p.Zombie && p.Member.Id != Environment.ProcessId)
+                        .Select(p => (p.Member.Id, p.StartTime))
+                        .Where(p => !stopped.Contains(p))];
+                    if (fresh.Count == 0) break;
+                    foreach (var (id, start) in fresh) SignalExact(id, start, SigStop);
+                    stopped.UnionWith(fresh);
+                    if (Environment.TickCount64 >= deadline) break;
+                }
             }
-            if (SysKill(-group, SigKill) == 0) return;
-            int error = Marshal.GetLastPInvokeError();
-            if (error != NoSuchProcess) throw new Win32Exception(error, $"kill(-{group}, SIGKILL) failed: errno {error}");
+            finally
+            {
+                foreach (var (id, start) in stopped) SignalExact(id, start, SigKill);
+            }
+            return stopped;
         }
 
-        /// <summary>A process of the group held by its id and its start time, which a later process with the id does not
-        /// share: its wait reads <c>/proc</c> until the id has no entry, reads a zombie, or reads another process.</summary>
-        private static HeldProcess Holding(GroupProcess process) =>
+        /// <summary>THE ONE READ (the class's summary): every member as <c>/proc</c> reads it now, by id, a zombie included. A
+        /// process is a member when it is in the group while the group stands, or its environment names one of the tree's
+        /// jobs, or its parent is a member; the tree's jobs grow by every job whose owner is a member, to a fixpoint.</summary>
+        private List<ProcStat> Read()
+        {
+            lock (_reading)
+            {
+                if (!_groupEnded && SysKill(-group, NoSignal) != 0 && Marshal.GetLastPInvokeError() == NoSuchProcess)
+                    _groupEnded = true;
+                var procs = new Dictionary<int, ProcStat>();
+                foreach (string entry in Directory.EnumerateDirectories("/proc"))
+                {
+                    if (!int.TryParse(Path.GetFileName(entry), NumberStyles.None, CultureInfo.InvariantCulture, out int id)) continue;
+                    if (Stat(id) is { } stat) procs[id] = stat;
+                }
+                if (rootStart is { } start && procs.TryGetValue(group, out ProcStat? leader) && leader.StartTime != start)
+                    _groupEnded = true;
+                Dictionary<int, string[]> jobs = procs.Keys.ToDictionary(id => id, EnvironJobs);
+                ILookup<int, int> children = procs.Values.ToLookup(p => p.Parent, p => p.Member.Id);
+                HashSet<int> members = [.. procs.Values
+                    .Where(p => (!_groupEnded && p.Group == group) || _jobs.Overlaps(jobs[p.Member.Id]))
+                    .Select(p => p.Member.Id)];
+                var todo = new Stack<int>(members);
+                while (todo.Count > 0)
+                {
+                    while (todo.TryPop(out int id))             // every descendant of a member, by parent link
+                        foreach (int child in children[id])
+                            if (members.Add(child)) todo.Push(child);
+                    foreach (int id in members) _owners.Add((id, procs[id].StartTime));
+                    foreach (string[] named in jobs.Values)     // every job a member started
+                        foreach (string j in named)
+                            if (JobMark.Owner(j) is { } owner && _owners.Contains(owner)) _jobs.Add(j);
+                    foreach (var (id, named) in jobs)           // every process of one of the tree's jobs
+                        if (!members.Contains(id) && _jobs.Overlaps(named) && members.Add(id)) todo.Push(id);
+                }
+                return [.. members.Order().Select(id => procs[id])];
+            }
+        }
+
+        /// <summary>The jobs the environment process <paramref name="id"/> was started with names
+        /// (<c>/proc/&lt;id&gt;/environ</c>, <see cref="JobMark.Variable"/>): none when it names none or cannot be read (the
+        /// process has exited or is a zombie, or it is not this host's to read).</summary>
+        private static string[] EnvironJobs(int id)
+        {
+            byte[] block;
+            try { block = File.ReadAllBytes($"/proc/{id}/environ"); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+            ReadOnlySpan<byte> rest = block;
+            while (!rest.IsEmpty)
+            {
+                int end = rest.IndexOf((byte)0);
+                ReadOnlySpan<byte> entry = end < 0 ? rest : rest[..end];
+                if (entry.StartsWith(MarkEntry)) return JobMark.Parse(Encoding.ASCII.GetString(entry[MarkEntry.Length..]));
+                rest = end < 0 ? [] : rest[(end + 1)..];
+            }
+            return [];
+        }
+
+        /// <summary>Send <paramref name="signal"/> to process <paramref name="id"/> only while it is the process a read found
+        /// there, the one that started at <paramref name="start"/>, as <c>detached.signal_exact</c> does: a pidfd is opened
+        /// first and the process read again, and the signal goes through the pidfd, so it reaches the process the read saw or
+        /// none, never one given the id after it. .NET signals a process by its id (<see cref="Process.Kill()"/> and
+        /// <c>SafeProcessHandle.Signal</c> are <c>kill(2)</c>), so the pidfd calls are glibc's own (2.36 and later; Linux 5.3).
+        /// True when it was sent; false when that process is gone or is not this host's to signal.</summary>
+        private static bool SignalExact(int id, long start, int signal)
+        {
+            int pidfd = PidfdOpen(id, 0);
+            if (pidfd < 0)
+            {
+                int error = Marshal.GetLastPInvokeError();
+                return error == NoSuchProcess
+                    ? false
+                    : throw new Win32Exception(error, $"pidfd_open({id}) failed: errno {error}");
+            }
+            try
+            {
+                if (Stat(id) is not { } now || now.StartTime != start) return false;
+                if (PidfdSendSignal(pidfd, signal, IntPtr.Zero, 0) == 0) return true;
+                int error = Marshal.GetLastPInvokeError();
+                return error is NoSuchProcess or NotPermitted
+                    ? false
+                    : throw new Win32Exception(error, $"pidfd_send_signal({id}, {signal}) failed: errno {error}");
+            }
+            finally { Close(pidfd); }
+        }
+
+        /// <summary>A member held by its id and its start time, which a later process with the id does not share: its wait
+        /// reads <c>/proc</c> until the id has no entry, reads a zombie, or reads another process.</summary>
+        private static HeldProcess Holding(ProcStat process) =>
             new(process.Member, ms => AwaitGone(process.Member.Id, process.StartTime, Environment.TickCount64 + ms));
 
         /// <summary><see cref="ChildTree.Hold"/> on Linux: the process's id and start time, read from <c>/proc</c>; null
@@ -717,21 +919,11 @@ internal sealed class ChildTree : IDisposable
             }
         }
 
-        /// <summary>Every process of the group, zombies included (their processor time is not yet any parent's).</summary>
-        private IEnumerable<GroupProcess> Scan()
-        {
-            foreach (string entry in Directory.EnumerateDirectories("/proc"))
-            {
-                if (!int.TryParse(Path.GetFileName(entry), NumberStyles.None, CultureInfo.InvariantCulture, out int id)) continue;
-                if (Stat(id) is { } stat && stat.Group == group) yield return stat;
-            }
-        }
-
         /// <summary><c>/proc/&lt;id&gt;/stat</c>, read; null when the process has gone. The fields after the program's name,
         /// which may hold spaces and parentheses, are split after its LAST closing parenthesis: state, parent, group, …, the
         /// four processor times (its own user and system, its reaped children's user and system) at 11 to 14, and its start
         /// time, in clock ticks since the host booted, at 19.</summary>
-        private static GroupProcess? Stat(int id)
+        private static ProcStat? Stat(int id)
         {
             string text;
             try { text = File.ReadAllText($"/proc/{id}/stat"); }
@@ -742,16 +934,28 @@ internal sealed class ChildTree : IDisposable
             string[] fields = text[(close + 2)..].Split(' ');
             long ticks = 0;
             for (int i = 11; i <= 14; i++) ticks += long.Parse(fields[i], CultureInfo.InvariantCulture);
-            return new GroupProcess(new TreeMember(id, text[(open + 1)..close]), int.Parse(fields[2], CultureInfo.InvariantCulture),
-                fields[0] is "Z" or "X", ticks, long.Parse(fields[19], CultureInfo.InvariantCulture));
+            return new ProcStat(new TreeMember(id, text[(open + 1)..close]), int.Parse(fields[1], CultureInfo.InvariantCulture),
+                int.Parse(fields[2], CultureInfo.InvariantCulture), fields[0] is "Z" or "X", ticks,
+                long.Parse(fields[19], CultureInfo.InvariantCulture));
         }
 
-        private sealed record GroupProcess(TreeMember Member, int Group, bool Zombie, long Ticks, long StartTime);
+        /// <summary>What <c>/proc/&lt;id&gt;/stat</c> says of a process (<see cref="Stat"/>).</summary>
+        private sealed record ProcStat(TreeMember Member, int Parent, int Group, bool Zombie, long Ticks, long StartTime);
 
+        // DllImport, not LibraryImport: the generated stub needs AllowUnsafeBlocks, which no test project sets.
         [DllImport("libc", EntryPoint = "kill", SetLastError = true)]
         private static extern int SysKill(int pid, int signal);
 
         [DllImport("libc", EntryPoint = "sysconf", SetLastError = true)]
         private static extern long SysConf(int name);
+
+        [DllImport("libc", EntryPoint = "pidfd_open", SetLastError = true)]
+        private static extern int PidfdOpen(int pid, uint flags);
+
+        [DllImport("libc", EntryPoint = "pidfd_send_signal", SetLastError = true)]
+        private static extern int PidfdSendSignal(int pidfd, int signal, IntPtr info, uint flags);
+
+        [DllImport("libc", EntryPoint = "close", SetLastError = true)]
+        private static extern int Close(int fd);
     }
 }
