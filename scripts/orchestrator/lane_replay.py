@@ -2,8 +2,8 @@
 """lane_replay.py — THE LANES REPLAYED AGAINST PLANTED WORLDS (docs/rearchitecture/DESIGN-landing-pipeline.md section 11).
 
 The train lane runs here through its effects table (`train_lane.Effects`) against a world of planted READY branches and
-gates: no git, no gate and no agent. Two uses, both run by its self-test
-(scripts/selftests/orchestrator/lane_replay/test_lane_replay.py):
+gates: no git, no gate and no agent. Two uses, both run by its self-test (scripts/selftests/orchestrator/lane_replay/:
+the incidents in test_lane_replay.py, THE SWEEP in parts, a case file per kind and point, test_sweep_<kind>_<when>.py):
 
   INCIDENTS  `testdata/lane_replay/<name>.json` beside this script holds a recorded failure: the world at its start (the journal,
              the READY branches, the READY branches with no stamp and what each stamp answers, what each gate answers),
