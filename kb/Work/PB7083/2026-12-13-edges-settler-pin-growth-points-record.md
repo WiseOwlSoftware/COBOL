@@ -70,7 +70,7 @@ once, at the settle commit, and the exclusive stage's host is handed it; it fail
 `scripts/selftests/pin_growth/test_pin_growth.py` (case f replays the design's 135 to 136 on both branches, true 137;
 case i a change that touches no pin),
 `scripts/selftests/gate/test_driver.py`, the RepoDrift facts above,
-`conformance-suite/harness/selftests/coverage/test_coverage.py` (`case_10b`, `case_20`, `case_22`, which replays
+`conformance-suite/harness/selftests/coverage/test_coverage.py` (`case_10b`, `case_20`, `case_28`, which replays
 attempt 001548).
 
 **The branch review (seven findings, each fixed at its root with a case that fails under the code before it).**
