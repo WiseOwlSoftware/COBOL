@@ -711,7 +711,7 @@ def _plan_beside_an_integration(parts, merged, cdir, plan_args, read_integration
     (`parts`: (branch, its report, its tip), read DECISION, as an idle part reads) and `integration-all`, a merge of the
     parts' tips (`merged`: each commit of their histories -> its parents), go through the real prune_worktrees.contained over that graph and the
     landing lane's abandon records under `cdir`; the planner then reads what an integration carries as plan_main does
-    (landing_states.integration_carried; `read_integration` False reads none: the CONTROL) and plans with `plan_args`
+    (landing_states.carried, its integrations; `read_integration` False reads none: the CONTROL) and plans with `plan_args`
     (pw.plan's positional arguments). -> (each part's state, what the planner read as carried, the plan)."""
     import landing_states  # noqa: PLC0415
     tip = "7171717dd"
@@ -721,7 +721,8 @@ def _plan_beside_an_integration(parts, merged, cdir, plan_args, read_integration
     rows.append(prune_worktrees.Row("integration-all", "UNLANDED", [], [], 2, None, None, 0, 999.0, "", state="DECISION",
                                     tip=tip))
     prune_worktrees.contained(rows, graph, [], None, cdir)
-    carried = landing_states.integration_carried(rows) if read_integration else {}
+    carried = ({b: c for b, c in landing_states.carried(rows).items() if landing_states.integration(c)}
+               if read_integration else {})
     p = pw.plan(*plan_args, budget_points=100, owned=prune_worktrees.owned(rows), integration_carried=carried)
     return tuple(r.state for r in rows[:-1]), carried, p
 

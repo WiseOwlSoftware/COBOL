@@ -394,8 +394,8 @@ def offered(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[trai
     in a gate slot, so it is a starter), only a branch whose row in the landing lane's survey (land_lane.view, the
     survey the tick this step runs in wrote) reads READY (SURVEY_READY). Every other reading keeps it off, said with the
     row's own evidence (`real_effects` says it once per tick): HELD (landing_states.held, section 7.5: the
-    better-evidenced branch carrying its note goes on), IN FLIGHT in a hand integration that lands it
-    (landing_states.integration_carried, section 6.2), DECISION (an abandon record, land_lane.step_held; a parked
+    better-evidenced branch carrying its note goes on), IN FLIGHT with a carrier that lands it
+    (landing_states.carried, section 7.4: a hand integration or a branch a report names), DECISION (an abandon record, land_lane.step_held; a parked
     stamp), LANDED, and a branch the survey has no row for."""
     import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
     rows = {str(row.get("name")): row for row in land_lane.view(cdir).rows if isinstance(row, dict)}

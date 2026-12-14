@@ -1286,8 +1286,10 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             return 0
         atts = land_lane.by_branch(land_lane.attempts(cdir))
         cands: list[tuple[str, dict[str, Any], Plan, str]] = []
-        evidence_held = landing_states.held(rows)   # section 7.5: no agent starts on a branch the rule of evidence holds
-        rows = [r for r in rows if r["name"] not in evidence_held]
+        # no agent starts on a branch the rule of evidence holds (section 7.5) or on one a carrier carries (section 7.4:
+        # the carrier's, whoever it is), a registered job of it included (`due_starts` reads no state)
+        untouched = {**landing_states.held(rows), **landing_states.carried(rows)}
+        rows = [r for r in rows if r["name"] not in untouched]
         if (red := main_start(cdir, all_jobs, now)) is not None:   # MAIN RED holds every train of the account: first
             rec, mr = red
             cands.append((MAIN, {"name": mr.branch, "tip": str(rec["base"]), "record": rec}, Plan(True, mr.why), mr.job_id))
