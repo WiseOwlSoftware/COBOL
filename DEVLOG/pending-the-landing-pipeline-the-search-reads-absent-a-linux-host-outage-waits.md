@@ -93,6 +93,17 @@ Each sharded job states its count once, as its matrix list: `self_tests.ci_shard
 for the values the matrix lists, so a leg that is gone stops counting against its job's limit. Every job runs on the
 runner label it had.
 
+The counts: `linux-self-tests` in four shards, predicted to end 9.9 minutes after the run's creation, and
+`windows-self-tests` in five, predicted at 17.1 minutes against 22.3. No count reaches the 12-minute target on Windows.
+A whole file is the unit of the deal, `test_lane_replay.py` alone runs 10.8 minutes there and `test_runs_and_locks.py`
+7.5, and no deal puts the slowest shard under the longest file: longest-first from the measured seconds gives 10.8 too.
+The second file is also about 400 of the 412 seconds of the Linux run the lane makes before every script landing, and
+465 to 544 seconds of a pre-check that finds it stale. Splitting both into case files the deal can spread is PB7166,
+filed here and in work on its own branch. A full group is 36 to 38 jobs now, so two groups at once ask for more than
+the organization's 60 concurrent jobs and about a dozen jobs wait some minutes for a runner.
+
+No run of this layout exists before this branch's own merge group; its measured wall is written under PB7164 then.
+
 ### Every step whose output the next build trusts is under a completion record (PB7159)
 
 The fourth integration put the runtime's ReadyToRun images under a completion record, after a stopped build left a torn
@@ -139,3 +150,41 @@ on a closed loopback port; the build must exit 0 with every NU1900 a warning, an
 the audit on. On the properties before, the same build ends `error NU1900: Warning As Error`. An unreachable entry
 under `auditSources` raises NU1905 beside it, so a third fact refuses an audit source in the repository's
 `nuget.config`.
+
+### What the pre-check found at the merged head
+
+Three runs of `gate.py --audits-only`, each at the head that held the branches merged so far.
+
+The first ended `GATE AUDITS: RED — CITATIONS RED` in 124.5 seconds: two section numbers of a design doc in a builder's
+note, written with no document's name beside them, which the audit reads as clauses of the standard cited without an
+edition. The note names the document beside each.
+
+The second ended `SELF-TESTS: RED — 1 of 306 failed` in 1008.3 seconds, on the tree's drift test that holds every
+append of the live tools to the one opener: the red file of PB7157 was appended with a plain `open(path, "a")`, by the
+runner and by three fixture writes of its arms. All four go through `detached.open_shared_text`; no exemption was
+added. The builder's own runs had not included that drift test, which reads every script and is no self-test of the
+files it changed. It was also PB7157's first use on itself: the gate printed
+`⛔ SELF-TESTS: scripts/selftests/_tree/one_opener/test_no_plain_append.py ended RED` nine to eleven minutes before the
+audit ended.
+
+The third, at the head that holds every branch of this entry, ended
+`=== GATE AUDITS: GREEN — the gate's 45 audit(s) (full lane, base 1026d6e217e3) in 982.3s`, with
+`=== SELF-TESTS: GREEN — 304 ran, 2 reused (inputs unchanged since a recorded PASS) in 846s`.
+
+### The completion records on a tree built before them
+
+Every worktree built before this change holds the two records of the fourth integration under their old names and
+none of the nine. Replayed in such a worktree at this entry's head: the first build of the solution ended `Build
+succeeded.` in 122.8 seconds with 256 calls of `CompletionRecord`, 23 compiles and 21 crossgen runs, and wrote every
+record; the second ended in 12.3 seconds with no call, no compile and no crossgen run. The two files of the old names
+stay where they were, read by nothing.
+
+### In work for the next landing
+
+- PB7166, the two self-test files that set the floor of every self-test run (above).
+- PB7167, found while PB7157 was built: on POSIX a process job's kill does not reach a member that leads a session of
+  its own, so a nested job's processes outlive the kill and the kill reports the tree gone. No gate meets it and no red
+  was traced to it; the fix is a membership a member cannot leave by starting a session.
+
+Still open: PB7158 (the conflict phases' redesign waits for 20 measured jobs or seven days of them) and PB6581 (the
+merge queue's target, until a merge group measures it).
