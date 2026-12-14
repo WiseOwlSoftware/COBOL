@@ -2085,13 +2085,17 @@ def move_job(names: Iterable[str], src: pathlib.Path, dst: pathlib.Path) -> None
             os.replace(src / name, dst / name)
 
 
-def retire(cdir: pathlib.Path, job: Job) -> pathlib.Path:
+def retire(cdir: pathlib.Path, job: Job) -> pathlib.Path | None:
     """Move the job's files (`job_file_names`) to the retired store's directory of the month it was registered in,
-    under the record's lock. -> the retired record."""
+    under the record's lock, where the record is read again: one another step retired since `job` was read is gone,
+    and nothing is moved. -> the retired record, None when this call moved none."""
     to = retired_dir(cdir) / time.strftime("%Y-%m", time.gmtime(job.started))
     to.mkdir(parents=True, exist_ok=True)
     with coord.locked(jobs_dir(cdir), f"{job.id}.lock"):
-        move_job(job_file_names(cdir, job), jobs_dir(cdir), to)
+        found = get(cdir, job.id)
+        if found is None:
+            return None
+        move_job(job_file_names(cdir, found), jobs_dir(cdir), to)
     return to / f"{job.id}.json"
 
 
@@ -2119,11 +2123,11 @@ def retire_step(cdir: pathlib.Path, rows: list[dict[str, Any]], now: float, say:
     for job in every:
         if job.account in (None, mine) and retirable(job, live, now):
             try:
-                retire(cdir, job)
+                moved = retire(cdir, job)
             except OSError as exc:
                 say(f"jobs: {job.id}: not retired ({type(exc).__name__}: {exc})")
                 continue
-            retired.append(job.id)
+            retired += [job.id] if moved is not None else []
     if retired:
         import train_state  # noqa: PLC0415  (the account lane's journal of events that belong to no train)
         say(f"jobs: retired {len(retired)} job(s) the lanes read no more, each ended over {RETAIN_DAYS} days ago, to "

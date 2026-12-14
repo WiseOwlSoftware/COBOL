@@ -366,6 +366,8 @@ def case_050_replay_one_tick_retires_exactly_the_jobs_the_lanes_read_no_more(exp
     again: list[str] = []
     expect.equal("the next tick retires nothing, says nothing and journals nothing",
                  (jobs.retire_step(c, rows, now + 300, again.append), again, len(_events(c))), ([], [], 1))
+    expect.equal("a job another step retired since it was read is moved by neither: the second retirement of one "
+                 "record moves nothing and is counted by no step", jobs.retire(c, gone[1]), None)
     one = gone[0]
     expect.equal("a retired job is in no reading of the live records, and a starter that asks whether its id ever ran "
                  "is told it did", (jobs.get(c, one.id), jobs.known(c, one.id).outcome), (None, "ENDED"))
