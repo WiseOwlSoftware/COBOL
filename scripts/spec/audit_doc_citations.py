@@ -138,8 +138,9 @@ ELIDE_SLACK, ELIDE_FLOOR = 1.5, 5
 #: ⛔ THE PAIRED REGISTERS: files whose entries hold a citation and its quotation in two fields, not in prose, and stand
 #: on that quotation (`conformance-suite/implementor-only.json`: a row owes no suite test because the cited rule leaves
 #: every effect of it to the implementor, DESIGN-conformance-suite.md section 6.1). Prose may quote a label, so a quote
-#: found nowhere is not gated there; here every pair must hold by cite.py's own ruling of the whole citation, rule
-#: included (`cite.resolve`), or an inherited clause number or a misquote stands behind a row nobody tests.
+#: found nowhere is not gated there; here every pair must hold by cite.py's own ruling of the whole citation, its rule
+#: when it names one (`cite.resolve`), or an inherited clause number or a misquote stands behind a row nobody tests. A
+#: paired register that is missing is itself a finding: a register moved without this list would pass unread.
 PAIRED_REGISTERS = ("conformance-suite/implementor-only.json",)
 
 _SPEC: dict[int, tuple[list[str], list]] = {}
@@ -496,12 +497,13 @@ SELF_TEST = [
 
 def unheld_pairs(paths) -> list[tuple[str, str, str, str]]:
     """(file, entry, citation, why) for each entry of the paired registers `paths` whose quotation the rule its citation
-    names does not hold, or whose citation does not parse. An absent register holds no pair."""
+    names does not hold, or whose citation does not parse, and each register that is missing."""
     out: list[tuple[str, str, str, str]] = []
     for path in paths:
-        if not path.is_file():
-            continue
         rel = str(path.relative_to(REPO) if path.is_relative_to(REPO) else path).replace("\\", "/")
+        if not path.is_file():
+            out.append((rel, "(the register)", "", "the paired register is missing"))
+            continue
         for key, entry in json.loads(path.read_text(encoding="utf-8")).get("rows", {}).items():
             if key.startswith("$") or not isinstance(entry, dict):
                 continue
@@ -592,10 +594,12 @@ def self_test() -> int:
             "elsewhere": {"citation": "§1985:XIV.2.2.4 GR1", "quote": held},
             "unparsed": {"citation": "§1985:not a clause!!", "quote": held}}}),  # citation-audit: example
             encoding="utf-8", newline="\n")
-        named = {key for _f, key, _c, _w in unheld_pairs([reg, pathlib.Path(d) / "absent.json"])}
-    pairs = named == {"misquote", "elsewhere", "unparsed"}
-    print(f"  {'ok  ' if pairs else 'FAIL'} PAIRS fires on a register's misquote, a quote under another rule and an "
-          f"unparsed citation, silent on a held pair" + ("" if pairs else f"  (got {sorted(named)})"))
+        named = {key for _f, key, _c, _w in unheld_pairs([reg])}
+        missing = [why for _f, _k, _c, why in unheld_pairs([pathlib.Path(d) / "absent.json"])]
+    pairs = named == {"misquote", "elsewhere", "unparsed"} and missing == ["the paired register is missing"]
+    print(f"  {'ok  ' if pairs else 'FAIL'} PAIRS fires on a register's misquote, a quote under another rule, an "
+          f"unparsed citation and a missing register, silent on a held pair"
+          + ("" if pairs else f"  (got {sorted(named)}, {missing})"))
     ok &= pairs
     print("SELF-TEST:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
