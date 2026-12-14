@@ -426,20 +426,20 @@ def case_29_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_s
     from pathlib import Path
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
-        (root / "start.py").write_text("import helper\nimport json\n\ndef audit():\n    import audited\n", encoding="utf-8")
-        (root / "helper.py").write_text("from deeper import X\n", encoding="utf-8")
-        (root / "deeper.py").write_text("X = 1\n", encoding="utf-8")
-        (root / "audited.py").write_text("Y = 2\n", encoding="utf-8")
+        (root / "start.py").write_text("import helper\nimport json\n\ndef audit():\n    import audited\n", encoding="utf-8", newline="\n")
+        (root / "helper.py").write_text("from deeper import X\n", encoding="utf-8", newline="\n")
+        (root / "deeper.py").write_text("X = 1\n", encoding="utf-8", newline="\n")
+        (root / "audited.py").write_text("Y = 2\n", encoding="utf-8", newline="\n")
         saved = T.REPO
         T.REPO = root
         try:
             before = T.measure_sources(root / "start.py", (root,))
             expect.equal("the module-level closure, the standard library and function-level imports left out",
                          sorted(before), ["deeper.py", "helper.py", "start.py"])
-            (root / "audited.py").write_text("Y = 3\n", encoding="utf-8")
+            (root / "audited.py").write_text("Y = 3\n", encoding="utf-8", newline="\n")
             expect.equal("a module imported inside a function does not move the key",
                          T.measure_sources(root / "start.py", (root,)), before)
-            (root / "deeper.py").write_text("X = 2\n", encoding="utf-8")
+            (root / "deeper.py").write_text("X = 2\n", encoding="utf-8", newline="\n")
             expect("a change two imports deep moves the key", T.measure_sources(root / "start.py", (root,)) != before)
             (root / "deeper.py").write_bytes(b"X = 2\r\n")
             expect.equal("a CRLF checkout keys as LF", T.measure_sources(root / "start.py", (root,))["deeper.py"], "X = 2\n")
