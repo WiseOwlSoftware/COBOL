@@ -1,6 +1,6 @@
 ## The COBOL-85 suite pins two more implementor-only rows, withdraws a non-portable witness and replaces part of it
 
-kb/Work PB7146, PB7142 and PB7148. Account 2, 1985 content.
+kb/Work PB7146, PB7142, PB7150 and PB7151. Account 2, 1985 content.
 
 **Two rows pinned (PB7146).** WiseOwl's choice for two of the five unpinned implementor-only rows is now pinned by a test
 in the `wiseowl/` tree:
@@ -21,9 +21,5 @@ rows it witnessed:
 
 `implementor-only.json` grows from 26 rows to 31. The PB7142 addendum lists about a dozen more cleared tests that write a
 WiseOwl implementor-name; each one still needs its own judgment.
-
-**A measuring defect filed (PB7148).** A points record's freshness key leaves out `formats.py`, `crosswalk.py` and the
-compiler's parse-tree dump, so `coverage.py --check` read CURRENT after the matcher merged, and the PB7024 landing kept 36
-records of the old reading. Integration 2 re-records them, and the fix is built after it lands.
 
 **A count corrected.** The PB7024 entry gave `generate.py --check` as GREEN over 12225 tests. Its merged tree held 12232.
