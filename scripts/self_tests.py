@@ -175,6 +175,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator
 
+import detached  # this directory's: the one opener of a file a process appends records to
 import host_bash  # this directory's: the bash a host runs a repository script with
 import process_job  # this directory's: the self-test's whole process tree, stopped as one
 import sharedfile  # this directory's: the one Windows share-retry rule for files several processes read and replace
@@ -438,7 +439,7 @@ class RedFile:
         line = json.dumps({"first": red.first, "test": red.test}, sort_keys=True) + "\n"
 
         def write() -> None:
-            with open(self.path, "a", encoding="ascii", newline="\n") as f:
+            with detached.open_shared_text(self.path) as f:
                 f.write(line)
         sharedfile.retry(write)
 
@@ -1807,13 +1808,13 @@ def red_file_arms(check: Callable[[str, object, object], None]) -> None:
         reader = RedFile(path)
         before = reader.heard()
         RedFile(path).append(Red("scripts/a.py", "FAIL     a ⛔ and a … survive"))
-        with open(path, "a", encoding="ascii", newline="\n") as f:
+        with detached.open_shared_text(path) as f:
             f.write('{"first": "", "test": "scripts/b')   # a line still being written
         half = reader.heard()
-        with open(path, "a", encoding="ascii", newline="\n") as f:
+        with detached.open_shared_text(path) as f:
             f.write('.py"}\n')
         rest, again = reader.heard(), reader.heard()
-        with open(path, "a", encoding="ascii", newline="\n") as f:
+        with detached.open_shared_text(path) as f:
             f.write("not a red\n")
         try:
             reader.heard()
@@ -2054,14 +2055,14 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         check("arm: a hung self-test is never said in THE RED FILE: a HANG is no red", hung_reds.exists(), False)
         check("arm: a hung self-test's output names the hang",
               any("HANG: still running" in s for s in said), True)
-        from detached import pid_alive  # noqa: PLC0415  (this directory's: the one liveness probe)
 
         def tree_dead(name: str) -> bool:
             f = pids / name
             if not f.exists():
                 return False
             pid = int(f.read_text(encoding="utf-8").strip())
-            while pid_alive(pid):  # no limit: a tree the kill does not end is the hang detector's (no wall clock)
+            # no limit: a tree the kill does not end is the hang detector's (no wall clock)
+            while detached.pid_alive(pid):
                 time.sleep(0.1)
             return True
         # The stop above may come before a loaded host has started the grandchild: the whole-tree proof
