@@ -7,7 +7,9 @@ as a comparison with the base in place of a literal (a ceiling, a count) a merge
 WHAT IT READS. The files PINS declares (`tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`, the one list: the
 registry-shape rule, RegistryShapeDriftTests.EveryPinAndBaseline_HoldsEntriesOnly, reads the same file), each with the
 kind of its entries (KINDS). A path ending in `/` is every `*.json` file under it. The pins of the declaration at
-`--rev` and at the base are both read, so a change cannot take a file out of the audit in the change that grows it.
+`--rev` and at the base are both read, so a change cannot take a file out of the audit in the change that grows it. A
+file is read at the base only where the base declares it a pin of the kind it is judged as: a pin the change declares
+held no entry of that kind there, so every entry it holds is the change's and carries its decision.
 
 THE RULE. Between the merge base of `--base` and `--rev` (the change's own commits, whatever the base gained since) every
 pin file the change touches is read at both ends, as committed (never a working tree), and its entries are compared by
@@ -32,8 +34,10 @@ from dataclasses import dataclass
 from typing import Callable, Iterable, Iterator
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # scripts/: git_batch, settle, standard_streams
+sys.path.append(str(pathlib.Path(__file__).resolve().parent / "semgrep"))   # scripts/semgrep: verify, appended
 import git_batch  # noqa: E402  — THE batched object reads
 import settle  # noqa: E402  — the citation baseline's entry identity (`settle.citation_entries`)
+import verify as semgrep_verify  # noqa: E402  — the semgrep baseline's entry identity (`baseline_identities`)
 from standard_streams import ensure_utf8  # noqa: E402
 
 TOOL = "pin_growth.py"
@@ -102,10 +106,17 @@ def verdict_entries(doc: object) -> Iterator[Entry]:
             yield Entry(("verdict", edition, test), verdict, "verdict")
 
 
+def finding_entries(doc: object) -> Iterator[Entry]:
+    """The semgrep baseline (scripts/semgrep/verify.py): each finding that stands, by verify.py's own identity of it
+    (`baseline_identities`), with the reason it stands."""
+    for row, identity in zip(semgrep_verify.baseline_rows(doc), semgrep_verify.baseline_identities(doc)):
+        yield Entry(("finding", *identity), row.get("reason"), "reason")
+
+
 #: THE KINDS OF ENTRIES a pin may declare (PINS' values), each a function of the parsed file to its entries.
 KINDS: dict[str, Callable[[object], Iterable[Entry]]] = {
     "edges": edges_entries, "members": member_entries, "sites": site_entries, "citations": citation_entries,
-    "verdicts": verdict_entries,
+    "verdicts": verdict_entries, "findings": finding_entries,
 }
 #: The kinds whose pins are classifications: each entry is a judgement a person wrote, so no settler may write one
 #: (settle.table_findings).
@@ -156,23 +167,18 @@ def _read(root: pathlib.Path, rev: str, paths: list[str]) -> dict[str, object]:
     return out
 
 
-def declared(root: pathlib.Path, revs: Iterable[str]) -> dict[str, str]:
-    """{pin path: its kind} declared by PINS at any of `revs` (the later revision's kind where both declare one)."""
-    pins: dict[str, str] = {}
-    for rev in revs:
-        doc = _read(root, rev, [PINS]).get(PINS)
-        if doc is None:
-            continue
-        table = doc.get("pins") if isinstance(doc, dict) else None
-        if not isinstance(table, dict) or not all(isinstance(v, str) for v in table.values()):
-            raise NotRun(f"{PINS} at {rev} holds no map of pin paths to kinds (`pins`)")
-        unknown = sorted({k for k in table.values() if k not in KINDS})
-        if unknown:
-            raise NotRun(f"{PINS} at {rev} names kinds {unknown}, which this audit cannot read (KINDS: {sorted(KINDS)})")
-        pins.update(table)
-    if not pins:
-        raise NotRun(f"no pin is declared: {PINS} is absent at every revision read")
-    return pins
+def declared(root: pathlib.Path, rev: str) -> dict[str, str]:
+    """{pin path: its kind} declared by PINS at `rev` ({} where PINS is absent)."""
+    doc = _read(root, rev, [PINS]).get(PINS)
+    if doc is None:
+        return {}
+    table = doc.get("pins") if isinstance(doc, dict) else None
+    if not isinstance(table, dict) or not all(isinstance(v, str) for v in table.values()):
+        raise NotRun(f"{PINS} at {rev} holds no map of pin paths to kinds (`pins`)")
+    unknown = sorted({k for k in table.values() if k not in KINDS})
+    if unknown:
+        raise NotRun(f"{PINS} at {rev} names kinds {unknown}, which this audit cannot read (KINDS: {sorted(KINDS)})")
+    return dict(table)
 
 
 def kind_of(path: str, pins: dict[str, str]) -> str | None:
@@ -184,10 +190,16 @@ def kind_of(path: str, pins: dict[str, str]) -> str | None:
 
 def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = print) -> int:
     since = _git(root, "merge-base", base, rev).strip()
-    pins = declared(root, [since, rev])
+    at_base = declared(root, since)
+    pins = {**at_base, **declared(root, rev)}   # both ends, the head's kind where both declare one
+    if not pins:
+        raise NotRun(f"no pin is declared: {PINS} is absent at every revision read")
     changed = [p for p in _git(root, "diff", "--name-only", "-z", "--no-renames", since, rev, "--", *pins).split("\0")
                if p and kind_of(p, pins) is not None]
-    before, after = _read(root, since, changed), _read(root, rev, changed)
+    # A file is read at the base only where the base declares it a pin of the kind it is judged as: a pin the change
+    # declares (or gives another kind) held no entry of that kind there, so each entry it holds is the change's.
+    before = {p: doc for p, doc in _read(root, since, changed).items() if kind_of(p, at_base) == kind_of(p, pins)}
+    after = _read(root, rev, changed)
     refused: list[str] = []
     grew = 0
     for path in changed:

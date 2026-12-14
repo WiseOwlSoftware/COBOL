@@ -3,7 +3,8 @@
 of pin the declaration names. An entry added with its decision passes, one without is refused, a removed entry passes; an
 entry only the base gained is not the change's; a pin the change drops from the declaration is still read; the design's
 merge (two branches each add an entry where a ceiling read 135) passes where the ceiling read one short; a pin that
-cannot be read is NOT RUN, never a pass; and a change that touches no pin reads none.
+cannot be read is NOT RUN, never a pass; a change that touches no pin reads none; and a pin the change declares (the
+semgrep baseline, a count per rule at the base) held no entry at the base, so each it lists needs its reason.
 Run: python scripts/self_tests.py --only scripts/selftests/pin_growth/test_pin_growth.py"""
 from __future__ import annotations
 
@@ -21,7 +22,9 @@ MEMBERS = "tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json"
 SITES = "tests/WiseOwl.Cobol.Tests.Unit/Listing/name-comparisons.json"
 CITES = "scripts/spec/data/cite-resolve-baseline/"
 SUITE = "conformance-suite/baselines/"
-DECLARED = {EDGES: "edges", MEMBERS: "members", SITES: "sites", CITES: "citations", SUITE: "verdicts"}
+SEMGREP = "scripts/semgrep/baseline.json"
+DECLARED = {EDGES: "edges", MEMBERS: "members", SITES: "sites", CITES: "citations", SUITE: "verdicts",
+            SEMGREP: "findings"}
 
 
 def _json(doc: object) -> str:
@@ -30,6 +33,11 @@ def _json(doc: object) -> str:
 
 def _member(name: str, reason: str | None = "its string is a diagnostic's words") -> dict:
     return {"member": name, **({} if reason is None else {"reason": reason})}
+
+
+def _finding(match: str, ordinal: int = 1, reason: str | None = "a site that stands") -> dict:
+    return {"rule": "wiseowl-cobol-no-biginteger", "path": "src/a.cs", "match": match, "ordinal": ordinal,
+            **({} if reason is None else {"reason": reason})}
 
 
 def _pair(i: int, removers: list | None = None) -> dict:
@@ -46,8 +54,9 @@ def _row(frm: str, pairs: list[dict], plan: str | None = "PB1 moves the low type
             "pairs": pairs}
 
 
-def _world(name: str, declared: dict | None = None) -> ScratchRepo:
-    """A planted repository whose base commit on `main` holds one pin of each kind, each entry with its decision."""
+def _world(name: str, declared: dict | None = None, files: dict | None = None) -> ScratchRepo:
+    """A planted repository whose base commit on `main` holds one pin of each kind, each entry with its decision
+    (`files` replaces any of them)."""
     isolate()
     repo = ScratchRepo.init(scratch_dir(f"pin-growth-{name}-") / "repo")
     repo.commit("base", {
@@ -57,6 +66,8 @@ def _world(name: str, declared: dict | None = None) -> ScratchRepo:
         SITES: _json({"note": "planted", "sites": [{"site": "s1", "class": "KEYWORD", "reason": "a word of the standard"}]}),
         CITES + "src/a.cs.json": _json([{"line": 3, "citation": "<c1>", "kind": "k", "reason": "the checker's message"}]),
         SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS"}}}),
+        SEMGREP: _json({"note": "planted", "findings": [_finding("A")]}),
+        **(files or {}),
     })
     repo.git("checkout", "-q", "-b", "change")
     return repo
@@ -83,10 +94,12 @@ def case_a_an_entry_added_with_its_decision_passes(expect):
         EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2), _pair(3)]), _row("A.Low.Sub", [_pair(4)])])),
         CITES + "src/b.cs.json": _json([{"line": 1, "citation": "<c2>", "kind": "k", "reason": "the checker's message"}]),
         SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS", "t2": "FAIL"}}}),
+        SEMGREP: _json({"note": "planted", "findings": [_finding("A"), _finding("A", 2)]}),
     })
     expect("a member with its reason, a tolerated row with its plan and pairs with their removers, a baseline file of a "
-           "new source with its reasons, and a recorded verdict pass, and the verdict line counts them",
-           code == 0 and any("PIN GROWTH: GREEN — 6 entr(ies) added in 4 pin file(s)" in s for s in said), str(said))
+           "new source with its reasons, a recorded verdict and a semgrep finding with its reason pass, and the verdict "
+           "line counts them",
+           code == 0 and any("PIN GROWTH: GREEN — 7 entr(ies) added in 5 pin file(s)" in s for s in said), str(said))
 
 
 def case_b_an_entry_added_without_its_decision_is_refused(expect):
@@ -107,6 +120,8 @@ def case_b_an_entry_added_without_its_decision_is_refused(expect):
             {"line": 9, "citation": "<c1>", "kind": "k", "reason": ""}])},
         "an empty verdict": {SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS",
                                                                                                    "t2": ""}}})},
+        "a semgrep finding with no reason": {SEMGREP: _json({"note": "p", "findings": [_finding("A"),
+                                                                                     _finding("B", reason=None)]})},
     }
     got = {name: _change(f"refused-{i}", files) for i, (name, files) in enumerate(refusals.items())}
     expect("each is refused, exit 1, naming the file, the entry and where its decision belongs: " + ", ".join(refusals),
@@ -210,6 +225,29 @@ def case_i_a_change_that_touches_no_pin_reads_none(expect):
     expect("a change that touches no pin, beside a root file that is no JSON, reads no pin and is GREEN (no path asked "
            "names no file: git_batch.path_ids)",
            code == 0 and any("PIN GROWTH: GREEN — 0 entr(ies) added in 0 pin file(s)" in s for s in said), str(said))
+
+
+def case_j_a_pin_the_change_declares_held_no_entry_at_the_base(expect):
+    """The semgrep baseline's own migration: at the base it is a count per rule and no pin; the change declares it and
+    lists each finding. Read at the base by its new kind it is no list of entries, which would be NOT RUN; it held no
+    entry of that kind there, so each finding it lists is the change's."""
+    undeclared = {k: v for k, v in DECLARED.items() if k != SEMGREP}
+    counted = {SEMGREP: _json({"wiseowl-cobol-no-biginteger": 17})}
+    listed = [_finding("A"), _finding("A", 2), _finding("B")]
+    repo = _world("declares", undeclared, counted)
+    repo.commit("the change", {pg.PINS: _json({"about": "planted", "pins": DECLARED}),
+                               SEMGREP: _json({"note": "p", "findings": listed})})
+    code, said = _judge(repo)
+    expect("a pin the change declares, a count per rule at the base, holds no entry there: each of its findings, with its "
+           "reason, is added and passes",
+           code == 0 and any("PIN GROWTH: GREEN — 3 entr(ies) added in 1 pin file(s)" in s for s in said), str(said))
+    repo = _world("declares-undecided", undeclared, counted)
+    repo.commit("the change", {pg.PINS: _json({"about": "planted", "pins": DECLARED}),
+                               SEMGREP: _json({"note": "p", "findings": [*listed, _finding("C", reason=None)]})})
+    code, said = _judge(repo)
+    expect("one of its findings with no reason is refused, named by its identity",
+           code == 1 and any(f"{SEMGREP}: an entry the change adds carries no decision (its reason): finding "
+                             "wiseowl-cobol-no-biginteger src/a.cs C 1" in s for s in said), str(said))
 
 
 if __name__ == "__main__":

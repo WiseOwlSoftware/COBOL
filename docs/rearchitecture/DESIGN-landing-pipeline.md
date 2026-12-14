@@ -583,8 +583,8 @@ its reader) is met by the train gate's drift stage minutes after the build and l
 
 Some pinned values are a pure function of the merged tree that no branch can have measured: a count that only falls
 (the `walkUses` counts of `architecture-edges.json` and its `census`), the citation baseline's entries that have stopped
-occurring. Two correct branches merge them clean into a wrong value (both lower 18 to 17; the tree holds 16), and the next
-gate is red on a pin nobody mis-edited.
+occurring, the semgrep baseline's entries that match no finding of the tree (5.4). Two correct branches merge them clean
+into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate is red on a pin nobody mis-edited.
 
 - `scripts/settle.py` holds ONE table of settlers: a name, the command, the files it may write, the proof that its
   output is a function of the tree alone and can only shrink, the identity of its files' entries (`entries`: a parsed
@@ -594,12 +594,18 @@ gate is red on a pin nobody mis-edited.
   self-test refuses a settler that can add an entry, raise a count, write a classification (a pin `pins.json` gives a
   kind of `pin_growth.CLASSIFICATIONS`, named by its file or by a directory that holds it: each entry is a decision) or
   write a source file, and a built one whose assembly is no test target's or whose files that target does not read.
-- The table holds two settlers. The citation baseline's (`audit_code_citations.py --write-baseline`) reads the tree
+- The table holds three settlers. The citation baseline's (`audit_code_citations.py --write-baseline`) reads the tree
   alone: its entries are `(citation, kind)` per source, the audit's own key, read by the audit's own reader of a
   baseline file (`audit_code_citations.baseline_entries`). An entry's source is the path of the file that holds it,
   never a key of its own: the reader refuses an entry carrying a key the format does not have (a `file` naming another
   source would move its toleration there with its identity unchanged), so neither the audit nor a settled commit reads
-  one. The edges ratchet's is
+  one. The semgrep baseline's
+  (`scripts/semgrep/verify.py --update-baseline`) reads the tree alone: it rewrites `scripts/semgrep/baseline.json` from
+  the merged tree's own scan, and only after verify.py's checks show that scan measured every file; it keeps each entry
+  a finding matches, with its reason, and refuses to add one. Its entries are verify.py's identities
+  (`baseline_identities`, 5.4), so an entry whose match or ordinal moved is growth and a reworded reason is none. It runs
+  three semgrep scans (the rules' controls, the parse census of the product tree, the rules over it), so on a host
+  without semgrep it fails and the tree stays as merged. The edges ratchet's is
   `ArchitectureEdgesDriftTests.RatchetCommand`, word for word (a run of `EveryProductDependency` with
   `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1` over the RepoDrift build): it deletes the pairs the walk does not measure, lowers
   `uses` and `walkUses` to what the census and the walk count, deletes a row both count at zero, and keys the file to the
@@ -653,7 +659,8 @@ gate is red on a pin nobody mis-edited.
   planted ratchet (both branches lower 18 to 17; the tree holds 16; the settle commit holds 16), and fails when a path
   outside a settler's files is put back or committed, when a put-back git refuses is not raised, when a second run
   changes anything, when its output differs from a fresh computation on the merged tree, or when the edges row's command
-  is not the drift test's; the gate's self-test plants the settle step.
+  is not the drift test's or the semgrep row's is not verify.py's own, a commit of it excused only where it drops
+  findings; the gate's self-test plants the settle step.
 
 ### 5.4 No scalar summary in a pin (W8)
 
@@ -663,16 +670,38 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
 
 - The pins and baselines are declared once, in `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`: each file by path (a
   path ending in `/` is every `*.json` file under it) with the kind of its entries. `RegistryShapeDriftTests` holds
-  each to entries only (no top-level count, total or ceiling), and a declared path that names nothing is red. A
-  ceiling is the number of entries, computed where it is read.
+  each to entries only (`ScalarSummaries`: no top-level number named as a count, a total or a ceiling, and no top level
+  of numbers alone, a count per name), and a declared path that names nothing is red. A ceiling is the number of
+  entries, computed where it is read.
 - "The file only shrinks" is the PIN GROWTH audit (`scripts/pin_growth.py`, a gate audit, `gate_audits.BASE_SCOPED`),
   in place of a literal a merge can corrupt. Each declared file the change touches is read at the change's merge base
   and at its head, as committed, and its entries are compared by identity, as a multiset: each entry the change adds
   carries its decision in the entry (a classification's or a baseline entry's `reason`, a tolerated row's `plan`, a
   tolerated pair's `removedBy`, a recorded suite verdict), and a removed, kept or moved entry passes. The declarations
-  at both ends are read, so a change cannot take a pin out of the audit in the change that grows it; a pin it cannot
-  read, or a kind it has no reader for, is NOT RUN, never a pass. Two branches that each add a decided entry merge into
-  a file that passes, where a ceiling both raised reads one short.
+  at both ends are read, so a change cannot take a pin out of the audit in the change that grows it; a file is read at
+  the base only where the base declares it a pin of the kind it is judged as, so a pin a change declares held no entry
+  there and each entry it lists carries its decision. A pin it cannot read, or a kind it has no reader for, is NOT RUN,
+  never a pass. Two branches that each add a decided entry merge into a file that passes, where a ceiling both raised
+  reads one short.
+- `scripts/semgrep/baseline.json` lists each finding of `scripts/semgrep/invariants.yml` in the product tree that
+  stands, by its identity and with its `reason`, never a count per rule: two branches that each fix a different
+  `no-biginteger` finding would both lower 17 to 16, and the tree holds 15. `scripts/semgrep/verify.py` computes the
+  identity from semgrep's own output (`Finding`, `identified`): the rule its `check_id` ends with; the path,
+  forward-slashed; the text between the result's byte offsets, read from the file (semgrep prints the matched lines only
+  to a logged-in scan), with each run of white space read as one space; and the finding's ordinal, from 1 in file
+  order, among the rule's findings in that file with that text. No line number is part of it, so a line added above a
+  finding moves no entry, and the ordinal tells equal findings of one file apart. Check 3 fails on a finding no entry
+  names and reports an entry no finding matches; `--update-baseline` drops those entries, keeps the reasons of the
+  rest and refuses to add one; `--update-baseline --grow --reason <why>` lists each new finding with that reason (a
+  rule that lands over findings that stand). verify.py writes the one text (`baseline_text`: the entries sorted by
+  identity, two-space JSON), so two branches that drop entries apart merge clean to a file that lists neither, and two
+  that drop adjacent entries conflict, a finisher's (5.3). Within a group of equal findings the ordinal is a count: two
+  branches that each fix one of a file's two `BigInteger` findings each drop the entry of ordinal 2, the merge keeps
+  ordinal 1, check 3 reports it as matching no finding, and the settler (5.3) drops it; until it does, that entry
+  accepts a new finding of that text in that file. The PIN GROWTH audit reads the entries as kind `findings`.
+  verify.py's self-test replays the two branches over a recorded scan (`scripts/semgrep/testdata/greenfield-scan.json`:
+  its results and the text each matched; no self-test runs semgrep): the merge lists 15 `no-biginteger` findings and
+  neither fixed one, and a new finding fails check 3, where the same merge of a count per rule reads 16 and passes it.
 - `cite-resolve-baseline.json`, the file named in 3 of 13 train landing conflicts, becomes one file per source file
   under `scripts/spec/data/cite-resolve-baseline/` with no `count`, the registry shape every shared registry already
   has: two landings that touch different sources touch different files.
