@@ -254,7 +254,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // address-identifier operand binder the relation operand uses; GR3's materialization below applies to it as
         // to any identifier (a pointer the intermediate cannot model stays the bound operand).
         if (subject.addressIdentifier() is { } sai)
-            value = inPlace = host.Ptr.AddressIdentifierOperand(sai, "an EVALUATE selection subject");
+            value = inPlace = host.AddressId.AddressIdentifierOperand(sai, "an EVALUATE selection subject");
         else
         {
             if (BareOperand(subject) is not { } vo) return null;

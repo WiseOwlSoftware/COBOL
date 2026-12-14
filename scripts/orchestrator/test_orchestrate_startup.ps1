@@ -12,18 +12,19 @@ $Here = $PSScriptRoot
 # 4j. NO PIPE DEADLOCK: the real CLI writes a large `init` event before it reads stdin, and the wave prompt is larger than the
 # stdin pipe buffer. A supervisor that writes the prompt synchronously before reading stdout deadlocks with it (the
 # unit then sits idle with a 0-byte log). The fake writes 300 KB first; the unit must still finish, and the run
-# is bounded so a regression FAILS instead of hanging the suite.
+# is bounded so a regression FAILS instead of hanging the suite. The supervisor is started as a process of its own, to bound
+# it, with the harness's arguments and environment: it asks for no landing driver.
 $bigDir = Join-Path $Root 'bigstart'
 New-Item -ItemType Directory -Force -Path $bigDir | Out-Null
 $env:FAKE_CLAUDE_MODE = 'bigstart'
 $env:FAKE_CLAUDE_MARK = Join-Path $bigDir 'fake-invocations.txt'
-$bp = Start-Process -PassThru -WindowStyle Hidden -FilePath (Get-Command pwsh).Source -RedirectStandardOutput (Join-Path $bigDir 'out.txt') -ArgumentList @(
-    '-NoProfile', '-File', $Orch, '-ClaudeExe', $Fake, '-CoordDir', $bigDir, '-RepoDir', $FxRepo, '-TelemetryDir', $Tele, '-BackoffBaseSeconds', '0',
-    '-IdleCloseSeconds', '1', '-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0')
+$bp = Invoke-OrchEnv { Start-Process -PassThru -WindowStyle Hidden -FilePath (Get-Command pwsh).Source -RedirectStandardOutput (Join-Path $bigDir 'out.txt') -ArgumentList (
+    Get-OrchArgs $bigDir @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0')) }
 # A hang guard, never a speed bound: 90 s expired under the parallel self-test runner on a shared host (train 1037t).
 $finished = $bp.WaitForExit(600000)
 if (-not $finished) { Stop-Process -Id $bp.Id -Force -ErrorAction SilentlyContinue; Get-CimInstance Win32_Process -Filter "ParentProcessId=$($bp.Id)" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
 Check 'a prompt larger than the pipe buffer does not deadlock against a large init event' $finished $true
+Check 'the big-start supervisor asked for no landing driver (its coordination directory has no landing-driver directory)' (Test-Path (Join-Path $bigDir 'landing-driver')) $false
 $bigUnits = if (Test-Path (Join-Path $bigDir 'units.jsonl')) { @(Get-Content (Join-Path $bigDir 'units.jsonl') | ForEach-Object { $_ | ConvertFrom-Json }) } else { @() }
 Check 'the big-start unit completed with its handoff' ($bigUnits.Count -eq 1 -and $bigUnits[0].handoff_outcome -eq 'done') $true
 

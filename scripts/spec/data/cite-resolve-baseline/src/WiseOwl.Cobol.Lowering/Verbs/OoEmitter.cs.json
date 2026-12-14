@@ -1,102 +1,102 @@
 [
  {
-  "line": 854,
+  "line": 857,
   "citation": "§2023:9.3.6",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 885,
+  "line": 888,
   "citation": "§2023:8.3.2.2",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 891,
+  "line": 894,
   "citation": "§2023:9.3.6",
   "kind": "designator-not-canonical",
   "reason": "a list of designators: no one designator says it"
  },
  {
-  "line": 916,
+  "line": 919,
   "citation": "§2023:9.3.6",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 1016,
+  "line": 1019,
   "citation": "§2023:14.8.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 1022,
+  "line": 1025,
   "citation": "§2023:14.8.2.3.2",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 1409,
+  "line": 1421,
   "citation": "§2023:14.9.23.4 GR7",
   "kind": "designator-not-canonical",
-  "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
+  "reason": "it has one canonical form: run --canonicalize over its file"
  },
  {
-  "line": 1414,
+  "line": 1426,
   "citation": "§2023:14.9.23.4 GR7",
   "kind": "designator-not-canonical",
-  "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
+  "reason": "it has one canonical form: run --canonicalize over its file"
  },
  {
-  "line": 1538,
+  "line": 1561,
   "citation": "§2023:13.18.2.4 GR1",
   "kind": "designator-not-canonical",
   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
  },
  {
-  "line": 1657,
+  "line": 1696,
   "citation": "§2023:14.9.49.4 GR4",
   "kind": "designator-not-canonical",
-  "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
+  "reason": "the same designator text stands in a message string this run does not rewrite"
  },
  {
-  "line": 2077,
+  "line": 2142,
   "citation": "§2023:14.8.2.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 2193,
+  "line": 2258,
   "citation": "§2023:14.8.2.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 2311,
+  "line": 2376,
   "citation": "§2023:14.8.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 2317,
+  "line": 2382,
   "citation": "§2023:14.8.3.3",
   "kind": "designator-not-canonical",
   "reason": "a list of designators: no one designator says it"
  },
  {
-  "line": 2392,
+  "line": 2457,
   "citation": "§2023:14.8.2.3.2",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 2458,
+  "line": 2523,
   "citation": "§2023:14.8.2.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 2464,
+  "line": 2529,
   "citation": "§2023:14.7.5",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"

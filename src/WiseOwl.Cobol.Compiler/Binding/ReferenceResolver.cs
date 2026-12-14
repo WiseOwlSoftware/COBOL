@@ -676,7 +676,7 @@ public sealed class ReferenceResolver
             : _data.Symbols.Entries.Group.Link(place, _data.Symbols.Entries.OccurrenceOf(head));
 
     /// <summary>The same link for an index-name receiver (an index-name's cell is held as a field name, so the receiver node is the
-    /// reference: <see cref="SetIndexBinder.SetTargetOf"/>, SEARCH's VARYING phrase).</summary>
+    /// reference: <c>ExpressionBinder.SetTargetOf</c>, SEARCH's VARYING phrase).</summary>
     internal Bound.SetIndexTarget Linked(Bound.SetIndexTarget target, Antlr4.Runtime.IToken head) =>
         !_data.Symbols.Entries.Group.RecordsReferences ? target
             : _data.Symbols.Entries.Group.Link(target, _data.Symbols.Entries.OccurrenceOf(head));

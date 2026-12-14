@@ -135,7 +135,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     private void BindObjectOperandsStandalone(Core.EvaluateWhenItemContext item, in BareOperandAnalysis bare, OperandEvaluationWindow.PendingMark mark)
     {
         if (item.valueRange() is { } range) _ = BindRangeObject(range);
-        else if (item.addressIdentifier() is { } address) _ = host.Ptr.AddressIdentifierOperand(address, "an EVALUATE selection object");
+        else if (item.addressIdentifier() is { } address) _ = host.AddressId.AddressIdentifierOperand(address, "an EVALUATE selection object");
         else if (item.partialExpression() is { } partial) host.Cond.Abbreviated.BindPartialOperandsStandalone(partial);
         else if (item.condition() is { } cond)
         {
@@ -632,7 +632,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         {
             var objMark = host.Window.Mark;
             return host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal,
-                host.Ptr.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
+                host.AddressId.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
         }
         if (BareOperand(item) is { } v)
         {

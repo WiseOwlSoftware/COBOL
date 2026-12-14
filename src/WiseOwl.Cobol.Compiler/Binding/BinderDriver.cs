@@ -73,47 +73,9 @@ internal sealed class BinderDriver
         var flagEvents = directives.FlagEvents;
         var cobolWordsMap = directives.CobolWordsMap;
 
-        // The LEVEL-NUMBER screen (ISO §2023:13.18.33.3) — run FIRST, before any binding. It is a pure SYNTAX rule
-        // (a token plus the entry's section ancestry) and needs nothing the binder produces, while a level-number
-        // outside its section's permitted set makes the storage tree it heads meaningless: `78 K VALUE 5.` would
-        // bind as a memberless group nested under the preceding entry and survive to a RUN-time abort. Screening
-        // first means the user sees the level-number error instead of that cascade, and no bind-time failure on the
-        // malformed structure can preempt it. The three sibling passes further down run POST-bind only because they
-        // consume the bound model; this one has no such reason to wait.
-        // ⛔ ONE FUSED WALK for the four raw-tree screens (LevelNumberPass, AreaPlacementPass, IntegerOperandPass, ProcedureFormatPass):
-        // they are independent of one another and of the binder, so the tree is walked once, each screen reporting into a
-        // lane of its own, and the lanes are replayed below in the order the four separate walks reported in (FusedRuleWalk).
-        var level = global::WiseOwl.Cobol.Compiler.Validation.LevelNumberPass.For(edition);
-        var area = global::WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass.For(edition);
-        var integer = global::WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass.For(edition);
-        var procedureFormat = global::WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass.For(edition);
-        var preBind = FusedRuleWalk.Run(edition, [tree],
-            area is null ? [level, integer, procedureFormat] : [level, area, integer, procedureFormat]);
-        int lane = 0;
-        edition.Replay(preBind[lane++]);   // LevelNumberPass
-        // COBOL-85's areas A and B: where each token begins its fixed-form line, against the item it
-        // heads. Pre-bind for the level-number screen's reason — a pure syntax rule over the raw tree — and silent from
-        // COBOL-2002 on, which has no areas (ISO §2023:6.3.1).
-        if (area is not null) edition.Replay(preBind[lane++]);   // AreaPlacementPass
-        // ISO §2023:5.5 SR1 — every integer-n is NONZERO unless an associated rule says otherwise. Pre-bind
-        // for the level-number screen's reason: a pure syntax rule over the raw tree, and a zero OCCURS bound left to
-        // the binder would reach Roslyn as CS0029 in generated C#.
-        edition.Replay(preBind[lane++]);   // IntegerOperandPass
-        // The procedure division's general-format screens the superset grammar leaves to a named refusal:
-        // a conditional statement as an imperative-statement operand (§2023:14.5.1) and a body mixing
-        // §2023:14.2.1 Format 1 and Format 2 (§2023:14.4.1). Pre-bind for the same reason: pure syntax over the raw tree.
-        edition.Replay(preBind[lane++]);   // ProcedureFormatPass
-        // ISO §2023:10.7.3 — every end marker against the definition it ends, and SR1's presence rule.
-        // Pre-bind for the same reason: a pure syntax rule over the raw tree, asked once of EVERY definition the
-        // source states (parameterized skeletons included) before the OO table renames anything.
-        global::WiseOwl.Cobol.Compiler.Validation.EndMarkerPass.Run(tree, edition);
-        // WHERE a directive may be written, for the placement rules that need the parse tree:
-        // PUSH ALL / POP ALL (§2023:7.3.22.3 SR3, §2023:7.3.20.3 SR3), FLAG-02 / FLAG-14 (§2023:7.3.14.3 SR1,
-        // §2023:7.3.15.3 SR1) between clauses and statements; LEAP-SECOND / PROPAGATE outside every compilation unit
-        // (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1); a PUSH/POP naming one inherits its rule (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Each
-        // rule is data on the directive's the construct catalogue row; a pure position rule over the tree and the directive
-        // sites, with no tree walk unless the source has a site the pass judges.
-        global::WiseOwl.Cobol.Compiler.Validation.DirectivePlacementPass.Run(tree, directives.DirectiveSites, edition);
+        // The pre-bind syntax screens run FIRST, over the raw tree, so no bind-time failure on a malformed structure preempts their
+        // diagnostics (ValidationSchedule.Screen).
+        global::WiseOwl.Cobol.Compiler.Validation.ValidationSchedule.Screen(tree, edition, directives.DirectiveSites);
 
         // The group's compile-time TurnState (ISO §2023:7.3.25; deep-dive D10) — built BEFORE binding so every unit's
         // statement binder folds the same source-ordered directive events (GR6: checking spans the compilation
@@ -130,13 +92,13 @@ internal sealed class BinderDriver
         // names that no definition of the group claims (ISO §2023:12.3.8.3 SR6 b; DESIGN-external-repository §8.4 step 3), while it
         // resolves INHERITS and IMPLEMENTS in pass 1. Zero cost when unused: nothing is listed or opened until a question.
         var searchSpace = repository ?? RepositorySearchSpace.None;
-        var external = new MetadataRepositoryProvider(searchSpace, edition);
+        var external = new RepositoryIndexCache(searchSpace, edition);
         var words = cobolWordsMap ?? WiseOwl.Cobol.Editions.CobolWordsMap.Empty;
         var leapSecond = OnOffDirectiveState.Build(directives.LeapSecondEvents);
         // The compile-time inputs a skeleton is published under and an expansion of one is made under (CompileState, DESIGN-external-repository §6.1).
         var compileInputs = new CompileInputs(edition, words, turn, Propagate: propagate, RefModZeroLength: refModZl,
             LeapSecond: leapSecond, Variables: directives.CompilationVariables);
-        var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, external, expansionAssembly: publishAs is not null);
+        var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, new ImportedOoSymbols(external), expansionAssembly: publishAs is not null);
         external.UseClassTable(table);
         var session = new BindSession
         {
@@ -331,21 +293,13 @@ internal sealed class BinderDriver
         bool ecActive = turn.AnyEnabled || units.Any(u => u.Bound.Ec is { Any: true })
             || classes.Any(c => c.Bound.Ec is { Any: true } || c.FactoryBound.Ec is { Any: true });
 
-        // Per-program file-connector namespace (moved from the emit half — a BIND-phase model fact, so no CodeGen
-        // write into the binding model remains; P6 exit criterion #2): the runtime file registry is
-        // run-unit-global, but a file connector is INTERNAL to its program (ISO §2023:8.6.3): two programs declaring
-        // the same file-name (the IC-suite PRINT-FILE pattern, e.g. IC101A's two units) must not clobber each
-        // other's connectors. Name resolution is done (bound nodes hold FileModel references), so qualifying the
-        // runtime key is purely a rename. An EXTERNAL FD instead keys by its run-unit EXTERNALIZED name
-        // (ISO §2023:13.18.22.4 GR4a: ONE external file connector per run unit, shared by every describer — two units'
-        // FileModels with the same external name converge on ONE registry key, hence one connector; GR5: the name
-        // is the FD name). Each FileModel lives in exactly ONE unit's Files list (a container's GLOBAL file is
-        // reached through the contained unit's VisibleFiles only), so no model is renamed twice.
+        // Each program's file connectors take their run-unit registry keys (FileConnectorKey: a program's file is internal to it,
+        // §2023:8.6.3, an EXTERNAL file is one connector per run unit, §2023:13.18.22.4 GR4a). Each FileModel lives in exactly ONE
+        // unit's Files list (a container's GLOBAL file is reached through the contained unit's VisibleFiles only), so no model is
+        // renamed twice.
         foreach (var unit in units)
             foreach (var file in unit.Data.Files.Declared)
-                file.CobolName = file is { IsExternal: true, ExternalName: { } ext }
-                    ? NamingConvention.ExternalFileBand + ext
-                    : unit.RegistryKey + "::" + file.CobolName;
+                FileConnectorKey.Qualify(file, unit.RegistryKey, FileKeyOwner.Program);
         foreach (var unit in units)
             foreach (var cd in unit.Data.Communication.Declared)
                 cd.Key = unit.RegistryKey + "::" + cd.Name;
@@ -361,10 +315,7 @@ internal sealed class BinderDriver
                 new ExternalRecordNameRules.Element(null, c.FactoryData, session.Binders.FactoryOf(c).Data.Symbols) })];
         ExternalRecordNameRules.Check(externalRecordDescribers, edition);
         ExternalRecordDescriptionRules.Check(externalRecordDescribers, edition);
-        // The OO analogue (M2-OO-1i): an OBJECT/FACTORY file connector is scoped to its class, not a program unit,
-        // so the program loop above never sees it. A factory or instance file keys per object (a minted key held
-        // in a __fkey field — see QualifyClassFiles); an EXTERNAL class file keys
-        // by its run-unit external name, exactly like a program's.
+        // An OBJECT or FACTORY file connector is scoped to its class, not a program unit, so the program loop above never sees it.
         foreach (var cls in classes) QualifyClassFiles(cls);
         // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).
         // A copy source's text is its own module's, whose compilation reported every warning of it: the group answers for its errors only
@@ -760,7 +711,7 @@ internal sealed class BinderDriver
     }
 
     /// <summary>Build the group's REPOSITORY specifier resolver (§2023:12.3.8.4 GR10 / GR11 — <see cref="RepositoryResolver"/>
-    /// over <see cref="GroupRepositoryProvider"/> and <see cref="MetadataRepositoryProvider"/>, in that search order) —
+    /// over <see cref="GroupRepositoryProvider"/> and <see cref="RepositoryIndexCache"/>, in that search order) —
     /// once, between the DATA phase and the first procedure body.</summary>
     private static RepositoryResolver BuildRepositoryResolver(IReadOnlyList<BoundUnit> units,
                                                               IReadOnlyList<OoClassUnit> classes, BindSession session)
@@ -1199,51 +1150,11 @@ internal sealed class BinderDriver
         }
     }
 
-    /// <summary>Qualify a class's OBJECT/FACTORY file connectors into the run-unit registry namespace (M2-OO-1i —
-    /// the OO analogue of the per-program qualification in <see cref="Bind"/>). Both halves key a file
-    /// per OBJECT (§2023:9.3.9: a subclass's factory object has its own copy of the inherited file definitions, as an
-    /// instance object does): a class-qualified BASE key — <c>Class::INST::name</c> / <c>Class::FACT::name</c>, where
-    /// <c>Class</c> is the class's run-unit root (<see cref="OoClassSymbol.RunUnitKey"/>: its EXTERNALIZED name,
-    /// §2023:8.3.2.2 2), never the declared C# name — plus a minted per-object <c>__fkey</c> field
-    /// (the FACTORY half). An EXTERNAL class file keys by its run-unit
-    /// external name (§2023:13.18.22.4 GR4a — one connector shared by every describer). Name
-    /// resolution is done (bound nodes hold FileModel references), so this is a pure rename, a Bind-phase FileModel mutation.</summary>
+    /// <summary>Qualify a class's OBJECT and FACTORY file connectors into the run-unit registry namespace, each half under its own
+    /// band (<see cref="FileConnectorKey"/>, the one rule every owner's files are keyed by).</summary>
     private static void QualifyClassFiles(OoClassUnit cls)
     {
-        // OBJECT (instance) files: one connector per object (§2023:9.3.1). A non-EXTERNAL file keeps a class-qualified
-        // BASE key (the seed MintInstanceKey suffixes with a per-object #N) and a minted-key FIELD; an EXTERNAL
-        // instance file keys by its run-unit external name like any describer (§2023:13.18.22.4 GR4a — inc 5).
-        foreach (var f in cls.Data.Files.Declared)
-            if (f is { IsExternal: true, ExternalName: { } ext })
-                f.CobolName = NamingConvention.ExternalFileBand + ext;
-            else if (f.IsSortMerge)
-                // An SD is NOT a host connector — its store is the name-keyed in-memory CobolSort (§2023:13.4.6), and
-                // OoEmitFileMembers / EmitFileRegistration both skip SDs (host = !IsSortMerge). So it must keep a
-                // STATIC key (no InstanceKeyField), or FileKeyExpr would emit an undeclared this.__fkey_X for a
-                // SORT/MERGE/RELEASE/RETURN in a method (M2-OO-1i review). Class-qualified for cross-class uniqueness.
-                f.CobolName = cls.Symbol.RunUnitKey + "::SORT::" + f.CobolName;
-            else
-            {
-                f.InstanceKeyField = NamingConvention.InstanceFileKeyName(f.CobolName);
-                f.CobolName = cls.Symbol.RunUnitKey + NamingConvention.InstanceFileBand + f.CobolName;
-            }
-        // FACTORY files: a factory object is an object too (§2023:9.3.14.2). §2023:9.3.9: "Each factory object has its own copy
-        // of inherited data, distinct from the copy belonging to a factory object of an inherited class", and "The
-        // subclass inherits all the file definitions in the same way as the data definitions". So a non-EXTERNAL
-        // factory file keeps a class-qualified
-        // BASE key (::FACT::) plus a minted-key FIELD, exactly as an instance file does: a subclass factory inherits
-        // the base's constructor and field initializers and runs them on its OWN factory object, so its connector is
-        // a second one (a static literal made it re-register, and so replace, the base factory's). An EXTERNAL factory
-        // file keys by its run-unit external name; an SD keeps a STATIC key, as in the OBJECT loop above.
-        foreach (var f in cls.FactoryData.Files.Declared)
-            if (f is { IsExternal: true, ExternalName: { } ext })
-                f.CobolName = NamingConvention.ExternalFileBand + ext;
-            else if (f.IsSortMerge)
-                f.CobolName = cls.Symbol.RunUnitKey + NamingConvention.FactoryFileBand + f.CobolName;
-            else
-            {
-                f.InstanceKeyField = NamingConvention.InstanceFileKeyName(f.CobolName);
-                f.CobolName = cls.Symbol.RunUnitKey + NamingConvention.FactoryFileBand + f.CobolName;
-            }
+        foreach (var f in cls.Data.Files.Declared) FileConnectorKey.Qualify(f, cls.Symbol.RunUnitKey, FileKeyOwner.ObjectHalf);
+        foreach (var f in cls.FactoryData.Files.Declared) FileConnectorKey.Qualify(f, cls.Symbol.RunUnitKey, FileKeyOwner.FactoryHalf);
     }
 }

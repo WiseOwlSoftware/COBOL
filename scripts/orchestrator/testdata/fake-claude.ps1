@@ -11,6 +11,8 @@
 #   steersme   the operator steers the NEXT unit while this one runs (once per coordination dir); hands off naming enqueue
 #   silent     hung at start: emits nothing and sleeps 600 s (the startup watchdog must kill it)
 #   silentshort hung at start for 20 s, then exits 0 (with fake-python.ps1's slow first checkpoint)
+#   budget     writes budget.py's --json reading in its own environment (unit-budget.json, as the wave unit's
+#              plan_wave.py --from-budget reads it), then behaves like good
 # Every mode records the previous handoff it was given (prev-handoff-seen.json), as a unit reads {PREV_HANDOFF}.
 # Like the real session, a mode that emits `result` then STAYS ALIVE until the supervisor closes stdin (eof.txt records it).
 # Every invocation appends its arguments and its CLAUDE_CONFIG_DIR (the account it runs as) to FAKE_CLAUDE_MARK, so a
@@ -154,6 +156,11 @@ switch ($env:FAKE_CLAUDE_MODE) {
         exit 0
     }
     default {
+        if ($env:FAKE_CLAUDE_MODE -eq 'budget') {
+            # The unit's own reading: its account, its coordination directory (COBOL_COORD_DIR), no argument but --json.
+            $reading = & python (Join-Path $PSScriptRoot '../budget.py') --json 2>&1
+            Set-Content -Path (Join-Path $coord 'unit-budget.json') -Value ($reading -join "`n") -Encoding utf8
+        }
         Call 'msg_1' 5000
         Call 'msg_2' 7000
         Hand @{ schema_version = 1; unit = 'wave'; outcome = 'done'; summary = 'fake unit done'; next_unit = 'wave' }

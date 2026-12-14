@@ -77,6 +77,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (!DataBinder.CellCanCarry(item)) continue;
             if (binder.ForceStringCanonical(item, "LINKAGE formal parameter") is not { } cls) continue;
             cls.BasedPointerField = pointer;
+            cls.AreaFormal = item;
             binder.State.StorageTier.AddBasedBridge(cls.BackingClrName, cls.BackingCellClrName, pointer, cls.Width);
         }
 

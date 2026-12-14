@@ -6,10 +6,12 @@ when a supervisor's 300 s timer next fires, and that needs no supervisor and no 
     python scripts/orchestrator/landing_driver.py ensure [--repo R] [--supervisor-pid P SETTINGS]  # start it when none runs
     python scripts/orchestrator/landing_driver.py drive [--repo R] [--successor-of PID]   # the driver itself, detached
     python scripts/orchestrator/landing_driver.py wake --why TEXT           # a new path: the driver's next cycle starts now (the wave)
-    python scripts/orchestrator/landing_driver.py status                    # the run record, each lane's mode and paths, the last steps
+    python scripts/orchestrator/landing_driver.py status                    # the run record, each lane's mode, grant and paths, the last steps
+    python scripts/orchestrator/landing_driver.py grant --account NAME --days N --expires ISO --by WHO --owner-words TEXT
+    python scripts/orchestrator/landing_driver.py grant --account NAME --end --by WHO [--why TEXT]   # the owner's grant
     python scripts/orchestrator/landing_measure.py gaps [--since ISO]       # waits between steps above a minute (its measure)
-SETTINGS, a supervisor's for its own lane: --claude=PIECE ... --permission-mode M --max-agents N --borrow-days D
-[--telemetry-dir T] (`--max-agents 0`: that lane has no review step).
+SETTINGS, a supervisor's for its own lane: --claude=PIECE ... --permission-mode M --max-agents N [--telemetry-dir T]
+(`--max-agents 0`: that lane has no review step).
 
 WHY. The rule: "Each path to main should run sequentially, not wait indefinitely for some random
 other process to detect its waiting and pick it up". The lanes (land_lane.py, review_lane.py, train_lane.py) are
@@ -41,8 +43,8 @@ EACH LANE ACTS OR OBSERVES (docs/rearchitecture/DESIGN-landing-pipeline.md secti
 start of each cycle (`plan_lane`). A lane ACTS unless
   a stop addressed to it stands (`land_lane.loop_stop`: the owner's global stop addresses every lane; the loop's own
     STOP and its fleet stop address the lane of the supervisor that runs or last ran the loop, coord.loop_lane);
-  its account's quota is above its line (budget.py read AS that account, at the borrowed days a live supervisor of that
-    lane passed, else 0); or
+  its account's quota is above its line (budget.py read AS that account, at the owner's grant in force for it: THE
+    OWNER'S GRANT, below); or
   the driver cannot act as its account (`can_act`: its config directory names a signed-in account, `gh auth status`
     succeeds and `git ls-remote origin` answers, each run in that account's environment: checked, never assumed).
 Then it OBSERVES and says why: its cycle is the landing tick with `--observe <why>` alone, which reaps, surveys, watches
@@ -53,8 +55,17 @@ depends on a supervisor, a session or a logon: a lane's agents start exactly as 
 THE SUPERVISOR CONFIGURES, IT DOES NOT OWN. A supervisor's `ensure` names it (`--supervisor-pid`) and passes its
 settings; `ensure` records them with that supervisor and its lane (`configure`, coord.LOOP_SUPERVISOR), and they are that
 lane's settings for as long as that supervisor holds the loop's lock (`settings_in_force`). Without one, a lane runs on
-the lanes' own tick defaults (0 borrowed days). No driver is bound to a supervisor: one that exits, restarts or never ran
-changes no lane's mode. `-LandLaneSeconds 0` starts no driver and records nothing.
+the lanes' own tick defaults. No driver is bound to a supervisor: one that exits, restarts or never ran changes no lane's
+mode. `-LandLaneSeconds 0` starts no driver and records nothing.
+
+THE OWNER'S GRANT (DESIGN-landing-pipeline.md section 9.5). The quota plan's line is borrow 0; the one statement of
+borrowed days is the owner's grant, recorded with an expiry in `<coord>/quota-grants.json` (budget.GRANTS) and read by
+budget.py for the account it estimates (budget.grant_in_force), so no setting, flag or process carries borrowed days.
+`grant` RECORDS the owner's words and decides nothing (budget.record_grant): each refusal is exit 2 with one line and
+nothing written. A recorded entry prints budget.py's line for that account and wakes the driver (`wake`), so its next
+cycle plans at the new line. A lane's plan carries the grant's words (`QuotaRead`): ACT names the grant it acts by, and
+an OBSERVE for the quota names the grant in force, the expired newest one, a grant file problem, or no grant (NO_GRANT).
+`status` prints each lane's grant in force or its expired newest one, read from the record.
 
 A NEW PATH WAKES THE DRIVER (the rolling wave's hand-off). A path starts when an implementer returns READY or
 DONE. The rolling wave reviews nothing itself (wf_rolling_wave.js): for that return it runs `wake`, which writes
@@ -162,8 +173,9 @@ Say = Callable[[str], None]
 Step = tuple[str, list[str]]
 #: Runs one step: (argv, timeout in seconds, environment) -> (exit code, output).
 Runner = Callable[[list[str], int, Mapping[str, str]], tuple[int, str]]
-#: Reads a quota: (coordination directory, account name, borrowed days, telemetry directory or None) -> budget.py's decision.
-Quota = Callable[[pathlib.Path, str, int, str | None], str]
+#: Reads a quota: (coordination directory, account name, telemetry directory or None) -> budget.py's decision at the
+#: owner's grant in force for that account, with the grant's words (`QuotaRead`).
+Quota = Callable[[pathlib.Path, str, str | None], "QuotaRead"]
 #: Checks an account: (repository, account, its environment) -> why the driver cannot act as it, "" when it can.
 Check = Callable[[pathlib.Path, account.Account, Mapping[str, str]], str]
 
@@ -286,18 +298,16 @@ def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
 @dataclasses.dataclass(frozen=True)
 class Settings:
     """What a supervisor's `ensure` passed for its own lane (module doc, THE SUPERVISOR CONFIGURES): the review tick's
-    `--claude` pieces, `--permission-mode` and `--max-agents` (0: no review step), and the borrowed days and telemetry
-    directory both the review tick and the lane's quota reading use."""
+    `--claude` pieces, `--permission-mode` and `--max-agents` (0: no review step), and the telemetry directory both the
+    review tick and the lane's quota reading use."""
     claude: tuple[str, ...] = ()
     permission_mode: str = "bypassPermissions"
     max_agents: int = 3
-    borrow_days: int = 0
     telemetry_dir: str | None = None
 
     def review_args(self) -> list[str]:
         return ([f"--claude={c}" for c in self.claude] + ["--permission-mode", self.permission_mode, "--max-agents",
-                str(self.max_agents), "--borrow-days", str(self.borrow_days)]
-                + (["--telemetry-dir", self.telemetry_dir] if self.telemetry_dir else []))
+                str(self.max_agents)] + (["--telemetry-dir", self.telemetry_dir] if self.telemetry_dir else []))
 
 
 def _loop_lock(cdir: pathlib.Path) -> dict[str, Any] | None:
@@ -358,7 +368,7 @@ def settings_in_force(cdir: pathlib.Path) -> tuple[str, int, Settings] | None:
     try:
         s = rec["settings"]
         return str(rec["lane"]), int(rec["pid"]), Settings(tuple(s.get("claude") or ()), str(s["permission_mode"]),
-                                                           int(s["max_agents"]), int(s["borrow_days"]), s.get("telemetry_dir"))
+                                                           int(s["max_agents"]), s.get("telemetry_dir"))
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
 
@@ -441,8 +451,8 @@ def lane_account(cdir: pathlib.Path) -> Callable[[str], tuple[account.Account | 
 class LanePlan:
     """One lane's part of a cycle (module doc, EACH LANE ACTS OR OBSERVES): its mode, why and the cause of an OBSERVE
     (STOP, QUOTA, ACCOUNT), the account its steps run as and their environment (None: no account to run them as, so no
-    step runs), the review tick's arguments and whether it has a review step, and the supervisor whose settings are in
-    force for it."""
+    step runs), the review tick's arguments and whether it has a review step, the supervisor whose settings are in
+    force for it, and the words of the owner's grant an ACT lane acts by (module doc, THE OWNER'S GRANT)."""
     lane: str
     mode: str
     why: str = ""
@@ -452,17 +462,35 @@ class LanePlan:
     args: tuple[str, ...] = ()
     review: bool = True
     supervisor: int | None = None
+    grant: str = ""
 
     def record(self) -> dict[str, Any]:
         """The lane's entry in the run record, which lane_health.py reads."""
         return {"mode": self.mode, **({"why": self.why, "cause": self.cause} if self.mode == OBSERVE else {}),
-                "account": self.account, **({"supervisor": self.supervisor} if self.supervisor else {})}
+                "account": self.account, **({"supervisor": self.supervisor} if self.supervisor else {}),
+                **({"grant": self.grant} if self.grant else {})}
+
+
+@dataclasses.dataclass(frozen=True)
+class QuotaRead:
+    """One account's quota as a cycle reads it (`quota_decision`; module doc, THE OWNER'S GRANT): budget.py's `decision`
+    at the owner's grant in force, `grant` the words of that grant ("" with none in force), and `note` the words of
+    the account's expired newest grant or of a grant file problem ("" with neither): budget.py's `grant_note`."""
+    decision: str
+    grant: str = ""
+    note: str = ""
+
+
+#: What an OBSERVE for the quota says when no grant of the account is in force, expired or unreadable.
+NO_GRANT = "no owner's grant in force"
 
 
 def plan_lane(cdir: pathlib.Path, repo: pathlib.Path, lane: str, accounts: Callable[[str], tuple[account.Account | None, str]],
               in_force: tuple[str, int, Settings] | None, quota: Quota, check: Check) -> LanePlan:
-    """`lane`'s mode for this cycle (module doc): a stop addressed to it, then its account, its quota (a budget that
-    cannot be read is above the line: nothing that spends starts), then whether the driver can act as its account."""
+    """`lane`'s mode for this cycle (module doc): a stop addressed to it, then its account, its quota at the owner's grant
+    in force (a budget that cannot be read is above the line: nothing that spends starts; an OBSERVE for the quota says
+    which grant, or none, its line is), then whether the driver can act as its account. An ACT lane carries the words of
+    the grant it acts by."""
     acct, missing = accounts(lane)
     s = in_force[2] if in_force and in_force[0] == lane else None
     base = {"lane": lane, "account": acct.name if acct else "", "env": account_env(acct) if acct else None,
@@ -473,22 +501,27 @@ def plan_lane(cdir: pathlib.Path, repo: pathlib.Path, lane: str, accounts: Calla
     if acct is None:
         return LanePlan(mode=OBSERVE, why=f"cannot act as lane {lane}: {missing}", cause=ACCOUNT, **base)
     try:
-        decision = quota(cdir, acct.name, s.borrow_days if s else 0, s.telemetry_dir if s else None)
+        q = quota(cdir, acct.name, s.telemetry_dir if s else None)
     except Exception as exc:  # noqa: BLE001  (an estimate that cannot be read starts nothing that spends)
         return LanePlan(mode=OBSERVE, why=f"{acct.name}'s quota could not be read ({type(exc).__name__}: {exc})",
                         cause=QUOTA, **base)
-    if decision != "go":
-        return LanePlan(mode=OBSERVE, why=f"{acct.name}'s quota is above the line ({decision})", cause=QUOTA, **base)
+    if q.decision != "go":
+        return LanePlan(mode=OBSERVE, why=f"{acct.name}'s quota is above the line ({q.decision}; "
+                                          f"{q.grant or q.note or NO_GRANT})", cause=QUOTA, **base)
     if why := check(repo, acct, base["env"]):
         return LanePlan(mode=OBSERVE, why=f"cannot act as {acct.name}: {why}", cause=ACCOUNT, **base)
-    return LanePlan(mode=ACT, **base)
+    return LanePlan(mode=ACT, grant=q.grant, **base)
 
 
-def quota_decision(cdir: pathlib.Path, account_name: str, borrow_days: int, telemetry_dir: str | None) -> str:
-    """budget.py's decision for the account `account_name` (its own table row and live reading), at `borrow_days`."""
+def quota_decision(cdir: pathlib.Path, account_name: str, telemetry_dir: str | None,
+                   now: dt.datetime | None = None) -> QuotaRead:
+    """budget.py's reading of the account `account_name` (its own table row, its live reading and the owner's grant in
+    force for it in `cdir`, budget.grant_in_force) at `now` (None: now), with the grant's words (QuotaRead)."""
     import budget  # noqa: PLC0415  (it reads the telemetry sink: only a cycle that plans a lane asks)
-    return str(budget.current(account=account_name, borrow_days=borrow_days, coord_dir=str(cdir),
-                              **({"telemetry_dir": telemetry_dir} if telemetry_dir else {}))["decision"])
+    out = budget.current(account=account_name, now=now, coord_dir=str(cdir),
+                         **({"telemetry_dir": telemetry_dir} if telemetry_dir else {}))
+    in_force = out["grant"] is not None
+    return QuotaRead(str(out["decision"]), out["grant_note"] if in_force else "", "" if in_force else out["grant_note"])
 
 
 def can_act(repo: pathlib.Path, acct: account.Account, env: Mapping[str, str]) -> str:
@@ -595,9 +628,10 @@ class World:
 
 
 def cycle(cdir: pathlib.Path, repo: pathlib.Path, started: str, say: Say, world: World) -> float:
-    """One pass over every account lane (module doc): each lane planned (`plan_lane`), then each lane's steps in its
-    own environment; -> the seconds to wait before the next (FAST_S while a lane that acts has a path in flight, or a
-    lane's records cannot be read, else IDLE_S). After the steps the run record names every lane's paths in flight."""
+    """One pass over every account lane (module doc): each lane planned (`plan_lane`; an OBSERVE said with its why, an
+    ACT by the owner's grant said with the grant), then each lane's steps in its own environment; -> the seconds to
+    wait before the next (FAST_S while a lane that acts has a path in flight, or a lane's records cannot be read, else
+    IDLE_S). After the steps the run record names every lane's paths in flight."""
     accounts, in_force = lane_account(cdir), settings_in_force(cdir)
     plans = [plan_lane(cdir, repo, lane, accounts, in_force, world.quota, world.check) for lane in LANES]
     lanes = {p.lane: p.record() for p in plans}
@@ -605,6 +639,8 @@ def cycle(cdir: pathlib.Path, repo: pathlib.Path, started: str, say: Say, world:
         if p.mode == OBSERVE:
             say(f"driver: {p.lane}: OBSERVE ({p.why}): "
                 + ("reads and journals, starts nothing" if p.env is not None else "no account to run its steps as: no step runs"))
+        elif p.grant:
+            say(f"driver: {p.lane}: ACT ({p.grant})")
     for p in plans:
         if p.env is None:
             continue
@@ -873,23 +909,53 @@ def task_line(registered: bool | None) -> str:
 
 def status(cdir: pathlib.Path, say: Say = print, registered: Callable[[], bool | None] = task_registered) -> int:
     """The host's task (`task_line`), the run record (the driver, its step, each lane's mode; a driver older than this
-    code named, with what ends it: `older_driver`) and every lane's paths in flight now, read from the lanes' own
-    records (`paths`), so the answer is current whether or not a driver runs."""
+    code named, with what ends it: `older_driver`), each lane's owner's grant in force or its expired newest one (or a
+    grant file problem), read from the record (budget.grant_in_force), and every lane's paths in flight now, read from
+    the lanes' own records (`paths`), so the answer is current whether or not a driver runs."""
+    import budget  # noqa: PLC0415  (the owner's grant: budget.py reads the record)
     task = registered()
     say(task_line(task) or f"driver task {TASK}: {'registered' if task else 'cannot be asked here (no schtasks)'}")
     run = coord.read_json(driver_dir(cdir) / RUN, None)
     say(f"driver: {'no run record (not running)' if not run else json.dumps({k: v for k, v in run.items() if k != 'lanes'})}")
     if old := older_driver(running(cdir)):
         say(f"driver: ⛔ {old}")
+    accounts, now = lane_account(cdir), dt.datetime.now(dt.timezone.utc)
     for lane in LANES:
         rec = ((run or {}).get("lanes") or {}).get(lane) or {}
         flight = paths(cdir, lane)
         say(f"{lane}: {rec.get('mode') or 'no mode recorded'}{' (' + rec['why'] + ')' if rec.get('why') else ''}; "
             f"paths in flight: {len(flight) or 'none'}")
+        acct, _missing = accounts(lane)
+        if acct is not None and (words := budget.grant_in_force(cdir, acct.name, now).words()):
+            say(f"  quota ({acct.name}): {words}")
         for p in flight:
             say(f"  {p.line()}")
     for rec in landing_measure.read_steps(cdir)[-6:]:
         say(f"  {json.dumps(rec)}")
+    return 0
+
+
+def grant(cdir: pathlib.Path, account_name: str, by: str, say: Say = print, *, days: int | None = None,
+          expires: str | None = None, owner_words: str | None = None, end: bool = False, why: str | None = None,
+          now: dt.datetime | None = None, telemetry_dir: str | None = None) -> int:
+    """The `grant` verb (module doc, THE OWNER'S GRANT): record the owner's grant of `days` borrowed days to the account
+    `account_name` until `expires`, in the owner's words `owner_words`, or with `end` the end of its grant (`why`
+    optional), set by `by` at `now` (None: now), through budget.record_grant, which refuses what the record must never
+    hold: a refusal is exit 2, one line, nothing written and no wake. A recorded entry prints budget.py's line for the
+    account (budget.line; its telemetry from `telemetry_dir`, None: budget.py's own) and wakes the driver (`wake`), so
+    its next cycle plans at the new line; -> 0. It decides nothing."""
+    import budget  # noqa: PLC0415  (the record's one writer and reader)
+    now = now or dt.datetime.now(dt.timezone.utc)
+    try:
+        entry = budget.record_grant(cdir, account_name, by, now, days=days, expires_at=expires, owner_words=owner_words,
+                                    end=end, why=why)
+    except ValueError as exc:
+        say(f"grant: refused, nothing recorded: {exc}")
+        return 2
+    say(budget.line(budget.current(account=account_name, now=now, coord_dir=str(cdir),
+                                   **({"telemetry_dir": telemetry_dir} if telemetry_dir else {}))))
+    wake(cdir, f"{account_name}: " + ("the owner's grant ended" if end else budget.GrantReading(entry, None, None).words()),
+         say)
     return 0
 
 
@@ -910,6 +976,7 @@ def streams_to_log(argv: list[str]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     streams_to_log(sys.argv[1:] if argv is None else argv)
+    import budget  # noqa: PLC0415  (the `grant` verb's bound: the record's rules are budget.py's)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
     sub = ap.add_subparsers(dest="verb", required=True)
@@ -919,25 +986,37 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--claude", action="append", help="one piece of the command that starts a headless session")
     e.add_argument("--permission-mode", default=Settings.permission_mode)
     e.add_argument("--max-agents", type=int, default=Settings.max_agents)
-    e.add_argument("--borrow-days", type=int, default=Settings.borrow_days)
     e.add_argument("--telemetry-dir")
     dv = sub.add_parser("drive", help="the driver itself (detached; `ensure` starts it)")
     dv.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
     dv.add_argument("--successor-of", type=int, help="the driver this one takes over from (its hand-over)")
     sub.add_parser("status")
     sub.add_parser("wake").add_argument("--why", required=True, help="the path that started (the wave: group, status, branch)")
+    g = sub.add_parser("grant", help="record the owner's grant of borrowed days to an account, or its end: the one "
+                                     "statement of borrowed days (it records the owner's words and decides nothing)")
+    g.add_argument("--account", required=True, help="a row of model_rules.json `accounts`")
+    g.add_argument("--days", type=int, help=f"the days the grant borrows, 1 to {budget.MAX_GRANT_DAYS}")
+    g.add_argument("--expires", help="when the grant ends: an ISO time with a zone, after now")
+    g.add_argument("--owner-words", help="the owner's own words that grant it (required for a grant)")
+    g.add_argument("--end", action="store_true", help="end the account's grant")
+    g.add_argument("--why", help="with --end: why it ends")
+    g.add_argument("--by", required=True, help="who records the owner's words")
+    g.add_argument("--telemetry-dir", help="the telemetry sink budget.py's line reads (default: budget.py's own)")
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
     if a.verb == "status":
         return status(cdir)
     if a.verb == "wake":
         return wake(cdir, a.why)
+    if a.verb == "grant":
+        return grant(cdir, a.account, a.by, days=a.days, expires=a.expires, owner_words=a.owner_words, end=a.end,
+                     why=a.why, telemetry_dir=a.telemetry_dir)
     if a.verb == "ensure":
-        given = bool(a.claude) or a.telemetry_dir is not None or (a.permission_mode, a.max_agents, a.borrow_days) != (
-            Settings.permission_mode, Settings.max_agents, Settings.borrow_days)
+        given = bool(a.claude) or a.telemetry_dir is not None or (a.permission_mode, a.max_agents) != (
+            Settings.permission_mode, Settings.max_agents)
         if given and a.supervisor_pid is None:
             ap.error("lane settings are a supervisor's: pass --supervisor-pid with them")
-        settings = Settings(tuple(a.claude or ()), a.permission_mode, a.max_agents, a.borrow_days, a.telemetry_dir)
+        settings = Settings(tuple(a.claude or ()), a.permission_mode, a.max_agents, a.telemetry_dir)
         return ensure(cdir, a.repo.resolve(), supervisor_pid=a.supervisor_pid,
                       settings=settings if a.supervisor_pid is not None else None)
     return drive(cdir, a.repo.resolve(), successor_of=a.successor_of)

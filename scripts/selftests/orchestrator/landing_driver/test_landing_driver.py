@@ -8,8 +8,10 @@ resumes a dead driver and never starts a second), measures a wait between steps 
 in flight with the step that moves it next (`paths`, from the lanes' own records), and follows main: it adopts a
 stable landing while no supervisor does, and hands its lock to exactly one successor when its own code changed. The
 replay cases rebuild the recorded shapes of a host restart with nobody logged on, of the hand loop that ended when its
-list had landed, and of a caller that ends.
-Every world the driver touches is a seam here: no real driver, step, agent, quota reading or account check runs. The
+list had landed, of a caller that ends, and of a lane above its quota line that the owner's grant, recorded by the
+`grant` verb, lets act.
+Every world the driver touches is a seam here: no real driver, step, agent, quota reading or account check runs, but
+the owner's grant replay's quota reading, which is real over a planted coordination directory and a scratch HOME. The
 replays whose trigger is the launch itself launch for real (detached.spawn_detached) a stub in a scratch main checkout
 that runs this code's `drive` once on planted steps, against a planted coordination directory.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_driver/test_landing_driver.py"""
@@ -18,6 +20,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import datetime as dt
+import io
 import json
 import os
 import re
@@ -121,7 +124,7 @@ def _world(runner=None, quota=None, check=None, sleep=None, **planted) -> "ld.Wo
     World's adopt, head, own, start); a sleep ends a drive that would cycle again."""
     def stop(s: float) -> None:
         raise Stop()
-    return ld.World(runner=runner or (lambda argv, t, env: (0, "")), quota=quota or (lambda *a: "go"),
+    return ld.World(runner=runner or (lambda argv, t, env: (0, "")), quota=quota or (lambda *a: ld.QuotaRead("go")),
                     check=check or (lambda *a: ""), sleep=sleep or stop,
                     **{"adopt": lambda repo, cdir: Kept(), "head": lambda repo: "1" * 40, "own": lambda repo: (),
                        "start": _no_start, **planted})
@@ -196,7 +199,7 @@ def case_020_a_path_in_flight_of_a_lane_that_acts_makes_the_driver_cycle_again_w
     wait = ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(Runner(c)))
     expect.equal("the mythos lane's train in flight: the fast wait, not the supervisor's period", wait, ld.FAST_S)
     expect("the fast wait is far under the lane period the supervisor ticked at", ld.FAST_S * 4 <= ld.IDLE_S)
-    quota = lambda cd, name, days, tele: "go" if name == "account2" else "hold-day"  # noqa: E731
+    quota = lambda cd, name, tele: ld.QuotaRead("go" if name == "account2" else "hold-day")  # noqa: E731
     expect.equal("the same train while its lane observes: nothing the driver's next cycle can move, the idle wait",
                  ld.cycle(c, Path("repo"), "t0", lambda s: None, _world(Runner(c), quota=quota)), ld.IDLE_S)
 
@@ -344,12 +347,12 @@ def case_070_the_supervisor_ensures_the_driver_and_the_cycle_is_the_lanes_own_ti
 def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(expect):
     """Section 9.4 decision 3: what the supervisor's `ensure` passes is its own lane's settings, recorded with it and in
     force while it holds the loop; the other lane, and every lane once the supervisor is gone, runs on the tick
-    defaults at 0 borrowed days; no lane's mode depends on the supervisor. Its lane is the one its lock names (Take-Lock
+    defaults; no lane's mode depends on the supervisor. Its lane is the one its lock names (Take-Lock
     records it), never the environment of the `ensure` that passes the settings: here that environment is the other
     account's, and a lock that names no lane (a supervisor older than the record) records nothing."""
     c = _cdir(supervised=True)   # the operator's supervisor holds the loop
     said: list[str] = []
-    s = ld.Settings(("claude-x",), "bypassPermissions", 0, 2, "tele")
+    s = ld.Settings(("claude-x",), "bypassPermissions", 0, "tele")
     saved = os.environ.get(account.ENV)
     os.environ.pop(account.ENV, None)   # the ensure process runs as the default account: the mythos lane
     try:
@@ -364,26 +367,26 @@ def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(e
     expect("the supervisor's settings are recorded for its own lane, said once",
            any("lane operator runs on the settings of supervisor pid" in x for x in said)
            and not any("runs on the settings" in x for x in again), (said, again))
-    asked: list[tuple[str, int, object]] = []
+    asked: list[tuple[str, object]] = []
 
-    def quota(cd, name, days, tele):
-        asked.append((name, days, tele))
-        return "go"
+    def quota(cd, name, tele):
+        asked.append((name, tele))
+        return ld.QuotaRead("go")
     r = Runner(c)
     ld.cycle(c, Path("repo"), "t0", lambda x: None, _world(r, quota=quota))
-    expect.equal("in force: the operator lane has no review step (--max-agents 0) and reads its quota at the supervisor's "
-                 "2 borrowed days; the mythos lane runs on the defaults",
+    expect.equal("in force: the operator lane has no review step (--max-agents 0) and reads its quota from the "
+                 "supervisor's telemetry directory; the mythos lane runs on the defaults",
                  (r.scripts(), asked), ([(OPERATOR, "land_lane.py"), (MYTHOS, "land_lane.py"), (MYTHOS, "review_lane.py")],
-                                        [("account2", 2, "tele"), ("account1", 0, None)]))
+                                        [("account2", "tele"), ("account1", None)]))
     expect("the mythos review tick gets no supervisor's arguments", "--max-agents" not in r.argvs[-1], r.argvs[-1])
     (c / coord.LOOP_LOCK).unlink()   # the supervisor exits (its circuit breaker, an owner question, Ctrl+C)
     r2, said2 = Runner(c), []
     asked.clear()
     ld.cycle(c, Path("repo"), "t0", said2.append, _world(r2, quota=quota))
-    expect.equal("with the supervisor gone both lanes still ACT, on the tick defaults at 0 borrowed days",
+    expect.equal("with the supervisor gone both lanes still ACT, on the tick defaults",
                  (r2.scripts(), asked, any("OBSERVE" in x for x in said2)),
                  ([(ln, s) for ln in (OPERATOR, MYTHOS) for s in ("land_lane.py", "review_lane.py")],
-                  [("account2", 0, None), ("account1", 0, None)], False))
+                  [("account2", None), ("account1", None)], False))
     other = _cdir()
     expect("a supervisor that does not hold the loop's lock records nothing",
            "not recorded" in ld.configure(other, os.getpid(), s) and not (other / coord.LOOP_SUPERVISOR).exists())
@@ -398,10 +401,12 @@ def case_087_each_lane_s_quota_line_is_its_own(expect):
     c = _cdir()
     r, said = Runner(c), []
     ld.cycle(c, Path("repo"), "t0", said.append,
-             _world(r, quota=lambda cd, name, days, tele: "hold-day" if name == "account1" else "go"))
+             _world(r, quota=lambda cd, name, tele: ld.QuotaRead("hold-day" if name == "account1" else "go")))
     expect.equal("account 1 above its line: the mythos lane observes, the operator lane acts",
                  r.scripts(), [(OPERATOR, "land_lane.py"), (OPERATOR, "review_lane.py"), (MYTHOS, "land_lane.py")])
-    expect("it says why", any("driver: mythos: OBSERVE (account1's quota is above the line (hold-day))" in s for s in said), said)
+    expect("it says why, and that no owner's grant is in force",
+           any("driver: mythos: OBSERVE (account1's quota is above the line (hold-day; no owner's grant in force))" in s
+               for s in said), said)
 
     def unreadable(*a):
         raise OSError("no telemetry")
@@ -446,8 +451,9 @@ def case_095_replay_a_lane_that_cannot_act_the_health_line_stops_on_it_while_a_s
     def no_config(repo, acct, env):   # the real check, with account 2's config directory gone
         return ld.can_act(repo, dataclasses.replace(acct, config_dir=missing), env) if acct.name == "account2" else ""
     arms = (("no config directory", OPERATOR, {"check": no_config}, "account: cannot act as account2: its config directory"),
-            ("a quota above the line", MYTHOS, {"quota": lambda cd, name, days, tele: "hold-day" if name == "account1" else "go"},
-             "quota: account1's quota is above the line (hold-day)"))
+            ("a quota above the line", MYTHOS,
+             {"quota": lambda cd, name, tele: ld.QuotaRead("hold-day" if name == "account1" else "go")},
+             "quota: account1's quota is above the line (hold-day; no owner's grant in force)"))
     for arm, lane, planted, why in arms:
         other = MYTHOS if lane == OPERATOR else OPERATOR
         c = _cdir()
@@ -698,7 +704,7 @@ DRIVER_STUB = (
     "    ran.append([ld.owner.mine(cdir, env), pathlib.Path(argv[1]).name, '--observe' in argv, run.get('lane'),\n"
     "                run.get('step')])\n"
     "    return 0, ''\n"
-    "world = ld.World(runner=runner, quota=lambda *x: 'go', check=lambda *x: '', head=lambda r: '1' * 40)\n"
+    "world = ld.World(runner=runner, quota=lambda *x: ld.QuotaRead('go'), check=lambda *x: '', head=lambda r: '1' * 40)\n"
     "rc = ld.drive(cdir, repo, lambda s: print(s, flush=True), world=world, once=True)\n"
     "tmp = pathlib.Path({out!r} + '.tmp')\n"
     "tmp.write_text(json.dumps({{'argv': a, 'cwd': os.getcwd(), 'pid': os.getpid(), 'rc': rc, 'ran': ran}}),\n"
@@ -952,7 +958,7 @@ CALLER = ("import datetime as dt, json, os, pathlib, sys, time\n"
           "(c / coord.LOOP_LOCK).write_text(json.dumps({{'pid': os.getpid(), 'started_at': "
           "(born + dt.timedelta(seconds=1)).isoformat(), 'host': 'h', 'lane': 'operator'}}), encoding='utf-8')\n"
           "ld.ensure(c, pathlib.Path('repo'), supervisor_pid=os.getpid(), settings=ld.Settings(('claude',), "
-          "'bypassPermissions', 2, 0, None), start=lambda argv, log, cwd=None: spawn_detached([sys.executable, '-c', "
+          "'bypassPermissions', 2, None), start=lambda argv, log, cwd=None: spawn_detached([sys.executable, '-c', "
           "{stub!r}], log))\n"
           "pathlib.Path({ensured!r}).touch()\n"
           "time.sleep(600)\n")
@@ -987,8 +993,8 @@ def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_nex
                      (detached.pid_alive(driver), starts, any(f"(pid {driver})" in s for s in said)), (True, [], True))
         expect("one driver holds the lock: the one the first `ensure` started",
                f"(pid {driver})" in ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK), ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK))
-        plans = [ld.plan_lane(c, Path("repo"), lane, ld.lane_account(c), ld.settings_in_force(c), lambda *a: "go",
-                              lambda *a: "") for lane in ld.LANES]
+        plans = [ld.plan_lane(c, Path("repo"), lane, ld.lane_account(c), ld.settings_in_force(c),
+                              lambda *a: ld.QuotaRead("go"), lambda *a: "") for lane in ld.LANES]
         expect.equal("with its caller gone, the driver's next cycle still ACTS for every lane, on the tick defaults",
                      [(p.lane, p.mode, p.args) for p in plans], [(lane, ld.ACT, ()) for lane in ld.LANES])
     finally:
@@ -1279,6 +1285,176 @@ def case_290_with_no_stderr_what_ends_the_driver_is_read_in_its_log(expect):
            opened == [log] and moved is not out
            and log.read_text(encoding="utf-8") == "a line through the moved streams\n",
            (opened, log.read_text(encoding="utf-8") if log.exists() else None))
+
+
+@contextlib.contextmanager
+def _scratch_home():
+    """A scratch HOME (USERPROFILE on Windows, HOME elsewhere) and no account selection (CLAUDE_CONFIG_DIR), so every
+    account's config directory, and with it its live meter reading, is a scratch directory with nothing in it: a quota
+    read for real here reads only what the case plants."""
+    home = scratch_dir("landing-driver-home-")
+    saved = {k: os.environ.get(k) for k in ("USERPROFILE", "HOME", account.ENV)}
+    os.environ["USERPROFILE"] = os.environ["HOME"] = str(home)
+    os.environ.pop(account.ENV, None)
+    try:
+        yield home
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+#: The run record of 2026-12-13T21:53:26Z, replayed: account 1 stood at 30 % of its week on its day 1 (its line 14.3 %),
+#: the mythos lane OBSERVED (hold-day), and the owner's allowance to exceed the quota was in no record a lane reads.
+G_NOW = dt.datetime(2026, 12, 13, 21, 53, 26, tzinfo=dt.timezone.utc)
+G_SET = dt.datetime(2026, 12, 13, 21, 0, tzinfo=dt.timezone.utc)
+G_EXPIRES = "2026-12-14T06:00:00+00:00"
+G_AFTER = dt.datetime(2026, 12, 14, 6, 30, tzinfo=dt.timezone.utc)   # past the expiry, still account 1's day 1
+G_WORDS = "You are allowed to exceed quota to complete all this work"
+G_BY = "the operator session"
+
+
+def _incident(c: Path) -> Path:
+    """Plant the incident's reading of account 1 in `c`; -> an empty telemetry sink, so the reading alone decides."""
+    coord.write_json(c / "readings.json", [{"noted_at": "2026-12-13T21:50:00+00:00", "account": "account1",
+                                            "weekly_pct": 30.0, "session_pct": 1.0, "session_reset": None}])
+    tele = scratch_dir("landing-driver-tele-")
+    return tele
+
+
+def case_300_replay_the_lane_above_its_line_acts_by_the_owner_s_grant_and_says_its_words(expect):
+    """Section 9.5, the replay of the run record above with the REAL quota reading (quota_decision, budget.py over a
+    planted coordination directory, at the record's time): with no grant the mythos lane observes and says no owner's
+    grant is in force; once `grant` records the owner's words, the same lane above its line ACTS, the cycle says the
+    grant it acts by and the run record carries its words; past the grant's expiry the lane observes again, its cause
+    the quota and its words the grant that expired."""
+    with _scratch_home():
+        bare = _cdir()
+        tele = _incident(bare)
+        at = lambda when: lambda cd, name, t: ld.quota_decision(cd, name, str(tele), now=when)  # noqa: E731
+        plan = ld.plan_lane(bare, Path("repo"), MYTHOS, ld.lane_account(bare), None, at(G_NOW), lambda *a: "")
+        expect.equal("REPLAY: with no grant the lane above its line observes, as recorded, and says no grant is in force",
+                     (plan.mode, plan.cause, plan.why, plan.grant),
+                     (ld.OBSERVE, ld.QUOTA, "account1's quota is above the line (hold-day; no owner's grant in force)", ""))
+        c = _cdir()
+        _incident(c)
+        said: list[str] = []
+        rc = ld.grant(c, "account1", G_BY, said.append, days=3, expires=G_EXPIRES, owner_words=G_WORDS, now=G_SET,
+                      telemetry_dir=str(tele))
+        words = f"borrowing 3 days by the owner's grant until {G_EXPIRES}, set by {G_BY}: \"{G_WORDS}\""
+        expect.equal("the grant is recorded", rc, 0)
+        plan = ld.plan_lane(c, Path("repo"), MYTHOS, ld.lane_account(c), None, at(G_NOW), lambda *a: "")
+        expect.equal("THE CASE ASKED FOR: above its line with the owner's grant in force the lane ACTS, by the grant's words",
+                     (plan.mode, plan.grant, plan.record().get("grant")), (ld.ACT, words, words))
+        r, said = Runner(c), []
+        ld.cycle(c, Path("repo"), "t0", said.append, _world(r, quota=at(G_NOW)))
+        run = coord.read_json(ld.driver_dir(c) / ld.RUN, {})
+        expect.equal("the cycle runs the mythos lane's steps", [s for ln, s in r.scripts() if ln == MYTHOS],
+                     ["land_lane.py", "review_lane.py"])
+        expect("the cycle says the grant the lane acts by", f"driver: mythos: ACT ({words})" in said, said)
+        expect.equal("the run record carries the grant's words for the mythos lane, and none for the operator lane's",
+                     (run["lanes"][MYTHOS].get("grant"), run["lanes"][OPERATOR].get("grant")), (words, None))
+        plan = ld.plan_lane(c, Path("repo"), MYTHOS, ld.lane_account(c), None, at(G_AFTER), lambda *a: "")
+        expect.equal("past the grant's expiry the lane observes for its quota, naming the grant that expired",
+                     (plan.mode, plan.cause, plan.why, plan.grant),
+                     (ld.OBSERVE, ld.QUOTA, "account1's quota is above the line (hold-day; the owner's grant of 3 days "
+                                            f"expired {G_EXPIRES})", ""))
+
+
+def case_310_the_grant_verb_records_the_owner_s_words_refuses_what_the_record_never_holds_and_wakes_the_driver(expect):
+    """Section 9.5: `grant` records the owner's words and decides nothing. Each refusal is exit 2 and one line, with
+    nothing written and no wake: an account no row of model_rules.json names, days outside 1 to 6, an expiry without a
+    zone or not after now, an empty --by, missing or empty owner's words, an end given days, an expiry or owner's
+    words, and a grant given --why. A recorded grant holds exactly its fields, says budget.py's line for the account and
+    wakes the driver; --end records the end, and the grant is then in force no more."""
+    import budget  # noqa: PLC0415
+    with _scratch_home():
+        c, tele = _cdir(), str(scratch_dir("landing-driver-tele-"))
+        good = {"days": 2, "expires": G_EXPIRES, "owner_words": G_WORDS}
+        refusals = (("an account no row names", "account9", G_BY, good),
+                    ("no days", "account1", G_BY, {**good, "days": 0}),
+                    ("seven days", "account1", G_BY, {**good, "days": 7}),
+                    ("an expiry with no zone", "account1", G_BY, {**good, "expires": "2026-12-14T06:00:00"}),
+                    ("an expiry not after now", "account1", G_BY, {**good, "expires": G_SET.isoformat()}),
+                    ("an empty --by", "account1", " ", good),
+                    ("no owner's words", "account1", G_BY, {"days": 2, "expires": G_EXPIRES}),
+                    ("empty owner's words", "account1", G_BY, {**good, "owner_words": "  "}),
+                    ("an end with days", "account1", G_BY, {"end": True, "days": 2}),
+                    ("an end with an expiry", "account1", G_BY, {"end": True, "expires": G_EXPIRES}),
+                    ("an end with owner's words", "account1", G_BY, {"end": True, "owner_words": G_WORDS}),
+                    ("a grant with --why", "account1", G_BY, {**good, "why": "a reason"}))
+        for what, name, by, kw in refusals:
+            said: list[str] = []
+            rc = ld.grant(c, name, by, said.append, now=G_SET, telemetry_dir=tele, **kw)
+            expect.equal(f"{what}: refused with exit 2 and one line, nothing recorded and no wake",
+                         (rc, len(said), said[0].startswith("grant: refused, nothing recorded: ") if said else None,
+                          (c / budget.GRANTS).exists(), (ld.driver_dir(c) / ld.WAKE).exists()),
+                         (2, 1, True, False, False))
+        said = []
+        rc = ld.grant(c, "account1", G_BY, said.append, now=G_SET, telemetry_dir=tele, **good)
+        entries = coord.read_json(c / budget.GRANTS, None)
+        expect.equal("a grant is recorded with exactly its fields", (rc, entries),
+                     (0, [{"account": "account1", "days": 2, "expires_at": G_EXPIRES, "set_at": G_SET.isoformat(),
+                           "set_by": G_BY, "owner_words": G_WORDS}]))
+        expect("it says budget.py's line for the account, at the grant", said and said[0].startswith("account1: weekly")
+               and f"borrowing 2 days by the owner's grant until {G_EXPIRES}, set by {G_BY}: \"{G_WORDS}\"" in said[0], said)
+        wake = coord.read_json(ld.driver_dir(c) / ld.WAKE, {})
+        expect("it wakes the driver, naming the grant",
+               "account1: borrowing 2 days by the owner's grant" in wake.get("why", "") and len(said) == 2, (wake, said))
+        said = []
+        end_at = G_SET + dt.timedelta(minutes=5)
+        rc = ld.grant(c, "account1", G_BY, said.append, end=True, why="the work landed", now=end_at, telemetry_dir=tele)
+        entries = coord.read_json(c / budget.GRANTS, None)
+        expect.equal("--end appends the end, the grant before it kept", (rc, entries[1:]),
+                     (0, [{"account": "account1", "days": 0, "set_at": end_at.isoformat(), "set_by": G_BY,
+                           "why": "the work landed"}]))
+        expect.equal("after the end no grant is in force", budget.grant_in_force(c, "account1", G_NOW).grant, None)
+        expect("the end wakes the driver", "the owner's grant ended" in coord.read_json(ld.driver_dir(c) / ld.WAKE, {})
+               .get("why", ""))
+        out, err = io.StringIO(), io.StringIO()
+        expires = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)).replace(microsecond=0).isoformat()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = _main(["--coord", str(c), "grant", "--account", "account2", "--days", "1", "--expires", expires,
+                        "--by", G_BY, "--owner-words", G_WORDS, "--telemetry-dir", tele])
+            refused = _main(["--coord", str(c), "grant", "--account", "account2", "--by", G_BY])
+        expect.equal("the command line records a grant, and refuses one with no days, expiry or words with exit 2",
+                     (rc, refused, coord.read_json(c / budget.GRANTS, [])[-1]["account"]), (0, 2, "account2"))
+        expect("the command line says the line and the refusal",
+               "borrowing 1 day by the owner's grant" in out.getvalue() and "grant: refused, nothing recorded: a grant "
+               "needs its days" in out.getvalue(), out.getvalue())
+        said = []
+        ld.status(c, said.append, registered=lambda: True)
+        expect("`status` prints the account 2 lane's grant in force under its lane, read from the record",
+               f"  quota (account2): borrowing 1 day by the owner's grant until {expires}" in "\n".join(said), said)
+
+
+def _main(argv: list[str]) -> int | str | None:
+    """landing_driver.py's `main` on `argv`, an argument error read as its exit code (argparse exits 2)."""
+    try:
+        return ld.main(argv)
+    except SystemExit as stop:
+        return stop.code
+
+
+def case_320_borrowed_days_are_no_setting_of_a_lane_or_argument_of_ensure(expect):
+    """Section 9.5: the record is the one statement of borrowed days, so `ensure` takes no --borrow-days, a supervisor's
+    settings carry none and the review tick is passed none. The ensure a parse lets through is planted, so no driver
+    starts whatever the parser accepts."""
+    c = _cdir()
+    err, ensured, real = io.StringIO(), [], ld.ensure
+    ld.ensure = lambda *a, **k: ensured.append((a, k)) or 0
+    try:
+        with contextlib.redirect_stderr(err):
+            code = _main(["--coord", str(c), "ensure", "--supervisor-pid", str(os.getpid()), "--borrow-days", "2"])
+    finally:
+        ld.ensure = real
+    expect.equal("ensure refuses --borrow-days as an unknown argument, and nothing is ensured",
+                 (code, "unrecognized arguments: --borrow-days 2" in err.getvalue(), ensured), (2, True, []))
+    expect.equal("a supervisor's settings name no borrowed days",
+                 [f.name for f in dataclasses.fields(ld.Settings)], ["claude", "permission_mode", "max_agents", "telemetry_dir"])
+    expect("the review tick is passed none", not any("borrow" in a for a in ld.Settings(telemetry_dir="t").review_args()))
 
 
 if __name__ == "__main__":
