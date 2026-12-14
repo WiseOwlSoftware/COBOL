@@ -44,6 +44,12 @@ entry, and the rest are outside the tooling trees.
   tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json reads scripts/semgrep/baseline.json, which is in the tooling lane" and
   `=== INERT LANE CHECK: RED — 1 finding(s)`. With the entry: `=== INERT LANE CHECK: GREEN — 15067 tracked inert
   path(s) under 4 INERT entr(ies), 10 READ ===`.
+- The watch itself, on Linux, in a WSL clone, around one open of the file (`python3 scripts/inert_lane.py watch -- cat
+  scripts/semgrep/baseline.json`): at the head before the fix `opened: scripts/semgrep/baseline.json` and `=== INERT
+  WATCH: RED — 1 watched path(s) were opened while the tests ran (0 inert, 1 in the tooling lane)`, the merge group's
+  red; at the head with the entry `=== INERT WATCH: GREEN — no inert or tooling-lane path was opened (1521
+  director(ies) watched; command exit 0) ===`. RepoDrift itself was not run under the watch on Linux here: the tool
+  that does it cannot run on this host (`kb/Work/PB7155.md`). The merge group's watch named this one path and no other.
 - `python scripts/self_tests.py --only` over the five inert-lane self-tests: `=== SELF-TESTS: GREEN — 5 ran in 21s`;
   `test_scratch_repository.py`: `PASS (12 cases, 13 expectations)`. With the new read taken out of `code_readers`,
   the same file is `FAIL (12 cases, 13 expectations, 3 failed)`, the three new cases.

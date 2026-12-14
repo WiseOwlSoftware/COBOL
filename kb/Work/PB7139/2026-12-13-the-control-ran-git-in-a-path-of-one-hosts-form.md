@@ -29,12 +29,13 @@ directories do not exist, as before, so git answers the same on both hosts.
 ## Proof
 
 `python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py`: on Windows GREEN in
-29.6 s, also green with the clock moved forward 400 days; on Linux, at the commit that holds the fix, the runner's line
-is in the landing's DEVLOG entry.
+29.6 s, also green with the clock moved forward 400 days. On Linux, in a WSL clone of the commit that holds the fix,
+among every self-test of the tree: `self-test scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py: GREEN in
+4.3s — also green with the clock moved forward 400 days`.
 
 ## What would show this on Windows
 
 Nothing does today: the tracer places a git child by its directory, and on Windows a path outside the repository is
 not a read of it. A git child started in a directory that is neither inside the repository nor under the run's scratch
 root is the same hermeticity defect on every host; the tracer does not know the scratch root. That check belongs with
-kb/Work PB7147, which is open on the tracer's other reading of a path.
+kb/Work PB7147, which is open on the tracer's other reading of a path; its addendum of this date states the rule.
