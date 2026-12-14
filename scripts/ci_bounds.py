@@ -346,9 +346,9 @@ MATRIX_VALUE = re.compile(r"\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}")
 
 def name_pattern(name: str, matrix: dict[str, tuple[str, ...]] | None = None) -> re.Pattern[str]:
     """The pattern a run's job name must match to be this workflow job: a `${{ matrix.<key> }}` whose key the job's
-    matrix lists (`matrix`, ci_workflow.Job.matrix) stands for exactly one of its values, so a leg the matrix no longer
-    lists is no run of this job; any other `${{ … }}` stands for any text; and GitHub appends ` (<matrix values>)` to
-    the name of a matrix job whose name states none."""
+    matrix lists (`matrix`, ci_workflow.Job.matrix) stands for exactly one of its values, so a run of a leg the
+    matrix does not list is no run of this job; any other `${{ … }}` stands for any text; and GitHub appends
+    ` (<matrix values>)` to the name of a matrix job whose name states none."""
     matrix = matrix or {}
     out = []
     for i, piece in enumerate(re.split(r"(\$\{\{.*?\}\})", name)):
@@ -591,7 +591,7 @@ def self_test(repo: Path = REPO) -> int:
             ("Win ${{ matrix.shard }}/2", 35, None, {"shard": ("1", "2")})]
     matrix_job = ("jobs:\n  w:\n    name: Win ${{ matrix.shard }}/2\n    timeout-minutes: 35\n    strategy:\n"
                   "      matrix:\n        shard: [1, 2]\n")
-    arm("a matrix name stands for exactly the values its job's matrix lists: a leg the list no longer holds is no run of "
+    arm("a matrix name stands for exactly the values its job's matrix lists: a leg the list does not hold is no run of "
         "the job, so its long runs do not count against the limit, and in the newest run it is a job no workflow job "
         "names; an expression the matrix does not list still stands for any text",
         (slow_jobs("w.yml", legs, [(d, [("audits (views)", 100.0)]), (d, [("audits (selftests)", 700.0), ("Win 1/2", 60.0)])]),
