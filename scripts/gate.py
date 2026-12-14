@@ -115,7 +115,7 @@ import time
 import traceback
 from collections import Counter
 from pathlib import Path
-from typing import Callable, NamedTuple
+from typing import Callable, NamedTuple, Sequence
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -124,7 +124,7 @@ import buildgraph  # noqa: E402  — THE targets, their keys and the one store o
 from gate_slot import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env  # noqa: E402
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
-from gate_audits import AUDITS_VERDICT, audit_shape_main  # noqa: E402
+from gate_audits import ABSENT_AUDIT, AUDITS_VERDICT, audit_shape_main  # noqa: E402
 from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, PREFLIGHT_PREFIX, UNOBSERVED_MARK, VERDICT, Outcome, classed, host_case, unjudged_named, unobserved_named  # noqa: E402
 from gate_host import BESIDE, CAPTURE_CPU, SUITE_ASSEMBLY, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
@@ -1084,6 +1084,41 @@ def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print
     return 0
 
 
+def named_audits(host: Host, base: str | None, names: Sequence[str], say: Callable[[str], None] = print_flush) -> int:
+    """THE NAMED AUDITS, EACH ALONE (`--audits-only --audit NAME ...`; DESIGN-landing-pipeline.md section 5.2): the
+    audits-only run (`audits_only`: the same base, measured tree and change scope, the prerequisites first, each audit in
+    its gate form) of exactly the named audits of this tree's gate, a TOOLING_ONLY one included, and no audit stops
+    another (`Host.audits`' `only`): each judges the tree alone, so an audit a red stopped in a whole run is judged, and
+    the READY stamp's base control (probe.observe) asks one audit's answer at another commit. A name that is no audit of
+    this tree is said ABSENT (ABSENT_AUDIT). Prints each audit's block and the gate's `=== <AUDIT>: RED` lines, then one
+    verdict line (AUDITS_VERDICT): RED when a named audit is red (exit 1), NOT RUN when none is red and a name is absent
+    (exit 2), else GREEN (exit 0)."""
+    known = {name for name, _ in host.audit_commands(True)}
+    present = tuple(dict.fromkeys(n for n in names if n in known))
+    absent = [n for n in dict.fromkeys(names) if n not in known]
+    tree = host.measured_tree()
+    try:
+        base = base or host.default_base()
+    except Exception:  # noqa: BLE001 — no base: the full lane's change scope, as `audits_only` decides it
+        base = None
+    lines: list[str] = []
+    t = time.monotonic()
+    reds = host.audits(_no_slot, lines.append, True, audit_change(base, tree), only=present) if present else []
+    for line in lines:
+        say(line)
+    for name in absent:
+        say(ABSENT_AUDIT.format(name=name))
+    scope = f"{len(present)} named audit(s), each alone (base {(base or 'none')[:12]}) in {time.monotonic() - t:.1f}s"
+    if reds:
+        say(f"{AUDITS_VERDICT}RED — {'; '.join(reds)} — {scope} ===")
+        return 1
+    if absent:
+        say(f"{AUDITS_VERDICT}NOT RUN — no audit of this tree is named {', '.join(absent)} — {scope} ===")
+        return 2
+    say(f"{AUDITS_VERDICT}GREEN — {scope}; the other audits and the whole population did NOT run ===")
+    return 0
+
+
 def rederive_main(run: Path, dry_run: bool) -> int:
     """`--rederive RUN [--dry-run]` (PB5218; `PassCarry.rederive`): what the run's own evidence proves, each
     target's key at its recorded tree and at its worktree's HEAD tree now, and which targets a gate at HEAD would run. 0
@@ -1163,9 +1198,15 @@ def main() -> int:
     ap.add_argument("--audits-only", action="store_true", help="the gate's audits and nothing else, on this worktree "
                     "(its audit phase, lane and change scope; no slot, build, test host or record): GREEN before an "
                     "implementer's READY, and the train's pre-check (kb/Work PB6401)")
+    ap.add_argument("--audit", action="append", metavar="NAME", help="--audits-only: run only this audit (repeatable), "
+                    "each named one to its own verdict, none stopped by another's red: the READY stamp's base control")
     args = ap.parse_args()
+    if args.audit and not args.audits_only:
+        ap.error("--audit names an audit of the audits-only run: give --audits-only")
     if args.audits_only:
         unthrottled()
+        if args.audit:
+            return named_audits(Host(), args.base, args.audit)
         return audits_only(Host(), args.base)
     if args.audit_shape:
         return audit_shape_main()

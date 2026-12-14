@@ -2392,7 +2392,10 @@ BUILDS first (`Host.build`), so the verdict is of the tree as it stands; it star
 `Host.run_host` on the gate's retry file and `host_env`; and it reads the trx through `gate_legs.read_preflight`, the one copy of
 the RED rules the gate also uses (a FAILED case by the gate's table over the run's one judgement of its red hosts, a host red
 that no case accounts for, an unreadable trx, a declared class that ran no case). It prints one
-`=== PREFLIGHT: GREEN|RED|NOT RUN ... ===` line naming each red class; a run whose failed cases are all unjudged prints the
+`=== PREFLIGHT: GREEN|RED|NOT RUN ... ===` line naming each red class, a red one after a line per FAILED case,
+`preflight: red case <assembly>::<case>` (`preflight.RED_CASE`, the probe's spelling of a check), and a line per red no
+case accounts for, `preflight: red, no case: <reason>` (`preflight.RED_CASELESS`), which the READY stamp reads
+(DESIGN-landing-pipeline.md section 5.2); a run whose failed cases are all unjudged prints the
 gate's `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]` and its words (`gate_verdict.unjudged_named`,
 `unobserved_named`), exit 2: no verdict, run it again; an empty declaration is exit 2. It is a
 targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a second gate shape, and this records nothing and

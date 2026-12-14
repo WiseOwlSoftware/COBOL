@@ -257,6 +257,19 @@ def case_027_a_branch_being_stamped_is_no_stall_and_a_parked_stamp_is_a_stop(exp
                  "journal's fault and the lane journal's stamp-fault are faults of the 24 hours",
                  (line.startswith("⛔ "), "stamp parked: b/parked" in line, "b-old" in line, "2 fault(s) in 24 h" in line),
                  (True, True, False, True))
+    retired = ts.stamp_path(lane, "b-retired")
+    raw = [("stamping", {"pid": 7, "answer": "r-1.json", "launched": NOW - 500, "report": "r.md", "try": 1}),
+           ("stamp-unattributed", {"verdict": "UNATTRIBUTED", "why": "not shown to be the branch's"}),
+           ("parked", {"why": "the red is not shown to be the branch's", "tries": 1}), ("notified", {"key": "parked"})]
+    retired.write_text("".join(json.dumps({"seq": i, "at": "2026-01-01T00:00:00Z", "t": NOW - 500 + 100 * i,
+                                           "event": e, "head": "5" * 40, **f}) + "\n"
+                               for i, (e, f) in enumerate(raw)), encoding="utf-8", newline="\n")
+    h = lh.account_health(cdir, "mythos", NOW)
+    expect.equal("a round parked in the window on a RETIRED answer (train_state.RETIRED) is reopened, the lane's work "
+                 "again: no stop and no stamp running; the round parked beside it still is one",
+                 ("b-retired" in h.stamp_parked, "b-retired" in h.stamping, "b/parked" in h.stamp_parked,
+                  "b-retired" in lh.lines(cdir, NOW, RULES)[0]),
+                 (False, False, True, False))
     cdir2, lane2 = _world(driver_age_s=3600)
     _stamping(ts.stamp_path(lane2, "b"), NOW - 120, "4" * 12, 1)
     line = lh.lines(cdir2, NOW, RULES)[0]
