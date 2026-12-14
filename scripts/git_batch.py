@@ -429,6 +429,18 @@ class Ancestry:
         self._beyond[start] = frozenset(seen)
         return self._beyond[start]
 
+    def own(self, commit: str) -> list[str]:
+        """The commits beyond the base that are `commit`'s own work: its first-parent line down to the base (`git
+        rev-list --first-parent --no-merges <commit> ^<base>`), merge commits aside. A branch merged into it (another
+        branch's commits, reached through a merge's second parent) and the merge that brought it are not its own."""
+        out, c = [], self._full(commit)
+        while c in self._parents:
+            ps = self._parents[c]
+            if len(ps) <= 1:
+                out.append(c)
+            c = ps[0] if ps else ""
+        return out
+
     def parents(self, commit: str) -> tuple[str, ...]:
         """The parents of a commit beyond the base."""
         return self._parents[self._full(commit)]
