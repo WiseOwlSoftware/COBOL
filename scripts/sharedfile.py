@@ -16,8 +16,8 @@ A FILE ANOTHER PROCESS WRITES is waited for and read by `await_text`. The writer
 temp file renamed onto the name), so a reader that sees the name sees all of the text; but the rename's own handle
 holds the file for an instant after the name appears, and a plain read in that instant is refused. So a wait for the
 name followed by a plain read is a race the reader loses under load, and `--self-test` fails on one anywhere under
-`scripts/`: a path whose `.exists` a wait asks (a call of WAIT_FUNCTIONS, or a `while` loop's test) and that the same
-function then reads plainly.
+`scripts/`: a path a wait asks about (a predicate handed to a call of any name, or a `while` loop's test, that asks
+`<path>.exists()` or `os.path.exists(<path>)`) and that the same function then reads plainly.
 
     python scripts/sharedfile.py --self-test
 """
@@ -140,25 +140,43 @@ def retry_loops(source: str) -> list[int]:
     return found
 
 
-#: The waits whose predicate asks whether a path exists, and the plain reads of a path.
-WAIT_FUNCTIONS = frozenset({"_wait_for", "wait_for"})
+#: The plain reads of a path, and the two ways a script asks whether a path is there: the path's own method, and the
+#: function of `os.path` given the path.
 READ_METHODS = frozenset({"read_text", "read_bytes", "open"})
+EXISTS_METHODS = frozenset({"exists", "is_file"})
+EXISTS_FUNCTIONS = frozenset({"exists", "isfile"})
+
+
+def _is_os_path(node: ast.AST) -> bool:
+    return ast.unparse(node) == "os.path"
 
 
 def _asked_to_exist(node: ast.AST) -> set[str]:
-    """The source of every expression whose `.exists` `node` mentions."""
-    return {ast.unparse(n.value) for n in ast.walk(node) if isinstance(n, ast.Attribute) and n.attr == "exists"}
+    """The source of every path `node` asks about: the receiver of a `.exists` or `.is_file` it mentions, called or
+    handed on as a bound method, and the argument of an `os.path.exists(...)` or `os.path.isfile(...)` it calls."""
+    asked = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and _is_os_path(n.func.value):
+            if n.func.attr in EXISTS_FUNCTIONS and n.args:
+                asked.add(ast.unparse(n.args[0]))
+        elif isinstance(n, ast.Attribute) and n.attr in EXISTS_METHODS and not _is_os_path(n.value):
+            asked.add(ast.unparse(n.value))
+    return asked
 
 
-def _called(call: ast.Call) -> str:
-    return call.func.attr if isinstance(call.func, ast.Attribute) else getattr(call.func, "id", "")
+def _is_predicate(argument: ast.AST) -> bool:
+    """Whether a call's `argument` is something the callee asks later, and may ask again: a lambda, or a path's
+    `.exists` handed on uncalled. An existence asked once, its answer handed on (`check(name, p.exists(), True)`), is
+    no wait."""
+    return isinstance(argument, ast.Lambda) or (isinstance(argument, ast.Attribute) and argument.attr in EXISTS_METHODS)
 
 
 def plain_reads_of_awaited_files(source: str) -> list[int]:
-    """The line of every plain read of a path the same function waits for. The wait: a call of WAIT_FUNCTIONS whose
-    arguments mention `<path>.exists`, or a `while` loop whose test does. The read: `<path>.read_text`, `.read_bytes`
-    or `.open`, or the builtin `open(<path>)`, of that same expression. A function is read with the functions nested in
-    it; the module's own statements are a scope of their own."""
+    """The line of every plain read of a path the same function waits for. The wait: a call handed a predicate that
+    asks whether the path is there (`_is_predicate`, `_asked_to_exist`), WHATEVER THE CALLEE'S NAME, so a wait helper
+    written tomorrow is one; or a `while` loop whose test asks. The read: `<path>.read_text`, `.read_bytes` or `.open`,
+    or the builtin `open(<path>)`, of that same expression. A function is read with the functions nested in it; the
+    module's own statements are a scope of their own."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -170,8 +188,9 @@ def plain_reads_of_awaited_files(source: str) -> list[int]:
     for scope in [*functions, top]:
         awaited: set[str] = set()
         for n in ast.walk(scope):
-            if isinstance(n, ast.Call) and _called(n) in WAIT_FUNCTIONS:
-                awaited |= {e for a in [*n.args, *(k.value for k in n.keywords)] for e in _asked_to_exist(a)}
+            if isinstance(n, ast.Call):
+                awaited |= {e for a in [*n.args, *(k.value for k in n.keywords)] if _is_predicate(a)
+                            for e in _asked_to_exist(a)}
             elif isinstance(n, ast.While):
                 awaited |= _asked_to_exist(n.test)
         for n in ast.walk(scope):
@@ -422,6 +441,24 @@ def self_test() -> int:
              "    return mark.read_text()\n")
     check("arm: a wait in one function and a read in another are two paths, not one", plain_reads_of_awaited_files(apart),
           [])
+    guarded = ("def level_pid(d, name, level):\n"
+               "    path = os.path.join(d, f'{name}.{level}.pid')\n"
+               "    hang_guard(lambda: os.path.exists(path), 'the pid')\n"
+               "    return int(open(path, encoding='utf-8').read())\n")
+    check("arm: a path os.path.exists asks about, in a predicate handed to a wait of any name, is found",
+          plain_reads_of_awaited_files(guarded), [4])
+    looped = ("def pid(pidfile):\n"
+              "    while not (os.path.isfile(pidfile) and open(pidfile).read().strip()):\n"
+              "        time.sleep(0.02)\n"
+              "    return int(open(pidfile).read())\n")
+    check("arm: a path a while loop's test asks os.path about is found, in the test and after the loop",
+          plain_reads_of_awaited_files(looped), [2, 4])
+    once = ("def kept(path, mark):\n"
+            "    check('it is kept', os.path.exists(path), True)\n"
+            "    if mark.is_file():\n"
+            "        return open(path).read() + mark.read_text()\n")
+    check("arm: an existence asked once (its answer handed to a call, or an if's test) is no wait",
+          plain_reads_of_awaited_files(once), [])
     hits = plain_reads(Path(__file__).resolve().parents[1])
     check("arm: no script under scripts/ reads plainly a file it waited for (use sharedfile.await_text)", hits, [])
 
