@@ -546,7 +546,10 @@ denominator is fixed first.
   alternation, bracket, repetition) from the drawing's own delimiters (`figure_reading`), and `harness/points.py` derives the
   points and writes the file. `points.py --edition 85 --check` regenerates it and is the drift check; a figure whose notation the
   reading cannot resolve fails the build, and the two typed-delimiter figures it cannot take (EVALUATE, the report group SIGN
-  clause) are hand-read from the page in `formats.DECIDED_READINGS` and held to the words of their drawing.
+  clause, and the figures the reading misreads: SELECT's ACCESS MODE brace, the report group SUM format 3, and the RECORD clause of the
+  three Inter-Program Communication FD formats and the SD format, whose DEPENDING row is printed indented under its VARYING row) are hand-read from the
+  page in `formats.DECIDED_READINGS` and held to the words of their drawing; a word the scan prints wrongly (`1S` for `IS`, page
+  VI-122) is read as the word the standard means, by `formats.PRINTED_MISPRINTS`.
 - **A point** is one thing a format lets a program do: each alternative of a brace or of a bracket of stacked rows written, a
   bracket and an optional word written and omitted, a repeated portion written twice, one choice-indicator alternative alone and
   two out of order, and the format itself. Ids are the row, the format and the point's words (`1985-FMT-VI.6.19.2/f2/written:CORR`),
@@ -556,12 +559,29 @@ denominator is fixed first.
   node of the rules a row names (`coverage.frames_of`: the grammar rule that carries the row's format, held by a self-test), the
   node's tokens; a nested statement is one token and so is a longer operand context, a one-token operand is the token whose
   lexer type is its kind. `coverage.Matcher` chart-parses each node whole against each format of the rows that name its rule and
-  credits the points on a derivation, so a keyword point is credited only where the keyword is in the text. A row whose format
-  prints its context before a clause (`level-number data-name-1 REDEFINES`) is also matched without it, and a file or report
-  description entry is also matched without the entries after its period. Rows with no parse node (COPY and REPLACE, read before the
-  parse; a section header; the four division-structure rows; a nonnumeric literal, one token to the lexer) keep every point owed and
-  `--report` names why. Alternatives whose operands have one token class (`identifier-1` against `index-name-1`) are credited
+  credits the points on a derivation, so a keyword point is credited only where the keyword is in the text. Every row has a frame:
+  `frames_of` raises for one it cannot place, so a row is never silently owed. The marking rules, one mechanism for every row:
+  a bracket the derivation leaves out is `omit` and so is every optional inside it that could also have been empty (an
+  `opt(alt(opt ..))`), an alternative of a brace written empty is `omit` (one the text did not take credits nothing: `BLOCK CONTAINS 3
+  RECORDS` does not omit CHARACTERS), and a repetition written twice is
+  `rep`. A row whose format prints its context before a clause (`level-number data-name-1 REDEFINES`) is also matched without it, and a
+  file or report description entry is also matched without the entries after its period; the rows named in `WITHIN_ENTRY` (the
+  `RELATIVE KEY` phrase of ACCESS MODE inside the SELECT entry) are matched on each window of the node that starts at the format's
+  first word and runs as far as it derives, so the clause the grammar parses beside the format is credited. A frame that needs
+  operands the others collapse is read a second time with its own operand set (`OWN_OPERANDS`: the divisions, whose
+  file and report entries stand as their headers and clauses; SEARCH ALL, whose WHEN condition the format prints word by word).
+  Alternatives whose operands have one token class (`identifier-1` against `index-name-1`) are credited
   together until the operand-kind map names their grammar elements.
+- **What no parse node holds is read from the test's own text** (`harness/text_frames.py`, `coverage.TEXT_FRAMES`), the way the
+  compiler reads it before the parse: COPY and REPLACE statements (§1985:XII.2.2, §1985:XII.3.2, classified as the formats print
+  their operands), the Identification Division's paragraphs with one `comment-entry` token per entry line and the DATE-COMPILED
+  paragraph (§1985:IV.6.1.3.1, §1985:VI.3.2.1.1; the reference-format conversion discards that text, `SourceLine.entry`
+  counts it). A nonnumeric literal is one lexer token; the frame `nonNumericLiteral` spells it as the format prints it, a quotation
+  mark, each character, a quotation mark (§1985:IV.4.2.2.2.1). The four division rows and the section header are the nodes of
+  their grammar rules (`environmentDivision`, `dataDivision`, `sectionDefinition`).
+- **Every point is reachable** (`harness/reachable.py`): `coverage.py --check` builds, from each format's tree alone, a text on
+  which each point's event happens and runs the matcher on it; a point no text can earn is a catalog error, so the catalog never
+  holds a point no legal program can credit.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": "3-17,21"}`: the catalog's point numbers as ranges (a test credits
   hundreds of points; ids would weigh megabytes), one file per test as `wiseowl/diagnostics/` is, and `wiseowl/points-inputs.json`,
   the catalog's digest, the reading's (the rules the parse is read through, the row-to-frame mapping and the matcher,
@@ -1202,7 +1222,9 @@ Reading a chain file whole listed each follower's units twice and joined a name 
 trimmed (6,679 units in 386 programs, fewer than §2's 6,929, which counted spacing variants of one name apart), and each
 expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 6,896 units. A PAR-NAME move that
 names no literal (a table-driven name: 6 sites in DB105A, NC107A, NC210A, OBIC3A) is listed `unenumerated` and counted
-owed. The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
+owed until a decision gives it the rows its table-driven units carry: the site then holds `basis: "adjudicated: <reason>"` and
+`rows`, the build keeps it verbatim, the audit checks its line, text and rows, and the NIST term counts it as a unit of those rows
+(NC107A line 1808 carries §1985:VI.5.15.6 GR6, NC210A lines 664 and 726 carry §1985:VI.6.16.4 GR1 and GR3). The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
 tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `GR1,2`, `GR 5 & 5B`, `SR5&6`, `(5)`, `(3,4)`,
 `6.15.3/4`) and resolved by the cited
 section's locator to the catalog's rows. **NIST's numbering is not the held text's after the ENTER statement** (NC's
@@ -1709,10 +1731,9 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
 work (the test written for a row credits its format's points and subsumes the NIST units mapped to it), so what the status line
 still counts is filed by clause family, each slice owning its family's `@1985` case folders alone, eight slices that the decision
 note lists by id: III and IV; VI.2 to VI.5; VI.6; VII; VIII and IX; X, XI and XII; XIII; and XIV, XV, XVI with the 1989
-amendment's functions. Four notes it lists take what cuts across the families: the Stage 2 residue (the rows whose
+amendment's functions. Three notes it lists take what cuts across the families: the Stage 2 residue (the rows whose
 only accepted tests stay `portable: unverified`, most of them withdrawn because their expected lines are the implementor's,
-bucketed by cause), the second compiler's unrecorded verdicts, the points of the FMT rows `coverage.NO_FRAME` names
-(no test can credit them, so they are a defect of the measure) and the documented non-support rows the `awaiting` units
+bucketed by cause), the second compiler's unrecorded verdicts, and the documented non-support rows the `awaiting` units
 wait on. No slice blocks another; the derived records every slice writes (`wiseowl/points-inputs.json`,
 `measurements/gnucobol.json`, `baselines/gnucobol.json`) are re-recorded after merging main, never hand-merged.
 
