@@ -1,4 +1,5 @@
 #Requires -Version 7.5
+
 <#
 .SYNOPSIS
   Seed (or repair) a named Claude account's config dir from the default account's, so a second account's session has the
