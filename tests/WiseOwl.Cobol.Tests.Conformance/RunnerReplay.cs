@@ -187,7 +187,7 @@ internal static class RunnerReplay
                 continue;
             }
             SuiteTest test = SuiteManifest.Manifest.Editions[edition][op.Id];
-            differences.AddRange(EnvironmentDifferences(at, op, replayed.Inherited));
+            differences.AddRange(EnvironmentDifferences(at, op, replayed.Inherited, test));
             if (op.Operation == "run") differences.AddRange(RunDifferences(at, op, test));
             else differences.AddRange(CompileDifferences(at, op, seen, test));
         }
@@ -213,11 +213,14 @@ internal static class RunnerReplay
     /// <c>EveryAmbientReadInTheCompiler_IsRecorded</c>), and none names a pin. A compile is therefore held to the same pins as a run:
     /// any OTHER variable is still a difference.</para>
     /// <para>Variable names compare as the host's environment does: without case on Windows, where Python also upper-cases them.</para></summary>
-    private static IEnumerable<string> EnvironmentDifferences(string at, LoggedOperation op, IReadOnlyDictionary<string, string> inherited)
+    private static IEnumerable<string> EnvironmentDifferences(string at, LoggedOperation op, IReadOnlyDictionary<string, string> inherited,
+        SuiteTest test)
     {
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var theirs = new Dictionary<string, string?>(op.Environment, comparer);
-        var ours = new Dictionary<string, string?>(CutRunner.ProgramPins(op.Cwd), comparer);
+        // A run also carries the variables its test's header sets (`environment`); a compile never does.
+        var ours = new Dictionary<string, string?>(CutRunner.ProgramPins(op.Cwd,
+            op.Operation == "run" ? test.Environment?.ToDictionary(v => v.Key, v => (string?)v.Value) : null), comparer);
         var before = new Dictionary<string, string>(inherited, comparer);
         foreach (string variable in theirs.Keys.Union(ours.Keys, comparer).Order(StringComparer.Ordinal))
         {

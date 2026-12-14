@@ -32,12 +32,15 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// process ends; null for a test that declares none.</param>
 /// <param name="Warns">The code or text of the WARNING WiseOwl reports on this program at this edition, where it compiles it
 /// (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>); null where it reports none to pin.</param>
+/// <param name="Environment">An accepted WiseOwl test's environment (the header's <c>environment</c>, design §3.1): each runtime variable and its value, set in the
+/// program's process, and in that test's alone, before its run; null for a test that sets none.</param>
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
     IReadOnlyDictionary<string, string> ExpectedOutput, int Line, string? Control, bool InSuite,
     IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build, IReadOnlyList<SuiteServer>? Servers,
-    string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null);
+    string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null,
+    IReadOnlyDictionary<string, string>? Environment = null);
 
 /// <summary>A test's declared output file (<c>conformance-suite/harness/generate.py#entry_for</c>, the manifest's
 /// <c>output-file</c>).</summary>
@@ -219,7 +222,8 @@ internal sealed record WiseOwlManifest(
             t.TryGetProperty("output-file", out JsonElement outputFile)
                 ? new SuiteOutputFile(outputFile.GetProperty("name").GetString()!, outputFile.GetProperty("expected").GetString()!)
                 : null,
-            t.TryGetProperty("warns", out JsonElement warns) ? warns.GetString()! : null);
+            t.TryGetProperty("warns", out JsonElement warns) ? warns.GetString()! : null,
+            t.TryGetProperty("environment", out JsonElement environment) ? Map(environment) : null);
     }
 
     private static SuiteServer Server(JsonElement server) => new(
