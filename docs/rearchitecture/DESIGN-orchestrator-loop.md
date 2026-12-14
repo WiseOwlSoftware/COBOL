@@ -2951,7 +2951,8 @@ check_practices): an audit red (RETIRED NAMES, LINE ENDINGS, CODE CITATIONS, BUI
 its member could have seen in seconds. Three parts, one list. (1) `python scripts/gate.py --audits-only [--base <sha>]` (`gate.audits_only`)
 is the gate's audit phase alone: the same base, measured tree and lane (`Host.lane`), the same change scope (`gate.audit_change`,
 shared with `Gate._audits`) and the same `Host.audits` over `gate_audits.AUDITS`, with no lock, run directory, slot, build, test
-host or record; it prints the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
+host or record; it prints each red self-test's line the moment the runner says it (`gate_host.said_at_once`,
+DESIGN-test-build-ci.md §3.14.10), then the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
 (`gate_audits.AUDITS_VERDICT`). With `--audit <NAME>` (repeatable) it runs only the named audits, each alone and none
 stopped by another's red (`gate.named_audits`, `Host.audits`' `only`); a name that is no audit of the tree is said
 ABSENT (`gate_audits.ABSENT_AUDIT`), and the verdict is RED when a named audit is red (exit 1), NOT RUN when none is

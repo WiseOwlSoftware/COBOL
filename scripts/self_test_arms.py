@@ -106,6 +106,9 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'case_02_red_audit_tracked_rendered_view_known_before',
         'case_03_audit_turns_red_while_gate_queues_slot',
         'case_05_audit_red_only_after_test_hosts_have',
+        'case_06_red_self_test_said_at_once_stops_hosts_runner_runs_on',
+        'case_07_a_runner_another_audit_stops_after_it_said_a_red_is_red',
+        'case_27_audits_only_and_named_audits_say_a_red_self_test_at_once',
         'case_00_script_self_tests_audits_tooling_only_post',
         'case_04_gate_test_phase_writes_heartbeat_line_console',
         'case_03_change_inert_lane_kb_work_pb2878_runs',
@@ -406,6 +409,16 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "none hangs",
         "an edited import re-runs the self-test that imports it, and only that one",
         "a self-test still running past the hang detector is HANG — its own state, verdict and exit code, never RED",
+        "a hung self-test is never said in THE RED FILE: a HANG is no red",
+        "THE RED FILE says a red self-test the moment it ends, while the run goes on: the slower one read the line "
+        "before it ended",
+        "THE RED FILE holds one whole line per red self-test, in the order they ended, each with its path and its first "
+        "failing line",
+        "a run with no red self-test writes nothing to THE RED FILE",
+        "a red file that cannot be written is said on the console, and the run and its verdict go on",
+        "the reader takes only whole lines, each once",
+        "a red's first failing line is its first FAIL or ⛔ line, else its first traceback's exception line, else none",
+        "a red the runner finds after the self-test passed is said in THE RED FILE too, by the runner's ⛔ line",
         "a Python self-test whose trace does not show its own file records no PASS (the tracer did not run)",
         "the net finds a flag beside argv, a test_* name and a shell case arm, never a comment or a list that only "
         "passes the flag",

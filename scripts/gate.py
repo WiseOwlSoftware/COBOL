@@ -38,7 +38,8 @@ ONE GATE, ONE SHAPE (kb/Work PB3022; DESIGN-test-build-ci.md §3.17.3), in this 
      self-test, found by scripts/self_tests.py), started BESIDE everything after them: the inert
      and the tooling lanes join them at once (they are the whole gate: `_inert`, `_tooling`); a code lane runs
      them beside the corpus fetch, the slot wait, the build and the test hosts, and a red one STOPS the hosts
-     (`Host.stop_hosts`) and ends the gate RED. The GnuCOBOL corpus, by the ONE rule
+     (`Host.stop_hosts`) and ends the gate RED; a red self-test does so the moment the runner says it, its line printed
+     at once, while the runner runs on to its end (`_red_at_once`). The GnuCOBOL corpus, by the ONE rule
      scripts/external_corpus.py, is fetched BEFORE the slot;
   4. the gate slot, always after the lock, so no two gates can wait on each other in a cycle; then the solution build;
   4a. THE PREFLIGHT: the classes scripts/build_targets.json declares
@@ -127,7 +128,7 @@ from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import ABSENT_AUDIT, AUDITS_VERDICT, audit_shape_main  # noqa: E402
 from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, PREFLIGHT_PREFIX, UNOBSERVED_MARK, VERDICT, Outcome, classed, host_case, unjudged_named, unobserved_named  # noqa: E402
-from gate_host import BESIDE, CAPTURE_CPU, SUITE_ASSEMBLY, Host, Spawn, _no_slot  # noqa: E402
+from gate_host import BESIDE, CAPTURE_CPU, SUITE_ASSEMBLY, Host, RedAtOnce, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
 from gate_reuse import Carry, PassCarry, hang_names  # noqa: E402
 import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
@@ -503,35 +504,49 @@ class Gate:
         """The audits as work BESIDE the critical path (`_beside`): returns (their RED reasons, their output
         lines), printed whole when joined. The reasons are recorded in `out.audit_reds` BEFORE the hosts are stopped, so
         the gate that finds the stop reads why. A RED audit stops the test hosts (`Host.stop_hosts`): the verdict is RED
-        whatever they would have found, and every second they ran on was waste. An audit phase that
-        itself RAISES stops them too and is a named RED (`_join_beside`)."""
+        whatever they would have found, and every second they ran on was waste. A red self-test the runner says while
+        the audits run does the same at once (`_red_at_once`). An audit phase that itself RAISES stops them too and is a
+        named RED (`_join_beside`)."""
         lines: list[str] = []
         t = time.monotonic()
         try:
             # an unchanged self-test is REUSED; a CHANGE_SCOPED audit reads only the change (kb/Work PB5225)
-            reds = self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree))
+            reds = self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree),
+                                    at_once=lambda red: self._red_at_once(out, red))
         except Exception:
             out.audit_reds = ["AUDITS FAILED"]
-            self._stop_hosts(lines)
+            self._stop_hosts(lines.append)
             raise
         out.timings["audits_s"] = round(time.monotonic() - t, 1)
         out.audit_reds = reds
         if reds:
-            self._stop_hosts(lines)
+            self._stop_hosts(lines.append)
         return reds, lines
 
-    def _stop_hosts(self, lines: list[str]) -> None:
-        """`Host.stop_hosts`, for a gate that already has its verdict (a RED audit) or its exception: a host tree that SURVIVES the kill is
-        a line of the audits' output, never an exception that replaces the verdict or the audit's own failure (kb/Work PB6856)."""
+    def _red_at_once(self, out: Outcome, red: RedAtOnce) -> None:
+        """A RED SELF-TEST SAID AT ONCE (`Host.audits`' `at_once`, on its listener's thread): its line is printed now,
+        and the first one records its reason in `out.audit_reds` and stops the test hosts, as an audit phase that ends
+        RED does (`_audits`), while the runner runs on to its end and its block; the gate's verdict line is the one that
+        phase's end gives."""
+        self.say(red.line)
+        if not out.audit_reds:
+            out.audit_reds = [red.reason]
+            self._stop_hosts(self.say)
+
+    def _stop_hosts(self, say: Callable[[str], None]) -> None:
+        """`Host.stop_hosts`, for a gate that already has its verdict (a RED audit) or its exception: a host tree that
+        SURVIVES the kill is a line `say` prints, never an exception that replaces the verdict or the audit's own
+        failure."""
         try:
             self.host.stop_hosts()
         except OSError as survived:
-            lines.append(f"=== stopping the test hosts FAILED: {survived} (kb/Work PB6856); the gate goes on to its verdict ===")
+            say(f"=== stopping the test hosts FAILED: {survived} (kb/Work PB6856); the gate goes on to its verdict ===")
 
     @staticmethod
     def _audits_known_red(out: Outcome) -> bool:
-        """An audit is RED already (`_audits` sets `audit_reds` the moment the audit phase ends RED, before it stops the
-        hosts): the gate looks at each point it can still avoid the work after it, and never waits for the audits there."""
+        """An audit is RED already (`_audits` sets `audit_reds` the moment the audit phase ends RED, and `_red_at_once`
+        the moment the runner says a red self-test, each before it stops the hosts): the gate looks at each point it can
+        still avoid the work after it, and never waits for the audits there."""
         return bool(out.audit_reds)
 
     def _audit_red(self, out: Outcome, run: Path, how: str) -> Outcome:
@@ -1063,8 +1078,9 @@ def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print
     first red stopping the rest) — with no lock, run directory, slot, build or test host, and no record a landing reads:
     it proves nothing a gate proves but the audits. An implementer runs it GREEN before READY (cobol-implementer.md step
     8), and `train.py build` runs it on the merged train before the gate, so an audit red, which names its path, drops the
-    member that introduced the path instead of costing a gate and a bisection. Prints each audit's block and the gate's
-    `=== <AUDIT>: RED` lines, then one verdict line (AUDITS_VERDICT); exit 0 GREEN, 1 RED."""
+    member that introduced the path instead of costing a gate and a bisection. Prints each red self-test's line the moment
+    the runner says it (`Host.audits`' `at_once`), then each audit's block and the gate's `=== <AUDIT>: RED` lines, then
+    one verdict line (AUDITS_VERDICT); exit 0 GREEN, 1 RED."""
     tree = host.measured_tree()
     try:
         base = base or host.default_base()
@@ -1074,7 +1090,7 @@ def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print
     say(f"gate audits: {lane.name} lane (scripts/lane_classification.py) — {lane.reason}")
     lines: list[str] = []
     t = time.monotonic()
-    reds = host.audits(_no_slot, lines.append, lane.tooling, audit_change(base, tree))
+    reds = host.audits(_no_slot, lines.append, lane.tooling, audit_change(base, tree), at_once=lambda red: say(red.line))
     for line in lines:
         say(line)
     scope = f"the gate's {len(host.audit_commands(lane.tooling))} audit(s) ({lane.name} lane, base {(base or 'none')[:12]})"
@@ -1093,9 +1109,9 @@ def named_audits(host: Host, base: str | None, names: Sequence[str], say: Callab
     its gate form) of exactly the named audits of this tree's gate, a TOOLING_ONLY one included, and no audit stops
     another (`Host.audits`' `only`): each judges the tree alone, so an audit a red stopped in a whole run is judged, and
     the READY stamp's base control (probe.observe) asks one audit's answer at another commit. A name that is no audit of
-    this tree is said ABSENT (ABSENT_AUDIT). Prints each audit's block and the gate's `=== <AUDIT>: RED` lines, then one
-    verdict line (AUDITS_VERDICT): RED when a named audit is red (exit 1), NOT RUN when none is red and a name is absent
-    (exit 2), else GREEN (exit 0)."""
+    this tree is said ABSENT (ABSENT_AUDIT). Prints each red self-test's line the moment the runner says it, then each
+    audit's block and the gate's `=== <AUDIT>: RED` lines, then one verdict line (AUDITS_VERDICT): RED when a named audit
+    is red (exit 1), NOT RUN when none is red and a name is absent (exit 2), else GREEN (exit 0)."""
     known = {name for name, _ in host.audit_commands(True)}
     present = tuple(dict.fromkeys(n for n in names if n in known))
     absent = [n for n in dict.fromkeys(names) if n not in known]
@@ -1106,7 +1122,8 @@ def named_audits(host: Host, base: str | None, names: Sequence[str], say: Callab
         base = None
     lines: list[str] = []
     t = time.monotonic()
-    reds = host.audits(_no_slot, lines.append, True, audit_change(base, tree), only=present) if present else []
+    reds = (host.audits(_no_slot, lines.append, True, audit_change(base, tree), only=present,
+                        at_once=lambda red: say(red.line)) if present else [])
     for line in lines:
         say(line)
     for name in absent:
