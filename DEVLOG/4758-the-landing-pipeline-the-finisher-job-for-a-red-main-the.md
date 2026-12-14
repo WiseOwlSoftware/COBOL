@@ -40,7 +40,9 @@ moved, and the case sets the lock's time on the clock it runs at.
 
 **What is left of the build.** A torn ReadyToRun image left by an interrupted build (PB7145); the retention of a
 closed job's record, the finisher's hour measured by phase and the review lane's narration of a waiting job (PB7137);
-the stamp's base control (section 0.1); and the read tracer's resolution of a git child's path arguments (PB7147).
+the stamp's base control (section 0.1); the read tracer's resolution of a git child's path arguments, and its placing
+of a git child by the host's own path rules (PB7147 and its addendum); and a Linux run of what a landing changed,
+required before it is queued (PB7154).
 Each has its note; none is built. One question is measured and not decided: whether a gate whose change touches tooling
 should wait for its audits before it takes the slot (PB7153). The second integration's fourth gate knew its one red
 self-test 76.5 s into that test's run and gave its verdict about 21 minutes later; its hosts' passes were recorded and
@@ -56,6 +58,23 @@ reader of one file per test. A file the change deletes can add no entry, so `pin
 file at the base only where the change keeps it (kb/Work PB7125's addendum; case_k of its self-test plants the
 migration, with the kept-and-changed file as the control). A base-scoped audit's verdict is for a head and a base: the
 audits and the landing checks were run again at the head and base the second gate measured.
+
+**The first landing.** The second gate was GREEN and the branch was queued as pull request 2778. Its merge-group run
+49215534943 failed 22 minutes later on two jobs, each red on Linux alone.
+`audits (selftests)`: `SELF-TESTS: RED — 1 of 282 failed: scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py`,
+an UNKEYED READ. The carried row's control case gave two jobs worktrees of the form `E:/wt/<name>` and ran the real
+jobs step, which asks git whether a job's worktree is clean; that path is absolute and outside the repository on
+Windows, and a relative path inside it on Linux. The case's worktrees are now names under its own scratch directory
+(kb/Work PB7139's addendum; what the tracer would need to refuse the case on every host is PB7147's addendum).
+`Linux shard 13/16`: `INERT WATCH: RED`, `scripts/semgrep/baseline.json` opened while RepoDrift ran. PB7124 declared
+the baseline a pin, the pin census is a compiler test that opens every pin, and the file had no `CODE_READS` entry. It
+has one now, and the INERT LANE audit reads the pin declaration, so a pin declared in the tooling lane is red in the
+audit phase on every host (`source_reads.PATH_DECLARATIONS`; kb/Work PB7124's second addendum; cases 09 to 11 of
+`scripts/selftests/inert_lane/test_scratch_repository.py` replay it, and fail with the new read taken out).
+The plan this integration ran under asked for a Linux run of each changed self-test before the landing, and it was not
+run. Run after the landing, it found the first red before the merge group did; it could not have found the second.
+`scripts/linux-gate.sh --legs repo-drift` runs both halves, every Linux self-test and RepoDrift under the watch, and
+nothing requires it of a landing: kb/Work PB7154 files that, with what a landing should require. It is not built here.
 
 ### While MAIN RED stands, the lane's finisher job fixes `main` and its fix is the one train (PB7134)
 

@@ -60,7 +60,9 @@ path gets a CODE_READS entry naming its reader (or the reader becomes a script's
 `check` audit is its static twin, on every host: every csproj `Exec` of a script, every script whose self-test needs a
 build, every script a compiler test names through `TestRepo.Scripts(…)` (or runs by a computed name under a literal
 directory), every pattern a compiler test LISTS a tooling directory by (a CODE_READS entry may be that pattern,
-`scripts/guard*.sh`, so a file added later that it matches is code too) and every Python module one of those scripts
+`scripts/guard*.sh`, so a file added later that it matches is code too), every path a declaration file names for a
+compiler test (`source_reads.PATH_DECLARATIONS`: each pin of pins.json, which the pin census opens by the name it
+reads there) and every Python module one of those scripts
 IMPORTS, transitively (the import closure: resolved against the importer's directory and the `sys.path` edits the
 chain makes, read statically through `ast`, a lazy import included) lies under a CODE_READS
 entry. A LISTING the watch sees is judged by it only when every name the directory can list is watched (an inert
@@ -556,6 +558,8 @@ CLASSIFICATION = Classification(inert={
                                   "test_population.py",
        "scripts/selftest_layout.py": "imported by scripts/scratch_repo.py (its audit reads a file under a selftests/ tree as "
                                      "self-test code by the path rule, kb/Work PB5428)",
+       "scripts/semgrep/baseline.json": "RepoDrift's RegistryShapeDriftTests (EveryPinAndBaseline_HoldsEntriesOnly opens "
+                                        "each pin tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json declares, and it is one)",
        "scripts/semgrep/verify.py": "imported by scripts/arch/r2_inputs.py (its semgrep step reads errors[] through verify's "
                                     "helpers, kb/Work PB4462 review R1-1; ArchReviewFleetDriftTests runs the self-test)",
        "scripts/sharedfile.py": "imported by scripts/orchestrator/coord.py",
