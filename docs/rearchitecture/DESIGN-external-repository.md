@@ -1038,7 +1038,7 @@ writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttribute
    every member of every compiler enum (`Enum.GetValues`) and round-trips it through the pair, so a member added
    without a persisted value is red before it can reach the discard. For `ObjectReferenceKind` the forward half already
    exists, `ObjectRefDescriptor.RuntimeKind`, and the vocabulary calls it rather than writing a second mapping.
-   Every reader of a decoded record asks the pair too (the importer's `MetadataRepositoryProvider.MethodOf` for a
+   Every reader of a decoded record asks the pair too (the importer's `ImportedOoSymbols.MethodOf` for a
    method's accessor mark and RAISING kind), and no other compiler source writes a switch arm on a persisted member
    (`RepositoryVocabularyDriftTests.NoCompilerSourceButTheVocabulary_TranslatesAPersistedMember`).
    The member names are persisted too: an attribute's named argument is written and read by its NAME, and an enum
@@ -1364,12 +1364,12 @@ is split once, by what each half needs:
   the reason "it carries repository schema 1 and this build reads schema 2; recompile it". **Whether an entry is usable by this
   build is judged in one place:** `RepositoryCompatibility.SchemaSkew` (the schema) and `RepositoryCompatibility.Skew`
   (the schema, then `RuntimeAbi.Skew`: the runtime major and the call ABI), whose sentence the locator, `RepositoryReader`,
-  `RepositoryCheck` and `MetadataRepositoryProvider` all give. The locator asks only the schema half: a runtime-skewed file is an
+  `RepositoryCheck` and `RepositoryIndexCache` all give. The locator asks only the schema half: a runtime-skewed file is an
   entry, located and counted for a collision, whose reader reports it unusable (REPO-7), never a silent miss.
 - **Compiler:** `RepositoryReader`, which reads through the same prefetched `RepositoryIndex` and decodes the unit, description, type-declaration, structure, prototype, class, method,
   property and skeleton attributes into a `RepositoryRecord`, and the codec that binds a record into the throw-away
   `DataItem` forest (§6.3). §17.3's "read only through" test names both halves (`RepositorySchemaDriftTests`). **The located build is the read build:** the
-  locator lets the file go after its header (§7.5, no lingering handle), so `MetadataRepositoryProvider.Load` opens it again to
+  locator lets the file go after its header (§7.5, no lingering handle), so `RepositoryIndexCache.Load` opens it again to
   decode the signatures; a reopened index of another module version id is another build the locator never judged, so the file is
   located again and that entry is judged and loaded, and the hit's origin names the build that answered. The re-locate passes the
   located build's MVID (`FindInFile(..., replacedBuild)`): the per-process facts are keyed on length and last write time, and a
@@ -1423,7 +1423,7 @@ internal sealed record ProgramAnswer(CalleeSignature Signature, RepositoryOrigin
 internal sealed record FunctionAnswer(UserFunctionSignature Signature, RepositoryOrigin Origin);
 /// RepositoryOrigin: the group unit (BoundUnit), or a repository entry (path, MVID, kind:name), or a CLR type (§4.6).
 internal sealed record FunctionResolution(UserFunctionSignature Signature, RepositoryOrigin Origin, FunctionAnswer? Shadowed);
-internal sealed class RepositoryResolver(GroupRepositoryProvider group, MetadataRepositoryProvider external, ClrTypeProvider? clr, EditionContext edition)
+internal sealed class RepositoryResolver(GroupRepositoryProvider group, RepositoryIndexCache external, ClrTypeProvider? clr, EditionContext edition)
 {
     public ProgramAnswer? ResolveProgram(string externalizedName, int position);                      // §8.2 steps 1–4
     public FunctionResolution? ResolveFunction(string word, string externalizedName, int position);  // D-R3 steps 1–3 (§8.3)
@@ -1443,7 +1443,7 @@ WORD without a specifier, in D-R3 step 2's order (the symbol table's `Repository
 step 6b slice 7 made it a sequence the table keys, where it was a name-keyed table, `FunctionsAt`) — is the group's alone: a
 later-compiled unit reaches a repository function only through a REPOSITORY specifier (§2023:8.4.6.7), so the metadata provider
 has no counterpart, and the table reads it from `resolver.Group` (no resolver member re-states it).
-`MetadataRepositoryProvider` opens nothing until the first specifier the group cannot answer; `ClrTypeProvider` is
+`RepositoryIndexCache` opens nothing until the first specifier the group cannot answer; `ClrTypeProvider` is
 §4.6's slot.
 `GroupRepositoryProvider` (`Binding/GroupRepositoryProvider.cs`, the rename,
 every caller changed) answers `Program`, `Function` and `FunctionsByWord` — the word's candidates in the rule's own order
@@ -1456,7 +1456,7 @@ shadow the selected one is advice for REPO-13, never a fault), and no provider h
 `RepositoryOrigin` is a closed hierarchy whose one member so far is `GroupUnitOrigin(BoundUnit)`, with
 `IsDefinitionCompiledHere` (§4.2) and `Describe` (the REPO-13 wording, COBOL2969); `FunctionResolution.Shadowed` is a
 `FunctionAnswer`. The class, interface, skeleton and expansion members of the interface are slice 8's, added with their
-first provider, so none stands unimplemented. `MetadataRepositoryProvider`
+first provider, so none stands unimplemented. `RepositoryIndexCache`
 is the resolver's second provider (`RepositoryResolver(group, external)`); `RepositoryEntryOrigin(Path, Mvid, Kind,
 ExternalizedName)` is the hierarchy's second member (never `IsDefinitionCompiledHere`); the provider caches every answer per
 name and word, reports each reader finding once at the specifier that first asked, and says when a miss was a refusal of its
@@ -1488,7 +1488,7 @@ IS the externalized name under `ExternalizedNames`' fold (DOC-A.1-68).
    prototype-checked CALL, pointer or argument — under GR10 b) (the expectation files hold codes and output, not line
    positions, so none needed re-pinning; §21 slice 5 is not involved).
 2. GR10 b): a program PROTOTYPE definition in the group (prototypes precede all other units, §2023:10.6.2 SR1).
-3. GR10 c): `MetadataRepositoryProvider.Program(externalizedName)` → the first entry of `P:name` in the search order,
+3. GR10 c): `RepositoryIndexCache.Program(externalizedName)` → the first entry of `P:name` in the search order,
    its signature decoded from that entry's host-entry `Call` method (§5.3).
 4. None → REPO-1; the prototype is not registered (a CALL, CANCEL or CALL … AS through it is COBOL1760, whose sentence says the word is declared but unanswered — `CallBinder.ResolvePrototype` — not that it is undeclared).
 `ProgramPrototype.Signature` is non-nullable (every prototype is resolved with a signature, c) included). The CALL it
@@ -1705,7 +1705,7 @@ and identity and otherwise creates the class." **DOC-A.1-162:** the same for int
 ## 10. Classes and interfaces across assemblies
 
 ### 10.1 Importing a class
-`MetadataRepositoryProvider.Class(identity)` decodes the TypeDef's attributes into a `ClassRecord` and builds an
+`ImportedOoSymbols.Class(identity)` decodes the TypeDef's attributes into a `ClassRecord` and builds an
 `OoClassSymbol { Origin = Imported(path, simpleName, fullName) }` (`OoSymbolOrigin { Source, Standard, Imported, Generated, Clr }`
 replaces `OoClassSymbol.IsStandard`, today `ctx is null`, and every reader of it; `Ctx` already throws on the standard
 class and throws on an imported one too; `Generated` is the origin of a PROPERTY clause's accessor, a method symbol's only —
@@ -1717,7 +1717,7 @@ accessors; `Raising`. `OoClassTable.Import(symbol)` registers by IDENTITY (§8.7
 checks — reads the symbol as a source one.
 `OoSymbolOrigin` is the class symbol's origin
 (`OoClassSymbol.Origin`; `Imported` carries `ImportedFrom(path, mvid, module namespace)`). The class table asks an
-`IOoImporter` (implemented by `MetadataRepositoryProvider`, built by `BinderDriver.Bind` BEFORE the table and handed to
+`IOoImporter` (implemented by `ImportedOoSymbols` over `RepositoryIndexCache`, built by `BinderDriver.Bind` BEFORE the table and handed to
 `OoClassTableBuilder.Build`) for an identity no group definition, no BASE and no earlier import claims: `ImportClass` registers the
 symbol before `Complete` decodes it (a method that takes its own class names the identity being imported), so the import
 is transitive and recursive-safe. The module namespace is the registrar type's (`Cobol.<S>.__CobolModule`, §4.5), the class's
@@ -1865,7 +1865,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
   `compile state`, `resolution <word>`, `actual <identity>`) is published beside the key as `ExpansionParts`, which is how a later
   compilation names the first component that changed (REPO-9).
 - *Import before expand is import before EMIT.* An entry of the search space with the expansion's name, the same definition and actuals,
-  the same key and the same surface (`MetadataRepositoryProvider.ExpansionsNamed`, every entry, not the first) is the class: the group's
+  the same key and the same surface (`ExpansionFileInspector.ExpansionsNamed`, every entry, not the first) is the class: the group's
   module emits nothing for its own bound copy and names the existing types by a `using` alias of the symbol's simple names
   (`using HOLD_BOX = global::Cobol.<S>.<TYPE>;` and the factory's), so everything already bound against the symbol needs no second
   spelling, and the existing assembly is a `RepositoryReferences` entry. That includes an assembly that references this group's own
@@ -2818,7 +2818,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    the group provider (§8.0), the `CalleeSignatureKnown` / `CalleeCompiledHere` split (§4.2), the canonical signature
    identity (`PrototypeSignatures.Identity`, a hash of the signature's key, `SignatureIdentityDriftTests`) and the
    dynamic-length structure's definition key (§6.4) sit under one call-ABI bump and one runtime-major bump
-   (`scripts/abi_pin.py`). `MetadataRepositoryProvider` (`Binding/MetadataRepositoryProvider.cs`) joins the resolver's
+   (`scripts/abi_pin.py`). `RepositoryIndexCache` (`Binding/Repository/RepositoryIndexCache.cs`, with its two readers `ImportedOoSymbols` and `ExpansionFileInspector` beside it) joins the resolver's
    providers after the group's, over `RepositorySearchSpace` (the driver's `--repository` directories, else the output
    directory, then `--reference` files; the output is never resolved against, `RepositoryLocator.Find(…, excluding)`).
    REPO-1 … -12 are COBOL5962 … COBOL5972 (§14), REPO-1 reported by `RepositoryResolver.ReportUnanswered`, each REPO code

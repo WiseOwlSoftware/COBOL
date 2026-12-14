@@ -132,9 +132,8 @@ internal static class OoClassTableBuilder
         {
             var sel = m.methodPropertySelector();
             string word = MethodWord(m);
-            string rosterName = sel is null ? word
-                : sel.GET() is not null ? NamingConvention.GetAccessorName(word)
-                : NamingConvention.SetAccessorName(word);
+            string written = CobolWordRule.WrittenSpelling(MethodWordNode(m), word);
+            string rosterName = RosterName(word);
             var pd = m.procedureDivision();
             // The word's own spelling; a method named like a type that declares its slot is renamed by the one slot-naming
             // rule (NameMethodSlots), once every slot is known.
@@ -151,14 +150,21 @@ internal static class OoClassTableBuilder
                 IsFinal = owner is not null && m.FINAL() is not null,
                 Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
                 PropertyName = sel is null ? null : word,
-                WrittenName = CobolWordRule.WrittenSpelling(sel is null ? m.methodName().FirstOrDefault() : sel.propertyName(), word),
+                WrittenName = written,
                 ExternalizedName = Externalized(m.externalizedNamePhrase(), rosterName, "METHOD-ID", "ISO §2023:11.7.3 SR1"),
             };
             return method;
+
+            // A property method's roster name is the pinned accessor name of its property-name (§2023:11.7.4 GR1a).
+            string RosterName(string w) => sel is null ? w
+                : sel.GET() is not null ? NamingConvention.GetAccessorName(w)
+                : NamingConvention.SetAccessorName(w);
         }
 
-        static string MethodWord(Core.MethodDefinitionContext m) =>
-            (m.methodPropertySelector() is { } sel ? sel.propertyName()?.GetText() : m.methodName().FirstOrDefault()?.GetText()) ?? "?";
+        static string MethodWord(Core.MethodDefinitionContext m) => MethodWordNode(m)?.GetText() ?? "?";
+
+        static Antlr4.Runtime.ParserRuleContext? MethodWordNode(Core.MethodDefinitionContext m) =>
+            m.methodPropertySelector() is { } sel ? sel.propertyName() : m.methodName().FirstOrDefault();
 
         // PROTOTYPES (§2023:10.6.2 SR4): a header + optional LINKAGE-only data division, NO procedure body,
         // NO OVERRIDE/FINAL attributes (§2023:11.7.3 SR2/SR8 — the OVERRIDE/FINAL wave's forward obligation).

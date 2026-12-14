@@ -433,13 +433,16 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         string verb = merge ? "MERGE" : "SORT";
         foreach (var (other, giving) in usingFiles.Select(f => (f, false)).Concat(givingFiles.Select(f => (f, true))))
         {
-            // A file with a FORMAT clause and no record description entry formats the entry of a READ INTO or WRITE FROM operand (§2002:13.16.22.3 GR2c): a
-            // transfer reads and writes no such operand, so it has no items to format.
+            // A file with a FORMAT clause and no record description entry formats the entry of a READ INTO or WRITE FROM operand (§2002:13.16.22.3 GR2c). The
+            // transfer's implicit READ has no INTO phrase and its implicit WRITE no FROM phrase (§2023:14.9.40.4 GR12b, GR15b: "as if a READ statement with the NEXT
+            // phrase, the IGNORING LOCK phrase, and the AT END phrase" and "as if a WRITE statement without any optional phrases"; MERGE's §2023:14.9.24.4 GR7b, GR12b),
+            // so GR2c selects no entry and the standard defines no items to format: the statement is refused by name, never given an entry the standard does not name.
             if (other.FormatsByStatementOperand)
             {
                 ctx.Edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
                     $"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}' has a FORMAT clause and no record description entry, so the items to format are those of "
-                    + $"a READ INTO or WRITE FROM operand ({RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c")}), which this transfer has none of: describe the records of the file");
+                    + $"a READ INTO or WRITE FROM operand ({RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c")}), which this transfer has none of, its implicit READ and WRITE naming neither phrase "
+                    + $"({(merge ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.24.4 GR7b, GR12b", y2002: "ISO §2002:14.8.23.3 GR7b, GR12b", y2014: "ISO §2014:14.9.23.3 GR7b, GR12b") : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.40.4 GR12b, GR15b", y2002: "ISO §2002:14.8.36.3 GR11b, GR14b", y2014: "ISO §2014:14.9.36.3 GR12b, GR15b"))}): describe the records of the file");
                 return false;
             }
             if (sd.Records.Count == 0 || other.Records.Count == 0) continue;

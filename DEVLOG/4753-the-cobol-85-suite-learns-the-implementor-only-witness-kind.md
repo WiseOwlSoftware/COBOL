@@ -1,4 +1,4 @@
-## The COBOL-85 suite learns the implementor-only witness kind, and its lint judges only what a run can execute
+## Entry 4753 — 2026-12-13 16:14 PST — The COBOL-85 suite learns the implementor-only witness kind, and its lint judges only what a run can execute
 
 kb/Work PB7141 (decision), for kb/Work PB7024's step 2. Some 1985 rows have no portable witness at all: every effect a
 program can show of them is the implementor's (the message control system's queues, §1985:XIV.2.2.4 GR4; the object-time
@@ -34,3 +34,4 @@ Measured on this branch: `obligations.py` unchanged at 148 of 2971 observable ro
 --check` GREEN over 12182 tests. Self-tests: every `conformance-suite/harness/selftests` suite PASS (obligations case 12
 new), `generate.py --self-test` ALL GREEN (the register and reachability arms new), `audit_doc_citations.py --self-test`
 PASS (PAIRS new).
+

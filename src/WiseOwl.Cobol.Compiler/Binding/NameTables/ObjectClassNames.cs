@@ -328,6 +328,12 @@ internal sealed class ObjectClassNames
     /// <summary>The interface a RAISING element names, or null.</summary>
     internal OoInterfaceSymbol? InterfaceOf(RaisingTarget raised) => InterfaceKeyed(raised.Name);
 
+    /// <summary>The class or interface a table key <paramref name="name"/> names (an object-reference description's, a RAISING
+    /// element's), printed for a diagnostic: its definition's <see cref="OoClassSymbol.DisplayName"/> or
+    /// <see cref="OoInterfaceSymbol.DisplayName"/>, never the key, which below 2023 may hold a private-use stand-in; the key itself
+    /// when it names neither.</summary>
+    internal string DisplayNameOf(string name) => ClassKeyed(name)?.DisplayName ?? InterfaceKeyed(name)?.DisplayName ?? name;
+
     /// <summary>The unexpanded parameterized class an ACTIVE-CLASS description written inside it names (its containing class,
     /// <see cref="ObjectRefDescriptor.ActiveClass"/>): it is in no name lookup (it creates no class), but its
     /// bodies bind as themselves and SELF there is described by it.</summary>
