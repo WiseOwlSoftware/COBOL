@@ -735,9 +735,9 @@ def take_lease(cdir: pathlib.Path, job: Job) -> worktree_lease.Lease | None:
     job whose role writes its worktree (WRITES): a `job` lease held by the job's id, its heartbeat a file beside the
     lock that the runner touches each poll, a take-over journaled in this coordination directory. The resume rule is the
     lease's own (`worktree_lease.own`): the job's live lease, wherever it stands in the lock (its runner died while it
-    was fresh), is the one the start goes on under; a stale one is taken over (`lease-stolen`); another holder's live
-    lease raises worktree_lease.LeaseHeld. None for a role that writes nothing, and for a path that is no linked
-    worktree (the main checkout keeps no worktree lock)."""
+    was fresh, or its starter made the worktree born leased to it, `born_leased`), is the one the start goes on under;
+    a stale one is taken over (`lease-stolen`); another holder's live lease raises worktree_lease.LeaseHeld. None for a
+    role that writes nothing, and for a path that is no linked worktree (the main checkout keeps no worktree lock)."""
     if not WRITES[job.role] or not job.worktree:
         return None
     try:
