@@ -45,7 +45,8 @@ ONE GATE, ONE SHAPE (kb/Work PB3022; DESIGN-test-build-ci.md §3.17.3), in this 
      whose red means a derived or pinned file is stale (a snapshot, the runtime ABI pin, a measured file), one host per
      declaring assembly, concurrently, beside the listings (`Legs.preflight`). Its failed cases are classed by THE TABLE
      the population's are (DESIGN-landing-pipeline.md section 3.1). A test red ENDS THE GATE RED at once,
-     `RED — PREFLIGHT RED: <assembly> <case> …`, and the whole population does not run; a preflight that judged no red
+     `RED — PREFLIGHT RED: <assembly> <case> — fail-fast: <what it observed>; …` (`gate_legs.observed`: a failed
+     case's own named cause first), and the whole population does not run; a preflight that judged no red
      but could not judge a case (its host exhausted, the harness unable to observe it, a host that hung or died) ENDS
      THE GATE there too, as that loss (`_lost`: `NOT RUN [host-exhausted]`, `NOT RUN [unobserved]`, HUNG,
      `NOT RUN [host-died]`), its cases recorded for the next gate of the tree; a green one leaves step 5 to run
@@ -699,8 +700,10 @@ class Gate:
             red = self._judged_reds(out, run)
             apart = "".join(f"; {w}" for w in [*(r for r in red.reds if not r.startswith(f"{PREFLIGHT} RED: ")),
                                                *self._losses(out, run, red.judged, red.whole)])
-            return self._finish(out, run, "RED", f"{PREFLIGHT} RED: {'; '.join(pre_reds)} — fail-fast: a derived or "
-                                f"pinned file is stale; the whole population did NOT run (preflight "
+            # what it observed (`gate_legs.observed`): a failed case's own named cause first, never a fixed guess at one
+            seen = out.preflight.get("observed")
+            return self._finish(out, run, "RED", f"{PREFLIGHT} RED: {'; '.join(pre_reds)} — fail-fast: "
+                                f"{seen + '; ' if seen else ''}the whole population did NOT run (preflight "
                                 f"{out.timings.get('preflight_s', 0):.1f} s; kb/Work PB5872){'; ' + '; '.join(out.reasons) if out.reasons else ''}"
                                 f"{apart} · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
         if self.host.hosts_live.stopped_any():

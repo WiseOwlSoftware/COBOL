@@ -17,7 +17,9 @@ This runs them the way the gate does, so the two cannot disagree:
   * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`), its failed cases classed by the
     gate's table over the run's one judgement of its red hosts (`gate_legs.host_judgement`): a case a host-resource
     signature explains, or one the harness could not observe, is no red and no pass (DESIGN-landing-pipeline.md
-    section 3.1).
+    section 3.1);
+  * a RED line says what it observed in the gate's own words (`gate_legs.observed`): the first failed case's own named
+    cause, and the meaning of a declared class's red only of a red no message explains.
 THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1). Beside the declared classes it runs the drift
 layer by RULE, not by a query over the diff: every class of every test target whose name ends `DriftTests` or
 `RatchetTests`, and the classes build_targets.json adds under `preflight.drift_stage` because they pin a file under
@@ -58,7 +60,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402
 import gate_differential  # noqa: E402
 from gate_host import Host, host_env  # noqa: E402
-from gate_legs import TRUNCATION, host_judgement, listed_class, read_preflight  # noqa: E402
+from gate_legs import TRUNCATION, host_judgement, listed_class, observed, read_preflight  # noqa: E402
 from gate_verdict import NOT_RUN_CAUSES, unjudged_named, unobserved_named  # noqa: E402
 from probe import check_of  # noqa: E402  (THE one spelling of a check: a red case's line)
 from test_population import PopulationError  # noqa: E402
@@ -189,6 +191,7 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
         return 2, "=== PREFLIGHT: NOT RUN - build_targets.json declares no preflight class: the read is broken ==="
     if not build():
         return 1, "=== PREFLIGHT: RED - the build failed (run `dotnet build WiseOwl.Cobol.Gate.slnf` and read its errors) ==="
+    pinned = declared   # the targets file's own classes, before the listed ones join them (`observed`)
     if after_build is not None:
         started = time.monotonic()
         try:
@@ -226,8 +229,10 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
         for red in reads[a].caseless:
             say(f"{RED_CASELESS}{red}")
     if reds:
+        seen = observed(reads, pinned)
         return 1, (f"=== PREFLIGHT: RED - {len(red_classes)} of {total} class(es) red: "
                    + (", ".join(red_classes) or "none named") + " - " + "; ".join(reds)
+                   + (f" - observed: {seen}" if seen else "")
                    + "".join(f"; {w}" for w in apart) + f" (logs in {results}) ===")
     if apart:
         cause = NOT_RUN_CAUSES["host-exhausted" if unjudged else "unobserved"].verdict

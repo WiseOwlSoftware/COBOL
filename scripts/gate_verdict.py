@@ -32,7 +32,8 @@ VERDICT = "=== BUILD-LOCAL GATE: "
 
 
 #: THE PREFLIGHT'S WORD: a code-lane gate whose preflight (the declared classes whose red means a derived
-#: or pinned file is stale, scripts/build_targets.json) has a red case ends `RED — PREFLIGHT RED: <case> …`, and the
+#: or pinned file is stale, scripts/build_targets.json) has a red case ends `RED — PREFLIGHT RED: <case> — fail-fast:
+#: <what it observed> …` (`gate_legs.observed`), and the
 #: whole population does not run; a preflight whose failed cases are all unjudged by the table of
 #: DESIGN-landing-pipeline.md section 3.1 (`classed`) ends there too, as a NOT RUN that names them. Its record's
 #: `preflight` says what ran, how long and what was red, so a later measurement can count what the stage saved.

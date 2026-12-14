@@ -19,7 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_slot import Heartbeat  # noqa: E402
-from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, failed_texts, not_passed, read_trx, red_classes  # noqa: E402
+from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, failed_texts, failure_causes, not_passed, read_trx, red_classes  # noqa: E402
 from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT_PREFIX, HostRun, Outcome, classed  # noqa: E402
 from gate_host import CI_BOUNCE_RESULTS, Host, Spawn, host_env  # noqa: E402
 from gate_reuse import Carry, PassCarry  # noqa: E402
@@ -94,6 +94,32 @@ class PreflightReading(NamedTuple):
                               #: pass; `*` when the host could not run at all (`Judgement.whole_host`)
     caseless: tuple[str, ...] = ()   #: the RED reasons no FAILED case accounts for: a host red, a trx that cannot be
                                      #: read, a declared class that ran no case
+    cause: str | None = None  #: the first FAILED case whose own error message names a cause, `<case>: <cause>`
+                              #: (`test_population.failure_cause`); None when none does
+
+
+#: WHAT A RED OF A DECLARED PREFLIGHT CLASS MEANS (scripts/build_targets.json `preflight`): a derived or pinned file is
+#: stale. A verdict says it only of a red it describes (`observed`): never of a red whose own message names its cause.
+STALE_PIN = "a derived or pinned file is stale"
+
+
+def observed(reads: dict[str, PreflightReading], pinned: dict[str, tuple[str, ...]]) -> str:
+    """WHAT A RED PREFLIGHT OBSERVED, in its verdict line's words (the gate's fail-fast verdict, `gate.Gate.run`, and
+    `scripts/preflight.py`'s RED line), over each assembly's reading: the first named cause of a FAILED case
+    (`PreflightReading.cause`); else, when every FAILED case is of a class the targets file declares (`pinned`, each
+    assembly's `preflight` classes, never the drift stage's), what such a red means (STALE_PIN), said as the
+    declaration's meaning; else that no failed case's message names its cause. Empty when no case FAILED: its reds then
+    say what was observed (a host red with no red case, a declared class that ran no case, a trx that cannot be
+    read)."""
+    if cause := next((r.cause for r in reads.values() if r.cause), None):
+        return cause
+    failed = [(asm, case) for asm, r in reads.items() for case in r.failed]
+    if not failed:
+        return ""
+    if all(in_classes(case, pinned.get(asm, ())) for asm, case in failed):
+        return (f"{STALE_PIN}, what a red of a class scripts/build_targets.json declares means; no failed case's "
+                "message names its cause")
+    return "no failed case's message names its cause"
 
 
 def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, lost: bool, log: str,
@@ -120,8 +146,11 @@ def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool
     reds: list[str] = []
     caseless: list[str] = []
     red_classes = [c for c in classes if any(in_classes(n, (c,)) for n in failed)]
+    cause = None
     if failed:
         reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
+        causes = failure_causes([trx])
+        cause = next((f"{n}: {causes[n]}" for n in failed if n in causes), None)
     elif lost or whole:
         return PreflightReading(sum(ran.values()), failed, [], [], *apart)
     elif host_red and not (judged.host_is_the_hosts(trx.stem)
@@ -131,7 +160,7 @@ def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool
         caseless.append(f"{asm}: declared class(es) {', '.join(missing)} ran no case (scripts/build_targets.json "
                         "declares a class this assembly does not run)")
         red_classes += missing
-    return PreflightReading(sum(ran.values()), failed, reds + caseless, red_classes, *apart, tuple(caseless))
+    return PreflightReading(sum(ran.values()), failed, reds + caseless, red_classes, *apart, tuple(caseless), cause)
 
 
 class Legs:
@@ -406,6 +435,7 @@ class Legs:
         its hosts were not stopped (lane_health.drift_stage takes the median)."""
         fresh = [asm for asm in todo if not (carry is not None and carry.passed.get(asm) and asm not in carry.red_hosts)]
         declared = {asm: classes for asm, classes in self.host.preflight().items() if asm in fresh}
+        pinned = dict(declared)   # the targets file's own classes, before the drift stage joins them (`observed`)
         stage: dict[str, tuple[str, ...]] = {}
         if listed is not None and fresh:
             stage, left = self.host.graph().drift_stage(
@@ -439,11 +469,13 @@ class Legs:
         # red hosts: only a FAILED case is a red; an UNJUDGED (host) or UNOBSERVED one ends the gate here as no verdict
         judged, _ = host_judgement(run, red_stems(out))
         exhausted = False
+        reads: dict[str, PreflightReading] = {}
         for asm, classes in declared.items():
             trx = run / f"{PREFLIGHT_PREFIX}{asm}.trx"
             host = next((r for r in runs if r.asm == asm), None)
-            read = read_preflight(asm, classes, trx, host is None or host.red,
-                                  host is not None and bool(host.hung or host.died), f"{PREFLIGHT_PREFIX}{asm}.log", judged)
+            read = reads[asm] = read_preflight(asm, classes, trx, host is None or host.red,
+                                               host is not None and bool(host.hung or host.died),
+                                               f"{PREFLIGHT_PREFIX}{asm}.log", judged)
             record["cases"][asm] = read.ran
             record["red"] += [f"{asm}: {c}" for c in read.failed]
             if read.unobserved:
@@ -455,6 +487,7 @@ class Legs:
             else NOT_RUN_CAUSES["host-died"].verdict if any(r.died for r in runs)
             else NOT_RUN_CAUSES["unobserved"].verdict if any(out.unobserved.get(a) for a in declared) else "GREEN"), reds
         if reds:
+            record["observed"] = observed(reads, pinned)
             out.timings["first_red_s"] = round(min((r.finished_s for r in runs if r.red), default=out.timings["preflight_s"]), 1)
         return reds
 
