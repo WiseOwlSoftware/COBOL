@@ -536,7 +536,8 @@ denominator is fixed first.
   alternation, bracket, repetition) from the drawing's own delimiters (`figure_reading`), and `harness/points.py` derives the
   points and writes the file. `points.py --edition 85 --check` regenerates it and is the drift check; a figure whose notation the
   reading cannot resolve fails the build, and the two typed-delimiter figures it cannot take (EVALUATE, the report group SIGN
-  clause, and the two figures the reading misreads: SELECT's ACCESS MODE brace and the report group SUM format 3) are hand-read from the
+  clause, and the figures the reading misreads: SELECT's ACCESS MODE brace, the report group SUM format 3, and the RECORD clause of the
+  three Inter-Program Communication FD formats and the SD format, whose DEPENDING row is printed indented under its VARYING row) are hand-read from the
   page in `formats.DECIDED_READINGS` and held to the words of their drawing; a word the scan prints wrongly (`1S` for `IS`, page
   VI-122) is read as the word the standard means, by `formats.PRINTED_MISPRINTS`.
 - **A point** is one thing a format lets a program do: each alternative of a brace or of a bracket of stacked rows written, a
@@ -551,7 +552,8 @@ denominator is fixed first.
   credits the points on a derivation, so a keyword point is credited only where the keyword is in the text. Every row has a frame:
   `frames_of` raises for one it cannot place, so a row is never silently owed. The marking rules, one mechanism for every row:
   a bracket the derivation leaves out is `omit` and so is every optional inside it that could also have been empty (an
-  `opt(alt(opt ..))`), an alternative of a brace not chosen is `omit` when it can be empty, and a repetition written twice is
+  `opt(alt(opt ..))`), an alternative of a brace written empty is `omit` (one the text did not take credits nothing: `BLOCK CONTAINS 3
+  RECORDS` does not omit CHARACTERS), and a repetition written twice is
   `rep`. A row whose format prints its context before a clause (`level-number data-name-1 REDEFINES`) is also matched without it, and a
   file or report description entry is also matched without the entries after its period; the rows named in `WITHIN_ENTRY` (the
   `RELATIVE KEY` phrase of ACCESS MODE inside the SELECT entry) are matched on each window of the node that starts at the format's
