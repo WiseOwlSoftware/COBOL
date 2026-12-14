@@ -41,7 +41,11 @@ moved, and the case sets the lock's time on the clock it runs at.
 **What is left of the build.** A torn ReadyToRun image left by an interrupted build (PB7145); the retention of a
 closed job's record, the finisher's hour measured by phase and the review lane's narration of a waiting job (PB7137);
 the stamp's base control (section 0.1); and the read tracer's resolution of a git child's path arguments (PB7147).
-Each has its note; none is built.
+Each has its note; none is built. One question is measured and not decided: whether a gate whose change touches tooling
+should wait for its audits before it takes the slot (PB7153). The second integration's fourth gate knew its one red
+self-test 76.5 s into that test's run and gave its verdict about 21 minutes later; its hosts' passes were recorded and
+its re-gate took about six minutes, so the order cost the wait for the verdict, not the hosts' work. This branch ran
+the gate's audits alone before its gate (`gate.py --audits-only`: GREEN, 45 audits, 159 self-tests run in 736 s).
 
 ### While MAIN RED stands, the lane's finisher job fixes `main` and its fix is the one train (PB7134)
 
