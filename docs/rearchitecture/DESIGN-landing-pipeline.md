@@ -2116,7 +2116,11 @@ measurement, and it changes nothing a finisher does.
 **A finisher past its phase.** `lane_health.finisher_line` names each finisher job in flight (`jobs.FINISHER_ROLES`)
 whose present phase has run longer than the 90th percentile of that phase over the window's jobs of its role: its id,
 its role and subject, the phase, its minutes, and the percentile with the count behind it. A phase that fewer than
-`PHASE_MIN` (5) jobs of the window had has no percentile to be past, and prints nothing.
+`PHASE_MIN` (5) jobs of the window had has no percentile to be past, and prints nothing. A start's acts reach the
+record only when the start ends, so the line reads the present start's acts itself, from the job's worktree and by the
+runner's own reader (`lane_health.seen_now`): the record of a finisher in its gate holds its registration and its start
+and nothing more, and read alone it would name every finisher past its first minutes. A job whose worktree cannot be
+read is one the line says nothing of, and the window's ended jobs are read only while a finisher is in flight.
 
 ## 11. The replay harness (W7)
 

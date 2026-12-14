@@ -248,37 +248,64 @@ def case_030_the_measurement_prints_where_each_role_s_wall_time_went_the_conflic
 
 def _finisher(c: Path, jid: str, gate_min: float, registered: float, *, done: bool = True, role: str = "conflict"):
     """A finisher whose gate began two minutes after its registration: ended a minute after a gate of `gate_min`
-    minutes, or in flight with that gate still running."""
-    facts = [[jobs.REGISTERED, registered], [jobs.START, registered + 60], [jobs.GATE_START, registered + 120]]
+    minutes, or in flight, its record holding what a record holds while a start runs: the registration and the start."""
+    facts = [[jobs.REGISTERED, registered], [jobs.START, registered + 60]]
     end = registered + 180 + gate_min * 60
     if done:
-        facts += [[jobs.GATE_END, registered + 120 + gate_min * 60], [jobs.END, end]]
+        facts += [[jobs.GATE_START, registered + 120], [jobs.GATE_END, registered + 120 + gate_min * 60], [jobs.END, end]]
     return _job(c, jid, role, f"b-{jid}", registered, ended=end if done else None, outcome="ENDED" if done else None,
-                facts=facts)
+                facts=facts, worktree=f"wt-{jid}", branch=f"b-{jid}", head="ab" * 20)
 
 
 def case_040_a_finisher_in_flight_past_the_90th_percentile_of_its_phase_is_one_line_of_the_health_report(expect):
-    """Section 10: the health report names a finisher whose present phase has run longer than nine tenths of that
-    phase's runs in the window, read from the live records and the retired store alike."""
+    """Section 10.1: the health report names a finisher whose present phase has run longer than nine tenths of that
+    phase's runs in the window, read from the live records and the retired store alike. A start's acts reach the
+    record only when the start ends, so the line reads the present start's acts from the job's worktree: the record of
+    a finisher in its gate holds its registration and its start and nothing more."""
     c = _cdir("finishers")
     now = float(T0 + 40 * DAY)
     for n, gate_min in enumerate((10, 12, 14, 16), 1):
         _finisher(c, f"00000{n}-conflict", gate_min, now - DAY - n * 3600)
     flying = _finisher(c, "000009-conflict", 0, now - 32 * 60, done=False)
     _finisher(c, "000010-reviewer", 0, now - 32 * 60, done=False, role="reviewer")
+    asked: list = []
+
+    def gating(worktree, branch, head, since):
+        """The flying finisher's worktree: a gate begun two minutes after its registration, still running."""
+        asked.append((worktree, branch, head, since))
+        return [[jobs.GATE_START, flying.started + 120]]
+    line = lambda at, days=lane_health.WINDOW_DAYS, acts=gating: lane_health.finisher_line(c, at, days, acts)  # noqa: E731
     expect.equal(f"a phase fewer than {lane_health.PHASE_MIN} jobs of the window had has no percentile to be past",
-                 lane_health.finisher_line(c, now), None)
+                 line(now), None)
     fifth = _finisher(c, "000005-conflict", 18, now - 6 * DAY)
     jobs.retire(c, fifth)
     expect.equal("the fifth is in the retired store, inside the window: the line reads it there, and names the "
                  "finisher, its phase, its minutes and the percentile it is past; a reviewer is no finisher",
-                 lane_health.finisher_line(c, now),
+                 line(now),
                  f"⛔ finishers past their phase, {lane_health.WINDOW_DAYS:g} d: {flying.id} (conflict of {flying.subject}): "
                  "gating for 30 min, past the 90th percentile of 18.0 min over 5 job(s)")
-    expect.equal("the same finisher fifteen minutes into its gate is past nothing",
-                 lane_health.finisher_line(c, now - 15 * 60), None)
-    expect.equal("a window that ends before the measured jobs has none of them", lane_health.finisher_line(c, now, days=0.5),
-                 None)
+    expect.equal("the present start's acts are asked of the finisher's own worktree, branch and head, since its start",
+                 asked[-1], (flying.worktree, flying.branch, flying.head, flying.started + 60))
+    expect.equal("the same finisher fifteen minutes into its gate is past nothing", line(now - 15 * 60), None)
+    expect.equal("a window that ends before the measured jobs has none of them", line(now, days=0.5), None)
+    expect.equal("the record alone would read that finisher as one that has done nothing since its start (the reading "
+                 "before the worktree is asked): 31 minutes at work with no recorded act, where the window's five took "
+                 "one",
+                 line(now, acts=lambda *a: []),
+                 f"⛔ finishers past their phase, {lane_health.WINDOW_DAYS:g} d: {flying.id} (conflict of {flying.subject}): "
+                 "at work, before its first recorded act for 31 min, past the 90th percentile of 1.0 min over 5 job(s)")
+
+    def unreadable(*a):
+        raise OSError("the worktree is gone")
+    expect.equal("a finisher whose worktree cannot be read is one the line says nothing of",
+                 line(now, acts=unreadable), None)
+    waiting = _job(c, "000011-conflict", "conflict", "b-waiting", now - 20 * 60,
+                   facts=[[jobs.REGISTERED, now - 20 * 60]])
+    expect.equal("a finisher that waits for its start is read from its record, and no worktree is asked for it",
+                 (line(now, acts=unreadable),
+                  lane_health.seen_now(waiting, unreadable) == waiting),
+                 (f"⛔ finishers past their phase, {lane_health.WINDOW_DAYS:g} d: {waiting.id} (conflict of b-waiting): "
+                  "waiting for its start for 20 min, past the 90th percentile of 1.0 min over 5 job(s)", True))
 
 
 # ── the retired store ───────────────────────────────────────────────────�

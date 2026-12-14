@@ -91,7 +91,10 @@ hand takes counted, and each stolen lease with its holder (the stale lease) and 
 THE FINISHERS (DESIGN-landing-pipeline.md section 10.1). A finisher job in flight whose present phase (lane_measure.py,
 THE PHASES OF A JOB: the time it has spent under the phase its newest fact begins) is past the 90th percentile of that
 phase over the window's ended jobs of its role gets one more line, always with ⛔: the job, its phase, its minutes and
-the percentile it is past. A phase the window measured for fewer than PHASE_MIN jobs has no percentile to be past.
+the percentile it is past. A phase the window measured for fewer than PHASE_MIN jobs has no percentile to be past. A
+start's acts reach the job's record only when the start ends (its runner reads them then), so the line reads the
+present start's acts itself, from the job's worktree and by the runner's own reader (`seen_now`): without that a
+finisher in its gate would read as one that has done nothing since it started.
 """
 from __future__ import annotations
 
@@ -351,15 +354,36 @@ def lease_line(cdir: pathlib.Path, now: float) -> str | None:
     return f"⛔ leases 24h: {len(stolen)} stolen, {hands} hand take(s) — {each}"
 
 
-def finisher_line(cdir: pathlib.Path, now: float, days: float = WINDOW_DAYS) -> str | None:
-    """The finishers' line (module doc, THE FINISHERS), or None when no finisher in flight is past its phase."""
+def seen_now(job: jobs.Job, acts: Callable[..., list[list[Any]]] = jobs.worktree_acts) -> jobs.Job | None:
+    """A JOB IN FLIGHT WITH WHAT ITS PRESENT START HAS DONE SO FAR (module doc, THE FINISHERS): its record's facts and
+    the acts of the start that is running, read from its worktree as its runner reads them when the start ends
+    (jobs.worktree_acts). A job that waits for a start (none yet, or its last one ended) is its record. None when the
+    worktree's reading fails: a job the line cannot read is one it says nothing of."""
+    starts = [float(at) for kind, at in job.facts if kind == jobs.START]
+    ends = [float(at) for kind, at in job.facts if kind == jobs.END]
+    if not starts or (ends and max(ends) >= max(starts)):
+        return job
+    try:
+        return dataclasses.replace(job, facts=[*job.facts, *acts(job.worktree, job.branch, job.head, max(starts))])
+    except (OSError, ValueError):
+        return None
+
+
+def finisher_line(cdir: pathlib.Path, now: float, days: float = WINDOW_DAYS,
+                  acts: Callable[..., list[list[Any]]] = jobs.worktree_acts) -> str | None:
+    """The finishers' line (module doc, THE FINISHERS), or None when no finisher in flight is past its phase. The
+    window's ended jobs, the retired store's among them, are read only while a finisher is in flight; `acts` reads
+    what a start has done in its worktree."""
     live = jobs.load(cdir)
+    flying = [j for j in live if j.outcome is None and j.role in jobs.FINISHER_ROLES and j.facts]
+    if not flying:
+        return None
     since = now - days * DAY
     ended = [j for j in [*jobs.load_retired(cdir, since), *live] if j.outcome is not None and j.started >= since]
     by_account: dict[str | None, dict[str, dict[str, Any]]] = {}
     past = []
-    for j in live:
-        if j.outcome is not None or j.role not in jobs.FINISHER_ROLES or (phase := lane_measure.phase_now(j)) is None:
+    for job in flying:
+        if (j := seen_now(job, acts)) is None or (phase := lane_measure.phase_now(j)) is None:
             continue
         if j.account not in by_account:
             by_account[j.account] = lane_measure.phase_table(e for e in ended if e.account == j.account)
