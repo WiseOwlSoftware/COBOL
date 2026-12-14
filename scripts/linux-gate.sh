@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # linux-gate.sh — run CI's LINUX test legs locally, under WSL, before a push spends a CI run on them.
 #
-#   From any shell, at the tree's root:  bash scripts/linux-gate.sh [--legs unit,repo-drift,characterization,conformance,build-graph,guard] [--nice]
+#   From any shell, at the tree's root:  bash scripts/linux-gate.sh [--legs unit,repo-drift,characterization,conformance,build-graph,guard] [--nice] [--ready]
 #   On a host that is not Linux (Git Bash, PowerShell's bash) it runs ITSELF under WSL, in the same tree with the same
 #   arguments, and its verdict is that run's (run_on_linux).
 #   python scripts/self_tests.py runs `bash scripts/linux-gate.sh --self-test` (the host hand-off, with stand-ins).
@@ -11,7 +11,15 @@
 #   Windows has just run, at 167 s a gate, and no compiler test was red on Linux alone in the 31 incidents measured.
 #   Every merge group runs the whole Linux population and all the Linux self-tests, so a Linux-only red is found in the
 #   queue. This script is the tool that REPRODUCES a Linux CI red on this box, run by hand (and by a
-#   host-I-O group at its own gate, MANDATORY-PRACTICES I8). It has no mode but its legs.
+#   host-I-O group at its own gate, MANDATORY-PRACTICES I8). It has no mode but its legs and its question (below).
+#
+# THE QUESTION, `--ready` (DESIGN-test-build-ci.md §3.15): would a run start now? It makes the refusals a run makes
+# before it tests anything, in the run's own flow (`start_gate`: the arguments, a host with no WSL, the SDK, the
+# interpreter, the tree, the toolchain, the disk, another run of the tree), and stops where the run would register its
+# gate (begin_gate): `=== LINUX GATE: READY (...) ===`, exit 0, or the NOT RUN or BUSY line and exit code the run would
+# have ended on. It takes no gate slot (a Windows host hands it to WSL without one), clones nothing and leaves
+# TestResults/linux-gate as it was; like a run, it removes what ended gates left (reap_gates) before it measures the
+# disk. The landing lane asks it while a landing waits for the Linux host (scripts/linux_gate_record.py `ready`).
 #
 # ⛔ WHY IT EXISTS. The local gate runs on Windows only, so CI's Linux jobs are the
 # first Linux run a change gets: a test that goes RED in `Greenfield unit +
@@ -53,7 +61,8 @@
 # line each, and ONE verdict:
 #   === LINUX GATE: GREEN (legs …) ===   |   === LINUX GATE: RED (…) ===   |   === LINUX GATE: NOT RUN [<cause>] (…) ===
 #   === LINUX GATE: BUSY — … ===  (exit 3: another gate of this tree is running; this run touched nothing)
-# Exit 0 only on GREEN. A NOT RUN names its cause by tag, one row of gate_verdict.NOT_RUN_CAUSES, which classifies it
+#   === LINUX GATE: READY (…) ===  (exit 0: the question's answer, never a run's verdict)
+# A run exits 0 only on GREEN. A NOT RUN names its cause by tag, one row of gate_verdict.NOT_RUN_CAUSES, which classifies it
 # ONCE (ENVIRONMENT or BRANCH); the driver's self-test holds every NOT RUN line here to a known tag.
 #
 # THE RECORD (scripts/linux_gate_record.py; DESIGN-test-build-ci.md §3.15). A run that tested a head, GREEN or RED,
@@ -64,7 +73,8 @@
 # core, so it holds ONE gate slot of the host it was started on, from before its clone to its verdict: started on the
 # Windows host it takes the slot around its hand-off to WSL (run_on_linux), and started on a Linux host it runs itself
 # again inside one (hold_slot). The pool is a host's own: a run started INSIDE WSL on a tree of a Windows drive cannot
-# take the Windows pool's slot (a lock taken in WSL is not one Windows sees), holds none, and says so.
+# take the Windows pool's slot (a lock taken in WSL is not one Windows sees), holds none, and says so. The question
+# (`--ready`) builds nothing and holds none.
 set -u
 
 # ⛔ THE GATE PUTS ITSELF ON ITS HOST: it does not check after the fact that the correct host was invoked.
@@ -78,8 +88,9 @@ set -u
 # `--exec`, not `--`: after `--`, wsl.exe hands the command line to the distribution's default shell, which parses it
 # again — `-- bash -lc '... "$@"' linux-gate --legs unit --nice` reaches bash as `[/bin/bash][]`,
 # every argument lost; `--exec` gives bash the arguments as they are: `[linux-gate][--legs][unit][--nice]`.
+# The question (`--ready`, read by parse_args first) is handed over the same way, with no gate slot around it.
 run_on_linux() {  # the script's own arguments
-  local host here
+  local host here to_wsl
   host="$(uname -s)"
   [ "$host" = "Linux" ] && return 0
   if ! command -v wsl.exe >/dev/null 2>&1; then
@@ -87,17 +98,36 @@ run_on_linux() {  # the script's own arguments
   fi
   here="$(cygpath -w "$(pwd)" 2>/dev/null || pwd)"
   resolve_py "this host's own, which takes the run's gate slot: install the toolchain.env version"
+  to_wsl=(wsl.exe -d Ubuntu --cd "$here" --exec bash -lc 'bash scripts/linux-gate.sh "$@"' linux-gate)
+  if [ -n "${ready:-}" ]; then
+    MSYS_NO_PATHCONV=1 "${to_wsl[@]}" "$@"
+    exit $?
+  fi
   echo "linux-gate: this host is $host, not Linux: running the gate under WSL (Ubuntu) in $here, inside a gate slot"
-  MSYS_NO_PATHCONV=1 "$PY" scripts/gate_slot.py run --label "linux-gate.sh $*" -- \
-    wsl.exe -d Ubuntu --cd "$here" --exec bash -lc 'bash scripts/linux-gate.sh "$@"' linux-gate --slot-held "$@"
+  MSYS_NO_PATHCONV=1 "$PY" scripts/gate_slot.py run --label "linux-gate.sh $*" -- "${to_wsl[@]}" --slot-held "$@"
   exit $?
 }
 
+# parse_args <the script's own arguments>: legs, nice_prefix, slot_held, ready and given, then check_legs, before
+# anything else runs: a bad argument is refused on the host it was given on, before a hand-off or a gate slot.
+parse_args() {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --slot-held) slot_held=1; shift ;;   # the starter holds this run's gate slot (THE SLOT, the header)
+      --legs) legs="$2"; given+=(--legs "$2"); shift 2 ;;
+      --nice) nice_prefix=(nice -n 10); given+=(--nice); shift ;;   # an implementer's run yields the cores to the lander's
+      --ready) ready=1; given+=(--ready); shift ;;   # THE QUESTION (the header): the run's refusals, and no run
+      *) echo "linux-gate: unknown argument '$1'"; echo "=== LINUX GATE: NOT RUN [arguments] (bad arguments) ==="; exit 2 ;;
+    esac
+  done
+  check_legs
+}
+
 # hold_slot <the script's own arguments>: THE SLOT of a run started on a Linux host (the header). A run whose starter
-# already holds a slot for it (--slot-held: the Windows host's hand-off, or this function's own second run) goes on.
-# Reads slot_held, winroot and PY.
+# already holds a slot for it (--slot-held: the Windows host's hand-off, or this function's own second run) goes on,
+# and so does the question, which holds none. Reads slot_held, ready, winroot and PY.
 hold_slot() {
-  [ -n "$slot_held" ] && return 0
+  [ -n "${slot_held:-}${ready:-}" ] && return 0
   case "$winroot" in
     [A-Za-z]:\\*)
       echo "linux-gate: started inside WSL on a tree of a Windows drive: this run holds NO gate slot (the pool is the" \
@@ -251,6 +281,12 @@ busy_line() {
   printf '=== LINUX GATE: BUSY — another Linux gate of this tree is running (pid %s%s); this run touched nothing ===' \
     "$1" "${since:+, started $since}"
 }
+# ready_line: THE QUESTION's answer when a run would start now (the header), naming the head and the legs it would test.
+# Reads head and legs.
+ready_line() {
+  echo "=== LINUX GATE: READY (HEAD ${head:0:9}, legs $legs: a run would start now; this question took no gate slot," \
+       "cloned nothing and left TestResults/linux-gate as it was) ==="
+}
 # begin_gate <root> <tree>: make this gate's own directory (gate, snap, gtmp) and arm its removal on every exit path.
 # ⛔ ONE GATE PER TREE AT A TIME. Two runs on one tree share its results directory
 # (TestResults/linux-gate, which the planner reads as the tree's newest run) and, if they shared a clone, each would delete the
@@ -259,6 +295,8 @@ busy_line() {
 # the directory name), and a second run on a tree whose gate is RUNNING answers `=== LINUX GATE: BUSY ...` (exit 3) before
 # it touches anything: BUSY is neither a pass nor a red (gate_verdict.BUSY is the same word). The check and the registration (the owner file) are one step under
 # an flock on a dotfile (reap_gates' glob skips it), so two gates started together cannot both pass.
+# THE QUESTION (the header) ends here, between the check and the registration: past every refusal, it answers READY
+# (ready_line, exit 0) where a run would register its gate.
 begin_gate() {
   local name="${2##*/}" me="$BASHPID" other   # captured here: inside $( ) BASHPID is that subshell's
   mkdir -p "$1"
@@ -269,6 +307,10 @@ begin_gate() {
   if other="$(live_gate_of "$1" "$2")"; then
     exec 8>&-
     busy_line "$other"; echo; exit 3
+  fi
+  if [ -n "${ready:-}" ]; then
+    exec 8>&-
+    ready_line; exit 0
   fi
   gate="$1/$name.$me"
   snap="$gate/$name"
@@ -359,10 +401,121 @@ end_gate() {
   echo "$line"; exit 1
 }
 
+# start_gate: THE RUN'S REFUSALS, ONE FLOW for a run and for the question (the header): the SDK, the interpreter, the
+# tree, the toolchain, the tree's own git, the slot (none for the question), the tree's HEAD, then the gate's
+# footprint (reap_gates, check_disk) and begin_gate, where a run registers its gate and the question answers. A run
+# goes on after it. Sets PY, tree, winroot, wgit, wpath, head, common and out, and begin_gate's gate, snap and gtmp.
+start_gate() {
+  [ -d "$HOME/.dotnet" ] && export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$HOME/.local/bin:$PATH"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+  if ! command -v dotnet >/dev/null 2>&1; then
+    echo "=== LINUX GATE: NOT RUN [sdk] (no .NET SDK in this Linux environment — run scripts/wsl/setup-wsl.sh once) ==="; exit 2
+  fi
+  resolve_py
+  # tooling_check.py's self-test parses every agent and skill frontmatter with PyYAML:
+  # an interpreter without it is NOT RUN with the setup command, never a RED self-test leg.
+  if ! "$PY" -c 'import yaml' >/dev/null 2>&1; then
+    echo "=== LINUX GATE: NOT RUN [interpreter] ($PY, $(command -v "$PY"), has no PyYAML — run scripts/wsl/setup-wsl.sh once) ==="; exit 2
+  fi
+  if [ ! -f WiseOwl.Cobol.sln ]; then
+    echo "=== LINUX GATE: NOT RUN [tree] (not at a repository root: $(pwd)) ==="; exit 2
+  fi
+  # ⛔ THE TOOLCHAIN: CI runs exactly the versions of the toolchain.env the merged tree carries, so a Linux run under any other measures
+  # what CI will not run; the Windows gate holds its own host to the manifest the same way (gate_host.Host.toolchain).
+  # A tool whose version could not be read just now (check's exit 3, toolchain.EXIT_UNREAD: it did not answer, could not
+  # start, or answered no version) is its own cause, never an install to make.
+  toolchain_rc=0
+  toolchain_report="$("$PY" scripts/toolchain.py check --scope gate 2>&1)" || toolchain_rc=$?
+  if [ "$toolchain_rc" -eq 3 ]; then
+    printf '%s\n' "$toolchain_report"
+    echo "=== LINUX GATE: NOT RUN [toolchain-unread] (this host could not read a tool's version just now; it is not shown to be missing, so install nothing — the lines above say what happened) ==="; exit 2
+  elif [ "$toolchain_rc" -ne 0 ]; then
+    printf '%s\n' "$toolchain_report"
+    echo "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not the merged tree's toolchain.env — the check's last line says why; a worker installs nothing and edits no toolchain.env: a host's tools move only in a toolchain bump, the operator's unit, toolchain.env's header, kb/Work PB5459) ==="; exit 2
+  fi
+  echo "linux-gate: toolchain (toolchain.env) $(printf '%s\n' "$toolchain_report" | tail -1 | sed 's/^=== TOOLCHAIN: GREEN — gate: //; s/ ===$//')"
+  tree="$(pwd)"
+
+  # THIS SCRIPT'S OWN READS OF THE TREE (never exported) go through `wgit`: the TREE'S OWN git, and never one that
+  # writes. The alternative, measured: Linux git reading a Windows tree through /mnt took 34 s for the one
+  # `status` a run makes (`dirty`, every run, at ~0.5 of one core: the gate's first serial valley). The index's stat data is Windows
+  # git's, so Linux git re-read and re-hashed every tracked file across the 9P boundary, and then WROTE the refreshed
+  # index back into the real worktree (an "optional lock"), which Windows git rewrote again on its next command. So:
+  #  - a tree on a Windows drive (WSL; `wslpath -w` names a drive letter) is read by Windows git (`git.exe` through WSL
+  #    interop) with its Windows path, against the stat data it wrote itself: 0.1-1.2 s;
+  #  - a tree on a Linux filesystem (a cloud session, a CI-like host) is read by Linux git, as any Linux checkout;
+  #  - both pass `--no-optional-locks`, so a read never refreshes the index of the repository it reads.
+  # Each arm reports git's paths in this shell's form (`wpath`): a run's clone reads the object store through it.
+  winroot="$(wslpath -w "$tree" 2>/dev/null)"
+  case "$winroot" in
+    [A-Za-z]:\\*)
+      if ! command -v git.exe >/dev/null 2>&1; then
+        echo "=== LINUX GATE: NOT RUN [tree] (the tree $winroot is on a Windows drive and Windows git (git.exe) is not reachable" \
+             "from WSL: enable WSL interop, or Linux git re-hashes the whole tree across /mnt — kb/Work PB2880) ==="; exit 2
+      fi
+      wgit() { git.exe --no-optional-locks -C "$winroot" "$@"; }
+      wpath() { wslpath -u "$(printf '%s' "$1" | tr -d '\r')"; } ;;
+    *)
+      wgit() { git -c safe.directory='*' --no-optional-locks -C "$tree" "$@"; }
+      wpath() { printf '%s' "$1"; } ;;
+  esac
+  hold_slot "${given[@]}"
+  head="$(wgit rev-parse HEAD 2>/dev/null | tr -d '\r')"
+  common="$(wgit rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+  [ -n "$common" ] && common="$(wpath "$common")"
+  if [ -z "$head" ] || [ -z "$common" ]; then
+    echo "=== LINUX GATE: NOT RUN [tree] (cannot read this tree's HEAD and git directory: $tree) ==="; exit 2
+  fi
+
+  # THE GATE READS THIS DIRECTORY (test_population.py TRX_WRITERS): a class red in a trx file here runs
+  # first at this worktree's next gate, so a re-gate after a hand run's Linux red shows it first. It holds only the
+  # newest run: emptied first.
+  out="$tree/TestResults/linux-gate"
+  # This gate's footprint (above): reap what ended gates left, refuse on a full filesystem, then work in
+  # this gate's own directory, removed on every exit path. begin_gate answers BUSY before a run empties the results
+  # directory (after start_gate): a second run on the tree never deletes the first's logs.
+  mkdir -p "$GATES_ROOT"
+  reap_gates "$GATES_ROOT" "$(basename "$tree")"
+  check_disk "$GATES_ROOT"
+  begin_gate "$GATES_ROOT" "$tree"
+}
+
+leg_status() { printf '%s\n' "$2" > "$out/$1.status"; }   # <leg> <GREEN|RED|NOT RUN>
+# THE AUDIT CLONE'S BUILD, then the legs that read it (THE AUDIT CLONE, below). `selftests-built` (`self_tests.py
+# --built`) runs the one self-test that needs a build, filter_population.py's, which asks vstest what the BUILT Unit
+# and Conformance assemblies discover. This build makes both whatever --legs asks, so the legs asked for decide, never
+# a missing build: it runs when --legs asks for either assembly it reads, and is NOT RUN, said in its line, when --legs
+# asks for neither (the landing's `--legs repo-drift` run). The guard runs when asked. A failed build is each one's RED.
+audit_built_legs() {
+  local abrc
+  ( cd "$auditsnap" && "${nice_prefix[@]}" dotnet build WiseOwl.Cobol.sln -c Debug ) > "$out/build-audits.log" 2>&1
+  abrc=$?
+  if [[ " ${wanted[*]} " == *" guard "* ]]; then
+    if [ $abrc -eq 0 ]; then guard_leg > "$out/guard.result" 2>&1 &
+    else leg_status guard RED; echo "leg guard: RED — the audit clone's build failed (rc=$abrc; TestResults/linux-gate/build-audits.log)" > "$out/guard.result"; fi
+  fi
+  case ",$legs," in
+    *,unit,*|*,conformance,*)
+      if [ $abrc -eq 0 ]; then
+        selftests_leg selftests-built "$auditsnap" --built > "$out/selftests-built.result" 2>&1 &
+      else
+        leg_status selftests-built RED
+        echo "leg selftests-built: RED — the audit clone's build failed (rc=$abrc; TestResults/linux-gate/build-audits.log)" > "$out/selftests-built.result"
+      fi ;;
+    *)
+      leg_status selftests-built "NOT RUN"
+      echo "leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs '$legs' asks for" \
+           "neither of them)" > "$out/selftests-built.result" ;;
+  esac
+  wait
+}
+
 # The hand-off, measured with stand-ins for uname, the interpreter, wsl.exe and cygpath (shell functions, so no fake
 # program and no setting is needed, and it runs the same on every host): a Windows host hands every argument to WSL
 # verbatim, inside a gate slot, and returns WSL's status; a host with no WSL is NOT RUN, never RED; a Linux host does
-# not hand off.
+# not hand off. THE QUESTION (`--ready`) is measured on the run's own functions: parsed as the run's arguments, handed
+# to WSL with no slot, and answered by begin_gate and by the whole start_gate in a scratch tree, which leaves no gate
+# and the results directory as it was.
 if [ "${1:-}" = "--self-test" ]; then
   fails=0
   check() { if [ "$2" = "$3" ]; then echo "  ok    $1"; else echo "  FAIL  $1"; echo "        want: $3"; echo "        got:  $2"; fails=$((fails + 1)); fi; }
@@ -391,6 +544,28 @@ if [ "${1:-}" = "--self-test" ]; then
   got="$( slot_held=''; winroot='E:\tree'; PY=slot_runner; slot_runner() { echo "took a slot"; }; hold_slot --nice; echo "went on" )"
   check "a run started inside WSL on a tree of a Windows drive holds no slot, says so and goes on" \
         "$(echo "$got" | sed -n '1s/:.*//p;2p' | tr '\n' '|')" "linux-gate|went on|"
+  # THE QUESTION's arguments and its hand-off: the run's own parse, and WSL with no gate slot around it.
+  got="$( legs=unit; slot_held=''; ready=''; given=(); parse_args --legs repo-drift --ready
+          echo "ready=$ready legs=$legs given=${given[*]}" )"
+  check "--ready is one of the run's own arguments, beside its legs" "$got" \
+        "ready=1 legs=repo-drift given=--legs repo-drift --ready"
+  got="$( legs=unit; given=(); parse_args --ready --bogus; echo "accepted" )"
+  rc=$?
+  check "the question refuses a bad argument as a run does, exit 2" "$(echo "$got" | tail -1) $rc" \
+        "=== LINUX GATE: NOT RUN [arguments] (bad arguments) === 2"
+  got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }; resolve_py() { PY=slot_runner; }
+          slot_runner() { echo "took a slot"; }; wsl.exe() { printf '%s|' "$@"; echo "MSYS_NO_PATHCONV=${MSYS_NO_PATHCONV:-unset}"; return 4; }
+          ready=1; run_on_linux --legs repo-drift --ready; )"
+  rc=$?
+  check "a Windows host hands the question to WSL verbatim with no gate slot, and its status is WSL's" "$got $rc" \
+        "-d|Ubuntu|--cd|E:\\tree|--exec|bash|-lc|bash scripts/linux-gate.sh \"\$@\"|linux-gate|--legs|repo-drift|--ready|MSYS_NO_PATHCONV=1 4"
+  got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }; wsl.exe() { echo "handed off"; }
+          python3() { return 1; }; python() { return 1; }; PYTHON=""; ready=1; run_on_linux --ready 2>/dev/null; )"
+  rc=$?
+  check "a Windows host with no interpreter answers the question as it refuses a run, NOT RUN [interpreter], exit 2" \
+        "$(echo "$got" | sed 's/ (.*//') $rc" "=== LINUX GATE: NOT RUN [interpreter] 2"
+  got="$( slot_held=''; ready=1; winroot=''; PY=slot_runner; slot_runner() { echo "took a slot"; }; hold_slot --ready; echo "went on" )"
+  check "the question started on a Linux host takes no slot" "$got" "went on"
   got="$( uname() { echo Darwin; }; PATH=/nonexistent; run_on_linux --nice; )"
   rc=$?
   check "a host with no WSL is NOT RUN" "$got" "=== LINUX GATE: NOT RUN [host] (this host is Darwin, not Linux, and has no WSL to run the gate on) ==="
@@ -517,6 +692,18 @@ busy.1 ended.2 "
   check "a gate on another tree starts beside it" "$got" "started"
   got="$( ( begin_gate "$st_root" /e/trees/wt-ended; echo "started" ) 2>&1 | tail -1 )"
   check "a gate on a tree whose earlier gate has ended starts" "$got" "started"
+  # THE QUESTION ends in begin_gate: the run's BUSY on a tree whose gate runs, else READY where the run would register.
+  got="$( ( ready=1; head=0123456789abcdef; legs=repo-drift; begin_gate "$st_root" /e/trees/wt-busy; echo "registered" ) 2>&1
+          echo "rc=$?" )"
+  check "the question on a tree whose gate runs answers the run's BUSY line, exit 3" \
+        "$(echo "$got" | sed -n '1s/ (pid .*//p;2p' | tr '\n' '|')" \
+        "=== LINUX GATE: BUSY — another Linux gate of this tree is running|rc=3|"
+  got="$( ( ready=1; head=0123456789abcdef; legs=repo-drift; begin_gate "$st_root" /e/trees/wt-free; echo "registered" ) 2>&1
+          echo "rc=$?"; ls "$st_root" | tr '\n' ' ' )"
+  check "the question on a tree no gate holds answers READY, exit 0, and registers no gate" "$got" \
+        "=== LINUX GATE: READY (HEAD 012345678, legs repo-drift: a run would start now; this question took no gate slot, cloned nothing and left TestResults/linux-gate as it was) ===
+rc=0
+busy.1 ended.2 "
   rm -rf "${st_root:?}"/*
   # Reaping: an ended gate's directory goes whatever its age, a live one stays; a directory in the layout before this
   # mechanism (no owner file) goes when it is this tree's or older than the bound, and stays otherwise.
@@ -558,9 +745,9 @@ busy.1 ended.2 "
   # THE CLONE'S origin/main IS THE TREE'S: the source's local `main` is one commit behind the tree's
   # origin/main, as it is whenever nothing has advanced it; the clone inherits the stale one until pin_origin sets it.
   pin="$st_root/pin"; mkdir -p "$pin" && git init -q -b main "$pin/src" \
-    && git -C "$pin/src" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one \
+    && git -C "$pin/src" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m one \
     && stale="$(git -C "$pin/src" rev-parse HEAD)" \
-    && git -C "$pin/src" -c user.name=t -c user.email=t@t commit -q --allow-empty -m two \
+    && git -C "$pin/src" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m two \
     && ahead="$(git -C "$pin/src" rev-parse HEAD)" \
     && git -C "$pin/src" update-ref refs/remotes/origin/main "$ahead" \
     && git -C "$pin/src" reset -q --hard "$stale" \
@@ -579,85 +766,67 @@ busy.1 ended.2 "
   pin_origin "$pin/clone" "" ""
   check "a tree with no origin/main leaves the clone none, never the source's local main" \
         "$(git -C "$pin/clone" rev-parse --verify -q refs/remotes/origin/main || echo none)" "none"
+  # THE QUESTION END TO END: the run's own start_gate in a scratch tree that holds an earlier run's record, with
+  # stand-ins for the SDK, the interpreter (its PyYAML and the toolchain check; a gate slot it is asked for says so),
+  # wslpath (a tree on a Linux filesystem) and df. The question answers READY, exit 0, takes no slot, leaves no gate
+  # directory and the results directory as it was; the same flow as a run begins its gate there.
+  q="$st_root/question"; qt="$q/tree"; mkdir -p "$qt/TestResults/linux-gate" "$q/gates" && : > "$qt/WiseOwl.Cobol.sln" \
+    && git init -q -b main "$qt" && git -C "$qt" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m one \
+    && echo '{"schema": 1, "verdict": "an earlier run"}' > "$qt/TestResults/linux-gate/record.json"
+  record_before="$(cat "$qt/TestResults/linux-gate/record.json")"
+  question_py() { case "$1" in -c) return 0 ;; scripts/toolchain.py) echo "=== TOOLCHAIN: GREEN — gate: planted ===" ;;
+                                *) echo "took a slot: $*" ;; esac; }
+  start_in_tree() {   # <ready: 1 or empty> <slot_held: 1 or empty>: start_gate in the scratch tree, in a subshell
+    ( cd "$qt" || exit 9
+      HOME="$q/home"; GATES_ROOT="$q/gates"; ready="$1"; slot_held="$2"; legs=repo-drift; given=(--legs repo-drift)
+      dotnet() { :; }; resolve_py() { PY=question_py; }; wslpath() { return 1; }; fake_df 14000000 207000000
+      start_gate; echo "registered $(ls "$GATES_ROOT")" )
+  }
+  got="$(start_in_tree 1 '')"
+  rc=$?
+  check "the question in a tree a run would start in answers READY, exit 0, after the run's toolchain line" \
+        "$(echo "$got" | sed 's/HEAD [0-9a-f]*,/HEAD <head>,/') $rc" \
+        "linux-gate: toolchain (toolchain.env) planted
+=== LINUX GATE: READY (HEAD <head>, legs repo-drift: a run would start now; this question took no gate slot, cloned nothing and left TestResults/linux-gate as it was) === 0"
+  check "the question took no slot, left no gate directory and left the results directory as it was" \
+        "$(ls -A "$q/gates" | grep -v '^\.begin\.lock$' | tr '\n' ' ')|$(ls -A "$qt/TestResults/linux-gate" | tr '\n' ' ')|$(cat "$qt/TestResults/linux-gate/record.json")" \
+        "|record.json |$record_before"
+  got="$(start_in_tree '' 1)"
+  check "the same flow as a run (its starter holding its slot) begins its gate in the gates root" \
+        "$(echo "$got" | tail -1 | sed 's/tree\.[0-9]*$/tree.<pid>/')" "registered tree.<pid>"
+  got="$( cd "$qt" && HOME="$q/home"; PATH=/nonexistent; ready=1; start_gate )"
+  rc=$?
+  check "the question makes the run's own refusals: no SDK is the run's NOT RUN [sdk], exit 2" "$got $rc" \
+        "=== LINUX GATE: NOT RUN [sdk] (no .NET SDK in this Linux environment — run scripts/wsl/setup-wsl.sh once) === 2"
+  # THE BUILT HALF'S RULE, through audit_built_legs with the audit clone's build and the leg planted: --legs that asks
+  # for one of the two assemblies `selftests-built` reads starts it, as both do; --legs that asks for neither is NOT RUN,
+  # said; a failed build is the asked leg's RED.
+  built_legs() {   # <legs> <the planted build's status> -> the leg's status|its result line
+    ( out="$st_root/built"; auditsnap="$st_root"; legs="$1"; build_rc="$2"; wanted=(); nice_prefix=(); mkdir -p "$out"
+      dotnet() { return "$build_rc"; }; selftests_leg() { leg_status "$1" GREEN; echo "leg $1: ran ${*:3}"; }
+      audit_built_legs; printf '%s|%s' "$(cat "$out/selftests-built.status")" "$(cat "$out/selftests-built.result")"
+      rm -rf "$out" )
+  }
+  check "--legs that asks for one of the two assemblies the built self-tests read starts them, either one, as both do" \
+        "$(built_legs unit,repo-drift,build-graph 0) $(built_legs conformance 0) $(built_legs unit,conformance 0)" \
+        "GREEN|leg selftests-built: ran --built GREEN|leg selftests-built: ran --built GREEN|leg selftests-built: ran --built"
+  check "--legs that asks for neither is NOT RUN, said in the leg's line" "$(built_legs repo-drift 0)" \
+        "NOT RUN|leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs 'repo-drift' asks for neither of them)"
+  check "a failed audit build is the asked built self-tests' RED" "$(built_legs unit 1 | sed 's/ (rc=.*//')" \
+        "RED|leg selftests-built: RED — the audit clone's build failed"
   if [ "$fails" -eq 0 ]; then echo "=== LINUX-GATE SELF-TEST: GREEN ==="; exit 0; fi
   echo "=== LINUX-GATE SELF-TEST: RED ($fails) ==="; exit 1
 fi
 
-run_on_linux "$@"
-
 legs="unit,repo-drift,characterization,conformance,build-graph,guard"
 nice_prefix=()
 slot_held=""
+ready=""   # THE QUESTION (--ready, the header)
 given=()   # the arguments as given, less --slot-held: what hold_slot hands the run it starts inside a slot
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --slot-held) slot_held=1; shift ;;   # the starter holds this run's gate slot (THE SLOT, the header)
-    --legs) legs="$2"; given+=(--legs "$2"); shift 2 ;;
-    --nice) nice_prefix=(nice -n 10); given+=(--nice); shift ;;   # an implementer's run yields the cores to the lander's
-    *) echo "linux-gate: unknown argument '$1'"; echo "=== LINUX GATE: NOT RUN [arguments] (bad arguments) ==="; exit 2 ;;
-  esac
-done
-check_legs
-[ -d "$HOME/.dotnet" ] && export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$HOME/.local/bin:$PATH"
-export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-if ! command -v dotnet >/dev/null 2>&1; then
-  echo "=== LINUX GATE: NOT RUN [sdk] (no .NET SDK in this Linux environment — run scripts/wsl/setup-wsl.sh once) ==="; exit 2
-fi
-resolve_py
-# tooling_check.py's self-test parses every agent and skill frontmatter with PyYAML:
-# an interpreter without it is NOT RUN with the setup command, never a RED self-test leg.
-if ! "$PY" -c 'import yaml' >/dev/null 2>&1; then
-  echo "=== LINUX GATE: NOT RUN [interpreter] ($PY, $(command -v "$PY"), has no PyYAML — run scripts/wsl/setup-wsl.sh once) ==="; exit 2
-fi
-if [ ! -f WiseOwl.Cobol.sln ]; then
-  echo "=== LINUX GATE: NOT RUN [tree] (not at a repository root: $(pwd)) ==="; exit 2
-fi
-# ⛔ THE TOOLCHAIN: CI runs exactly the versions of the toolchain.env the merged tree carries, so a Linux run under any other measures
-# what CI will not run; the Windows gate holds its own host to the manifest the same way (gate_host.Host.toolchain).
-# A tool whose version could not be read just now (check's exit 3, toolchain.EXIT_UNREAD: it did not answer, could not
-# start, or answered no version) is its own cause, never an install to make.
-toolchain_rc=0
-toolchain_report="$("$PY" scripts/toolchain.py check --scope gate 2>&1)" || toolchain_rc=$?
-if [ "$toolchain_rc" -eq 3 ]; then
-  printf '%s\n' "$toolchain_report"
-  echo "=== LINUX GATE: NOT RUN [toolchain-unread] (this host could not read a tool's version just now; it is not shown to be missing, so install nothing — the lines above say what happened) ==="; exit 2
-elif [ "$toolchain_rc" -ne 0 ]; then
-  printf '%s\n' "$toolchain_report"
-  echo "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not the merged tree's toolchain.env — the check's last line says why; a worker installs nothing and edits no toolchain.env: a host's tools move only in a toolchain bump, the operator's unit, toolchain.env's header, kb/Work PB5459) ==="; exit 2
-fi
-echo "linux-gate: toolchain (toolchain.env) $(printf '%s\n' "$toolchain_report" | tail -1 | sed 's/^=== TOOLCHAIN: GREEN — gate: //; s/ ===$//')"
-tree="$(pwd)"
-
-# THIS SCRIPT'S OWN READS OF THE TREE (never exported) go through `wgit`: the TREE'S OWN git, and never one that
-# writes. measured the alternative: Linux git reading a Windows tree through /mnt took 34 s for the one
-# `status` below (every run, at ~0.5 of one core: the gate's first serial valley). The index's stat data is Windows
-# git's, so Linux git re-read and re-hashed every tracked file across the 9P boundary, and then WROTE the refreshed
-# index back into the real worktree (an "optional lock"), which Windows git rewrote again on its next command. So:
-#  - a tree on a Windows drive (WSL; `wslpath -w` names a drive letter) is read by Windows git (`git.exe` through WSL
-#    interop) with its Windows path, against the stat data it wrote itself: 0.1-1.2 s;
-#  - a tree on a Linux filesystem (a cloud session, a CI-like host) is read by Linux git, as any Linux checkout;
-#  - both pass `--no-optional-locks`, so a read never refreshes the index of the repository it reads.
-# Each arm reports git's paths in this shell's form (`wpath`): the clone below reads the object store through it.
-winroot="$(wslpath -w "$tree" 2>/dev/null)"
-case "$winroot" in
-  [A-Za-z]:\\*)
-    if ! command -v git.exe >/dev/null 2>&1; then
-      echo "=== LINUX GATE: NOT RUN [tree] (the tree $winroot is on a Windows drive and Windows git (git.exe) is not reachable" \
-           "from WSL: enable WSL interop, or Linux git re-hashes the whole tree across /mnt — kb/Work PB2880) ==="; exit 2
-    fi
-    wgit() { git.exe --no-optional-locks -C "$winroot" "$@"; }
-    wpath() { wslpath -u "$(printf '%s' "$1" | tr -d '\r')"; } ;;
-  *)
-    wgit() { git -c safe.directory='*' --no-optional-locks -C "$tree" "$@"; }
-    wpath() { printf '%s' "$1"; } ;;
-esac
-hold_slot "${given[@]}"
-head="$(wgit rev-parse HEAD 2>/dev/null | tr -d '\r')"
-common="$(wgit rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
-[ -n "$common" ] && common="$(wpath "$common")"
-if [ -z "$head" ] || [ -z "$common" ]; then
-  echo "=== LINUX GATE: NOT RUN [tree] (cannot read this tree's HEAD and git directory: $tree) ==="; exit 2
-fi
+parse_args "$@"
+run_on_linux "$@"
+start_gate
+rm -rf "$out"; mkdir -p "$out"
 dirty="$(wgit status --porcelain --untracked-files=no 2>/dev/null | tr -d '\r' | grep -v ' STATUS.md$' | wc -l)"
 # TRIPWIRE (group G's): nothing below may write to the REAL repository. The clone makes that true by
 # construction; this snapshot makes any future breach LOUD instead of silent. (Not the worktree list: other agents add
@@ -671,19 +840,6 @@ repo_written() {   # 0 (and the RED line) when something wrote to the REAL repos
   echo "repository: RED — something wrote to the REAL repository (HEAD|core.worktree before: $state_before," \
        "after: $state_after). Undo it, then find what escaped the clone."
 }
-
-# THE GATE READS THIS DIRECTORY (test_population.py TRX_WRITERS): a class red in a trx file here runs
-# first at this worktree's next gate, so a re-gate after a hand run's Linux red shows it first. It holds only the
-# newest run: emptied first.
-out="$tree/TestResults/linux-gate"
-# This gate's footprint(above): reap what ended gates left, refuse on a full filesystem, then work in
-# this gate's own directory, removed on every exit path. begin_gate answers BUSY before the results directory below is
-# emptied: a second run on the tree never deletes the first's logs.
-mkdir -p "$GATES_ROOT"
-reap_gates "$GATES_ROOT" "$(basename "$tree")"
-check_disk "$GATES_ROOT"
-begin_gate "$GATES_ROOT" "$tree"
-rm -rf "$out"; mkdir -p "$out"
 main_sha="$(wgit rev-parse --verify --quiet origin/main 2>/dev/null | tr -d '\r')"
 origin_url="$(wgit remote get-url origin 2>/dev/null | tr -d '\r')"
 if ! git -c safe.directory='*' clone --quiet --shared --no-checkout "$common" "$snap" > "$out/clone.log" 2>&1 \
@@ -713,8 +869,7 @@ bad="$corpus_red"; ran=""
 # `selftests` needs no build, so it starts beside the build. Every script self-test runs on Linux through the ONE runner
 # CI runs: `selftests` is `"$PY" scripts/self_tests.py`, `selftests-built` its `--built` half, which
 # reads the built test assemblies. They are path-sensitive: a drive-letter path that Linux reads as relative can turn CI
-# red after a green Windows run.
-leg_status() { printf '%s\n' "$2" > "$out/$1.status"; }   # <leg> <GREEN|RED|NOT RUN>
+# red after a green Windows run. (leg_status and audit_built_legs are above the self-test, which measures them.)
 selftests_leg() {  # <leg name> <clone> [runner arguments…]
   local name="$1" dir="$2"; shift 2
   local start rc secs verdict
@@ -798,35 +953,12 @@ test_leg() {  # <leg> <project> — `dotnet test --no-build` against the ONE bui
 
 # THE AUDIT CLONE: the script self-tests are AUDITS that read inert paths by design, and the guard is
 # no `dotnet test` leg, so they run in a clone of their own, with its own build, outside the inert watch of the test
-# legs below. `selftests` starts at once; the clone's build then starts `selftests-built` (it reads the unit and
-# conformance assemblies) and the guard. Every one writes its leg's .status and .result like any leg.
+# legs below. `selftests` starts at once; the clone's build then starts `selftests-built` when --legs asks for unit or
+# conformance (audit_built_legs: it reads both assemblies, which that build makes whatever --legs asks) and the guard
+# when asked. Every one writes its leg's .status and .result like any leg.
 auditsnap="$snap.audits"
 rm -rf "$auditsnap"
 order=(selftests)
-audit_built_legs() {  # the audit clone's build, then the legs that need it
-  local abrc
-  ( cd "$auditsnap" && "${nice_prefix[@]}" dotnet build WiseOwl.Cobol.sln -c Debug ) > "$out/build-audits.log" 2>&1
-  abrc=$?
-  if [[ " ${wanted[*]} " == *" guard "* ]]; then
-    if [ $abrc -eq 0 ]; then guard_leg > "$out/guard.result" 2>&1 &
-    else leg_status guard RED; echo "leg guard: RED — the audit clone's build failed (rc=$abrc; TestResults/linux-gate/build-audits.log)" > "$out/guard.result"; fi
-  fi
-  case ",$legs," in
-    *,unit,*conformance,*|*,conformance,*unit,*)
-      if [ $abrc -eq 0 ]; then
-        selftests_leg selftests-built "$auditsnap" --built > "$out/selftests-built.result" 2>&1 &
-      else
-        leg_status selftests-built RED
-        echo "leg selftests-built: RED — the audit clone's build failed (rc=$abrc; TestResults/linux-gate/build-audits.log)" > "$out/selftests-built.result"
-      fi ;;
-    *)
-      # Not run because the legs asked for build neither unit nor conformance: said, never silent.
-      leg_status selftests-built "NOT RUN"
-      echo "leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs '$legs' asks for" \
-           "neither of them)" > "$out/selftests-built.result" ;;
-  esac
-  wait
-}
 if git -c safe.directory='*' clone --quiet --shared --no-checkout "$common" "$auditsnap" >> "$out/clone.log" 2>&1 \
    && git -C "$auditsnap" -c advice.detachedHead=false checkout --quiet "$head" >> "$out/clone.log" 2>&1 \
    && pin_origin "$auditsnap" "$main_sha" "$origin_url" >> "$out/clone.log" 2>&1; then

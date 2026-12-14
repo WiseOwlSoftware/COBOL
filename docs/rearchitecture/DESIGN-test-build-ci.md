@@ -2572,11 +2572,13 @@ and the inert and tooling lanes deciding no lane.
 > whole-population WSL run on main, never a per-change Linux half.
 
 CI runs most of its test jobs on `ubuntu-26.04` (pinned), and every local gate runs on the Windows host. **`scripts/linux-gate.sh`**
-(`bash scripts/linux-gate.sh [--legs unit,characterization,conformance,guard] [--nice]` at a tree's root; on a host that is
-not Linux it runs itself under WSL through `wsl.exe -d Ubuntu --cd <tree> --exec bash -lc …`) runs the test
+(`bash scripts/linux-gate.sh [--legs unit,characterization,conformance,guard] [--nice] [--ready]` at a tree's root; on a host
+that is not Linux it runs itself under WSL through `wsl.exe -d Ubuntu --cd <tree> --exec bash -lc …`) runs the test
 projects CI's Linux jobs run and the scripts they run: leg `guard` runs `bash scripts/guard-fast.sh` with a `TMPDIR` private to
 the clone, leg `selftests` runs `scripts/self_tests.py` in the clone as CI's `audits` job does, and `selftests-built` runs
-`self_tests.py --built` against the one build. `scripts/test_linux_gate.py` holds the default legs equal to
+`self_tests.py --built` against the audit clone's own build of the whole solution when `--legs` asks for unit or
+conformance, the two assemblies it reads (NOT RUN, said in its line, when `--legs` asks for neither, as the landing's
+`--legs repo-drift` run does). `scripts/test_linux_gate.py` holds the default legs equal to
 the workflows': every `dotnet test` project of a Linux job of `build-and-test.yml` and every `run: bash scripts/….sh` step of
 a Linux job of it or of `nightly.yml` is a default leg.
 
@@ -2615,6 +2617,18 @@ the Linux `selftests` leg and CI's audits job.
 **Verdict.** One `=== LINUX GATE: GREEN|RED|NOT RUN [<cause>] ===` line naming the HEAD it tested; NOT RUN is never green and
 its cause's class is `gate_verdict.NOT_RUN_CAUSES`' (§3.14.3). All four legs run by default, about 3–4 minutes for the three test
 assemblies and about 6 with the guard leg (unit 137 s, characterization 10 s, conformance 127 s, guard 81 s).
+**The question, `--ready`.** Would a run start now? The tool makes the refusals a run makes before it tests anything, in
+the run's own flow, never a second list of them: its arguments (read first, on the host they were given on, so a bad one
+is refused before a hand-off or a slot), a host with no WSL, the interpreter, the SDK, the tree, the toolchain (and a
+toolchain it could not read), the disk, and another run of the tree. `start_gate` is that flow for a run and for the
+question alike; it ends at `begin_gate`, where the question stops between the BUSY check and the registration of a gate.
+Its answer is `=== LINUX GATE: READY (HEAD …, legs …: …) ===` and exit 0, or the NOT RUN or BUSY line and exit code the
+run would have ended on. It takes no gate slot (the Windows host hands it to WSL with none), clones nothing and leaves
+`TestResults/linux-gate` as it was; like a run, it removes what ended gates left before it measures the disk. One real
+`bash scripts/linux-gate.sh --legs repo-drift --ready` on the Windows host, through WSL, answered READY in 8.6 s. A READY
+line is no verdict of a run: `linux_gate_record.verdict_of` reads none in it. `linux-gate.sh --self-test` holds the
+question on the run's own functions: its parse, its hand-off to WSL with no slot, its BUSY and READY in `begin_gate`, and
+the whole `start_gate` in a scratch tree, which leaves no gate and the results directory as it was.
 **The record.** A run that tested a head, GREEN or RED, writes `TestResults/linux-gate/record.json` before its verdict line
 (`end_gate`; `scripts/linux_gate_record.py` is the record's one writer and reader): the head the run cloned, the verdict line,
 each leg's status (the `<leg>.status` file the leg wrote) and when the run ended. The results directory holds only the newest
@@ -2627,7 +2641,7 @@ clone to its verdict and never runs beside more gates than the cap allows. Start
 session uses, it takes the slot around its hand-off to WSL (`run_on_linux`: `gate_slot.py run -- wsl.exe …`, and the run it
 starts is told `--slot-held`). Started on a Linux host it runs itself again inside a slot of that host's pool (`hold_slot`).
 A pool is a host's own: a run started inside WSL on a tree of a Windows drive cannot take the Windows pool's slot, so it
-holds none and says so.
+holds none and says so. The question (`--ready`) builds nothing and holds no slot.
 
 **The landing's Linux evidence.** A branch whose change against its merge base with `origin/main` touches a path under
 `scripts/` lands only when its worktree's record is proof (`enqueue.linux_tested`, the landing's step after the gate's
@@ -2641,24 +2655,42 @@ the record's writer (`scripts/linux_gate_record.py`) neither at its tip nor at i
 record, the landing says so, and the branch is held to the rule from its first merge of main.
 
 **The landing starts no run; the landing lane does.** The runner of the lane's own landing (`land_lane.linux_first`)
-asks the landing's question first and, when the answer is a run not yet made, makes it: `linux_gate_record.run`, the
-tool's ONE start by a script, in the landing class of the gate slots, its output copied into the attempt's log through a
-pipe (the log is opened for append alone, and Git for Windows' bash cannot write to such a handle). Then it starts the
-landing, which reads the record. It makes no run while a gate of the worktree runs (the landing answers GATE BUSY and
-the lane's retry makes the run), and none when the record at the tip is RED (the same run of the same commit proves
-nothing new). Another Linux run of the tree (BUSY) is waited for and the question asked again, since that run's record
-may be the proof. A run that measured nothing for a cause outside the branch (a NOT RUN of an ENVIRONMENT cause, a
-tool that could not start or left no verdict) ends the attempt exit 2 with the verdict `LINUX NOT RUN` and starts no
-landing: the lane retries it once at the head, and a second is named in the handoff for the operator, who reads the host
-with `python scripts/toolchain.py linux-host`; no finisher is sent to fix a host. A RED the tool could not record, and
-a NOT RUN of a cause the branch carries, are the branch's: the landing starts, refuses, and a finisher has it. A landing
-by hand runs the command by hand, after its Windows gate. `scripts/test_linux_gate.py` holds the tool to that one
-starter: no gate or landing script names its path in a command, and `linux_gate_record.run` has one caller.
+asks the landing's question first and, when the answer is a run not yet made, asks the tool's question
+(`linux_gate_record.ready`: `--ready` in the worktree through `host_bash.bash()`, its answer read through a pipe and
+never written to the attempt's log, bounded at `READY_LIMIT_S`, 120 s). On READY it makes the run:
+`linux_gate_record.run`, in the landing class of the gate slots, its output copied into the attempt's log through a pipe
+(the log is opened for append alone, and Git for Windows' bash cannot write to such a handle). Then it starts the
+landing, which reads the record. It asks and makes nothing while a gate of the worktree runs (the landing answers GATE
+BUSY and the lane's retry makes the run), and nothing when the record at the tip is RED (the same run of the same commit
+proves nothing new). Another Linux run of the tree (BUSY, to the question or to the run) is waited for and the landing's
+question asked again, since that run's record may be the proof. A no the host gives (a NOT RUN of an ENVIRONMENT cause,
+no line of the tool's own, no answer within the bound, no bash to ask it with, BUSY past the tries) ends the attempt in
+THE LINUX WAIT: exit 19, the runner's own, with a verdict `LINUX WAIT — …` that names the tool's answer and the question
+that clears it, and no landing; no finisher is sent to fix a host, and no re-arm is needed (below). A run that began on
+READY and left neither a record nor a verdict of the branch's ends exit 2, `LINUX NOT RUN`, retried once at the head (a
+second is the operator's): a wait would be cleared by the next READY at once and start it again every tick. A RED the
+tool could not record, and a NOT RUN of a cause the branch carries (to the question or to the run), are the branch's: the
+landing starts, refuses, and a finisher has it. A landing by hand runs the command by hand, after its Windows gate.
+`scripts/test_linux_gate.py` holds the tool to its ONE STARTER: no gate or landing script names its path in a command, and
+the run (`linux_gate_record.run`) and the question (`linux_gate_record.ready`) are each called by `land_lane.py` alone.
+
+**The Linux wait** (DESIGN-orchestrator-loop.md §4.9). The landing lane's tick lands a head whose attempt ended exit 19
+again by itself once the tool's question answers READY. It asks the question AT MOST ONCE a tick and only while such a
+landing is a candidate, in the worktree of the waiting branch asked longest ago, and every waiting branch reads that
+answer: READY starts them all at that tick, and each runner asks again in its own tree before its run. An answer of no
+writes `<coord>/land-lane/linux-wait.json` (the tool's answer, since when, the landings that wait), and its first writing
+tells the running account through the mailbox, once for the outage, in the tool's own words; READY, or no landing
+waiting, removes it, so the next outage is told again. `lane_health.py` prints one ⛔ line from it, the cause and how many
+landings wait, and `land_lane.py status` a `LINUX WAIT` line beside each waiting branch's own verdict. A NOT RUN the asked
+branch carries says nothing of the host: it frees that branch alone, whose landing refuses it, and leaves the record as it
+was. Its cost is one question a tick while a landing waits on it, 8.6 s on this host (above), and nothing otherwise.
 
 **Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the tool
 runs Debug where CI also runs Release : it catches platform assumptions, and
 CI's merge-group run remains the proof. The landing lane's run has no time bound of its own: a WSL that hangs holds
-the attempt and its gate slot until its process is ended, and `gate_slot.py status` marks the slot `LONG HOLD`.
+the attempt and its gate slot until its process is ended, and `gate_slot.py status` marks the slot `LONG HOLD`. Its
+question is bounded: a WSL that hangs answers nothing within `READY_LIMIT_S`, a no of the host's, and the tick that asked
+waited that long.
 
 ### 3.16 THE READYTORUN RUNTIME — the gates and the package run the same precompiled runtime (kb/Work PB2528)
 

@@ -17,6 +17,13 @@ the branch's tip. COMMAND is the run that writes such a record: the one spelling
 names. The landing starts no run. THE ONE START of that run by a script is `run`, the landing lane's
 (scripts/orchestrator/land_lane.py `linux_first`): its runner makes the run a landing will ask for before it starts the
 landing, and the tool takes its own gate slot.
+
+THE QUESTION, `ready`: would the tool start that run now (QUESTION, the tool's `--ready`)? The tool makes every refusal
+the run makes before it tests anything, in the run's own flow, and answers READY or the NOT RUN or BUSY line the run
+would have ended on; it takes no gate slot, clones nothing and writes nothing in the results directory. Its one start by
+a script is `ready`, the landing lane's too: its runner asks it before it makes the run, and its tick asks it while a
+landing waits for the Linux host (land_lane.py, THE LINUX WAIT). A READY line is no verdict of a run (`verdict_of` reads
+none in it).
 """
 from __future__ import annotations
 
@@ -32,6 +39,7 @@ from typing import IO
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
+import detached  # noqa: E402  (THE one bounded wait on a child whose output is read: the question)
 import gate_verdict  # noqa: E402  (the one reader of a gate's verdict line, the Linux tool's included)
 import host_bash  # noqa: E402  (the bash a host runs a repository script with)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -53,6 +61,15 @@ TOOL = "scripts/linux-gate.sh"
 LEGS = "repo-drift"
 COMMAND = f"bash {TOOL} --legs {LEGS}"
 REQUIRED = ("selftests", LEGS, "inert-watch")
+#: THE QUESTION (module doc): the tool's refusals for COMMAND, and no run. Its answer when a run would start is a line
+#: that starts with PREFIX + READY.
+QUESTION = f"{COMMAND} --ready"
+READY = "READY"
+#: How long the question may take before it is read as no answer (`ready`), a host's: its refusals read the host's tool
+#: versions (scripts/toolchain.py check) and a gate root's disk, 8.6 s on the Windows host through WSL
+#: (DESIGN-test-build-ci.md section 3.15 measures it), and a version probe that runs to its own 60 s limit
+#: (toolchain.PROBE_LIMIT_S) still answers inside this one. The landing lane's tick waits on it, at most this long.
+READY_LIMIT_S = 120
 #: This module's path in a tree: a tree without it carries a tool that writes no record (`enqueue.linux_tested`).
 WRITER = "scripts/linux_gate_record.py"
 
@@ -84,17 +101,37 @@ class Record:
         if verdict_of(self.verdict) is None:
             return f"its record holds no verdict line of the tool ({self.verdict[:80]!r})"
         if self.reading() != gate_verdict.GREEN_READING:
-            return f"it read {self.verdict.strip().removeprefix(PREFIX).removesuffix(' ===')[:160]}"
+            return f"it read {words(self.verdict)[:160]}"
         if missing := [leg for leg in REQUIRED if self.legs.get(leg) != GREEN]:
             return (f"it did not run {', '.join(missing)} GREEN (its legs: "
                     f"{', '.join(f'{k} {v}' for k, v in sorted(self.legs.items())) or 'none'})")
         return ""
 
 
+def is_ready(line: str) -> bool:
+    """`line` is the question's READY answer (module doc): a run would start now."""
+    return line.strip().startswith(f"{PREFIX}{READY} (")
+
+
 def verdict_of(line: str) -> gate_verdict.Reading | None:
-    """What a verdict line of the tool says (gate_verdict.read_verdict), None for a line that is none."""
+    """What a verdict line of the tool says (gate_verdict.read_verdict), None for a line that is none: the question's
+    READY answer is none."""
     line = line.strip()
-    return gate_verdict.read_verdict(line.removeprefix(PREFIX)) if line.startswith(PREFIX) else None
+    if not line.startswith(PREFIX) or is_ready(line):
+        return None
+    return gate_verdict.read_verdict(line.removeprefix(PREFIX))
+
+
+def words(line: str) -> str:
+    """What a line of the tool's own says, in the tool's words: the line without its frame (PREFIX and the closing
+    ` ===`); any other line as it is."""
+    line = line.strip()
+    return line.removeprefix(PREFIX).removesuffix(" ===") if line.startswith(PREFIX) else line
+
+
+def answer_of(text: str) -> str | None:
+    """The tool's last line of its own in `text` (a verdict line, or the question's READY), None when it holds none."""
+    return next((line.strip() for line in reversed(text.splitlines()) if line.strip().startswith(PREFIX)), None)
 
 
 def last_line(text: str) -> str | None:
@@ -160,6 +197,28 @@ def run(worktree: pathlib.Path, log: IO[bytes], env: Mapping[str, str] | None = 
             log.write(chunk)
             log.flush()
     return tool.returncode
+
+
+def ready(worktree: pathlib.Path) -> tuple[bool, str]:
+    """THE ONE START BY A SCRIPT OF THE QUESTION (module doc): QUESTION in `worktree` -> (True, its READY line) when the
+    run would start now; else (False, the line the run would have ended on: a NOT RUN or BUSY line of the tool), or
+    (False, what happened instead: no line of the tool's own, or no answer within READY_LIMIT_S). Its output is read
+    through a pipe and returned, never written to a log, and it is bounded (detached.run_bounded: at the limit the
+    tool's whole tree is ended). Raises OSError on a host with no bash to run it with (host_bash.bash)."""
+    try:
+        p = detached.run_bounded([host_bash.bash(), TOOL, "--legs", LEGS, "--ready"], READY_LIMIT_S, cwd=worktree)
+    except subprocess.TimeoutExpired:
+        return False, f"the tool did not answer `{QUESTION}` within {READY_LIMIT_S} s"
+    said = p.stdout + "\n" + p.stderr
+    line = answer_of(said)
+    if line is None:
+        last = next((x.strip() for x in reversed(said.splitlines()) if x.strip()), "no output")
+        return False, f"the tool printed no line of its own for `{QUESTION}` (exit {p.returncode}): {last[:300]}"
+    if not is_ready(line):
+        return False, line
+    if p.returncode != 0:
+        return False, f"the tool answered READY with exit {p.returncode}, not 0: {line}"
+    return True, line
 
 
 def main(argv: list[str] | None = None) -> int:
