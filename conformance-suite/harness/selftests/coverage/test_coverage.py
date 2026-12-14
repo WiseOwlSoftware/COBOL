@@ -181,19 +181,19 @@ def case_16_a_record_that_is_not_a_measure_of_the_tests_fails_loudly(expect):
 
 
 def case_17_the_reading_digest_moves_with_the_mapping_and_the_matcher(expect):
-    """kb/Work PB6050 review R1-1: a record measured under another row-to-frame mapping or matcher is stale."""
+    """A record measured under another row-to-frame mapping or matcher is stale: the mapping and the matcher's tables are
+    this module's source text, which the digest holds (`measure_sources`), so an edit to any keyed module moves it."""
     cat = T.Catalog(P.load())
     base = T.reading_digest(cat)
-    T.FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]
-    try:
-        expect("a row-to-frame mapping change moves the digest", T.reading_digest(cat) != base)
-    finally:
-        del T.FRAME_OVERRIDES["Z.9.9.2"]
-    T.FIGURATIVES.add("PLANTED")
-    try:
-        expect("a matcher table change moves the digest", T.reading_digest(cat) != base)
-    finally:
-        T.FIGURATIVES.discard("PLANTED")
+    real = T.measure_sources
+    for module, edit in (("conformance-suite/harness/coverage.py", 'FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]\n'),
+                         ("conformance-suite/harness/formats.py", "# a format reading changed\n"),
+                         ("conformance-suite/harness/cobol_text.py", "# the tokens changed\n")):
+        T.measure_sources = lambda m=module, e=edit: {k: v + (e if k == m else "") for k, v in real().items()}
+        try:
+            expect(f"an edit to {module} moves the digest", T.reading_digest(cat) != base)
+        finally:
+            T.measure_sources = real
     expect.equal("restored, the digest is the same", T.reading_digest(cat), base)
 
 
@@ -416,6 +416,42 @@ def case_28_two_branches_recording_different_tests_merge_clean(expect):
                           "text": f"text-{t}", "catalog": "c", "reading": "r"} for t in (base, ours, theirs)})
     finally:
         T.POINTS_DIR, T.accepted, T.measure, T.inputs_of = saved
+
+
+def case_29_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_stales_the_record(expect):
+    """A record measured before a matcher or format change read CURRENT when the change lay outside a hand-picked list of
+    functions (the formats module, the crosswalk, the parse-dump reading). The key now holds the source of every module
+    the measure imports at module level, found from the import statements."""
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "start.py").write_text("import helper\nimport json\n\ndef audit():\n    import audited\n", encoding="utf-8")
+        (root / "helper.py").write_text("from deeper import X\n", encoding="utf-8")
+        (root / "deeper.py").write_text("X = 1\n", encoding="utf-8")
+        (root / "audited.py").write_text("Y = 2\n", encoding="utf-8")
+        saved = T.REPO
+        T.REPO = root
+        try:
+            before = T.measure_sources(root / "start.py", (root,))
+            expect.equal("the module-level closure, the standard library and function-level imports left out",
+                         sorted(before), ["deeper.py", "helper.py", "start.py"])
+            (root / "audited.py").write_text("Y = 3\n", encoding="utf-8")
+            expect.equal("a module imported inside a function does not move the key",
+                         T.measure_sources(root / "start.py", (root,)), before)
+            (root / "deeper.py").write_text("X = 2\n", encoding="utf-8")
+            expect("a change two imports deep moves the key", T.measure_sources(root / "start.py", (root,)) != before)
+            (root / "deeper.py").write_bytes(b"X = 2\r\n")
+            expect.equal("a CRLF checkout keys as LF", T.measure_sources(root / "start.py", (root,))["deeper.py"], "X = 2\n")
+        finally:
+            T.REPO = saved
+    real = T.measure_sources()
+    for module in ("conformance-suite/harness/coverage.py", "conformance-suite/harness/formats.py",
+                   "conformance-suite/harness/text_frames.py", "conformance-suite/harness/cobol_text.py",
+                   "conformance-suite/harness/points.py"):
+        expect(f"the measure's key holds {module}", module in real, sorted(real))
+    for module in ("conformance-suite/harness/cobol_source.py", "conformance-suite/harness/obligations.py"):
+        expect(f"the key leaves out {module}, which decides no credit", module not in real, sorted(real))
 
 
 if __name__ == "__main__":
