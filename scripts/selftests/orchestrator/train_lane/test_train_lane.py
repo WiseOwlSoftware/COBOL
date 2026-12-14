@@ -97,6 +97,7 @@ class World:
         self.unstamped_fail = 0               # reads of the unstamped reports that raise (OSError)
         self.red, self.n, self.docs = set(red), n, set(docs)
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
+        self.held: set[str] = set()          # READY branches the landing survey reads HELD: no starter takes them
         self.landed: set[str] = set()        # members whose released train is on main (no live train carries them)
         self.stale: dict[str, str] = {}      # branch -> the conflict with the base
         self.waits: dict[str, str] = {}      # branch -> the chosen member it conflicts with
@@ -293,7 +294,9 @@ class World:
             return self.stamp_answers[key]
 
         return tl.Effects(
-            ready=lambda: [r for r in self.readies if r.branch not in self.gone],
+            ready=lambda: [r for r in self.readies if r.branch not in self.gone | self.held],
+            markable=lambda branch, tip: any(r.branch == branch and r.tip == tip for r in self.readies
+                                             if r.branch not in self.gone),
             carried=lambda: {m for s in self.released for m in self.members[s]} - self.landed,
             size=lambda: (self.n, "planted"), docs_only=lambda r: r.branch in self.docs, select=select, build=build,
             record_built=lambda tid, n, built: self.built_records.__setitem__(tid, (n, len(built["merged"]))),
@@ -1103,6 +1106,203 @@ def case_087_members_parked_twice_at_one_fault_wait_for_its_lane_defect(expect):
     w.run_out()
     expect.equal("once the note with `lane_fault: GREEN:TrainError` is closed, b-a rides again and lands",
                  (len(w.built), [r[1] for r in w.records]), (built + 1, ["green"]))
+
+
+def case_0900_a_red_member_the_survey_holds_is_marked_from_the_trains_record(expect):
+    """DESIGN-landing-pipeline.md sections 4 and 7.5: the search names a red member from the train's own record, and a
+    mark starts nothing, so a member the landing survey reads HELD when the search ends is marked as any other. Only a
+    member whose newest report is not the one the train gated (READY at a new tip) is passed over."""
+    import dataclasses  # noqa: PLC0415
+
+    def run(change) -> World:
+        w = World(["b-a", "b-b", "b-c"], red={"b-c"})
+        w.step(1)                # built, its gate launched
+        change(w)
+        w.run_out()
+        return w
+
+    def skips(w: World) -> list[list[bool]]:
+        """Each train built, in order: whether each `marked` event of its journal is a skip."""
+        journals = [ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), sid)) for sid, _ in w.built]
+        return [[bool(e.get("skipped")) for e in events if e["event"] == "marked"] for events in journals]
+
+    def held(w: World) -> None:
+        w.held.add("b-c")        # the survey reads b-c HELD from here on: no starter takes it
+
+    def newer_tip(w: World) -> None:
+        w.readies = [dataclasses.replace(r, tip="e" * 12) if r.branch == "b-c" else r for r in w.readies]
+
+    w = run(held)
+    expect.equal("the probes name b-c and the survey holds it: the first train marks it (not a skip) and is recorded red, "
+                 "and the rest ride as the remainder, which is gated green",
+                 (w.marked, skips(w), [m for _, m in w.built], [r[1] for r in w.records]),
+                 (["b-c"], [[False], []], [["b-a", "b-b", "b-c"], ["b-a", "b-b"]], ["red", "green"]))
+    w = run(newer_tip)
+    expect.equal("CONTROL: b-c is READY at a newer tip, which the first train did not gate: that train does not mark it "
+                 "(a skip) and is recorded red, the rest ride as the remainder, and b-c rides a third train, the one "
+                 "that gates its newer tip, which marks it",
+                 (w.marked, skips(w), [m for _, m in w.built], [r[1] for r in w.records]),
+                 (["b-c"], [[True], [], [False]], [["b-a", "b-b", "b-c"], ["b-a", "b-b"], ["b-c"]],
+                  ["red", "green", "red"]))
+
+
+class RedWorld:
+    """The real effects (`train_lane.real_effects`) over a scratch repository holding a train whose search ended on its
+    last member: one branch per member, each member's READY report stamped at its tip, the landing survey's file, and
+    the LOCATED journal. The branches, the reports, the survey, `ready`, `markable` and the mark are real; the gate and
+    the probes are over (the journal records them), and the notify and the record are planted. Entered, `train.REPO`
+    is the scratch repository."""
+
+    TRAIN = "20261201T000000Z"
+
+    def __init__(self, tag: str, members: tuple[str, ...] = ("b-ok", "b-red")):
+        import coord  # noqa: PLC0415
+        self.d = scratch_dir(f"train-lane-red-{tag}-")
+        self.repo = ScratchRepo.init(self.d / "repo")
+        self.repo.commit("base", {"src/A.cs": "a\n"})
+        self.tips: dict[str, str] = {}
+        for b in members:                       # each branch carries a commit of its own
+            self.repo.git("checkout", "-q", "-b", b, "main")
+            self.repo.commit(b, {f"src/{b}.cs": f"{b}\n"})
+            self.tips[b] = self.repo.git("rev-parse", b)
+        self.repo.git("checkout", "-q", "main")
+        self.cdir = self.d / "coord"
+        self.rdir = coord.reports_dir(str(self.cdir))
+        self.rdir.mkdir(parents=True)
+        self.reports = {b: _report(self.rdir, 1, chr(ord("a") + i), f"PB{i + 1}", "READY", b, self.tips[b],
+                                   account="mythos").path for i, b in enumerate(members)}
+        self.red = members[-1]
+        self.lane = tl.lane_dir(self.cdir, "mythos")
+        self.journal = ts.journal_path(self.lane, self.TRAIN)
+        t = time.time()
+        ts.append(self.journal, t, "planned", train=self.TRAIN, members=[[b, tip] for b, tip in self.tips.items()],
+                  base="b" * 40, why="the train's gate failed", n=len(members))
+        ts.append(self.journal, t, "built", subject=self.TRAIN, branch=f"train-{self.TRAIN}", worktree="", head="c" * 40,
+                  base="b" * 40, merged=list(members), dropped={})
+        ts.append(self.journal, t, "located", red=self.red, named={self.red: ["Unit::Red"]}, beside={}, main=[],
+                  main_red=False, flake=[], unreproduced=False, why="the shortest failing prefix ended on this branch")
+        self.marks: list[tuple[str, str]] = []
+        self.notes: list[str] = []
+        self.records: list[tuple[str, str]] = []
+        self.saved = train.REPO
+
+    def __enter__(self) -> "RedWorld":
+        train.REPO = self.repo.path
+        return self
+
+    def __exit__(self, *exc) -> None:
+        train.REPO = self.saved
+
+    def survey(self, rows: list[dict]) -> None:
+        """The landing tick's survey, as the train lane reads it."""
+        import coord  # noqa: PLC0415
+        path = land_lane.survey_path(self.cdir)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        coord.write_json(path, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "rows": rows})
+
+    def effects(self, said: list[str]) -> "tl.Effects":
+        import dataclasses  # noqa: PLC0415
+        real = tl.real_effects(self.cdir, self.repo.path, said.append)
+
+        def mark(branch: str, heading: str, why: str) -> None:
+            self.marks.append((branch, heading))
+            real.mark(branch, heading, why)
+        return dataclasses.replace(real, mark=mark, notify=lambda subject, body: self.notes.append(subject),
+                                   record=lambda tid, outcome, gates: self.records.append((tid, outcome)))
+
+    def tick(self, calls: int = 16) -> list[str]:
+        """The LOCATED step (`ensure_marked`) over the real effects: `calls` times at most, fewer when the train has
+        finished and the lane's next train is open."""
+        said: list[str] = []
+        fx = self.effects(said)
+        for _ in range(calls):
+            st = ts.open_train(self.lane)
+            if st is None or st.phase != ts.LOCATED:
+                break
+            tl.ensure_marked(self.lane, st, fx, said.append)
+        return said
+
+    def events(self) -> list[str]:
+        return [e["event"] for e in ts.read(self.journal)]
+
+    def marked(self) -> list[dict]:
+        return [e for e in ts.read(self.journal) if e["event"] == "marked"]
+
+    def report(self, branch: str) -> "reports.Report":
+        rep = reports.parse_report(self.reports[branch])
+        assert rep is not None
+        return rep
+
+
+def case_0901_a_red_member_the_survey_holds_is_marked_by_the_real_effects_once(expect):
+    """DESIGN-landing-pipeline.md sections 4, 7.4 and 7.5, over the real effects: the survey holds the member the train's
+    probes named, so the starters' list (`ready`) omits it, and the lane marks it all the same, once: its report is SPLIT
+    under `## Train gate RED` (TURNED BACK: the survey reads it so once the hold ends, and its finisher job starts then),
+    the member that is not red rides on as the remainder. The controls, not marked: a member READY at a newer tip, one
+    that landed, and one a hand integration carries (section 6.2: a turned-back branch is no carried one, so the mark
+    would start the finisher of a branch the integration lands)."""
+    held = {"name": "b-red", "state": "HELD", "why": "HELD by b-other: both carry PB2, and b-other's evidence ranks higher"}
+    with RedWorld("held") as w:
+        w.survey([held])
+        fx = w.effects([])
+        expect.equal("the survey holds b-red: the starters' list omits it, and the mark's question still answers yes at "
+                     "the tip the train merged (and no at another tip)",
+                     ([r.branch for r in fx.ready()], fx.markable("b-red", w.tips["b-red"]),
+                      fx.markable("b-red", w.tips["b-ok"])), (["b-ok"], True, False))
+        w.tick(1)
+        rep = w.report("b-red")
+        expect.equal("one step of LOCATED turns b-red's report SPLIT under the gate's heading, though the survey holds it",
+                     (rep.status, rep.turned_back, rep.turn_backs, w.marks, w.events()),
+                     ("SPLIT", reports.GATE_RED, 1, [("b-red", reports.GATE_RED)], ["planned", "built", "located", "marked"]))
+        w.survey([held])
+        w.tick()
+        text = w.reports["b-red"].read_text(encoding="utf-8")
+        expect.equal("the next tick, the hold standing, marks nothing again: one heading, one `marked` event that is not "
+                     "a skip, the account told, the train recorded red",
+                     (w.marks, reports.turn_backs(text), [bool(e.get("skipped")) for e in w.marked()], w.notes,
+                      w.records, w.events()[-3:]),
+                     ([("b-red", reports.GATE_RED)], [reports.GATE_RED], [False],
+                      [f"Train lane: b-red named red in train {w.TRAIN}"], [(w.TRAIN, "red")],
+                      ["marked", "notified", "finished"]))
+        expect("the section names the train, its failed check and the journal", all(
+            s in text for s in (f"train {w.TRAIN}'s gate failed (RED): Unit::Red", str(w.journal))), text)
+        nxt = ts.open_train(w.lane)
+        expect.equal("b-ok, not named, is untouched and rides as the remainder",
+                     (w.report("b-ok").status, w.report("b-ok").turned_back, nxt.members if nxt else None,
+                      nxt.parent if nxt else None), ("READY", None, [["b-ok", w.tips["b-ok"]]], w.TRAIN))
+    with RedWorld("newer") as w:       # b-red's implementer resumed: a newer report, stamped, at a new tip
+        w.repo.git("checkout", "-q", "b-red")
+        w.repo.commit("b-red again", {"src/b-red.cs": "again\n"})
+        newer = w.repo.git("rev-parse", "b-red")
+        w.repo.git("checkout", "-q", "main")
+        newest = _report(w.rdir, 2, "a", "PB2", "READY", "b-red", newer, account="mythos").path
+        w.survey([])
+        w.tick()
+        expect.equal("CONTROL, READY at a newer tip: the train's red is the old tip's, so nothing is marked and both "
+                     "reports stand; the member is journaled as skipped",
+                     (w.marks, reports.parse_report(newest).status, reports.parse_report(w.reports["b-red"]).status,
+                      [bool(e.get("skipped")) for e in w.marked()]), ([], "READY", "READY", [True]))
+    with RedWorld("landed") as w:      # b-red's commit reached origin/main some other way
+        w.repo.git("update-ref", "refs/remotes/origin/main", w.tips["b-red"])
+        w.survey([])
+        w.tick()
+        expect.equal("CONTROL, landed: its work is on main, so nothing is marked and the report stands",
+                     (w.marks, w.report("b-red").status, [bool(e.get("skipped")) for e in w.marked()]),
+                     ([], "READY", [True]))
+    carrier = {"name": "b-red", "state": "IN FLIGHT", "carrier": "integration-x",
+               "why": "contained in integration-x (a hand integration, READY), which lands it"}
+    with RedWorld("carried") as w:     # a hand integration carries b-red (section 6.2)
+        w.survey([carrier])
+        fx = w.effects([])
+        expect.equal("CONTROL, a hand integration carries b-red: the starters' list omits it and the lane may not turn it "
+                     "back, though it is READY at the tip the train merged",
+                     ([r.branch for r in fx.ready()], fx.markable("b-red", w.tips["b-red"])), (["b-ok"], False))
+        w.tick()
+        nxt = ts.open_train(w.lane)
+        expect.equal("the search that named it marks nothing, since a turned-back branch is no carried one: the report "
+                     "stands, the member is journaled as skipped, and the rest ride as the remainder",
+                     (w.marks, w.report("b-red").status, [bool(e.get("skipped")) for e in w.marked()],
+                      nxt.members if nxt else None), ([], "READY", [True], [["b-ok", w.tips["b-ok"]]]))
 
 
 def case_090_a_named_member_that_moved_on_is_not_marked(expect):
