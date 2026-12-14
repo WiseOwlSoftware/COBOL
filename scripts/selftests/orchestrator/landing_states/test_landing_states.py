@@ -163,9 +163,11 @@ def case_040_replay_a_green_record_of_an_ancestor_is_no_green_gate_at_the_tip(ex
                  ("NONE", False))
 
 
-def case_050_a_hand_integration_is_declared_by_its_name_alone(expect):
-    """DESIGN-landing-pipeline.md section 6.2: the name `integration-<slug>` is a hand integration's one declaration,
-    for its local branch and for origin's copy of it, and the rows it carries are the IN FLIGHT rows naming it."""
+def case_050_a_hand_integration_is_declared_by_its_name_alone_and_every_carrier_is_read_by_one_reader(expect):
+    """DESIGN-landing-pipeline.md sections 6.2 and 7.4: the name `integration-<slug>` is a hand integration's one
+    declaration, for its local branch and for origin's copy of it; the rows a carrier carries, whoever the carrier is,
+    are the IN FLIGHT rows naming it (`carried`), and the planner's integrations are that reading's carriers the name
+    declares."""
     names = ("integration-all", "origin/integration-all", "integration-", "integration", "acct1-pipeline-all",
              "train-20261213T182238Z", "w1a-integration-all")
     expect.equal("a branch named integration-<slug> is one, local or origin's copy; a bare prefix and any other name are "
@@ -176,13 +178,16 @@ def case_050_a_hand_integration_is_declared_by_its_name_alone(expect):
             {"name": "fresh", "state": "IN FLIGHT", "carrier": "", "why": "changed 3 min ago"},
             {"name": "held", "state": ls.HELD, "carrier": "", "why": "HELD by pins"},
             {"name": "landed", "state": "LANDED", "carrier": "integration-all", "why": "MERGED"}]
-    expect.equal("integration_carried reads the IN FLIGHT rows an integration carries, naming it; no other carrier's "
-                 "row, no row in flight by its own work, no HELD or LANDED row",
-                 ls.integration_carried(rows), {"pins": "integration-all", "remote": "origin/integration-all"})
+    expect.equal("carried reads every IN FLIGHT row a carrier carries, naming it, an integration's and a reported "
+                 "carrier's alike; no row in flight by its own work, no HELD or LANDED row",
+                 ls.carried(rows), {"pins": "integration-all", "remote": "origin/integration-all", "pred": "succ"})
+    expect.equal("the carriers the name declares are the integrations",
+                 {b: c for b, c in ls.carried(rows).items() if ls.integration(c)},
+                 {"pins": "integration-all", "remote": "origin/integration-all"})
     row = prune_worktrees.Row("pins", "UNLANDED", [], [], 1, None, None, 0, 600.0, "x", state="IN FLIGHT",
                               why="contained in integration-all", carrier="integration-all")
     expect.equal("... read off the survey's own rows as off the lanes' reading of them",
-                 (ls.integration_carried([row]), ls.held([row])), ({"pins": "integration-all"}, {}))
+                 (ls.carried([row]), ls.held([row])), ({"pins": "integration-all"}, {}))
 
 
 if __name__ == "__main__":

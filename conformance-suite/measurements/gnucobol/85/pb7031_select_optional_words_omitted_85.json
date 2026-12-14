@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected REEL, expecting END or Literal", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.2.12.2"}

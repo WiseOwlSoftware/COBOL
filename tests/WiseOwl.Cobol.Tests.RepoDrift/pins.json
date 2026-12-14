@@ -5,6 +5,7 @@
     "tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json": "members",
     "tests/WiseOwl.Cobol.Tests.Unit/Listing/name-comparisons.json": "sites",
     "scripts/spec/data/cite-resolve-baseline/": "citations",
+    "scripts/semgrep/baseline.json": "findings",
     "conformance-suite/baselines/": "verdicts"
   }
 }

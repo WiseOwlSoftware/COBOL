@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
-threshold prints ⛔ with the subject behind it, and MAIN RED and a held release (its case and evidence) always do; the
+threshold prints ⛔ with the subject behind it, and MAIN RED (with who has it: the lane's finisher job for main, its
+state and its age against its deadline, or the turn-back rule that parked its fix) and a held release (its case and
+evidence) always do; the
 two figures flow_numbers.py owns are asked of it over what its writers write (the train journals, the duplicate-work
 reading its `duplicate_reading` keeps) and never computed here, and one it cannot measure prints its reason; a branch
 being stamped is counted and is no stall, a stamp parked in the window is a stop, and the stamps' faults are faults;
 the drift stage's median is a figure and a stop past its threshold; a hand event is journaled only without the
 driver's actor mark; the driver figure is each lane's own, and a lane nobody drives stops the line while it has work,
-a stamp that runs among it, one subject with its branch's survey row; the line names the one command that registers
+a stamp that runs among it, one subject with its branch's survey row (the fix of `main` among them, beside the MAIN
+RED stop that names who has it); the line names the one command that registers
 the host's task while it is not registered; a train the driver's OBSERVE holds prints as held, never as stalled or a
 fault, and a held release under that hold still prints ⛔ with its case; a lease stolen in the last 24 hours prints a
 line of its own, with its holder and its taker, and a hand take of a lease is counted; beside an OBSERVE hold, a stamp
@@ -16,9 +19,11 @@ line.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 
 import selftest_cases
@@ -27,6 +32,7 @@ from standard_streams import ensure_utf8
 
 lh = selftest_cases.subject(__file__)   # scripts/orchestrator/lane_health.py
 import flow_numbers as fn  # noqa: E402
+import jobs  # noqa: E402
 import train_lane as tl  # noqa: E402
 import train_state as ts  # noqa: E402
 
@@ -154,6 +160,54 @@ def case_020_each_threshold_prints_its_stop_and_subject(expect):
     line = lh.lines(cdir3, NOW, RULES)[0]
     expect("MAIN RED (the lane's main-red.json) is always a stop, named with its base and checks",
            line.startswith("⛔ ") and "MAIN RED at abcdef123456: Unit::T.Main" in line, line)
+
+
+def case_022_main_red_names_the_job_that_has_it_its_state_and_its_age(expect):
+    cdir, lane = _world()
+    _train(lane, "G9", NOW - 7200)
+    base = "abcdef123456789"
+    lh.coord.write_json(lane / lh.MAIN_RED, {"base": base, "checks": ["Unit::T.Main"], "train": "R9"})
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("no job has it yet: the stop says the fix is the one train, and that the review lane starts its job",
+           "MAIN RED at abcdef123456: Unit::T.Main (no train is planned but its fix; START: no job has it" in line, line)
+    jid, branch = jobs.main_id(base), jobs.main_branch(base)
+    # The job's runner stands (jobs.runner_stands): a running Python whose command line names the job.
+    runner = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)", jid])
+    try:
+        job = jobs.Job(jid, branch, jobs.MAIN, NOW - 1800, NOW - 60, worktree="wt", branch=branch, pid=runner.pid,
+                       argv=["claude"], deadline_min=240, account="mythos")
+        jobs.save(cdir, job)
+        line = lh.lines(cdir, NOW, RULES)[0]
+        expect("its job alive: the stop names the job, its state and its age against its deadline (the job record's)",
+               f"WAIT: job {jid} (main) is alive, 30 min old, its deadline 240 min a start" in line, line)
+        jobs.save(cdir, dataclasses.replace(job, outcome="BLOCKED", why="the check needs a decision"))
+        line = lh.lines(cdir, NOW, RULES)[0]
+        expect("its job parked: the stop names the parked job, and the red is the account's again",
+               line.startswith("⛔ ") and f"PARKED: job {jid} (main) ended BLOCKED (the check needs a decision): the red is "
+               "the account's again" in line, line)
+        jobs.save(cdir, dataclasses.replace(job, account="operator"))
+        line = lh.lines(cdir, NOW, RULES)[0]
+        expect("the other account's job: the stop names it as theirs, and this lane starts none",
+               f"THEIRS: account operator's job has it: job {jid} (main) is alive" in line, line)
+        import land_lane
+        import reports
+        tip = "c" * 40
+        jobs.save(cdir, dataclasses.replace(job, outcome="DONE", closed=tip))
+        jobs.save(cdir, jobs.Job(jobs.turn_back_id(branch, tip, 1), branch, jobs.TURN_BACK, NOW - 900, NOW - 600,
+                                 worktree="wt", branch=branch, pid=1, outcome="DONE", closed=tip, argv=["claude"],
+                                 account="mythos"))
+        land_lane.lane_dir(cdir).mkdir(parents=True, exist_ok=True)
+        lh.coord.write_json(land_lane.survey_path(cdir, "mythos"), {"at": "2026-12-01T10:00:00+00:00", "rows": [
+            {"name": branch, "state": "DECISION", "foreign": "", "turned_back": reports.GATE_RED, "report_head": tip,
+             "turn_backs": 2}]})
+        line = lh.lines(cdir, NOW, RULES)[0]
+        expect("its fix's turn-back finisher returned DONE at the same head and a train turned it back again: the stop reads "
+               "the turn-back rule's PARKED from the lane's survey, the red the account's again, never RIDES",
+               f"PARKED: {branch} was turned back under `{reports.GATE_RED}`" in line
+               and "the red is the account's again" in line, line)
+    finally:
+        runner.kill()
+        runner.wait()
 
 
 def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):
@@ -464,6 +518,33 @@ def case_051_a_branch_being_stamped_is_one_subject_of_the_drivers_stop(expect):
                  "survey row", lh.lines(cdir, NOW, RULES),
                  [f"⛔ {figures}OBSERVE (quota: the quota is above the line) — driver OBSERVE (quota: the quota is above the "
                   "line) while 2 subject(s) of this lane are not terminal: b READY, o1 WAITING FOR REVIEW"])
+
+
+def case_052_main_red_and_the_drivers_stop_each_name_the_fix_once(expect):
+    """Sections 4.1 and 10 together: while no driver runs, the fix of `main`, closed by its job, READY in the survey and
+    being stamped, is one subject of the driver's stop, named once by its stamp; the MAIN RED stop beside it is a stop
+    of its own, which names who has the red: the job and the branch its fix rides."""
+    cdir = scratch_dir("lane-health-main-red-one-subject-")
+    lane = cdir / "train-lane" / "mythos"
+    base, tip = "abcdef123456789", "c" * 40
+    jid, branch = jobs.main_id(base), jobs.main_branch(base)
+    _stamping(ts.stamp_path(lane, branch), NOW - 120, "4" * 12, 1)
+    _survey(cdir, "mythos", (branch, "READY"))
+    lh.coord.write_json(lane / lh.MAIN_RED, {"base": base, "checks": ["Unit::T.Main"], "train": "R9"})
+    jobs.save(cdir, jobs.Job(jid, branch, jobs.MAIN, NOW - 3600, NOW - 1800, worktree="wt", branch=branch, pid=1,
+                             outcome="DONE", closed=tip, argv=["claude"], account="mythos"))
+    window = fn.train_figures(cdir, END - dt.timedelta(days=lh.WINDOW_DAYS), END)
+    flow = (f"trains with no outcome per 100 built {fn.why_unmeasured(window)} · notes on two branches "
+            f"{fn.why_unmeasured(fn.kept_duplicates(cdir, END))}")
+    figures = ("mythos 7d: 0 trains, 0 red (0 %) · wasted 0.0 of 0.0 gate-h (0 %) · 0 unobserved · 0 faults 24h, 0 parked · "
+               "drift stage UNMEASURED (no gate in the window) · 0 hand · stalled max 0 min · 0 bounce(s) open · 1 stamping · "
+               f"{flow} · driver ")
+    expect.equal("the MAIN RED stop names the job and the branch its fix rides; the driver's stop counts the fix being "
+                 "stamped and READY as one subject and names it once, by its stamp", lh.lines(cdir, NOW, RULES),
+                 [f"⛔ {figures}NOT RUNNING (no run record) — MAIN RED at abcdef123456: Unit::T.Main (no train is planned "
+                  f"but its fix; RIDES: job {jid} (main) is closed at cccccccccccc: {branch} rides the train the lane plans "
+                  f"for it alone); driver NOT RUNNING (no run record) while 1 subject(s) of this lane are not terminal: "
+                  f"stamp {branch} (try 1, 2 min)"])
 
 
 #: The lease journal's recorded steal (`<coord>/landing/leases.jsonl`, 2026-12-13T06:35:19Z): in the worktree of train

@@ -28,7 +28,8 @@ import pathlib
 import socket
 import subprocess
 import sys
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes or threads append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 HOST, PORT = "127.0.0.1", 4318
@@ -51,7 +52,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         now = datetime.datetime.now(datetime.timezone.utc)
         rec = {"received": now.isoformat(timespec="seconds"), "path": self.path, "body": payload}
-        with open(OUT_DIR / f"{now:%Y-%m-%d}.jsonl", "a", encoding="utf-8", newline="\n") as f:
+        with open_shared_text(OUT_DIR / f"{now:%Y-%m-%d}.jsonl") as f:   # every request runs in its own thread, and each appends
             f.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")

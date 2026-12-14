@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: Control field WS-K is not referenced in report", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.13.4 GR1"}

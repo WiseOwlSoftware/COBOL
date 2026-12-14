@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION UPPER-CASE", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.18.3"}

@@ -23,6 +23,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+from detached import open_shared_text  # noqa: E402  (scripts/: THE one opener of a file several processes append to)
 from reports import Report, answers, ledger_slug  # noqa: E402
 from inflight import Claim, hold  # noqa: E402
 from groups import Group  # noqa: E402
@@ -200,7 +201,7 @@ def partition_record(wave: str, groups: Sequence[Group], waiting: Mapping[str, s
 
 def record_partition(coord_dir: pathlib.Path, record: Mapping[str, Any]) -> None:
     """Append one wave's partition record to <coord>/PARTITION_MEASURE."""
-    with (coord_dir / PARTITION_MEASURE).open("a", encoding="utf-8", newline=chr(10)) as f:
+    with open_shared_text(coord_dir / PARTITION_MEASURE) as f:
         f.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + chr(10))
 
 

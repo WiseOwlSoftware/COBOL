@@ -71,6 +71,7 @@ from typing import Any, Callable
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
 import coord  # noqa: E402  (the coordination directory, the live-process probe, lock_held)
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: A lease's reason begins with this word; every other reason in a `locked` file is not a lease (`lock_kind`).
@@ -300,7 +301,7 @@ def journal(event: str, worktree: str | pathlib.Path, *, coord_dir: pathlib.Path
         for rel in [LEASE_JOURNAL, *([HAND_JOURNAL] if hand else [])]:
             p = cdir.joinpath(*rel)
             p.parent.mkdir(parents=True, exist_ok=True)
-            with open(p, "a", encoding="utf-8", newline="\n") as f:
+            with open_shared_text(p) as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     except (OSError, SystemExit) as e:
         print(f"worktree_lease: the {event} event of {worktree} was not journaled ({e})", file=sys.stderr)
@@ -469,10 +470,17 @@ def beat(worktree: str | pathlib.Path, lease_id: str) -> bool:
     return True
 
 
+def heartbeat_in(directory: str | pathlib.Path, lease_holder: str, quiet_s: int = JOB_QUIET_S) -> dict[str, Any]:
+    """A job's heartbeat: a file in `directory` its runner touches each poll (`beat`)."""
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", lease_holder)
+    return {"files": [str(pathlib.Path(directory) / f"lease-heartbeat-{name}")], "quiet_s": quiet_s}
+
+
 def heartbeat_file(worktree: str | pathlib.Path, lease_holder: str, quiet_s: int = JOB_QUIET_S) -> dict[str, Any]:
-    """A job's heartbeat: a file beside the lock its runner touches each poll."""
-    return {"files": [str(git_dir(worktree) / f"lease-heartbeat-{re.sub(r'[^A-Za-z0-9._-]', '_', lease_holder)}")],
-            "quiet_s": quiet_s}
+    """A job's heartbeat beside its worktree's lock (`heartbeat_in` the worktree's git directory). A worktree born
+    leased to its job has no git directory yet when the lease is minted: that lease's file is beside the job's record
+    (jobs.born_leased)."""
+    return heartbeat_in(git_dir(worktree), lease_holder, quiet_s)
 
 
 def implementer_heartbeat(worktree: str | pathlib.Path) -> dict[str, Any]:

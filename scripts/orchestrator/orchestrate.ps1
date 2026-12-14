@@ -1,4 +1,5 @@
 #Requires -Version 7.0
+
 <#
 .SYNOPSIS
 The unattended orchestrator loop: one fresh headless `claude -p` session per bounded unit, chained by handoff files.

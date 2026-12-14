@@ -1,4 +1,5 @@
 #Requires -Version 7.0
+
 <#
 .SYNOPSIS
   Run the overnight differential fuzz, giving the GPU to a game while one is played and taking it back afterwards, with

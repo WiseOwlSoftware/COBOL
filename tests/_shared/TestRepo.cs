@@ -152,6 +152,9 @@ internal static class TestRepo
     /// <c>&lt;id&gt;.out</c>, a copybook it declares).</summary>
     public static string SuiteFile(string id, string name) => Path.Combine(Path.GetDirectoryName(SuiteCase(id))!, name);
 
+    /// <summary>Whether <paramref name="id"/> is the id of a conformance-suite test of either tree.</summary>
+    public static bool IsSuiteTest(string id) => s_suiteCases.Value.ContainsKey(id);
+
     private static readonly Lazy<IReadOnlyDictionary<string, string>> s_suiteCases = new(() =>
         new[] { Suite("cases"), Suite("wiseowl", "cases") }
             .Where(Directory.Exists)
