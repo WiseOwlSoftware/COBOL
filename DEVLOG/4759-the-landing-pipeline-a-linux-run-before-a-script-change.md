@@ -1,4 +1,4 @@
-## The landing pipeline: a Linux run before a script change lands, a stopped build's torn output, the stamp's base control, a job's facts and the retired store, a traced git child's directory and the bump that asks every installer land as one branch
+## Entry 4759 — 2026-12-14 03:27 PST — The landing pipeline: a Linux run before a script change lands, a stopped build's torn output, the stamp's base control, a job's facts and the retired store, a traced git child's directory and the bump that asks every installer land as one branch
 
 The lane defects that were open when the third integration reached `main` land here as one branch,
 `integration-pipeline-4` (docs/rearchitecture/DESIGN-landing-pipeline.md). With it every part of that design is built.
@@ -228,3 +228,4 @@ redesign, from the figures), PB7159 (the SDK's incremental steps under no comple
 outage needs a hand per branch afterwards), PB7161 (the red train's search does not use the probe's ABSENT) and
 PB7163 (the fail-fast line does not carry an assertion's expected and actual). The last four are being built as the
 next integration.
+
