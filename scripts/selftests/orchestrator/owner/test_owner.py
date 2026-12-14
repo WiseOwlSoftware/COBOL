@@ -408,7 +408,7 @@ def _as_operator(cdir: Path):
 
 
 def case_090_replay_a_stalled_branch_of_account_1_is_mailed_to_account_1_whichever_account_the_driver_runs_under(expect):
-    """The incident of 2026-12-14: integration-pipeline-6 (account 1's, lane `mythos`) read BOUNCED for 61 minutes and the
+    """The incident it pins: integration-pipeline-6 (account 1's, lane `mythos`) read BOUNCED for 61 minutes and the
     review lane mailed `Branch stalled` to `operator`, account 2's inbox, which forwarded it by hand: notify_account
     addressed every alert to "the account the loop runs under". One driver ticks both accounts' lanes, so the alert goes
     to the account that owns the branch (owner.alert_lane); the control is account 2's own branch."""
