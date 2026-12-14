@@ -3249,7 +3249,10 @@ compiler reads, so they are never the tooling lane; a `CODE_READS` entry under a
 `INERT LANE` audit (`inert_lane.py check`, in every gate's audits and CI's `audits` job): every csproj `Exec` of a script,
 every build-needing self-test's script, every script or directory a compiler test names through `TestRepo.<dir>(...)` with
 literal arguments (or runs by a computed name under a literal directory, `[InlineData("r2_cost.py")]`), every pattern a
-compiler test lists a tooling directory by, and every Python module one of those scripts IMPORTS, transitively, lies under a
+compiler test lists a tooling directory by, every path a declaration file names for a compiler test
+(`source_reads.PATH_DECLARATIONS`: the pin census opens each pin `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json` declares, so a
+pin declared under a tooling tree is red in the audit on every host, before the Linux watch can see the read),
+and every Python module one of those scripts IMPORTS, transitively, lies under a
 CODE_READS entry (`conformance-suite/harness/run.py` and the spec extractors import
 `scripts/standard_streams.py`, so it is code). The import closure is read statically (`ast`): each module is resolved
 against its importer's directory and every directory the importing chain puts on `sys.path`, a lazy import included (the

@@ -746,7 +746,10 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   path ending in `/` is every `*.json` file under it) with the kind of its entries. `RegistryShapeDriftTests` holds
   each to entries only (`ScalarSummaries`: no top-level number named as a count, a total or a ceiling, and no top level
   of numbers alone, a count per name), and a declared path that names nothing is red. A ceiling is the number of
-  entries, computed where it is read.
+  entries, computed where it is read. The census is a compiler test and it opens every declared pin, so a pin is one
+  of that test's inputs: a pin under a tooling tree carries a `CODE_READS` entry in `scripts/lane_classification.py`,
+  and the INERT LANE audit reads the declaration and refuses a declared pin in the tooling lane, on every host
+  (`source_reads.PATH_DECLARATIONS`; DESIGN-test-build-ci.md section 3.18).
 - "The file only shrinks" is the PIN GROWTH audit (`scripts/pin_growth.py`, a gate audit, `gate_audits.BASE_SCOPED`),
   in place of a literal a merge can corrupt. Each declared file the change touches is read at the change's merge base
   and at its head, as committed, and its entries are compared by identity, as a multiset: each entry the change adds

@@ -421,15 +421,18 @@ def case_060_a_carried_part_gets_no_agent_from_the_review_lane_s_start_or_the_jo
         brief = c / "scratch" / "red-gate-brief.md"
         brief.write_text("the lane's record of the red gate\n", encoding="utf-8", newline="\n")
         heads = {"w1a-due": _h("d1"), "w1b-dead": _h("e2")}
+        # The worktrees are names under the case's own scratch, absolute on every host: the jobs step is the real one and
+        # runs git in a job's worktree, and a path of one host's form is a relative one on another, inside this tree.
+        wt = {b: str(c.parent / "wt" / b) for b in heads}
         due = jobs.register(c, subject="w1a-due", role=jobs.RED_GATE, now=t0.timestamp() - jobs.DUE_GRACE_S - 60,
-                            worktree="E:/wt/w1a-due", head=heads["w1a-due"], job_id="red-w1a-due",
+                            worktree=wt["w1a-due"], head=heads["w1a-due"], job_id="red-w1a-due",
                             argv=["claude", "-p"], brief=str(brief))
         dead = jobs.register(c, subject="w1b-dead", role="main", now=t0.timestamp() - 2 * jobs.HEARTBEAT_MAX_S,
-                             worktree="E:/wt/w1b-dead", head=heads["w1b-dead"], job_id="main-w1b-dead", pid=DEAD_PID,
+                             worktree=wt["w1b-dead"], head=heads["w1b-dead"], job_id="main-w1b-dead", pid=DEAD_PID,
                              argv=["claude", "-p"], brief=str(brief))
         why = f"contained in {carrier} (a hand integration, DECISION), which lands it" if carrier else "parked"
         rows = _survey(c, [{"name": b, "state": "IN FLIGHT" if carrier else "DECISION", "carrier": carrier, "why": why,
-                            "tip": head, "worktree": f"E:/wt/{b}", "report": str(c / "scratch" / "reports" / f"{b}.md")}
+                            "tip": head, "worktree": wt[b], "report": str(c / "scratch" / "reports" / f"{b}.md")}
                            for b, head in heads.items()], t0)
         started: list = []
         said: list = []
