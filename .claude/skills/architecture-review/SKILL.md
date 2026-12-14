@@ -54,8 +54,8 @@ usual (the `workstream` skill, rule 9). Model tiers:
 
 **An R2 batch** (design §3 R2, "Sizing a batch" and "Running a batch") is not a campaign wave: it is
 the `wf_r2_review.js` fleet, launched by the attended operator in three commands, and NOTHING is transcribed by hand.
-1. `python scripts/arch/r2_inputs.py --out <inputs dir> --batch <label> --shards <ids> [--borrow-days N]
-   [--session-reserve P]` writes the batch only when it can finish in the session's and the week's room left; when it
+1. `python scripts/arch/r2_inputs.py --out <inputs dir> --batch <label> --shards <ids> [--session-reserve P]`
+   writes the batch only when it can finish in the session's and the week's room left; when it
    cannot, it writes nothing and prints the estimate and the batches to write instead (`<label>a`, `<label>b`, ...,
    one command each, the first for now and each later one for a fresh session window).
 2. `python scripts/arch/r2_collect.py --out <batch dir> --launch` plans the launch FROM DISK (only what is undecided),

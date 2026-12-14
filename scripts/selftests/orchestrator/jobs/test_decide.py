@@ -65,7 +65,7 @@ def _report(c: Path, name: str, branch: str, head: str, age_h: float = 0.0, stat
 
 def _lifecycle(*rows: pw.Row) -> list[pw.Row]:
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False)
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))
     return list(rows)
 
 
@@ -210,7 +210,7 @@ def case_020_replay_the_decide_unit_s_finish_is_a_job_the_chooser_reads(expect):
     expect.equal("the survey predates the job, and the chooser reads the job itself: the job's, neither held nor asked",
                  (t.job_holds, t.answered, t.decide), ([ROW["name"]], [], []))
     rows = [_parked(c)]
-    pw.job_rows(rows, lane_jobs, c, ended, pid_alive=lambda pid: False)
+    pw.job_rows(rows, lane_jobs, c, ended, stands=lambda job: False)
     expect("the next survey reads it IN FLIGHT, the job's (dead with no result: the jobs step resumes it)",
            rows[0].state == "IN FLIGHT" and f"job {job.id} (decide) has it: dead with no result" in rows[0].why,
            rows[0].why)

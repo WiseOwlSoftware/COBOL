@@ -1,5 +1,5 @@
 {
-  "note": "NameTableOwnershipDriftTests rule (5), docs/rearchitecture/DESIGN-listing.md section 6.7.1: each comparison of COBOL names outside SymbolTable that is not a resolution or a declaration question, with its class (KEYWORD, SAMESYMBOL, EXTERNAL, MESSAGE) and reason. A site is its kind, file, enclosing member and text, so it survives a line moving. The file only shrinks (its ceiling is in the test).",
+  "note": "NameTableOwnershipDriftTests rule (5), docs/rearchitecture/DESIGN-listing.md section 6.7.1: each comparison of COBOL names outside SymbolTable that is not a resolution or a declaration question, with its class (KEYWORD, SAMESYMBOL, EXTERNAL, MESSAGE) and reason. A site is its kind, file, enclosing member and text, so it survives a line moving. The file only shrinks: an entry a change adds is a decision that carries its reason (the PIN GROWTH audit, scripts/pin_growth.py).",
   "sites": [
     {
       "site": "NAMEEQ Binding/DataBinder.Ptr.cs WiseOwl.Cobol.Compiler.Binding.DataBinder.AlreadyInACell b.BackingClrName == ext.BackingClrName",

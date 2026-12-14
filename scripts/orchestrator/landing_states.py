@@ -17,6 +17,8 @@ ask: a branch that `prefer` ranks above a live branch carrying the same note is 
 `holds` is the held loser of section 7.5: every carrier the first unparked one outranks is HELD (no agent, no gate, no
 train) until it lands, and `hold_step` says what the landing lane does with a hold it recorded; `held` is the question
 every starter asks of the survey's rows.
+INTEGRATION_PREFIX names a hand integration (section 6.2): `integration` is the one test of a branch's name, and
+`integration_carried` reads the survey's rows that one carries, which no starter takes up.
 """
 from __future__ import annotations
 
@@ -51,38 +53,47 @@ HELD = "HELD"
 #: A train's branch whose train report is shelved (train.shelved_branches): the train is over, and `prune_worktrees.py
 #: --apply` removes the branch.
 SHELVED = "SHELVED"
+#: A HAND INTEGRATION (section 6.2): the operator's one landing of several branches. Its name is its one declaration, so
+#: the survey reads a branch named `integration-<slug>` as the carrier of every branch its tip contains, whatever its own
+#: state, from the moment it exists until it lands or is abandoned (prune_worktrees.contained).
+INTEGRATION_PREFIX = "integration-"
 
 STATES: dict[str, State] = {
     "IN FLIGHT": State("the job that has it (jobs.py: its heartbeat): a dispatch's, or a parked branch's `decide` job",
                        "its report (a `decide` job's DONE: the lane's close), or the job's death",
                        30, "progress.py: ENDED or NOT STARTED, and the planner continues the notes; a `decide` job: "
                            "jobs.recover"),
-    "READY": State("train lane `plan`", "a train carries it", 2 * TICK_MIN, "the lone bound builds the train"),
+    "READY": State("train lane `plan`", "a train carries it, or a hand integration does (section 6.2)", 2 * TICK_MIN,
+                   "the lone bound builds the train"),
     "in a train": State("the train's journal (train_lane.py)", "`finished`, `parked`, or named",
                         None, "section 7.3: a fault, then a park"),
-    "WAITING FOR REVIEW": State("review lane `launch` (a reviewer, a run of the review lane)", "the stamp at the tip",
-                                90, "the review lane's recovery of its reviewer (one that ended with no verdict at the "
-                                    "tip is started again, ATTEMPT_LIMIT times: review_lane.plan_review), then a hold"),
-    "FINDINGS": State("review lane (a findings finisher, a run of the review lane)",
-                      "the tip moves and the lane closes it (section 8.3)", 240,
-                      "the finisher's recovery (once more at an unchanged head: review_lane.plan_findings), then a "
-                      "hold, which hands the branch back to the planner"),
+    "WAITING FOR REVIEW": State("review lane `launch` (a reviewer job)", "the stamp at the tip", 90,
+                                "its runner ends it (ENDED STALLED: jobs.run_job); one that ended with no verdict at "
+                                "the tip is started again, and ATTEMPT_LIMIT such ends are a hold "
+                                "(review_lane.plan_review); one dead with no end is resumed (jobs.recover), and "
+                                "PARKED it is a hold"),
+    "FINDINGS": State("review lane (a findings finisher job)", "the tip moves and the lane closes it (section 8.3)",
+                      240, "the finisher's recovery (resumed dead: jobs.recover; started once more when it ended at "
+                           "an unchanged head: review_lane.plan_findings), then a hold, which hands the branch back to "
+                           "the planner"),
     "WAITING TO LAND": State("landing lane `launch`", "an attempt at the tip", 2 * TICK_MIN, "relaunch"),
-    "STOPPED": State("review lane (a finisher run from the attempt's brief: exit 4 CONFLICT, exit 6 REFUSAL; a train's "
+    "STOPPED": State("review lane (a finisher job from the attempt's brief: exit 4 CONFLICT, exit 6 REFUSAL; a train's "
                      "branch as any other's, never dissolved for its stop)", "the tip moves and the lane closes it",
-                     240, "the finisher's recovery (a CONFLICT one that ends at the head it found is a hold; a REFUSAL "
-                          "one runs once more first: review_lane.plan_stop), then a hold; a released train's REFUSAL "
-                          "hold PARKS the train (train.park_released): each member that takes the train's own commits "
-                          "is TURNED BACK under `## Train PARKED`, and a later train carries the others"),
+                     240, "the finisher's recovery (resumed dead: jobs.recover; a CONFLICT one that ends at the "
+                          "head it found is a hold; a REFUSAL one runs once more first: review_lane.plan_stop), then a "
+                          "hold; a released train's REFUSAL hold PARKS the train (train.park_released): each member "
+                          "that takes the train's own commits is TURNED BACK under `## Train PARKED`, and a later "
+                          "train carries the others"),
     "ENQUEUED": State("landing lane `watch_queue`", "merged, or a bounce", None,
                       "the queue's own state is read each tick"),
     "NOT QUEUED": State("landing lane `requeue`", "`enqueue.py land` at the tip", 2 * TICK_MIN, "relaunch once, then PARKED"),
     "BOUNCED": State("landing lane `classify_bounce` (a PIPELINE_CLASSES red is re-queued once per landing and "
                      "once per cause); a watch that ended at a red is a BOUNCE stop (land_lane.bounce_stop): review "
-                     "lane (a finisher run from the watch's own record; a train's branch as any other's), or, HELD for "
+                     "lane (a finisher job from the watch's own record; a train's branch as any other's), or, HELD for "
                      "its cause's fix, the operator's alert; a DIRTY or foreseen conflict: the conflict finisher's", "merged, or the tip moves and the lane closes it",
-                     240, "the finisher's recovery (once more at an unchanged head: review_lane.plan_stop), then a BOUNCE "
-                          "hold, which parks nothing: the train stays a train for the operator"),
+                     240, "the finisher's recovery (resumed dead: jobs.recover; once more at an unchanged head: "
+                          "review_lane.plan_stop), then a BOUNCE hold, which parks nothing: the train stays a train "
+                          "for the operator"),
     "the tip is past the report's head": State("landing lane `close_tip` (jobs.py, section 8.3)",
                                                "the lane's head line covers the tip", 0, "immediate: no agent is asked"),
     TURNED_BACK: State("review lane (a finisher job from the lane's own brief: `jobs.turn_back` START)",
@@ -224,16 +235,39 @@ def hold_step(winner: str | None, note_landed: bool) -> str:
     return HOLD
 
 
+def _field(row, key: str):
+    """One field of a survey row, the survey's as the lanes read it (`land_lane.row_dicts`) or as the survey returns it
+    (`prune_worktrees.Row`)."""
+    return row.get(key) if isinstance(row, dict) else getattr(row, key, None)
+
+
 def held(rows: Iterable) -> dict[str, str]:
     """{branch: why} of every survey row the rule holds (state HELD, the why naming the branch that holds it): THE
     question every starter asks before it starts an agent, a gate, a train or a landing on a branch (section 7.5). A row
-    is the survey's as the lanes read it (`land_lane.row_dicts`) or as the survey returns it (`prune_worktrees.Row`)."""
-    out = {}
-    for r in rows:
-        get = r.get if isinstance(r, dict) else (lambda k, r=r: getattr(r, k, None))
-        if get("state") == HELD:
-            out[str(get("name"))] = str(get("why") or "")
-    return out
+    is read by `_field`."""
+    return {str(_field(r, "name")): str(_field(r, "why") or "") for r in rows if _field(r, "state") == HELD}
+
+
+def integration(name: str) -> bool:
+    """Whether the survey row `name` is a hand integration's branch (section 6.2): INTEGRATION_PREFIX and a slug, the
+    local branch or origin's copy of it, which the survey names `origin/<branch>` (prune_worktrees.Row.origin)."""
+    branch = name.removeprefix("origin/")
+    return branch.startswith(INTEGRATION_PREFIX) and len(branch) > len(INTEGRATION_PREFIX)
+
+
+def integration_carried(rows: Iterable) -> dict[str, str]:
+    """{branch: the hand integration that carries it} of every survey row one carries (section 6.2): IN FLIGHT, its
+    `carrier` an integration's (prune_worktrees.contained). The integration lands it and answers what it owes, so no
+    starter takes it up: no train and no stamp (its row is not READY, train_lane.offered), and no planner arm reads it
+    (plan_wave.plan_held, through this reader). A row is read by `_field`."""
+    return {str(_field(r, "name")): carrier for r in rows
+            if _field(r, "state") == "IN FLIGHT" and integration(carrier := str(_field(r, "carrier") or ""))}
+
+
+def carried_why(carrier: str) -> str:
+    """What the planner says of a branch the hand integration `carrier` carries (section 6.2): its note's waiting
+    reason. The train lane says the survey row's own why (train_lane.offered)."""
+    return f"contained in {carrier} (a hand integration), which lands it"
 
 
 def abandon_text(branch: str, by: str, why: str, rows: Iterable[str]) -> str:

@@ -1,0 +1,32 @@
+[
+ {
+  "line": 12,
+  "citation": "§2023:14.6.13.1.5 item 1",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.1.5 item 1: the catalog holds that item as the numbered rule GR1 of 14.6.13.1.5: cite §2023:14.6.13.1.5 GR1"
+ },
+ {
+  "line": 21,
+  "citation": "§2023:14.6.13.1.5",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 22,
+  "citation": "§2023:14.6.13.1.5 item 4",
+  "kind": "no-item",
+  "reason": "§2023:14.6.13.1.5 prints no item 4 (its numbered items: GR1-GR2, GRL2.1-GRL2.4)"
+ },
+ {
+  "line": 26,
+  "citation": "§2023:14.6.13.1.5",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 63,
+  "citation": "§2023:14.6.13.1.5",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ }
+]

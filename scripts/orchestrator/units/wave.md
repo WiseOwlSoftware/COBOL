@@ -8,7 +8,7 @@ UNIT: wave.
    its own branch, list it DONE in `branches_pending`, hand off WITHOUT launching, and the next units land it and plan
    afresh. (Wave 1038's unit fixed the planner inline, passed the context cap, launched anyway, and its eight
    implementers returned SPLIT before any work.)
-2. `python scripts/orchestrator/plan_wave.py --from-budget --borrow-days {BORROW_DAYS} --scratch '{SCRATCH}' --stop-file '{FLEET_STOP}'{CLUSTER_ARG}` plans the wave deterministically,
+2. `python scripts/orchestrator/plan_wave.py --from-budget --scratch '{SCRATCH}' --stop-file '{FLEET_STOP}'{CLUSTER_ARG}` plans the wave deterministically,
    renders the specs with make_dispatch_specs.py and runs check_practices.py, and only on GREEN reserves the codes and
    records the groups in the dispatch ledger (a RED plan reserves nothing and holds no note: fix the cause and re-run;
    it refuses a scratch or stop file that is not an absolute path, and a checkout behind the commit

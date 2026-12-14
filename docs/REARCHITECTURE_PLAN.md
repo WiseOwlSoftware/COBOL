@@ -37,7 +37,9 @@ State is computed, never written here. The figures come from the tools; this sec
   its own, a suite case that runs at its own edition (`DESIGN-spec-conformance-review.md`). A verdict shared with a later edition does not
   close an older edition's row; each KEPT row owes a code adjudication at its own `--std`.
 - **Quota plan.** `CLAUDE.md` holds the plan in force (kb/Work PB5357): no borrowed days, `python scripts/orchestrator/budget.py` at
-  borrow 0 is the line, and a Mythos or Fable dispatch needs the owner's explicit approval.
+  borrow 0 is the line, and a Mythos or Fable dispatch needs the owner's explicit approval. The one statement of borrowed days is the
+  owner's grant, the owner's words recorded with an expiry by `landing_driver.py grant` and read by `budget.py`
+  (`DESIGN-landing-pipeline.md` section 9.5).
 - **Tool versions.** CI and every host run the same, latest tool versions. `toolchain.env` is the one place a version is written: CI installs
   from it (`.github/actions/setup-toolchain`), and so do the hosts (`scripts/install-tool.sh`, `setup-wsl.sh`, the cloud `setup-env.sh`).
   `nightly.yml` is red while a publisher has a newer stable release, and the local gate stops `NOT RUN [toolchain]` on a host whose tools

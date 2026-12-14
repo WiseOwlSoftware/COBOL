@@ -114,6 +114,12 @@ CASES=$?
 note "$(printf '%-16s %s' 'case names:' "$(grep -E '^=== CASE COLLISIONS' "$OUT/citations.log" | tail -1)")"
 [ "$CASES" -eq 0 ] || { note "case names:      ⛔ two tracked paths differ only in letter case — see $OUT/citations.log"; RC=1; }
 
+# ⛔ AND EVERY TRACKED HOOK UNDER .githooks/ EXECUTABLE IN THE INDEX, the gate driver's HOOK MODES audit.
+"$PY" scripts/hook_modes.py --check >> "$OUT/citations.log" 2>&1
+HOOKM=$?
+note "$(printf '%-16s %s' 'hook modes:' "$(grep -E '^=== HOOK MODES' "$OUT/citations.log" | tail -1)")"
+[ "$HOOKM" -eq 0 ] || { note "hook modes:      ⛔ a tracked hook is not 100755 in the index — see $OUT/citations.log"; RC=1; }
+
 # ⛔ AND THE DOCUMENTATION AUDITS, the gate driver's DOC AUDITS, ANNEX A.1 REGISTER and DERIVATION REGISTER:
 # no compiler test reads a Markdown file, so what a document says is checked here.
 "$PY" scripts/doc_audits.py --check >> "$OUT/citations.log" 2>&1

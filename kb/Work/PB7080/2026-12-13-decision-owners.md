@@ -21,7 +21,7 @@ run records are not (another branch's change).
 
 **Sites.** `scripts/orchestrator/reports.py` (`TURN_BACKS`, `turn_backs`, `Report`, `unfinished`,
 `write_lane_head`), `scripts/orchestrator/train.py` (`turn_split`, `mark_red`),
-`scripts/orchestrator/train_lane.py` (`unheld`: the turn-back's record),
+`scripts/orchestrator/train_lane.py` (`offered`: the turn-back's record),
 `scripts/prune_worktrees.py` (`lifecycle`, `STATES`, `FOREIGN_OVER`, `parked`,
 `lane_closes`, `finisher_answers`, `job_rows`, `hold_rows`, `notes_carried`, `abandon_records`, `survey`),
 `scripts/orchestrator/landing_states.py` (`STATES`, `holds`, `held`, `hold_step`, `abandon_text`, `abandons`, `UNHELD`),

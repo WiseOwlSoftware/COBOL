@@ -2,7 +2,8 @@
 """Cases of lane_replay.py: the recorded incidents replayed against the train lane (each `scripts/orchestrator/testdata/lane_replay/*.json` must hold),
 the crash sweep over every phase and effect of `train_lane.PHASE_EFFECTS` and the OBSERVED runs (no failure), and the
 teeth of each: a lane that launched a gate without first reading whether that launch already happened is caught; a tick
-in which the driver does not act and that reads nothing, starts work, or journals its hold twice is caught.
+in which the driver does not act and that reads nothing, starts work, or journals its hold twice is caught; and one
+that takes a lease, or gives the train's back, is caught while the train's lease stays its own across the hold.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_replay/test_lane_replay.py"""
 from __future__ import annotations
 
@@ -136,6 +137,71 @@ def case_050_the_observed_runs_catch_an_observing_tick_that_acts_or_holds_twice(
     expect("an observing tick that journals its hold every tick is caught", any("a second `held` inside one hold" in f
                                                                                 for f in twice), twice)
     expect.equal("CONTROL: the lane's own observing half passes", run("own", saved), [])
+
+
+def case_060_an_observing_tick_takes_no_lease_and_the_acting_tick_resumes_the_trains(expect):
+    """Sections 9.1 and 9.2: the driver turns to OBSERVE while a train's gate runs under the train's lease, and the gate
+    ends while it observes. The observing ticks read the gate back (NONE: UNJUDGED under the hold), reach neither `lease`
+    nor `unlease`, journal no lease event and leave the lock holding the train's lease as it was; they say that the first
+    acting tick gates the train again under its own lease, and what a refused take would change. That tick ends the hold,
+    resumes the lease by its holder (nothing minted, nothing taken over) and launches the second gate under it; the lease
+    is handed over at RELEASED. Teeth: an observing tick that takes the train's lease, or gives it back, is caught."""
+    def run(name, extra=None):
+        saved = tl.observe
+
+        def observe(cdir, fx, why, say):
+            saved(cdir, fx, why, say)
+            if extra is not None:
+                lane = tl.lane_dir(cdir, fx.account)
+                extra(lane, tl.ts.open_train(lane), fx, say)
+        tl.observe = observe
+        try:
+            w = lr.World(scratch_dir(f"replay-lease-observed-{name}-"), ["a"], verdicts={"train#1": "NONE"},
+                         gate_s=1.5 * lr.TICK_S)
+            w.tick()                                  # planned, built born leased, its gate launched under that lease
+            for _ in range(2):                        # the gate runs on, then ends, while the driver does not act
+                w.t += lr.TICK_S
+                w.observe_tick()
+            seen = (list(w.observed_effects), dict(w.leases))
+            w.t += lr.TICK_S
+            w.run()                                   # the first acting tick, and on to the end
+        finally:
+            tl.observe = saved
+        return w, seen
+
+    def wrong(w, seen):
+        """What the run did against sections 9.1 and 9.2, a line each."""
+        effects, lock = seen
+        tid = tl.ts.history(w.lane())[0].train
+        wt = str(w.root / "wt" / tid)
+        events = tl.ts.read(tl.ts.journal_path(w.lane(), tid))
+        leases = [(e["event"], e.get("lease")) for e in events if e["event"] in ("leased", "unleased", "lease-refused")]
+        out = [f"the observing ticks called {name}" for name in sorted({e for e in effects if e in ("lease", "unlease")})]
+        if lock != {wt: (tid, "L-1", 0)}:
+            out.append(f"after the observing ticks the lock holds {lock}, not the train's lease L-1")
+        out += w.holds()
+        if leases != [("leased", "L-1"), ("unleased", "L-1")]:
+            out.append(f"the train's lease events are {leases}, not its take at the build and its hand-over at RELEASED")
+        if w.presented != [(wt, "L-1"), (wt, "L-1")] or w.lease_n != 1 or w.stolen:
+            out.append(f"the gates presented {w.presented}, {w.lease_n} lease(s) minted, {len(w.stolen)} taken over")
+        return out
+
+    w, seen = run("own")
+    expect.equal("the lane's own observing ticks take, hand over and give back no lease and journal none; the first acting "
+                 "tick resumes the train's lease for the second gate, and RELEASED hands it over", wrong(w, seen), [])
+    expect("the observing tick says that the first acting tick gates the train again under its own lease, and that a "
+           "refused take would make it wait",
+           any(f"the first acting tick gates it again in the same worktree (try 2 of {tl.GATE_TRIES}) under its own lease "
+               "of it; if another holder's live lease refuses that take, it waits in UNJUDGED until that lease ends" in s
+               for s in w.said), w.said)
+    takes = wrong(*run("takes", lambda lane, st, fx, say: tl.take_lease(lane, st, fx, say, str(st.built["worktree"]),
+                                                                        st.subject, "a planted observing take")))
+    expect("CONTROL: an observing tick that takes the train's lease is caught", "the observing ticks called lease" in takes,
+           takes)
+    gives = wrong(*run("gives", lambda lane, st, fx, say: tl.give_back(lane, st, fx, say)))
+    expect("CONTROL: an observing tick that gives the train's lease back is caught, its `unleased` journaled inside the "
+           "hold", "the observing ticks called unlease" in gives and any("`unleased` inside a hold" in f for f in gives),
+           gives)
 
 
 if __name__ == "__main__":

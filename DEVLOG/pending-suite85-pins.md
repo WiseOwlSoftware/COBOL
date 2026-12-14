@@ -1,6 +1,6 @@
 ## The COBOL-85 suite pins two more implementor-only rows, withdraws a non-portable witness and replaces part of it
 
-kb/Work PB7146, PB7142 and PB7148. Account 2, 1985 content.
+kb/Work PB7146, PB7142, PB7150 and PB7151. Account 2, 1985 content.
 
 **Two rows pinned (PB7146).** WiseOwl's choice for two of the five unpinned implementor-only rows is now pinned by a test
 in the `wiseowl/` tree:
@@ -19,11 +19,13 @@ rows it witnessed:
 - GR-VII.2.8.4-4 is not. With no clause, the lengths written are the lengths read under any method (GR1, VII.3.8.4 GR11).
   The new portable test `w85_pb7142_rd_absent_lengths_read_back` shows it on WiseOwl and on GnuCOBOL.
 
-`implementor-only.json` grows from 26 rows to 31. The PB7142 addendum lists about a dozen more cleared tests that write a
-WiseOwl implementor-name; each one still needs its own judgment.
+`implementor-only.json` grows from 26 rows to 31. The PB7142 addendum judges 12 more cleared tests that write a WiseOwl
+implementor-name: none is portable, and it lists the repair or ruling for each.
 
-**A measuring defect filed (PB7148).** A points record's freshness key leaves out `formats.py`, `crosswalk.py` and the
-compiler's parse-tree dump, so `coverage.py --check` read CURRENT after the matcher merged, and the PB7024 landing kept 36
-records of the old reading. Integration 2 re-records them, and the fix is built after it lands.
+**A computer-name is the implementor's (PB7150, PB7151).** 292 cleared 85 tests write a computer-name. In 1985, PROGRAM
+COLLATING SEQUENCE, SEGMENT-LIMIT and WITH DEBUGGING MODE can be written only after one (printed pages V-3 and VI-11), and
+a refuter found that a conforming 1985 implementation may refuse a computer-name it does not define. The decision: the
+suite writes one placeholder computer-name, and the harness replaces it with each compiler's declared name, as the NIST
+CCVS X-cards do. It is built in a later change.
 
 **A count corrected.** The PB7024 entry gave `generate.py --check` as GREEN over 12225 tests. Its merged tree held 12232.
