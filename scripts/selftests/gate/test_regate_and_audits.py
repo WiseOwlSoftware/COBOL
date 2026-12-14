@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import time
 from gate_slot import (ExclusiveLock, GateSlots, Heartbeat, QueueAbandoned, Slot,  # noqa: E402
                        gate_class_from_env)
 from pathlib import Path
@@ -20,6 +21,8 @@ from standard_streams import ensure_utf8
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 from gate_host import CI_BOUNCE_RESULTS, FIRST_CLASSES, ONLY_CASES, _no_slot, host_env
 from self_tests import RED, reported
+from detached import pid_alive
+import sharedfile
 Gate = gate_mod.Gate
 from gate_verdict import VERDICT, read_verdict
 from gate_runs import VERDICT_FILE, run_dirs
@@ -219,18 +222,28 @@ def case_07_a_runner_another_audit_stops_after_it_said_a_red_is_red(expect):
     """THE FIRST RED STOPS THE REST after a red self-test was said (DESIGN-test-build-ci.md section 3.14.10): the real
     runner over a planted tree says one self-test RED while a slower one runs; another audit then ends RED and stops the
     runner, process tree and all. The runner had judged the tree RED: it is RED, never STOPPED, and its block is its
-    output up to the stop, which reports the red it said."""
+    output up to the stop, which reports the red it said. The other audit ends once the red was said and the slower
+    self-test has started; that self-test ends when its runner does (on POSIX it leads a session of its own, which the
+    stop of the runner's session does not reach), and the case waits for it to be gone. The runner's temp directory is
+    the case's own, so nothing is left behind."""
     root, *_ = fixtures.world()
     marks = root / "marks"
     marks.mkdir()
-    heard_mark = marks / "heard"
+    heard_mark, slow_pid = marks / "heard", marks / "slow.pid"
     command = fixtures.planted_self_tests(root / "planted", {
         "test_quick.py": "import sys\nprint('FAIL     planted: the quick red')\nsys.exit(1)\n",
-        "test_slow.py": fixtures.red_once(marks / "never", "planted: the slow red ended",
-                                          "planted: the slow red ended at its guard")})
+        "test_slow.py": ("import os, pathlib, sys, time\n"
+                         "parent, end = os.getppid(), time.monotonic() + 60\n"
+                         f"pid = pathlib.Path({str(slow_pid)!r})\npart = pid.with_name(pid.name + '.part')\n"
+                         "part.write_text(str(os.getpid()), encoding='utf-8')\nos.replace(part, pid)\n"
+                         "while os.getppid() == parent and time.monotonic() < end:\n    time.sleep(0.05)\n"
+                         "print('FAIL     planted: the slow red ended')\nsys.exit(1)\n")})
+    temp = root / "runner-temp"
+    temp.mkdir()
+    env = {**os.environ, "TEMP": str(temp), "TMP": str(temp), "TMPDIR": str(temp)}
     other = ("import pathlib, sys, time\n"
-             f"m = pathlib.Path({str(heard_mark)!r})\nend = time.monotonic() + 60\n"
-             "while not m.exists() and time.monotonic() < end:\n    time.sleep(0.05)\n"
+             f"m, s = pathlib.Path({str(heard_mark)!r}), pathlib.Path({str(slow_pid)!r})\nend = time.monotonic() + 60\n"
+             "while not (m.exists() and s.exists()) and time.monotonic() < end:\n    time.sleep(0.05)\n"
              "print('planted: the other audit, RED once the red self-test was said')\nsys.exit(1)\n")
     d = root / "stopped-after-said"
     d.mkdir()
@@ -241,7 +254,10 @@ def case_07_a_runner_another_audit_stops_after_it_said_a_red_is_red(expect):
     def at_once(red) -> None:
         heard.append(red.line)
         heard_mark.touch()
-    reasons = host.audits(_no_slot, heard.append, False, None, at_once=at_once)
+    reasons = host.audits(lambda **kw: _no_slot(**kw, env=env), heard.append, False, None, at_once=at_once)
+    pid, end = sharedfile.read_text(slow_pid), time.monotonic() + 60
+    while pid and pid_alive(int(pid)) and time.monotonic() < end:   # a guard, never a verdict
+        time.sleep(0.05)
     shown = "\n".join(heard)
     said = "⛔ SELF-TESTS: scripts/test_quick.py ended RED — FAIL     planted: the quick red"
     start = next((i for i, line in enumerate(heard) if line.startswith("--- audit SELF-TESTS (")), None)

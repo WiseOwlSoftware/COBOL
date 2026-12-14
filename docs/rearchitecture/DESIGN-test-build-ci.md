@@ -1367,25 +1367,24 @@ after its slowest self-test; so that a self-test red in the runner's first minut
 form of the audit (`Host.gate_form`) hands the runner `--red-file <path>`, a fresh file of that audit's own, and the
 runner appends one whole line to it the moment a self-test ends RED, once that self-test's report is on its console
 (`self_tests.RedFile`: one JSON object per line, the self-test's path and its first failing line, `first_failure`: its
-first `FAIL` or `⛔` line, else its first traceback's exception line). ⚖ A file, never a pipe: an append never waits for a reader, so a slow or dead reader cannot hold the
-runner, and a line that cannot be written is said on the runner's console while the run goes on. The reader
-(`gate_host._RedListener`) reads the file every `RED_FILE_POLL_S` and once more after the runner ends, taking only whole
-lines, each once: the period sets how late a line comes, never whether it comes or what it says. Each red heard is printed
-at once, one line, the same in the gate, the audits-only run and the named audits (`gate_host.said_at_once`):
-`⛔ SELF-TESTS: <path> ended RED — <first failing line>`. In the gate the first one also records `SELF-TESTS RED` as the
-audit reason and stops the test hosts (`Gate._red_at_once`), as an audit phase that ends RED does: a gate still waiting
-for its slot withdraws, one that has not built or started a host does not, and running hosts are stopped, while the
-runner runs on.
+first `FAIL` or `⛔` line, else its first traceback's exception line). ⚖ A file, never a pipe: an append never waits for
+a reader, so a slow or dead reader cannot hold the runner, and a line that cannot be written is said on the runner's
+console while the run goes on. The reader (`gate_host._RedListener`) reads the file every `RED_FILE_POLL_S` and once more
+after the runner ends, taking only whole lines, each once: the period sets how late a line comes, never whether it comes
+or what it says. Each red heard is printed at once, one line, the same in the gate, the audits-only run and the named
+audits (`gate_host.said_at_once`): `⛔ SELF-TESTS: <path> ended RED — <first failing line>`. In the gate the first one
+also records `SELF-TESTS RED` as the audit reason and stops the test hosts (`Gate._red_at_once`), as an audit phase that
+ends RED does, and the gate begins nothing more (`Gate._audits_known_red`: it leaves the slot queue and starts no build
+and no test host), while the runner runs on.
 
 **The audit phase's rule.** THE FIRST RED STOPS THE REST (`Host.audits`): the moment an audit ENDS red, every audit still
 running is stopped with its process tree and reported STOPPED, never RED. A red self-test said at once is no audit's end,
 so it stops no audit: the runner runs to its end, so the audit's block names every red self-test and the gate's verdict
 line is the one the phase's end gives, and every other audit ends as it would have, by itself or stopped by an audit
-that ends red. A runner stopped that way after it said a red has judged the tree, so it is RED, never STOPPED: its
-block is its output up to the stop, which reports each red it said, and a line saying it was stopped. Only a RED is
-said: a hung self-test is `SELF-TESTS HANG`, never RED (rule 3 below). A green run prints nothing more and waits for
-nothing more. The
-post-build self-tests (`self_tests.py --built`) are no audit: their reds are read when the gate joins them.
+that ends red. A runner stopped that way after it said a red has judged the tree, so it is RED, never STOPPED: its block
+is its output up to the stop, which reports each red it said, and a line saying it was stopped. Only a RED is said: a
+hung self-test is `SELF-TESTS HANG`, never RED (rule 3 below). A green run prints nothing more and waits for nothing
+more. The post-build self-tests (`self_tests.py --built`) are no audit: their reds are read when the gate joins them.
 
 **1. Reuse — who records, who reuses.** `scripts/self_tests.py` TRACES every self-test it runs and records each PASS with
 the content of everything it read, in ONE store shared by every checkout of the repository:
