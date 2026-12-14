@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""THE PIN GROWTH AUDIT (DESIGN-landing-pipeline.md section 5.4): "the file only shrinks" for every pin and baseline,
+as a comparison with the base in place of a literal (a ceiling, a count) a merge can corrupt.
+
+    python scripts/pin_growth.py [--base BASE] [--rev REV] [--root DIR]
+
+WHAT IT READS. The files PINS declares (`tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`, the one list: the
+registry-shape rule, RegistryShapeDriftTests.EveryPinAndBaseline_HoldsEntriesOnly, reads the same file), each with the
+kind of its entries (KINDS). A path ending in `/` is every `*.json` file under it. The pins of the declaration at
+`--rev` and at the base are both read, so a change cannot take a file out of the audit in the change that grows it.
+
+THE RULE. Between the merge base of `--base` and `--rev` (the change's own commits, whatever the base gained since) every
+pin file the change touches is read at both ends, as committed (never a working tree), and its entries are compared by
+identity, as a multiset: an entry the change adds must carry its decision, in the entry (KINDS says where: a
+classification's or a baseline entry's `reason`, a tolerated row's `plan`, a tolerated pair's `removedBy`, a recorded
+verdict); an entry removed, kept or moved passes. So two branches that each add an entry with its reason merge into a
+file that passes, where a ceiling both raised by one reads one short.
+
+Exit 0 passes; exit 1 refuses, naming each added entry without its decision; any other exit is "could not run", never
+a pass. The gate runs it base-scoped (`gate_audits.BASE_SCOPED`: `--base <the gate's base>`); without `--base`, the
+base is origin/main.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import subprocess
+import sys
+from collections import Counter
+from dataclasses import dataclass
+from typing import Callable, Iterable, Iterator
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # scripts/: git_batch, settle, standard_streams
+import git_batch  # noqa: E402  — THE batched object reads
+import settle  # noqa: E402  — the citation baseline's entry identity (`settle.citation_entries`)
+from standard_streams import ensure_utf8  # noqa: E402
+
+TOOL = "pin_growth.py"
+REPO = pathlib.Path(__file__).resolve().parents[1]
+#: THE DECLARATION of every pin and baseline, by path, with the kind of its entries.
+PINS = "tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json"
+BASE = "origin/main"
+
+
+class NotRun(Exception):
+    """The audit could not read what it judges: never a pass."""
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One entry of a pin: what identifies it, the value that records why it stands, and where that value is written."""
+    identity: tuple
+    decision: object
+    field: str
+
+
+def _rows(doc: object, key: str) -> list[dict]:
+    rows = doc.get(key) if isinstance(doc, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError(f"`{key}` is not a list of entries")
+    return rows
+
+
+def edges_entries(doc: object) -> Iterator[Entry]:
+    """The architecture edges file: each tolerated row, decided by its `plan`, and each of its walked pairs, decided by
+    the notes that remove it (`removedBy`)."""
+    for row in _rows(doc, "tolerated"):
+        yield Entry(("row", row["from"], row["to"]), row.get("plan"), "plan")
+        for pair in row.get("pairs") or []:
+            yield Entry(("pair", row["from"], row["to"], pair["from"], pair["to"]), pair.get("removedBy"), "removedBy")
+
+
+def member_entries(doc: object) -> Iterator[Entry]:
+    """The string-taking members classification (NameTableOwnershipDriftTests rule 3): each member, with its reason."""
+    for m in _rows(doc, "members"):
+        yield Entry(("member", m["member"]), m.get("reason"), "reason")
+
+
+def site_entries(doc: object) -> Iterator[Entry]:
+    """The name comparisons classification (NameTableOwnershipDriftTests rule 5): each site in its class, with its reason."""
+    for s in _rows(doc, "sites"):
+        yield Entry(("site", s["site"], s["class"]), s.get("reason"), "reason")
+
+
+def citation_entries(doc: object) -> Iterator[Entry]:
+    """A citation baseline file (one per source): each entry by the audit's own key (`settle.citation_entries`), with
+    the reason it stands."""
+    if not isinstance(doc, list) or not all(isinstance(e, dict) for e in doc):
+        raise ValueError("not a list of entries")
+    for e, identity in zip(doc, settle.citation_entries(doc)):
+        yield Entry(("citation", *identity), e.get("reason"), "reason")
+
+
+def verdict_entries(doc: object) -> Iterator[Entry]:
+    """A recorded suite baseline (`run.py --record-baseline`): each test's verdict per edition, which is its decision."""
+    verdicts = doc.get("verdicts") if isinstance(doc, dict) else None
+    if not isinstance(verdicts, dict) or not all(isinstance(t, dict) for t in verdicts.values()):
+        raise ValueError("`verdicts` is not a map of editions to tests")
+    for edition, tests in verdicts.items():
+        for test, verdict in tests.items():
+            yield Entry(("verdict", edition, test), verdict, "verdict")
+
+
+#: THE KINDS OF ENTRIES a pin may declare (PINS' values), each a function of the parsed file to its entries.
+KINDS: dict[str, Callable[[object], Iterable[Entry]]] = {
+    "edges": edges_entries, "members": member_entries, "sites": site_entries, "citations": citation_entries,
+    "verdicts": verdict_entries,
+}
+#: The kinds whose pins are classifications: each entry is a judgement a person wrote, so no settler may write one
+#: (settle.table_findings).
+CLASSIFICATIONS = ("members", "sites")
+
+
+def decided(value: object) -> bool:
+    """An entry's decision is written: a non-blank text, or a non-empty list of non-blank texts."""
+    if isinstance(value, str):
+        return bool(value.strip())
+    return isinstance(value, list) and bool(value) and all(isinstance(v, str) and v.strip() for v in value)
+
+
+def undecided(kind: Callable[[object], Iterable[Entry]], before: object | None, after: object | None) -> list[Entry]:
+    """The entries of `after` whose identity it holds more often than `before` does and that carry no decision (None:
+    the file is absent at that end)."""
+    held = Counter(e.identity for e in kind(before)) if before is not None else Counter()
+    entries = list(kind(after)) if after is not None else []
+    grown = {i for i, n in Counter(e.identity for e in entries).items() if n > held[i]}
+    return [e for e in entries if e.identity in grown and not decided(e.decision)]
+
+
+def added(kind: Callable[[object], Iterable[Entry]], before: object | None, after: object | None) -> int:
+    """How many entries `after` holds beyond `before`, by identity."""
+    held = Counter(e.identity for e in kind(before)) if before is not None else Counter()
+    return sum((Counter(e.identity for e in kind(after)) - held).values()) if after is not None else 0
+
+
+def _git(root: pathlib.Path, *args: str) -> str:
+    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        raise NotRun(f"git {' '.join(args)}: {r.stderr.strip() or f'exit {r.returncode}'}")
+    return r.stdout
+
+
+def _read(root: pathlib.Path, rev: str, paths: list[str]) -> dict[str, object]:
+    """{path: its parsed JSON} at `rev`, for each of `paths` the commit holds."""
+    ids = git_batch.path_ids(root, rev, paths)
+    if ids is None:
+        raise NotRun(f"{rev} names no commit")
+    text = dict(git_batch.blobs(root, ids.values()))
+    out: dict[str, object] = {}
+    for path, oid in ids.items():
+        try:
+            out[path] = json.loads(text[oid].decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as e:
+            raise NotRun(f"{path} at {rev} is not JSON: {e}") from e
+    return out
+
+
+def declared(root: pathlib.Path, revs: Iterable[str]) -> dict[str, str]:
+    """{pin path: its kind} declared by PINS at any of `revs` (the later revision's kind where both declare one)."""
+    pins: dict[str, str] = {}
+    for rev in revs:
+        doc = _read(root, rev, [PINS]).get(PINS)
+        if doc is None:
+            continue
+        table = doc.get("pins") if isinstance(doc, dict) else None
+        if not isinstance(table, dict) or not all(isinstance(v, str) for v in table.values()):
+            raise NotRun(f"{PINS} at {rev} holds no map of pin paths to kinds (`pins`)")
+        unknown = sorted({k for k in table.values() if k not in KINDS})
+        if unknown:
+            raise NotRun(f"{PINS} at {rev} names kinds {unknown}, which this audit cannot read (KINDS: {sorted(KINDS)})")
+        pins.update(table)
+    if not pins:
+        raise NotRun(f"no pin is declared: {PINS} is absent at every revision read")
+    return pins
+
+
+def kind_of(path: str, pins: dict[str, str]) -> str | None:
+    """The kind of the pin `path` is (a declared file, or a `*.json` file under a declared directory), or None."""
+    if path in pins:
+        return pins[path]
+    return next((k for p, k in pins.items() if p.endswith("/") and path.startswith(p) and path.endswith(".json")), None)
+
+
+def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = print) -> int:
+    since = _git(root, "merge-base", base, rev).strip()
+    pins = declared(root, [since, rev])
+    changed = [p for p in _git(root, "diff", "--name-only", "-z", "--no-renames", since, rev, "--", *pins).split("\0")
+               if p and kind_of(p, pins) is not None]
+    before, after = _read(root, since, changed), _read(root, rev, changed)
+    refused: list[str] = []
+    grew = 0
+    for path in changed:
+        kind = KINDS[kind_of(path, pins)]
+        try:
+            grew += added(kind, before.get(path), after.get(path))
+            refused += [f"{path}: an entry the change adds carries no decision (its {e.field}): "
+                        f"{' '.join(str(x) for x in e.identity)}" for e in undecided(kind, before.get(path), after.get(path))]
+        except (ValueError, TypeError, KeyError, AttributeError) as e:
+            raise NotRun(f"{path} is not a {kind_of(path, pins)} pin: {type(e).__name__}: {e}") from e
+    scope = f"{len(changed)} pin file(s) the change touches since {since[:12]}"
+    if not refused:
+        say(f"=== PIN GROWTH: GREEN — {grew} entr(ies) added in {scope}, each with its decision ===")
+        return 0
+    say(f"⛔ {TOOL}: {len(refused)} entr(ies) added without the decision that lets a pin grow (DESIGN-landing-pipeline.md "
+        "section 5.4): write why each stands, in the entry, or remove it")
+    for line in refused:
+        say(f"    {line}")
+    say(f"=== PIN GROWTH: RED — {len(refused)} undecided entr(ies) in {scope} ===")
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Refuse an entry a change adds to a pin or baseline without its decision "
+                                             "(DESIGN-landing-pipeline.md section 5.4).")
+    ap.add_argument("--rev", default="HEAD", help="the head judged")
+    ap.add_argument("--base", default=BASE, help="what the change is measured from (its merge base with --rev)")
+    ap.add_argument("--root", type=pathlib.Path, default=REPO)
+    a = ap.parse_args(argv)
+    try:
+        return check(a.root, a.rev, a.base)
+    except (NotRun, git_batch.GitError) as e:
+        print(f"⛔ {TOOL}: NOT RUN: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(main())

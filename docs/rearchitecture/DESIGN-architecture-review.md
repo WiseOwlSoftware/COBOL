@@ -252,8 +252,8 @@ Under review: `src/**/*.{cs,g4,ps1,csproj}`, `tests/**/*.{cs,csproj,props,py,ps1
   counted tokens for 36 and 65 pairs: about 0.8 M a pair, so a session window holds about 40 pairs). Tokens become weekly points at the Opus rate (every reviewer is
   Opus) and session points at `session_pct_per_weekly_pct`. The room is `budget.py`'s for the running account: the
   session's soft stop less what it has spent less `--session-reserve` (what the orchestrator loop running beside the
-  batch will spend), and the week's headroom (`--borrow-days`, never assumed: it is 0 unless the owner granted
-  days for that run, and none stands, kb/Work PB5357). `r2_inputs.py --batch` REFUSES a batch that cannot finish in that room,
+  batch will spend), and the week's headroom of the allowance in force (borrow 0, kb/Work PB5357, unless the owner's
+  grant recorded for the account is in force: DESIGN-landing-pipeline.md section 9.5). `r2_inputs.py --batch` REFUSES a batch that cannot finish in that room,
   writes nothing, and prints the estimate with the batches to write instead (`<label>a`, `<label>b`, ...: the
   shards packed in the order given, the first part into the room left now, each later one into one fresh session
   window while the week has room, the rest after the weekly reset; a shard is never split). `r2_collect.py --launch`
@@ -2405,7 +2405,7 @@ whole design (`_controls`, `_description`, `_screens`, `_nextGroup`, `_layout`, 
 part takes the parts it calls as constructor arguments), so the caller's text is already final when a later step moves it. Kept,
 the rule leaves no re-read in the decomposition, so every step is a plain implementer's.
 *Three other records are keyed by this file's path, and each step that moves what they name keeps them* (rule 4: the move
-changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline.json`,
+changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline/`, one file per source,
 matched on file, citation and kind: 16 entries in members of steps 1, 6, 7, 12 and 13), whose entry is re-keyed to the new file
 by hand, the count unchanged, because repairing the citation would change the moved member's text (that repair is a fix-lane
 change of its own) and `--write-baseline` refuses to add an entry; semgrep's list of files its parser cannot read

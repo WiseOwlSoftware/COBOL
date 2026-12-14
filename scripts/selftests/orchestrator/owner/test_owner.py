@@ -37,8 +37,9 @@ INCIDENT = "worktree-wf_37bfdf80-1fa-1"
 def _write(d: Path, name: str, status: str, branch: str, head: str, account: str | None, extra: str = "",
            body: str = "## Rule\nx\n") -> Path:
     field = f" · **account:** `{account}`" if account else ""
+    stamp = f"**ready-check:** `{head}` · audits GREEN · preflight GREEN (9 classes)\n" if status == "READY" else ""
     p = d / name
-    p.write_text(f"{status}\n# x\n**Status:** {status} · **branch:** `{branch}` · **HEAD:** `{head}`{field}{extra}\n\n{body}",
+    p.write_text(f"{status}\n# x\n**Status:** {status} · **branch:** `{branch}` · **HEAD:** `{head}`{field}{extra}\n{stamp}\n{body}",
                  encoding="utf-8", newline="\n")
     return p
 
@@ -180,6 +181,13 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
     coord.write_json(cdir / coord.DISPATCH_LEDGER, {"groups": LEDGER})
     (cdir / "operator-session.json").write_text(json.dumps({"config_dir": str(cdir / "acct2")}), encoding="utf-8",
                                                 newline="\n")
+    own = {OP: ("b-op-1", "b-op-2"), MY: (INCIDENT, "b-my-ledger")}
+    for me in (OP, MY):   # each account's survey reads its own branches READY (train_lane.offered asks it)
+        survey = land_lane.survey_path(cdir, me)
+        survey.parent.mkdir(parents=True, exist_ok=True)
+        coord.write_json(survey, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                                  "rows": [{"name": b, "state": "READY" if b in own[me] else
+                                            ow.OWNER_UNKNOWN if b == "b-nobody" else ow.OTHER_ACCOUNT} for b in tips]})
     saved = (train.tip_of, train.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
     train.tip_of, train.landed = tips.get, (lambda b: False)
     picked = {}
@@ -322,10 +330,10 @@ def case_060_each_accounts_review_lane_reviews_only_its_own(expect):
                                                                   "landing_order": []})
     said: list[str] = []
     pids = iter(range(51000, 52000))
-    review_lane.tick(cdir, d, budget=lambda: "go", start=lambda argv, log: next(pids), alive=lambda r: True,
+    review_lane.tick(cdir, d, budget=lambda: "go", start=lambda argv, log: next(pids),
                      tip={r["worktree"]: r["tip"] for r in dicts}.get, brief_for=lambda b: f"BRIEF of {b}", now=t0,
                      say=said.append)
-    started = sorted((r["kind"], r["branch"]) for r in review_lane.runs(cdir))
+    started = sorted((review_lane.kind_of(j), j.subject) for j in review_lane.view(cdir).jobs)
     expect.equal("account 1's review lane starts a reviewer and a conflict finisher for its own branches only",
                  started, [(review_lane.CONFLICT, "mythos-bounced"), (review_lane.REVIEW, "mythos-waiting-for-review")])
     expect.equal("... and says each of the other's rows it passes over, and the unknown one is not among its candidates",

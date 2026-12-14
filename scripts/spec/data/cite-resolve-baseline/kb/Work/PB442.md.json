@@ -1,0 +1,26 @@
+[
+ {
+  "line": 33,
+  "citation": "§2023:14.6.13.1.4 item 2",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.1.4 item 2: the catalog holds that item as the numbered rule GR2 of 14.6.13.1.4: cite §2023:14.6.13.1.4 GR2"
+ },
+ {
+  "line": 34,
+  "citation": "§2023:14.6.13.1.3 item 4",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.1.3 item 4: the catalog holds that item as the numbered rule GR4 of 14.6.13.1.3: cite §2023:14.6.13.1.3 GR4"
+ },
+ {
+  "line": 83,
+  "citation": "§2023:14.6.13.1.4 item 2",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.1.4 item 2: the catalog holds that item as the numbered rule GR2 of 14.6.13.1.4: cite §2023:14.6.13.1.4 GR2"
+ },
+ {
+  "line": 187,
+  "citation": "§2023:9.1.12 item 1",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.12 item 1: the catalog holds that item as the numbered rule GR1 of 9.1.12: cite §2023:9.1.12 GR1"
+ }
+]

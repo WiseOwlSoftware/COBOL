@@ -27,9 +27,11 @@ line ranges it points you to, and use `python scripts/spec/where.py <clause>` fo
 {body}
 
 THE GATE IS A TRAIN'S, NOT YOURS (kb/Work PB6357): you do NOT run the whole-population gate. Run the targeted tests that cover
-what you changed and the cheap audits your agent definition lists, then, LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (the gate's preflight classes, every drift class that governs your diff, and on a diff the Conformance target reads beyond a suite case's own files the Conformance classes outside the suite's judgement) and `python scripts/gate.py --audits-only`
+what you changed and the cheap audits your agent definition lists, then, LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (the gate's preflight classes, the drift stage: every `*DriftTests` and `*RatchetTests` class, and on a diff the Conformance target reads beyond a suite case's own files the Conformance classes outside the suite's judgement) and `python scripts/gate.py --audits-only`
 (the gate's own audit set): only when it prints `=== GATE AUDITS: GREEN` do you report `READY` (your report's first
-line and Status), quoting that line in its Gate section; a member an audit red names is dropped from its train. The
+line and Status), quoting that line in its Gate section; a member an audit red names is dropped from its train. Then
+stamp it, the LAST thing you run: `python scripts/orchestrator/ready.py stamp <report>` must print `=== READY STAMP:
+WRITTEN` (READY IS A STAMP, in your agent definition: what a train carries, and what a red stamp turns back). The
 train step merges the READY branches of this wave into one train, gates it once, has it reviewed once and lands it once. A group
 whose pred above tells you to re-gate a branch (a review finding on a train) gates exactly as that pred says.
 

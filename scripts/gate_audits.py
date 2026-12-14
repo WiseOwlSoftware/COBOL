@@ -70,6 +70,11 @@ AUDITS = (
     # line the change adds or changes (kb/Work PB6973: code comments carry no change history); a mark on a line the change
     # leaves alone is not counted. BASE_SCOPED: measured from the gate's base.
     ("COMMENT HISTORY ADDED", ["scripts/comment_history.py", "added"]),
+    # "the file only shrinks" for every pin and baseline the registry-shape rule names (its declaration,
+    # tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json): an entry the change adds carries its decision, in the entry, in
+    # place of a ceiling or a count a merge can corrupt (DESIGN-landing-pipeline.md section 5.4). BASE_SCOPED: measured
+    # from the gate's base.
+    ("PIN GROWTH", ["scripts/pin_growth.py"]),
     # every test accepted at 85 has a points record measured from its text, the catalog and the reading
     # (coverage.py --record), else `suite_status.py --edition 85` reads ERROR. The landing's check (`enqueue.CHECKS`) repeats it on the merged head.
     ("POINTS RECORD 85", ["conformance-suite/harness/coverage.py", "--edition", "85", "--check"]),
@@ -104,6 +109,9 @@ AUDITS = (
     # no two tracked paths (or directories above them) differ only in letter case, which a case-insensitive
     # checkout folds into one and Linux keeps apart. A fact about the committed tree's names, an audit like CONFLICT MARKERS.
     ("CASE COLLISIONS", ["scripts/case_collisions.py", "--check"]),
+    # every tracked file under `.githooks/` is 100755 in the index, the mode Linux git needs to run a hook
+    # (Windows ignores the mode, so a 100644 hook passes the local gate and is skipped on Linux). A fact about the committed tree.
+    ("HOOK MODES", ["scripts/hook_modes.py", "--check"]),
     # the public-API baselines list no symbol twice (RS0025 fails the Release build on one) and every
     # Unshipped one is in ordinal order, the one order that lets plain git merge two branches' new symbols; the module's `--write`
     # is the fixer. A byte-level fact about the committed tree, an audit like CONFLICT MARKERS.
@@ -165,8 +173,8 @@ AUDIT_GROUPS = {
     "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
                 "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
-             "CONFLICT MARKERS", "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
-             "COMMENT HISTORY ADDED",
+             "CONFLICT MARKERS", "CASE COLLISIONS", "HOOK MODES", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
+             "COMMENT HISTORY ADDED", "PIN GROWTH",
              "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
 }
 
@@ -197,7 +205,7 @@ CHANGE_SCOPED = ("LINE ENDINGS",)
 
 #: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE: each is handed `--base <base>` (it reads the
 #: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
-BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED")
+BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED", "PIN GROWTH")
 
 
 #: ⛔ THE AUDITS WHOSE RED IS A TEST THAT FAILED, NOT A FINDING THAT NAMES ITS CAUSE:

@@ -1,0 +1,14 @@
+[
+ {
+  "line": 229,
+  "citation": "§2023:9.3.8.2.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 233,
+  "citation": "§2023:9.3.6",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ }
+]
