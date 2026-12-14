@@ -1,4 +1,4 @@
-## The landing pipeline: the finisher job for a red main, the keyed records, the tick lock's hand verbs and what else was built land as one branch
+## Entry 4758 — 2026-12-13 20:45 PST — The landing pipeline: the finisher job for a red main, the keyed records, the tick lock's hand verbs and what else was built land as one branch
 
 The parts of the landing pipeline's build that were built after the second integration was cut
 (docs/rearchitecture/DESIGN-landing-pipeline.md) land here as one branch, `integration-pipeline-3`, with one local
@@ -392,3 +392,4 @@ never under GitHub's count. The fix-first line, which `land` appended after the 
 past it; the body is within it, keeps whole paragraphs only and as many as fit, and ends with the pointer, the branch and
 the commits' count. The recorded landing, replayed with the fixed tool over the same range, gives 64,348 characters, the
 body pull request 2777 was opened with through the tool's `queue` verb.
+
