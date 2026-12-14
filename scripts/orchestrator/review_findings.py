@@ -98,7 +98,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import reports  # noqa: E402  (the one reader of the stamp, and the one definition of a stamp line)
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: The fields a finding's reviewer supplies (`finding`'s JSON object); the tool adds `kind`, `round`, `id` and `at`.
@@ -373,7 +374,7 @@ def append(path: pathlib.Path, rec: dict) -> dict:
     if why:
         raise RecordError(f"refused to write {why} (SCHEMA: the reader would read it as a tear)")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8", newline="\n") as f:
+    with open_shared_text(path) as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return rec
 

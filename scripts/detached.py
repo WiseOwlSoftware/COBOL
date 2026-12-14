@@ -30,6 +30,15 @@ the target's parent is gone before anyone walks the caller's tree, and no walk f
 The target's stdin is the null device and its stdout and stderr are APPENDED to `log`, opened by `open_shared_log`, the
 one opener of a log a process shares with its children: a runner that hands its log to a child opens it there too.
 
+THE ONE OPENER OF ANY FILE MORE THAN ONE PROCESS OR THREAD APPENDS TO (a lane's journal or record file, a log, the
+telemetry sink's day file, the gate's wait ledger) is `open_shared_log` for bytes and `open_shared_text` for UTF-8 text
+over it. On Windows the C runtime's own append (`open(path, "a")`, `os.O_APPEND`) is a seek to the end and then a write:
+two calls, atomic neither against another process nor against another descriptor of the same process, so two writers
+that both seek before either writes write at one offset, and the later write lands over the earlier one. The operating
+system's own append (`_append_only`) places every write itself. The tree's drift test
+(scripts/selftests/_tree/one_opener/) holds every append of the live tools to this opener, with a short list of
+exemptions, each a file that only one process writes.
+
 ITS OPPOSITE, A CHILD THAT MUST NOT OUTLIVE ITS DEADLINE, is `run_bounded`: THE ONE BOUNDED WAIT on a child whose output
 the caller reads (the landing driver's steps and account checks, adopt_main's git and gh). At the deadline it kills the
 child's whole tree (`kill_tree`) before it reads the pipes again, and that read is bounded too. subprocess.run(timeout=)
@@ -46,7 +55,7 @@ import signal
 import subprocess
 import sys
 import time
-from typing import Mapping
+from typing import Callable, Mapping
 from standard_streams import ensure_utf8
 
 #: The launcher's one answer line: `DETACHED <json>` with the target's pid and whether it left the caller's job.
@@ -67,20 +76,31 @@ KILLED_READ_S = 10
 
 
 def open_shared_log(path: str | os.PathLike) -> io.BufferedWriter:
-    """THE ONE OPENER of a log that a process and its children share (the launcher's log its target inherits as stdout,
-    the log a runner hands its child and then writes its own lines to): `path`, created when absent, opened for binary
-    writing with the operating system's own append, so every handle to it, in this process or inherited by a child,
-    writes at the log's end.
+    """THE ONE OPENER of a file that more than one process or thread appends to: a log a process and its children share
+    (the launcher's log its target inherits as stdout, the log a runner hands its child and then writes its own lines
+    to), a journal, a record file. `path`, created when absent, opened for binary writing with the operating system's
+    own append, so every handle to it, in this process or inherited by a child, writes at the file's end.
       * Windows: a handle whose only write access is FILE_APPEND_DATA, never FILE_WRITE_DATA (`_append_only`), on
         which the system places every write at the end of the file whatever the handle's file pointer. The C runtime's
         `ab` is not enough: its append is a seek to the end before each write of ITS descriptor, and a handle another
         process inherits carries no descriptor, so a runner that prints through the handle its launcher opened writes
-        at that handle's own file pointer, over what its child wrote there through another open of the log.
+        at that handle's own file pointer, over what its child wrote there through another open of the log. Two
+        writers that each seek before either writes lose a record the same way.
       * POSIX: `O_APPEND`, which the kernel keeps on the open file itself, so every descriptor a child inherits
         appends too.
-    What it guarantees: a write is never placed over another's bytes. What it does not: two writers' lines can still
-    interleave between writes."""
+    What it guarantees: a write is never placed over another's bytes, so a record handed over in ONE `write` call and
+    flushed before the next (or the file closed) is whole. What it does not: two writers' lines can still interleave
+    between writes."""
     return open(path, "ab", opener=_append_only if os.name == "nt" else None)
+
+
+def open_shared_text(path: str | os.PathLike) -> io.TextIOWrapper:
+    """`open_shared_log`'s TEXT FORM, the one opener of a journal, a record file or a log written as text: UTF-8, LF line
+    ends (nothing translated), over `open_shared_log`'s handle. Write a record in ONE `write` call and close the file
+    (or flush it) before the next: the record then reaches the system as one write, which the system places at the
+    file's end, so it is whole whatever else appends to the file. A record split over several `write` calls, or a file
+    kept open between records, can have another writer's record land between its parts."""
+    return io.TextIOWrapper(open_shared_log(path), encoding="utf-8", newline="\n")
 
 
 def _append_only(path: str | os.PathLike, flags: int) -> int:
@@ -270,6 +290,98 @@ def _probe_words(log: pathlib.Path) -> list[str]:
         return next((ln for ln in text.splitlines() if ln.startswith("console-cp")), None)
     _wait_for(lambda: line() is not None, f"the console probe's line in {log}")
     return (line() or "").split()
+
+
+def _append_arms(root: pathlib.Path, expect) -> None:
+    """The self-test's arm 9: writers that append at once through the one opener lose no record, and on Windows the
+    plain append (the control) loses most of them. Four processes append 41-byte records through `open_shared_log`, and
+    eight threads append records of 41 and of 20,000 bytes (the second beyond the file object's buffer), each record
+    through its own `open_shared_text`, as the telemetry sink's request threads do. A record is whole when the file
+    holds it as written, once."""
+    import re  # noqa: PLC0415
+    import threading  # noqa: PLC0415
+    here = str(pathlib.Path(__file__).resolve().parent)
+    record = re.compile(rb"(\d\d) (\d{8}) x+")
+    # a writing process: opens the file, says it is ready, waits for the start, then writes its records one write each
+    child = ("import pathlib, sys, time\n"
+             f"sys.path.insert(0, {here!r})\n"
+             "from detached import open_shared_log\n"
+             "path, who, count, how, ready, go = sys.argv[1:7]\n"
+             "fh = open_shared_log(path) if how == 'opener' else open(path, 'ab', buffering=0)\n"
+             "pathlib.Path(ready).touch()\n"
+             "while not pathlib.Path(go).exists(): time.sleep(0.001)\n"
+             "for k in range(int(count)):\n"
+             "    fh.write(('%02d %08d ' % (int(who), k) + 'x' * 28 + '\\n').encode())\n"
+             "    fh.flush()\n"
+             "fh.close()\n")
+
+    def whole(path: pathlib.Path, size: int) -> int:
+        """The distinct records of `size` bytes (newline included) that `path` holds whole."""
+        return len({m.groups() for m in map(record.fullmatch, path.read_bytes().split(b"\n"))
+                    if m and len(m.group(0)) == size - 1})
+
+    def processes(how: str, count: int, writers: int = 4) -> tuple[int, int]:
+        """(records whole, records written) of `writers` processes, started together, each appending `count` records."""
+        tag = f"append-processes-{how}-{count}"
+        path, go = root / f"{tag}.log", root / f"{tag}.go"
+        ready = [root / f"{tag}.ready{who}" for who in range(writers)]
+        kids = [subprocess.Popen([sys.executable, "-c", child, str(path), str(who), str(count), how, str(ready[who]),
+                                  str(go)], stdin=subprocess.DEVNULL) for who in range(writers)]
+        _wait_for(lambda: all(r.exists() for r in ready) or any(p.poll() is not None for p in kids),
+                  f"the writers of {tag} to be ready")
+        go.touch()
+        for p in kids:
+            p.wait(timeout=120)   # a hang guard, never a verdict: a writer that ended early shows in the count
+        return whole(path, 41), writers * count
+
+    def threads(how: str, count: int, size: int, writers: int = 8) -> tuple[int, int]:
+        """(records whole, records written) of `writers` threads, started together, each appending `count` records of
+        `size` bytes, every record through an open of its own."""
+        path = root / f"append-threads-{how}-{size}-{count}.log"
+        start = threading.Barrier(writers)
+
+        def write(who: int) -> None:
+            start.wait(timeout=60)
+            for k in range(count):
+                with (open_shared_text(path) if how == "opener"
+                      else open(path, "a", encoding="utf-8", newline="\n")) as fh:
+                    fh.write("%02d %08d " % (who, k) + "x" * (size - 13) + "\n")
+
+        pool = [threading.Thread(target=write, args=(who,)) for who in range(writers)]
+        for t in pool:
+            t.start()
+        for t in pool:
+            t.join()
+        return whole(path, size), writers * count
+
+    def control(probe: Callable[[int], tuple[int, int]]) -> tuple[int, int]:
+        """The plain append's figures. On Windows its loss is a race between writers that overlap, so a try that loses
+        nothing is repeated at twice the volume, up to eight times the first's; on POSIX, where O_APPEND is the kernel's,
+        one try."""
+        for volume in (1, 2, 4, 8):
+            kept = probe(volume)
+            if os.name != "nt" or kept[0] < kept[1]:
+                break
+        return kept
+
+    text = root / "text-form.log"
+    for line in ("café\n", "second\n"):
+        with open_shared_text(text) as fh:
+            fh.write(line)
+    expect("the text form writes UTF-8 with LF line ends, nothing translated, after what the file holds",
+           text.read_bytes() == b"caf\xc3\xa9\nsecond\n", repr(text.read_bytes()))
+    probes = (("four processes appending 2,500 records each", processes("opener", 2500),
+               lambda n: processes("plain", n * 2500)),
+              ("eight threads appending 400 records of 41 bytes each", threads("opener", 400, 41),
+               lambda n: threads("plain", n * 400, 41)),
+              ("eight threads appending 100 records of 20,000 bytes each", threads("opener", 100, 20000),
+               lambda n: threads("plain", n * 100, 20000)))
+    for label, kept, plain in probes:
+        expect(f"through the one opener, {label} keep every record whole [{kept[0]} of {kept[1]}]", kept[0] == kept[1])
+        lost = control(plain)
+        said = "records are lost on Windows" if os.name == "nt" else "every record is kept, as O_APPEND is the kernel's"
+        expect(f"the control, the same writers through the plain append: {said} [{lost[0]} of {lost[1]} whole]",
+               (lost[0] < lost[1]) if os.name == "nt" else lost[0] == lost[1])
 
 
 def _windows_caller_arms(root: pathlib.Path, expect) -> None:
@@ -655,6 +767,10 @@ def self_test() -> int:
         expect("a child that ends in time gives its exit code, stdout and stderr apart, and runs UNATTENDED",
                (p.returncode, p.stdout.strip(), p.stderr.strip()) == (3, UNATTENDED["GIT_TERMINAL_PROMPT"], "to stderr"),
                repr(p))
+
+        # 9. THE ONE OPENER OF A FILE SEVERAL WRITERS APPEND TO: processes and threads that append records at once lose none
+        #    through `open_shared_log` and `open_shared_text`, and the plain append loses them on Windows (`_append_arms`).
+        _append_arms(root, expect)
     finally:
         if survivor is not None and pid_alive(survivor):
             kill_tree(survivor)

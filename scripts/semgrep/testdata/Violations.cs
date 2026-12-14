@@ -1,8 +1,8 @@
 // Deliberate violations — the negative control for scripts/semgrep/invariants.yml.
 //
 // This file is NOT compiled (it is outside every .csproj). It exists so a rule that has silently stopped matching
-// is caught: `scripts/semgrep/verify.py` asserts EVERY rule fires here, and that the greenfield tree's finding
-// count has not grown. A rule that never fires reports green and is worse than no rule at all — an earlier draft
+// is caught: `scripts/semgrep/verify.py` asserts EVERY rule fires here, and that each finding of the greenfield
+// tree is one its baseline lists. A rule that never fires reports green and is worse than no rule at all — an earlier draft
 // of the rule set had exactly that failure, from an invented suppression construct that disabled two rules.
 //
 // Each violation is annotated with the rule it must trip. Keep one clean example per rule.

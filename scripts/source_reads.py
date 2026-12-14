@@ -1,8 +1,9 @@
-"""source_reads.py — WHAT A BUILD FILE, A COMPILER TEST'S SOURCE OR A SCRIPT READS, STATICALLY (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.12): an MSBuild `Exec` and the properties it names, the repository paths a compiler test spells through `TestRepo`, the C# string literals of a test source, a Python script's import closure and the Markdown readers. The static twin of the inotify watch (`inert_watch.py`); the lanes themselves are `lane_classification.py`'s, and the INERT LANE audit that holds the two together is `inert_lane.py check`."""
+"""source_reads.py — WHAT A BUILD FILE, A COMPILER TEST'S SOURCE OR A SCRIPT READS, STATICALLY (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.12): an MSBuild `Exec` and the properties it names, the repository paths a compiler test spells through `TestRepo`, the C# string literals of a test source, the paths a declaration file names for a test, a Python script's import closure and the Markdown readers. The static twin of the inotify watch (`inert_watch.py`); the lanes themselves are `lane_classification.py`'s, and the INERT LANE audit that holds the two together is `inert_lane.py check`."""
 from __future__ import annotations
 
 import ast
 import functools
+import json
 import os
 import posixpath
 import re
@@ -330,11 +331,36 @@ def import_closure(root: Path, seeds: list[tuple[str, str]], tracked_set: set[st
     yield from ((rel, reader) for rel, reader in via.items() if rel not in seeded)
 
 
+#: THE PATH DECLARATIONS a compiler test reads through: a tracked JSON file, the object in it whose keys are repository
+#: paths (a key ending in `/` is the files below it), and the test that opens every path the object names. The test
+#: computes each name from the file, so the scan of its source sees none of them; they are read from the declaration.
+PATH_DECLARATIONS: dict[str, tuple[str, str]] = {
+    "tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json": (
+        "pins", "RepoDrift's RegistryShapeDriftTests (EveryPinAndBaseline_HoldsEntriesOnly opens each declared pin)"),
+}
+
+
+def _declared_readers(root: Path, paths: list[str]) -> Iterable[tuple[str, str]]:
+    """(path, `<reader>, through <declaration>`) for every repository path a `PATH_DECLARATIONS` file of this tree
+    declares: the file as the working tree holds it, since that is what the test opens. A declaration that does not
+    hold its object is refused, never read as declaring nothing."""
+    tracked_set = set(paths)
+    for declaration, (holder, reader) in PATH_DECLARATIONS.items():
+        if declaration not in tracked_set:
+            continue
+        held = json.loads((root / declaration).read_text(encoding="utf-8")).get(holder)
+        if not isinstance(held, dict):
+            raise ValueError(f"{declaration} holds no object named {holder!r}, whose keys are the paths it declares "
+                             "(source_reads.PATH_DECLARATIONS)")
+        yield from ((path, f"{reader}, through {declaration}") for path in held)
+
+
 def code_readers(root: Path, paths: list[str], trees: tuple[str, ...]) -> list[tuple[str, str]]:
     """THE STATIC TWIN OF THE TOOLING LANE'S WATCH (module docstring): (tracked path in one of `trees`, its reader) for
     every tooling path the build or a compiler test is seen to read: a csproj `Exec`'s script, the script of every
     self-test that reads the built assemblies (`SELF-TEST-NEEDS: build`, scripts/self_tests.py), every path or
-    directory a compiler test names through `TestRepo` or spells whole in a string literal, and every Python module one
+    directory a compiler test names through `TestRepo` or spells whole in a string literal, every path a declaration
+    names for a compiler test (`PATH_DECLARATIONS`: a pin), and every Python module one
     of those scripts IMPORTS, transitively (`import_closure`: a script outside the tooling
     trees, conformance-suite/harness/run.py, imports scripts/standard_streams.py). `trees` are the tooling trees
     (TOOLING_UNDER: a directory ends in `/`); a directory read is every tracked path below it."""
@@ -344,6 +370,7 @@ def code_readers(root: Path, paths: list[str], trees: tuple[str, ...]) -> list[t
     found += [(t.path, "its own post-build self-test (SELF-TEST-NEEDS: build)") for t in self_tests.discover(root)
               if t.needs_build]
     found += list(_test_readers(root, paths, path_literal_re(t for t in trees if t.endswith("/"))))
+    found += list(_declared_readers(root, paths))
     tracked_set = set(paths)
     files = [(p, r) for p, r in found if p in tracked_set]
     below = [(p, r) for p, r in found if "*" in p or "?" in p]  # a listing's pattern: a read of the names it matches

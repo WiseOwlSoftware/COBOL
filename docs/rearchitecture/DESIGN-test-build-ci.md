@@ -2769,6 +2769,12 @@ one-file-per-entry DEVLOG stand.
    (`buildgraph.publish`, §3.14.14; a failure is exit 16, STORE NOT PUBLISHED, and nothing is opened). Finally
    `gh pr create` (title = the branch's one-line subject, body = the forensic message) and `gh pr merge --auto`, so
    the pull request joins the queue. No lease, no local whole population, no waiting for CI.
+   **The body is within GitHub's limit.** GitHub refuses a pull request body past 65,536 characters, and `land` builds
+   the body from the landing's one DEVLOG entry, the branch and its commit list (`enqueue.pull_request_text`), so
+   `enqueue.bounded_body` keeps it inside the limit: a commit list that does not fit beside the entry is its count, and
+   an entry that still does not fit is cut after its last whole paragraph that fits, with a line that names the entry's
+   file, which the pull request adds. The size is counted so that it is never under GitHub's count (`enqueue.body_size`).
+   `queue` refuses a `--body-file` past the limit with exit 2 before it pushes or opens anything.
    **FIX FIRST (kb/Work PB5483; the owner decision: "we should immediately get the issue fix in the build rather than
    waiting for all preceeding jobs to encounter the same problem").** `enqueue.py land <branch> --fix-first "<cause>"`
    lands a root fix main is waiting on at the FRONT of the queue. The cause is required and names the red (a kb/Work note
@@ -3243,7 +3249,10 @@ compiler reads, so they are never the tooling lane; a `CODE_READS` entry under a
 `INERT LANE` audit (`inert_lane.py check`, in every gate's audits and CI's `audits` job): every csproj `Exec` of a script,
 every build-needing self-test's script, every script or directory a compiler test names through `TestRepo.<dir>(...)` with
 literal arguments (or runs by a computed name under a literal directory, `[InlineData("r2_cost.py")]`), every pattern a
-compiler test lists a tooling directory by, and every Python module one of those scripts IMPORTS, transitively, lies under a
+compiler test lists a tooling directory by, every path a declaration file names for a compiler test
+(`source_reads.PATH_DECLARATIONS`: the pin census opens each pin `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json` declares, so a
+pin declared under a tooling tree is red in the audit on every host, before the Linux watch can see the read),
+and every Python module one of those scripts IMPORTS, transitively, lies under a
 CODE_READS entry (`conformance-suite/harness/run.py` and the spec extractors import
 `scripts/standard_streams.py`, so it is code). The import closure is read statically (`ast`): each module is resolved
 against its importer's directory and every directory the importing chain puts on `sys.path`, a lazy import included (the
