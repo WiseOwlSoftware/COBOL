@@ -711,7 +711,9 @@ class Runner:
             env.update({name: str(temp) for name in TEMP_VARS})
         if selftest_layout.in_tree(test.path):  # a case file's `import selftest_cases` resolves against scripts/ (DESIGN-orchestrator-loop.md section 16.2)
             env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(self.repo / "scripts"), env.get("PYTHONPATH")]))
-        env = inputs.traced_env(env, tracer, trace, self.repo)
+        # the run's own directories outside the repository: this run's scratch, and the temp directory the
+        # self-test is handed (the alias, itself inside the scratch; elsewhere the one the scratch was made in)
+        env = inputs.traced_env(env, tracer, trace, self.repo, (scratch, temp if temp is not None else scratch.parent))
         asked = time.monotonic()
         with self.budget.place(f"self-test {test.path} of {self.by}"):
             start = time.monotonic()

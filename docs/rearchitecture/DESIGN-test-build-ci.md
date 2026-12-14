@@ -210,10 +210,19 @@ could not start, with the OS error), and only "not on PATH" is ABSENT. A tool on
 and the gate stops `NOT RUN [toolchain-unread]`, its own ENVIRONMENT cause, which gives no install advice: the tool is
 not shown to be missing. `scripts/python-resolve.sh` and `.ps1` accept exactly
 `PYTHON_VERSION`. The SessionStart readiness check (`scripts/hooks/tooling_check.py`) prints the same comparison for
-every tool, ASK-OWNER on a mismatch or an absent tool, UNREAD on a tool whose version was unread. Identical holds at every commit; LATEST holds within a day. `nightly.yml`'s `latest` job
+every tool, ASK-OWNER on a mismatch or an absent tool, UNREAD on a tool whose version was unread. On a Windows box it
+prints a second line for the box's Linux host, the WSL distribution `scripts/linux-gate.sh` runs itself in
+(`toolchain.linux_host`: the gate scope, each version command run there through `wsl.exe` in a login shell, the
+interpreter by `python3`; `python scripts/toolchain.py linux-host` prints the same rows and a verdict). A WSL the last
+bump's host update did not reach stops that script NOT RUN, and this line is where a session hears of it before a
+landing needs the tool: ASK-OWNER names each tool off the manifest and what it stops. A host that does not answer is
+asked once and is UNREAD; a box with no WSL, a Linux host and a cloud session print N/A. Identical holds at every commit; LATEST holds within a day. `nightly.yml`'s `latest` job
 runs `python scripts/toolchain.py latest` every day. It asks each publisher for its newest stable release (the newest
-SDK of the .NET release index's GA channel of the manifest's major; actions/python-versions' stable list, so the target
-is one setup-python can install; Oracle's current releases; GitHub's `releases/latest`; for each runner image's git,
+SDK of the .NET release index's GA channel of the manifest's major; for CPython the newest stable release EVERY
+installer of the manifest can supply, so the target is one each host can reach: actions/python-versions' stable list
+(setup-python, in CI) and the download list of uv's newest release for Linux x86-64 glibc (`toolchain.uv_pythons`:
+WSL and the cloud image install the manifest's CPython with uv), a newer release that only one of them carries being a
+warning that names the installer lacking it, as is a manifest that already names one; Oracle's current releases; GitHub's `releases/latest`; for each runner image's git,
 the image's newest release; PyPI for semgrep). The run is red, naming each tool, while the manifest is behind or a publisher cannot be read.
 A newer GA .NET major is a warning on the run, never red: moving to it also moves `global.json` and every
 TargetFramework, an owner's decision, and a standing red would hide the next release `bump` can take. An image's git
@@ -1398,10 +1407,18 @@ the content of everything it read, in ONE store shared by every checkout of the 
   (`rev-parse <rev>`, `log`) the object each revision it names resolves to (`rev:<expression>`, `HEAD` for a log naming
   none). An object is immutable, so a PASS reused while every named revision resolves to the same object is sound: a
   `rev-parse HEAD` reader re-runs on every new commit, which is the price of reading the real checkout's history.
+  The tracer records a git child's path arguments from the directory git resolves them in: the child's own working
+  directory, then each leading `-C` pair in turn, never the tracing process's. A git child in one of the run's own
+  directories outside the repository reads a scratch repository the self-test made, and no key: those directories are
+  the temp directory the runner hands the self-test and the runner's scratch (`traced_env`'s `scratch`,
+  `TRACE_SCRATCH_ENV`), under their canonical names;
 - **unkeyed** — anything else a trace records is an UNKEYED READ (`UnkeyedRead`): a subcommand, option or argument form
   the grammar does not declare (`git diff`, `ls-files --with-tree`, `grep -f`), pathspec magic it does not model
   (`:(icase)`, `:(attr:…)`), a global option such as `--git-dir`, a path outside the repository or past its top, a trace
-  line that is not one whole record (cut short, of no known kind or of the wrong shape). `self_tests.py` turns a passing
+  line that is not one whole record (cut short, of no known kind or of the wrong shape), and a `git` child whose
+  directory is neither the repository nor one of the run's own (`OUTSIDE`): it asks git about whatever that path is on
+  this host, a directory of the host's or none, so the same self-test has a verdict per host (the recorded case: the
+  command-guard's self-test ran git in the paths its cases name, two of them repositories of the host's own). `self_tests.py` turns a passing
   run that has one into a RED labelled `UNKEYED READ`, naming each command and its directory, and records no PASS. ⛔ It is never keyed as the whole tree (the owner decision: "If it
   cannot be resolved, there is a problem/bug"): that would hide a self-test's hermeticity defect as a test that re-runs on
   every gate; and never as a path no tracked file can appear under, whose key would never change (`Tree.under` refuses

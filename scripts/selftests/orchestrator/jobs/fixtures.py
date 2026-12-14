@@ -142,7 +142,23 @@ INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull req
                                                          "owner's request. You are the wave-20262477 implementer for "
                                                          'group {LETTER}; your brief is in the scratch directory.',
                                     'expect': {'running': 3, 'not_started': 0, 'ended': 0, 'posted': []},
-                                    'without_registration': {'not_started': 3}}}
+                                    'without_registration': {'not_started': 3}},
+ 'jobs-directory-20261214': {
+        'why': "The jobs directory as it stood at 07:36Z on 2026-12-14: 877 records and 20 brief and prompt files in "
+               "one flat directory, every record with an outcome, 459 of them with their last act over seven days "
+               "before, the oldest registered on 2026-10-29. Nothing ever removed one, so every tick of both lanes "
+               "read and parsed all of them (jobs.load) to find the few it acts on. And no record held a fact: a "
+               "finisher's hour was its start and its end, so the measurement could say that the conflict finishers "
+               "took 34 hours in 72 and nothing of where in the hour. A job the lanes read no more is retired to "
+               "the retired store by the jobs step; a job's record holds each fact with its time, and the "
+               "measurement prints the phases between them.",
+        'recorded': 'the count of <coord>/jobs at 2026-12-14T07:36:54Z; kb/Work/PB7137.md',
+        'records': 877,
+        'other_files': 20,
+        'roles': {'reviewer': 624, 'conflict': 169, 'findings': 75, 'turn-back': 8, 'bounce': 1},
+        'outcomes': {'ENDED': 869, 'DONE': 7, 'BLOCKED': 1},
+        'past_the_window': 459,
+        'facts': 0}}
 
 #: The recorded TURN-BACKS the TURNED BACK cases replay (section 7.4): a READY report a lane turned SPLIT, as the lane
 #: left it, and the branch's idle time in the survey that read it. `control` is what the code before section 7.4's
