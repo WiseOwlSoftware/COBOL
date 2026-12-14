@@ -8,29 +8,21 @@ NOT RUN, never RED or GREEN."""
 import os
 import sys
 from pathlib import Path
-from xml.sax.saxutils import escape
 
 import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 pf = selftest_cases.subject(__file__)   # scripts/preflight.py
-from test_population import failed_texts  # noqa: E402
+from test_population import failed_texts, synthetic_trx  # noqa: E402
 
-NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 DECLARED = {"Unit": ("N.SnapshotTests", "N.PinTests")}
 
 
 def _write(trx, cases, messages=None):
-    """A trx of `cases` (name -> outcome), each failed case named in `messages` with that error message."""
-    rows = "".join(f'<UnitTest name="{n}" id="{i}"><TestMethod className="{n.rsplit(".", 1)[0]}"/></UnitTest>'
-                   for i, n in enumerate(cases))
-    results = "".join(f'<UnitTestResult testId="{i}" outcome="{o}">'
-                      + (f"<Output><ErrorInfo><Message>{escape(messages[n])}</Message></ErrorInfo></Output>"
-                         if n in (messages or {}) else "") + "</UnitTestResult>"
-                      for i, (n, o) in enumerate(cases.items()))
-    trx.write_text(f'<?xml version="1.0"?><TestRun xmlns="{NS}"><Results>{results}</Results>'
-                   f'<TestDefinitions>{rows}</TestDefinitions></TestRun>', encoding="utf-8", newline="\n")
+    """A trx of `cases` (name -> outcome) by the one fixture writer (`test_population.synthetic_trx`), each failed case
+    named in `messages` with that error message."""
+    synthetic_trx(trx, [(n, [o]) for n, o in cases.items()], messages=messages)
 
 
 def _runner(cases, rc=0, seen=None, messages=None):
