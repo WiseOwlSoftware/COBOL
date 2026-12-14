@@ -1,0 +1,10 @@
+OK   CHAR (1) is the first literal
+OK   CHAR (4) is the fourth literal
+OK   CHAR is one character
+OK   CHAR is an alphanumeric sending item
+OK   the lowest ordinal position is 1
+OK   ORD in the program collating sequence
+OK   ORD of the last literal
+OK   ORD of CHAR
+OK   CHAR of ORD
+PASS

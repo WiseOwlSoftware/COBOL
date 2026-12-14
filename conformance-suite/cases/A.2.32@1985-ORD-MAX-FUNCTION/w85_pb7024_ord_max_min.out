@@ -1,0 +1,14 @@
+OK   ORD-MAX numeric
+OK   ORD-MAX algebraic value
+OK   ORD-MAX tie is the leftmost
+OK   ORD-MAX program sequence
+OK   ORD-MAX alphanumeric tie
+OK   ORD-MAX space-extended operand
+OK   ORD-MAX one argument
+OK   ORD-MIN numeric
+OK   ORD-MIN algebraic value
+OK   ORD-MIN tie is the leftmost
+OK   ORD-MIN program sequence
+OK   ORD-MIN alphanumeric tie
+OK   ORD-MIN space-extended operand
+PASS

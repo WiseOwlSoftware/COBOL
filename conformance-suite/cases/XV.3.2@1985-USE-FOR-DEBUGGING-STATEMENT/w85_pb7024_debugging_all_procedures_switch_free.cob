@@ -1,0 +1,53 @@
+      *>--- conformance-case
+      *> id: w85_pb7024_debugging_all_procedures_switch_free
+      *> rules: [1985-SR-XV.3.2.3-7, 1985-SR-XV.3.2.3-8,
+      *>    1985-SR-XV.3.2.3-12]
+      *> accept: [85]
+      *> source-format: fixed
+      *>---
+      *> 85-only portable witness (kb/Work PB7024): the legal forms of
+      *> the ALL PROCEDURES and identifier phrases of USE FOR
+      *> DEBUGGING are accepted.
+      *>   SR7 "The ALL PROCEDURES phrase can appear only once in a
+      *>     program": DBG1 names it, no other statement does.
+      *>   SR8 "When the ALL PROCEDURES phrase is specified,
+      *>     procedure-name-1 must not be specified in any USE FOR
+      *>     DEBUGGING statement": the only other statement, DBG2,
+      *>     names the identifier EL (ALL REFERENCES OF EL).
+      *>   SR12 "Identifier-1 must not be reference modified": EL is
+      *>     named whole.
+      *> Whether the debugging sections run is the object time
+      *> switch's, which "cannot be addressed in the program; it is
+      *> controlled outside the COBOL environment" (§1985:XV.1.3.4).
+      *> So the sections write only SEEN, which nothing shows, and
+      *> the line below is the same with the switch on or off: the
+      *> syntax rules are kept at compile time either way. OUT-E
+      *> edits the 7 as a space and 7.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. W85P7024F.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SEEN  PIC X(30) VALUE SPACES.
+       01  OUT-E PIC Z9.
+       01  TB.
+           05 EL PIC 9 OCCURS 2 TIMES VALUE 0.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       DBG1 SECTION.
+           USE FOR DEBUGGING ON ALL PROCEDURES.
+       D1-BODY.
+           MOVE DEBUG-NAME TO SEEN.
+       DBG2 SECTION.
+           USE FOR DEBUGGING ON ALL REFERENCES OF EL.
+       D2-BODY.
+           MOVE DEBUG-NAME TO SEEN.
+       END DECLARATIVES.
+       MAIN SECTION.
+       P1.
+           MOVE 7 TO EL(1).
+           MOVE EL(1) TO OUT-E.
+           DISPLAY OUT-E.
+           STOP RUN.
