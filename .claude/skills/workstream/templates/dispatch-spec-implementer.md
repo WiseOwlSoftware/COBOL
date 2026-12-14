@@ -31,9 +31,7 @@ what you changed and the cheap audits your agent definition lists, then, LAST, o
 (the gate's own audit set): only when it prints `=== GATE AUDITS: GREEN` do you report `READY` (your report's first
 line and Status), quoting that line in its Gate section; a member an audit red names is dropped from its train. Then
 stamp it, the LAST thing you run: `python scripts/orchestrator/ready.py stamp <report>` must print `=== READY STAMP:
-WRITTEN`. A train carries only a READY report stamped at its HEAD; one left unstamped the train lane stamps first, and a
-red a finding ties to a path the branch changes turns the report SPLIT under `## Ready stamp RED at <head>` with the
-reds (a red not shown to be the branch's turns nothing back: the lane parks the stamp and tells its account). The
+WRITTEN` (READY IS A STAMP, in your agent definition: what a train carries, and what a red stamp turns back). The
 train step merges the READY branches of this wave into one train, gates it once, has it reviewed once and lands it once. A group
 whose pred above tells you to re-gate a branch (a review finding on a train) gates exactly as that pred says.
 

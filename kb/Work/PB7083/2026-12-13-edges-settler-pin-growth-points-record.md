@@ -92,8 +92,10 @@ attempt 001548).
    ends the settle untouched, only the settlers' own writes are put back, a refused put-back raises, and the commit
    holds the settlers' writes alone. `test_settle.py` cases b and l.
 5. Reproduced on this host: `File.Move(..., overwrite: true)` over the edges file while a Python reader holds it
-   throws `UnauthorizedAccessException`. `WriteIfChanged` waits for the holder until `ReplaceBudget` (60 s on a
-   Stopwatch, well inside `SETTLE_TIMEOUT_S`), then throws. `TheRatchetWrite_WaitsForAReaderThatHoldsTheFile_WithinItsBudget`.
+   throws `UnauthorizedAccessException`. `WriteIfChanged` tries the replace again for the holder, up to
+   `ReplaceTries` times with a 25 ms pause between two (a count of tries, since no test code compares a stopwatch
+   reading; about 60 s, well inside `SETTLE_TIMEOUT_S`), then throws.
+   `TheRatchetWrite_WaitsForAReaderThatHoldsTheFile_WithinItsTries`.
 6. The open notes that named `points-inputs.json` (step 7 of PB7028 to PB7035; the Sites of PB7026 and PB7093) each have
    a dated file saying where the inputs live and what step 7 means now.
 7. `table_findings` refuses a settler that may write a classification (`pin_growth.CLASSIFICATIONS`: members, sites).
