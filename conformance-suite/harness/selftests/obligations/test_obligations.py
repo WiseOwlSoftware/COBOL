@@ -176,7 +176,8 @@ def case_11_an_argument_rule_that_sets_an_exception_owes_a_test_observing_it_fro
 
 def case_12_a_row_ruled_implementor_only_owes_no_suite_test_beside_the_test_that_pins_wiseowls_choice(expect):
     """Design section 6.1: every effect a program can show of the row is the implementor's, so no portable test can witness
-    it; WiseOwl's own accepted cases/ test pins WiseOwl's choice, and a ruling with no such test is refused."""
+    it; WiseOwl's own test of either tree, accepted or refused at the edition, pins WiseOwl's choice, and a ruling with no
+    such test is refused."""
     rows = [_row("R-io"), _row("R-io-suite"), _row("R-unc")]
     cases = [Case("t-pin", ("R-io",), ("85",)), Case("t-suite", ("R-io-suite",), ("85",), in_suite=True),
              Case("t-unc", ("R-unc",), ("85",))]
@@ -186,8 +187,14 @@ def case_12_a_row_ruled_implementor_only_owes_no_suite_test_beside_the_test_that
     expect.equal("an unruled row stays accepted-uncleared", got["R-unc"].witness, "accepted-uncleared")
     c = T.counts(got.values())
     expect.equal("the ruled row owes no suite test and is not unmet", (c["observable"], c["unmet"]), (2, 1))
-    for label, pins in (("no test at all", []), ("only a wiseowl-tree test", [Case("t-wo", ("R-io",), ("85",), tree="wiseowl")]),
-                        ("only a test of another edition", [Case("t-02", ("R-io",), ("2002",))])):
+    for label, pins in (("a wiseowl-tree test that accepts at 85", [Case("t-wo", ("R-io",), ("85",), tree="wiseowl")]),
+                        ("a test WiseOwl refuses at 85 (refuse-at)", [Case("t-ref", ("R-io",), ())])):
+        diagnostics = {"t-ref": {"refuse-at": ["85"]}}
+        expect.equal(f"a ruling pinned by {label} is implementor-only",
+                     _classify([_row("R-io")], pins, diagnostics, implementor_only={"R-io"})["R-io"].witness,
+                     "implementor-only")
+    for label, pins in (("no test at all", []), ("only a test of another edition", [Case("t-02", ("R-io",), ("2002",))]),
+                        ("a test accepted at no edition that WiseOwl does not refuse", [Case("t-none", ("R-io",), ())])):
         try:
             _classify([_row("R-io")], pins, implementor_only={"R-io"})
             expect(f"a ruling pinned by {label} is refused", False, "no error")

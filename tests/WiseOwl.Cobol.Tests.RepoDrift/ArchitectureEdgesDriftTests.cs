@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -96,14 +95,15 @@ public sealed class ArchitectureEdgesDriftTests
             + "\n" + NewDependencyAdvice);
     }
 
-    /// <summary>How long the ratchet's replace waits for a reader that holds the edges file open without sharing its
-    /// deletion. On Windows a Python reader opens a file so (the C runtime's default share mode), and a rename over it
-    /// is refused (access denied) until the reader closes it; each such reader reads the whole file and closes it (the
-    /// WORK REGISTER audit, which the gate runs beside the settler, reads it in one call), so the wait ends when the last
-    /// one closes. The budget bounds only a holder that never closes, and stays well inside the settler's own timeout
-    /// (scripts/gate_host.py <c>SETTLE_TIMEOUT_S</c>), so such a holder fails the settler with its own error, never the
-    /// timeout.</summary>
-    internal static readonly TimeSpan ReplaceBudget = TimeSpan.FromSeconds(60);
+    /// <summary>How many times the ratchet's replace is tried again for a reader that holds the edges file open without
+    /// sharing its deletion. On Windows a Python reader opens a file so (the C runtime's default share mode), and a
+    /// rename over it is refused (access denied) until the reader closes it; each such reader reads the whole file and
+    /// closes it (the WORK REGISTER audit, which the gate runs beside the settler, reads it in one call), so the tries
+    /// end when the last one closes. The count bounds only a holder that never closes: a count of tries, never a
+    /// stopwatch reading (<c>NoWallClockAssertionDriftTests</c>), which with <see cref="ReplacePoll"/> between two tries
+    /// stays well inside the settler's own timeout (scripts/gate_host.py <c>SETTLE_TIMEOUT_S</c>), so such a holder
+    /// fails the settler with its own error, never the timeout.</summary>
+    internal const int ReplaceTries = 2400;
 
     /// <summary>The pause between two tries of a replace a reader refused.</summary>
     private static readonly TimeSpan ReplacePoll = TimeSpan.FromMilliseconds(25);
@@ -112,10 +112,10 @@ public sealed class ArchitectureEdgesDriftTests
     /// at once (written beside it and moved over it). The gate settles with the ratchet while its audits read the tree
     /// (scripts/settle.py; DESIGN-landing-pipeline.md section 5.3), so a reader beside it reads the old file or the new
     /// one, never a part, and a ratchet with nothing to lower touches nothing. A replace a reader refuses
-    /// (<see cref="IsHeldOpen"/>) is tried again until <paramref name="budget"/> (default <see cref="ReplaceBudget"/>)
-    /// has passed, <paramref name="waiting"/> called before each pause; past it the refusal is thrown. Nothing is left
-    /// beside the file either way.</summary>
-    internal static bool WriteIfChanged(string path, string text, TimeSpan? budget = null, Action? waiting = null)
+    /// (<see cref="IsHeldOpen"/>) is tried again, up to <paramref name="tries"/> times (default
+    /// <see cref="ReplaceTries"/>), <paramref name="waiting"/> called before each pause; the refusal of the last try is
+    /// thrown. Nothing is left beside the file either way.</summary>
+    internal static bool WriteIfChanged(string path, string text, int tries = ReplaceTries, Action? waiting = null)
     {
         if (File.Exists(path) && File.ReadAllText(path) == text)
         {
@@ -126,15 +126,14 @@ public sealed class ArchitectureEdgesDriftTests
         File.WriteAllText(beside, text);
         try
         {
-            var waited = Stopwatch.StartNew();
-            while (true)
+            for (int refused = 0; ; refused++)
             {
                 try
                 {
                     File.Move(beside, path, overwrite: true);
                     return true;
                 }
-                catch (Exception e) when (IsHeldOpen(e) && waited.Elapsed < (budget ?? ReplaceBudget))
+                catch (Exception e) when (IsHeldOpen(e) && refused < tries)
                 {
                     waiting?.Invoke();
                     Thread.Sleep(ReplacePoll);
@@ -143,7 +142,7 @@ public sealed class ArchitectureEdgesDriftTests
         }
         finally
         {
-            File.Delete(beside);   // moved away by a replace; a replace refused past the budget leaves nothing beside
+            File.Delete(beside);   // moved away by a replace; a replace refused on its last try leaves nothing beside
         }
     }
 
@@ -179,10 +178,10 @@ public sealed class ArchitectureEdgesDriftTests
 
     /// <summary>THE RATCHET'S WRITE WAITS FOR A READER (<see cref="WriteIfChanged"/>): a reader holding the file open as
     /// a Python reader does on Windows (sharing reading and writing, never deletion) makes the replace wait, and
-    /// it lands once the reader closes; a holder that outlasts the budget fails the write with its refusal, the file as it
+    /// it lands once the reader closes; a holder that outlasts the tries fails the write with its refusal, the file as it
     /// was and nothing beside it. Elsewhere a rename over a file a reader holds never waits.</summary>
     [Fact]
-    public void TheRatchetWrite_WaitsForAReaderThatHoldsTheFile_WithinItsBudget()
+    public void TheRatchetWrite_WaitsForAReaderThatHoldsTheFile_WithinItsTries()
     {
         string dir = ScratchDirectory.Create("edges-ratchet-held-");
         try
@@ -201,11 +200,11 @@ public sealed class ArchitectureEdgesDriftTests
             {
                 if (OperatingSystem.IsWindows())
                 {
-                    Assert.Throws<UnauthorizedAccessException>(() => WriteIfChanged(file, "{}\n", TimeSpan.Zero));
+                    Assert.Throws<UnauthorizedAccessException>(() => WriteIfChanged(file, "{}\n", tries: 0));
                 }
                 else
                 {
-                    Assert.True(WriteIfChanged(file, "{}\n", TimeSpan.Zero));
+                    Assert.True(WriteIfChanged(file, "{}\n", tries: 0));
                 }
             }
 

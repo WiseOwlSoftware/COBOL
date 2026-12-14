@@ -320,9 +320,9 @@ REVIEW_LANE: dict[str, dict] = {
                       ['g1', 'review', '9191919191919191919191919191919191919191', 'a review lane review agent runs'],
                       ['b1', 'review', 'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1', 'the survey reads WAITING FOR REVIEW'],
                       ['e1', 'finish', 'e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1',
-                       'the landing stopped CONFLICT (exit 4): === ENQUEUE: CONFLICT (e1)'],
+                       'the landing stopped CONFLICT (exit 4): === ENQUEUE: CONFLICT (e1) ==='],
                       ['f1', 'finish', 'f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1',
-                       'the landing was refused (exit 6): === ENQUEUE: REFUSED (f1)'],
+                       'the landing was refused (exit 6): === ENQUEUE: REFUSED (f1) ==='],
                       ['h1', 'land', 'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1', 'the survey reads WAITING TO LAND']],
             'agent_work': ['review lane holds: d1 (2 reviewers ended with no verdict)'],
             'status': [

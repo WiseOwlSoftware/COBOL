@@ -45,20 +45,27 @@ public sealed class RegistryShapeDriftTests
     /// audit (<c>scripts/pin_growth.py</c>) reads the same declaration, with the kind of each pin's entries.</summary>
     internal static readonly string PinsFile = TestRepo.Tests("WiseOwl.Cobol.Tests.RepoDrift", "pins.json");
 
+    /// <summary>What a directory pin can name: the committed <c>*.json</c> files, of which <see cref="PinFiles"/> takes
+    /// the ones under each directory the declaration names. The PIN GROWTH audit reads a directory pin the same way, as a
+    /// prefix of the paths git tracks (<c>scripts/pin_growth.py</c>).</summary>
+    private static readonly TreeScope PinDirectoryFiles = new(Under: [""], Kinds: [".json"]);
+
     /// <summary>The files a pin declaration (the text of <see cref="PinsFile"/>) names in the repository, and each declared
-    /// path that names nothing.</summary>
+    /// path that names nothing: a file that does not exist, or a directory with no committed <c>*.json</c> file under
+    /// it.</summary>
     internal static (List<string> Files, List<string> Missing) PinFiles(string declaration)
     {
         var files = new List<string>();
         var missing = new List<string>();
+        IReadOnlyList<string> committed = TrackedTree.Files(PinDirectoryFiles);
         using var doc = JsonDocument.Parse(declaration);
         foreach (JsonProperty pin in doc.RootElement.GetProperty("pins").EnumerateObject())
         {
-            bool directory = pin.Name.EndsWith('/');
-            string path = TestRepo.At(pin.Name.TrimEnd('/').Split('/'));
-            if (directory ? !Directory.Exists(path) : !File.Exists(path)) missing.Add(pin.Name);
-            else if (directory) files.AddRange(Directory.EnumerateFiles(path, "*.json", SearchOption.AllDirectories));
-            else files.Add(path);
+            List<string> named = pin.Name.EndsWith('/')
+                ? [.. committed.Where(p => p.StartsWith(pin.Name, StringComparison.Ordinal)).Select(p => TestRepo.At(p.Split('/')))]
+                : File.Exists(TestRepo.At(pin.Name.Split('/'))) ? [TestRepo.At(pin.Name.Split('/'))] : [];
+            if (named.Count == 0) missing.Add(pin.Name);
+            files.AddRange(named);
         }
         return (files, missing);
     }
