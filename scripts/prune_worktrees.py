@@ -1534,6 +1534,27 @@ def assign_owners(rows: list[Row], accounts: owner_mod.Accounts) -> None:
         r.foreign = f[0]
         if r.state in FOREIGN_OVER:
             r.own_state, r.state, r.why = r.state, f[0], f'{f[1]}; for its owner it reads {r.state}: {r.why}'
+    assign_integration_owners(rows, accounts.mine)
+
+
+def assign_integration_owners(rows: list[Row], mine: str) -> None:
+    """A hand integration (`integration-<slug>`) has no report of its own: it belongs to the account whose lane carries it
+    (DESIGN-landing-pipeline.md section 6.2), the one account that owns every part it carries (`Row.carrier`). Parts of two
+    accounts, or parts with no readable owner, leave it with no owner, which an alert names loudly (owner.alert_lane).
+    An integration another account owns reads OTHER ACCOUNT as any foreign branch does."""
+    for r in rows:
+        if r.owner or r.report is not None or not landing_states.integration(r.name):
+            continue
+        parts = {p.owner for p in rows if p.carrier == r.name}
+        if len(parts) != 1 or not (lane := next(iter(parts))):
+            continue
+        r.owner = lane
+        if lane != mine:
+            r.foreign = owner_mod.OTHER_ACCOUNT
+            if r.state in FOREIGN_OVER:
+                r.own_state, r.state = r.state, r.foreign
+                r.why = (f'the `{lane}` account runs it, not this `{mine}` account (it carries branches of that account); '
+                         f'for its owner it reads {r.own_state}: {r.why}')
 
 
 def foreign_rows(rows: list[Row]) -> dict[str, str]:
