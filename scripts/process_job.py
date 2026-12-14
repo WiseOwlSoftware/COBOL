@@ -37,7 +37,8 @@ THE MECHANISM.
     of the tree (it was replaced at an exec, as `env -i` and `sudo` do, or is not ours to read) and whose parent is no
     member (it exited) is not reached; and POSIX has no kill on close, so a job whose owner dies outside a kill (a
     SIGKILL from elsewhere) runs on until a kill of a tree it is in. Where there is no /proc to read, the group is all
-    there is: `kill` is `killpg(SIGKILL)` and `alive` asks the group.
+    there is: `kill` is `killpg(SIGKILL)` and `alive` asks the group. The test hosts' child tree reads the same
+    membership by the same mark (tests/_shared/ChildTree.cs), so the two nest across the languages (JOBS_ENV).
   * Windows: no process of the tree is execution-speed throttled (EcoQoS): the root opts out before it resumes, and
     every later member when the sweep (`_Unthrottler`) finds it in the job. `unthrottle_tree` does the
     same for the calling process and everything it starts (the gate).
@@ -66,7 +67,11 @@ IS_WINDOWS = os.name == "nt"
 #: THE TREE'S MARK on Linux (the module docstring, THE MECHANISM): the ids of the process jobs a process is in,
 #: outermost first, joined by ':'. An id names the job's OWNER, the process that started it, as `<pid>.<start>.<n>`: its
 #: pid, its start in clock ticks since boot (no other process of the boot has both) and the count of its jobs. No
-#: product variable (gate_host.PRODUCT_PREFIXES), so no scrub of the product's environment drops it.
+#: product variable (gate_host.PRODUCT_PREFIXES), so no scrub of the product's environment drops it. The test hosts'
+#: child tree writes and reads the same mark (tests/_shared/ChildTree.cs, `JobMark`), so a process job inside a test's
+#: tree and a test's tree inside a process job are each in the other's; the mark's four functions below
+#: (`format_job_id`, `job_owner`, `parse_jobs`, `mark_value`) are that contract, and the RepoDrift drift test
+#: `ProcessObservationDriftTests.TheTreesMark_IsTheProcessJobsMark` holds each equal to its C# twin.
 JOBS_ENV = "WISEOWL_PROCESS_JOBS"
 _JOBS_ENTRY = JOBS_ENV.encode("ascii") + b"="
 _JOB_COUNT = itertools.count(1)
@@ -417,18 +422,33 @@ def unthrottle_tree() -> None:
 def job_ids(env: Mapping[str, str]) -> list[str]:
     """The process jobs the environment `env` names (JOBS_ENV), outermost first: the jobs a process started with it is
     in. This process's own: `job_ids(os.environ)`."""
-    return _parse_jobs(env.get(JOBS_ENV, ""))
+    return parse_jobs(env.get(JOBS_ENV, ""))
 
 
-def _parse_jobs(value: str) -> list[str]:
-    """THE ONE PARSE of a mark's value (JOBS_ENV): its ids, in order."""
+def parse_jobs(value: str) -> list[str]:
+    """THE ONE PARSE of a mark's value (JOBS_ENV): its ids, in order. The mark's contract (JOBS_ENV): `JobMark.Parse`."""
     return [j for j in value.split(":") if j]
 
 
-def _owner(job: str) -> tuple[int, int] | None:
-    """The owner of the job id `job` (`<pid>.<start>.<n>`, JOBS_ENV) as (pid, start); None for another shape of id."""
+def mark_value(env: Mapping[str, str], own: str) -> str:
+    """THE ONE JOIN of a mark's value (JOBS_ENV) for a job a process with the environment `env` starts: the jobs `env`
+    names, outermost first, and the job's own id `own` after them. The mark's contract (JOBS_ENV): `JobMark.Value`."""
+    return ":".join([*job_ids(env), own])
+
+
+def format_job_id(pid: int, start: int, n: int) -> str:
+    """THE ONE FORMAT of a job id (JOBS_ENV): the `n`th job of the process `pid` that started at `start` (clock ticks
+    since boot), `<pid>.<start>.<n>`. The mark's contract (JOBS_ENV): `JobMark.Id`."""
+    return f"{pid}.{start}.{n}"
+
+
+def job_owner(job: str) -> tuple[int, int] | None:
+    """The owner of the job id `job` (`format_job_id`) as (pid, start); None for another shape of id: three parts, the
+    first two ASCII digits. The mark's contract (JOBS_ENV): `JobMark.Owner`."""
     parts = job.split(".")
-    return (int(parts[0]), int(parts[1])) if len(parts) == 3 and parts[0].isdigit() and parts[1].isdigit() else None
+    if len(parts) != 3 or not all(p.isascii() and p.isdigit() for p in parts[:2]):
+        return None
+    return int(parts[0]), int(parts[1])
 
 
 def _environ_jobs(pid: int) -> frozenset[str]:
@@ -441,7 +461,7 @@ def _environ_jobs(pid: int) -> frozenset[str]:
         return frozenset()
     for entry in block.split(b"\0"):
         if entry.startswith(_JOBS_ENTRY):
-            return frozenset(_parse_jobs(entry[len(_JOBS_ENTRY):].decode("ascii", "replace")))
+            return frozenset(parse_jobs(entry[len(_JOBS_ENTRY):].decode("ascii", "replace")))
     return frozenset()
 
 
@@ -458,7 +478,7 @@ def _new_job_id() -> str:
     stat = proc_stat(me)
     if stat is None:
         raise OSError(f"process_job: /proc/{me}/stat, this process's own, cannot be read")
-    return f"{me}.{stat.start}.{next(_JOB_COUNT)}"
+    return format_job_id(me, stat.start, next(_JOB_COUNT))
 
 
 class _PosixTree:
@@ -514,7 +534,7 @@ class _PosixTree:
                             todo.append(child)
                 # every process of a job a member started
                 self.owners.update((pid, procs[pid].start) for pid in members)
-                self.ids.update(j for pid in procs for j in jobs[pid] if _owner(j) in self.owners)
+                self.ids.update(j for pid in procs for j in jobs[pid] if job_owner(j) in self.owners)
                 todo = [pid for pid in procs if pid not in members and jobs[pid] & self.ids]
                 members.update(todo)
             return {pid: procs[pid] for pid in sorted(members)}
@@ -587,8 +607,7 @@ class ProcessJob:
                 return cls(subprocess.Popen(argv, start_new_session=True, **kw))
             from detached import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
             own = _new_job_id()
-            kw["env"] = {**(os.environ if kw.get("env") is None else kw["env"]),
-                         JOBS_ENV: ":".join([*job_ids(os.environ), own])}
+            kw["env"] = {**(os.environ if kw.get("env") is None else kw["env"]), JOBS_ENV: mark_value(os.environ, own)}
             p = subprocess.Popen(argv, start_new_session=True, **kw)
             root = proc_stat(p.pid)   # ours until it is waited for, so it is there to read, a zombie at the least
             return cls(p, tree=_PosixTree(p.pid, None if root is None else root.start, (own,)))
