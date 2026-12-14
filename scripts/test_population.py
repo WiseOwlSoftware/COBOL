@@ -353,8 +353,9 @@ def failed_texts(paths: list[str | Path]) -> dict[str, str]:
 _ASSERTION_HEADER = re.compile(r"Assert\.\w+\(\) Failure(?P<how>: \S)?")
 #: A line under an assertion's header that says what it compared: a label of words and a colon, then the value
 #: (`Expected: 1`, `Actual:   2`, `Collection: [1, 2, 3]`, `Not found:  4`). xunit pads each value with spaces to
-#: align the lines.
-_COMPARED = re.compile(r"[A-Z][a-z]*(?: [a-z]+)*:(?: |$)")
+#: align the lines. An `Assert.All` lists each item that failed, its index before the label (`[1]: Item:  2`, padded to
+#: the width of the widest index), then the item's `Error:`, the message of the assertion that failed on it.
+_COMPARED = re.compile(r"(?P<item>\[\d+\]: +)?[A-Z][a-z]*(?: [a-z]+)*:(?: |$)")
 #: The line xunit draws above or below the lines of a comparison, an arrow at the column of the first difference
 #: (`↓ (pos 3)`): a line of the comparison's own, which says nothing the lines it points at do not.
 _POSITION_MARK = re.compile(r"[↓↑]")
@@ -389,14 +390,18 @@ def _share(lengths: list[int], room: int) -> list[int]:
 def _compared(header: str, below: list[str]) -> str | None:
     """THE CAUSE OF AN ASSERTION whose header says in what way it failed and whose next lines say what it compared: the
     header and the lines of `below` that follow it directly (`_COMPARED`, the position marks among them left out; the run
-    ends at the first line of another kind, a carried exception's `----` line among them), each with its padding
-    collapsed (`_PADDING`), joined into one line (`_JOIN`) and cut to CAUSE_CHARS so that the start of every line is kept
-    (`_share`). None when no line follows the header that says what it compared."""
+    ends at the first line of another kind, a carried exception's `----` line among them, and before the second item an
+    `Assert.All` lists: the first item that failed names the cause), each with its padding collapsed (`_PADDING`),
+    joined into one line (`_JOIN`) and cut to CAUSE_CHARS so that the start of every line is kept (`_share`). None when
+    no line follows the header that says what it compared."""
     compared: list[str] = []
+    items = 0
     for line in below:
         if _POSITION_MARK.match(line):
             continue
-        if not _COMPARED.match(line):
+        label = _COMPARED.match(line)
+        items += bool(label and label["item"])
+        if not label or items > 1:
             break
         compared.append(line)
     if not compared:
@@ -1304,6 +1309,49 @@ def self_test() -> int:
             "            Stack Trace:", "               at N.Case.Inspect(Int32 x)"),
          "Assert.Collection() Failure: Item comparison failure | Collection: [1, 2] | "
          "Error: Assert.Equal() Failure: Values differ | Expected: 5 | Actual: 2"),
+        ("the items an Assert.All lists, the first alone: its index, its item and its error, the assertion nested under "
+         "the error read as any other", (
+            "Assert.All() Failure: 2 out of 3 items in the collection did not pass.", "[1]: Item:  2",
+            "     Error: Assert.Equal() Failure: Values differ", "            Expected: 1", "            Actual:   2",
+            "[2]: Item:  3", "     Error: Assert.Equal() Failure: Values differ", "            Expected: 1",
+            "            Actual:   3"),
+         "Assert.All() Failure: 2 out of 3 items in the collection did not pass. | [1]: Item: 2 | "
+         "Error: Assert.Equal() Failure: Values differ | Expected: 1 | Actual: 2"),
+        ("an Assert.All whose item failed with a message of the test's own", (
+            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "b.cs"',
+            "     Error: b.cs must start with a"),
+         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "b.cs" | '
+         "Error: b.cs must start with a"),
+        ("an Assert.All whose item failed on two strings, the marks inside its error left out", (
+            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "abd"',
+            "     Error: Assert.Equal() Failure: Strings differ", "                         ↓ (pos 2)",
+            '            Expected: "abc"', '            Actual:   "abd"', "                         ↑ (pos 2)"),
+         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "abd" | '
+         'Error: Assert.Equal() Failure: Strings differ | Expected: "abc" | Actual: "abd"'),
+        ("an Assert.All whose item is a collection: a `[` after the label is the item's value, not another index", (
+            "Assert.All() Failure: 1 out of 1 items in the collection did not pass.", "[0]: Item:  [1, 2]",
+            "     Error: Assert.Single() Failure: The collection contained 2 items", "            Collection: [1, 2]"),
+         "Assert.All() Failure: 1 out of 1 items in the collection did not pass. | [0]: Item: [1, 2] | "
+         "Error: Assert.Single() Failure: The collection contained 2 items | Collection: [1, 2]"),
+        ("an Assert.All whose indexes xunit pads to one width: the first item's lines alone", (
+            "Assert.All() Failure: 3 out of 12 items in the collection did not pass.", "[9]:  Item:  9",
+            "      Error: item 9 is too big", "[10]: Item:  10", "      Error: item 10 is too big", "[11]: Item:  11",
+            "      Error: item 11 is too big"),
+         "Assert.All() Failure: 3 out of 12 items in the collection did not pass. | [9]: Item: 9 | "
+         "Error: item 9 is too big"),
+        ("an Assert.All whose item failed with a message of several lines: its first line, xunit not indenting the rest", (
+            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "b"',
+            "     Error: line one", "line two", "line three"),
+         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "b" | Error: line one'),
+        ("an Assert.All inside an Assert.All: the inner items are items too, so the run ends at the first of them", (
+            "Assert.All() Failure: 2 out of 2 items in the collection did not pass.", "[0]: Item:  [1, 2]",
+            "     Error: Assert.All() Failure: 1 out of 2 items in the collection did not pass.",
+            "            [1]: Item:  2", "                 Error: x is 2", "[1]: Item:  [3, 4]",
+            "     Error: Assert.All() Failure: 2 out of 2 items in the collection did not pass.",
+            "            [0]: Item:  3", "                 Error: x is 3", "            [1]: Item:  4",
+            "                 Error: x is 4"),
+         "Assert.All() Failure: 2 out of 2 items in the collection did not pass. | [0]: Item: [1, 2] | "
+         "Error: Assert.All() Failure: 1 out of 2 items in the collection did not pass."),
         ("an exception of another type, which xunit carries on a `----` line the run ends at", (
             "Assert.Throws() Failure: Exception type was not an exact match",
             "Expected: typeof(System.InvalidOperationException)", "Actual:   typeof(System.ArgumentException)",
@@ -1327,13 +1375,16 @@ def self_test() -> int:
     stands_alone = (("Assert.Single() Failure: The collection was empty",), ("Assert.NotEmpty() Failure: Collection was empty",),
                     ("Assert.Equal() Failure: Values differ",), ("Assert.Equal() Failure: Values differ", "↓ (pos 0)"),
                     ("Assert.True() Failure", "Expected: True", "Actual:   False"),
-                    ("Assert.False() Failure", "Expected: False", "Actual:   True"),
-                    ("Assert.All() Failure: 2 out of 3 items in the collection did not pass.", "[1]: Item:  2",
-                     "     Error: Assert.Equal() Failure: Values differ", "            Expected: 1", "            Actual:   2"))
-    arm("failure_cause: a header that stands alone names no cause: nothing under it, only a mark, the lines that restate "
-        "a header that gives no way (Assert.True, Assert.False), or the items of an Assert.All (no line of its own says what "
-        "it compared)",
+                    ("Assert.False() Failure", "Expected: False", "Actual:   True"))
+    arm("failure_cause: a header that stands alone names no cause: nothing under it, only a mark, or the lines that "
+        "restate a header that gives no way (Assert.True, Assert.False)",
         [says(*lines) for lines in stands_alone] == [None] * len(stands_alone), repr([says(*lines) for lines in stands_alone]))
+    every = [line for i in range(40) for line in (f"{f'[{i}]:':<5} Item:  {i}", "      Error: Assert.Equal() Failure: Values differ",
+                                                  "             Expected: -1", f"             Actual:   {i}")]
+    got = says("Assert.All() Failure: 40 out of 40 items in the collection did not pass.", *every)
+    arm("failure_cause: an Assert.All that fails on every item: the first item's lines alone, not a cut over the forty",
+        got == "Assert.All() Failure: 40 out of 40 items in the collection did not pass. | [0]: Item: 0 | "
+               "Error: Assert.Equal() Failure: Values differ | Expected: -1 | Actual: 0", repr(got))
     many = lambda tag: "[" + ", ".join(f'"{tag}{i:03}"' for i in range(100)) + "]"   # noqa: E731  (far past CAUSE_CHARS)
     got = says("Assert.Equal() Failure: Collections differ", "Expected: " + many("a"), "Actual:   " + many("b"))
     parts = (got or "").split(_JOIN)
