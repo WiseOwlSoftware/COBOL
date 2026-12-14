@@ -2487,7 +2487,10 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   repository record: the compiler's `AssemblyPackager.DeployRuntime` asks it whether the runtime beside a program is
   already this compiler's own build, so that question reads metadata through this half too. (The source
   listing's object-code map reads an assembly the compilation itself wrote, and no repository attribute, through its own
-  three readers, DESIGN-listing.md section 6.9; the test names them beside the two halves.) Slice 4 lands
+  three readers, DESIGN-listing.md section 6.9; the test names them beside the two halves. The compiler's check that a
+  file of its own deployment is a whole assembly, `AssemblyPackager.WhyNotWhole`, DESIGN-test-build-ci.md section 3.16,
+  reads the PE headers and whether the metadata is an assembly's, and no repository attribute either: the test names
+  its file too.) Slice 4 lands
   the test with the halves it has; slices 5 and 7 add their callers to it. Every specifier of a bound group is resolved
   before any body binds (slice 7).
 - `PrototypeSignatures.Same` and `ProgramPrototype.Signature` have no nullable path (slice 7).
