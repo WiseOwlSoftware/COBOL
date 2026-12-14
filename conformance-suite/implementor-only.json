@@ -123,6 +123,18 @@
       "argument": "GR16 acts only when a record read has fewer or more character positions than the reading file description's minimum or maximum. Within one description no such record can exist: every record written has the size of one of that FD's record descriptions (with RECORD VARYING an out-of-range size is refused, I-O status 44, §1985:VIII.1.3.4), and an external file connector must carry the same record sizes in every program (§1985:VII.3.8.4 GR2, which the Relative RECORD clause takes over). So the record must come from a file created under a different description: its minimum or maximum record size, fixed file attributes (§1985:III.2), conflicts with the program's. 'The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement' (§1985:VIII.4.4.4 GR8): an implementor that validates record size fails the OPEN with 39 (§1985:VIII.1.3.4), a critical status after which 'the implementor determines what action is taken', and the READ is never reached; one that does not reaches GR16. Every program that shows GR16 shows it only under the second choice. In the short case the record area's tail is also 'undefined'.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-XIV.2.2.4-25": {
+      "citation": "§1985:II.7.3.1.2",
+      "quote": "Such scheduling occurs if the message control system (MCS) determines what COBOL object program is required to process the available message",
+      "argument": "The rule's condition is 'When a program is scheduled by the MCS to process a message' (§1985:XIV.2.2.4 GR25), and scheduling is the message control system's act: it occurs 'if the message control system (MCS) determines what COBOL object program is required to process the available message' (§1985:II.7.3.1.2). No COBOL statement schedules a program, and how an implementation's MCS determines the program, and so the message that caused it, is the implementor's. A program a portable test starts is started by the test's runner and never meets the condition, so for every such program the RECEIVE returns what the queue holds by the RECEIVE's own rules and the rule shows no effect.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-30": {
+      "citation": "§1985:II.7.3.1.2",
+      "quote": "Such scheduling occurs if the message control system (MCS) determines what COBOL object program is required to process the available message",
+      "argument": "The rule applies only 'when the INITIAL clause is specified for an input-output CD and the program is scheduled by the MCS' (§1985:XIV.2.2.4 GR30); the scheduling is the MCS's act (§1985:II.7.3.1.2, 'Such scheduling occurs if the message control system (MCS) determines what COBOL object program is required to process the available message'), which no COBOL statement performs and whose mechanism the implementor defines. A program a portable test starts is not scheduled, so changing data-name-3 shows no effect of the rule: the content of data-name-3 is then the program's own data and the statements referencing the CD behave by their own rules.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
     "1985-GR-XV.1.3.4-p1": {
       "citation": "§1985:XV.1.3.4 p1",
       "quote": "This switch cannot be addressed in the program; it is controlled outside the COBOL environment",

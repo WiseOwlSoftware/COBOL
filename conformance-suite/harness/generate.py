@@ -132,7 +132,17 @@ FIELDS = {
     "id": "scalar", "rules": "list", "accept": "editions", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
     "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
+    "environment": "map",
 }
+#: The prefix of every variable an `environment` map may name (§3.1): the runtime's own configuration variables, the only
+#: ones a WiseOwl test has a reason to set before its run.
+ENVIRONMENT_PREFIX = "WISEOWL_COBOL_"
+#: The variables the runner itself sets for every program it runs (DESIGN-conformance-suite.md §5): the USER and SYSTEM default locales
+#: and the MCS directory. A test's `environment` does not name them, so each test keeps the pinned locale and its own message
+#: control system directory; `ConformanceSuiteRunnerDriftTests` holds this list equal to the in-process runner's.
+RUNNER_ENVIRONMENT = ("WISEOWL_COBOL_MCS", "WISEOWL_COBOL_SYSTEM_LOCALE", "WISEOWL_COBOL_USER_LOCALE")
+#: A variable name an `environment` map may hold: the prefix, then upper-case letters, digits and `_`.
+ENVIRONMENT_NAME = re.compile(r"^WISEOWL_COBOL_[A-Z0-9_]+$")
 #: The two keys of an `output-file` map (§3.1): the file the program leaves in its run directory, and the file beside the
 #: test that holds what it must contain.
 OUTPUT_FILE_KEYS = ("name", "expected")
@@ -206,6 +216,9 @@ class Case:
     #: A WiseOwl test's message servers (§3.1 `servers`, DESIGN-message-control.md §0 Q9): in the header's order, each `(server
     #: name as written, declared file)`; None for a test that starts none.
     servers: tuple[tuple[str, str], ...] | None = None
+    #: A WiseOwl test's environment (§3.1 `environment`): in the header's order, each `(variable, value)` set in the program's process before
+    #: its run; None for a test that sets none.
+    environment: tuple[tuple[str, str], ...] | None = None
     #: Where the program (or a library text it copies) observes an exception condition, `(path, line)`, None when it
     #: observes none; and the header line of its `source-format`. Read once from the text, so the checks that depend on
     #: the editions a test is placed at (`check_editions`) are made from the Case alone (kb/Work PB5730: a band widened
@@ -555,7 +568,8 @@ class Reader:
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
             portable=portable_value is None, marked_line=None,
             build=build, stdin=stdin, output_file=output_file,
-            servers=self._servers(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or (), build))
+            servers=self._servers(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or (), build),
+            environment=self._environment(rel, h, tree, accept))
         self.sources[test_id] = text
         self._check_program(case, h, text)
         return case
@@ -705,6 +719,43 @@ class Reader:
                 taken_outputs.add(Path(file).stem.casefold())
                 servers.append((name, file))
         return tuple(servers)
+
+    def _environment(self, rel: Path, h: Header, tree: str, accept: tuple[str, ...]) -> tuple[tuple[str, str], ...] | None:
+        """A WiseOwl test's `environment` (§3.1): a map from a runtime variable (`WISEOWL_COBOL_` and upper-case letters, digits and `_`)
+        to the non-empty value the runner sets in the program's process, and in that test's alone, before its run. A value that
+        is empty is refused: setting a variable to the empty string removes it on Windows and keeps it on Linux, so the
+        two hosts would run the program differently. A name the runner sets itself (`RUNNER_ENVIRONMENT`) is refused. The map is
+        refused in `cases/`: which variable configures a run unit is the implementor's, and a test that no edition
+        accepts is never run, so it sets nothing."""
+        raw = self._shaped(rel, h, "environment", "map")
+        if raw is None:
+            return None
+        line = h.lines["environment"]
+        if tree != "wiseowl":
+            self.refuse(rel, line, "environment is a WiseOwl-only field: the variables that configure a run unit are the "
+                                   "implementor's, so no test of cases/ sets one (§4)")
+            return None
+        if not accept:
+            self.refuse(rel, line, "environment on a test no edition accepts: it is never run, so nothing sets it")
+            return None
+        if not raw:
+            self.refuse(rel, line, "environment names at least one variable")
+            return None
+        variables: list[tuple[str, str]] = []
+        for name, value in raw.items():
+            if not name.strip():
+                self.refuse(rel, line, "environment: a variable name is not blank")
+            elif not ENVIRONMENT_NAME.match(name):
+                self.refuse(rel, line, f"environment: {name!r} is not a runtime variable ({ENVIRONMENT_PREFIX} then upper-case "
+                                       f"letters, digits and `_`)")
+            elif name in RUNNER_ENVIRONMENT:
+                self.refuse(rel, line, f"environment: {name!r} is set by the runner for every program it runs (the pinned "
+                                       f"locales and the test's own MCS directory)")
+            elif not isinstance(value, str) or not value:
+                self.refuse(rel, line, f"environment: {name!r} maps to a non-empty value, not {value!r}")
+            else:
+                variables.append((name, value))
+        return tuple(variables)
 
     def _flag(self, rel: Path, line: int, raw: dict[str, Any]) -> Flag | None:
         for key in raw:
@@ -1272,6 +1323,8 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
         folder = case.path.parent
         if case.stdin is not None:
             entry["stdin"] = _posix(folder / case.stdin)
+        if case.environment is not None:
+            entry["environment"] = dict(case.environment)
         if case.output_file is not None:
             entry["output-file"] = {"name": case.output_file[0], "expected": _posix(folder / case.output_file[1])}
     else:
@@ -1771,6 +1824,11 @@ def self_test() -> int:
             ["id: served", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl, U2.cbl]",
              "build: [\"U1.cbl > Lib\"]", "servers: {BALANCE: U2.cbl, \"audit \": U1.cbl}", "source-format: fixed"], _PROGRAM),
         "wiseowl/cases/1.1.1-Rule/served.out": "x\n",
+        # The variables a test sets in its program's process (§3.1 `environment`): each reaches its accepted entry, in the header's order.
+        "wiseowl/cases/1.1.1-Rule/env.cob": _fixed(
+            ["id: env", "rules: [GR-1.1.1-1]", "accept: {from: 2023}",
+             "environment: {WISEOWL_COBOL_MCS_SCHEDULED: T1, WISEOWL_COBOL_X1: \"a b\"}", "source-format: fixed"], _PROGRAM),
+        "wiseowl/cases/1.1.1-Rule/env.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/U1.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U1.\n",
         "wiseowl/cases/1.1.1-Rule/U2.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U2.\n",
         # The standard input and the output file a test declares (§3.1, kb/Work PB5755, PB5765): each reaches its entry as
@@ -1869,6 +1927,10 @@ def self_test() -> int:
                       {"name": "BALANCE", "file": unit + "U2.cbl", "output": "U2", "options": {"repository-update": "off"}},
                       {"name": "audit ", "file": unit + "U1.cbl", "output": "U1", "options": {}}]
                   and "servers" not in w2023["multi"], w2023["served"])
+            check("arm: a test's environment reaches its accepted entry as a map in the header's order (a quoted value keeps its "
+                  "space); a test that sets none has no key",
+                  list(w2023["env"]["environment"].items()) == [("WISEOWL_COBOL_MCS_SCHEDULED", "T1"), ("WISEOWL_COBOL_X1", "a b")]
+                  and "environment" not in w2023["own"], w2023["env"])
             check("arm: a test's declared standard input and output file reach its entry as suite-relative paths, and a test "
                   "that declares neither has no key",
                   w2023["fed"]["stdin"] == unit + "fed.in"
@@ -2281,6 +2343,35 @@ def self_test() -> int:
             _fixed(["id: srv-nonfile", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "servers: {SRV: [U1.cbl]}", "source-format: fixed"], _PROGRAM),
             "maps to a declared file"),
+        "environment in a suite test": ("cases/1.1.1-Rule/env-suite.cob",
+                                        _fixed(["id: env-suite", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                "environment: {WISEOWL_COBOL_X1: a}", "source-format: fixed"], _PROGRAM),
+                                        "environment is a WiseOwl-only field"),
+        "environment on a test no edition accepts": (
+            "wiseowl/cases/1.1.1-Rule/env-unrun.cob",
+            _fixed(["id: env-unrun", "rules: [GR-1.1.1-1]", "environment: {WISEOWL_COBOL_X1: a}", "source-format: fixed"], _PROGRAM),
+            "environment on a test no edition accepts"),
+        **{label: (f"wiseowl/cases/1.1.1-Rule/{test_id}.cob",
+                   _fixed([f"id: {test_id}", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", f"environment: {value}",
+                           "source-format: fixed"], _PROGRAM), want)
+           for label, (test_id, value, want) in {
+               "environment with an empty map": ("env-empty", "{}", "environment names at least one variable"),
+               "environment naming a variable outside the runtime's": (
+                   "env-path", "{PATH: x}", "'PATH' is not a runtime variable"),
+               "environment naming a lower-case variable": (
+                   "env-lower", "{wiseowl_cobol_x: x}", "'wiseowl_cobol_x' is not a runtime variable"),
+               "environment naming the prefix alone": (
+                   "env-prefix", "{WISEOWL_COBOL_: x}", "'WISEOWL_COBOL_' is not a runtime variable"),
+               "environment with a blank name": ("env-blank", "{\"  \": x}", "a variable name is not blank"),
+               "environment naming a variable the runner sets": (
+                   "env-pinned", "{WISEOWL_COBOL_MCS: x}", "is set by the runner"),
+               "environment naming a pinned locale": (
+                   "env-locale", "{WISEOWL_COBOL_USER_LOCALE: x}", "is set by the runner"),
+               "environment with an empty value": ("env-novalue", "{WISEOWL_COBOL_X1: \"\"}", "a non-empty value"),
+               "environment with a list for a value": ("env-list", "{WISEOWL_COBOL_X1: [a]}", "a non-empty value"),
+               "environment naming a variable twice": (
+                   "env-twice", "{WISEOWL_COBOL_X1: a, WISEOWL_COBOL_X1: b}", "the key 'WISEOWL_COBOL_X1' twice"),
+           }.items()},
         **{label: (f"wiseowl/cases/1.1.1-Rule/{test_id}.cob",
                    _fixed([f"id: {test_id}", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", *header, "source-format: fixed"],
                           program), want)

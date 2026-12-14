@@ -848,6 +848,27 @@ def case_095_landings_waiting_for_the_linux_host_print_one_line_with_the_tool_s_
                  (2, True))
 
 
+def case_100_a_report_the_lanes_cannot_read_prints_a_line_naming_its_file_and_the_name_they_need(expect):
+    """A survey row with no report that a refused-name file names (`refused`, prune_worktrees.survey) is one ⛔ line
+    after the accounts', naming the file, the form coord.REPORT_NAME needs and the branch; a row without one prints none."""
+    import land_lane  # noqa: PLC0415
+    cdir, lane = _world()
+    _train(lane, "T0", NOW - 7200)
+    survey = land_lane.survey_path(cdir, "mythos")
+    survey.parent.mkdir(parents=True, exist_ok=True)
+    refused = lh.coord.refused_report_message("w1op25-suite85-pins-report.md")
+    rows = [{"name": "pb-op25-pins", "state": "DECISION", "refused": refused}, {"name": "b2", "state": "DECISION", "refused": ""}]
+    survey.write_text(json.dumps({"rows": rows[1:]}), encoding="utf-8", newline="\n")
+    account = lh.lines(cdir, NOW, RULES)
+    expect.equal("no row names a refused file: the accounts' lines alone", [l for l in account if "report name refused" in l], [])
+    survey.write_text(json.dumps({"rows": rows}), encoding="utf-8", newline="\n")
+    got = lh.lines(cdir, NOW, RULES)
+    expect.equal("one more line, ⛔, naming the file, the name the lanes need and the branch",
+                 (len(got) - len(account), got[-1].startswith("⛔ report name refused: w1op25-suite85-pins-report.md looks like"),
+                  "w<wave><letter>-PB<lead note>-report.md" in got[-1], got[-1].endswith("(branch pb-op25-pins)")),
+                 (1, True, True, True))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
