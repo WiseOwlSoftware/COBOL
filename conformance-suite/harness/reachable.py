@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 import coverage  # noqa: E402
 import formats  # noqa: E402
 import points  # noqa: E402
+from standard_streams import ensure_utf8  # noqa: E402  (coverage put scripts/ on the path)
 
 Token = coverage.Token
 
@@ -168,13 +169,15 @@ def unreachable(catalog: dict) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    bad = unreachable(points.load())
+    data = points.load()
+    bad = unreachable(data)
     for line in bad:
         print(line)
-    n = sum(len(f["points"]) for fm in points.load()["rows"].values() for f in fm)
+    n = sum(len(f["points"]) for fm in data["rows"].values() for f in fm)
     print(f"=== REACHABLE 85: {'every point of ' + str(n) + ' can be earned' if not bad else str(len(bad)) + ' point(s) of ' + str(n) + ' cannot be earned'} ===")
     return 1 if bad else 0
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main(sys.argv[1:]))
