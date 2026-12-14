@@ -44,7 +44,7 @@ gate-hours: more of that time passes with no lane process running on the branch 
 
 | Item | What it waits for | Where |
 |---|---|---|
-| The conflict finisher's hour, the largest block of agent time on a landing: its redesign | a window of jobs whose records carry facts, read by phase (`lane_measure.py`, section 10.1); the redesign is decided from those figures, never before them | kb/Work PB7158 |
+| The conflict finisher's hour, the largest block of agent time on a landing: its redesign | a window of jobs whose records carry facts, read by phase (`lane_measure.py`, section 10.1); the redesign is decided from those figures, never before them | sections 8 and 10.1 |
 
 ## 1. The measured basis
 
