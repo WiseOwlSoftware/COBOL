@@ -10,8 +10,8 @@
       *> (an external file has one file connector in the run unit, so
       *> its LINAGE-COUNTER is one). The counter of §1985:VII.3.7.4
       *> GR9c shows it: PB5570A writes P1 and P2 plain (counter 2, 3),
-      *> PB5570B writes A2 AFTER ADVANCING 2 LINES (5, GR9c2) and
-      *> PB5570A writes P3 plain (6, GR9c3). A plain WRITE that did
+      *> PB5570B writes A2 AFTER ADVANCING 2 LINES (5, GR9c.2) and
+      *> PB5570A writes P3 plain (6, GR9c.3). A plain WRITE that did
       *> not advance by one gives another value at the second, third
       *> or last line.
        IDENTIFICATION DIVISION.

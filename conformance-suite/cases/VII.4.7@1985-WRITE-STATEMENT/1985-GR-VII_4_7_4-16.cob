@@ -4,9 +4,9 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:VII.3.7.4 GR9c3 - "When the ADVANCING phrase of the
+      *> §1985:VII.3.7.4 GR9c.3 - "When the ADVANCING phrase of the
       *> WRITE statement is not specified, the LINAGE-COUNTER is
-      *> incremented by the value one." Together with GR9c2 ("When
+      *> incremented by the value one." Together with GR9c.2 ("When
       *> the ADVANCING identifier-2 or integer-1 phrase of the WRITE
       *> statement is specified, the LINAGE-COUNTER is incremented by
       *> integer-1 or the value of the data item referenced by

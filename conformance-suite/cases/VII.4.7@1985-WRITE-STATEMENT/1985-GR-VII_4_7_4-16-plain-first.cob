@@ -10,7 +10,7 @@
       *> the phrase: "If the ADVANCING phrase is not used, automatic
       *> advancing will be provided by the implementor to act as if
       *> the user had specified AFTER ADVANCING 1 LINE." The counter
-      *> of §1985:VII.3.7.4 GR9c3 ("the LINAGE-COUNTER is incremented
+      *> of §1985:VII.3.7.4 GR9c.3 ("the LINAGE-COUNTER is incremented
       *> by the value one") shows it: after OPEN OUTPUT the device is
       *> at line 1, each of the two plain WRITEs moves it on by one
       *> (2, 3) and the AFTER ADVANCING 1 LINE WRITE that follows
