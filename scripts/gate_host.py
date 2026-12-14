@@ -170,8 +170,9 @@ def killed_line(what: str, rc: int, secs: float) -> str:
 class _Live:
     """The audit processes of one `Host.audits()` call, so the first RED can stop the rest. `add` under
     the lock stops a process that starts after `stop_all` ran, so no audit slips through the gap between its spawn and
-    its registration; `stopped` holds the pids stopped, so their exits are reported STOPPED, never RED. Each is a
-    ProcessJob (scripts/process_job.py), so a stop kills its WHOLE tree, an orphaned grandchild included,
+    its registration; `stopped` holds the pids stopped, so no exit of theirs is read as a verdict: `Host._captured`
+    returns None for each, and `Host.audits` reports it STOPPED (a self-tests' runner that already said a red, RED).
+    Each is a ProcessJob (scripts/process_job.py), so a stop kills its WHOLE tree, an orphaned grandchild included,
     which `taskkill /T` cannot reach."""
 
     def __init__(self) -> None:
