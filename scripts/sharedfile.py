@@ -335,7 +335,7 @@ def self_test() -> int:
     if os.name == "nt":
         with tempfile.TemporaryDirectory() as d:
             held = Path(d) / "driver.json"
-            held.write_text("77", encoding="utf-8")
+            held.write_text("77", encoding="utf-8", newline="\n")
             close = _hold_as_a_rename_does(held)
             closed: list[float] = []
             real_sleep = time.sleep
