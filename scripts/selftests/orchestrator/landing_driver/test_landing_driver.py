@@ -30,6 +30,7 @@ import sys
 from pathlib import Path
 
 import selftest_cases
+import sharedfile
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
@@ -729,8 +730,7 @@ def _launched(c: Path, repo: Path, out: Path) -> tuple[dict, list[str]]:
     import detached
     said: list[str] = []
     ld.ensure(c, repo, said.append)
-    detached._wait_for(out.exists, "the launched driver's record")
-    rec = json.loads(out.read_text(encoding="utf-8"))
+    rec = json.loads(sharedfile.await_text(out, "the launched driver's record"))
     detached._wait_for(lambda: not detached.pid_alive(rec["pid"]), "the launched driver's exit")
     return rec, said
 
@@ -942,10 +942,11 @@ def case_235_a_running_driver_older_than_this_code_is_named_with_what_ends_it(ex
 #: driver by its pid. The driver is a stub that holds the driver's lock as `drive` does and runs no lane.
 CALLER_STUB = ("import os, pathlib, sys, time\n"
                "sys.path[:0] = [{scripts!r}, {orch!r}]\n"
+               "import sharedfile\n"
                "from gate_slot import ExclusiveLock\n"
                "lock = ExclusiveLock.try_take(pathlib.Path({lock!r}), f'landing_driver.py drive (pid {{os.getpid()}})')\n"
                "assert lock is not None, 'the driver lock was taken'\n"
-               "pathlib.Path({mark!r}).write_text(str(os.getpid()), encoding='utf-8')\n"
+               "sharedfile.replace_text(pathlib.Path({mark!r}), str(os.getpid()))\n"
                "while not pathlib.Path({release!r}).exists(): time.sleep(0.05)\n")
 #: The caller: a supervisor as orchestrate.ps1 is one (its loop lock, as Take-Lock writes it), whose `ensure` records its
 #: settings and starts the stub through the real detached launch.
@@ -980,8 +981,8 @@ def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_nex
                               start_new_session=os.name != "nt")
     driver = None
     try:
-        detached._wait_for(lambda: ensured.exists() and mark.exists(), "the caller's ensure and its driver's pid")
-        driver = int(mark.read_text(encoding="utf-8"))
+        detached._wait_for(ensured.exists, "the caller's ensure")
+        driver = int(sharedfile.await_text(mark, "its driver's pid"))
         configured = ld.settings_in_force(c)
         detached.kill_tree(caller.pid)   # the supervisor's session ends
         caller.wait()

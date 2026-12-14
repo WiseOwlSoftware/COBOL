@@ -69,6 +69,19 @@ leaves the rule there. Each was fixed in the integration worktree and run again 
 the one test project rebuilt in 49 seconds, its 27 tests of the five classes concerned green in 9, and the five
 self-tests green.
 
+Its third gate passed the preflight and ended red sixteen minutes in on one self-test, which had passed in both gates
+before it: the landing driver's test waited for the record its stub driver writes and then read it with a plain read,
+and the read was refused (`PermissionError`). The stub renames a temp file onto the name, and on Windows the rename's
+handle holds the file for an instant after the name appears; Python opens a file without `FILE_SHARE_DELETE`, so an
+open in that instant is a sharing violation. The gate ran beside two other self-test runs of the same session, and
+under that load the reader ran in the gap. The test and its reader are on `main` (kb/Work PB7149). The repository's
+shared-file rule already retried such a refusal for the coordination files; the self-tests' readers of a child's file
+did not go through it, six of them in two files. `sharedfile.await_text` is now the one wait for a file another process
+writes, the six readers use it, the two writers that wrote in place replace the file whole, and
+`sharedfile.py --self-test` replays the refusal with a handle opened as a rename opens it (its control: a plain read
+is refused) and fails on a plain read of a path the same function waited for (six findings on the tree before, none
+after). DESIGN-test-build-ci.md states the rule beside the self-tests' others.
+
 **What it does not carry.** A finisher job for a red `main` (PB7134); the hand verbs as takers of the tick lock
 (PB7121); one opener for every shared appender (PB7126); the semgrep baseline as identities (PB7124); the three
 single-file records of the 1985 slices as one file per test (PB7125); the help texts (PB7129); a torn ReadyToRun

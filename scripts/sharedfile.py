@@ -12,6 +12,13 @@ short mutex's release) and the gate settings every gate polls each second
 (`scripts/gate_slot.py`). One module holds the retry loop for both callers, and
 `--self-test` fails on a second `PermissionError` retry loop around a file operation anywhere under `scripts/`.
 
+A FILE ANOTHER PROCESS WRITES is waited for and read by `await_text`. The writer replaces it whole (`replace_text`, or a
+temp file renamed onto the name), so a reader that sees the name sees all of the text; but the rename's own handle
+holds the file for an instant after the name appears, and a plain read in that instant is refused. So a wait for the
+name followed by a plain read is a race the reader loses under load, and `--self-test` fails on one anywhere under
+`scripts/`: a path whose `.exists` a wait asks (a call of WAIT_FUNCTIONS, or a `while` loop's test) and that the same
+function then reads plainly.
+
     python scripts/sharedfile.py --self-test
 """
 from __future__ import annotations
@@ -67,6 +74,22 @@ def replace_text(path: Path, text: str) -> None:
         raise
 
 
+#: How long apart a file another process has not written yet is looked for again.
+AWAIT_PAUSE_S = 0.05
+
+
+def await_text(path: Path, what: str, limit_s: float = 120.0) -> str:
+    """The text of a file another process writes, waited for. A name that is not there yet is looked for again, and a
+    share refusal (the writer's rename still holds the file) is retried as every read's is. `limit_s` is a hang guard,
+    never a verdict: past it the wait raises a TimeoutError naming `what` it never saw."""
+    start = time.monotonic()
+    while (text := read_text(path)) is None:
+        if time.monotonic() - start > limit_s:
+            raise TimeoutError(f"never saw {what}")
+        time.sleep(AWAIT_PAUSE_S)
+    return text
+
+
 def remove(path: Path, *, missing_ok: bool) -> None:
     """Delete `path`. A missing file is an error unless `missing_ok`."""
     try:
@@ -117,29 +140,108 @@ def retry_loops(source: str) -> list[int]:
     return found
 
 
+#: The waits whose predicate asks whether a path exists, and the plain reads of a path.
+WAIT_FUNCTIONS = frozenset({"_wait_for", "wait_for"})
+READ_METHODS = frozenset({"read_text", "read_bytes", "open"})
+
+
+def _asked_to_exist(node: ast.AST) -> set[str]:
+    """The source of every expression whose `.exists` `node` mentions."""
+    return {ast.unparse(n.value) for n in ast.walk(node) if isinstance(n, ast.Attribute) and n.attr == "exists"}
+
+
+def _called(call: ast.Call) -> str:
+    return call.func.attr if isinstance(call.func, ast.Attribute) else getattr(call.func, "id", "")
+
+
+def plain_reads_of_awaited_files(source: str) -> list[int]:
+    """The line of every plain read of a path the same function waits for. The wait: a call of WAIT_FUNCTIONS whose
+    arguments mention `<path>.exists`, or a `while` loop whose test does. The read: `<path>.read_text`, `.read_bytes`
+    or `.open`, or the builtin `open(<path>)`, of that same expression. A function is read with the functions nested in
+    it; the module's own statements are a scope of their own."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+    functions = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    top = ast.Module(body=[s for s in tree.body if not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                                                       ast.ClassDef))], type_ignores=[])
+    found: set[int] = set()
+    for scope in [*functions, top]:
+        awaited: set[str] = set()
+        for n in ast.walk(scope):
+            if isinstance(n, ast.Call) and _called(n) in WAIT_FUNCTIONS:
+                awaited |= {e for a in [*n.args, *(k.value for k in n.keywords)] for e in _asked_to_exist(a)}
+            elif isinstance(n, ast.While):
+                awaited |= _asked_to_exist(n.test)
+        for n in ast.walk(scope):
+            if not isinstance(n, ast.Call):
+                continue
+            if isinstance(n.func, ast.Attribute) and n.func.attr in READ_METHODS and ast.unparse(n.func.value) in awaited:
+                found.add(n.lineno)
+            elif isinstance(n.func, ast.Name) and n.func.id in FILE_FUNCTIONS and n.args and ast.unparse(n.args[0]) in awaited:
+                found.add(n.lineno)
+    return sorted(found)
+
+
+def _tracked_sources(repo: Path) -> list[tuple[str, Path, str | None, str]]:
+    """(relative path, path, source or None, why unreadable) of every tracked Python file under scripts/."""
+    out = subprocess.run(["git", "ls-files", "-z", "--", "scripts"], cwd=repo, check=True, capture_output=True).stdout
+    rows = []
+    for rel in sorted(p for p in out.decode("utf-8").split("\0") if p.endswith(".py")):
+        try:
+            rows.append((rel, repo / rel, (repo / rel).read_text(encoding="utf-8"), ""))
+        except (OSError, UnicodeDecodeError) as e:
+            rows.append((rel, repo / rel, None, str(e)))
+    return rows
+
+
 def second_copies(repo: Path) -> list[str]:
     """`path:line` of every share-retry loop under scripts/ outside this module (tracked files only)."""
-    out = subprocess.run(["git", "ls-files", "-z", "--", "scripts"], cwd=repo, check=True, capture_output=True).stdout
     me = Path(__file__).resolve()
     hits = []
-    for rel in sorted(p for p in out.decode("utf-8").split("\0") if p.endswith(".py")):
-        path = repo / rel
+    for rel, path, source, why in _tracked_sources(repo):
         if path.resolve() == me:
             continue
-        try:
-            source = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as e:
-            hits.append(f"{rel}: unreadable, so unchecked ({e})")  # a file the scan cannot read is a finding
+        if source is None:
+            hits.append(f"{rel}: unreadable, so unchecked ({why})")  # a file the scan cannot read is a finding
             continue
         hits += [f"{rel}:{line}" for line in retry_loops(source)]
     return hits
+
+
+def plain_reads(repo: Path) -> list[str]:
+    """`path:line` of every plain read of a file its function waited for, under scripts/ (tracked files only)."""
+    hits = []
+    for rel, _path, source, why in _tracked_sources(repo):
+        if source is None:
+            hits.append(f"{rel}: unreadable, so unchecked ({why})")
+            continue
+        hits += [f"{rel}:{line}" for line in plain_reads_of_awaited_files(source)]
+    return hits
+
+
+def _hold_as_a_rename_does(path: Path) -> Callable[[], None]:
+    """Open `path` as a rename opens the file it moves (DELETE access, every share), on Windows; -> what closes it."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateFileW.restype = wintypes.HANDLE
+    k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD,
+                                wintypes.DWORD, wintypes.HANDLE]
+    k32.CloseHandle.argtypes = [wintypes.HANDLE]
+    delete_access, every_share, open_existing = 0x00010000, 0x7, 3
+    handle = k32.CreateFileW(str(path), delete_access, every_share, None, open_existing, 0, None)
+    if handle in (None, wintypes.HANDLE(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return lambda: k32.CloseHandle(handle)
 
 
 # ── the self-test ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 
 def self_test() -> int:
-    global RETRIES, PAUSE_S
+    global RETRIES, PAUSE_S, AWAIT_PAUSE_S
     fails: list[str] = []
 
     def check(name: str, got, want) -> None:
@@ -157,8 +259,8 @@ def self_test() -> int:
             return value
         return fn, calls
 
-    saved = RETRIES, PAUSE_S
-    RETRIES, PAUSE_S = 5, 0.0
+    saved = RETRIES, PAUSE_S, AWAIT_PAUSE_S
+    RETRIES, PAUSE_S, AWAIT_PAUSE_S = 5, 0.0, 0.0
     try:
         fn, calls = refused(4)
         check("arm: a refusal shorter than the retries is retried until the call succeeds", (retry(fn), calls["n"]),
@@ -206,8 +308,59 @@ def self_test() -> int:
                 check("arm: remove of a missing file raises unless missing_ok", "returned", "raised")
             except FileNotFoundError:
                 check("arm: remove of a missing file raises unless missing_ok", True, True)
+        class Late:
+            """A path stand-in: not there for two reads, refused for two (its writer's rename holds it), then read."""
+            reads = 0
+
+            def read_text(self, encoding: str) -> str:
+                self.reads += 1
+                if self.reads <= 2:
+                    raise FileNotFoundError(2, "not written yet")
+                if self.reads <= 4:
+                    raise PermissionError(13, "planted share refusal")
+                return "4242"
+        late = Late()
+        check("arm: await_text looks again for a name that is not there and retries a refused read",
+              (await_text(late, "the planted file"), late.reads), ("4242", 5))
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                await_text(Path(d) / "never", "the file nobody writes", limit_s=0.0)
+                check("arm: a file that never appears ends the wait past its hang guard, named", "returned", "raised")
+            except TimeoutError as e:
+                check("arm: a file that never appears ends the wait past its hang guard, named", str(e),
+                      "never saw the file nobody writes")
     finally:
-        RETRIES, PAUSE_S = saved
+        RETRIES, PAUSE_S, AWAIT_PAUSE_S = saved
+
+    if os.name == "nt":
+        with tempfile.TemporaryDirectory() as d:
+            held = Path(d) / "driver.json"
+            held.write_text("77", encoding="utf-8")
+            close = _hold_as_a_rename_does(held)
+            closed: list[float] = []
+            real_sleep = time.sleep
+
+            def closing_sleep(seconds: float) -> None:
+                if not closed:
+                    close()
+                closed.append(seconds)
+            try:
+                try:
+                    plain = held.read_text(encoding="utf-8")
+                except PermissionError:
+                    plain = "refused"
+                check("replay, the control: while a rename's handle holds a file that already has its name, a plain "
+                      "read of it is refused", plain, "refused")
+                time.sleep = closing_sleep
+                try:
+                    got = await_text(held, "the held file")
+                finally:
+                    time.sleep = real_sleep
+                check("replay: await_text reads it once the handle is closed, after one refusal", (got, len(closed)),
+                      ("77", 1))
+            finally:
+                if not closed:
+                    close()
 
     planted = ("import os, time\n"
                "def write(tmp, path):\n"
@@ -242,6 +395,35 @@ def self_test() -> int:
     check("arm: a single tolerated refusal outside a loop is not a retry loop", retry_loops(tolerated), [])
     hits = second_copies(Path(__file__).resolve().parents[1])
     check("arm: no script under scripts/ carries a second share-retry loop (use sharedfile.retry)", hits, [])
+
+    waited = ("def launched(out):\n"
+              "    _wait_for(out.exists, 'the record')\n"
+              "    return json.loads(out.read_text(encoding='utf-8'))\n")
+    check("arm: a plain read of a path the function waited for is found", plain_reads_of_awaited_files(waited), [3])
+    both = ("def pid(root, mark, ensured):\n"
+            "    detached._wait_for(lambda: ensured.exists() and (root / 'p.pid').exists(), 'both')\n"
+            "    with open(root / 'p.pid') as f:\n"
+            "        return int(f.read())\n")
+    check("arm: a path asked inside a lambda and read with the builtin open is found; the file only waited for is not",
+          plain_reads_of_awaited_files(both), [3])
+    polled = ("def grand(gpid):\n"
+              "    while not gpid.exists() and tries():\n"
+              "        run()\n"
+              "    return int(gpid.read_bytes())\n")
+    check("arm: a path a while loop's test waits for is found", plain_reads_of_awaited_files(polled), [4])
+    through = ("def launched(out, flag, other):\n"
+               "    _wait_for(flag.exists, 'the flag')\n"
+               "    return sharedfile.await_text(out, 'the record') + other.read_text()\n")
+    check("arm: a read through await_text, a file waited for and never read, and a read of a path no wait asks are not "
+          "found", plain_reads_of_awaited_files(through), [])
+    apart = ("def a(mark):\n"
+             "    _wait_for(mark.exists, 'the mark')\n"
+             "def b(mark):\n"
+             "    return mark.read_text()\n")
+    check("arm: a wait in one function and a read in another are two paths, not one", plain_reads_of_awaited_files(apart),
+          [])
+    hits = plain_reads(Path(__file__).resolve().parents[1])
+    check("arm: no script under scripts/ reads plainly a file it waited for (use sharedfile.await_text)", hits, [])
 
     print(f"sharedfile.py --self-test: {'ALL GREEN' if not fails else f'{len(fails)} FAILED'}")
     return 1 if fails else 0
