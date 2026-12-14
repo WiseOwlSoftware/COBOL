@@ -1,4 +1,4 @@
-## The conformance statement records when a scheduled program's changed terminal name stops counting as changed
+## Entry 4765 — 2026-12-14 12:12 PST — The conformance statement records when a scheduled program's changed terminal name stops counting as changed
 
 kb/Work PB7146. Account 2, 1985 content.
 
@@ -7,3 +7,4 @@ A program the message control system schedules for a terminal must not change th
 the name back ends the failure. WiseOwl COBOL compares the content with the fixed name at each statement, so a statement
 after the name is restored succeeds. The conformance pin `w85_pb7146_pin_mcs_scheduled_terminal_locked` already fixed
 this behaviour. Its review noted that `docs/conformance/3.3` did not record the choice, and now it does.
+
