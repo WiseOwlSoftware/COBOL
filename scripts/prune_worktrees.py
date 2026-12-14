@@ -740,14 +740,18 @@ class Row:
                                     # '' when it has no report or its owner cannot be read
     foreign: str = ''               # assign_owners(): OTHER ACCOUNT or OWNER UNKNOWN when THIS account's lanes and
                                     # planner must not act on the branch (whatever its state), '' when it is this account's
-    named: tuple[str, ...] = ()     # the OPEN note ids its commit subjects beyond origin/main name (survey's `terminal`):
-                                    # what a report-less branch's WIP is for (reports.planner_continues)
+    named: tuple[str, ...] = ()     # own_named(): the OPEN note ids the subjects of its OWN commits beyond origin/main name
+                                    # (survey's `terminal`; never a branch merged into it): what a report-less branch's
+                                    # WIP is for (reports.planner_continues)
     own_state: str = ''             # assign_owners(): the state the row reads for its owner, when the survey reads it
                                     # OTHER ACCOUNT or OWNER UNKNOWN instead (FOREIGN_OVER); '' otherwise
     evidence: landing_states.Evidence | None = None   # hold_rows(): its recorded evidence, when another live branch
                                     # carries one of its notes (notes_carried; landing_states.row_evidence)
     hold: landing_states.Hold | None = None   # hold_rows(): the branch that holds it (state HELD, section 7.5)
     abandoned: str = ''             # hold_rows(): the landing lane's abandon record of the branch (abandon_records)
+    unsupported: str = ''           # hold_rows(): the landing lane's abandon record of a hold whose note the branch carries
+                                    # no more (carries_note): it is not read as abandoned, and the lane withdraws the
+                                    # record (land_lane.step_held)
     ended: str = ''                 # jobs_ended(): its newest job ended short of DONE (`<job id> ended BLOCKED|PARKED`,
                                     # jobs.ended_short): no lane closes the tip it left (lane_closes)
     job: str = ''                   # job_rows(): the job that has the branch now (jobs.holding), whatever its state
@@ -1415,13 +1419,10 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     graph.names(*{x for r in reports for x in (r.head, r.review.sha if r.review else None) if x},
                 *{t.head for t in detached if t.head})
 
-    from inflight import PB  # noqa: PLC0415  (scripts/orchestrator: the planner's reader of a commit subject's note ids)
-
     def measure(b: str) -> Row:
         tip, last = refs[b]
         kind, absent, lost, how = classify(b, names, graph, repo, coord_dir)
-        named = () if terminal is None or kind not in ('UNLANDED', 'CHECK') else tuple(sorted(
-            {n for c in graph.beyond(tip) for n in PB.findall(graph.subject(c)) if not terminal(n)}))
+        named = () if terminal is None or kind not in ('UNLANDED', 'CHECK') else own_named(graph, tip, terminal)
         t = by_branch.get(b)
         stamps = [common / 'logs' / 'refs' / 'heads' / b]
         dirty = 0
@@ -1508,7 +1509,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
                   f'the operator: {review_findings.remedy(pathlib.Path(v["file"]), v["line"])}', file=sys.stderr)
     carrying_findings(rows, graph, found, reports)
     carrying_landing_branch(rows, graph)
-    hold_rows(rows, lane.held, abandon_records([r.name for r in rows], None, cdir), green_at_tip, terminal, graph)
+    hold_rows(rows, lane.held, abandon_records([r.name for r in rows], None, cdir), green_at_tip, terminal, graph,
+              lambda b: land_lane.hold_abandon_note(cdir, b))
     if account is not None:   # LAST: every rule above reads the lifecycle a branch has for its owner
         assign_owners(rows, owner_mod.Accounts(account, coord.ledger_groups(scratch.parent),
                                                lambda b: newest_report(reports, b, None)))
@@ -2017,6 +2019,23 @@ def abandon_refused(r: Row, rows: list[Row], owner_words: str | None, green: Cal
                                           [landing_states.row_evidence(x, green) for x in live], owner_words)
 
 
+def own_named(graph: Ancestry, tip: str, terminal: Callable[[str], bool]) -> tuple[str, ...]:
+    """The OPEN note ids (`terminal` false) that the subjects of the branch's OWN commits name (Ancestry.own: its
+    first-parent line beyond the base, merges aside): a branch merged into it names its own notes, never this one's."""
+    from inflight import PB  # noqa: PLC0415  (scripts/orchestrator: the planner's reader of a commit subject's note ids)
+    return tuple(sorted({n for c in graph.own(tip) for n in PB.findall(graph.subject(c)) if not terminal(n)}))
+
+
+def carries_note(row: Row, note: str, terminal: Callable[[str], bool] | None) -> bool:
+    """Whether the branch still carries `note`, the note a hold or an abandon record weighed it by (DESIGN-landing-
+    pipeline.md section 7.5): its report's lead, whatever that note's status, when its report names one; with none, its
+    own commits name it (`named`, open notes only) or the note landed, which `named` no longer shows. A branch whose own
+    report leads another note carries that note's work, not this one."""
+    if row.report is not None and row.report.lead:
+        return row.report.lead == note
+    return note in row.named or bool(terminal and terminal(note))
+
+
 def notes_carried(row: Row) -> tuple[str, ...]:
     """The notes a branch carries, as the rule of evidence compares branches (DESIGN-landing-pipeline.md section 7.5):
     its report's lead while that note is open, or with no report the open notes its commits name (`named`): a landed
@@ -2032,23 +2051,31 @@ def notes_carried(row: Row) -> tuple[str, ...]:
 
 
 def hold_rows(rows: list[Row], recorded: dict[str, dict], abandoned: dict[str, str], green: Callable[[Row], bool],
-              terminal: Callable[[str], bool] | None, graph: Ancestry) -> None:
+              terminal: Callable[[str], bool] | None, graph: Ancestry,
+              abandon_note: Callable[[str], str | None]) -> None:
     """THE HELD LOSER (DESIGN-landing-pipeline.md section 7.5), after every other rule of the survey and before the
     owners. A branch the landing lane's record abandons (`abandoned`, abandon_records over the lane's records) reads
     DECISION, so nothing starts on it before `--apply --abandon` removes it, unless an agent or the queue has it
     (`unheld`: landing_states.UNHELD, or a job that has it, `Row.job`: a turned-back branch's running finisher among
-    them). Of the live branches carrying each note (`notes_carried`; not LANDED, not abandoned), and only where two do,
+    them), or the record is the lane's abandon of a hold (`abandon_note`: its note, land_lane.hold_abandon_note) whose
+    note the branch carries no more (`carries_note`): that record ended nothing, the row reads its own state and names
+    the record `unsupported`, which the lane withdraws (land_lane.step_held). Of the live branches carrying each note (`notes_carried`; not LANDED, not abandoned), and only where two do,
     each gets its `evidence` (landing_states.row_evidence), and landing_states.holds holds every one the first branch
     that can win (not `parked`) outranks: it reads HELD, its row naming that branch, the note and both evidence rows
     (`hold`). `recorded`: the landing lane's hold records ({branch: record}, land_lane.step_held): each stands while
-    its step (landing_states.hold_step, over its winner's row and `terminal(note)`) is not RELEASE, whatever the order
-    says now, and once its note landed the branch carries it no more; a standing record whose branch is unheld this
+    its step (landing_states.hold_step, over its winner's row, `terminal(note)` and whether the held branch still
+    carries the note, `carries_note`) is not RELEASE, whatever the order says now, and once its note landed the branch
+    carries it no more; a standing hold's branch gets its `evidence` read now, which an abandon record carries beside
+    the rows the hold recorded; a standing record whose branch is unheld this
     survey holds nothing now, and its branch wins nothing (it would hold its own winner). Two branches one of whose
     tips contains the other's (`graph`) are one line of work, and neither holds the other."""
     def unheld(r: Row) -> bool:
         return r.state in landing_states.UNHELD or bool(r.job)
     for r in rows:
-        if r.name in abandoned and r.state != 'LANDED' and not unheld(r):
+        note = abandon_note(r.name) if r.name in abandoned and r.state != 'LANDED' else None
+        if note is not None and not carries_note(r, note, terminal):
+            r.unsupported = abandoned[r.name]
+        elif r.name in abandoned and r.state != 'LANDED' and not unheld(r):
             r.abandoned = abandoned[r.name]
             r.state, r.why = 'DECISION', (f'ABANDONED ({record_place(r.abandoned)}): `prune_worktrees.py --apply '
                                           f'--abandon {r.name}` removes it; ' + evidence(r))
@@ -2063,13 +2090,16 @@ def hold_rows(rows: list[Row], recorded: dict[str, dict], abandoned: dict[str, s
     for b, rec in recorded.items():
         if b not in live_names:
             continue
-        step = landing_states.hold_step(reading(rec['winner']), bool(terminal and terminal(rec['note'])))
+        step = landing_states.hold_step(reading(rec['winner']), bool(terminal and terminal(rec['note'])),
+                                        carries_note(by_name[b], rec['note'], terminal))
         if step == landing_states.RELEASE:
             continue
         if unheld(by_name[b]):
             recorded_unheld.add(b)
         else:
             standing[b] = landing_states.Hold(b, rec['winner'], rec['note'], tuple(rec.get('rows') or ('', '')), step)
+            if by_name[b].evidence is None:
+                by_name[b].evidence = landing_states.row_evidence(by_name[b], green)
     by_note: dict[str, list[Row]] = {}
     for r in live:
         for n in notes_carried(r):
