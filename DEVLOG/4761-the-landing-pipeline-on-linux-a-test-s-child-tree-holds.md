@@ -1,4 +1,4 @@
-## The landing pipeline: on Linux a test's child tree holds every process the scripts' process job would, and the first merge group of the sharded self-test legs took 11 minutes
+## Entry 4761 — 2026-12-14 08:44 PST — The landing pipeline: on Linux a test's child tree holds every process the scripts' process job would, and the first merge group of the sharded self-test legs took 11 minutes
 
 The sixth integration of the landing pipeline's work: the one item the fifth filed open and in work, and the
 measurement the fifth's own merge group was the first chance to make.
@@ -82,3 +82,4 @@ group's Linux shards are the like-for-like comparison.
 
 Nothing new. PB6581 waits for four more merge groups under its target, and PB7158 for a window of conflict-finisher
 jobs that carry their phase facts.
+
