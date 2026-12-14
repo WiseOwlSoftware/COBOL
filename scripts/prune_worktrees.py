@@ -2029,7 +2029,7 @@ def own_named(graph: Ancestry, tip: str, terminal: Callable[[str], bool]) -> tup
 def carries_note(row: Row, note: str, terminal: Callable[[str], bool] | None) -> bool:
     """Whether the branch still carries `note`, the note a hold or an abandon record weighed it by (DESIGN-landing-
     pipeline.md section 7.5): its report's lead, whatever that note's status, when its report names one; with none, its
-    own commits name it (`named`, open notes only) or the note landed, which `named` no longer shows. A branch whose own
+    own commits name it (`named`, open notes only) or the note landed, which `named` leaves out. A branch whose own
     report leads another note carries that note's work, not this one."""
     if row.report is not None and row.report.lead:
         return row.report.lead == note

@@ -574,7 +574,7 @@ def case_121_replay_a_decide_job_on_a_branch_no_worktree_holds_starts_born_lease
 
 
 def case_130_replay_the_close_starts_its_gate_through_the_one_launcher_under_no_lease_of_its_own(expect):
-    """Replays the jobs step of 2026-12-14: the close of `suite85-points-key` at its tip found no GREEN gate and called
+    """Replays the recorded jobs step: the close of a branch at its tip found no GREEN gate and called
     `RealClose.launch_gate`, which called `train_lane.launch_detached_gate(worktree, log)` after the launcher had gained
     its `lease` parameter, so every jobs step failed with a TypeError and no tip past its report's head was gated. The
     close starts its gate only when nothing holds the worktree (`live` read no live lease or lock, 8.3 step 1), so the

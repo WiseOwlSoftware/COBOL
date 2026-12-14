@@ -1343,8 +1343,8 @@ branches one winner held are abandoned together, so the refusal does not weigh t
 record the lane wrote for a hold (`landing_states.hold_abandon_why`, read back by `hold_abandon_note`) whose note its
 branch carries no more ended nothing: the survey reads the branch's own state and names the record `unsupported`, and
 the next acting tick withdraws the record and says so. A record the `decide` unit or the operator wrote is theirs, and
-stands. The recorded case: `suite85-computer-name`, held for PB7142 while it had no report, was abandoned when
-`suite85-pins` landed although its own report by then led PB7151 (kb/Work PB7177). The
+stands. The replay (`test_held.py`): a branch held for a note while it had no report, whose own report leads another
+note by the time its winner lands, is released and not abandoned, and an abandon record of that hold is withdrawn. The
 lane keeps the record of a branch a job has, and an abandon record does not end such a branch under its agent.
 
 **The one writer.** `land_lane.abandon` writes `<coord>/land-lane/abandoned/<branch>.md`
