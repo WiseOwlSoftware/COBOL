@@ -56,9 +56,10 @@ THE PHASES:
   RED       the report shelved (`shelved`), then THE SEARCH (`train.locate`, DESIGN-landing-pipeline.md section 4):
             PROBES of the failed checks (scripts/probe.py) at the base, with each member alone, then on prefixes of the
             merge (`probe-launched`, then `probe` with the answers); only when no probe reproduces the red, the base's
-            own whole-population gate (`<id>-c`, cached per base in `controls/`), and then halves of the train gated whole
-            (`bisect`, `<id>-b<k>`). A check that fails at the base is MAIN RED. A red that names no check (a host lost
-            twice, RED — UNJUDGED TWICE) starts at the base's gate.
+            own whole-population gate (`<id>-c`, cached per base in `controls/`; none when the base has no check of the
+            red, each ABSENT there), and then halves of the train gated whole (`bisect`, `<id>-b<k>`). A check that
+            fails at the base is MAIN RED. A red that names no check (a host lost twice, RED — UNJUDGED TWICE) starts at
+            the base's gate.
   PROBING   the probe read back: RUNNING waits (PROBE_MAX_S of the driver's acting time, then a fault); otherwise
             `probe` with its answers.
   UNJUDGED  a gate that gave no verdict about the train (NOT RUN, BUSY, its gate dead, or HUNG: a hang is a sample, never
@@ -76,7 +77,7 @@ READY), alone, its `planned` carrying the record (`fixes`); a red of that train 
 member at once. One red base has one finisher job, whichever account's lane reads it, from the record's birth until its
 fix is on main: a record born while another standing record names a job whose fix is on its way names that job
 (`fix_on_its_way`), so no lane starts a second. When `origin/main` moves the planner probes the checks there, and the
-record clears when they pass (DESIGN-landing-pipeline.md section 4.1).
+record clears when each one passes there or is ABSENT there (DESIGN-landing-pipeline.md section 4.1).
 THE STAMP (DESIGN-landing-pipeline.md section 5.2). A train carries only a READY report stamped at its HEAD
 (reports.Report.ready); the lane stamps every other READY report itself, so none is stranded. Every tick first reads the
 stamps in flight back (`read_stamps`: by the answer file and the process, as a gate is read back; an observing tick
@@ -645,10 +646,11 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
     the record names the job that has it (`job`: born naming a job whose fix is on its way, `fix_on_its_way`; written
     here once one does, and kept when the base moves until its fix has gone to main, `fix_landed`), and a job that ended
     short, or a fix the turn-back rule parked, is told to the account once (`main-red-told` in the lane journal). When
-    origin/main moves past its base, the checks are probed there; all PASS clears the record, a FAIL moves its base to
-    the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. A record with no
-    check (a RED control that named none a probe can ask) clears when origin/main moves: nothing can be probed, and the
-    new base gets its own control from the next red train.
+    origin/main moves past its base, the checks are probed there; each one passing there or ABSENT there (the new head
+    does not have it: `train.NOT_RED`) clears the record, a FAIL moves its base to the new head (main is still red), a
+    probe that observes nothing PROBE_TRIES times does the same. A record with no check (a RED control that named none a
+    probe can ask) clears when origin/main moves: nothing can be probed, and the new base gets its own control from the
+    next red train.
     -> (the record, who has it) while it stands, else None."""
     path = lane / MAIN_RED
     rec = coord.read_json(path, None)
@@ -663,14 +665,15 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
             e.get("event") == "main-red-told" and e.get("job") == red.job.id for e in ts.lane_events(lane)):
         fx.notify(f"Train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]}: its finisher job is parked",
                   f"{red.why}. {', '.join(rec.get('checks') or [])} fail at origin/main {str(rec.get('base'))[:12]}, and "
-                  "the lane plans no train until main moves and a probe of these checks passes there: fix main "
+                  "the lane plans no train until main moves and a probe of these checks passes there or finds them "
+                  "absent: fix main "
                   f"(--fix-first). The job: {jobs.jobs_dir(lane.parents[1]) / (red.job.id + '.json')}; the record: {path}.")
         ts.lane_event(lane, fx.now(), "main-red-told", job=red.job.id, base=rec.get("base"))
     head = fx.main_head()
     if same_commit(head, str(rec.get("base") or "")):
         say(f"train lane: ⛔ MAIN RED at {str(rec.get('base'))[:12]} "
             f"({', '.join(rec.get('checks') or []) or 'its own gate, naming no check'}): no train is planned "
-            + ("but its fix's, until origin/main moves and a probe of these checks passes there"
+            + ("but its fix's, until origin/main moves and a probe of these checks passes there or finds them absent"
                if rec.get("checks") else "until origin/main moves") + f"; {red.why}")
         return rec, red
     if not rec.get("checks"):
@@ -695,10 +698,13 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
         say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} runs ({detail})")
         return rec, red
     checks = list(rec.get("checks") or [])
-    if checks and all(answers.get(c) == train.PASS for c in checks):
+    if checks and all(answers.get(c) in train.NOT_RED for c in checks):
+        # each check passes at the new head, or the new head does not have it (ABSENT): main is not red on it
+        absent = [c for c in checks if answers.get(c) == train.ABSENT]
         path.unlink(missing_ok=True)
-        ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=checks, was=rec.get("base"))
-        say(f"train lane: MAIN RED cleared: {', '.join(checks)} pass at origin/main {head[:12]}")
+        ts.lane_event(lane, fx.now(), "main-red-cleared", base=head, checks=checks, was=rec.get("base"), absent=absent)
+        say(f"train lane: MAIN RED cleared: origin/main {head[:12]} is not red on "
+            + ", ".join(f"{c} ({answers.get(c)})" for c in checks))
         return None
     tries = int(rec.get("tries") or 0) + 1
     observed = any(answers.get(c) == train.FAIL for c in checks)

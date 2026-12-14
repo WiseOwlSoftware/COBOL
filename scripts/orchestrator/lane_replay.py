@@ -51,6 +51,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import jobs  # noqa: E402  (the finisher job of MAIN RED a scenario plants: jobs.main_id)
+import probe  # noqa: E402  (scripts/: the answers the world's probe gives, in the probe's words)
 import reports as reports_mod  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 import train  # noqa: E402
@@ -123,7 +124,9 @@ class World:
     never on main (`on_main` holds no commit); `theirs_job` plants the other account's lane holding the same red at an
     older base, its record naming its finisher job ended so (a DONE one closed, its fix on its way), which this lane's
     record is born naming (train_lane.fix_on_its_way); `merge_only`: {check: [members]} fails only with all of them
-    merged; `flaky`: {check: k} fails the whole gate of each of the first k trains and never a probe or a subset (a red
+    merged; `adds`: {member: [checks]} the checks a member adds (a self-test, a case, an audit of its own): a tree that
+    does not merge it does not have them, so no gate there fails them and a probe there answers ABSENT;
+    `flaky`: {check: k} fails the whole gate of each of the first k trains and never a probe or a subset (a red
     only the population shows); `population`: {check:
     [members]} fails every whole-population gate holding them and never a probe; `unobserved`: the first
     probes that answer UNOBSERVED; `findings`: {member: [check, line]} fails the check wherever the member is merged, and a
@@ -156,7 +159,8 @@ class World:
                  waits: dict[str, str] | None = None, closed_faults: Iterable[str] = (),
                  members: dict[str, list[str]] | None = None, released: Iterable[str] = (), n: int = 20,
                  account: str = "mythos", main_red: Iterable[str] = (), main_moves: int | None = None,
-                 merge_only: dict[str, list[str]] | None = None, flaky: dict[str, int] | None = None,
+                 merge_only: dict[str, list[str]] | None = None, adds: dict[str, list[str]] | None = None,
+                 flaky: dict[str, int] | None = None,
                  unobserved: int = 0, filed: Iterable[str] = (), population: dict[str, list[str]] | None = None,
                  findings: dict[str, list[str]] | None = None, paths: dict[str, list[str]] | None = None,
                  again: dict[str, list[str]] | None = None, filed_at: dict[str, int] | None = None,
@@ -224,6 +228,7 @@ class World:
         self.main_red = list(main_red)
         self.main_moves = None if main_moves is None else EPOCH + main_moves * TICK_S
         self.merge_only = {k: list(v) for k, v in (merge_only or {}).items()}
+        self.adds = {k: list(v) for k, v in (adds or {}).items()}
         self.flaky = dict(flaky or {})
         self.population = {k: list(v) for k, v in (population or {}).items()}
         self.unobserved = unobserved
@@ -280,7 +285,13 @@ class World:
             trains = [sid for sid in self.members if self.suffix(sid) == "train"]
             k = trains.index(whole_train) if whole_train in trains else len(trains)
             out += [c for c, times in self.flaky.items() if k < times]
-        return out
+        lacks = self.lacks(ms)
+        return [c for c in out if c not in lacks]
+
+    def lacks(self, members: Iterable[str]) -> set[str]:
+        """The checks a tree with `members` merged does not have: each one a member it does not merge adds (`adds`)."""
+        ms = set(members)
+        return {c for m, cs in self.adds.items() if m not in ms for c in cs}
 
     def _probe(self, req: dict[str, Any], answer: pathlib.Path) -> int:
         if str(answer) not in self.probes:
@@ -297,10 +308,12 @@ class World:
             req = self.probes[key]
             if self.unobserved > 0:
                 self.unobserved -= 1
-                self.answers[key] = {c: train.UNOBSERVED for c in req["checks"]}
+                self.answers[key] = {c: probe.UNOBSERVED for c in req["checks"]}
             else:
-                fails = set(self.failing([m for m, _ in req.get("merge") or []], req["base"]))
-                self.answers[key] = {c: train.FAIL if c in fails else train.PASS for c in req["checks"]}
+                merged = [m for m, _ in req.get("merge") or []]
+                fails, lacks = set(self.failing(merged, req["base"])), self.lacks(merged)
+                self.answers[key] = {c: probe.ABSENT if c in lacks else probe.FAIL if c in fails else probe.PASS
+                                     for c in req["checks"]}
         return "DONE", dict(self.answers[key]), "planted probe"
 
     def _build_control(self, sid: str, base: str) -> dict[str, Any]:
@@ -826,7 +839,8 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
     w = World(root, spec["ready"], red=spec.get("red", ()), verdicts=spec.get("verdicts"),
               members=spec.get("members"), released=spec.get("released", ()), refuse_release=int(spec.get("refuse_release", 0)),
               account=spec.get("account", "mythos"), stale=spec.get("stale"), main_red=spec.get("main_red", ()),
-              main_moves=spec.get("main_moves"), merge_only=spec.get("merge_only"), flaky=spec.get("flaky"),
+              main_moves=spec.get("main_moves"), merge_only=spec.get("merge_only"), adds=spec.get("adds"),
+              flaky=spec.get("flaky"),
               n=int(spec.get("n", 20)), findings=spec.get("findings"), paths=spec.get("paths"),
               again=spec.get("again"), filed_at=spec.get("filed_at"), gate_s=float(spec.get("gate_s", 0)),
               reboots=spec.get("reboots", ()), starters=spec.get("starters"),

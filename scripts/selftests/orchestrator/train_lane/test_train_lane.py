@@ -47,6 +47,7 @@ import jobs  # noqa: E402
 import land_lane  # noqa: E402
 import lane_health  # noqa: E402  (the writer of a hand verb's line in landing/hand.jsonl)
 import owner  # noqa: E402
+import probe as probe_mod  # noqa: E402  (scripts/: a planted probe's answers; `probe` names the effect)
 import reports  # noqa: E402
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
@@ -143,6 +144,7 @@ class World:
         self.controls: list[str] = []        # the base controls built
         self.filed: set[str] = set()         # checks an open kb/Work defect names
         self.healed: set[str] = set()        # heads where a MAIN RED world's checks pass again (_main_red_world)
+        self.absent: dict[str, set[str]] = {}   # head -> the checks it lacks: a probe of it alone answers ABSENT
         self.worktrees: set[str] = set()     # the worktrees standing (a build or a probe creates one)
         self.leases: dict[str, tuple[str, str]] = {}   # worktree -> (holder, id): the train leases the locks hold
         self.foreign: dict[str, str] = {}    # worktree -> another holder's live lease standing there
@@ -221,7 +223,9 @@ class World:
         def probe_answer(p, now):
             req = self.probes[str(p["answer"])]
             fails = self.failing([m for m, _ in req["merge"]], req["base"])
-            return "DONE", {c: train.FAIL if c in fails else train.PASS for c in req["checks"]}, "planted"
+            lacks = self.absent.get(req["base"], set()) if not req["merge"] else set()
+            return "DONE", {c: probe_mod.ABSENT if c in lacks else probe_mod.FAIL if c in fails else probe_mod.PASS
+                            for c in req["checks"]}, "planted"
 
         def build_control(sid, base):
             wt = str(self.d / sid)
@@ -862,6 +866,30 @@ def case_064_main_red_stops_the_line_until_a_probe_at_a_newer_main_passes(expect
                  (False, True, 2, ["red", "green"]))
     expect.equal("the clearing probe ran at the new head, with the base's own checks", [
         (r["target"], r["base"], r["checks"]) for r in w.probes.values()][-1], ("base", "moved", ["Unit::T.main"]))
+
+
+def case_065_a_main_red_check_the_newer_main_does_not_have_clears_the_record(expect):
+    """MAIN RED's probe at a newer main reads ABSENT as the search does (DESIGN-landing-pipeline.md section 4.1): a
+    check the new head does not have (its test deleted there: the probe answers ABSENT) is not main's red, so the
+    record clears at the first probe there, as it does when the check passes there, and never moves to the new head."""
+    w = World(["b-a", "b-b"])
+    w.main_red = ["Unit::T.main"]
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect("the check fails at the base alone: MAIN RED", (lane / tl.MAIN_RED).exists())
+    w.head = "moved"
+    w.main_red = []
+    w.absent = {"moved": {"Unit::T.main"}}
+    w.step(3)
+    w.run_out()
+    cleared = [e for e in tl.ts.lane_events(lane) if e["event"] == "main-red-cleared"]
+    expect.equal("main moved and has no such check: one probe there, the record clears naming the check absent, and "
+                 "the members ride a train on the new base, GREEN",
+                 ((lane / tl.MAIN_RED).exists(), [e.get("absent") for e in cleared], len(w.probes), len(w.built),
+                  [r[1] for r in w.records]),
+                 (False, [["Unit::T.main"]], 2, 2, ["red", "green"]))
+    expect("the lane says the check is absent there", any("is not red on Unit::T.main (ABSENT)" in s for s in w.said),
+           w.said)
 
 
 def case_066_a_red_only_in_the_merge_names_the_last_member_of_the_shortest_failing_prefix(expect):
@@ -1799,6 +1827,72 @@ def case_0915_a_red_whose_finding_names_a_member_s_path_names_it_with_no_probe(e
                  train.locate(["audit::POINTS RECORD 85"], M, [], offenders={})["probe"]["target"], "base")
     expect.equal("a red that names no check (a host lost twice) has nothing a probe can ask: the base's gate first",
                  train.locate([], M, [], offenders={}), {"control": True})
+
+
+def case_0916_a_check_the_base_does_not_have_is_left_to_the_members_with_no_control(expect):
+    """The search reads the probe's ABSENT (the probed tree does not have the check) as an observation
+    (DESIGN-landing-pipeline.md section 4): at the base the check is not main's and goes to the members, with no control
+    asked for it, and with a member or a prefix that tree does not fail it. THE REPLAY: a train of two whose red is a
+    self-test its second member adds, the search driven as the lane drives it and each probe answered by the planted
+    trees (ABSENT at the base and with the first member alone, FAIL with the second): the second member is named from
+    three probes, and the base is neither probed again nor gated whole."""
+    S, X = "selftest::scripts/selftests/planted/test_second.py", "Unit::X"
+
+    def drive(failed, members, answer):
+        """The search run to its end as the lane runs it -> (the probes it asked, its last answer)."""
+        probes: list[dict] = []
+        while len(probes) < 12:
+            nxt = train.locate(failed, members, probes)
+            if "probe" not in nxt:
+                return [(p["target"], p["members"]) for p in probes], nxt
+            ask = nxt["probe"]
+            probes.append({**ask, "answers": {c: answer(c, ask["target"], ask["members"]) for c in ask["checks"]}})
+        return [(p["target"], p["members"]) for p in probes], {"unended": True}
+
+    added = lambda c, target, ms: "FAIL" if "second" in ms else "ABSENT"  # noqa: E731
+    asked, got = drive([S], ["first", "second"], added)
+    loc = got.get("located") or {}
+    expect.equal("THE REPLAY: the base and each member alone probed once, the second member named, no control asked",
+                 (asked, loc.get("named"), loc.get("main"), loc.get("main_red")),
+                 ([("base", []), ("member", ["first"]), ("member", ["second"])], {"second": [S]}, [], False))
+    expect.equal("its why names the check absent at the base, never passing", loc.get("why"),
+                 f"a probe reproduced the red: {S} is absent at the base and fails with second")
+    both = lambda c, target, ms: "FAIL" if "second" in ms else "ABSENT" if c == S else "PASS"  # noqa: E731
+    expect.equal("a check that passes at the base and one the base does not have, both failing with one member: the "
+                 "why says each as the base answered it",
+                 drive([X, S], ["first", "second"], both)[1]["located"]["why"],
+                 f"a probe reproduced the red: {X} passes at the base and fails with second; {S} is absent at the base "
+                 "and fails with second")
+    merged = lambda c, target, ms: "FAIL" if target == "prefix" and len(ms) >= 2 else "ABSENT"  # noqa: E731
+    asked, got = drive([S], ["first", "second", "third"], merged)
+    expect.equal("ABSENT at the base and with every member alone takes the path a check passing alone takes: the "
+                 "prefixes by halves name the last member of the shortest failing one, beside the earlier ones",
+                 (asked[4:], got["located"]["named"], got["located"]["beside"], got["located"]["why"]),
+                 ([("prefix", ["first", "second", "third"]), ("prefix", ["first", "second"])], {"second": [S]},
+                  {"second": ["first"]},
+                  f"a probe reproduced the red: {S} is absent at the base and fails with second merged after first"))
+    adds = lambda c, target, ms: "PASS" if "first" in ms else "ABSENT"  # noqa: E731
+    asked, got = drive([S], ["first", "second"], adds)
+    expect.equal("... and when no prefix fails it, the halves: no control is asked, the base has no check of the red",
+                 (asked, got), ([("base", []), ("member", ["first"]), ("member", ["second"]),
+                                 ("prefix", ["first", "second"])], {"halves": True}))
+    asked, got = drive([S], ["only"], lambda c, target, ms: "ABSENT" if target == "base" else "PASS")
+    expect.equal("a train of one whose check the base does not have and no probe fails names its member, no control "
+                 "asked",
+                 (asked, got["located"]["named"], got["located"]["why"]),
+                 ([("base", []), ("member", ["only"])], {"only": [S]},
+                  f"no probe reproduced the red; the base does not have {S} (ABSENT), so the red is not main's, and "
+                  "this train of one is RED: its member"))
+    expect.equal("a check that passes at the base beside one it does not have, neither reproduced: the base's control "
+                 "is asked for the one that could be main's",
+                 drive([X, S], ["first", "second"], lambda c, target, ms: "ABSENT" if c == S and not ms else "PASS")[1],
+                 {"control": True})
+    probes = [{"target": "base", "members": [], "answers": {S: "ABSENT"}},
+              {"target": "member", "members": ["only"], "answers": {S: "PASS"}}]
+    expect.equal("a control the lane already gated is read: GREEN names the train of one's member as it did",
+                 train.locate([S], ["only"], probes, {"class": "GREEN"})["located"]["why"],
+                 "no probe reproduced the red; the base's whole-population gate is GREEN, and this train of one is "
+                 "RED: its member")
 
 
 def case_095_a_cycle_file_is_adopted_as_the_open_trains_journal(expect):
