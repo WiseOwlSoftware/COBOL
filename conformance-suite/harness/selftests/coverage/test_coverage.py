@@ -95,14 +95,16 @@ def case_10_the_record_is_point_numbers_as_ranges(expect):
     expect.equal("empty", (T.encode([]), T.decode("")), ("", []))
 
 
-def case_11_a_row_with_no_frame_fails_loudly_and_one_without_a_parse_node_says_why(expect):
+def case_11_a_row_with_no_frame_fails_loudly_and_a_text_row_has_its_text_frame(expect):
     rules = T.grammar_rules()
     try:
         T.frames_of("1985-FMT-Z.9.9.2", "THE UNHEARD-OF PIECE", rules)
         expect("an unplaceable row is refused", False, "no error")
     except T.points.CatalogError:
         expect("an unplaceable row is refused", True)
-    expect.equal("COPY has no node", T.frames_of("1985-FMT-XII.2.2", "THE COPY STATEMENT", rules), None)
+    expect.equal("COPY is read from the text", T.frames_of("1985-FMT-XII.2.2", "THE COPY STATEMENT", rules), ["copyStatement"])
+    expect.equal("a division header is its division's node", T.frames_of("1985-FMT-IV.6.2.3.1", "THE ENVIRONMENT DIVISION", rules),
+                 ["environmentDivision"])
     expect.equal("MOVE is its statement", T.frames_of("1985-FMT-VI.6.19.2", "THE MOVE STATEMENT", rules), ["moveStatement"])
     expect.equal("a function", T.frames_of("1989-FMT-A.2.10.2", "THE COS FUNCTION", rules), ["functionCall"])
 
@@ -110,8 +112,8 @@ def case_11_a_row_with_no_frame_fails_loudly_and_one_without_a_parse_node_says_w
 def case_12_every_row_of_the_committed_catalog_has_a_frame_the_grammar_has(expect):
     rules = T.grammar_rules()
     cat = T.Catalog(P.load())
-    expect("every frame is a grammar rule", all(f in rules for f in cat.frames), str(sorted(set(cat.frames) - rules)))
-    expect("the rows with no parse node are the named ones", len(cat.no_frame) == len(T.NO_FRAME), str(sorted(cat.no_frame)))
+    expect("every frame is a grammar rule or a text frame", all(f in rules or f in T.TEXT_FRAMES for f in cat.frames),
+           str(sorted(set(cat.frames) - rules - set(T.TEXT_FRAMES))))
 
 
 def case_13_the_committed_catalog_credits_a_move_a_corresponding_move_and_a_function(expect):
@@ -157,11 +159,11 @@ def case_17_the_reading_digest_moves_with_the_mapping_and_the_matcher(expect):
     """kb/Work PB6050 review R1-1: a record measured under another row-to-frame mapping or matcher is stale."""
     cat = T.Catalog(P.load())
     base = T.inputs_of(cat, "c", [])["reading"]
-    T.NO_FRAME["1985-FMT-Z.9.9.2"] = "planted"
+    T.FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]
     try:
         expect("a row-to-frame mapping change moves the digest", T.inputs_of(cat, "c", [])["reading"] != base)
     finally:
-        del T.NO_FRAME["1985-FMT-Z.9.9.2"]
+        del T.FRAME_OVERRIDES["Z.9.9.2"]
     T.FIGURATIVES.add("PLANTED")
     try:
         expect("a matcher table change moves the digest", T.inputs_of(cat, "c", [])["reading"] != base)
@@ -271,6 +273,79 @@ def case_21_verify_sees_a_parse_that_changed_under_an_unchanged_test(expect):
         expect("a record check refuses is refused before any parse", T.verify("85", None) == 1)
     finally:
         T.accepted, T.read_record, T.check, T.measure = saved
+
+
+def case_22_an_alternative_written_empty_and_an_omitted_bracket_credit_their_omissions(expect):
+    """The format notation: `{ [a] | [b] }` written as a credits a alone, since the omission of b is the text that chose b and left it
+    out (a different text); written as nothing it credits both; an omitted `[ { [x] | y } ]` omits x too."""
+    alt = [F.SEQ, [F.WORD, "A"], [F.ALT, [F.OPT, [F.WORD, "X"]], [F.OPT, [F.WORD, "Y"]]]]
+    expect.equal("the chosen optional is written, the unchosen one credits nothing", _credit(alt, _kw("A", "X")), ["f1", "f1/written:X"])
+    expect.equal("neither chosen, both omitted", _credit(alt, _kw("A")), ["f1", "f1/omit:X", "f1/omit:Y"])
+    block = [F.SEQ, [F.WORD, "BLOCK"], [F.OPERAND, "integer"], [F.ALT, [F.WORD, "RECORDS"], [F.OPTIONAL, "CHARACTERS"]]]
+    expect.equal("BLOCK 3 RECORDS does not credit CHARACTERS left out", _credit(block, _kw("BLOCK") + [("", "int")] + _kw("RECORDS")),
+                 ["f1", "f1/written:RECORDS"])
+    expect.equal("BLOCK 3 does", _credit(block, _kw("BLOCK") + [("", "int")]), ["f1", "f1/omit:CHARACTERS"])
+    inner = [F.SEQ, [F.WORD, "A"], [F.OPT, [F.ALT, [F.OPT, [F.WORD, "X"]], [F.WORD, "Y"]]]]
+    expect.equal("an alternative inside an omitted bracket is omitted with it", _credit(inner, _kw("A")),
+                 ["f1", "f1/omit:X+Y", "f1/omit:X"])
+
+
+def case_23_a_nonnumeric_literal_is_spelled_as_its_format_prints_it(expect):
+    expect.equal("quotation marks around each character", T.literal_characters([('"AB"', "STRINGLIT")]),
+                 [('"', "kw"), ("", "id"), ("", "id"), ('"', "kw")])
+    expect.equal("an apostrophe literal is no such format", T.literal_characters([("'AB'", "STRINGLIT")]), None)
+
+
+def case_24_the_text_frames_read_copy_replace_and_comment_entries_from_the_source_text(expect):
+    text = "\n".join(["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       AUTHOR. ME", "           AND YOU.",
+                      "       DATE-COMPILED. TODAY.", "       PROCEDURE DIVISION.",
+                      "           COPY ABC OF LIB REPLACING ==A== BY ==B==.", "           STOP RUN.", ""])
+    keys = {"IDENTIFICATION", "DIVISION", "PROGRAM-ID", "AUTHOR", "DATE-COMPILED", "PROCEDURE", "STOP", "RUN"}
+    nodes = dict(T.text_frames.nodes(text, "fixed", keys))
+    expect.equal("COPY with qualification and REPLACING", nodes["copyStatement"],
+                 [("COPY", "kw"), ("", "id"), ("OF", "kw"), ("", "id"), ("REPLACING", "kw"), ("pseudo-text", "ph"), ("BY", "kw"),
+                  ("pseudo-text", "ph")])
+    expect.equal("a DATE-COMPILED paragraph", nodes["dateCompiledParagraphText"], [("DATE-COMPILED", "kw"), ("commentEntry", "ph")])
+    expect.equal("one comment-entry per entry line", [t for t in nodes["identificationDivisionText"] if t[0] == "commentEntry"],
+                 [("commentEntry", "ph")] * 3)
+
+
+def case_25_a_windowed_format_is_credited_inside_its_entry(expect):
+    tree = F.from_json([F.SEQ, [F.WORD, "ACCESS"], [F.WORD, "MODE"], [F.OPT, [F.WORD, "KEY"]]])
+    toks = _kw("SELECT", "ACCESS", "MODE", "KEY", "ASSIGN")
+    got = T.Catalog.windows(tree, toks)
+    expect.equal("the longest run that derives, from each first word", got, [_kw("ACCESS", "MODE", "KEY")])
+    # The phrase written before the format's first word is not the phrase (§1985:VIII.2.4.3 SR5: "the RELATIVE KEY phrase within
+    # the ACCESS MODE clause"; written first it is the 2002 clause, §2002:F.2 item 112): the window starts at ACCESS and leaves it out.
+    first = T.Catalog.windows(tree, _kw("SELECT", "KEY", "ACCESS", "MODE", "ASSIGN"))
+    expect.equal("a phrase written before the format's first word is outside every window", first, [_kw("ACCESS", "MODE")])
+
+
+def case_25b_the_record_clause_depending_phrase_belongs_to_its_varying_alternative(expect):
+    """Pages X-16 and XI-7 print `[DEPENDING ON data-name-1]` under `IS VARYING IN SIZE ...`: RECORD CONTAINS 2 CHARACTERS credits no
+    DEPENDING point, RECORD IS VARYING IN SIZE credits its omission, and RECORD alone is no RECORD clause."""
+    for key in [("1985-FMT-X.4.2.2", 1), ("1985-FMT-X.4.2.2", 2), ("1985-FMT-X.4.2.2", 3), ("1985-FMT-XI.3.2.2", 1)]:
+        clause = next(k for k in T.formats.DECIDED_READINGS[key][1:] if k[0] == F.OPT and k[1][1] == [F.WORD, "RECORD"])
+        expect.equal(f"{key}: the RECORD clause is the shared reading", clause, T.formats._record_clause())
+    tree = T.formats._record_clause()[1]
+    contains = _credit(tree, _kw("RECORD", "CONTAINS") + [("", "int")] + _kw("CHARACTERS"))
+    expect("CONTAINS n CHARACTERS credits no DEPENDING point", bool(contains) and not any("DEPENDING" in p for p in contains), str(contains))
+    varying = _credit(tree, _kw("RECORD", "IS", "VARYING"))
+    expect("IS VARYING credits DEPENDING ON left out", "f1/omit:DEPENDING+ON" in varying, str(varying))
+    expect.equal("RECORD alone derives nothing", _credit(tree, _kw("RECORD")), [])
+
+
+def case_26_a_printed_misprint_reads_as_the_word_it_stands_for(expect):
+    expect.equal("1S is IS (page VI-122 prints it)", T.formats.PRINTED_MISPRINTS, {"1S": "IS"})
+
+
+def case_27_every_point_of_the_committed_catalog_is_reachable_and_a_planted_dead_point_is_named(expect):
+    import reachable
+    data = P.load()
+    expect.equal("no point of the catalog is unreachable", reachable.unreachable(data), [])
+    tree = [F.SEQ, [F.WORD, "A"], [F.OPT, [F.WORD, "B"]]]
+    planted = {"rows": {"1985-FMT-X.1.1": [{"format": 1, "tree": tree, "points": [{"id": "1985-FMT-X.1.1/f9/omit:A", "node": 1, "event": "omit"}]}]}}
+    expect("a point no derivation earns is named", bool(reachable.unreachable(planted)), str(reachable.unreachable(planted)))
 
 
 if __name__ == "__main__":

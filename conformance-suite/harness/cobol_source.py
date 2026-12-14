@@ -23,7 +23,7 @@ of it (§1985:XII.2.3 SR10), so it is read as a comment from its paragraph heade
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable, Iterable
 
 #: The last column of the fixed-form program-text area this reader uses (the 85 margin R; §2023:6.3.1 makes it the
@@ -58,6 +58,10 @@ class SourceLine:
     raw: str
     kind: str  # "code", "comment", "continuation", "blank"
     text: str
+    #: A comment-entry paragraph's header line (AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED, SECURITY): the number of lines
+    #: of comment-entry the paragraph writes, on this line after the header and on the lines below it, which `text` and the
+    #: tokens leave out.
+    entry: int = 0
 
 
 #: The byte-order marks a library text may open with, longest first (a UTF-32LE mark begins with UTF-16LE's), and
@@ -150,8 +154,10 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
     #: inside the Identification Division, and inside a comment-entry there (fixed form: the 85 edition's, the only one
     #: whose Identification Division has comment-entries)
     identification = comment_entry = False
+    header_at: int | None = None    # the index in `lines` of the open comment-entry paragraph's header line
     for number, raw in enumerate(text.split("\n"), start=1):
         raw = raw.rstrip("\r")
+        entry_here = 0
         directive = _SOURCE_FORMAT.match((raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
                                           else raw).strip())
         if directive:
@@ -187,9 +193,13 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
                     # it whose area A is blank: "the comment-entry may be contained on one or more lines"
                     # (§1985:VI.3.2.1.2 SR1), and "if the word COPY appears in a comment-entry ... it is considered part of the
                     # comment-entry" (§1985:XII.2.3 SR10).
+                    header_at = len(lines)
+                    entry_here = 1 if code[opened.end():].strip() else 0
                     code, comment_entry = opened.group(0), True
             elif comment_entry and code.strip():
                 lines.append(SourceLine(number, raw, "comment", ""))
+                if header_at is not None:
+                    lines[header_at] = replace(lines[header_at], entry=lines[header_at].entry + 1)
                 continue
         else:
             stripped = raw.lstrip()
@@ -199,7 +209,7 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
             code, quote = _strip_floating(raw, None)
             # A free-form literal does not continue across lines without a continuation indicator.
             quote = None
-        lines.append(SourceLine(number, raw, "code" if code.strip() else "blank", code))
+        lines.append(SourceLine(number, raw, "code" if code.strip() else "blank", code, entry=entry_here))
     return lines
 
 
@@ -333,7 +343,7 @@ def copy_statements(tokens: list[Token]) -> list[CopyStatement]:
             name = target.text
         else:
             continue
-        end = _statement_end(tokens, i + 2)
+        end = statement_end(tokens, i + 2)
         replacing = any(t.kind == WORD and t.upper == "REPLACING" for t in tokens[i + 2:end])
         found.append(CopyStatement(name, tok.line, replacing, tok.source))
     return found
@@ -353,7 +363,7 @@ def expand_copies(tokens: list[Token], library: Callable[[str], list[Token] | No
         if tok.kind == WORD and tok.upper == "COPY" and i + 1 < len(tokens) and depth < 16:
             target = tokens[i + 1]
             name = target.text[1:-1] if target.kind == ALPHANUMERIC else target.text
-            j = _statement_end(tokens, i + 2)
+            j = statement_end(tokens, i + 2)
             included = library(name)
             if included is not None:
                 copied = expand_copies(included, library, depth + 1)
@@ -373,7 +383,7 @@ def expand_copies(tokens: list[Token], library: Callable[[str], list[Token] | No
 Pair = tuple[list[Token], list[Token]]
 
 
-def _statement_end(tokens: list[Token], start: int) -> int:
+def statement_end(tokens: list[Token], start: int) -> int:
     """The index of the separator period that ends the COPY or REPLACE statement whose operands begin at `start`
     (len(tokens) when it has none). A period inside pseudo-text is text of the pseudo-text, not the statement's
     terminator: pseudo-text holds any text words (§1985:XII.2.2 format, pseudo-text-1 and pseudo-text-2;
@@ -393,7 +403,7 @@ def _statement_end(tokens: list[Token], start: int) -> int:
     return len(tokens)
 
 
-def _replacing_operand(tokens: list[Token], i: int) -> tuple[list[Token], int] | None:
+def replacing_operand(tokens: list[Token], i: int) -> tuple[list[Token], int] | None:
     """The operand of a REPLACING phrase or REPLACE statement that begins at `tokens[i]` and the index past it: the
     tokens between a pair of `==` delimiters (pseudo-text), or one word or literal, or an identifier (a data-name with
     its qualifiers, subscripts and reference modification) or a function-identifier (§1985:XII.2.2 format, ISO 7.2.3.2:
@@ -419,10 +429,10 @@ def _split_on_by(tokens: list[Token]) -> list[Pair] | None:
     pairs: list[Pair] = []
     i = 0
     while i < len(tokens):
-        old = _replacing_operand(tokens, i)
+        old = replacing_operand(tokens, i)
         if old is None or old[1] >= len(tokens) or not (tokens[old[1]].kind == WORD and tokens[old[1]].upper == "BY"):
             return None
-        new = _replacing_operand(tokens, old[1] + 1) if old[1] + 1 < len(tokens) else None
+        new = replacing_operand(tokens, old[1] + 1) if old[1] + 1 < len(tokens) else None
         if new is None:
             return None
         pairs.append((old[0], new[0]))
@@ -492,7 +502,7 @@ def apply_replace_statements(tokens: list[Token]) -> list[Token]:
     while i < len(tokens):
         tok = tokens[i]
         if tok.kind == WORD and tok.upper == "REPLACE" and i + 1 < len(tokens) and tokens[i + 1].kind != PERIOD:
-            j = _statement_end(tokens, i + 1)
+            j = statement_end(tokens, i + 1)
             flush()
             operands = tokens[i + 1:j]
             pairs = [] if (len(operands) == 1 and operands[0].upper == "OFF") else (_split_on_by(operands) or [])

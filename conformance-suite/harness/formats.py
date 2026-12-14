@@ -194,6 +194,34 @@ def _evaluate_object() -> list:
                 _seq(_opt(_w("NOT")), operand, _opt(_alt(_w("THROUGH"), _w("THRU")), operand)))
 
 
+def _record_clause() -> list:
+    """The RECORD clause bracket of a file or sort-merge description entry, folios X-16 (PDF page 532) and XI-7 (PDF page 559): the
+    brace's second row is `IS VARYING IN SIZE [[FROM integer] [TO integer] CHARACTERS]` with `[DEPENDING ON data-name-1]` printed
+    indented under it, one alternative (the RECORD clause's own format 2, §1985:VII.3.2.2's figure, boxes the two lines as one)."""
+    return _opt(_w("RECORD"), _alt(
+        _seq(_o("CONTAINS"), _x("integer"), _o("CHARACTERS")),
+        _seq(_seq(_o("IS"), _w("VARYING"), _o("IN"), _o("SIZE"),
+                  _opt(_opt(_o("FROM"), _x("integer")), _opt(_w("TO"), _x("integer")), _o("CHARACTERS"))),
+             _opt(_w("DEPENDING"), _o("ON"), _x("data-name"))),
+        _seq(_o("CONTAINS"), _x("integer"), _w("TO"), _x("integer"), _o("CHARACTERS"))))
+
+
+def _fd_head() -> list:
+    """`FD file-name-1 [IS EXTERNAL] [IS GLOBAL] [BLOCK CONTAINS ...]`, the start of each Inter-Program Communication FD format."""
+    return [_seq(_w("FD"), _x("file-name")),
+            _seq(_opt(_o("IS"), _w("EXTERNAL")), _opt(_o("IS"), _w("GLOBAL"))),
+            _opt(_w("BLOCK"), _o("CONTAINS"), _opt(_x("integer"), _w("TO")), _x("integer"), _alt(_w("RECORDS"), _o("CHARACTERS")))]
+
+
+def _label_value_data(data: bool) -> list:
+    """The LABEL RECORDS, VALUE OF and (when `data`) DATA RECORDS brackets of an FD format."""
+    out = [_opt(_w("LABEL"), _alt(_seq(_w("RECORD"), _o("IS")), _seq(_w("RECORDS"), _o("ARE"))), _alt(_w("STANDARD"), _w("OMITTED"))),
+           _opt(_w("VALUE"), _w("OF"), _rep(_seq(_x("implementor-name"), _o("IS"), _alt(_x("data-name"), _x("literal")))))]
+    if data:
+        out.append(_opt(_w("DATA"), _alt(_seq(_w("RECORD"), _o("IS")), _seq(_w("RECORDS"), _o("ARE"))), _rep(_x("data-name"))))
+    return out
+
+
 #: Figures whose drawing the reading above cannot take (a typed brace or bracket opened on one line and closed many lines below, set
 #: beside drawn strokes), read by hand from the printed page and checked against the drawing's words (`agrees`): `(rule id, format
 #: number) -> the tree`. The page is the authority (CLAUDE.md rule 1); each entry names the folio it was read from.
@@ -211,6 +239,47 @@ DECIDED_READINGS: dict[tuple[str, int], list] = {
         _opt(_w("END-EVALUATE"))),
     # The report group SIGN clause, folio XIII-25 (PDF page 631): the brace's two rows are typed `{LEADING  }` and `{ TRAILING }`.
     ("1985-FMT-XIII.3.17.2", 1): _seq(_opt(_w("SIGN"), _o("IS")), _alt(_w("LEADING"), _w("TRAILING")), _w("SEPARATE"), _o("CHARACTER")),
+    # The ACCESS MODE clause of a relative file, folio VIII-5 (PDF page 440): the outer brace's two rows are `SEQUENTIAL [RELATIVE KEY IS
+    # data-name-1]` and a pair of its own, `{RANDOM | DYNAMIC}` followed by the required `RELATIVE KEY IS data-name-1`.
+    ("1985-FMT-VIII.2.4.2", 1): _seq(
+        _w("ACCESS"), _o("MODE"), _o("IS"),
+        _alt(_seq(_w("SEQUENTIAL"), _opt(_w("RELATIVE"), _o("KEY"), _o("IS"), _x("data-name"))),
+             _seq(_alt(_w("RANDOM"), _w("DYNAMIC")), _w("RELATIVE"), _o("KEY"), _o("IS"), _x("data-name")))),
+    # The report group description entry, format 3, folio XIII-21 (PDF page 603): the brace's third row is the SUM clause, its
+    # `{SUM ...} ...` repetition with the RESET phrase set under it, inside the same row (the SUM clause's own format prints the RESET phrase under its SUM phrase).
+    ("1985-FMT-XIII.3.9.2", 3): _seq(
+        _seq(_x("level-number"), _opt(_x("data-name"))),
+        _seq(_alt(_w("PICTURE"), _w("PIC")), _o("IS"), _x("character-string")),
+        _opt(_opt(_w("USAGE"), _o("IS")), _w("DISPLAY")),
+        _opt(_opt(_w("SIGN"), _o("IS")), _alt(_w("LEADING"), _w("TRAILING")), _w("SEPARATE"), _o("CHARACTER")),
+        _opt(_alt(_w("JUSTIFIED"), _w("JUST")), _o("RIGHT")),
+        _opt(_w("BLANK"), _o("WHEN"), _w("ZERO")),
+        _opt(_w("LINE"), _o("NUMBER"), _o("IS"),
+             _alt(_seq(_x("integer"), _opt(_o("ON"), _w("NEXT"), _w("PAGE"))), _seq(_w("PLUS"), _x("integer")))),
+        _opt(_w("COLUMN"), _o("NUMBER"), _o("IS"), _x("integer")),
+        _alt(_seq(_w("SOURCE"), _o("IS"), _x("identifier")),
+             _seq(_w("VALUE"), _o("IS"), _x("literal")),
+             _seq(_rep(_seq(_w("SUM"), _rep(_x("identifier")), _opt(_w("UPON"), _rep(_x("data-name"))))),
+                  _opt(_w("RESET"), _o("ON"), _alt(_x("data-name"), _w("FINAL"))))),
+        _opt(_w("GROUP"), _o("INDICATE"))),
+    # The file description entry formats of Inter-Program Communication (format 2 is folio X-16, PDF page 532) and the sort-merge
+    # file description entry (PDF page 559): the RECORD clause's DEPENDING row is printed indented under its VARYING row, which the
+    # reading takes for a fourth alternative (`_record_clause`).
+    ("1985-FMT-X.4.2.2", 1): _seq(
+        *_fd_head(), _record_clause(), *_label_value_data(data=True),
+        _opt(_seq(_w("LINAGE"), _o("IS"), _alt(_x("data-name"), _x("integer")), _o("LINES"),
+                  _opt(_o("WITH"), _w("FOOTING"), _o("AT"), _alt(_x("data-name"), _x("integer")))),
+             _seq(_opt(_o("LINES"), _o("AT"), _w("TOP"), _alt(_x("data-name"), _x("integer"))),
+                  _opt(_o("LINES"), _o("AT"), _w("BOTTOM"), _alt(_x("data-name"), _x("integer"))))),
+        _opt(_w("CODE-SET"), _o("IS"), _x("alphabet-name"))),
+    ("1985-FMT-X.4.2.2", 2): _seq(*_fd_head(), _record_clause(), *_label_value_data(data=True)),
+    ("1985-FMT-X.4.2.2", 3): _seq(
+        *_fd_head(), _record_clause(), *_label_value_data(data=False),
+        _opt(_w("CODE-SET"), _o("IS"), _x("alphabet-name")),
+        _seq(_alt(_seq(_w("REPORT"), _o("IS")), _seq(_w("REPORTS"), _o("ARE"))), _rep(_x("report-name")))),
+    ("1985-FMT-XI.3.2.2", 1): _seq(
+        _seq(_w("SD"), _x("file-name")), _record_clause(),
+        _opt(_w("DATA"), _alt(_seq(_w("RECORD"), _o("IS")), _seq(_w("RECORDS"), _o("ARE"))), _rep(_x("data-name")))),
 }
 
 
@@ -306,9 +375,16 @@ def _drop_label(toks):
     return out
 
 
+#: Words the printed standard misprints in a general format, read as the word the format means (the printed page is the
+#: authority for the figure and for its error): format 2 of the SEARCH statement prints `1S EQUAL TO` for `IS EQUAL TO` in its
+#: AND phrase (folio VI-122, PDF page 354), the same phrase the WHEN phrase above it prints `IS EQUAL TO`.
+PRINTED_MISPRINTS = {"1S": "IS"}
+
+
 def _word_node(text: str, underlined: bool) -> Node:
     if text in ELLIPSES:
         raise AssertionError("an ellipsis is not a word")
+    text = PRINTED_MISPRINTS.get(text, text)
     if any(ch.islower() for ch in text):
         return Node(OPERAND, re.sub(r"-\d+$", "", text.lower()))
     if set(text) == {"."}:
@@ -345,7 +421,7 @@ def _clusters(items: list[Item]) -> list[list[Item]]:
     return [sorted(c, key=lambda i: (i.left, i.top)) for c in out]
 
 
-def _seq(cluster: list[Item], toks, lines) -> Node:
+def _cluster_seq(cluster: list[Item], toks, lines) -> Node:
     """One cluster as a sequence; an ellipsis repeats the item before it (section 5.2.7)."""
     kids: list[Node] = []
     for it in cluster:
@@ -369,7 +445,7 @@ def _sequence_of_clusters(items: list[Item], toks, lines) -> Node:
                 raise Unreadable("an ellipsis with no portion before it")
             kids[-1] = Node(REP, kids=[kids[-1]])
             continue
-        kids.append(_seq(cl, toks, lines))
+        kids.append(_cluster_seq(cl, toks, lines))
     return kids[0] if len(kids) == 1 else Node(SEQ, kids=kids)
 
 
@@ -385,7 +461,7 @@ def _alternatives(items: list[Item], toks, lines, stacked_only: bool) -> Node:
                 raise Unreadable("an ellipsis with no portion before it")
             alts[-1] = Node(REP, kids=[alts[-1]])
             continue
-        alts.append(_seq(cl, toks, lines))
+        alts.append(_cluster_seq(cl, toks, lines))
         starts.append(cl[0].left)
     if stacked_only and len(set(starts)) > 1:
         return Node(SEQ, kids=alts)          # rows that do not begin in one column are one phrase wrapped, not a stack
