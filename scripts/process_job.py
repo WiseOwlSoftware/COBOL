@@ -28,7 +28,10 @@ THE MECHANISM.
     member stays in the tree when it starts a session of its own, at any depth, and when its parent exits. On Linux a
     process is a MEMBER when it is in the root's process group while that group stands, or its /proc/<pid>/environ
     names one of the tree's jobs (its own, and every job a member started: a job's id names its owner), or its parent
-    is a member. `alive`, `cpu_seconds` and `kill` read that one membership (`_PosixTree.read`). The kill FREEZES the
+    is a member, or an earlier read of the tree found it a member: a process stays one while it lives, since the
+    kernel empties /proc/<pid>/environ as soon as a dying process releases its memory, while its state still reads
+    running, and its parent may have exited by then. `alive`, `cpu_seconds` and `kill` read that one membership
+    (`_PosixTree.read`). The kill FREEZES the
     tree before it kills it: it stops every member (SIGSTOP) and reads again until no running member is left
     unstopped, so no child a member starts as the kill runs is lost with its parent, then kills each (SIGKILL) and
     reads again until none runs. Every signal goes through a pidfd opened before the process is read again, so it
@@ -487,9 +490,12 @@ class _PosixTree:
     group leader's start (ProcStat.start) when it is known.
 
     A process is a MEMBER when its process group is the tree's group while that group stands, or its environment names
-    one of the tree's jobs, or its parent is a member. The tree's jobs are its own and every job a member started (a
-    job's id names its owner). Each read keeps what it learned for the next: a process read once as a member stays the
-    owner of the jobs it started after it has exited. THE GROUP STANDS until a read finds it empty (`killpg(group, 0)`
+    one of the tree's jobs, or its parent is a member, or an earlier read found it a member (the same pid and start).
+    The tree's jobs are its own and every job a member started (a job's id names its owner). Each read keeps what it
+    learned for the next: a process read once as a member stays a member while it lives, and the owner of the jobs it
+    started after it has exited. A process the kill has signalled reads an EMPTY environment once its exit has
+    released its memory, while /proc still says it runs; its parent may have exited by then, so neither its mark nor
+    its parent would keep it, and the kill's last read would end with it still running. THE GROUP STANDS until a read finds it empty (`killpg(group, 0)`
     fails), or finds its id held by a process that started at another time than its leader: a group's id is never
     handed to another process while the group holds one, so a group read empty, or an id reused, is never read or
     signalled again."""
@@ -524,7 +530,8 @@ class _PosixTree:
             for pid, stat in procs.items():
                 children.setdefault(stat.ppid, []).append(pid)
             members = {pid for pid, stat in procs.items()
-                       if (not self.group_ended and stat.pgid == self.group) or jobs[pid] & self.ids}
+                       if (not self.group_ended and stat.pgid == self.group) or jobs[pid] & self.ids
+                       or (pid, stat.start) in self.owners}
             todo = list(members)
             while todo:
                 while todo:   # every descendant of a member, by parent link
@@ -1005,9 +1012,11 @@ def _self_test() -> int:
 
     case_numbers = itertools.count()
 
-    def nest_case(d: str, label: str, steps: list[str], residue: tuple[int, ...] = ()) -> None:
+    def nest_case(d: str, label: str, steps: list[str], residue: tuple[int, ...] = (), blind: bool = False) -> None:
         """Run one case: the job, the levels `steps` make, what `alive`, `cpu_seconds` and `kill` read of them. A level
-        in `residue` is THE RESIDUE (the module docstring): on POSIX the tree does not reach it, as the case says."""
+        in `residue` is THE RESIDUE (the module docstring): on POSIX the tree does not reach it, as the case says. With
+        `blind`, on Linux, the tree is read once more after `alive` listed every member with every environment reading
+        empty, as the kernel shows a process whose exit has released its memory: each member must still be listed."""
         name = f"case{next(case_numbers)}"
         nest = os.path.join(d, name + ".py")
         with open(nest, "w", encoding="utf-8", newline="\n") as f:
@@ -1039,6 +1048,16 @@ def _self_test() -> int:
                 listed = set(outer.alive())
                 check(f"{label}: before the kill, the outer job's alive lists every process of the jobs inside it",
                       sorted(pid for level, pid in live.items() if level not in beyond and pid not in listed), [])
+                if blind and not IS_WINDOWS:
+                    seen = globals()["_environ_jobs"]
+                    globals()["_environ_jobs"] = lambda pid: frozenset()
+                    try:
+                        still = set(outer.alive())
+                    finally:
+                        globals()["_environ_jobs"] = seen
+                    check(f"{label}: with every environment reading empty, as a dying process's does, alive still lists "
+                          "each member an earlier read found",
+                          sorted(pid for level, pid in live.items() if level not in beyond and pid not in still), [])
                 outer.kill()
                 check(f"{label}: when the outer job's kill returns, nothing of it is left running",
                       sorted(pid for level, pid in live.items() if level not in beyond and running(*who[level])), [])
@@ -1057,9 +1076,10 @@ def _self_test() -> int:
             nest_case(d, "a job inside a job", ["job", "fork", "sleep"])
             nest_case(d, "a job inside a job inside a job, each started with an environment without the mark",
                       ["job", "job", "fork", "sleep"])
-            nest_case(d, "a job whose root has exited, its orphan adopted outside the tree", ["job", "orphan", "sleep"])
+            nest_case(d, "a job whose root has exited, its orphan adopted outside the tree", ["job", "orphan", "sleep"],
+                      blind=True)
             nest_case(d, "a member that starts a session of its own and exits, as a detached launch does",
-                      ["fork", "detach", "sleep"])
+                      ["fork", "detach", "sleep"], blind=True)
             nest_case(d, "a session started in an environment without the mark, its parent alive", ["leave", "sleep"])
             nest_case(d, "a nested job's spinning process", ["job", "spin"])
             nest_case(d, "THE RESIDUE: a session started in an environment without the mark, its parent exited",

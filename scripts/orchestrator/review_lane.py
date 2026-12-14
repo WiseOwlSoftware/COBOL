@@ -89,8 +89,10 @@ waiting): a branch whose review FINDINGS stamp covers its tip is a DECISION row 
 review_findings.finisher_due: blocking findings, not the capped round). The lane starts ONE `cobol-finisher` for it per
 head (`plan_findings`), before the reviews and after the conflict finishers, with the findings file and round in its
 prompt; one that ends with the head unchanged is tried once more, then a FINDINGS HOLD (the operator told once; so
-is one its recovery parked) that hands the branch back to the planner (`prune_worktrees.findings_handed_back`, read by lane_findings_file). The
-finisher's commits make the branch WAITING FOR REVIEW and the lane reviews that tip at once, the next round of the file whose verdict the finisher answered (`review_file`), until CLEAN
+is one its recovery parked) that hands the branch back to the planner (`prune_worktrees.findings_handed_back`, read by lane_findings_file). A
+finisher of any arm that ENDED with the head moved, by its own commits or by anyone's, is closed at the tip by the landing
+lane's jobs step whatever its report reads (jobs.exit_answer, DESIGN-landing-pipeline.md section 8.3): written DONE, the
+branch reads WAITING FOR REVIEW and the lane reviews that tip at once, the next round of the file whose verdict the finisher answered (`review_file`), until CLEAN
 or the capped round, which stays the planner's: it plans a finisher for a FINDINGS branch only when the lane does not
 answer it (plan_wave `lane_findings`, prune_worktrees.lane_findings_file, the same function), so no two dispatch.
 
@@ -825,7 +827,7 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
                                 "at": land_lane.now_utc().isoformat(timespec="seconds")})
     say(f"review lane: {row['name']} @{row['tip'][:12]}: HOLD — {why}")
     land_lane.notify_account(cdir, f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
-                              str(path), say)
+                              str(path), say, owner_lane=row.get("owner"))
 
 
 def drop_stale_holds(cdir: pathlib.Path, named: dict[str, dict[str, Any]]) -> None:
@@ -916,7 +918,7 @@ def publish(cdir: pathlib.Path, j: jobs.Job, say: Say, publication_of: Publicati
                 f"{(pub.origin or '')[:12]}: the lane pushed it (a fast-forward), so the new tip is reviewed")
             return
         pub = Publication(UNKNOWN, pub.origin, f"the push was refused: {err}")
-    hold(cdir, {"name": branch, "tip": end},
+    hold(cdir, {"name": branch, "tip": end, "owner": j.account},
          f"the finisher {j.id} ended at {end[:12]} but origin/{branch} is at "
          f"{(pub.origin or 'no known commit')[:12]} ({pub.state}{': ' + pub.detail if pub.detail else ''}): its commits are "
          f"not where the review and the landing read them; push the branch (`git push origin <tip>:refs/heads/{branch}`) "
@@ -945,7 +947,7 @@ def judge(cdir: pathlib.Path, js: list[jobs.Job], rows: dict[str, dict[str, Any]
             continue
         found = j.end_head if j.outcome == jobs.ENDED else (rows.get(j.subject) or {}).get("tip")
         if kind_of(j) == CONFLICT and same_commit(found, j.head) and j.subject in rows and attempt(j):
-            hold(cdir, {"name": j.subject, "tip": j.head},
+            hold(cdir, {"name": j.subject, "tip": j.head, "owner": j.account},
                  f"the conflict finisher {j.id} ended ({end_word(j)}) with the head unchanged: read its report; a stop it "
                  f"resolved with no commit is re-armed (`land_lane.py rearm`)", say, kind=CONFLICT)
         jobs.update(cdir, j.id, lambda x: setattr(x, "judged", True))
@@ -977,7 +979,8 @@ def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], js: list[jobs.Job], 
                    f"no review-lane agent running and no hold: nothing is working on it; read `review_lane.py status` and "
                    f"`land_lane.py status`")
             say(f"review lane: STALLED — {why}")
-            land_lane.notify_account(cdir, f"Branch stalled: {row['name']}", why, str(path), say)
+            land_lane.notify_account(cdir, f"Branch stalled: {row['name']}", why, str(path), say,
+                                    owner_lane=row.get("owner"))
             land_lane.update({**seen, "_path": str(path)}, {"alerted": True})
 
 

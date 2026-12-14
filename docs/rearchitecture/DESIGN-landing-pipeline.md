@@ -995,6 +995,11 @@ same graph under another name; and the release, abandoned and landed. The lanes'
 carried READY branch only once its integration is abandoned, and `test_planner.py` plans from a carried part (FINDINGS
 at its tip, a SPLIT report, a commit past its report's head naming a note) only then.
 
+A hand integration has no report, so no `**account:**` field: it belongs to the one account that owns every part it
+carries (`prune_worktrees.assign_integration_owners`, after the carriers are set). Seen from the other account it reads
+OTHER ACCOUNT like any foreign branch, and its alerts (below, section 9.4) go to its owner. An integration whose parts
+are two accounts', or carry no readable owner, has no owner: the alert goes to the running account and says so.
+
 ## 7. The train lane's state machine (W7)
 
 ### 7.1 The journal
@@ -1432,9 +1437,10 @@ a review's `round` and its `findings` file; and, for a job whose exit is its res
 whose agent ends with its result line and never calls `finish`), the end its runner records (`rc`, `end_head`, the
 `verdict` its findings file holds, and `end`: STALLED past its deadline, STOPPED by a loop stop, DIED for a run adopted
 dead) and the lane's marks of an ended job (`published`, `judged`). Such a job ends ENDED, never DONE: the review lane
-judges it, and no close answers it. So is the worktree's lease of a start (`lease`, the id its runner presents, beats
-and gives back, section 9.1) and why a start was refused (`refused`, naming the holder). An input only the prompt reads
-(the report, the previous head, the label, a restart) stays in the brief.
+judges it, and a close answers it only when it ENDED with the head moved (8.3, `jobs.exit_answer`). So is the
+worktree's lease of a start (`lease`, the id its runner presents, beats and gives back, section 9.1) and why a start
+was refused (`refused`, naming the holder). An input only the prompt reads (the report, the previous head, the label, a
+restart) stays in the brief.
 
 **One runner.** `jobs.py run` (`jobs.run_job`) is the runner of every job: it runs the agent's command with the prompt
 on stdin and the loop-session mark of every agent the loop starts (`COBOL_LOOP_UNIT` = `jobs.LANE_UNIT`: the agent
@@ -1571,7 +1577,14 @@ the base (`kb/Work/PB<n>.md`), else the lowest whose note it adds a finding besi
 and the red is the account's again. A branch whose newest job is a `decide` job that returned DONE (the `decide` unit's
 FINISH of a parked branch, 7.5): closed at its tip whether or not the tip moved, gated like the first and written DONE
 (READY and ungated when a lane turned it back), once: the lane marks the job closed (`jobs.close_job`), and until then
-the job has the branch. A branch the survey reads HELD is none of them (7.5: no gate while the branch holding it goes
+the job has the branch. A branch whose newest finisher job is one of the review lane's (its exit is its result: ENDED,
+never DONE) that ENDED with the worktree's head past the head it was given, by its own commit or by anyone's
+(`jobs.exit_answer`), is closed the same way, whatever its exit code and whatever its report reads: the review lane's
+findings, conflict, refusal and bounce arms read a branch only at the head their finisher was given, so the close is
+the one step that takes that tip, and a report left unfinished or already naming the tip (an owning session that
+committed the fixes itself and wrote its report WORKING at that head) must not leave it to nobody. A
+finisher that ended at the head it was given is no such answer: the review lane starts it once more, then holds the
+branch. A branch the survey reads HELD is none of them (7.5: no gate while the branch holding it goes
 on), and nor is one it reads carried (7.4: a carried row is its carrier's): its tip past its report's head is not
 published, gated or written, and the DONE of its job stays as it is until the carrier lands (the branch reads LANDED,
 and the DONE is closed as landed) or carries it no more (the close goes on as before); the step says so once per tick,
@@ -1924,6 +1937,14 @@ The driver therefore serves every account, acts on its own, and is started by th
   (`steps.jsonl`) and the run record name the lane; `landing_measure.step_gaps` measures the wait between two steps of
   one lane in one cycle. A lane's paths in flight (`paths`) are its open train and the branches its own survey reads
   as its own, the attempts and review runs among them.
+- **An alert about a branch is mailed to the account that owns the branch**, never to "the account the loop runs under":
+  one driver process ticks both accounts' lanes, so the process's own account names nobody's branch. The one function that
+  decides it is `owner.alert_lane`, and `land_lane.notify_account` (every lane alert's one writer) requires the owning lane
+  (`owner_lane`): a survey row's `owner` (the review lane's stall and hold), a job's `account` (a parked job), the train's
+  account (the train lane's notices), and the running lane (`owner.mine`) for an alert that is about the lane itself (the
+  queue watch, a halted landing lane, the Linux wait). An owner that cannot be read falls back to the running account's lane
+  and the tick says so, with the remedy (`owner.REMEDY`). `mailbox.TO_ACCOUNT` is the command line's `--to account`
+  (a session writing to its own lane) and addresses no alert.
 - **A lane acts unless something says it cannot**, read each cycle in this order (`plan_lane`); an OBSERVE names its
   cause (`stop`, `quota`, `account`) and why:
   1. *A stop addressed to it* (`land_lane.loop_stop(cdir, lane)`, which the landing tick and the review lane read for

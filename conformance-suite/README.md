@@ -91,6 +91,12 @@ the tests pin.
   the standard output; a missing file, a differing file and an absent expected file are three distinct FAILs that name
   the file (kb/Work PB5765). Both name files of the test's own folder (a bare name, never a path, never a `.out`), each
   file plays one part (`files`, `stdin`, `expected`), and only an accepted test declares them.
+- **An environment variable a WiseOwl test sets.** A test of `wiseowl/` whose program reads a runtime variable (the message
+  control system's `WISEOWL_COBOL_MCS_SCHEDULED`, which names the terminal the MCS scheduled the program for) declares it as
+  `environment: {WISEOWL_COBOL_MCS_SCHEDULED: T1}`. Each name begins `WISEOWL_COBOL_`, its value is not empty, and the variables the
+  runner sets for every program (the MCS directory, the two default locales) are refused. The variables are set in the program's
+  process before its run, and in that test's alone. A test of `cases/` declares none: which variable configures a run unit is the
+  implementor's (design §3.1).
 - **A program WiseOwl must refuse** names no `accept` edition and has a file `wiseowl/diagnostics/<id>.json`,
   `{"refuse-at": [<editions>], "expect": "<code or message substring>"}`: the editions WiseOwl refuses it at and what it reports.
   A refusal is a file of its own, so two landings that each add one never edit the same file (kb/Work PB4147).

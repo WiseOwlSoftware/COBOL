@@ -1521,9 +1521,11 @@ and reported HANG with its output so far: `=== SELF-TESTS: HANG — … ===`, ex
 test host runs as the root of a `scripts/process_job.py` ProcessJob (Windows: started suspended, put in its own
 kill-on-close Job object, then resumed, and a job a member starts nests in it; POSIX: a new session whose environment
 carries the job's mark, which every process of the tree inherits and a job a member starts extends, so on Linux a member
-stays in the tree at any depth of jobs, whatever session it starts and after its parent exits; the module's THE
-MECHANISM states the rule and what it does not reach, and the test hosts' child tree, `tests/_shared/ChildTree.cs`, reads
-the same mark, so the two nest across the languages), so a kill reaches an orphaned grandchild that
+stays in the tree at any depth of jobs, whatever session it starts and after its parent exits, and a process a read of
+the tree found a member stays one while it lives, since a dying process's environment reads empty while /proc still says
+it runs; the module's THE MECHANISM states the rule and what it does not reach, and the test hosts' child tree,
+`tests/_shared/ChildTree.cs`, reads the same mark, so the two nest across the languages), so a kill reaches an orphaned
+grandchild that
 `taskkill /T` cannot, and a self-test's own jobs with it, and their output goes to FILES, never pipes, because a pipe an
 orphan still holds blocks its reader (a HANG stop itself once waited 87 minutes on one). A kill RETURNS ONLY ONCE EVERY
 PROCESS OF THE TREE IS GONE, so the caller can read, move or delete the files the tree wrote: `TerminateJobObject` and
