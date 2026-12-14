@@ -117,11 +117,23 @@
       "argument": "'An implementation of Standard COBOL may include the ENTER statement or not, at the option of the implementor.' A conforming implementation may refuse every ENTER statement, so no program holding one is portable; and where ENTER exists, language-name-1 'is specified by the implementor' (§1985:VI.6.12.3 SR1) and 'Implementors will specify, for their compilers, all details on how the other language(s) are to be written' (§1985:VI.6.12.4 GR2), so the function (another language's statements executed) has no implementor-independent spelling. Note: WiseOwl takes the option not to provide ENTER (COBOL7240); this row and the two ENTER rows below may belong under a witness kind for an option not taken rather than CONFORMS-with-a-test.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-VI.6.23.4-6": {
+      "citation": "§1985:VI.6.23.3 SR5",
+      "quote": "The implementor defines which external switches can be referenced by the SET statement",
+      "argument": "Format 3's operand must be a mnemonic-name of an alterable switch, and which switches are alterable is the implementor's. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-GR-VI.6.24.4-3": {
       "citation": "§1985:XIV.2.2.4 GR4",
       "quote": "These symbolic names must follow the rules for the formation of system-names, and must have been previously defined to the message control system",
       "argument": "STOP RUN makes the MCS eliminate a message partially received by the run unit and purge a portion SENT without EMI or EGI (§1985:VI.6.24.4 GR3). Showing it needs a queue or destination the program names in its CD, and those symbolic names 'must follow the rules for the formation of system-names, and must have been previously defined to the message control system (MCS)' (§1985:XIV.2.2.4 GR4): defined outside the program, in the implementor's MCS. The effect is visible only after this run unit has ended, to another run unit reading that queue through the same MCS. No program text fixes either.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-GR-VI.6.3.1.4-p2": {
+      "citation": "§1985:C.2 item 5",
+      "quote": "An external switch is a hardware or software device, defined and named by the implementor",
+      "argument": "The test is true when the switch is in condition-name-1's position; condition-name-1 is a SPECIAL-NAMES switch condition-name (§1985:VI.6.3.1.4 p1). An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
     },
     "1985-GR-VII.2.8.4-2": {
       "citation": "§1985:VII.2.8.3 SR2",
@@ -219,6 +231,12 @@
       "argument": "Routine-name-1 'may be referred to only in an ENTER sentence': its legal form is an ENTER sentence naming it, which every conforming implementation that does not include ENTER refuses (§1985:I.1.5.2.5.5), and whose language-name is the implementor's (§1985:VI.6.12.3 SR1).",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-SR-VI.6.23.3-5": {
+      "citation": "§1985:VI.6.23.3 SR5",
+      "quote": "The implementor defines which external switches can be referenced by the SET statement",
+      "argument": "The legal form needs a mnemonic-name of a switch the implementor lets SET alter. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-SR-VI.6.3.1.4-p1": {
       "citation": "§1985:C.2 item 12",
       "quote": "Implementor-name is a system-name; thus the formation of an implementor-name is defined by the implementor",
@@ -247,6 +265,12 @@
       "citation": "§1985:C.2 item 62",
       "quote": "When mnemonic-name-1 is specified, the name is associated with a particular feature specified by the implementor",
       "argument": "The rule forbids ADVANCING mnemonic-name-1 with LINAGE; the legal and the forbidden form both need a feature mnemonic-name (§1985:C.2 items 12 and 62), and the forbidden one shows only by a flagged test.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-SR-VII.4.7.3-6": {
+      "citation": "§1985:VII.4.7.3 SR6",
+      "quote": "the name is associated with a particular feature specified by the implementor",
+      "argument": "The rule's whole subject is the implementor's feature name, declared by an implementor-name (§1985:C.2 item 12).",
       "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
     },
     "1985-SR-X.1.3.8-L2.1": {
