@@ -4,7 +4,12 @@
       *>    1985-GR-VII.2.6.3-2, 1985-GR-VII.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes RECORD DELIMITER IS
+      *>   LINE-SEQUENTIAL, WiseOwl's implementor-name (§1985:C.2 item
+      *>   53), whose length method is "that associated with
+      *>   implementor-name-1 by the implementor" (§1985:C.2 item 55).
       *> kb/Work PB5984 - a WRITE with an ADVANCING phrase to a file
       *> whose records the line delimiter frames (RECORD DELIMITER IS
       *> LINE-SEQUENTIAL) releases one record and nothing else at

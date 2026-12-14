@@ -23,7 +23,8 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader |
 | `harness/normalization-fixture.json` | The output normalization's one fixture, which both runners' normalizations are held to |
-| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, how a diagnostic's line is read, file-name limits, crash codes |
+| `harness/computer-name-fixture.json` | The computer-name placeholder's one fixture, which both runners' substitutions of `SUITE-COMPUTER` are held to |
+| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>.json` | A compiler's recorded verdicts, against which a run reports its changes |
 | `measurements/<compiler>.json` | A compiler's verdicts over every test an edition's catalog rows name (cleared or not), each failure with its bucket and cause |
@@ -174,7 +175,8 @@ sets, changes or removes), standard input and files `run.py` builds for each ope
 parser and options mapping read the command line); `BothRunnersRealCommandDriftTests` runs `run.py` with the real `cobol` command and program runs
 on a sample that walks every stratum (edition by kind) in windows picked by the commit's first-parent count, so every test runs that way within
 64 consecutive commits (never a clock or a random draw);
-and `ConformanceSuiteRunnerDriftTests` requires them to run the same tests, holds both output normalizations to the one fixture `harness/normalization-fixture.json`, and
+and `ConformanceSuiteRunnerDriftTests` requires them to run the same tests, holds both output normalizations to the one fixture `harness/normalization-fixture.json` and both computer-name substitutions to
+`harness/computer-name-fixture.json`, and
 holds the WiseOwl adapter's locale pin (a program's default locales are its environment's) to the in-process one.
 
 ### Writing an adapter for another compiler

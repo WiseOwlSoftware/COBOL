@@ -1,9 +1,16 @@
       *>--- conformance-case
       *> id: pb7029-external-switches-85
-      *> rules: [1985-GR-VI.4.5.4-2, 1985-GR-VI.4.5.4-3]
+      *> rules: [1985-GR-VI.4.5.4-2, 1985-GR-VI.4.5.4-3, 1985-GR-IV.4.2.2.1.1-10]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-1, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); each switch the test sets and tests
+      *>   reaches a switch only through such a name, so no conforming
+      *>   implementation is bound to accept it.
       *> §1985:VI.4.5.4 GR2, "If implementor-name-1 references an external switch, the on status and/or off
       *> status of that switch may be associated with condition-names. The status of that switch may be
       *> interrogated by testing these condition-names", and GR3, "the status of that switch may be

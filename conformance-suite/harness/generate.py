@@ -785,7 +785,7 @@ class Reader:
                                                              f"form the implementor's)")
             for issue in (cobol.usage_issues(expanded, case.accept) + cobol.storage_issues(expanded)
                           + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
-                          + cobol.initialization_issues(expanded)):
+                          + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
     def _library_text(self, case: Case, name: str) -> tuple[Path, str] | None:
@@ -1984,7 +1984,8 @@ def self_test() -> int:
             "profiles/stub.json": json.dumps({"compiler": "stub", "editions": ["85"], "implementor-defined": {"9": "one"}}),
             "adapters/stub.json": json.dumps({
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
-                "source-formats": {"fixed": "fixed", "free": "free"}, "compile": ["stub-compile", "{source}"],
+                "source-formats": {"fixed": "fixed", "free": "free"}, "computer-name": "SUITE-COMPUTER",
+                "compile": ["stub-compile", "{source}"],
                 "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
             "baselines/stub.json": json.dumps({"compiler": "stub", "verdicts": {"85": {"nobody": "PASS"}}})})
         rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)

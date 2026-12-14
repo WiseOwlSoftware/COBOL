@@ -3,7 +3,13 @@
       *> rules: [1985-FMT-IX.2.8.2, 1985-GR-IX.2.8.3-1, 1985-GR-IX.2.8.3-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the forms of the RERUN
+      *>   clause, of which "The implementor must provide at least one"
+      *>   (§1985:C.2 item 15), with RERUN ON implementor-names and an
+      *>   EVERY condition-name of the switch SWITCH-1, an
+      *>   implementor-name (§1985:C.2 item 12).
       *> §1985:IX.2.8.2 and §1985:IX.2.8.3 GR1, GR2: the I-O-CONTROL
       *> paragraph of a program with indexed files holds the RERUN
       *> clause of the Sequential I-O module (§1985:VII.2.12.2) in each

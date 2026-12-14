@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7030_condition_name_and_switch_85
-      *> rules: [1985-GR-VI.6.3.1.3-p3, 1985-GR-VI.6.3.1.4-p2]
+      *> rules: [1985-GR-VI.6.3.1.3-p3]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -11,18 +11,11 @@
       *> ("A" "B" "C") and not the single value ZED ("Z"); L2 CODE-1 "Z" is ZED, not
       *> LOW; and the numeric variable N (VALUE 7) is in RANGE-N
       *> (5 THRU 9), where a numeric comparison is algebraic.
-      *> §1985:VI.6.3.1.4 p2 - the switch-status test is true when the
-      *> switch is set to the position of the condition-name: after
-      *> SET SW1 TO ON, SW1-ON is true and SW1-OFF false (L3); after
-      *> SET SW1 TO OFF the reverse (L4). SWITCH-1 is the implementor's
-      *> external switch (§1985:VI.6.23.3 SR5; docs/conformance/7/
-      *> DOC-A.1-191.md).
+      *> The switch-status condition (§1985:VI.6.3.1.4) is not
+      *> tested: its switch is "defined and named by the implementor"
+      *> (§1985:C.2 item 5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030C2.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  CODE-1 PIC X VALUE "B".
@@ -40,10 +33,4 @@
               DISPLAY "L2 BAD".
            MOVE 10 TO N.
            IF RANGE-N DISPLAY "L2 IN RANGE" ELSE DISPLAY "L2 OUT".
-           SET SW1 TO ON.
-           IF SW1-ON AND NOT SW1-OFF DISPLAY "L3 ON" ELSE
-              DISPLAY "L3 BAD".
-           SET SW1 TO OFF.
-           IF SW1-OFF AND NOT SW1-ON DISPLAY "L4 OFF" ELSE
-              DISPLAY "L4 BAD".
            STOP RUN.

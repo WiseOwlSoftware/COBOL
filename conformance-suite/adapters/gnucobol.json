@@ -6,12 +6,15 @@
     "maximum', measured on 3.2.0), so the harness names the source within that limit. A diagnostic reads",
     "`<file>:<line>: error|warning: ...`; a line naming another file (`<command-line>`, a copybook) is not the",
     "test's. An ASSIGN name is a file of the working directory (cobc also maps DD_<name>, dd_<name> and <name>",
-    "environment variables, none of which the harness sets). Run it where cobc is: on Windows, under WSL."
+    "environment variables, none of which the harness sets). Run it where cobc is: on Windows, under WSL.",
+    "computer-name: cobc accepts any COBOL word in SOURCE-COMPUTER and OBJECT-COMPUTER (measured on 3.2.0), so the suite's",
+    "placeholder SUITE-COMPUTER is a name it accepts and the staged source keeps it."
   ],
   "compiler": "gnucobol",
   "profile": "gnucobol",
   "editions": {"85": "cobol85", "2002": "cobol2002", "2014": "cobol2014"},
   "source-formats": {"fixed": "fixed", "free": "free"},
+  "computer-name": "SUITE-COMPUTER",
   "variables": {"cobc": "cobc"},
   "source-extension": ".cob",
   "name-limit": 31,

@@ -799,6 +799,89 @@ def case_usage_message_cites_the_format_of_the_accepted_edition(expect):
                  why(("2002", "2014", "2023"), "       01 A PIC N USAGE NATIONAL."), [])
 
 
+_SYSTEM_HEAD = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION."]
+_CONFIGURATION = "       CONFIGURATION SECTION."
+
+
+def _system_issues(editions, *environment, data=()):
+    """(operand, line) of each system-name issue of a one-unit program with `environment` and Data Division `data`."""
+    toks = _toks(*_SYSTEM_HEAD, *environment, "       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
+                 "           STOP RUN.")
+    return [(i.operand, i.line) for i in T.system_name_issues(toks, editions)]
+
+
+def case_a_portable_computer_name_is_the_suite_placeholder(expect):
+    # PB7151: the formation of a computer-name is the implementor's at every edition, so a portable test writes the one
+    # word every adapter declares a name for, and any other word in the slot is refused.
+    expect.equal("a computer-name of the test's own is refused in both paragraphs",
+                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. IBM-370.",
+                                "       OBJECT-COMPUTER. IBM-370 MEMORY SIZE 8 WORDS."),
+                 [("SOURCE-COMPUTER IBM-370", 5), ("OBJECT-COMPUTER IBM-370", 6)])
+    expect.equal("the placeholder, in any case, is accepted",
+                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.",
+                                "       OBJECT-COMPUTER. suite-computer."), [])
+    expect.equal("at 85 a later paragraph's name in the slot is a computer-name",
+                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. REPOSITORY."),
+                 [("SOURCE-COMPUTER REPOSITORY", 5)])
+    expect.equal("from 2002 the computer-name may be omitted", _system_issues(
+        ("2002", "2014", "2023"), _CONFIGURATION, "       SOURCE-COMPUTER. WITH DEBUGGING MODE.",
+        "       OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS NATIVE."), [])
+    expect.equal("the placeholder anywhere but the slot is refused",
+                 _system_issues(("85",), data=("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")),
+                 [("SUITE-COMPUTER", 6)])
+
+
+def case_system_name_issues_cite_the_oldest_accepted_edition(expect):
+    def why(editions):
+        toks = _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SOURCE-COMPUTER. HOST.", "       PROCEDURE DIVISION.")
+        return [i.why for i in T.system_name_issues(toks, editions)]
+
+    expect("a test accepted at 85 cites Annex C item 8 and the formation rule",
+                all("(§1985:C.2 item 8; §1985:IV.4.2.2.1.2 p1)" in w for w in why(("85", "2002"))) and why(("85",)))
+    expect("a test accepted from 2002 cites 2002's formation rule and no 1985 clause",
+                why(("2002", "2014")) and all("§2002:8.3.1.1.2 p1" in w and "§1985" not in w for w in why(("2002", "2014"))))
+    expect.equal("an edition the table does not hold refuses nothing", why(("2099",)), [])
+
+
+def case_special_names_implementor_names_are_refused_and_standard_clauses_are_not(expect):
+    expect.equal("each implementor-name entry is refused, with or without its mnemonic-name", _system_issues(
+        ("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           SWITCH-1 IS SW1 ON STATUS IS S1-ON",
+        "           SWITCH-2 ON C21 OFF STATUS IS C22", "           SWITCH-3 M3 OFF C31",
+        "           SYSOUT IS OUT-DEV."),
+        [("SPECIAL-NAMES SWITCH-1", 6), ("SPECIAL-NAMES SWITCH-2", 7), ("SPECIAL-NAMES SWITCH-3", 8),
+         ("SPECIAL-NAMES SYSOUT", 9)])
+    expect.equal("the standard's own clauses are not", _system_issues(
+        ("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS STANDARD-1",
+        "           ALPHABET A2 NATIVE", "           ALPHABET A3 IS \"A\" THRU \"Z\" ALSO \"a\"",
+        "           SYMBOLIC CHARACTERS SYM1 SYM2 IS 5 6 SYM3 ARE 7", "           CLASS CL1 IS \"A\" THRU \"C\" \"X\"",
+        "           CURRENCY SIGN IS \"#\"", "           DECIMAL-POINT IS COMMA."), [])
+    expect.equal("an ALPHABET clause naming an implementor's code is refused",
+                 _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
+                 [("ALPHABET IS EBCDIC", 6)])
+
+
+def case_record_delimiter_names_the_implementor_or_a_tape(expect):
+    got = _system_issues(("85",), "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+                         "           SELECT F ASSIGN TO \"F\" RECORD DELIMITER IS STANDARD-1.",
+                         "           SELECT G ASSIGN TO \"G\" RECORD DELIMITER LINE-SEQUENTIAL.",
+                         "           SELECT H ASSIGN TO \"H\".")
+    expect.equal("STANDARD-1 and an implementor-name are refused, a file with no clause is not",
+                 got, [("RECORD DELIMITER STANDARD-1", 6), ("RECORD DELIMITER LINE-SEQUENTIAL", 7)])
+
+
+def case_the_computer_name_substitution_holds_the_shared_fixture(expect):
+    # The one fixture both runners' substitutions are held to (ConformanceSuiteRunnerDriftTests holds the C# one).
+    import json
+    from pathlib import Path
+    fixture = Path(T.__file__).resolve().parent / "computer-name-fixture.json"
+    for case in json.loads(fixture.read_text(encoding="utf-8"))["cases"]:
+        try:
+            got = T.substitute_computer_name(case["input"], case["source-format"], case["computer-name"])
+        except ValueError:
+            got = None
+        expect.equal(case["name"], got, None if case.get("refused") else case["output"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

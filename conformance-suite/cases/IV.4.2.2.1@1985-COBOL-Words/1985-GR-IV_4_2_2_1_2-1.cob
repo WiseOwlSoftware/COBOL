@@ -3,7 +3,13 @@
       *> rules: [1985-GR-IV.4.2.2.1.2-1, 1985-GR-IV.4.2.2.1.2-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. Every witness of its rows writes
+      *>   a system-name, whose formation is the implementor's
+      *>   (§1985:C.2 item 1): CONSOLE, an implementor-name (§1985:C.2
+      *>   item 12), and the computer-name MY-COMPUTER-2 (§1985:C.2
+      *>   item 8).
       *> §1985:IV.4.2.2.1.2 GR1; §1985:IV.4.2.2.1.2 GR2 (COBOL Words).
       *> An output test: the program must translate and run at 85 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb7142_rd_absent_lengths_read_back
-      *> rules: [1985-GR-VII.2.8.4-4]
+      *> rules: [1985-GR-VII.2.8.4-4, 1985-GR-VII.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

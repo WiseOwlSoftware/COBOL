@@ -3,7 +3,14 @@
       *> rules: [FMT-8.8.4.6.2]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-1, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the switch-status condition the test
+      *>   evaluates reaches a switch only through such a name, so no
+      *>   conforming implementation is bound to accept it.
       *> kb/Work PB1464. ISO 1989:2023 8.8.4.2.1: "The inclusion in parentheses of simple conditions does not change
       *> the simple condition truth value." A condition-name (8.8.4.2.7 rule 2) and a switch-status condition-name
       *> (8.8.4.6) are simple conditions, so `(X1)` and `(S1-OFF)` are those conditions and mean what X1 and S1-OFF

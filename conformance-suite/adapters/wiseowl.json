@@ -17,12 +17,15 @@
     "is the test's own work directory, so no two tests of a run, and no two runs, ever share a message control system.",
     "compile-server (kb/Work PB6808): `cobol serve` is ONE warm compiler process that answers the compile and flag operations of many tests,",
     "each with its own arguments, working directory and environment, so a run pays the compiler's cold start once per worker, not once per program;",
-    "a worker that crashes or hangs ends only the compile it was serving (NO VERDICT) and is replaced. A program is never run in a worker."
+    "a worker that crashes or hangs ends only the compile it was serving (NO VERDICT) and is replaced. A program is never run in a worker.",
+    "computer-name: WiseOwl accepts any computer-name of the system-name formation it documents",
+    "(docs/conformance/7/DOC-A.1-198.md), so the suite's placeholder SUITE-COMPUTER is a name it accepts and the staged source keeps it."
   ],
   "compiler": "wiseowl",
   "profile": "wiseowl",
   "editions": {"85": "85", "2002": "2002", "2014": "2014", "2023": "2023"},
   "source-formats": {"fixed": "fixed", "free": "free"},
+  "computer-name": "SUITE-COMPUTER",
   "variables": {"cobol": "cobol"},
   "source-extension": ".cob",
   "compile": ["{cobol}", "{source}", "--std", "{std}", "--source-format", "{source-format}", "-o", "{program}.dll"],

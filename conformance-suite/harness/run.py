@@ -54,6 +54,7 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import dataclasses
 import io
 import json
 import queue
@@ -74,6 +75,7 @@ HARNESS = Path(__file__).resolve().parent
 SUITE = HARNESS.parent
 sys.path.insert(0, str(HARNESS))
 
+import cobol_source  # noqa: E402  (this directory's: the reference-format reader, for the computer-name placeholder)
 import config  # noqa: E402  (this directory's: the adapter, profile and baseline formats)
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
@@ -351,11 +353,18 @@ class Run:
     # ── the working directory ──
 
     def stage(self, entry: dict[str, Any], work: Path) -> tuple[str, str]:
-        """Put a test's source and declared files in `work`; return the source file's and the program's names."""
+        """Put a test's source and declared files in `work`; return the source file's and the program's names. The
+        source is staged with every SUITE-COMPUTER of its program text replaced by the adapter's computer-name (§3.3),
+        read byte for byte (Latin-1) so no other byte of it changes; a declared file is copied as it is."""
         name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
         source = name + self.adapter.source_extension
         work.mkdir(parents=True)
-        shutil.copyfile(self.root / entry["source"], work / source)
+        text = (self.root / entry["source"]).read_bytes().decode("latin-1")
+        try:
+            staged_text = cobol_source.substitute_computer_name(text, entry["source-format"], self.adapter.computer_name)
+        except ValueError as e:
+            raise HarnessError(f"its source cannot name the computer-name {self.adapter.computer_name}: {e}") from None
+        (work / source).write_bytes(staged_text.encode("latin-1"))
         for declared in entry["files"]:
             staged = self.staged(entry, declared)
             if staged == source:
@@ -962,8 +971,8 @@ def compile(ctx):
 def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
     adapter = {
         "compiler": name, "profile": "stub", "editions": {"85": "85", "2002": "2002", "2023": "2023"},
-        "source-formats": {"fixed": "fixed", "free": "free"}, "variables": {"stub": str(stub)},
-        "compile": ["{python}", "{stub}", "compile", "{source}", "{program}"],
+        "source-formats": {"fixed": "fixed", "free": "free"}, "computer-name": "SUITE-COMPUTER",
+        "variables": {"stub": str(stub)}, "compile": ["{python}", "{stub}", "compile", "{source}", "{program}"],
         "run": ["{python}", "{stub}", "run", "{program}"],
         "flag": ["{python}", "{stub}", "flag", "{source}", "{program}"],
         "diagnostic": r"^(?P<file>[^:\s]+):(?P<line>[0-9]+): (?:error|warning)",
@@ -1233,6 +1242,48 @@ def self_test() -> int:
               and (staged / "DATA1.dat").is_file() and (staged / "staged.cob").is_file(),
               [str(p.relative_to(private)) for p in private.rglob("*")])
 
+        # The computer-name placeholder (§3.3): the staged source carries the adapter's computer-name wherever the test
+        # writes SUITE-COMPUTER in program text, and every other byte as the test holds it (a comment, a literal, the
+        # sequence and identification areas, a Latin-1 byte, a CR LF ending); an adapter declaring the placeholder
+        # itself stages the bytes unchanged, and a name the fixed form cannot hold inside column 72 is the harness's
+        # refusal, never a moved margin.
+        placed = root / "placeholder"
+        (placed / "cases" / "c").mkdir(parents=True)
+        held = "\n".join([
+            "      *> SOURCE-COMPUTER. SUITE-COMPUTER.", "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.",
+            "       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+            "       SOURCE-COMPUTER. SUITE-COMPUTER.".ljust(72) + "SEQ00001",
+            "       OBJECT-COMPUTER. suite-computer.\r", "       PROCEDURE DIVISION.",
+            '           DISPLAY "SUITE-COMPUTER \xe9" *> SUITE-COMPUTER', ""]).encode("latin-1")
+        crowded = "\n".join(["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                             "       CONFIGURATION SECTION.",
+                             "       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.", ""]).encode("latin-1")
+        (placed / "cases" / "c" / "p.cob").write_bytes(held)
+        (placed / "cases" / "c" / "q.cob").write_bytes(crowded)
+
+        def staged_bytes(test_id: str, name: str) -> bytes | str:
+            adapter = config.load_adapter(root / "adapters" / "stub.json")[0]
+            assert adapter is not None
+            run = Run(root=placed, adapter=dataclasses.replace(adapter, computer_name=name),
+                      profile=None, variables={}, tests={}, work=placed, timeout=1.0, keep=False)  # type: ignore[arg-type]
+            work = placed / f"work-{test_id}-{name}"
+            entry = {"id": test_id, "source": f"cases/c/{test_id}.cob", "source-format": "fixed", "files": []}
+            try:
+                source, _ = run.stage(entry, work)
+            except HarnessError as e:
+                return str(e)
+            return (work / source).read_bytes()
+
+        want = held.replace(b"SOURCE-COMPUTER. SUITE-COMPUTER.".ljust(65), b"SOURCE-COMPUTER. HOST-9.".ljust(65)) \
+            .replace(b"OBJECT-COMPUTER. suite-computer.", b"OBJECT-COMPUTER. HOST-9.")
+        got = staged_bytes("p", "HOST-9")
+        check("arm: the staged source names the adapter's computer-name in place of SUITE-COMPUTER, every other byte kept",
+              got == want, got)
+        got = staged_bytes("p", "SUITE-COMPUTER")
+        check("arm: an adapter declaring SUITE-COMPUTER stages the test's bytes unchanged", got == held, got)
+        got = staged_bytes("q", "C" * 30)
+        check("arm: a computer-name carried past column 72 is the harness's refusal", "past column 72" in str(got), got)
+
         # A hook performs an operation (§5: a compiler that needs more supplies a Python hook).
         (root / "adapters" / "hooked.py").write_text(_HOOK, encoding="utf-8", newline="\n")
         hooked = _stub_adapter("hooked", stub, hook="hooked.py")
@@ -1407,7 +1458,8 @@ def self_test() -> int:
         shutil.rmtree(root / "suites" / "2014")
 
         # The configuration formats (config.py), as the generator's audit checks them.
-        bad_adapter = _stub_adapter("bad", stub, **{"compile": ["{nope}"], "diagnostic": "no-line-group"})
+        bad_adapter = _stub_adapter("bad", stub, **{"compile": ["{nope}"], "diagnostic": "no-line-group",
+                                                     "computer-name": "-HOST"})
         (root / "adapters" / "bad.json").write_text(json.dumps(bad_adapter), encoding="utf-8", newline="\n")
         (root / "profiles" / "lax.json").write_text(json.dumps(
             {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y"},
@@ -1418,6 +1470,7 @@ def self_test() -> int:
                                                             frozenset({"A.4.4", "A.4.11", "A.3-15"}), {9: ("one", "two")},
                                                             {"85": set(expected) - {"gone"}, "2023": set(expected)})]
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",
+                       "adapters/bad.json: computer-name is the computer-name the compiler accepts",
                        "profiles/lax.json: editions are listed in ascending order",
                        "profiles/lax.json: A.4.99 is not an Annex A.4 module", "profiles/lax.json: modules names A.4.",
                        "profiles/lax.json: item 9 is 'three'", "baselines/orphan.json: 85 ghost: 'MAYBE'",

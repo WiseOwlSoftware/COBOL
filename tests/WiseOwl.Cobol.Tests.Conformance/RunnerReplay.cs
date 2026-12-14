@@ -4,6 +4,7 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Cli;
@@ -307,8 +308,29 @@ internal static class RunnerReplay
                 yield return $"  {at}: the declared file {name} is {(got is null ? "absent from" : "different in")} run.py's working directory";
         foreach (string name in op.Files.Keys.Where(n => !expected.ContainsKey(n) && n != op.Id + ".cob" && !n.StartsWith("control/", StringComparison.Ordinal)))
             yield return $"  {at}: run.py's working directory holds {name}, which the test does not declare";
-        if (!op.Files.ContainsKey(op.Id + ".cob"))
+        if (!op.Files.TryGetValue(op.Id + ".cob", out string? source))
+        {
             yield return $"  {at}: run.py's working directory holds no source {op.Id}.cob";
+            yield break;
+        }
+        // The source itself: run.py stages it with the adapter's computer-name written over the placeholder (DESIGN-conformance-suite.md §3.3), byte for
+        // byte otherwise; the in-process runner stages it through SuiteComputerName. Both read the same bytes, so the hash
+        // run.py's staged source has is the one SuiteComputerName gives them.
+        string? staged;
+        try
+        {
+            staged = Hash(Encoding.Latin1.GetBytes(SuiteComputerName.Substitute(
+                Encoding.Latin1.GetString(File.ReadAllBytes(Path.Combine(SuiteManifest.Root, test.Source))), test.SourceFormat,
+                ConformanceSuite.ComputerName)));
+        }
+        catch (ArgumentException)
+        {
+            staged = null;
+        }
+        if (source != staged)
+            yield return $"  {at}: run.py stages the source {op.Id}.cob "
+                + (staged is null ? "though SuiteComputerName refuses it" : "other than SuiteComputerName stages it")
+                + $" (the computer-name {ConformanceSuite.ComputerName}, DESIGN-conformance-suite.md §3.3)";
     }
 
     private static bool Same(object? a, object? b) =>

@@ -3,7 +3,14 @@
       *> rules: [1985-GR-IV.4.5-p1, 1985-SR-IV.4.2.2.1.1-L2.8]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-1, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the external switch the test shows
+      *>   reaches a switch only through such a name, so no conforming
+      *>   implementation is bound to accept it.
       *> kb/Work PB7028: §1985:IV.4.5 p1 (cite.py: OK): "An external
       *> switch is a hardware or software device, defined and named by
       *> the implementor, which is used to indicate that one of two

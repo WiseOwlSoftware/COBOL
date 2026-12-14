@@ -3,7 +3,14 @@
       *> rules: [SR-8.4.2.2.1-1, SR-8.4.2.2.3-1, SR-8.4.2.2.3-5]
       *> accept: {from: 85}
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-31, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the switch condition-name the test
+      *>   qualifies reaches a switch only through such a name, so no
+      *>   conforming implementation is bound to accept it.
       *> kb/Work PB3347. A SPECIAL-NAMES switch condition-name (8.3.2.2.4: "identifies an on or off status defined in
       *> the SPECIAL-NAMES paragraph") and a level-88 are the SAME type of user-defined word, so one source element
       *> may declare both spellings (8.3.2.2 asks for one TYPE per word) - but the name is then not unique, and
