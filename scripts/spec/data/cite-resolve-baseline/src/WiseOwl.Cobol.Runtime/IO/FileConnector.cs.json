@@ -1,96 +1,72 @@
 [
  {
-  "line": 769,
+  "line": 774,
   "citation": "§2023:9.1.13.4 item 1",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.4 item 1c is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 769,
+  "line": 774,
   "citation": "§2023:9.1.13.4 item 1",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.4 item 1: the catalog holds that item as the numbered rule GR1 of 9.1.13.4: cite §2023:9.1.13.4 GR1"
  },
  {
-  "line": 841,
+  "line": 846,
   "citation": "§2023:9.1.13.7 item 6",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.7 item 6a is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 841,
+  "line": 846,
   "citation": "§2023:9.1.13.7 item 6",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.7 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.7: cite §2023:9.1.13.7 GR6"
  },
  {
-  "line": 857,
+  "line": 862,
   "citation": "§2023:9.1.13.5 item 3",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.5 item 3b is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 857,
+  "line": 862,
   "citation": "§2023:9.1.13.5 item 3",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.5 item 3: the catalog holds that item as the numbered rule GR3 of 9.1.13.5: cite §2023:9.1.13.5 GR3"
  },
  {
-  "line": 863,
+  "line": 868,
   "citation": "§2023:9.1.13.7 item 6",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.7 item 6b is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 863,
+  "line": 868,
   "citation": "§2023:9.1.13.7 item 6",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.7 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.7: cite §2023:9.1.13.7 GR6"
  },
  {
-  "line": 899,
+  "line": 904,
   "citation": "§2023:9.1.13.6 item 4",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 899,
+  "line": 904,
   "citation": "§2023:9.1.13.6 item 4",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
  },
  {
-  "line": 1186,
+  "line": 1191,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.6 item 6b is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 1186,
-  "citation": "§2023:9.1.13.6 item 6",
-  "kind": "item-is-a-rule",
-  "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
- },
- {
-  "line": 1198,
-  "citation": "§2023:9.1.13.6 item 6",
-  "kind": "designator-not-canonical",
-  "reason": "its canonical form §2023:9.1.13.6 item 6b is refused (item-is-a-rule): derive the designator"
- },
- {
-  "line": 1198,
-  "citation": "§2023:9.1.13.6 item 6",
-  "kind": "item-is-a-rule",
-  "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
- },
- {
-  "line": 1199,
-  "citation": "§2023:9.1.13.6 item 6",
-  "kind": "designator-not-canonical",
-  "reason": "its canonical form §2023:9.1.13.6 item 6a.3 is refused (item-is-a-rule): derive the designator"
- },
- {
-  "line": 1199,
+  "line": 1191,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
@@ -99,7 +75,7 @@
   "line": 1203,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "designator-not-canonical",
-  "reason": "its canonical form §2023:9.1.13.6 item 6a.3 is refused (item-is-a-rule): derive the designator"
+  "reason": "its canonical form §2023:9.1.13.6 item 6b is refused (item-is-a-rule): derive the designator"
  },
  {
   "line": 1203,
@@ -108,55 +84,79 @@
   "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
  },
  {
-  "line": 1227,
-  "citation": "§2023:9.1.13.6 item 6",
-  "kind": "designator-not-canonical",
-  "reason": "its canonical form §2023:9.1.13.6 item 6a is refused (item-is-a-rule): derive the designator"
- },
- {
-  "line": 1227,
-  "citation": "§2023:9.1.13.6 item 6",
-  "kind": "item-is-a-rule",
-  "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
- },
- {
-  "line": 1242,
+  "line": 1204,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.6 item 6a.3 is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 1242,
+  "line": 1204,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
  },
  {
-  "line": 1256,
+  "line": 1208,
+  "citation": "§2023:9.1.13.6 item 6",
+  "kind": "designator-not-canonical",
+  "reason": "its canonical form §2023:9.1.13.6 item 6a.3 is refused (item-is-a-rule): derive the designator"
+ },
+ {
+  "line": 1208,
+  "citation": "§2023:9.1.13.6 item 6",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
+ },
+ {
+  "line": 1232,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.6 item 6a is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 1256,
+  "line": 1232,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
  },
  {
-  "line": 1372,
+  "line": 1247,
+  "citation": "§2023:9.1.13.6 item 6",
+  "kind": "designator-not-canonical",
+  "reason": "its canonical form §2023:9.1.13.6 item 6a.3 is refused (item-is-a-rule): derive the designator"
+ },
+ {
+  "line": 1247,
+  "citation": "§2023:9.1.13.6 item 6",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
+ },
+ {
+  "line": 1261,
+  "citation": "§2023:9.1.13.6 item 6",
+  "kind": "designator-not-canonical",
+  "reason": "its canonical form §2023:9.1.13.6 item 6a is refused (item-is-a-rule): derive the designator"
+ },
+ {
+  "line": 1261,
+  "citation": "§2023:9.1.13.6 item 6",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
+ },
+ {
+  "line": 1377,
   "citation": "§2023:9.1.13.2",
   "kind": "designator-not-canonical",
   "reason": "a list of designators: no one designator says it"
  },
  {
-  "line": 1401,
+  "line": 1406,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "designator-not-canonical",
   "reason": "its canonical form §2023:9.1.13.6 item 6a.3 is refused (item-is-a-rule): derive the designator"
  },
  {
-  "line": 1401,
+  "line": 1406,
   "citation": "§2023:9.1.13.6 item 6",
   "kind": "item-is-a-rule",
   "reason": "§2023:9.1.13.6 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.6: cite §2023:9.1.13.6 GR6"
