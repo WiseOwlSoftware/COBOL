@@ -4,7 +4,12 @@
       *> accept: [85]
       *> source-format: fixed
       *> output-file: {name: G85Z07.DAT, expected: g85_z07.exp}
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> §1985:VI.6.24.4 GR2 - STOP RUN executes an implicit CLOSE
       *> for each file in the open mode, and runs no USE procedure
       *> of those files. First sentence: KEPT-FILE gets three records

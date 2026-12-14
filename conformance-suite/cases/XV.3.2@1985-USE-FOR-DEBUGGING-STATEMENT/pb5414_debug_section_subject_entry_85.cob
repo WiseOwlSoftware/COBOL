@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5414. §1985:XV.3.2.4 GR3 a: the debugging section
       *> for procedure-name-1 runs "Immediately before each execution
       *> of the named procedure". Procedure-name-1 is the SECTION S2,

@@ -4,7 +4,12 @@
       *>     1985-GR-VI.6.4.2-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the standard says only that after a size error in a
+      *>   condition "the program will continue" (§1985:B.2.2 item 45); the
+      *>   truth value of the relation or sign condition, which the expected
+      *>   lines print, it does not give.
       *> kb/Work PB5501. A size error in a CONDITION: an arithmetic
       *> expression in a relation or a sign condition whose evaluation
       *> divides by zero (§1985:VI.6.4.2 GR2: "Division by zero always

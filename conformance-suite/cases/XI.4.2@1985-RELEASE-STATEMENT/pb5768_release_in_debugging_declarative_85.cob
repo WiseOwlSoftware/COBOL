@@ -3,7 +3,12 @@
       *> rules: [1985-SR-XI.4.2.3-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5768. §1985:XI.4.4.4 GR7: the range of an input
       *> procedure includes "all statements in declarative procedures
       *> that are executed as a result of the execution of statements

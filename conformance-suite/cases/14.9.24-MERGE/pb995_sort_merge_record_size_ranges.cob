@@ -5,7 +5,12 @@
       *>    1985-SR-XI.4.4.3-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it needs OPEN to leave the record sizes of the file
+      *>   unvalidated, but "The implementor defines which of the fixed file
+      *>   attributes are validated during the execution of the OPEN statement"
+      *>   (§1985:VII.4.3.4 GR8).
       *> kb/Work PB995 - THE RECORD SIZES OF A SORT-MERGE FILE AND OF THE FILES OF ITS USING AND GIVING PHRASES.
       *>   cite.py --check 14.9.40.3 "If the USING phrase is specified and the file description entry for file-name-1
       *>     describes variable-length records, the file description entry for file-name-2 shall describe neither

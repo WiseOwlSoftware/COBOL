@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-3, 1985-GR-XV.3.2.4-18, 1985-GR-XV.3.2.4-20, 1985-GR-XV.3.2.4-22]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5136. A section may hold no paragraph: "A section
       *> consists of a section header followed by zero, one, or more
       *> successive paragraphs" (§1985:IV.6.4.1.2, cite.py: OK). The

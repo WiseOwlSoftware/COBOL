@@ -6,7 +6,12 @@
       *>    1985-GR-IX.2.3.4-6, 1985-FMT-IX.2.4.2, 1985-SR-XIII.2.3.3-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it relies on the content of the ASSIGN clause, and
+      *>   "The meaning and rules for the allowable content of
+      *>   implementor-name-1 and the value of literal-1 are defined by the
+      *>   implementor" (§1985:C.2 item 49).
       *> kb/Work PB829 (finisher) - ISO 12.4.5.1 prints the ASSIGN clause's TO phrase as a LIST,
       *>   ASSIGN [TO] {device-name-1 | literal-1} ...
       *> with the ellipsis on the inner brace pair, and ISO 12.4.5.2 SR5 leaves "the meaning and rules

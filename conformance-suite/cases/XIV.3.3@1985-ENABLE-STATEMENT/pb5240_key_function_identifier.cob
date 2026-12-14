@@ -4,7 +4,12 @@
       *>     1985-SR-XIV.3.2.3-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       * X3.23-1985 (Amendment 1) IV 4.3.8.3.3 SR3: "A function-
       * identifier which references an alphanumeric function may be
       * specified anywhere in the general formats that an identifier

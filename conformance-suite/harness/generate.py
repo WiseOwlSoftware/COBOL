@@ -122,8 +122,9 @@ UNASSIGNED = "_unassigned"
 CLAUSE_FOLDER = re.compile(r"^(?P<clause>(?:[0-9]+|[A-Z]+)(?:\.[0-9]+)*)(?:@(?P<year>[0-9]{4}))?"
                            r"-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 TEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
-#: A recorded withdrawal from the portable suites (§3.1): a comment line `*> kb/Work PB<n>: NOT PORTABLE.` naming the decision.
-WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*kb/Work (PB[0-9]+): NOT PORTABLE\.", re.M)
+#: A recorded withdrawal from the portable suites (§3.1): a comment line `*> NOT PORTABLE: <reason>`, or `*> kb/Work PB<n>:
+#: NOT PORTABLE.` when a decision note names it.
+WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*(?:kb/Work (PB[0-9]+): )?NOT PORTABLE[.:]", re.M)
 OPEN_MARK, CLOSE_MARK = "*>--- conformance-case", "*>---"
 #: A metadata line whose text after `*>` opens with this many spaces continues the field before it (§3).
 CONTINUATION = "    "
@@ -536,7 +537,8 @@ class Reader:
         withdrawn = WITHDRAWN.search(text)
         if withdrawn and portable_value is None:
             self.refuse(rel, text.count("\n", 0, withdrawn.start()) + 1,
-                        f"kb/Work {withdrawn.group(1)} withdrew this test from the portable suites (NOT PORTABLE), so it "
+                        f"{f'kb/Work {withdrawn.group(1)}' if withdrawn.group(1) else 'a NOT PORTABLE line'} withdrew this "
+                        f"test from the portable suites (NOT PORTABLE), so it "
                         f"stays `portable: unverified` until a decision lifts the withdrawal and deletes the note (§3.1)")
         items = []
         for v in self._shaped(rel, h, "implementor-defined", "list") or []:

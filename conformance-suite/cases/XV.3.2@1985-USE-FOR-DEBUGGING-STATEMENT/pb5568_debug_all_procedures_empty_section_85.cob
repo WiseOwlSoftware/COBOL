@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5568. §1985:XV.3.2.4 GR4: "The ALL PROCEDURES
       *> phrase causes the effects described in general rule 3 to
       *> occur for every procedure-name in the program, except those

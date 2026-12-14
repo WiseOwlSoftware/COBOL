@@ -3,7 +3,11 @@
       *> rules: [1985-GR-VII.3.9.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it relies on which VALUE OF clauses are consistent,
+      *>   and "The implementor will specify the consistency rules"
+      *>   (§1985:VII.3.9.4 GR2).
       *> kb/Work PB5362. §1985:VII.3.9.4 GR2: "all VALUE OF clauses in the run
       *> unit which are associated with that file connector must be
       *> consistent. The implementor will specify the consistency rules"

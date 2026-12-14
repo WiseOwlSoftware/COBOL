@@ -3,7 +3,12 @@
       *> rules: [1985-GR-VII.4.7.4-16]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads a print file back and counts the lines the
+      *>   advancing left in it, but "automatic advancing will be provided by
+      *>   the implementor" (§1985:VII.4.7.4 GR16), so the representation of the
+      *>   printed page on the medium is the implementor's.
       *> kb/Work PB5201 -- §1985:VII.4.7.4 GR16: a WRITE without the
       *> ADVANCING phrase acts as AFTER ADVANCING 1 LINE, including the
       *> plain WRITEs that come BEFORE the first WRITE of the same file

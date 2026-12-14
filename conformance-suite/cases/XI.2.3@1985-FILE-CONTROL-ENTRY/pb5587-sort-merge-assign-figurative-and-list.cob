@@ -3,7 +3,12 @@
       *> rules: [1985-FMT-XI.2.3.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it relies on the content of the ASSIGN clause, and
+      *>   "The meaning and rules for the allowable content of
+      *>   implementor-name-1 and the value of literal-1 are defined by the
+      *>   implementor" (§1985:C.2 item 49).
       *> kb/Work PB5587. §1985:XI.2.3.2 prints SELECT file-name-1
       *> ASSIGN TO {implementor-name-1 | literal-1} ... with the
       *> ellipsis, and §1985:XI.2.3.3 SR2 restricts only what may

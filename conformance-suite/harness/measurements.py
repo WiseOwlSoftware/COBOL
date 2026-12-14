@@ -46,7 +46,8 @@ VERDICT = "=== MEASUREMENTS: "
 DIRECTORY = "measurements"
 FAILED = ("FAIL", "NO VERDICT")
 UNCLASSIFIED = "unclassified"
-CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", "non-portable-test", "wiseowl-expectation-defect")
+NON_PORTABLE = "non-portable-test"
+CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", NON_PORTABLE, "wiseowl-expectation-defect")
 #: The one file of a measurement that is no test's entry: the version line of the compiler measured, and the editions whose
 #: record is complete. `record` writes it only when either changes, so a slice that records a test leaves it as it is.
 HEADER = "record.json"
@@ -265,9 +266,6 @@ def stale_records(measured: Measured, populations: dict[str, set[str]]) -> list[
                          f"{edition} {t}: no test of the {edition} population has this id")
                         for t in sorted(set(body["verdicts"]) - populations[edition])]
     return out
-
-
-NON_PORTABLE = "non-portable-test"
 
 
 def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple[str, str]]:

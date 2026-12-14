@@ -3,7 +3,12 @@
       *> rules: [1985-GR-IV.4.2.2.2.3-3, 1985-GR-IV.4.2.2.2.3-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it names ordinal positions up to 65536 of the native
+      *>   character set, whose size the implementor defines: "This value must
+      *>   not exceed the value which represents the number of characters in
+      *>   the native character set" (§1985:VI.4.5.4 GR4d.1).
       *> §1985:IV.4.2.2.2.3 GR3 - [ALL] HIGH-VALUE(S) is the character
       *> with the highest ordinal position in the program collating
       *> sequence; GR4 - [ALL] LOW-VALUE(S) the lowest. AL names every
