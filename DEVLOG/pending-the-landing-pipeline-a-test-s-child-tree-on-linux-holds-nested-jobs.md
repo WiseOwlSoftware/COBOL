@@ -56,6 +56,28 @@ minutes), `Linux generated targets` (1.2), the slowest Linux test shard (8.2) an
 PB6581 stays open: its criterion is five consecutive groups under 12 minutes, and this is the first, with 46 seconds
 to spare. Both notes carry the figures as dated addenda.
 
+### The checks at the head that lands
+
+All at ab6a20832d, the head that holds everything above, one after the other and each once.
+
+- The pre-check: `=== GATE AUDITS: GREEN — the gate's 45 audit(s) (full lane, base 7c3cfd78c464) in 568.9s`, with
+  `=== SELF-TESTS: GREEN — 117 ran, 197 reused (inputs unchanged since a recorded PASS) in 439s`.
+- The Linux run, made through the landing lane's own start with every test leg asked for, because the change is in
+  the half of the test harness only Linux runs: `=== LINUX GATE: GREEN (legs selftests unit repo-drift characterization
+  conformance build-graph selftests-built inert-watch; HEAD ab6a20832) ===`. `leg unit: GREEN in 274s` (46,391 passed),
+  `leg conformance: GREEN in 234s` (31,108), `leg repo-drift: GREEN in 149s` (355), `leg characterization: GREEN in 6s`
+  (39), `leg build-graph: GREEN in 144s` (12), `leg selftests: GREEN in 104s` (294 ran). `linux_gate_record.py show`
+  exits 0.
+- The one gate, run 000001-20261214T163027Z: `=== BUILD-LOCAL GATE: GREEN — Conformance 31,108/31,108 ran · Unit
+  46,203/46,203 ran · RepoDrift 355/355 ran · Characterization 39/39 ran · BuildGraph 12/12 ran (skipped 0) ...
+  PREFLIGHT GREEN: 32,817 case(s) of 628 class(es) in 116.7 s, before the population`.
+
+Neither the pre-check nor the gate was red.
+
+The Unit leg's 274 seconds on Linux are not a figure for the read's cost: the fifth integration's run took 180, but it
+ran no Conformance leg beside its Unit leg and this one did. The measured read above is the figure, and the merge
+group's Linux shards are the like-for-like comparison.
+
 ### Filed open
 
 Nothing new. PB6581 waits for four more merge groups under its target, and PB7158 for a window of conflict-finisher
