@@ -517,8 +517,12 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
         say("⛔ enqueue: --title is empty — the pull request's title is the landing's one-line subject")
         return 2
     body = pathlib.Path(body_file)
-    if not body.is_file() or not body.read_text(encoding="utf-8").strip():
+    if not body.is_file() or not (message := body.read_text(encoding="utf-8")).strip():
         say(f"⛔ enqueue: --body-file {body_file} is missing or empty — it is the landing's forensic message")
+        return 2
+    if body_size(message) > BODY_LIMIT:
+        say(f"⛔ enqueue: --body-file {body_file} is {body_size(message)} long and GitHub takes {BODY_LIMIT} as a pull "
+            "request's body: nothing pushed, nothing opened. Shorten it, and name the file that holds the rest.")
         return 2
     here = worktree_state(cwd)
     branch, dirty = here.branch, here.dirty
@@ -774,11 +778,50 @@ def review_gate(branch: str, wt: pathlib.Path, base: str, reports_dir: pathlib.P
     return None
 
 
-def pull_request_text(wt: pathlib.Path, base: str, branch: str) -> tuple[str, str]:
+#: The most GitHub takes as a pull request's body: `gh pr create` is refused past it ("Body is too long (maximum is
+#: 65536 characters)"), counted here by `body_size`.
+BODY_LIMIT = 65536
+
+
+def body_size(text: str) -> int:
+    """No fewer than GitHub can count of `text`: its UTF-8 bytes, each line end as two (a body posted with CRLF line
+    ends), which is never under its characters or its UTF-16 units."""
+    return len(text.encode("utf-8")) + text.count("\n")
+
+
+def bounded_body(entry: str, entry_path: str, branch: str, commits: str, closing: str = "",
+                 limit: int = BODY_LIMIT) -> str:
+    """The pull request's body within GitHub's limit (`body_size`). The entry, the branch, the commit list and the
+    landing's `closing` lines when they fit. Else the commit list is its count: the pull request's own page lists the
+    commits. Else the entry too is cut, after the last whole paragraph that fits, and a line names the file that holds
+    all of it, which the pull request adds. The branch and the closing lines are in every shape. A landing whose entry
+    is longer than the limit is queued like any other, never refused at `gh pr create`."""
+    listed = f"\n\nBranch: `{branch}`\n\nCommits:\n{commits}\n{closing}"
+    if body_size(entry + listed) <= limit:
+        return entry + listed
+    counted = (f"\n\nBranch: `{branch}`\n\nCommits: {len(commits.splitlines())}, listed on the pull request's own page.\n"
+               f"{closing}")
+    if body_size(entry + counted) <= limit:
+        return entry + counted
+    more = f"\n\nThe entry continues in `{entry_path}`, which this pull request adds."
+    room = limit - body_size(more + counted)
+    kept: list[str] = []
+    used = 0
+    for paragraph in entry.split("\n\n"):
+        need = body_size(paragraph) + (body_size("\n\n") if kept else 0)
+        if used + need > room:
+            break
+        kept.append(paragraph)
+        used += need
+    return "\n\n".join(kept) + more + counted
+
+
+def pull_request_text(wt: pathlib.Path, base: str, branch: str, closing: str = "") -> tuple[str, str]:
     """(title, body) of the branch's pull request: the title of the ONE DEVLOG entry the landing adds — the landing
     rule's own definition, `devlog.landing_entries` (kb/Work PB3023 a file-name test read the migrating
-    landing, which adds the whole history as files, as ~1,940 entries) — and as the body that entry and the branch's
-    commit list. ("", "") when the landing adds no single entry or the range cannot be read."""
+    landing, which adds the whole history as files, as ~1,940 entries) — and as the body that entry, the branch's
+    commit list and the landing's `closing` lines, within GitHub's limit (`bounded_body`). ("", "") when the landing
+    adds no single entry or the range cannot be read."""
     try:
         files, new = devlog.landing_entries(wt, base, "HEAD")
     except devlog.RangeError:
@@ -789,7 +832,7 @@ def pull_request_text(wt: pathlib.Path, base: str, branch: str) -> tuple[str, st
     m = re.match(r"^## Entry (\d+) \S+ \S+ \S+ \S+ \S+ (.+)$", header)
     title = f"DEVLOG {m.group(1)}: {m.group(2).strip()}" if m else header.lstrip("# ").strip()
     commits = _git(wt, "log", "--no-merges", "--format=- %h %s", f"{base}..HEAD").stdout.strip()
-    return title, f"{body.strip()}\n\nBranch: `{branch}`\n\nCommits:\n{commits}\n"
+    return title, bounded_body(body.strip(), f"{devlog.DIR}/{new[0]}", branch, commits, closing)
 
 
 #: What `open_predecessors` asks GitHub for: each open pull request's CURRENT head and the files it changes (GitHub lists
@@ -1211,7 +1254,8 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         if stamp_rc != 0:
             return end(EXIT_REFUSED, "DEVLOG STAMP FAILED (above): the branch needs one `DEVLOG/pending-<slug>.md` "
                           "(first line `## <Title>`) that the stamp can number")
-        title, body = pull_request_text(wt, base, branch)
+        title, body = pull_request_text(
+            wt, base, branch, f"\nFix first (kb/Work PB5483): {first.cause}\n" if first is not None else "")
         if not title:
             # A merged predecessor's stamped entry rides beside this branch's own until ITS pull request merges
             #: a wait, with nothing queued and no report line; the lane lands this head again once no
@@ -1227,8 +1271,6 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
                            "again once they merge")
             return end(EXIT_REFUSED, "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request")
         body_file = pathlib.Path(_git(wt, "rev-parse", "--absolute-git-dir").stdout.strip()) / "enqueue-pr-body.md"
-        if first is not None:
-            body += f"\nFix first (kb/Work PB5483): {first.cause}\n"
         body_file.write_text(body, encoding="utf-8", newline="\n")
         rc = queue(wt, title, str(body_file), gh=gh, state=state,
                    checks=lambda sha, b: checks(wt, sha, b),
@@ -1326,6 +1368,22 @@ def self_test() -> int:
         expect("a landing check's refusal stops the queue with its own exit code and opens nothing",
                [c for c, _ in codes] == [6, 7, 3] and all(not log for _, log in codes)
                and "land-train" not in scratch.git("ls-remote", "--heads", "origin"), str(codes))
+
+        at_limit, past_limit = root / "body-at-the-limit.txt", root / "body-past-the-limit.txt"
+        at_limit.write_text("x" * BODY_LIMIT, encoding="utf-8", newline="\n")
+        past_limit.write_text("x" * (BODY_LIMIT + 1), encoding="utf-8", newline="\n")
+        log, ran_checks = [], []
+        rc_past = queue(wt, "T", str(past_limit), gh=fake_gh([], log), state=active,
+                        checks=lambda s, b: ran_checks.append(s) or 0, say=lines.append)
+        past_line, checked_past = lines[-1], list(ran_checks)
+        rc_at = queue(wt, "T", str(at_limit), gh=fake_gh([], log), state=active,
+                      checks=lambda s, b: ran_checks.append(s) or 6, say=lines.append)
+        expect("a body past GitHub's limit is refused, exit 2, naming its size and the limit, before anything is "
+               "checked, pushed or opened; the control, a body at the limit goes on to the landing checks",
+               rc_past == 2 and not checked_past and f"is {BODY_LIMIT + 1} long and GitHub takes {BODY_LIMIT}" in past_line
+               and rc_at == 6 and len(ran_checks) == 1 and not log
+               and "land-train" not in scratch.git("ls-remote", "--heads", "origin"),
+               f"rc={rc_past} {checked_past} {past_line!r} rc_at={rc_at} {ran_checks} {log}")
 
         def broken_publish(cwd: pathlib.Path, say: Say) -> None:
             raise RuntimeError("the lease was lost 3 times")
@@ -1658,6 +1716,49 @@ def self_test() -> int:
         expect("land: the migrating landing (the whole history added as files) titles its pull request from its ONE new "
                "entry, the landing rule's own (devlog.landing_entries)",
                mig_title == "DEVLOG 12: PB7: the migration" and "Why it moved." in mig_body, f"{mig_title!r}")
+
+        # THE BODY'S LIMIT: GitHub refuses a pull request body past BODY_LIMIT, and the body is the landing's whole entry
+        # and commit list. The replay: a landing whose one entry is longer than the limit.
+        expect("body: an entry and a commit list that fit are the body as they stand",
+               bounded_body("Why.", "DEVLOG/0001-x.md", "fix", "- 1 a\n- 2 b")
+               == "Why.\n\nBranch: `fix`\n\nCommits:\n- 1 a\n- 2 b\n")
+        many = "\n".join(f"- {n:07x} a commit whose subject is as long as subjects are, give or take a few words"
+                         for n in range(900))
+        counted = bounded_body("Why.", "DEVLOG/0001-x.md", "fix", many)
+        expect("body: a commit list that does not fit beside the entry is its count, the entry whole",
+               body_size("Why." + many) > BODY_LIMIT and body_size(counted) <= BODY_LIMIT
+               and counted == "Why.\n\nBranch: `fix`\n\nCommits: 900, listed on the pull request's own page.\n",
+               counted[-120:])
+        paragraphs = [f"Paragraph {n}: " + "the landing's own words, " * 9 for n in range(400)]
+        long_body = "\n\n".join(paragraphs)
+        migr.git("switch", "--quiet", "-c", "long")
+        (mig / "DEVLOG" / "0013-pb8-a-long-entry.md").write_text(
+            "## Entry 13 — 2026-10-13 09:00 PDT — PB8: a long entry\n\n" + long_body + "\n", encoding="utf-8",
+            newline="\n")
+        migr.git("add", "DEVLOG")
+        migr.git("commit", "--quiet", "-m", "a long entry")
+        long_title, cut = pull_request_text(mig, "migrating", "long")
+        more = "\n\nThe entry continues in `DEVLOG/0013-pb8-a-long-entry.md`, which this pull request adds."
+        tail = more + "\n\nBranch: `long`\n\nCommits: 1, listed on the pull request's own page.\n"
+        kept = cut[:-len(tail)].split("\n\n") if cut.endswith(tail) else []
+        expect("REPLAY, THE ENTRY LONGER THAN GITHUB'S LIMIT: the control, the entry alone is past the limit; the body is "
+               "within it, cut after the last whole paragraph that fits, and names the entry's file, the branch and "
+               "the commits' count",
+               long_title == "DEVLOG 13: PB8: a long entry" and body_size(long_body) > BODY_LIMIT
+               and body_size(cut) <= BODY_LIMIT and 0 < len(kept) < len(paragraphs) and kept == paragraphs[:len(kept)]
+               and body_size("\n\n".join(paragraphs[:len(kept) + 1]) + tail) > BODY_LIMIT,
+               f"{long_title!r} {body_size(long_body)} {body_size(cut)} {len(kept)} of {len(paragraphs)} {cut[-200:]!r}")
+        closing = "\nFix first: the cause\n"
+        _, cut_closed = pull_request_text(mig, "migrating", "long", closing)
+        kept_closed = cut_closed[:-len(tail + closing)].split("\n\n") if cut_closed.endswith(tail + closing) else []
+        expect("body: the landing's closing lines end the body in every shape and are inside the limit: the entry that "
+               "fits, and the cut one, which keeps no more paragraphs than it does without them",
+               bounded_body("Why.", "DEVLOG/0001-x.md", "fix", "- 1 a", closing)
+               == "Why.\n\nBranch: `fix`\n\nCommits:\n- 1 a\n" + closing
+               and bounded_body("Why.", "DEVLOG/0001-x.md", "fix", many, closing) == counted + closing
+               and body_size(cut_closed) <= BODY_LIMIT and 0 < len(kept_closed) <= len(kept)
+               and kept_closed == paragraphs[:len(kept_closed)],
+               f"{body_size(cut_closed)} {len(kept_closed)} of {len(kept)} {cut_closed[-160:]!r}")
 
         # ── land (kb/Work PB3023): a branch `fix` in its own worktree, cut before main moved twice ──────────────────
         scratch.git("switch", "--quiet", "main")

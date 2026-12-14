@@ -2769,6 +2769,12 @@ one-file-per-entry DEVLOG stand.
    (`buildgraph.publish`, §3.14.14; a failure is exit 16, STORE NOT PUBLISHED, and nothing is opened). Finally
    `gh pr create` (title = the branch's one-line subject, body = the forensic message) and `gh pr merge --auto`, so
    the pull request joins the queue. No lease, no local whole population, no waiting for CI.
+   **The body is within GitHub's limit.** GitHub refuses a pull request body past 65,536 characters, and `land` builds
+   the body from the landing's one DEVLOG entry, the branch and its commit list (`enqueue.pull_request_text`), so
+   `enqueue.bounded_body` keeps it inside the limit: a commit list that does not fit beside the entry is its count, and
+   an entry that still does not fit is cut after its last whole paragraph that fits, with a line that names the entry's
+   file, which the pull request adds. The size is counted so that it is never under GitHub's count (`enqueue.body_size`).
+   `queue` refuses a `--body-file` past the limit with exit 2 before it pushes or opens anything.
    **FIX FIRST (kb/Work PB5483; the owner decision: "we should immediately get the issue fix in the build rather than
    waiting for all preceeding jobs to encounter the same problem").** `enqueue.py land <branch> --fix-first "<cause>"`
    lands a root fix main is waiting on at the FRONT of the queue. The cause is required and names the red (a kb/Work note
