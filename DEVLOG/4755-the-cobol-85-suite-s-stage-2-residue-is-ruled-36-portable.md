@@ -1,4 +1,4 @@
-## The COBOL-85 suite's Stage 2 residue is ruled: 36 portable witnesses, 26 implementor-only rows, and 148 unmet rows down to 7
+## Entry 4755 — 2026-12-13 17:31 PST — The COBOL-85 suite's Stage 2 residue is ruled: 36 portable witnesses, 26 implementor-only rows, and 148 unmet rows down to 7
 
 kb/Work PB7024: the 148 rows of the 1985 suite that no cleared test witnessed (123 residue rows, and 25 the coverage
 matcher could not place). Each row was ruled one of two ways. Either a portable program can show its effect, and the
@@ -28,3 +28,4 @@ Measured on main, then on this branch:
 
 `generate.py --check` is GREEN over 12225 tests, 2640 of them in the suites. The records add 36 status readings, 36
 points records and 36 GnuCOBOL verdicts, and remove nothing.
+
