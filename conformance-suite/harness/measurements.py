@@ -267,6 +267,31 @@ def stale_records(measured: Measured, populations: dict[str, set[str]]) -> list[
     return out
 
 
+NON_PORTABLE = "non-portable-test"
+
+
+def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple[str, str]]:
+    """Every cleared test whose recorded failure at an edition it is cleared at has the cause `non-portable-test`, as
+    `(the path of its record, message)`: a test joins an edition's suite because the portability lint passes and WiseOwl
+    passes it (`Case.in_suite`, §8 Stage 2), and the adjudication of a second compiler's failure that calls the test
+    non-portable contradicts that clearing, so the tree refuses the pair: the test is withdrawn (`portable: unverified`
+    with its `NOT PORTABLE:` reason), or the cause is corrected to what the run shows."""
+    cleared: dict[str, set[str]] = {}
+    for c in cases:
+        if c.in_suite:
+            for edition in c.accept:
+                cleared.setdefault(edition, set()).add(c.test_id)
+    out: list[tuple[str, str]] = []
+    for compiler, (raw, _) in measured.items():
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            out += [(f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}",
+                     f"{edition} {t}: the {compiler} failure is recorded `{NON_PORTABLE}` and the test is cleared into the "
+                     f"{edition} suite: withdraw the test (`portable: unverified` with a `NOT PORTABLE:` reason) or "
+                     f"correct the recorded cause (§8 Stage 2)")
+                    for t, f in sorted(body["failures"].items()) if f["cause"] == NON_PORTABLE and t in cleared.get(edition, ())]
+    return out
+
+
 def unmet(root: Path, compiler: str, edition: str, population_ids: set[str]) -> dict[str, int]:
     """The second-compiler term of the status line for one edition: the population's tests with no recorded verdict, and
     the recorded failures nobody has classified by cause. A missing measurement leaves every test unrecorded."""

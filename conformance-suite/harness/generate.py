@@ -1576,6 +1576,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     measured = measurements.load_all(root)
     for rel, message in measurements.check_tree(measured, held_populations):
         reader.refuse(rel, 1, message)
+    for rel, message in measurements.cleared_non_portable(measured, reader.cases):
+        reader.refuse(rel, 1, message)
     for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
@@ -1952,6 +1954,23 @@ def self_test() -> int:
               [str(r) for r in stale_reader.refusals + stale_reader.stale][:4])
         check("arm: ... and the suites are written all the same",
               (root / "suites" / "85" / "manifest.json").is_file())
+        shutil.rmtree(root / "measurements")
+        # A cleared test whose recorded GnuCOBOL failure is `non-portable-test` contradicts its clearing (§8 Stage 2); a
+        # failure of that cause for a test that is not cleared, and any other cause for a cleared one, stand.
+        _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": []}),
+                      "measurements/stub/85/accepted.json": json.dumps(
+                          {"verdict": "FAIL", "bucket": "compile: x", "cause": "non-portable-test"}),
+                      "measurements/stub/85/copying.json": json.dumps(
+                          {"verdict": "FAIL", "bucket": "compile: x", "cause": "gnucobol-nonconformance",
+                           "citation": "§1985:I.1.5.1"}),
+                      "measurements/stub/85/unverified.json": json.dumps(
+                          {"verdict": "FAIL", "bucket": "compile: x", "cause": "non-portable-test"})})
+        rc_np, np_reader = generate(root, inputs, [], None, echo=False)
+        np_paths = sorted(r.path for r in np_reader.refusals if "non-portable-test" in r.message)
+        check("arm: a cleared test recorded `non-portable-test` is refused against its record, and neither a cleared test "
+              "of another cause nor an uncleared test of that cause is",
+              rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
+              [str(r) for r in np_reader.refusals][:4])
         shutil.rmtree(root / "measurements")
         # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
         # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
