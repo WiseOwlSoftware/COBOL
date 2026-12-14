@@ -205,6 +205,22 @@ pin for something no program asks at run time.
 The verdict line said "no failed case's message names its cause". The message did, in its expected and actual lists.
 That is filed (kb/Work PB7163).
 
+### The checks at the head that lands
+
+At 899158079c, in this order. The pre-check, `python scripts/gate.py --audits-only`: `=== GATE AUDITS: GREEN — the
+gate's 45 audit(s) (full lane, base f04ba90facea) in 215.5s`. The gate: `=== BUILD-LOCAL GATE: GREEN — Conformance
+31,108/31,108 ran · Unit 46,202/46,202 ran · RepoDrift 352/352 ran · Characterization 39/39 ran · BuildGraph 8/8 ran
+(skipped 0)`, run 000002-20261214T105925Z, about ten minutes, 960 passes carried from the red run before it. The Linux
+run, made through the landing lane's own start with the unit and build-graph legs added: `=== LINUX GATE: GREEN (legs
+selftests unit repo-drift build-graph inert-watch; HEAD 899158079) ===`, with Unit 46,390 passed, the first Linux run
+of the torn-output fix's C#. The branch's own landing check, dry: `899158079c87 is covered by the GREEN Linux run at
+899158079c87 (the change touches 51 path(s) under scripts/ ...)`, then `=== ENQUEUE: DRY RUN — would stamp and queue
+it`. The landing itself is made by main's tool, which has no Linux check until this change merges.
+
+Two gates ran on this branch. The first ended red at its preflight in 115.8 seconds; the second is the green one.
+Three pre-checks ran: the first was red on two self-tests, and each later head was green. An earlier Linux run, at the
+head before the gate's fix, was green on the legs selftests, repo-drift, build-graph and inert-watch.
+
 ### Filed open from this work
 
 kb/Work PB7157 (the gate says nothing of a red self-test until its whole audit ends), PB7158 (the conflict finisher's
