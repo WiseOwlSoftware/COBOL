@@ -1561,7 +1561,7 @@ never DONE) that ENDED with the worktree's head past the head it was given, by i
 (`jobs.exit_answer`), is closed the same way, whatever its exit code and whatever its report reads: the review lane's
 findings, conflict, refusal and bounce arms read a branch only at the head their finisher was given, so the close is
 the one step that takes that tip, and a report left unfinished or already naming the tip (an owning session that
-committed the fixes itself and wrote its report WORKING at that head, kb/Work PB7171) must not leave it to nobody. A
+committed the fixes itself and wrote its report WORKING at that head) must not leave it to nobody. A
 finisher that ended at the head it was given is no such answer: the review lane starts it once more, then holds the
 branch. A branch the survey reads HELD is none of them (7.5: no gate while the branch holding it goes
 on), and nor is one it reads carried (7.4: a carried row is its carrier's): its tip past its report's head is not
