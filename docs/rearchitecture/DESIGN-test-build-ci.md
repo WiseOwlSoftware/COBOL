@@ -2308,11 +2308,16 @@ is shared with its population host (the two run one after the other), so the han
 declaration fails loudly) ends the gate at once: `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: Characterization
 <case> — fail-fast: <what it observed>; the whole population did NOT run (preflight 14.9 s) · slot … ===`. ⛔ What it
 observed is never a guess at the cause (`gate_legs.observed`, the one rule, which `scripts/preflight.py`'s RED line
-shares): the first FAILED case whose own error message names a cause carries it, `<case>: <that line>`
-(`test_population.failure_cause`: the message's first line, past an exception that only carries another, never a bare
-assertion's `Assert.X() Failure` header); else, when every FAILED case is of a class the targets file declares, what
-such a red means, said as the declaration's meaning (`a derived or pinned file is stale, what a red of a class
-scripts/build_targets.json declares means; no failed case's message names its cause`); else `no failed case's message
+shares): the first FAILED case whose own error message names a cause carries it, `<case>: <that cause>`
+(`test_population.failure_cause`: the message's first line, past an exception that only carries another; for an
+assertion's own header, `Assert.X() Failure: <in what way>`, that header and the lines directly under it that say what it
+compared (`Expected:` and `Actual:`, `Collection:` and `Not found:`), in one line joined with ` | `, the position marks
+(`↓ (pos 0)`) left out and a run of spaces outside a quoted string collapsed, cut at `CAUSE_CHARS` characters so that
+the start of every part survives (xunit cuts a long value to the neighbourhood of its first difference itself, so the
+start of each value holds it). An assertion that gives no way it failed (`Assert.True() Failure`, whose two lines restate
+its header), or has no such line under its header, names no cause); else, when every FAILED case is of a class the
+targets file declares, what such a red means, said as the declaration's meaning (`a derived or pinned file is stale,
+what a red of a class scripts/build_targets.json declares means; no failed case's message names its cause`); else `no failed case's message
 names its cause`; and nothing when no case FAILED, whose reds already say what was seen. A torn runtime, which makes
 every compile of a declared class fail, is named so by the compiler's own refusal (§3.16), never as a stale pin. The
 record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
