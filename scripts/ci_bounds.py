@@ -317,14 +317,19 @@ def _reset_day(job_id: str, text: str, today: date) -> str:
     return text
 
 
-def job_limits(workflow: str, today: date | None = None) -> list[tuple[str, int, str | None]]:
-    """(the job's display name, its limit in minutes, the day its durations count from or None) for every job: a
-    `${{ … }}` in the name is a matrix expression, kept as written. The reset comment is read from the job's body and
-    from the comment block above its key (its banner). A malformed comment, more than one, an
+#: A job's limit as `job_limits` reads it: (its display name, its limit in minutes, the day its durations count from or
+#: None, its matrix lists `{key: values}` as ci_workflow.Job.matrix reads them).
+Limit = tuple[str, int, str | None, dict[str, tuple[str, ...]]]
+
+
+def job_limits(workflow: str, today: date | None = None) -> list[Limit]:
+    """(the job's display name, its limit in minutes, the day its durations count from or None, its matrix lists) for
+    every job: a `${{ … }}` in the name is an expression, kept as written. The reset comment is read from the job's body
+    and from the comment block above its key (its banner). A malformed comment, more than one, an
     impossible day or a day after `today` (UTC; the self-test passes its own) is an error, never a reset silently
     ignored or one that silently switches the check off."""
     today = today or datetime.now(timezone.utc).date()
-    out: list[tuple[str, int, str | None]] = []
+    out: list[Limit] = []
     for j in ci_workflow.jobs(workflow):
         marks = [line for line in (*j.banner, *j.lines) if "ci_bounds:" in line]
         days = [m.group(1) for line in marks if (m := SINCE.match(line))]
@@ -332,26 +337,38 @@ def job_limits(workflow: str, today: date | None = None) -> list[tuple[str, int,
             raise ValueError(f"job `{j.id}`: at most one `# ci_bounds: durations since YYYY-MM-DD (<why>)` comment, "
                              f"and that is the only form: {marks}")
         out.append((j.value("name") or j.id, int(j.value("timeout-minutes") or 0),
-                    _reset_day(j.id, days[0], today) if days else None))
+                    _reset_day(j.id, days[0], today) if days else None, j.matrix))
     return out
 
 
-def name_pattern(name: str) -> re.Pattern[str]:
-    """The pattern a run's job name must match to be this workflow job: each `${{ … }}` stands for any text, and GitHub
-    appends ` (<matrix values>)` to the name of a matrix job whose name states none."""
-    parts = re.split(r"\$\{\{.*?\}\}", name)
-    return re.compile("^" + ".+".join(re.escape(p) for p in parts) + r"(?: \(.+\))?$")
+MATRIX_VALUE = re.compile(r"\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}")
 
 
-def slow_jobs(file: str, limits: list[tuple[str, int, str | None]],
-              runs: list[tuple[str, list[tuple[str, float]]]]) -> list[str]:
+def name_pattern(name: str, matrix: dict[str, tuple[str, ...]] | None = None) -> re.Pattern[str]:
+    """The pattern a run's job name must match to be this workflow job: a `${{ matrix.<key> }}` whose key the job's
+    matrix lists (`matrix`, ci_workflow.Job.matrix) stands for exactly one of its values, so a leg the matrix no longer
+    lists is no run of this job; any other `${{ … }}` stands for any text; and GitHub appends ` (<matrix values>)` to
+    the name of a matrix job whose name states none."""
+    matrix = matrix or {}
+    out = []
+    for i, piece in enumerate(re.split(r"(\$\{\{.*?\}\})", name)):
+        if i % 2 == 0:
+            out.append(re.escape(piece))
+        elif (m := MATRIX_VALUE.fullmatch(piece)) and m.group(1) in matrix:
+            out.append("(?:" + "|".join(re.escape(v) for v in matrix[m.group(1)]) + ")")
+        else:
+            out.append(".+")
+    return re.compile("^" + "".join(out) + r"(?: \(.+\))?$")
+
+
+def slow_jobs(file: str, limits: list[Limit], runs: list[tuple[str, list[tuple[str, float]]]]) -> list[str]:
     """Findings over `runs` (newest first, each (its start day YYYY-MM-DD, a list of (a job's name, its seconds))): a job
     of the NEWEST run that no job of the workflow names (the match would silently measure nothing; an older run's name
-    may be a job since renamed), and a job whose longest run on or after its `since` day times HEADROOM exceeds its
-    limit."""
+    may be a job since renamed, or a matrix leg since removed), and a job whose longest run on or after its `since` day
+    times HEADROOM exceeds its limit."""
     longest: dict[str, float] = {}
     out: list[str] = []
-    patterns = [(n, name_pattern(n), m, since) for n, m, since in limits]
+    patterns = [(n, name_pattern(n, matrix), m, since) for n, m, since, matrix in limits]
     for age, (day, run) in enumerate(runs):
         for seen, seconds in run:
             hit = next(((n, since) for n, pattern, _, since in patterns if pattern.match(seen)), None)
@@ -559,7 +576,7 @@ def self_test(repo: Path = REPO) -> int:
          bool(python_cache_offenders(_swap(ACTION, "actions/cache/restore@v6", "actions/cache/other@v6"))))
         == ([], 1, True, 1, True))
 
-    limits = [("audits (x)", 25, None), ("Shard ${{ matrix.shard }}/5", 20, None)]
+    limits = [("audits (x)", 25, None, {}), ("Shard ${{ matrix.shard }}/5", 20, None, {})]
     d = "2026-12-06"
     arm("the recorded durations: a longest run at half the limit is clean; one past half is one finding naming the limit "
         "to state; a matrix name matches its expression; a job of the newest run that no workflow job names is a finding, one of an older run is not (kb/Work PB5841)",
@@ -570,6 +587,20 @@ def self_test(repo: Path = REPO) -> int:
          (len(slow_jobs("w.yml", limits, [(d, [("ghost", 1.0)])])),
           len(slow_jobs("w.yml", limits, [(d, []), (d, [("ghost", 1.0)])]))),
          job_limits(BUILD)[0][1]) == ([], 1, True, 1, (1, 0), 15))
+    legs = [("audits (${{ matrix.group }})", 15, None, {"group": ("views", "tree")}),
+            ("Win ${{ matrix.shard }}/2", 35, None, {"shard": ("1", "2")})]
+    matrix_job = ("jobs:\n  w:\n    name: Win ${{ matrix.shard }}/2\n    timeout-minutes: 35\n    strategy:\n"
+                  "      matrix:\n        shard: [1, 2]\n")
+    arm("a matrix name stands for exactly the values its job's matrix lists: a leg the list no longer holds is no run of "
+        "the job, so its long runs do not count against the limit, and in the newest run it is a job no workflow job "
+        "names; an expression the matrix does not list still stands for any text",
+        (slow_jobs("w.yml", legs, [(d, [("audits (views)", 100.0)]), (d, [("audits (selftests)", 700.0), ("Win 1/2", 60.0)])]),
+         slow_jobs("w.yml", legs, [(d, [("audits (selftests)", 1.0)])]),
+         [bool(name_pattern(legs[1][0], legs[1][3]).match(s)) for s in ("Win 2/2", "Win 3/2")],
+         bool(name_pattern("A ${{ matrix.os }} ${{ github.ref }}", {"os": ("u",)}).match("A u refs/x")),
+         job_limits(matrix_job))
+        == ([], ["  w.yml: the newest run has a job named `audits (selftests)` that no job of the workflow names"],
+            [True, False], True, [("Win ${{ matrix.shard }}/2", 35, None, {"shard": ("1", "2")})]))
     def fails(f) -> str:
         try:
             f()
@@ -577,7 +608,7 @@ def self_test(repo: Path = REPO) -> int:
             return "ValueError"
         return "no error"
 
-    reset = [("audits (x)", 25, "2026-12-06")]
+    reset = [("audits (x)", 25, "2026-12-06", {})]
     since_job = ("jobs:\n  a:\n    name: a\n    # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n"
                  "    timeout-minutes: 5\n    runs-on: x\n")
     trailing_job = ("jobs:\n  a:\n    name: a\n    timeout-minutes: 5\n"
@@ -601,9 +632,9 @@ def self_test(repo: Path = REPO) -> int:
                     .replace("  b:\n    name: b\n    timeout-minutes: 5\n", "")
                     + "  b:\n    name: b\n    timeout-minutes: 5\n    # ci_bounds: durations since 2026-12-01 (PB2)\n",
                     today=date(2026, 12, 6)))
-        == ([], 1, [("a", 5, "2026-12-06")], "ValueError", "ValueError", "ValueError", "ValueError",
-            [("a", 5, "2026-12-06")], [("a", 5, "2026-12-06"), ("b", 5, None)],
-            [("a", 5, "2026-12-06"), ("b", 5, "2026-12-01")]))
+        == ([], 1, [("a", 5, "2026-12-06", {})], "ValueError", "ValueError", "ValueError", "ValueError",
+            [("a", 5, "2026-12-06", {})], [("a", 5, "2026-12-06", {}), ("b", 5, None, {})],
+            [("a", 5, "2026-12-06", {}), ("b", 5, "2026-12-01", {})]))
     arm("the nightly runs `ci_bounds.py --durations` (a check nothing runs reports nothing)",
         "ci_bounds.py --durations" in (repo / ".github/workflows/nightly.yml").read_text(encoding="utf-8"))
 

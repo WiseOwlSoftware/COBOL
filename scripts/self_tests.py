@@ -15,13 +15,14 @@ so no gate, CI job or hand run runs the self-tests of a tree that breaks it. A f
 as any `test_*.py` does (rule b), with `PYTHONPATH` = `scripts/` prepended in `Runner.run_one`, the one place, so its
 `import selftest_cases` resolves; run bare it fails at that import. `--only <path> ...` runs the named discovered files.
 
-⛔ WHY ONE RUNNER, AND WHY DISCOVERY. Hand lists of self-tests (one in the gate driver's AUDITS, another in CI's audits job, another
+⛔ WHY ONE RUNNER, AND WHY DISCOVERY. Hand lists of self-tests (one in the gate driver's AUDITS, another in a CI job, another
 in linux-gate.sh) diverge, and a self-test on none of them (the loop's unit choice, the allocator's lock, the wave
 planner, …) runs in no gate and no CI job at all, so a regression in it passes everything. A list goes stale the day a
 self-test is added.
 This runner FINDS them, and the local gate (scripts/gate_audits.py AUDITS, only for a change that touches tooling,
 and beside its build and legs, never inside the gate slot), the Linux gate
-(scripts/linux-gate.sh leg `selftests`) and CI (the `audits` job on Linux and `windows-self-tests` on Windows) all run
+(scripts/linux-gate.sh leg `selftests`) and CI (`linux-self-tests` on Linux and `windows-self-tests` on Windows, each a
+matrix of shards, `--shard K/N`) all run
 THIS entry point, so no gate can run a self-test CI does not, or the reverse (the CI invariant).
 
 THE DISCOVERY RULE (one rule, `discover`): a tracked file under one of the live tools' trees (`live_tools.ROOTS`:
@@ -1047,9 +1048,53 @@ def _shard(text: str) -> tuple[int, int]:
 
 def shard_of(tests: list[SelfTest], shard: tuple[int, int]) -> list[SelfTest]:
     """Shard K of N of the discovered self-tests: the tests in discovery order whose index is K-1 modulo N,
-    so the N shards partition the population exactly, whatever it holds."""
+    so the N shards partition the population exactly, whatever it holds. A round robin over the paths in sorted order
+    needs no table of recorded durations to go stale, and a whole file is the unit of any deal: while one self-test runs
+    longer than a shard's share, that file sets the slowest shard under every deal (DESIGN-test-build-ci.md §1.4)."""
     k, n = shard
     return [t for i, t in enumerate(tests) if i % n == k - 1]
+
+
+#: The step of a CI job that deals the population: this runner with `--shard ${{ matrix.shard }}/<N>`.
+CI_SHARD_RUN = re.compile(r"\bscripts/self_tests\.py --shard \$\{\{ matrix\.shard \}\}/(\d+)(?=\s|$)")
+#: A sharded job's name ends `${{ matrix.shard }}/<N>`.
+CI_SHARD_NAME = re.compile(r"\$\{\{ matrix\.shard \}\}/(\d+)$")
+
+
+def ci_shard_findings(workflow: str) -> tuple[dict[str, int], list[str]]:
+    """⛔ ONE COUNT PER LEG: each job of the CI `workflow` that runs this runner with `--shard` states its count N once,
+    as its matrix list `shard: [1, …, N]`; its name (`… ${{ matrix.shard }}/N`) and its step's
+    `--shard ${{ matrix.shard }}/N` say the same N, so the next change of a count is one edit of one job and a mismatch is
+    a finding. Exactly one such job runs on each platform (its `runs-on` label's first word, ubuntu and windows), so
+    neither platform's self-tests fall back into one job. Returns ({job id: its N}, the findings)."""
+    from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
+    counts: dict[str, int] = {}
+    bad: list[str] = []
+    platforms: dict[str, list[str]] = {}
+    for j in jobs(workflow):
+        if not any("scripts/self_tests.py" in s.code and "--shard" in s.code for s in j.steps):
+            continue
+        platforms.setdefault((j.value("runs-on") or "").split("-")[0], []).append(j.id)
+        listed = j.matrix.get("shard")
+        args = sorted({m.group(1) for s in j.steps for m in CI_SHARD_RUN.finditer(s.code)})
+        name = CI_SHARD_NAME.search((j.value("name") or "").strip("'\""))
+        if not listed or list(listed) != [str(k) for k in range(1, len(listed) + 1)]:
+            bad.append(f"{j.id}: its matrix `shard` list {list(listed or [])} is not 1, 2, …, N")
+            continue
+        n = str(len(listed))
+        if args != [n]:
+            bad.append(f"{j.id}: its matrix deals {n} shards and its step hands the runner "
+                       f"{['--shard ${{ matrix.shard }}/' + a for a in args] or 'no `--shard ${{ matrix.shard }}/N`'}")
+        if name is None or name.group(1) != n:
+            bad.append(f"{j.id}: its matrix deals {n} shards and its name {j.value('name')!r} does not end "
+                       f"`${{{{ matrix.shard }}}}/{n}`")
+        if args == [n] and name is not None and name.group(1) == n:
+            counts[j.id] = int(n)
+    for platform in ("ubuntu", "windows"):
+        if len(platforms.get(platform, [])) != 1:
+            bad.append(f"{len(platforms.get(platform, []))} jobs deal the self-tests to shards on {platform} "
+                       f"({platforms.get(platform, [])}): one per platform")
+    return counts, bad
 
 
 def _refused(parse: Callable[[str], object], text: str) -> bool:
@@ -1075,8 +1120,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="run only the named discovered files (repository paths), their headers honoured: the way to "
                          "run a case file by hand (kb/Work PB5428)")
     ap.add_argument("--shard", type=_shard, metavar="K/N",
-                    help="run only shard K of N of the discovered self-tests (kb/Work PB6581: CI's windows-self-tests "
-                         "job is a matrix of shards, so no one job holds the merge group)")
+                    help="run only shard K of N of the discovered self-tests (shard_of): CI's linux-self-tests and "
+                         "windows-self-tests jobs are each a matrix of shards, so no one job holds the merge group")
     ap.add_argument("--verdict-dir", type=Path, default=REPO / VERDICT_DIR, metavar="DIR",
                     help="where the run writes its verdict file (module docstring, THE VERDICT FILE; default "
                          "TestResults/self-tests under the repository, which CI uploads; the gate passes its run directory)")
@@ -1487,8 +1532,8 @@ def hand_named(sources: dict[str, str], tests: list[SelfTest]) -> list[str]:
 
 def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
     """Every gate entry point runs this runner: the local gate's audits (SELF-TESTS, only for a change that touches
-    tooling, TOOLING_ONLY) and its post-build half, the Linux gate's two legs, CI's `audits` job on
-    Linux, its `linux-built-self-tests` job and `windows-self-tests` on Windows; only the gate REUSES a recorded PASS
+    tooling, TOOLING_ONLY) and its post-build half, the Linux gate's two legs, CI's `linux-self-tests` and
+    `linux-built-self-tests` jobs on Linux and `windows-self-tests` on Windows; only the gate REUSES a recorded PASS
 ; and none of them runs a discovered self-test itself (a hand list again)."""
     from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
     scripts = REPO / "scripts"
@@ -1513,15 +1558,33 @@ def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
         """The one-line `run:` commands of a job's steps (a block scalar is not one line)."""
         return [v for s in by[jid].steps if (v := s.value("run")) and v not in ("|", ">", "|-", ">-")]
     by = {j.id: j for j in jobs(workflow)}
-    # the self-tests are their own jobs, never a step of a test shard.
-    check("arm: CI's audits (Linux), linux-built-self-tests and windows-self-tests jobs run this runner on their "
-          "platforms; no test shard runs it, and windows-self-tests builds nothing",
-          ("python3 scripts/self_tests.py" in runs("audits"), "python3 scripts/self_tests.py --built" in runs("linux-built-self-tests"),
-           "python scripts/self_tests.py --shard ${{ matrix.shard }}/2" in runs("windows-self-tests"),
-           [by[j].value("runs-on").split("-")[0] for j in ("audits", "linux-built-self-tests", "windows-self-tests")],
-           any("self_tests.py" in r for j in ("windows-shard", "linux-shard") for r in runs(j)),
-           "dotnet build" in by["windows-self-tests"].code),
-          (True, True, True, ["ubuntu", "ubuntu", "windows"], False, False))
+    # the self-tests are their own jobs, never a step of a test shard or of the audits.
+    check("arm: CI's linux-self-tests and linux-built-self-tests jobs (Linux) and windows-self-tests (Windows) run this "
+          "runner on their platforms; neither the audits job nor a test shard runs it, and neither sharded job builds",
+          ("python3 scripts/self_tests.py --built" in runs("linux-built-self-tests"),
+           [by[j].value("runs-on").split("-")[0] for j in ("linux-self-tests", "linux-built-self-tests", "windows-self-tests")],
+           any("self_tests.py" in r for j in ("audits", "windows-shard", "linux-shard") for r in runs(j)),
+           ["dotnet build" in by[j].code for j in ("linux-self-tests", "windows-self-tests")]),
+          (True, ["ubuntu", "ubuntu", "windows"], False, [False, False]))
+    counts, findings = ci_shard_findings(workflow)
+    check("arm: ONE COUNT PER LEG: each CI job that deals the self-tests to shards states its count once, its matrix "
+          "list 1..N, and its name and its `--shard` argument say that N; one such job per platform",
+          (sorted(counts), findings), (["linux-self-tests", "windows-self-tests"], []))
+    sharded = ("jobs:\n"
+               "  lin:\n    name: Lin ${{ matrix.shard }}/3\n    runs-on: ubuntu-x\n    strategy:\n      matrix:\n"
+               "        shard: [1, 2, 3]\n    steps:\n      - run: python3 scripts/self_tests.py --shard ${{ matrix.shard }}/3\n"
+               "  win:\n    name: Win ${{ matrix.shard }}/2\n    runs-on: windows-x\n    strategy:\n      matrix:\n"
+               "        shard: [1, 2]\n    steps:\n      - run: python scripts/self_tests.py --shard ${{ matrix.shard }}/2\n")
+    mismatches = {
+        "the list alone grown (name and argument both disagree)": sharded.replace("shard: [1, 2, 3]", "shard: [1, 2, 3, 4]"),
+        "a list with a gap": sharded.replace("shard: [1, 2, 3]", "shard: [1, 2, 4]"),
+        "the name's count": sharded.replace("Lin ${{ matrix.shard }}/3", "Lin ${{ matrix.shard }}/4"),
+        "the argument's count": sharded.replace("--shard ${{ matrix.shard }}/3", "--shard ${{ matrix.shard }}/2"),
+        "a platform's whole population in one job": sharded.replace(" --shard ${{ matrix.shard }}/2", "")}
+    check("arm: a count the three places do not agree on is a finding, each way it can disagree, and so is a platform "
+          "whose self-tests run unsharded; the agreeing planted workflow is clean",
+          (ci_shard_findings(sharded), [len(ci_shard_findings(v)[1]) for v in mismatches.values()]),
+          (({"lin": 3, "win": 2}, []), [2, 1, 1, 1, 1]))
     # THE VERDICT FILE reaches the landing lane: each job that runs this runner uploads VERDICT_DIR after the run, as an
     # artifact the bounce fetch downloads (queue_facts.RESULTS_PATTERN) and ci-gate never reads as a test shard's.
     results_pattern = _module_literal(scripts / "orchestrator" / "queue_facts.py", "RESULTS_PATTERN")
@@ -1541,7 +1604,7 @@ def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
     check("arm: every CI job that runs this runner uploads its verdict file after the run, under the pattern the bounce "
           "fetch downloads and never one ci-gate reads as a test shard's",
           (sorted(j.id for j in running), [j.id for j in running if not uploads_verdict(j.steps)]),
-          (["audits", "linux-built-self-tests", "windows-self-tests"], []))
+          (["linux-built-self-tests", "linux-self-tests", "windows-self-tests"], []))
     tests = discover(REPO)
     planted = [SelfTest("scripts/x.py", True, None, ""), SelfTest("scripts/o/test_y.ps1", False, None, "")]
     check("arm: a self-test named in an entry point is found: a flag-handling one with its flag, a standalone one at all; "

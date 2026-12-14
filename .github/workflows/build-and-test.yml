@@ -394,27 +394,27 @@ jobs:
   # verified (its matrix runs), are full runs and audit too.
   # They need no build and no submodule — `specs/ISO_COBOL_2023.md` is tracked in this repository (the private
   # submodule holds only the PDF) — and only the standard library of toolchain.env's Python, which also runs their
-  # `--self-test`s through scripts/self_tests.py (and scripts/self_test_arms.py holds their arms, kb/Work PB4395),
-  # proving each check can still fail.
+  # `--self-test`s through scripts/self_tests.py in the `linux-self-tests` job (and scripts/self_test_arms.py holds their
+  # arms, kb/Work PB4395), proving each check can still fail.
   # ONE STEP PER AUDIT, each `if: !cancelled()`, so one red never hides the others' verdicts.
   # ⛔ This is the SAME list, in the same order, as the gate driver's (`scripts/gate_audits.py` AUDITS) and battery
-  # phase -1; the
+  # phase -1, but for SELF-TESTS, which is the `linux-self-tests` job (`gate_audits.CI_AUDIT_JOBS`); the
   # work-register and fleet-practices checks are added because a `kb/` or brief edit is a docs-only push, and
   # nothing else validates it there. ──
   audits:
-    # ⛔ A MATRIX OF FIVE LEGS, one per group of `scripts/gate_audits.py` AUDIT_GROUPS (kb/Work PB6581): the one serial job
-    # was 14-15 of the merge group's 16 minutes. Every step names its leg in its `if` (`matrix.group == '<g>'`), and
+    # ⛔ A MATRIX OF FOUR LEGS, one per group of `scripts/gate_audits.py` AUDIT_GROUPS (kb/Work PB6581): one serial job
+    # would hold the merge group for the whole list. Every step names its leg in its `if` (`matrix.group == '<g>'`), and
     # `gate_audits.ci_audit_group_findings` (the gate self-test) holds each step to the leg that owns its audit, so a new audit
     # lands in exactly one leg. `ci-gate` needs the job, so it needs every leg.
     name: audits (${{ matrix.group }})
     needs: changes
     if: github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 15   # 2x the longest leg (the self-tests, about 6 min with setup; kb/Work PB6581; ci_bounds.py --durations) plus room
+    timeout-minutes: 15   # 2x the longest leg (citations, 4.2 min with setup in the recent merge groups; ci_bounds.py --durations) plus room for the inventory's growth
     strategy:
       fail-fast: false
       matrix:
-        group: [selftests, views, citations, lineage, tree]
+        group: [views, citations, lineage, tree]
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -436,22 +436,6 @@ jobs:
       - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
         uses: ./.github/actions/setup-toolchain
         timeout-minutes: 5
-      # tooling_check.py's self-test proves every agent role and skill definition LOADS by parsing its frontmatter with
-      # PyYAML (kb/Work PB3097: an unparseable role printed OK and was never loaded). The local hosts carry PyYAML 6.0.3
-      # (Windows pip; under WSL the uv-managed CPython that linux-gate.sh runs, installed by scripts/wsl/setup-wsl.sh,
-      # and linux-gate.sh is NOT RUN without it); actions/setup-python's interpreter carries no packages, so it is
-      # pinned here.
-      - name: Python packages for the tooling self-tests (pyyaml, numpy, pinned)
-        if: matrix.group == 'selftests'
-        run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.3 numpy==2.5.4
-      # scripts/corpus_sweep.py's self-test (the PB209 population gate) obtains the GPL corpus through
-      # scripts/external_corpus.py; main's tarball, restored here, keeps the network to a cold cache (kb/Work PB4395).
-      - name: Restore main's GnuCOBOL testsuite tarball (GPL, fetched on demand, never committed; saved by toolchain-cache alone)
-        if: matrix.group == 'selftests'
-        uses: actions/cache/restore@v6
-        with:
-          path: tests/external/gnucobol-3.2.tar.xz
-          key: gnucobol-tests-3.2-3bb48af4
       - name: Code citations — the clause vs the construct it names (audit_code_citations.py --check)
         if: ${{ !cancelled() && matrix.group == 'citations' }}
         run: python3 scripts/spec/audit_code_citations.py --check
@@ -606,23 +590,6 @@ jobs:
       - name: Retired names — no tracked path or file outside history spells a retired name (rename_retired_names.py --check)
         if: ${{ !cancelled() && matrix.group == 'views' }}
         run: python3 scripts/rename_retired_names.py --check
-      # EVERY script self-test, DISCOVERED (kb/Work PB2563): each test_*.py / test_*.ps1 and each script handling
-      # --self-test under scripts/ — the hook self-tests, cite.py, landing_check.py and the orchestrator's,
-      # which until PB2563 were named here one by one while eleven of them ran nowhere. The same runner is an audit of the
-      # local gate (gate_audits.py AUDITS) and a leg of linux-gate.sh. A Windows-only self-test is reported NOT RUN here
-      # with its reason and runs in windows-self-tests; one that reads the built assemblies runs in linux-built-self-tests.
-      - name: Script self-tests — every self-test under scripts/ and conformance-suite/harness/, discovered (self_tests.py)
-        if: ${{ !cancelled() && matrix.group == 'selftests' }}
-        run: python3 scripts/self_tests.py
-      # THE SELF-TESTS' VERDICT FILE (self_tests.py, THE VERDICT FILE): each discovered self-test's state, read by the
-      # landing lane when the merge group is red (land_lane.py red_facts). A leg that ran no self-test has no file and
-      # uploads nothing.
-      - name: Upload the self-tests' verdict file
-        if: ${{ always() }}
-        uses: ./.github/actions/upload-results
-        with:
-          name: test-results-${{ runner.os }}-audits-${{ matrix.group }}
-          path: TestResults/self-tests/
       - name: Work register — every kb/Work note well-formed (work.py check)
         if: ${{ !cancelled() && matrix.group == 'citations' }}
         run: python3 scripts/spec/work.py check
@@ -1022,8 +989,75 @@ jobs:
           name: test-results-${{ runner.os }}-shard-${{ matrix.shard }}
           path: TestResults/${{ runner.os }}-shard/
 
+  # ── EVERY LINUX SCRIPT SELF-TEST, DISCOVERED (kb/Work PB2563): each test_*.py / test_*.ps1 and each script handling
+  # --self-test under scripts/ and conformance-suite/harness/ (scripts/self_tests.py), the gate's SELF-TESTS audit, here a
+  # job of its own (`gate_audits.CI_AUDIT_JOBS`) that runs in EVERY merge group whatever the change, as the audits do: a
+  # declared population reader and the DEVLOG/kb corpora are what the lanes' proof leaves to it (lane_classification.py).
+  # A Windows-only self-test is reported NOT RUN here with its reason and runs in windows-self-tests; one that reads the
+  # built assemblies runs in linux-built-self-tests.
+  # ⛔ FOUR SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard): the smallest
+  # count whose slowest shard ends inside ten minutes of the run's creation. Dealt from each self-test's measured seconds,
+  # the slowest of the four runs 6.8 minutes of self-tests, 6.6 of them test_runs_and_locks.py alone, so no larger count
+  # up to eight ends more than seconds sooner. The count is the matrix list; the name and the `--shard` argument say the same N, and the runner's own
+  # self-test (`self_tests.ci_shard_findings`) holds the three to one count. ──
+  linux-self-tests:
+    name: Linux script self-tests ${{ matrix.shard }}/4
+    needs: changes
+    if: github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20   # 2x a shard's longest predicted run (8.4 min: 1.3 of setup and 6.8 of self-tests, dealt from the measured seconds; ci_bounds.py --durations) plus room
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        with:
+          submodules: false
+          # Full history, blobs fetched on demand: a self-test that reads the history finds it (the nightly's self-tests
+          # job checks out the same way).
+          fetch-depth: 0
+          filter: blob:none
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+          fetch-depth: 0
+          filter: blob:none
+      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      # tooling_check.py's self-test proves every agent role and skill definition LOADS by parsing its frontmatter with
+      # PyYAML (kb/Work PB3097: an unparseable role printed OK and was never loaded). The local hosts carry PyYAML 6.0.3
+      # (Windows pip; under WSL the uv-managed CPython that linux-gate.sh runs, installed by scripts/wsl/setup-wsl.sh,
+      # and linux-gate.sh is NOT RUN without it); actions/setup-python's interpreter carries no packages, so it is
+      # pinned here.
+      - name: Python packages for the script self-tests (pyyaml, numpy, pinned)
+        run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.3 numpy==2.5.4
+      # scripts/corpus_sweep.py's self-test (the PB209 population gate) obtains the GPL corpus through
+      # scripts/external_corpus.py; main's tarball, restored here, keeps the network to a cold cache (kb/Work PB4395).
+      - name: Restore main's GnuCOBOL testsuite tarball (GPL, fetched on demand, never committed; saved by toolchain-cache alone)
+        uses: actions/cache/restore@v6
+        with:
+          path: tests/external/gnucobol-3.2.tar.xz
+          key: gnucobol-tests-3.2-3bb48af4
+      - name: Script self-tests on Linux, this shard's deal (self_tests.py --shard)
+        run: python3 scripts/self_tests.py --shard ${{ matrix.shard }}/4
+      # THE SELF-TESTS' VERDICT FILE (self_tests.py, THE VERDICT FILE): each discovered self-test's state, read by the
+      # landing lane when the merge group is red (land_lane.py red_facts).
+      - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: test-results-${{ runner.os }}-self-tests-${{ matrix.shard }}
+          path: TestResults/self-tests/
+
   # The self-tests that read the BUILT assemblies (`SELF-TEST-NEEDS: build`; filter_population.py lists what the
-  # Conformance and Unit assemblies discover), which the audits job cannot run (kb/Work PB2563). ITS OWN JOB beside the
+  # Conformance and Unit assemblies discover), which linux-self-tests, building nothing, cannot run (kb/Work PB2563). ITS OWN JOB beside the
   # shards (kb/Work PB4329): as a step of one shard its two minutes would make that shard the merge group's longest, and
   # the weights deal only tests.
   linux-built-self-tests:
@@ -1068,27 +1102,30 @@ jobs:
           path: TestResults/self-tests/
 
   # ── Every script self-test on Windows, the Windows-only ones included (the orchestrator loop's test_orchestrate_*.ps1
-  # and test_autostart.ps1), which the Linux audits job reports NOT RUN (kb/Work PB2563). ONLY WHEN THE CHANGE TOUCHES
+  # and test_autostart.ps1), which the linux-self-tests job reports NOT RUN (kb/Work PB2563). ONLY WHEN THE CHANGE TOUCHES
   # WHAT A SELF-TEST READS (`changes`' `reads_tooling`, from scripts/inert_lane.py; kb/Work PB4326, PB4409): a script
   # self-test reads tooling and the data TOOLING_READS names (a declared population reader and the DEVLOG/kb corpora are
-  # the named residue), so no other change turns one red, and the Linux audits job runs every Linux self-test whatever
-  # the change. A compiler change to such a data file runs none in its local gate (owner 2026-11-01), so this is their
-  # first run on Windows (THE RULE, class (d)). ITS OWN JOB, beside the
-  # shards (kb/Work PB3581): the default phase never builds (self_tests.py BUILD), so it waits for no build, and as a
-  # step after the Windows test legs it was 7.4 of that job's 16.5 minutes, the merge queue's longest job (merge group
-  # run 40004159292: 440 s; the next job ended four minutes earlier). ──
-  # ⛔ TWO SHARDS (kb/Work PB6581; `self_tests.py --shard K/N` deals the discovered self-tests, each to exactly one shard): the one
-  # job ran 12.0 and 13.3 minutes of the merge group's 16 whenever a change touched tooling.
+  # the named residue), so no other change turns one red, and the linux-self-tests job runs every Linux self-test
+  # whatever the change. A compiler change to such a data file runs none in its local gate (an owner decision), so this is
+  # their first run on Windows (THE RULE, class (d)). ITS OWN JOB, beside the shards (kb/Work PB3581): the default phase
+  # never builds (self_tests.py BUILD), so it waits for no build. ──
+  # ⛔ FIVE SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard). A whole file is
+  # the unit of the deal, and test_lane_replay.py alone runs 10.8 minutes here (both runs of its clock proof;
+  # test_runs_and_locks.py 7.5), so no count ends this job inside eleven minutes of the run's creation and no deal beats
+  # that file. Dealt from each self-test's measured seconds, the slowest shard runs 12.4 minutes of self-tests at five,
+  # 11.9 at eight: five is the smallest count whose slowest shard is within two minutes of that file's own run. The count
+  # is the matrix list; the name and the `--shard` argument say the same N, and the runner's own self-test
+  # (`self_tests.ci_shard_findings`) holds the three to one count. ──
   windows-self-tests:
-    name: Windows script self-tests ${{ matrix.shard }}/2
+    name: Windows script self-tests ${{ matrix.shard }}/5
     needs: changes
     if: needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.reads_tooling == 'true'
     runs-on: windows-2025-vs2026
-    timeout-minutes: 35
+    timeout-minutes: 35   # 2x a shard's longest predicted run (15.8 min: 3.0 of setup and 12.4 of self-tests, dealt from the measured seconds; ci_bounds.py --durations) plus room
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -1118,9 +1155,9 @@ jobs:
         with:
           path: tests/external/gnucobol-3.2.tar.xz
           key: gnucobol-tests-3.2-3bb48af4
-      - name: Script self-tests on Windows, this shard's half (self_tests.py --shard)
+      - name: Script self-tests on Windows, this shard's deal (self_tests.py --shard)
         shell: pwsh
-        run: python scripts/self_tests.py --shard ${{ matrix.shard }}/2
+        run: python scripts/self_tests.py --shard ${{ matrix.shard }}/5
       - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
         if: ${{ always() }}
         uses: ./.github/actions/upload-results
@@ -1280,7 +1317,7 @@ jobs:
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [changes, supersede, audits, linux-generate, linux-shard, windows-generate, windows-shard, linux-built-self-tests, windows-self-tests, toolchain-cache, package-cache]
+    needs: [changes, supersede, audits, linux-generate, linux-shard, windows-generate, windows-shard, linux-self-tests, linux-built-self-tests, windows-self-tests, toolchain-cache, package-cache]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:

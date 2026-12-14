@@ -408,6 +408,8 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "THE REAL TREE: every self-test the net finds is discovered by the runner",
         "a self-test named in an entry point is found: a flag-handling one with its flag, a standalone one at all",
         "THE REAL TREE: no gate entry point runs one of the {len(tests)} discovered self-tests by hand",
+        "ONE COUNT PER LEG: each CI job that deals the self-tests to shards states its count once",
+        "a count the three places do not agree on is a finding, each way it can disagree",
     )) + ('("broken.py", ', '("latin1.py", '),
     # THE SCRATCH-REPOSITORY FIXTURE: an arm for each guarantee and each audit arm.
     'scripts/scratch_repo.py': (

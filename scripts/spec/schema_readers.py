@@ -26,7 +26,7 @@ file's text on one line and parses it on another, escapes rule 2; the review of 
 net for it.
 `scripts/selftests/spec/schema_readers/` plants a source for each finding and for each prose shape the rule leaves alone,
 then runs --check over this tree. The scan reads only the scripts, so it is the self-test's to run (every gate of a
-change that touches a script, and CI's `audits` job), not a gate audit of its own.
+change that touches a script, and CI's self-test jobs), not a gate audit of its own.
 """
 from __future__ import annotations
 

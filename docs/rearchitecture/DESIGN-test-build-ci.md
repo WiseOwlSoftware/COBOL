@@ -43,7 +43,7 @@ Every later section describes one mechanism of it in detail.
    key) and the ONLY run of the merged tree, of
    Linux and of Release** (`.github/workflows/build-and-test.yml`, §1.4, §3.14.14; kb/Work PB5235): eight Windows and twelve Linux
    weighted shards (the runner-drift family on the Linux leg only, §1.4, kb/Work PB6591), each dealt test classes by their measured weight (`scripts/shard_weights.py`), their union checked
-   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of five legs, `gate_audits.AUDIT_GROUPS`) with every Linux self-test; the Windows self-tests (two shards, `self_tests.py --shard`)
+   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of four legs, `gate_audits.AUDIT_GROUPS`); every Linux self-test (four shards, `self_tests.py --shard`); the Windows self-tests (five shards)
    when a tooling path changed, a `TOOLING_READS` data file included (§3.18); `timeout-minutes` on every job and a bounded, retried checkout.
    Linux runs every target in Release. Windows runs Debug, and runs a target only when the store ref holds no pass for
    it at the merged tree's key: the owner's machine's pass stands for that target there (owner decision; §3.14.14).
@@ -159,14 +159,30 @@ golden-less programs), and both derive their population AND expected verdict fro
 `pending` rows, neither guard hard-coding a CLI path); `guard-nist-audit.sh` asserts it dynamically, per program.
 
 ### 1.4 CI (`.github/workflows/build-and-test.yml`) — a gated matrix behind ONE required check
-Ten jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of five legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `selftests`, `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit) runs in every merge group and on no pull request or verified push; then, concurrently, `linux-shard` (ubuntu, 16 weighted shards,
+Thirteen jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of four legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit) and `linux-self-tests` (every Linux script self-test, the gate's `SELF-TESTS` audit as a job of its own, `gate_audits.CI_AUDIT_JOBS`, in four shards) run in every merge group and on no pull request or verified push; then, concurrently, `linux-generate` and `windows-generate` (each leg's generated targets, made once, §3.14.14), `linux-shard` (ubuntu, 16 weighted shards,
 Release, INV-1-strong a step of each) · `windows-shard` (windows, 8 weighted shards, Debug, each target skipped where the store ref holds the merged tree's pass, §3.14.14) ·
 `linux-built-self-tests` (`self_tests.py --built` after a build) · `windows-self-tests` (every script self-test
-on a Windows checkout, no build, in two shards dealt by `self_tests.py --shard K/N`); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
+on a Windows checkout, no build, in five shards); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
 manifest's tools, Python's directory, the NuGet packages and the GnuCOBOL tarball under main, below); and finally `ci-gate`,
 which also checks that the shards ran the discovered population exactly once (below). The NIST corpus through the `cobol`
 CLI (`guard`) runs in the nightly (owner decision), whose job is its one home (§1.4a). NuGet cached (restored by every matrix job, saved by `package-cache` alone); `Generated/` regenerated per checkout (java+pwsh prerequisites). A second workflow,
 `nightly.yml`, runs once a day and blocks nothing (§1.4a).
+
+**⛔ The script self-tests run in shards, one job per platform, one count each (`scripts/self_tests.py` `shard_of`,
+`ci_shard_findings`).** `linux-self-tests` deals the discovered population to four shards and `windows-self-tests` to
+five, with `self_tests.py --shard K/N`: shard K runs the self-tests whose index in discovery order (the sorted paths) is
+K-1 modulo N, so the N shards partition the population, each self-test exactly once, whatever it holds. The round robin
+needs no table of recorded durations, which every new self-test would make stale. A whole file is the unit of any deal,
+so a self-test longer than a shard's share sets the slowest shard whatever the deal: on the Windows runner
+`test_lane_replay.py` runs 10.8 minutes (both runs of its clock proof, §3.14.10) and `test_runs_and_locks.py` 7.5
+(6.6 on Linux), and dealt from each self-test's measured seconds by every rule tried, a longest-first deal from a full
+table of durations included, the slowest Windows shard stays at that one file. Each count is the smallest that comes
+close to what the files allow: on Linux four, whose slowest shard runs 6.8 minutes of self-tests (`test_runs_and_locks.py`'s
+6.6 and what starts before it), so the job ends about ten minutes after the run's creation; on Windows five, whose slowest shard
+runs 12.4 minutes against that one file's 10.8, where eight shards would run 11.9 and twelve 11.1. A job's count is
+written once, its matrix list `shard: [1, …, N]`; its name
+(`… ${{ matrix.shard }}/N`) and its `--shard ${{ matrix.shard }}/N` say the same N, and the runner's own self-test
+(`ci_shard_findings`) is red when the three disagree or when a platform's self-tests run in one job.
 
 **⛔ CI and every local host run the tool versions ONE manifest names, and each is the tool's latest release (`scripts/toolchain_audit.py`).** The owner decision: "CI tooling should match local tooling versions -
 always", then "CI and local should always be using the latest version". `toolchain.env` (the repository root) names the
@@ -273,7 +289,7 @@ that fails warns and passes, because the merge group's own install still tries t
 calls the script. `scripts/cloud/setup-env.sh` runs before the repository is cloned, so it carries the script's install
 block byte for byte between the `tool-install` markers. An exact version never goes through aka.ms.
 
-**⛔ CI is bounded, and every cache is saved from main only (`scripts/ci_bounds.py`).** Every job states a `timeout-minutes`, and it is there to catch a HANG, so it sits at **least twice the job's longest run of the last 20 runs** (about twice the p90 would leave `audits` at 10 minutes against runs of 354 to 530 s that grow with the inventory, and a job cancelled at its limit makes the queue remove a green change). Measured (longest successful run of the last 20 runs of each workflow, limit stated): `changes` 0.8 min, `supersede` 0.4, `ci-gate` 0.6 (limit 10 each); `audits` five matrix legs of **15** each, the longest expected about 6 min; `linux-shard` 10.8 (**25**); `windows-shard` 10.7 (**25**); `linux-built-self-tests` 7.7 (**20**); `windows-self-tests` 14.7 (**35**); `linux-generate` 0.9 and `windows-generate` 1.7 (10); `toolchain-cache` 1.0 and `package-cache` 2.1 (20). In the nightly (§1.4a): `latest` and `images` 10 (1.2 min), `shard-spread` 15 (2.3), `job-limits` 15, `guard` 60 (14.0), `self-tests` 60 (20.5) and `differential` **90** (31.9, so `MAX_JOB_MINUTES` is 90: it blocks no landing, so its bound only stops a hang); `runner-drift-windows` four matrix legs of **45** (a leg runs 8 to 11 min with the build). The slow audits inside `audits`: `Script self-tests` 211 s, `Code citations` 66 s, `Rendered views` 25 s (150 s in the local gate), the rest 10 to 21 s each; making them cheaper is a separate piece of work. **The limit stays true by a nightly check, not a tree audit:** `python scripts/ci_bounds.py --durations` (the nightly's `job-limits` job, §1.4a) reads the last 20 runs of each workflow with `gh` and is red for a job whose longest run times two passes its limit, so a job is reported at half its limit, days before it bounces a landing. **A job that a change made faster states a reset**: the comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` in the job drops its runs started before that day (UTC), because the window is runs, not days, and twenty nightly runs are twenty nights in which the only way to green would be a limit raised to fit a cost that is gone. The comment sits in the job body or in the comment block above its key. The reason is required; a malformed comment, a second one, an impossible day or a day after today is an error, never a reset silently ignored or one that switches the check off. It is a nightly job and not a recorded-durations file because the tree audits that every gate runs make no network call, and a committed file refreshed by a bot would be one more churning artifact; the self-test (`--self-test`) proves the check fires, and that the nightly runs it. Every `actions/checkout` step and every `setup-toolchain`
+**⛔ CI is bounded, and every cache is saved from main only (`scripts/ci_bounds.py`).** Every job states a `timeout-minutes`, and it is there to catch a HANG, so it sits at **least twice the job's longest run of the last 20 runs** (about twice the p90 would sit under the longest runs of a job whose runs vary, and a job cancelled at its limit makes the queue remove a green change). Measured (the longest run of the last 20 runs of each workflow, as `--durations` reads them; limit stated): `changes` 1.4 min, `supersede` 0.5, `ci-gate` 0.6 (limit 10 each); `audits` four matrix legs of **15** each (the longest leg 4.1 min); `linux-shard` 15.9 in one run, 9.3 in every other (**30**); `windows-shard` 11.7 (**30**); `linux-built-self-tests` 8.0 (**25**); `linux-self-tests` four shards of **20** and `windows-self-tests` five of **35**, each at least twice its slowest shard's run as predicted from the dealt measured seconds with its setup (8.4 and 15.8 min) until the nightly reads their runs; `linux-generate` 1.2 and `windows-generate` 2.1 (10); `toolchain-cache` 1.7 and `package-cache` 3.5 (20). In the nightly (§1.4a): `latest` 0.5 and `images` 1.1 (10), `shard-spread` 3.0 and `job-limits` 2.0 (15), `guard` 60 (18.7), `self-tests` 60 (30.4), `member-census` 60 (11.5), `cil-census` eight shards of 60 (9.3) and `differential` **90** (34.9, so `MAX_JOB_MINUTES` is 90: it blocks no landing, so its bound only stops a hang); `runner-drift-windows` four matrix legs of **45** (25.0 the longest, with the build). The slow audits inside `audits`: `Code citations` 66 s, `Rendered views` 25 s (150 s in the local gate), the rest 10 to 21 s each; making them cheaper is a separate piece of work. **The limit stays true by a nightly check, not a tree audit:** `python scripts/ci_bounds.py --durations` (the nightly's `job-limits` job, §1.4a) reads the last 20 runs of each workflow with `gh` and is red for a job whose longest run times two passes its limit, so a job is reported at half its limit, days before it bounces a landing. A run's job counts for the workflow job whose name it matches, a `${{ matrix.<key> }}` standing for exactly the values that job's matrix lists, so a leg the matrix no longer lists stops counting against the job's limit the day it is removed. **A job that a change made faster states a reset**: the comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` in the job drops its runs started before that day (UTC), because the window is runs, not days, and twenty nightly runs are twenty nights in which the only way to green would be a limit raised to fit a cost that is gone. The comment sits in the job body or in the comment block above its key. The reason is required; a malformed comment, a second one, an impossible day or a day after today is an error, never a reset silently ignored or one that switches the check off. It is a nightly job and not a recorded-durations file because the tree audits that every gate runs make no network call, and a committed file refreshed by a bot would be one more churning artifact; the self-test (`--self-test`) proves the check fires, and that the nightly runs it. Every `actions/checkout` step and every `setup-toolchain`
 step is killed after 5 minutes; a job's first step is a checkout with `id: checkout` and `continue-on-error: true`, and its
 second is the same checkout (the same `with:` block, which the audit compares) run `if: steps.checkout.outcome !=
 'success'`, so one transient failure or hang costs at most 10 minutes and the job, not the queue's verdict, absorbs it (the
@@ -1429,7 +1445,7 @@ A record holds each file's git blob id (the working tree's content id for an edi
 and found nothing), a digest of what it saw of each directory (`Tree.digest`) and each searched directory's import key
 (the names and the entries that answered them; a record without it is of another shape and no PASS). `--reuse` reports a self-test REUSED, unrun,
 while a record's inputs are ALL unchanged on the tree being gated. A self-test that RUNS says why on its console line: `first run: no PASS recorded for <platform>, Python <v>`, or `re-run: N input(s) changed since the newest PASS — a,
-b, c (+k more)`. **Every gate reuses** (`gate.py` adds `SELF_TESTS_REUSE` to its SELF-TESTS audit); **CI's `audits` and
+b, c (+k more)`. **Every gate reuses** (`gate.py` adds `SELF_TESTS_REUSE` to its SELF-TESTS audit); **CI's `linux-self-tests` and
 `windows-self-tests` jobs and the hand-run Linux tool never reuse**, so a PASS reused past a read nothing traced (a PowerShell
 or bash process's own reads of a path built at run time, `os.stat`-style probes and `importlib.util.find_spec`, a Python
 child started with `-I`, a module search through a finder or `.pth` file a self-test installs) is caught in the merge
@@ -2256,8 +2272,8 @@ local gate records only an EXACT one (§3.14.12 item 5).
 - The same three on Windows in Debug: when no pass sits at the merged tree's key. After a clean merge of a branch that
   passed locally, that happens only when the merge changed one of the target's inputs.
 - INV-1-strong: always, a step of the Linux Conformance run.
-- The Windows script self-tests (`windows-self-tests`) and the post-build self-tests (`linux-built-self-tests`): as before,
-  not yet targets.
+- The script self-tests (`linux-self-tests` in every merge group, `windows-self-tests`) and the post-build self-tests
+  (`linux-built-self-tests`): as before, not yet targets.
 - The audits: every merge group, as before. Since this change they include the BUILD TARGETS audit (`buildgraph.py check`),
   whose static half of the keys the plan trusts.
 
@@ -2557,7 +2573,7 @@ and the inert and tooling lanes deciding no lane.
 > script change's run).** The local gate once ran a LINUX HALF OF THE TARGETED LEG in a WSL
 > clone; it re-ran the leg Windows had just run, cost 167 s a gate serially and was red once in 78 records (a
 > population-check false red), and no compiler test was red on Linux alone in October's 31 incidents. CI's merge group runs
-> the whole Linux population and every Linux self-test (the `audits` job). `linux-gate.sh` keeps its whole-leg form as the
+> the whole Linux population and every Linux self-test (the `linux-self-tests` job). `linux-gate.sh` keeps its whole-leg form as the
 > tool that reproduces a Linux CI red on this box (`reference wsl_linux_repro`); a host-I-O group runs its unit and
 > conformance legs at its own gate (MANDATORY-PRACTICES I8). **The script self-tests are a population of their own:** one
 > is green on Windows and red on Linux for a drive-letter path Linux reads as relative, or a fixture's path of one host's
@@ -2575,7 +2591,7 @@ CI runs most of its test jobs on `ubuntu-26.04` (pinned), and every local gate r
 (`bash scripts/linux-gate.sh [--legs unit,characterization,conformance,guard] [--nice]` at a tree's root; on a host that is
 not Linux it runs itself under WSL through `wsl.exe -d Ubuntu --cd <tree> --exec bash -lc …`) runs the test
 projects CI's Linux jobs run and the scripts they run: leg `guard` runs `bash scripts/guard-fast.sh` with a `TMPDIR` private to
-the clone, leg `selftests` runs `scripts/self_tests.py` in the clone as CI's `audits` job does, and `selftests-built` runs
+the clone, leg `selftests` runs `scripts/self_tests.py` in the clone as CI's `linux-self-tests` job does in its shards, and `selftests-built` runs
 `self_tests.py --built` against the one build. `scripts/test_linux_gate.py` holds the default legs equal to
 the workflows': every `dotnet test` project of a Linux job of `build-and-test.yml` and every `run: bash scripts/….sh` step of
 a Linux job of it or of `nightly.yml` is a default leg.
@@ -2607,7 +2623,7 @@ ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES`). `linux-gate.sh --self-test`
 processes and each bound over a stand-in `df`; its signal arm is SYNCHRONIZED through fifos, never timed, and its grandchild
 takes the first signal with `sigwait` (a `bash -c` witness with a TERM trap was wrong: 2 of 256 runs recorded PROBE although
 the TERM had been sent). That arm reads `/proc`, which Cygwin serves slowly, so on a Windows host it prints `n/a` and runs in
-the Linux `selftests` leg and CI's audits job.
+the Linux `selftests` leg and CI's `linux-self-tests` job.
 
 **Line endings.** Every tracked text file is LF on every checkout (`.gitattributes` `* text=auto eol=lf`, kb/Work PB3029,
 §3.17.4); a CRLF script dies at its first line under bash.
@@ -3064,7 +3080,7 @@ the only run of the merged tree.
   project's sources, with a planted fixture for each shape in its `--self-test`. The whole-population gate runs them all; CI runs the same
   tests on NTFS, where the race may not reproduce.
 - **Audits only when their inputs changed** (§3.14.10): a script self-test, a drift-rules regeneration or a citation check with
-  inputs unchanged since a recorded PASS is reused; CI's `audits` job runs them all on every merge group.
+  inputs unchanged since a recorded PASS is reused; CI's `audits` and `linux-self-tests` jobs run them all on every merge group.
 - **No fixed time limit in any test** (owner rule): the Unit drift tests that re-ran a script self-test hold its
   arms from source (`SelfTestArmSource`); regex match timeouts are `RegexOptions.NonBacktracking` (linear, so no clock); a
   generator's stream wait is unbounded; `NoWallClockAssertionDriftTests.NoTestSetsALiteralTimeLimit` fails on a new literal
@@ -3199,11 +3215,14 @@ demand and not committed.
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
   groups at once peaked at 40 running jobs, every job started within a second of its run's creation, and a full group's wall
-  was 13-16 minutes, its unthrottled time. With 8 Windows and 16 Linux shards, a full group is about
-  33 jobs with a peak near 28, so the budget holds two full groups at once (about 56 of 60), not three; a group whose
-  Windows shards are covered by the local gate's published passes (most of them) peaks near 20; the day's landings never put more than
-  two in flight. Narrow the width to 3 only if a measured day shows full groups waiting for runners; `ruleset.py check` binds
-  the committed value.
+  was 13-16 minutes, its unthrottled time. With 8 Windows and 16 Linux shards and the script self-tests in shards (four
+  Linux, five Windows, §1.4), a full group is 42-43 jobs with a peak of 36-38 running at once, and one whose Windows shards are
+  covered by the local gate's published passes (most of them) 34 jobs with a peak of 30: the job timelines of 30 measured
+  merge groups, the self-test jobs' predicted runs in place of the single jobs they replace. So the budget holds two covered
+  groups at once, or one full and one covered, not two full ones: at the busiest moment of those 30 groups (three in
+  flight) 59 jobs ran, where the sharded self-tests ask for 71, and the dozen over 60 wait for the audits' legs and the
+  Linux self-test shards to free their runners. Narrow the width to 3 only if a measured day shows full groups waiting
+  for runners; `ruleset.py check` binds the committed value.
 - `guard` (12.8 min) was the long pole of a merge-group run; it runs in the nightly (owner decision) and divided the merge group's tests into weighted shards (§1.4).
 
 #### 3.17.8 Drift tests that pin the design
@@ -3249,7 +3268,7 @@ pages, this document, which `ci_bounds.py` cites, the fleet-optimization evidenc
 needs no build, and the self-tests that read it run.
 
 **Why "either kind".** The watch covers the compiler's `dotnet test` runs and nothing else; the script
-self-tests run outside it (CI's `audits` job, the gate's `SELF-TESTS` audit). A path under an INERT entry is not
+self-tests run outside it (CI's self-test jobs, the gate's `SELF-TESTS` audit). A path under an INERT entry is not
 inert whoever else read it, and the proof of the flag excused every INERT path, so "no test reads it" meant "no compiler
 test". Branch `pb6885-lean-default` changed `.claude/skills/workstream/SKILL.md` (a Markdown file) and notes; the gate said
 `GREEN — INERT LANE`, ran no self-test, and merge group 47944097130 was RED on
@@ -3310,12 +3329,13 @@ expected tables from it, and a change to it is a spec reconciliation that runs t
 
 | Runner | Inert lane | Full lane |
 |---|---|---|
-| CI `changes` (`classify --base <group base or before> --head <sha>`) | `run_matrix=false`: `audits` (merge group) + `ci-gate` | the matrix |
+| CI `changes` (`classify --base <group base or before> --head <sha>`) | `run_matrix=false`: `audits` and `linux-self-tests` (merge group) + `ci-gate` | the matrix |
 | local gate (`gate.py`, `Host.lane`, over the measured working tree against the base) | the audits, then `… GREEN — INERT LANE: …`, no slot, build or test leg | the ordered gate |
 | hand-run Linux tool (`linux-gate.sh`) | classifies nothing: it runs the legs it is asked to | every leg, under the watch |
 
 The audits run in every lane of the local gate (they are where a register note, a citation or a DEVLOG entry is checked); CI's
-`audits` job runs in every merge group, whatever `changes` decided, and on no pull request and no verified push.
+`audits` and `linux-self-tests` jobs run in every merge group, whatever `changes` decided, and on no pull request and no
+verified push.
 
 **The tooling flags (split by the owner decision, kb/Work PB4409).** A full-lane change also says two
 things, and `classify` prints both. `reads_tooling=true|false`: it touches a path a script self-test reads
@@ -3325,7 +3345,7 @@ script self-test reads as data, each entry naming its readers: `tests/_shared/Te
 `.agent-fleet.json`, `tests/version-matrix/`, the `docs/` data and the three older editions' texts, ...). CI's
 `windows-self-tests` job runs only then (`needs.changes.outputs.reads_tooling == 'true'`), so the Windows-only self-tests
 (`test_orchestrate_*.ps1`, `test_autostart.ps1`, ...) still run on every change that can turn one red, and the Linux
-self-tests of the `audits` job run in every merge group. `tooling=true|false`: it touches a SCRIPT
+self-tests of the `linux-self-tests` job run in every merge group. `tooling=true|false`: it touches a SCRIPT
 (`Classification.is_script_tree`: the trees and suffixes, never a `TOOLING_READS` entry), and only then do the LOCAL
 gate's `SELF-TESTS` audit (`TOOLING_ONLY`) and its post-build self-tests run: owner decision, "I see no reason why a
 compiler change should need to run script self-tests" (compiler fixes change those data files routinely, and their
@@ -3344,13 +3364,13 @@ merge-group red may be one of five first-run classes): a DECLARED POPULATION rea
 the self-test's first lines) is not judged, since no set of paths bounds it, and the declaration is held to the trace (review
 round 2): a self-test that declares it and ran no git command over the whole repository is RED, and one that ran such a
 command without declaring it is judged like any other (so a document only a population reader reads is first seen by
-CI's `audits` job); the `DEVLOG/` and `kb/` corpora (`CORPORA`, the one exemption the proof makes, held by `inert_lane.py
+CI's `linux-self-tests` job); the `DEVLOG/` and `kb/` corpora (`CORPORA`, the one exemption the proof makes, held by `inert_lane.py
 check` under an INERT entry), which every landing grows and `devlog.py check`, `work.py check` and `rendered_views.py
 --check` govern in every lane, so a notes-only landing stays the inert lane; and a directory listing, which changes when a file is added and
 not when a listed file is edited.
 
-**The script self-tests run on Linux in the inert lane too: in CI.** CI's `audits` job runs
-`self_tests.py` on Linux in every merge group. Of the inert paths, only the corpora (the register, the DEVLOG) and the
+**The script self-tests run on Linux in the inert lane too: in CI.** CI's `linux-self-tests` job runs
+`self_tests.py` on Linux, in its shards, in every merge group. Of the inert paths, only the corpora (the register, the DEVLOG) and the
 Markdown a population reader walks may be read by one, so a `kb/` or `DEVLOG/` change can still turn one red on Linux. The Windows gate's inert lane ends after its audits and takes no slot, and the merge group is the first
 Linux run of a notes-only change. the cases of `scripts/selftests/inert_lane/test_wiring.py` hold the CI job and the local lane's lack of
 a Linux step.
