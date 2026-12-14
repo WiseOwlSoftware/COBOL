@@ -303,94 +303,6 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])
 
 
-def case_name_declared_in_an_edited_and_in_another_form_is_never_guessed(expect):
-    data = _data("       01 G1.", "          05 NI PIC 9(5).", "       01 G2.", "          05 NI PIC A(5).")
-    expect.equal("the unqualified name maps to None", T.editable_items(data), {"NI": None})
-    expect.equal("each entry has its own form, by the groups that hold it",
-                 {x.holders: x.edited is not None for x in T.data_items(data)["NI"]},
-                 {frozenset({"G1"}): True, frozenset({"G2"}): False})
-
-
-
-def case_names_a_clause_takes_are_user_words(expect):
-    # §1985:IV.4.2.2.1.1 p1: OBJECT and NATIONAL are no reserved words at 85, so in a name slot of the OCCURS,
-    # REDEFINES or RENAMES clause (§1985:VI.5.2 format) each is a data-name or index-name, not a USAGE
-    ws = ["       WORKING-STORAGE SECTION.", "       01 OBJECT PIC 9.", "       01 G.", "           05 NATIONAL PIC 9.",
-          "       01 T1.", "           05 S1 PIC X OCCURS 1 TO 3 DEPENDING ON OBJECT.",
-          "       01 T2.", "           05 S2 PIC X OCCURS 1 TO 3 DEPENDING NATIONAL OF G.",
-          "       01 T3.", "           05 E3 OCCURS 3 ASCENDING KEY IS OBJECT INDEXED BY I3.",
-          "              10 OBJECT PIC X.",
-          "       01 T4.", "           05 E4 OCCURS 3 DESCENDING OBJECT INDEXED NATIONAL.",
-          "              10 OBJECT PIC X.",
-          "       01 U PIC X USAGE OBJECT REFERENCE.", "       01 V PIC N USAGE NATIONAL."]
-    expect.equal("only the items whose USAGE says so are refused", _issues(ws, "S1 (1)", "S2 (1)", "E3 (1)", "E4 (1)",
-                                                                          "U", "V"), ["U", "V"])
-
-
-def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fixes_it(expect):
-    # PB6853: a nonnumeric ordering relation, a SORT or MERGE key, a SEARCH ALL key and a THRU range of alphanumeric
-    # literals decide their outcome by the program collating sequence (§1985:VI.4.4.4 GR7, GR8), the native one unless the
-    # program fixes it (§1985:VI.4.4.4 GR6).
-    data = ["       WORKING-STORAGE SECTION.", "       01 X PIC X(3).", "       01 Y PIC X(3).", "       01 N PIC 99.",
-            "       01 M PIC 99.", "       01 E PIC ZZ9.", "       01 G.", "           05 GA PIC XX.",
-            "       01 T.", "           05 TE OCCURS 3 ASCENDING KEY IS TK INDEXED BY TI.", "              10 TK PIC X.",
-            "              10 TN PIC 9."]
-    condition = ["       01 V PIC X.", "           88 V-LOW VALUE 'A' THRU 'C'.", "           88 V-ONE VALUE 'A'."]
-    file = ["       ENVIRONMENT DIVISION.", "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
-            "           SELECT F ASSIGN TO 'F'.", "       DATA DIVISION.", "       FILE SECTION.", "       SD F.",
-            "       01 R.", "           05 RK PIC X(2).", "           05 RN PIC 99."]
-
-    def found(*shown, environment=(), declared=data):
-        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *environment, "       DATA DIVISION.", *declared,
-                    "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
-        return [i.operand for i in T.ordering_issues(got)]
-
-    relation = "an ordering relation condition"
-    expect.equal("an ordering relation with a nonnumeric operand: items, a literal, a group, a reference-modified item, "
-                 "SPACE", found("IF X < Y DISPLAY 'A'.", "IF X NOT > 'AB' DISPLAY 'A'.", "IF GA >= X DISPLAY 'A'.",
-                                "IF X (1:1) IS LESS THAN OR EQUAL TO 'A' DISPLAY 'A'.", "IF X IS GREATER THAN SPACE DISPLAY 'A'."),
-                 [relation] * 5)
-    expect.equal("an abbreviated condition compares the omitted subject", found("IF X > 'A' AND < 'Z' DISPLAY 'A'."), [relation] * 2)
-    expect.equal("numeric operands, equality, HIGH-VALUE and LOW-VALUE (an end of every sequence) read no place",
-                 found("IF N < M DISPLAY 'A'.", "IF N > 5 AND N + 1 < M * 2 DISPLAY 'A'.", "IF X = Y DISPLAY 'A'.",
-                       "IF X < HIGH-VALUE DISPLAY 'A'.", "IF LOW-VALUES NOT > X DISPLAY 'A'.",
-                       "IF FUNCTION LENGTH (X) > N DISPLAY 'A'.", "IF N < M + 1 DISPLAY 'A'."), [])
-    expect.equal("a START statement's KEY relation is no relation condition", found(
-        "START F KEY IS NOT LESS THAN X."), [])
-    expect.equal("a sequence that is STANDARD-1 fixes each (§1985:VI.4.4.4 GR4)", found(
-        "IF X < Y DISPLAY 'A'.", "SORT F ON ASCENDING KEY RK USING F GIVING F.", "SEARCH ALL TE WHEN TK (TI) = 'A' DISPLAY 'A'.",
-        environment=["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
-                     "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
-                     "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1."]), [])
-    expect.equal("an alphabet of literals passes a relation between literals it lists, not an item", found(
-        "IF 'A' < 'C' DISPLAY 'A'.", "IF X < 'A' DISPLAY 'A'.",
-        environment=["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
-                     "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
-                     "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'."]), [relation])
-    sort = "a SORT on a nonnumeric key"
-    expect.equal("a SORT or MERGE on a nonnumeric key with no fixed COLLATING SEQUENCE; a numeric key reads no place",
-                 found("SORT F ON ASCENDING KEY RK USING F GIVING F.", "MERGE F ON DESCENDING KEY RK USING F GIVING F.",
-                       "SORT F ON ASCENDING KEY RN USING F GIVING F.", declared=file + data[:0]),
-                 [sort, "a MERGE on a nonnumeric key"])
-    alphabets = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
-                 "           ALPHABET S1 IS STANDARD-1 ALPHABET AL IS 'C' 'B' 'A'."]
-    expect.equal("a COLLATING SEQUENCE phrase naming STANDARD-1 fixes the key; one naming an alphabet of literals does not",
-                 found("SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS S1 USING F GIVING F.",
-                       "SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS AL USING F GIVING F.",
-                       environment=alphabets[:3] + ["           ALPHABET S1 IS STANDARD-1 ALPHABET AL IS 'C' 'B' 'A'.",
-                                                    "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
-                                                    "           SELECT F ASSIGN TO 'F'."], declared=file[4:]), [sort])
-    expect.equal("a SEARCH ALL of a table whose ASCENDING KEY is nonnumeric; a numeric key reads no place", found(
-        "SEARCH ALL TE WHEN TK (TI) = 'A' DISPLAY 'A'.", "SEARCH TE WHEN TK (TI) = 'A' DISPLAY 'A'."),
-        ["a SEARCH ALL of a nonnumeric key"])
-    thru = "a THRU range of alphanumeric literals"
-    expect.equal("a condition-name VALUE and an EVALUATE WHEN range between different alphanumeric literals; equal "
-                 "bounds, numeric bounds and a PERFORM THRU read no place", found(
-                     "EVALUATE X WHEN 'A' THRU 'C' DISPLAY 'A' WHEN 'D' THROUGH 'D' DISPLAY 'B' END-EVALUATE.",
-                     "EVALUATE N WHEN 1 THRU 3 DISPLAY 'A' END-EVALUATE.", "PERFORM P1 THRU P2.", declared=data + condition),
-        [thru, thru])
-
-
 def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
     # §1985:VI.4.5.4 GR4d: the literals of an ALPHABET clause take ascending places (GR4d.2), ALSO characters share one
     # (GR4d.6) and a character the clause does not list sits above every listed one (GR4d.3); a THROUGH phrase's contiguous
@@ -488,6 +400,94 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
                  [sort])
     expect.equal("a sequence that is STANDARD-1 fixes every key", found(
         *keys, "MOVE 'D' TO RK.", "MOVE WA TO RK.", one, alphabets=["ALPHABET REV IS STANDARD-1"]), [])
+
+
+def case_name_declared_in_an_edited_and_in_another_form_is_never_guessed(expect):
+    data = _data("       01 G1.", "          05 NI PIC 9(5).", "       01 G2.", "          05 NI PIC A(5).")
+    expect.equal("the unqualified name maps to None", T.editable_items(data), {"NI": None})
+    expect.equal("each entry has its own form, by the groups that hold it",
+                 {x.holders: x.edited is not None for x in T.data_items(data)["NI"]},
+                 {frozenset({"G1"}): True, frozenset({"G2"}): False})
+
+
+
+def case_names_a_clause_takes_are_user_words(expect):
+    # §1985:IV.4.2.2.1.1 p1: OBJECT and NATIONAL are no reserved words at 85, so in a name slot of the OCCURS,
+    # REDEFINES or RENAMES clause (§1985:VI.5.2 format) each is a data-name or index-name, not a USAGE
+    ws = ["       WORKING-STORAGE SECTION.", "       01 OBJECT PIC 9.", "       01 G.", "           05 NATIONAL PIC 9.",
+          "       01 T1.", "           05 S1 PIC X OCCURS 1 TO 3 DEPENDING ON OBJECT.",
+          "       01 T2.", "           05 S2 PIC X OCCURS 1 TO 3 DEPENDING NATIONAL OF G.",
+          "       01 T3.", "           05 E3 OCCURS 3 ASCENDING KEY IS OBJECT INDEXED BY I3.",
+          "              10 OBJECT PIC X.",
+          "       01 T4.", "           05 E4 OCCURS 3 DESCENDING OBJECT INDEXED NATIONAL.",
+          "              10 OBJECT PIC X.",
+          "       01 U PIC X USAGE OBJECT REFERENCE.", "       01 V PIC N USAGE NATIONAL."]
+    expect.equal("only the items whose USAGE says so are refused", _issues(ws, "S1 (1)", "S2 (1)", "E3 (1)", "E4 (1)",
+                                                                          "U", "V"), ["U", "V"])
+
+
+def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fixes_it(expect):
+    # PB6853: a nonnumeric ordering relation, a SORT or MERGE key, a SEARCH ALL key and a THRU range of alphanumeric
+    # literals decide their outcome by the program collating sequence (§1985:VI.4.4.4 GR7, GR8), the native one unless the
+    # program fixes it (§1985:VI.4.4.4 GR6).
+    data = ["       WORKING-STORAGE SECTION.", "       01 X PIC X(3).", "       01 Y PIC X(3).", "       01 N PIC 99.",
+            "       01 M PIC 99.", "       01 E PIC ZZ9.", "       01 G.", "           05 GA PIC XX.",
+            "       01 T.", "           05 TE OCCURS 3 ASCENDING KEY IS TK INDEXED BY TI.", "              10 TK PIC X.",
+            "              10 TN PIC 9."]
+    condition = ["       01 V PIC X.", "           88 V-LOW VALUE 'A' THRU 'C'.", "           88 V-ONE VALUE 'A'."]
+    file = ["       ENVIRONMENT DIVISION.", "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+            "           SELECT F ASSIGN TO 'F'.", "       DATA DIVISION.", "       FILE SECTION.", "       SD F.",
+            "       01 R.", "           05 RK PIC X(2).", "           05 RN PIC 99."]
+
+    def found(*shown, environment=(), declared=data):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *environment, "       DATA DIVISION.", *declared,
+                    "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
+        return [i.operand for i in T.ordering_issues(got)]
+
+    relation = "an ordering relation condition"
+    expect.equal("an ordering relation with a nonnumeric operand: items, a literal, a group, a reference-modified item, "
+                 "SPACE", found("IF X < Y DISPLAY 'A'.", "IF X NOT > 'AB' DISPLAY 'A'.", "IF GA >= X DISPLAY 'A'.",
+                                "IF X (1:1) IS LESS THAN OR EQUAL TO 'A' DISPLAY 'A'.", "IF X IS GREATER THAN SPACE DISPLAY 'A'."),
+                 [relation] * 5)
+    expect.equal("an abbreviated condition compares the omitted subject", found("IF X > 'A' AND < 'Z' DISPLAY 'A'."), [relation] * 2)
+    expect.equal("numeric operands, equality, HIGH-VALUE and LOW-VALUE (an end of every sequence) read no place",
+                 found("IF N < M DISPLAY 'A'.", "IF N > 5 AND N + 1 < M * 2 DISPLAY 'A'.", "IF X = Y DISPLAY 'A'.",
+                       "IF X < HIGH-VALUE DISPLAY 'A'.", "IF LOW-VALUES NOT > X DISPLAY 'A'.",
+                       "IF FUNCTION LENGTH (X) > N DISPLAY 'A'.", "IF N < M + 1 DISPLAY 'A'."), [])
+    expect.equal("a START statement's KEY relation is no relation condition", found(
+        "START F KEY IS NOT LESS THAN X."), [])
+    expect.equal("a sequence that is STANDARD-1 fixes each (§1985:VI.4.4.4 GR4)", found(
+        "IF X < Y DISPLAY 'A'.", "SORT F ON ASCENDING KEY RK USING F GIVING F.", "SEARCH ALL TE WHEN TK (TI) = 'A' DISPLAY 'A'.",
+        environment=["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+                     "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
+                     "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1."]), [])
+    expect.equal("an alphabet of literals passes a relation between literals it lists, not an item", found(
+        "IF 'A' < 'C' DISPLAY 'A'.", "IF X < 'A' DISPLAY 'A'.",
+        environment=["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+                     "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
+                     "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'."]), [relation])
+    sort = "a SORT on a nonnumeric key"
+    expect.equal("a SORT or MERGE on a nonnumeric key with no fixed COLLATING SEQUENCE; a numeric key reads no place",
+                 found("SORT F ON ASCENDING KEY RK USING F GIVING F.", "MERGE F ON DESCENDING KEY RK USING F GIVING F.",
+                       "SORT F ON ASCENDING KEY RN USING F GIVING F.", declared=file + data[:0]),
+                 [sort, "a MERGE on a nonnumeric key"])
+    alphabets = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+                 "           ALPHABET S1 IS STANDARD-1 ALPHABET AL IS 'C' 'B' 'A'."]
+    expect.equal("a COLLATING SEQUENCE phrase naming STANDARD-1 fixes the key; one naming an alphabet of literals does not",
+                 found("SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS S1 USING F GIVING F.",
+                       "SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS AL USING F GIVING F.",
+                       environment=alphabets[:3] + ["           ALPHABET S1 IS STANDARD-1 ALPHABET AL IS 'C' 'B' 'A'.",
+                                                    "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+                                                    "           SELECT F ASSIGN TO 'F'."], declared=file[4:]), [sort])
+    expect.equal("a SEARCH ALL of a table whose ASCENDING KEY is nonnumeric; a numeric key reads no place", found(
+        "SEARCH ALL TE WHEN TK (TI) = 'A' DISPLAY 'A'.", "SEARCH TE WHEN TK (TI) = 'A' DISPLAY 'A'."),
+        ["a SEARCH ALL of a nonnumeric key"])
+    thru = "a THRU range of alphanumeric literals"
+    expect.equal("a condition-name VALUE and an EVALUATE WHEN range between different alphanumeric literals; equal "
+                 "bounds, numeric bounds and a PERFORM THRU read no place", found(
+                     "EVALUATE X WHEN 'A' THRU 'C' DISPLAY 'A' WHEN 'D' THROUGH 'D' DISPLAY 'B' END-EVALUATE.",
+                     "EVALUATE N WHEN 1 THRU 3 DISPLAY 'A' END-EVALUATE.", "PERFORM P1 THRU P2.", declared=data + condition),
+        [thru, thru])
 
 
 def case_period_before_closing_pseudo_text_is_a_period(expect):
