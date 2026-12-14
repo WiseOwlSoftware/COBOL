@@ -3,7 +3,6 @@
 import json
 import os
 import re
-import time
 from gate_slot import (ExclusiveLock, GateSlots, Heartbeat, QueueAbandoned, Slot,  # noqa: E402
                        gate_class_from_env)
 from pathlib import Path
@@ -21,7 +20,7 @@ from standard_streams import ensure_utf8
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 from gate_host import CI_BOUNCE_RESULTS, FIRST_CLASSES, ONLY_CASES, _no_slot, host_env
 from self_tests import RED, reported
-from detached import pid_alive
+from detached import kill_tree, pid_alive
 import sharedfile
 Gate = gate_mod.Gate
 from gate_verdict import VERDICT, read_verdict
@@ -223,20 +222,21 @@ def case_07_a_runner_another_audit_stops_after_it_said_a_red_is_red(expect):
     runner over a planted tree says one self-test RED while a slower one runs; another audit then ends RED and stops the
     runner, process tree and all. The runner had judged the tree RED: it is RED, never STOPPED, and its block is its
     output up to the stop, which reports the red it said. The other audit ends once the red was said and the slower
-    self-test has started; that self-test ends when its runner does (on POSIX it leads a session of its own, which the
-    stop of the runner's session does not reach), and the case waits for it to be gone. The runner's temp directory is
-    the case's own, so nothing is left behind."""
+    self-test has started. That self-test sleeps until it is killed: the runner runs it as the root of a process job of
+    its own (scripts/process_job.py), inside the audit's and in a session of its own on POSIX, and the stop of the
+    runner's tree ends it, so it is gone when the audits return, never ended on its own (its 60 s are a hang guard,
+    and it marks an end of its own). The runner's temp directory is the case's own, so nothing is left behind."""
     root, *_ = fixtures.world()
     marks = root / "marks"
     marks.mkdir()
-    heard_mark, slow_pid = marks / "heard", marks / "slow.pid"
+    heard_mark, slow_pid, slow_ended = marks / "heard", marks / "slow.pid", marks / "slow.ended"
     command = fixtures.planted_self_tests(root / "planted", {
         "test_quick.py": "import sys\nprint('FAIL     planted: the quick red')\nsys.exit(1)\n",
         "test_slow.py": ("import os, pathlib, sys, time\n"
-                         "parent, end = os.getppid(), time.monotonic() + 60\n"
                          f"pid = pathlib.Path({str(slow_pid)!r})\npart = pid.with_name(pid.name + '.part')\n"
                          "part.write_text(str(os.getpid()), encoding='utf-8')\nos.replace(part, pid)\n"
-                         "while os.getppid() == parent and time.monotonic() < end:\n    time.sleep(0.05)\n"
+                         "time.sleep(60)\n"
+                         f"pathlib.Path({str(slow_ended)!r}).touch()\n"
                          "print('FAIL     planted: the slow red ended')\nsys.exit(1)\n")})
     temp = root / "runner-temp"
     temp.mkdir()
@@ -255,9 +255,15 @@ def case_07_a_runner_another_audit_stops_after_it_said_a_red_is_red(expect):
         heard.append(red.line)
         heard_mark.touch()
     reasons = host.audits(lambda **kw: _no_slot(**kw, env=env), heard.append, False, None, at_once=at_once)
-    pid, end = sharedfile.read_text(slow_pid), time.monotonic() + 60
-    while pid and pid_alive(int(pid)) and time.monotonic() < end:   # a guard, never a verdict
-        time.sleep(0.05)
+    pid = sharedfile.read_text(slow_pid)
+    try:
+        expect("the stop of the runner's tree ends the slower self-test, a process job inside it in a session of its "
+               "own: it is gone when the audits return, and it never ended on its own",
+               pid is not None and not pid_alive(int(pid)) and not slow_ended.exists(),
+               f"slow self-test pid {pid}, ended on its own {slow_ended.exists()}")
+    finally:
+        if pid is not None and pid_alive(int(pid)):
+            kill_tree(int(pid))   # the case's own leftover, whatever it found
     shown = "\n".join(heard)
     said = "⛔ SELF-TESTS: scripts/test_quick.py ended RED — FAIL     planted: the quick red"
     start = next((i for i, line in enumerate(heard) if line.startswith("--- audit SELF-TESTS (")), None)

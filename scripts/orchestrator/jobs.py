@@ -1714,7 +1714,8 @@ def agent_argv(job: Job) -> list[str]:
 
 def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     """THE RUNNER of every job a lane starts (`launch`): the agent's command (`agent_argv`) on the prompt in its own
-    process (its own session on POSIX: `kill_tree`'s tree there is the process group the agent leads), marked a loop
+    process (its own session on POSIX: `kill_tree`'s tree there is read from the process group the agent leads, and
+    holds every process job the agent's tree starts), marked a loop
     session (`LANE_UNIT`), its output in the job's newest log, a heartbeat every POLL_S. The runner shares that log with
     its agent, so it opens the agent's handle with `detached.open_shared_log`. An agent still running `deadline_min`
     after this start is ended (its process tree: STALLED), and so is the agent of a job whose exit is its result on a
