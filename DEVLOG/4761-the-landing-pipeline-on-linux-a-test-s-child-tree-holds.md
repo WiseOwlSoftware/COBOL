@@ -56,9 +56,40 @@ minutes), `Linux generated targets` (1.2), the slowest Linux test shard (8.2) an
 PB6581 stays open: its criterion is five consecutive groups under 12 minutes, and this is the first, with 46 seconds
 to spare. Both notes carry the figures as dated addenda.
 
-### The checks at the head that lands
+### The first merge group was red on a race in a self-test's fixture (PB7169)
 
-All at ab6a20832d, the head that holds everything above, one after the other and each once.
+Pull request 2781 was queued from ab6a20832d, and its merge group, run 49340045610, was red on one job, `Windows
+script self-tests 1/6`, on one self-test: `self-test scripts/process_job.py --self-test: RED (exit 1) in 5.3s`. One
+line of its 41 failed, `a job whose root has exited, its orphan adopted outside the tree: the case runs to its end`,
+with a `PermissionError: [Errno 13] Permission denied` on the pid file of the case's third level. Every other job of
+the group was green.
+
+It was classified before anything changed: a flake, and main's. The failing lines came with PB7167 in the fifth
+integration, and this one changed `scripts/process_job.py` only by naming four functions. The fixture waited for a pid
+file's name and then read it with a plain `open`. Each level publishes its pid by renaming a temp file onto the name,
+and on Windows the rename's own handle holds the file for an instant after the name appears; Python opens a file
+without `FILE_SHARE_DELETE`, so a read in that instant is refused. `scripts/sharedfile.py` exists for that race, its
+self-test replays the refusal, and its drift check forbids a plain read of a file a function waited for. The check
+missed this one twice over: it knew a wait only by two names, `_wait_for` and `wait_for`, and this wait is
+`hang_guard`; and it knew the question only as `<path>.exists`, so it read `os.path.exists(path)` as a question about
+`os.path`.
+
+The check now sees the shape whatever the wait is called: a call handed a predicate that asks whether a path is
+there, or a `while` loop whose test asks, by the path's own `.exists` or `.is_file` or by `os.path.exists` or
+`os.path.isfile`. The list of wait names is gone. Run on the tree before the fixture changed, the widened check failed
+with `got ['scripts/process_job.py:823', 'scripts/process_job.py:828', 'scripts/process_job.py:842',
+'scripts/process_job.py:1021']`: the read that failed and three more of the same self-test. The nested cases now read
+each level's pid through `sharedfile.await_text`; the orphan cases' root publishes its pid whole and `read_pid` reads
+it through `sharedfile.read_text`. After: `sharedfile.py --self-test: ALL GREEN` and `process_job self-test: GREEN`.
+No other script, no C# test and no PowerShell script reads a file it waited for by name.
+
+The same merge group answers what the child tree's read costs. Fifteen of its sixteen Linux test shards ran 5,744
+seconds in sum against 5,711 in the group before. The sixteenth ran 744 against 353, and 220 of its seconds were its
+restore of the package cache, 16:53:57 to 16:57:37, before any test started.
+
+### The checks at the head first queued
+
+All at ab6a20832d, one after the other and each once.
 
 - The pre-check: `=== GATE AUDITS: GREEN — the gate's 45 audit(s) (full lane, base 7c3cfd78c464) in 568.9s`, with
   `=== SELF-TESTS: GREEN — 117 ran, 197 reused (inputs unchanged since a recorded PASS) in 439s`.
@@ -72,11 +103,11 @@ All at ab6a20832d, the head that holds everything above, one after the other and
   46,203/46,203 ran · RepoDrift 355/355 ran · Characterization 39/39 ran · BuildGraph 12/12 ran (skipped 0) ...
   PREFLIGHT GREEN: 32,817 case(s) of 628 class(es) in 116.7 s, before the population`.
 
-Neither the pre-check nor the gate was red.
+Neither the pre-check nor the gate was red; the merge group was, as the section above says.
 
 The Unit leg's 274 seconds on Linux are not a figure for the read's cost: the fifth integration's run took 180, but it
-ran no Conformance leg beside its Unit leg and this one did. The measured read above is the figure, and the merge
-group's Linux shards are the like-for-like comparison.
+ran no Conformance leg beside its Unit leg and this one did. The measured read is the figure, and the merge group's
+Linux shards, in the section above, are the like-for-like comparison.
 
 ### Filed open
 

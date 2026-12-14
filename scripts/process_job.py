@@ -792,6 +792,7 @@ class ProcessJob:
 
 def _self_test() -> int:
     import tempfile
+    from pathlib import Path
     fails: list[str] = []
 
     def check(name: str, got, want) -> None:
@@ -801,6 +802,7 @@ def _self_test() -> int:
             fails.append(name)
 
     from detached import pid_alive, proc_stat  # this directory's: the one liveness probe
+    from sharedfile import await_text, read_text  # this directory's: the one read of a file another process writes
 
     if sys.platform.startswith("linux"):
         # Adopt this test's orphans and do not reap them until the end: a killed orphan then stays a
@@ -811,21 +813,25 @@ def _self_test() -> int:
             fails.append("prctl(PR_SET_CHILD_SUBREAPER) failed")
 
     def orphan_tree(d: str, name: str) -> tuple[list[str], str]:
-        """A root that starts a sleeping grandchild (which inherits the root's stdout), writes its pid and sleeps on."""
+        """A root that starts a sleeping grandchild (which inherits the root's stdout), writes its pid and sleeps on. The
+        pid is written WHOLE, to a temp file renamed onto the name, so `read_pid` reads all of it or no file."""
         pidfile = os.path.join(d, name + ".pid")
         sleeper = [sys.executable, "-c", "import time; time.sleep(600)"]
-        return ([sys.executable, "-c", "import subprocess, time; p = subprocess.Popen(" + repr(sleeper)
-                 + f", stdin=subprocess.DEVNULL); open({pidfile!r}, 'w').write(str(p.pid)); time.sleep(600)"],
+        return ([sys.executable, "-c", "import os, subprocess, time; p = subprocess.Popen(" + repr(sleeper)
+                 + f", stdin=subprocess.DEVNULL); f = open({pidfile + '.tmp'!r}, 'w'); f.write(str(p.pid)); f.close(); "
+                 + f"os.replace({pidfile + '.tmp'!r}, {pidfile!r}); time.sleep(600)"],
                 pidfile)
 
     def read_pid(pidfile: str, job: "ProcessJob") -> int:
-        """The grandchild's pid once the root has written it (no wall clock: a root that never writes is a hang)."""
-        while not (os.path.exists(pidfile) and open(pidfile, encoding="utf-8").read().strip()):
+        """The grandchild's pid once the root has written it (no wall clock: a root that never writes is a hang). The
+        read is the shared file's (`sharedfile.read_text`): the root's rename holds the file for an instant after the
+        name appears, and a plain read in that instant is refused on Windows."""
+        while (text := read_text(Path(pidfile))) is None:
             if job.popen.poll() is not None:
                 raise OSError(f"process_job self-test: the root exited ({job.popen.returncode}) before it wrote "
                               f"{pidfile}")
             time.sleep(0.02)
-        return int(open(pidfile, encoding="utf-8").read().strip())
+        return int(text)
 
     with tempfile.TemporaryDirectory(prefix="process-job-") as d:
         pidfile = os.path.join(d, "grandchild.pid")
@@ -1016,9 +1022,7 @@ def _self_test() -> int:
                                           "0", *steps], stdin=subprocess.DEVNULL, stdout=out, stderr=out)
             with outer:
                 for level in range(len(steps)):
-                    path = os.path.join(d, f"{name}.{level}.pid")
-                    hang_guard(lambda: os.path.exists(path), f"level {level}'s pid")
-                    pid = int(open(path, encoding="utf-8").read())
+                    pid = int(await_text(Path(d) / f"{name}.{level}.pid", f"level {level}'s pid"))
                     stat = None if IS_WINDOWS else proc_stat(pid)
                     who[level] = (pid, None if stat is None else stat.start)
                 for level in exits:
