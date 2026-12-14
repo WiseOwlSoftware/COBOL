@@ -92,3 +92,50 @@ Each sharded job states its count once, as its matrix list: `self_tests.ci_shard
 `--shard` argument to that count and allows one such job a platform. `ci_bounds.py` counts a matrix leg's runs only
 for the values the matrix lists, so a leg that is gone stops counting against its job's limit. Every job runs on the
 runner label it had.
+
+### Every step whose output the next build trusts is under a completion record (PB7159)
+
+The fourth integration put the runtime's ReadyToRun images under a completion record, after a stopped build left a torn
+image the next build read as finished. The same fault stood for every other step whose outputs the next build trusts
+by their write times. Nine steps of the SDK now keep a record each: the compile (the assembly, its symbols, its
+reference assembly and its documentation), the copy of the reference assembly, the two generated attribute files, the
+application host, the dependency and runtime configuration files, the publish's dependency file, and crossgen. One
+target, `CompletionRecord` in the root `Directory.Build.targets`, reads and writes them all. A hook calls it through
+the MSBuild task with that file as the project, and each hook's inputs are its step's outputs and its output the
+record, so MSBuild's own comparison skips the hook unless an output is newer than its record: a build that changes
+nothing makes no call, and an output written after its record is always seen. The shape was decided by measurement:
+with no guard, a no-op build of the solution took 10.16 seconds against 5.87 with the one record; with the guard its
+median is 5.38 seconds against 6.21 before the change.
+
+The replay stages a minimal executable beside the runtime and tears ten outputs, each with a write time newer than
+every input: cut short, half written, or empty. Every output must come back byte for byte, and
+the second build of the unchanged tree must compile nothing, rewrite no record and call the target not once. On the
+build files before, exactly the ten new cases fail. One of them shows why a record is needed and a check by name is
+not enough: an `AssemblyInfo.cs` of 0 bytes compiles without a word into an assembly with no version attributes.
+
+The repository's drift tests refuse a nested build that does not pass `BuildProjectReferences=false`. A call of the
+record is no build, and the judge now counts one instead of refusing it; a second test holds why it may, each way out
+planted: the file names no SDK, imports nothing, holds no reference, and the record's targets depend on no other, have
+none beside them and run no task that builds. The first build after this lands runs each recorded step once in every
+project, since no record exists yet.
+
+The CLI's pack was measured for the same change: 52.9 seconds and 64 records written the first time, 6.4 seconds and no
+call the second. The measurement corrected three texts that said the tool package packs the CLI's publish today: the
+project sets no `PackAsTool`, and its pack makes the library package.
+
+### A restore never fails because the audit's source is unreachable (PB7165)
+
+Every warning is an error here, and NuGet's package audit is on by default. So NU1900, the audit failing to reach a
+source of vulnerability data, failed every fresh restore while nuget.org was unreachable: a CI job's, whose cache
+holds its packages and not NuGet's HTTP answers, and now and then a staged restore of the build-graph tests. It was
+seen once while the completion record was built: two build-graph classes red on `error NU1900: Warning As Error ...
+Unable to load the service index for source https://api.nuget.org/v3/index.json`, with nuget.org answering a minute
+later. NU1900 is the network's state, not the tree's: it is in `WarningsNotAsErrors`, and what the audit finds, NU1901
+to NU1904, stays an error. The staged repositories of the build-graph tests audit nothing: their packages are the
+tree's own, which the tree's restore audits.
+
+The replay needs no outage. A library restores its one package from a staged directory source, beside a second source
+on a closed loopback port; the build must exit 0 with every NU1900 a warning, and the restore's own record must show
+the audit on. On the properties before, the same build ends `error NU1900: Warning As Error`. An unreachable entry
+under `auditSources` raises NU1905 beside it, so a third fact refuses an audit source in the repository's
+`nuget.config`.
