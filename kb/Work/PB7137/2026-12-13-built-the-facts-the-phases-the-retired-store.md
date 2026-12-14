@@ -48,6 +48,12 @@ and branch nothing lists and whose last fact is over seven days old, to `<coord>
    Retired, the job would read as never registered and the lane would start a second one. `jobs.red_subjects` adds
    those subjects to what the survey lists.
 7. **An empty survey retires nothing.** A survey with no row is one that failed or has not run.
+8. **The finishers' line reads the present start's acts from the worktree.** A start's acts reach the record only when
+   the start ends, so the record of a finisher in its gate holds its registration and its start and nothing more. Read
+   from the record alone, the line would have named every finisher past the window's first minutes of work: the first
+   shape of it did, and was caught on re-reading the design before it ran on the host. `lane_health.seen_now` asks the
+   job's worktree by the runner's own reader, only while a finisher is in flight; a worktree that cannot be read is a
+   job the line says nothing of.
 
 ## Proof
 
