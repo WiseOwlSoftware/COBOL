@@ -759,6 +759,8 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              "evidence": dataclasses.asdict(r.evidence) if r.evidence else None,
              "hold": dataclasses.asdict(r.hold) if r.hold else None,
              "abandoned": r.abandoned,
+             # this lane's abandon record of a hold whose note the branch carries no more: `step_held` withdraws it
+             "abandon_unsupported": r.unsupported,
              # the job that has the branch now (jobs.holding), whatever its state: no hold weighs it, and a hold
              # recorded before stands while it has it (step_held)
              "job": r.job,
@@ -2469,6 +2471,15 @@ def abandon_record_of(cdir: pathlib.Path, branch: str) -> pathlib.Path | None:
     return p if landing_states.abandons(text, branch) else None
 
 
+def hold_abandon_note(cdir: pathlib.Path, branch: str) -> str | None:
+    """The hold's note of this lane's abandon record of `branch` when the lane wrote it for a hold whose winner landed
+    (landing_states.hold_abandon_note), else None: the survey asks it whether the branch still carries that note
+    (prune_worktrees.hold_rows)."""
+    p = abandon_record_of(cdir, branch)
+    return None if p is None else landing_states.hold_abandon_note(p.read_text(encoding="utf-8", errors="replace"),
+                                                                   branch)
+
+
 def evidence_of(row: dict[str, Any]) -> landing_states.Evidence | None:
     """The Evidence the survey recorded on a row (`row_dicts`), or None when no other live branch carries its notes."""
     ev = row.get("evidence")
@@ -2509,10 +2520,12 @@ def step_held(cdir: pathlib.Path, rows: list[dict[str, Any]], say: Say, act: boo
     """THE HELD BRANCHES' STEP (section 7.5), this account's, never fatal: each row the survey reads HELD
     (prune_worktrees.hold_rows) is recorded under `held/`, so its hold stands until the fate of the branch holding it
     is read, whatever the order says later; a record whose branch reads HELD no more is dropped (its winner was parked,
-    abandoned or is gone with the note open: it goes on), but one an agent or the queue has (UNHELD, or a job that has
-    it: the row's `job`) is kept. With `act`
+    abandoned or is gone with the note open, or the branch carries the hold's note no more: it goes on), but one an
+    agent or the queue has (UNHELD, or a job that has it: the row's `job`) is kept. With `act`
     (no stop, not OBSERVE) every branch whose winner landed (its hold's step ABANDON) is abandoned through `abandon`,
-    together with the others that winner held, its record carrying both evidence rows."""
+    together with the others that winner held, its record carrying both evidence rows as the hold recorded them and the
+    branch's evidence read at the abandon; and every abandon record of this lane's for a hold whose note its branch
+    carries no more (the row's `abandon_unsupported`, prune_worktrees.hold_rows) is withdrawn, said."""
     try:
         mine = owner.mine(cdir)
         d = lane_dir(cdir) / HELD
@@ -2540,14 +2553,27 @@ def step_held(cdir: pathlib.Path, rows: list[dict[str, Any]], say: Say, act: boo
         together = frozenset(r["name"] for r in landed)
         for r in landed if act else ():
             h = r["hold"]
-            refusal = abandon(cdir, r["name"], f"`{h['winner']}` carried {h['note']} with better evidence, and landed",
-                              rows, by="the landing lane", together=together, evidence_rows=list(h["rows"]))
+            now = evidence_of(r)
+            refusal = abandon(cdir, r["name"], landing_states.hold_abandon_why(h["winner"], h["note"]), rows,
+                              by=landing_states.HOLD_ABANDONER, together=together,
+                              evidence_rows=[*h["rows"], *([f"at the abandon: {now.row()}"] if now else [])])
             if refusal:
                 say(f"land lane: {r['name']}: its winner {h['winner']} landed, but it is not abandoned: {refusal}")
                 continue
             path_of(r['name']).unlink(missing_ok=True)
             say(f"land lane: {r['name']}: ABANDONED, {h['winner']} landed with {h['note']} "
                 f"({ABANDONED}/{slug(r['name'])}.md); `prune_worktrees.py --apply --abandon` removes it")
+        for r in rows if act else ():
+            if not r.get("abandon_unsupported") or r.get("foreign"):
+                continue
+            p = abandon_record_of(cdir, r["name"])
+            note = hold_abandon_note(cdir, r["name"])
+            if p is None or note is None:
+                continue
+            p.unlink()
+            lead = f"its report leads {r['lead']}" if r.get("lead") else "its own commits name it no more"
+            say(f"land lane: {r['name']}: the abandon record {ABANDONED}/{p.name} is withdrawn: it ended the branch for "
+                f"{note}, which the branch carries no more ({lead}; section 7.5), so the branch goes on")
     except (OSError, ValueError, KeyError) as exc:
         say(f"land lane: the held branches' step failed ({type(exc).__name__}: {exc}); the tick goes on")
 

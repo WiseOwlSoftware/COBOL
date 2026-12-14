@@ -1331,7 +1331,8 @@ branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the firs
 
 **The hold.** The survey's last rule before the owners (`prune_worktrees.hold_rows`) reads, for each note, the live
 branches that carry it (`notes_carried`: the report's lead while that note is open, or with no report the open notes
-the branch's commits name; a train carries none, its members having been weighed before they rode; a LANDED or
+the branch's own commits name, `own_named` over `Ancestry.own`: its first-parent line beyond main, merges aside, so a
+branch merged into it lends it none of its notes; a train carries none, its members having been weighed before they rode; a LANDED or
 abandoned branch is not live). Where two carry one note, `landing_states.holds` ranks them by `prefer`: the first that
 is not parked goes on (a parked branch goes nowhere, so it holds nothing), and it holds every carrier it outranks but a
 branch an agent, a job or the queue has (IN FLIGHT, ENQUEUED: `UNHELD`; a branch whose job is alive, `Row.job`, whatever
@@ -1352,11 +1353,19 @@ For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody wo
 
 **The record and the end.** The landing lane's `step_held` (every tick, every mode, never fatal) records each hold of
 its own account under `<coord>/land-lane/held/<branch>.json`, so a hold stands whatever the order says later: the
-survey keeps a recorded hold while `landing_states.hold_step`, over its winner's reading, says HOLD (the winner goes
-on) or ABANDON (the winner LANDED, or the note it carries did). RELEASE (the winner parked, abandoned, or gone with the
-note open) ends it: the lane drops the record and the branch reads its own state again. In ACT (no stop, not OBSERVE)
-each branch whose step is ABANDON is abandoned through the one writer, its record carrying the hold's two evidence
-rows; the branches one winner held are abandoned together, so the refusal does not weigh them against each other. The
+survey keeps a recorded hold while `landing_states.hold_step`, over its winner's reading and whether the held branch
+still carries the hold's note, says HOLD (the winner goes on) or ABANDON (the winner LANDED, or the note it carries
+did). RELEASE (the held branch carries the note no more, `prune_worktrees.carries_note`: its own report leads another
+note, or with no report its own commits name it no more and it did not land; or the winner parked, abandoned, or gone
+with the note open) ends it: the lane drops the record and the branch reads its own state again. In ACT (no stop, not
+OBSERVE) each branch whose step is ABANDON is abandoned through the one writer, its record carrying the hold's two
+evidence rows as the hold recorded them and the held branch's evidence read at the abandon (`at the abandon:`); the
+branches one winner held are abandoned together, so the refusal does not weigh them against each other. An abandon
+record the lane wrote for a hold (`landing_states.hold_abandon_why`, read back by `hold_abandon_note`) whose note its
+branch carries no more ended nothing: the survey reads the branch's own state and names the record `unsupported`, and
+the next acting tick withdraws the record and says so. A record the `decide` unit or the operator wrote is theirs, and
+stands. The replay (`test_held.py`): a branch held for a note while it had no report, whose own report leads another
+note by the time its winner lands, is released and not abandoned, and an abandon record of that hold is withdrawn. The
 lane keeps the record of a branch a job has, and an abandon record does not end such a branch under its agent.
 
 **The one writer.** `land_lane.abandon` writes `<coord>/land-lane/abandoned/<branch>.md`
@@ -1608,7 +1617,10 @@ read is said, never closed in silence. For each, `close_tip` runs:
 3. A GREEN gate record covers the tip (`enqueue.tested_locally` against origin/main, its default base, as the rule of
    evidence reads it: a record of an earlier commit covers the tip only when every commit since is main's or
    register-only, and where origin/main cannot be read none does). If none does, the lane gates the worktree itself,
-   the way it gates a train (a detached gate, read back). A gate that ended BUSY, another holder's lease standing at its
+   the way it gates a train (a detached gate, read back, started by the train lane's one launcher
+   `train_lane.launch_detached_gate`). It presents no lease: step 1 read nothing holding the worktree, so the close
+   holds none to hand over, and the gate takes its own `gate` lease (section 9.1). Every call of the launcher binds to
+   its signature (the drift case of `scripts/selftests/orchestrator/jobs/test_job_lease.py`). A gate that ended BUSY, another holder's lease standing at its
    take, ran nothing and is no verdict: the close reads it as none and gates again once step 1 reads the worktree free,
    never RED and never a finisher (`RealClose.gate`). A RED gate registers a finisher job
    (`jobs.RealClose.finisher`, role `red-gate`, one per tip: `red-<branch>-<tip12>`) with the finisher's command and,
