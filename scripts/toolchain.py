@@ -3,6 +3,7 @@
 
     python scripts/toolchain.py versions                 # every tool and the version the manifest names
     python scripts/toolchain.py check --scope ci|image|gate|host  # does each tool on PATH report the manifest's version?
+    python scripts/toolchain.py linux-host               # the same question of the Linux host of a Windows box (WSL)
     python scripts/toolchain.py latest                   # is the manifest at each publisher's newest stable release?
     python scripts/toolchain.py bump                     # move the manifest (and its cloud copy) to those releases
     python scripts/toolchain.py ci-installs              # the tools setup-toolchain installs with install-tool.sh
@@ -152,11 +153,48 @@ def _dotnet_sdk(fetch: Callable[[str], str], manifest: dict[str, str]) -> Releas
     return max(own, key=lambda r: _key(r["channel-version"]))["latest-sdk"], note
 
 
+#: uv's newest release: the manifest's uv, and the installer of CPython on UV_HOSTS.
+_uv = _github("astral-sh/uv", "")
+#: The CPython builds one uv release can install: its own download list, at the release's tag (its version).
+UV_PYTHONS = "https://raw.githubusercontent.com/astral-sh/uv/{uv}/crates/uv-python-managed/download-metadata.json"
+#: The hosts that install the manifest's CPython with uv (scripts/wsl/setup-wsl.sh, scripts/install-tool.sh), and
+#: their platform in uv's list: operating system, architecture family, libc.
+UV_HOSTS = "WSL and the cloud image"
+UV_PLATFORM = ("linux", "x86_64", "gnu")
+
+
+def uv_pythons(fetch: Callable[[str], str], uv: str) -> set[str]:
+    """The stable CPython versions uv release `uv` can install on UV_PLATFORM: the default builds of its list."""
+    rows = json.loads(fetch(UV_PYTHONS.format(uv=uv))).values()
+    return {f"{r['major']}.{r['minor']}.{r['patch']}" for r in rows
+            if r.get("name") == "cpython" and not r.get("prerelease") and not r.get("variant")
+            and (r.get("os"), (r.get("arch") or {}).get("family"), r.get("libc")) == UV_PLATFORM}
+
+
 def _python(fetch: Callable[[str], str], manifest: dict[str, str]) -> Release:
-    """The newest stable CPython that actions/setup-python can install: its versions manifest, so a release CI cannot
-    install yet is never the target."""
+    """The newest stable CPython EVERY installer of the manifest can supply: actions/setup-python (CI: its versions
+    manifest) and uv (UV_HOSTS: the download list of uv's newest release, the uv the same bump moves the manifest to).
+    A release one of them cannot install yet is never the target: taken, it leaves that installer's hosts off the
+    manifest with no way to reach it, and scripts/linux-gate.sh NOT RUN there. It is a note that names the installer."""
     rows = json.loads(fetch("https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json"))
-    return max((r["version"] for r in rows if r.get("stable") and EXACT.match(r["version"])), key=_key), None
+    ci = {r["version"] for r in rows if r.get("stable") and EXACT.match(r["version"])}
+    uv, _ = _uv(fetch, manifest)
+    listed = uv_pythons(fetch, uv)
+    both = ci & listed
+    if not both:
+        raise ValueError(f"no stable CPython is in actions/setup-python's manifest and in uv {uv}'s download list both")
+    target, released = max(both, key=_key), max(ci | listed, key=_key)
+    if released == target:
+        return target, None
+    installers = (("actions/setup-python (CI)", ci), (f"uv {uv} ({UV_HOSTS})", listed))
+    have = manifest["PYTHON_VERSION"]
+    if EXACT.match(have) and _key(have) > _key(target):
+        lacking = " and ".join(name for name, has in installers if have not in has)
+        return target, (f"the manifest's CPython {have} is one {lacking} cannot install: its hosts cannot reach the "
+                        f"manifest until it can; the newest every installer can supply is {target}")
+    lacking = " and ".join(name for name, has in installers if released not in has)
+    return target, (f"CPython {released} is released and {lacking} cannot install it yet: the manifest takes a CPython "
+                    "only when every installer can supply it")
 
 
 def _jdk(fetch: Callable[[str], str], manifest: dict[str, str]) -> Release:
@@ -261,7 +299,7 @@ TOOLS: tuple[Tool, ...] = (
     _image_tool("git-windows", "GIT_WINDOWS_VERSION", "CI_WINDOWS_IMAGE", "Windows"),
     Tool("gh", "GH_VERSION", ("gh", "--version"), r"gh version (\d+\.\d+\.\d+)", INSTALL_TOOL, CI, _github("cli/cli")),
     Tool("jq", "JQ_VERSION", ("jq", "--version"), r"jq-(\d+\.\d+(?:\.\d+)?)", INSTALL_TOOL, CI, _github("jqlang/jq", "jq-")),
-    Tool("uv", "UV_VERSION", ("uv", "--version"), r"uv (\d+\.\d+\.\d+)", INSTALL_TOOL, HOST, _github("astral-sh/uv", "")),
+    Tool("uv", "UV_VERSION", ("uv", "--version"), r"uv (\d+\.\d+\.\d+)", INSTALL_TOOL, HOST, _uv),
     # semgrep publishes to PyPI first (its GitHub release can trail it by a patch).
     Tool("semgrep", "SEMGREP_VERSION", ("semgrep", "--version"), r"(\d+\.\d+\.\d+)\s*$", UV_TOOL, HOST, _pypi("semgrep")),
 )
@@ -420,11 +458,13 @@ class Reported:
     unread: bool = False
 
 
-def installed(tool: Tool, run: Callable[[tuple[str, ...]], Probe]) -> Reported:
-    """The version `tool` reports on this host, or the fact of why none was read (Reported)."""
-    if tool.command is None:
+def installed(tool: Tool, run: Callable[[tuple[str, ...]], Probe],
+              interpreter: tuple[str, ...] | None = None) -> Reported:
+    """The version `tool` reports on the host `run` asks, or the fact of why none was read (Reported). The interpreter
+    row is this process's own version, unless `interpreter` is the command that reports it on another host."""
+    if tool.command is None and interpreter is None:
         return Reported(platform.python_version())
-    probe = run(tool.command)
+    probe = run(tool.command or interpreter)
     match probe:
         case NotOnPath():
             return Reported(None, "absent (not on PATH)")
@@ -500,7 +540,7 @@ class Comparison:
 
 def compare(manifest: dict[str, str], scope: str, run: Callable[[tuple[str, ...]], Probe] = _run,
             system: str = platform.system(),
-            fetch: Callable[[str], str] | None = None) -> Comparison:
+            fetch: Callable[[str], str] | None = None, interpreter: tuple[str, ...] | None = None) -> Comparison:
     """Each tool of `scope` on `system`, the version it reports (or why none was read) and the manifest's (Comparison).
     In the `ci` scope a runner image's own tool (git) that differs or is absent is a GitHub warning line, never a
     mismatch: the image moved under the job, and the nightly `images` job's `image` scope is where it is red; one whose
@@ -509,7 +549,7 @@ def compare(manifest: dict[str, str], scope: str, run: Callable[[tuple[str, ...]
     release's git and the job ran on another image (_image_moved)."""
     lines, bad, unread = [], [], []
     for tool in held(scope, system):
-        want, reported = manifest[tool.key], installed(tool, run)
+        want, reported = manifest[tool.key], installed(tool, run, interpreter)
         got = reported.version
         state = ("OK" if got == want else "UNREAD" if reported.unread else "ABSENT" if got is None else "MISMATCH")
         shown = got or reported.fact
@@ -531,6 +571,69 @@ def compare(manifest: dict[str, str], scope: str, run: Callable[[tuple[str, ...]
         elif state == "UNREAD":
             unread.append(f"{tool.name} {shown} (toolchain.env {want})")
     return Comparison(lines, bad, unread)
+
+
+#: The Linux host of a Windows dev box: the WSL distribution scripts/linux-gate.sh runs itself in (`run_on_linux`).
+WSL_DISTRIBUTION = "Ubuntu"
+#: How that host's interpreter reports its version: `python3`, the name scripts/wsl/setup-wsl.sh gives the manifest's
+#: CPython and the first one scripts/python-resolve.sh tries there.
+LINUX_INTERPRETER = ("python3", "-c", "import platform; print(platform.python_version())")
+#: bash's exit code for a command it did not find.
+NOT_FOUND_EXIT = 127
+
+
+def wsl_run(command: tuple[str, ...]) -> Probe:
+    """`command` on the Linux host (WSL_DISTRIBUTION), in this tree's directory and a login shell: the PATH
+    scripts/wsl/setup-wsl.sh installs into, as scripts/linux-gate.sh's own hand-off runs. What wsl.exe itself says when
+    it cannot run the distribution is an answer with no version in it, so that row is UNREAD, never ABSENT."""
+    exe = shutil.which("wsl.exe")
+    if exe is None:
+        return NoStart("this host has no wsl.exe")
+    try:
+        p = subprocess.run([exe, "-d", WSL_DISTRIBUTION, "--cd", str(REPO), "--exec", "bash", "-lc", '"$@"', "probe",
+                            *command], capture_output=True, text=True, timeout=PROBE_LIMIT_S, encoding="utf-8",
+                           errors="replace", cwd=REPO)
+    except subprocess.TimeoutExpired:
+        return TimedOut(PROBE_LIMIT_S)
+    except (OSError, subprocess.SubprocessError) as e:
+        return NoStart(f"{type(e).__name__}: {e}")
+    if p.returncode == NOT_FOUND_EXIT:
+        return NotOnPath()
+    return Answered((p.stdout + p.stderr).replace("\0", ""), p.returncode)   # wsl.exe's own messages are UTF-16
+
+
+def linux_host(manifest: dict[str, str], run: Callable[[tuple[str, ...]], Probe] = wsl_run) -> Comparison:
+    """THE LINUX HOST OF A WINDOWS BOX AGAINST `manifest`, in the gate scope: what scripts/linux-gate.sh holds it to
+    before it runs a leg (the interpreter of exactly PYTHON_VERSION, then `check --scope gate`). A host off the manifest
+    cannot reproduce a Linux red, and nothing else says so before the tool is needed. A host that does not answer is
+    asked once: every later row reports that same outcome."""
+    down: list[Probe] = []
+
+    def ask(command: tuple[str, ...]) -> Probe:
+        if not down:
+            answer = run(command)
+            if not isinstance(answer, (TimedOut, NoStart)):
+                return answer
+            down.append(answer)
+        return down[0]
+
+    return compare(manifest, "gate", ask, "Linux", interpreter=LINUX_INTERPRETER)
+
+
+def linux_host_report(manifest: dict[str, str], run: Callable[[tuple[str, ...]], Probe] = wsl_run) -> tuple[int, str]:
+    """(exit code, report) of `linux-host`: `check`'s codes and line shape for the Linux host of this box."""
+    found = linux_host(manifest, run)
+    if not found.bad and not found.unread:
+        return 0, "\n".join([*found.lines, f"{VERDICT}GREEN — linux-host: {summary(manifest, 'gate', 'Linux')} ==="])
+    said = [*([f"{'; '.join(found.bad)}; {LINUX_HOST_OFF}"] if found.bad else []),
+            *([f"{'; '.join(found.unread)}: {UNREAD_ADVICE}"] if found.unread else [])]
+    return (1 if found.bad else EXIT_UNREAD), "\n".join([*found.lines, f"{VERDICT}RED — linux-host: {'; '.join(said)} ==="])
+
+
+#: What a Linux host off the manifest stops, and who moves it, said wherever it is reported.
+LINUX_HOST_OFF = ("scripts/linux-gate.sh stops NOT RUN on this box while a tool it runs differs, so a Linux-only red "
+                  "cannot be reproduced here before a merge group shows it; scripts/wsl/setup-wsl.sh brings WSL to the "
+                  "manifest, in the toolchain bump's host update, the operator's unit")
 
 
 def summary(manifest: dict[str, str], scope: str, system: str = platform.system()) -> str:
@@ -638,11 +741,18 @@ class Newest:
 
 
 def newest(manifest: dict[str, str], fetch: Callable[[str], str] = fetch_url) -> list[Newest]:
-    """Every tool's freshness, each publisher asked once."""
+    """Every tool's freshness, each URL asked once (uv's newest release answers its own row and CPython's)."""
+    asked: dict[str, str] = {}
+
+    def once(url: str) -> str:
+        if url not in asked:
+            asked[url] = fetch(url)
+        return asked[url]
+
     rows = []
     for tool in TOOLS:
         try:
-            new, note = tool.latest(fetch, manifest)
+            new, note = tool.latest(once, manifest)
             rows.append(Newest(tool, manifest[tool.key], new, note=note))
         except Exception as e:  # noqa: BLE001 — an unreadable publisher is reported, never silent
             rows.append(Newest(tool, manifest[tool.key], None, f"{type(e).__name__}: {e}"))
@@ -652,9 +762,9 @@ def newest(manifest: dict[str, str], fetch: Callable[[str], str] = fetch_url) ->
 def latest_report(rows: list[Newest]) -> tuple[int, str]:
     """(exit code, report): 0 when the manifest is at every publisher's newest release it may move to, 1 when it is
     behind on one, or names an image's git newer than the image's newest release (AHEAD, Newest.state), 2 when a
-    publisher could not be read (a freshness check that cannot see is not green). A note (a new major .NET channel) is a
-    GitHub warning line for the owner and changes no exit code, so the run's colour keeps following the releases `bump`
-    can take."""
+    publisher could not be read (a freshness check that cannot see is not green). A note (a new major .NET channel, a
+    CPython one installer lacks) is a GitHub warning line for the owner and changes no exit code, so the run's colour
+    keeps following the releases `bump` can take."""
     lines, behind, ahead, unread = [], [], [], []
     for row in rows:
         tool, have, new, state = row.tool, row.have, row.new, row.state
@@ -934,6 +1044,17 @@ def self_test() -> int:
         "cli/cli/releases": json.dumps({"tag_name": "v2.103.3"}),
         "jqlang/jq/releases": json.dumps({"tag_name": "jq-1.8.2"}),
         "astral-sh/uv/releases": json.dumps({"tag_name": "0.13.6"}),
+        # uv's own list at that release, in the shape measured: the hosts' platform has the stable default build of
+        # 3.15.2; a free-threaded build, a prerelease and another platform's 3.15.3 are not builds the hosts install.
+        "astral-sh/uv/0.13.6/crates/uv-python-managed/download-metadata.json": json.dumps({
+            f"cpython-{v}{'+' + variant if variant else ''}-{system}-{family}-{libc}": {
+                "name": "cpython", "arch": {"family": family, "variant": None}, "os": system, "libc": libc,
+                "major": 3, "minor": minor, "patch": patch, "prerelease": pre, "variant": variant}
+            for v, minor, patch, pre, variant, system, family, libc in (
+                ("3.15.2", 15, 2, "", None, "linux", "x86_64", "gnu"),
+                ("3.15.3", 15, 3, "", "freethreaded", "linux", "x86_64", "gnu"),
+                ("3.15.3", 15, 3, "", None, "darwin", "aarch64", "none"),
+                ("3.16.0a2", 16, 0, "a2", None, "linux", "x86_64", "gnu"))}),
         "pypi.org/pypi/semgrep": json.dumps({"info": {"version": "1.182.1"}}),
     }
 
@@ -963,6 +1084,81 @@ def self_test() -> int:
     expect("an unreadable publisher is UNREAD, exit 2, never LATEST", code == 2 and "UNREAD   semgrep" in report)
     code, report = latest_report(newest(at_newest, fetch))
     expect("latest exits 0 at every newest release", code == 0 and "LATEST — every tool" in report)
+
+    # A CPYTHON IS TAKEN ONLY WHEN EVERY INSTALLER CAN SUPPLY IT. The replay: actions/setup-python lists 3.15.3 while
+    # the newest uv lists 3.15.2 for the hosts that install with uv; a bump that took it left those hosts off the
+    # manifest with no way to reach it.
+    listing = "versions-manifest.json"
+    setup_python, answers[listing] = answers[listing], json.dumps(
+        [{"version": "3.15.3", "stable": True}, *json.loads(answers[listing])])
+    on_352 = {**at_newest, "PYTHON_VERSION": "3.15.2"}
+    waits = newest(on_352, fetch)
+    python = next(r for r in waits if r.tool.name == "python")
+    code, report = latest_report(waits)
+    new, moved_lines = bumped(good.replace("PYTHON_VERSION=1.2.3", "PYTHON_VERSION=3.15.2"), waits)
+    expect("REPLAY: a CPython uv cannot install on its hosts is not the target; the note names uv and the hosts, "
+           "latest stays LATEST with the note as a warning, and bump leaves the manifest's CPython",
+           python.new == "3.15.2" and python.state == "LATEST" and "uv 0.13.6 (WSL and the cloud image)" in (python.note or "")
+           and "CPython 3.15.3 is released" in python.note and code == 0
+           and "::warning title=toolchain::python: CPython 3.15.3" in report
+           and "PYTHON_VERSION=3.15.2" in new and not any(m.startswith("python ") for m in moved_lines))
+    on_353 = {**at_newest, "PYTHON_VERSION": "3.15.3"}
+    ahead_of_uv = newest(on_353, fetch)
+    python = next(r for r in ahead_of_uv if r.tool.name == "python")
+    code, report = latest_report(ahead_of_uv)
+    new, moved_lines = bumped(good.replace("PYTHON_VERSION=1.2.3", "PYTHON_VERSION=3.15.3"), ahead_of_uv)
+    expect("REPLAY: a manifest that already names the CPython uv cannot install keeps it (an installable tool never "
+           "moves backward), and the warning names the manifest's CPython, the installer that cannot install it and "
+           "its hosts",
+           python.state == "LATEST" and python.new == "3.15.2" and code == 0
+           and ("::warning title=toolchain::python: the manifest's CPython 3.15.3 is one uv 0.13.6 (WSL and the cloud "
+                "image) cannot install") in report
+           and "PYTHON_VERSION=3.15.3" in new and not any(m.startswith("python ") for m in moved_lines))
+    uv_list = "astral-sh/uv/0.13.6/crates/uv-python-managed/download-metadata.json"
+    listed, answers[uv_list] = answers[uv_list], json.dumps({**json.loads(answers[uv_list]), "cpython-3.15.3-linux-x86_64-gnu": {
+        "name": "cpython", "arch": {"family": "x86_64", "variant": None}, "os": "linux", "libc": "gnu", "major": 3,
+        "minor": 15, "patch": 3, "prerelease": "", "variant": None}})
+    taken = newest(on_352, fetch)
+    python = next(r for r in taken if r.tool.name == "python")
+    new, moved_lines = bumped(good.replace("PYTHON_VERSION=1.2.3", "PYTHON_VERSION=3.15.2"), taken)
+    expect("CONTROL: once uv's list holds it for the hosts' platform it is the target, with no note, and bump takes it",
+           python.new == "3.15.3" and python.state == "BEHIND" and python.note is None
+           and "PYTHON_VERSION=3.15.3" in new and "python 3.15.2 → 3.15.3" in moved_lines)
+    answers[listing], answers[uv_list] = setup_python, listed
+    asked: list[str] = []
+    newest(at_newest, lambda url: (asked.append(url), fetch(url))[1])
+    expect("each URL is asked once: uv's newest release answers its own row and CPython's",
+           len(asked) == len(set(asked)) and sum("astral-sh/uv/releases" in u for u in asked) == 1)
+
+    # THE LINUX HOST OF A WINDOWS BOX (linux-host; the readiness check's line).
+    def linux(python: str, down: Probe | None = None, calls: list[tuple[str, ...]] | None = None) -> Callable[[tuple[str, ...]], Probe]:
+        def ask(command: tuple[str, ...]) -> Probe:
+            if calls is not None:
+                calls.append(command)
+            if down is not None:
+                return down
+            if command == LINUX_INTERPRETER:
+                return Answered(python + "\n", 0)
+            return run(command)
+        return ask
+
+    on_host = {**fixed, "GIT_LINUX_VERSION": reported["git-linux"]}   # the manifest of a host whose git is `run`'s
+    code, report = linux_host_report(on_host, linux(on_host["PYTHON_VERSION"]))
+    expect("a Linux host on the manifest is GREEN, its interpreter read by the command that host runs",
+           code == 0 and f"{VERDICT}GREEN — linux-host: " in report and f"  OK       python {on_host['PYTHON_VERSION']}" in report)
+    code, report = linux_host_report({**on_host, "PYTHON_VERSION": "3.15.3"}, linux("3.15.2"))
+    expect("REPLAY: a Linux host whose interpreter is not the manifest's is RED naming it, what it stops and who "
+           "moves it",
+           code == 1 and "MISMATCH python 3.15.2 — toolchain.env names 3.15.3" in report
+           and "python 3.15.2 (toolchain.env 3.15.3); scripts/linux-gate.sh stops NOT RUN on this box" in report
+           and "scripts/wsl/setup-wsl.sh" in report and "the operator's unit" in report)
+    calls: list[tuple[str, ...]] = []
+    code, report = linux_host_report(on_host, linux("", TimedOut(PROBE_LIMIT_S), calls))
+    expect("a Linux host that does not answer is asked once, and every row is UNREAD, never ABSENT",
+           code == EXIT_UNREAD and len(calls) == 1 and "ABSENT" not in report
+           and report.count(f"did not answer within {PROBE_LIMIT_S} s") >= len(held("gate", "Linux")))
+    expect("the Linux host is the WSL distribution scripts/linux-gate.sh runs itself in",
+           f"wsl.exe -d {WSL_DISTRIBUTION} " in (REPO / "scripts" / "linux-gate.sh").read_text(encoding="utf-8"))
 
     # An image's git FOLLOWS the image's newest release, either way; an installable tool never moves backward.
     ahead = newest({**at_newest, "GIT_LINUX_VERSION": "2.57.0", "GH_VERSION": "2.200.0"}, fetch)
@@ -1064,6 +1260,7 @@ def main(argv: list[str]) -> int:
     sub.add_parser("versions")
     c = sub.add_parser("check")
     c.add_argument("--scope", choices=SCOPES, default="host")
+    sub.add_parser("linux-host")
     sub.add_parser("latest")
     sub.add_parser("bump")
     sub.add_parser("ci-installs")
@@ -1080,6 +1277,10 @@ def main(argv: list[str]) -> int:
         return 0
     if args.cmd == "check":
         code, report = check(args.scope)
+        print(report)
+        return code
+    if args.cmd == "linux-host":
+        code, report = linux_host_report(expected().manifest)
         print(report)
         return code
     if args.cmd == "latest":

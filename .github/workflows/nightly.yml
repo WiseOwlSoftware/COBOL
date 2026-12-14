@@ -113,7 +113,7 @@ jobs:
   self-tests:
     name: Script self-tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 65   # 2x the longest recent run (30.4 min, the Windows leg of nightly run 49187821786; ci_bounds.py --durations) plus room
     strategy:
       fail-fast: false
       matrix:
@@ -125,7 +125,8 @@ jobs:
         continue-on-error: true  # one retry follows (kb/Work PB4324)
         with:
           submodules: false
-          # The Linux `audits` job's checkout (full history, blobs on demand): a self-test that reads the history finds it.
+          # build-and-test.yml's `linux-self-tests` job's checkout (full history, blobs on demand): a self-test that reads
+          # the history finds it.
           fetch-depth: 0
           filter: blob:none
       - if: steps.checkout.outcome != 'success'
@@ -141,7 +142,7 @@ jobs:
       # Windows has no system IANA time-zone database, so Python's zoneinfo (scripts/orchestrator/budget.py) needs the
       # tzdata package; actions/setup-python's interpreter carries no packages. PyYAML: tooling_check.py's self-test proves
       # every agent role and skill definition LOADS by parsing its frontmatter (kb/Work PB3097). Both pinned to the local
-      # hosts' versions, as build-and-test.yml's `audits` and `windows-self-tests` jobs do.
+      # hosts' versions, as build-and-test.yml's `linux-self-tests` and `windows-self-tests` jobs do.
       - name: Python packages for the script self-tests (tzdata, pyyaml, numpy, pinned)
         shell: bash
         run: python -m pip install --disable-pip-version-check --no-input tzdata==2026.4 pyyaml==6.0.3 numpy==2.5.4

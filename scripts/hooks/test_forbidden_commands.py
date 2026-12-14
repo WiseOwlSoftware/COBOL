@@ -57,8 +57,8 @@ SESSION = same_origin("fc-session-", branch="unit-work")
 # Directories that EXIST, for the cases that push from another repository by a relative path or a path with a space: a
 # push from a directory that does not exist is refused, since its destination cannot be determined.
 ScratchRepo.init(pathlib.Path(SESSION) / "tools" / "claude-skills").git("remote", "add", "origin", ELSEWHERE)
-# Every other repository a case pushes from is such a scratch repository, never a folder of one host (`/e/claude-skills`):
-# CI's runners have no E: drive, and a push from a folder git cannot read is refused.
+# Every other repository a case pushes from is such a scratch repository, never a folder of one host: CI's runners have
+# no E: drive, and a push from a folder git cannot read is refused.
 
 
 def other_repo(*parts: str) -> str:
@@ -73,6 +73,10 @@ def bash_path(posix: str) -> str:
     return "/" + posix[0].lower() + posix[2:] if len(posix) > 2 and posix[1] == ":" else posix
 
 
+# A DIRECTORY THAT EXISTS NOWHERE, for the cases that push from one: a name under this run's own scratch that is never
+# created, so the hook's git has no remote to read there on any host. A path of one host's form is no such directory:
+# it is a real folder on some developer's box, and the hook's git then runs in it.
+NOWHERE = (scratch_dir("fc-nowhere-") / "absent").as_posix()
 SKILLS = other_repo("claude-skills")                          # the public skills repository's shape
 SITE = other_repo("wiseowlsoftware.com")                      # a site repository
 NESTED_SUB = other_repo("COBOL", "tools", "claude-skills")   # the registered submodule's path, under a folder named COBOL
@@ -202,7 +206,7 @@ CASES = [
     (QS + "git push origin HEAD:main", True),
     ("git push origin +HEAD:main", True),                                # a forced refspec is still main
     ("git push origin +main", True),
-    ("cd /e/claude-skills && git push origin x; git -C /e/COBOL push origin main", True),   # each push in its own dir
+    ("cd " + bash_path(NOWHERE) + " && git push origin x; git -C /e/COBOL push origin main", True),   # each push in its own dir
     ("cat > m.txt <<'EOF'" + NL + "git push origin main" + NL + "EOF" + NL + "git status", False),
     (QS + 'printf "a' + BS + 'n"', False),                               # a quoted `<<` is no heredoc: no body
     (HD + 'printf "a' + BS + 'n"', False),                               # the command after a body is no body
@@ -254,8 +258,8 @@ CASES = [
     ("echo 'git stash list' | ( bash )", False),
     # reading a pipe never makes a group's FIRST command a pipeline side, so its cd moves the group's later steps
     # (at c2bdc1b8d the first two passed, a push to this repository's main, and the third was a false block)
-    ("cd /e/claude-skills; echo y | ( cd /e/COBOL && git push origin HEAD:main )", True),
-    ("cd /e/claude-skills; true | { cd /e/COBOL; git push origin main; }", True),
+    ("cd " + bash_path(NOWHERE) + "; echo y | ( cd /e/COBOL && git push origin HEAD:main )", True),
+    ("cd " + bash_path(NOWHERE) + "; true | { cd /e/COBOL; git push origin main; }", True),
     ("echo y | ( cd " + bash_path(SKILLS) + " && git push -q origin main )", False),
     # and the group's stdin reaches each of its commands, a -c payload's and a substitution's
     ("echo 'git stash' | ( cd /e/W; bash )", True),
@@ -360,8 +364,8 @@ PS_CASES = [
     ("Get-ChildItem | ForEach-Object { git stash }", True),
     ("if ($x) { git stash }", True),
     # PowerShell forms: a script block reading the pipeline runs in this runspace, so its Set-Location moves it
-    ("Set-Location E:/claude-skills; 'y' | & { Set-Location E:/COBOL; git push origin main }", True),
-    ("Set-Location E:/claude-skills; 'y' | ForEach-Object { Set-Location E:/COBOL; git push origin main }", True),
+    ("Set-Location " + NOWHERE + "; 'y' | & { Set-Location E:/COBOL; git push origin main }", True),
+    ("Set-Location " + NOWHERE + "; 'y' | ForEach-Object { Set-Location E:/COBOL; git push origin main }", True),
     ("'y' | & { Set-Location " + SKILLS + "; git push origin main }", False),
     ("$m = (git log -1 --format=%s)", False),
     ("Write-Output 'git stash'", False),
@@ -548,19 +552,19 @@ def hook(cmd: str, unit: bool = False, tool: str = "Bash", budget: str = CASE_BU
 
 # Inside an orchestrator unit a `git push` to ANOTHER repository is refused, whatever the flags (PB2044: a unit pushed
 # the public skills repo with `git push -q origin HEAD:main`), judged by the remote's URL; a push of the unit's own
-# branch of THIS repository passes (kb/Work PB5234). The directories that exist nowhere (`/e/claude-skills`) have no
-# remote to read, so the rule fails closed on them; OTHER is a real repository with another remote.
+# branch of THIS repository passes (kb/Work PB5234). The directory that exists nowhere (NOWHERE) has no remote to
+# read, so the rule fails closed on it; OTHER is a real repository with another remote.
 UNIT_CASES = [
     ("git push -q origin HEAD:main", True),
-    ("cd /e/claude-skills && git push -q origin main", True),
-    ("git -C E:/claude-skills push origin main", True),
+    ("cd " + bash_path(NOWHERE) + " && git push -q origin main", True),
+    ("git -C " + NOWHERE + " push origin main", True),
     ("git -c core.askpass=x push origin v1.18.0", False),   # this repository (kb/Work PB5234)
     ("git --no-pager push --quiet origin HEAD:refs/heads/main", True),
     ("git push origin HEAD:worktree-agent-abc123", False),                   # its own branch, this repository
     ("git push -u origin claude/batch-7", False),
     ("git push -q origin HEAD 2>&1 | tail -1", False),
     ("git push origin HEAD:main", True),                                     # rule 2: this repository's main
-    ("cd /e/Sites/wiseowlsoftware.com; git push", True),                     # no repository there: fails closed
+    ("cd " + bash_path(NOWHERE) + "/site; git push", True),                  # no repository there: fails closed
     ("cd " + OTHER + " && git push -u origin x", True),                      # another repository's branch
     ("git -C " + OTHER + " push origin v1.18.0", True),                      # and its tag
     ("git push https://github.com/WiseOwlSoftware/claude-skills.git x", True),  # a URL that is another repository
@@ -571,11 +575,11 @@ UNIT_CASES = [
     ("git log --oneline -3 -- scripts/orchestrator/enqueue.py", False),
     ("git commit -q -m 'document git push for the owner'", False),
     ('git commit -q -m "PB2044: a unit ran git push -q origin HEAD:main"', False),
-    ("bash -c 'cd /e/claude-skills && git push -q origin main'", True),       # the payload of bash -c IS a command line
-    ('pwsh -Command "git -C E:/claude-skills push origin main"', True),
+    ("bash -c 'cd " + bash_path(NOWHERE) + " && git push -q origin main'", True),   # the payload of bash -c IS a command line
+    ('pwsh -Command "git -C ' + NOWHERE + ' push origin main"', True),
     ("git status -s", False),
     # THE SHAPE THE UNIT ACTUALLY USED: a heredoc, then the commit and the push after its terminator
-    ("cd /x/scratch; git add -A; cat > ../m.txt <<'EOF'" + chr(10) + "v1.17.1: a fix" + chr(10) + "EOF" + chr(10)
+    ("cd " + bash_path(NOWHERE) + "; git add -A; cat > ../m.txt <<'EOF'" + chr(10) + "v1.17.1: a fix" + chr(10) + "EOF" + chr(10)
      + "git commit -q -F ../m.txt; git push -q origin HEAD:main", True),
     ("cat > ../m.txt <<'EOF'" + chr(10) + "the unit ran git push -q origin HEAD:main" + chr(10) + "EOF" + chr(10)
      + "git commit -q -F ../m.txt", False),                                    # the word inside the heredoc BODY is text
@@ -589,7 +593,7 @@ UNIT_CASES = [
     ("git status && git push origin HEAD", True),                 # no git call before a push
     ("cd . && echo pushing && git push origin HEAD", False),   # a location change and a literal print may
     # a push inside a command substitution is a push
-    ("out=$(git -C /e/claude-skills push origin main 2>&1)", True),
+    ("out=$(git -C " + bash_path(NOWHERE) + " push origin main 2>&1)", True),
     ("out=$(git push -q origin HEAD:main 2>&1)", True),
     ("echo `git -C " + OTHER + " push`", True),
     ("echo `git push`", False),
@@ -663,7 +667,7 @@ STAMP_CASES = [
     ("cd " + STAMPED_MESSAGE + " && git push origin HEAD:pb-topic", True),   # the stamp in a commit message
     ("cd " + CLEAN + " && git push origin HEAD:pb-topic", False),            # the clean neighbour
     ("cd " + ON_ORIGIN + " && git push origin HEAD:pb-topic", False),        # the stamp is already on origin
-    ("cd /e/COBOL/no-such-directory && git push origin HEAD:pb-topic", True),   # this repository, unreadable: fails closed
+    ("cd " + bash_path(NOWHERE) + " && git push origin HEAD:pb-topic", True),   # an unreadable directory: fails closed
 ]
 fails += [(f"[stamp] {c}", e) for c, e in STAMP_CASES if blocked(c) != e]
 fails += [(f"[unit stamp] {c}", e) for c, e in STAMP_CASES[:1] + STAMP_CASES[-3:-1] if blocked(c, unit=True) != e]

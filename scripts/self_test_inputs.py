@@ -19,7 +19,9 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
   TRACED   every self-test the runner RUNS runs with this module's TRACER as the `sitecustomize` of every Python process
            it starts (PYTHONPATH): through the interpreter's audit hooks (PEP 578) it records each file opened (a
            module's compiled `__pycache__` file counts as its source), each directory listed and each path handed to a
-           child process, inside the repository, one JSON record per line (TRACER, `trace_record`);
+           child process, inside the repository, one JSON record per line (TRACER, `trace_record`). A child's path
+           argument is placed from the directory the child resolves it in: its working directory, and for a `git`
+           child the directory its leading `-C` pairs name;
   STATIC  what the trace cannot see, from the source (`Deriver`): the self-test's own file; the RUNNER (a change to how
            self-tests run re-runs them all); `# SELF-TEST-READS: <path> …` declarations on a header comment line; and,
            for a PowerShell or bash self-test, whose own reads no audit hook sees, the closure over the files its
@@ -53,7 +55,10 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            `log`) the objects its revisions name (`rev:<expression>`, `Tree.revision`; `HEAD` when a log names none):
            an object is immutable, so the PASS holds while each revision names the same one. Anything else is an
            UNKEYED READ: a subcommand, option or argument form the grammar does not declare, pathspec magic it does not
-           model, a path outside the repository or past its top, a trace line that is not one whole record. The runner
+           model, a path outside the repository or past its top, a trace line that is not one whole record, and a
+           `git` child run in a directory that is neither inside the repository nor under the run's scratch
+           (`traced_env`'s `scratch`; compared by canonical path, so an alias of either is that directory): the same
+           string is absolute on one host and inside the repository on another, so it is refused on every host. The runner
            fails the self-test and records no PASS (scripts/self_tests.py): it is never keyed as
            the whole tree, which would hide the self-test's hermeticity defect as a test that re-runs on every gate, and
            never as a path no tracked file can appear under (`Tree.under` refuses one), whose key would never change;
@@ -149,6 +154,7 @@ READER_RUNS_RE = re.compile(r"system\s*\(|getline|\bprintf?\b[^;}]*\||\bsed\b[^|
 #: The environment the tracer reads: where its records go, and the repository whose reads it records.
 TRACE_ENV = "COBOL_SELF_TEST_TRACE"
 TRACE_ROOT_ENV = "COBOL_SELF_TEST_TRACE_ROOT"
+TRACE_SCRATCH_ENV = "COBOL_SELF_TEST_TRACE_SCRATCH"
 UNTRACKED = "-"
 #: What a run can have seen (`Tree.digest`): of a directory, the names in it, every path under it, or all their content;
 #: of a revision expression (`rev`), the object it resolves to.
@@ -177,6 +183,18 @@ _root, _out = os.environ.get("COBOL_SELF_TEST_TRACE_ROOT"), os.environ.get("COBO
 if _root and _out:
     _prefix = os.path.normcase(os.path.abspath(_root)) + os.sep
     _seen = set()
+
+    def _real(path):
+        return os.path.normcase(os.path.realpath(path)) + os.sep
+
+    # the run's own directories under their canonical names: the repository, and each scratch root the runner names
+    _own = [_real(d) for d in [_root] + os.environ.get("COBOL_SELF_TEST_TRACE_SCRATCH", "").split(os.pathsep) if d]
+
+    def _owned(directory):
+        try:
+            return _real(directory).startswith(tuple(_own))
+        except Exception:
+            return False
 
     def _inside(path, cwd=None):
         try:
@@ -280,15 +298,25 @@ if _root and _out:
             if isinstance(argv, (str, bytes)):   # Windows: the command line; POSIX passes the list
                 argv = _argv(os.fsdecode(argv)) if os.name == "nt" else [argv]
             argv = [os.fsdecode(a) for a in (argv or ()) if isinstance(a, (str, bytes, os.PathLike))]
-            for a in argv:
-                _record("X", a, cwd)
-            if argv and os.path.basename(argv[0]).lower() in ("git", "git.exe"):
-                where, rest = cwd, argv[1:]
-                while len(rest) >= 2 and rest[0] == "-C":
-                    where, rest = os.path.join(where, rest[1]), rest[2:]
+            if not argv:
+                return
+            git = os.path.basename(argv[0]).lower() in ("git", "git.exe")
+            _record("X", argv[0], cwd)
+            # a path argument is recorded from the directory its command resolves it in: the child's own, and for git
+            # the one its leading -C pairs name, each -C directory given from the one before it
+            where, rest = cwd, argv[1:]
+            while git and len(rest) >= 2 and rest[0] == "-C":
+                _record("X", rest[1], where)
+                where, rest = os.path.join(where, rest[1]), rest[2:]
+            for a in rest:
+                _record("X", a, where)
+            if git:
                 rel = _inside(where)
                 if rel is not None:
                     _seen.add(("G", rel, tuple(rest)))  # every argument: the pathspec decides
+                elif not _owned(where):
+                    # neither the repository nor the run's scratch: whatever that path is on this host
+                    _seen.add(("O", os.path.abspath(where), tuple(rest)))
 
     sys.addaudithook(_hook)
 
@@ -727,11 +755,16 @@ def install_tracer(directory: Path) -> Path:
     return directory
 
 
-def traced_env(env: dict[str, str], tracer_dir: Path, trace_out: Path, repo: Path) -> dict[str, str]:
+def traced_env(env: dict[str, str], tracer_dir: Path, trace_out: Path, repo: Path,
+               scratch: Iterable[Path | str]) -> dict[str, str]:
+    """`env` for a traced run of the repository at `repo`, its trace written under `trace_out`. `scratch` names the
+    directories outside the repository that are the run's own (the temp directory its processes are handed, the
+    runner's scratch): a git child in any other directory outside the repository is an UNKEYED READ (OUTSIDE)."""
     env = dict(env)
     prior = env.get("PYTHONPATH")
     env["PYTHONPATH"] = str(tracer_dir) + (os.pathsep + prior if prior else "")
     env[TRACE_ENV], env[TRACE_ROOT_ENV] = str(trace_out), str(repo)
+    env[TRACE_SCRATCH_ENV] = os.pathsep.join(str(d) for d in scratch)
     return env
 
 
@@ -837,7 +870,7 @@ class UnkeyedRead:
     reads outside its scratch) or a gap here (a form `git_reads` does not model). Never keyed: the runner fails the
     self-test with UNKEYED_READ and records no PASS."""
     what: str     # the read as recorded: `git <argv>`, or a trace record
-    where: str    # its repository directory ("." the root)
+    where: str    # its repository directory ("." the root); a git child outside the run's own directories: that directory
     why: str
 
     def __str__(self) -> str:
@@ -846,6 +879,10 @@ class UnkeyedRead:
 
 #: The label of the runner's red for an unkeyed read (scripts/self_tests.py), greppable.
 UNKEYED_READ = "UNKEYED READ"
+#: Why a git child outside the run's own directories is one, on every host: the same string is an absolute path on one
+#: host and a path inside the repository on another, so a self-test that runs git there has a verdict per host.
+OUTSIDE = ("it runs outside the repository and outside the run's scratch (the temp directory a self-test is handed), "
+           "in whatever that path is on this host")
 
 
 def repo_path(path: str, where: str, root: Path) -> str | None:
@@ -1064,7 +1101,7 @@ def _in_git_dir(rel: str) -> bool:
 
 #: The records TRACER writes, one JSON array per line: its kind, then each field's type. Anything else on a line (a
 #: record cut short by a killed process, another format) is not a record, and `read_trace` reads it as UNKEYED.
-TRACE_SHAPES = {"F": (str,), "D": (str,), "X": (str,), "I": (str, str), "G": (str, list)}
+TRACE_SHAPES = {"F": (str,), "D": (str,), "X": (str,), "I": (str, str), "G": (str, list), "O": (str, list)}
 
 
 def trace_record(line: str) -> list | None:
@@ -1088,8 +1125,8 @@ def trace_line(*record) -> str:
 
 def read_trace(trace_out: Path, tree: Tree) -> Trace:
     """The reads of one run's trace, each placed in the tree (TRACER's record kinds). A record this cannot place — a
-    git command `git_reads` does not model, a line that is not one whole record (`trace_record`) — is an
-    UnkeyedRead, never dropped."""
+    git command `git_reads` does not model, a git child outside the run's own directories (`O`), a line that is not
+    one whole record (`trace_record`) — is an UnkeyedRead, never dropped."""
     files, dirs, git, git_read, imports, unkeyed = set(), set(), set(), set(), set(), set()
     for f in sorted(trace_out.glob("*.trace")):
         for line in f.read_text(encoding="utf-8").split("\n"):
@@ -1105,6 +1142,8 @@ def read_trace(trace_out: Path, tree: Tree) -> Trace:
                 where = tree.unfold(where.rstrip(os.sep)) if where not in ("", ".") else ""
                 if not _in_git_dir(where):  # kept when empty: a file can appear there
                     imports.add((where, name))
+            elif kind == "O":
+                unkeyed.add(UnkeyedRead(f"git {' '.join(record[2])}", folded, OUTSIDE))
             elif kind == "G":
                 where, args = tree.unfold(folded) if folded else "", list(record[2])
                 git.add(f"{where or '.'}: git {' '.join(args)}")
@@ -1454,7 +1493,7 @@ def self_test() -> int:
         child = ("import os, subprocess, sys\nopen(os.path.join('scripts', 'o', 'run' + 'ner.py')).read()\n"
                  "os.listdir('kb/Work')\nsubprocess.run([sys.executable, '-c', 'pass', 'scripts/o/stop.ps1'])\n")
         subprocess.run([sys.executable, "-c", child], cwd=root, check=True,
-                       env=traced_env(dict(os.environ), tracer, out, root))
+                       env=traced_env(dict(os.environ), tracer, out, root, ()))
         seen = read_trace(out, tree)
         check("arm: the tracer records a file opened by a built name, a directory listed and a path handed to a child "
               "process, in every Python process the self-test starts",
@@ -1468,7 +1507,7 @@ def self_test() -> int:
         program = "import sys\nprint('two lines')\n"
         subprocess.run([sys.executable, "-c", "import subprocess, sys\n"
                         f"subprocess.run([sys.executable, '-c', {program!r}, 'scripts/o/a b.txt', 'q\\\\\"u o'])\n"],
-                       cwd=root, check=True, capture_output=True, env=traced_env(dict(os.environ), tracer, whole, root))
+                       cwd=root, check=True, capture_output=True, env=traced_env(dict(os.environ), tracer, whole, root, ()))
         seen = read_trace(whole, tree)
         check("arm: a child's multi-line program, a path holding a space and an argument holding a quote are each one "
               "record (no fragment of any is a read), and nothing is unkeyed; `q\\\"u o` is the command line's hardest form, a "
@@ -1486,11 +1525,60 @@ def self_test() -> int:
               "each UNKEYED; the whole record beside them is read",
               (seen.saw("scripts/o/runner.py"), len(seen.unkeyed),
                all(u.why == "not one whole record the tracer writes" for u in seen.unkeyed)), (True, 4, True))
+        # A GIT CHILD: its arguments are placed where git resolves them, and its directory is the run's own
+        with tempfile.TemporaryDirectory() as run, tempfile.TemporaryDirectory() as other:
+            # the run's scratch holds what the runner hands a self-test: its repositories and its temp directory
+            mine, handed = os.path.join(run, "repo"), os.path.join(run, "temp")
+            os.mkdir(mine)
+            os.mkdir(handed)
+            ScratchRepo.init(mine).write({"docs/ignored.md": "a scratch repository's own file\n"})
+
+            def git_child(name: str, where: str, *args: str, scratch: tuple[str, ...] = (run,)) -> Trace:
+                """The trace of a process that runs `git -C <where> <args>` from the repository, through the fixture,
+                its temp directory the one inside the run's scratch."""
+                to = root / name
+                to.mkdir()
+                program = (f"import sys\nsys.path.insert(0, {str(Path(__file__).resolve().parent)!r})\n"
+                           f"from scratch_repo import ScratchRepo\nScratchRepo({where!r}).run(*{list(args)!r})\n")
+                subprocess.run([sys.executable, "-c", program], cwd=root, check=True, capture_output=True,
+                               env=traced_env({**os.environ, "TEMP": handed, "TMP": handed, "TMPDIR": handed},
+                                              tracer, to, root, scratch))
+                return read_trace(to, tree)
+
+            seen = git_child("trace-git-scratch", mine, "add", "docs/ignored.md")
+            check("arm: `git -C <a scratch repository> add docs/ignored.md`, run from the repository, is no read of the "
+                  "repository's docs/ignored.md (git resolves the argument in the scratch repository), and a git child "
+                  "in the run's scratch is no record",
+                  (seen.saw("docs/ignored.md"), sorted(seen.git_in_repo), sorted(map(str, seen.unkeyed))),
+                  (False, [], []))
+            seen = git_child("trace-git-inside", "scripts", "-C", "o", "ls-files", "runner.py")
+            check("arm: an argument of a git child run inside the repository is placed in the directory its -C pairs "
+                  "name, each given from the one before it: `git -C scripts -C o ls-files runner.py` reads "
+                  "scripts/o/runner.py and no runner.py of the root",
+                  (seen.saw("scripts/o/runner.py"), seen.saw("runner.py"), sorted(seen.git_in_repo),
+                   sorted(map(str, seen.unkeyed))),
+                  (True, False, ["scripts/o: git ls-files runner.py"], []))
+            seen = git_child("trace-git-outside", other, "status")
+            check("arm: a git child in a directory that is neither the repository nor the run's scratch is UNKEYED, "
+                  "named with its directory",
+                  [(u.what, os.path.normcase(u.where), u.why) for u in seen.unkeyed],
+                  [("git status", os.path.normcase(os.path.abspath(other)), OUTSIDE)])
+            seen = git_child("trace-git-named", other, "status", scratch=(run, other))
+            check("arm: the same child is no record once the runner names that directory among the run's scratch",
+                  sorted(map(str, seen.unkeyed)), [])
+            seen = git_child("trace-git-nested", os.path.join(other, "made", "up"), "status", scratch=(run, other))
+            check("arm: a directory under a scratch root is the run's own, whether or not it exists",
+                  sorted(map(str, seen.unkeyed)), [])
+            seen = git_child("trace-git-form", "E:/wt/made-up", "status")
+            check("arm: a directory of one host's form is refused on every host: where the form is absolute it is "
+                  "outside the run's directories, and where it is relative it is a git command in the repository that "
+                  "the grammar does not declare",
+                  [u.why == OUTSIDE for u in seen.unkeyed], [os.name == "nt"])
         imports = root / "trace-imports"
         imports.mkdir()
         subprocess.run([sys.executable, "-c", "import sys\nsys.path.insert(0, 'scripts/o')\nimport runner\n"
                         "import os\nos.listdir('scripts/o/testdata')\n"], cwd=root, check=True, capture_output=True,
-                       env=traced_env(dict(os.environ), tracer, imports, root))
+                       env=traced_env(dict(os.environ), tracer, imports, root, ()))
         seen = read_trace(imports, tree)
         check("arm: an import records the module file it opens, never the sys.path directory the import system "
               "caches a listing of; a listing the code makes itself is still one (kb/Work PB5227)",
@@ -1505,7 +1593,7 @@ def self_test() -> int:
                         "try:\n    import nspkg.absent\nexcept ImportError:\n    pass\n"   # parent not yet loaded
                         "sys.path.insert(0, 'scripts/o/Gen')\n"                    # a directory that does not exist yet
                         "try:\n    import gfoo\nexcept ImportError:\n    pass\n"],
-                       cwd=root, check=True, capture_output=True, env=traced_env(dict(os.environ), tracer, keyed, root))
+                       cwd=root, check=True, capture_output=True, env=traced_env(dict(os.environ), tracer, keyed, root, ()))
         seen = read_trace(keyed, tree)
         gen = next(d for d, n in seen.imports if n == "gfoo" and os.path.normcase(d) == os.path.normcase("scripts/o/Gen"))
         check("arm: the tracer records each module name an import looked for in a directory inside the repository — "

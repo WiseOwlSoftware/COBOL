@@ -91,7 +91,9 @@ HEAD, BASE = sha_field("head"), sha_field("base")
 
 #: The header's READY STAMP (DESIGN-landing-pipeline.md section 5.2): the line `ready.py stamp` writes
 #: when the gate's audits and the preflight (with its drift stage) are GREEN at a clean committed head,
-#: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`. Its sha is the head it proved.
+#: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`, or when every red of them fails at the
+#: branch's merge base too (the base's stamp, ready.BASE_STAMP, which names the base and the checks). Its sha is the head
+#: it proved.
 READY_CHECK = re.compile(r"(?im)^[ \t]*\*\*ready-check:\*\*[ \t]*`?([0-9a-f]{7,40})\b")
 
 

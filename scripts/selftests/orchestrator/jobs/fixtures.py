@@ -142,7 +142,23 @@ INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull req
                                                          "owner's request. You are the wave-20262477 implementer for "
                                                          'group {LETTER}; your brief is in the scratch directory.',
                                     'expect': {'running': 3, 'not_started': 0, 'ended': 0, 'posted': []},
-                                    'without_registration': {'not_started': 3}}}
+                                    'without_registration': {'not_started': 3}},
+ 'jobs-directory-20261214': {
+        'why': "The jobs directory as it stood at 07:36Z on 2026-12-14: 877 records and 20 brief and prompt files in "
+               "one flat directory, every record with an outcome, 459 of them with their last act over seven days "
+               "before, the oldest registered on 2026-10-29. Nothing ever removed one, so every tick of both lanes "
+               "read and parsed all of them (jobs.load) to find the few it acts on. And no record held a fact: a "
+               "finisher's hour was its start and its end, so the measurement could say that the conflict finishers "
+               "took 34 hours in 72 and nothing of where in the hour. A job the lanes read no more is retired to "
+               "the retired store by the jobs step; a job's record holds each fact with its time, and the "
+               "measurement prints the phases between them.",
+        'recorded': 'the count of <coord>/jobs at 2026-12-14T07:36:54Z; kb/Work/PB7137.md',
+        'records': 877,
+        'other_files': 20,
+        'roles': {'reviewer': 624, 'conflict': 169, 'findings': 75, 'turn-back': 8, 'bounce': 1},
+        'outcomes': {'ENDED': 869, 'DONE': 7, 'BLOCKED': 1},
+        'past_the_window': 459,
+        'facts': 0}}
 
 #: The recorded TURN-BACKS the TURNED BACK cases replay (section 7.4): a READY report a lane turned SPLIT, as the lane
 #: left it, and the branch's idle time in the survey that read it. `control` is what the code before section 7.4's
@@ -197,9 +213,9 @@ TURN_BACKS: dict[str, dict] = {
         'why': "The same member's READY report turned SPLIT under the stamp's heading, the section the one "
                "train_lane.ensure_stamp writes from a RED answer at the member's head, its reds the gate's audits on "
                "its tree, POINTS RECORD 85 (generate.py refuses the tree), as the lane replay of train "
-               "20261213T013219Z records them. There the answer is UNATTRIBUTED, since that block names no path the "
-               "member changes (ready.attribute); a report the stamp turns back reads the same whatever finding made "
-               "the red the branch's, so the report is planted turned back.",
+               "20261213T013219Z records them. That block names no path the member changes (ready.attribute), so the "
+               "stamp's base control runs the audit alone at the member's merge base, where it passes: the red is the "
+               "member's, and the section names that control.",
         'recorded': 'scripts/orchestrator/testdata/lane_replay/stamp-red-refused-generation-20261213T013219Z.json, '
                     'the stamp answer of worktree-wf_b67b516c-edd-5',
         'report': 'w20262476d-PB2-report.md',
@@ -219,6 +235,9 @@ TURN_BACKS: dict[str, dict] = {
                    '- POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===\n'
                    '- POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run '
                    '`generate.py --check` and fix it first ===\n'
+                   "Its base control, each red run alone at the branch's merge base `cb55149c0a0d` (PASS or ABSENT "
+                   'there: the branch brought it):\n'
+                   '- `audit::POINTS RECORD 85`: PASS at the base\n'
                    r'The stamp journal: E:\COBOL-coord\train-lane\mythos\stamps\worktree-wf_b67b516c-edd-5.jsonl. No '
                    'train carries a report that is not stamped: fix it at its root; the lane writes READY at the new '
                    'head when its finisher job closes, and stamps it.',

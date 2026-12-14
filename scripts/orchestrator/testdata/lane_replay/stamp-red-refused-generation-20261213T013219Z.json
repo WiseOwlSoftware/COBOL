@@ -1,5 +1,5 @@
 {
-  "why": "Trains 20261213T013219Z and 20261213T035157Z (account mythos) spent five bisection gates (3, then 2) on two members whose trees generate.py refuses: worktree-wf_b67b516c-edd-5 and worktree-wf_a12e6688-8e0-1, each READY with no stamp. Replayed with the lane's stamp: the four members of 20261213T013219Z are READY with no stamp; the stamp of each refusing member runs the gate's audits on its tree alone and reads the audit block its subset gate printed (E:\\COBOL-coord\\logs\\train-lane-20261213T013219Z-b1-gate1.log lines 895-898 for edd-5, train-lane-20261213T035157Z-b1-gate1.log lines 1341-1344 for 8e0-1; the verdict line in gate.py's audits-only form, from the same logs' lane, base, audit count and the red audit's seconds). That block names no path the member changes (generate.py's refusal line, which names the case, is not in it), so the stamp answers UNATTRIBUTED (ready.attribute): each round is PARKED with its account told once, no report is turned back, the train is planned with the other two only, and its one gate is GREEN: no bisection gate, no probe.",
+  "why": "Trains 20261213T013219Z and 20261213T035157Z (account mythos) spent five bisection gates (3, then 2) on two members whose trees generate.py refuses: worktree-wf_b67b516c-edd-5 and worktree-wf_a12e6688-8e0-1, each READY with no stamp. Replayed with the lane's stamp: the four members of 20261213T013219Z are READY with no stamp; the stamp of each refusing member runs the gate's audits on its tree alone and reads the audit block its subset gate printed (E:\\COBOL-coord\\logs\\train-lane-20261213T013219Z-b1-gate1.log lines 895-898 for edd-5, train-lane-20261213T035157Z-b1-gate1.log lines 1341-1344 for 8e0-1; the verdict line in gate.py's audits-only form, from the same logs' lane, base, audit count and the red audit's seconds). That block names no path the member changes (generate.py's refusal line, which names the case, is not in it), so the stamp's base control runs POINTS RECORD 85 alone at the member's merge base, where it passes: the bisection's own gates of the train without the member were green on it. The red is the member's (RED, its control named): each report is turned back under the stamp's heading, its section naming the control, nothing is parked, the train is planned with the other two only, and its one gate is GREEN: no bisection gate, no probe.",
   "train": "20261213T013219Z",
   "account": "mythos",
   "ready": [],
@@ -24,7 +24,7 @@
   "stamps": {
     "worktree-wf_b67b516c-edd-5": [
       {
-        "verdict": "UNATTRIBUTED",
+        "verdict": "RED",
         "reds": [
           "=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; fix it before READY: the train's gate would be RED on it ==="
         ],
@@ -32,12 +32,16 @@
           "POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===",
           "POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` and fix it first ==="
         ],
-        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; fix it before READY: the train's gate would be RED on it ===: the red is not shown to be the branch's: no red audit's finding line names a path it changes"
+        "merge_base": "cb55149c0a0d",
+        "control": {
+          "audit::POINTS RECORD 85": "PASS"
+        },
+        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; fix it before READY: the train's gate would be RED on it ===: the red is the branch's: the base control at cb55149c0a0d: audit::POINTS RECORD 85 PASS"
       }
     ],
     "worktree-wf_a12e6688-8e0-1": [
       {
-        "verdict": "UNATTRIBUTED",
+        "verdict": "RED",
         "reds": [
           "=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 42 audit(s) (full lane, base 950eb960ed0c) in 1064.3s; fix it before READY: the train's gate would be RED on it ==="
         ],
@@ -45,7 +49,11 @@
           "POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 12005 test(s) ===",
           "POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` and fix it first ==="
         ],
-        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 — the gate's 42 audit(s) (full lane, base 950eb960ed0c) in 1064.3s; fix it before READY: the train's gate would be RED on it ===: the red is not shown to be the branch's: no red audit's finding line names a path it changes"
+        "merge_base": "950eb960ed0c",
+        "control": {
+          "audit::POINTS RECORD 85": "PASS"
+        },
+        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 — the gate's 42 audit(s) (full lane, base 950eb960ed0c) in 1064.3s; fix it before READY: the train's gate would be RED on it ===: the red is the branch's: the base control at 950eb960ed0c: audit::POINTS RECORD 85 PASS"
       }
     ]
   },
@@ -68,7 +76,10 @@
       "w20262477a-lanes",
       "worktree-wf_e452c09f-b96-1"
     ],
-    "marked": [],
+    "marked": [
+      "worktree-wf_a12e6688-8e0-1",
+      "worktree-wf_b67b516c-edd-5"
+    ],
     "stamped": [
       "w20262477a-lanes",
       "worktree-wf_e452c09f-b96-1"
@@ -76,19 +87,29 @@
     "stamp_events": {
       "worktree-wf_b67b516c-edd-5": [
         "stamping",
-        "stamp-unattributed",
-        "parked",
-        "notified"
+        "stamp-red",
+        "marked"
       ],
       "worktree-wf_a12e6688-8e0-1": [
         "stamping",
-        "stamp-unattributed",
-        "parked",
-        "notified"
+        "stamp-red",
+        "marked"
       ]
     },
     "attribution_gates": 0,
     "probes": 0,
-    "main_red": false
+    "main_red": false,
+    "stamp_marked": {
+      "worktree-wf_b67b516c-edd-5": [
+        "Its base control",
+        "`audit::POINTS RECORD 85`: PASS at the base",
+        "POINTS RECORD 85"
+      ],
+      "worktree-wf_a12e6688-8e0-1": [
+        "Its base control",
+        "`audit::POINTS RECORD 85`: PASS at the base",
+        "POINTS RECORD 85"
+      ]
+    }
   }
 }

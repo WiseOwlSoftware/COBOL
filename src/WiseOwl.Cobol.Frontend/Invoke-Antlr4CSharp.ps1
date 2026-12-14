@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  Invoke ANTLR4 on the COBOL grammars, generating C# directly into the output directory — portably (Windows AND
-  Linux).
+  Invoke ANTLR4 on the COBOL grammars, generating C# into a staging directory and renaming each file into the output
+  directory — portably (Windows AND Linux).
 .DESCRIPTION
   THE ONE GENERATION ENTRY POINT. The csproj's EnsureGeneratedFiles target runs this script
   with `pwsh -File`, and it is the ONLY place that decides "up to date": its Inputs name every generation input (every
@@ -17,7 +17,12 @@
   - The output directory is a BUILD OUTPUT (.gitignored, never checked in) and a pure function of the inputs: it is
     emptied before generation (a stale output of a renamed grammar cannot linger and be compiled) and
     emptied again when generation fails, so a failed run — including one whose files ANTLR wrote before it reported
-    a warning — leaves no output newer than the inputs for the next build to mistake for up to date. ANTLR emits only
+    a warning — leaves no output newer than the inputs for the next build to mistake for up to date.
+  - ⛔ A FILE APPEARS IN THE OUTPUT DIRECTORY ONLY WHOLE (docs/rearchitecture/DESIGN-test-build-ci.md section 3.16). ANTLR
+    writes into obj/antlr-out/, and only when both generations succeeded is each file renamed into the output directory,
+    a rename on one volume (obj/ is beside it). A run stopped part way (a kill, a cancelled build), which runs no trap,
+    leaves each output whole or absent, never torn: the csproj's up-to-date check finds an absent output and generates
+    again, where a file ANTLR was writing would be newer than every input and trusted. ANTLR emits only
     its own lexer/parser/visitor files; the hand-maintained CobolParserCoreBase.cs (referenced via the superClass
     option) lives in Parsing/, so nothing here can overwrite it.
   - The parser's -lib inputs (imported Core/*.g4 + CobolLexer.tokens) are STAGED in obj/antlr-lib/ — already
@@ -54,6 +59,7 @@ $ErrorActionPreference = 'Stop'
 $grammarDir = Join-Path $PSScriptRoot 'Grammar'
 $coreDir = Join-Path $grammarDir 'Core'
 $libDir = Join-Path $PSScriptRoot 'obj' 'antlr-lib'
+$stageDir = Join-Path $PSScriptRoot 'obj' 'antlr-out'
 
 # Empty the output directory of every file (it holds only ANTLR's outputs).
 function Clear-GeneratedOutput {
@@ -90,10 +96,12 @@ if (-not (Test-Path -LiteralPath $lexerGPath)) {
 
 New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 Clear-GeneratedOutput
-if (Test-Path -LiteralPath $libDir) {
-    Remove-Item -LiteralPath $libDir -Recurse -Force
+foreach ($dir in @($libDir, $stageDir)) {
+    if (Test-Path -LiteralPath $dir) {
+        Remove-Item -LiteralPath $dir -Recurse -Force
+    }
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
 }
-New-Item -ItemType Directory -Path $libDir -Force | Out-Null
 
 # Run one ANTLR generation from $workDir with a BARE grammar filename (flat output on every platform). Any warning
 # or error ANTLR reports fails the generation, as does a nonzero exit.
@@ -109,7 +117,7 @@ function Invoke-AntlrStep([string]$workDir, [string]$grammarName, [string[]]$ext
             -Dlanguage=CSharp `
             -no-listener -visitor `
             -package $PackageName `
-            -o $OutputDir `
+            -o $stageDir `
             @extraArgs `
             $grammarName 2>&1
         $exitCode = $LASTEXITCODE
@@ -133,12 +141,12 @@ function Invoke-AntlrStep([string]$workDir, [string]$grammarName, [string[]]$ext
     }
 }
 
-# --- Step 1: lexer, from Grammar/Core (bare name => flat output: <OutputDir>/CobolLexer.*) ---
+# --- Step 1: lexer, from Grammar/Core (bare name => flat output: <stageDir>/CobolLexer.*) ---
 Invoke-AntlrStep $coreDir 'CobolLexer.g4' @()
 
 # --- Step 2: stage the parser's -lib inputs: imported sub-grammars + the lexer tokens ---
 Copy-Item -Path (Join-Path $coreDir '*.g4') -Destination $libDir -Force
-$tokensFile = Join-Path $OutputDir 'CobolLexer.tokens'
+$tokensFile = Join-Path $stageDir 'CobolLexer.tokens'
 if (-not (Test-Path -LiteralPath $tokensFile)) {
     Stop-Generation "CobolLexer.tokens not produced at: $tokensFile (flat-output assumption violated)."
 }
@@ -146,6 +154,9 @@ Copy-Item -LiteralPath $tokensFile -Destination $libDir -Force
 
 # --- Step 3: parser, from Grammar (bare name), imports + tokenVocab from the staged lib dir ---
 Invoke-AntlrStep $grammarDir 'CobolParserCore.g4' @('-lib', $libDir)
+
+# --- Step 4: rename every generated file into the output directory, each whole or not at all ---
+Get-ChildItem -LiteralPath $stageDir -File | Move-Item -Destination $OutputDir -Force
 
 Write-Host "All ANTLR generation completed successfully." -ForegroundColor Green
 exit 0

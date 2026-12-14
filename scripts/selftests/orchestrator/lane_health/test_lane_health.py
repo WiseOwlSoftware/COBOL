@@ -257,6 +257,19 @@ def case_027_a_branch_being_stamped_is_no_stall_and_a_parked_stamp_is_a_stop(exp
                  "journal's fault and the lane journal's stamp-fault are faults of the 24 hours",
                  (line.startswith("⛔ "), "stamp parked: b/parked" in line, "b-old" in line, "2 fault(s) in 24 h" in line),
                  (True, True, False, True))
+    retired = ts.stamp_path(lane, "b-retired")
+    raw = [("stamping", {"pid": 7, "answer": "r-1.json", "launched": NOW - 500, "report": "r.md", "try": 1}),
+           ("stamp-unattributed", {"verdict": "UNATTRIBUTED", "why": "not shown to be the branch's"}),
+           ("parked", {"why": "the red is not shown to be the branch's", "tries": 1}), ("notified", {"key": "parked"})]
+    retired.write_text("".join(json.dumps({"seq": i, "at": "2026-01-01T00:00:00Z", "t": NOW - 500 + 100 * i,
+                                           "event": e, "head": "5" * 40, **f}) + "\n"
+                               for i, (e, f) in enumerate(raw)), encoding="utf-8", newline="\n")
+    h = lh.account_health(cdir, "mythos", NOW)
+    expect.equal("a round parked in the window on a RETIRED answer (train_state.RETIRED) is reopened, the lane's work "
+                 "again: no stop and no stamp running; the round parked beside it still is one",
+                 ("b-retired" in h.stamp_parked, "b-retired" in h.stamping, "b/parked" in h.stamp_parked,
+                  "b-retired" in lh.lines(cdir, NOW, RULES)[0]),
+                 (False, False, True, False))
     cdir2, lane2 = _world(driver_age_s=3600)
     _stamping(ts.stamp_path(lane2, "b"), NOW - 120, "4" * 12, 1)
     line = lh.lines(cdir2, NOW, RULES)[0]
@@ -807,6 +820,32 @@ def case_090_each_lane_s_line_names_the_owner_s_grant_in_force_read_from_the_rec
     expect("--json carries each lane's grant and the grants file's problem",
            got["mythos"]["grant"]["in_force"] == "" and got["mythos"]["grant"]["problem"].startswith("GRANT FILE PROBLEM: "),
            got.get("mythos", {}).get("grant"))
+
+
+def case_095_landings_waiting_for_the_linux_host_print_one_line_with_the_tool_s_cause(expect):
+    """The Linux wait (land_lane.py exit 19): while the landing lane's record of it stands, one more line follows the
+    accounts', ⛔, naming the tool's answer in its own words and how many landings wait; no record, no line; a record
+    that cannot be read is a line saying so."""
+    cdir, lane = _world()
+    _train(lane, "T0", NOW - 7200)
+    account = lh.lines(cdir, NOW, RULES)
+    expect.equal("no landing waits for the Linux host: the account's line alone", len(account), 1)
+    path = cdir / lh.coord.LAND_LANE_DIR / lh.coord.LAND_LINUX_WAIT
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cause = "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not the merged tree's toolchain.env) ==="
+    path.write_text(json.dumps({"cause": cause, "since": "2026-12-14T01:00:00+00:00", "at": "2026-12-14T02:00:00+00:00",
+                                "waiting": ["b1", "b2"], "asked_last": "b2", "asked": {}, "told": "x"}),
+                    encoding="utf-8", newline="\n")
+    expect.equal("two landings waiting: one more line, ⛔, with the cause in the tool's own words and the count",
+                 lh.lines(cdir, NOW, RULES),
+                 account + ["⛔ Linux host: 2 landing(s) wait for it since 2026-12-14T01:00:00+00:00 — NOT RUN "
+                            "[toolchain] (this host's tools are not the merged tree's toolchain.env) (the tool's "
+                            "question, asked 2026-12-14T02:00:00+00:00; each lands by itself once it answers READY: b1, b2)"])
+    path.write_text("{", encoding="utf-8", newline="\n")
+    got = lh.lines(cdir, NOW, RULES)
+    expect.equal("a record that cannot be read is a line saying so",
+                 (len(got), got[-1].startswith(f"⛔ Linux host: the landing lane's wait record {path} cannot be read")),
+                 (2, True))
 
 
 if __name__ == "__main__":

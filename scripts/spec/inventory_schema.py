@@ -1765,8 +1765,8 @@ def load_schema(tree: Tree = WORKING_TREE) -> Schema:
 def self_test() -> int:
     """The `editions` validator and writer against values built to break them, under the REAL schema entry.
 
-    Discovered by `scripts/self_tests.py` (this file handles `--self-test`), so every gate and CI's `audits` job
-    runs it. ⚠ It proves the RULE; holding the whole inventory to it is SpecTraceabilityInventoryDriftTests'
+    Discovered by `scripts/self_tests.py` (this file handles `--self-test`), so every gate and CI's self-test jobs
+    run it. ⚠ It proves the RULE; holding the whole inventory to it is SpecTraceabilityInventoryDriftTests'
     job (`EveryEditionsField_IsTheOneSpelling`), which runs the same cases against its C# twin.
     """
     s = load_schema()

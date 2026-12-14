@@ -1,4 +1,4 @@
-## The COBOL-85 suite pins two more implementor-only rows, withdraws a non-portable witness and replaces part of it
+## Entry 4762 — 2026-12-14 09:45 PST — The COBOL-85 suite pins two more implementor-only rows, withdraws a non-portable witness and replaces part of it
 
 kb/Work PB7146, PB7142, PB7150 and PB7151. Account 2, 1985 content.
 
@@ -29,3 +29,4 @@ suite writes one placeholder computer-name, and the harness replaces it with eac
 CCVS X-cards do. It is built in a later change.
 
 **A count corrected.** The PB7024 entry gave `generate.py --check` as GREEN over 12225 tests. Its merged tree held 12232.
+
