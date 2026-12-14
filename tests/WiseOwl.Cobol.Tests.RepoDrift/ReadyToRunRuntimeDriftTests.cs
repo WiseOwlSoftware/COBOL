@@ -98,7 +98,8 @@ public sealed class ReadyToRunRuntimeDriftTests
     /// <summary>Arm 2: every declared platform has its image in this test host's output and in the CLI's, byte for
     /// byte the same file: the CLI's output is what its publish carries (the publish refuses to finish without every
     /// image, <c>WiseOwl.Cobol.Cli.csproj</c> <c>CobolAssertReadyToRunRuntimePublished</c>), and its publish is what the
-    /// WiseOwl.COBOL tool package packs. The declared platforms cover every operating system a CI job runs on, so
+    /// WiseOwl.COBOL tool package of DESIGN-USER-DOCUMENTATION section 6 packs (the CLI project sets no PackAsTool:
+    /// publishing the tool is the owner's decision). The declared platforms cover every operating system a CI job runs on, so
     /// no CI leg tests a JIT-compiled runtime.</summary>
     [Fact]
     public void EveryDeclaredPlatform_HasOneImage_SharedByTheTestsAndThePackage()

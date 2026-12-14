@@ -24,9 +24,10 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// effect (<c>EditionCiteAnalyzerTests</c>), and a line that looks like it silences a rule is refused too. A suppression attribute is
 /// refused in the compilation itself (WOCA0003, a <c>#error</c> the analyzers' generator writes), bound and folded, so it is not scanned here.</item>
 /// <item>the analyzer is built under one configuration per build. Every reference names its configuration, and a nested build in a
-/// src build file (an <c>&lt;MSBuild&gt;</c> task, or an <c>&lt;Exec&gt;</c> of <c>dotnet build</c>, <c>publish</c>, <c>pack</c>,
-/// <c>test</c> or <c>msbuild</c>) builds no references, so no nested build builds it again under its own global properties
-/// (<c>AnalyzerBuildsOnceDriftTests</c> proves the build).</item>
+/// build file of a src project's build (an <c>&lt;MSBuild&gt;</c> task, or an <c>&lt;Exec&gt;</c> of <c>dotnet build</c>,
+/// <c>publish</c>, <c>pack</c>, <c>test</c> or <c>msbuild</c>) builds no references, so no nested build builds it again under its own
+/// global properties (<c>AnalyzerBuildsOnceDriftTests</c> proves the build). A call of the completion record (the root
+/// <c>Directory.Build.targets</c>) is no build: that file, called as a project, imports nothing and runs no task that builds.</item>
 /// </list>
 /// The evaluation is MSBuild's own, so a property set anywhere (the project, a props file, a configuration condition) counts;
 /// nothing here rebuilds a compilation.</summary>
@@ -36,8 +37,13 @@ public sealed class AnalyzerWiringDriftTests
     /// <summary>The project files under <c>src/</c> (declared, so the drift-rule index names this class for each).</summary>
     private static readonly TreeScope SrcProjects = new(Under: ["src/"], Kinds: [".csproj"]);
 
-    /// <summary>The src build files that can hold a nested MSBuild call.</summary>
-    private static readonly TreeScope SrcBuildFiles = new(Under: ["src/"], Kinds: [".csproj", ".props", ".targets"]);
+    /// <summary>The build files of a src project's build that can hold a nested MSBuild call: src's own, and the repository's root
+    /// build files, which every project imports.</summary>
+    private static readonly TreeScope SrcBuildFiles = new(Under: ["src/", "Directory."], Kinds: [".csproj", ".props", ".targets"]);
+
+    /// <summary>The repository's root build file that holds the completion record, the one project a nested call may name without
+    /// building.</summary>
+    private const string CompletionRecordFile = "Directory.Build.targets";
 
     /// <summary>The C# a product compiles, outside the analyzer project, which names its own rules (a <c>#pragma</c> is read here).</summary>
     private static readonly TreeScope ProductSources = new(Under: ["src/"], Except: ["src/WiseOwl.Cobol.Analyzers/"], Kinds: [".cs"]);
@@ -164,13 +170,15 @@ public sealed class AnalyzerWiringDriftTests
     internal static IEnumerable<string> Silencings(string rel, string text) =>
         Silencing.Matches(text).Select(m => $"{rel}:{text.AsSpan(0, m.Index).Count('\n') + 1}: {Regex.Replace(m.Value, @"\s+", " ")}");
 
-    /// <summary>Every nested build in a src build file builds no references: an <c>&lt;MSBuild&gt;</c> task passes
+    /// <summary>Every nested build in a build file of a src project's build (src's own and the root's) builds no references: an
+    /// <c>&lt;MSBuild&gt;</c> task passes
     /// <c>BuildProjectReferences=false</c> through its <c>Properties</c> or the <c>AdditionalProperties</c> of the items it builds, and an
     /// <c>&lt;Exec&gt;</c> that runs <c>dotnet build</c>, <c>publish</c>, <c>pack</c>, <c>test</c> or <c>msbuild</c> passes
     /// <c>-p:BuildProjectReferences=false</c> or <c>--no-dependencies</c>. The outer build of the same project has built its references,
     /// and a nested build that built them again would build the analyzer under its own global properties. A <c>&lt;CallTarget&gt;</c> runs
     /// targets of the same project instance, under the same global properties, so it starts no build of its own: it is counted, never
-    /// refused (a nested build inside the target it calls is judged where that target is written).</summary>
+    /// refused (a nested build inside the target it calls is judged where that target is written). So is a call of the completion
+    /// record, which builds nothing (<see cref="TheCompletionRecord_IsAProjectThatBuildsNothing"/>).</summary>
     [Fact]
     public void EveryNestedBuildInSrc_BuildsNoReferences()
     {
@@ -213,6 +221,90 @@ public sealed class AnalyzerWiringDriftTests
         Assert.Equal(0, other.Execs);
         Assert.Empty(Judge("<CallTarget Targets=\"Publish\" />", out var call));
         Assert.Equal(1, call.CallTargets);
+        const string Record = "<MSBuild Projects=\"$(CompletionRecordProject)\" Targets=\"CompletionRecord\" Properties=\"CompletionRecordMode=Write\" />";
+        Assert.Empty(Judge(Record, out var record));
+        Assert.Equal((0, 1), (record.Tasks, record.CompletionRecordCalls));
+        Assert.Equal(["f.targets: <MSBuild Projects=\"$(CompletionRecordProject)\"> passes no BuildProjectReferences=false"],
+            Judge("<MSBuild Projects=\"$(CompletionRecordProject)\" Targets=\"Build\" />", out _));
+        Assert.Equal(["f.targets: <MSBuild Projects=\"x.csproj\"> passes no BuildProjectReferences=false"],
+            Judge("<MSBuild Projects=\"x.csproj\" Targets=\"CompletionRecord\" />", out _));
+    }
+
+    /// <summary>The completion record builds nothing, so the nested-build judge counts a call of it and never refuses one. The
+    /// call's project, <c>$(CompletionRecordProject)</c>, is the root <c>Directory.Build.targets</c> itself. That file names no SDK
+    /// and imports nothing, so called as a project it holds only what it writes: no reference, and no target of the SDK's. The
+    /// record's targets (<c>CompletionRecord</c> and the <c>_CompletionRecord</c> targets) depend on no other target, no other
+    /// target runs before or after one of them, and none runs a task that builds.</summary>
+    [Fact]
+    public void TheCompletionRecord_IsAProjectThatBuildsNothing()
+    {
+        var doc = XDocument.Load(TestRepo.At(CompletionRecordFile));
+        Assert.True(RecordTargets(doc).Count() >= 5,
+            $"{CompletionRecordFile} holds no CompletionRecord target and its _CompletionRecord targets: the scan is broken");
+        var offences = CompletionRecordBuilds(CompletionRecordFile, doc);
+        Assert.True(offences.Count == 0,
+            "a call of the completion record could build, so the nested-build judge may not pass it:\n  " + string.Join("\n  ", offences));
+    }
+
+    /// <summary>The completion-record judge on planted files: the file as the record needs it, and each way it could build.</summary>
+    [Fact]
+    public void TheCompletionRecordJudge_RefusesAProjectThatCouldBuild()
+    {
+        const string Project = "<PropertyGroup><CompletionRecordProject>$(MSBuildThisFileFullPath)</CompletionRecordProject></PropertyGroup>";
+        const string Targets = "<Target Name=\"CompletionRecord\" DependsOnTargets=\"_CompletionRecord$(CompletionRecordMode)\" />"
+            + "<Target Name=\"_CompletionRecordWrite\"><WriteLinesToFile File=\"r\" Lines=\"x\" /></Target>";
+        static List<string> Judge(string body, string open = "<Project>") =>
+            CompletionRecordBuilds("f.targets", XDocument.Parse(open + body + "</Project>"));
+        Assert.Empty(Judge(Project + Targets + "<Target Name=\"_Hook\" BeforeTargets=\"CoreCompile\"><MSBuild Projects=\"$(CompletionRecordProject)\" Targets=\"CompletionRecord\" /></Target>"));
+        Assert.Equal(["f.targets: the project names the SDK Microsoft.NET.Sdk"], Judge(Project + Targets, "<Project Sdk=\"Microsoft.NET.Sdk\">"));
+        Assert.Equal(["f.targets: <Import Project=\"x.targets\">"], Judge(Project + Targets + "<Import Project=\"x.targets\" />"));
+        Assert.Equal(["f.targets: <Sdk Name=\"Microsoft.NET.Sdk\">"], Judge(Project + Targets + "<Sdk Name=\"Microsoft.NET.Sdk\" />"));
+        Assert.Equal(["f.targets: <ProjectReference Include=\"x.csproj\">"], Judge(Project + Targets + "<ItemGroup><ProjectReference Include=\"x.csproj\" /></ItemGroup>"));
+        Assert.Equal(["f.targets: CompletionRecordProject is x.targets, not $(MSBuildThisFileFullPath)"],
+            Judge("<PropertyGroup><CompletionRecordProject>x.targets</CompletionRecordProject></PropertyGroup>" + Targets));
+        Assert.Equal(["f.targets: the target CompletionRecord depends on Build"],
+            Judge(Project + "<Target Name=\"CompletionRecord\" DependsOnTargets=\"_CompletionRecordWrite;Build\" />"));
+        Assert.Equal(["f.targets: the target After runs after _CompletionRecordWrite"],
+            Judge(Project + Targets + "<Target Name=\"After\" AfterTargets=\"_CompletionRecordWrite\" />"));
+        Assert.Equal(["f.targets: the target _CompletionRecordRead runs <MSBuild>", "f.targets: the target _CompletionRecordRead runs <Exec>"],
+            Judge(Project + Targets + "<Target Name=\"_CompletionRecordRead\"><MSBuild Projects=\"x.csproj\" /><Exec Command=\"x\" /></Target>"));
+    }
+
+    private static bool IsRecordTarget(string name) => name == "CompletionRecord" || name.StartsWith("_CompletionRecord", StringComparison.Ordinal);
+
+    private static IEnumerable<XElement> RecordTargets(XDocument doc) =>
+        doc.Descendants().Where(e => e.Name.LocalName == "Target" && IsRecordTarget((string?)e.Attribute("Name") ?? ""));
+
+    /// <summary>Each way a call of the completion record in <paramref name="doc"/> could build: an SDK, an import, a reference, a
+    /// record project that is another file, or a record target that depends on, runs beside, or runs a task that builds.</summary>
+    internal static List<string> CompletionRecordBuilds(string rel, XDocument doc)
+    {
+        static IEnumerable<string> Names(XElement target, string list) =>
+            ((string?)target.Attribute(list) ?? "").Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var offences = new List<string>();
+        if (doc.Root?.Attribute("Sdk") is { } sdk)
+            offences.Add($"{rel}: the project names the SDK {sdk.Value}");
+        foreach (var e in doc.Descendants().Where(e => e.Name.LocalName is "Import" or "Sdk" or "ProjectReference"))
+        {
+            string named = e.Name.LocalName switch { "Import" => "Project", "Sdk" => "Name", _ => "Include" };
+            offences.Add($"{rel}: <{e.Name.LocalName} {named}=\"{(string?)e.Attribute(named)}\">");
+        }
+        foreach (var e in doc.Descendants().Where(e => e.Name.LocalName == "CompletionRecordProject" && e.Value.Trim() != "$(MSBuildThisFileFullPath)"))
+            offences.Add($"{rel}: CompletionRecordProject is {e.Value.Trim()}, not $(MSBuildThisFileFullPath)");
+        foreach (var target in doc.Descendants().Where(e => e.Name.LocalName == "Target"))
+        {
+            string name = (string?)target.Attribute("Name") ?? "";
+            if (!IsRecordTarget(name))
+            {
+                offences.AddRange(Names(target, "BeforeTargets").Where(IsRecordTarget).Select(n => $"{rel}: the target {name} runs before {n}"));
+                offences.AddRange(Names(target, "AfterTargets").Where(IsRecordTarget).Select(n => $"{rel}: the target {name} runs after {n}"));
+                continue;
+            }
+            offences.AddRange(Names(target, "DependsOnTargets").Where(n => !IsRecordTarget(n)).Select(n => $"{rel}: the target {name} depends on {n}"));
+            offences.AddRange(target.Descendants().Where(e => e.Name.LocalName is "MSBuild" or "Exec" or "CallTarget")
+                .Select(e => $"{rel}: the target {name} runs <{e.Name.LocalName}>"));
+        }
+        return offences;
     }
 
     /// <summary>What the nested-build scan saw, so a scan that finds nothing is caught.</summary>
@@ -221,7 +313,13 @@ public sealed class AnalyzerWiringDriftTests
         public int Tasks { get; set; }
         public int Execs { get; set; }
         public int CallTargets { get; set; }
+        public int CompletionRecordCalls { get; set; }
     }
+
+    /// <summary>A call of the completion record: the target <c>CompletionRecord</c> of <c>$(CompletionRecordProject)</c>, which builds
+    /// nothing (<see cref="TheCompletionRecord_IsAProjectThatBuildsNothing"/>).</summary>
+    private static bool IsCompletionRecordCall(XElement task) =>
+        (string?)task.Attribute("Projects") == "$(CompletionRecordProject)" && (string?)task.Attribute("Targets") == "CompletionRecord";
 
     /// <summary>An <c>&lt;Exec&gt;</c> command that runs a build: <c>dotnet</c> (by name or through a host path property) with a build verb, or
     /// <c>msbuild</c> itself.</summary>
@@ -234,6 +332,11 @@ public sealed class AnalyzerWiringDriftTests
         var offences = new List<string>();
         foreach (var task in doc.Descendants().Where(e => e.Name.LocalName == "MSBuild"))
         {
+            if (IsCompletionRecordCall(task))
+            {
+                seen.CompletionRecordCalls++;
+                continue;
+            }
             seen.Tasks++;
             string projects = (string?)task.Attribute("Projects") ?? "";
             var itemNames = Regex.Matches(projects, @"@\((\w+)\)").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);

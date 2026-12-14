@@ -56,6 +56,10 @@ internal sealed class StagedRepository : IDisposable
     /// <summary>The staged path of the repository path whose segments are <paramref name="segments"/>.</summary>
     public string At(params string[] segments) => Path.Combine([Root, .. segments]);
 
+    /// <summary>Every file of the staged repository whose name matches <paramref name="pattern"/>, and its last write time.</summary>
+    public Dictionary<string, DateTime> WriteTimes(string pattern) =>
+        Directory.EnumerateFiles(Root, pattern, SearchOption.AllDirectories).ToDictionary(p => p, File.GetLastWriteTimeUtc);
+
     /// <summary>A Release build of the staged <paramref name="project"/> (its full path), as the merge group's Release leg builds
     /// it, at detailed verbosity, with no MSBuild setting of the test host's own build leaking into it; <paramref name="arguments"/>
     /// follow the build's own. <paramref name="work"/> says what it builds, for its observation budget.</summary>
@@ -98,7 +102,9 @@ internal sealed class StagedRepository : IDisposable
     }
 
     /// <summary>The child sees no MSBuild or git setting of the test host (the outer <c>dotnet test</c> sets MSBuild's paths, and a
-    /// git variable would point git at the checkout), and no telemetry.</summary>
+    /// git variable would point git at the checkout), no telemetry, and no package audit: the tree's own restore audits its packages,
+    /// and a staged copy has no reason to ask the network anything (a build that tests the audit turns it on with
+    /// <c>-p:NuGetAudit=true</c>, which a property from the environment yields to).</summary>
     private static void Isolate(ProcessStartInfo psi)
     {
         foreach (string name in psi.Environment.Keys.Where(k => k.StartsWith("MSBUILD", StringComparison.OrdinalIgnoreCase)   // not a COBOL word: an environment variable name
@@ -107,5 +113,6 @@ internal sealed class StagedRepository : IDisposable
         psi.Environment["MSBUILDDISABLENODEREUSE"] = "1";
         psi.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         psi.Environment["DOTNET_NOLOGO"] = "1";
+        psi.Environment["NuGetAudit"] = "false";
     }
 }
