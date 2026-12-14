@@ -4,7 +4,14 @@
       *>    1985-GR-VII.2.8.4-4, 1985-GR-VII.2.8.4-5]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes RECORD DELIMITER IS
+      *>   BINARY-SEQUENTIAL, WiseOwl's implementor-name, and STANDARD-1:
+      *>   no conforming implementation is bound to accept either: an
+      *>   implementor-name is the implementor's (§1985:C.2 item 12),
+      *>   and STANDARD-1 is a tape element an implementation without
+      *>   tapes need not implement (§1985:I.1.5.2.5.1).
       *> 85-only witness (kb/Work PB4696): the program and its
       *>   expected output are those of
       *>   pb292_record_delimiter_witness, whose rows are the
