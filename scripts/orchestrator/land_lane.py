@@ -205,7 +205,7 @@ from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
                      EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
-from detached import open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
+from detached import open_shared_log, open_shared_text, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of a file several processes append to)
 import probe  # noqa: E402  (scripts/: THE one spelling of a check, `probe.check_of`)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -1879,7 +1879,7 @@ def journal_bounces(cdir: pathlib.Path, prs: dict[str, Any] | None, now: dt.date
 
 def _append(path: pathlib.Path, ev: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(path) as fh:
         fh.write(json.dumps(ev) + "\n")
 
 

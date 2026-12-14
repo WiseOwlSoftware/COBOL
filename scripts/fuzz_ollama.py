@@ -63,6 +63,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from detached import open_shared_text
 from standard_streams import ensure_utf8
 
 HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
@@ -329,7 +330,7 @@ class PauseGate:
             return True             # cannot be read and was not rewritten: as dead as an abandoned lease
 
     def _append(self, record: dict[str, Any]) -> None:
-        with self.log.open("a", encoding="utf-8", newline="\n") as f:
+        with open_shared_text(self.log) as f:
             f.write(json.dumps(record) + "\n")
 
     def active(self) -> bool:

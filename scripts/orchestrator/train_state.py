@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """train_state.py — THE TRAIN'S JOURNAL AND ITS FOLD (docs/rearchitecture/DESIGN-landing-pipeline.md sections 7.1 to 7.3).
 
-A train's state is one append-only journal, `<coord>/train-lane/<account>/trains/<train id>.jsonl`, with one writer: the
-account's landing driver, inside the landing lane's tick lock (train_lane.py). Each line is one event with a sequence
-number; a torn last line (a writer killed mid-write) is ignored. The state is the fold of the journal (`fold`): there is
-no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
+A train's state is one append-only journal, `<coord>/train-lane/<account>/trains/<train id>.jsonl`, with one writer at a
+time: whoever holds the landing lane's tick lock (train_lane.py: the account's landing driver in its tick, or the verb
+`step` run by hand). Each line is one event with a sequence number; a torn last line (a writer killed mid-write) is
+ignored. The state is the fold of the journal (`fold`): there is no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
 of the planner) go to `<coord>/train-lane/<account>/lane.jsonl`. THE JOURNAL OF UNOBSERVED CASES (`unobserved_events`,
 DESIGN-landing-pipeline.md section 3.1) is every account's `unobserved` events, read here, so `work.py check` reads it
 with no lane code.
@@ -47,9 +47,13 @@ from __future__ import annotations
 import dataclasses
 import json
 import pathlib
+import sys
 import time
 import urllib.parse
 from typing import Any, Iterable
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for detached
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 
 #: The coordination directory's train lane: one directory per account lane, each holding its JOURNALS and LANE_JOURNAL.
 LANES = "train-lane"
@@ -153,16 +157,16 @@ def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str,
         # a torn last line (no newline: its writer was killed mid-line) is cut before the next event
         path.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8", newline="\n")
     ev = {"seq": (events[-1]["seq"] + 1) if events else 1, "at": now_iso(t), "t": t, "event": event, **fields}
-    with path.open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(path) as fh:
         fh.write(json.dumps(ev) + "\n")
     return ev
 
 
 def lane_event(lane: pathlib.Path, t: float, event: str, **fields: Any) -> None:
     """One event of the lane that belongs to no train (lane.jsonl): `waits-on`, `stale`, `plan-fault`, `reshelve-fault`,
-    `stamp-fault`, `adopted`."""
+    `stamp-fault`, `adopted`, `main-red-cleared`, `main-red-told`."""
     lane.mkdir(parents=True, exist_ok=True)
-    with (lane / LANE_JOURNAL).open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(lane / LANE_JOURNAL) as fh:
         fh.write(json.dumps({"at": now_iso(t), "t": t, "event": event, **fields}) + "\n")
 
 
@@ -222,6 +226,7 @@ class State:
     events: int = 0
     leases: dict[str, str] = dataclasses.field(default_factory=dict)   # worktree -> the id of the lease the train holds
     refused: str | None = None           # the standing refusal of a take (`lease-refused`), until a lease is taken
+    fixes: dict[str, Any] | None = None  # the MAIN RED record whose fix this train carries alone (`planned`'s `fixes`)
 
     @property
     def terminal(self) -> bool:
@@ -258,7 +263,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         if kind == "planned":
             st = State(train=ev["train"], members=[list(m) for m in ev["members"]], base=ev.get("base", ""),
                        why=ev.get("why", ""), n=int(ev.get("n") or 0), parent=ev.get("parent"), subject=ev["train"],
-                       subject_members=[m[0] for m in ev["members"]])
+                       subject_members=[m[0] for m in ev["members"]], fixes=ev.get("fixes"))
         if st is None:
             continue
         st.events += 1

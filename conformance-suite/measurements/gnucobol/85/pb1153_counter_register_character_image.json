@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: STRING item 'N' must be USAGE DISPLAY or NATIONAL", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.5.5"}

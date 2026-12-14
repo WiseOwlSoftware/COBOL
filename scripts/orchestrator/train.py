@@ -105,6 +105,7 @@ sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 import coord  # noqa: E402
 import devlog  # noqa: E402  (scripts/: a numbered entry's name, the mark of a DEVLOG stamp)
+import landing_states  # noqa: E402  (the one reader of carriage: `possible_partners`)
 import measured_params  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import reports as reports_mod  # noqa: E402
@@ -332,19 +333,20 @@ def possible_partners(rows: Sequence[Mapping[str, Any]], ready: Iterable[str], s
     """THE BRANCHES THAT COULD STILL JOIN A LONE READY BRANCH'S TRAIN, the ones `train_due` waits for, from the rows of
     the landing tick's survey (land_lane.survey_path): the name of each row, in the survey's order, that
       1. the lane's `account` owns (its `owner`: never another account's, never one whose owner cannot be read);
-      2. reads IN FLIGHT by its own work, with no `carrier` (a branch contained in another one or replayed by it lands
-         through that branch and cannot turn READY by itself), or is one of `stamping`: a READY branch whose stamp the
-         lane still owes or is running (train_lane.stamps_owed), which its GREEN stamp makes a READY branch;
+      2. reads IN FLIGHT by its own work, carried by nothing (landing_states.carried: a branch contained in another one
+         or replayed by it lands through that branch and cannot turn READY by itself), or is one of `stamping`: a READY
+         branch whose stamp the lane still owes or is running (train_lane.stamps_owed), which its GREEN stamp makes a
+         READY branch;
       3. holds no READY report stamped at its HEAD (`ready`: the lone branch itself, a READY branch `select` left out as
          stale or waiting on a chosen member, and a member a live train carries are no partners);
       4. shares no unlanded commit with the lone branch at `tip` (`shares(tip, its tip)` is False: the merge base of the
          two is on main). A branch that shares unlanded work with it is built on it, or it on that branch, and lands
          after it or through it, never beside it.
     `shares` is asked only of the rows the first three admit."""
-    held, owed = set(ready), set(stamping)
+    held, owed, carried = set(ready), set(stamping), landing_states.carried(rows)
     return [str(r["name"]) for r in rows
             if r.get("owner") == account
-            and ((r.get("state") == "IN FLIGHT" and not r.get("carrier")) or r.get("name") in owed)
+            and ((r.get("state") == "IN FLIGHT" and r.get("name") not in carried) or r.get("name") in owed)
             and r.get("name") not in held and not shares(tip, str(r.get("tip") or ""))]
 
 
@@ -1188,6 +1190,18 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
+def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lock: str | None = None) -> None:
+    """THE LANES' ONE CREATOR OF A BRANCH IN A WORKTREE OF ITS OWN: `branch` made at `base` and checked out in `worktree`
+    (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main), or with no `base` the branch that stands,
+    checked out where it stands (a parked branch's `decide` job, jobs.start_decided). `lock` is the reason of the lease
+    its holder mints (worktree_lease.mint): the worktree is born leased to that holder, with no moment unlocked
+    (DESIGN-landing-pipeline.md section 9.1; a job's, jobs.born_leased). TrainError GIT when git refuses."""
+    made = ("-b", branch, str(worktree), base) if base is not None else (str(worktree), branch)
+    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), *made)
+    if rc:
+        raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
+
+
 def unlease_own(worktree: pathlib.Path, train_id: str) -> None:
     """Give back the train's own lease on its worktree (worktree_lease: kind `train`, its holder the train id), the lock
     a worktree the lane built is born with (DESIGN-landing-pipeline.md section 9.1): git removes no locked worktree. The
@@ -1229,9 +1243,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     branch = f"{TRAIN_PREFIX}{train_id}"
     if base is None:
         _, base = git("rev-parse", "origin/main")
-    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), "-b", branch, str(worktree), base)
-    if rc:
-        raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
+    add_worktree(branch, worktree, base, lock)
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:

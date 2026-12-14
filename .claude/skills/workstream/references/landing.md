@@ -140,7 +140,10 @@
   mark-published`**; the orchestrator's supervisor prints `LEDGER PUBLISH OWED` after any unit while the page's stamp is
   newer than the marked one, because a headless unit has no Artifact tool and only renders `{COORD}\ledger.html` (owner:
   "Publish ledger each time"; DESIGN-orchestrator-loop.md section 14).
-- `python scripts/semgrep/verify.py` has a recorded red baseline: a landing must not INCREASE it.
+- `python scripts/semgrep/verify.py` passes: every finding in the product tree is one `scripts/semgrep/baseline.json`
+  lists by its identity (DESIGN-landing-pipeline.md section 5.4). A fix that removes a finding drops its entry with
+  `--update-baseline`; a finding a change adds is fixed, never listed, unless a decision lets it stand
+  (`--update-baseline --grow --reason <why>`).
 
 ## The attended session's duties while the loop runs (moved here from SKILL.md)
 

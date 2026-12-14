@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LINE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.5.6 SR2"}

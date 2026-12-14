@@ -102,7 +102,7 @@ from typing import Callable
 import host_resources  # this directory's: the commit a gate needs and this host's reading of it
 import process_job  # this directory's: the one Job object a slot holder's process tree is bound into
 import sharedfile  # this directory's: the one Windows share-retry rule for the settings file
-from detached import kill_tree, pid_alive  # this directory's: the one tree kill and the one liveness probe
+from detached import kill_tree, open_shared_log, pid_alive  # this directory's: the one tree kill, the one opener of a file several processes append to, the one liveness probe
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -1112,11 +1112,8 @@ class ChildSlots:
         ledger = os.environ.get(CHILD_LEDGER_ENV, "").strip()
         if ledger and waited_s > 0:
             # One short line per wait, appended in one write: concurrent appenders never interleave inside a line.
-            fd = os.open(ledger, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o666)
-            try:
-                os.write(fd, f"{int(waited_s * 1000)}\n".encode("ascii"))
-            finally:
-                os.close(fd)
+            with open_shared_log(ledger) as fh:
+                fh.write(f"{int(waited_s * 1000)}\n".encode("ascii"))
 
     def held(self) -> dict[int, str]:
         """Every held slot's label, by index: every slot file is probed, one above the cap in force included. Called from a

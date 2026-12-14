@@ -1,0 +1,406 @@
+{
+  "about": "One semgrep scan of the product tree, recorded for scripts/semgrep/verify.py's self-test, which runs no semgrep: `results` are the scan's own (its paths as semgrep printed them on Windows), less the fields verify.py does not read; `extra.lines` shows why check 3 reads each matched text from the file. `spans` holds each result's text, the bytes of its file from its start offset to its end offset at the scanned commit, keyed `<path>:<start>-<end>`, so the self-test plants those bytes where the offsets point.",
+  "semgrep": "1.189.0",
+  "commit": "e05db5fe32170870fbbf1fced5fc4a0cac57d0e7",
+  "command": "semgrep scan --metrics=off --json -q --timeout 0 --config scripts/semgrep/invariants.yml src/WiseOwl.Cobol.Cli src/WiseOwl.Cobol.Compiler src/WiseOwl.Cobol.Editions src/WiseOwl.Cobol.Frontend src/WiseOwl.Cobol.Runtime",
+  "results": [
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-bound-node-carries-rendered-text",
+      "path": "src\\WiseOwl.Cobol.Compiler\\Binding\\Bound\\BoundTree.cs",
+      "start": {
+        "line": 343,
+        "col": 1,
+        "offset": 28991
+      },
+      "end": {
+        "line": 343,
+        "col": 49,
+        "offset": 29039
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-bound-node-carries-rendered-text",
+      "path": "src\\WiseOwl.Cobol.Compiler\\Binding\\Bound\\BoundTree.cs",
+      "start": {
+        "line": 780,
+        "col": 1,
+        "offset": 63606
+      },
+      "end": {
+        "line": 780,
+        "col": 53,
+        "offset": 63658
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-bound-node-carries-rendered-text",
+      "path": "src\\WiseOwl.Cobol.Compiler\\Binding\\Bound\\BoundTree.cs",
+      "start": {
+        "line": 1418,
+        "col": 1,
+        "offset": 116356
+      },
+      "end": {
+        "line": 1418,
+        "col": 50,
+        "offset": 116405
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-decimal",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Intrinsics\\CobolDate.cs",
+      "start": {
+        "line": 421,
+        "col": 1,
+        "offset": 31855
+      },
+      "end": {
+        "line": 421,
+        "col": 23,
+        "offset": 31877
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-decimal",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Intrinsics\\CobolDate.cs",
+      "start": {
+        "line": 459,
+        "col": 1,
+        "offset": 34604
+      },
+      "end": {
+        "line": 459,
+        "col": 23,
+        "offset": 34626
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Intrinsics\\CobolIntrinsics.Text.cs",
+      "start": {
+        "line": 259,
+        "col": 1,
+        "offset": 19676
+      },
+      "end": {
+        "line": 259,
+        "col": 35,
+        "offset": 19710
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs",
+      "start": {
+        "line": 1256,
+        "col": 1,
+        "offset": 94508
+      },
+      "end": {
+        "line": 1256,
+        "col": 46,
+        "offset": 94553
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs",
+      "start": {
+        "line": 1260,
+        "col": 1,
+        "offset": 94692
+      },
+      "end": {
+        "line": 1260,
+        "col": 49,
+        "offset": 94740
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs",
+      "start": {
+        "line": 1275,
+        "col": 1,
+        "offset": 95692
+      },
+      "end": {
+        "line": 1275,
+        "col": 46,
+        "offset": 95737
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs",
+      "start": {
+        "line": 1278,
+        "col": 1,
+        "offset": 95809
+      },
+      "end": {
+        "line": 1278,
+        "col": 43,
+        "offset": 95851
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 100,
+        "col": 1,
+        "offset": 7115
+      },
+      "end": {
+        "line": 100,
+        "col": 44,
+        "offset": 7158
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 131,
+        "col": 1,
+        "offset": 9458
+      },
+      "end": {
+        "line": 131,
+        "col": 44,
+        "offset": 9501
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 138,
+        "col": 1,
+        "offset": 10164
+      },
+      "end": {
+        "line": 138,
+        "col": 58,
+        "offset": 10221
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 158,
+        "col": 1,
+        "offset": 11964
+      },
+      "end": {
+        "line": 158,
+        "col": 42,
+        "offset": 12005
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 172,
+        "col": 1,
+        "offset": 13055
+      },
+      "end": {
+        "line": 172,
+        "col": 42,
+        "offset": 13096
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 179,
+        "col": 1,
+        "offset": 13630
+      },
+      "end": {
+        "line": 179,
+        "col": 54,
+        "offset": 13683
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 219,
+        "col": 1,
+        "offset": 16900
+      },
+      "end": {
+        "line": 219,
+        "col": 61,
+        "offset": 16960
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 223,
+        "col": 1,
+        "offset": 17167
+      },
+      "end": {
+        "line": 223,
+        "col": 19,
+        "offset": 17185
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 231,
+        "col": 1,
+        "offset": 17723
+      },
+      "end": {
+        "line": 231,
+        "col": 30,
+        "offset": 17752
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 239,
+        "col": 1,
+        "offset": 18452
+      },
+      "end": {
+        "line": 239,
+        "col": 25,
+        "offset": 18476
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 327,
+        "col": 1,
+        "offset": 24765
+      },
+      "end": {
+        "line": 327,
+        "col": 19,
+        "offset": 24783
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    },
+    {
+      "check_id": "scripts.semgrep.wiseowl-cobol-no-biginteger",
+      "path": "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs",
+      "start": {
+        "line": 367,
+        "col": 1,
+        "offset": 26512
+      },
+      "end": {
+        "line": 367,
+        "col": 45,
+        "offset": 26556
+      },
+      "extra": {
+        "lines": "requires login"
+      }
+    }
+  ],
+  "spans": {
+    "src\\WiseOwl.Cobol.Compiler\\Binding\\Bound\\BoundTree.cs:28991-29039": "public sealed record BoundNumLiteral(string Text",
+    "src\\WiseOwl.Cobol.Compiler\\Binding\\Bound\\BoundTree.cs:63606-63658": "public sealed record BoundNumericLiteral(string Text",
+    "src\\WiseOwl.Cobol.Compiler\\Binding\\Bound\\BoundTree.cs:116356-116405": "public sealed record BoundStopLiteral(string Text",
+    "src\\WiseOwl.Cobol.Runtime\\Intrinsics\\CobolDate.cs:31855-31877": "        decimal secs =",
+    "src\\WiseOwl.Cobol.Runtime\\Intrinsics\\CobolDate.cs:34604-34626": "        decimal frac =",
+    "src\\WiseOwl.Cobol.Runtime\\Intrinsics\\CobolIntrinsics.Text.cs:19676-19710": "        System.Numerics.BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs:94508-94553": "        var sig = (System.Numerics.BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs:94692-94740": "        var n = sig * System.Numerics.BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs:95692-95737": "    private static System.Numerics.BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolDec.cs:95809-95851": "        var x = System.Numerics.BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:7115-7158": "        => FormatFloatStoreCore((BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:9458-9501": "        => FormatFloatStoreCore((BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:10164-10221": "    private static string FormatFloatStoreCore(BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:11964-12005": "        => TryFormatFloatCore((BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:13055-13096": "        => TryFormatFloatCore((BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:13630-13683": "    private static bool TryFormatFloatCore(BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:16900-16960": "    private static NormalizedFloat NormalizeFloat(BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:17167-17185": "        BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:17723-17752": "        var tenK = BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:18452-18476": "            : BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:24765-24783": "        BigInteger",
+    "src\\WiseOwl.Cobol.Runtime\\Values\\Numeric\\CobolEdit.Float.cs:26512-26556": "    private static int DigitCount(BigInteger"
+  }
+}

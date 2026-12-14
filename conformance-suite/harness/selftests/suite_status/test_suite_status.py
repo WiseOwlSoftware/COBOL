@@ -25,11 +25,11 @@ class World:
     def __init__(self, cause="non-portable-test", left=0, not_located=0):
         self.root = scratch_dir("status-")
         (self.root / "harness").mkdir()
-        (self.root / "measurements").mkdir()
-        (self.root / "measurements" / f"{T.SECOND_COMPILER}.json").write_text(json.dumps({
-            "compiler": T.SECOND_COMPILER, "editions": {"85": {
-                "verdicts": {"a": "PASS", "b": "FAIL"},
-                "failures": {"b": {"bucket": "output: x", "cause": cause}}}}}), encoding="utf-8", newline="\n")
+        measured = self.root / "measurements" / T.SECOND_COMPILER
+        (measured / "85").mkdir(parents=True)
+        for rel, entry in (("record.json", {"version": "cobc 1", "complete": []}), ("85/a.json", {"verdict": "PASS"}),
+                           ("85/b.json", {"verdict": "FAIL", "bucket": "output: x", "cause": cause})):
+            (measured / rel).write_text(json.dumps(entry) + "\n", encoding="utf-8", newline="\n")
         self.run = types.SimpleNamespace(
             edition=1985, converted=False, markdown=self.root / "SPEC.md", ledger=self.root / "LEDGER.json",
             verdicts=self.root / "VERDICTS.json", result=self.root / "TEXT-LAYER-DIFF.json", rerun="re-measure it")

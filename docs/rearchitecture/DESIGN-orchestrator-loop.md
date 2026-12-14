@@ -634,7 +634,8 @@ the landings it already started run on, detached, and every removal the merge qu
 open bounce with its age. The tick's step 5 closes every tip past its finished report's head (`jobs.close_tip`,
 DESIGN-landing-pipeline.md section 8.3): the lane, not an agent, writes the report's head. A tick an operator or the enqueue unit runs by hand still works beside the
 driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere; a second waits for it up to its bound and
-then says so and does nothing (`land_lane.take_tick_lock`, DESIGN-landing-pipeline.md section 9.3).
+then says so and does nothing (`land_lane.take_tick_lock`, DESIGN-landing-pipeline.md section 9.3). `train_lane.py step`
+run by hand takes the same lock the same way.
 `test_orchestrate_lane.ps1` drives a failure backoff over a fake `python` that records each `ensure` (the Nth creates STOP:
 the wait ends and no further call starts), and `landing_rules.py --self-test` holds that `Step-Lane` is called from
 `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop, and that `orchestrate.ps1` names no lane's script. A tick:
@@ -708,6 +709,30 @@ the head of enqueue's output, which the lanes read (a refused train's evidence i
 log). No write lands over another's bytes; two writers' lines can still interleave between writes. The review lane's
 runner opens its run's log the same way, and `run_probe.py` its `stderr.txt`, which takes its own timeout line after the
 tree's output.
+
+The same opener serves every file that more than one process or thread appends to, a journal as much as a log. The C
+runtime's own append on Windows (`open(path, "a")`, `os.O_APPEND`) is a seek to the end and then a write, two calls that
+are atomic neither across processes nor across descriptors: two writers that both seek before either writes put their
+records at one offset, and the later overwrites the earlier. Bytes go through `detached.open_shared_log`; text (a JSONL
+journal or ledger, a line of a report) through `detached.open_shared_text`, the same handle under a UTF-8 writer that
+translates nothing (LF line ends). A record is handed over in ONE `write` call and the file is closed or flushed before
+the next, so the system places it whole at the end of the file; a record written in two calls can still be split by a
+neighbour's. The files are the train lane's journals (`train_state.append`, `lane_event`), the landing lane's bounce
+journal, the hand journal and the lease journal (`lane_health.hand_event`, `worktree_lease.journal`), the review lane's
+findings and the R2 collector's records, the dispatch partition record, the landing driver's step record, the blocked
+line `enqueue.py` adds to a fix-lane report, the gate slots' wait ledger, the fuzz tools' result files and pause log,
+and the telemetry sink's day file, which every request thread of the sink appends and `budget.py` estimates the quota
+from. `scripts/selftests/_tree/one_opener/test_no_plain_append.py` holds the tree to it: it reads every live tool's
+syntax tree and fails on a file opened for appending any other way (`open(path, "a")`, `Path.open("a")`, `os.open` with
+`O_APPEND`, a logging file handler, a mode it cannot read) unless its table names the append, which it does for the
+opener itself and the plain control of its self-test, the output and summary files of a CI step, a scratch fixture's own
+git configuration and a test double's one planted line, each a file that no second writer appends to. The replays are
+`detached.py --self-test` arm 9 (four processes and eight threads: every record whole through the opener, records lost
+through the plain append on Windows) and `scripts/selftests/telemetry/otlp_sink/test_concurrent_posts.py` (eight clients
+exporting to the sink at once).
+The sweep reads Python. The PowerShell `Add-Content` of `orchestrate.ps1` (`units.jsonl`, `OWNER-QUESTIONS.md`: the one
+supervisor instance `orchestrate.lock` allows) and of `fuzz_night.ps1` (its night's log) is outside it, each a file one
+process writes.
 
 A run that ends CONFLICT (exit 4) leaves its finisher a CONFLICT BRIEF: no file-set partition removes
 every merge conflict (a declared set is a prediction), so the lane cuts what the conflict costs the finisher. The runner,
@@ -933,7 +958,9 @@ and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.j
 
 **What stays with the enqueue unit.** `review_lane.agent_work` is `next_unit.py`'s second reader (rule 4): the lane's
 uncollected HOLDS (each names the findings file a hand-dispatched reviewer records in), and, while the lane has not ticked in 30 minutes, the branches that wait for it (the unit ticks it
-once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold. units/enqueue.md step 2 does nothing else
+once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold, through `land_lane.update`: the
+tick writes and removes a hold under the same lock, so a hold it replaced at a new head or removed since the unit read it
+is left as the tick left it (DESIGN-landing-pipeline.md section 9.3). units/enqueue.md step 2 does nothing else
 about reviews; the finishers of every other stop (GATE RED, UNTESTED, a
 required check that failed before the queue took the pull request) stay its step 4.
 
@@ -2693,7 +2720,7 @@ of its category by every branch.
 | Module | The job it owns | What moves there |
 |---|---|---|
 | `lane_classification.py` | THE lanes and the one classification of a path: the declaration and the classifier, and the git reads of the paths it classifies | `REPO`, `listing_glob`, `under`, `MARKDOWN_ENTRY`, `LANES`, `TEST_FREE_LANES`, `Lane`, `Classification` (with `order_findings`), `CLASSIFICATION`, `changed`, `tracked` |
-| `source_reads.py` | What a build file, a compiler test's source or a script reads, statically: MSBuild `Exec` and properties, `TestRepo` calls, C# string lexing, a Python import closure, the Markdown readers | `EXEC_RE`, `PROPERTY_RE`, `MSBUILD_REF_RE`, `SCRIPT_TOKEN_RE`, `TEST_REPO_RE`, `TEST_REPO_PREFIX`, `STRING_LITERAL_RE`, `SCRIPT_NAME_RE`, `ENUMERATE_RE`, `_repo_call_path`, `_repo_call_prefix`, `_listing_glob`, `path_literal_re`, `_build_readers`, `_test_readers`, `static_dir`, `static_names`, `_imports`, `_module_files`, `import_closure`, `code_readers`, `TESTS_MAY_NAME_MARKDOWN`, `STRING_START_RE`, `DOCS_WALK_RE`, `TREE_SCOPE_RE`, `_blank`, `csharp_parts`, `_lex`, `_lex_string`, `_balanced`, `markdown_readers` |
+| `source_reads.py` | What a build file, a compiler test's source or a script reads, statically: MSBuild `Exec` and properties, `TestRepo` calls, C# string lexing, the paths a declaration file names for a test, a Python import closure, the Markdown readers | `EXEC_RE`, `PROPERTY_RE`, `MSBUILD_REF_RE`, `SCRIPT_TOKEN_RE`, `TEST_REPO_RE`, `TEST_REPO_PREFIX`, `STRING_LITERAL_RE`, `SCRIPT_NAME_RE`, `ENUMERATE_RE`, `_repo_call_path`, `_repo_call_prefix`, `_listing_glob`, `path_literal_re`, `_build_readers`, `_test_readers`, `static_dir`, `static_names`, `_imports`, `_module_files`, `import_closure`, `PATH_DECLARATIONS`, `_declared_readers`, `code_readers`, `TESTS_MAY_NAME_MARKDOWN`, `STRING_START_RE`, `DOCS_WALK_RE`, `TREE_SCOPE_RE`, `_blank`, `csharp_parts`, `_lex`, `_lex_string`, `_balanced`, `markdown_readers` |
 | `inert_watch.py` | The inotify watch of a whole-population test run | `IN_OPEN`, `IN_Q_OVERFLOW`, `IN_ISDIR`, `EVENT`, `WATCH_VERDICT`, `Watch`, `watch` |
 | `inert_lane.py` (stays, the CLI) | `check`, `classify`, `watch`, `main` | `check(classification, root)`, `main` |
 
@@ -2860,8 +2887,11 @@ reproduces the red, the base's own whole-population gate (`<id>-c`, cached per b
 subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends (**LOCATED**) on the members it names,
 whose newest reports `train.mark_red` turns SPLIT (an ensure, from the train's own record, not the survey's reading of
 the branch, DESIGN-landing-pipeline.md section 4; a member that is no READY branch at the tip the train merged, or
-that a hand integration carries, is not marked), on MAIN RED (a check that fails at the base: `main-red.json`, and no train is planned until a probe of the
-checks passes at a newer `origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
+that a hand integration carries, is not marked), on MAIN RED (a
+check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks passes at a newer
+`origin/main`, but the train of the lane's fix of `main` alone: the review lane starts a finisher job for `main` from the
+record, the lane writes its branch READY, and its train's gate is the proof, DESIGN-landing-pipeline.md section 4.1), or
+on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
 members' train finishes carrying its REMAINDER (the members neither named nor released), planned at once as the next train
 and gated once. A red that names no check (a host lost twice, `RED — UNJUDGED TWICE`) starts at the base's gate.
@@ -2873,12 +2903,15 @@ OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in 
 report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
 lane; members parked twice at one phase with one error type ride no train until a kb/Work note carrying that
 `lane_fault` key is closed. `train.py` raises `train.TrainError`, never SystemExit, below `main`. `train_lane.py status`
-prints the open train and the last ones. A train the operator builds by hand is respected (`live_trains` carries its
-members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command the solo refusal, the landing
-lane's waits and a train report tell an operator to run and requires each in `train_lane.STARTED_BY`, its starter reached
-from `step`; holds each phase's step to its row of `train_lane.PHASE_EFFECTS`; and holds `no_exit_in_library`. The replay
-harness (`scripts/orchestrator/lane_replay.py`, its incidents under `scripts/orchestrator/testdata/lane_replay/`) replays
-the recorded incidents and sweeps a crash before and after every effect of every phase.
+prints the open train and the last ones and writes nothing; `train_lane.py step` run by hand takes the landing lane's tick
+lock (`train_lane.hand_step`, DESIGN-landing-pipeline.md section 9.3), refuses under a stop, journals a hand event when it
+acts, and the drift test holds every caller of `real_step` to a taker. A train the operator builds by hand is respected
+(`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command
+the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
+`train_lane.STARTED_BY`, its starter reached from `step`; holds each phase's step to its row of
+`train_lane.PHASE_EFFECTS`; and holds `no_exit_in_library`. The replay harness (`scripts/orchestrator/lane_replay.py`, its
+incidents under `scripts/orchestrator/testdata/lane_replay/`) replays the recorded incidents and sweeps a crash before and
+after every effect of every phase.
 
 **17.7 The gate's audits before READY and before the train's gate.** A train gates the merged tree, so one
 member's audit slip reds every member, and an implementer's cheap audits are the gate's own audits, not a hand-copied subset (work.py check, the semgrep verify,

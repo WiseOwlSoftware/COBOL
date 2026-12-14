@@ -1329,34 +1329,9 @@ def annex_names(spec_text: str) -> frozenset[str]:
     return frozenset(names)
 
 
-def sidecar_key(file_name: str) -> str:
-    """The key a one-file-per-test registry file (`wiseowl/diagnostics/`, `wiseowl/options/`) stands for: `<id>.json` is
-    `<id>`, and `<id>.<step file>.json` is `<id>/<step file>` (a build step of a multi-unit test, §3.1). A test id holds
-    no `.` (§3.1 `id`), so the first one begins the step file."""
-    test_id, _, step = file_name.removesuffix(".json").partition(".")
-    return f"{test_id}/{step}" if step else test_id
-
-
 def sidecar_path(directory: Path, key: str) -> Path:
-    """The file, relative to the suite, that holds `key`'s entry: the inverse of `sidecar_key`."""
-    return (directory / (key.replace("/", ".") + ".json")).relative_to(SUITE)
-
-
-def load_sidecars(directory: Path, suite: Path = SUITE) -> tuple[dict[str, Any], list[Problem]]:
-    """A one-file-per-test registry (§4): key -> the entry its file holds, and the problems of the directory (a file
-    that is not `<key>.json`, a subdirectory, a file that is not JSON). An absent directory holds no entry."""
-    entries: dict[str, Any] = {}
-    problems: list[Problem] = []
-    for f in sorted(directory.iterdir() if directory.is_dir() else (), key=lambda f: f.name):
-        where = f.relative_to(suite)
-        if not f.is_file() or f.suffix != ".json" or f.name.startswith("."):
-            problems.append((str(where), "a registry directory holds one `<test id>.json` per test and nothing else"))
-            continue
-        try:
-            entries[sidecar_key(f.name)] = json.loads(f.read_text(encoding="utf-8"))
-        except ValueError as e:
-            problems.append((str(where), f"is not JSON: {e}"))
-    return entries, problems
+    """The file, relative to the suite, that holds `key`'s entry in the registry `directory` (`config.sidecar_name`)."""
+    return (directory / config.sidecar_name(key)).relative_to(SUITE)
 
 
 def expand_diagnostic_editions(diagnostics: dict[str, Any], schema: inventory_schema.Schema) -> list[Problem]:
@@ -1513,9 +1488,9 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
     implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows, older)
     problems += bad_implementor_only
-    diagnostics, bad_diagnostics = load_sidecars(DIAGNOSTICS_DIR)
+    diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
-    options, bad_options = load_sidecars(OPTIONS_DIR)
+    options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
     problems += bad_measured
@@ -1586,10 +1561,11 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(path, 1, message)
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     held_suites = suite_ids(reader.cases, inputs.editions)
+    recorded = config.load_baselines(root)
     for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
-                                          held_suites):
+                                          held_suites, recorded):
         reader.refuse(rel, 1, message)
-    for rel, message in config.stale_records(root, held_suites):
+    for rel, message in config.stale_records(recorded, held_suites):
         reader.stale.append(Refusal(rel, 1, message))
     # The run's own reading of every portable test that declares a file: none may go on past a critical I-O status, which the
     # implementor determines (§3.3, kb/Work PB6883).
@@ -1597,11 +1573,12 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
     held_populations = measurements.populations(reader.cases, inputs.schema)
-    for rel, message in measurements.check_tree(root, held_populations):
+    measured = measurements.load_all(root)
+    for rel, message in measurements.check_tree(measured, held_populations):
         reader.refuse(rel, 1, message)
-    for rel, message in measurements.stale_records(root, held_populations):
+    for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
-    for rel, message in measurements.unrecorded_verdicts(root, held_populations):
+    for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
@@ -1966,8 +1943,8 @@ def self_test() -> int:
         # A record naming a test no population holds (a test withdrawn since the record) is reported and the tree is RED,
         # but the suites are still written: `run.py --record-baseline` needs them to bring the record up to date (kb/Work PB6900).
         shutil.rmtree(root / "suites")
-        _plant(root, {"measurements/stub.json": json.dumps(
-            {"compiler": "stub", "editions": {"85": {"verdicts": {"nobody": "PASS"}, "failures": {}}}})})
+        _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": []}),
+                      "measurements/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_stale, stale_reader = generate(root, inputs, [], root / "suites", echo=False)
         check("arm: a measurement of a test no population holds is a stale record: reported, the tree RED, no refusal",
               rc_stale == 1 and not stale_reader.refusals
@@ -1975,7 +1952,7 @@ def self_test() -> int:
               [str(r) for r in stale_reader.refusals + stale_reader.stale][:4])
         check("arm: ... and the suites are written all the same",
               (root / "suites" / "85" / "manifest.json").is_file())
-        (root / "measurements" / "stub.json").unlink()
+        shutil.rmtree(root / "measurements")
         # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
         # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
         # PB6903: no arm planted this, so deleting that loop in generate() left every other arm green).
@@ -1986,18 +1963,19 @@ def self_test() -> int:
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
                 "source-formats": {"fixed": "fixed", "free": "free"}, "compile": ["stub-compile", "{source}"],
                 "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
-            "baselines/stub.json": json.dumps({"compiler": "stub", "verdicts": {"85": {"nobody": "PASS"}}})})
+            "baselines/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
-        check("arm: a baseline entry of a test no suite holds is a stale record: reported against the baseline, the tree "
+        check("arm: a baseline entry of a test no suite holds is a stale record: reported against its file, the tree "
               "RED, no refusal",
               rc_base == 1 and not base_reader.refusals
-              and [r.path for r in base_reader.stale] == ["baselines/stub.json"]
+              and [r.path for r in base_reader.stale] == ["baselines/stub/85/nobody.json"]
               and any("85 nobody: no test of the 85 suite has this id" in r.message for r in base_reader.stale),
               [str(r) for r in base_reader.refusals + base_reader.stale][:4])
         check("arm: ... and the suites are written all the same (`run.py --record-baseline` reads them)",
               (root / "suites" / "85" / "manifest.json").is_file())
-        for stub in ("profiles", "adapters", "baselines"):
+        for stub in ("profiles", "adapters"):
             (root / stub / "stub.json").unlink()
+        shutil.rmtree(root / "baselines")
         shutil.rmtree(root / "suites")
         (root / "suites").mkdir()
         rc_empty_dir, _ = generate(root, inputs, [], root / "suites", echo=False)
@@ -2226,12 +2204,17 @@ def self_test() -> int:
             "profiles/silent.json", json.dumps({"compiler": "silent", "editions": ["85"]}),
             "states no value of Annex A.1 item 9"),
         "a baseline of no adapter": (
-            "baselines/nobody.json", json.dumps({"compiler": "nobody", "verdicts": {"85": {"ok": "PASS"}}}),
-            "a baseline of 'nobody', which has no adapter"),
+            "baselines/nobody/85/ok.json", json.dumps({"verdict": "PASS"}), "a baseline of 'nobody', which has no adapter"),
+        "a baseline holding a file where a compiler's directory belongs": (
+            "baselines/stray.json", json.dumps({"compiler": "stray", "verdicts": {"85": {"ok": "PASS"}}}),
+            "a file where a record of one file per test belongs"),
         "a measurement failure with no cause": (
-            "measurements/silent.json",
-            json.dumps({"compiler": "silent", "editions": {"85": {"verdicts": {"nobody": "FAIL"}, "failures": {}}}}),
-            "nobody: a FAIL with no bucket and cause"),
+            "measurements/silent/85/nobody.json", json.dumps({"verdict": "FAIL"}), "a FAIL with no bucket and cause"),
+        "a measurement header naming no complete editions": (
+            "measurements/silent/record.json", json.dumps({"version": "silent 1"}), "the record's header holds version"),
+        "a status read holding a file where an edition's directory belongs": (
+            "wiseowl/status-reads/2002.json", json.dumps({"reading": "x", "tests": {}}),
+            "a record holds one directory per edition"),
         "build in a suite test": ("cases/1.1.1-Rule/bld-suite.cob",
                                   _fixed(["id: bld-suite", "rules: [GR-1.1.1-1]", "accept: [85]", "files: [CPY1.cpy]",
                                           "build: [CPY1.cpy]", "source-format: fixed"], _PROGRAM),
@@ -2464,17 +2447,17 @@ def self_test() -> int:
                            ("broken.json", "{"), ("stray.txt", "")):
             (registry / name).write_text(text, encoding="utf-8", newline="\n")
         (registry / "sub").mkdir()
-        entries, bad = load_sidecars(registry, suite)
+        entries, bad = config.load_sidecars(registry, suite)
         check("arm: a registry file <id>.json is the entry of <id>, and <id>.<step file>.json that of <id>/<step file>",
               entries == {"plain": {"sign-encoding": "ascii"}, "multi/U1.cbl": {"repository-update": "off"}}, entries)
         check("arm: ... a file that is not JSON, one that is not <key>.json and a subdirectory are problems, filed "
               "against their own path",
-              sorted(p.replace("\\", "/") for p, _ in bad)
+              sorted(p for p, _ in bad)
               == ["wiseowl/options/broken.json", "wiseowl/options/stray.txt", "wiseowl/options/sub"], bad)
         check("arm: ... an absent registry directory holds no entry",
-              load_sidecars(suite / "wiseowl" / "diagnostics", suite) == ({}, []))
+              config.load_sidecars(suite / "wiseowl" / "diagnostics", suite) == ({}, []))
         check("arm: a key names its file and the file its key",
-              all(sidecar_key(sidecar_path(OPTIONS_DIR, k).name) == k for k in ("plain", "multi/U1.cbl")))
+              all(config.sidecar_key(sidecar_path(OPTIONS_DIR, k).name) == k for k in ("plain", "multi/U1.cbl")))
 
     # implementor-only.json: each refusal of an entry, and the one that stands (DESIGN-conformance-suite.md section 6.1).
     with tempfile.TemporaryDirectory() as d:
