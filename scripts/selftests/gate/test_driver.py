@@ -5,7 +5,7 @@ import sys
 import time
 from detached import kill_tree, pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller, THE one tree kill, THE one liveness probe
 from pathlib import Path
-from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, this_platform  # noqa: E402
+from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, RED_FILE_OPTION, this_platform  # noqa: E402
 from test_population import (GATED_ASSEMBLIES, LINUX_GATE_RESULTS, Population, PopulationError,  # noqa: E402
                              UnreadableTrx, check as check_population, failed_results, list_population, not_passed, passed_cases,
                              parse_listing, red_classes, scrubbed_env, synthetic_listing, synthetic_trx)
@@ -54,10 +54,13 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
         f"{reasons} {unready.commands} {heard_unready}")
     hung = HungSelfTests()
     reasons = hung.audits(_no_slot, lambda _: None, True, ("base-1", "tree-1"))
+    said = [c for c in hung.commands if c[:2] == ["scripts/self_tests.py", SELF_TESTS_REUSE]]
     expect("a hung self-test is `SELF-TESTS HANG` in the gate's reasons, never RED, and every gate's self-tests run "
-        "with --reuse (kb/Work PB2914, PB3022)",
-        reasons == ["SELF-TESTS HANG"] and ["scripts/self_tests.py", SELF_TESTS_REUSE] in hung.commands,
-        f"{reasons} {hung.commands}")
+        "with --reuse and say each red self-test in a red file of the audit's own, gone once the audits end (kb/Work "
+        "PB2914, PB3022)",
+        reasons == ["SELF-TESTS HANG"] and [c[:3] for c in said] == [["scripts/self_tests.py", SELF_TESTS_REUSE,
+                                                                       RED_FILE_OPTION]]
+        and not Path(said[0][3]).parent.exists(), f"{reasons} {hung.commands}")
     whole = HungSelfTests()
     whole.audits(_no_slot, lambda _: None, False, None)
     expect("a CHANGE_SCOPED audit (LINE ENDINGS) reads only the change the gate hands it, `--base <base> --tree "
@@ -82,7 +85,8 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
     expect("a gate's self-test runs write their verdict files into its run directory, the audit and the post-build half "
         "(self_tests.py --verdict-dir, THE VERDICT FILE); the gate hands the host that directory before the audits start; "
         "a host with none passes no directory",
-        ["scripts/self_tests.py", SELF_TESTS_REUSE, "--verdict-dir", str(root / "000001-run")] in recorded.commands
+        [c[:4] for c in recorded.commands if c[:2] == ["scripts/self_tests.py", SELF_TESTS_REUSE]]
+        == [["scripts/self_tests.py", SELF_TESTS_REUSE, "--verdict-dir", str(root / "000001-run")]]
         and ["scripts/self_tests.py", "--built", "--verdict-dir", str(root / "000001-run")] in recorded.commands
         and not any("--verdict-dir" in c for c in hung.commands)
         and h.self_test_verdicts is not None and (h.self_test_verdicts / VERDICT_FILE).is_file(),
