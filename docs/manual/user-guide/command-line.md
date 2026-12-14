@@ -131,7 +131,8 @@ and prints what the parse holds, which is how the conformance suite measures whi
 tests write. Each manifest line is `source<TAB>std<TAB>source-format`. For each line the command prints one JSON line,
 `{"source", "std", "parsed", "nodes"}`, in the manifest's order: `nodes` lists every parse node of the grammar rules
 `--frames` names, each with its line and its tokens. Inside a node, a context of a rule `--operands` names stands as one
-token when it holds more than one, and a node of a rule `--flat` names keeps every token. Rule names are the grammar's,
+token when it holds more than one, and a node of a rule `--flat` names keeps every token. A statement nested in a node is one
+token, except NEXT SENTENCE, which keeps its two words because the format of IF prints them. Rule names are the grammar's,
 comma-separated. A line whose edition, reference format or source cannot be read prints `"parsed": false` and no nodes.
 The command exits 0, or 66 when the manifest does not exist.
 

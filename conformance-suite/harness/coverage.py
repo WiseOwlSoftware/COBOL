@@ -30,9 +30,13 @@ No digest of the compiler's source is recorded instead: its hot files (the gramm
 most landings, so such a digest would make nearly every compiler change re-record and would conflict in every train that
 merges two of them. `--verify` re-parses every test with a built `cobol` and compares the credit with the record, naming
 each test whose credit differs; the nightly (`.github/workflows/nightly.yml`, after its solution build) runs it, so a
-record a compiler change made stale is red within a day, and `--record` on a built tree fixes it. A point is OWED when no test credits it. A row whose formats no
-parse node carries (`NO_FRAME`: COPY and REPLACE are text manipulation, read before the parse) keeps every point owed, which
-the report names.
+record a compiler change made stale is red within a day, and `--record` on a built tree fixes it. A point is OWED when no test credits it.
+
+WHAT CARRIES EACH ROW. Every row has a frame: a grammar rule whose node holds its format (`frames_of`), a division or a section
+whose nested sections, paragraphs and entries are one token each (`OPERAND_RULES`), a nonnumeric literal's lexer token spelled out
+(`LITERAL_FRAMES`), or a statement the preprocessor reads before the parse (`TEXT_FRAMES`, read from the test's text by
+`text_frames.py`). A row no frame carries is an error, never a silently owed row, and `--check` also derives a witness text for
+every point of every format and refuses a point the matcher cannot credit from it (`reachable.py`).
 """
 from __future__ import annotations
 
@@ -55,6 +59,7 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 sys.path.append(str(REPO / "scripts"))  # scripts/, for standard_streams
 import formats  # noqa: E402
 import points  # noqa: E402
+import text_frames  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 POINTS_DIR = SUITE / "wiseowl" / "points"
@@ -89,17 +94,23 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "XIII.4.8.2": ["useStatement"], "XIII.4.9.2": ["useStatement"], "XIV.3.1.2": ["acceptMessageCountStatement"],
     "XIV.3.5.2": ["communicationReceiveStatement"], "XIV.3.6.2": ["communicationSendStatement"],
     "XV.2.1.2": ["sourceComputerParagraph"], "XV.3.2.2": ["useStatement"], "XVI.2.3.2": ["segmentLimitClause"],
+    "VI.6.22.2": ["searchStatement", "searchAllStatement"],
+    # a division's format prints its sections, paragraphs and entries; the reading holds each as one token of the division's node
+    "IV.6.1.3.1": ["identificationDivisionText"], "VI.3.2.1.1": ["identificationDivisionText"], "VI.3.4.2": ["dateCompiledParagraphText"],
+    "IV.6.2.3.1": ["environmentDivision"], "IV.6.3.2.2.1": ["dataDivision"], "XVI.3.2.2": ["sectionDefinition"],
+    # text the lexer or the preprocessor reads before the parse (`TEXT_FRAMES`, `LITERAL_FRAMES`)
+    "IV.4.2.2.2.1.1": ["nonNumericLiteral"], "XII.2.2": ["copyStatement"], "XII.3.2": ["replaceStatement"],
+    "VIII.2.4.2": ["fileControlClauseGroup"],
 }
-STRUCTURE_WHY = ("a division's structure: its operands are sections, paragraphs and entries, which the parse holds as rules nested in "
-                 "the division, so no token stream of the division shows them as the format prints them")
-#: Rows no parse node carries, with why: the row keeps every point owed (the report names them).
-NO_FRAME: dict[str, str] = {
-    "IV.4.2.2.2.1.1": "a literal is one token to the lexer: the characters of a nonnumeric literal are no tokens of the parse",
-    "XII.2.2": "COPY is read by the preprocessor before the parse (§1985:XII.2); no parse node holds its text",
-    "XII.3.2": "REPLACE is read by the preprocessor before the parse (§1985:XII.3); no parse node holds its text",
-    "XVI.3.2.2": "a section header's text is not a parse node of its own: the section's rule holds every paragraph after it",
-    "IV.6.1.3.1": STRUCTURE_WHY, "IV.6.2.3.1": STRUCTURE_WHY, "IV.6.3.2.2.1": STRUCTURE_WHY, "VI.3.2.1.1": STRUCTURE_WHY,
-}
+#: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
+#: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
+#: entry's tokens, from the format's first word on, as far as it derives (`Catalog.credit`).
+WITHIN_ENTRY = {"VIII.2.4.2"}
+#: Frames no grammar rule names: what the compiler reads from the text before the parse, the COPY and REPLACE statements a test
+#: writes and its Identification Divisions with their comment-entries (`text_frames.py`).
+TEXT_FRAMES = text_frames.FRAMES
+#: Frames whose node is one lexer token the reader spells out: the characters between a nonnumeric literal's quotation marks.
+LITERAL_FRAMES = ("nonNumericLiteral",)
 #: A clause or entry row's frames by the module that holds it, for rows that name no rule of their own.
 SUBJECT = re.compile(r"^THE (.*?) (STATEMENT|CLAUSE|PARAGRAPH|ENTRY)$")
 #: Sections of the 1989 amendment's intrinsic functions (`1989-FMT-A.2.<n>.2`): every one is a function call.
@@ -122,12 +133,10 @@ def camel(words: str) -> str:
     return parts[0] + "".join(w.capitalize() for w in parts[1:])
 
 
-def frames_of(row_id: str, subject: str, rules: set[str]) -> list[str] | None:
-    """The grammar rules whose parse nodes carry the row's formats; None when the row has no parse node (`NO_FRAME`);
-    raises for a row it cannot place, so a row added to the catalog is never silently owed."""
+def frames_of(row_id: str, subject: str, rules: set[str]) -> list[str]:
+    """The frames whose nodes carry the row's formats: grammar rules, and the text frames of `TEXT_FRAMES`; raises for a row it
+    cannot place, so a row added to the catalog is never silently owed."""
     section = row_id.split("-FMT-", 1)[1]
-    if section in NO_FRAME:
-        return None
     if section in FRAME_OVERRIDES:
         out = FRAME_OVERRIDES[section]
     elif FUNCTION_ROW.match(section):
@@ -136,8 +145,8 @@ def frames_of(row_id: str, subject: str, rules: set[str]) -> list[str] | None:
         out = [cand]
     else:
         raise points.CatalogError(f"{row_id} ({subject!r}) has no grammar rule that carries its formats: name it in "
-                                  "coverage.FRAME_OVERRIDES, or in NO_FRAME with the reason")
-    missing = [r for r in out if r not in rules]
+                                  "coverage.FRAME_OVERRIDES")
+    missing = [r for r in out if r not in rules and r not in TEXT_FRAMES]
     if missing:
         raise points.CatalogError(f"{row_id}: the grammar has no rule {', '.join(missing)}")
     return out
@@ -150,7 +159,19 @@ OPERAND_RULES = (
     "sectionName", "computerName", "conditionName", "integerOperand", "integerLiteral", "signedIntegerLiteral",
     "functionCall", "identificationDivision", "environmentDivision", "dataDivision", "procedureDivision", "endProgramHeader",
     "programUnit", "dataDescriptionEntry", "reportGroupEntry", "fileControlClauseGroup",
+    # the paragraphs and sentences a section holds: one token each in its node
+    "paragraphDefinition", "sentence",
 )
+#: What a division's node holds as one token each, beside `OPERAND_RULES`: the clauses of a file, sort-merge file, report and
+#: communication description entry, so each entry stands as its header, its clauses and the entries that follow its period, which the
+#: format of the division prints as `file-description-entry` and the `record-description-entry`s after it.
+DIVISION_OPERANDS = OPERAND_RULES + ("fileDescriptionClauses", "sortMergeDescriptionClauses", "reportDescriptionClause", "cdClause", "cdSeriesName")
+#: What a WHEN phrase of SEARCH ALL holds token by token: its condition is `data-name-1 {IS EQUAL TO | IS =} operand` or a
+#: `condition-name-1`, which the format prints, so the condition is not one placeholder (the SEARCH statement's format 2).
+SEARCH_ALL_OPERANDS = tuple(r for r in OPERAND_RULES if r != "condition")
+#: The frames read with an operand set of their own, by frame: every other frame is read with `OPERAND_RULES`.
+OWN_OPERANDS: dict[str, tuple[str, ...]] = {"environmentDivision": DIVISION_OPERANDS, "dataDivision": DIVISION_OPERANDS,
+                                           "searchAllStatement": SEARCH_ALL_OPERANDS}
 DIVISIONS = {"identification-division": "identificationDivision", "environment-division": "environmentDivision",
              "data-division": "dataDivision", "procedure-division": "procedureDivision",
              "end-program-header": "endProgramHeader", "source-program": "programUnit",
@@ -166,9 +187,10 @@ STATEMENT = "<statement>"
 FIGURATIVES = {"ZERO", "ZEROS", "ZEROES", "SPACE", "SPACES", "HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE", "LOW-VALUES", "QUOTE", "QUOTES",
                "ALL"}
 #: The entries a frame's node holds at its end that the format of its row does not print (a record description follows the file
-#: description entry's period): the rule whose placeholders are dropped from the end.
-TRAILING_ENTRY = {"fileDescriptionEntry": "dataDescriptionEntry", "sortMergeDescriptionEntry": "dataDescriptionEntry",
-                  "reportDescriptionEntry": "reportGroupEntry"}
+#: description entry's period, a section header's format ends before its sentences and paragraphs): the rules whose placeholders
+#: are dropped from the end.
+TRAILING_ENTRIES = {"fileDescriptionEntry": ("dataDescriptionEntry",), "sortMergeDescriptionEntry": ("dataDescriptionEntry",),
+                    "reportDescriptionEntry": ("reportGroupEntry",), "sectionDefinition": ("sentence", "paragraphDefinition")}
 #: Frames whose nodes keep every token of their operands (`cobol points-batch --flat`): a reference shows its subscripts.
 FLAT_FRAMES = ("dataReference",)
 
@@ -193,10 +215,12 @@ def operand_ok(stem: str, tok: Token) -> bool:
         return tok == (DIVISIONS[stem], "ph")
     if stem in ("identifier", "data-name", "condition-name", "index-name", "cd-name", "record-name", "report-name",
                 "file-name", "procedure-name", "class-name", "program-name", "section-name", "symbolic-character", "text-name",
-                "library-name", "routine-name", "function-identifier", "subscript", "argument", "word"):
+                "library-name", "routine-name", "function-identifier", "subscript", "argument"):
         if stem in ("program-name", "argument", "subscript", "function-identifier"):
             return kind in ("id", "int", "num", "str") or (kind == "ph" and (text in EXPRESSIONS or text in NAMES))
         return kind == "id" or (kind == "ph" and text in NAMES)
+    if stem == "word":                                 # one text word: a user word or a reserved word, never a longer reference
+        return kind in ("id", "kw")
     if stem in ("mnemonic-name", "implementor-name", "alphabet-name", "computer-name", "language-name", "function-name",
                 "character"):
         return kind in ("id", "kw") or (kind == "ph" and text in NAMES)
@@ -326,6 +350,8 @@ class Matcher:
             body = node.kids[0]
             if j == i:
                 self.events.add((id(node), "omit"))
+                if i in self.ends(body, i):                # a bracket left out leaves out what is inside it
+                    self._mark(body, i, i)
             elif j in self.ends(body, i):
                 if body.kind != formats.ALT:
                     self.events.add((id(node), "written"))
@@ -409,9 +435,21 @@ def token_of(text: str, typ: str, keywords: "set[str] | frozenset[str]" = frozen
     return (text, "kw")
 
 
-def tokens_of(raw: list, keywords: "set[str] | frozenset[str]") -> list[Token]:
+def literal_characters(raw: list) -> list[Token] | None:
+    """A nonnumeric literal's one lexer token as the format prints it, `" character... "` (§1985:IV.4.2.2.2.1): the quotation
+    mark, each character the literal holds (a doubled quotation mark is one), the quotation mark. None for a literal delimited by
+    apostrophes, a hexadecimal one or a concatenation, which that format does not print."""
+    if len(raw) != 1 or raw[0][1] != "STRINGLIT" or not (len(raw[0][0]) >= 2 and raw[0][0][0] == raw[0][0][-1] == '"'):
+        return None
+    return [('"', "kw"), *(("", "id") for _ in raw[0][0][1:-1].replace('""', '"')), ('"', "kw")]
+
+
+def tokens_of(raw: list, keywords: "set[str] | frozenset[str]", rule: str = "") -> list[Token]:
     """A node's tokens as the matcher takes them; `keywords` are the words some format prints, which a user word may spell
-    (`FUNCTION COS (...)`: COS is lexed a user word, and the format prints it required)."""
+    (`FUNCTION COS (...)`: COS is lexed a user word, and the format prints it required). The node of a `LITERAL_FRAMES` rule is
+    its one token spelled out (`literal_characters`)."""
+    if rule in LITERAL_FRAMES and (spelled := literal_characters(raw)) is not None:
+        return spelled
     return [t for t in (token_of(x, y, keywords) for x, y in raw) if t is not None]
 
 
@@ -424,17 +462,20 @@ class Catalog:
         subjects = {r["rule-id"]: r["subject"] for r in inventory_view.inventory(points.EDITION) if r["kind"] == "FMT"}
         self.formats: list[tuple[str, int, formats.Node, list[dict]]] = []
         self.by_rule: dict[str, list[int]] = collections.defaultdict(list)
-        self.no_frame: dict[str, str] = {}
+        #: the formats matched against a window of their frame's tokens (`WITHIN_ENTRY`)
+        self.within_entry: set[int] = set()
         for row, fmts in data["rows"].items():
             frames = frames_of(row, subjects[row], rules)
-            if frames is None:
-                self.no_frame[row] = NO_FRAME[row.split("-FMT-", 1)[1]]
             for f in fmts:
                 self.formats.append((row, f["format"], formats.from_json(f["tree"]), f["points"]))
-                for r in frames or []:
+                if row.split("-FMT-", 1)[1] in WITHIN_ENTRY:
+                    self.within_entry.add(len(self.formats) - 1)
+                for r in frames:
                     self.by_rule[r].append(len(self.formats) - 1)
         self.nodes_of = [points.number(t) for _, _, t, _ in self.formats]
         self.frames = sorted(self.by_rule)
+        #: the frames `cobol points-batch` reads from the parse: the rest are read from the test's text
+        self.parse_frames = [r for r in self.frames if r not in TEXT_FRAMES]
         self.keywords = frozenset(n.text for nodes in self.nodes_of for n in nodes if n.kind in (formats.WORD, formats.OPTIONAL))
 
     @staticmethod
@@ -452,31 +493,45 @@ class Catalog:
     def credit(self, rule: str, tokens: list[Token]) -> set[str]:
         """The points of every format of `rule`'s rows that derive the node's whole text: as it stands, or without the entries
         nested at its end (a file description's record descriptions follow the format the page prints), and with or without the
-        context words before a clause."""
+        context words before a clause. A format of `WITHIN_ENTRY` derives a window of the node's tokens instead."""
         variants = [tokens]
-        entry = TRAILING_ENTRY.get(rule)
-        if entry is not None:
-            n = len(tokens)
-            while n > 0 and tokens[n - 1] == (entry, "ph"):
-                n -= 1
-            if n < len(tokens):
-                variants.append(tokens[:n])
+        entries = TRAILING_ENTRIES.get(rule, ())
+        n = len(tokens)
+        while n > 0 and tokens[n - 1][1] == "ph" and tokens[n - 1][0] in entries:
+            n -= 1
+        if n < len(tokens):
+            variants.append(tokens[:n])
         out: set[str] = set()
         for k in self.by_rule.get(rule, ()):
             row, number, tree, pts = self.formats[k]
             ids = {id(n): idx for idx, n in enumerate(self.nodes_of[k])}
             for toks in variants:
-                for root in (tree, self.without_context(tree)):
-                    if root is None:
-                        continue
-                    m = Matcher(root, toks)
-                    if not m.credit():
-                        continue
-                    got = {(ids[i], e) for i, e in m.events if i in ids}
-                    if root is not tree:
-                        got.add((0, "format"))
-                    out |= {p["id"] for p in pts if (p["node"], p["event"]) in got}
-                    break
+                for text in (self.windows(tree, toks) if k in self.within_entry else [toks]):
+                    for root in (tree, self.without_context(tree)):
+                        if root is None:
+                            continue
+                        m = Matcher(root, text)
+                        if not m.credit():
+                            continue
+                        got = {(ids[i], e) for i, e in m.events if i in ids}
+                        if root is not tree:
+                            got.add((0, "format"))
+                        out |= {p["id"] for p in pts if (p["node"], p["event"]) in got}
+                        break
+        return out
+
+    @staticmethod
+    def windows(tree: formats.Node, tokens: list[Token]) -> list[list[Token]]:
+        """The runs of `tokens` that begin at the format's first word and reach as far as the format derives (`WITHIN_ENTRY`): per
+        starting word the longest run, since a clause written in full is not also the shorter clause."""
+        lead = next(n.text for n in points.number(tree) if n.kind == formats.WORD)
+        out = []
+        for a, (text, kind) in enumerate(tokens):
+            if text == lead and kind in ("kw", "id"):
+                for b in range(len(tokens), a, -1):
+                    if Matcher(tree, tokens[a:b]).credit():
+                        out.append(tokens[a:b])
+                        break
         return out
 
 
@@ -545,11 +600,12 @@ def inputs_of(cat: "Catalog", catalog_digest: str, tests: list) -> dict:
 
 def reading_of(cat: "Catalog") -> list:
     """Everything that decides which points a parse node credits: the rules the parse is read through, the row-to-frame mapping
-    (`FRAME_OVERRIDES`, `NO_FRAME`, `SUBJECT`, `frames_of`) and the matcher (`operand_ok`, `token_of`, `Matcher` and their
-    tables). A change to any of them makes a record measured before it stale (kb/Work PB6050 review R1-1)."""
-    code = [inspect.getsource(f) for f in (frames_of, operand_ok, token_of, Matcher)]
-    return [OPERAND_RULES, FLAT_FRAMES, cat.frames, sorted(TRAILING_ENTRY.items()), FRAME_OVERRIDES, NO_FRAME, SUBJECT.pattern,
-            sorted(FIGURATIVES), sorted(ANY_RUN), sorted(STATEMENT_RUN), code]
+    (`FRAME_OVERRIDES`, `WITHIN_ENTRY`, `SUBJECT`, `frames_of`), the reading of a node's tokens (`literal_characters`,
+    `text_frames`) and the matcher (`operand_ok`, `token_of`, `Matcher`, `Catalog.credit` and their tables). A change to any of them makes a record measured before it stale (kb/Work PB6050 review R1-1)."""
+    code = [inspect.getsource(f) for f in (frames_of, operand_ok, token_of, literal_characters, Catalog.credit, Catalog.windows, Matcher)]
+    code += [inspect.getsource(text_frames)]
+    return [OPERAND_RULES, sorted((k, v) for k, v in OWN_OPERANDS.items()), FLAT_FRAMES, cat.frames, sorted(TRAILING_ENTRIES.items()), FRAME_OVERRIDES, sorted(WITHIN_ENTRY),
+            TEXT_FRAMES, LITERAL_FRAMES, SUBJECT.pattern, sorted(FIGURATIVES), sorted(ANY_RUN), sorted(STATEMENT_RUN), code]
 
 
 def unmet(edition: str) -> int:
@@ -582,16 +638,16 @@ def cobol_dll(given: str | None) -> Path:
     return found[0]
 
 
-def read_parses(dll: Path, tests: list, frames: list[str], edition: str):
-    """`cobol points-batch` over `tests`: yields (case, parsed, nodes) in order. The manifest and the output are written
-    outside every git tree and removed after."""
+def read_parses(dll: Path, tests: list, frames: list[str], operands: tuple[str, ...], flat: tuple[str, ...], edition: str):
+    """`cobol points-batch` over `tests`: yields (case, parsed, nodes) in order, the nodes of the rules `frames` with the rules
+    `operands` one token each. The manifest and the output are written outside every git tree and removed after."""
     import tempfile
     with tempfile.TemporaryDirectory(prefix="points-") as tmp:
         manifest, out = Path(tmp) / "manifest.tsv", Path(tmp) / "out.jsonl"
         manifest.write_text("".join(f"{SUITE / c.path}\t{edition}\t{c.source_format}\n" for c in tests), encoding="utf-8", newline="\n")
         with out.open("wb") as fh:
             run = subprocess.run(["dotnet", str(dll), "points-batch", str(manifest), "--frames", ",".join(frames),
-                                  "--operands", ",".join(OPERAND_RULES), "--flat", ",".join(FLAT_FRAMES)], stdout=fh, stderr=subprocess.PIPE)
+                                  "--operands", ",".join(operands), "--flat", ",".join(flat)], stdout=fh, stderr=subprocess.PIPE)
         if run.returncode != 0:
             raise RuntimeError(f"cobol points-batch exited {run.returncode}: {run.stderr.decode(errors='replace')[:400]}")
         lines = out.read_text(encoding="utf-8").splitlines()
@@ -607,16 +663,25 @@ def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, s
     credited: dict[str, set[str]] = {}
     cache: dict[tuple, set[str]] = {}
     refused = []
-    for c, parsed, nodes in read_parses(dll, tests, cat.frames, edition):
+    text_rules = {r for r in cat.frames if r in TEXT_FRAMES}
+    readings = [(frames, operands, flat) for frames, operands, flat in
+                [([r for r in cat.parse_frames if r not in OWN_OPERANDS], OPERAND_RULES, FLAT_FRAMES),
+                 *(([r for r in cat.parse_frames if OWN_OPERANDS.get(r) is operands], operands, ())
+                   for operands in dict.fromkeys(OWN_OPERANDS.values()))] if frames]
+    parses = zip(*(read_parses(dll, tests, frames, operands, flat, edition) for frames, operands, flat in readings))
+    for per_reading in parses:
+        c, parsed = per_reading[0][0], all(p[1] for p in per_reading)
         if not parsed:
             refused.append(c.test_id)
             continue
         got: set[str] = set()
-        for n in nodes:
-            toks = tokens_of(n["tokens"], cat.keywords)
-            key = (n["rule"], tuple(toks))
+        read = [(n["rule"], tokens_of(n["tokens"], cat.keywords, n["rule"])) for p in per_reading for n in p[2]]
+        if text_rules:
+            read += [(r, t) for r, t in text_frames.nodes_of(SUITE / c.path, c.source_format, cat.keywords) if r in text_rules]
+        for rule, toks in read:
+            key = (rule, tuple(toks))
             if key not in cache:
-                cache[key] = cat.credit(n["rule"], toks)
+                cache[key] = cat.credit(rule, toks)
             got |= cache[key]
         credited[c.test_id] = got
     if refused:
@@ -661,11 +726,17 @@ def verify(edition: str, dll: Path) -> int:
 
 def check(edition: str) -> int:
     """The landing check and gate audit (kb/Work PB6563): a record that `unmet` refuses is exit 1, so a test accepted at
-    `edition` cannot land without its points (the `points` term of `suite_status.py` reads ERROR otherwise, unseen)."""
+    `edition` cannot land without its points (the `points` term of `suite_status.py` reads ERROR otherwise, unseen); so is a
+    catalog with a point no text of its format can earn (`reachable.unreachable`)."""
     try:
         unmet(edition)
     except RuntimeError as e:
         print(f"=== POINTS {edition}: STALE — {e} ===")
+        return 1
+    import reachable
+    if (unreachable := reachable.unreachable(points.load())):
+        print(*unreachable[:20], sep=chr(10))
+        print(f"=== POINTS {edition}: CATALOG ERROR — {len(unreachable)} point(s) no text of their format can earn (reachable.py) ===")
         return 1
     print(f"=== POINTS {edition}: CURRENT ===")
     return 0
@@ -678,14 +749,12 @@ def report(edition: str) -> int:
     tests = {c.test_id for c in accepted(edition)}
     rec = read_record(edition)
     got = {p for t in tests for p in rec.get(t, ())}
-    cat = Catalog(data)
     per_row: dict[str, list[int]] = {}
     for row, fmts in data["rows"].items():
         mine = {p["id"] for f in fmts for p in f["points"]}
         per_row[row] = [len(mine), len(mine & got)]
     for row, (n, c) in per_row.items():
-        why = f"  [{cat.no_frame[row]}]" if row in cat.no_frame else ""
-        print(f"{row:<28} {c:>4} of {n:<4} credited{why}")
+        print(f"{row:<28} {c:>4} of {n:<4} credited")
     print(f"=== POINTS {edition}: {len(ids)} points in {len(per_row)} rows · {len(got & ids)} credited · {len(ids - got)} owed ===")
     return 0
 
