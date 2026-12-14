@@ -1446,7 +1446,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         owned |= set(foreign)
         lane_findings = {r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir)}
         evidence_held = landing_states.held(rows)
-        integration_carried = landing_states.integration_carried(rows)   # what a hand integration answers (6.2)
+        # what a hand integration answers (6.2): a branch another carrier carries keeps the arms that name its carrier
+        integration_carried = landing_states.integration_carried(rows)
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules
 
         def review_covers(rep: Report) -> bool:

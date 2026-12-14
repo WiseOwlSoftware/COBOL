@@ -32,7 +32,8 @@ Every later section describes one mechanism of it in detail.
    A gate runs detached, records its head, its measured tree and its base, and a re-gate of an unchanged tree answers
    `REUSED` from its GREEN record (§3.14.12).
 2. **The landing reads that record and gates nothing** (`python scripts/orchestrator/enqueue.py land <branch>`, §3.17.2
-   step 3; kb/Work PB3612). It refuses a tip no GREEN record covers (exit 14) and, before it reads the record
+   step 3; kb/Work PB3612). It refuses a tip no GREEN record covers (exit 14), a tip of a change that
+   touches a script that no GREEN Linux run covers (exit 14 too, §3.15) and, before it reads the record
    and before every later write of the worktree, a gate of the worktree that runs or is starting (exit 12, whatever
    record exists); it merges `origin/main` in with plain git (`git_merge.py`), stamps the DEVLOG entry, runs
    the landing checks and queues one pull request in GitHub's merge queue. It never gates the merged head, a true
@@ -42,7 +43,7 @@ Every later section describes one mechanism of it in detail.
    key) and the ONLY run of the merged tree, of
    Linux and of Release** (`.github/workflows/build-and-test.yml`, §1.4, §3.14.14; kb/Work PB5235): eight Windows and twelve Linux
    weighted shards (the runner-drift family on the Linux leg only, §1.4, kb/Work PB6591), each dealt test classes by their measured weight (`scripts/shard_weights.py`), their union checked
-   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of five legs, `gate_audits.AUDIT_GROUPS`) with every Linux self-test; the Windows self-tests (two shards, `self_tests.py --shard`)
+   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of four legs, `gate_audits.AUDIT_GROUPS`); every Linux self-test (two shards, `self_tests.py --shard`); the Windows self-tests (six shards)
    when a tooling path changed, a `TOOLING_READS` data file included (§3.18); `timeout-minutes` on every job and a bounded, retried checkout.
    Linux runs every target in Release. Windows runs Debug, and runs a target only when the store ref holds no pass for
    it at the merged tree's key: the owner's machine's pass stands for that target there (owner decision; §3.14.14).
@@ -158,14 +159,30 @@ golden-less programs), and both derive their population AND expected verdict fro
 `pending` rows, neither guard hard-coding a CLI path); `guard-nist-audit.sh` asserts it dynamically, per program.
 
 ### 1.4 CI (`.github/workflows/build-and-test.yml`) — a gated matrix behind ONE required check
-Ten jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of five legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `selftests`, `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit) runs in every merge group and on no pull request or verified push; then, concurrently, `linux-shard` (ubuntu, 16 weighted shards,
+Thirteen jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of four legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit) and `linux-self-tests` (every Linux script self-test, the gate's `SELF-TESTS` audit as a job of its own, `gate_audits.CI_AUDIT_JOBS`, in two shards) run in every merge group and on no pull request or verified push; then, concurrently, `linux-generate` and `windows-generate` (each leg's generated targets, made once, §3.14.14), `linux-shard` (ubuntu, 16 weighted shards,
 Release, INV-1-strong a step of each) · `windows-shard` (windows, 8 weighted shards, Debug, each target skipped where the store ref holds the merged tree's pass, §3.14.14) ·
 `linux-built-self-tests` (`self_tests.py --built` after a build) · `windows-self-tests` (every script self-test
-on a Windows checkout, no build, in two shards dealt by `self_tests.py --shard K/N`); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
+on a Windows checkout, no build, in six shards); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
 manifest's tools, Python's directory, the NuGet packages and the GnuCOBOL tarball under main, below); and finally `ci-gate`,
 which also checks that the shards ran the discovered population exactly once (below). The NIST corpus through the `cobol`
 CLI (`guard`) runs in the nightly (owner decision), whose job is its one home (§1.4a). NuGet cached (restored by every matrix job, saved by `package-cache` alone); `Generated/` regenerated per checkout (java+pwsh prerequisites). A second workflow,
 `nightly.yml`, runs once a day and blocks nothing (§1.4a).
+
+**⛔ The script self-tests run in shards, one job per platform, one count each (`scripts/self_tests.py` `shard_of`,
+`ci_shard_findings`).** `linux-self-tests` deals the discovered population to two shards and `windows-self-tests` to
+six, with `self_tests.py --shard K/N`: shard K runs the self-tests whose index in discovery order (the sorted paths) is
+K-1 modulo N, so the N shards partition the population, each self-test exactly once, whatever it holds. The round robin
+needs no table of recorded durations, which every new self-test would make stale. A whole file is the unit of any deal,
+so a self-test longer than a shard's share sets the slowest shard whatever the deal; a self-test that runs for minutes is
+cut into case files the deal can spread (the lane replay's sweep runs as one case file per kind and point,
+DESIGN-landing-pipeline.md section 11), and the longest file left on the Windows runner is `orchestrator/enqueue.py`'s
+inline self-test, 5.1 minutes (both runs of its clock proof, §3.14.10). Each count is the smallest whose slowest shard,
+dealt from each self-test's measured seconds, ends before the last Linux test shard does, so neither job sets the merge
+group's wall: on Linux two, whose slowest shard runs 4.7 minutes of self-tests and ends about 7.7 minutes after the run's
+creation; on Windows six, whose slowest runs 5.6 and ends about 10.4 (five would run 6.4 and end at 11.2). A job's count
+is written once, its matrix list `shard: [1, …, N]`; its name
+(`… ${{ matrix.shard }}/N`) and its `--shard ${{ matrix.shard }}/N` say the same N, and the runner's own self-test
+(`ci_shard_findings`) is red when the three disagree or when a platform's self-tests run in one job.
 
 **⛔ CI and every local host run the tool versions ONE manifest names, and each is the tool's latest release (`scripts/toolchain_audit.py`).** The owner decision: "CI tooling should match local tooling versions -
 always", then "CI and local should always be using the latest version". `toolchain.env` (the repository root) names the
@@ -210,10 +227,19 @@ could not start, with the OS error), and only "not on PATH" is ABSENT. A tool on
 and the gate stops `NOT RUN [toolchain-unread]`, its own ENVIRONMENT cause, which gives no install advice: the tool is
 not shown to be missing. `scripts/python-resolve.sh` and `.ps1` accept exactly
 `PYTHON_VERSION`. The SessionStart readiness check (`scripts/hooks/tooling_check.py`) prints the same comparison for
-every tool, ASK-OWNER on a mismatch or an absent tool, UNREAD on a tool whose version was unread. Identical holds at every commit; LATEST holds within a day. `nightly.yml`'s `latest` job
+every tool, ASK-OWNER on a mismatch or an absent tool, UNREAD on a tool whose version was unread. On a Windows box it
+prints a second line for the box's Linux host, the WSL distribution `scripts/linux-gate.sh` runs itself in
+(`toolchain.linux_host`: the gate scope, each version command run there through `wsl.exe` in a login shell, the
+interpreter by `python3`; `python scripts/toolchain.py linux-host` prints the same rows and a verdict). A WSL the last
+bump's host update did not reach stops that script NOT RUN, and this line is where a session hears of it before a
+landing needs the tool: ASK-OWNER names each tool off the manifest and what it stops. A host that does not answer is
+asked once and is UNREAD; a box with no WSL, a Linux host and a cloud session print N/A. Identical holds at every commit; LATEST holds within a day. `nightly.yml`'s `latest` job
 runs `python scripts/toolchain.py latest` every day. It asks each publisher for its newest stable release (the newest
-SDK of the .NET release index's GA channel of the manifest's major; actions/python-versions' stable list, so the target
-is one setup-python can install; Oracle's current releases; GitHub's `releases/latest`; for each runner image's git,
+SDK of the .NET release index's GA channel of the manifest's major; for CPython the newest stable release EVERY
+installer of the manifest can supply, so the target is one each host can reach: actions/python-versions' stable list
+(setup-python, in CI) and the download list of uv's newest release for Linux x86-64 glibc (`toolchain.uv_pythons`:
+WSL and the cloud image install the manifest's CPython with uv), a newer release that only one of them carries being a
+warning that names the installer lacking it, as is a manifest that already names one; Oracle's current releases; GitHub's `releases/latest`; for each runner image's git,
 the image's newest release; PyPI for semgrep). The run is red, naming each tool, while the manifest is behind or a publisher cannot be read.
 A newer GA .NET major is a warning on the run, never red: moving to it also moves `global.json` and every
 TargetFramework, an owner's decision, and a standing red would hide the next release `bump` can take. An image's git
@@ -263,7 +289,7 @@ that fails warns and passes, because the merge group's own install still tries t
 calls the script. `scripts/cloud/setup-env.sh` runs before the repository is cloned, so it carries the script's install
 block byte for byte between the `tool-install` markers. An exact version never goes through aka.ms.
 
-**⛔ CI is bounded, and every cache is saved from main only (`scripts/ci_bounds.py`).** Every job states a `timeout-minutes`, and it is there to catch a HANG, so it sits at **least twice the job's longest run of the last 20 runs** (about twice the p90 would leave `audits` at 10 minutes against runs of 354 to 530 s that grow with the inventory, and a job cancelled at its limit makes the queue remove a green change). Measured (longest successful run of the last 20 runs of each workflow, limit stated): `changes` 0.8 min, `supersede` 0.4, `ci-gate` 0.6 (limit 10 each); `audits` five matrix legs of **15** each, the longest expected about 6 min; `linux-shard` 10.8 (**25**); `windows-shard` 10.7 (**25**); `linux-built-self-tests` 7.7 (**20**); `windows-self-tests` 14.7 (**35**); `linux-generate` 0.9 and `windows-generate` 1.7 (10); `toolchain-cache` 1.0 and `package-cache` 2.1 (20). In the nightly (§1.4a): `latest` and `images` 10 (1.2 min), `shard-spread` 15 (2.3), `job-limits` 15, `guard` 60 (14.0), `self-tests` 60 (20.5) and `differential` **90** (31.9, so `MAX_JOB_MINUTES` is 90: it blocks no landing, so its bound only stops a hang); `runner-drift-windows` four matrix legs of **45** (a leg runs 8 to 11 min with the build). The slow audits inside `audits`: `Script self-tests` 211 s, `Code citations` 66 s, `Rendered views` 25 s (150 s in the local gate), the rest 10 to 21 s each; making them cheaper is a separate piece of work. **The limit stays true by a nightly check, not a tree audit:** `python scripts/ci_bounds.py --durations` (the nightly's `job-limits` job, §1.4a) reads the last 20 runs of each workflow with `gh` and is red for a job whose longest run times two passes its limit, so a job is reported at half its limit, days before it bounces a landing. **A job that a change made faster states a reset**: the comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` in the job drops its runs started before that day (UTC), because the window is runs, not days, and twenty nightly runs are twenty nights in which the only way to green would be a limit raised to fit a cost that is gone. The comment sits in the job body or in the comment block above its key. The reason is required; a malformed comment, a second one, an impossible day or a day after today is an error, never a reset silently ignored or one that switches the check off. It is a nightly job and not a recorded-durations file because the tree audits that every gate runs make no network call, and a committed file refreshed by a bot would be one more churning artifact; the self-test (`--self-test`) proves the check fires, and that the nightly runs it. Every `actions/checkout` step and every `setup-toolchain`
+**⛔ CI is bounded, and every cache is saved from main only (`scripts/ci_bounds.py`).** Every job states a `timeout-minutes`, and it is there to catch a HANG, so it sits at **least twice the job's longest run of the last 20 runs** (about twice the p90 would sit under the longest runs of a job whose runs vary, and a job cancelled at its limit makes the queue remove a green change). Measured (the longest run of the last 20 runs of each workflow, as `--durations` reads them; limit stated): `changes` 1.4 min, `supersede` 0.5, `ci-gate` 0.6 (limit 10 each); `audits` four matrix legs of **15** each (the longest leg 4.1 min); `linux-shard` 15.9 in one run, 9.3 in every other (**30**); `windows-shard` 11.7 (**30**); `linux-built-self-tests` 8.0 (**25**); `linux-self-tests` four shards of **20** and `windows-self-tests` five of **35**, each at least twice its slowest shard's run as predicted from the dealt measured seconds with its setup (8.4 and 15.8 min) until the nightly reads their runs; `linux-generate` 1.2 and `windows-generate` 2.1 (10); `toolchain-cache` 1.7 and `package-cache` 3.5 (20). In the nightly (§1.4a): `latest` 0.5 and `images` 1.1 (10), `shard-spread` 3.0 and `job-limits` 2.0 (15), `guard` 60 (18.7), `self-tests` 60 (30.4), `member-census` 60 (11.5), `cil-census` eight shards of 60 (9.3) and `differential` **90** (34.9, so `MAX_JOB_MINUTES` is 90: it blocks no landing, so its bound only stops a hang); `runner-drift-windows` four matrix legs of **45** (25.0 the longest, with the build). The slow audits inside `audits`: `Code citations` 66 s, `Rendered views` 25 s (150 s in the local gate), the rest 10 to 21 s each; making them cheaper is a separate piece of work. **The limit stays true by a nightly check, not a tree audit:** `python scripts/ci_bounds.py --durations` (the nightly's `job-limits` job, §1.4a) reads the last 20 runs of each workflow with `gh` and is red for a job whose longest run times two passes its limit, so a job is reported at half its limit, days before it bounces a landing. A run's job counts for the workflow job whose name it matches, a `${{ matrix.<key> }}` standing for exactly the values that job's matrix lists, so the runs of a leg the matrix does not list count against no limit. **A job that a change made faster states a reset**: the comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` in the job drops its runs started before that day (UTC), because the window is runs, not days, and twenty nightly runs are twenty nights in which the only way to green would be a limit raised to fit a cost that is gone. The comment sits in the job body or in the comment block above its key. The reason is required; a malformed comment, a second one, an impossible day or a day after today is an error, never a reset silently ignored or one that switches the check off. It is a nightly job and not a recorded-durations file because the tree audits that every gate runs make no network call, and a committed file refreshed by a bot would be one more churning artifact; the self-test (`--self-test`) proves the check fires, and that the nightly runs it. Every `actions/checkout` step and every `setup-toolchain`
 step is killed after 5 minutes; a job's first step is a checkout with `id: checkout` and `continue-on-error: true`, and its
 second is the same checkout (the same `with:` block, which the audit compares) run `if: steps.checkout.outcome !=
 'success'`, so one transient failure or hang costs at most 10 minutes and the job, not the queue's verdict, absorbs it (the
@@ -276,6 +302,19 @@ caches a merge group restores. A save runs only after the step that produced wha
 `steps.fetch.outcome` to be `success`, since a failed restore would store a partial package set under the exact key and a
 run that hits an exact key never saves it again. `scripts/ci_bounds.py` holds all of it: `--check` over every workflow and action, and a
 `--self-test` that fires each audit on the shape it forbids before it runs them over the real tree .
+
+**⛔ A restore fails for what the package audit finds, never because the audit cannot reach its source
+(`Directory.Build.props`, `RestoreAuditDriftTests`).** NuGet audits every restore's packages against the vulnerability
+data of its sources, and the repository makes every warning an error but one: NU1900, the audit could not reach a
+source. That is the network's state, not the tree's, and as an error it would fail every fresh restore while nuget.org
+is unreachable: each CI job's (the package cache restores the packages, not the audit's data) and each staged build of
+the build-graph tests. What the audit finds stays an error (NU1901 to NU1904, a package with a known vulnerability), so
+a newly published advisory fails the first restore that sees it. `WarningsNotAsErrors` holds NU1900, which NuGet reads
+and MSBuild's own list (`MSBuildWarningsNotAsErrors`) defaults to. A restore that must download a package still needs
+nuget.org: a job whose package cache missed fails in an outage with NU1301, which names the source. The repository names
+no audit source (`auditSources`): an unreachable one would also raise NU1905 (it gave no vulnerability data), which a
+reachable source that serves none raises too, the tree's fault, so it stays an error (`RestoreAuditDriftTests` refuses
+an audit source in `nuget.config`).
 
 **⛔ The tests run as weighted shards, and `ci-gate` proves they ran the population (`GateLegDriftTests` `Shard_*`, `test_population.py --self-test`'s filtered-run audit).** Each shard job builds the solution and runs every
 test assembly (`scripts/build_targets.json`'s targets, and on Linux INV-1-strong's `FullyQualifiedName~NistProgram_MatchesGolden`
@@ -1005,8 +1044,8 @@ longest first by the committed weights file. The growth trigger reads the
 
 - **One host per assembly, three at once**: `dotnet test <built dll> --results-directory <run> --logger
   trx;LogFileName=<assembly>.trx` (on the BUILT assembly, `Host.test_dll`, so no MSBuild evaluation of the project runs at any of an assembly's up to three starts: listing, preflight, population; `HOST_STARTS_PER_ASSEMBLY`), its whole output to `<run>/<assembly>.log`, inside the gate slot (`Slot.spawn_kwargs`)
-  at the gate's priority, each host leading its own process group so a RED audit stops its whole tree
-  (`Host.stop_hosts`). Each host's report is printed through `scripts/test_leg_report.py` (a green host
+  at the gate's priority, each host the root of a ProcessJob (`scripts/process_job.py`) so a RED audit stops its
+  whole tree (`Host.stop_hosts`). Each host's report is printed through `scripts/test_leg_report.py` (a green host
   its verdict line, a red one its complete output), in a fixed order.
 - **The exclusive stage** (DESIGN-landing-pipeline.md section 3.2): a test that starts a build (`dotnet
   build|publish|pack|msbuild` with a target) lives in `tests/WiseOwl.Cobol.Tests.BuildGraph/`, the `build-graph` target of
@@ -1016,9 +1055,14 @@ longest first by the committed weights file. The growth trigger reads the
   preflight (`Legs.exclusive`): it gives its slot back and queues for the whole gate pool (`GateSlots.widen`: a ticket in
   service order, served when no slot is held, so two widening gates never each hold one slot and wait for the other's), lists
   and runs the target alone, and narrows back to one slot (`Slot.narrow`) whatever the host did; a hang there ends the gate
-  HUNG with the population not run. The audits go on beside it (they are no test host). `NoBuildInThePopulationDriftTests`
-  (RepoDrift) refuses a build started from any other test project; an MSBuild evaluation (`-getProperty:`/`-getItem:` and no
-  target) is no build.
+  HUNG with the population not run. The audits go on beside it (they are no test host).
+  `NoBuildInThePopulationDriftTests` (RepoDrift) refuses a build started from any other test project; an MSBuild
+  evaluation (`-getProperty:`/`-getItem:` and no target) is no build. A staged build audits no package
+  (`StagedRepository` runs every build with `NuGetAudit=false` in its environment): the tree's own restore audits the
+  tree's packages, and with the audit off a staged restore whose packages the global packages folder holds, as it does
+  after any build of the solution, asks the network nothing (NuGet logs no request, not even a cache read, where the
+  same restore with the audit on reads the vulnerability data of nuget.org). `RestoreAuditDriftTests` turns the audit on
+  for the one case that tests it.
 - **The gate's build** is `dotnet build WiseOwl.Cobol.Gate.slnf`: the solution less the Benchmarks project, which
   no gated target reads (about 10 s). **The compiler server stays off** (`BUILD_SERVERS_OFF`), a measured choice: a per-gate
   private server (`UseSharedCompilation=true`, `SharedCompilationId` per run) took a cold solution build from 121-131 s to 115 s
@@ -1304,7 +1348,8 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
 - **Who takes one.** Every gate (one shape, kb/Work PB3022). The BATTERY never takes a slot and never waits.
   `gate_slot.py status` prints the cap with who set it, EVERY held slot (one taken under an earlier, higher cap included) and
   the live tickets in queue order. ⛔ The cap does not span operating systems: a Windows lock and a WSL lock on a drvfs mount
-  do not see each other, so the hand-run Linux tool (§3.15) is not counted against it.
+  do not see each other. So the Linux tool (§3.15) takes its slot on the host it is started on: on the Windows host, around its
+  hand-off to WSL (`gate_slot.py run`, a hold of the kind `linux-gate.sh`), where it is counted against the cap like a gate.
 - **A rolling wave runs as many implementers as the cap in force.** `plan_wave.py wave_concurrency` returns the
   cap, never fewer than 1; it is NOT reduced by the slots held or tickets waiting when the wave is planned, because an
   implementer codes far longer than it gates, so the planning-time holds say nothing about the slots free when its gates
@@ -1350,6 +1395,30 @@ empty off CI). It is named for its platform, phase and shard (`verdict_name`: `s
 uploads the directory as an artifact of its own, named for its job under `test-results-*` (`queue_facts.RESULTS_PATTERN`,
 which a bounce downloads), and `entry_point_arms` holds that against the workflow. `read_verdict` is the one reader; the
 landing lane reads both sides (`land_lane.red_checks` and `record_checks`, §3.17.2 step 4).
+
+**A red self-test is said at once (the red file).** The gate's SELF-TESTS audit is the whole runner, which ends only
+after its slowest self-test; so that a self-test red in the runner's first minute is not read only at that end, the gate's
+form of the audit (`Host.gate_form`) hands the runner `--red-file <path>`, a fresh file of that audit's own, and the
+runner appends one whole line to it the moment a self-test ends RED, once that self-test's report is on its console
+(`self_tests.RedFile`: one JSON object per line, the self-test's path and its first failing line, `first_failure`: its
+first `FAIL` or `⛔` line, else its first traceback's exception line). ⚖ A file, never a pipe: an append never waits for
+a reader, so a slow or dead reader cannot hold the runner, and a line that cannot be written is said on the runner's
+console while the run goes on. The reader (`gate_host._RedListener`) reads the file every `RED_FILE_POLL_S` and once more
+after the runner ends, taking only whole lines, each once: the period sets how late a line comes, never whether it comes
+or what it says. Each red heard is printed at once, one line, the same in the gate, the audits-only run and the named
+audits (`gate_host.said_at_once`): `⛔ SELF-TESTS: <path> ended RED — <first failing line>`. In the gate the first one
+also records `SELF-TESTS RED` as the audit reason and stops the test hosts (`Gate._red_at_once`), as an audit phase that
+ends RED does, and the gate begins nothing more (`Gate._audits_known_red`: it leaves the slot queue and starts no build
+and no test host), while the runner runs on.
+
+**The audit phase's rule.** THE FIRST RED STOPS THE REST (`Host.audits`): the moment an audit ENDS red, every audit still
+running is stopped with its process tree and reported STOPPED, never RED. A red self-test said at once is no audit's end,
+so it stops no audit: the runner runs to its end, so the audit's block names every red self-test and the gate's verdict
+line is the one the phase's end gives, and every other audit ends as it would have, by itself or stopped by an audit
+that ends red. A runner stopped that way after it said a red has judged the tree, so it is RED, never STOPPED: its block
+is its output up to the stop, which reports each red it said, and a line saying it was stopped. Only a RED is said: a
+hung self-test is `SELF-TESTS HANG`, never RED (rule 3 below). A green run prints nothing more and waits for nothing
+more. The post-build self-tests (`self_tests.py --built`) are no audit: their reds are read when the gate joins them.
 
 **1. Reuse — who records, who reuses.** `scripts/self_tests.py` TRACES every self-test it runs and records each PASS with
 the content of everything it read, in ONE store shared by every checkout of the repository:
@@ -1398,10 +1467,18 @@ the content of everything it read, in ONE store shared by every checkout of the 
   (`rev-parse <rev>`, `log`) the object each revision it names resolves to (`rev:<expression>`, `HEAD` for a log naming
   none). An object is immutable, so a PASS reused while every named revision resolves to the same object is sound: a
   `rev-parse HEAD` reader re-runs on every new commit, which is the price of reading the real checkout's history.
+  The tracer records a git child's path arguments from the directory git resolves them in: the child's own working
+  directory, then each leading `-C` pair in turn, never the tracing process's. A git child in one of the run's own
+  directories outside the repository reads a scratch repository the self-test made, and no key: those directories are
+  the temp directory the runner hands the self-test and the runner's scratch (`traced_env`'s `scratch`,
+  `TRACE_SCRATCH_ENV`), under their canonical names;
 - **unkeyed** — anything else a trace records is an UNKEYED READ (`UnkeyedRead`): a subcommand, option or argument form
   the grammar does not declare (`git diff`, `ls-files --with-tree`, `grep -f`), pathspec magic it does not model
   (`:(icase)`, `:(attr:…)`), a global option such as `--git-dir`, a path outside the repository or past its top, a trace
-  line that is not one whole record (cut short, of no known kind or of the wrong shape). `self_tests.py` turns a passing
+  line that is not one whole record (cut short, of no known kind or of the wrong shape), and a `git` child whose
+  directory is neither the repository nor one of the run's own (`OUTSIDE`): it asks git about whatever that path is on
+  this host, a directory of the host's or none, so the same self-test has a verdict per host (the recorded case: the
+  command-guard's self-test ran git in the paths its cases name, two of them repositories of the host's own). `self_tests.py` turns a passing
   run that has one into a RED labelled `UNKEYED READ`, naming each command and its directory, and records no PASS. ⛔ It is never keyed as the whole tree (the owner decision: "If it
   cannot be resolved, there is a problem/bug"): that would hide a self-test's hermeticity defect as a test that re-runs on
   every gate; and never as a path no tracked file can appear under, whose key would never change (`Tree.under` refuses
@@ -1410,7 +1487,7 @@ A record holds each file's git blob id (the working tree's content id for an edi
 and found nothing), a digest of what it saw of each directory (`Tree.digest`) and each searched directory's import key
 (the names and the entries that answered them; a record without it is of another shape and no PASS). `--reuse` reports a self-test REUSED, unrun,
 while a record's inputs are ALL unchanged on the tree being gated. A self-test that RUNS says why on its console line: `first run: no PASS recorded for <platform>, Python <v>`, or `re-run: N input(s) changed since the newest PASS — a,
-b, c (+k more)`. **Every gate reuses** (`gate.py` adds `SELF_TESTS_REUSE` to its SELF-TESTS audit); **CI's `audits` and
+b, c (+k more)`. **Every gate reuses** (`gate.py` adds `SELF_TESTS_REUSE` to its SELF-TESTS audit); **CI's `linux-self-tests` and
 `windows-self-tests` jobs and the hand-run Linux tool never reuse**, so a PASS reused past a read nothing traced (a PowerShell
 or bash process's own reads of a path built at run time, `os.stat`-style probes and `importlib.util.find_spec`, a Python
 child started with `-I`, a module search through a finder or `.pth` file a self-test installs) is caught in the merge
@@ -1434,15 +1511,20 @@ took its place (counted from the place, so waiting behind other gates never coun
 and reported HANG with its output so far: `=== SELF-TESTS: HANG — … ===`, exit 3, the gate's reason `SELF-TESTS HANG`, never
 `SELF-TESTS RED`. ⛔ The stop ends the self-test's WHOLE process tree: each self-test, each audit and each
 test host runs as the root of a `scripts/process_job.py` ProcessJob (Windows: started suspended, put in its own
-kill-on-close Job object, then resumed; POSIX: a new session), so a kill reaches an orphaned grandchild that
-`taskkill /T` cannot, and their output goes to FILES, never pipes, because a pipe an orphan still holds blocks its reader
-(a HANG stop itself once waited 87 minutes on one). A kill RETURNS ONLY ONCE EVERY PROCESS OF THE TREE IS GONE,
-so the caller can read, move or delete the files the tree wrote: `TerminateJobObject` and `killpg` only
-request the end, and Windows drops a process from the job's pid list before it closes that process's handles, so on Windows
-the kill holds a SYNCHRONIZE handle to every member before terminating the job and waits on each process object (signaled
-only after its handle table is run down), and on POSIX it waits until no live member is left; a member still running 30 s
-after the kill fails it loudly, naming the pid. A self-test that exits leaving processes of its tree running has them
-killed, and its output names them.
+kill-on-close Job object, then resumed, and a job a member starts nests in it; POSIX: a new session whose environment
+carries the job's mark, which every process of the tree inherits and a job a member starts extends, so on Linux a member
+stays in the tree at any depth of jobs, whatever session it starts and after its parent exits, and a process a read of
+the tree found a member stays one while it lives, since a dying process's environment reads empty while /proc still says
+it runs; the module's THE
+MECHANISM states the rule and what it does not reach), so a kill reaches an orphaned grandchild that
+`taskkill /T` cannot, and a self-test's own jobs with it, and their output goes to FILES, never pipes, because a pipe an
+orphan still holds blocks its reader (a HANG stop itself once waited 87 minutes on one). A kill RETURNS ONLY ONCE EVERY
+PROCESS OF THE TREE IS GONE, so the caller can read, move or delete the files the tree wrote: `TerminateJobObject` and
+SIGKILL only request the end, and Windows drops a process from the job's pid list before it closes that process's
+handles, so on Windows the kill holds a SYNCHRONIZE handle to every member before terminating the job and waits on each
+process object (signaled only after its handle table is run down), and on POSIX it stops every member, kills each, and
+reads the tree again until no member runs; a member still running 30 s after the kill fails it loudly, naming the pid. A
+self-test that exits leaving processes of its tree running has them killed, and its output names them.
 
 ⛔ **No process of a gate runs power-throttled**. Windows 11 applies EcoQoS (execution-speed throttling)
 to the processes of a session it judges background, which an agent's or the loop's session is, at any priority: measured on
@@ -1466,7 +1548,15 @@ record is skipped. `self_test_inputs.py --self-test` proves the static rule, the
 unrelated new file changes nothing; a shadowing module, a module or package answering an imported name and a removed module
 each re-run);
 the case files of `scripts/selftests/gate/` prove every gate reuses and that a hung self-test is `SELF-TESTS HANG`; `scripts/self_test_arms.py`
-holds the arms by name, and `self_tests.py --self-test` forbids `--reuse` in CI and the Linux tool.
+holds the arms by name, and `self_tests.py --self-test` forbids `--reuse` in CI and the Linux tool. The red file:
+`self_tests.py --self-test` (`red_file_arms`) runs a planted self-test RED at once beside a slower one that ends only once
+it has read the first one's line in the red file, so the order is what the slower one saw, never a clock; one whole line
+per red, in the order they ended; a green pair writes none; a hung self-test is never said; a file that cannot be written
+is said and the run goes on. The gate's case files run the real runner over a planted tree as the SELF-TESTS audit of the
+real `Host.audits`: a self-test RED once a test host runs beside one that ends only once the hosts are stopped proves the
+line printed and the hosts stopped before the slower one ended, and the block naming both; a green pair prints no line;
+the audits-only and the named runs print the same line before any block; and a runner another audit's red stops after it
+said a red is RED, its block reporting that red.
 
 **4. One scratch-repository fixture.** A self-test that needs a git repository builds and drives it through
 `scripts/scratch_repo.py`'s `ScratchRepo`, the one place a self-test's git process starts. `init` and `clone` write the
@@ -1658,7 +1748,8 @@ AWAITED by the orchestrator, never left to an agent's turn budget.
 **1. Detached, and followed.** `gate.py` (what `build-local.ps1` and `.sh` run) makes the run directory and starts the gate
 itself (`--run <run>`) through `scripts/detached.py`, THE one launch that outlives its caller: a launcher that starts the
 target and exits at once (Windows: its own process group and a console with no window, out of the caller's job where the job
-allows it; POSIX: its own session). The landing lane starts its runners through the same function (DESIGN-orchestrator-loop.md
+allows it; POSIX: its own session, still in any process job the caller is in). The landing lane starts its runners
+through the same function (DESIGN-orchestrator-loop.md
 4.9). The run directory holds `gate.log`, `gate.pid`, the self-tests' verdict files (§3.14.10) and, at the end,
 `verdict.json`. The caller FOLLOWS it: it echoes the log
 as it grows and exits with the gate's own exit code once the verdict file is written, so every caller that blocks on the
@@ -2237,8 +2328,8 @@ local gate records only an EXACT one (§3.14.12 item 5).
 - The same three on Windows in Debug: when no pass sits at the merged tree's key. After a clean merge of a branch that
   passed locally, that happens only when the merge changed one of the target's inputs.
 - INV-1-strong: always, a step of the Linux Conformance run.
-- The Windows script self-tests (`windows-self-tests`) and the post-build self-tests (`linux-built-self-tests`): as before,
-  not yet targets.
+- The script self-tests (`linux-self-tests` in every merge group, `windows-self-tests`) and the post-build self-tests
+  (`linux-built-self-tests`): as before, not yet targets.
 - The audits: every merge group, as before. Since this change they include the BUILD TARGETS audit (`buildgraph.py check`),
   whose static half of the keys the plan trusts.
 
@@ -2287,9 +2378,25 @@ is shared with its population host (the two run one after the other), so the han
 
 **A red preflight** (a FAILED case, a host red that no case accounts for, or a declared class that ran no case: a stale
 declaration fails loudly) ends the gate at once: `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: Characterization
-<case> — fail-fast: a derived or pinned file is stale; the whole population did NOT run (preflight 14.9 s) · slot … ===`. The record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
-host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases and the
-reasons; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
+<case> — fail-fast: <what it observed>; the whole population did NOT run (preflight 14.9 s) · slot … ===`. ⛔ What it
+observed is never a guess at the cause (`gate_legs.observed`, the one rule, which `scripts/preflight.py`'s RED line
+shares): the first FAILED case whose own error message names a cause carries it, `<case>: <that cause>`
+(`test_population.failure_cause`: the message's first line, past an exception that only carries another; for an
+assertion's own header, `Assert.X() Failure: <in what way>`, that header and the lines directly under it that say what it
+compared (`Expected:` and `Actual:`, `Collection:` and `Not found:`; for an `Assert.All`, which lists each item that
+failed, the first item alone: its `[1]: Item:`, its `Error:` and the lines of the assertion that failed on it), in one
+line joined with ` | `, the position marks (`↓ (pos 0)`) left out and a run of spaces outside a quoted string collapsed,
+cut at `CAUSE_CHARS` characters so that the start of every part survives (xunit cuts a long value to the neighbourhood of
+its first difference itself, so the start of each value holds it). An assertion that gives no way it failed
+(`Assert.True() Failure`, whose two lines restate its header), or has no such line under its header, names no cause);
+else, when every FAILED case is of a class the targets file declares, what such a red means, said as the declaration's
+meaning (`a derived or pinned file is stale, what a red of a class scripts/build_targets.json declares means; no failed
+case's message names its cause`); else `no failed case's message names its cause`; and nothing when no case FAILED,
+whose reds already say what was seen. A torn runtime, which makes
+every compile of a declared class fail, is named so by the compiler's own refusal (§3.16), never as a stale pin. The
+record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
+host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases, the
+reasons and, for a red one, `observed`, the words its line carries; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
 when the drift stage ran, `drift_stage_s`, its wall time (the finish of the last of its hosts), whose median
 `lane_health` prints (DESIGN-landing-pipeline.md section 5.1). The
 record also measures its tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes
@@ -2374,7 +2481,10 @@ BUILDS first (`Host.build`), so the verdict is of the tree as it stands; it star
 `Host.run_host` on the gate's retry file and `host_env`; and it reads the trx through `gate_legs.read_preflight`, the one copy of
 the RED rules the gate also uses (a FAILED case by the gate's table over the run's one judgement of its red hosts, a host red
 that no case accounts for, an unreadable trx, a declared class that ran no case). It prints one
-`=== PREFLIGHT: GREEN|RED|NOT RUN ... ===` line naming each red class; a run whose failed cases are all unjudged prints the
+`=== PREFLIGHT: GREEN|RED|NOT RUN ... ===` line naming each red class, a red one after a line per FAILED case,
+`preflight: red case <assembly>::<case>` (`preflight.RED_CASE`, the probe's spelling of a check), and a line per red no
+case accounts for, `preflight: red, no case: <reason>` (`preflight.RED_CASELESS`), which the READY stamp reads
+(DESIGN-landing-pipeline.md section 5.2); a run whose failed cases are all unjudged prints the
 gate's `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]` and its words (`gate_verdict.unjudged_named`,
 `unobserved_named`), exit 2: no verdict, run it again; an empty declaration is exit 2. It is a
 targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a second gate shape, and this records nothing and
@@ -2519,24 +2629,37 @@ the facts' refusals, a prefix naming nothing, and the repository's three lanes. 
 the fragment on a GREEN verdict line and in the record, a lane the gate cannot run RED before the slot, the build and any host,
 and the inert and tooling lanes deciding no lane.
 
-### 3.15 THE LINUX REPRODUCTION TOOL — CI's Linux legs under WSL, run by hand
+### 3.15 THE LINUX TOOL — CI's Linux legs under WSL, run by hand and before a script change lands
 
-> ⛔ **The Linux gate is a HAND-RUN reproduction tool, and no per-change gate runs it (owner decision;
-> PIPELINE-REVIEW.md section 7).** The local gate once ran a LINUX HALF OF THE TARGETED LEG in a WSL
+> ⛔ **No per-change gate runs anything on Linux, and a change that touches a script lands only with a GREEN run of the
+> Linux tool, which the landing lane makes (owner decisions: PIPELINE-REVIEW.md section 7, and kb/Work PB7154 for the
+> script change's run).** The local gate once ran a LINUX HALF OF THE TARGETED LEG in a WSL
 > clone; it re-ran the leg Windows had just run, cost 167 s a gate serially and was red once in 78 records (a
 > population-check false red), and no compiler test was red on Linux alone in October's 31 incidents. CI's merge group runs
-> the whole Linux population and every Linux self-test (the `audits` job). `linux-gate.sh` keeps its whole-leg form as the
+> the whole Linux population and every Linux self-test (the `linux-self-tests` job). `linux-gate.sh` keeps its whole-leg form as the
 > tool that reproduces a Linux CI red on this box (`reference wsl_linux_repro`); a host-I-O group runs its unit and
-> conformance legs at its own gate (MANDATORY-PRACTICES I8). **Accepted risk:** a Linux-only compiler red is found in the
+> conformance legs at its own gate (MANDATORY-PRACTICES I8). **The script self-tests are a population of their own:** one
+> is green on Windows and red on Linux for a drive-letter path Linux reads as relative, or a fixture's path of one host's
+> form, and three pull requests in 27 hours bounced in the merge queue on such a red of a self-test they changed. So a
+> change that touches `scripts/**` owes ONE run of the tool, `bash scripts/linux-gate.sh --legs repo-drift` at its head
+> (every script self-test in the Linux clone, RepoDrift and the inert watch: about 9.5 minutes on this host, 7 of them the
+> self-tests): `enqueue.py land` refuses its tip until that run is recorded GREEN, and the landing lane's runner makes
+> the run before it starts the landing ("The landing's Linux evidence", below). A change that touches no script runs
+> nothing on Linux, no gate starts the tool, and no Linux leg of the compiler tests is in any gate.
+> **Accepted risk:** a Linux-only compiler red is found in the
 > queue at the cost of one group, expected 0 to 1 a month; if two months show more than 2 a month, the response is a nightly
 > whole-population WSL run on main, never a per-change Linux half.
 
 CI runs most of its test jobs on `ubuntu-26.04` (pinned), and every local gate runs on the Windows host. **`scripts/linux-gate.sh`**
-(`bash scripts/linux-gate.sh [--legs unit,characterization,conformance,guard] [--nice]` at a tree's root; on a host that is
-not Linux it runs itself under WSL through `wsl.exe -d Ubuntu --cd <tree> --exec bash -lc …`) runs the test
+(`bash scripts/linux-gate.sh [--legs unit,characterization,conformance,guard] [--nice] [--ready]` at a tree's root; on a host
+that is not Linux it runs itself under WSL through `wsl.exe -d Ubuntu --cd <tree> --exec bash -lc …`) runs the test
 projects CI's Linux jobs run and the scripts they run: leg `guard` runs `bash scripts/guard-fast.sh` with a `TMPDIR` private to
-the clone, leg `selftests` runs `scripts/self_tests.py` in the clone as CI's `audits` job does, and `selftests-built` runs
-`self_tests.py --built` against the one build. `scripts/test_linux_gate.py` holds the default legs equal to
+the clone, leg `selftests` runs `scripts/self_tests.py` in the clone as CI's `linux-self-tests` job does in its shards,
+and `selftests-built` runs `self_tests.py --built` against the audit clone's own build of the whole solution when
+`--legs` asks for unit or conformance, the two assemblies it reads (NOT RUN, said in its line, when `--legs` asks for
+neither, as the landing's `--legs repo-drift` run does). The audit clone is built only when `--legs` asks for a leg that
+reads that build, the guard, unit or conformance (`audit_built_legs`; `linux-gate.sh --self-test` holds it), so the
+landing's run builds the solution once, in the test legs' clone. `scripts/test_linux_gate.py` holds the default legs equal to
 the workflows': every `dotnet test` project of a Linux job of `build-and-test.yml` and every `run: bash scripts/….sh` step of
 a Linux job of it or of `nightly.yml` is a default leg.
 
@@ -2567,7 +2690,7 @@ ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES`). `linux-gate.sh --self-test`
 processes and each bound over a stand-in `df`; its signal arm is SYNCHRONIZED through fifos, never timed, and its grandchild
 takes the first signal with `sigwait` (a `bash -c` witness with a TERM trap was wrong: 2 of 256 runs recorded PROBE although
 the TERM had been sent). That arm reads `/proc`, which Cygwin serves slowly, so on a Windows host it prints `n/a` and runs in
-the Linux `selftests` leg and CI's audits job.
+the Linux `selftests` leg and CI's `linux-self-tests` job.
 
 **Line endings.** Every tracked text file is LF on every checkout (`.gitattributes` `* text=auto eol=lf`, kb/Work PB3029,
 §3.17.4); a CRLF script dies at its first line under bash.
@@ -2575,9 +2698,86 @@ the Linux `selftests` leg and CI's audits job.
 **Verdict.** One `=== LINUX GATE: GREEN|RED|NOT RUN [<cause>] ===` line naming the HEAD it tested; NOT RUN is never green and
 its cause's class is `gate_verdict.NOT_RUN_CAUSES`' (§3.14.3). All four legs run by default, about 3–4 minutes for the three test
 assemblies and about 6 with the guard leg (unit 137 s, characterization 10 s, conformance 127 s, guard 81 s).
+**The question, `--ready`.** Would a run start now? The tool makes the refusals a run makes before it tests anything, in
+the run's own flow, never a second list of them: its arguments (read first, on the host they were given on, so a bad one
+is refused before a hand-off or a slot), a host with no WSL, the interpreter, the SDK, the tree, the toolchain (and a
+toolchain it could not read), the disk, and another run of the tree. `start_gate` is that flow for a run and for the
+question alike; it ends at `begin_gate`, where the question stops between the BUSY check and the registration of a gate.
+Its answer is `=== LINUX GATE: READY (HEAD …, legs …: …) ===` and exit 0, or the NOT RUN or BUSY line and exit code the
+run would have ended on. It takes no gate slot (the Windows host hands it to WSL with none), clones nothing and leaves
+`TestResults/linux-gate` as it was; like a run, it removes what ended gates left before it measures the disk. One real
+`bash scripts/linux-gate.sh --legs repo-drift --ready` on the Windows host, through WSL, answered READY in 8.6 s. A READY
+line is no verdict of a run: `linux_gate_record.verdict_of` reads none in it. One answer predicts nothing of the run:
+`NOT RUN [arguments]`, since the question's own argument, `--ready`, is the one the run is not given; the landing lane
+makes the run then and reads its record, as on READY (`linux_gate_record.no_prediction`). `linux-gate.sh --self-test` holds the
+question on the run's own functions: its parse, its hand-off to WSL with no slot, its BUSY and READY in `begin_gate`, and
+the whole `start_gate` in a scratch tree, which leaves no gate and the results directory as it was.
+**The record.** A run that tested a head, GREEN or RED, writes `TestResults/linux-gate/record.json` before its verdict line
+(`end_gate`; `scripts/linux_gate_record.py` is the record's one writer and reader): the head the run cloned, the verdict line,
+each leg's status (the `<leg>.status` file the leg wrote) and when the run ended. The results directory holds only the newest
+run, so the record is the newest run's. A run that stops before its legs (NOT RUN, BUSY) tested nothing and writes none. A
+GREEN run whose record cannot be written ends RED naming `record`: the record is what a later reader has of the run.
+`python scripts/linux_gate_record.py show` prints it.
+
+**The slot.** A run makes two clones, builds one or both, and runs its legs on every core, so it holds ONE gate slot (§3.14.6) from before its
+clone to its verdict and never runs beside more gates than the cap allows. Started on the Windows host, the form every
+session uses, it takes the slot around its hand-off to WSL (`run_on_linux`: `gate_slot.py run -- wsl.exe …`, and the run it
+starts is told `--slot-held`). Started on a Linux host it runs itself again inside a slot of that host's pool (`hold_slot`).
+A pool is a host's own: a run started inside WSL on a tree of a Windows drive cannot take the Windows pool's slot, so it
+holds none and says so. The question (`--ready`) builds nothing and holds no slot.
+
+**The landing's Linux evidence.** A branch whose change against its merge base with `origin/main` touches a path under
+`scripts/` lands only when its worktree's record is proof (`enqueue.linux_tested`, the landing's step after the gate's
+record): the run read GREEN, each leg a landing asks for is GREEN (`selftests`, `repo-drift`, `inert-watch`:
+`linux_gate_record.REQUIRED`, the legs of `bash scripts/linux-gate.sh --legs repo-drift`), and the run's head covers the
+tip by the gate record's own coverage rule (it IS the tip, or every later commit is main's, a clean merge of main or
+register-only). Anything else is exit 14, `UNTESTED ON LINUX`, before anything is merged, and the report gains
+`BLOCKED: enqueue — no Linux run is recorded GREEN at this tip …` with the command; a RED record at the tip names the
+legs' logs instead and is a finisher's. A change that touches no script owes no run. Neither does a branch that carries
+the record's writer (`scripts/linux_gate_record.py`) neither at its tip nor at its merge base: its own tool can leave no
+record, the landing says so, and the branch is held to the rule from its first merge of main.
+
+**The landing starts no run; the landing lane does.** The runner of the lane's own landing (`land_lane.linux_first`)
+asks the landing's question first and, when the answer is a run not yet made, asks the tool's question
+(`linux_gate_record.ready`: `--ready` in the worktree through `host_bash.bash()`, its answer read through a pipe and
+never written to the attempt's log, bounded at `READY_LIMIT_S`, 120 s). On READY, or on the answer that predicts nothing
+of the run (`NOT RUN [arguments]`, above), it makes the run:
+`linux_gate_record.run`, in the landing class of the gate slots, its output copied into the attempt's log through a pipe
+(the log is opened for append alone, and Git for Windows' bash cannot write to such a handle). Then it starts the
+landing, which reads the record. It asks and makes nothing while a gate of the worktree runs (the landing answers GATE
+BUSY and the lane's retry makes the run), and nothing when the record at the tip is RED (the same run of the same commit
+proves nothing new). Another Linux run of the tree (BUSY, to the question or to the run) is waited for and the landing's
+question asked again, since that run's record may be the proof. A no the host gives (a NOT RUN of an ENVIRONMENT cause,
+no line of the tool's own, no answer within the bound, no bash to ask it with, BUSY past the tries) ends the attempt in
+THE LINUX WAIT: exit 19, the runner's own, with a verdict `LINUX WAIT — …` that names the tool's answer and the question
+that clears it, and no landing; no finisher is sent to fix a host, and no re-arm is needed (below). A run that began and
+left neither a record nor a verdict of the branch's ends exit 2, `LINUX NOT RUN`, retried once at the head (a
+second is the operator's): a wait would be cleared by the next answer at once and start it again every tick. A RED the
+tool could not record, and a NOT RUN of a cause the branch carries (to the run, or any but `arguments` to the question),
+are the branch's: the landing starts, refuses, and a finisher has it. A landing by hand runs the command by hand, after
+its Windows gate.
+`scripts/test_linux_gate.py` holds the tool to its ONE STARTER: no gate or landing script names its path in a command, and
+the run (`linux_gate_record.run`) and the question (`linux_gate_record.ready`) are each called by `land_lane.py` alone.
+
+**The Linux wait** (DESIGN-orchestrator-loop.md §4.9). The landing lane's tick lands a head whose attempt ended exit 19
+again by itself once the tool's question answers READY. It asks the question AT MOST ONCE a tick and only while such a
+landing is a candidate, in the worktree of the waiting branch asked longest ago, and every waiting branch reads that
+answer: READY starts them all at that tick, and each runner asks again in its own tree before its run. An answer of no
+writes `<coord>/land-lane/linux-wait.json` (the tool's answer, since when, the landings that wait), and its first writing
+tells the running account through the mailbox, once for the outage, in the tool's own words; READY, or no landing
+waiting, removes it, so the next outage is told again. `lane_health.py` prints one ⛔ line from it, the cause and how many
+landings wait, and `land_lane.py status` a `LINUX WAIT` line beside each waiting branch's own verdict. A NOT RUN the asked
+branch carries says nothing of the host: it frees that branch alone, whose runner reads it as above (it makes the run on
+`NOT RUN [arguments]`; the landing refuses any other), clears no other branch's wait and leaves the record as it was. A
+question that holds no answer within its bound is a no of the host's: the landings wait and the next tick asks again.
+Its cost is one question a tick while a landing waits on it, 8.6 s on this host (above), and nothing otherwise.
+
 **Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the tool
 runs Debug where CI also runs Release : it catches platform assumptions, and
-CI's merge-group run remains the proof.
+CI's merge-group run remains the proof. The landing lane's run has no time bound of its own: a WSL that hangs holds
+the attempt and its gate slot until its process is ended, and `gate_slot.py status` marks the slot `LONG HOLD`. Its
+question is bounded: a WSL that hangs answers nothing within `READY_LIMIT_S`, a no of the host's, and the tick that asked
+waited that long.
 
 ### 3.16 THE READYTORUN RUNTIME — the gates and the package run the same precompiled runtime (kb/Work PB2528)
 
@@ -2595,14 +2795,94 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   platforms in parallel. Crossgen2 compiles each platform's image from any host (a Windows build produces the
   Linux image too). The images carry no source-control stamp, as Debug assemblies do not (§3.12): an image is a
   function of its sources, so a commit that does not touch the runtime leaves it byte-identical. Incremental through
-  the SDK's own Inputs/Outputs: the compile and crossgen rerun exactly when the runtime's sources or build files
-  change, with no manual step. `RuntimeIdentifiers` and `PublishReadyToRun` are static properties so that restore
+  the SDK's own Inputs/Outputs, held to the completion records below: the compile and crossgen rerun exactly when the
+  runtime's sources or build files change, or when an output is not one its step finished, with no manual step.
+  `RuntimeIdentifiers` and `PublishReadyToRun` are static properties so that restore
   fetches the crossgen2 pack and each platform's runtime pack (`DisableTransitiveFrameworkReferenceDownloads` keeps
   it to `Microsoft.NETCore.App`).
 - **Flow.** Target `_CobolReadyToRunContent` adds each image as a content item linked at
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
-  the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package packs
-  (`PackAsTool` publishes, then packs; DESIGN-USER-DOCUMENTATION §6).
+  the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package of
+  DESIGN-USER-DOCUMENTATION §6 packs (`PackAsTool` publishes, then packs). The CLI project sets no `PackAsTool`
+  (publishing the tool is the owner's decision), so a `dotnet pack` of it makes the library package `cobol`: its
+  assembly, with the projects it references as package dependencies, and no image.
+- **⛔ An output is trusted only when the step that wrote it finished (the repository's `Directory.Build.targets`).** An
+  incremental step trusts an output newer than its inputs, and a build stopped while a step writes (a kill, a cancelled
+  gate, a restart of the host; none runs a cleanup) leaves that output torn, empty or cut short or whole in length with
+  bytes never written, and newer than every input. A build that trusts such an image copies it on, and the compiler
+  references it: every program fails to compile with an error on every runtime name. A torn compile output fails every
+  compile that reads it until the project's `obj/` is emptied, and a generated attribute file stopped at 0 bytes (what a
+  stop between the file's creation and its one write leaves) compiles, without a word, into an assembly with no version.
+  The test of an output is never its length. Every project imports the file (`src/Directory.Build.targets` imports it
+  for the src tree; the test projects and `tools/` find it themselves), and it holds two rules:
+  - *A completion record* for every step whose writer the build does not own, the SDK's. A step's record,
+    `<step>.completion` beside its intermediate output, holds one line per output, its full path and its write time in
+    UTC ticks, written only after the step succeeded (no hook runs after a failed target). Before the step reads its
+    Inputs and Outputs, every output present that no line matches is deleted, so the SDK finds it missing and that step,
+    and only it, writes it again. Each step has a target that names its outputs and two hooks, `DiscardUnfinished…`
+    before it and `Record…` after it. The recorded steps, each the SDK's target, and their outputs:
+    - `CoreCompile`: the assembly, its symbols, its reference assembly (`refint/`) and its documentation, in `obj/`.
+    - `CopyFilesToOutputDirectory`, for its `CopyRefAssembly`: the copy of the reference assembly that referencing
+      projects compile against (`obj/<configuration>/<tfm>/ref/`). It is the one copy of a build that is not by
+      equality: it keeps its destination when the two MVIDs are equal, and a reference assembly carries its MVID in its
+      first section, so a copy stopped anywhere after that section would be kept.
+    - `CoreGenerateAssemblyInfo`: the project's generated attributes (`<project>.AssemblyInfo.cs`).
+    - `GenerateTargetFrameworkMonikerAttribute`: the target framework's attribute file, whose one input is the SDK's
+      `Microsoft.Common.targets`, so a torn one would be kept until the SDK changed.
+    - `_CreateAppHost`: an executable's application host (`obj/<configuration>/<tfm>/apphost`, with the platform's
+      extension).
+    - `GenerateBuildDependencyFile` and `GenerateBuildRuntimeConfigurationFiles`: `<assembly>.deps.json` and
+      `<assembly>.runtimeconfig.json` (with its development file where one is written), in the output directory.
+    - `GeneratePublishDependencyFile`: the `deps.json` a publish writes for itself when it does not take the build's
+      (the runtime's per-platform publishes), in `obj/` until the publish copies it.
+    - `_CreateR2RImages` and `_CreateR2RSymbols`, recorded after `CreateReadyToRunImages` (which fails the build when
+      any image fails): crossgen's images and native symbols, in every ReadyToRun publish, the runtime's per-platform
+      images and the CLI's precompiled assemblies (§3.19) alike.
+
+    The images' publish has a record of its own: `RecordRuntimeReadyToRunImages` writes
+    `bin/ReadyToRun/CobolRuntimeReadyToRunImages.completion` after `CobolRuntimeReadyToRunImages` finished, and where
+    the images are handed to a copy (`GetCopyToOutputDirectoryItems`, `GetCopyToPublishDirectoryItems`, which every
+    referencing project calls, one with `BuildProjectReferences=false` among them), `RefuseUnfinishedRuntimeImages` is
+    an `<Error>` that names an image no line matches. Both run only when an image present is newer than the record, or
+    the record is missing.
+
+
+    **The shape: one target, called, behind MSBuild's own comparison.** MSBuild runs a target once in a project
+    instance, and one instance runs several recorded steps (every project compiles, generates and copies; every
+    ReadyToRun publish also runs crossgen), so the records' one reader and one writer is a target every hook calls
+    through the MSBuild task: `CompletionRecord`, with the repository's `Directory.Build.targets` as the project, so
+    each call is an instance of its own, named by its global properties (the mode, the record, the step's outputs).
+    `Discard` deletes each output present that no line matches and names it in the log; `Read` returns those, for the
+    images' `<Error>`; `Write` writes the record from the outputs present. A call costs about what a small project's
+    build does, so a hook calls only when it must: its Inputs are its step's outputs that exist (`->Exists()`: one never
+    written has nothing to delete or record, and the SDK runs a step whose output is missing) and its Output is the
+    record, and MSBuild skips it unless one of them is newer than the record or the record is missing. A record is
+    written after every output it holds, so in a build that changes nothing every hook is skipped and no record is read
+    or written (Guard 3 counts the calls of a second build, which must be none), and a torn output, written after its
+    record, is always seen. A project with no record yet runs each recorded step once. A design-time build (an editor's)
+    reads and writes no record. An inline task (`RoslynCodeTaskFactory`) would serve as the reader and writer too, but
+    it compiles once in every MSBuild process that runs a hook, about 0.7 s and 2 s of CPU in each, on the path of an
+    incremental build; a call takes milliseconds. The SDK's other incremental steps run in neither configuration's build
+    of the solution (a publish's own host, a single-file bundle, satellite assemblies, a COM host): a step a build comes
+    to run goes under a record with its outputs target, its two hooks and its case in Guard 3. A detailed log of a
+    second build lists every step that found its outputs up to date ("Skipping target … because all output files are
+    up-to-date"), so a step not yet under a record shows there by name.
+  - *A copy by equality.* A copy that replaces its destination only when the source is newer (`PreserveNewest`) keeps a
+    torn destination, which a copy stopped part way leaves with a write time of its own, newer than the source.
+    `CopyOutputFilesByEquality` and `CopyPublishFilesByEquality` make every copy into an output or a publish directory
+    replace its destination when the two differ in size or write time (`IfDifferent`), the copies the SDK adds itself
+    included (an application host, a referenced application's `runtimeconfig.json` and `deps.json`, a publish's
+    assemblies and images); the runtime's image items and the compiler's reference-assembly items say `IfDifferent`
+    themselves. The CLI's copy of its images back beside `cobol.exe` is the same comparison (`SkipUnchangedFiles`).
+
+  A writer the build owns writes whole files instead: the ANTLR generator
+  (`src/WiseOwl.Cobol.Frontend/Invoke-Antlr4CSharp.ps1`) generates into `obj/antlr-out/`, which each run empties first,
+  and renames each file into `Generated/` only after both generations succeeded, so a file there is whole or absent and
+  an absent one regenerates (DESIGN-frontend-grammar §3.5). A file the build rewrites whenever its text differs from
+  what it should hold heals itself: a torn stamp or cache (`WriteOnlyWhenDifferent`: the ANTLR generation stamp, the
+  SDK's compile-inputs cache, generated global usings and editor configuration) is rewritten by the next build. A torn
+  completion record is one stopped after its step finished, so the outputs it names are whole; once one of them is
+  newer, its lines match none and its step runs again.
 - **Selector: `src/WiseOwl.Cobol.Compiler/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
   (`ReadyToRunPlatform`: the operating-system family and processor architecture, which is what decides whether an
   image's native code is usable, not `RuntimeInformation.RuntimeIdentifier`, which a distribution-built .NET reports as
@@ -2611,13 +2891,37 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   is dropped from the reference set) and `Package` deploys it, so a program runs with the file it was compiled
   against. The compiled-program cache keys on it (`CompiledProgramCache.ToolFiles`, §3.12), because it is not the
   assembly loaded into the test host.
+- **⛔ The compiler reads its deployment only when it is whole (`AssemblyPackager.WholeAssembly`).** The runtime it
+  selects and each framework reference assembly (`ReferenceAssemblyPaths`) is checked once per process, at its first
+  read: the file exists, is not empty, its PE headers read, every section's raw data lies within the file, and its
+  metadata reads as an assembly's. A file that fails is a `CompilerDeploymentException` whose message names the file,
+  what is wrong with it, how a file comes to be so and what replaces it; the torn image found is never passed over for
+  the portable assembly, which would hide it. `RoslynBackend` adds the runtime to every compile's references with no
+  existence test, so a missing or torn runtime is that one diagnostic, never an error per runtime name, and `cobol`
+  prints the message alone with exit status 72 (EX_OSFILE), never as an internal compiler error. The check reads headers
+  and metadata, never whole files: 177 files take about 12 ms (27 ms on a first, cold pass), once per process. A copy
+  stopped part way can leave the whole length with bytes never written; when its headers and metadata survived the
+  check passes it, and the next build replaces it, since every build copy is by equality.
 - **Guard 1: `CobolAssertReadyToRunRuntimePublished`** in `src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj` fails a CLI publish
   that would ship without any declared platform's image.
-- **Guard 2: `ReadyToRunRuntimeDriftTests`** (Unit) reads the PE headers rather than the build's naming: the runtime
+- **Guard 2: `ReadyToRunRuntimeDriftTests`** (RepoDrift) reads the PE headers rather than the build's naming: the runtime
   the compiler deploys is this platform's ReadyToRun image (managed native header present, machine field equal to
   the architecture combined with the operating-system code of the .NET runtime's `pedecoder.h`) with no source stamp;
   every declared platform's image is in the test host and in the CLI output, byte-identical; and the declared
   platforms cover every `runs-on:` runner in `.github/workflows/` (a runner the test cannot name fails it).
+- **Guard 3: `InterruptedBuildDriftTests`** (BuildGraph, the gate's exclusive stage) replays a stopped build. It builds
+  the runtime and a minimal executable (the probe: the runtime is a library, with no application host and no runtime
+  configuration) in a staged copy of the tree and requires a second build of the unchanged tree to run no compile and no
+  crossgen, write no output again, rewrite no record and call `CompletionRecord` not once. Then it tears each output in
+  turn as a stopped writer leaves it, with a write time newer than every input: crossgen's image at 0 bytes, the
+  publish's copy cut short and the output's copy whole in length with its second half never written, and the publish's
+  own `deps.json` cut short; the probe's assembly, symbols, reference assembly and that assembly's copy, its two
+  generated attribute files, its application host and its `deps.json` and `runtimeconfig.json`, each cut short, at 0
+  bytes or half never written. It builds again and requires every output and every copy to be the finished file; and a
+  torn publish copy handed to a copy with no publish before it (`-t:GetCopyToOutputDirectoryItems`) is an error that
+  names it. It finds each output by the SDK's own layout, never a name it assumes (the host's extension is the one the
+  build gave it), so it runs unchanged on every platform. `CompilerDeploymentTests` (Unit) refuses each torn shape at
+  the compiler, and `AntlrGenerationDriftTests` pins the generator's rename.
 - **Off switch: `CobolRuntimeReadyToRun=false`.** It is the condition of the CLI's publish guard (Guard 1);
   nothing in the tree sets it now (the impact recorder that did was deleted with the impact map).
 
@@ -2627,8 +2931,10 @@ so no check is lost; the Debug portable assembly is still what the test hosts lo
 
 **Measured** (shared host; 24 stride-sampled `tests/conformance/2023` programs, 21 runs each, the two runtimes
 interleaved): a program start's median fell from 104.7 ms (Debug portable runtime) to 74.5 ms (ReadyToRun), −29 %. A change to a
-runtime source costs about **+4 s** of build (two Release compiles and two crossgens, in parallel); a no-op build is unchanged,
-and a clean restore downloads the crossgen2 pack and the two runtime packs once.
+runtime source costs about **+4 s** of build (two Release compiles and two crossgens, in parallel), and a clean restore
+downloads the crossgen2 pack and the two runtime packs once. A no-op `dotnet build WiseOwl.Cobol.sln` (Debug, three runs each,
+back to back on the shared host) takes a median of 5.38 s with every step under a record, against 6.21 s with crossgen's
+alone: no hook calls in it.
 
 ### 3.17 THE LANDING PIPELINE — one whole-population gate at the head, the merge group as the first run of the merged tree, one pull request per branch through GitHub's merge queue (owner decisions)
 
@@ -2715,7 +3021,9 @@ one-file-per-entry DEVLOG stand.
    (`prune_worktrees.unreviewed_since`). A record the branch's older driver wrote before a field the landing requires existed
    (`gate_runs.LANDING_FIELDS`, schema below `LANDABLE_SCHEMA`) is its own reason, "written by a gate older than this lander"
    (`gate_runs.predates_landing`), and its remedy is to merge origin/main into the branch FIRST and gate the merged head. A later RED
-   does not unrecord an earlier GREEN of the same head. ⛔ **BEFORE it reads the record, and before every later write of the
+   does not unrecord an earlier GREEN of the same head. **A change that touches a script owes a second record, the Linux
+   run's** (`enqueue.linux_tested`; §3.15, "The landing's Linux evidence"): with none GREEN that covers the tip it is exit
+   14 too, `UNTESTED ON LINUX`, and the landing lane's runner makes that run before it starts the landing. ⛔ **BEFORE it reads the record, and before every later write of the
    worktree, it asks the gate lock** (`enqueue.gate_busy`): exit 12, never a red, when a gate of the worktree runs (the gate
    lock held, `gate_runs.live_gate`; never a process id, which Windows reuses) or is STARTING (spawned moments ago), WHATEVER record exists (an older GREEN record once let a landing merge main into a worktree
    under a running gate); the lane retries it once the lock is free. A lane I10 does not review gates its own tip.
@@ -2769,6 +3077,12 @@ one-file-per-entry DEVLOG stand.
    (`buildgraph.publish`, §3.14.14; a failure is exit 16, STORE NOT PUBLISHED, and nothing is opened). Finally
    `gh pr create` (title = the branch's one-line subject, body = the forensic message) and `gh pr merge --auto`, so
    the pull request joins the queue. No lease, no local whole population, no waiting for CI.
+   **The body is within GitHub's limit.** GitHub refuses a pull request body past 65,536 characters, and `land` builds
+   the body from the landing's one DEVLOG entry, the branch and its commit list (`enqueue.pull_request_text`), so
+   `enqueue.bounded_body` keeps it inside the limit: a commit list that does not fit beside the entry is its count, and
+   an entry that still does not fit is cut after its last whole paragraph that fits, with a line that names the entry's
+   file, which the pull request adds. The size is counted so that it is never under GitHub's count (`enqueue.body_size`).
+   `queue` refuses a `--body-file` past the limit with exit 2 before it pushes or opens anything.
    **FIX FIRST (kb/Work PB5483; the owner decision: "we should immediately get the issue fix in the build rather than
    waiting for all preceeding jobs to encounter the same problem").** `enqueue.py land <branch> --fix-first "<cause>"`
    lands a root fix main is waiting on at the FRONT of the queue. The cause is required and names the red (a kb/Work note
@@ -2917,7 +3231,7 @@ the only run of the merged tree.
   project's sources, with a planted fixture for each shape in its `--self-test`. The whole-population gate runs them all; CI runs the same
   tests on NTFS, where the race may not reproduce.
 - **Audits only when their inputs changed** (§3.14.10): a script self-test, a drift-rules regeneration or a citation check with
-  inputs unchanged since a recorded PASS is reused; CI's `audits` job runs them all on every merge group.
+  inputs unchanged since a recorded PASS is reused; CI's `audits` and `linux-self-tests` jobs run them all on every merge group.
 - **No fixed time limit in any test** (owner rule): the Unit drift tests that re-ran a script self-test hold its
   arms from source (`SelfTestArmSource`); regex match timeouts are `RegexOptions.NonBacktracking` (linear, so no clock); a
   generator's stream wait is unbounded; `NoWallClockAssertionDriftTests.NoTestSetsALiteralTimeLimit` fails on a new literal
@@ -3052,11 +3366,14 @@ demand and not committed.
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
   groups at once peaked at 40 running jobs, every job started within a second of its run's creation, and a full group's wall
-  was 13-16 minutes, its unthrottled time. With 8 Windows and 16 Linux shards, a full group is about
-  33 jobs with a peak near 28, so the budget holds two full groups at once (about 56 of 60), not three; a group whose
-  Windows shards are covered by the local gate's published passes (most of them) peaks near 20; the day's landings never put more than
-  two in flight. Narrow the width to 3 only if a measured day shows full groups waiting for runners; `ruleset.py check` binds
-  the committed value.
+  was 13-16 minutes, its unthrottled time. With 8 Windows and 16 Linux shards and the script self-tests in shards (two
+  Linux, six Windows, §1.4), a full group is 41-42 jobs with a peak of 35-37 running at once, and one whose Windows shards are
+  covered by the local gate's published passes (most of them) 33 jobs with a peak of 29: the job timelines of 30 measured
+  merge groups, the self-test jobs' predicted runs in place of the single jobs they replace. So the budget holds two covered
+  groups at once, or one full and one covered, not two full ones: at the busiest moment of those 30 groups (three in
+  flight) 59 jobs ran, where the sharded self-tests ask for 69, and the nine over 60 wait for the audits' legs and the
+  Linux self-test shards to free their runners. Narrow the width to 3 only if a measured day shows full groups waiting
+  for runners; `ruleset.py check` binds the committed value.
 - `guard` (12.8 min) was the long pole of a merge-group run; it runs in the nightly (owner decision) and divided the merge group's tests into weighted shards (§1.4).
 
 #### 3.17.8 Drift tests that pin the design
@@ -3102,7 +3419,7 @@ pages, this document, which `ci_bounds.py` cites, the fleet-optimization evidenc
 needs no build, and the self-tests that read it run.
 
 **Why "either kind".** The watch covers the compiler's `dotnet test` runs and nothing else; the script
-self-tests run outside it (CI's `audits` job, the gate's `SELF-TESTS` audit). A path under an INERT entry is not
+self-tests run outside it (CI's self-test jobs, the gate's `SELF-TESTS` audit). A path under an INERT entry is not
 inert whoever else read it, and the proof of the flag excused every INERT path, so "no test reads it" meant "no compiler
 test". Branch `pb6885-lean-default` changed `.claude/skills/workstream/SKILL.md` (a Markdown file) and notes; the gate said
 `GREEN — INERT LANE`, ran no self-test, and merge group 47944097130 was RED on
@@ -3163,12 +3480,13 @@ expected tables from it, and a change to it is a spec reconciliation that runs t
 
 | Runner | Inert lane | Full lane |
 |---|---|---|
-| CI `changes` (`classify --base <group base or before> --head <sha>`) | `run_matrix=false`: `audits` (merge group) + `ci-gate` | the matrix |
+| CI `changes` (`classify --base <group base or before> --head <sha>`) | `run_matrix=false`: `audits` and `linux-self-tests` (merge group) + `ci-gate` | the matrix |
 | local gate (`gate.py`, `Host.lane`, over the measured working tree against the base) | the audits, then `… GREEN — INERT LANE: …`, no slot, build or test leg | the ordered gate |
 | hand-run Linux tool (`linux-gate.sh`) | classifies nothing: it runs the legs it is asked to | every leg, under the watch |
 
 The audits run in every lane of the local gate (they are where a register note, a citation or a DEVLOG entry is checked); CI's
-`audits` job runs in every merge group, whatever `changes` decided, and on no pull request and no verified push.
+`audits` and `linux-self-tests` jobs run in every merge group, whatever `changes` decided, and on no pull request and no
+verified push.
 
 **The tooling flags (split by the owner decision, kb/Work PB4409).** A full-lane change also says two
 things, and `classify` prints both. `reads_tooling=true|false`: it touches a path a script self-test reads
@@ -3178,7 +3496,7 @@ script self-test reads as data, each entry naming its readers: `tests/_shared/Te
 `.agent-fleet.json`, `tests/version-matrix/`, the `docs/` data and the three older editions' texts, ...). CI's
 `windows-self-tests` job runs only then (`needs.changes.outputs.reads_tooling == 'true'`), so the Windows-only self-tests
 (`test_orchestrate_*.ps1`, `test_autostart.ps1`, ...) still run on every change that can turn one red, and the Linux
-self-tests of the `audits` job run in every merge group. `tooling=true|false`: it touches a SCRIPT
+self-tests of the `linux-self-tests` job run in every merge group. `tooling=true|false`: it touches a SCRIPT
 (`Classification.is_script_tree`: the trees and suffixes, never a `TOOLING_READS` entry), and only then do the LOCAL
 gate's `SELF-TESTS` audit (`TOOLING_ONLY`) and its post-build self-tests run: owner decision, "I see no reason why a
 compiler change should need to run script self-tests" (compiler fixes change those data files routinely, and their
@@ -3197,13 +3515,13 @@ merge-group red may be one of five first-run classes): a DECLARED POPULATION rea
 the self-test's first lines) is not judged, since no set of paths bounds it, and the declaration is held to the trace (review
 round 2): a self-test that declares it and ran no git command over the whole repository is RED, and one that ran such a
 command without declaring it is judged like any other (so a document only a population reader reads is first seen by
-CI's `audits` job); the `DEVLOG/` and `kb/` corpora (`CORPORA`, the one exemption the proof makes, held by `inert_lane.py
+CI's `linux-self-tests` job); the `DEVLOG/` and `kb/` corpora (`CORPORA`, the one exemption the proof makes, held by `inert_lane.py
 check` under an INERT entry), which every landing grows and `devlog.py check`, `work.py check` and `rendered_views.py
 --check` govern in every lane, so a notes-only landing stays the inert lane; and a directory listing, which changes when a file is added and
 not when a listed file is edited.
 
-**The script self-tests run on Linux in the inert lane too: in CI.** CI's `audits` job runs
-`self_tests.py` on Linux in every merge group. Of the inert paths, only the corpora (the register, the DEVLOG) and the
+**The script self-tests run on Linux in the inert lane too: in CI.** CI's `linux-self-tests` job runs
+`self_tests.py` on Linux, in its shards, in every merge group. Of the inert paths, only the corpora (the register, the DEVLOG) and the
 Markdown a population reader walks may be read by one, so a `kb/` or `DEVLOG/` change can still turn one red on Linux. The Windows gate's inert lane ends after its audits and takes no slot, and the merge group is the first
 Linux run of a notes-only change. the cases of `scripts/selftests/inert_lane/test_wiring.py` hold the CI job and the local lane's lack of
 a Linux step.
@@ -3243,7 +3561,10 @@ compiler reads, so they are never the tooling lane; a `CODE_READS` entry under a
 `INERT LANE` audit (`inert_lane.py check`, in every gate's audits and CI's `audits` job): every csproj `Exec` of a script,
 every build-needing self-test's script, every script or directory a compiler test names through `TestRepo.<dir>(...)` with
 literal arguments (or runs by a computed name under a literal directory, `[InlineData("r2_cost.py")]`), every pattern a
-compiler test lists a tooling directory by, and every Python module one of those scripts IMPORTS, transitively, lies under a
+compiler test lists a tooling directory by, every path a declaration file names for a compiler test
+(`source_reads.PATH_DECLARATIONS`: the pin census opens each pin `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json` declares, so a
+pin declared under a tooling tree is red in the audit on every host, before the Linux watch can see the read),
+and every Python module one of those scripts IMPORTS, transitively, lies under a
 CODE_READS entry (`conformance-suite/harness/run.py` and the spec extractors import
 `scripts/standard_streams.py`, so it is code). The import closure is read statically (`ast`): each module is resolved
 against its importer's directory and every directory the importing chain puts on `sys.path`, a lazy import included (the
@@ -3271,7 +3592,7 @@ above them), so a script a test imports is opened as source at least once per ru
 run's `__pycache__` (measured: without it the Linux tool's watch missed `scripts/standard_streams.py`).
 CI's four Linux `dotnet test` steps run under it, and the hand-run Linux tool runs one watch over its parallel test legs (the
 `inert-watch` leg) in a clone that runs those legs and nothing else, with the script self-tests and the guard in a second
-clone with its own build. Windows has no open events, so the Windows runs carry no watch. The answer to a RED
+clone, built only for the legs that read a build. Windows has no open events, so the Windows runs carry no watch. The answer to a RED
 watch is a READ entry naming the reader (the path leaves the inert lane) or making the reader an audit, and for a tooling-lane
 path a CODE_READS entry naming it or making the reader a script's self-test, never deleting the watch.
 
@@ -3397,7 +3718,7 @@ flow analysis in parallel.
 - **Mechanism.** `WiseOwl.Cobol.Cli.csproj` target `CobolCliReadyToRunImages` (after Build) runs the SDK's ReadyToRun publish of the
   CLI itself for the host's portable platform (`NETCoreSdkPortableRuntimeIdentifier`; a host outside `RuntimeIdentifiers`, which
   restore fetched, keeps the IL and the build says so) as a nested build (`BuildProjectReferences=false`, as the runtime's images
-  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: the publish copies by timestamp), then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
+  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: each publish copies its own images into it, so a shared one would be rewritten by every build of the other), then copies those assemblies over the IL beside `cobol.exe` in the project's output, by equality (`SkipUnchangedFiles`); crossgen's outputs are under the completion record of §3.16. That directory is the compiler every
   harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
   Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
   WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL

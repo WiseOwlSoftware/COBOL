@@ -106,6 +106,9 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'case_02_red_audit_tracked_rendered_view_known_before',
         'case_03_audit_turns_red_while_gate_queues_slot',
         'case_05_audit_red_only_after_test_hosts_have',
+        'case_06_red_self_test_said_at_once_stops_hosts_runner_runs_on',
+        'case_07_a_runner_another_audit_stops_after_it_said_a_red_is_red',
+        'case_27_audits_only_and_named_audits_say_a_red_self_test_at_once',
         'case_00_script_self_tests_audits_tooling_only_post',
         'case_04_gate_test_phase_writes_heartbeat_line_console',
         'case_03_change_inert_lane_kb_work_pb2878_runs',
@@ -116,6 +119,19 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'case_01_defect_work_beside_critical_path_named_red',
         'case_02_one_shape_kb_work_pb3022_every_gate',
         'case_00_second_gate_same_worktree_refused_at_once',
+        'case_10_the_one_verdict_reader_and_every_not_run_cause',
+        'case_20_the_lock_per_worktree_the_bounce_fetch_and_the_measured_tree',
+        'case_30_run_numbers_live_gates_and_the_reuse_of_a_recorded_green',
+        'case_40_the_record_the_gate_writes',
+        'case_10_what_a_regate_never_reuses',
+        'case_20_a_retry_runs_only_the_red_run_s_cases',
+        'case_30_a_composition_across_inert_commits',
+        'case_40_a_stopped_run_is_recovered_from_its_own_files',
+        'case_05_the_hung_self_test_s_audit_turns_red_as_the_last_host_returns',
+        'case_10_each_target_is_up_to_date_at_its_own_key',
+        'case_20_the_real_keys',
+        'case_30_the_generated_target',
+        'case_40_a_cycle_in_the_targets_file_is_refused',
         'case_03_defect_driver_still_ends_one_verdict_line',
         'case_00_await_reads_verdict_file_line_exit_code',
     ),
@@ -137,6 +153,10 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'the XML range is stated once, as escapes',
         'audit-callers flags every unscrubbed shape',
         "a generated target's hand-off variable is set only beside",
+        'failure_cause: two collections that differ at their first element',
+        'the items an Assert.All lists, the first alone',
+        'failure_cause: an Assert.All that fails on every item',
+        'failure_cause: a header that stands alone names no cause',
     ),
     'scripts/test_leg_report.py': (
         'calibration: the retired build-local.ps1 filter DROPS the planted message',
@@ -402,12 +422,24 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "none hangs",
         "an edited import re-runs the self-test that imports it, and only that one",
         "a self-test still running past the hang detector is HANG — its own state, verdict and exit code, never RED",
+        "a hung self-test is never said in THE RED FILE: a HANG is no red",
+        "THE RED FILE says a red self-test the moment it ends, while the run goes on: the slower one read the line "
+        "before it ended",
+        "THE RED FILE holds one whole line per red self-test, in the order they ended, each with its path and its first "
+        "failing line",
+        "a run with no red self-test writes nothing to THE RED FILE",
+        "a red file that cannot be written is said on the console, and the run and its verdict go on",
+        "the reader takes only whole lines, each once",
+        "a red's first failing line is its first FAIL or ⛔ line, else its first traceback's exception line, else none",
+        "a red the runner finds after the self-test passed is said in THE RED FILE too, by the runner's ⛔ line",
         "a Python self-test whose trace does not show its own file records no PASS (the tracer did not run)",
         "the net finds a flag beside argv, a test_* name and a shell case arm, never a comment or a list that only "
         "passes the flag",
         "THE REAL TREE: every self-test the net finds is discovered by the runner",
         "a self-test named in an entry point is found: a flag-handling one with its flag, a standalone one at all",
         "THE REAL TREE: no gate entry point runs one of the {len(tests)} discovered self-tests by hand",
+        "ONE COUNT PER LEG: each CI job that deals the self-tests to shards states its count once",
+        "a count the three places do not agree on is a finding, each way it can disagree",
     )) + ('("broken.py", ', '("latin1.py", '),
     # THE SCRATCH-REPOSITORY FIXTURE: an arm for each guarantee and each audit arm.
     'scripts/scratch_repo.py': (
@@ -458,6 +490,11 @@ WIRING: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("scripts/orchestrator/orchestrate.ps1", "", (r"\[int\]\$ReviewAgents\s*=\s*[1-9]\d*",), ()),
     ("scripts/orchestrator/units/enqueue.md", "step 2",
      (r"review_lane\.py status", r"review_lane\.py tick", r"review_lane\.py collect"), ()),
+    # Step 4 registers a finisher's job under an id that names its brief, then writes the brief, then starts the job: a
+    # session that dies between the steps leaves a job the lanes read, never a brief no job owns (DESIGN-landing-pipeline.md
+    # section 8.1).
+    ("scripts/orchestrator/units/enqueue.md", "step 4",
+     (r"(?s)jobs\.py\s+register\s+--id\s+<id>\s.*\bThen\s+write\s+the\s+brief\b.*\bjobs\.py\s+start\s+<id>",), ()),
     # The retired wording: step 2 dispatched a reviewer for EVERY WAITING FOR REVIEW row.
     ("scripts/orchestrator/units/enqueue.md", "", (), (r"REVIEW FIRST",)),
 )

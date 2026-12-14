@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Cases of train_lane.py: the loop's train lane as the phases of one journal per train (DESIGN-landing-pipeline.md
 section 7) over planted effects: plan by the merge (stale, waits, nobody chosen), build, the one gate, release on GREEN,
-the bisection of a RED train down to its red member, a gate with no verdict or a hang (gated again in the same
+the bisection of a RED train down to its red member, MAIN RED (no train planned but the fix of the job that has the
+red, which the lane stamps first, rides alone, is named at once when red on the record's checks, and clears the record
+when it lands; the record keeps its job until its fix is on main, another account's too, and a parked job, or a fix
+the turn-back rule parked, is told once), a gate with no verdict or a hang (gated again in the same
 worktree, then held with the train kept; a hang again in its test is a red searched from the base's gate), the guard (a fault journaled, FAULT_MAX parks, a park never holds the lane, a member parked twice waits for its
 lane defect; a build that raises anything gives its lease back, and a built train's lease is journaled before the
 step's other effects, so a park leaves no lock), the cycle file adopted as a journal, the train files it writes through
@@ -12,31 +15,43 @@ an unstamped READY report stamped detached and read back, then carried; a red st
 a dead or empty stamp started again once, then PARKED; faults; the read-back alone starting nothing; the journal
 holding the tip's whole sha, one round per sha; a branch the survey holds stamped, and its red marked, only once the
 hold is released, over the real effects; the stamp's RED the fifth turn-back: the real mark writes it, and a READY
-written again at the head it found red stamped again, then PARKED), and the drift test: every command a loop
-refusal, wait or train report tells an operator to run is started by a function of this lane that `step` reaches.
-The crash sweep and the recorded incidents are lane_replay's.
+written again at the head it found red stamped again, then PARKED), the verb `step` run by hand (a taker of the landing
+lane's tick lock: it steps inside it, waits for a holder that lets go, ends 1 doing nothing when the wait runs out or a
+stop stands, and journals one hand event when it acts; two at once launch one gate; `status` removes no hold), and the
+drift tests: every command a loop refusal, wait or train report tells an operator to run is started by a function of this
+lane that `step` reaches, and every caller of the lane's `real_step` holds the tick lock. The crash sweep and the recorded
+incidents are lane_replay's.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train_lane/test_train_lane.py"""
 from __future__ import annotations
 
 import ast
+import contextlib
+import dataclasses
 import datetime as dt
 import inspect
+import io
+import json
 import os
 import re
 import sys
 import time
 from pathlib import Path
+from unittest import mock
 
 import selftest_cases
 from scratch_repo import ScratchRepo, scratch_dir
 from standard_streams import ensure_utf8
 
 tl = selftest_cases.subject(__file__)   # scripts/orchestrator/train_lane.py
+import jobs  # noqa: E402
 import land_lane  # noqa: E402
+import lane_health  # noqa: E402  (the writer of a hand verb's line in landing/hand.jsonl)
 import owner  # noqa: E402
+import probe as probe_mod  # noqa: E402  (scripts/: a planted probe's answers; `probe` names the effect)
 import reports  # noqa: E402
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
+from gate_slot import ExclusiveLock  # noqa: E402  (the lock a tick holds: a case plants its holder)
 
 ORCH = Path(tl.__file__).resolve().parent
 
@@ -99,6 +114,7 @@ class World:
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
         self.held: set[str] = set()          # READY branches the landing survey reads HELD: no starter takes them
         self.landed: set[str] = set()        # members whose released train is on main (no live train carries them)
+        self.main_has: set[str] = set()      # the commits origin/main holds (`on_main`): the tips that went to main
         self.stale: dict[str, str] = {}      # branch -> the conflict with the base
         self.waits: dict[str, str] = {}      # branch -> the chosen member it conflicts with
         self.built: list[tuple[str, list[str]]] = []
@@ -112,6 +128,7 @@ class World:
         self.records: list[tuple] = []
         self.built_records: dict[str, tuple] = {}
         self.notes: list[str] = []
+        self.bodies: list[str] = []          # each notice's body, beside its subject in `notes`
         self.said: list[str] = []
         self.verdicts: list[str] = []        # planted outcomes, consumed first; then RED/GREEN by membership
         self.verdict_checks: list[list[str]] = []   # the failed checks each planted outcome carries, consumed beside it
@@ -126,6 +143,9 @@ class World:
         self.probes: dict[str, dict] = {}    # answer file -> request
         self.controls: list[str] = []        # the base controls built
         self.filed: set[str] = set()         # checks an open kb/Work defect names
+        self.healed: set[str] = set()        # heads where a MAIN RED world's checks pass again (_main_red_world)
+        self.absent: dict[str, set[str]] = {}   # head -> the checks it lacks: a probe of it alone answers ABSENT
+        self.unseen: dict[str, set[str]] = {}   # head -> the checks a probe of it alone answers UNOBSERVED
         self.worktrees: set[str] = set()     # the worktrees standing (a build or a probe creates one)
         self.leases: dict[str, tuple[str, str]] = {}   # worktree -> (holder, id): the train leases the locks hold
         self.foreign: dict[str, str] = {}    # worktree -> another holder's live lease standing there
@@ -204,7 +224,10 @@ class World:
         def probe_answer(p, now):
             req = self.probes[str(p["answer"])]
             fails = self.failing([m for m, _ in req["merge"]], req["base"])
-            return "DONE", {c: train.FAIL if c in fails else train.PASS for c in req["checks"]}, "planted"
+            lacks = self.absent.get(req["base"], set()) if not req["merge"] else set()
+            blind = self.unseen.get(req["base"], set()) if not req["merge"] else set()
+            return "DONE", {c: probe_mod.UNOBSERVED if c in blind else probe_mod.ABSENT if c in lacks
+                            else probe_mod.FAIL if c in fails else probe_mod.PASS for c in req["checks"]}, "planted"
 
         def build_control(sid, base):
             wt = str(self.d / sid)
@@ -252,6 +275,10 @@ class World:
             self.shares_asked.append((a, b))
             return (a, b) in self.shared or (b, a) in self.shared
 
+        def notify(subject, body):
+            self.notes.append(subject)
+            self.bodies.append(body)
+
         def unstamped():
             if self.unstamped_fail > 0:
                 self.unstamped_fail -= 1
@@ -267,7 +294,8 @@ class World:
 
         def stamp_answer(started):
             """Each stamp RUNNING at its first read, then its scripted answer, fixed: WRITTEN stamps the report (the
-            branch is READY), RED and REFUSED write nothing, DIED is a stamp that ended with no answer file."""
+            branch is READY), RED and REFUSED write nothing, DIED is a stamp that ended with no answer file; a scripted
+            answer that is a dict is the answer itself (a base control's, say), WRITTEN stamping the report."""
             key = str(started["answer"])
             self.stamp_reads[key] = self.stamp_reads.get(key, 0) + 1
             if self.stamp_reads[key] == 1:
@@ -276,7 +304,13 @@ class World:
                 req = self.stamps[key]
                 script = self.stamp_script.get(req["branch"]) or []
                 verdict = script.pop(0) if script else "WRITTEN"
-                if verdict == "DIED":
+                if isinstance(verdict, dict):
+                    self.stamp_answers[key] = ("DONE", {"worktree": "wt", "fell": [], **verdict})
+                    if verdict["verdict"] == "WRITTEN":
+                        got = next(r for r in self.unstamped if r.branch == req["branch"])
+                        self.unstamped.remove(got)
+                        self.readies.append(got)
+                elif verdict == "DIED":
                     self.stamp_answers[key] = ("DIED", {"why": "planted: it ended with no answer file"})
                 elif verdict == "RED":
                     self.stamp_answers[key] = ("DONE", {
@@ -304,8 +338,9 @@ class World:
             outcome=outcome, hang=lambda g: list(self.hangs),
             unfiled=lambda cases, wt: [c for c in cases if c not in self.flaky_filed], release=release, shelve=shelve,
             mark=mark, record=record,
-            notify=lambda subject, body: self.notes.append(subject), lane_fault_closed=lambda k: k in self.closed_faults,
+            notify=notify, lane_fault_closed=lambda k: k in self.closed_faults,
             probe=probe, probe_answer=probe_answer, build_control=build_control, main_head=lambda: self.head,
+            on_main=lambda commit: commit in self.main_has,
             flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], survey=survey, shares=shares,
             lease=lease, unlease=unlease, probe_worktree=self.probe_wt, unstamped=unstamped, stamp=stamp,
             stamp_answer=stamp_answer,
@@ -835,6 +870,122 @@ def case_064_main_red_stops_the_line_until_a_probe_at_a_newer_main_passes(expect
         (r["target"], r["base"], r["checks"]) for r in w.probes.values()][-1], ("base", "moved", ["Unit::T.main"]))
 
 
+def case_0650_a_record_that_moves_with_main_keeps_only_the_checks_main_still_fails(expect):
+    """DESIGN-landing-pipeline.md section 4.1: a MAIN RED record that moves to a newer main keeps only the checks still
+    main's there, each one failing there and each one no probe there observed (nothing was learned of it); a check
+    passing or ABSENT there leaves it, and the move's `main-red-moved` event names each one with its answer. The
+    finisher job started on the wider set keeps the red, the evidence a later brief reads carries the probe of the new
+    base, the train of the fix carries the narrowed record, and the next head is asked only its checks. On the code
+    before, the record moved with every check."""
+    K, P, A, U = "Unit::T.keep", "Unit::T.passes", "Unit::T.deleted", "Unit::T.unseen"
+    w = World(["b-a", "b-b", FIX])
+    w.gone.add(FIX)                        # the fix is READY only once the case lets it
+    w.main_red = [K, P, A, U]
+
+    def failing(members, base):
+        broken = [] if FIX in members else w.main_red if base == "base" else [K] if base == "moved" else []
+        return list(broken) + [f"Unit::{m}.red" for m in sorted(set(members) & w.red)]
+    w.failing = failing
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("CONTROL: the four checks fail at the base alone: MAIN RED names them",
+                 tl.coord.read_json(lane / tl.MAIN_RED, {}).get("checks"), [K, P, A, U])
+    _main_job(w)                           # the finisher job of the base, started on the four: DONE, closed
+    w.step()
+    w.head = "moved"                       # main moves: K still fails there, P passes, A is gone, U is not observed
+    w.absent, w.unseen = {"moved": {A}}, {"moved": {U}}
+    w.step(2)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    moved = [e for e in ts.lane_events(lane) if e["event"] == "main-red-moved"]
+    expect.equal("one probe at the new head asks the four; the record moves there with K, failing there, and U, which "
+                 "no probe observed; P (PASS) and A (ABSENT) leave it, and the move's event names each with its answer",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "moved"], rec.get("base"), rec.get("checks"),
+                  [(e["was"], e["base"], e["checks"], e["left"], e["unobserved"]) for e in moved]),
+                 ([[K, P, A, U]], "moved", [K, U], [("base", "moved", [K, U], {P: "PASS", A: "ABSENT"}, [U])]))
+    expect("the lane says what stays and what left",
+           any(f"still failing there: {K}" in s and f"kept: {U}" in s and f"left the record: {P} (PASS), {A} (ABSENT)"
+               in s for s in w.said), w.said)
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("the finisher job started on the four still has the red at the new base: the record keeps its job, "
+                 "the one rule reads it (RIDES), and no second job is registered",
+                 (rec.get("job"), red.step, [j.id for j in jobs.load(w.cdir)]),
+                 (jobs.main_id("base"), "RIDES", [jobs.main_id("base")]))
+    evidence = tl.main_red_evidence(rec)
+    expect("the evidence a later brief reads ends on the probe of the record's new base, its answers and its log",
+           f"the probe of origin/main moved, where the record moved with main: {K} FAIL, {P} PASS, {A} ABSENT, {U} "
+           "UNOBSERVED" in evidence.splitlines()[-1] and evidence.splitlines()[-1].endswith(".log"), evidence)
+    w.gone.discard(FIX)                    # the jobs step wrote the fix READY
+    w.step()
+    paths = ts.journals(lane)
+    planned = ts.read(paths[-1])[0] if len(paths) == 2 else {}
+    expect.equal("the train of its fix alone carries the narrowed record",
+                 ([m[0] for m in planned.get("members", [])], (planned.get("fixes") or {}).get("checks")),
+                 ([FIX], [K, U]))
+    w.run_out()
+    w.head, w.landed = "after", w.landed | {FIX}
+    w.main_has.add(FIX_TIP)
+    w.step(3)
+    expect.equal("the fix went to main: the probe at the next head asks the record's two checks alone, both pass, and "
+                 "the record clears",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "after"], (lane / tl.MAIN_RED).exists()),
+                 ([[K, U]], False))
+
+
+def case_0651_a_check_one_probe_at_the_new_head_observed_is_not_asked_again(expect):
+    """DESIGN-landing-pipeline.md section 4.1: the record reads its probes of a newer main as the search reads repeated
+    probes (`train.observed`): a check one probe there observed is not asked again, and one PROBE_TRIES probes there
+    could not observe stays in the record when it moves there, while a check that passed there leaves it. On the code
+    before, every probe asked every check, and the record moved with all of them."""
+    P, U = "Unit::T.passes", "Unit::T.unseen"
+    w = World(["b-a", "b-b"])
+    w.main_red = [P, U]
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("CONTROL: both checks fail at the base alone: MAIN RED names them",
+                 tl.coord.read_json(lane / tl.MAIN_RED, {}).get("checks"), [P, U])
+    w.head = "moved"                       # nothing fails there: P passes, and no probe there observes U
+    w.unseen = {"moved": {U}}
+    w.step(4)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    moved = [e for e in ts.lane_events(lane) if e["event"] == "main-red-moved"]
+    expect.equal("the first probe there asks both and sees P pass; the second asks U alone, which neither observed: "
+                 "the record moves there with U, and P leaves it",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "moved"], rec.get("base"), rec.get("checks"),
+                  [(e["left"], e["unobserved"]) for e in moved]),
+                 ([[P, U], [U]], "moved", [U], [({P: "PASS"}, [U])]))
+    expect("between the two probes the lane says U is taken again",
+           any(f"observed nothing of {U}" in s for s in w.said), w.said)
+    w.head = "after"                       # main moves again, and U passes there
+    w.step(3)
+    expect.equal("at the next head the probe asks U alone, it passes, and the record clears",
+                 ([r["checks"] for r in w.probes.values() if r["base"] == "after"], (lane / tl.MAIN_RED).exists()),
+                 ([[U]], False))
+
+
+def case_065_a_main_red_check_the_newer_main_does_not_have_clears_the_record(expect):
+    """MAIN RED's probe at a newer main reads ABSENT as the search does (DESIGN-landing-pipeline.md section 4.1): a
+    check the new head does not have (its test deleted there: the probe answers ABSENT) is not main's red, so the
+    record clears at the first probe there, as it does when the check passes there, and never moves to the new head."""
+    w = World(["b-a", "b-b"])
+    w.main_red = ["Unit::T.main"]
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect("the check fails at the base alone: MAIN RED", (lane / tl.MAIN_RED).exists())
+    w.head = "moved"
+    w.main_red = []
+    w.absent = {"moved": {"Unit::T.main"}}
+    w.step(3)
+    w.run_out()
+    cleared = [e for e in tl.ts.lane_events(lane) if e["event"] == "main-red-cleared"]
+    expect.equal("main moved and has no such check: one probe there, the record clears naming the check absent, and "
+                 "the members ride a train on the new base, GREEN",
+                 ((lane / tl.MAIN_RED).exists(), [e.get("absent") for e in cleared], len(w.probes), len(w.built),
+                  [r[1] for r in w.records]),
+                 (False, [["Unit::T.main"]], 2, 2, ["red", "green"]))
+    expect("the lane says the check is absent there", any("is not red on Unit::T.main (ABSENT)" in s for s in w.said),
+           w.said)
+
+
 def case_066_a_red_only_in_the_merge_names_the_last_member_of_the_shortest_failing_prefix(expect):
     w = World(["b-a", "b-b", "b-c"])
     base_failing = w.failing
@@ -946,6 +1097,278 @@ def case_0771_a_red_control_naming_no_check_stops_the_line_until_main_moves(expe
                  ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.probes, len(w.built),
                   [r[1] for r in w.records]),
                  (False, True, {}, 2, ["red", "green"]))
+    expect.equal("the account is told to fix main itself: no finisher job can be told what to fix",
+                 any("It names no check a finisher could be told to fix: fix main (--fix-first)" in b for b in w.bodies),
+                 True)
+
+
+#: The lane's branch of the fix of MAIN RED at the world's base `base` (jobs.main_branch).
+FIX = jobs.main_branch("base")
+#: The tip at which the jobs step closed the fix's finisher job (`Job.closed`): what a train carries to main.
+FIX_TIP = "f" * 40
+
+
+def _main_red_world(fixes: bool = True, stamped: bool = True) -> World:
+    """A world whose first train finds Unit::T.main failing at origin/main `base` alone (MAIN RED), with the lane's fix
+    branch FIX among its reports, READY only once a case lets it (`w.gone`), and stamped at its head unless `stamped` is
+    False (then the lane stamps it, section 5.2); main passes again at the heads of `w.healed`, and a train carrying FIX
+    passes too when `fixes`."""
+    w = World(["b-a", "b-b", FIX]) if stamped else World(["b-a", "b-b"], unstamped=[FIX])
+    w.gone.add(FIX)
+    w.main_red = ["Unit::T.main"]
+
+    def failing(members, base):
+        broken = [] if base in w.healed or (fixes and FIX in members) else list(w.main_red)
+        return broken + [f"Unit::{m}.red" for m in sorted(set(members) & w.red)]
+    w.failing = failing
+    w.run_out()
+    return w
+
+
+def _main_job(w: World, outcome: str | None = "DONE", closed: bool = True, base: str = "base",
+              account: str | None = None) -> None:
+    """The finisher job for main at `base`, as the review lane of `account` (the world's) registers it, ended `outcome`,
+    closed at FIX_TIP by the jobs step when `closed` (its branch then READY: the case lets it)."""
+    jobs.save(w.cdir, jobs.Job(jobs.main_id(base), jobs.main_branch(base), jobs.MAIN, w.t, w.t,
+                               worktree=str(w.d / "fix"), branch=jobs.main_branch(base), head=base, pid=1,
+                               outcome=outcome, closed=FIX_TIP if closed else None, argv=["claude"], deadline_min=240,
+                               account=account or w.account, why="planted"))
+
+
+def case_0772_while_main_red_stands_the_one_train_is_its_fix_alone_and_its_landing_clears_the_record(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    expect.equal("CONTROL: the first train found MAIN RED; the account is told the lane's finisher job for main takes it",
+                 (rec.get("checks"), len(w.built), any("The lane's finisher job for main takes it" in b for b in w.bodies)),
+                 (["Unit::T.main"], 1, True))
+    evidence = tl.main_red_evidence(rec)
+    expect.equal("the record's evidence for the job's brief is read from the red train's journal: the probe of the base, "
+                 "its answers, its answer file and its log",
+                 ("the probe of the base base: Unit::T.main FAIL" in evidence, ".log" in evidence), (True, True))
+    w.step(2)
+    expect.equal("while no job has the red, no train is planned, and the line says the review lane starts its job",
+                 (len(w.built), any("MAIN RED at base" in s and "no job has it" in s for s in w.said)), (1, True))
+    _main_job(w)
+    w.gone.discard(FIX)                    # the jobs step closed the job's DONE: the lane wrote its branch READY
+    w.survey = []                          # a survey that would be read, were a partner asked
+    reads = w.survey_reads
+    w.step()
+    paths = ts.journals(lane)
+    planned = ts.read(paths[-1])[0] if len(paths) == 2 else {}
+    expect.equal("the plan is the train of the job's branch alone, at once: no partner is asked, the survey is read "
+                 "once, for the fix's row (jobs.main_red), and its `planned` carries the record (`fixes`)",
+                 ([m[0] for m in planned.get("members", [])], planned.get("fixes"), "partners" in planned,
+                  w.survey_reads - reads),
+                 ([FIX], {"base": "base", "checks": ["Unit::T.main"], "job": jobs.main_id("base"), "branch": FIX},
+                  False, 1))
+    expect.equal("the record names the job that has the red",
+                 tl.coord.read_json(lane / tl.MAIN_RED, {}).get("job"), jobs.main_id("base"))
+    w.run_out()
+    expect.equal("its gate is the proof: GREEN and released, and the READY branches that wait ride no train beside it",
+                 ([r[1] for r in w.records], w.released, [b for _, b in w.built]),
+                 (["red", "green"], [w.built[-1][0]], [["b-a", "b-b"], [FIX]]))
+    w.step(2)
+    expect.equal("while it is on its way to main no other train is planned, and that is said",
+                 (len(w.built), any(f"its fix {FIX} rides a train on its way to main" in s for s in w.said)), (2, True))
+    w.head, w.landed = "moved", w.landed | {FIX}
+    w.main_has.add(FIX_TIP)
+    w.healed.add("moved")
+    w.step()
+    expect.equal("the fix went to main: while the probe at the new head runs no train is planned, and that is said",
+                 (len(w.built), any(f"its fix {FIX} went to main: no train is planned until the probe" in s
+                                    for s in w.said)), (2, True))
+    w.step(2)
+    w.run_out()
+    events = [e["event"] for e in ts.lane_events(lane)]
+    expect.equal("the fix merged: the probe at the new head passes, the record clears, and the next plan carries the "
+                 "READY branches that waited, GREEN on the new base",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.built[-1][1], [r[1] for r in w.records]),
+                 (False, True, ["b-a", "b-b"], ["red", "green", "green"]))
+
+
+def case_0773_a_fix_red_on_the_record_s_checks_is_named_at_once_and_turned_back(expect):
+    w = _main_red_world(fixes=False)
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w)
+    w.gone.discard(FIX)
+    probes, controls = len(w.probes), len(w.controls)
+    w.run_out()
+    loc = next((e for e in ts.read(ts.journal_path(lane, w.built[-1][0])) if e["event"] == "located"), {})
+    expect.equal("the fix's train is RED on the record's own check: the search names the fix at once, with no probe and "
+                 "no base control, and its report turns back to its finisher (a turn-back job of the lane)",
+                 (w.built[-1][1], loc.get("named"), loc.get("main_red"), len(w.probes) - probes,
+                  len(w.controls) - controls, w.marked, w.sections.get(FIX)),
+                 ([FIX], {FIX: ["Unit::T.main"]}, False, 0, 0, [FIX], reports.GATE_RED))
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    expect.equal("... and no second record is written: its base, its checks and its job stand",
+                 (rec.get("base"), rec.get("checks"), rec.get("job")), ("base", ["Unit::T.main"], jobs.main_id("base")))
+
+
+def case_0774_the_record_keeps_its_job_while_main_moves_before_the_fix_lands_and_drops_it_after(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w)                           # closed: its branch READY is the next thing the lane writes
+    w.step()
+    w.head = "moved"                       # main moves, its checks still failing there
+    w.step(3)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    expect.equal("main moved before the fix went to main: the record stands at the new head and keeps its job",
+                 (rec.get("base"), rec.get("job"), len(w.built)), ("moved", jobs.main_id("base"), 1))
+    w.gone.discard(FIX)
+    w.run_out()
+    expect.equal("... so the fix it waits for is still the one train planned, on the new base",
+                 ([b for _, b in w.built][-1], [r[1] for r in w.records][-1]), ([FIX], "green"))
+    w.head, w.landed = "after", w.landed | {FIX}       # the fix went to main, and the checks still fail there
+    w.main_has.add(FIX_TIP)
+    w.step(3)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("its fix went to main and did not clear it: the record drops the job, and the red at the new base is a "
+                 "new job's (START), said",
+                 (rec.get("base"), "job" in rec, red.step, red.job_id,
+                  any(f"its fix {FIX} went to main and did not clear it" in s for s in w.said)),
+                 ("after", False, "START", jobs.main_id("after"), True))
+
+
+def case_0775_a_parked_job_is_told_to_the_account_once_and_no_train_is_planned(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w, outcome="BLOCKED", closed=False)
+    w.gone.discard(FIX)                    # whatever its report says, a parked job's branch rides nothing
+    notes = len(w.notes)
+    w.step(3)
+    told = [e for e in ts.lane_events(lane) if e.get("event") == "main-red-told"]
+    expect.equal("its finisher job ended BLOCKED: the account is told once (one notice, one `main-red-told`), the line "
+                 "names the parked job, and no train is planned",
+                 (w.notes[notes:], [e.get("job") for e in told],
+                  any(f"job {jobs.main_id('base')} (main) ended BLOCKED" in s for s in w.said), len(w.built)),
+                 (["Train lane: ⛔ MAIN RED at base: its finisher job is parked"], [jobs.main_id("base")], True, 1))
+
+
+def case_0776_the_fix_the_close_wrote_ready_is_stamped_before_its_train_and_the_line_says_so(expect):
+    w = _main_red_world(stamped=False)
+    _main_job(w)
+    w.gone.discard(FIX)                    # the jobs step closed the job's DONE: READY at its tip, with no stamp there
+    w.step()
+    expect.equal("the close wrote the fix READY with no stamp: the lane stamps it, no train is planned meanwhile, and "
+                 "the line says the fix is being stamped",
+                 (len(w.stamps), len(w.built),
+                  any(f"its fix {FIX} is READY and the lane stamps it" in s for s in w.said)), (1, 1, True))
+    w.step(2)
+    paths = ts.journals(tl.lane_dir(w.cdir, w.account))
+    planned = ts.read(paths[-1])[0] if len(paths) == 2 else {}
+    expect.equal("its stamp GREEN, the fix's train is planned alone, carrying the record",
+                 ([b for _, b in w.built], (planned.get("fixes") or {}).get("branch")), ([["b-a", "b-b"], [FIX]], FIX))
+
+
+def case_0777_a_fix_the_turn_back_rule_parked_is_told_to_the_account_once_and_the_line_says_why(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w)                           # closed at FIX_TIP: its branch rode its train, which turned it back
+    again = jobs.Job(jobs.turn_back_id(FIX, FIX_TIP, 1), FIX, jobs.TURN_BACK, w.t + 1, w.t + 1,
+                     worktree=str(w.d / "fix"), branch=FIX, head=FIX_TIP, pid=1, outcome="DONE", closed=FIX_TIP,
+                     argv=["claude"], account=w.account, why="planted")
+    jobs.save(w.cdir, again)               # its turn-back finisher returned DONE with the head unchanged, closed READY
+    w.survey = [{"name": FIX, "state": "DECISION", "owner": w.account, "tip": FIX_TIP, "report_head": FIX_TIP,
+                 "turned_back": reports.GATE_RED, "turn_backs": 2}]   # and a train turned it back again
+    notes = len(w.notes)
+    w.step(3)
+    told = [e.get("job") for e in ts.lane_events(lane) if e.get("event") == "main-red-told"]
+    expect.equal("the turn-back rule parked the fix: the account is told once (the turn-back finisher's job named), the "
+                 "line says why, and no train is planned",
+                 (w.notes[notes:], told,
+                  any("returned DONE at this head and a train turned it back again" in s for s in w.said), len(w.built)),
+                 (["Train lane: ⛔ MAIN RED at base: its finisher job is parked"], [again.id], True, 1))
+
+
+def case_0778_a_record_naming_another_account_s_job_drops_it_once_that_fix_is_on_main(expect):
+    w = _main_red_world()
+    lane = tl.lane_dir(w.cdir, w.account)
+    _main_job(w, account="other")          # the other account's lane registered the job of the base first
+    w.step()
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("CONTROL: another account's job has the red: the record names it (THEIRS), and no train is planned",
+                 (rec.get("job"), red.step, len(w.built)), (jobs.main_id("base"), "THEIRS", 1))
+    w.head = "after"                       # its fix went to main through that account's train; the checks still fail
+    w.main_has.add(FIX_TIP)
+    w.step(3)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("that fix went to main and did not clear the red: the record drops the older job at the new base, and "
+                 "the red there is a new job's (START), said",
+                 (rec.get("base"), "job" in rec, red.step, red.job_id,
+                  any(f"its fix {FIX} went to main and did not clear it" in s for s in w.said)),
+                 ("after", False, "START", jobs.main_id("after"), True))
+    _main_job(w, outcome=None, closed=False, base="after", account="other")
+    w.step()
+    expect.equal("... and once that account's lane registers the job of the new base, the record names it: THEIRS",
+                 (tl.coord.read_json(lane / tl.MAIN_RED, {}).get("job"),
+                  jobs.main_red(tl.coord.read_json(lane / tl.MAIN_RED, {}), jobs.load(w.cdir), w.t, w.account).step),
+                 (jobs.main_id("after"), "THEIRS"))
+
+
+def _theirs_on_its_way(w: World) -> None:
+    """The other account's lane holds MAIN RED at an older base, its record naming its finisher job, which returned DONE
+    and was closed at FIX_TIP: the fix is on its way to main (READY, in a train or in the merge queue)."""
+    _main_job(w, base="older", account="other")
+    tl.lane_dir(w.cdir, "other").mkdir(parents=True, exist_ok=True)
+    tl.coord.write_json(tl.lane_dir(w.cdir, "other") / tl.MAIN_RED, {
+        "base": "older", "checks": ["Unit::T.main"], "train": "R0", "job": jobs.main_id("older")})
+
+
+def _born_beside(theirs_landed: bool) -> World:
+    """A world whose first train finds Unit::T.main failing at its base alone, while the other account's fix of the
+    same red is on its way (`_theirs_on_its_way`), or already on main (`theirs_landed`); main passes again at the
+    heads of `w.healed`."""
+    w = World(["b-a", "b-b"])
+    _theirs_on_its_way(w)
+    if theirs_landed:
+        w.main_has.add(FIX_TIP)
+    w.main_red = ["Unit::T.main"]
+
+    def failing(members, base):
+        return ([] if base in w.healed else list(w.main_red)) + [f"Unit::{m}.red" for m in sorted(set(members) & w.red)]
+    w.failing = failing
+    w.run_out()
+    return w
+
+
+def case_0779_a_record_born_while_another_account_s_fix_is_on_its_way_names_that_job(expect):
+    """Section 4.1: one red base has one finisher job, whichever account's lane reads it, from the record's birth until
+    its fix is on main. The other account's job closed READY and its fix has not reached main: this lane's record is
+    born naming it, so its review lane starts no second job; the fix lands and the probe at the new head clears the
+    record. On the code before, the record named no job and the rule read START: a second job."""
+    w = _born_beside(theirs_landed=False)
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
+    red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
+    expect.equal("the record is born naming the other account's job, so the one rule reads THEIRS: this lane's review "
+                 "lane starts no second job, and the account's notice says so",
+                 (rec.get("base"), rec.get("job"), red.step, red.job_id,
+                  any("A finisher job has this red already" in b and jobs.main_id("older") in b for b in w.bodies)),
+                 ("base", jobs.main_id("older"), "THEIRS", jobs.main_id("older"), True))
+    w.step(2)
+    expect.equal("while that fix is on its way, this lane plans no train, and its line names whose job has the red",
+                 (len(w.built), any("MAIN RED at base" in s and "account other's job has it" in s for s in w.said)),
+                 (1, True))
+    w.head = "moved"                       # the other account's train carried the fix to main, and it cleared the red
+    w.main_has.add(FIX_TIP)
+    w.healed.add("moved")
+    w.step(2)
+    w.run_out()
+    events = [e["event"] for e in ts.lane_events(lane)]
+    expect.equal("the fix landed: the probe at the new head passes, the record clears, and the READY branches that "
+                 "waited ride a train on the new base, GREEN; no job of this account was ever registered",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.built[-1][1],
+                  [r[1] for r in w.records], [j.id for j in jobs.load(w.cdir)]),
+                 (False, True, ["b-a", "b-b"], ["red", "green"], [jobs.main_id("older")]))
+    c = _born_beside(theirs_landed=True)
+    crec = tl.coord.read_json(tl.lane_dir(c.cdir, c.account) / tl.MAIN_RED, {})
+    expect.equal("CONTROL: a record born after that fix went to main names no job: the red at this base is a new job's "
+                 "(START)",
+                 ("job" in crec, jobs.main_red(crec, jobs.load(c.cdir), c.t, c.account).step), (False, "START"))
 
 
 def case_077_a_hang_is_gated_again_in_the_same_worktree_and_never_searched(expect):
@@ -1498,6 +1921,72 @@ def case_0915_a_red_whose_finding_names_a_member_s_path_names_it_with_no_probe(e
                  train.locate(["audit::POINTS RECORD 85"], M, [], offenders={})["probe"]["target"], "base")
     expect.equal("a red that names no check (a host lost twice) has nothing a probe can ask: the base's gate first",
                  train.locate([], M, [], offenders={}), {"control": True})
+
+
+def case_0916_a_check_the_base_does_not_have_is_left_to_the_members_with_no_control(expect):
+    """The search reads the probe's ABSENT (the probed tree does not have the check) as an observation
+    (DESIGN-landing-pipeline.md section 4): at the base the check is not main's and goes to the members, with no control
+    asked for it, and with a member or a prefix that tree does not fail it. THE REPLAY: a train of two whose red is a
+    self-test its second member adds, the search driven as the lane drives it and each probe answered by the planted
+    trees (ABSENT at the base and with the first member alone, FAIL with the second): the second member is named from
+    three probes, and the base is neither probed again nor gated whole."""
+    S, X = "selftest::scripts/selftests/planted/test_second.py", "Unit::X"
+
+    def drive(failed, members, answer):
+        """The search run to its end as the lane runs it -> (the probes it asked, its last answer)."""
+        probes: list[dict] = []
+        while len(probes) < 12:
+            nxt = train.locate(failed, members, probes)
+            if "probe" not in nxt:
+                return [(p["target"], p["members"]) for p in probes], nxt
+            ask = nxt["probe"]
+            probes.append({**ask, "answers": {c: answer(c, ask["target"], ask["members"]) for c in ask["checks"]}})
+        return [(p["target"], p["members"]) for p in probes], {"unended": True}
+
+    added = lambda c, target, ms: "FAIL" if "second" in ms else "ABSENT"  # noqa: E731
+    asked, got = drive([S], ["first", "second"], added)
+    loc = got.get("located") or {}
+    expect.equal("THE REPLAY: the base and each member alone probed once, the second member named, no control asked",
+                 (asked, loc.get("named"), loc.get("main"), loc.get("main_red")),
+                 ([("base", []), ("member", ["first"]), ("member", ["second"])], {"second": [S]}, [], False))
+    expect.equal("its why names the check absent at the base, never passing", loc.get("why"),
+                 f"a probe reproduced the red: {S} is absent at the base and fails with second")
+    both = lambda c, target, ms: "FAIL" if "second" in ms else "ABSENT" if c == S else "PASS"  # noqa: E731
+    expect.equal("a check that passes at the base and one the base does not have, both failing with one member: the "
+                 "why says each as the base answered it",
+                 drive([X, S], ["first", "second"], both)[1]["located"]["why"],
+                 f"a probe reproduced the red: {X} passes at the base and fails with second; {S} is absent at the base "
+                 "and fails with second")
+    merged = lambda c, target, ms: "FAIL" if target == "prefix" and len(ms) >= 2 else "ABSENT"  # noqa: E731
+    asked, got = drive([S], ["first", "second", "third"], merged)
+    expect.equal("ABSENT at the base and with every member alone takes the path a check passing alone takes: the "
+                 "prefixes by halves name the last member of the shortest failing one, beside the earlier ones",
+                 (asked[4:], got["located"]["named"], got["located"]["beside"], got["located"]["why"]),
+                 ([("prefix", ["first", "second", "third"]), ("prefix", ["first", "second"])], {"second": [S]},
+                  {"second": ["first"]},
+                  f"a probe reproduced the red: {S} is absent at the base and fails with second merged after first"))
+    adds = lambda c, target, ms: "PASS" if "first" in ms else "ABSENT"  # noqa: E731
+    asked, got = drive([S], ["first", "second"], adds)
+    expect.equal("... and when no prefix fails it, the halves: no control is asked, the base has no check of the red",
+                 (asked, got), ([("base", []), ("member", ["first"]), ("member", ["second"]),
+                                 ("prefix", ["first", "second"])], {"halves": True}))
+    asked, got = drive([S], ["only"], lambda c, target, ms: "ABSENT" if target == "base" else "PASS")
+    expect.equal("a train of one whose check the base does not have and no probe fails names its member, no control "
+                 "asked",
+                 (asked, got["located"]["named"], got["located"]["why"]),
+                 ([("base", []), ("member", ["only"])], {"only": [S]},
+                  f"no probe reproduced the red; the base does not have {S} (ABSENT), so the red is not main's, and "
+                  "this train of one is RED: its member"))
+    expect.equal("a check that passes at the base beside one it does not have, neither reproduced: the base's control "
+                 "is asked for the one that could be main's",
+                 drive([X, S], ["first", "second"], lambda c, target, ms: "ABSENT" if c == S and not ms else "PASS")[1],
+                 {"control": True})
+    probes = [{"target": "base", "members": [], "answers": {S: "ABSENT"}},
+              {"target": "member", "members": ["only"], "answers": {S: "PASS"}}]
+    expect.equal("a control the lane already gated is read: GREEN names the train of one's member as it did",
+                 train.locate([S], ["only"], probes, {"class": "GREEN"})["located"]["why"],
+                 "no probe reproduced the red; the base's whole-population gate is GREEN, and this train of one is "
+                 "RED: its member")
 
 
 def case_095_a_cycle_file_is_adopted_as_the_open_trains_journal(expect):
@@ -2513,6 +3002,49 @@ def case_205_a_red_stamp_turns_the_report_split_under_its_own_heading(expect):
                  (w.marked, len(w.stamps), _stamp_events(w, "b")), (["b"], 1, ["stamping", "stamp-red", "marked"]))
 
 
+#: The answer of a stamp whose base control found the red green at the merge base: the branch brought it.
+CONTROLLED_RED = {"verdict": "RED", "reds": ["=== GATE AUDITS: RED — POINTS RECORD 85 ==="],
+                  "findings": ["POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree ==="],
+                  "merge_base": "c" * 40, "control": {"audit::POINTS RECORD 85": "PASS"},
+                  "why": "not stamped: the red is the branch's: the base control at cccccccccccc: audit::POINTS RECORD 85 "
+                         "PASS"}
+#: The answer of a stamp whose every red fails at the merge base too: the base's stamp written.
+BASE_STAMPED = {"verdict": "WRITTEN", "merge_base": "c" * 40, "control": {"audit::WORK REGISTER": "FAIL"},
+                "line": "**ready-check:** `planted` · audits RED · preflight GREEN (9 classes) · red at its base "
+                        "`cccccccccccc` too: audit::WORK REGISTER",
+                "why": "every red of the head fails at its merge base too"}
+
+
+def case_206_a_red_its_base_control_decided_is_turned_back_naming_the_control(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a RED the stamp's base control decided (the red check PASS at the
+    branch's merge base) is turned back as a red a path names is: the report SPLIT under the stamp's heading, its section
+    naming each red check and its answer at the base, the journal's `stamp-red` carrying the control."""
+    w = World([], unstamped=["b"], stamps={"b": [CONTROLLED_RED]})
+    w.step(3)
+    lane = tl.lane_dir(w.cdir, w.account)
+    why = w.whys.get("b", "")
+    expect.equal("RED: marked once, no train", (w.marked, _stamp_events(w, "b"), w.built),
+                 (["b"], ["stamping", "stamp-red", "marked"], []))
+    expect("its section names the merge base and each red check's control there",
+           "Its base control" in why and "`audit::POINTS RECORD 85`: PASS at the base" in why and "c" * 12 in why, why)
+    red = next(e for e in ts.read(ts.stamp_path(lane, "b")) if e["event"] == "stamp-red")
+    expect.equal("the journal's answer carries the control and the merge base",
+                 (red.get("control"), red.get("merge_base")), (CONTROLLED_RED["control"], "c" * 40))
+
+
+def case_207_a_red_that_fails_at_the_base_too_is_stamped_and_carried(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a stamp whose every red fails at the branch's merge base too writes the
+    base's stamp (WRITTEN): `stamped-by-lane` with its control, and the branch rides a train like any stamped one; no
+    park, no notice, no turn-back."""
+    w = World([], unstamped=["b"], stamps={"b": [BASE_STAMPED]})
+    _run_ticks(w)
+    lane = tl.lane_dir(w.cdir, w.account)
+    stamped = next(e for e in ts.read(ts.stamp_path(lane, "b")) if e["event"] == "stamped-by-lane")
+    expect.equal("stamped by the base's stamp, carried, nothing parked, told or marked",
+                 (_stamp_events(w, "b"), [m for _, m in w.built], w.notes, w.marked, stamped.get("control")),
+                 (["stamping", "stamped-by-lane"], [["b"]], [], [], BASE_STAMPED["control"]))
+
+
 def case_210_a_dead_stamp_is_started_again_once_then_the_branch_is_parked(expect):
     w = World([], unstamped=["b"], stamps={"b": ["DIED", "WRITTEN"]})
     _run_ticks(w)
@@ -2646,6 +3178,37 @@ def case_240_a_round_is_the_events_that_carry_one_tip(expect):
                  "try, phase and notices",
                  (second.head, second.tries, second.phase, second.parked, second.notified, second.entered),
                  (new, 1, ts.STAMPED, None, set(), 210.0))
+
+
+def case_241_a_round_parked_on_a_retired_answer_is_reopened_and_decided_by_one_stamp(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a round the lane parked on a red no path explained, before the stamp's
+    base control (`stamp-unattributed`, train_state.RETIRED, then `parked` and its notice), folds REOPENED: no phase, so
+    the survey lists the branch READY and the lane owes its stamp, its one stamp counted. The next acting tick starts
+    the round's second stamp, its answer file numbered after the retired one's, and that stamp decides it: here the base
+    control stamps it, and it rides a train; no second park and no second notice."""
+    w = World([], unstamped=["b"], stamps={"b": [BASE_STAMPED]})
+    lane = tl.lane_dir(w.cdir, w.account)
+    head = w.unstamped[0].tip
+    path = ts.stamp_path(lane, "b")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    retired = lane / ts.STAMPS / f"{ts.stamp_slug('b')}-{head[:12]}-1.json"
+    events = [("stamping", {"pid": 7, "answer": str(retired), "launched": 1.0, "report": "r.md", "try": 1}),
+              ("stamp-unattributed", {"verdict": "UNATTRIBUTED", "reds": ["=== GATE AUDITS: RED — WORK REGISTER ==="],
+                                      "why": "not stamped: the red is not shown to be the branch's"}),
+              ("parked", {"why": "the red is not shown to be the branch's", "tries": 1}), ("notified", {"key": "parked"})]
+    path.write_text("".join(json.dumps({"seq": i, "at": "2026-12-14T00:00:00Z", "t": float(i), "event": e, "head": head,
+                                        **f}) + "\n" for i, (e, f) in enumerate(events, start=1)),
+                    encoding="utf-8", newline="\n")
+    st = ts.stamps(lane)["b"]
+    expect.equal("folded reopened: no phase and no park, its one stamp counted; its next act START, a stamp the lane owes",
+                 (st.phase, st.parked, st.tries, tl.stamp_next(st), tl.stamps_owed(lane, w.unstamped)),
+                 ("", None, 1, "START", {"b"}))
+    _run_ticks(w)
+    expect.equal("one stamp, the round's second, decides it: stamped by the base's stamp and carried, nobody told again",
+                 (_stamp_events(w, "b")[4:], [r["try"] for r in w.stamps.values()], [m for _, m in w.built], w.notes),
+                 (["stamping", "stamped-by-lane"], [2], [["b"]], []))
+    expect("the second stamp's answer file is its own, never the retired one's",
+           [a for a in w.stamps] == [str(lane / ts.STAMPS / f"{ts.stamp_slug('b')}-{head[:12]}-2.json")], list(w.stamps))
 
 
 def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelling(expect):
@@ -2817,6 +3380,21 @@ def case_253_an_abandoned_branch_ready_at_its_tip_is_offered_no_train_and_no_sta
                  control, (["b-gone-stamped"], ["b-gone-unstamped"], []))
 
 
+def case_254_a_branch_a_reported_carrier_carries_gets_no_stamp_until_the_carrier_carries_it_no_more(expect):
+    """DESIGN-landing-pipeline.md sections 5.2 and 7.4: a READY branch the survey reads carried is its carrier's,
+    whoever the carrier is. A branch a report names (here a successor that merged it, WAITING FOR REVIEW) lands it as a
+    hand integration does, so `offered` keeps it off both lists the same way, saying the row's own why; once the survey
+    reads it READY again it is stamped (`_stamp_kept_off`). A filter of a hand integration's parts alone starts its
+    stamp in the first tick."""
+    carried = {"name": "b-pred", "state": "IN FLIGHT", "carrier": "b-succ",
+               "why": "contained in b-succ (WAITING FOR REVIEW), which lands it; idle 2.0 h"}
+    said, readings = _stamp_kept_off(carried, "carried", "carried no more")
+    for what, got, want in readings:
+        expect.equal(what, got, want)
+    expect.equal("the line is the row's own why, which names the carrier", said,
+                 [f"train lane: b-pred: rides no train: {carried['why']}"])
+
+
 def case_255_a_ready_written_again_at_the_head_the_stamp_found_red_is_stamped_again(expect):
     """DESIGN-landing-pipeline.md sections 5.2 and 7.4: the stamp's RED is a turn-back, and its finisher job's close
     writes READY at the tip even when the finisher pushed nothing. That READY, at the head whose red the lane marked, is
@@ -2865,6 +3443,287 @@ def case_260_the_real_mark_of_a_stamp_red_turns_the_report_back_under_its_headin
     expect.equal("the stamp writes that heading; one that only resembles it is none: no head, a short head, words "
                  "after it", (reports.stamp_red_heading(head), [reports.is_turn_back(h) for h in resembling]),
                  (heading, [False, False, False]))
+
+
+# ── the verb `step` and the tick lock (DESIGN-landing-pipeline.md section 9.3) ──────────────────────────────────────
+#: The landing ticks the driver's `steps.jsonl` recorded holding the tick lock: one let go 85 s into a wait, one held it
+#: past any wait (`None`: it never lets go).
+RECORDED_UNDER = ("land_lane.py tick (pid 484948, 2026-12-12 08:27:14Z)", 85.0)
+RECORDED_PAST = ("land_lane.py tick (pid 175508, 2026-12-10 10:00:41Z)", None)
+
+
+def _lock_clock(holder, release_after: float | None, as_it_lets_go=lambda: None):
+    """The clock and the sleep a tick lock's wait runs on (`land_lane.take_tick_lock`), so no case sleeps: each sleep moves
+    the clock, and the planted `holder` lets go once the clock reaches `release_after` seconds (None: it keeps the lock
+    past any wait), after `as_it_lets_go()` has run."""
+    now = [0.0]
+
+    def sleep(s: float) -> None:
+        now[0] += s
+        if release_after is not None and now[0] >= release_after:
+            as_it_lets_go()
+            holder.release()
+    return (lambda: now[0]), sleep
+
+
+@contextlib.contextmanager
+def _hand_run():
+    """The environment of a verb run by hand: without the landing driver's `COBOL_LANE_ACTOR` mark, which a gate the driver
+    started carries into the self-tests it runs (`lane_health.hand_event` journals nothing under it)."""
+    with mock.patch.dict(os.environ):
+        os.environ.pop(lane_health.ACTOR_ENV, None)
+        yield
+
+
+def _hand_lines(cdir: Path) -> list[dict]:
+    """The lines of `landing/hand.jsonl` under the coordination directory."""
+    path = cdir / lane_health.HAND
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
+def _tick_lock(cdir: Path) -> Path:
+    return land_lane.lane_dir(cdir) / land_lane.TICK_LOCK
+
+
+def _held_by(cdir: Path) -> str | None:
+    """The label of whoever holds the landing lane's tick lock now, or None when it is free (a probe takes it and lets go)."""
+    probe = ExclusiveLock.try_take(_tick_lock(cdir), "probe")
+    if probe is None:
+        return ExclusiveLock.holder(_tick_lock(cdir))
+    probe.release()
+    return None
+
+
+def case_270_the_verb_step_steps_inside_the_landing_lanes_tick_lock(expect):
+    """Section 9.3: `train_lane.py step` by hand takes the landing lane's tick lock, the lock every tick steps this lane
+    inside (one writer of a journal at a time, section 7.1), steps while it holds it, and lets it go when the step ends."""
+    cdir = Path(scratch_dir("train-lane-verb-"))
+    seen: list[tuple[Path, str | None]] = []
+    with contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(tl, "real_step", lambda c, repo, say: seen.append((c, _held_by(c)))):
+            rc = tl.main(["--coord", str(cdir), "step"])
+    expect.equal("the verb steps once over the coordination directory and exits 0", (rc, [c for c, _ in seen]), (0, [cdir]))
+    held = [h for _, h in seen]
+    expect("while it steps the verb holds the tick lock, under its own label",
+           len(held) == 1 and (held[0] or "").startswith(f"train_lane.py step (pid {os.getpid()}, "), held)
+    expect("it lets the lock go when the step has ended", _held_by(cdir) is None)
+
+
+def case_271_a_lock_held_past_the_bound_is_named_and_nothing_is_written(expect):
+    """Section 9.3: a step that finds the tick lock held waits the bound and then does nothing: it says how long it waited
+    and who held the lock, exits 1, and writes no journal, record or event. The holder is the landing tick the driver
+    recorded holding the lock past the bound."""
+    label, release_after = RECORDED_PAST
+    cdir = Path(scratch_dir("train-lane-verb-"))
+    holder = ExclusiveLock.try_take(_tick_lock(cdir), label)
+    clock, sleep = _lock_clock(holder, release_after)
+    calls: list[str] = []
+    said: list[str] = []
+    try:
+        with mock.patch.object(tl, "real_step", lambda c, repo, say: calls.append("stepped")):
+            rc = tl.hand_step(cdir, Path("repo"), said.append, clock=clock, sleep=sleep)
+        held_after = ExclusiveLock.holder(_tick_lock(cdir))
+    finally:
+        holder.release()
+    bound = f"{land_lane.TICK_LOCK_WAIT_S:.0f}"
+    expect.equal("it steps nothing, exits 1, and says who held the lock and how long it waited",
+                 (rc, calls, said),
+                 (1, [], [f"train lane: a tick is already running ({label}); waited {bound} s, past the {bound} s bound: "
+                          "nothing done"]))
+    expect.equal("it wrote nothing: the coordination directory holds the lock file and no journal, hold or event",
+                 sorted(p.relative_to(cdir).as_posix() for p in cdir.rglob("*") if p.is_file()),
+                 [f"{land_lane.lane_dir(cdir).name}/{land_lane.TICK_LOCK}"])
+    expect("the holder keeps its lock and its label", held_after == label, held_after)
+
+
+def case_272_a_holder_that_lets_go_inside_the_bound_is_waited_for(expect):
+    """Section 9.3: a step waits for a holder that lets go inside the bound, says who it waited for, then steps inside the
+    lock it took. The holder is the landing tick the driver recorded letting go 85 s into a wait."""
+    label, release_after = RECORDED_UNDER
+    cdir = Path(scratch_dir("train-lane-verb-"))
+    holder = ExclusiveLock.try_take(_tick_lock(cdir), label)
+    clock, sleep = _lock_clock(holder, release_after)
+    held: list[str | None] = []
+    said: list[str] = []
+    try:
+        with mock.patch.object(tl, "real_step", lambda c, repo, say: held.append(_held_by(c))):
+            rc = tl.hand_step(cdir, Path("repo"), said.append, clock=clock, sleep=sleep)
+    finally:
+        holder.release()
+    expect("the bound is longer than the holder's hold", release_after < land_lane.TICK_LOCK_WAIT_S)
+    expect.equal("it exits 0 and says it waited the holder's 85 s", (rc, said),
+                 (0, [f"train lane: waited 85 s for the tick lock ({label})"]))
+    expect("it stepped once, holding the lock under its own label",
+           len(held) == 1 and (held[0] or "").startswith(f"train_lane.py step (pid {os.getpid()}, "), held)
+    expect("it lets the lock go when the step has ended", _held_by(cdir) is None)
+
+
+def case_273_two_steps_at_once_launch_one_gate(expect):
+    """THE REPLAY: two `train_lane.py step` at once over one coordination directory, the second begun at the instant the
+    first is about to start the train's gate. The second finds the tick lock held and, its wait set to zero, ends 1 doing
+    nothing: the train's journal holds ONE `gate-launched` and the lane started one gate. With no lock the second finds
+    no gate launched, starts one of its own, and the first starts another: two gates for one train."""
+    w = World(["b-a", "b-b"], age_min=0)
+    second: list[int] = []
+    begun: list[bool] = []
+
+    def planted(cdir, repo, say):
+        fx = w.effects()
+        launch = fx.launch
+
+        def launch_as_the_second_begins(wt, log, lease):
+            if not begun:
+                begun.append(True)
+                second.append(tl.main(["--coord", str(w.cdir), "step"]))
+            return launch(wt, log, lease)
+        tl.step(cdir, dataclasses.replace(fx, launch=launch_as_the_second_begins), say)
+    out = io.StringIO()
+    with _hand_run(), contextlib.redirect_stdout(out):
+        with mock.patch.object(tl, "real_step", planted), mock.patch.object(land_lane, "TICK_LOCK_WAIT_S", 0.0):
+            first = tl.main(["--coord", str(w.cdir), "step"])
+    expect.equal("the first step exits 0 and the second, begun inside it, exits 1", (first, second), (0, [1]))
+    st = w.open()
+    events = w.events(st.train) if st else []
+    expect.equal("the train's journal holds one `gate-launched`, after its plan, lease and build", events,
+                 ["planned", "leased", "built", "gate-launched"])
+    expect.equal("one gate was started for the train", len(w.launched), 1)
+    expect("the second says it found a tick running, who held the lock, and that it did nothing",
+           f"train lane: a tick is already running (train_lane.py step (pid {os.getpid()}, " in out.getvalue()
+           and "past the 0 s bound: nothing done" in out.getvalue(), out.getvalue())
+    expect("both steps have let the lock go", _held_by(w.cdir) is None)
+    expect.equal("the first step journaled one hand event, and the refused second none",
+                 [r["command"] for r in _hand_lines(w.cdir)], ["train_lane.py step"])
+
+
+def case_274_status_reads_a_hold_and_removes_none(expect):
+    """`status` takes no tick lock because it writes nothing: an expired hold stays for the planner's read (`held`, run
+    inside the lock) to remove, so a hold the lane writes in between is never removed from under it. A hold in force is
+    told."""
+    cdir = Path(scratch_dir("train-lane-hold-"))
+    lane = tl.lane_dir(cdir, owner.mine(cdir))
+    lane.mkdir(parents=True, exist_ok=True)
+    t = time.time()
+    tl.hold(lane, t - 5, "planted: a build failed")
+    said: list[str] = []
+    expect.equal("`status` exits 0", tl.status(cdir, said.append), 0)
+    expect("it tells no hold and leaves the expired one in place", (lane / tl.HOLD).is_file()
+           and not any("held until" in line for line in said), said)
+    expect("the planner's read finds none and removes it", tl.held(lane, t) is None and not (lane / tl.HOLD).exists())
+    tl.hold(lane, t + 600, "planted: a build failed")
+    said.clear()
+    tl.status(cdir, said.append)
+    expect("a hold in force is told, and `status` leaves it", (lane / tl.HOLD).is_file()
+           and any("held until" in line and "planted: a build failed" in line for line in said), said)
+
+
+def case_275_drift_every_caller_of_the_lanes_step_holds_the_tick_lock(expect):
+    """Section 9.3: the one writer of a train journal is a taker of the landing lane's tick lock. `real_step` takes no
+    lock, so each caller of it is a function that holds one: the landing tick's `step_trains` (called inside `tick`'s
+    lock) and the verb's `hand_step`. A new caller fails here until it takes the lock the same way."""
+    callers: set[tuple[str, str]] = set()
+    for path in sorted(ORCH.glob("*.py")):
+        for fn in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for node in ast.walk(fn):
+                own = path.name == "train_lane.py" and isinstance(node, ast.Name) and node.id == "real_step"
+                other = (isinstance(node, ast.Attribute) and node.attr == "real_step"
+                         and getattr(node.value, "id", None) == "train_lane")
+                if own or other:
+                    callers.add((path.name, fn.name))
+    expect.equal("the callers of the train lane's `real_step` are the landing tick's step and the verb's",
+                 sorted(callers), [("land_lane.py", "step_trains"), ("train_lane.py", "hand_step")])
+    verb = inspect.getsource(tl.hand_step)
+    expect("the verb takes the lock by the one mechanism, before it steps",
+           "land_lane.take_tick_lock(" in verb and verb.index("take_tick_lock(") < verb.index("real_step("), verb)
+    expect("it reads the tick's stops by the tick's own reader before it takes the lock and again inside it, and journals "
+           "its hand event by the one writer of every hand verb's line after the second read, before the step",
+           verb.count("land_lane.stop_reason(") == 1 and verb.count("if stopped():") == 2
+           and "lane_health.hand_event(" in verb and verb.index("if stopped():") < verb.index("take_tick_lock(")
+           < verb.rindex("if stopped():") < verb.index("lane_health.hand_event(") < verb.index("real_step("), verb)
+    tick_src = inspect.getsource(land_lane.tick)
+    expect("the landing tick takes it the same way and steps the trains inside it",
+           "take_tick_lock(" in tick_src and tick_src.index("take_tick_lock(") < tick_src.index("with lock:")
+           < tick_src.index("step_trains("), tick_src)
+    expect("`main` runs the verb `step` through `hand_step` and steps nothing itself",
+           "hand_step" in _calls(tl.main) and not {"real_step", "step"} & _calls(tl.main), _calls(tl.main))
+
+
+def case_276_a_step_that_acts_journals_one_hand_event_and_a_refused_one_none(expect):
+    """Section 10: a lane verb run by hand appends one `hand` event to `landing/hand.jsonl`, by `lane_health.hand_event`, the
+    writer of every hand verb's line. A step that acts is one line, in the shape of another hand verb's; a step the lock
+    refuses, or a stop, is none."""
+    with _hand_run():
+        cdir = Path(scratch_dir("train-lane-hand-"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            with mock.patch.object(tl, "real_step", lambda c, repo, say: None):
+                rc = tl.main(["--coord", str(cdir), "step"])
+        other = Path(scratch_dir("train-lane-hand-"))
+        lane_health.hand_event(other, "land_lane.py rearm b")
+        rows = _hand_lines(cdir)
+        expect.equal("one step that acts is one line, with the keys of another hand verb's line",
+                     (rc, [r["command"] for r in rows], [sorted(r) for r in rows], [r["pid"] for r in rows]),
+                     (0, ["train_lane.py step"], [sorted(_hand_lines(other)[0])], [os.getpid()]))
+        label, release_after = RECORDED_PAST
+        held = Path(scratch_dir("train-lane-hand-"))
+        holder = ExclusiveLock.try_take(_tick_lock(held), label)
+        clock, sleep = _lock_clock(holder, release_after)
+        try:
+            rc_held = tl.hand_step(held, Path("repo"), lambda _m: None, clock=clock, sleep=sleep)
+        finally:
+            holder.release()
+        expect("a step the lock refuses journals none", rc_held == 1 and not (held / lane_health.HAND).exists())
+        stopped = Path(scratch_dir("train-lane-hand-"))
+        stop = tl.coord.global_stop(str(stopped))
+        stop.parent.mkdir(parents=True)
+        stop.write_text("stop\n", encoding="utf-8", newline="\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_stopped = tl.main(["--coord", str(stopped), "step"])
+        expect("a step a stop refuses journals none", rc_stopped == 1 and not (stopped / lane_health.HAND).exists())
+
+
+def case_277_a_stop_stops_the_step_before_the_lock_and_inside_it(expect):
+    """Section 9.3: a step by hand obeys the stops a tick does, read by the tick's own reader (`land_lane.stop_reason`):
+    one that stands is said with its file and the step ends 1, having taken no lock and written nothing; one written while
+    the step waits for the lock stops it once it holds it, and the lock is let go."""
+    with _hand_run():
+        for what, where in (("the owner's global stop", lambda c: tl.coord.global_stop(str(c))),
+                            ("the queue's HALT", lambda c: land_lane.lane_dir(c) / tl.coord.LAND_HALT)):
+            cdir = Path(scratch_dir("train-lane-stop-"))
+            stop = where(cdir)
+            stop.parent.mkdir(parents=True, exist_ok=True)
+            stop.write_text("stop\n", encoding="utf-8", newline="\n")
+            calls: list[str] = []
+            said: list[str] = []
+            with mock.patch.object(tl, "real_step", lambda c, repo, say: calls.append("stepped")):
+                rc = tl.hand_step(cdir, Path("repo"), said.append)
+            expect(f"{what} stands: the step ends 1, says the stop and its file, and steps nothing",
+                   rc == 1 and calls == [] and len(said) == 1 and str(stop) in said[0] and "nothing done" in said[0],
+                   f"{rc} {calls} {said}")
+            expect(f"it took no lock and wrote nothing: {what}'s file is all the directory holds",
+                   sorted(p.relative_to(cdir).as_posix() for p in cdir.rglob("*") if p.is_file())
+                   == [stop.relative_to(cdir).as_posix()])
+        label, release_after = RECORDED_UNDER
+        cdir = Path(scratch_dir("train-lane-stop-"))
+        stop = tl.coord.global_stop(str(cdir))
+        holder = ExclusiveLock.try_take(_tick_lock(cdir), label)
+
+        def written_as_the_holder_lets_go() -> None:
+            stop.parent.mkdir(parents=True, exist_ok=True)
+            stop.write_text("stop\n", encoding="utf-8", newline="\n")
+        clock, sleep = _lock_clock(holder, release_after, written_as_the_holder_lets_go)
+        calls = []
+        said = []
+        try:
+            with mock.patch.object(tl, "real_step", lambda c, repo, say: calls.append("stepped")):
+                rc = tl.hand_step(cdir, Path("repo"), said.append, clock=clock, sleep=sleep)
+        finally:
+            holder.release()
+        expect("a stop written while the step waited for the lock stops it inside the lock: it waited, took the lock, found "
+               "the stop, stepped nothing, and says so",
+               rc == 1 and calls == [] and f"train lane: waited 85 s for the tick lock ({label})" in said
+               and any(str(stop) in m and "nothing done" in m for m in said), f"{rc} {calls} {said}")
+        expect("it journaled no hand event and let the lock go", not (cdir / lane_health.HAND).exists() and _held_by(cdir) is None)
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ import re
 import subprocess
 import sys
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Sequence, TypeVar
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -91,7 +91,9 @@ HEAD, BASE = sha_field("head"), sha_field("base")
 
 #: The header's READY STAMP (DESIGN-landing-pipeline.md section 5.2): the line `ready.py stamp` writes
 #: when the gate's audits and the preflight (with its drift stage) are GREEN at a clean committed head,
-#: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`. Its sha is the head it proved.
+#: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`, or when every red of them fails at the
+#: branch's merge base too (the base's stamp, ready.BASE_STAMP, which names the base and the checks). Its sha is the head
+#: it proved.
 READY_CHECK = re.compile(r"(?im)^[ \t]*\*\*ready-check:\*\*[ \t]*`?([0-9a-f]{7,40})\b")
 
 
@@ -557,6 +559,28 @@ def planner_continues(report: IndexedReport | None, open_named: tuple[str, ...])
     return bool(open_named)
 
 
+@dataclasses.dataclass(frozen=True)
+class RefusedReport:
+    """A file that looks like a fix-lane report and that coord.REPORT_NAME refuses (coord.refused_report_names): the
+    lanes cannot read it, so a reader that finds one for a branch says so instead of reading the branch as unreported."""
+    path: pathlib.Path
+    header: str                     # its header, which names its branch as a report's does (newest_report's matching)
+    message: str                    # coord.refused_report_message: its name and the name the lanes need
+
+
+def refused_reports(reports_dir: pathlib.Path | None) -> list[RefusedReport]:
+    """Every refused report name of `reports_dir` with its header: THE reader beside `report_index`, which reads the
+    names REPORT_NAME accepts."""
+    return [RefusedReport(p, "\n".join(header_lines(read_text(p).splitlines())), coord.refused_report_message(p.name))
+            for p in coord.refused_report_names(reports_dir)]
+
+
+def refused_branch(rep: RefusedReport) -> str | None:
+    """The branch a refused report's header names as its field (BRANCH_FIELD), None when it names none."""
+    b = BRANCH_FIELD.search("\n".join(l for l in rep.header.splitlines() if not REVIEW_LINE.match(l.strip())))
+    return b.group(1) if b else None
+
+
 def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], bool]) -> list[IndexedReport]:
     """Every fix-lane report, oldest first, through load_reports (coord.REPORT_NAME, the status line), never a fork of
     it: a suffixed name is invisible to the survey exactly as it is to the planner. The header (up to
@@ -573,6 +597,8 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
     return out
 
 
+_Headed = TypeVar('_Headed', IndexedReport, RefusedReport)   # what newest_report matches: a report that has a header
+
 #: The branch survey's MATCHING rule (newest_report): every name after a `branch` word, a field (`Branch: x`,
 #: `**branch:** `x``) or not (`(branch x)`, prose). It is NOT the header's branch field (BRANCH_FIELD, read at a field
 #: position only): a header can name another branch set under it,
@@ -580,7 +606,7 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
 BRANCH_MENTION = re.compile(r'(?i)\bbranch\b[\s:*`(]*([A-Za-z0-9_][\w.\-/]*[\w])')
 
 
-def newest_report(reports: list[IndexedReport], branch: str | None, path: str | None) -> IndexedReport | None:
+def newest_report(reports: Sequence[_Headed], branch: str | None, path: str | None) -> _Headed | None:
     """The newest report about this branch. A header with a `branch` mention (BRANCH_MENTION: `Branch: x`,
     `**branch:** `x``, `(branch x)`) is about exactly the branch(es) it names: a header that ALSO names another
     branch, e.g. as its base or its predecessor, is not about that one (a report naming landing-lease
