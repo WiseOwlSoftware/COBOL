@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// <c>cobol points-batch</c> and <see cref="ParseNodeReader"/>: the parse of a program read as token streams for the
 /// conformance suite's coverage points (DESIGN-conformance-suite.md section 3.4). The reader decides nothing about a program, so
-/// these hold its three promises: a frame's node is its tokens in order, a nested statement is one token, and an operand
-/// context of one token is that token while a longer one is one placeholder.
+/// these hold its promises: a frame's node is its tokens in order, a nested statement is one token (NEXT SENTENCE keeps its
+/// two words), and an operand context of one token is that token while a longer one is one placeholder.
 /// </summary>
 public sealed class PointsBatchTests
 {
@@ -59,13 +59,29 @@ public sealed class PointsBatchTests
         Assert.Equal("INTEGERLIT", reading.Nodes[0].Tokens[1].Type);
     }
 
-    /// <summary>A statement nested in a node is one placeholder token, whatever it holds: the IF's text shows its two branches as
-    /// two statements, and each branch is read as a node of its own.</summary>
+    /// <summary>A statement nested in a node is one placeholder token: the IF's text shows its two branches as two statements, and
+    /// each branch is read as a node of its own.</summary>
     [Fact]
     public void ANestedStatement_IsOneToken()
     {
         var reading = Read(Program85, new(Set("ifStatement", "displayStatement"), Set("condition", "literal"), Set()));
         Assert.Equal(["IF <condition> <statement> ELSE <statement>", "DISPLAY \"X\""], reading.Nodes.Select(Spell).ToArray());
+    }
+
+    /// <summary>NEXT SENTENCE nested in a node keeps its two words, the one nested statement that is not a placeholder: the IF format
+    /// prints it as words (<c>IF condition-1 THEN { statement-1 | NEXT SENTENCE }</c>, §1985:VI.6.16.2), so that alternative's points
+    /// are creditable only when the reader shows them. Either branch may hold it.</summary>
+    [Fact]
+    public void NextSentence_KeepsItsWords_InEitherBranch()
+    {
+        string program = Program85.Replace(
+            "           IF A = 1 DISPLAY \"X\" ELSE MOVE 2 TO B (A).\n",
+            "           IF A = 1 NEXT SENTENCE ELSE DISPLAY \"X\".\n"
+            + "           IF A = 2 DISPLAY \"Y\" ELSE NEXT SENTENCE.\n");
+        var reading = Read(program, new(Set("ifStatement"), Set("condition", "literal"), Set()));
+        Assert.True(reading.Parsed);
+        Assert.Equal(["IF <condition> NEXT SENTENCE ELSE <statement>", "IF <condition> <statement> ELSE NEXT SENTENCE"],
+            reading.Nodes.Select(Spell).ToArray());
     }
 
     /// <summary>A frame named flat keeps every token of its operands: a subscripted reference shows its subscript.</summary>

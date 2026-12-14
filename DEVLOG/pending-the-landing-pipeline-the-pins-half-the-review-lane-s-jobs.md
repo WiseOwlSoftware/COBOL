@@ -53,6 +53,22 @@ Both red files were tests of one merged branch that met a rule of another: the r
 without the READY rows the real survey holds, and the stamp test's fixture named `README.md`, which the self-tests'
 read tracer resolves against the repository's own directory whatever `-C` the fixture's git was given.
 
+**What the gates showed.** The branch's first gate ended red in five minutes on one comment in the past tense: the
+comment-history audit had been run by hand on a staged tree, and it reads the committed head. Its second ran the
+preflight and every self-test and ended red on five tests. None was among the changed test files that had been run by
+hand: each is a sweep of the whole tree that one branch's code met for the first time on this branch. The edges
+ratchet's replace bounded its wait with a stopwatch reading, which no test code may compare
+(`NoWallClockAssertionDriftTests`); it is bounded by a count of tries. The pin declaration listed a pin directory
+recursively from the file system, a root the walk guard cannot follow (`TrackedTreeScopeDriftTests`); it reads the
+committed tree through a declared scope, as the pin-growth audit does. The stamp test started a git of its own to read a
+worktree's head (the sweep of `scratch_repo.py`); it reads it through the fixture. The review-lane jobs test spelled the
+landing verdict's prefix in two literals (the sweep of `landing_rules.py`); it writes the line with
+`verdict_line.render`, and the pinned paths carry the line's terminator. The implementer's dispatch spec had grown past
+the bound its self-test holds by repeating the stamp's standing rule from the agent definition; it names the step and
+leaves the rule there. Each was fixed in the integration worktree and run again alone before the gate was started again:
+the one test project rebuilt in 49 seconds, its 27 tests of the five classes concerned green in 9, and the five
+self-tests green.
+
 **What it does not carry.** A finisher job for a red `main` (PB7134); the hand verbs as takers of the tick lock
 (PB7121); one opener for every shared appender (PB7126); the semgrep baseline as identities (PB7124); the three
 single-file records of the 1985 slices as one file per test (PB7125); the help texts (PB7129); a torn ReadyToRun
@@ -200,7 +216,8 @@ trees and every key again at the settle commit, tests a target whose key moved, 
 record by one rule (`reports.answers_for`): a record of the head, one whose `settled_from` is the head, or one of a
 commit the head reaches through settle commits alone (`settle.settled_over`), which is what the next try records when
 a try settled and ended with no verdict. The ratchet writes its file only when the text changes, whole, and waits for
-a reader that holds the file open (a refused replace on Windows) until a 60-second budget, then throws.
+a reader that holds the file open (a refused replace on Windows): the replace is tried again up to a count of tries,
+about 60 seconds of pauses, then throws.
 `settle.run` starts every settler from `test_population.scrubbed_env`, so no caller's VSTest or gate-channel variable
 narrows it, and a settler whose command is a filtered `dotnet test` first asks the population guard
 (`filter_population.check`) whether its filter names a test: vstest answers a dead filter with a passing run of no

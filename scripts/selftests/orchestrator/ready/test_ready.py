@@ -530,10 +530,7 @@ def case_l_the_real_host_creates_the_stamp_worktree_as_the_probe_creates_its_own
     two = repo.git("rev-parse", "HEAD")
 
     def head_of(wt):
-        if not (wt / ".git").exists():
-            return None
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=wt, capture_output=True, text=True,
-                              encoding="utf-8").stdout.strip()
+        return ScratchRepo(wt).git("rev-parse", "HEAD") if (wt / ".git").exists() else None
 
     saved = probe.REPO
     probe.REPO = repo.path

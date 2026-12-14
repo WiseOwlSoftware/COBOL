@@ -6,12 +6,22 @@
   {
    "line": 664,
    "text": "MOVE PARAGRAPH-NAME TO PAR-NAME",
-   "reason": "a PAR-NAME move naming no literal: its units are owed"
+   "reason": "a PAR-NAME move naming no literal: its units are owed",
+   "basis": "adjudicated: NC210A's nested-IF cases (63 statements in six levels in one sentence, 22 levels in a second) are reported by one table-driven move of PARAGRAPH-NAME to PAR-NAME, with no paragraph-name literal; the program moves one ANSI-REFERENCE, VI-89 6.15.4 GR1(C), which the held text numbers VI.6.16.4 GR1 (the IF statement's scope, ended by an ELSE of a higher level) and whose GR3 is the nesting rule the cases test, so the site carries those two rows (PB7092)",
+   "rows": [
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-3"
+   ]
   },
   {
    "line": 726,
    "text": "MOVE PARAGRAPH-NAME TO PAR-NAME",
-   "reason": "a PAR-NAME move naming no literal: its units are owed"
+   "reason": "a PAR-NAME move naming no literal: its units are owed",
+   "basis": "adjudicated: NC210A's nested-IF cases (63 statements in six levels in one sentence, 22 levels in a second) are reported by one table-driven move of PARAGRAPH-NAME to PAR-NAME, with no paragraph-name literal; the program moves one ANSI-REFERENCE, VI-89 6.15.4 GR1(C), which the held text numbers VI.6.16.4 GR1 (the IF statement's scope, ended by an ELSE of a higher level) and whose GR3 is the nesting rule the cases test, so the site carries those two rows (PB7092)",
+   "rows": [
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-3"
+   ]
   }
  ]
 }
