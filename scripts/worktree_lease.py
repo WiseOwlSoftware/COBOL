@@ -71,6 +71,7 @@ from typing import Any, Callable
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
 import coord  # noqa: E402  (the coordination directory, the live-process probe, lock_held)
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: A lease's reason begins with this word; every other reason in a `locked` file is not a lease (`lock_kind`).
@@ -300,7 +301,7 @@ def journal(event: str, worktree: str | pathlib.Path, *, coord_dir: pathlib.Path
         for rel in [LEASE_JOURNAL, *([HAND_JOURNAL] if hand else [])]:
             p = cdir.joinpath(*rel)
             p.parent.mkdir(parents=True, exist_ok=True)
-            with open(p, "a", encoding="utf-8", newline="\n") as f:
+            with open_shared_text(p) as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     except (OSError, SystemExit) as e:
         print(f"worktree_lease: the {event} event of {worktree} was not journaled ({e})", file=sys.stderr)

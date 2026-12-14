@@ -106,6 +106,7 @@ import lane_measure  # noqa: E402
 from landing_states import STATES  # noqa: E402  (which landing state is terminal)
 import train_state as ts  # noqa: E402
 from train_lane import MAIN_RED, held_key  # noqa: E402  (MAIN RED stops the line; a held release's notice key)
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 ACTOR_ENV = "COBOL_LANE_ACTOR"
@@ -134,7 +135,7 @@ def hand_event(cdir: pathlib.Path, command: str, now: float | None = None) -> No
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         t = time.time() if now is None else now
-        with path.open("a", encoding="utf-8", newline="\n") as fh:
+        with open_shared_text(path) as fh:
             fh.write(json.dumps({"at": ts.now_iso(t), "t": t, "command": command, "pid": os.getpid()}) + "\n")
     except OSError:
         pass

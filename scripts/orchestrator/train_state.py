@@ -47,9 +47,13 @@ from __future__ import annotations
 import dataclasses
 import json
 import pathlib
+import sys
 import time
 import urllib.parse
 from typing import Any, Iterable
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for detached
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 
 #: The coordination directory's train lane: one directory per account lane, each holding its JOURNALS and LANE_JOURNAL.
 LANES = "train-lane"
@@ -153,7 +157,7 @@ def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str,
         # a torn last line (no newline: its writer was killed mid-line) is cut before the next event
         path.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8", newline="\n")
     ev = {"seq": (events[-1]["seq"] + 1) if events else 1, "at": now_iso(t), "t": t, "event": event, **fields}
-    with path.open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(path) as fh:
         fh.write(json.dumps(ev) + "\n")
     return ev
 
@@ -162,7 +166,7 @@ def lane_event(lane: pathlib.Path, t: float, event: str, **fields: Any) -> None:
     """One event of the lane that belongs to no train (lane.jsonl): `waits-on`, `stale`, `plan-fault`, `reshelve-fault`,
     `stamp-fault`, `adopted`."""
     lane.mkdir(parents=True, exist_ok=True)
-    with (lane / LANE_JOURNAL).open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(lane / LANE_JOURNAL) as fh:
         fh.write(json.dumps({"at": now_iso(t), "t": t, "event": event, **fields}) + "\n")
 
 
