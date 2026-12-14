@@ -258,8 +258,8 @@ def integration(name: str) -> bool:
 def integration_carried(rows: Iterable) -> dict[str, str]:
     """{branch: the hand integration that carries it} of every survey row one carries (section 6.2): IN FLIGHT, its
     `carrier` an integration's (prune_worktrees.contained). The integration lands it and answers what it owes, so no
-    starter takes it up: no train and no stamp (train_lane.unheld), no planned finisher of its review findings
-    (plan_wave's FINDINGS arm). THE one reader of the rule for every starter. A row is read by `_field`."""
+    starter takes it up: no train and no stamp (its row is not READY, train_lane.offered), no planned finisher of its
+    review findings (plan_wave's FINDINGS arm, through this reader). A row is read by `_field`."""
     return {str(_field(r, "name")): carrier for r in rows
             if _field(r, "state") == "IN FLIGHT" and integration(carrier := str(_field(r, "carrier") or ""))}
 

@@ -140,7 +140,7 @@ who acts next:
                    reason.
   TURNED BACK      its newest report is SPLIT under a lane's turn-back heading (reports.is_turn_back: a train dropped it,
                    its search named it red, or the landing refused it; or the train lane's READY stamp found its head
-                   red), whatever its age: the lane's own finisher job
+                   red with a red the branch brought, ready.attribute), whatever its age: the lane's own finisher job
                    owns it (jobs.turn_back; docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4) until that job
                    closes it READY, or the lane parks it, when it reads DECISION.
   HELD             another live branch carrying the same note (its report's lead; a branch with no report, the open
@@ -3770,7 +3770,7 @@ def self_test() -> int:
 
         def isurvey() -> tuple[dict[str, Row], list[str], list[str]]:
             """The survey's rows; then the READY branches the train lane offers a train from them, read as
-            train_lane.real_effects' `ready` reads them (train.ready_branches, then train_lane.unheld over the survey
+            train_lane.real_effects' `ready` reads them (train.ready_branches, then train_lane.offered over the survey
             file the landing tick writes), and what it says."""
             rows_now = survey(irepo, reports=report_index(irdir, lambda n: False), slugs=set(), min_age=180,
                               stale_hours=24, live=live, coord_dir=icoord, prs=None, account=None)
@@ -3781,7 +3781,7 @@ def self_test() -> int:
                                                 train.live_trains(irdir, itip, ilanded),
                                                 accounts=owner_mod.Accounts('operator', (), {}.get))
             said: list[str] = []
-            offered = [r.branch for r in train_lane.unheld(taken_now, icoord, said.append)]
+            offered = [r.branch for r in train_lane.offered(taken_now, icoord, said.append)]
             return {r.name: r for r in rows_now}, offered, said
 
         def undeclared() -> tuple[dict[str, Row], list[str], list[str]]:

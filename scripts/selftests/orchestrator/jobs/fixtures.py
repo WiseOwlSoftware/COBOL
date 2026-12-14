@@ -194,10 +194,12 @@ TURN_BACKS: dict[str, dict] = {
         'idle_h': 12.4,
         'control': 'DECISION'},
     'stamp-red-20261213T013219Z': {
-        'why': "The train lane's READY stamp of the same member found its head red: the gate's audits on its tree, "
-               'POINTS RECORD 85 (generate.py refuses the tree), as the lane replay of train 20261213T013219Z records '
-               'the stamp\'s answer; the stamp turned its READY report SPLIT under the stamp\'s heading, the section '
-               'the one train_lane.ensure_stamp writes from that answer at the member\'s head.',
+        'why': "The same member's READY report turned SPLIT under the stamp's heading, the section the one "
+               "train_lane.ensure_stamp writes from a RED answer at the member's head, its reds the gate's audits on "
+               "its tree, POINTS RECORD 85 (generate.py refuses the tree), as the lane replay of train "
+               "20261213T013219Z records them. There the answer is UNATTRIBUTED, since that block names no path the "
+               "member changes (ready.attribute); a report the stamp turns back reads the same whatever finding made "
+               "the red the branch's, so the report is planted turned back.",
         'recorded': 'scripts/orchestrator/testdata/lane_replay/stamp-red-refused-generation-20261213T013219Z.json, '
                     'the stamp answer of worktree-wf_b67b516c-edd-5',
         'report': 'w20262476d-PB2-report.md',
