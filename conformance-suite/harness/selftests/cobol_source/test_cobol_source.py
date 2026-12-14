@@ -354,6 +354,17 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
     expect.equal("an unlisted character against the range's end, or against what is listed after it", found(
         "IF WC > WA DISPLAY 'Y'.", "IF WC < WD DISPLAY 'Y'.", "IF WX > WD DISPLAY 'Y'.",
         data=["       01 WC PIC X VALUE 'C'.", "       01 WX PIC X VALUE 'X'."], program="T", alphabets=asc), [relation] * 2)
+    just = ["       01 WJ PIC X JUSTIFIED RIGHT VALUE 'A'.", "       01 WR PIC XX JUST VALUE 'D'."]
+    # §1985:VI.5.6.4 GR1: a MOVE to a JUSTIFIED item truncates its leftmost characters and space-fills on the left;
+    # §1985:VI.5.15.4 GR1c: its VALUE clause is not affected, so WR starts as 'D ' and a MOVE of 'A' leaves ' A'.
+    expect.equal("a MOVE to a JUSTIFIED item keeps the literal's rightmost characters: 'DA' leaves the listed "
+                 "'A'", found("MOVE 'DA' TO WJ.", "IF WJ < WE DISPLAY 'Y'.", data=just), [])
+    expect.equal("a MOVE of 'AD' to a JUSTIFIED item of one character leaves the unlisted 'D'", found(
+        "MOVE 'AD' TO WJ.", "IF WJ < WE DISPLAY 'Y'.", data=just), [relation])
+    expect.equal("a short literal is space-filled on the left of a JUSTIFIED item, its VALUE on the right", found(
+        "MOVE 'A' TO WR.", "IF WR < WD DISPLAY 'Y'.", data=just), [relation])
+    expect.equal("a figurative constant fills a JUSTIFIED item as any other", found(
+        "MOVE SPACES TO WJ.", "IF WJ < WA DISPLAY 'Y'.", data=just), [])
     expect.equal("a character the clause lists twice has no place the standard gives", found(
         "IF WA > WZ DISPLAY 'Y'.", "IF WA > WB DISPLAY 'Y'.", "IF WB > WZ DISPLAY 'Y'.",
         alphabets=['ALPHABET REV IS "Z" "B" "A" "B"']), [relation] * 2)

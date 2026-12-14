@@ -61,3 +61,8 @@ The records the cleared test needs are recorded: `status-reads/85`, the coverage
 edition 85 `obligations.py` goes from 7 rows lacking a cleared test (accepted-uncleared 2, no-test 5) to 5 (accepted-uncleared
 0, no-test 5): rows 1985-GR-VI.4.4.4-7 and -8 gain a cleared witness. `suite_status.py --edition 85` goes from rows 7, NIST 219
 to rows 5, NIST 203; points 294, awaiting 1 and second compiler 4 do not move.
+
+Review round 1 found that the item's values ignored a JUSTIFIED receiver: a MOVE of 'A1' to `PIC X JUSTIFIED RIGHT` was
+modelled as 'A', though the item holds '1' (§1985:VI.5.6.4 GR1), so a relation the native order decides passed. `_fill` now
+right-aligns a MOVE'd literal into a JUSTIFIED item and truncates on the left; a VALUE clause and a figurative constant are
+unaffected (§1985:VI.5.15.4 GR1c, §1985:IV.4.2.2.2.3 GRL2.1). Two docstring citations were corrected (SR4b, GRL2.1).

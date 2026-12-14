@@ -2414,8 +2414,9 @@ def _operand_values(read: _Read, values: Callable[[str], list[str] | None]) -> l
 def _relation_settled(left: _Read, right: _Read, places: _Places, values: Callable[[str], list[str] | None]) -> bool:
     """Whether a relation condition of `left` and `right` has the same outcome under every program collating sequence the
     standard allows `places` to stand for: every pair of values its operands can hold (`_operand_values`) compares to a
-    definite order (`_Places.compare_values`). A figurative SPACE or QUOTE is "the character repeated to the size of the
-    other operand" (§1985:IV.4.2.2.2.3 GR1), so it is judged as that many characters."""
+    definite order (`_Places.compare_values`). A figurative SPACE or QUOTE compared with an operand "is repeated character
+    by character on the right until the size of the resultant string is greater than or equal to the number of character
+    positions in the associated data item" (§1985:IV.4.2.2.2.3 GRL2.1), so it is judged as that many characters."""
     xs, ys = _operand_values(left, values), _operand_values(right, values)
     if left.figurative is not None and ys is not None:
         xs = [left.figurative * len(y) for y in ys]
@@ -3138,12 +3139,15 @@ _STORAGE_SHARING_WORDS = frozenset({"EXTERNAL", "GLOBAL", "REDEFINES", "OCCURS",
 _FIGURATIVE_FILL = {"SPACE": " ", "SPACES": " ", "ZERO": "0", "ZEROS": "0", "ZEROES": "0", "QUOTE": '"', "QUOTES": '"'}
 
 
-def _fill(tokens: list[Token], width: int) -> str | None:
+def _fill(tokens: list[Token], width: int, justified: bool = False) -> str | None:
     """The `width` characters an alphanumeric item holds after a MOVE (or VALUE) of the alphanumeric literal or figurative
     constant `tokens`: the literal "aligned at the leftmost character position in the data item with space fill or
-    truncation to the right" (§1985:IV.4.3.6 GR3), a figurative constant repeated to the size of the item
-    (§1985:IV.4.2.2.2.3 GR1), an ALL literal's characters repeated. None for anything else (HIGH-VALUE, LOW-VALUE, an
-    identifier, a numeric literal)."""
+    truncation to the right" (§1985:IV.4.3.6 GR3), or, when `justified` (a MOVE to an item with the JUSTIFIED clause),
+    aligned at the rightmost position with the leftmost characters truncated (§1985:VI.5.6.4 GR1); a figurative constant
+    or ALL literal "repeated character by character on the right" to the size of the item, which is done "prior to and
+    independent of the application of any JUSTIFIED clause" (§1985:IV.4.2.2.2.3 GRL2.1). A VALUE clause passes no
+    `justified`: "Initialization is not affected by any BLANK WHEN ZERO or JUSTIFIED clause" (§1985:VI.5.15.4 GR1c).
+    None for anything else (HIGH-VALUE, LOW-VALUE, an identifier, a numeric literal)."""
     def unit_of(t: Token) -> str | None:
         if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
             return _literal_value(t)
@@ -3151,7 +3155,9 @@ def _fill(tokens: list[Token], width: int) -> str | None:
 
     if len(tokens) == 1 and tokens[0].kind == ALPHANUMERIC:
         text = unit_of(tokens[0])
-        return None if text is None else text.ljust(width)[:width]
+        if text is None:
+            return None
+        return text.rjust(width)[-width:] if justified else text.ljust(width)[:width]
     if len(tokens) == 1 and (text := unit_of(tokens[0])) is not None:
         return (text * width)[:width]
     if len(tokens) == 2 and tokens[0].kind == WORD and tokens[0].upper == "ALL" and (text := unit_of(tokens[1])):
@@ -3224,7 +3230,8 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
         if any(t.kind == WORD and t.upper in family for t in unit.environment) or any(
                 t.kind == WORD and t.upper in family for n, s in enumerate(sentences) if n not in owned for t in s):
             return None
-        moved = _moved_values(proc, family, name, width)
+        justified = any(t.kind == WORD and t.upper in ("JUSTIFIED", "JUST") for t in row.sentence)
+        moved = _moved_values(proc, family, name, width, justified)
         if moved is None or (not initial and not moved):
             return None
         return list(dict.fromkeys(initial + moved))
@@ -3237,8 +3244,9 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
     return values
 
 
-def _moved_values(proc: list[Token], family: set[str], name: str, width: int) -> list[str] | None:
-    """The values the statements of `proc` MOVE to the item `name` of `width` characters (`_literal_values`), or None when
+def _moved_values(proc: list[Token], family: set[str], name: str, width: int, justified: bool) -> list[str] | None:
+    """The values the statements of `proc` MOVE to the item `name` of `width` characters, `justified` when it has the
+    JUSTIFIED clause (`_literal_values`, `_fill`), or None when
     a statement that mentions it, a condition-name of it or a group above it (`family`) is none of: a DISPLAY, IF,
     EVALUATE or SORT (which only read), a PERFORM without VARYING, a RELEASE with no FROM phrase or the sender of its
     FROM phrase, or a MOVE that sends the mention or receives a literal into the item by its own name."""
@@ -3266,7 +3274,7 @@ def _moved_values(proc: list[Token], family: set[str], name: str, width: int) ->
         follows = proc[m + 1] if m + 1 < len(proc) else None
         if (t.upper != name or words[1] in ("CORRESPONDING", "CORR")
                 or (follows is not None and (follows.text == "(" or follows.upper in ("OF", "IN")))
-                or (value := _fill(statement[1:to], width)) is None):
+                or (value := _fill(statement[1:to], width, justified)) is None):
             return None
         moved.append(value)
     return moved
@@ -3618,7 +3626,7 @@ def alphabet_places(environment: list[Token], named: str | None) -> _Places | No
     alphabet, which fixes every character's, and no place for NATIVE, an implementor-name, an alphabet the unit does not
     define, or no name. The clause is read to its first element this reading does not follow: a numeric literal (the
     native set's ordinal position, whose character the implementor gives), a figurative constant other than SPACE, a
-    THROUGH phrase or ALSO group with a multi-character literal (one character each: §1985:VI.4.5.3 SR11b), or a
+    THROUGH phrase or ALSO group with a multi-character literal (one character each: §1985:VI.4.5.3 SR4b), or a
     THROUGH phrase and an ALSO phrase together. Characters listed after that element are left to the unlisted, above
     all the listed ones."""
     if named is None or (start := _alphabet_start(environment, named)) is None:
