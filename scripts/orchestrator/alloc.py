@@ -91,10 +91,8 @@ def wave_top(repo: pathlib.Path, cdir: pathlib.Path) -> int:
     reuses its number and overwrites its specs. A number HANDED OUT but not yet written anywhere is the
     reservation's (`alloc.json`, `peek`/`allocate`), which is how a hand dispatch's wave stays taken until its report
     exists."""
-    rdir = coord.reports_dir(str(cdir))
-    seen = [int(m.group("wave")) for p in rdir.glob("w*-PB*-report.md") if (m := coord.REPORT_NAME.match(p.name))]
-    # a report the lanes refuse (coord.refused_report_names) still holds its wave: a number in use is not handed out again
-    seen += [int(m.group(1)) for p in coord.refused_report_names(rdir) if (m := re.match(r"w(\d+)", p.name))]
+    seen = [int(m.group("wave")) for p in coord.reports_dir(str(cdir)).glob("w*-PB*-report.md")
+            if (m := coord.REPORT_NAME.match(p.name))]
     seen += [int(g["wave"]) for g in coord.ledger_groups(cdir)]
     for line in "".join(devlog.newest(repo, RECENT_ENTRIES)).split("\n")[:RECENT_LINES]:
         seen += [int(w) for w in WAVE_LABEL.findall(line)]
