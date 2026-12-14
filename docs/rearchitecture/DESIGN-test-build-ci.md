@@ -287,6 +287,19 @@ caches a merge group restores. A save runs only after the step that produced wha
 run that hits an exact key never saves it again. `scripts/ci_bounds.py` holds all of it: `--check` over every workflow and action, and a
 `--self-test` that fires each audit on the shape it forbids before it runs them over the real tree .
 
+**⛔ A restore fails for what the package audit finds, never because the audit cannot reach its source
+(`Directory.Build.props`, `RestoreAuditDriftTests`).** NuGet audits every restore's packages against the vulnerability
+data of its sources, and the repository makes every warning an error but one: NU1900, the audit could not reach a
+source. That is the network's state, not the tree's, and as an error it would fail every fresh restore while nuget.org
+is unreachable: each CI job's (the package cache restores the packages, not the audit's data) and each staged build of
+the build-graph tests. What the audit finds stays an error (NU1901 to NU1904, a package with a known vulnerability), so
+a newly published advisory fails the first restore that sees it. `WarningsNotAsErrors` holds NU1900, which NuGet reads
+and MSBuild's own list (`MSBuildWarningsNotAsErrors`) defaults to. A restore that must download a package still needs
+nuget.org: a job whose package cache missed fails in an outage with NU1301, which names the source. The repository names
+no audit source (`auditSources`): an unreachable one would also raise NU1905 (it gave no vulnerability data), which a
+reachable source that serves none raises too, the tree's fault, so it stays an error (`RestoreAuditDriftTests` refuses
+an audit source in `nuget.config`).
+
 **⛔ The tests run as weighted shards, and `ci-gate` proves they ran the population (`GateLegDriftTests` `Shard_*`, `test_population.py --self-test`'s filtered-run audit).** Each shard job builds the solution and runs every
 test assembly (`scripts/build_targets.json`'s targets, and on Linux INV-1-strong's `FullyQualifiedName~NistProgram_MatchesGolden`
 under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 16 on Linux and 8 on Windows (§1.4). The
@@ -1026,9 +1039,14 @@ longest first by the committed weights file. The growth trigger reads the
   preflight (`Legs.exclusive`): it gives its slot back and queues for the whole gate pool (`GateSlots.widen`: a ticket in
   service order, served when no slot is held, so two widening gates never each hold one slot and wait for the other's), lists
   and runs the target alone, and narrows back to one slot (`Slot.narrow`) whatever the host did; a hang there ends the gate
-  HUNG with the population not run. The audits go on beside it (they are no test host). `NoBuildInThePopulationDriftTests`
-  (RepoDrift) refuses a build started from any other test project; an MSBuild evaluation (`-getProperty:`/`-getItem:` and no
-  target) is no build.
+  HUNG with the population not run. The audits go on beside it (they are no test host).
+  `NoBuildInThePopulationDriftTests` (RepoDrift) refuses a build started from any other test project; an MSBuild
+  evaluation (`-getProperty:`/`-getItem:` and no target) is no build. A staged build audits no package
+  (`StagedRepository` runs every build with `NuGetAudit=false` in its environment): the tree's own restore audits the
+  tree's packages, and with the audit off a staged restore whose packages the global packages folder holds, as it does
+  after any build of the solution, asks the network nothing (NuGet logs no request, not even a cache read, where the
+  same restore with the audit on reads the vulnerability data of nuget.org). `RestoreAuditDriftTests` turns the audit on
+  for the one case that tests it.
 - **The gate's build** is `dotnet build WiseOwl.Cobol.Gate.slnf`: the solution less the Benchmarks project, which
   no gated target reads (about 10 s). **The compiler server stays off** (`BUILD_SERVERS_OFF`), a measured choice: a per-gate
   private server (`UseSharedCompilation=true`, `SharedCompilationId` per run) took a cold solution build from 121-131 s to 115 s
@@ -2683,8 +2701,10 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   it to `Microsoft.NETCore.App`).
 - **Flow.** Target `_CobolReadyToRunContent` adds each image as a content item linked at
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
-  the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package packs
-  (`PackAsTool` publishes, then packs; DESIGN-USER-DOCUMENTATION §6).
+  the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package of
+  DESIGN-USER-DOCUMENTATION §6 packs (`PackAsTool` publishes, then packs). The CLI project sets no `PackAsTool`
+  (publishing the tool is the owner's decision), so a `dotnet pack` of it makes the library package `cobol`: its
+  assembly, with the projects it references as package dependencies, and no image.
 - **⛔ An output is trusted only when the step that wrote it finished (the repository's `Directory.Build.targets`).** An
   incremental step trusts an output newer than its inputs, and a build stopped while a step writes (a kill, a cancelled
   gate, a restart of the host; none runs a cleanup) leaves that output torn, empty or cut short or whole in length with

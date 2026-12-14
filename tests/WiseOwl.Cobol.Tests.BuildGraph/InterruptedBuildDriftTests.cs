@@ -81,7 +81,7 @@ public sealed class InterruptedBuildDriftTests
         byte[] image = finished[images.Crossgen].Bytes;
         Assert.All(images.Images, p => Assert.True(image.AsSpan().SequenceEqual(finished[p].Bytes), $"{p} is not crossgen's image"));
 
-        var records = Records(staged.Root);
+        var records = staged.WriteTimes("*.completion");
         foreach (string project in (string[])[runtime, probe])
         {
             var (exit, log) = staged.Build(project, Work(project));
@@ -95,7 +95,7 @@ public sealed class InterruptedBuildDriftTests
                 + StagedRepository.Tail(log));
         }
         string[] rewritten = [.. finished.Keys.Where(p => File.GetLastWriteTimeUtc(p) != finished[p].Written)
-            .Concat(Records(staged.Root).Where(r => !records.TryGetValue(r.Key, out DateTime w) || w != r.Value).Select(r => r.Key))];
+            .Concat(staged.WriteTimes("*.completion").Where(r => !records.TryGetValue(r.Key, out DateTime w) || w != r.Value).Select(r => r.Key))];
         Assert.True(rewritten.Length == 0, "a build of the unchanged tree wrote again: " + string.Join(", ", rewritten));
 
         var findings = new List<string>();
@@ -174,10 +174,6 @@ public sealed class InterruptedBuildDriftTests
         Assert.Equal(1, StagedRepository.Called(log, RecordTarget));
         Assert.Equal(0, StagedRepository.Called(log, "Publish"));
     }
-
-    /// <summary>Every completion record under <paramref name="root"/> and its write time.</summary>
-    private static Dictionary<string, DateTime> Records(string root) =>
-        Directory.EnumerateFiles(root, "*.completion", SearchOption.AllDirectories).ToDictionary(p => p, p => File.GetLastWriteTimeUtc(p));
 
     /// <summary>What a Release build of the runtime finished for its first platform. Its images: crossgen's
     /// (<c>obj/Release/&lt;tfm&gt;/&lt;rid&gt;/R2R/</c>), the publish's copy (<c>bin/ReadyToRun/&lt;rid&gt;/</c>) and the output's copy
