@@ -177,10 +177,17 @@ def bound_peak_bytes() -> int | None:
     return int(info.PeakJobMemoryUsed)
 
 
+def _set_power_throttling(handle, control: int, on: int) -> None:
+    """Windows: set the power throttling state of the process `handle` names: `control` is the mask of mechanisms the
+    caller takes from the system, `on` those of them that throttle. Both 0 is the default state, in which the system
+    decides. OSError when refused."""
+    state = _POWER_THROTTLING_STATE(_POWER_THROTTLING_VERSION, control, on)
+    _check(_k32.SetProcessInformation(handle, _ProcessPowerThrottling, ctypes.byref(state), ctypes.sizeof(state)))
+
+
 def _set_unthrottled(handle) -> None:
     """Windows: opt the process `handle` names out of EXECUTION_SPEED power throttling (EcoQoS); OSError when refused."""
-    state = _POWER_THROTTLING_STATE(_POWER_THROTTLING_VERSION, _THROTTLE_EXECUTION_SPEED, 0)
-    _check(_k32.SetProcessInformation(handle, _ProcessPowerThrottling, ctypes.byref(state), ctypes.sizeof(state)))
+    _set_power_throttling(handle, _THROTTLE_EXECUTION_SPEED, 0)
 
 
 def unthrottle(pid: int) -> bool:
@@ -722,19 +729,40 @@ def _self_test() -> int:
             check("cpu_seconds of a sleeping tree is far below a busy one's", slept is not None and slept < spent, True)
 
     if IS_WINDOWS:
-        # THE OPT-OUT OF POWER THROTTLING: the root before it resumes, a grandchild by the sweep. The
-        # control is a child started outside every watched job, which reports throttling allowed: the query
-        # discriminates. The waits are hang bounds, never a judgement on speed.
+        # THE OPT-OUT OF POWER THROTTLING: the root before it resumes, a grandchild by the sweep. THE CONTROL is a
+        # process in the default state, which reports throttling allowed: the query discriminates. A plain child of
+        # this test is in that state only until a sweep reaches it: the test itself runs inside watched jobs (the
+        # self-test runner's job for it, a gate's tree), and a sweep opts out every descendant of a watched job's
+        # member. Each watching job opts a process out ONCE (`_Unthrottler.sweep`), so the control is put back in the
+        # default state and read again until the reading stands: at most one round per watching job, never a wait.
+        # The waits are hang bounds, never a judgement on speed.
         def settled(pid: int) -> bool:
             bound = time.monotonic() + 30
             while throttled(pid) and time.monotonic() < bound:
                 time.sleep(0.05)
             return not throttled(pid)
 
+        default_rounds = 16   # a hang bound: a self-test under a gate has two watching jobs above it
+
+        def default_reads_throttled(pid: int) -> bool:
+            """Whether process `pid`, put in the default state (the system decides: nothing controlled, nothing on),
+            reads as one that may be throttled, once every watching job above it has acted on it."""
+            for _ in range(default_rounds):
+                handle = _k32.OpenProcess(_PROCESS_SET_INFORMATION, False, pid)
+                _check(handle)
+                try:
+                    _set_power_throttling(handle, 0, 0)
+                finally:
+                    _k32.CloseHandle(handle)
+                if throttled(pid):
+                    return True
+            return False
+
         sleeper = [sys.executable, "-c", "import time; time.sleep(600)"]
         control = subprocess.Popen(sleeper, stdin=subprocess.DEVNULL)
         try:
-            check("control: a child outside every watched job may be throttled", throttled(control.pid), True)
+            check("control: a process in the default state may be throttled", default_reads_throttled(control.pid),
+                  True)
         finally:
             control.kill()
             control.wait()
@@ -743,7 +771,12 @@ def _self_test() -> int:
             with open(os.path.join(d, "o.txt"), "w", encoding="utf-8", newline="\n") as out, \
                     ProcessJob.start(hold, stdout=out, stderr=out, stdin=subprocess.DEVNULL) as job:
                 check("a started root is not execution-speed throttled", throttled(job.pid), False)
-                check("the sweep opts the root's grandchild out too", settled(read_pid(pidfile, job)), True)
+                grandchild = read_pid(pidfile, job)
+                check("the sweep opts the root's grandchild out too", settled(grandchild), True)
+                # The control's own failure, made certain: a sweep has reached this process (the arm above), and the
+                # query must still tell its default state from the opt-out.
+                check("control: a process a sweep already opted out, put back in the default state, may be throttled",
+                      default_reads_throttled(grandchild), True)
         unthrottle_tree()
         unthrottle_tree()
         check("unthrottle_tree opts this process out, idempotently", throttled(os.getpid()), False)

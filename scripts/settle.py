@@ -217,8 +217,7 @@ class Settled:
 
 
 def _git(wt: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    """git IN the worktree (its working directory, not `-C`): the paths it is handed are the worktree's, as the
-    self-tests' read tracer resolves a path argument against the process's own directory."""
+    """git in the worktree `wt`."""
     return subprocess.run(["git", *args], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 

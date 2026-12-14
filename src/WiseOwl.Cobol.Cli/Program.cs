@@ -47,17 +47,29 @@ internal static class Program
     /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
     internal const int InternalErrorExitCode = 70;
 
+    /// <summary>The exit status of a fault in the compiler's own deployment (<see cref="CompilerDeploymentException"/>: its runtime or a
+    /// reference assembly missing or not whole): POSIX sysexits EX_OSFILE, a file the program needs is missing or bad. Neither the
+    /// compiler's code nor the COBOL source is at fault.</summary>
+    internal const int DeploymentFaultExitCode = 72;
+
     /// <summary>⛔ THE ONE LAST LINE OF DEFENCE of every verb: the compile, <c>--run</c>, the listing and both batch verbs
     /// all start from <see cref="Main"/>, and an exception a compiler pass throws would otherwise surface as the runtime's raw unhandled-exception
     /// text, which a user cannot tell from a refusal of the program. This names the fault (the command line, and the pass: the innermost
     /// compiler type on the stack) and prints the whole exception, stack included, so nothing is hidden or swallowed; the status is
     /// <see cref="InternalErrorExitCode"/>. It is not a licence to throw: the fault is a defect of its pass. A run's own exit status passes
-    /// through unchanged, and an exception of the compiled program is its own process's, never this one's.</summary>
+    /// through unchanged, and an exception of the compiled program is its own process's, never this one's.
+    /// <para>A fault of the compiler's own deployment (<see cref="DeploymentFault"/>) is no defect of a pass: its message alone, which names
+    /// the file, says what is wrong with it and what replaces it, is the one line printed, with <see cref="DeploymentFaultExitCode"/>.</para></summary>
     internal static int RunGuarded(IReadOnlyList<string> args, Func<int> invoke, TextWriter error)
     {
         try
         {
             return invoke();
+        }
+        catch (Exception e) when (DeploymentFault(e) is { } fault)
+        {
+            error.WriteLine($"cobol: {fault.Message}");
+            return DeploymentFaultExitCode;
         }
         catch (Exception e)
         {
@@ -67,6 +79,16 @@ internal static class Program
             return InternalErrorExitCode;
         }
     }
+
+    /// <summary>The deployment fault <paramref name="e"/> is, past the parallel-loop wrapper's <see cref="AggregateException"/> (every
+    /// entry of which must be one: a batch with any other fault is an internal error, printed whole); else null.</summary>
+    internal static CompilerDeploymentException? DeploymentFault(Exception e) => e switch
+    {
+        CompilerDeploymentException fault => fault,
+        AggregateException { InnerExceptions: [var first, ..] } all when all.InnerExceptions.All(x => DeploymentFault(x) is not null) =>
+            DeploymentFault(first),
+        _ => null,
+    };
 
     /// <summary>The compiler type that threw: the innermost stack frame in a <c>WiseOwl.Cobol</c> namespace (past the parallel-loop wrapper's
     /// <see cref="AggregateException"/>), else the exception's own declaring site, else <c>the compiler</c>.</summary>

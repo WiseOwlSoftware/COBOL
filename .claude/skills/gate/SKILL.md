@@ -117,14 +117,18 @@ the PREFLIGHT and then the WHOLE population of every test target (`scripts/build
   the whole Linux population and every Linux self-test, so a Linux-only red is found in the queue. `bash
   scripts/linux-gate.sh --nice` (CI's whole Linux legs, ~6 min; `--legs unit,conformance,characterization,guard` picks)
   is the tool that reproduces a Linux CI red on this box, run by hand and not a step of any change's gate; its newest
-  run's red classes go first at the worktree's next gate.
+  run's red classes go first at the worktree's next gate. **A change that touches `scripts/**` owes one run of it before
+  it lands** (owner decision, kb/Work PB7154; MANDATORY-PRACTICES L10): `bash scripts/linux-gate.sh --legs repo-drift`,
+  GREEN at the committed head. The landing lane makes that run itself before its landing; before a landing by hand, run
+  it yourself after the Windows gate (`python scripts/linux_gate_record.py show` reads the record a landing reads).
 
 ## Per landing — the landing reads the record; it gates nothing (owner decision, kb/Work PB3612)
 
 A branch is gated locally ONCE, at its head, by its implementer or finisher: that run is the whole definition of "tested
 locally". `enqueue.py land` does not gate the merge with main and does not gate again when main moves: it READS the
 worktree's newest `TestResults/build-local/*/verdict.json` runs and refuses (exit 14, UNTESTED) a tip none of them covers
-GREEN (a finisher gates the tip). The merge queue's `ci-gate` runs, on the exact merge and before `main` moves, every
+GREEN (a finisher gates the tip). For a change that touches `scripts/**` it reads the Linux run's record too
+(`TestResults/linux-gate/record.json`) and refuses a tip no GREEN run covers (exit 14, UNTESTED ON LINUX). The merge queue's `ci-gate` runs, on the exact merge and before `main` moves, every
 target on Linux (Release) and, on Windows (Debug), each target with no pass at the merged tree's key on the store ref
 the landing publishes (kb/Work PB5235): it is the FIRST run of the merged tree, a true textual merge in
 a shared file included, and the landing lane classifies every red it bounces against this record

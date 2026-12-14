@@ -53,15 +53,17 @@
     no reference set holds, and the host failed CS0012. So the build lays the very reference assemblies this project
     compiles against, the Microsoft.NETCore.App targeting pack the SDK resolved, at reference-assemblies/ in the output
     of every referencing project (the CLI, the test hosts) and in the CLI's publish output, which the tool package
-    packs; Backend/AssemblyPackager.cs reads them there. Same mechanism as the runtime's ReadyToRun images
-    (AssignTargetPaths precedes GetCopyToOutputDirectoryItems and GetCopyToPublishDirectoryItems).
+    packs; Backend/AssemblyPackager.cs reads them there, and refuses one that is not a whole assembly. Same mechanism as
+    the runtime's ReadyToRun images (AssignTargetPaths precedes GetCopyToOutputDirectoryItems and
+    GetCopyToPublishDirectoryItems), copied by equality as they are (the repository's Directory.Build.targets), so a copy
+    stopped part way is replaced by the next build.
   -->
   <Target Name="_CobolReferenceAssembliesContent" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets">
     <ItemGroup>
       <_CobolReferenceAssembly Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
       <None Include="@(_CobolReferenceAssembly)"
             Link="reference-assemblies$([System.IO.Path]::DirectorySeparatorChar)%(Filename)%(Extension)"
-            CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+            CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="IfDifferent" Visible="false" />
     </ItemGroup>
     <Error Condition="'@(_CobolReferenceAssembly)' == ''"
            Text="No Microsoft.NETCore.App reference assembly was resolved (kb/Work PB4047): the compiler deploys the targeting pack's reference assemblies, which every generated program is compiled against." />

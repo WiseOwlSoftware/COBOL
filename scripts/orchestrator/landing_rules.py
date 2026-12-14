@@ -237,6 +237,9 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'case_017_classify_red_results_unread_or_no_record_is_uncl',
         'case_018_red_facts_results_of_an_older_bounce_are_never_t',
         'case_020_queue_watch_an_infra_red_is_re_queued_once_by_th',
+        'case_010_a_run_not_yet_made_is_made_then_the_landing_starts',
+        'case_020_a_run_the_host_could_not_make_ends_the_attempt',
+        'case_050_the_runner_ends_an_attempt_the_host_could_not_test',
     ),
     'scripts/orchestrator/queue_facts.py': (
         'auto-merge on is NOT in the queue',
@@ -315,6 +318,10 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "land: once the predecessor's pull request has merged the same head lands",
         'land: a branch whose shared files an open pull request IN the queue changes too is stamped and '
             'queued',
+        'land: a change that touches a script, with no Linux run recorded, is exit 14 UNTESTED ON LINUX before '
+            'anything is merged, the report naming the run',
+        'land: a change that touches a script lands on the GREEN Linux run recorded at its tip',
+        'land: a change that touches no script owes no Linux run and lands with none',
     ),
     'scripts/orchestrator/ruleset.py': (
         'a live ruleset equal to the committed one, the queue present and no classic protection, is ACTIVE',

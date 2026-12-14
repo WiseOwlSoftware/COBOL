@@ -7,7 +7,7 @@
                                                                                # (exit 3: its worktree refused it)
     python scripts/orchestrator/jobs.py beat <id> [--pid P] [--session S]      # the runner's heartbeat, each poll
     python scripts/orchestrator/jobs.py finish <id> --outcome DONE|BLOCKED [--prose F] [--worktree W] [--branch B]
-    python scripts/orchestrator/jobs.py list                                   # every job and how it stands
+    python scripts/orchestrator/jobs.py list [--retired]                       # every job and how it stands
     python scripts/orchestrator/jobs.py decide <branch> --brief F [--model M]  # the `decide` unit's FINISH (7.5)
 
 THE JOB RECORD (8.1). A job is one file, `<coord>/jobs/<id>.json`: the subject (a dispatch group's slug, or a branch),
@@ -123,6 +123,26 @@ the train lane stamps it (DESIGN-landing-pipeline.md section 5.2), then a train 
 ended BLOCKED or PARKED (`ended_short`) is closed for nobody: its agent stopped short, and the branch is parked, the
 `decide` unit's.
 
+THE FACTS OF A JOB (DESIGN-landing-pipeline.md section 10.1). A job's record holds what happened to it and when
+(`Job.facts`), each fact written at its source: its registration, each start, each start's end, its agent's `finish`
+and the lane's close; and what a start did in its worktree, which the start's runner reads as it ends, while the
+worktree still holds the records (`worktree_acts`): each gate it ran (the run store), the merge commit it made, each
+push of its branch (git's reflog of the remote-tracking ref). The measurement's phases are the gaps between
+consecutive facts (lane_measure.phases), so they sum to the job's wall time.
+
+THE RETIRED STORE (DESIGN-landing-pipeline.md section 8.4). A tick reads every record of `<coord>/jobs/` (`load`), so a
+job the lanes read no more does not stay there: one with an outcome whose subject and branch no survey row names
+(the subject is closed: landed and pruned, or abandoned) and no standing MAIN RED record names (`red_subjects`: that
+rule reads its job from the record, whatever the survey lists), and whose last fact is over RETAIN_DAYS old, the
+measurement's window (`retirable`). The jobs step moves its record, its brief and its prompts to
+`<coord>/jobs/retired/<yyyy-mm>/` after the close (`retire_step`), each account's tick its own jobs, with one line and
+one journal event (`jobs-retired`) for a tick that retired any. A job with no outcome is never retired, and a survey
+with no row retires nothing. `load` and `get` do not read the store; `list --retired` and the measurement do
+(`load_retired`). An id that is a function of its subject (`decide_id`, `main_id`) can be formed again once its subject
+is listed again, so the store has ONE DOOR BACK: `register`, the ensure on an id, moves a retired job of that id back
+beside the live ones (`revive`) and returns it, with its outcome, so its starter starts nothing and every reader finds
+the job where it reads; a starter that asks whether an id ever ran before it registers asks `known`.
+
 Every function is an ENSURE over effects the caller hands in (`CloseEffects`, `RecoverEffects`): the replays drive
 them with planted worlds (`scripts/selftests/orchestrator/jobs/`).
 """
@@ -216,6 +236,21 @@ AGENT_END_WAIT_S = 10.0
 LEASE_MISSES = 2
 
 
+#: THE KINDS OF A JOB'S FACTS (module doc, THE FACTS OF A JOB), in the order one start meets them.
+REGISTERED, START, MERGE, GATE_START, GATE_END, PUSH, FINISH, END, CLOSE = (
+    "registered", "start", "merge", "gate-start", "gate-end", "push", "finish", "end", "close")
+FACTS = (REGISTERED, START, MERGE, GATE_START, GATE_END, PUSH, FINISH, END, CLOSE)
+#: The days a job the lanes read no more stays beside the live ones: the measurement's window
+#: (lane_health.WINDOW_DAYS, held equal by the retention's replay).
+RETAIN_DAYS = 7
+#: The retired store, under the jobs directory: one directory per month of registration.
+RETIRED = "retired"
+#: The time git's reflog shows an entry at under `--date=unix`.
+REFLOG_AT = re.compile(r"@\{(\d+)\}$")
+#: The reflog's word for a push of a remote-tracking ref.
+PUSHED = "update by push"
+
+
 @dataclasses.dataclass
 class Job:
     """One job record (module doc, 8.1). `heartbeat` and `started` are epoch seconds."""
@@ -278,6 +313,8 @@ class Job:
     runner_started: str | None = None
     agent: dict[str, Any] | None = None
     claim: dict[str, Any] | None = None
+    #: THE FACTS OF THE JOB (module doc), each `[kind, epoch seconds]`, a kind of FACTS, in the order they were written
+    facts: list[list[Any]] = dataclasses.field(default_factory=list)
 
 
 def jobs_dir(cdir: pathlib.Path) -> pathlib.Path:
@@ -294,12 +331,47 @@ def save(cdir: pathlib.Path, job: Job) -> Job:
     return job
 
 
-def get(cdir: pathlib.Path, job_id: str) -> Job | None:
-    rec = coord.read_json(_path(cdir, job_id), None)
+def read(path: pathlib.Path) -> Job | None:
+    """The job a record file holds, or None when it does not read as one."""
+    rec = coord.read_json(path, None)
     if not isinstance(rec, dict):
         return None
     known = {f.name for f in dataclasses.fields(Job)}
     return Job(**{k: v for k, v in rec.items() if k in known})
+
+
+def get(cdir: pathlib.Path, job_id: str) -> Job | None:
+    return read(_path(cdir, job_id))
+
+
+def retired_dir(cdir: pathlib.Path) -> pathlib.Path:
+    return jobs_dir(cdir) / RETIRED
+
+
+def retired_record(cdir: pathlib.Path, job_id: str) -> pathlib.Path | None:
+    """The record file of the retired job of that id (module doc, THE RETIRED STORE), or None."""
+    months = sorted(p for p in retired_dir(cdir).glob("*") if p.is_dir())
+    return next((p for month in months if (p := month / f"{job_id}.json").is_file()), None)
+
+
+def get_retired(cdir: pathlib.Path, job_id: str) -> Job | None:
+    """The retired job of that id, or None."""
+    record = retired_record(cdir, job_id)
+    return read(record) if record is not None else None
+
+
+def known(cdir: pathlib.Path, job_id: str) -> Job | None:
+    """The job of that id, live or retired: the answer to "did a job of this id ever run", which a starter whose id is
+    a function of its subject asks before it writes a brief or registers."""
+    return get(cdir, job_id) or get_retired(cdir, job_id)
+
+
+def load_retired(cdir: pathlib.Path, since: float = 0.0) -> list[Job]:
+    """Every retired job registered in a month that does not end before `since`, oldest start first."""
+    first = time.strftime("%Y-%m", time.gmtime(since))
+    out = [j for month in sorted(retired_dir(cdir).glob("*")) if month.is_dir() and month.name >= first
+           for p in sorted(month.glob("*.json")) if (j := read(p)) is not None]
+    return sorted(out, key=lambda j: (j.started, j.id))
 
 
 def load(cdir: pathlib.Path) -> list[Job]:
@@ -324,7 +396,8 @@ def register(cdir: pathlib.Path, *, subject: str, role: str, now: float | None =
     """Register one job (8.1) and return it. An ENSURE on `job_id`, one step under the record's lock (the lock `update`
     takes): a job already registered under it is returned as it stands, so a starter that crashed after the
     registration registers nothing twice, and of two starters that register one id at once the second gets the first's
-    record. `argv` (the agent's command, run in `cwd`) makes it a job the lane starts and resumes (`launch`,
+    record, and a job retired under it is brought back and returned (`revive`), so it is never registered a second time.
+    `argv` (the agent's command, run in `cwd`) makes it a job the lane starts and resumes (`launch`,
     `recover`); `brief` is then the file holding the agent's whole prompt. The job is `account`'s, by default the
     registering process's (owner.mine)."""
     if role not in ROLES:
@@ -334,11 +407,11 @@ def register(cdir: pathlib.Path, *, subject: str, role: str, now: float | None =
     d = jobs_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     with coord.locked(d, f"{jid}.lock"):
-        if (old := get(cdir, jid)) is not None:
+        if (old := get(cdir, jid) or revive(cdir, jid)) is not None:
             return old
         return save(cdir, Job(jid, subject, role, t, t, worktree, branch, scratch, brief, head, pid, session, why=why,
                               argv=argv, cwd=cwd, deadline_min=deadline_min, account=account or owner.mine(cdir),
-                              ends_at_exit=ends_at_exit, round=round, findings=findings))
+                              ends_at_exit=ends_at_exit, round=round, findings=findings, facts=[[REGISTERED, t]]))
 
 
 def coord_slug(text: str) -> str:
@@ -380,19 +453,20 @@ def finish(cdir: pathlib.Path, job_id: str, outcome: str, *, prose: str | None =
         job.outcome, job.prose = outcome, prose or job.prose
         job.worktree, job.branch = worktree or job.worktree, branch or job.branch
         job.heartbeat = time.time() if now is None else now
+        job.facts.append([FINISH, job.heartbeat])
     return update(cdir, job_id, finished)
 
 
 def end_start(cdir: pathlib.Path, job_id: str, *, rc: int | None, end_head: str | None, verdict: str | None = None,
-              end: str | None = None, now: float | None = None) -> Job | None:
+              end: str | None = None, now: float | None = None, acts: Iterable[list[Any]] = ()) -> Job | None:
     """THE END OF ONE START of a job's agent (8.1, 8.2), written by its runner (`run_job`): `end_recorded` applied
-    through `update`."""
+    through `update`. `acts` are the facts of what the start did in its worktree (`worktree_acts`)."""
     return update(cdir, job_id, end_recorded(rc=rc, end_head=end_head, verdict=verdict, end=end,
-                                             now=time.time() if now is None else now))
+                                             now=time.time() if now is None else now, acts=acts))
 
 
 def end_recorded(*, rc: int | None, end_head: str | None, verdict: str | None, end: str | None,
-                 now: float) -> Callable[[Job], None]:
+                 now: float, acts: Iterable[list[Any]] = ()) -> Callable[[Job], None]:
     """THE RECORD OF THE END OF ONE START, applied through `update` by its runner (`end_start`) and by the adoption of
     a review-lane run record that holds its run's end (review_lane.adopt_runs): the exit code, the worktree's head, a
     reviewer's verdict and who ended it (`end`: STALLED, STOPPED or DIED; None, its own exit), and no agent process of
@@ -402,6 +476,7 @@ def end_recorded(*, rc: int | None, end_head: str | None, verdict: str | None, e
     def ended(job: Job) -> None:
         job.rc, job.ended, job.end_head, job.verdict, job.end = rc, now, end_head, verdict, end
         job.agent = None
+        job.facts += [*acts, [END, now]]
         if job.ends_at_exit and job.outcome is None:
             job.outcome = ENDED
         elif end == STALLED and job.outcome is None:
@@ -409,10 +484,50 @@ def end_recorded(*, rc: int | None, end_head: str | None, verdict: str | None, e
     return ended
 
 
-def close_job(cdir: pathlib.Path, job_id: str, tip: str) -> Job | None:
+def close_job(cdir: pathlib.Path, job_id: str, tip: str, now: float | None = None) -> Job | None:
     """The lane closed the subject of a job's DONE at `tip` (8.3, `real_step`): recorded on the job (`Job.closed`), so a
     job's answer is closed once, and its prose is written once (`answered`)."""
-    return update(cdir, job_id, lambda job: setattr(job, "closed", tip))
+    def closed(job: Job) -> None:
+        job.closed = tip
+        job.facts.append([CLOSE, time.time() if now is None else now])
+    return update(cdir, job_id, closed)
+
+
+def worktree_acts(worktree: str | None, branch: str | None, head: str | None, since: float,
+                  git: Callable[..., tuple[int, str]] | None = None) -> list[list[Any]]:
+    """WHAT ONE START DID IN ITS WORKTREE since `since` (module doc, THE FACTS OF A JOB), each from the record its own
+    tool leaves, oldest first: every gate run begun there (the run store's own reading of a run's start,
+    gate_runs.run_started; its verdict file's last write is its end, and a run with no verdict has only its start),
+    the first merge commit the branch gained over `head`, the job's head when it was registered (its commit time), and
+    every push of `branch` in the reflog of its remote-tracking ref. `git(*args)` reads the worktree (-> exit code,
+    stdout). What cannot be read is no fact."""
+    if not worktree:
+        return []
+    import gate_runs  # noqa: PLC0415  (scripts/: the run store, the one listing of a worktree's gate runs)
+    runs = pathlib.Path(worktree) / gate_runs.RUN_ROOT
+    acts: list[list[Any]] = []
+    for run in gate_runs.run_dirs(runs) if runs.is_dir() else []:
+        began = gate_runs.run_started(run)
+        if began is None or began < int(since):
+            continue
+        acts.append([GATE_START, began])
+        try:
+            acts.append([GATE_END, (run / gate_runs.VERDICT_FILE).stat().st_mtime])
+        except OSError:
+            pass
+    ask = git or (lambda *args: RealClose._git(worktree, *args))
+    if head:
+        rc, out = ask("log", "--first-parent", "--min-parents=2", "--reverse", "--format=%ct", f"{head}..HEAD")
+        merged = [float(t) for t in out.split() if t.isdigit() and float(t) >= int(since)] if rc == 0 else []
+        acts += [[MERGE, merged[0]]] if merged else []
+    if branch:
+        rc, out = ask("reflog", "show", "--date=unix", "--format=%gd%x09%gs", f"refs/remotes/origin/{branch}")
+        for line in out.splitlines() if rc == 0 else []:
+            entry, _, subject = line.partition("\t")
+            at = REFLOG_AT.search(entry)
+            if at is not None and subject.startswith(PUSHED) and float(at.group(1)) >= int(since):
+                acts.append([PUSH, float(at.group(1))])
+    return sorted(acts, key=lambda f: f[1])
 
 
 def scratch_act(scratch: str | None) -> float:
@@ -492,6 +607,20 @@ def standing(job: Job, now: float, stands: Callable[[Job], bool] = runner_stands
     if (hold := operator_hold(job.worktree)) is not None:
         return f"held by the operator ({hold})"
     return "DEAD"
+
+
+def narration(job: Job, now: float, stands: Callable[[Job], bool] = runner_stands) -> str:
+    """WHAT IS TOLD OF A JOB, in every line that tells of one (`jobs.py list`, the review lane's plans and status):
+    `standing`, and for a job with no outcome that is neither alive nor held what it waits for, from the fields its
+    refused start wrote: its worktree's refusal in its own words (`refused`: another holder's lease, or the operator's
+    hold when it was refused), or its first start (registered, never started). A job that ran and whose runner is gone
+    is DEAD: the jobs step resumes it."""
+    word = standing(job, now, stands)
+    if word != "DEAD":
+        return word
+    if job.refused:
+        return f"waiting for its worktree ({job.refused})"
+    return "DEAD" if started(job) else "registered, not started"
 
 
 def due(job: Job, now: float) -> bool:
@@ -1055,6 +1184,7 @@ def start_completed(j: Job, claim_: dict[str, Any], pid: int, now: float) -> Non
     j.runner_started = str(worktree_lease.process_heartbeat(pid)["started_at"])
     j.rc = j.ended = j.end_head = j.verdict = j.end = None
     j.agent = j.claim = None
+    j.facts.append([START, now])
 
 
 def take_start(pid: int, now: float, refused: list[str]) -> Callable[[Job], None]:
@@ -1661,7 +1791,13 @@ def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     if job.findings:
         import review_lane  # noqa: PLC0415  (a reviewer's verdict: its findings file's one reading for its round)
         verdict = review_lane.verdict_of(job)
-    ended = end_start(cdir, job_id, rc=rc, end_head=head_of(job.worktree), verdict=verdict, end=end)
+    at = get(cdir, job_id) or job   # its `finish` may have named the worktree and branch it worked in
+    try:
+        acts = worktree_acts(at.worktree, at.branch, at.head, started)
+    except Exception as exc:  # noqa: BLE001  (a measurement: whatever it meets, the end below is still recorded)
+        acts = []
+        print(f"jobs: {job_id}: what the start did in its worktree was not read ({type(exc).__name__}: {exc})", flush=True)
+    ended = end_start(cdir, job_id, rc=rc, end_head=head_of(job.worktree), verdict=verdict, end=end, acts=acts)
     print(f"jobs: {job_id} ended exit {rc}{' ' + end if end else ''}{': ' + verdict if verdict else ''} "
           f"(outcome {ended.outcome if ended else 'unrecorded: no job record'})", flush=True)
     return rc
@@ -1815,7 +1951,7 @@ def start_decided(cdir: pathlib.Path, repo: pathlib.Path, branch: str, task: str
         return 1
     tip = str(row["tip"])
     jid = decide_id(branch, tip)
-    if (old := get(cdir, jid)) is not None and old.outcome is not None:
+    if (old := known(cdir, jid)) is not None and old.outcome is not None:
         say(f"jobs: no {DECIDE} job on {branch}: its {DECIDE} job {jid} at this tip ended {old.outcome}, and a FINISH at "
             "an unchanged tip repeats it: answer what its prose says, ABANDON it, or ask the owner")
         return 1
@@ -1831,7 +1967,7 @@ def start_decided(cdir: pathlib.Path, repo: pathlib.Path, branch: str, task: str
     scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
     brief = jobs_dir(cdir) / f"{jid}-brief.md"
     brief.parent.mkdir(parents=True, exist_ok=True)
-    if get(cdir, jid) is None:
+    if known(cdir, jid) is None:
         brief.write_text(decide_prompt({"branch": branch, "worktree": worktree, "report": row["report"],
                                         "head": tip, "job": jid, "scratch": str(scratch),
                                         "turned_back": row.get("turned_back")}, cdir, repo, task),
@@ -1869,15 +2005,17 @@ class RealRecover:
         land_lane.notify_account(self.cdir, f"Job parked: {job.subject}", why, str(_path(self.cdir, job.id)), self.say)
 
 
-def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]], say: Callable[[str], None]) -> None:
+def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]], say: Callable[[str], None],
+              now: float | None = None) -> None:
     """The landing lane's jobs step (land_lane.py step 5): the review lane's run records adopted as jobs first
     (review_lane.adopt_runs, so no agent of one is missed below), then every dead job of this account the lane can start
     again is resumed or parked (8.2), but one whose branch the survey reads HELD (`held`: it waits, untouched, for the
     hold's end) or carried (`carried`, section 7.4: it waits, untouched, for its carrier to land or to carry it no more)
     and one whose worktree an operator holds (`recover`: it waits for that hold's end), then the close (`close_step`)
-    of the survey's subjects and of the branch of every `main` job that returned DONE (`main_subjects`). No step
-    raises into the tick: a failure is said and the next subject goes on."""
-    now = time.time()
+    of the survey's subjects and of the branch of every `main` job that returned DONE (`main_subjects`), then the housekeeping
+    (`retire_step`). No step raises into the tick: a failure is said and the next subject goes on. `now` is the
+    step's clock, the wall clock's unless a replay hands it one."""
+    now = time.time() if now is None else now
     import review_lane  # noqa: PLC0415  (its run records' one-time adoption; it imports this module back)
     try:
         review_lane.adopt_runs(cdir, rows, now, say)
@@ -1895,6 +2033,108 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]]
     head_of = lambda wt: RealClose._git(wt, "rev-parse", "HEAD")[1] or None  # noqa: E731
     close_step(cdir, rows, RealClose(cdir, repo, say, now), head_of, now, say,
                also=main_subjects(cdir, load(cdir), mine, head_of, added_paths, say))
+    try:
+        retire_step(cdir, rows, now, say)
+    except OSError as exc:
+        say(f"jobs: the jobs the lanes read no more were not retired ({type(exc).__name__}: {exc})")
+
+
+def last_fact(job: Job) -> float:
+    """When the job last did anything or was told anything: its newest fact, its end, its heartbeat."""
+    return max([job.started, job.heartbeat, job.ended or 0.0, *(float(f[1]) for f in job.facts)])
+
+
+def retirable(job: Job, live: set[str], now: float) -> bool:
+    """A JOB THE LANES READ NO MORE (module doc, THE RETIRED STORE): it has an outcome, nothing of `live` (the survey's
+    rows and the standing MAIN RED records' subjects) names its subject or its branch, and its last fact is over
+    RETAIN_DAYS old. Never a job with no outcome, whatever its age; never one of a subject the lanes still read, whose
+    older jobs they count."""
+    return (job.outcome is not None and job.subject not in live and (job.branch or job.subject) not in live
+            and now - last_fact(job) > RETAIN_DAYS * 86400)
+
+
+def red_subjects(cdir: pathlib.Path, every: Iterable[Job]) -> set[str]:
+    """The subjects the standing MAIN RED records of the lanes name (`<coord>/train-lane/*/main-red.json`): the fix
+    branch of each record's base, and the subject and branch of the job it names or its base's (`main_red` reads them
+    from the record for as long as it stands, whatever the survey lists)."""
+    import train_lane  # noqa: PLC0415  (the record's name; it imports this module back)
+    import train_state  # noqa: PLC0415  (the lanes' directory)
+    by_id = {j.id: j for j in every}
+    out: set[str] = set()
+    for path in sorted((cdir / train_state.LANES).glob(f"*/{train_lane.MAIN_RED}")):
+        rec = coord.read_json(path, None)
+        if not isinstance(rec, dict):
+            continue
+        base = str(rec.get("base") or "")
+        out.add(main_branch(base))
+        for job in filter(None, (by_id.get(str(rec.get("job") or "")), by_id.get(main_id(base)))):
+            out |= {job.subject, job.branch or job.subject}
+    return out
+
+
+def job_file_names(cdir: pathlib.Path, job: Job) -> list[str]:
+    """The names of the files of the jobs directory that are the job's, in the order of a move: its brief and each
+    start's prompt, then its record, so a move cut short leaves the record where a reader still finds the job."""
+    brief = [pathlib.Path(job.brief).name] if job.brief and pathlib.Path(job.brief).parent == jobs_dir(cdir) else []
+    return [*brief, *(f"{job.id}-{n}.md" for n in range(job.resumes + 1)), f"{job.id}.json"]
+
+
+def move_job(names: Iterable[str], src: pathlib.Path, dst: pathlib.Path) -> None:
+    for name in names:
+        if (src / name).is_file():
+            os.replace(src / name, dst / name)
+
+
+def retire(cdir: pathlib.Path, job: Job) -> pathlib.Path | None:
+    """Move the job's files (`job_file_names`) to the retired store's directory of the month it was registered in,
+    under the record's lock, where the record is read again: one another step retired since `job` was read is gone,
+    and nothing is moved. -> the retired record, None when this call moved none."""
+    to = retired_dir(cdir) / time.strftime("%Y-%m", time.gmtime(job.started))
+    to.mkdir(parents=True, exist_ok=True)
+    with coord.locked(jobs_dir(cdir), f"{job.id}.lock"):
+        found = get(cdir, job.id)
+        if found is None:
+            return None
+        move_job(job_file_names(cdir, found), jobs_dir(cdir), to)
+    return to / f"{job.id}.json"
+
+
+def revive(cdir: pathlib.Path, job_id: str) -> Job | None:
+    """THE ONE DOOR BACK (module doc, THE RETIRED STORE): the retired job of that id, its files moved back beside the
+    live ones, or None when the store has none. The caller holds the record's lock (`register`)."""
+    record = retired_record(cdir, job_id)
+    job = read(record) if record is not None else None
+    if record is None or job is None:
+        return None
+    move_job(job_file_names(cdir, job), record.parent, jobs_dir(cdir))
+    return get(cdir, job_id)
+
+
+def retire_step(cdir: pathlib.Path, rows: list[dict[str, Any]], now: float, say: Callable[[str], None]) -> list[str]:
+    """THE JOBS STEP'S HOUSEKEEPING (module doc, THE RETIRED STORE), after the close: every job of this account (and
+    every job that names none) the lanes read no more (`retirable`) is moved to the retired store, and a step that
+    retired any says so once and journals it once. A survey with no row is no evidence that a subject is closed: it
+    retires nothing. A subject a standing MAIN RED record names is read too (`red_subjects`). -> the ids retired."""
+    live = {str(r.get("name") or "").removeprefix("origin/") for r in rows} - {""}
+    mine = owner.mine(cdir)
+    retired: list[str] = []
+    every = load(cdir) if live else []
+    live |= red_subjects(cdir, every) if every else set()
+    for job in every:
+        if job.account in (None, mine) and retirable(job, live, now):
+            try:
+                moved = retire(cdir, job)
+            except OSError as exc:
+                say(f"jobs: {job.id}: not retired ({type(exc).__name__}: {exc})")
+                continue
+            retired += [job.id] if moved is not None else []
+    if retired:
+        import train_state  # noqa: PLC0415  (the account lane's journal of events that belong to no train)
+        say(f"jobs: retired {len(retired)} job(s) the lanes read no more, each ended over {RETAIN_DAYS} days ago, to "
+            f"{retired_dir(cdir)}")
+        train_state.lane_event(cdir / train_state.LANES / mine, now, "jobs-retired", jobs=len(retired),
+                               first=retired[0], last=retired[-1])
+    return retired
 
 
 def close_step(cdir: pathlib.Path, rows: list[dict[str, Any]], fx: CloseEffects, tip_of: Callable[[str], str | None],
@@ -1913,7 +2153,7 @@ def close_step(cdir: pathlib.Path, rows: list[dict[str, Any]], fx: CloseEffects,
         if c.state != "NOTHING":
             say(f"jobs: {s.branch}: close_tip {c.state}: {c.why}")
         if c.state == "CLOSED" and s.job:
-            close_job(cdir, s.job, c.tip)
+            close_job(cdir, s.job, c.tip, now)
 
 
 # ── the command ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1943,7 +2183,8 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--outcome", required=True, choices=("DONE", "BLOCKED"))
     for x in ("prose", "worktree", "branch"):
         f.add_argument(f"--{x}")
-    sub.add_parser("list")
+    ls = sub.add_parser("list")
+    ls.add_argument("--retired", action="store_true", help="the retired store's jobs, in place of the live ones")
     d = sub.add_parser(DECIDE, help="the `decide` unit's FINISH of a PARKED branch: its finisher job, registered and "
                                     "started (DESIGN-landing-pipeline.md section 7.5)")
     d.add_argument("branch")
@@ -1980,8 +2221,8 @@ def main(argv: list[str] | None = None) -> int:
         prose = pathlib.Path(a.prose).read_text(encoding="utf-8") if a.prose and pathlib.Path(a.prose).is_file() else a.prose
         return 0 if finish(cdir, a.id, a.outcome, prose=prose, worktree=a.worktree, branch=a.branch) else 2
     now = time.time()
-    for j in load(cdir):
-        print(f"{j.id}: {j.role} of {j.subject}: {standing(j, now)}, resumes {j.resumes}, last act "
+    for j in load_retired(cdir) if a.retired else load(cdir):
+        print(f"{j.id}: {j.role} of {j.subject}: {narration(j, now)}, resumes {j.resumes}, last act "
               f"{(now - last_act(j)) / 60:.0f} min ago{', worktree ' + j.worktree if j.worktree else ''}")
     return 0
 
