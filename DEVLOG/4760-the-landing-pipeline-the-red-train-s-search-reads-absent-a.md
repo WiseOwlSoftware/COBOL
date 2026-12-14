@@ -1,4 +1,4 @@
-## The landing pipeline: the red train's search reads ABSENT, a Linux host outage waits, a red self-test is said at once, every recorded build step has a completion record, a verdict names an assertion's cause, the self-test legs leave the merge group's critical path, and a process job's kill on Linux reaches its nested jobs
+## Entry 4760 — 2026-12-14 07:38 PST — The landing pipeline: the red train's search reads ABSENT, a Linux host outage waits, a red self-test is said at once, every recorded build step has a completion record, a verdict names an assertion's cause, the self-test legs leave the merge group's critical path, and a process job's kill on Linux reaches its nested jobs
 
 The fifth integration of the landing pipeline's work: the items the fourth filed open, and those found while it was
 gated and queued or while this one was built. Each was built on its own branch by a builder and merged here once. The
@@ -254,3 +254,4 @@ touched before any gate began.
   Linux, so a member that starts a session is neither killed nor listed. In work on a branch of its own.
 - PB7158, the conflict phases' redesign, waits for 20 measured jobs or seven days of them.
 - PB6581, the merge queue's target, stays open until a merge group measures it.
+
