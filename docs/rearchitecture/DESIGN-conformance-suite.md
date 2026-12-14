@@ -435,7 +435,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   implementor, and from 2002 a portable test can omit the computer-name altogether. A test that writes another
   computer-name is rewritten to the placeholder; a test whose subject needs an implementor-name (an external switch, a
   device mnemonic, a RERUN implementor-name, a spelling of a computer-name) is withdrawn (`portable: unverified` and its
-  `NOT PORTABLE` line, §3.1); one whose implementor-name is incidental is repaired by removing it (kb/Work PB7151, PB7142).
+  `NOT PORTABLE` line, §3.1); one whose implementor-name is incidental is repaired by removing it.
 - **An implementor's file boundary is no portable expectation**. I-O status 24 for "an attempt ... to write
   beyond the externally defined boundaries of a relative file" comes with "The implementor specifies the manner in which these
   boundaries are defined" (§1985:VIII.1.3.4; §2002:9.1.12.4 GR4), so which record number, key size, file size or record count lies

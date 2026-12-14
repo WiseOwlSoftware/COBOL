@@ -31,6 +31,27 @@ def _data(*lines):
                                             "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", *lines)) for t in u.data]
 
 
+def case_a_portable_computer_name_is_the_suite_placeholder(expect):
+    # PB7151: the formation of a computer-name is the implementor's at every edition, so a portable test writes the one
+    # word every adapter declares a name for, and any other word in the slot is refused.
+    expect.equal("a computer-name of the test's own is refused in both paragraphs",
+                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. IBM-370.",
+                                "       OBJECT-COMPUTER. IBM-370 MEMORY SIZE 8 WORDS."),
+                 [("SOURCE-COMPUTER IBM-370", 5), ("OBJECT-COMPUTER IBM-370", 6)])
+    expect.equal("the placeholder, in any case, is accepted",
+                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.",
+                                "       OBJECT-COMPUTER. suite-computer."), [])
+    expect.equal("at 85 a later paragraph's name in the slot is a computer-name",
+                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. REPOSITORY."),
+                 [("SOURCE-COMPUTER REPOSITORY", 5)])
+    expect.equal("from 2002 the computer-name may be omitted", _system_issues(
+        ("2002", "2014", "2023"), _CONFIGURATION, "       SOURCE-COMPUTER. WITH DEBUGGING MODE.",
+        "       OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS NATIVE."), [])
+    expect.equal("the placeholder anywhere but the slot is refused",
+                 _system_issues(("85",), data=("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")),
+                 [("SUITE-COMPUTER", 6)])
+
+
 def case_blank_when_zero_makes_a_numeric_item_numeric_edited(expect):
     # §1985:VI.5.4.4 GR2: "the category of the item is considered to be numeric edited"; §2023:13.18.8.4 GR2: "defines the item as numeric-edited"
     ws = ["       WORKING-STORAGE SECTION.", "       01 B1 PIC 9(3) BLANK WHEN ZERO.", "       01 B2 PIC 99V9 BLANK ZERO.",
@@ -311,7 +332,6 @@ def case_name_declared_in_an_edited_and_in_another_form_is_never_guessed(expect)
                  {frozenset({"G1"}): True, frozenset({"G2"}): False})
 
 
-
 def case_names_a_clause_takes_are_user_words(expect):
     # §1985:IV.4.2.2.1.1 p1: OBJECT and NATIONAL are no reserved words at 85, so in a name slot of the OCCURS,
     # REDEFINES or RENAMES clause (§1985:VI.5.2 format) each is a data-name or index-name, not a USAGE
@@ -413,6 +433,15 @@ def case_qualified_display_is_judged_by_the_entry_the_qualifier_names(expect):
     expect.equal("a qualifier that names no holder settles nothing: refused", _issues(data, "NI OF G3"), ["NI"])
 
 
+def case_record_delimiter_names_the_implementor_or_a_tape(expect):
+    got = _system_issues(("85",), "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+                         "           SELECT F ASSIGN TO \"F\" RECORD DELIMITER IS STANDARD-1.",
+                         "           SELECT G ASSIGN TO \"G\" RECORD DELIMITER LINE-SEQUENTIAL.",
+                         "           SELECT H ASSIGN TO \"H\".")
+    expect.equal("STANDARD-1 and an implementor-name are refused, a file with no clause is not",
+                 got, [("RECORD DELIMITER STANDARD-1", 6), ("RECORD DELIMITER LINE-SEQUENTIAL", 7)])
+
+
 def case_renames_takes_the_class_of_what_it_renames(expect):
     data = ["       WORKING-STORAGE SECTION.", "       01 G.", "          05 A PIC XX.", "          05 B PIC S99.",
             "          05 C PIC X.", "       66 R1 RENAMES A.", "       66 R2 RENAMES B.", "       66 R3 RENAMES A THRU C.",
@@ -450,6 +479,23 @@ def case_signed_binary_packed_and_scaled_items_are_offered_with_their_value_pict
                  {"A": "+9999", "B": "+99.9", "C": "ZZ9", "D": "+9999", "E": "ZZZ9", "F": ".999", "G": "+99", "L": "+9999"})
     expect.equal("the shapes it cannot show stay out", [T.edited_picture(p, None, None) for p in ("9P9", "PP9P", "S9PV9")],
                  [None, None, None])
+
+
+def case_special_names_implementor_names_are_refused_and_standard_clauses_are_not(expect):
+    expect.equal("each implementor-name entry is refused, with or without its mnemonic-name", _system_issues(
+        ("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           SWITCH-1 IS SW1 ON STATUS IS S1-ON",
+        "           SWITCH-2 ON C21 OFF STATUS IS C22", "           SWITCH-3 M3 OFF C31",
+        "           SYSOUT IS OUT-DEV."),
+        [("SPECIAL-NAMES SWITCH-1", 6), ("SPECIAL-NAMES SWITCH-2", 7), ("SPECIAL-NAMES SWITCH-3", 8),
+         ("SPECIAL-NAMES SYSOUT", 9)])
+    expect.equal("the standard's own clauses are not", _system_issues(
+        ("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS STANDARD-1",
+        "           ALPHABET A2 NATIVE", "           ALPHABET A3 IS \"A\" THRU \"Z\" ALSO \"a\"",
+        "           SYMBOLIC CHARACTERS SYM1 SYM2 IS 5 6 SYM3 ARE 7", "           CLASS CL1 IS \"A\" THRU \"C\" \"X\"",
+        "           CURRENCY SIGN IS \"#\"", "           DECIMAL-POINT IS COMMA."), [])
+    expect.equal("an ALPHABET clause naming an implementor's code is refused",
+                 _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
+                 [("ALPHABET IS EBCDIC", 6)])
 
 
 def case_special_registers_have_the_class_the_standard_gives(expect):
@@ -702,6 +748,7 @@ def case_symbolic_characters_are_the_implementors(expect):
     expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
                  [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
 
+
 def case_symbolic_holders_show_the_native_characters_too(expect):
     # §1985:VI.4.5.4 GR8: without an IN phrase the character is the native set's; the item a MOVE, a STRING, an INSPECT or an
     # INITIALIZE puts it in shows the same character. An IN phrase naming an alphabet of literals that lists the place fixes it.
@@ -738,6 +785,31 @@ def _usage_issues(editions, *ws):
 
 def _usages(editions, *ws):
     return [i.operand for i in _usage_issues(editions, *ws)]
+
+
+def case_system_name_issues_cite_the_oldest_accepted_edition(expect):
+    def why(editions):
+        toks = _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SOURCE-COMPUTER. HOST.", "       PROCEDURE DIVISION.")
+        return [i.why for i in T.system_name_issues(toks, editions)]
+
+    expect("a test accepted at 85 cites Annex C item 8 and the formation rule",
+                all("(§1985:C.2 item 8; §1985:IV.4.2.2.1.2 p1)" in w for w in why(("85", "2002"))) and why(("85",)))
+    expect("a test accepted from 2002 cites 2002's formation rule and no 1985 clause",
+                why(("2002", "2014")) and all("§2002:8.3.1.1.2 p1" in w and "§1985" not in w for w in why(("2002", "2014"))))
+    expect.equal("an edition the table does not hold refuses nothing", why(("2099",)), [])
+
+
+def case_the_computer_name_substitution_holds_the_shared_fixture(expect):
+    # The one fixture both runners' substitutions are held to (ConformanceSuiteRunnerDriftTests holds the C# one).
+    import json
+    from pathlib import Path
+    fixture = Path(T.__file__).resolve().parent / "computer-name-fixture.json"
+    for case in json.loads(fixture.read_text(encoding="utf-8"))["cases"]:
+        try:
+            got = T.substitute_computer_name(case["input"], case["source-format"], case["computer-name"])
+        except ValueError:
+            got = None
+        expect.equal(case["name"], got, None if case.get("refused") else case["output"])
 
 
 def case_usage_a_later_edition_usage_is_refused_below_it(expect):
@@ -808,78 +880,6 @@ def _system_issues(editions, *environment, data=()):
     toks = _toks(*_SYSTEM_HEAD, *environment, "       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                  "           STOP RUN.")
     return [(i.operand, i.line) for i in T.system_name_issues(toks, editions)]
-
-
-def case_a_portable_computer_name_is_the_suite_placeholder(expect):
-    # PB7151: the formation of a computer-name is the implementor's at every edition, so a portable test writes the one
-    # word every adapter declares a name for, and any other word in the slot is refused.
-    expect.equal("a computer-name of the test's own is refused in both paragraphs",
-                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. IBM-370.",
-                                "       OBJECT-COMPUTER. IBM-370 MEMORY SIZE 8 WORDS."),
-                 [("SOURCE-COMPUTER IBM-370", 5), ("OBJECT-COMPUTER IBM-370", 6)])
-    expect.equal("the placeholder, in any case, is accepted",
-                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.",
-                                "       OBJECT-COMPUTER. suite-computer."), [])
-    expect.equal("at 85 a later paragraph's name in the slot is a computer-name",
-                 _system_issues(("85",), _CONFIGURATION, "       SOURCE-COMPUTER. REPOSITORY."),
-                 [("SOURCE-COMPUTER REPOSITORY", 5)])
-    expect.equal("from 2002 the computer-name may be omitted", _system_issues(
-        ("2002", "2014", "2023"), _CONFIGURATION, "       SOURCE-COMPUTER. WITH DEBUGGING MODE.",
-        "       OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS NATIVE."), [])
-    expect.equal("the placeholder anywhere but the slot is refused",
-                 _system_issues(("85",), data=("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")),
-                 [("SUITE-COMPUTER", 6)])
-
-
-def case_system_name_issues_cite_the_oldest_accepted_edition(expect):
-    def why(editions):
-        toks = _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SOURCE-COMPUTER. HOST.", "       PROCEDURE DIVISION.")
-        return [i.why for i in T.system_name_issues(toks, editions)]
-
-    expect("a test accepted at 85 cites Annex C item 8 and the formation rule",
-                all("(§1985:C.2 item 8; §1985:IV.4.2.2.1.2 p1)" in w for w in why(("85", "2002"))) and why(("85",)))
-    expect("a test accepted from 2002 cites 2002's formation rule and no 1985 clause",
-                why(("2002", "2014")) and all("§2002:8.3.1.1.2 p1" in w and "§1985" not in w for w in why(("2002", "2014"))))
-    expect.equal("an edition the table does not hold refuses nothing", why(("2099",)), [])
-
-
-def case_special_names_implementor_names_are_refused_and_standard_clauses_are_not(expect):
-    expect.equal("each implementor-name entry is refused, with or without its mnemonic-name", _system_issues(
-        ("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           SWITCH-1 IS SW1 ON STATUS IS S1-ON",
-        "           SWITCH-2 ON C21 OFF STATUS IS C22", "           SWITCH-3 M3 OFF C31",
-        "           SYSOUT IS OUT-DEV."),
-        [("SPECIAL-NAMES SWITCH-1", 6), ("SPECIAL-NAMES SWITCH-2", 7), ("SPECIAL-NAMES SWITCH-3", 8),
-         ("SPECIAL-NAMES SYSOUT", 9)])
-    expect.equal("the standard's own clauses are not", _system_issues(
-        ("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS STANDARD-1",
-        "           ALPHABET A2 NATIVE", "           ALPHABET A3 IS \"A\" THRU \"Z\" ALSO \"a\"",
-        "           SYMBOLIC CHARACTERS SYM1 SYM2 IS 5 6 SYM3 ARE 7", "           CLASS CL1 IS \"A\" THRU \"C\" \"X\"",
-        "           CURRENCY SIGN IS \"#\"", "           DECIMAL-POINT IS COMMA."), [])
-    expect.equal("an ALPHABET clause naming an implementor's code is refused",
-                 _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
-                 [("ALPHABET IS EBCDIC", 6)])
-
-
-def case_record_delimiter_names_the_implementor_or_a_tape(expect):
-    got = _system_issues(("85",), "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
-                         "           SELECT F ASSIGN TO \"F\" RECORD DELIMITER IS STANDARD-1.",
-                         "           SELECT G ASSIGN TO \"G\" RECORD DELIMITER LINE-SEQUENTIAL.",
-                         "           SELECT H ASSIGN TO \"H\".")
-    expect.equal("STANDARD-1 and an implementor-name are refused, a file with no clause is not",
-                 got, [("RECORD DELIMITER STANDARD-1", 6), ("RECORD DELIMITER LINE-SEQUENTIAL", 7)])
-
-
-def case_the_computer_name_substitution_holds_the_shared_fixture(expect):
-    # The one fixture both runners' substitutions are held to (ConformanceSuiteRunnerDriftTests holds the C# one).
-    import json
-    from pathlib import Path
-    fixture = Path(T.__file__).resolve().parent / "computer-name-fixture.json"
-    for case in json.loads(fixture.read_text(encoding="utf-8"))["cases"]:
-        try:
-            got = T.substitute_computer_name(case["input"], case["source-format"], case["computer-name"])
-        except ValueError:
-            got = None
-        expect.equal(case["name"], got, None if case.get("refused") else case["output"])
 
 
 if __name__ == "__main__":
