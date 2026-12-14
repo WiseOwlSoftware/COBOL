@@ -9,9 +9,9 @@
       *> any COBOL program, provided that the compiling system supports
       *> the associated library": the outermost program and the program
       *> it contains each COPY the texts W85PTXT and W85PPRC of the one
-      *> library, unqualified. Each COPY copies the text into the program
-      *> that holds it (§1985:XII.2.4 GR2), so each program's own WHO is
-      *> displayed and each has its own CPY-ITEM.
+      *> library, unqualified. Each COPY copies the text into the
+      *> program that holds it (§1985:XII.2.4 GR2), so each program's
+      *> own WHO is displayed and each has its own CPY-ITEM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85TXANY.
        DATA DIVISION.

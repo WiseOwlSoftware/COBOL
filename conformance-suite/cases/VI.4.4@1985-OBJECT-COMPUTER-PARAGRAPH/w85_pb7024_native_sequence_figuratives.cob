@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_native_sequence_figuratives
-      *> rules: [1985-GR-VI.4.4.4-6, 1985-SR-VI.4.5.3-4, 1985-GR-VI.4.5.4-7, 1985-GR-VI.4.5.4-8, 1985-GR-VI.4.5.4-9]
+      *> rules: [1985-GR-VI.4.4.4-6, 1985-SR-VI.4.5.3-4,
+      *>    1985-GR-VI.4.5.4-7, 1985-GR-VI.4.5.4-8, 1985-GR-VI.4.5.4-9]
       *> accept: [85]
       *> source-format: fixed
       *>---

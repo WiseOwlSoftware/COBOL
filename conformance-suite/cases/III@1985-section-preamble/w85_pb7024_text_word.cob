@@ -6,11 +6,12 @@
       *>---
       *> kb/Work PB7024. §1985:III.2 p316: a text word is "A character
       *> or a sequence of contiguous characters between margin A and
-      *> margin R"; item (3) (§1985:III.2 L4.3): "Any other sequence of
-      *> contiguous COBOL characters except comment lines and the word
-      *> 'COPY', bounded by separators, which is neither a separator nor
-      *> a literal. One or both of the bounding separators may be a
-      *> pseudo-text delimiter." REPLACE matches text words
+      *> margin R"; item (3) (§1985:III.2 GRL4.3): "Any other sequence
+      *> of contiguous COBOL characters except comment lines and the
+      *> word 'COPY', bounded by separators, which is neither a
+      *> separator nor a literal. One or both of the bounding
+      *> separators may be a pseudo-text delimiter." REPLACE matches
+      *> text words
       *> (§1985:XII.3.4 GR7: comment lines "are ignored for purposes of
       *> matching"). Portable: no column past 72, no numeric DISPLAY, no
       *> collating sequence.

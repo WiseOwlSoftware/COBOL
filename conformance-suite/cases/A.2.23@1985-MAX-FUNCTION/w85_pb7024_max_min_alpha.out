@@ -1,6 +1,8 @@
 OK   MAX of alphabetic items
 OK   MIN of alphabetic items
 OK   alphabetic arguments, alphanumeric type
+OK   MAX of alphabetic items is alphanumeric
+OK   MIN of alphabetic items is alphanumeric
 OK   alphabetic literal, its size
 OK   MIN size of the selected argument
 OK   MAX of alphanumeric items

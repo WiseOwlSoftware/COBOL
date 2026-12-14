@@ -14,7 +14,12 @@
       *> HIGH-VALUE (the lowest and highest characters of the native
       *> sequence, the program sequence here: §1985:VI.4.4.4 GR6,
       *> §1985:VI.4.5.4 GR5, GR6) is written, read back, and equals,
-      *> character for character, the image it was built from. No
+      *> character for character, the image it was built from. The
+      *> lowercase letter is built by LOWER-CASE ("Z"), since a native
+      *> set need not hold lowercase letters: "If the computer
+      *> character set does not include lowercase letters, no changes
+      *> take place" (§1989:A.2.22.4 RV3), and the round trip holds
+      *> either way. No
       *> line shows a native place: the program compares the record
       *> with its own image and displays the outcome and the
       *> statuses, all successful completions (00).
@@ -45,7 +50,8 @@
        01  IMG PIC X(7) VALUE SPACES.
        PROCEDURE DIVISION.
        P1.
-           MOVE "Az9 " TO IMG.
+           MOVE "AZ9 " TO IMG.
+           MOVE FUNCTION LOWER-CASE ("Z") TO IMG (2:1).
            MOVE QUOTE TO IMG (5:1).
            MOVE LOW-VALUE TO IMG (6:1).
            MOVE HIGH-VALUE TO IMG (7:1).

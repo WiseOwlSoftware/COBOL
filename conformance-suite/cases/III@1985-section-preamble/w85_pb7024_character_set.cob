@@ -14,7 +14,14 @@
       *> P6 (§1985:III.2 p6, an alphanumeric character is any character
       *> of the computer's character set): for each of those 36 places
       *> n, CHAR (n) moved to a PIC X item is the X3.4 character of that
-      *> place and gives back ORD n: "P6 36".
+      *> place and gives back ORD n: "P6 36". Those are all COBOL
+      *> characters, so P6 also moves a character no COBOL character
+      *> is: place 1 of STANDARD-1 is the counterpart of X3.4 code 0
+      *> (NUL), and LOW-VALUE "represents one or more of the character
+      *> that has the lowest ordinal position in the program collating
+      *> sequence" (§1985:IV.4.2.2.2.3 GR4). LOW-VALUE moved to a PIC X
+      *> item gives back ORD 1; CHAR (1) moved to it gives back ORD 1
+      *> and equals LOW-VALUE: 3 checks, "P6 LOW  3" (Z9 editing).
       *> P7 (§1985:III.2 p7, an alphanumeric function's value is a
       *> string of one or more characters): REVERSE ("ABC") is "CBA" of
       *> length 3; CHAR (66) is "A" of length 1: "P7 CBA 3 A 1".
@@ -56,6 +63,15 @@
            END-PERFORM.
            MOVE N TO N-E.
            DISPLAY "P6 " N-E.
+           MOVE 0 TO N.
+           MOVE LOW-VALUE TO C.
+           IF FUNCTION ORD (C) = 1 ADD 1 TO N.
+           MOVE SPACE TO C.
+           MOVE FUNCTION CHAR (1) TO C.
+           IF FUNCTION ORD (C) = 1 ADD 1 TO N.
+           IF C = LOW-VALUE ADD 1 TO N.
+           MOVE N TO N-E.
+           DISPLAY "P6 LOW " N-E.
            MOVE FUNCTION REVERSE ("ABC") TO S.
            COMPUTE L1 = FUNCTION LENGTH (FUNCTION REVERSE ("ABC")).
            MOVE FUNCTION CHAR (66) TO C1.

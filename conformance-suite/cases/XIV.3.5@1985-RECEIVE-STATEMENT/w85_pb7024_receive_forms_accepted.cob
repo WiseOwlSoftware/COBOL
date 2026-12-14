@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb7024_receive_forms_accepted
-      *> rules: [1985-FMT-XIV.3.5.2]
+      *> rules: [1985-FMT-XIV.3.5.2, 1985-GR-IV.4.4.4-T1.4]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -18,12 +18,23 @@
       *> the program asks nothing of them. The format is kept at
       *> compile time whether or not a statement runs, so the one
       *> line the run shows is the same under every implementor.
+      *> The WITH DATA phrase is written with WITH and with WITH
+      *> omitted (WITH is an optional word of the format). Table 1 of
+      *> §1985:IV.4.4.4 (row 4) is witnessed for END-RECEIVE: a
+      *> conditional statement "delimited by its explicit scope
+      *> terminator" is an imperative statement (§1985:III.2 p125),
+      *> so a RECEIVE with NO DATA closed by END-RECEIVE stands in the
+      *> ON SIZE ERROR phrase of an ADD, and the NOT ON SIZE ERROR
+      *> phrase after END-RECEIVE belongs to the ADD; were END-RECEIVE
+      *> not the end of the RECEIVE, that phrase would fall inside the
+      *> NO DATA phrase, where it is not a statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85P7024C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  BUF  PIC X(10).
        01  FLAG PIC X.
+       01  N    PIC 9 VALUE 0.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -58,6 +69,20 @@
            END-RECEIVE.
            RECEIVE CIN MESSAGE INTO BUF
                WITH DATA MOVE "D" TO FLAG.
+           RECEIVE CIN MESSAGE INTO BUF
+               DATA MOVE "D" TO FLAG.
+           RECEIVE CIN SEGMENT INTO BUF
+               NO DATA MOVE "N" TO FLAG
+               DATA MOVE "D" TO FLAG
+           END-RECEIVE.
+           ADD 1 TO N
+               ON SIZE ERROR
+                   RECEIVE CIN MESSAGE INTO BUF
+                       NO DATA MOVE "N" TO FLAG
+                   END-RECEIVE
+               NOT ON SIZE ERROR
+                   MOVE "S" TO FLAG
+           END-ADD.
            RECEIVE CIN MESSAGE INTO BUF
                NO DATA MOVE "N" TO FLAG
                WITH DATA MOVE "D" TO FLAG

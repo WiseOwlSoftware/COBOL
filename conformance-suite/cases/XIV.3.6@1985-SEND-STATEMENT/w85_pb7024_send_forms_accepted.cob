@@ -6,13 +6,14 @@
       *>---
       *> 85-only portable witness (kb/Work PB7024): the phrases of
       *> both SEND formats (§1985:XIV.3.6.2) are accepted: format 1;
-      *> format 2 with and without FROM, WITH identifier-2, ESI, EMI
-      *> and EGI (WITH written and omitted), BEFORE and AFTER
-      *> ADVANCING (ADVANCING written and omitted) an integer or an
-      *> identifier with LINE, LINES or neither, PAGE, and REPLACING
-      *> LINE; cd-name-1 an output CD and an input-output CD
-      *> ("Cd-name-1 must reference an output CD or input-output
-      *> CD.", §1985:XIV.3.6.3 SR1). The mnemonic-name alternative is
+      *> format 2 with and without FROM; identifier-2, ESI, EMI and
+      *> EGI each with WITH written and with WITH omitted; BEFORE and
+      *> AFTER ADVANCING (ADVANCING written and omitted) an integer or
+      *> an identifier with LINE, LINES or neither, PAGE, and
+      *> REPLACING with and without LINE; cd-name-1 an output CD and
+      *> an input-output CD ("Cd-name-1 must reference an output CD
+      *> or input-output CD.", §1985:XIV.3.6.3 SR1). The
+      *> mnemonic-name alternative is
       *> not written: "the name is identified with a particular
       *> feature specified by the implementor" (§1985:XIV.3.6.3 SR4),
       *> through an implementor-name no portable program can name.
@@ -52,8 +53,11 @@
        NEVER-REACHED.
            SEND COUT FROM T-A.
            SEND COUT FROM T-A WITH ESI.
+           SEND COUT FROM T-A ESI.
+           SEND COUT FROM T-A WITH EMI.
            SEND COUT FROM T-A EMI.
            SEND COUT FROM T-A WITH EGI.
+           SEND COUT FROM T-A EGI.
            SEND COUT FROM T-A WITH IND.
            SEND COUT FROM T-A IND.
            SEND COUT WITH EMI.

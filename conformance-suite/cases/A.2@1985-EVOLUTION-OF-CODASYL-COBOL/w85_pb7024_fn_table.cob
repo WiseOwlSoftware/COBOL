@@ -16,8 +16,10 @@
       *> (§1985:VI.4.5.4 GR4a: the sequence "defined in American
       *> National Standard X3.4-1977"; "The lowest ordinal position
       *> is 1", §1989:A.2.31.1 p1): A is code 65, so ORD ("A") = 66.
-      *> A transcendental result is checked within 0.0001 of its
-      *> value, since the text fixes no accuracy; lowercase letters
+      *> A result the text calls an approximation (the transcendental
+      *> functions, ANNUITY, PRESENT-VALUE, STANDARD-DEVIATION and
+      *> VARIANCE) is checked within 0.0001 of its value, since the
+      *> text fixes no accuracy; lowercase letters
       *> appear only through LOWER-CASE, since a character set need
       *> not hold them (§1985:III.2 p331). Each check that holds
       *> adds 1 to WS-OK; FN-TABLE OK when all 42 hold.
@@ -83,7 +85,8 @@
            IF FUNCTION ORD ("A") = 66 ADD 1 TO WS-OK.
            IF FUNCTION ORD-MAX (1, 9, 3) = 2 ADD 1 TO WS-OK.
            IF FUNCTION ORD-MIN (4, 9, 3) = 3 ADD 1 TO WS-OK.
-           IF FUNCTION PRESENT-VALUE (0, 1, 2) = 3 ADD 1 TO WS-OK.
+           COMPUTE WS-R = FUNCTION PRESENT-VALUE (0, 1, 2).
+           IF WS-R > 2.9999 AND WS-R < 3.0001 ADD 1 TO WS-OK.
            COMPUTE WS-R = FUNCTION RANDOM (1).
            IF WS-R >= 0 AND WS-R < 1 ADD 1 TO WS-OK.
            IF FUNCTION RANGE (1, 9, 3) = 8 ADD 1 TO WS-OK.
@@ -99,7 +102,8 @@
            COMPUTE WS-R = FUNCTION TAN (0).
            IF WS-R > -0.0001 AND WS-R < 0.0001 ADD 1 TO WS-OK.
            IF FUNCTION UPPER-CASE (WS-A) = "ABC" ADD 1 TO WS-OK.
-           IF FUNCTION VARIANCE (1, 3) = 1 ADD 1 TO WS-OK.
+           COMPUTE WS-R = FUNCTION VARIANCE (1, 3).
+           IF WS-R > 0.9999 AND WS-R < 1.0001 ADD 1 TO WS-OK.
            MOVE FUNCTION WHEN-COMPILED TO WS-S.
            IF WS-S (1:8) IS NUMERIC ADD 1 TO WS-OK.
            IF WS-OK = 42

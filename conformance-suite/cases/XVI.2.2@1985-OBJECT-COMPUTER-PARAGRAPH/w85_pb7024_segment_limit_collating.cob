@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_segment_limit_collating
-      *> rules: [1985-FMT-XVI.2.2.2, 1985-GR-XVI.2.2.4-1, 1985-GR-XVI.2.2.4-2]
+      *> rules: [1985-FMT-XVI.2.2.2, 1985-GR-XVI.2.2.4-1,
+      *>    1985-GR-XVI.2.2.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

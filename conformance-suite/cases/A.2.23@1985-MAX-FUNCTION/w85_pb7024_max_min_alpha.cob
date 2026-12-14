@@ -6,8 +6,9 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1989:A.2.23.1 Table 1 rows 1 and 2, §1989:A.2.27.1 Table 1
-      *> rows 1 and 2: MAX and MIN of alphabetic, and of alphanumeric,
+      *> The MAX and MIN functions' table rows 1 and 2 (rows
+      *> 1989-GR-A.2.23.1-T1.1, -T1.2, 1989-GR-A.2.27.1-T1.1, -T1.2):
+      *> MAX and MIN of alphabetic, and of alphanumeric,
       *> arguments are alphanumeric functions; §1989:A.2.4 p6 "A
       *> function that has only alphabetic arguments is type
       *> alphanumeric"; §1989:A.2.27.1 p1 MIN "returns the content of
@@ -22,6 +23,13 @@
       *> conditions" (§1989:A.2.23.4 RV1), so the program names
       *> STANDARD-1 as its collating sequence (§1985:VI.4.5.4 GR4a,
       *> X3.4-1977: A < B < ... < Z, 1 < 2, space below both).
+      *> The type is shown by a class test legal only on an
+      *> alphanumeric function: "If identifier-1 is a
+      *> function-identifier, it must reference an alphanumeric
+      *> function" (§1985:VI.6.3.1.2 p3), and "The NUMERIC test cannot
+      *> be used with an item whose data description describes the
+      *> item as alphabetic" (§1985:VI.6.3.1.2 p5). ABD and ABC are
+      *> not numeric under any sequence, so each test is false.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85MAXAL.
        ENVIRONMENT DIVISION.
@@ -65,6 +73,18 @@
            ELSE
                MOVE 0 TO OK
                DISPLAY "FAIL alphabetic arguments, alphanumeric type"
+           END-IF.
+           IF FUNCTION MAX (A1 A2) IS NUMERIC
+               MOVE 0 TO OK
+               DISPLAY "FAIL MAX of alphabetic items is alphanumeric"
+           ELSE
+               DISPLAY "OK   MAX of alphabetic items is alphanumeric"
+           END-IF.
+           IF FUNCTION MIN (A1 A2) IS NUMERIC
+               MOVE 0 TO OK
+               DISPLAY "FAIL MIN of alphabetic items is alphanumeric"
+           ELSE
+               DISPLAY "OK   MIN of alphabetic items is alphanumeric"
            END-IF.
            MOVE FUNCTION MAX (AL1 "PEAR") TO X.
            COMPUTE N = FUNCTION LENGTH (FUNCTION MAX (AL1 "PEAR")).

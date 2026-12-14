@@ -12,8 +12,17 @@
       *> and Table 1 lists the explicit ones. Each conditional statement
       *> sits inside IF ... END-IF with a DISPLAY after its terminator;
       *> the DISPLAY runs only if the terminator ended the conditional
-      *> phrase (no phrase triggers). Every terminator of the table but
-      *> END-RECEIVE (which needs a message control system) is used.
+      *> phrase, and no phrase triggers. The SEARCH finds no element
+      *> equal to "Q" and has no AT END phrase, so the search ends and
+      *> "control passes to the end of the SEARCH statement"
+      *> (§1985:VI.6.22.4 GR2a, by GR2b); were END-SEARCH not its end,
+      *> the DISPLAY after it would belong to the WHEN phrase and not
+      *> run. Every terminator of the table but END-RECEIVE is used
+      *> here; a RECEIVE executes only against queues defined to the
+      *> message control system, so END-RECEIVE is witnessed at
+      *> compile time by w85_pb7024_receive_forms_accepted, where it
+      *> must end a RECEIVE inside an ON SIZE ERROR phrase for the NOT
+      *> ON SIZE ERROR phrase after it to belong to the ADD.
       *> Numbers are shown through edited items, and the SORT key is
       *> numeric (22 and 11 are released, 11 comes back first), so no
       *> line depends on the collating sequence. S1
@@ -62,9 +71,9 @@
                MOVE N TO N-E
                DISPLAY "END-MULTIPLY " N-E
                SET TX TO 1
-               SEARCH TE AT END
-               DISPLAY "ERR"
-                   WHEN TE (TX) = "B" CONTINUE
+               SEARCH TE
+                   WHEN TE (TX) = "Q"
+                   DISPLAY "ERR"
                END-SEARCH
                DISPLAY "END-SEARCH"
                CALL "W85SCSB" ON OVERFLOW

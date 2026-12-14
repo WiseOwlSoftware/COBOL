@@ -4653,6 +4653,42 @@
    "inputs": "c49502a804fe",
    "verdict": "none"
   },
+  "w85_pb7024_close_any_category": {
+   "inputs": "e0fab030a72b",
+   "verdict": "use-ends-run"
+  },
+  "w85_pb7024_code_set_round_trip": {
+   "inputs": "47248bab5bfa",
+   "verdict": "none"
+  },
+  "w85_pb7024_debug_level2_forms": {
+   "inputs": "5a33b1860733",
+   "verdict": "none"
+  },
+  "w85_pb7024_debugging_forms_switch_free": {
+   "inputs": "680403ecb3b9",
+   "verdict": "none"
+  },
+  "w85_pb7024_debugging_sum_counter_switch_free": {
+   "inputs": "5435e0d4abd5",
+   "verdict": "none"
+  },
+  "w85_pb7024_global_local_names": {
+   "inputs": "cbf6f2c6120e",
+   "verdict": "none"
+  },
+  "w85_pb7024_native_media_round_trip": {
+   "inputs": "cd5e02640b76",
+   "verdict": "none"
+  },
+  "w85_pb7024_report_no_rewind": {
+   "inputs": "1c6fa300d9fc",
+   "verdict": "none"
+  },
+  "w85_pb7024_scope_terminators": {
+   "inputs": "bdc7aec87bd7",
+   "verdict": "none"
+  },
   "w85_pb7035_merge_output_procedure_segments": {
    "inputs": "25404b9f1525",
    "verdict": "none"
