@@ -80,7 +80,11 @@ did not go through it, six of them in two files. `sharedfile.await_text` is now 
 writes, the six readers use it, the two writers that wrote in place replace the file whole, and
 `sharedfile.py --self-test` replays the refusal with a handle opened as a rename opens it (its control: a plain read
 is refused) and fails on a plain read of a path the same function waited for (six findings on the tree before, none
-after). DESIGN-test-build-ci.md states the rule beside the self-tests' others.
+after). DESIGN-test-build-ci.md states the rule beside the self-tests' others. `main` had met the other half of the
+same race in another branch's gate, an empty read of a pid file its writer wrote in place, and had fixed that one
+writer by hand (191931044f); the merge of `main` keeps the write through `sharedfile.replace_text`. That merge also met
+the citation baseline, which `main` still edits as one file and this branch holds one file per source: the single file
+was removed and the settler dropped the entries that no longer fail, 1,690 allowed on both sides.
 
 **What it does not carry.** A finisher job for a red `main` (PB7134); the hand verbs as takers of the tick lock
 (PB7121); one opener for every shared appender (PB7126); the semgrep baseline as identities (PB7124); the three
