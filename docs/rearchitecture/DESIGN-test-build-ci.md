@@ -43,7 +43,7 @@ Every later section describes one mechanism of it in detail.
    key) and the ONLY run of the merged tree, of
    Linux and of Release** (`.github/workflows/build-and-test.yml`, §1.4, §3.14.14; kb/Work PB5235): eight Windows and twelve Linux
    weighted shards (the runner-drift family on the Linux leg only, §1.4, kb/Work PB6591), each dealt test classes by their measured weight (`scripts/shard_weights.py`), their union checked
-   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of four legs, `gate_audits.AUDIT_GROUPS`); every Linux self-test (four shards, `self_tests.py --shard`); the Windows self-tests (five shards)
+   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of four legs, `gate_audits.AUDIT_GROUPS`); every Linux self-test (two shards, `self_tests.py --shard`); the Windows self-tests (six shards)
    when a tooling path changed, a `TOOLING_READS` data file included (§3.18); `timeout-minutes` on every job and a bounded, retried checkout.
    Linux runs every target in Release. Windows runs Debug, and runs a target only when the store ref holds no pass for
    it at the merged tree's key: the owner's machine's pass stands for that target there (owner decision; §3.14.14).
@@ -159,28 +159,28 @@ golden-less programs), and both derive their population AND expected verdict fro
 `pending` rows, neither guard hard-coding a CLI path); `guard-nist-audit.sh` asserts it dynamically, per program.
 
 ### 1.4 CI (`.github/workflows/build-and-test.yml`) — a gated matrix behind ONE required check
-Thirteen jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of four legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit) and `linux-self-tests` (every Linux script self-test, the gate's `SELF-TESTS` audit as a job of its own, `gate_audits.CI_AUDIT_JOBS`, in four shards) run in every merge group and on no pull request or verified push; then, concurrently, `linux-generate` and `windows-generate` (each leg's generated targets, made once, §3.14.14), `linux-shard` (ubuntu, 16 weighted shards,
+Thirteen jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of four legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit) and `linux-self-tests` (every Linux script self-test, the gate's `SELF-TESTS` audit as a job of its own, `gate_audits.CI_AUDIT_JOBS`, in two shards) run in every merge group and on no pull request or verified push; then, concurrently, `linux-generate` and `windows-generate` (each leg's generated targets, made once, §3.14.14), `linux-shard` (ubuntu, 16 weighted shards,
 Release, INV-1-strong a step of each) · `windows-shard` (windows, 8 weighted shards, Debug, each target skipped where the store ref holds the merged tree's pass, §3.14.14) ·
 `linux-built-self-tests` (`self_tests.py --built` after a build) · `windows-self-tests` (every script self-test
-on a Windows checkout, no build, in five shards); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
+on a Windows checkout, no build, in six shards); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
 manifest's tools, Python's directory, the NuGet packages and the GnuCOBOL tarball under main, below); and finally `ci-gate`,
 which also checks that the shards ran the discovered population exactly once (below). The NIST corpus through the `cobol`
 CLI (`guard`) runs in the nightly (owner decision), whose job is its one home (§1.4a). NuGet cached (restored by every matrix job, saved by `package-cache` alone); `Generated/` regenerated per checkout (java+pwsh prerequisites). A second workflow,
 `nightly.yml`, runs once a day and blocks nothing (§1.4a).
 
 **⛔ The script self-tests run in shards, one job per platform, one count each (`scripts/self_tests.py` `shard_of`,
-`ci_shard_findings`).** `linux-self-tests` deals the discovered population to four shards and `windows-self-tests` to
-five, with `self_tests.py --shard K/N`: shard K runs the self-tests whose index in discovery order (the sorted paths) is
+`ci_shard_findings`).** `linux-self-tests` deals the discovered population to two shards and `windows-self-tests` to
+six, with `self_tests.py --shard K/N`: shard K runs the self-tests whose index in discovery order (the sorted paths) is
 K-1 modulo N, so the N shards partition the population, each self-test exactly once, whatever it holds. The round robin
 needs no table of recorded durations, which every new self-test would make stale. A whole file is the unit of any deal,
-so a self-test longer than a shard's share sets the slowest shard whatever the deal: on the Windows runner
-`test_lane_replay.py` runs 10.8 minutes (both runs of its clock proof, §3.14.10) and `test_runs_and_locks.py` 7.5
-(6.6 on Linux), and dealt from each self-test's measured seconds by every rule tried, a longest-first deal from a full
-table of durations included, the slowest Windows shard stays at that one file. Each count is the smallest that comes
-close to what the files allow: on Linux four, whose slowest shard runs 6.8 minutes of self-tests (`test_runs_and_locks.py`'s
-6.6 and what starts before it), so the job ends about ten minutes after the run's creation; on Windows five, whose slowest shard
-runs 12.4 minutes against that one file's 10.8, where eight shards would run 11.9 and twelve 11.1. A job's count is
-written once, its matrix list `shard: [1, …, N]`; its name
+so a self-test longer than a shard's share sets the slowest shard whatever the deal; a self-test that runs for minutes is
+cut into case files the deal can spread (the lane replay's sweep runs as one case file per kind and point,
+DESIGN-landing-pipeline.md section 11), and the longest file left on the Windows runner is `orchestrator/enqueue.py`'s
+inline self-test, 5.1 minutes (both runs of its clock proof, §3.14.10). Each count is the smallest whose slowest shard,
+dealt from each self-test's measured seconds, ends before the last Linux test shard does, so neither job sets the merge
+group's wall: on Linux two, whose slowest shard runs 4.7 minutes of self-tests and ends about 7.7 minutes after the run's
+creation; on Windows six, whose slowest runs 5.6 and ends about 10.4 (five would run 6.4 and end at 11.2). A job's count
+is written once, its matrix list `shard: [1, …, N]`; its name
 (`… ${{ matrix.shard }}/N`) and its `--shard ${{ matrix.shard }}/N` say the same N, and the runner's own self-test
 (`ci_shard_findings`) is red when the three disagree or when a platform's self-tests run in one job.
 
@@ -3360,12 +3360,12 @@ demand and not committed.
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
   groups at once peaked at 40 running jobs, every job started within a second of its run's creation, and a full group's wall
-  was 13-16 minutes, its unthrottled time. With 8 Windows and 16 Linux shards and the script self-tests in shards (four
-  Linux, five Windows, §1.4), a full group is 42-43 jobs with a peak of 36-38 running at once, and one whose Windows shards are
-  covered by the local gate's published passes (most of them) 34 jobs with a peak of 30: the job timelines of 30 measured
+  was 13-16 minutes, its unthrottled time. With 8 Windows and 16 Linux shards and the script self-tests in shards (two
+  Linux, six Windows, §1.4), a full group is 41-42 jobs with a peak of 35-37 running at once, and one whose Windows shards are
+  covered by the local gate's published passes (most of them) 33 jobs with a peak of 29: the job timelines of 30 measured
   merge groups, the self-test jobs' predicted runs in place of the single jobs they replace. So the budget holds two covered
   groups at once, or one full and one covered, not two full ones: at the busiest moment of those 30 groups (three in
-  flight) 59 jobs ran, where the sharded self-tests ask for 71, and the dozen over 60 wait for the audits' legs and the
+  flight) 59 jobs ran, where the sharded self-tests ask for 69, and the nine over 60 wait for the audits' legs and the
   Linux self-test shards to free their runners. Narrow the width to 3 only if a measured day shows full groups waiting
   for runners; `ruleset.py check` binds the committed value.
 - `guard` (12.8 min) was the long pole of a merge-group run; it runs in the nightly (owner decision) and divided the merge group's tests into weighted shards (§1.4).
