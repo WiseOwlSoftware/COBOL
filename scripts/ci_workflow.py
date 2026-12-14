@@ -50,6 +50,8 @@ PATH = r"((?:\$\{\{[^}]*\}\}|[^\s$])+)"
 #: its code): the two readers of a test step's results (scripts/test_linux_gate.py, scripts/ci_plan.py `ci_wiring`).
 RESULTS_DIRECTORY = re.compile(r"--results-directory\s+" + PATH)
 HARNESS_LOG = re.compile(r"^\s*WISEOWL_COBOL_HARNESS_LOG:\s*\$\{\{\s*github\.workspace\s*\}\}/" + PATH + r"\s*$")
+#: A key of a job's `strategy.matrix` whose values are one flow list on its own line (`shard: [1, 2, 3]`).
+MATRIX_LIST = re.compile(r"^(?P<key>[A-Za-z0-9_-]+):[ \t]*\[(?P<values>[^\]\[]*)\][ \t]*(?:#.*)?$")
 
 
 def lines_of(text: str) -> list[str]:
@@ -154,6 +156,31 @@ class Job:
 
     def value(self, key: str) -> str | None:
         return next((v for k, v in own_keys(self.lines, 4) if k == key), None)
+
+    @property
+    def matrix(self) -> dict[str, tuple[str, ...]]:
+        """The keys of the job's `strategy.matrix` written as one flow list each (`shard: [1, 2, 3]`), each value as its
+        text with its quotes dropped. A key written any other way (a block list, an expression such as
+        `${{ fromJSON(…) }}`, `include:` or `exclude:`) is left out: a reader takes a key it does not find as unknown, never
+        as a matrix with no values."""
+        out: dict[str, tuple[str, ...]] = {}
+        code = self.code_lines
+        strategy = next((i for i, x in enumerate(code) if indent(x) == 4 and x.strip() == "strategy:"), None)
+        if strategy is None:
+            return out
+        at = None
+        for x in code[strategy + 1:]:
+            if indent(x) <= 4:
+                break
+            if indent(x) == 6:
+                at = indent(x) if x.strip() == "matrix:" else None
+            elif at is not None and indent(x) == 8 and (m := MATRIX_LIST.match(x.strip())):
+                out[m.group("key")] = tuple(_unquote(v.strip()) for v in m.group("values").split(",") if v.strip())
+        return out
+
+
+def _unquote(value: str) -> str:
+    return value[1:-1] if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"" else value
 
 
 def has_jobs(text: str) -> bool:
@@ -281,6 +308,17 @@ jobs:
   a:
     runs-on: ubuntu-24.04   # pinned
     if: github.event_name == 'merge_group'
+    strategy:
+      fail-fast: false
+      matrix:
+        # a comment inside the matrix
+        shard: [1, 2, 3]   # three
+        os: ['ubuntu-24.04', "windows-2025"]
+        config: ${{ fromJSON(needs.plan.outputs.configs) }}
+        leg:
+          - one
+        include:
+          - shard: 4
     steps:
       # documents step one
       - name: one
@@ -327,6 +365,10 @@ def self_test() -> int:
            (("    name: b", "    # last line of b"), ("    name: a", "    # last line of a")))
     expect("a job's own keys, their trailing comments dropped", (a.value("runs-on"), a.value("if"), b.value("if")),
            ("ubuntu-24.04", "github.event_name == 'merge_group'", None))
+    expect("a job's matrix: each key written as one flow list, its values' quotes and trailing comment dropped; a key "
+           "written as an expression or a block list, and `include:`, are left out (unknown, never empty); a job with no "
+           "strategy has none",
+           (a.matrix, b.matrix), ({"shard": ("1", "2", "3"), "os": ("ubuntu-24.04", "windows-2025")}, {}))
     sa = a.steps
     expect("a job's steps are its `- ` items, the comment above an item documenting it, not in the item before",
            ([s.label for s in sa], "# documents step one" in sa[0].text, "# documents" in a.text),

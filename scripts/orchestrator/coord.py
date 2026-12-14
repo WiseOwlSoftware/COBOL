@@ -310,6 +310,10 @@ LAND_HALT = "HALT"
 #: could not close (land_lane.close_shelved_trains). Its home is here so lane_health.py prints it without importing the
 #: lane.
 LAND_UNCLOSED = "unclosed-prs.json"
+#: The land lane's record, in its directory, of the Linux wait: the landings waiting for the Linux host, the tool's
+#: answer to its question and since when it answers no (land_lane.step_linux_wait, which removes it when the question
+#: answers READY). Its home is here so lane_health.py prints it without importing the lane.
+LAND_LINUX_WAIT = "linux-wait.json"
 #: The review lane's directory (review_lane.py), its holds, and the kind of a FINDINGS hold: the lane's
 #: findings finishers ended ATTEMPT_LIMIT times with the head unchanged, so it hands the branch's review findings back to
 #: the planner. Their home is here so the survey's `prune_worktrees.lane_findings_file`, which

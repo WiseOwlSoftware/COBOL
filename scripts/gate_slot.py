@@ -14,8 +14,7 @@ and THE SHARED GATE SETTING, the cap, that every gate reads from the same place.
 takes a SLOT before it builds and holds it through its last leg, so at most N of them build
 or test at once, repository-wide; the gate has one shape, a landing's included (kb/Work PB3022). The battery and CI
 never take a slot (DESIGN-test-build-ci.md §3.14.6). Its callers are the gate driver `scripts/gate.py`,
-and `scripts/orchestrator/enqueue.py`, which runs the landing's
-Linux gate row under `run`.
+and `scripts/linux-gate.sh`, which holds a slot around its run through `run` (DESIGN-test-build-ci.md §3.15).
 
 THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up by guessing whether a pid is alive:
   slots    N lock files `<git common dir>/cobol-gate-slots/<k>.lock`, each held by an exclusive OS lock (LockFile on
@@ -74,8 +73,9 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            commit admission, no job binding). `gate_slot.py child-run -- <command>` holds one around a command.
 
 N is the settings' cap while it is live, else DEFAULT_SLOTS. ⛔ The cap does not span operating systems: a Windows
-lock and a WSL lock on a drvfs mount do not see each other. The repository's gates run on Windows; a WSL run is an
-ad hoc Linux reproduction, and the self-test proves the Linux arm there.
+lock and a WSL lock on a drvfs mount do not see each other. The repository's gates run on Windows, so a Linux run
+started there takes a Windows slot around its WSL run (scripts/linux-gate.sh), and one started inside WSL on a tree of
+a Windows drive holds none. The self-test proves the Linux arm in WSL.
 """
 from __future__ import annotations
 

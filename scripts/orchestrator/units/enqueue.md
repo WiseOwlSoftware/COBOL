@@ -79,7 +79,7 @@ leads, the records and the ledger.
      register, diagnostic prefix, retired names, code reads, edges, comment history, the conformance suite): the review
      lane already started its finisher, briefed by the attempt (the conflict brief; the refusing check's own lines), and
      collected the attempt, a train's branch as any other's (a refusal leaves the train, its members' reports, its gate and
-     its review as they are); read it in `review_lane.py status`, step 2. `UNTESTED` (exit 14: no recorded GREEN local gate covers the tip, kb/Work PB3612; a finisher gates it), `MERGE NOT COMPLETED, BRANCH-CARRIED` (exit 5:
+     its review as they are); read it in `review_lane.py status`, step 2. `UNTESTED` (exit 14: no recorded GREEN local gate covers the tip, kb/Work PB3612; a finisher gates it), `UNTESTED ON LINUX` (exit 14 too: the change touches `scripts/` and its Linux run, which the lane made before the landing, is RED, or the branch's own tool could not run; the report's line names the legs' logs, a finisher's), `MERGE NOT COMPLETED, BRANCH-CARRIED` (exit 5:
      bringing main in was clean but the merged tree's own ABI pin, build or measuring test failed; the
      landing runs no gate), the landing check's STOP (exit 3: a never-carried path such as
      `.claude/settings.local.json`, or a public-API baseline listing a symbol twice; an edit meeting another branch's
@@ -89,18 +89,22 @@ leads, the records and the ledger.
      step 4. `UNREVIEWED` (exit 11): the branch's tip is not covered by its CLEAN review stamp (MANDATORY-PRACTICES
      I10): it goes back to step 2's reviewer (dispatched by hand, as the review lane does not review a STOPPED row),
      never to a finisher and never landed another way. A repeated exit 2 or
-     9 (main kept moving, GitHub refused twice at one head, or a gate NOT RUN twice for a cause in the environment or
-     one main fails the same way: no finisher fixes it): name it in the handoff with its log.
+     9 (main kept moving, GitHub refused twice at one head, a gate NOT RUN twice for a cause in the environment or
+     one main fails the same way, or `LINUX NOT RUN` twice: the Linux run a landing of a script change asks for began
+     and left neither a record nor a verdict; its lines are in the log, and no finisher fixes a host): name it in the
+     handoff with its log.
    - `RETRY-WHEN-FREE` (exit 12, `GATE BUSY`:
      another gate held the worktree's gate lock, the branch's own gate has not written its verdict yet, nothing ran and
      nothing is red; or exit 13: another
      `land` of the branch holds the worktree's land lock, nothing ran and nothing is red; or exit 15,
      `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
      entry beside its own, nothing queued and nothing red; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
-     kb/Work PB6357) and
+     kb/Work PB6357; or exit 19, `LINUX WAIT`, the lane's runner's own: the Linux host cannot make the run a landing of
+     a script change asks for, in the Linux tool's own words, nothing ran and nothing is red) and
      `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
-     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits).
-     Nothing to do here.
+     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits, exit 19 once the Linux
+     tool's question answers READY: the lane told the account once, `lane_health.py` names the cause, and no re-arm is
+     needed). Nothing to do here.
    - `HALT` (exit 8, `QUEUE NOT ACTIVE`): the lane starts no landing until the operator runs `land_lane.py clear-halt`
      once `ruleset.py check` reports ACTIVE; it already named it in the running account's mailbox. Land nothing another way:
      name it in the handoff.

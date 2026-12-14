@@ -288,12 +288,21 @@ def mine(js: list[jobs.Job], branch: str, kind: str) -> list[jobs.Job]:
     return [j for j in js if j.subject == branch and j.role == JOB_ROLE[kind]]
 
 
+def at_work(j: jobs.Job, now: float | None = None) -> str:
+    """What the tick's lines say of a job with no result (`plan_review` and its siblings): `is running` while it is
+    alive or dead (the jobs step resumes a dead one), else what it waits for in the words of the one reader of a job
+    (jobs.narration): an operator's hold on its worktree, its worktree's refusal of its start, or its first start."""
+    word = jobs.narration(j, time.time() if now is None else now)
+    return "is running" if word in ("alive", "DEAD") else f"is not running: {word}"
+
+
 def end_word(j: jobs.Job, now: float | None = None) -> str:
     """How a job of the lane stands, in the status line's words: RUNNING while it has no result (alive, or dead and
-    resumed by the jobs step) unless an operator holds its worktree (held by the operator, in the hold's words:
-    jobs.standing), PARKED by its recovery, who ended it (STALLED, STOPPED, DIED), or its exit code."""
+    resumed by the jobs step) unless it waits (jobs.narration: held by the operator, in the hold's words; waiting for
+    its worktree, in the refusal's; registered and not started), PARKED by its recovery, who ended it (STALLED,
+    STOPPED, DIED), or its exit code."""
     if j.outcome is None:
-        stands = jobs.standing(j, time.time() if now is None else now)
+        stands = jobs.narration(j, time.time() if now is None else now)
         return "RUNNING" if stands in ("alive", "DEAD") else stands
     if j.outcome != jobs.ENDED:
         return j.outcome
@@ -375,10 +384,11 @@ def plan_review(row: dict[str, Any], cdir: pathlib.Path, js: list[jobs.Job], now
     lane's jobs (`agents`): one with no result has the branch (alive, or dead and resumed by the jobs step)."""
     tip, branch = row["tip"], row["name"]
     ours = mine(js, branch, REVIEW)
-    if any(j.outcome is None and same_commit(j.head, tip) for j in ours):
-        return Plan(False, "its reviewer is running")
-    if any(j.outcome is None and j.subject == branch and j.role != JOB_ROLE[REVIEW] for j in js):
-        return Plan(False, "its finisher is running: its commits are reviewed when it returns")
+    if reviewing := [j for j in ours if j.outcome is None and same_commit(j.head, tip)]:
+        return Plan(False, f"its reviewer {at_work(reviewing[-1], now.timestamp())}")
+    if finishing := [j for j in js if j.outcome is None and j.subject == branch and j.role != JOB_ROLE[REVIEW]]:
+        return Plan(False, f"its finisher {at_work(finishing[-1], now.timestamp())}: its commits are reviewed when it "
+                           "returns")
     own = review_file(cdir, branch, js)
     other = standing(row, cdir, now, own)
     if other:
@@ -459,7 +469,7 @@ def plan_conflict(row: dict[str, Any], js: list[jobs.Job]) -> Plan:
     started = [j for j in mine(js, row["name"], CONFLICT) if same_commit(j.head, row["tip"]) and attempt(j)]
     if started:
         return Plan(False, f"its conflict finisher ({started[-1].id}) "
-                           f"{'is running' if started[-1].outcome is None else 'already ran at this head'}")
+                           f"{at_work(started[-1]) if started[-1].outcome is None else 'already ran at this head'}")
     return Plan(True, "a conflict finisher")
 
 
@@ -499,7 +509,7 @@ def plan_stop(kind: str, row: dict[str, Any], js: list[jobs.Job]) -> Plan:
     started again."""
     here = [j for j in mine(js, row["name"], kind) if same_commit(j.head, row["tip"]) and attempt(j)]
     if running := [j for j in here if j.outcome is None]:
-        return Plan(False, f"its {kind} finisher ({running[-1].id}) is running")
+        return Plan(False, f"its {kind} finisher ({running[-1].id}) {at_work(running[-1])}")
     if parked := [j for j in here if j.outcome == "PARKED"]:
         return Plan(False, f"its {kind} finisher job {parked[-1].id} died with no result and its recovery is exhausted "
                            f"({parked[-1].why}): the stop's recovery is exhausted", hold=True)
@@ -580,8 +590,8 @@ def plan_findings(row: dict[str, Any], js: list[jobs.Job]) -> Plan:
                            f"{', capped' if v and v.get('capped') else ''}): the planner's")
     # a loop stop that cut a finisher off is no failure: started again, like a reviewer
     here = [j for j in mine(js, branch, FINDINGS) if same_commit(j.head, tip) and attempt(j)]
-    if any(j.outcome is None for j in here):
-        return Plan(False, "its findings finisher is running")
+    if running := [j for j in here if j.outcome is None]:
+        return Plan(False, f"its findings finisher {at_work(running[-1])}")
     if parked := [j for j in here if j.outcome == "PARKED"]:
         return Plan(False, f"its findings finisher job {parked[-1].id} died with no result and its recovery is exhausted "
                            f"({parked[-1].why}): handed back to the planner, which plans its finisher", hold=True,
@@ -736,7 +746,8 @@ def turn_back_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, 
 def main_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, evidence: str) -> str:
     """THE BRIEF the lane writes for the finisher job of `main` (DESIGN-landing-pipeline.md section 4.1), from the train
     lane's MAIN RED record: the checks that fail at the base as the probe spells them (`r['checks']`), the lane's
-    evidence from the red train's journal (`evidence`, train_lane.main_red_evidence), and the task. The agent returns
+    evidence (`evidence`, train_lane.main_red_evidence: the red train's journal, and the record's own probes of the base
+    it moved to with origin/main), and the task. The agent returns
     through `jobs.py finish`; the lane writes the branch's first report, READY at its pushed head (section 8.3), the
     train lane stamps it (section 5.2), and the train of the branch alone is its gate."""
     checks = "\n".join(f"- {c}" for c in r["checks"])
@@ -757,7 +768,8 @@ def main_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, evide
             f"`python scripts/orchestrator/jobs.py finish {r['job']} --outcome DONE|BLOCKED --prose <a file in your "
             "scratch directory>` (DONE: the fix is pushed; BLOCKED: what stops you, which the account reads); your LAST "
             "message is the line `FINISHER RESULT: <DONE|BLOCKED> <head>`. THE CHECKS THAT FAIL AT THE BASE (as the probe "
-            f"spells them):\n\n{checks}\n\nTHE LANE'S EVIDENCE (the red train's journal {r['journal']}):\n\n"
+            f"spells them):\n\n{checks}\n\nTHE LANE'S EVIDENCE (the red train's journal {r['journal']}, and the "
+            "record's own probes when it moved with origin/main):\n\n"
             + evidence.strip() + "\n")
 
 

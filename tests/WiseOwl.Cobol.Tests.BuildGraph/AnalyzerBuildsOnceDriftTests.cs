@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Diagnostics;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -33,10 +32,11 @@ namespace WiseOwl.Cobol.Tests.BuildGraph;
 [Trait("Sweep", "tree")]
 public sealed class AnalyzerBuildsOnceDriftTests
 {
-    /// <summary>What the staged build reads: the two projects and the build files that configure them, as committed. Of the Markdown
-    /// under them only the analyzer's release-tracking record is a build input (an AdditionalFile, RS2008), and only it is read.</summary>
+    /// <summary>What the staged build reads: the two projects and the build files that configure them (the repository's and the
+    /// src tree's <c>Directory.Build.props</c> and <c>Directory.Build.targets</c> among them), as committed. Of the Markdown under them
+    /// only the analyzer's release-tracking record is a build input (an AdditionalFile, RS2008), and only it is read.</summary>
     private static readonly TreeScope Staged = new(
-        Under: ["src/WiseOwl.Cobol.Runtime/", "src/WiseOwl.Cobol.Analyzers/", "src/Directory.Build.", "Directory.Build.props",
+        Under: ["src/WiseOwl.Cobol.Runtime/", "src/WiseOwl.Cobol.Analyzers/", "src/Directory.Build.", "Directory.Build.",
             "Directory.Packages.props", "global.json", "nuget.config"],
         Kinds: [".cs", ".csproj", ".props", ".targets", ".json", ".config", ".txt", ".pin", ".bin", ".tailor", ".zip",
             "AnalyzerReleases.Shipped.md", "AnalyzerReleases.Unshipped.md"]);
@@ -51,41 +51,22 @@ public sealed class AnalyzerBuildsOnceDriftTests
     [Fact]
     public void OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll()
     {
-        string root = ScratchDirectory.Create("analyzer-once-");
-        try
-        {
-            IReadOnlyList<string> files = TrackedTree.Files(Staged);
-            Assert.True(files.Count >= 250, $"only {files.Count} file(s) staged — the scope is broken");
-            foreach (string rel in files)
-            {
-                string to = Path.Combine([root, .. rel.Split('/')]);
-                Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-                File.Copy(TestRepo.At(rel.Split('/')), to);
-            }
-            Directory.CreateDirectory(Path.Combine(root, "nuget-feed"));   // nuget.config names this local source
-            Git(root, "init", "-q");
-            Git(root, "add", "-A");
-            Git(root, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "staged");
-
-            string project = Path.Combine(root, "src", "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.csproj");
-            string dll = Path.Combine(root, "src", Analyzers, "obj", "Release", "netstandard2.0", Analyzers + ".dll");
-            var (first, firstLog) = Build(root, project);
-            Assert.True(first == 0, "the runtime does not build in Release from a scratch copy:\n" + Tail(firstLog));
-            var (requests, _) = AnalyzerCompiles(firstLog);
-            Assert.True(requests.Count == 1, "one Release build ran the analyzer's CoreCompile under " + requests.Count
-                + " configurations (requests " + string.Join(", ", requests) + "); a nested build builds it again under its own global "
-                + "properties (src/Directory.Build.props, kb/Work PB4950)");
-            DateTime before = File.GetLastWriteTimeUtc(dll);
-            var (second, secondLog) = Build(root, project);
-            var (again, compiled) = AnalyzerCompiles(secondLog);
-            Assert.True(second == 0 && compiled == 0 && File.GetLastWriteTimeUtc(dll) == before,
-                $"a second Release build on an unchanged tree recompiled the analyzer in {compiled} of requests {string.Join(", ", again)} "
-                + "(exit " + second + "): its configurations differ, so no Release build is incremental (kb/Work PB4950)");
-        }
-        finally
-        {
-            ScratchDirectory.Remove(root);
-        }
+        using var staged = StagedRepository.Stage("analyzer-once-", TrackedTree.Files(Staged), atLeast: 250);
+        string project = staged.At("src", "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.csproj");
+        string dll = staged.At("src", Analyzers, "obj", "Release", "netstandard2.0", Analyzers + ".dll");
+        const string work = "a Release build of the runtime";
+        var (first, firstLog) = staged.Build(project, work);
+        Assert.True(first == 0, "the runtime does not build in Release from a scratch copy:\n" + StagedRepository.Tail(firstLog));
+        var (requests, _) = AnalyzerCompiles(firstLog);
+        Assert.True(requests.Count == 1, "one Release build ran the analyzer's CoreCompile under " + requests.Count
+            + " configurations (requests " + string.Join(", ", requests) + "); a nested build builds it again under its own global "
+            + "properties (src/Directory.Build.props, kb/Work PB4950)");
+        DateTime before = File.GetLastWriteTimeUtc(dll);
+        var (second, secondLog) = staged.Build(project, work);
+        var (again, compiled) = AnalyzerCompiles(secondLog);
+        Assert.True(second == 0 && compiled == 0 && File.GetLastWriteTimeUtc(dll) == before,
+            $"a second Release build on an unchanged tree recompiled the analyzer in {compiled} of requests {string.Join(", ", again)} "
+            + "(exit " + second + "): its configurations differ, so no Release build is incremental (kb/Work PB4950)");
     }
 
     /// <summary>The judge of a build log, on planted logs: a skipped CoreCompile is no compile.</summary>
@@ -116,45 +97,8 @@ public sealed class AnalyzerBuildsOnceDriftTests
             requests.Add(m.Groups[1].Value);
             string target = log.Substring(m.Index + m.Length, Math.Min(2000, log.Length - m.Index - m.Length));
             int done = target.IndexOf("Done building target", StringComparison.Ordinal);
-            if (Regex.IsMatch(done < 0 ? target : target[..done], @"Building target ""CoreCompile"" (completely|partially)")) compiled++;
+            if (StagedRepository.Ran(done < 0 ? target : target[..done], "CoreCompile") > 0) compiled++;
         }
         return (requests, compiled);
     }
-
-    /// <summary>A Release build of the runtime, as the merge group's Release leg builds it, at detailed verbosity, with no MSBuild
-    /// setting of the test host's own build leaking into it.</summary>
-    private static (int ExitCode, string Log) Build(string root, string project)
-    {
-        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = Path.GetDirectoryName(project)! };
-        Isolate(psi);
-        foreach (string arg in (string[])["build", project, "-c", "Release", "--nologo", "-nodeReuse:false", "-v:detailed",
-                     "-p:UseSharedCompilation=false"])
-            psi.ArgumentList.Add(arg);
-        var run = ProcessObserver.ObserveOrThrow(psi, budget: ObservationBudget.ForChildren(4, 2, "a Release build of the runtime"),
-            runDirectory: root);
-        return (run.ExitCode, run.Stdout + run.Stderr);
-    }
-
-    private static void Git(string root, params string[] args)
-    {
-        var psi = new ProcessStartInfo("git") { WorkingDirectory = root };
-        Isolate(psi);
-        foreach (string arg in args) psi.ArgumentList.Add(arg);
-        var run = ProcessObserver.ObserveOrThrow(psi, runDirectory: root);
-        Assert.True(run.ExitCode == 0, $"git {string.Join(' ', args)} failed in the scratch repository: {run.Stderr}");
-    }
-
-    /// <summary>The child sees no MSBuild or git setting of the test host (the outer <c>dotnet test</c> sets MSBuild's paths, and a
-    /// git variable would point git at the checkout), and no telemetry.</summary>
-    private static void Isolate(ProcessStartInfo psi)
-    {
-        foreach (string name in psi.Environment.Keys.Where(k => k.StartsWith("MSBUILD", StringComparison.OrdinalIgnoreCase)   // not a COBOL word: an environment variable name
-                     || k.StartsWith("GIT_", StringComparison.Ordinal)).ToList())
-            psi.Environment.Remove(name);
-        psi.Environment["MSBUILDDISABLENODEREUSE"] = "1";
-        psi.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
-        psi.Environment["DOTNET_NOLOGO"] = "1";
-    }
-
-    private static string Tail(string log) => string.Join("\n", log.Split('\n').TakeLast(25));
 }

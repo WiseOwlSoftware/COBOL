@@ -28,7 +28,7 @@ returns `permissionDecision: allow` — which the harness honours ahead of the c
 
 Anything else: NO decision (exit 0, no output), so the other hooks and the permission system behave exactly as before.
 A deny from `forbidden_commands.py` still wins over this allow. Self-test: scripts/hooks/test_worktree_rm_allow.py
-(CI's `audits` job runs it with the other hook self-tests).
+(CI's self-test jobs run it with the other hook self-tests).
 """
 import json
 import os
