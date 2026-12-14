@@ -27,7 +27,7 @@
   </PropertyGroup>
 
   <!--
-    ⛔ NO BACKGROUND COLLECTION IN A TEST HOST (kb/Work PB7172). The zero-allocation witnesses read
+    ⛔ NO BACKGROUND COLLECTION IN A TEST HOST. The zero-allocation witnesses read
     GC.GetAllocatedBytesForCurrentThread around code that allocates nothing, and under a background (concurrent) GC that
     counter is not an allocation count: a background gen2 collection completing inside the window retires the measured
     thread's allocation context and the counter adds its unused remainder, with no object allocated (dotnet/runtime#134724).

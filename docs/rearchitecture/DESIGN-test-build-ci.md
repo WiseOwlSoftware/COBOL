@@ -1231,7 +1231,7 @@ scaling probe), never by assuming.
   count and memory to the application's size): the host keeps its fixed 8 heaps. Each gated assembly's
   `GateLegDriftTests` asserts its host's runtimeconfig carries `System.GC.Server` and a `System.GC.HeapCount` of 1 to
   `GateLegAudit.MaxGcHeapCount`.
-- **No background collection in a test host** (kb/Work PB7172). The zero-allocation witnesses read
+- **No background collection in a test host.** The zero-allocation witnesses read
   `GC.GetAllocatedBytesForCurrentThread`, and under a background (concurrent) GC that counter is not an allocation count:
   a background gen2 collection that completes inside the window retires the measured thread's allocation context and the
   counter adds its unused remainder, with no object allocated (dotnet/runtime#134724). `tests/Directory.Build.props`
