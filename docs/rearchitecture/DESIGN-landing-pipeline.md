@@ -17,7 +17,7 @@ workstream (W1 to W11, section 12).
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | BUILT (`Gate._verdict` and `Gate._twice`, the carry of `gate_reuse`, the lane's hold `train_lane.regate`, the held release `train_lane.hold_release`, `work.unobserved_since_fix`) |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | BUILT (`probe.py`, `train.locate`, the base control `<id>-c` cached in `controls/`, `main-red.json` and `train_lane.main_red_stands`; MAIN RED starts a finisher job for `main` in a worktree born leased, and its branch rides a train alone: `jobs.main_red`, `review_lane.main_start`, `jobs.main_subjects`, `jobs.main_report`) |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | BUILT |
-| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | BUILT (the drift stage runs before the population and ends the gate on a red; `ready.py stamp`, `Report.stamped`, `Report.ready`; the train lane stamps every unstamped READY report: `train_lane.read_stamps`, `ensure_stamps`, `stamp_next`, `stamps_owed`) |
+| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | BUILT (the drift stage runs before the population and ends the gate on a red; `ready.py stamp`, `Report.stamped`, `Report.ready`; the train lane stamps every unstamped READY report: `train_lane.read_stamps`, `ensure_stamps`, `stamp_next`, `stamps_owed`; a red no path of the branch explains is run again, alone, at the branch's merge base and decided there: `ready.decide`, `probe.observe`, the answers kept per base and check) |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | BUILT (the list: `scripts/gate_host.py` `host_env` hands it and `tests/_shared/TrackedTree.cs` reads it; the tree: `tests/_shared/ProcessObserver.cs` owns and ends the whole process tree of what it observes) |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | BUILT (`settle.py` and its table, run after every clean merge by `train.build` and `enqueue.py land`; `pin_growth.py`; the citation baseline is one file per source and the semgrep baseline a list of identities, each with its settler; the 1985 suite's baseline, measurement, status reads and points are one file per test, and `carry_retired_registers.py` carries a branch that still edits a single file; `RegistryShapeDriftTests`) |
@@ -36,16 +36,15 @@ workstream (W1 to W11, section 12).
 | A job the lanes read no more is retired past the measurement's window, with one door back | 8.4 | | BUILT (`jobs.retire_step`, `retirable`, `red_subjects`, `retire`, `revive`, `known`, `load_retired`; `jobs.py list --retired`) |
 | A job that waits is told as waiting, with what it waits for | 8.2 | | BUILT (`jobs.narration`, `review_lane.at_work`) |
 
-### 0.1 The order of what is left
+### 0.1 What is left
 
-What is left is built in the order of the hours a branch spends between READY and `main` (decision kb/Work PB7114,
-which names the measurement), not of gate-hours: more of that time passes with no lane process running on the branch
-than with one.
+Every part of this design is built. What is left is decided from a measurement the lanes now make, in the order of the
+hours a branch spends between READY and `main` (decision kb/Work PB7114, which names the measurement), not of
+gate-hours: more of that time passes with no lane process running on the branch than with one.
 
-| Order | Item | What it removes | Where |
-|---|---|---|---|
-| 1 | The stamp's base control: a READY stamp's red that no path of the branch explains is decided against the branch's base | a READY branch parked on a red that is not shown to be its own | section 5.2 |
-| 2 | The conflict finisher's hour, measured by phase from the job records before it is designed; a closed job's record is retired past the measurement's window | the largest block of agent time on a landing; a tick whose cost grows with the lanes' history | sections 8 and 10 |
+| Item | What it waits for | Where |
+|---|---|---|
+| The conflict finisher's hour, the largest block of agent time on a landing: its redesign | a window of jobs whose records carry facts, read by phase (`lane_measure.py`, section 10.1); the redesign is decided from those figures, never before them | kb/Work PB7158 |
 
 ## 1. The measured basis
 
