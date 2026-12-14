@@ -29,7 +29,7 @@ workstream (W1 to W11, section 12).
 | The tick lock's wait | 9.3 | | BUILT (`land_lane.take_tick_lock`) |
 | One driver serves every account lane and needs no session | 9.4 | | BUILT (`landing_driver.py`, `install-driver-task.ps1`, `adopt_main.py`); the owner registers the host's task once, by the one command the health line prints |
 | The owner's quota grant: a recorded, expiring grant is the one statement of borrowed days | 9.5 | | BUILT (`budget.grant_in_force`, `budget.record_grant`, `landing_driver.py grant`, `plan_lane`'s grant words, `lane_health.lane_grants`) |
-| A hand integration carries what its tip contains, in every state, until it lands or is abandoned | 6.2 | | BUILT (`landing_states.INTEGRATION_PREFIX`, `integration`, `integration_carried`; `prune_worktrees.contained`; `train_lane.unheld`; `plan_wave.plan_held`) |
+| A hand integration carries what its tip contains, in every state, until it lands or is abandoned | 6.2 | | BUILT (`landing_states.INTEGRATION_PREFIX`, `integration`, `integration_carried`; `prune_worktrees.contained`; `train_lane.offered`; `plan_wave.plan_held`) |
 
 ### 0.1 The order of what is left
 
@@ -411,12 +411,17 @@ An UNOBSERVED or NOT RUN probe answers nothing and is taken again once; a second
 A probe counts as a reproduction only on a check of F: a different red in a probe is journaled and decides nothing here
 (the subset red on another case that the bisection counted as a reproduction).
 
-**After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`, as now); a
-named member that is not READY (a newer report covers a new tip) is not marked. The members not named are built as the
-remainder train and gated once (the parent's `finished` names it, and `ensure_remainder` writes its `planned`, at once or
-on the planner's next pass after a crash between the two); that gate is the only whole-population gate a red
-train adds when a probe reproduces the red. Expected cost of a red train of n members: its red gate, 1 + n probes of a
-few minutes, one remainder gate, against the measured 3.6 gates per partly released train.
+**After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`). A red member
+is marked from the train's own record (its members, the tips it merged, the probe's verdict), not from the landing
+survey's reading of the branch at that moment: a mark starts nothing, so a branch the rule of evidence holds (7.5) is
+marked as any other, and its finisher job starts when the hold ends (7.4). Two named members are not marked: one that is no
+READY branch at the tip the train merged (a newer report covers a new tip, it landed, another train or account holds
+it), and one a hand integration carries (6.2), whose mark would turn it back, which no integration carries, and start
+the finisher of a branch the integration lands. The members not named are built as the remainder train and gated once
+(the parent's `finished` names it, and `ensure_remainder` writes its `planned`, at once or on the planner's next pass
+after a crash between the two); that gate is the only whole-population gate a red train adds when a probe reproduces
+the red. Expected cost of a red train of n members: its red gate, 1 + n probes of a few minutes, one remainder gate,
+against the measured 3.6 gates per partly released train.
 
 **MAIN RED stops the line.** A check that fails at the base means every train fails it. The lane writes
 `<coord>/train-lane/<account>/main-red.json` (the base, the checks, the probe's log), builds no train while it stands,
@@ -759,6 +764,8 @@ waits with one line (`<branch>: contained in integration-<slug> (a hand integrat
 owes`), and no finisher, rider, landing wait or judgment row is planned from it. A TURNED BACK, STOPPED or BOUNCED part
 is in no carried state and keeps its own finisher: once that finisher moves it, the part's tip is a commit the
 integration never merged, and the integration merges the new tip or lands without it.
+A red train's mark of a carried member is withheld the same way (section 4): it would turn the branch back, and a
+turned-back branch is no carried one, so a finisher job would start for a branch the integration lands.
 
 Its own row keeps its own lifecycle: IN FLIGHT while it changes, then DECISION once idle, decided as any DECISION is
 (7.4), and its decision decides what it carries. An operator who keeps one idle past the survey's age rule holds its
@@ -796,7 +803,7 @@ branch the lane stamps has a journal of its own beside the trains' (`stamps/`, s
 | UNJUDGED | `gate-read` NOT RUN, HUNG or NONE: a hang of the train, a half or the base's control `<id>-c` is a sample, never a test red and never MAIN RED | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
 | RED | `gate-read` RED (UNJUDGED TWICE included); `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`); a probe under the lane's lease of the probe worktree | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, main_red, flake) | 2 ticks; fault |
 | PROBING | `probe-launched` (target, members, checks, the answer file) | `read_probe` | `probe` (an answer per asked check) | PROBE_MAX_S of acting time (`State.acting_s`); then fault: a probe that neither ends nor dies |
-| LOCATED | `located` | `ensure_marked`: each named member marked (its report SPLIT under `## Train gate RED`: TURNED BACK, 7.4), MAIN RED written (`main-red.json`, notified `main-red`), a `flake` journaled, then `finish` and `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
+| LOCATED | `located` | `ensure_marked`: each named member marked from the train's record (its report SPLIT under `## Train gate RED`: TURNED BACK, 7.4; held or not, section 4), MAIN RED written (`main-red.json`, notified `main-red`), a `flake` journaled, then `finish` and `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
 | HELD | `held`: the gate's hold (`until`, from UNJUDGED), or OBSERVE (`cause` `observe` and the tick's why: one event per hold, over the phase it holds) | the gate's hold: `resume`; OBSERVE: `step` itself (`end_hold`), first, at the first tick in which the driver acts | the gate's hold: `gate-launched` (try 1) once `until` passes; OBSERVE: `hold-ended` (cause, why, the phase under the hold, minutes held), and the train goes on from that phase in the same tick | none: no deadline runs while a train is HELD |
 | PARKED | `parked` (why) | none: terminal for the lane | | ⛔ in `lane_health` until a later train carries its members green |
 | FINISHED | `finished` | none: terminal | | |
@@ -1095,7 +1102,9 @@ stamps (`train_lane.offered`, the one test of both lists the lane starts work fr
 effects, offers only a branch whose row reads READY: a stamp runs the audits and the preflight in a gate slot, so a
 held branch gets no stamp, and the tick says it once however many of its steps read the lists), the planner's finishers (`plan_wave` waits on the held branch's
 unit, naming the winner) and the queue watch, which re-queues no held branch (a held branch's red or its pull request
-out of the queue is recorded and said, never re-queued).
+out of the queue is recorded and said, never re-queued). A mark starts nothing, so it asks none of this: the member a
+red train's search names is marked from the train's record, held or not (section 4), and its finisher job, the review
+lane's, starts when its hold ends.
 For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody works on it, so it holds no member.
 
 **The record and the end.** The landing lane's `step_held` (every tick, every mode, never fatal) records each hold of
