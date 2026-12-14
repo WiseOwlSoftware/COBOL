@@ -48,10 +48,17 @@ internal static class CutRunner
     internal const string McsDirectoryVariable = "WISEOWL_COBOL_MCS";
 
     /// <summary>EVERY change <see cref="RunExit"/> makes to the environment it inherits for a program run in <paramref name="workDir"/>
-    /// (a null value removes the variable): the <see cref="PinnedEnvironment"/> and the MCS directory. The runner-drift replay holds
-    /// <c>run.py</c>'s changes to its own inherited environment to exactly these (<see cref="RunnerReplay"/>).</summary>
-    internal static IReadOnlyDictionary<string, string?> ProgramPins(string workDir) =>
-        new Dictionary<string, string?>(PinnedEnvironment) { [McsDirectoryVariable] = workDir };
+    /// (a null value removes the variable): the <see cref="PinnedEnvironment"/>, the MCS directory, and then <paramref name="env"/> (a test's own
+    /// variables, which override a pin). The runner-drift replay holds <c>run.py</c>'s changes to its own inherited environment to exactly these
+    /// (<see cref="RunnerReplay"/>), and the generator's <c>RUNNER_ENVIRONMENT</c>, the names a test's <c>environment</c> may not set, to the
+    /// names of <see cref="ProgramPins(string, IReadOnlyDictionary{string, string?}?)"/> with no <paramref name="env"/>.</summary>
+    internal static IReadOnlyDictionary<string, string?> ProgramPins(string workDir, IReadOnlyDictionary<string, string?>? env = null)
+    {
+        var pins = new Dictionary<string, string?>(PinnedEnvironment) { [McsDirectoryVariable] = workDir };
+        if (env is not null)
+            foreach (var (variable, value) in env) pins[variable] = value;
+        return pins;
+    }
 
     /// <summary>Run <c>dotnet &lt;dll&gt;</c> in <paramref name="workDir"/> and capture normalized stdout.
     /// <paramref name="stdinFile"/> (when given) is piped to the program's stdin — ACCEPT device input (ISO
@@ -92,13 +99,9 @@ internal static class CutRunner
         // DOC-A.1-118).
         // The asynchronous messaging facility's MCS directory is the test's own working directory (DESIGN-message-control.md §7.1; the WiseOwl adapter sets the same):
         // no two tests share a message control system.
-        foreach (var (variable, value) in ProgramPins(workDir))
+        foreach (var (variable, value) in ProgramPins(workDir, env))
             if (value is null) psi.Environment.Remove(variable);
             else psi.Environment[variable] = value;
-        if (env is not null)
-            foreach (var (k, v) in env)
-                if (v is null) psi.Environment.Remove(k);
-                else psi.Environment[k] = v;
         // ACCEPT device input (ISO §2023:14.9.1 F1): pipe the NIST .dat to stdin (EOF when none) — guard-run-group.sh parity.
         var obs = ProcessObserver.ObserveOrThrow(psi, stdinFile is null ? null : File.ReadAllText(stdinFile), budget, runDirectory: workDir);
         return (obs.ExitCode, Normalize(obs.Stdout), Normalize(obs.Stderr));
