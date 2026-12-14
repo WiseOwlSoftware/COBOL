@@ -1,0 +1,11 @@
+{
+  "queues": [
+    { "name": "Q1", "messages": ["ABCDEFGHIJ"] },
+    { "name": "Q2" },
+    { "name": "Q3" }
+  ],
+  "destinations": [
+    { "name": "D2", "deliverTo": "Q2" },
+    { "name": "D3", "deliverTo": "Q3" }
+  ]
+}
