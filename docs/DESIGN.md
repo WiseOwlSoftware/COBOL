@@ -1086,7 +1086,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
 Variable-length REWRITE must equal the replaced length (status 44; remember last-read length); the read-position
 state machine (READ NEXT after AT END = 46; sequential REWRITE/DELETE without a preceding READ = 43; START =
 inclusive FPI); EXTERNAL FDs — **IMPLEMENTED (IC227A; §2023:13.18.22.4 GR4a/GR4b/GR5)**: the connector keys
-the run-unit registry by `"::EXT::" + externalized-name` (= the FD name, GR5) instead of the per-program
+the run-unit registry by `FileRegistryKey.ExternalFileBand` (`::EXT::`) + externalized-name (= the FD name, GR5; `FileConnectorKey.Qualify`) instead of the per-program
 `PROG::FILE` qualification, so every describer's verbs converge on ONE connector (`CobolFile.Register` keeps an
 existing `::EXT::` key — a later describer's activation never clobbers the live connector; CANCEL's `CloseFiles`
 skips external connectors, §2023:14.9.5.4 GR8/GR9), and the record area re-bases onto ONE run-unit `ExternalStore` cell
@@ -1387,7 +1387,7 @@ result does not feed it — decision 20.
   implicit **SET** rather than the MOVE path: `InitializeSetNull` for GR6a1/GR6a2 and GR6c's NULL rows,
   `InitializeSetFrom` for GR6b's `SET receiver TO identifier-2`, each rendered exactly as the explicit SET statement
   renders that operand pair. A GR6b `InitializeSetFrom` is held to the SET rules of its RECEIVING OPERAND, asked at
-  the receiver: `SetPointerBinder.ScreenImplicitSet` applies §2023:14.9.39.3 SR19 (restricted data-pointer),
+  the receiver: `PointerStoreScreen.ScreenImplicitSet` applies §2023:14.9.39.3 SR19 (restricted data-pointer),
   SR20 (function-pointer signature), SR22 (restricted program-pointer, §2023:13.18.60.4 GR25) and SR12 (an object
   reference's class) per elementary receiver, because `INITIALIZE g REPLACING PROGRAM-POINTER DATA BY x` reaches
   every program-pointer of `g`, each restricted on its own; the phrase-level check (SR4) only sees the category.

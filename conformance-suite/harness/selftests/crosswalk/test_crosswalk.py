@@ -252,6 +252,9 @@ def case_13_the_term_counts_open_units_unenumerated_sites_and_rows_no_cleared_te
                  {"open": 1, "unenumerated": 1, "unsubsumed": 1, "awaiting": 0})
     expect.equal("every row met leaves only the open unit and the site", T.owed(crosswalk, {"r1": "suite", "r2": "derivation"}),
                  {"open": 1, "unenumerated": 1, "unsubsumed": 0, "awaiting": 0})
+    expect.equal("a row ruled implementor-only is met: WiseOwl's own test pins what the unit checks",
+                 T.owed(crosswalk, {"r1": "suite", "r2": "implementor-only"}),
+                 {"open": 1, "unenumerated": 1, "unsubsumed": 0, "awaiting": 0})
     held = {"A": {"program": "A", "units": [{"unit": "e", "disposition": "rows", "rows": ["r1", "n1"]},
                                             {"unit": "f", "disposition": "rows", "rows": ["n1", "r2"]},
                                             {"unit": "g", "disposition": "rows", "rows": ["n1"]}]}}

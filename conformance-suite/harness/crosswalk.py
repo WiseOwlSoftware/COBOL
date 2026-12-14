@@ -77,8 +77,10 @@ EXCLUSIONS = {"fips-pub-21-1": "FIPS PUB 21-1 subset flagging (decision 11): a U
               "ccvs-scaffolding": "CCVS's own machinery",
               "nist-deleted": "a test NIST ships deleted: its golden reports it TEST DELETED, or control never reaches it, "
                               "so it checks no statement"}
-#: the rows a `rows` unit is subsumed by: a cleared test, a determination, or a standing derivation settles the row
-MET = frozenset({"suite", "determination", "derivation"})
+#: the rows a `rows` unit is subsumed by: a cleared test, a determination, or a standing derivation settles the row, or
+#: the row is ruled implementor-only (`obligations.py`): what the unit checks is the implementor's choice, which WiseOwl's
+#: own accepted test of the row pins, and no portable test can check it
+MET = frozenset({"suite", "determination", "derivation", "implementor-only"})
 #: the witness of a row whose verdict is DOCUMENTED-NON-SUPPORT (`obligations.py`): no program can observe it until WiseOwl
 #: implements it, so no test can be authored and it is in no way MET. A unit whose every unmet row is of this kind is
 #: `awaiting` the implementation (design 6.3, "Units on documented-non-support rows"): never subsumed, never owed an authored test

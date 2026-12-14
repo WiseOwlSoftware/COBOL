@@ -20,12 +20,10 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> —
     /// ISO §2023:14.9.39.2 Format 8 with the §2023:8.4.3.12 function-address-identifier as its sender. Without this the
     /// category has no non-NULL value it can ever hold.
-    /// <para>Both braced arms arrive as ONE <c>dataReference</c> and are told apart HERE, where the facts exist:
-    /// §2023:8.4.3.12.3 SR2 makes the prototype arm a REPOSITORY function-specifier (plus §2023:8.4.6.6's containing-
-    /// function spelling), and SR1 makes the identifier arm "of category alphanumeric or national". The
-    /// prototype arm resolves at COMPILE time, so §2023:8.4.3.12.4 GR3 ("the function-address-identifier has the
+    /// <para>The operand is bound by <see cref="AddressIdentifierBinder.BindFunctionAddress"/>, which tells the two braced
+    /// arms apart. The prototype arm resolves at COMPILE time, so §2023:8.4.3.12.4 GR3 ("the function-address-identifier has the
     /// characteristics of a function-pointer restricted to function-prototype-name-1") puts it straight into
-    /// SR20's same-signature compare; the identifier arm names the function at RUN time (GR1 a), which is
+    /// SR20's same-signature compare here; the identifier arm names the function at RUN time (GR1 a), which is
     /// exactly the case §2023:14.9.39.4 GR14's EC-FUNCTION-PTR-INVALID screen exists for.</para></summary>
     internal BoundStatement BindSetFunctionAddress(Core.SetFunctionAddressStatementContext sfa)
     {
@@ -65,110 +63,26 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
 
         // The receiving operands AS WRITTEN — every echo of the statement below names them.
         string written = SetFormatSelection.Written(drefs);
-        // ⛔ identifier-1 AS A FUNCTION-IDENTIFIER OR AN INLINE METHOD INVOCATION (§2023:8.4.3.1.3 SR1 — "that other
-        // identifier may be any of the formats for an identifier"). Neither can be a
-        // function-prototype-name, so the prototype arm below is not asked; SR1's category screen is, through the ONE
-        // reader the data-reference arm uses, over the data item the identifier references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).
-        if (((ParserRuleContext?)fai.functionCall() ?? fai.inlineMethodInvocation()) is { } idSyntax)
-        {
-            if (AddressNameOfIdentifier(idSyntax, $"SET {written} TO ADDRESS OF FUNCTION {WrittenSource.Of(idSyntax)}",
-                    DiagnosticCatalog.FunctionAddressOperand, "8.4.3.12.3 SR1") is not { } idName)
-                return BoundRejected.Reported(ctx.Edition);
-            return new BoundSetFunctionAddress(targets, idName.Literal, idName.Place, expectedFormals);
-        }
-        var operand = fai.dataReference();
-        string word = operand.GetText();
-        string wordWritten = WrittenSource.Of(operand);
-        // The PROTOTYPE arm (§2023:8.4.3.12.3 SR2 + §2023:8.4.6.6): a REPOSITORY function-specifier, or the containing
-        // function definition's own user-function-name. The SAME two legs the USAGE clause's TO phrase resolves, through the
-        // symbol table's one lookup (a function-prototype-name is one word: a qualified or subscripted operand is no such name).
-        if (ctx.Symbols.Identify(operand, NameClasses.FunctionPrototype, report: true)?.Symbol is { } prototype)
+        // identifier-13 is the §2023:8.4.3.12 function-address-identifier, bound by the ONE operand binder of the
+        // address-identifier formats; this binder holds only the SET rules over it.
+        if (host.AddressId.BindFunctionAddress(fai, $"SET {written} TO", out var unbuilt) is not { } operand)
+            return unbuilt is { } deferred ? deferred.Refusal(ctx.Edition) : BoundRejected.Reported(ctx.Edition);
+        if (operand.Prototype is { } wordWritten)
         {
             // GR3 makes the sender a function-pointer restricted to this prototype, so SR20's compare is the
             // same one the pointer-to-pointer arm runs — one rule, one helper, asked of EVERY receiver.
             foreach (var t in targets)
             {
                 string? receiverProto = t.Item.Pic?.RestrictedPrototypeName;
-                if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), prototype.CalleeSignature)) continue;
+                if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), operand.PrototypeSignature)) continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                     $"SET '{t.Item.DisplayName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
                     + $"is restricted to function-prototype '{receiverProto}' and the function-address-identifier has "
                     + $"the characteristics of a function-pointer restricted to '{wordWritten}' (ISO §2023:8.4.3.12.4 GR3), and "
                     + "the two do not have the same signature (ISO §2023:14.9.39.3 SR20)");
             }
-            // §2023:8.4.3.12.4 GR2 names the EXTERNALIZED function-name as the address's identity, and that is what
-            // the run-unit registry holds a unit under (§2023:11.5.4 GR1's AS literal-1 when one is written; the
-            // word otherwise) — so the bound node carries the externalized spelling, never the source word
-            // (the same drift the CALL/ENTRY paths were fixed for).
-            string externalized = prototype.Signature?.Externalized ?? word;
-            return new BoundSetFunctionAddress(targets, externalized, null, expectedFormals);
         }
-        // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
-        // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR2's reading.
-        if (host.Expr.ResolveSending(operand) is var nameAnswer && nameAnswer.Place is not { } namePlace)
-        {
-            if (nameAnswer.Outcome == RefOutcome.Deferred) return nameAnswer.Refusal(ctx.Edition);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.FunctionAddressOperand,
-                $"SET {written} TO ADDRESS OF FUNCTION {wordWritten}: '{wordWritten}' is neither a function-prototype-name declared in "
-                + "the REPOSITORY paragraph (ISO §2023:8.4.3.12.3 SR2 / §2023:8.4.6.6) nor a resolvable identifier "
-                + "(§2023:8.4.3.12.3 SR1)");
-        }
-        if (!ScreenAddressName(namePlace, $"SET {written} TO ADDRESS OF FUNCTION {wordWritten}", wordWritten,
-                DiagnosticCatalog.FunctionAddressOperand, "8.4.3.12.3 SR1"))
-            return BoundRejected.Reported(ctx.Edition);
-        return new BoundSetFunctionAddress(targets, null, namePlace, expectedFormals);
-    }
-
-    /// <summary>⛔ THE ONE §2023:8.4.3.12.3 SR1 / §2023:8.4.3.13.3 SR1 SCREEN — "Identifier-1 shall be of category alphanumeric
-    /// or national" — over the data item the name operand of an address-identifier references.
-    /// The function-address-identifier and the program-address-identifier print the same sentence, so one
-    /// reader answers both: <see cref="ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)"/>, the compiler's ONE category
-    /// predicate for this rule. Neither site tests the raw <c>Item.Pic?.Category</c>, which is null for a GROUP
-    /// (an alphanumeric or national group item has class and category alphanumeric / national, §2023:8.5.2.1, and would be
-    /// refused as "category (none)") and which reads PIC A — category alphabetic, outside SR1's list — as
-    /// alphanumeric, accepting it. A reference-modified operand takes §2023:8.4.3.3.4 GR6's category through the same
-    /// predicate. Returns false having reported.</summary>
-    /// <param name="prefix">The statement as the message opens it, ending before the colon.</param>
-    private bool ScreenAddressName(Place name, string prefix, string word, DiagnosticDescriptor code, string rule)
-    {
-        if (ItemCategory.IsAlphanumericOrNational(name, ctx.Edition.Edition)) return true;
-        ctx.Edition.Error(code,
-            $"{prefix}: identifier-1 shall be of category alphanumeric or national (ISO §2023:{rule}) — '{word}' is {ItemCategory.Face(name)}");
-        return false;
-    }
-
-    /// <summary>⛔ identifier-1 OF AN ADDRESS-IDENTIFIER WHEN IT IS A FUNCTION-IDENTIFIER OR AN INLINE METHOD
-    /// INVOCATION (§2023:8.4.3.1.3 SR1) — bound ONCE (its activation registers a statement pre-op), then
-    /// screened by <see cref="ScreenAddressName"/>'s rule over the data item it references: a user function's or an
-    /// invocation's returned temporary is that item already (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1); an intrinsic's character
-    /// result is materialized into the §2023:15.4 returned-value temporary (<see cref="SendingValueTemp"/>); an intrinsic
-    /// folded to its literal value is the compile-time name itself. A numeric (or other non-character) result is SR1's
-    /// refusal. Null having reported; <c>Literal</c> or <c>Place</c> is set, never both.</summary>
-    private (string? Literal, Place? Place)? AddressNameOfIdentifier(
-        ParserRuleContext syntax, string prefix, DiagnosticDescriptor code, string rule)
-    {
-        var bound = syntax switch
-        {
-            Core.FunctionCallContext fc => host.Intrinsic.BindIntrinsic(fc),
-            Core.InlineMethodInvocationContext imi => host.Oo.OoBindInlineInvocation(imi),
-            _ => throw new InvalidOperationException(
-                $"AddressNameOfIdentifier serves ISO §2023:8.4.3.1.2 Formats 1 and 4 only, not {syntax.GetType().Name}"),
-        };
-        if (bound is BoundExprError) return null;   // the identifier's own binder reported
-        string text = WrittenSource.Of(syntax);
-        var operand = IntrinsicBinder.OperandOf(bound, functionValue: syntax is Core.FunctionCallContext);
-        if (operand is BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } folded)
-            return (folded.Value, null);
-        Place? place = operand is BoundFieldOperand f ? f.Place
-            : IntrinsicResultType.OperandCategory(operand) is PicCategory.Alphanumeric or PicCategory.National
-                ? host.SendingValue.Materialize(operand, "addrname")
-                : null;
-        if (place is not null && ScreenAddressName(place, prefix, text, code, rule)) return (null, place);
-        if (place is null)
-            ctx.Edition.Error(code,
-                $"{prefix}: identifier-1 shall be of category alphanumeric or national (ISO §2023:{rule}) — '{text}' is of "
-                + $"category {(IntrinsicResultType.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)")}");
-        return null;
+        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals);
     }
 
     /// <summary>The run-time signature granularity of §2023:14.9.39.4 GR14 for a receiver restricted to a prototype of
@@ -323,7 +237,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                 + "sender cannot satisfy both (ISO §2023:14.9.39.3 SR22)");
         }
 
-        if (BindProgramAddressOperand(pai, $"SET {written} TO") is not { } operand) return BoundRejected.Reported(ctx.Edition);
+        if (host.AddressId.BindProgramAddress(pai, $"SET {written} TO") is not { } operand) return BoundRejected.Reported(ctx.Edition);
         if (operand.Prototype is { } word)
         {
             // GR3: this identifier is a program-pointer RESTRICTED to `word`. SR22 then requires each restricted
@@ -354,90 +268,6 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                 + "cannot have the same signature (ISO §2023:14.9.39.3 SR22)")
             ? BoundRejected.Reported(ctx.Edition)
             : new BoundSetEntry(targets, operand.NameLiteral, operand.NamePlace);
-    }
-
-    /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER OPERAND — the SET
-    /// Format-9 sender and the CALL argument (§2023:14.9.4.3 SR3/SR4, an address-identifier being §2023:8.4.3.1.2
-    /// identifier Format 9) both bind through it, so the three braced arms and their three syntax rules are
-    /// stated once. <paramref name="site"/> is the statement text that precedes the identifier in a message
-    /// (<c>SET P TO</c>, <c>CALL … USING</c>). Null having reported.
-    /// <para>Three braced operand arms, three syntax rules, all on
-    /// <see cref="DiagnosticCatalog.ProgramAddressOperand"/>: SR1 identifier-1, SR2 literal-1, SR3
-    /// program-prototype-name-1 — asked FIRST, like the function twin: the name is a user-defined word in a slot
-    /// where the standard lists the prototype meaning, and §2023:8.3.2.2 keeps the two name types apart by
-    /// context.</para></summary>
-    internal BoundProgramAddress? BindProgramAddressOperand(Core.ProgramAddressIdentifierContext pai, string site)
-    {
-        // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
-        //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
-        //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
-        ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
-            : pai.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
-            : null;
-        if (literal1 is { } lit)
-            return ProgramAddressLiteral(lit, site) is { } value ? new BoundProgramAddress(value, null, null) : null;
-
-        // ── ARM 1b: identifier-1 written as a function-identifier or an inline method invocation (§2023:8.4.3.1.3 SR1) —
-        //    a reference to a data item like any other, so SR1's category screen is the same one. ──
-        if (((ParserRuleContext?)pai.functionCall() ?? pai.inlineMethodInvocation()) is { } idSyntax)
-            return AddressNameOfIdentifier(idSyntax, $"{site} ADDRESS OF PROGRAM {WrittenSource.Of(idSyntax)}",
-                    DiagnosticCatalog.ProgramAddressOperand, "8.4.3.13.3 SR1") is { } idName
-                ? new BoundProgramAddress(idName.Literal, idName.Place, null)
-                : null;
-
-        var operandRef = pai.dataReference();
-        string word = operandRef.GetText();
-        string wordWritten = WrittenSource.Of(operandRef);
-        // ── ARM 3: program-prototype-name-1 (§2023:8.4.3.13.3 SR3) — GR2's EXTERNALIZED program-name, never the
-        //    source word. ──
-        if (ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
-            return new BoundProgramAddress(proto.ExternalizedName, null, word);
-
-        // ── A word a PROGRAM specifier declares that names no data item has no prototype: the sentence names the route
-        //    (the one CALL and CANCEL give), and the resolver, which would add its own COBOL1639 "no
-        //    declaration gives the name" to a word that IS declared, is not asked. ──
-        if (ctx.Refs.Probe(operandRef) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
-        {
-            if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(word) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, word)) return null;   // reported at the specifier
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
-                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word)} (ISO §2023:8.4.3.13.3 SR3) — and no resolvable identifier (SR1)");
-            return null;
-        }
-        // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
-        // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR3's reading.
-        if (host.Expr.ResolveSending(operandRef) is var nameAnswer && nameAnswer.Place is not { } namePlace)
-        {
-            if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is neither a program-prototype-name declared in "
-                + "the REPOSITORY paragraph (ISO §2023:8.4.3.13.3 SR3) nor a resolvable identifier (SR1)");
-            return null;
-        }
-        if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF PROGRAM {wordWritten}", wordWritten,
-                DiagnosticCatalog.ProgramAddressOperand, "8.4.3.13.3 SR1"))
-            return null;
-        return new BoundProgramAddress(null, namePlace, null);
-    }
-
-    /// <summary>§2023:8.4.3.13.3 SR2 over the literal arm of a program-address-identifier: "Literal-1 shall be an
-    /// alphanumeric or national literal whose length is not zero." The figurative constants and the boolean
-    /// literal are excluded by the same sentence — none of them is an alphanumeric or national literal — and a
-    /// §2023:8.8.3 concatenation expression has folded, because §2023:8.8.3.3 GR3 makes it "equivalent to a literal of
-    /// the same class and value". The name is FORMED by the ONE program-name reader CALL and CANCEL use
-    /// (<see cref="ProgramNameLiteral"/>): GR1 sends literal-1 through 8.3.2.2 exactly as §2023:14.9.4.4 GR3b does.
-    /// Returns null having reported.</summary>
-    private string? ProgramAddressLiteral(ProgramNameOperand literal1, string site)
-    {
-        var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
-        if (fault != ProgramNameFault.None)
-        {
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {literal1.Spelling}: literal-1 shall be an alphanumeric or national "
-                + "literal whose length is not zero (ISO §2023:8.4.3.13.3 SR2)");
-            return null;
-        }
-        return name;
     }
 
     /// <summary>§2023:14.9.39.3 SR22 against an UNRESTRICTED program-address sender, one helper for every spelling that

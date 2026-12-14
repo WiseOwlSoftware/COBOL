@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -98,7 +99,7 @@ internal sealed class BindSession
     /// <summary>The provider that reads <see cref="SearchSpace"/> (DESIGN-external-repository §8.0): the resolver's second
     /// provider and the class table's importer (<see cref="Compiler.Oo.IOoImporter"/>). Built by <c>BinderDriver.Bind</c>
     /// BEFORE the class table, which asks it for a class a specifier names that the group does not define (§2023:8.4 step 3).</summary>
-    internal required MetadataRepositoryProvider External { get; init; }
+    internal required RepositoryIndexCache External { get; init; }
 
     /// <summary>The group's walk of the parse tree for storage-claim operands (<c>ADDRESS OF</c> heads, BY REFERENCE operands),
     /// done once and sliced per source element, because every unit's binder asks it about its own procedure division AND about each

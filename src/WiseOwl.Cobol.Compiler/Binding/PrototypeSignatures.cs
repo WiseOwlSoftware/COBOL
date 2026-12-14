@@ -44,7 +44,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// address of a program of the other (§2023:14.9.39.3 SR22) — which is what keeps a call through it conforming.</para>
 /// <para><b>Every prototype has a signature.</b> A prototype that took ISO §2023:12.3.8.4 GR10c — "the details are taken
 /// from the external repository" — has the signature the repository entry records, decoded from the assembly that
-/// publishes it (<c>MetadataRepositoryProvider</c>, DESIGN-external-repository §8.2), and a specifier no provider answers is
+/// publishes it (<c>RepositoryIndexCache</c>, DESIGN-external-repository §8.2), and a specifier no provider answers is
 /// refused (REPO-1) and registers no prototype. So this comparison has no "unknown" arm: a caller that holds a NAME looks
 /// it up first, and a name its tables do not hold was refused where it was declared.</para>
 /// </summary>
@@ -95,7 +95,7 @@ internal static class PrototypeSignatures
     /// program-pointer and the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature." An
     /// UNRESTRICTED receiver meets no condition of it, so any program-pointer is stored; a restricted receiver needs a sender
     /// associated with a program-prototype of the same signature, and an unrestricted sender is associated with none. SET Format 9
-    /// asks it of a pointer sender (<c>SetPointerBinder.PointerAssignmentReason</c>) and of a program-address-identifier sender
+    /// asks it of a pointer sender (<c>PointerStoreScreen.PointerAssignmentReason</c>) and of a program-address-identifier sender
     /// (<c>SetAddressBinder.BindSetProgramAddress</c>, whose §2023:8.4.3.13.4 GR3 prototype arm is restricted and whose literal-1 and
     /// identifier-1 arms are not), and an address-identifier argument asks it for the formal and the argument
     /// (<c>PtrBinder.AddressConformanceReason</c>) in the regime its passing mode selects. NULL is admitted by SR22 and never asked.

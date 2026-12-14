@@ -3160,7 +3160,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // bound through the ONE address-identifier binder into a class-pointer operand (§2023:8.4.3.11.4 GR1 /
         // §2023:8.4.3.13.4 GR1), which a user-defined function's BY VALUE pointer formal admits (SR10) and each
         // intrinsic's own §15.x argument-class rule accepts or refuses by name. A refusal was reported there.
-        if (a.addressIdentifier() is { } ai) return host.Ptr.AddressIdentifierOperand(ai, "a function argument");
+        if (a.addressIdentifier() is { } ai) return host.AddressId.AddressIdentifierOperand(ai, "a function argument");
         // ⛔ A LITERAL ALIAS SUBSTITUTES ITS LITERAL, OF ITS OWN CLASS — HERE, BEFORE THE NUMERIC PATH BELOW. A constant-name: §2023:13.10.4 GR1 "the effect of specifying constant-name-1 in other
         // than this entry is as if literal-1 … were written where constant-name-1 is written", and §2023:13.10.3 SR2 admits
         // it "anywhere that a format specifies a literal of the class and category of constant-name-1". A

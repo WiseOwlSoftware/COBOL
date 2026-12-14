@@ -182,31 +182,43 @@
       "reason": "its string is a word of the standard or of the implementor (an intrinsic function name, an implementor-name, a clause or verb keyword), never a user-defined word of the program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Class(string, WiseOwl.Cobol.Compiler.Oo.OoClassTable)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Model.ModuleNamespace.OfRegistrar(string?)",
+      "reason": "its string is a repository entry's registrar type name, a CLR metadata name read from a compiled assembly (kb/Work PB6676), never a COBOL name"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryIndexCache.ByName(WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryFamily, string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.ExpansionsNamed(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryIndexCache.Decode(string, WiseOwl.Cobol.Compiler.Binding.Model.RepositoryRecord, bool)",
+      "reason": "its string is the file path of the repository entry the record was read from, named in a finding's message, never a COBOL name"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.ImportedOoSymbols.Class(string, WiseOwl.Cobol.Compiler.Oo.OoClassTable)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Function(string, int)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.ExpansionFileInspector.ExpansionsNamed(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.FunctionsByWord(string, int, string?)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryIndexCache.Function(string, int)",
+      "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryIndexCache.FunctionsByWord(string, int, string?)",
       "reason": "its string is the user-function-name a REPOSITORY FUNCTION specifier writes (§2023:8.4.6.7), asked of every provider of compilation units: the external repository's answers are another compilation's records, and the group's provider reads the units the group tier of the symbol table keys under the word (FunctionUnitNames.FunctionsNamed); no source element's table holds a function unit"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Interface(string, WiseOwl.Cobol.Compiler.Oo.OoClassTable)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.ImportedOoSymbols.Interface(string, WiseOwl.Cobol.Compiler.Oo.OoClassTable)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Program(string, int)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryIndexCache.Program(string, int)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Skeleton(string, bool)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Repository.ImportedOoSymbols.Skeleton(string, bool)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
@@ -334,11 +346,11 @@
       "reason": "it builds a value that records the word as written (a descriptor, an analysis, a bound node) and resolves nothing"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.PtrBinder.AddressIdentifierOperand(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AddressIdentifierBinder.AddressIdentifierOperand(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.PtrBinder.BindAddressIdentifier(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AddressIdentifierBinder.BindAddressIdentifier(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
@@ -366,7 +378,11 @@
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SetAddressBinder.BindProgramAddressOperand(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ProgramAddressIdentifierContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AddressIdentifierBinder.BindFunctionAddress(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.FunctionAddressIdentifierContext, string, out WiseOwl.Cobol.Compiler.Binding.RefResolution?)",
+      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AddressIdentifierBinder.BindProgramAddress(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ProgramAddressIdentifierContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {

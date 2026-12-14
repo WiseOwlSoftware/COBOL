@@ -1972,11 +1972,12 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     whose output no expected stdout can hold. Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's. A name
     qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
-    qualifier that settles no entry leaves the name judged by every entry of it."""
+    qualifier that settles no entry leaves the name judged by every entry of it. Only a DISPLAY a run can execute is
+    judged (`reachable_procedure`): one no run reaches transfers nothing to the device."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
     for unit, (lookup, _) in zip(units, _unit_lookups(units)):
-        issues.extend(_unit_display_issues(unit.procedure, lookup))
+        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup))
     return issues
 
 
@@ -2204,7 +2205,8 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is a
     literal of listed characters (ORD, and the comparing functions of literals only) or a literal integer place among
     the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
-    (`_constant_values`), so any other reference to one is refused."""
+    (`_constant_values`), so any other reference to one is refused. Only a reference a run can execute is judged
+    (`reachable_procedure`)."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
     for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units))):
@@ -2212,7 +2214,7 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         if fixed is EVERY_CHARACTER:
             continue
         constants = _constant_values(units, k)
-        proc = unit.procedure
+        proc = reachable_procedure(unit.procedure)
         cancelled: set[int] = set()
         for j, t in enumerate(proc):
             if not (t.kind == WORD and t.upper == "FUNCTION" and j + 1 < len(proc)) or j in cancelled:
@@ -2838,7 +2840,8 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     (§1985:VI.4.4.4 GR6), "the implementor-defined collating sequence associated with the computer" (§1985:III.2 p180).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) and a START by an ordering
     relation on a nonnumeric key (`_start_reads`) are read too: the native character set's and the file's collating
-    sequence, which no PROGRAM COLLATING SEQUENCE clause changes."""
+    sequence, which no PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged
+    (`reachable_procedure`)."""
     why = ("it reads the program collating sequence, which the program does not fix, the native sequence's "
            "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
     issues: list[PortabilityIssue] = []
@@ -2846,7 +2849,7 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
         fixed, _ = fixed_characters(environment)
         every = fixed is EVERY_CHARACTER
-        proc = unit.procedure
+        proc = reachable_procedure(unit.procedure)
         reads: list[tuple[Token, str]] = []
         if not every:
             reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, fixed)]
@@ -2979,6 +2982,80 @@ def _level(sentence: list[Token]) -> int | None:
     if len(sentence) > 1 and sentence[0].kind == NUMBER and sentence[0].text.isdigit():
         return int(sentence[0].text)
     return None
+
+
+#: The statements after which control never falls into the next paragraph, when one ends a sentence that holds no
+#: conditional word (`_CONDITIONAL`), so its statements run in order to it: STOP RUN and GO TO of one procedure-name
+#: (§1985:VI.6.24.4 GR1, §1985:VI.6.15.4 GR1). Not EXIT PROGRAM: in a program no CALL entered, "the EXIT PROGRAM
+#: statement causes execution of the program to continue with the next executable statement" (§1985:X.5.4.4 GR1), and a
+#: suite test runs as the main program.
+_TRANSFERS = (("STOP", "RUN"),)
+#: Words that make a statement of a sentence run on a condition: IF, EVALUATE, SEARCH, GO TO DEPENDING, and the
+#: conditional phrases, each of whose leading words may be omitted: [AT] END, INVALID [KEY], [ON] SIZE ERROR,
+#: [ON] OVERFLOW, [ON] EXCEPTION, [AT] {END-OF-PAGE | EOP}, NO DATA, [WITH] DATA, and their NOT forms. A sentence holding
+#: one may end before its last statement runs. A scope terminator (END-...) closes a conditional statement, so every
+#: word that opens with END- counts too. A word wrongly counted only keeps a paragraph judged.
+_CONDITIONAL = frozenset({"IF", "ELSE", "EVALUATE", "WHEN", "SEARCH", "AT", "INVALID", "ON", "NOT", "END", "ERROR",
+                          "SIZE", "OVERFLOW", "EXCEPTION", "DEPENDING", "EOP", "NO", "DATA", "KEY"})
+
+
+def _procedure_headers(proc: list[Token]) -> list[tuple[int, int, str]]:
+    """(start, end, name) of each paragraph or section header of a procedure division: a name that opens a sentence and
+    is followed by its period, or by SECTION, an optional segment number and the period. A one-word sentence whose word
+    is a statement or scope word (`EXIT.`, `CONTINUE.`, `END-IF.`) is no header: a procedure-name is a user-defined word,
+    never a reserved one. `end` is the index after the header's period."""
+    headers: list[tuple[int, int, str]] = []
+    for i, t in enumerate(proc):
+        if t.kind not in (WORD, NUMBER) or (i > 0 and proc[i - 1].kind != PERIOD) or i + 1 >= len(proc):
+            continue
+        j = i + 1
+        if proc[j].kind == WORD and proc[j].upper == "SECTION":
+            j += 1
+            if j < len(proc) and proc[j].kind == NUMBER:
+                j += 1
+        statement_word = t.upper in _DISPLAY_STOP or t.upper.startswith("END-") or t.upper == "DECLARATIVES"
+        if j < len(proc) and proc[j].kind == PERIOD and (j > i + 1 or not statement_word):
+            headers.append((i, j + 1, t.upper))
+    return headers
+
+
+def reachable_procedure(proc: list[Token]) -> list[Token]:
+    """The tokens of a procedure division that a run can execute: every token but those of a paragraph or section no
+    run can enter. A procedure no run can enter is one whose name no other token of the division names (no PERFORM,
+    GO TO, ALTER or other reference: any word equal to the name counts, which errs toward reachable) and into which
+    control cannot fall, because the procedure before it is one no run can enter or its last sentence is one
+    unconditional transfer (`_TRANSFERS`, or GO TO one procedure-name). The DECLARATIVES are always reachable (a USE
+    procedure runs when its event occurs: the USE statement "merely defines the conditions calling for the execution of the
+    USE procedures", §1985:VII.4.6.3 SR2), and so are the statements before the first header. What such a
+    procedure holds is still compiled, so a test may put a legal form there to show it is accepted without running it:
+    no output depends on a statement no run executes."""
+    headers = _procedure_headers(proc)
+    if not headers:
+        return proc
+    declaratives = {i for i, t in enumerate(proc) if t.kind == WORD and t.upper == "DECLARATIVES"}
+    in_declaratives = (min(declaratives), max(declaratives)) if len(declaratives) >= 2 else None
+    words = [t.upper for t in proc if t.kind in (WORD, NUMBER)]
+    dropped: list[tuple[int, int]] = []
+    previous_unreachable = False
+    for k, (start, end, name) in enumerate(headers):
+        stop = headers[k + 1][0] if k + 1 < len(headers) else len(proc)
+        body = proc[end:stop]
+        before = proc[headers[k - 1][1]:start] if k else proc[:start]
+        last = _sentences(before)[-1] if _sentences(before) else []
+        lands = [t.upper for t in last]
+        transfers = not _CONDITIONAL.intersection(lands) and not any(w.startswith("END-") for w in lands) and (
+            tuple(lands[-2:]) in _TRANSFERS or (len(lands) >= 3 and lands[-3:-1] == ["GO", "TO"]))
+        referenced = words.count(name) > 1
+        declarative = in_declaratives is not None and in_declaratives[0] < start < in_declaratives[1]
+        unreachable = k > 0 and not referenced and not declarative and (previous_unreachable or transfers)
+        if unreachable:
+            dropped.append((start, stop))
+        previous_unreachable = unreachable
+    keep = [True] * len(proc)
+    for start, stop in dropped:
+        for i in range(start, stop):
+            keep[i] = False
+    return [t for t, k in zip(proc, keep) if k]
 
 
 def _sentences(tokens: list[Token]) -> list[list[Token]]:
