@@ -56,3 +56,10 @@ lost.
   on the four keeps the red, the evidence ends on the probe of the new base, the fix's train carries K and U, and
   the next head is asked K and U alone) and case_0651 (a check one probe observed is not asked again; one two
   probes could not observe stays).
+- The same replays on the lane of `27db98b679`, the branch's previous head (its `train_lane.py` checked out over
+  `8d8444d6eb`, the tests the branch's; then put back, the tree clean), through the same command with
+  train_lane/test_train_lane.py: `=== SELF-TESTS: RED — 1 of 1 failed ===`, `FAIL (111 cases, 420 expectations, 2
+  failed)`: case_0650 and case_0651, every other case passing. case_0650 got the record moved with all four checks and
+  no `main-red-moved` event, the evidence ending on the original base's probe, the fix's train carrying all four, and
+  the next head asked all four; case_0651 got the probes at the new head asking `[P, U]` twice, the record moved with
+  both, and the next head asked both.
