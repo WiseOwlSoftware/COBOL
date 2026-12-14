@@ -483,7 +483,7 @@ def case_080_replay_a_hold_recorded_while_its_branch_was_unheld_never_lets_it_ho
                  [(r.name, r.state, r.hold.winner, r.hold.step) for r in rows if r.hold], [(TAKEN, ls.HELD, KEPT, ls.HOLD)])
 
 
-#: The note the held branch's own report leads, once it has one (the incident's PB7151; the hold's note was PB7142).
+#: The note the held branch's own report leads, once it has one: another note than the hold's.
 OWN_NOTE = "PB7151"
 #: The held branch's tip once it was rebuilt on the winner's landing, which its own report names.
 OWN_TIP = "d00d7151b1b1"
@@ -497,8 +497,7 @@ def _own_report(c: Path) -> None:
 
 
 def _winner_landed(c: Path, *, taken_report: bool) -> list[pw.Row]:
-    """The rows once the winner LANDED with the hold's note still OPEN (the incident: `suite85-pins` landed, PB7142
-    stayed open): the held branch with its own report (`taken_report`) or, with none, its own commits naming the note."""
+    """The rows once the winner LANDED with the hold's note still OPEN: the held branch with its own report (`taken_report`) or, with none, its own commits naming the note."""
     index = reports.report_index(c / "scratch" / "reports", lambda n: False)
     kept = pw.Row(KEPT, "LANDED", [], [], 2, f"E:/wt/{KEPT}", None, 0, 600.0, "x",
                   report=reports.newest_report(index, KEPT, None), tip=KEPT_TIP, report_since=[])
@@ -514,12 +513,12 @@ def _winner_landed(c: Path, *, taken_report: bool) -> list[pw.Row]:
 
 def case_090_replay_a_branch_whose_own_report_leads_another_note_is_neither_held_nor_abandoned_when_its_winner_lands(
         expect):
-    # The incident of 2026-12-14: `suite85-computer-name` was HELD by `suite85-pins` for PB7142 while neither had a report
-    # (`notes_carried` read the notes their commits name, and computer-name had merged pins, whose commits name PB7142).
-    # Then computer-name was rebuilt on main after pins landed and got its own report, lead PB7151; pins landed with
-    # PB7142 still open. The recorded hold stood "whatever the order says now", its step ABANDON (the winner LANDED),
-    # and the lane abandoned computer-name with the evidence rows the hold had recorded a day before: `report none` for
-    # both. Now the hold stands only while the held branch carries its note (`prune_worktrees.carries_note`): its own
+    # The recorded incident: a branch was HELD for a note while neither it nor its winner had a report (`notes_carried`
+    # read the notes their commits name, and the held branch had merged the winner, whose commits name the note). Then
+    # the held branch was rebuilt on main after the winner landed and got its own report, leading another note; the
+    # winner landed with the hold's note still open. The recorded hold stood "whatever the order says now", its step
+    # ABANDON (the winner LANDED), and the lane abandoned the held branch with the evidence rows the hold had recorded
+    # when it began: `report none` for both. Now the hold stands only while the held branch carries its note (`prune_worktrees.carries_note`): its own
     # report leads another note, so the hold is released, nothing is abandoned, and an abandon record the lane wrote
     # for that hold is withdrawn by the lane on its next acting tick, said. CONTROL: a held branch with no report whose
     # own commits name the note is still abandoned when its winner lands, its record carrying the rows read now.
