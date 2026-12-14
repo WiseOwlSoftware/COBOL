@@ -224,6 +224,76 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
+    public void ByStatementOperand_AWholeItemEntry_IsItsOwnRepresentationWhateverItsLength()
+    {
+        // §2023:8.4.3.3.4 GR5, GR6: a reference-modified operand is an elementary alphanumeric or national item of the slice's length (§2023:13.18.24.4 GR2 c
+        // selects its entry). CHARACTER selects it for formatting (GR4) and its representation is the item itself (GR10); its one step stretches over the
+        // record, so a record of any length crosses the medium unchanged when the file has no CODE-SET.
+        var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["slice", "national"],
+            [new RecordPlan(0, new RecordStep(RecordStepKind.Display, 0, 0)) { WholeItem = true },
+             new RecordPlan(0, new RecordStep(RecordStepKind.Raw, 0, 0)) { WholeItem = true, National = true }]);
+
+        foreach (string image in new[] { "", "A", "BCDEF" })
+        {
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external, operandEntry: "slice"));
+            Assert.Equal(image, external);
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored, "slice"));
+            Assert.Equal(image, restored);
+        }
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("xAxB", out string pair, operandEntry: "national"));
+        Assert.Equal("xAxB", pair);
+    }
+
+    [Fact]
+    public void ByStatementOperand_AWholeItemEntry_UnderACodeSet_IsConvertedRestoredAndRefusedLikeAnyCharacterItem()
+    {
+        // §2023:13.18.13.4 GR6: the alphabet converts the record's characters to its coded character set on output (a) and back on input (b); a character
+        // it has no code for makes the WRITE unsuccessful (status 91 / 71). A whole-item entry is one alphanumeric item over the record, so every character
+        // of it, at whatever length, takes both arms; a national whole item keeps its byte pairs (both alphabets are identity over the national positions).
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        char[] ebcdic = Encoding.GetEncoding(37).GetChars([.. Enumerable.Range(0, 256).Select(b => (byte)b)]);
+        RecordPlan[] Plans() =>
+            [new RecordPlan(0, new RecordStep(RecordStepKind.Display, 0, 0)) { WholeItem = true },
+             new RecordPlan(0, new RecordStep(RecordStepKind.Raw, 0, 0)) { WholeItem = true, National = true }];
+        var converting = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["slice", "national"], Plans(), ebcdic);
+
+        Assert.Equal(RecordFormat.Failure.None, converting.ToExternal("A-0", out string external, operandEntry: "slice"));
+        Assert.Equal("Á`ð", external);   // EBCDIC 'A' = C1, '-' = 60, '0' = F0
+        Assert.Equal(RecordFormat.Failure.None, converting.ToInternal(external, out string restored, "slice"));
+        Assert.Equal("A-0", restored);
+        Assert.Equal(RecordFormat.Failure.None, converting.ToExternal("\0W\0X", out string pairs, operandEntry: "national"));
+        Assert.Equal("\0W\0X", pairs);
+        Assert.Equal(RecordFormat.Failure.None, converting.ToInternal(pairs, out string restoredPairs, "national"));
+        Assert.Equal("\0W\0X", restoredPairs);
+
+        // A seven-bit alphabet (ISO/IEC 646) has no code for E9 hex: the record is refused whole, at any position and any length.
+        char[] iso646 = [.. Enumerable.Range(0, 128).Select(i => (char)i)];
+        var sevenBit = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["slice", "national"], Plans(), iso646);
+        Assert.Equal(RecordFormat.Failure.CharacterWithoutImage, sevenBit.ToExternal("AéB", out _, operandEntry: "slice"));
+        Assert.Equal(RecordFormat.Failure.CharacterWithoutImage, sevenBit.ToExternal("é", out _, operandEntry: "slice"));
+        Assert.Equal(RecordFormat.Failure.None, sevenBit.ToExternal("ABC", out string plain, operandEntry: "slice"));
+        Assert.Equal("ABC", plain);
+    }
+
+    [Fact]
+    public void ByStatementOperand_OutsideCountNamedByTheStatement_IsTheCountOfOccurrencesAWriteSends()
+    {
+        // §2002:13.16.36.3 GR7, GR9: an OCCURS DEPENDING ON table whose data item is outside the entry has as many occurrences as that item's value. The plan of an operand
+        // entry holds no reader of it (the program that registered the plan may not own the item): the statement that names the entry gives the value.
+        RecordGuard Guard(int occurrence) => new(-1, 0, default, 1, 3, occurrence);
+        var table = new RecordPlan(6, new RecordStep(RecordStepKind.Display, 0, 2) { Guard = Guard(1) },
+            new RecordStep(RecordStepKind.Display, 2, 2) { Guard = Guard(2) }, new RecordStep(RecordStepKind.Display, 4, 2) { Guard = Guard(3) });
+        var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["table"], [table]);
+
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string two, operandEntry: "table", operandOutsideCount: 2));
+        Assert.Equal("AABB", two);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string three, operandEntry: "table", operandOutsideCount: 3));
+        Assert.Equal("AABBCC", three);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal("AABB", out string read, "table"));
+        Assert.Equal("AABB", read);
+    }
+
+    [Fact]
     public void SelectedIsNational_AsksTheEntryTheClausesSelect()
     {
         // §2023:14.9.40.4 GR7 b: with several entries and SELECT WHEN clauses, the short-record fill is the SELECTED entry's.

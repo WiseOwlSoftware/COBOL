@@ -1391,6 +1391,14 @@ public sealed class FileRegistry
         if (_files.TryGetValue(name, out var c)) c.NamedOperandEntry = entry;
     }
 
+    /// <summary>Tell the connector the value of the data item outside the named operand entry that an OCCURS DEPENDING ON table of the entry depends on (ISO/IEC 1989:2002
+    /// §2002:13.16.36.3 GR7, GR9: the number of occurrences a WRITE or REWRITE puts on the medium). The statement that names the entry reads the item in the program it
+    /// executes in, so a GLOBAL file's operand in a contained program reads the item of that program, which the program that registered the plan cannot reach.</summary>
+    public void NameOperandOutsideCount(string name, int count)
+    {
+        if (_files.TryGetValue(name, out var c)) c.NamedOperandOutsideCount = count;
+    }
+
     /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="internalImage"/> is described as national
     /// (<see cref="RecordFormat.SelectedIsNational"/>): the space a short record of a SORT or MERGE transfer is filled with.</summary>
     public bool SelectedRecordIsNational(string name, string internalImage) =>
@@ -1884,6 +1892,7 @@ public sealed class FileRegistry
         {
             c.StatementRetry = default;
             c.NamedOperandEntry = null;
+            c.NamedOperandOutsideCount = 0;
             statement.Dispose();
         }
     }
