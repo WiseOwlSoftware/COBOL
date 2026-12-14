@@ -467,15 +467,28 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 ### 5.2 READY is a stamp (W5)
 
 `scripts/orchestrator/ready.py stamp <report>` runs `gate.py --audits-only` and `preflight.py` in the branch's worktree
-at a clean committed head and writes `**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the
-report when both are GREEN. Each check's verdict line is read by the gate's own reader (`ready.verdict`, over
-`gate_verdict.read_verdict`) as one of three readings: GREEN; UNJUDGED, a check that did not judge the head (it printed
-no verdict line, or its line reads NOT RUN, BUSY or HUNG, as the preflight's `NOT RUN [host-exhausted]` and
-`NOT RUN [unobserved]` do: sections 3.1 and 5.1); RED, every other verdict line. A RED writes nothing and is the stamp's red
-(`ready.Red`): its reds are the RED lines, then each check that did not judge, named as not judged, so a red is never
-hidden by a loss beside it. A check that did not judge the head stamps nothing and turns nothing back: with no RED
-beside it the stamp refuses (a `Refused` that is no `Red`), and the lane's form answers REFUSED, which the lane starts
-again (below). `Report.stamped` is true for a report whose `ready-check` head is
+at a committed head clean of work (`ready.dirt`: every change but the NEVER_WORK paths', `coord.NEVER_WORK_PATHSPECS`,
+so the harness's own settings file, which it changes in every worktree it runs in, leaves the tree clean) and writes
+`**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report when both are GREEN. Each
+check's verdict line is read by the gate's own reader (`ready.verdict`, over `gate_verdict.read_verdict`) as one of
+three readings: GREEN; UNJUDGED, a check that did not judge the head (it printed no verdict line, or its line reads NOT
+RUN, BUSY or HUNG, as the preflight's `NOT RUN [host-exhausted]` and `NOT RUN [unobserved]` do: sections 3.1 and 5.1);
+RED, every other verdict line. A RED writes nothing (`ready.Judged`): its reds are the RED lines, then each check that
+did not judge, named as not judged, so a red is never hidden by a loss beside it.
+
+**The stamp names a branch RED only on evidence that the branch brought the red** (`ready.attribute`). An audit's red
+is attributed as a train's is, by the one function that does it (`train.audit_offenders`, over `train.path_offenders`
+and the paths the branch changes against its merge base with `origin/main`): a finding line that names a path the
+branch changes makes the red the branch's (`ready.Red`, answered RED), and the lane turns the report back (below). Any
+other red is NOT ATTRIBUTED (`ready.Unattributed`, answered UNATTRIBUTED): an audit red none of the branch's paths
+explains (main's own, or one every tree shares, as the WORK REGISTER audit's reading of the shared train journals:
+section 3.1), a red of a TEST_RUNS audit (its lines name the test, never the change that broke it), a red preflight.
+It is neither RED nor UNJUDGED, since the check did judge: nothing is stamped, nothing is marked, and the lane parks
+the round once (below), so one red every tree shares turns no READY branch back and starts no finisher. Both answers
+carry the merge base the paths were read against (`merge_base`), journaled with the reds and the findings. A check
+that did not judge the head stamps nothing and turns nothing back: with no red beside it the stamp refuses (a
+`Refused` that is no `Judged`), and the lane's form answers REFUSED, which the lane starts again (below).
+`Report.stamped` is true for a report whose `ready-check` head is
 its HEAD (`reports.READY_CHECK`). `Report.ready` is the one "READY for a train" predicate: the report says READY and is
 stamped. `Report.unstamped` is its complement among READY reports: no stamp at its HEAD. Every reader of readiness reads
 these two and nothing else (`train._readiness`, under `ready_branches`, `unstamped_branches` and `waiting_ready`; the
@@ -483,25 +496,38 @@ survey's READY arm). No train carries an unstamped report (`ready_branches` refu
 planner counts only stamped members) until the lane has stamped it, so no READY branch written before the stamp existed
 is stranded outside every train.
 
-**The train lane stamps.** It never skips an unstamped READY branch the rule of evidence does not hold (section 7.5),
-and never runs the stamp inside its tick. Each tick
-runs two stamp steps (`train_lane.STAMP_STEPS`) before the train steps, so a branch stamped GREEN is planned in the same
-tick:
+**What the lane offers a train or a stamp is ONE test** (`train_lane.offered`): a branch whose row in the landing
+lane's survey (the survey the tick this step runs in wrote) reads READY, the state the survey gives a READY report at
+its tip, stamped or not, whose stamp the lane has not parked. Both lists the lane starts work from pass through it
+(`Effects.ready`, the trains' members; `Effects.unstamped`, the stamps: a stamp is a starter), and every other reading
+keeps the branch off both, said once per tick with the row's own evidence: HELD (section 7.5), IN FLIGHT in a hand
+integration that lands it (section 6.2), DECISION (an abandon record, `land_lane.step_held`; a parked stamp), LANDED,
+and a branch the survey has no row for.
+
+**The train lane stamps.** It never skips an unstamped READY branch the survey reads READY, and never runs the stamp
+inside its tick. Each tick runs two stamp steps (`train_lane.STAMP_STEPS`) before the train steps, so a branch stamped
+GREEN is planned in the same tick:
 
 - `read_stamps` reads back each stamp in flight, the way a gate is read back (`ready.answer`: the process first, then
   its answer file): a running stamp is waited for; one that ended with no answer journals `stamp-died`; an answer
-  journals `stamped-by-lane`, `stamp-red` or `stamp-refused` with its fields. It starts nothing, so an observing tick
-  (section 9.2) reads the stamps back the same way (`observe_stamps`, by `read_stamp`, counting no fault).
-- `ensure_stamps` lists the unstamped READY branches (`Effects.unstamped`, through `train_lane.unheld` as
-  `Effects.ready` is: a stamp is a starter, so a branch the survey reads HELD gets none, and the first tick after its
-  hold is released starts it) and runs one ROUND per branch and HEAD, acting on a round only while its branch is
-  listed at the round's head: a RED round whose branch is held waits, unmarked, and is marked once the hold is
-  released; a report moved on or stamped is never listed at that head again, and a SPLIT one only once it is READY
-  there again. Each round is `ensure_stamp`, an ensure. The round's head is the branch tip's whole sha (`Ready.tip`, from `git rev-parse`), which
+  journals `stamped-by-lane`, `stamp-red`, `stamp-unattributed` or `stamp-refused` with its fields. It starts nothing,
+  so an observing tick (section 9.2) reads the stamps back the same way (`observe_stamps`, by `read_stamp`, counting no
+  fault).
+- `ensure_stamps` lists the unstamped READY branches (`Effects.unstamped`, through `train_lane.offered` as
+  `Effects.ready` is, so the first tick after the survey reads a branch READY starts its stamp) and runs one ROUND per
+  branch and HEAD, acting on a round only while its branch is listed at the round's head: a RED round whose branch the
+  survey keeps off waits, unmarked, and is marked once it reads READY; a report moved on or stamped is never listed at
+  that head again, and a SPLIT one only once it is READY there again. A PARKED round whose account was never told (the
+  lane stopped between the park and its notice) is told here, listed or not, since the survey reads a parked stamp
+  DECISION and its branch is listed no more. Each round is `ensure_stamp`, an ensure. The round's head is the branch
+  tip's whole sha (`Ready.tip`, from `git rev-parse`), which
   `train._readiness` has proved the report's HEAD names: the lane's own record never carries a spelling an agent wrote
   into a report. With no round, it starts the stamp: `ready.launch`, detached, an ensure on its answer file
   `<lane>/stamps/<branch>-<tip12>-<try>.json`, then `stamping` with the pid. A stamp in flight is waited for, so one
-  stamp runs at a time per branch. A RED one turns the report SPLIT under `## Ready stamp RED at <tip12>` with its reds
+  stamp runs at a time per branch. An UNATTRIBUTED one PARKS the round at once and tells its account once, the park's
+  why naming the red and saying it is not shown to be the branch's: nothing is marked, and no stamp is started again
+  at that head (a READY report at a new head is a new round). A RED one turns the report SPLIT under
+  `## Ready stamp RED at <tip12>` with its reds
   and the findings of its red audits, then `marked`: the fifth turn-back (`reports.stamp_red_heading` writes it, and
   `reports.is_turn_back` is the one reading of a turn-back heading), so the report is TURNED BACK and the review lane's
   finisher job takes it, its brief the section the stamp wrote (section 7.4). The heading names the head, so the mark is
@@ -524,7 +550,8 @@ proves the report's HEAD in the first worktree that can:
 - The branch's own worktree, under a `train` lease (section 9.1). A live lease (its implementer at work) is waited for,
   every 30 s, with the report read again each time: a report found stamped, or not READY at that head, ends the wait
   with nothing run. Any other live lock (an agent harness's, an operator's hold, a hand lock), a path that is no linked
-  worktree, a tree that is dirty, at another head or moved while the checks ran, or a git failure falls back.
+  worktree, a tree with a change that can be work (`ready.dirt`), at another head or moved while the checks ran, or a
+  git failure falls back.
 - The lane's own stamp worktree, `.claude/worktrees/lane-stamp-<account>`, checked out at the report's HEAD under the
   same lease. The stamps that fall back take turns there. It is not the probe's worktree: the lane holds that one under
   its own lease for a whole search (section 9.1), so a stamp there would wait out every search. It is created on first
@@ -714,9 +741,9 @@ a successor in flight never holds its READY predecessor. No lane trains, stamps,
 carries, and no finisher is planned for it. A carried branch reads IN FLIGHT, so no reviewer is sent over it and no
 `decide` unit is asked about it. The starters that read the reports ask the survey through one reader,
 `landing_states.integration_carried`: the train lane the survey the landing tick wrote, the planner its own. The train
-lane offers a carried READY branch no train and starts it no stamp (5.2): `train_lane.unheld`, the one filter of both
-lists the lane starts work from, keeps it off them as it keeps a held one (7.5) and says so once per tick, since a stamp
-of a branch that rides no train is a heavy run for nothing. A stamp already running when the branch became carried is
+lane offers a carried READY branch no train and starts it no stamp (5.2): `train_lane.offered`, the one test of both
+lists the lane starts work from, keeps it off them, since its row reads IN FLIGHT and not READY, as it keeps a held one
+(7.5), and says so once per tick: a stamp of a branch that rides no train is a heavy run for nothing. A stamp already running when the branch became carried is
 read back as a held branch's is: a RED round stays unmarked while the branch is off the list, and turns its report back
 once the branch is listed again. The integration answers what its parts owe: a part's open review findings are answered
 on the integration before it lands, so the planner's FINDINGS arm (`plan_wave.plan_held`) plans no finisher for a
@@ -892,7 +919,8 @@ The survey carries it on every row (`parked`), and the chooser gives a `decide` 
 **TURNED BACK.** A branch whose READY report a lane turned SPLIT: dropped because it conflicts with the base alone
 (7.2), named by a red train's search (`locate`), dropped by the build's audit pre-check, a member of a released train
 parked with commits of its own that it takes (**A parked train's own commits**, below), or found red at its head by
-the train lane's READY stamp (5.2). Its implementer's work is
+the train lane's READY stamp with a red the branch brought (5.2: a finding names a path it changes). Its implementer's
+work is
 done; a lane stopped it. A refusal at enqueue turns no member back: the refused train stays a train (**A refused train
 stays a train**, below), STOPPED, and the refusal finisher fixes the train's own branch. A turn-back is read from what
 the lane wrote, never from prose: `train.turn_split` is the one writer of a turn-back, and it appends one of five
@@ -1052,9 +1080,9 @@ hold) cannot win: it goes on under its agent, and its record stands, so two bran
 (7.4), its why naming the winner, the note and both evidence rows. HELD is one question every starter asks,
 `landing_states.held` over the survey's rows: the landing lane's landings, retries and re-arms, the jobs step's gate
 (`jobs.subjects`) and its recovery of a dead job, the review lane's agents, the train lane's riders and its READY
-stamps (`train_lane.unheld`, the one filter of both lists the lane starts work from, its real `ready` and `unstamped`
-effects: a stamp runs the audits and the preflight in a gate slot, so a held branch gets no stamp, and the tick says
-it once however many of its steps read the lists), the planner's finishers (`plan_wave` waits on the held branch's
+stamps (`train_lane.offered`, the one test of both lists the lane starts work from, its real `ready` and `unstamped`
+effects, offers only a branch whose row reads READY: a stamp runs the audits and the preflight in a gate slot, so a
+held branch gets no stamp, and the tick says it once however many of its steps read the lists), the planner's finishers (`plan_wave` waits on the held branch's
 unit, naming the winner) and the queue watch, which re-queues no held branch (a held branch's red or its pull request
 out of the queue is recorded and said, never re-queued).
 For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody works on it, so it holds no member.
@@ -1437,7 +1465,8 @@ reads.
   `held` per hold (an ensure: a tick that finds the hold open journals nothing), and the read of the phase under the
   hold runs. Each stamp in flight is read back first, with or without an open train (`train_lane.observe_stamps`:
   `read_stamp`, the read the acting tick's `read_stamps` makes, section 5.2), so a stamp that ended is journaled
-  (`stamped-by-lane`, `stamp-red`, `stamp-refused`, `stamp-died`) by the first tick that reads it; no stamp is started,
+  (`stamped-by-lane`, `stamp-red`, `stamp-unattributed`, `stamp-refused`, `stamp-died`) by the first tick that reads
+  it; no stamp is started,
   marked, parked or told, and a read that fails is said and counts no fault. The train's reads are
   `train_lane.OBSERVE_READS`, GATING `read_gate` and PROBING `read_probe`, each the phase's own acting step, so an
   observing tick reads exactly as an acting one does and journals the same `gate-read` or `probe`. What the acting tick
@@ -1615,7 +1644,7 @@ The driver therefore serves every account, acts on its own, and is started by th
   and unjudged checks, its members and the drift stage's seconds (`drift_stage_s`, null for a gate that ran no stage:
   section 5.1); `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red`, `leased`, `unleased`, `lease-refused`
   and `lease-stolen` are events (the last in the lease journal, section 9.1), and so are a stamp journal's `stamping`,
-  `stamped-by-lane`, `stamp-red`, `stamp-refused` and `stamp-died` (section 5.2); `held` and `hold-ended` bound a hold
+  `stamped-by-lane`, `stamp-red`, `stamp-unattributed`, `stamp-refused` and `stamp-died` (section 5.2); `held` and `hold-ended` bound a hold
   (the gate's, or OBSERVE's with the tick's why). A gate's minutes run from its launch to the tick that read its end,
   acting or observing (section 9.2), so a gate that ended while the driver did not act counts at most one tick period
   more than it ran. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
@@ -1699,8 +1728,8 @@ The driver therefore serves every account, acts on its own, and is started by th
   kept train's gates, holds, trains, notices and `unobserved` events, an OBSERVE hold's events none of them
   (`train_state.observe_hold`). The stamp's (section 5.2): the two members whose trees `generate.py` refuses, which
   cost two recorded trains five bisection gates (`stamp-red-refused-generation-20261213T013219Z.json`), replayed
-  unstamped with their recorded audit blocks (each stamp RED, each report SPLIT with the refusal, the train planned
-  without them, no attribution gate); the READY reports written before the stamp (each stamped, then carried); a stamp
+  unstamped with their recorded audit blocks, which name no path either member changes (each stamp UNATTRIBUTED, each
+  round PARKED with its account told, no report turned back, the train planned without them, no attribution gate); the READY reports written before the stamp (each stamped, then carried); a stamp
   that dies once (started again) and twice (PARKED); a tree that moves during the stamp; a kill between a stamp's start
   and its event, and between its end and its read-back (one stamp, the same end). An incident may give the recorded
   ticks (`schedule`: each tick acting or observing, at its time) and what the read must be (`read`: its class, the

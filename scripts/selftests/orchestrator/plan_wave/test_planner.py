@@ -709,8 +709,8 @@ def case_030_pb3404_a_carried_findings_branch_whose_c(expect):
 def case_030b_a_findings_branch_a_hand_integration_carries_is_the_integration_s_to_answer(expect):
     # ONE OWNER PER SUBJECT (DESIGN-landing-pipeline.md section 6.2): the unseen lead's branch, FINDINGS at its tip, is
     # merged into the hand integration `integration-all`, whatever the integration's own state. The survey reads it
-    # carried (prune_worktrees.contained), and the planner reads that as train_lane.unheld does
-    # (landing_states.integration_carried): no finisher, the note waiting with why. CONTROL: the same plan with no
+    # carried (prune_worktrees.contained), and the planner reads that through landing_states.integration_carried: no
+    # finisher, the note waiting with why. CONTROL: the same plan with no
     # integration read plans the lead's finisher. Abandoned (the landing lane's record), the integration carries nothing and
     # the finisher is planned again.
     import land_lane  # noqa: PLC0415

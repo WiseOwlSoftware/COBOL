@@ -2374,7 +2374,7 @@ def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelli
 
 
 def _stamp_kept_off(off: dict, off_word: str, on_word: str) -> tuple[list[str], list[tuple[str, object, object]]]:
-    """THE STAMP OF A BRANCH THE SURVEY KEEPS OFF THE LANE'S LISTS (`unheld`, the one filter of `ready` and
+    """THE STAMP OF A BRANCH THE SURVEY KEEPS OFF THE LANE'S LISTS (`offered`, the one test of `ready` and
     `unstamped`): with the landing tick's survey reading the branch as `off` (`off_word`), an unstamped READY branch gets
     no stamp, said once in the tick however many of its steps read the list; the first tick after the survey reads it
     READY again (`on_word`) starts the stamp. A stamp that answers RED while the branch is off leaves the round RED and
@@ -2444,7 +2444,7 @@ def _stamp_kept_off(off: dict, off_word: str, on_word: str) -> tuple[list[str], 
 
 def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(expect):
     """DESIGN-landing-pipeline.md sections 5.2 and 7.5: a stamp is a starter, so the real `unstamped` effect asks the
-    rule of evidence through `unheld`, as the real `ready` does: a branch the survey reads HELD (`_stamp_kept_off`)."""
+    survey through `offered`, as the real `ready` does: a branch the survey reads HELD (`_stamp_kept_off`)."""
     holds = {"name": "b-held", "state": "HELD", "why": "HELD by c: both carry PB1, and c's evidence ranks higher"}
     said, readings = _stamp_kept_off(holds, "held", "released")
     for what, got, want in readings:
@@ -2454,17 +2454,68 @@ def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(
 
 def case_252_a_branch_a_hand_integration_carries_gets_no_stamp_until_the_integration_is_abandoned(expect):
     """DESIGN-landing-pipeline.md sections 5.2 and 6.2: a READY branch a hand integration carries rides no train, so a
-    stamp of it is a heavy run for nothing. `unheld`, the one filter of both lists, keeps it off the stamp list while
-    the survey reads it carried; once the integration is abandoned the survey reads it READY and it is stamped, and a
-    stamp that answered RED while it was carried turns it back then (`_stamp_kept_off`). A landed integration leaves it
-    LANDED, never listed again."""
+    stamp of it is a heavy run for nothing. `offered`, the one test of both lists, keeps it off the stamp list while
+    the survey reads it carried (IN FLIGHT); once the integration is abandoned the survey reads it READY and it is
+    stamped, and a stamp that answered RED while it was carried turns it back then (`_stamp_kept_off`). A landed
+    integration leaves it LANDED, never listed again."""
     carried = {"name": "b-part", "state": "IN FLIGHT", "carrier": "integration-all",
                "why": "contained in integration-all (a hand integration, DECISION), which lands it; idle 4.0 h"}
     said, readings = _stamp_kept_off(carried, "carried", "abandoned")
     for what, got, want in readings:
         expect.equal(what, got, want)
-    expect.equal("the line names the integration", said,
-                 ["train lane: b-part: rides no train: contained in integration-all (a hand integration), which lands it"])
+    expect.equal("the line is the row's own evidence", said, [f"train lane: b-part: rides no train: {carried['why']}"])
+
+
+def case_253_an_abandoned_branch_ready_at_its_tip_is_offered_no_train_and_no_stamp(expect):
+    """DESIGN-landing-pipeline.md sections 5.2 and 7.5: the lane offers a train or a stamp only to a branch the landing
+    lane's survey reads READY (`offered`, the one test of both lists). A branch the landing lane's record abandons
+    (land_lane.step_held, once the branch that held it landed) reads DECISION in the survey whatever its report says
+    (prune_worktrees.hold_rows), so READY at its tip it is in neither list: stamped, no train; unstamped, no stamp; each
+    said once in the tick with its row's own evidence, however many times the tick reads the lists. CONTROL: the same
+    branches read READY are each in its list. The reports, the branches and their tips are real; the rows are planted
+    as the survey writes them."""
+    import coord  # noqa: PLC0415
+    d = scratch_dir("train-lane-abandoned-")
+    repo = ScratchRepo.init(d / "repo")
+    repo.commit("base", {"src/A.cs": "a\n"})
+    cdir = d / "coord"
+    rdir = coord.reports_dir(str(cdir))
+    rdir.mkdir(parents=True)
+    branches = {"b-gone-stamped": True, "b-gone-unstamped": False}
+    for i, (b, stamped) in enumerate(branches.items(), start=1):
+        repo.git("checkout", "-q", "-b", b, "main")
+        repo.commit(f"{b} works", {f"src/B{i}.cs": f"b{i}\n"})
+        _report(rdir, 1, "ab"[i - 1], f"PB{i}", "READY", b, repo.git("rev-parse", "HEAD"), stamped=stamped,
+                account="mythos")
+    repo.git("checkout", "-q", "main")
+    survey = land_lane.survey_path(cdir)
+    survey.parent.mkdir(parents=True, exist_ok=True)
+
+    def lists(state: str, why: str) -> tuple[list[str], list[str], list[str]]:
+        """Both lists of one tick's real effects, each read twice, with every branch's row reading `state` -> (the
+        `ready` branches, the `unstamped` ones, the lines that said a branch rides nothing)."""
+        rows = [{"name": b, "state": state, "why": why.format(b=b)} for b in branches]
+        coord.write_json(survey, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "rows": rows})
+        said: list[str] = []
+        fx = tl.real_effects(cdir, repo.path, said.append)
+        got = ([r.branch for r in fx.ready()], [r.branch for r in fx.unstamped()])
+        fx.ready(), fx.unstamped()
+        return *got, [s for s in said if "rides no train" in s]
+
+    gone = ("ABANDONED (land-lane/abandoned/{b}.md): `prune_worktrees.py --apply --abandon {b}` removes it; {b}: "
+            "READY at its tip")
+    saved = train.REPO
+    train.REPO = repo.path
+    try:
+        abandoned = lists("DECISION", gone)
+        control = lists("READY", "{b}: READY, waits for a train")
+    finally:
+        train.REPO = saved
+    expect.equal("abandoned: the stamped branch rides no train, the unstamped one gets no stamp, and each is said once "
+                 "with its row's evidence", abandoned,
+                 ([], [], [f"train lane: {b}: rides no train: {gone.format(b=b)}" for b in branches]))
+    expect.equal("CONTROL: read READY, the stamped branch is offered a train and the unstamped one a stamp, nothing said",
+                 control, (["b-gone-stamped"], ["b-gone-unstamped"], []))
 
 
 def case_255_a_ready_written_again_at_the_head_the_stamp_found_red_is_stamped_again(expect):

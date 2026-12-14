@@ -3,8 +3,8 @@
 `decision-class-20261212` of `scripts/selftests/orchestrator/jobs/fixtures.py`: a `decide` unit abandoned a branch
 reviewed CLEAN and gated GREEN at its tip for one that carried the same note with no report and no gate, and finishers
 were sent onto the latter. Carried on to the three ends of a hold: the survey holds the branch the rule of evidence ranks
-lower (the code before read it DECISION, a finisher's to continue), and every starter asks `landing_states.held` and
-starts nothing on it; when the winner lands, the landing lane abandons it with a record carrying both evidence rows;
+lower (the code before read it DECISION, a finisher's to continue), and every starter asks `landing_states.held` (the
+train lane, whether its row reads READY: `train_lane.offered`) and starts nothing on it; when the winner lands, the landing lane abandons it with a record carrying both evidence rows;
 when the winner is parked first, it goes on. Then the one writer's refusal, the branches the rule never holds (an
 agent's, a job's, the queue's), and a hold recorded while its branch was unheld, which never lets that branch hold its
 own winner (the two branches held by each other that the code before reached in three surveys).
@@ -212,16 +212,16 @@ def case_020_every_starter_asks_and_starts_nothing_on_a_held_branch(expect):
                          brief_for=lambda b: "", files_for=lambda r: [], now=T0, say=lambda s: None)
     expect.equal("the review lane starts a findings finisher on the branch unheld (CONTROL), and none once it is HELD",
                  (len(started["free"]), len(started["held"])), (1, 0))
-    mine = owner.mine(c)
-    ready = [train.Ready(TAKEN, None, TAKEN_TIP, mine), train.Ready(KEPT, None, KEPT_TIP, mine)]
+    ready = [train.Ready(TAKEN, None, TAKEN_TIP, owner.mine(c))]
     said = []
     expect.equal("the train lane carries the HELD branch on no train, and says why",
-                 ([r.branch for r in train_lane.unheld(ready, c, said.append)],
-                  any(s.startswith(f"train lane: {TAKEN}: rides no train: HELD by {KEPT}") for s in said)), ([KEPT], True))
-    coord.write_json(land_lane.survey_path(c), {"at": T0.isoformat(timespec="seconds"), "rows": [free],
-                                                "landing_order": []})
-    expect.equal("CONTROL: unheld, it rides", [r.branch for r in train_lane.unheld(ready, c, lambda s: None)],
-                 [TAKEN, KEPT])
+                 ([r.branch for r in train_lane.offered(ready, c, said.append)],
+                  any(s.startswith(f"train lane: {TAKEN}: rides no train: HELD by {KEPT}") for s in said)), ([], True))
+    coord.write_json(land_lane.survey_path(c), {
+        "at": T0.isoformat(timespec="seconds"), "landing_order": [],
+        "rows": [{**free, "state": "READY", "why": f"{TAKEN}: READY, waits for a train"}]})
+    expect.equal("CONTROL: unheld and READY, it rides", [r.branch for r in train_lane.offered(ready, c, lambda s: None)],
+                 [TAKEN])
 
 
 # ── the winner lands ────────────────────────────────────────────────────────────────────────────────────────────────
