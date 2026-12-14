@@ -14,6 +14,10 @@ first witness kind that holds:
     suite                a test of the suite (a cleared test) that accepts at 85 names the row in its header `rules`
     determination        a DOC row docs/CONFORMANCE.md §7 determines
     derivation           a standing derivation settles the row (no test owed)
+    implementor-only     every effect a program can show of the row is the implementor's choice, so no portable test can
+                         witness it: the row is ruled so in `implementor-only.json` (the 1985 citation that leaves the effect
+                         to the implementor, the argument, and an UPHELD refuter record), and a `cases/` test that accepts
+                         at 85 pins WiseOwl's own choice (a ruled row with no such test is refused: nothing would pin it)
     accepted-uncleared   a `cases/` test that accepts at 85 names it, none of them cleared yet (Stage 2 clears them)
     wiseowl-tree-only    only accepted-at-85 tests of the `wiseowl/` tree name it: that tree joins no suite
                          (`generate.Case.in_suite`), so no clearing pass can witness the row; it needs a `cases/` test
@@ -51,10 +55,11 @@ from standard_streams import ensure_utf8  # noqa: E402
 VERDICT = "=== OBLIGATIONS 85: "
 
 #: The witness kinds in the order a row is counted under the first that holds.
-WITNESS = ("non-support", "suite", "determination", "derivation", "accepted-uncleared", "wiseowl-tree-only",
-           "refusal-only", "other-edition-only", "header-omits", "shared-test", "no-test")
-#: The kinds that owe no test: a row no program can observe yet, or one a derivation settles.
-UNOBSERVABLE = frozenset({"non-support", "derivation"})
+WITNESS = ("non-support", "suite", "determination", "derivation", "implementor-only", "accepted-uncleared",
+           "wiseowl-tree-only", "refusal-only", "other-edition-only", "header-omits", "shared-test", "no-test")
+#: The kinds that owe no suite test: a row no program can observe yet, one a derivation settles, and one whose every
+#: observable effect is the implementor's (WiseOwl's own test pins that choice; no portable test can show it).
+UNOBSERVABLE = frozenset({"non-support", "derivation", "implementor-only"})
 
 #: §6.1's row kinds (DOC rows are the later editions' only). A kind this table lacks is refused, never given a default obligation.
 OBLIGATION = {
@@ -134,8 +139,11 @@ def refused_at(case: Any, diagnostics: dict[str, dict[str, Any]], edition: str) 
 
 def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostics: dict[str, dict[str, Any]],
              determined: Callable[[dict[str, Any]], bool], derived: Callable[[dict[str, Any]], bool],
-             test_refs: Callable[[dict[str, Any]], list[str]], edition: str = "85") -> list[RowFacts]:
-    """Every row of one edition's catalog with its obligation and its witness kind (the module docstring)."""
+             test_refs: Callable[[dict[str, Any]], list[str]], edition: str = "85",
+             implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False) -> list[RowFacts]:
+    """Every row of one edition's catalog with its obligation and its witness kind (the module docstring). A row ruled
+    `implementor-only` with no `cases/` test that accepts at the edition is refused (ValueError): the ruling stands in for
+    the portable test only beside the test that pins WiseOwl's choice, and a count that hid the missing pin is no measure."""
     cases = list(cases)
     by_id = {c.test_id: c for c in cases}
     named: dict[str, list[Any]] = {}
@@ -156,6 +164,11 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
             witness = "determination"
         elif derived(row):
             witness = "derivation"
+        elif implementor_only(row):
+            if not any(c.tree == SUITE_TREE for c in accepted):
+                raise ValueError(f"{rule_id} is ruled implementor-only, but no `{SUITE_TREE}/` test that accepts at "
+                                 f"{edition} names it to pin WiseOwl's choice")
+            witness = "implementor-only"
         elif any(c.tree == SUITE_TREE for c in accepted):
             witness = "accepted-uncleared"
         elif accepted:
@@ -272,7 +285,7 @@ def facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any],
     year = int(edition) + 1900 if len(edition) == 2 else int(edition)
     rows = inventory_view.inventory(year, schema)
     facts = classify(rows, reader.cases, diagnostics=inputs.diagnostics, determined=inputs.determined,
-                     derived=inputs.derived,
+                     derived=inputs.derived, implementor_only=inputs.implementor_only,
                      test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
     return facts, reader.cases, inputs
 

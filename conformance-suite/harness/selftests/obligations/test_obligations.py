@@ -31,10 +31,11 @@ def _row(rid, kind="GR", verdict="", ref=""):
     return {"rule-id": rid, "kind": kind, "verdict": verdict, "test-ref": ref}
 
 
-def _classify(rows, cases, diagnostics=None, determined=(), derived=()):
+def _classify(rows, cases, diagnostics=None, determined=(), derived=(), implementor_only=()):
     return {f.rule_id: f for f in T.classify(
         rows, cases, diagnostics=diagnostics or {}, determined=lambda r: r["rule-id"] in determined,
-        derived=lambda r: r["rule-id"] in derived, test_refs=lambda r: [r["test-ref"]] if r["test-ref"] else [])}
+        derived=lambda r: r["rule-id"] in derived, test_refs=lambda r: [r["test-ref"]] if r["test-ref"] else [],
+        implementor_only=lambda r: r["rule-id"] in implementor_only)}
 
 
 FIXED = ("      *>--- conformance-case\n      *> id: a\n      *> rules: [SR-1-1]\n      *> accept: [85]\n"
@@ -171,6 +172,27 @@ def case_11_an_argument_rule_that_sets_an_exception_owes_a_test_observing_it_fro
                  T.owed({"rule-id": "AR-2", "kind": "AR", "sets-exception": "no"}, "2023"), ("accepted",))
     got = _classify([_row("R-ar", "AR") | {"sets-exception": "yes"}], [])
     expect.equal("classify owes at the edition it counts (85)", got["R-ar"].owes, ("accepted",))
+
+
+def case_12_a_row_ruled_implementor_only_owes_no_suite_test_beside_the_test_that_pins_wiseowls_choice(expect):
+    """Design section 6.1: every effect a program can show of the row is the implementor's, so no portable test can witness
+    it; WiseOwl's own accepted cases/ test pins WiseOwl's choice, and a ruling with no such test is refused."""
+    rows = [_row("R-io"), _row("R-io-suite"), _row("R-unc")]
+    cases = [Case("t-pin", ("R-io",), ("85",)), Case("t-suite", ("R-io-suite",), ("85",), in_suite=True),
+             Case("t-unc", ("R-unc",), ("85",))]
+    got = _classify(rows, cases, implementor_only={"R-io", "R-io-suite"})
+    expect.equal("a ruled row with its pinning test is implementor-only", got["R-io"].witness, "implementor-only")
+    expect.equal("a cleared test of the row still comes first", got["R-io-suite"].witness, "suite")
+    expect.equal("an unruled row stays accepted-uncleared", got["R-unc"].witness, "accepted-uncleared")
+    c = T.counts(got.values())
+    expect.equal("the ruled row owes no suite test and is not unmet", (c["observable"], c["unmet"]), (2, 1))
+    for label, pins in (("no test at all", []), ("only a wiseowl-tree test", [Case("t-wo", ("R-io",), ("85",), tree="wiseowl")]),
+                        ("only a test of another edition", [Case("t-02", ("R-io",), ("2002",))])):
+        try:
+            _classify([_row("R-io")], pins, implementor_only={"R-io"})
+            expect(f"a ruling pinned by {label} is refused", False, "no error")
+        except ValueError:
+            expect(f"a ruling pinned by {label} is refused", True)
 
 
 if __name__ == "__main__":

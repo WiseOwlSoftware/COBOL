@@ -210,7 +210,7 @@ DUE_GRACE_S = 120
 CLAIM_GRACE_S = 60
 #: The seconds `end_agent` waits for an ended agent's process to be gone, and the runner for its own agent's.
 AGENT_END_WAIT_S = 10.0
-#: The polls running on which the worktree's lock no longer holds the start's lease before the runner ends its agent: one
+#: The polls running on which the worktree's lock does not hold the start's lease before the runner ends its agent: one
 #: read can fall between a nested holder's setting a stale layer aside and writing the lock back (worktree_lease).
 LEASE_MISSES = 2
 

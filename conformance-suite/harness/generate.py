@@ -82,6 +82,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 RESERVED_WORDS_PATH = REPO / "tests" / "version-matrix" / "reserved-words.json"
 SPEC_PATH = REPO / "specs" / "ISO_COBOL_2023.md"
 IMPLEMENTOR_DEFINED_PATH = SUITE / "implementor-defined.json"
+IMPLEMENTOR_ONLY_PATH = SUITE / "implementor-only.json"
 #: WiseOwl's refusals and compile options, ONE FILE PER TEST (§4): a landing that adds a refusal adds a file no other
 #: landing touches, so no two branches edit one shared registry and no merge driver is needed (kb/Work PB4147).
 DIAGNOSTICS_DIR = SUITE / "wiseowl" / "diagnostics"
@@ -261,6 +262,9 @@ class Inputs:
     #: Is the rule one that states the transfer of data from the standard-input device (an ACCEPT statement's rule that
     #: speaks of its device)? Read from the rule catalogs' text on first use, injectable so the self-test plants the answer.
     device_accept_rule: Callable[[str], bool] = lambda rule_id: False
+    #: Is the row ruled implementor-only (implementor-only.json, `load_implementor_only`): every effect a program can show
+    #: of it is the implementor's choice, so no portable test can witness it (obligations.py)?
+    implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False
 
     @property
     def editions(self) -> list[str]:
@@ -1377,6 +1381,60 @@ def load_implementor_defined(path: Path, rows: dict[str, dict[str, Any]]) -> tup
     return items, problems
 
 
+#: The fields every implementor-only.json entry states; the question its refuter record must have attacked (`ruling`), and
+#: the outcome that record must hold.
+IMPLEMENTOR_ONLY_FIELDS = ("citation", "quote", "argument", "refuted")
+IMPLEMENTOR_ONLY_RULING = "implementor-only"
+UPHELD = "UPHELD"
+
+
+def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: dict[str, Any], root: Path = REPO,
+                          ) -> tuple[frozenset[str], list[Problem]]:
+    """implementor-only.json: the rows of an older held edition whose every effect a program can show is the implementor's
+    choice (DESIGN-conformance-suite.md section 6.1), and its problems. An entry is refused unless its row is a row of an
+    older held edition (`older`); it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
+    own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment), whose rule must hold its quote (checked
+    by scripts/spec/audit_doc_citations.py's PAIRS arm, cite.py's ruling, in the gate); its `refuted` is a relative repository path inside conformance-suite/ (the
+    suite target's inputs, scripts/build_targets.json); and that file holds a record of the row that attacked
+    this question (`ruling` IMPLEMENTOR_ONLY_RULING) and whose outcome is UPHELD: a ruling that no portable program can show
+    the row stands only after an independent refuter tried to write one and failed. A record of another question (a
+    derivation's refutation, an adjudication's) is no such record, though it names the row and says UPHELD."""
+    problems: list[Problem] = []
+    inside = (root / SUITE.name).resolve()
+    raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"rows": {}}
+    records: dict[str, dict[str, str]] = {}
+    ruled: set[str] = set()
+    for rule_id, entry in raw.get("rows", {}).items():
+        if rule_id.startswith("$"):
+            continue
+        if rule_id not in older:
+            problems.append((path.name, f"{rule_id} is no row of an older held edition"))
+            continue
+        if missing := [f for f in IMPLEMENTOR_ONLY_FIELDS if not str(entry.get(f, "")).strip()]:
+            problems.append((path.name, f"{rule_id} states no {', '.join(missing)}"))
+            continue
+        document = str(rows[rule_id].get("citation", "")).partition(":")[0]
+        if not entry["citation"].startswith(f"{document}:"):
+            problems.append((path.name, f"{rule_id}: its citation cites the row's own document, {document}:<clause>"))
+            continue
+        ref = entry["refuted"]
+        file = (root / ref).resolve()
+        if Path(ref).is_absolute() or not file.is_relative_to(inside):
+            problems.append((path.name, f"{rule_id}: refuted {ref!r} is no relative repository path inside {SUITE.name}/"))
+            continue
+        if ref not in records:
+            records[ref] = {} if not file.is_file() else {
+                rec["rule-id"]: rec.get("outcome", "") for rec in
+                (json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip())
+                if rec.get("ruling") == IMPLEMENTOR_ONLY_RULING}
+        if records[ref].get(rule_id) != UPHELD:
+            problems.append((path.name, f"{rule_id}: {ref} holds no {UPHELD} record of it whose ruling is "
+                                        f"{IMPLEMENTOR_ONLY_RULING}"))
+            continue
+        ruled.add(rule_id)
+    return frozenset(ruled), problems
+
+
 def reserved_words() -> dict[str, frozenset[str]]:
     """edition -> the words reserved-words.json records the standard reserving at that edition (its `r<edition>`)."""
     words = json.loads(RESERVED_WORDS_PATH.read_text(encoding="utf-8"))["words"]
@@ -1428,6 +1486,8 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
                 by_year[ed.year][r["rule-id"]] = r
                 older[r["rule-id"]] = ed
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
+    implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows, older)
+    problems += bad_implementor_only
     diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
     options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
@@ -1473,7 +1533,8 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions), requirable=annex_names(spec),
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
-        options=options, older=older, device_accept_rule=device_accept_rule, measured=measured)
+        options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
+        implementor_only=lambda row: row.get("rule-id") in implementor_only)
     return inputs, problems
 
 
@@ -2398,6 +2459,50 @@ def self_test() -> int:
         check("arm: a key names its file and the file its key",
               all(config.sidecar_key(sidecar_path(OPTIONS_DIR, k).name) == k for k in ("plain", "multi/U1.cbl")))
 
+    # implementor-only.json: each refusal of an entry, and the one that stands (DESIGN-conformance-suite.md section 6.1).
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / SUITE.name).mkdir()
+        (root / SUITE.name / "refuted.jsonl").write_text(
+            "\n".join(json.dumps({"rule-id": r, "ruling": q, "outcome": o}) for r, q, o in
+                      (("1985-GR-X.1-1", "implementor-only", "UPHELD"), ("1985-GR-X.1-2", "implementor-only", "OVERTURNED"),
+                       ("1989-GR-A.1-1", "implementor-only", "UPHELD"), ("1985-GR-X.1-4", "derivation", "UPHELD"),
+                       ("1985-GR-X.1-5", "implementor-only", "UPHELD"))) + "\n",
+            encoding="utf-8", newline="\n")
+        ruling = {"citation": "§1985:X.1 GR1", "quote": "q", "argument": "a", "refuted": f"{SUITE.name}/refuted.jsonl"}
+        planted_rows = {"1985-GR-X.1-1": {"citation": "§1985:X.1 GR1"}, "1985-GR-X.1-2": {"citation": "§1985:X.1 GR2"},
+                        "1985-GR-X.1-3": {"citation": "§1985:X.1 GR3"}, "1989-GR-A.1-1": {"citation": "§1989:A.1 GR1"},
+                        "1985-GR-X.1-4": {"citation": "§1985:X.1 GR4"}, "1985-GR-X.1-5": {"citation": "§1985:X.1 GR5"},
+                        "1985-GR-X.1-6": {"citation": "§1985:X.1 GR6"}, "1985-GR-X.1-7": {"citation": "§1985:X.1 GR7"},
+                        "GR-1.1-1": {"citation": "§2023:1.1 GR1"}}
+        planted_older = {r: "1985" for r in planted_rows if not r.startswith("GR-")}
+        (root / "only.json").write_text(json.dumps({"rows": {
+            "1985-GR-X.1-1": ruling,
+            "1985-GR-X.1-2": ruling,
+            "1985-GR-X.1-3": ruling | {"argument": " "},
+            "1989-GR-A.1-1": ruling,
+            "1985-GR-X.1-4": ruling,
+            "1985-GR-X.1-6": ruling | {"refuted": "../outside.jsonl"},
+            "1985-GR-X.1-7": ruling | {"refuted": str(root / SUITE.name / "refuted.jsonl")},
+            "GR-1.1-1": ruling | {"citation": "§2023:1.1 GR1"}}}), encoding="utf-8", newline="\n")
+        ruled, bad = load_implementor_only(root / "only.json", planted_rows, planted_older, root)
+        reasons = {r: m for r, m in ((m.split(":")[0].split(" ")[0], m) for _, m in bad)}
+        check("arm: an implementor-only ruling with every field, its own document cited and an "
+              "UPHELD refuter record of the implementor-only question stands", ruled == frozenset({"1985-GR-X.1-1"}), ruled)
+        check("arm: ... refused: a record refuted other than UPHELD, a missing field, another document cited, a row of no "
+              "older held edition",
+              "holds no UPHELD record" in reasons.get("1985-GR-X.1-2", "") and "states no argument" in reasons.get(
+                  "1985-GR-X.1-3", "") and "own document, §1989:" in reasons.get("1989-GR-A.1-1", "")
+              and "no row of an older held edition" in reasons.get("GR-1.1-1", ""), reasons)
+        check("arm: ... refused: an UPHELD record of another question (a derivation's refutation) names the row",
+              "whose ruling is implementor-only" in reasons.get("1985-GR-X.1-4", ""), reasons.get("1985-GR-X.1-4"))
+        check("arm: ... refused: a refuted path outside conformance-suite/, by .. or absolute",
+              all("no relative repository path inside" in reasons.get(r, "") for r in ("1985-GR-X.1-6", "1985-GR-X.1-7")),
+              (reasons.get("1985-GR-X.1-6"), reasons.get("1985-GR-X.1-7")))
+        check("arm: ... an absent register rules no row", load_implementor_only(root / "absent.json", planted_rows,
+                                                                            planted_older, root)
+              == (frozenset(), []))
+
     # The program-text reader's own arms.
     def fixed_tokens(*lines: str) -> list[cobol.Token]:
         return cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
@@ -2510,6 +2615,29 @@ def self_test() -> int:
     got = [(i.line, i.operand, i.why) for i in cobol.display_issues(units)]
     check("arm: a contained program's DISPLAY is judged by its own entries, a GLOBAL name by its container's",
           got == [(19, "X", "a data item of class " + cobol.NUMERIC_COMPUTATIONAL_CLASS)], got)
+    # Only what a run can execute is judged (cobol_source.reachable_procedure).
+    reach = fixed_tokens(
+        "       PROGRAM-ID. R1.", "       PROCEDURE DIVISION.", "       MAIN-P.", "           PERFORM USED-P",
+        "           DISPLAY 1", "           STOP RUN.", "       DEAD-P.", "           DISPLAY 2.", "       DEAD-Q.",
+        "           DISPLAY 3", "           GO TO TAIL-P.", "       USED-P.", "           DISPLAY 4.",
+        "       FALLS-P.", "           DISPLAY 5", "           EXIT.", "       TAIL-P.", "           DISPLAY 6.")
+    got = [i.operand for i in cobol.display_issues(reach)]
+    check("arm: a paragraph no reference names, after a STOP RUN or after another such paragraph, is not judged; a "
+          "paragraph a PERFORM or GO TO names, and one control falls into, is (EXIT. is a statement, not a header)",
+          got == ["1", "4", "5", "6"], got)
+    guarded = fixed_tokens(
+        "       PROGRAM-ID. R2.", "       PROCEDURE DIVISION.", "       MAIN-P.", "           IF 1 = 2 STOP RUN.",
+        "       NEXT-P.", "           DISPLAY 7.")
+    check("arm: a conditional STOP RUN does not end the fall-through",
+          [i.operand for i in cobol.display_issues(guarded)] == ["7"])
+    for form in ("RECEIVE CD1 MESSAGE INTO X NO DATA STOP RUN.", "RECEIVE CD1 MESSAGE INTO X DATA STOP RUN.",
+                 "WRITE R EOP STOP RUN.", "WRITE R END-OF-PAGE STOP RUN.", "ADD 1 TO X SIZE ERROR STOP RUN.",
+                 "DISPLAY 0 EXIT PROGRAM."):
+        falls = fixed_tokens("       PROGRAM-ID. R3.", "       PROCEDURE DIVISION.", "       MAIN-P.", "           " + form,
+                             "       NEXT-P.", "           DISPLAY 8.")
+        check(f"arm: control falls past {form!r} (a conditional phrase with its leading word omitted; EXIT PROGRAM in "
+              "a program no CALL entered)", "8" in [i.operand for i in cobol.display_issues(falls)],
+              [i.operand for i in cobol.display_issues(falls)])
     check("arm: a comment line past column 72 is no program text; a code line is",
           cobol.program_text_past_margin("      * comment" + " " * 60 + "SEQ\n" + "       MOVE A TO B." + " " * 53
                                          + "SEQ\n") == [2])
