@@ -74,7 +74,8 @@ who acts next:
                    fixes a finding. A FINDINGS stamp at an older head is unreviewed work too, never a finisher's: the
                    planner reads the same coverage.
   WAITING TO LAND  coverages 1 and 2 hold and no attempt stopped at this tip (none ran here, one is running, or its exit
-                   is one the lane retries by itself: 12, 13, 15 or 16 once what it waits on is free, 2 or 9 once, 8 after the halt; or
+                   is one the lane retries by itself: 12, 13, 15, 18 or 19 once what it waits on is free, 2, 9 or 16 once, 8
+                   after the halt; or
                    the enqueue unit re-armed it): the loop's landing lane runs `enqueue.py land <branch>` on it
                    (land_lane.py, PB3023), one branch at a time, the most harmful lead first (`--brief`
                    lists them in that order's ranking). (A stamp that says FINDINGS and covers the tip is

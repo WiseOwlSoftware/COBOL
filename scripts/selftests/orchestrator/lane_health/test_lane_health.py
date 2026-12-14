@@ -822,6 +822,32 @@ def case_090_each_lane_s_line_names_the_owner_s_grant_in_force_read_from_the_rec
            got.get("mythos", {}).get("grant"))
 
 
+def case_095_landings_waiting_for_the_linux_host_print_one_line_with_the_tool_s_cause(expect):
+    """The Linux wait (land_lane.py exit 19): while the landing lane's record of it stands, one more line follows the
+    accounts', ⛔, naming the tool's answer in its own words and how many landings wait; no record, no line; a record
+    that cannot be read is a line saying so."""
+    cdir, lane = _world()
+    _train(lane, "T0", NOW - 7200)
+    account = lh.lines(cdir, NOW, RULES)
+    expect.equal("no landing waits for the Linux host: the account's line alone", len(account), 1)
+    path = cdir / lh.coord.LAND_LANE_DIR / lh.coord.LAND_LINUX_WAIT
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cause = "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not the merged tree's toolchain.env) ==="
+    path.write_text(json.dumps({"cause": cause, "since": "2026-12-14T01:00:00+00:00", "at": "2026-12-14T02:00:00+00:00",
+                                "waiting": ["b1", "b2"], "asked_last": "b2", "asked": {}, "told": "x"}),
+                    encoding="utf-8", newline="\n")
+    expect.equal("two landings waiting: one more line, ⛔, with the cause in the tool's own words and the count",
+                 lh.lines(cdir, NOW, RULES),
+                 account + ["⛔ Linux host: 2 landing(s) wait for it since 2026-12-14T01:00:00+00:00 — NOT RUN "
+                            "[toolchain] (this host's tools are not the merged tree's toolchain.env) (the tool's "
+                            "question, asked 2026-12-14T02:00:00+00:00; each lands by itself once it answers READY: b1, b2)"])
+    path.write_text("{", encoding="utf-8", newline="\n")
+    got = lh.lines(cdir, NOW, RULES)
+    expect.equal("a record that cannot be read is a line saying so",
+                 (len(got), got[-1].startswith(f"⛔ Linux host: the landing lane's wait record {path} cannot be read")),
+                 (2, True))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
