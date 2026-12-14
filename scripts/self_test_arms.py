@@ -137,6 +137,10 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'the XML range is stated once, as escapes',
         'audit-callers flags every unscrubbed shape',
         "a generated target's hand-off variable is set only beside",
+        'failure_cause: two collections that differ at their first element',
+        'the items an Assert.All lists, the first alone',
+        'failure_cause: an Assert.All that fails on every item',
+        'failure_cause: a header that stands alone names no cause',
     ),
     'scripts/test_leg_report.py': (
         'calibration: the retired build-local.ps1 filter DROPS the planted message',

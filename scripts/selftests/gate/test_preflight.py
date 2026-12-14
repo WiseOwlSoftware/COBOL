@@ -19,7 +19,7 @@ from gate_host import ONLY_CASES
 from gate_runs import VERDICT_FILE, run_dirs
 from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT, read_verdict
 from host_resources import GENUINE_TEXT
-from test_population import CAUSE_CHARS, failed_texts, failure_cause, read_trx
+from test_population import CAUSE_CHARS, COLLECTIONS_DIFFER, failed_texts, failure_cause, read_trx
 
 #: THE RECORDED PREFLIGHT: the trx and log of a gate's RepoDrift preflight host (the drift stage), cut to its four failed
 #: cases and three of its passed ones, every text as the host wrote it. Each failure is a harness non-observation: the
@@ -467,12 +467,17 @@ TORN_RUNTIME = ("WiseOwl.Cobol.Compiler.Backend.CompilerDeploymentException : Th
                 "X:/w/bin/ReadyToRun/win-x64/WiseOwl.Cobol.Runtime.dll is not a whole assembly: the file is 0 bytes. A "
                 "build or an install stopped while it wrote the file leaves it so.")
 
+#: A failed case's message as xunit writes it for `Assert.True(condition)`: the header gives no way the assertion failed,
+#: and the two lines under it restate it.
+BARE_TRUE = "Assert.True() Failure\nExpected: True\nActual:   False"
+
 
 def case_15_the_fail_fast_verdict_says_what_was_observed(expect):
     """DESIGN-test-build-ci.md section 3.14.15: a red preflight's line carries the first failed case's own named cause,
     never the meaning of a declared class's red in its place. The replay: a torn ReadyToRun runtime fails every compile
     of the declared oracle class, and the compiler's refusal names the file; a line that said only that a derived or
-    pinned file is stale would send its reader to the pins."""
+    pinned file is stale would send its reader to the pins. An assertion's message names its cause under its header, in
+    what it compared."""
     root, sink, gate, said = fixtures.world()
     o, h = gate("named", failures={"Characterization": {"N.Char.A": TORN_RUNTIME}})
     rec = json.loads((run_dirs(root / "named" / "runs")[-1] / VERDICT_FILE).read_text(encoding="utf-8"))
@@ -482,14 +487,25 @@ def case_15_the_fail_fast_verdict_says_what_was_observed(expect):
            and f"{PREFLIGHT} RED: Characterization N.Char.A — fail-fast: N.Char.A: {TORN_RUNTIME}; the whole population "
            "did NOT run" in o.line and gate_legs.STALE_PIN not in o.line
            and rec["preflight"]["observed"] == f"N.Char.A: {TORN_RUNTIME}", o.line)
+    o, h = gate("compared", failures={"Characterization": {"N.Char.A": COLLECTIONS_DIFFER}})
+    expect("a declared class's red whose message is an assertion's: the line carries the header and what it compared, "
+           "the element the actual list holds that the expected does not among it, and not the meaning of the class's red",
+           o.verdict == "RED" and "— fail-fast: N.Char.A: Assert.Equal() Failure: Collections differ | Expected: string[] "
+           '["IlDisassembler.cs", ' in o.line and ' | Actual: OrderedIterator<string, string> ["AssemblyPackager.cs", '
+           in o.line and "; the whole population did NOT run" in o.line and gate_legs.STALE_PIN not in o.line, o.line)
     o, h = gate("carried", failures={"Characterization": {
-        "N.Char.A": GENUINE_TEXT,
+        "N.Char.A": BARE_TRUE,
         "N.Char.B": "System.TypeInitializationException : The type initializer for 'N.Char' threw an exception.\n"
                     "---- System.InvalidOperationException : the table holds no row for N.Char.B"}})
     expect("the FIRST failed case with a named cause: a bare assertion names none, and an exception that only carries "
            "another names the one it carries",
            "fail-fast: N.Char.B: System.InvalidOperationException : the table holds no row for N.Char.B; the whole "
            "population did NOT run" in o.line, o.line)
+    o, h = gate("bare", failures={"Characterization": {"N.Char.A": BARE_TRUE}})
+    expect("a declared class's red whose message is a bare assertion's header: no cause named, so the line says what such "
+           "a red means",
+           f"— fail-fast: {gate_legs.STALE_PIN}, what a red of a class scripts/build_targets.json declares means; no "
+           "failed case's message names its cause; the whole population did NOT run" in o.line, o.line)
     d = root / "drift-unnamed"
     d.mkdir()
     h = FakeHost(d, d / "gate.lock", plant={"drift-red"})
@@ -501,15 +517,18 @@ def case_15_the_fail_fast_verdict_says_what_was_observed(expect):
            "run" in o.line and gate_legs.STALE_PIN not in o.line, o.line)
 
 
-def case_16_a_failed_case_s_cause_is_its_message_s_own_first_line(expect):
+def case_16_a_failed_case_s_cause_is_what_its_own_message_names(expect):
     """`test_population.failure_cause`, the one reading of a failed case's named cause: an exception's or an
-    assertion's own message line, never a bare assertion's header, never a carrier's."""
+    assertion's own message line, or an assertion's header with what it compared (each shape of it has an arm in the
+    self-test of scripts/test_population.py); never a header that stands alone, never a carrier's."""
     expect.equal("an exception's line, whole", failure_cause(TORN_RUNTIME + "\n   at N.Char.A()"), TORN_RUNTIME)
     expect.equal("an assertion given a message: that message",
                  failure_cause("the pin is stale: run gen-pin\nExpected: True\nActual:   False"),
                  "the pin is stale: run gen-pin")
+    expect.equal("an assertion's header with what it compared, in one line", failure_cause(GENUINE_TEXT),
+                 "Assert.Equal() Failure: Values differ | Expected: True | Actual: False")
     expect("a bare assertion's header, an empty message and a carrier with nothing carried name no cause",
-           failure_cause(GENUINE_TEXT) is None and failure_cause("") is None and failure_cause(" \n ") is None
+           failure_cause(BARE_TRUE) is None and failure_cause("") is None and failure_cause(" \n ") is None
            and failure_cause("System.AggregateException : One or more errors occurred. (x)") is None)
     expect.equal("two carriers deep: the line of the exception they carry",
                  failure_cause("System.Reflection.TargetInvocationException : Exception has been thrown.\n"
