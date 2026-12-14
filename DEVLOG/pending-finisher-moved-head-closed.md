@@ -30,3 +30,13 @@ head under an unfinished or tip-naming report was the one outcome with no next o
 (no subject, no holder, nothing written, the job never closed), GREEN after, with a control for a finisher's own
 commit past a DONE report's head (closed DONE before and after) and one for a finisher that ended at its head (no close
 answers it).
+
+**The Linux run's red, fixed on the way (PB7173).** The Linux tool's selftests leg at this branch went RED on
+`process_job.py --self-test` ("a nested job's spinning process: when the outer job's kill returns, nothing of it is left
+running"), a module the branch does not touch: under WSL at origin/main it failed 2 of 20 and 2 of 30 runs. A process
+the kill signalled reads an empty `/proc/<pid>/environ` once its exit releases its memory, while its stat still says it
+runs; a member kept only by its mark (a nested job's root, a detached session) whose parent the same kill ended fell out
+of `_PosixTree.read`, so the kill's last read missed it and returned. A process an earlier read found a member now stays
+one while it lives (`owners`, which each read already kept). The self-test reads the tree blind to every environment in
+the two cases whose deepest member only its mark keeps: RED on the read before, GREEN after; 70 runs after the fix, 0
+failures.
