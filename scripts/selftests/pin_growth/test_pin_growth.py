@@ -3,8 +3,9 @@
 of pin the declaration names. An entry added with its decision passes, one without is refused, a removed entry passes; an
 entry only the base gained is not the change's; a pin the change drops from the declaration is still read; the design's
 merge (two branches each add an entry where a ceiling read 135) passes where the ceiling read one short; a pin that
-cannot be read is NOT RUN, never a pass; a change that touches no pin reads none; and a pin the change declares (the
-semgrep baseline, a count per rule at the base) held no entry at the base, so each it lists needs its reason.
+cannot be read is NOT RUN, never a pass; a change that touches no pin reads none; a pin the change declares (the
+semgrep baseline, a count per rule at the base) held no entry at the base, so each it lists needs its reason; and a pin
+file the change deletes (the suite baseline's one file, in a shape its kind does not read) is read at neither end.
 Run: python scripts/self_tests.py --only scripts/selftests/pin_growth/test_pin_growth.py"""
 from __future__ import annotations
 
@@ -247,6 +248,30 @@ def case_j_a_pin_the_change_declares_held_no_entry_at_the_base(expect):
     expect("one of its findings with no reason is refused, named by its identity",
            code == 1 and any(f"{SEMGREP}: an entry the change adds carries no decision (its reason): finding "
                              "wiseowl-cobol-no-biginteger src/a.cs C 1" in s for s in said), str(said))
+
+
+def case_k_a_file_the_change_deletes_is_read_at_neither_end(expect):
+    """The suite baseline's own migration: the base declares the directory a verdicts pin and holds every verdict in one
+    file of another shape; the change deletes that file and records one file per test. Read at the base by the kind's
+    reader the one file is no baseline entry, which is NOT RUN; deleted, it adds no entry, so it is not read."""
+    one_file = {SUITE + "gnucobol.json": _json({"verdicts": {"85": {"t1": "PASS", "t0": "FAIL"}}})}
+    repo = _world("reshaped", files=one_file)
+    repo.commit("the change", {SUITE + "gnucobol.json": None, SUITE + "gnucobol/85/t0.json": _json({"verdict": "FAIL"})})
+    code, said = _judge(repo)
+    expect("a pin file the change deletes, in a shape its kind does not read, is not read: the change passes, and the "
+           "entry it records in a file of the kind's shape is the one counted",
+           code == 0 and any("PIN GROWTH: GREEN — 1 entr(ies) added in 2 pin file(s)" in s for s in said), str(said))
+    repo = _world("reshaped-kept", files=one_file)
+    repo.commit("the change", {SUITE + "gnucobol.json": _json({"verdicts": {"85": {"t1": "PASS"}}})})
+    code, said = _judge(repo)
+    expect("the control: the same file kept and changed is read at both ends, and is NOT RUN as no pin of its kind",
+           code == 2 and f"{SUITE}gnucobol.json is not a verdicts pin" in said[0], str(said))
+    repo = _world("reshaped-undecided", files=one_file)
+    repo.commit("the change", {SUITE + "gnucobol.json": None, SUITE + "gnucobol/85/t0.json": _json({"verdict": ""})})
+    code, said = _judge(repo)
+    expect("an entry recorded with no verdict beside the deleted file is still refused",
+           code == 1 and any(f"{SUITE}gnucobol/85/t0.json: an entry the change adds carries no decision" in s
+                             for s in said), str(said))
 
 
 if __name__ == "__main__":

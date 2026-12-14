@@ -754,8 +754,9 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   tolerated pair's `removedBy`, a recorded suite verdict), and a removed, kept or moved entry passes. The declarations
   at both ends are read, so a change cannot take a pin out of the audit in the change that grows it; a file is read at
   the base only where the base declares it a pin of the kind it is judged as, so a pin a change declares held no entry
-  there and each entry it lists carries its decision. A pin it cannot read, or a kind it has no reader for, is NOT RUN,
-  never a pass. Two branches that each add a decided entry merge into a file that passes, where a ceiling both raised
+  there and each entry it lists carries its decision. A file the change deletes is read at neither end: it can add no
+  entry, so a pin whose entries move to files of another shape is judged by the files that hold them at the head. A pin
+  it cannot read, or a kind it has no reader for, is NOT RUN, never a pass. Two branches that each add a decided entry merge into a file that passes, where a ceiling both raised
   reads one short.
 - `scripts/semgrep/baseline.json` lists each finding of `scripts/semgrep/invariants.yml` in the product tree that
   stands, by its identity and with its `reason`, never a count per rule: two branches that each fix a different

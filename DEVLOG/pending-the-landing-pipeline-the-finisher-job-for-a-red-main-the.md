@@ -47,6 +47,16 @@ self-test 76.5 s into that test's run and gave its verdict about 21 minutes late
 its re-gate took about six minutes, so the order cost the wait for the verdict, not the hosts' work. This branch ran
 the gate's audits alone before its gate (`gate.py --audits-only`: GREEN, 45 audits, 159 self-tests run in 736 s).
 
+**The first gate.** RED two minutes forty seconds in, before the slot: `pin_growth.py: NOT RUN:
+conformance-suite/baselines/gnucobol.json is not a verdicts pin`. The audits alone had been GREEN, measured from a merge
+base that declared no pin. The merge of `main` with the second integration, which followed, changed no file of the
+branch and moved the merge base to a tree that declares the suite baseline a pin, in the one-file shape this branch
+retires. The growth audit read each changed pin file at the base, the deleted one file among them, with this branch's
+reader of one file per test. A file the change deletes can add no entry, so `pin_growth.check` now reads a changed pin
+file at the base only where the change keeps it (kb/Work PB7125's addendum; case_k of its self-test plants the
+migration, with the kept-and-changed file as the control). A base-scoped audit's verdict is for a head and a base: the
+audits and the landing checks were run again at the head and base the second gate measured.
+
 ### While MAIN RED stands, the lane's finisher job fixes `main` and its fix is the one train (PB7134)
 
 **The gap.** A red train whose search finds checks failing at its base alone writes `main-red.json` (PB7077). The train

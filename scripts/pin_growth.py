@@ -9,7 +9,9 @@ registry-shape rule, RegistryShapeDriftTests.EveryPinAndBaseline_HoldsEntriesOnl
 kind of its entries (KINDS). A path ending in `/` is every `*.json` file under it. The pins of the declaration at
 `--rev` and at the base are both read, so a change cannot take a file out of the audit in the change that grows it. A
 file is read at the base only where the base declares it a pin of the kind it is judged as: a pin the change declares
-held no entry of that kind there, so every entry it holds is the change's and carries its decision.
+held no entry of that kind there, so every entry it holds is the change's and carries its decision. A file the change
+deletes is read at neither end: it holds no entry the change adds, whatever it held, so a pin whose entries move to
+files of another shape is judged by the files that hold them at `--rev`.
 
 THE RULE. Between the merge base of `--base` and `--rev` (the change's own commits, whatever the base gained since) every
 pin file the change touches is read at both ends, as committed (never a working tree), and its entries are compared by
@@ -195,10 +197,12 @@ def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = 
         raise NotRun(f"no pin is declared: {PINS} is absent at every revision read")
     changed = [p for p in _git(root, "diff", "--name-only", "-z", "--no-renames", since, rev, "--", *pins).split("\0")
                if p and kind_of(p, pins) is not None]
-    # A file is read at the base only where the base declares it a pin of the kind it is judged as: a pin the change
-    # declares (or gives another kind) held no entry of that kind there, so each entry it holds is the change's.
-    before = {p: doc for p, doc in _read(root, since, changed).items() if kind_of(p, at_base) == kind_of(p, pins)}
     after = _read(root, rev, changed)
+    # A file is read at the base only where the change keeps it and the base declares it a pin of the kind it is judged
+    # as. A file the change deletes adds no entry, whatever it held and in whatever shape; a pin the change declares (or
+    # gives another kind) held no entry of that kind there, so each entry it holds is the change's.
+    before = {p: doc for p, doc in _read(root, since, [p for p in changed if p in after]).items()
+              if kind_of(p, at_base) == kind_of(p, pins)}
     refused: list[str] = []
     grew = 0
     for path in changed:
