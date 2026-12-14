@@ -52,7 +52,7 @@ with nothing pushed in this call) is `None`, and so is every later step of that 
 change: a caller treats it as UNKNOWN, never as the payload's cwd. Paths: an MSYS drive path (`/e/x`, `/cygdrive/e/x`) is `E:/x` on Windows;
 a path absolute on EITHER platform is kept as written; anything else is joined to the directory in effect.
 
-Self-test: `python scripts/hooks/test_shell_location.py` (the gate's audits, CI's audits job, the Linux gate's hooks leg).
+Self-test: `python scripts/hooks/test_shell_location.py` (the gate's audits, CI's self-test jobs, the Linux gate's hooks leg).
 """
 from __future__ import annotations
 

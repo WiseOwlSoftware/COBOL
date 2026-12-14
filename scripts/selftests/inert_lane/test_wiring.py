@@ -65,12 +65,19 @@ def _wiring(root: Path) -> list[str]:
         body = driver[at:driver.find("\n    def ", at + 1)] if at >= 0 else ""
         need(bool(body) and "take_slot" not in body and "self.host.build(" not in body and "linux" not in body.lower(),
              f"gate.py's {lane} lane takes a slot, builds or reaches Linux: it runs the audits and nothing else")
-    audits = jobs["audits"]
-    need("python3 scripts/self_tests.py" in audits.code, "CI's `audits` job no longer runs the Linux self-tests")
-    need(audits.value("if") == "github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'",
+    audits, linux_self_tests = jobs["audits"], jobs.get("linux-self-tests")
+    every_merge_group = "github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'"
+    need(audits.value("if") == every_merge_group,
          f"CI's `audits` job's `if` changed: {audits.value('if')!r} (PB4330: every merge group, no pull request)")
     need("pull_request" not in audits.code, "CI's `audits` job runs on a pull request again (PB4330)")
     need(f"python3 {cls} check" in audits.code, "CI's `audits` job no longer runs THE INERT LANE audit (check)")
+    # The Linux self-tests run in every merge group whatever the change, as the audits do: the population readers and the
+    # DEVLOG/kb corpora the lanes' proof leaves to them (lane_classification.py CORPORA) are first seen there.
+    need(linux_self_tests is not None and "python3 scripts/self_tests.py" in linux_self_tests.code,
+         "CI's `linux-self-tests` job no longer runs the Linux self-tests")
+    need(linux_self_tests is not None and linux_self_tests.value("if") == every_merge_group,
+         "CI's `linux-self-tests` job no longer runs in every merge group whatever the change (its `if`: "
+         f"{linux_self_tests.value('if') if linux_self_tests else None!r})")
     for want in ("reads_tooling: ${{ steps.decide.outputs.reads_tooling }}", "grep -qx 'reads_tooling=false'",
                  "reads_tooling=true", 'echo "reads_tooling=$reads_tooling"'):
         need(want in changes, f"CI's `changes` job no longer says `{want}` (the reads_tooling flag, PB4326, PB4409)")
@@ -105,7 +112,8 @@ def _wiring(root: Path) -> list[str]:
 def case_00_the_wiring_of_the_real_tree(expect):
     expect.equal("THE WIRING (the real tree): CI's changes job and the gate decide through this classification and carry no "
                  "path list; every Linux dotnet test step and the Linux gate's legs run under the watch; the gate's inert and "
-                 "tooling lanes take no slot and build nothing; CI's audits job runs the self-tests and the check; the tooling "
+                 "tooling lanes take no slot and build nothing; CI's audits job runs the check and its linux-self-tests job "
+                 "the self-tests, both in every merge group; the tooling "
                  "flag reaches windows-self-tests and the gate; self_tests.py proves the flag before it records a PASS; each "
                  "declaration the static twin reads paths from is a file of the tree",
                  _wiring(REPO), [])

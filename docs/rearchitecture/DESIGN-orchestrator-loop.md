@@ -1836,8 +1836,8 @@ while a driver on a directory outside the root keeps running.
 **Every one of them runs in every gate and in CI, found by discovery.** `scripts/self_tests.py` finds
 each `test_*.py`/`test_*.ps1` and each script that handles `--self-test` under `scripts/` and runs them all in parallel,
 each with a private `COBOL_COORD_DIR`, so none touches the live coordination directory. It is one of the gate driver's
-audits (`gate.py` `AUDITS`, before the gate slot), a leg of `linux-gate.sh`, and a step of CI's `audits` job
-(Linux) and `windows-self-tests` job (Windows, where the Windows-only parts run); a self-test for the other platform is
+audits (`gate.py` `AUDITS`, before the gate slot), a leg of `linux-gate.sh`, and CI's `linux-self-tests` job
+(Linux) and `windows-self-tests` job (Windows, where the Windows-only parts run), each a matrix of shards; a self-test for the other platform is
 reported `NOT RUN on <platform>` with its declared reason, never skipped silently. An implementer gate reuses the
 recorded PASS of a self-test whose inputs its change left unchanged, so these long parts run there only when a change
 touches what they read (DESIGN-test-build-ci.md §3.14.10). The plan_wave fixtures import
@@ -2116,7 +2116,7 @@ plug-in. Sorted order makes the insertion point of a new case its name, so two b
 their names are adjacent, where an append-point list would conflict every pair.
 
 **How the runner finds them.** `scripts/self_tests.py`'s discovery rule (b) runs a tracked `test_*.py` bare, so a case
-file is found the day it is added, and the gate's self-tests, `linux-gate.sh`'s `selftests` leg, CI's `audits` and
+file is found the day it is added, and the gate's self-tests, `linux-gate.sh`'s `selftests` leg, CI's `linux-self-tests` and
 `windows-self-tests` jobs and the nightly run the runner and name nothing. Reuse traces what each file reads: a
 change to the subject or to `fixtures.py` re-runs every file of the subject, a change to one case file re-runs that
 file, and the PASS store, the lanes' TOOLING_READS proof and the clock proof apply per file exactly as they apply to a
