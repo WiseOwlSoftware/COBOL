@@ -693,7 +693,7 @@ the wait ends and no further call starts), and `landing_rules.py --self-test` ho
 | exit 18, TRAIN WAITING (enqueue step 0b: READY branches wait for a train and the branch is no train, no `--lane`, no `--fix-first`, no `--solo`; nothing ran, nothing is red, no report line) | retries at this head once `train.waiting_for` finds no READY branch the branch does not contain waiting, or the branch is a train (`wait_free`, `train_wait_free`; an unreadable worktree is not free); never the enqueue unit's |
 | exit 13, another `land` of the branch runs (the worktree's land lock, `<git dir>/cobol-land.lock`, is held: a hand-run `land` beside the lane's, or two by hand; nothing ran, nothing is red, no report line) | retries at this head once the worktree's land lock is free (`wait_free`); never the enqueue unit's |
 | exit 19, LINUX WAIT, the lane's runner's own exit, never one of `enqueue.py land` (the Linux host cannot make the run the landing will ask for: the Linux tool's question answered a NOT RUN of an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES`, no line of its own or nothing within its bound, no bash could ask it, or another run of the tree still held it after the runner's tries; no landing started, nothing is red, no report line) | retries at this head once the same question answers READY (`wait_free`, `linux_ready`), asked at most once a tick for every landing that waits on it (THE LINUX WAIT, below); never the enqueue unit's |
-| exit 2 (main moved under every catch-up merge; or GATE NOT RUN: the gate measured nothing, for an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES` — malformed shared gate settings, a host with no WSL, Python or SDK — or a BRANCH cause main fails the same way at the same step, and so writes no BLOCKED line; a BRANCH cause main does not share — the tree's gate driver, its population listing, no verdict line — is exit 5, below; or MERGE NOT COMPLETED: a clean merge of main whose ABI-pin settle the host blocked, `merge-blocked` in `gate_verdict.NOT_RUN_CAUSES` — a build output another process holds, a full disk, no SDK — no report line; the merged tree's own failure, `merge-failed`, is exit 5, below; or LINUX NOT RUN: the Linux run the landing asks for began, the tool's question having answered READY, and left neither a record nor a verdict of the branch's, and the runner started no landing, `land_lane.linux_first`), exit 9 (GitHub refused), or a DIED runner | retries ONCE at this head |
+| exit 2 (main moved under every catch-up merge; or GATE NOT RUN: the gate measured nothing, for an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES` — malformed shared gate settings, a host with no WSL, Python or SDK — or a BRANCH cause main fails the same way at the same step, and so writes no BLOCKED line; a BRANCH cause main does not share — the tree's gate driver, its population listing, no verdict line — is exit 5, below; or MERGE NOT COMPLETED: a clean merge of main whose ABI-pin settle the host blocked, `merge-blocked` in `gate_verdict.NOT_RUN_CAUSES` — a build output another process holds, a full disk, no SDK — no report line; the merged tree's own failure, `merge-failed`, is exit 5, below; or LINUX NOT RUN: the Linux run the landing asks for began and left neither a record nor a verdict of the branch's, and the runner started no landing, `land_lane.linux_first`), exit 9 (GitHub refused), or a DIED runner | retries ONCE at this head |
 | exit 8, QUEUE NOT ACTIVE | HALT; relaunches once the operator runs `land_lane.py clear-halt` |
 | exit 4, 5, 6, 7, 11, 14 (UNTESTED: no recorded GREEN local gate covers the tip, or no GREEN Linux run does for a change that touches a script), or a second exit 2 or 9 at this head | STOPPED: never relaunched at this head unless re-armed, a train's branch as any other's (no stop dissolves a train); exit 4 and exit 6 are the review lane's finishers (4.9.1), every other stop the enqueue unit's |
 
@@ -704,11 +704,13 @@ by the lane's own attempt record, never by the survey.
 change that touches a script until its worktree's Linux run is recorded GREEN at the tip, and it starts no run. The
 runner of the lane's own landing asks the landing's question (`enqueue.linux_tested`) and, when the answer is a run not
 yet made and no gate of the worktree runs, asks the Linux tool's question (`linux_gate_record.ready`: would the run start
-now? the tool's own refusals, no gate slot, no clone) and on READY makes the run before the landing:
+now? the tool's own refusals, no gate slot, no clone) and on READY makes the run before the landing, as it does on
+`NOT RUN [arguments]`, the one answer that predicts nothing of the run (the question's own argument is the one the run
+is not given):
 `linux_gate_record.run`, in a gate slot of the landing class, its output copied into the attempt's log. Then the
 landing starts and reads the record: GREEN lands, and RED is exit 14 and a finisher's. A question the host answers no
 ends the attempt exit 19 (above) with a verdict `LINUX WAIT — …` that names the tool's answer and the question that
-clears it, and no landing; no finisher is sent to fix a host. A run that began on READY and left neither a record nor a
+clears it, and no landing; no finisher is sent to fix a host. A run that began and left neither a record nor a
 verdict of the branch's ends exit 2 with the verdict `LINUX NOT RUN`, retried once; a second at the same head is named
 in the handoff.
 
@@ -717,7 +719,7 @@ landed again by the tick once the same question answers READY, with no re-arm. T
 while such a branch is a candidate, in the worktree of the waiting branch asked longest ago (so one tree's own refusal
 holds no other branch for good), and every waiting branch reads that answer: READY starts them all at that tick, and
 each runner asks again in its own tree before its run. A NOT RUN the asked branch carries says nothing of the host: it
-frees that branch alone, whose landing refuses it. An answer of no from the host writes `land-lane\linux-wait.json`
+frees that branch alone, whose runner reads it as above, and clears no other branch's wait. An answer of no from the host writes `land-lane\linux-wait.json`
 (the tool's answer, since when, the landings that wait, when each worktree was asked), and its first writing tells the
 lane of the account running the loop through the mailbox, once for the outage, in the tool's own words; READY, or no
 landing waiting, removes it, so the next outage is told again. `lane_health.py` prints one ⛔ line from the record (the

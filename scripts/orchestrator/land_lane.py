@@ -119,8 +119,8 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 the Linux host cannot make the run the landing     answers READY (`wait_free`, asked at most once a
                 will ask for (nothing ran, nothing red)            tick); never the enqueue unit's
        exit 2 (main moved under every catch-up, the branch could not be read, a clean merge of main could not be
-                completed for a cause in the ENVIRONMENT, or the Linux run the landing asks for began, the question
-                having answered READY, and measured nothing: `linux_first`), exit 9 (GitHub refused the push, the PR or
+                completed for a cause in the ENVIRONMENT, or the Linux run the landing asks for began and measured
+                nothing: `linux_first`), exit 9 (GitHub refused the push, the PR or
                 the queue), exit 16 (STORE NOT PUBLISHED: the passes could not reach origin's store ref, kb/Work
                 PB5235), or a runner that DIED                   retried ONCE at this head (enqueue.md's own rule)
        exit 8 — QUEUE NOT ACTIVE                                   HALT (above); relaunched once the halt is cleared
@@ -147,20 +147,23 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      of the lane's own landing asks what the landing will ask (enqueue.linux_tested) and, when the answer is a run not
      yet made, asks the tool's QUESTION first (linux_gate_record.ready: would the run start now? the tool's own
      refusals, no gate slot, no clone) and on READY makes the run before the landing (linux_gate_record.run: the tool at
-     the committed tip, in a gate slot of the landing class, its output in the attempt's log). It makes none while a
-     gate of the worktree runs: the landing answers GATE BUSY, and the retry makes the run. A run that ends GREEN or
-     RED leaves the answer to the landing, which reads the record; another run of the tree (BUSY) is waited for, up to
-     LINUX_BUSY_TRIES tries. A question that answers no for a cause outside the branch (the tool's NOT RUN of an
-     ENVIRONMENT cause, a tool that could not start or answered no line of its own, BUSY past the tries) ends the
-     attempt in THE LINUX WAIT, exit 19, its verdict `LINUX WAIT` naming the tool's answer and the question that
-     clears it, and no landing: no finisher fixes a host. A run that began on READY and left neither a record nor a
-     verdict of the branch's ends exit 2, `LINUX NOT RUN`, retried once.
+     the committed tip, in a gate slot of the landing class, its output in the attempt's log). A question answered
+     NOT RUN [arguments] predicts nothing of the run (its own argument, `--ready`, is the one the run is not given), so
+     the run is made then too. It makes none while a gate of the worktree runs: the landing answers GATE BUSY, and the
+     retry makes the run. A run that ends GREEN or RED leaves the answer to the landing, which reads the record; another
+     run of the tree (BUSY) is waited for, up to LINUX_BUSY_TRIES tries. A question that answers no for a cause outside
+     the branch (the tool's NOT RUN of an ENVIRONMENT cause, a tool that could not start or answered no line of its own
+     within the bound, BUSY past the tries) ends the attempt in THE LINUX WAIT, exit 19, its verdict `LINUX WAIT` naming
+     the tool's answer and the question that clears it, and no landing: no finisher fixes a host. A run that began and
+     left neither a record nor a verdict of the branch's ends exit 2, `LINUX NOT RUN`, retried once.
      THE LINUX WAIT (`LinuxQuestion`, `step_linux_wait`): a branch whose last attempt ended exit 19 at its tip is landed
      again by the tick once the same question answers READY, with no re-arm. The tick asks it AT MOST ONCE, and only
      when such a branch is a candidate, in the worktree of the waiting branch asked longest ago, and every branch that
-     waits reads that answer: READY starts them all at that tick (each runner asks again before its run). An answer of
-     no writes `linux-wait.json`, and its first writing tells the running account through the mailbox, once for the
-     outage, in the tool's own words; READY, or no landing waiting, removes it, so a later outage is told again.
+     waits reads that answer: READY starts them all at that tick (each runner asks again before its run). A NOT RUN the
+     asked branch carries says nothing of the host: it starts that branch alone, whose runner reads it as its own, and
+     clears no other branch's wait. An answer of no writes `linux-wait.json`, and its first writing tells the running
+     account through the mailbox, once for the outage, in the tool's own words; READY, or no landing waiting, removes
+     it, so a later outage is told again.
      lane_health.py prints one line from it (the cause and how many landings wait), and `status` one more line beside
      each waiting branch's own.
      A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (`close_shelved_trains`, DESIGN-landing-pipeline.md section 7.4),
@@ -2186,8 +2189,9 @@ class LinuxQuestion:
     so a refusal of one tree's own (another run of that tree, a toolchain.env of its own) holds no other branch for
     good; every other one this tick reads that answer (`answer`, asked in `asked`'s worktree). An answer that is a NOT
     RUN the BRANCH carries (gate_verdict.NOT_RUN_CAUSES: that tree's own tool refused) says nothing of the host: it
-    frees the asked branch alone, whose runner hands it to the landing that refuses it, as the runner does any such
-    answer, and the others wait for the next tick's question (`carried`)."""
+    frees the asked branch alone, whose runner reads that answer as it reads its own (`linux_first`: a NOT RUN
+    [arguments] predicts nothing of the run, which it makes; any other is the landing's to refuse), and the others
+    wait for the next tick's question (`carried`)."""
     waiting: list[dict[str, Any]]
     asked_before: dict[str, str]
     ask: Callable[[int | None, str], tuple[bool, str]]
@@ -2211,7 +2215,7 @@ class LinuxQuestion:
         if not self.carried:
             return self.answer
         if row["name"] == self.asked:
-            return True, f"the question's answer is the branch's own ({self.answer[1]}): its landing refuses it"
+            return True, f"the question's answer is the branch's own ({self.answer[1]}): its runner reads it (linux_first)"
         return False, (f"not asked this tick: the question asked in {self.asked}'s worktree answered with that branch's "
                        "own refusal")
 
@@ -2573,8 +2577,8 @@ LINUX_BUSY_TRIES = 30
 #: landing started; the tick lands the head again once the question answers READY.
 LINUX_WAIT = ("LINUX WAIT — {why}: nothing landed and nothing is red; the lane lands this head again by itself once "
               "`{question}` answers READY")
-#: The outcome of an attempt whose Linux run began, the question having answered READY, and left neither a record nor a
-#: verdict of the branch's: no landing started, and the lane retries it once, as any exit 2.
+#: The outcome of an attempt whose Linux run began (the question answered READY, or predicted nothing of it) and left
+#: neither a record nor a verdict of the branch's: no landing started, and the lane retries it once, as any exit 2.
 LINUX_NOT_RUN = ("LINUX NOT RUN — {why}: nothing landed and nothing is red; the lane retries it once at this head, and "
                  "a second is the operator's (the run's own lines stand in this log)")
 
@@ -2594,17 +2598,20 @@ def linux_first(rec: dict[str, Any], log: IO[bytes], *,
     and the lane's retry makes the run): the landing words each of those.
     Otherwise the tool's QUESTION is asked first (`ask(worktree)`, linux_ready): would the run start now? BUSY (another
     run of the tree) is waited for and the landing's question asked again, since that run's record may be the proof; a
-    NOT RUN of a cause the BRANCH carries (gate_verdict.NOT_RUN_CAUSES: the tree's own tool) is the branch's, so the
-    landing starts and refuses it, a finisher's; any other no (a NOT RUN of an ENVIRONMENT cause, a question that could
-    not be started or answered no line of the tool's own, BUSY past LINUX_BUSY_TRIES tries) is the host's, which no
-    finisher fixes: THE LINUX WAIT, EXIT_LINUX_WAIT with the tool's answer (LINUX_WAIT), which the tick lands again
-    once the same question answers READY.
-    On READY, `run(worktree, log, environment)` makes the run (linux_gate_record.run) in the landing class of the gate
+    NOT RUN [arguments] predicts nothing of the run (linux_gate_record.no_prediction: the question's own argument is
+    the one the run is not given), so the run is made as on READY; any other NOT RUN of a cause the BRANCH carries
+    (gate_verdict.NOT_RUN_CAUSES: the tree's own tool) is the branch's, so the landing starts and refuses it, a
+    finisher's; any other no (a NOT RUN of an ENVIRONMENT cause, a question that could not be started or answered no
+    line of the tool's own, BUSY past LINUX_BUSY_TRIES tries) is the host's, which no finisher fixes: THE LINUX WAIT,
+    EXIT_LINUX_WAIT with the tool's answer (LINUX_WAIT), which the tick lands again once the same question answers
+    READY.
+    Then `run(worktree, log, environment)` makes the run (linux_gate_record.run) in the landing class of the gate
     slots, and the RECORD says what it found, never its exit code: asked again, a GREEN or a RED record of the tip starts
     the landing. A run that left no such record measured nothing: BUSY is waited for as above; a RED the tool could not
-    record and a branch-carried NOT RUN are the branch's (the landing starts); a run that could not be started waits as
-    a question that could not; anything else began on a host the question cleared, so it ends exit 2 (LINUX_NOT_RUN),
-    retried once: a wait that the question answers READY at once would start it again every tick."""
+    record and a branch-carried NOT RUN (its own NOT RUN [arguments] included) are the branch's (the landing starts); a
+    run that could not be started waits as a question that could not; anything else began on a host the question did
+    not refuse, so it ends exit 2 (LINUX_NOT_RUN), retried once: a wait that the question answers at once would start it
+    again every tick."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the one classification of a NOT RUN's cause)
     import linux_gate_record  # noqa: PLC0415  (scripts/: the record, the tool's lines, the one start of the run)
     run = run or linux_gate_record.run
@@ -2619,7 +2626,10 @@ def linux_first(rec: dict[str, Any], log: IO[bytes], *,
         if need is None or need.ok or need.red or not gate_free(rec["worktree"])[0]:
             return None
         ready, answer = ask(rec["worktree"])
-        if not ready:
+        if not ready and linux_gate_record.no_prediction(answer):
+            say(f"land lane: {rec['branch']}: the tool's question answered {linux_gate_record.words(answer)}, which "
+                "predicts nothing of the run: it is made")
+        elif not ready:
             said = linux_gate_record.verdict_of(answer)
             if said == gate_verdict.BUSY_READING:
                 sleep(LINUX_BUSY_POLL_S)
@@ -2648,8 +2658,8 @@ def linux_first(rec: dict[str, Any], log: IO[bytes], *,
         if said is not None and (said == gate_verdict.RED_READING or said.branch_carried):
             return None
         told = one_line(linux_gate_record.words(line), 300) if line else "no verdict line"
-        return EXIT_STATE, LINUX_NOT_RUN.format(why=f"the run of {tip[:12]} began, the question having answered READY, "
-                                                    f"and left no record (exit {rc}; the tool said: {told})")
+        return EXIT_STATE, LINUX_NOT_RUN.format(why=f"the run of {tip[:12]} began and left no record (exit {rc}; the "
+                                                    f"tool said: {told})")
     return wait(f"another Linux run of the tree was still running after {LINUX_BUSY_TRIES} tries "
                 f"{LINUX_BUSY_POLL_S:.0f} s apart")
 

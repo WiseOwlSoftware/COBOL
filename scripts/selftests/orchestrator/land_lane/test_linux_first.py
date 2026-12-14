@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: THE LINUX RUN A LANDING WILL ASK FOR, MADE FIRST (`linux_first`, DESIGN-test-build-ci.md
 section 3.15). The runner asks what the landing will ask (enqueue.linux_tested) and, when the answer is a run not yet
-made and no gate of the worktree runs, asks the tool's question first: READY makes the run, and a run that ended GREEN
-or RED leaves the answer to the landing; a no of the host's ends the attempt in THE LINUX WAIT (exit 19) with no run, no
-landing and no stop; a no the branch carries starts the landing; another run of the tree is waited for; a run that
-began on READY and left nothing ends exit 2, retried once. The later cases replay the runner itself on a scratch branch
-that touches a script, with a planted tool.
+made and no gate of the worktree runs, asks the tool's question first: READY makes the run, as does NOT RUN [arguments],
+which predicts nothing of it, and a run that ended GREEN or RED leaves the answer to the landing; a no of the host's
+ends the attempt in THE LINUX WAIT (exit 19) with no run, no landing and no stop; any other no the branch carries starts
+the landing; another run of the tree is waited for; a run that began and left nothing ends exit 2, retried once. The
+later cases replay the runner itself on a scratch branch that touches a script, with a planted tool.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_linux_first.py"""
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ TOOLCHAIN = ("=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not the
              "check's last line says why) ===")
 TREE = "=== LINUX GATE: NOT RUN [tree] (could not clone HEAD 012345678 into /x; see TestResults/linux-gate/clone.log) ==="
 ARGUMENTS = "=== LINUX GATE: NOT RUN [arguments] (bad arguments) ==="
+UNCLASSIFIED = "=== LINUX GATE: NOT RUN [nosuch] (planted: a cause no reader classifies) ==="
 READY = (True, "=== LINUX GATE: READY (HEAD 012345678, legs repo-drift: a run would start now; planted) ===")
 
 # the world's state: bound by case_000, read by the later ones
@@ -133,13 +134,31 @@ def case_020_a_question_the_host_answers_no_ends_the_attempt_in_the_wait(expect)
     unstarted = _First("no-bash", [OWED], [], [(False, "the tool's question could not be started (no Git Bash under "
                                                        "git's install directory)")])
     silent = _First("silent", [OWED], [], [(False, "the tool printed no line of its own for `x` (exit 1): boom")])
-    expect.equal("a question that could not be started, or that the tool answered with no line of its own, is the "
-                 "host's too: the wait, naming why",
-                 (unstarted.ended[0], "no Git Bash" in unstarted.ended[1], silent.ended[0], "boom" in silent.ended[1]),
-                 (ll.EXIT_LINUX_WAIT, True, ll.EXIT_LINUX_WAIT, True))
-    carried = _First("arguments", [OWED], [], [(False, ARGUMENTS)])
+    bounded = _First("bounded", [OWED], [], [(False, f"the tool did not answer `{linux_gate_record.QUESTION}` within "
+                                                      f"{linux_gate_record.READY_LIMIT_S} s")])
+    expect.equal("a question that could not be started, that the tool answered with no line of its own, or that held "
+                 "no answer within its bound (a tool waiting on a gate slot before it reads its arguments), is the "
+                 "host's too: the wait, naming why, and no run",
+                 (unstarted.ended[0], "no Git Bash" in unstarted.ended[1], silent.ended[0], "boom" in silent.ended[1],
+                  bounded.ended[0], "did not answer" in bounded.ended[1], bounded.order),
+                 (ll.EXIT_LINUX_WAIT, True, ll.EXIT_LINUX_WAIT, True, ll.EXIT_LINUX_WAIT, True, ["question"]))
+    carried = _First("unclassified", [OWED], [], [(False, UNCLASSIFIED)])
     expect.equal("a NOT RUN of a cause the BRANCH carries (the tree's own tool) is the branch's: no run, and the landing "
                  "starts and refuses it, a finisher's", (carried.ended, carried.order), (None, ["question"]))
+
+
+def case_022_a_question_answered_not_run_arguments_predicts_nothing_of_the_run_which_is_made(expect):
+    made = _First("question-arguments", [OWED, PROVED],
+                  [(0, "=== LINUX GATE: GREEN (legs selftests repo-drift inert-watch; HEAD 0) ===")], [(False, ARGUMENTS)])
+    expect.equal("the question's own argument is the one the run is not given, so its NOT RUN [arguments] predicts "
+                 "nothing: the run is made in the landing class, its record read, and the landing starts, with no wait",
+                 (made.ended, made.order, made.ran, made.slept),
+                 (None, ["question", "run"], [(str(repo.path), gate_slot.LANDING)], []))
+    expect.equal("the runner says the answer predicts nothing of the run",
+                 any("predicts nothing of the run" in s and "NOT RUN [arguments]" in s for s in made.said), True)
+    refused = _First("run-arguments", [OWED], [(2, ARGUMENTS)], [(False, ARGUMENTS)])
+    expect.equal("a run that itself ends NOT RUN [arguments] is the branch's: the landing starts and refuses it",
+                 (refused.ended, refused.order), (None, ["question", "run"]))
 
 
 def case_025_a_run_that_began_on_ready_and_left_nothing_ends_exit_2(expect):
@@ -185,17 +204,19 @@ def case_030_another_run_of_the_tree_is_waited_for(expect):
 
 #: THE PLANTED TOOL (in place of scripts/linux-gate.sh on a scratch branch): it records each call's arguments in
 #: calls.txt and answers by the mode in mode.txt (`<mode> <head>`): `toolchain` refuses the question and the run as the
-#: real tool refuses a host whose tools are not the merged tree's; any other mode answers the question READY, and its
-#: run writes the record the real one writes (green), dies before its verdict (dies) or answers NOT RUN [host].
+#: real tool refuses a host whose tools are not the merged tree's; `arguments` refuses the question's own argument, as a
+#: tool that does not take it does, and its run writes the record the real one writes; any other mode answers the
+#: question READY, and its run writes that record (green), dies before its verdict (dies) or answers NOT RUN [host].
 PLANTED_TOOL = ('read -r mode head < mode.txt\n'
                 'echo "$*" >> calls.txt\n'
                 'if [ "$mode" = toolchain ]; then\n'
                 f'  echo "{TOOLCHAIN}"; exit 2\n'
                 'fi\n'
                 'case " $* " in\n'
-                '  *" --ready "*) echo "=== LINUX GATE: READY (HEAD ${head:0:9}, legs repo-drift: planted) ==="; exit 0 ;;\n'
+                f'  *" --ready "*) if [ "$mode" = arguments ]; then echo "{ARGUMENTS}"; exit 2; fi\n'
+                '                 echo "=== LINUX GATE: READY (HEAD ${head:0:9}, legs repo-drift: planted) ==="; exit 0 ;;\n'
                 'esac\n'
-                'if [ "$mode" = green ]; then\n'
+                'if [ "$mode" = green ] || [ "$mode" = arguments ]; then\n'
                 '  mkdir -p TestResults/linux-gate\n'
                 '  line="=== LINUX GATE: GREEN (legs selftests repo-drift inert-watch; HEAD ${head:0:9}) ==="\n'
                 """  printf '{"schema": 1, "head": "%s", "verdict": "%s", "legs": {"selftests": "GREEN", "repo-drift": "GREEN", """
@@ -397,10 +418,67 @@ def case_085_a_question_the_asked_branch_carries_frees_that_branch_alone(expect)
         fixtures.finish(c, n, ll.EXIT_LINUX_WAIT, "LINUX WAIT — planted")
     f.live.clear()
     asked: list[str] = []
-    f.wait = lambda rc, wt: asked.append(wt) or (False, ARGUMENTS)
+    f.wait = lambda rc, wt: asked.append(wt) or (False, UNCLASSIFIED)
     expect.equal("a question the asked branch's own tool refuses (a NOT RUN the branch carries) frees that branch "
                  "alone, whose landing refuses it, the others wait for the next tick, and no wait is recorded",
                  (f.tick(c), len(asked), (ll.lane_dir(c) / coord.LAND_LINUX_WAIT).exists()), (["wc1"], 1, False))
+
+
+def case_087_a_question_answered_not_run_arguments_lands_the_branch_with_no_wait_no_refusal_and_no_notice(expect):
+    # Branches whose planted tool refuses its question's own argument and whose run records GREEN, replayed on real
+    # worktrees through the real question (the tick's own wait_free) and the runner: a fresh landing, then one that
+    # waits on the Linux host beside a branch whose host answers no.
+    import mailbox  # noqa: PLC0415  (scripts/orchestrator/: the sessions' mailbox)
+    c = fixtures.fresh("linux-arguments")
+    trees: dict[str, tuple[ScratchRepo, str]] = {}
+    for name, mode in (("wlarg", "arguments"), ("wlarg2", "arguments"), ("wlhost", "toolchain")):
+        r = ScratchRepo.init(root / f"wt-{name}")
+        r.commit("base", {"a.txt": "base\n"})
+        trees[name] = (r, _touches_a_script(r))
+        _tell(r, mode, trees[name][1])
+
+    def run_started() -> list[tuple]:
+        """Each attempt the fake launcher started and nothing finished, run by the real runner, its landing planted."""
+        out = []
+        for a in ll.attempts(c):
+            if ll.finished(a):
+                continue
+            marker = c / f"landed-{a['branch']}.txt"
+            ll.update(a, {"argv": _landing(marker, a["branch"])})
+            pathlib.Path(a["log"]).parent.mkdir(parents=True, exist_ok=True)   # the launcher's, which the fake skips
+            rc = ll.run_attempt(pathlib.Path(a["_path"]))
+            r, head = trees[a["branch"]]
+            out.append((a["branch"], rc, coord.read_json(pathlib.Path(a["_path"]), {}).get("verdict"), _calls(r),
+                        marker.exists(), ll.linux_tested(r.path, head).ok))
+        return out
+
+    def recorded_or_told() -> tuple[bool, int]:
+        return ((ll.lane_dir(c) / coord.LAND_LINUX_WAIT).exists(),
+                len(list(mailbox.inbox(c, mailbox.account_lane(c)).glob("*.json"))))
+
+    landed = ("ENQUEUED pr=1 planted", ["--legs repo-drift --ready", "--legs repo-drift"], True, True)
+    f = fixtures.Fake([fixtures.row("wlarg", "WAITING TO LAND", trees["wlarg"][1])])
+    f.wait = ll.wait_free
+    first = f.tick(c)
+    expect.equal("a landing whose tool answers its question NOT RUN [arguments]: the runner makes the run, which records "
+                 "GREEN, and the landing starts and reads that record as proof of the tip (no refusal); no wait is "
+                 "recorded and nobody is told",
+                 (first, run_started(), recorded_or_told()), (["wlarg"], [("wlarg", 0, *landed)], (False, 0)))
+    g = fixtures.Fake([fixtures.row(n, "WAITING TO LAND", trees[n][1]) for n in ("wlarg2", "wlhost")])
+    g.tick(c)
+    for n in ("wlarg2", "wlhost"):
+        fixtures.finish(c, n, ll.EXIT_LINUX_WAIT, "LINUX WAIT — planted")
+    g.live.clear()
+    g.wait = ll.wait_free
+    started = g.tick(c)
+    asked = {n: _calls(trees[n][0]) for n in ("wlarg2", "wlhost")}
+    _tell(trees["wlarg2"][0], "arguments", trees["wlarg2"][1])
+    expect.equal("waiting on the Linux host, the branch whose tool answers the tick's question NOT RUN [arguments] is "
+                 "started alone and clears no other branch's wait; no wait is recorded and nobody is told; its runner "
+                 "makes the run and it lands",
+                 (started, asked, recorded_or_told(), run_started()),
+                 (["wlarg2"], {"wlarg2": ["--legs repo-drift --ready"], "wlhost": []}, (False, 0),
+                  [("wlarg2", 0, *landed)]))
 
 
 def case_090_drift_the_linux_wait_is_the_runner_s_own_exit(expect):

@@ -54,7 +54,7 @@
 # test that starts reading one is a RED here (the `inert-watch` leg) before CI's Linux steps, which run under the same
 # watch, see it. The watched clone runs the `dotnet test` legs and nothing else: the self-tests (audits, which read
 # inert paths by design: the register, the DEVLOG, the skills submodule they initialize) and the guard run in a second
-# clone with its own build, so no read of theirs reaches the watch.
+# clone, built there only for a leg that reads a build (audit_built_legs), so no read of theirs reaches the watch.
 #
 # Output: TestResults/linux-gate/<leg>.log (+ .trx, + <leg>.observations.log: the test harness's retries and
 # non-observations, copied in as the gate ends) and build logs in the tree, one `leg <name>: GREEN|RED|NOT RUN`
@@ -69,8 +69,8 @@
 # writes TestResults/linux-gate/record.json before its verdict line (end_gate): the head it cloned, the verdict line and
 # each leg's status. A run that stops before its legs (NOT RUN, BUSY) tested nothing and writes none.
 #
-# THE SLOT (scripts/gate_slot.py; DESIGN-test-build-ci.md §3.14.6). A run builds two clones and runs its legs on every
-# core, so it holds ONE gate slot of the host it was started on, from before its clone to its verdict: started on the
+# THE SLOT (scripts/gate_slot.py; DESIGN-test-build-ci.md §3.14.6). A run makes two clones, builds one or both, and runs
+# its legs on every core, so it holds ONE gate slot of the host it was started on, from before its clone to its verdict: started on the
 # Windows host it takes the slot around its hand-off to WSL (run_on_linux), and started on a Linux host it runs itself
 # again inside one (hold_slot). The pool is a host's own: a run started INSIDE WSL on a tree of a Windows drive cannot
 # take the Windows pool's slot (a lock taken in WSL is not one Windows sees), holds none, and says so. The question
@@ -184,8 +184,8 @@ resolve_py() {   # [what to do about it on this host; default: the Linux host's 
 #    LEGACY_MAX_AGE_S;
 #  - then it measures the filesystem (check_disk) and refuses, NOT RUN [disk], below MIN_FREE_INODES free inodes or
 #    MIN_FREE_KB free space: a full disk is said before any leg, never discovered as a red inside one.
-# The bounds are GATES_HELD times what ONE gate holds at its peak, GATE_INODES and GATE_KB: the gate builds TWO clones
-# (the test legs' and the audit clone's). Measured (a hand `linux-gate.sh --nice`, sampled
+# The bounds are GATES_HELD times what ONE gate holds at its peak, GATE_INODES and GATE_KB: a run of every leg builds
+# TWO clones (the test legs' and the audit clone's). Measured (a hand `linux-gate.sh --nice`, sampled
 # every 20 s): 1,714,628 KB and 101,682 inodes at the peak. GATES_HELD is the gates a host holds at once: since
 # they are hand runs (and a host-I-O group's), never one per local gate, so 3.
 GATES_ROOT="$HOME/linux-gate"
@@ -481,32 +481,37 @@ start_gate() {
 }
 
 leg_status() { printf '%s\n' "$2" > "$out/$1.status"; }   # <leg> <GREEN|RED|NOT RUN>
-# THE AUDIT CLONE'S BUILD, then the legs that read it (THE AUDIT CLONE, below). `selftests-built` (`self_tests.py
-# --built`) runs the one self-test that needs a build, filter_population.py's, which asks vstest what the BUILT Unit
-# and Conformance assemblies discover. This build makes both whatever --legs asks, so the legs asked for decide, never
-# a missing build: it runs when --legs asks for either assembly it reads, and is NOT RUN, said in its line, when --legs
-# asks for neither (the landing's `--legs repo-drift` run). The guard runs when asked. A failed build is each one's RED.
+# THE AUDIT CLONE'S BUILD, then the legs that read it (THE AUDIT CLONE, below): the guard, when asked, and
+# `selftests-built` (`self_tests.py --built`), which runs the one self-test that needs a build, filter_population.py's:
+# it asks vstest what the BUILT Unit and Conformance assemblies discover. The build makes both whatever --legs asks, so
+# the legs asked for decide, never a missing build: the built self-tests run when --legs asks for either assembly they
+# read, and are NOT RUN, said in their line, when it asks for neither. The build is made only for a leg that reads it:
+# a run that asks for neither the guard nor unit nor conformance (the landing's `--legs repo-drift` run) builds the
+# solution once, in its test clone. A failed build is the RED of each leg that reads it.
 audit_built_legs() {
-  local abrc
+  local abrc guard="" built=""
+  [[ " ${wanted[*]} " == *" guard "* ]] && guard=1
+  case ",$legs," in *,unit,*|*,conformance,*) built=1 ;; esac
+  if [ -z "$built" ]; then
+    leg_status selftests-built "NOT RUN"
+    echo "leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs '$legs' asks for" \
+         "neither of them)" > "$out/selftests-built.result"
+  fi
+  [ -n "$guard$built" ] || return 0
   ( cd "$auditsnap" && "${nice_prefix[@]}" dotnet build WiseOwl.Cobol.sln -c Debug ) > "$out/build-audits.log" 2>&1
   abrc=$?
-  if [[ " ${wanted[*]} " == *" guard "* ]]; then
+  if [ -n "$guard" ]; then
     if [ $abrc -eq 0 ]; then guard_leg > "$out/guard.result" 2>&1 &
     else leg_status guard RED; echo "leg guard: RED — the audit clone's build failed (rc=$abrc; TestResults/linux-gate/build-audits.log)" > "$out/guard.result"; fi
   fi
-  case ",$legs," in
-    *,unit,*|*,conformance,*)
-      if [ $abrc -eq 0 ]; then
-        selftests_leg selftests-built "$auditsnap" --built > "$out/selftests-built.result" 2>&1 &
-      else
-        leg_status selftests-built RED
-        echo "leg selftests-built: RED — the audit clone's build failed (rc=$abrc; TestResults/linux-gate/build-audits.log)" > "$out/selftests-built.result"
-      fi ;;
-    *)
-      leg_status selftests-built "NOT RUN"
-      echo "leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs '$legs' asks for" \
-           "neither of them)" > "$out/selftests-built.result" ;;
-  esac
+  if [ -n "$built" ]; then
+    if [ $abrc -eq 0 ]; then
+      selftests_leg selftests-built "$auditsnap" --built > "$out/selftests-built.result" 2>&1 &
+    else
+      leg_status selftests-built RED
+      echo "leg selftests-built: RED — the audit clone's build failed (rc=$abrc; TestResults/linux-gate/build-audits.log)" > "$out/selftests-built.result"
+    fi
+  fi
   wait
 }
 
@@ -798,22 +803,31 @@ busy.1 ended.2 "
   rc=$?
   check "the question makes the run's own refusals: no SDK is the run's NOT RUN [sdk], exit 2" "$got $rc" \
         "=== LINUX GATE: NOT RUN [sdk] (no .NET SDK in this Linux environment — run scripts/wsl/setup-wsl.sh once) === 2"
-  # THE BUILT HALF'S RULE, through audit_built_legs with the audit clone's build and the leg planted: --legs that asks
-  # for one of the two assemblies `selftests-built` reads starts it, as both do; --legs that asks for neither is NOT RUN,
-  # said; a failed build is the asked leg's RED.
-  built_legs() {   # <legs> <the planted build's status> -> the leg's status|its result line
-    ( out="$st_root/built"; auditsnap="$st_root"; legs="$1"; build_rc="$2"; wanted=(); nice_prefix=(); mkdir -p "$out"
+  # THE AUDIT CLONE'S BUILD AND THE LEGS THAT READ IT, through audit_built_legs with the build and the legs planted:
+  # --legs that asks for one of the two assemblies `selftests-built` reads starts it, as both do; --legs that asks for
+  # neither is NOT RUN, said; the build is made only for a leg that reads it (the guard, or the built self-tests); a
+  # failed build is the RED of each leg that reads it.
+  built_legs() {   # <legs> <the planted build's status> -> built or not|the guard's status|the built half's status|its line
+    ( out="$st_root/built"; auditsnap="$st_root"; legs="$1"; build_rc="$2"; nice_prefix=(); mkdir -p "$out"
+      IFS=',' read -r -a wanted <<< "$legs"
       dotnet() { return "$build_rc"; }; selftests_leg() { leg_status "$1" GREEN; echo "leg $1: ran ${*:3}"; }
-      audit_built_legs; printf '%s|%s' "$(cat "$out/selftests-built.status")" "$(cat "$out/selftests-built.result")"
+      guard_leg() { leg_status guard GREEN; }
+      audit_built_legs
+      printf '%s|%s|%s|%s' "$([ -e "$out/build-audits.log" ] && echo built || echo "no build")" \
+        "$(cat "$out/guard.status" 2>/dev/null || echo -)" "$(cat "$out/selftests-built.status")" \
+        "$(cat "$out/selftests-built.result")"
       rm -rf "$out" )
   }
-  check "--legs that asks for one of the two assemblies the built self-tests read starts them, either one, as both do" \
+  check "--legs that asks for one of the two assemblies the built self-tests read builds and starts them, either one, as both do" \
         "$(built_legs unit,repo-drift,build-graph 0) $(built_legs conformance 0) $(built_legs unit,conformance 0)" \
-        "GREEN|leg selftests-built: ran --built GREEN|leg selftests-built: ran --built GREEN|leg selftests-built: ran --built"
-  check "--legs that asks for neither is NOT RUN, said in the leg's line" "$(built_legs repo-drift 0)" \
-        "NOT RUN|leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs 'repo-drift' asks for neither of them)"
-  check "a failed audit build is the asked built self-tests' RED" "$(built_legs unit 1 | sed 's/ (rc=.*//')" \
-        "RED|leg selftests-built: RED — the audit clone's build failed"
+        "built|-|GREEN|leg selftests-built: ran --built built|-|GREEN|leg selftests-built: ran --built built|-|GREEN|leg selftests-built: ran --built"
+  check "--legs that asks for no leg that reads the audit clone's build makes none, and the built self-tests are NOT RUN, said" \
+        "$(built_legs repo-drift 0)" \
+        "no build|-|NOT RUN|leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs 'repo-drift' asks for neither of them)"
+  check "the guard alone is a leg that reads the build: it is built and the guard starts" "$(built_legs repo-drift,guard 0 | cut -d'|' -f1-3)" \
+        "built|GREEN|NOT RUN"
+  check "a failed audit build is the RED of each leg that reads it" "$(built_legs unit,guard 1 | sed 's/ (rc=.*//')" \
+        "built|RED|RED|leg selftests-built: RED — the audit clone's build failed"
   if [ "$fails" -eq 0 ]; then echo "=== LINUX-GATE SELF-TEST: GREEN ==="; exit 0; fi
   echo "=== LINUX-GATE SELF-TEST: RED ($fails) ==="; exit 1
 fi
@@ -952,10 +966,10 @@ test_leg() {  # <leg> <project> — `dotnet test --no-build` against the ONE bui
 }
 
 # THE AUDIT CLONE: the script self-tests are AUDITS that read inert paths by design, and the guard is
-# no `dotnet test` leg, so they run in a clone of their own, with its own build, outside the inert watch of the test
-# legs below. `selftests` starts at once; the clone's build then starts `selftests-built` when --legs asks for unit or
-# conformance (audit_built_legs: it reads both assemblies, which that build makes whatever --legs asks) and the guard
-# when asked. Every one writes its leg's .status and .result like any leg.
+# no `dotnet test` leg, so they run in a clone of their own, outside the inert watch of the test legs below. `selftests` starts at once; the clone's own build, made only when --legs asks for a leg that reads it,
+# then starts `selftests-built` when --legs asks for unit or conformance (audit_built_legs: it reads both assemblies,
+# which that build makes whatever --legs asks) and the guard when asked. Every one writes its leg's .status and .result
+# like any leg.
 auditsnap="$snap.audits"
 rm -rf "$auditsnap"
 order=(selftests)
