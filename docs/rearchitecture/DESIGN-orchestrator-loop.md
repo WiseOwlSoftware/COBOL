@@ -1212,7 +1212,7 @@ and the repository.
     quoted `"COBOL\d{4}"` in `src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs`. `session_probe.py` calls `alloc.py peek code --probe` and prints that line, so
     the rule exists once;
   - `wave`: the highest wave OR train number in use (`alloc.wave_top`): in a report's name in the reports directory
-    (`coord.REPORT_NAME`; a hand dispatch's report included), in the dispatch ledger (`coord.ledger_groups`) or in the
+    (`coord.REPORT_NAME`, and the wave of a name it refuses, `coord.refused_report_names`; a hand dispatch's report included), in the dispatch ledger (`coord.ledger_groups`) or in the
     newest DEVLOG entries' wave and train labels (a train label counts: a wave's first train carries the wave number). `plan_wave.py --wave next` peeks it while it plans and reserves it once the specs check GREEN
     (as it does the codes); a hand dispatch asks `alloc.py wave` before it names its report, so a number handed
     out and not yet written anywhere (the reservation) is never given again.
@@ -2252,6 +2252,16 @@ harm weights → `clusters`), `scripts/spec/ledger_plan.py` (the cost rule → `
 skills that spelled `plan_wave.<name>`, `GitBatchDriftTests` (the in-flight readers) and `MergeDriverDriftTests` (the
 predecessor-merge instructions, now `groups.py`'s), and the §2 component table. `turns_by_group_size.py` read
 `coord.REPORT_NAME` already and needed nothing.
+
+**The reports directory's name rules (kb/Work PB7170).** The lanes read a file of `coord.reports_dir()` as a fix-lane report
+only when `coord.REPORT_NAME` accepts its name, `w<wave><letter>-PB<lead>-report.md`, and they never accept another. A file
+that LOOKS like one and that `REPORT_NAME` refuses is not skipped quietly: `coord.REFUSED_REPORT_NAME` (a name starting
+`w<digit>` with a `-report` word) is the one rule, read by `reports.refused_reports`, and no other role's file in the directory
+(`clerk-...`, `golden-...`, `records-...`) starts so, which a header test ("has a `Branch:` field") or an ending test ("ends
+`-report.md`") cannot say. A branch's survey row with no report carries `Row.refused`, the file and the name it needs, and
+`evidence` prints it in place of "no fix-lane report names it"; `lane_health.py`, and so the session probe's `lanes  :` lines,
+prints one line per such file named by a survey row; `alloc.wave_top` counts a refused name's wave as taken. `plan_wave
+--finished`, `owner.py` and `review_findings.py` take a path and already refuse a wrong name aloud.
 
 ### 16.4 `prune_worktrees.py` → the branch survey's modules
 
