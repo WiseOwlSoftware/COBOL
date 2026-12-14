@@ -33,8 +33,10 @@ AUDITS_GREEN = "...\n=== GATE AUDITS: GREEN - 41 audit(s) ===\n"
 PREFLIGHT_GREEN = "preflight: ...\n=== PREFLIGHT: GREEN - 812 class(es) of 6 target(s) passed (the declared ones) ===\n"
 
 
-#: What main holds in every world: the harness's own settings file is tracked, as in the repository.
-MAIN = {"README.md": "r\n", ".claude/settings.local.json": "{}\n"}
+#: What main holds in every world: the harness's own settings file is tracked, as in the repository. The work file's
+#: name is no file of the repository's own root: the read tracer resolves a child's path argument against the test's
+#: directory, the repository, whatever `-C` the fixture's git was given.
+MAIN = {"main.txt": "r\n", ".claude/settings.local.json": "{}\n"}
 
 
 def _main(repo) -> None:
@@ -858,7 +860,7 @@ def case_q_a_worktree_whose_only_change_is_the_harness_settings_file_is_stamped_
     expect.equal("by the lane: WRITTEN in the report's own worktree, no worktree passed over",
                  (got["verdict"], got.get("worktree"), got["fell"]), (rd.WRITTEN, str(repo.path), []))
     repo, report = _world("work-change")
-    (repo.path / "README.md").write_text("changed\n", encoding="utf-8", newline="\n")
+    (repo.path / "main.txt").write_text("changed\n", encoding="utf-8", newline="\n")
     expect.equal("CONTROL: a changed file that can be work is refused as not clean",
                  _stamped(report, _runner())[0], "Unfit")
 

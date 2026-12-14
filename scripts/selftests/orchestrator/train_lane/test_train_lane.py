@@ -1194,8 +1194,12 @@ class RedWorld:
         train.REPO = self.saved
 
     def survey(self, rows: list[dict]) -> None:
-        """The landing tick's survey, as the train lane reads it."""
+        """The landing tick's survey, as the train lane reads it: `rows`, and a READY row for every member's branch
+        they do not name (the survey has a row for each branch with a report, and the lane offers a train only to a
+        branch whose row reads READY, `train_lane.offered`)."""
         import coord  # noqa: PLC0415
+        named = {row["name"] for row in rows}
+        rows = [*rows, *({"name": b, "state": "READY"} for b in self.tips if b not in named)]
         path = land_lane.survey_path(self.cdir)
         path.parent.mkdir(parents=True, exist_ok=True)
         coord.write_json(path, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "rows": rows})

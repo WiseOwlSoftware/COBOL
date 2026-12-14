@@ -71,14 +71,16 @@ def _job(c: Path, wt: Path, role: str, jid: str, *, subject: str = "pb1-branch",
 
 
 class Spawn:
-    """The detached start of `jobs.py run` (`launch`'s `spawn`): each argv recorded, a pid answered."""
+    """The detached start of `jobs.py run` (`launch`'s `spawn`): each argv recorded, a pid answered (`pid`, for a case
+    that runs the runner in this process: the start is then this process's, as the runner's first act requires)."""
 
-    def __init__(self):
+    def __init__(self, pid: int | None = None):
         self.argv: list[list[str]] = []
+        self.pid = pid
 
     def __call__(self, argv: list[str], log: Path) -> int:
         self.argv.append(argv)
-        return 4300 + len(self.argv)
+        return self.pid if self.pid is not None else 4300 + len(self.argv)
 
 
 class Resume:
@@ -224,7 +226,7 @@ def case_050_replay_a_dead_job_resumes_under_its_own_lease_with_no_take_over(exp
     jobs.start_registered(c, j.id, said.append, spawn)
     first = jobs.get(c, j.id)
     taken = first.lease   # `recover` writes the lease of its start on the job it is handed
-    got = jobs.recover(c, first, Resume(c, spawn), _dead(first), said.append, pid_alive=lambda pid: False)
+    got = jobs.recover(c, first, Resume(c, spawn), _dead(first), said.append, stands=lambda job: False)
     after = jobs.get(c, j.id)
     resumed = (jobs.jobs_dir(c) / f"{j.id}-1.md").read_text(encoding="utf-8")
     expect.equal("resumed under its own lease: the same id in the lock and on the job, named in the resume's prompt, "
@@ -246,7 +248,7 @@ def case_060_replay_a_job_s_own_stale_lease_is_taken_over_by_its_resume_and_the_
     first = jobs.get(c, j.id)
     taken = first.lease   # `recover` writes the lease of its start on the job it is handed
     _quiet(wt)
-    got = jobs.recover(c, first, Resume(c, spawn), _dead(first), said.append, pid_alive=lambda pid: False)
+    got = jobs.recover(c, first, Resume(c, spawn), _dead(first), said.append, stands=lambda job: False)
     after = jobs.get(c, j.id)
     ev = _events(c)
     line = lane_health.lease_line(c, time.time()) or ""
@@ -272,7 +274,7 @@ def case_070_replay_another_holder_took_the_worktree_and_the_dead_job_waits_unpa
     _quiet(wt)
     hand = wl.take(wt, "hand", "an operator's session", "hand work", {}, coord_dir=c)
     fx = Resume(c, spawn)
-    gots = [jobs.recover(c, jobs.get(c, j.id), fx, _dead(j), said.append, pid_alive=lambda pid: False)
+    gots = [jobs.recover(c, jobs.get(c, j.id), fx, _dead(j), said.append, stands=lambda job: False)
             for _ in range(2)]
     got = jobs.get(c, j.id)
     lines = [x for x in said if "is not resumed" in x]
@@ -281,7 +283,7 @@ def case_070_replay_another_holder_took_the_worktree_and_the_dead_job_waits_unpa
                   fx.parked, got.outcome, len(spawn.argv), _lock(wt) == hand),
                  (["refused", "refused"], 1, True, jobs.RESUME_MAX - 1, [], None, 1, True))
     wl.release(wt, hand.id)
-    back = jobs.recover(c, jobs.get(c, j.id), fx, _dead(j), said.append, pid_alive=lambda pid: False)
+    back = jobs.recover(c, jobs.get(c, j.id), fx, _dead(j), said.append, stands=lambda job: False)
     got = jobs.get(c, j.id)
     expect.equal("released, the next tick resumes it under a `job` lease of its own",
                  (back, got.resumes, _lock(wt) and _lock(wt).holder, got.refused), ("resumed", jobs.RESUME_MAX, j.id, None))
@@ -303,7 +305,7 @@ def case_080_the_runner_presents_its_lease_beats_it_and_gives_it_back_whatever_t
     c, repo, wts = _world("runner", 6)
     stub = c.parent / "stub.py"
     stub.write_text(STUB, encoding="utf-8", newline="\n")
-    spawn, said = Spawn(), []
+    spawn, said = Spawn(pid=os.getpid()), []
 
     def started(i: int, mode: str, *, deadline: float | None = None, cdir: Path = c,
                 argv: list[str] | None = None) -> tuple[jobs.Job, Path, Path]:
@@ -456,7 +458,7 @@ def case_110_replay_a_dead_job_in_a_worktree_the_operator_holds_is_neither_resum
     _hold(repo, wt2)
     fx = Resume(c, spawn)
     starts = len(spawn.argv)
-    ticks = [[jobs.recover(c, jobs.get(c, jid), fx, _dead(tb), said.append, pid_alive=lambda pid: False)
+    ticks = [[jobs.recover(c, jobs.get(c, jid), fx, _dead(tb), said.append, stands=lambda job: False)
               for jid in (tb.id, rv.id)] for _ in range(2)]
     got_tb, got_rv = jobs.get(c, tb.id), jobs.get(c, rv.id)
     lines = [x for x in said if HOLD in x]
@@ -465,11 +467,11 @@ def case_110_replay_a_dead_job_in_a_worktree_the_operator_holds_is_neither_resum
                   got_tb.outcome, got_rv.outcome, wl.read_reason(wt1), wl.read_reason(wt2)),
                  ([["held", "held"], ["held", "held"]], 0, 0, jobs.RESUME_MAX, [], None, None, HOLD, HOLD))
     expect.equal("each is said once in the hold's own words over two ticks", len(lines), 2, )
-    words = (jobs.standing(got_tb, _dead(tb), lambda pid: False),
+    words = (jobs.standing(got_tb, _dead(tb), lambda job: False),
              jobs.RealClose(c, repo.path, lambda x: None, _dead(tb)).live(
                  jobs.Subject("pb1-branch", str(wt1), str(c / "scratch" / "reports" / "pb1-PB1-report.md"), "0" * 12,
                               "f" * 40, past_head=True)),
-             jobs.turn_back("pb1-branch", "0" * 40, 1, jobs.load(c), _dead(tb), lambda pid: False).why,
+             jobs.turn_back("pb1-branch", "0" * 40, 1, jobs.load(c), _dead(tb), lambda job: False).why,
              review_lane.end_word(got_tb, _dead(tb)))
     expect("the job list, the close's wait, the turned-back branch's WAIT and the review lane's status call it held by "
            "the operator, in the hold's words, never dead or running",
@@ -483,7 +485,7 @@ def case_110_replay_a_dead_job_in_a_worktree_the_operator_holds_is_neither_resum
                  (firsts, jobs.started(jobs.get(c, nj.id)), wl.read_reason(wt3), len([x for x in said if HOLD in x])),
                  ([jobs.EXIT_REFUSED, jobs.EXIT_REFUSED], False, HOLD, 3))
     repo.git("worktree", "unlock", str(wt1))
-    back = jobs.recover(c, jobs.get(c, tb.id), fx, _dead(tb), said.append, pid_alive=lambda pid: False)
+    back = jobs.recover(c, jobs.get(c, tb.id), fx, _dead(tb), said.append, stands=lambda job: False)
     got_tb = jobs.get(c, tb.id)
     expect.equal("lifted, the next tick resumes it at its commits, under a lease of its own",
                  (back, got_tb.resumes, _lock(wt1) and _lock(wt1).holder), ("resumed", 1, tb.id))
