@@ -20,9 +20,11 @@ Server GC with background collection on, and the red ran beside three compile-he
 **The replay.** `AllocationCounterHostTests` forces the condition: each of 24 trials requests a non-blocking gen2
 collection over a live heap, allocates while it runs, and measures 100-comparison batches of the same cached keys until
 the collection has completed, and the cache's miss count must stay unchanged. With background collection on
-(`DOTNET_gcConcurrent=1`) it is RED_SUMMARY. Off, it is GREEN_SUMMARY. A first shape (a worker requesting
-collections every 4 ms beside 600 windows) also went red, but under blocking collections it stopped the host for 42 s,
-so the replay was made per trial.
+(`DOTNET_gcConcurrent=1`) it is RED in 3 of 3 runs on Windows (21 or 22 of 24 trials nonzero) and 3 of 3 on Linux (15 to
+22 trials; values from 24 to 7,800 bytes, 1,328 and 2,040 among them), the misses unchanged. Off, it is GREEN in 2 of 2
+runs on Windows and 3 of 3 on Linux, 0 trials nonzero. A first shape (a worker requesting collections every 4 ms beside
+600 windows) also went red, but under blocking collections it stopped the host for 42 s, so the replay was made per
+trial.
 
 **The fix.** The product allocates nothing and was not changed. The instrument's precondition is fixed:
 `tests/Directory.Build.props` sets `ConcurrentGarbageCollection` false for every test host but the benchmark host, so
