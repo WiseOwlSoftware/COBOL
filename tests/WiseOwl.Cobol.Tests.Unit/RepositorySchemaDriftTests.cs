@@ -175,8 +175,11 @@ public sealed class RepositorySchemaDriftTests
     public void RepositoryMetadata_IsReadOnlyThroughTheTwoHalves()
     {
         // The source listing's object-code map reads an assembly the compilation itself wrote, its method bodies and its PDB, and no
-        // repository attribute (DESIGN-listing.md section 6.9): its three readers are no half of the repository.
-        string[] halves = ["IlDisassembler.cs", "MetadataNames.cs", "ObjectCodeMapReader.cs", "RepositoryIndex.cs", "RepositoryReader.cs"];
+        // repository attribute (DESIGN-listing.md section 6.9): its three readers are no half of the repository. Nor is the check
+        // that a file of the compiler's own deployment is a whole assembly (AssemblyPackager.WhyNotWhole, DESIGN-test-build-ci.md
+        // section 3.16): it reads the PE headers and whether the metadata is an assembly's, and no repository attribute.
+        string[] halves = ["AssemblyPackager.cs", "IlDisassembler.cs", "MetadataNames.cs", "ObjectCodeMapReader.cs", "RepositoryIndex.cs",
+            "RepositoryReader.cs"];
         var readers = new List<string>();
         int files = 0;
         foreach (string path in Directory.EnumerateFiles(TestRepo.At("src"), "*.cs", SearchOption.AllDirectories)

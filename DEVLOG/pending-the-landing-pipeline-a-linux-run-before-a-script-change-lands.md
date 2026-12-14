@@ -192,8 +192,23 @@ now puts its process back in the default state and reads again until the reading
 every process handed back half a second late inside a watched job, the old code fails and the new passes (kb/Work
 PB7162).
 
+### What the gate's drift stage found (PB7145)
+
+The first gate ended at its preflight, 115.8 seconds in, on one case of 31,531: the rule that only a named list of
+source files may read PE metadata. The torn-output fix checks that a file of the compiler's deployment is a whole
+assembly, with `PEReader`, in `AssemblyPackager.cs`, which was not on the list. Its builder had run a subset of the
+Unit project that did not hold the class. The file is on the list now, with its reason beside the source listing's
+three readers: it reads the headers and whether the metadata is an assembly's, and no repository attribute. Routing
+the question through the runtime's index, as the build-identity question is routed, would have moved the runtime's ABI
+pin for something no program asks at run time.
+
+The verdict line said "no failed case's message names its cause". The message did, in its expected and actual lists.
+That is filed (kb/Work PB7163).
+
 ### Filed open from this work
 
 kb/Work PB7157 (the gate says nothing of a red self-test until its whole audit ends), PB7158 (the conflict finisher's
 redesign, from the figures), PB7159 (the SDK's incremental steps under no completion record), PB7160 (a Linux host
-outage needs a hand per branch afterwards) and PB7161 (the red train's search does not use the probe's ABSENT).
+outage needs a hand per branch afterwards), PB7161 (the red train's search does not use the probe's ABSENT) and
+PB7163 (the fail-fast line does not carry an assertion's expected and actual). The last four are being built as the
+next integration.
