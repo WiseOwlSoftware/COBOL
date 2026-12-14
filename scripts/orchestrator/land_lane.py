@@ -2436,7 +2436,7 @@ ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT or REFUSAL o
                    "handoff)",
           DONE: "the lane's queue watch follows its pull request into the merge queue; the enqueue unit's: file its "
                 "leads (step 5), complete its landing record (step 6b), then collect it",
-          FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free and no Linux gate of the tree runs; exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch carries)",
+          FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free; exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch carries)",
           ONCE: "the lane retries it once at this head",
           HALTED: "HALT: the operator clears it once the merge queue is ACTIVE",
           "running": "being landed"}
