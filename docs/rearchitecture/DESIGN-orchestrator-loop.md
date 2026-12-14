@@ -2253,7 +2253,7 @@ skills that spelled `plan_wave.<name>`, `GitBatchDriftTests` (the in-flight read
 predecessor-merge instructions, now `groups.py`'s), and the §2 component table. `turns_by_group_size.py` read
 `coord.REPORT_NAME` already and needed nothing.
 
-**The reports directory's name rules (kb/Work PB7170).** The lanes read a file of `coord.reports_dir()` as a fix-lane report
+**The reports directory's name rules.** The lanes read a file of `coord.reports_dir()` as a fix-lane report
 only when `coord.REPORT_NAME` accepts its name, `w<wave><letter>-PB<lead>-report.md`, and they never accept another. A file
 that LOOKS like one and that `REPORT_NAME` refuses is not skipped quietly: `coord.REFUSED_REPORT_NAME` (a name starting
 `w<digit>` with a `-report` word) is the one rule, read by `reports.refused_reports`, and no other role's file in the directory
