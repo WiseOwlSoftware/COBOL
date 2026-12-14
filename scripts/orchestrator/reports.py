@@ -113,7 +113,8 @@ LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
 #: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build);
 #: TRAIN_PARKED: the lane parked a released train with commits of its own, which this member takes (`train.park_released`:
 #: the section names the train's branch, PARKED_TRAIN_FIELD, its head and the commits); and the fifth, STAMP_RED: the
-#: train lane's READY stamp found the report's head red (train_lane.ensure_stamp), written with that head
+#: train lane's READY stamp found the report's head red with a red the branch brought (ready.attribute;
+#: train_lane.ensure_stamp), written with that head
 #: (`stamp_red_heading`), so the mark is an ensure. A refusal at enqueue turns no member back: the refused train stays a
 #: train, STOPPED, and the review lane's refusal finisher fixes the train's branch (section 7.4). A SPLIT report whose
 #: newest turn-back (`is_turn_back`) is one of these is the lanes' subject, never an implementer's own SPLIT:

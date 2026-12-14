@@ -181,6 +181,13 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
     coord.write_json(cdir / coord.DISPATCH_LEDGER, {"groups": LEDGER})
     (cdir / "operator-session.json").write_text(json.dumps({"config_dir": str(cdir / "acct2")}), encoding="utf-8",
                                                 newline="\n")
+    own = {OP: ("b-op-1", "b-op-2"), MY: (INCIDENT, "b-my-ledger")}
+    for me in (OP, MY):   # each account's survey reads its own branches READY (train_lane.offered asks it)
+        survey = land_lane.survey_path(cdir, me)
+        survey.parent.mkdir(parents=True, exist_ok=True)
+        coord.write_json(survey, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                                  "rows": [{"name": b, "state": "READY" if b in own[me] else
+                                            ow.OWNER_UNKNOWN if b == "b-nobody" else ow.OTHER_ACCOUNT} for b in tips]})
     saved = (train.tip_of, train.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
     train.tip_of, train.landed = tips.get, (lambda b: False)
     picked = {}

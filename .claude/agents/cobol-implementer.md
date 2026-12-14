@@ -83,8 +83,9 @@ its whole context uncached after every one.
    `=== GATE AUDITS: GREEN` before you report READY (six train gates went RED on audits a member could have seen in seconds; the train now drops a member whose path an audit names).
    READY IS A STAMP (DESIGN-landing-pipeline.md §5.2): with the READY report written and nothing uncommitted, run `python scripts/orchestrator/ready.py stamp <report>` as your LAST check; it runs both at
    the report's HEAD and writes the report's `**ready-check:**` line only when both are GREEN (it must print `=== READY STAMP: WRITTEN`); a commit after it voids the stamp.
-   A train carries only a READY report stamped at its HEAD. One left unstamped is stamped by the train lane, which runs the same two checks detached before any train carries it; a RED stamp
-   turns the report SPLIT under `## Ready stamp RED at <head>` with the reds, for a finisher. Stamp it yourself and it rides the next train with no wait.
+   A train carries only a READY report stamped at its HEAD. One left unstamped is stamped by the train lane, which runs the same two checks detached before any train carries it; a red
+   a finding ties to a path your branch changes turns the report SPLIT under `## Ready stamp RED at <head>` with the reds, for a finisher, and a red not shown to be your branch's turns
+   nothing back (the lane parks the stamp and tells its account). Stamp it yourself and it rides the next train with no wait.
    Linux is the merge group's (CI), never yours, unless your spec names a LINUX GATE paragraph.
 9. REGISTER, IN THE COMMIT THAT LANDS A NOTE: flip each note's `status` and write its `closes_rows`; a row the fix re-verdicted LEAVES `inventory_rows` and ARRIVES in `closes_rows`, and a landing that
    closed none writes `closes_rows: []` with a `closes_rows_reason:`. Every inventory change is a `record_verdicts` BATCH under your scratch directory (`python scripts/spec/record_verdicts.py --dry-run <batch>`, then apply;

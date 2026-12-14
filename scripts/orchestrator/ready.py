@@ -6,17 +6,21 @@
 
 READY says the branch's targeted tests, the gate's audits and the preflight are GREEN at its committed head. This makes
 the last two a record instead of a sentence: in the branch's worktree, at a CLEAN committed head that is the report's
-HEAD, it runs `gate.py --audits-only` and `preflight.py` (the declared preflight, the drift stage, and the
-compile-through classes when the change reaches them), reads each one's verdict line, and on two GREENs writes the
-header line `reports.READY_CHECK` reads:
+HEAD (clean of work, `dirt`: the harness's own files, coord.NEVER_WORK, are no change), it runs `gate.py --audits-only`
+and `preflight.py` (the declared preflight, the drift stage, and the compile-through classes when the change reaches
+them), reads each one's verdict line, and on two GREENs writes the header line `reports.READY_CHECK` reads:
 
     **ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)
 
 replacing an earlier stamp. Each check's verdict line is read by the gate's own reader (`verdict`, over
 `gate_verdict.read_verdict`) as GREEN, UNJUDGED or RED: a check that printed no verdict line, or whose line reads NOT RUN,
-BUSY or HUNG, did not judge the head. A RED is the stamp's red (`Red`), and names each check that did not judge after
-the red lines. A check that did not judge, with no RED beside it, stamps nothing and turns nothing back (a `Refused`
-that is no `Red`: the stamp is run again). Either, a dirty tree or a head that is not the report's writes nothing,
+BUSY or HUNG, did not judge the head. A RED names each check that did not judge after the red lines (`Judged`), and it
+is THE BRANCH'S red (`Red`, which the train lane turns back) only on evidence that the branch brought it (`attribute`):
+a red audit's finding line names a path the branch changes against its merge base with origin/main, read as a train's
+audit pre-check reads its members' (train.audit_offenders). Any other red (one no finding line of the branch's paths
+explains, a red self-test, a red preflight) is UNATTRIBUTED (`Unattributed`): nothing is stamped and nothing is turned
+back. A check that did not judge, with no RED beside it, stamps nothing and turns nothing back (a `Refused` that is no
+`Judged`: the stamp is run again). Any of these, a dirty tree or a head that is not the report's writes nothing,
 prints why and exits 1. `Report.stamped` is true when the stamp's head is the report's HEAD, and `Report.ready` (READY
 for a train) requires it.
 
@@ -30,8 +34,8 @@ report's HEAD) when the own one is gone, is no linked worktree, is held by a loc
 operator's hold) or cannot prove the HEAD (a dirty tree, another head, a tree that moved during the checks). A lease
 another holder keeps (an implementer at work) is waited for: it ends with its holder or goes stale. A report that is
 stamped meanwhile (its implementer's own stamp) or stops being READY at its head ends the wait with nothing run. The
-answer file is written whole when the stamp ends: {verdict: WRITTEN|RED|REFUSED, head, line, reds, findings, worktree,
-why}; a stamp that dies writes none.
+answer file is written whole when the stamp ends: {verdict: WRITTEN|RED|UNATTRIBUTED|REFUSED, head, line, reds,
+findings, merge_base, worktree, why}; a stamp that dies writes none.
 """
 from __future__ import annotations
 
@@ -63,7 +67,9 @@ STAMP_CLASS = "landing"
 #: How long the lane's stamp waits between two takes of a worktree another holder leases.
 LEASE_POLL_S = 30
 #: The lane's stamp's answers (the answer file's `verdict`).
-WRITTEN, RED, REFUSED = "WRITTEN", "RED", "REFUSED"
+WRITTEN, RED, UNATTRIBUTED, REFUSED = "WRITTEN", "RED", "UNATTRIBUTED", "REFUSED"
+#: The ref a branch's change is read against (`attribute`): its merge base with it.
+MAIN = "origin/main"
 #: A check's three readings (`verdict`): GREEN; UNJUDGED, a check that did not judge the head; RED, as the answer's.
 GREEN, UNJUDGED = "GREEN", "UNJUDGED"
 #: The gate's words for a run that judged nothing, as its reader reads them (`gate_verdict.read_verdict`).
@@ -85,13 +91,26 @@ class Unfit(Refused):
     ran): a worktree clean at that head can."""
 
 
-class Red(Refused):
+class Judged(Refused):
     """A check judged the head RED (`verdict`): the RED checks' verdict lines, then each check that did not judge named
-    as not judged (`reds`: a red is never hidden by a loss beside it), and the red audits' finding lines (`findings`)."""
+    as not judged (`reds`: a red is never hidden by a loss beside it), the red audits' finding lines (`findings`), and
+    the merge base the branch's paths were read against (`merge_base`, `attribute`; '' when it could not be read).
+    `verdict`: the lane's answer for it."""
+    verdict = ""
 
-    def __init__(self, text: str, reds: list[str], findings: list[str]):
+    def __init__(self, text: str, reds: list[str], findings: list[str], merge_base: str):
         super().__init__(text)
-        self.reds, self.findings = reds, findings
+        self.reds, self.findings, self.merge_base = reds, findings, merge_base
+
+
+class Red(Judged):
+    """The branch's red: a red audit's finding line names a path the branch changes (`attribute`)."""
+    verdict = RED
+
+
+class Unattributed(Judged):
+    """A red nothing shows the branch brought (`attribute`): nothing is stamped, and nothing is turned back."""
+    verdict = UNATTRIBUTED
 
 
 @dataclasses.dataclass(frozen=True)
@@ -131,6 +150,31 @@ def audit_findings(output: str) -> list[str]:
     return [f"{name}: {line.strip()}" for name, lines in run.findings.items() for line in lines if line.strip()][:MAX_FINDINGS]
 
 
+def attribute(wt: pathlib.Path, head: str, audits: str) -> tuple[str, str, str]:
+    """THE ATTRIBUTION OF A STAMP'S RED (DESIGN-landing-pipeline.md section 5.2): did the branch bring it? Read as a
+    train's audit pre-check reads its members' (train.audit_offenders over train.parse_audits of `audits`, the red
+    audits-only run's output, '' when the audits are not red): a red audit's finding line names a path `head` changes
+    against its merge base with origin/main. A red self-test (gate_audits.TEST_RUNS) and a red preflight name no change,
+    so they attribute nothing. -> (that merge base, '' when it cannot be read; the evidence, '' when there is none; why
+    the red is not shown to be the branch's, '' when it is)."""
+    import train  # noqa: PLC0415  (heavy: only a red stamp reads it)
+    try:
+        base = git(wt, "merge-base", MAIN, head)
+        paths = git(wt, "diff", "--name-only", base, head).splitlines()
+    except subprocess.CalledProcessError as exc:
+        return "", "", f"the paths it changes against {MAIN} cannot be read ({(exc.stderr or str(exc)).strip()})"
+    if audits and (blame := train.audit_offenders(train.parse_audits(audits), {head: paths}).get(head)):
+        return base, blame, ""
+    return base, "", (f"no red audit's finding line names a path it changes ({len(paths)} against its merge base "
+                      f"{base[:12]} with {MAIN}), and a red self-test or preflight names no change")
+
+
+def dirt(wt: pathlib.Path) -> str:
+    """The changes of `wt` that can be work, as `git status --porcelain` prints them: every change but the NEVER_WORK
+    paths' (coord.NEVER_WORK_PATHSPECS: the harness's own settings file changes in every worktree it runs in)."""
+    return git(wt, "status", "--porcelain", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS)
+
+
 def write_stamp(report: pathlib.Path, line: str) -> None:
     """`line` into the report's header: in place of an earlier stamp, else right after the status line."""
     text = report.read_text(encoding="utf-8")
@@ -149,8 +193,8 @@ def write_stamp(report: pathlib.Path, line: str) -> None:
 
 def proved_head(report: pathlib.Path, worktree: pathlib.Path | None = None) -> tuple[pathlib.Path, str]:
     """(the worktree, its head) when that worktree can prove the report's HEAD: the report is READY, and the worktree
-    (`worktree`, else the one its header names) is clean at that HEAD. Raises Refused (Unfit: another head, or a tree
-    that is not clean)."""
+    (`worktree`, else the one its header names) is clean of work (`dirt`) at that HEAD. Raises Refused (Unfit: another
+    head, or a tree that is not clean)."""
     r = reports.parse_report(report)
     if r is None:
         raise Refused(f"{report.name}: not a fix-lane report name")
@@ -162,7 +206,7 @@ def proved_head(report: pathlib.Path, worktree: pathlib.Path | None = None) -> t
     head = git(wt, "rev-parse", "HEAD")
     if not reports.same_commit(r.head, head):
         raise Unfit(f"{report.name}: its HEAD {r.head} is not the worktree's head {head[:12]}: stamp the head it reports")
-    if dirty := git(wt, "status", "--porcelain", "--untracked-files=all"):
+    if dirty := dirt(wt):
         raise Unfit(f"{wt}: the tree is not clean ({dirty.splitlines()[0].strip()} ...): the stamp proves a committed head")
     return wt, head
 
@@ -170,7 +214,8 @@ def proved_head(report: pathlib.Path, worktree: pathlib.Path | None = None) -> t
 def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Runner = run_check,
           say: Say = print) -> str:
     """Run the checks at the report's HEAD and write the stamp; returns the line written. Raises Refused (Unfit: this
-    worktree cannot prove the HEAD; Red: a check is RED; a Refused of its own: no check is RED and one did not judge)."""
+    worktree cannot prove the HEAD; Red: a check is RED and the red is the branch's; Unattributed: a check is RED and
+    the red is not shown to be the branch's; a Refused of its own: no check is RED and one did not judge)."""
     wt, head = proved_head(report, worktree)
     outputs, results = [], []
     for prefix, argv in CHECKS:
@@ -179,14 +224,19 @@ def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Ru
         say(v.line or f"{prefix} (no verdict line: the run died)")
         outputs.append(out)
         results.append(v)
-    if git(wt, "rev-parse", "HEAD") != head or git(wt, "status", "--porcelain", "--untracked-files=all"):
+    if git(wt, "rev-parse", "HEAD") != head or dirt(wt):
         raise Unfit(f"{wt}: the tree changed while the checks ran: nothing is stamped")
     unjudged = [v.line or f"{prefix} printed no verdict line (the run died)"
                 for (prefix, _), v in zip(CHECKS, results) if v.reading == UNJUDGED]
     if red := [v.line for v in results if v.reading == RED]:
         reds = red + [f"not judged: {line}" for line in unjudged]
-        raise Red("not stamped: " + "; ".join(reds), reds,
-                  audit_findings(outputs[0]) if results[0].reading == RED else [])
+        audits = outputs[0] if results[0].reading == RED else ""
+        base, blame, unshown = attribute(wt, head, audits)
+        findings = audit_findings(audits) if audits else []
+        text = "not stamped: " + "; ".join(reds)
+        if blame:
+            raise Red(f"{text}: the red is the branch's: {blame}", reds, findings, base)
+        raise Unattributed(f"{text}: the red is not shown to be the branch's: {unshown}", reds, findings, base)
     if unjudged:
         raise Refused("not stamped: " + "; ".join(unjudged) + ": no check is red, the stamp is run again")
     classes = PREFLIGHT_CLASSES.search(results[1].line)
@@ -300,9 +350,9 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, say: Sa
                 return None
             try:
                 got = under_lease(wt, lanes_own)
-            except Red as exc:
-                return {"verdict": RED, "head": head, "reds": exc.reds, "findings": exc.findings, "worktree": str(wt),
-                        "why": str(exc)}
+            except Judged as exc:
+                return {"verdict": exc.verdict, "head": head, "reds": exc.reds, "findings": exc.findings,
+                        "merge_base": exc.merge_base, "worktree": str(wt), "why": str(exc)}
             except (Unfit, subprocess.CalledProcessError) as exc:
                 fell.append({"worktree": str(wt), "why": str(exc)})
                 return None

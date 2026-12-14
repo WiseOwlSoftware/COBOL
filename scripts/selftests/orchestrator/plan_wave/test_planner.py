@@ -743,7 +743,8 @@ CARRIED_LINE = "{}: contained in integration-all (a hand integration), which lan
 def case_030b_a_findings_branch_a_hand_integration_carries_is_the_integration_s_to_answer(expect):
     # ONE OWNER PER SUBJECT (DESIGN-landing-pipeline.md section 6.2): the unseen lead's branch, FINDINGS at its tip, is
     # merged into the hand integration `integration-all`, whatever the integration's own state. The survey reads it
-    # carried, and the planner reads that as train_lane.unheld does: no finisher, the note waiting with the one line.
+    # carried, and the planner reads that through landing_states.integration_carried: no finisher, the note waiting
+    # with the one line.
     # CONTROL: the same plan with no integration read plans the lead's finisher. Abandoned (the landing lane's record),
     # the integration carries nothing and the finisher is planned again.
     cdir = TMP / "coord-integration"

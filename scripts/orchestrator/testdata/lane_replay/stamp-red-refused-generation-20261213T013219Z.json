@@ -1,5 +1,5 @@
 {
-  "why": "Trains 20261213T013219Z and 20261213T035157Z (account mythos) spent five bisection gates (3, then 2) on two members whose trees generate.py refuses: worktree-wf_b67b516c-edd-5 and worktree-wf_a12e6688-8e0-1, each READY with no stamp. Replayed with the lane's stamp: the four members of 20261213T013219Z are READY with no stamp; the stamp of each refusing member runs the gate's audits on its tree alone and answers RED with the audit block its subset gate printed (E:\\COBOL-coord\\logs\\train-lane-20261213T013219Z-b1-gate1.log lines 895-898 for edd-5, train-lane-20261213T035157Z-b1-gate1.log lines 1341-1344 for 8e0-1; the verdict line in gate.py's audits-only form, from the same logs' lane, base, audit count and the red audit's seconds). Each report turns SPLIT under its own stamp heading with the refusal, the train is planned with the other two only, and its one gate is GREEN: no bisection gate, no probe.",
+  "why": "Trains 20261213T013219Z and 20261213T035157Z (account mythos) spent five bisection gates (3, then 2) on two members whose trees generate.py refuses: worktree-wf_b67b516c-edd-5 and worktree-wf_a12e6688-8e0-1, each READY with no stamp. Replayed with the lane's stamp: the four members of 20261213T013219Z are READY with no stamp; the stamp of each refusing member runs the gate's audits on its tree alone and reads the audit block its subset gate printed (E:\\COBOL-coord\\logs\\train-lane-20261213T013219Z-b1-gate1.log lines 895-898 for edd-5, train-lane-20261213T035157Z-b1-gate1.log lines 1341-1344 for 8e0-1; the verdict line in gate.py's audits-only form, from the same logs' lane, base, audit count and the red audit's seconds). That block names no path the member changes (generate.py's refusal line, which names the case, is not in it), so the stamp answers UNATTRIBUTED (ready.attribute): each round is PARKED with its account told once, no report is turned back, the train is planned with the other two only, and its one gate is GREEN: no bisection gate, no probe.",
   "train": "20261213T013219Z",
   "account": "mythos",
   "ready": [],
@@ -24,7 +24,7 @@
   "stamps": {
     "worktree-wf_b67b516c-edd-5": [
       {
-        "verdict": "RED",
+        "verdict": "UNATTRIBUTED",
         "reds": [
           "=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; fix it before READY: the train's gate would be RED on it ==="
         ],
@@ -32,12 +32,12 @@
           "POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===",
           "POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` and fix it first ==="
         ],
-        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 ==="
+        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; fix it before READY: the train's gate would be RED on it ===: the red is not shown to be the branch's: no red audit's finding line names a path it changes"
       }
     ],
     "worktree-wf_a12e6688-8e0-1": [
       {
-        "verdict": "RED",
+        "verdict": "UNATTRIBUTED",
         "reds": [
           "=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 42 audit(s) (full lane, base 950eb960ed0c) in 1064.3s; fix it before READY: the train's gate would be RED on it ==="
         ],
@@ -45,7 +45,7 @@
           "POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 12005 test(s) ===",
           "POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` and fix it first ==="
         ],
-        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 ==="
+        "why": "not stamped: === GATE AUDITS: RED — POINTS RECORD 85 — the gate's 42 audit(s) (full lane, base 950eb960ed0c) in 1064.3s; fix it before READY: the train's gate would be RED on it ===: the red is not shown to be the branch's: no red audit's finding line names a path it changes"
       }
     ]
   },
@@ -68,10 +68,7 @@
       "w20262477a-lanes",
       "worktree-wf_e452c09f-b96-1"
     ],
-    "marked": [
-      "worktree-wf_a12e6688-8e0-1",
-      "worktree-wf_b67b516c-edd-5"
-    ],
+    "marked": [],
     "stamped": [
       "w20262477a-lanes",
       "worktree-wf_e452c09f-b96-1"
@@ -79,25 +76,15 @@
     "stamp_events": {
       "worktree-wf_b67b516c-edd-5": [
         "stamping",
-        "stamp-red",
-        "marked"
+        "stamp-unattributed",
+        "parked",
+        "notified"
       ],
       "worktree-wf_a12e6688-8e0-1": [
         "stamping",
-        "stamp-red",
-        "marked"
-      ]
-    },
-    "stamp_marked": {
-      "worktree-wf_b67b516c-edd-5": [
-        "## Ready stamp RED at 222222222222",
-        "1 refusal(s) over 11992 test(s)",
-        "generate.py refuses the tree"
-      ],
-      "worktree-wf_a12e6688-8e0-1": [
-        "## Ready stamp RED at 333333333333",
-        "1 refusal(s) over 12005 test(s)",
-        "generate.py refuses the tree"
+        "stamp-unattributed",
+        "parked",
+        "notified"
       ]
     },
     "attribution_gates": 0,

@@ -2,13 +2,16 @@
 """Cases of ready.py stamp (DESIGN-landing-pipeline.md sections 5.1 and 5.2): two GREEN verdicts at the report's clean HEAD write one `ready-check` line
 that Report.stamped reads, a later stamp replaces it; a red check, a run that printed no verdict, a dirty tree, a head
 that is not the report's, or a report that is not READY writes nothing; a commit after the stamp leaves the report
-unstamped. The train lane's form (`lane_stamp`) runs under the worktree's lease and a gate slot, in the report's own
-worktree or else in the lane's stamp worktree, waits for a lease another holder keeps, answers RED with the red audits'
-findings, and is read back by its answer file and its process (`answer`, `launch`). A check that did not judge the
-head (the recorded preflight's NOT RUN [host-exhausted], a run that printed no verdict line) stamps nothing and turns
-nothing back: the stamp is REFUSED, the train lane's round starts it again and then parks it, its account told once,
-the report READY throughout; a RED beside it is RED and names it after the red line. The checks are planted runners and
-the holds a planted Host, so no gate, preflight, lease or slot of the machine runs.
+unstamped; a worktree whose only change is the harness's own settings file is clean. The train lane's form
+(`lane_stamp`) runs under the worktree's lease and a gate slot, in the report's own worktree or else in the lane's
+stamp worktree, waits for a lease another holder keeps, answers with the red audits' findings, and is read back by its
+answer file and its process (`answer`, `launch`). A red is RED (the report turned back) only where a red audit's
+finding names a path the branch changes; any other red is UNATTRIBUTED, and the lane parks its round with nothing
+turned back: seven branches and one red they all share turn none back. A check that did not judge the head (the
+recorded preflight's NOT RUN [host-exhausted], a run that printed no verdict line) stamps nothing and turns nothing
+back: the stamp is REFUSED, the train lane's round starts it again and then parks it, its account told once, the
+report READY throughout; a red beside it names it after the red line. The checks are planted runners and the holds a
+planted Host, so no gate, preflight, lease or slot of the machine runs.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/ready/test_ready.py"""
 from __future__ import annotations
 
@@ -30,17 +33,60 @@ AUDITS_GREEN = "...\n=== GATE AUDITS: GREEN - 41 audit(s) ===\n"
 PREFLIGHT_GREEN = "preflight: ...\n=== PREFLIGHT: GREEN - 812 class(es) of 6 target(s) passed (the declared ones) ===\n"
 
 
-def _world(name: str, status: str = "READY", worktree=None):
-    """A worktree whose head the report names, and the report (naming `worktree` in place of the repository's path)."""
+#: What main holds in every world: the harness's own settings file is tracked, as in the repository.
+MAIN = {"README.md": "r\n", ".claude/settings.local.json": "{}\n"}
+
+
+def _main(repo) -> None:
+    """main's one commit, MAIN, each file added whatever an ignore rule of the host says (the repository tracks the
+    harness's settings file, which a host's own ignore file may name), and origin/main naming it."""
+    repo.write(MAIN)
+    repo.git("add", "-f", *MAIN)
+    repo.git("commit", "-q", "-m", "main")
+    repo.git("update-ref", "refs/remotes/origin/main", "HEAD")
+
+
+def _write_report(report: pathlib.Path, status: str, branch: str, worktree, head: str, lead: str) -> None:
+    report.write_text(f"# {status}\n\n**Status:** {status}\n**branch:** `{branch}` · **worktree:** `{worktree}`\n"
+                      f"**base:** `{'0' * 12}` · **HEAD:** `{head[:12]}`\n\n## {lead}\n\nbody\n", encoding="utf-8",
+                      newline="\n")
+
+
+def _world(name: str, status: str = "READY", worktree=None, files=None):
+    """A worktree whose head the report names, one commit (writing `files`, default `a.txt`) past main, which
+    origin/main names, and the report (naming `worktree` in place of the repository's path)."""
     isolate()
     root = scratch_dir(f"ready-{name}-")
     repo = ScratchRepo.init(root / "worktrees" / "w9990a")
-    repo.commit("work", {"a.txt": "a\n"})
-    head = repo.git("rev-parse", "HEAD")
+    _main(repo)
+    repo.commit("work", files or {"a.txt": "a\n"})
     report = root / "w9990a-PB9990-report.md"
-    report.write_text(f"# {status}\n\n**Status:** {status}\n**branch:** `w9990a-x` · **worktree:** `{worktree or repo.path}`\n"
-                      f"**base:** `{'0' * 12}` · **HEAD:** `{head[:12]}`\n\n## PB9990\n\nbody\n", encoding="utf-8", newline="\n")
+    _write_report(report, status, "w9990a-x", worktree or repo.path, repo.git("rev-parse", "HEAD"), "PB9990")
     return repo, report
+
+
+def _branches(name: str, changes: dict[str, dict[str, str]]):
+    """READY reports of several branches of one repository, each in its own worktree one commit past main, which
+    origin/main names (`changes`: {branch: the files its commit writes}) -> (the repository, the root its reports and
+    worktrees are in, [(each report, its tip)])."""
+    isolate()
+    root = scratch_dir(f"ready-{name}-")
+    repo = ScratchRepo.init(root / "main")
+    _main(repo)
+    out = []
+    for i, (branch, files) in enumerate(changes.items(), start=1):
+        out.append(_branch(repo, root, i, branch, files))
+    return repo, root, out
+
+
+def _branch(repo, root: pathlib.Path, i: int, branch: str, files: dict[str, str]) -> tuple[pathlib.Path, str]:
+    """The `i`th branch of `_branches`: its worktree, its commit and its READY report -> (the report, its tip)."""
+    wt = repo.worktree(root / "worktrees" / branch, branch=branch, start="main")
+    wt.commit(f"{branch} works", files)
+    tip = wt.git("rev-parse", "HEAD")
+    report = root / f"w1{chr(96 + i)}-PB{i}-report.md"
+    _write_report(report, "READY", branch, wt.path, tip, f"PB{i}")
+    return report, tip
 
 
 def _runner(audits: str = AUDITS_GREEN, preflight: str = PREFLIGHT_GREEN, ran=None):
@@ -216,9 +262,10 @@ class _Host:
             self.on_sleep()
 
 
-def _lane(name: str):
-    """A READY report, its own worktree, and where the lane's stamp worktree goes (absent)."""
-    repo, report = _world(name)
+def _lane(name: str, files=None):
+    """A READY report, its own worktree (its commit writing `files`, `_world`), and where the lane's stamp worktree goes
+    (absent)."""
+    repo, report = _world(name, files=files)
     return repo, report, report.parent / "worktrees" / "lane-stamp-operator"
 
 
@@ -327,27 +374,66 @@ def case_h_a_lease_another_holder_keeps_is_waited_for_and_the_report_is_read_aga
                  (rd.WRITTEN, True, [("take", own, "ok"), ("slot", own), ("abandoned", own), ("release", own)]))
 
 
-def case_i_a_red_stamp_answers_red_with_the_red_audits_findings(expect):
+#: A refusal line in the shape generate.py prints it for a case it refuses: the case's path relative to
+#: conformance-suite/, which train.names_path reads as the repository's path.
+REFUSED_CASE = ("REFUSED cases/7.3.15-FLAG-14/flag14-national-no-picture.cob:4: accept lists every edition from 2023 on: "
+                "write {from: 2023}")
+
+
+def _with_finding(audits: str, block: str, line: str) -> str:
+    """`audits` with `line` printed in the block of the audit `block`."""
+    head = f"--- audit {block} ("
+    at = audits.index("\n", audits.index(head)) + 1
+    return audits[:at] + line + "\n" + audits[at:]
+
+
+def case_i_a_red_stamp_is_red_only_where_a_finding_names_a_path_the_branch_changes(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a red check is the branch's red (RED, its report turned back) only on
+    evidence that the branch brought it: a red audit's finding line names a path the branch changes against its merge
+    base with origin/main (train.audit_offenders, the attribution a train's audit pre-check makes). Any other red is
+    UNATTRIBUTED: nothing is stamped and nothing turned back."""
     repo, report, fallback = _lane("lane-red")
     own = str(repo.path)
+    main = repo.git("rev-parse", "origin/main")
     before = report.read_text(encoding="utf-8")
     h = _Host(repo, runner=_runner(audits=RECORDED_AUDITS_RED))
     got = rd.lane_stamp(report, fallback, h.host(), say=lambda s: None)
     verdict_line = RECORDED_AUDITS_RED.strip().splitlines()[-1]
-    expect.equal("the member whose tree generate.py refuses (train 20261213T013219Z): RED with the verdict line and the "
-                 "red audit's findings, read by train.parse_audits; no other worktree is tried",
-                 (got["verdict"], got["reds"], got["findings"], got["worktree"], got["fell"]),
-                 (rd.RED, [verdict_line],
+    expect.equal("the member whose tree generate.py refuses (train 20261213T013219Z), its audit block naming no path: "
+                 "UNATTRIBUTED with the verdict line, the red audit's findings (read by train.parse_audits) and the merge "
+                 "base the attribution read; no other worktree is tried",
+                 (got["verdict"], got["reds"], got["findings"], got["merge_base"], got["worktree"], got["fell"]),
+                 (rd.UNATTRIBUTED, [verdict_line],
                   ["POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===",
                    "POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` "
-                   "and fix it first ==="], own, []))
+                   "and fix it first ==="], main, own, []))
+    expect("its why says the red is not shown to be the branch's", "not shown to be the branch's" in got["why"], got)
     expect.equal("nothing is written to the report, and the holds are given back",
                  (report.read_text(encoding="utf-8") == before, h.log[-1]), (True, ("release", own)))
+    case = "conformance-suite/cases/7.3.15-FLAG-14/flag14-national-no-picture.cob"
+    repo, report, fallback = _lane("lane-red-own-case", files={case: "       IDENTIFICATION DIVISION.\n"})
+    got = rd.lane_stamp(report, fallback,
+                        _Host(repo, runner=_runner(audits=_with_finding(RECORDED_AUDITS_RED, "POINTS RECORD 85",
+                                                                        REFUSED_CASE))).host(), say=lambda s: None)
+    expect.equal("the same red whose block prints the refusal naming the case the branch adds: RED, the finding among "
+                 "the findings and the evidence in its why", (got["verdict"], f"POINTS RECORD 85: {REFUSED_CASE}" in
+                                                             got["findings"], f"names {case}" in got["why"]),
+                 (rd.RED, True, True))
     repo, report, fallback = _lane("lane-red-preflight")
     red_preflight = "=== PREFLIGHT: RED - 1 of 9 class(es) red: X ===\n"
     got = rd.lane_stamp(report, fallback, _Host(repo, runner=_runner(preflight=red_preflight)).host(), say=lambda s: None)
-    expect.equal("a red preflight: RED with its line and no audit findings", (got["verdict"], got["reds"], got["findings"]),
-                 (rd.RED, [red_preflight.strip()], []))
+    expect.equal("a red preflight attributes nobody: UNATTRIBUTED with its line and no audit findings",
+                 (got["verdict"], got["reds"], got["findings"]), (rd.UNATTRIBUTED, [red_preflight.strip()], []))
+    red_test = ("--- audit SELF-TESTS (30.0s) ---\nself-test a.txt: RED (exit 1) in 30.0s — re-run: 1 input(s) changed "
+                "since the newest PASS — a.txt\n=== SELF-TESTS: RED (see above) ===\n=== GATE AUDITS: RED — SELF-TESTS "
+                "— planted ===\n")
+    try:
+        rd.stamp(_world("red-self-test")[1], runner=_runner(audits=red_test), say=lambda s: None)
+        raised = "nothing"
+    except rd.Refused as exc:
+        raised = type(exc).__name__
+    expect.equal("a red self-test attributes nobody (gate_audits.TEST_RUNS), even where its lines name a path the branch "
+                 "changes: Unattributed", raised, "Unattributed")
 
 
 def case_j_the_lane_reads_a_stamp_back_by_its_answer_file_and_its_process(expect):
@@ -489,61 +575,93 @@ def _recorded_not_run() -> str:
                                lambda line: None)[1] + "\n"
 
 
-def _lane_round(name: str, runner, ticks: int) -> list[dict]:
-    """THE TRAIN LANE'S ROUND over one READY report whose stamps run the checks through `runner`: each tick runs the
-    lane's two stamp steps in their order (train_lane.STAMP_STEPS) over the effects of their rows; each stamp the lane
-    starts runs whole in this process as the detached one does (`ready.main`, its holds a planted Host), and is read back
-    by `ready.answer`; the mark is the real one (`train.mark_red`). Returns, after each tick: the round's journal, the
-    stamps' answers, the report's status and turn-back headings, its stamp, and the account's notices."""
-    import train  # noqa: PLC0415
-    import train_lane as tl  # noqa: PLC0415
-    import train_state as ts  # noqa: PLC0415
-    repo, report, fallback = _lane(name)
-    tip = repo.git("rev-parse", "HEAD")
-    lane = tl.lane_dir(report.parent / "coord", "operator")
-    lane.mkdir(parents=True)
-    host = _Host(repo, runner=runner)
-    answers, notes = [], []
-    clock = [1_797_000_000.0]
+class _StampLane:
+    """THE TRAIN LANE'S STAMP ROUNDS over READY reports (`add`: a report and its tip) whose stamps run the checks through
+    the planted Host's runner (`host.runner`): each `tick` runs the lane's two stamp steps in their order
+    (train_lane.STAMP_STEPS) over the effects of their rows; each stamp the lane starts runs whole in this process as the
+    detached one does (`ready.main`, its holds the planted Host), and is read back by `ready.answer`; the mark is the real
+    one (`train.mark_red`). The stamps' answers and the account's notices are kept in order."""
 
-    def unstamped():
-        rep = rd.reports.parse_report(report)
-        return [train.Ready(rep.branch, rep, tip, "operator")] if rep.unstamped else []
+    def __init__(self, repo, root: pathlib.Path, runner):
+        import train_lane as tl  # noqa: PLC0415
+        self.host = _Host(repo, runner=runner)
+        self.fallback = root / "worktrees" / "lane-stamp-operator"
+        self.lane = tl.lane_dir(root / "coord", "operator")
+        self.lane.mkdir(parents=True)
+        self.reports: dict[pathlib.Path, str] = {}
+        self.answers: list[dict] = []
+        self.notes: list[str] = []
+        self.bodies: list[str] = []
+        self.clock = 1_797_000_000.0
+        used = {"unstamped": self.unstamped, "stamp": self.stamp, "stamp_answer": rd.answer, "now": self.now,
+                "mark": self.mark, "notify": self.notify}
 
-    def stamp(req, answer):
+        def unused(field):
+            def call(*args):
+                raise AssertionError(f"the stamp steps call no `{field}`")
+            return call
+        self.fx = tl.Effects(**{f.name: used.get(f.name, unused(f.name)) for f in dataclasses.fields(tl.Effects)
+                                if f.name not in ("probe_worktree", "account")}, probe_worktree="", account="operator")
+
+    def add(self, report: pathlib.Path, tip: str) -> None:
+        self.reports[report] = tip
+
+    def unstamped(self) -> list:
+        import train  # noqa: PLC0415
+        return [train.Ready(rep.branch, rep, tip, "operator") for report, tip in self.reports.items()
+                if (rep := rd.reports.parse_report(report)).unstamped]
+
+    def stamp(self, req, answer) -> int:
         answer.parent.mkdir(parents=True, exist_ok=True)
         real = rd.real_host
-        rd.real_host = lambda say, lock: host.host()
+        rd.real_host = lambda say, lock: self.host.host()
         try:
-            rd.main(["stamp", req["report"], "--answer", str(answer), "--fallback", str(fallback)])
+            rd.main(["stamp", req["report"], "--answer", str(answer), "--fallback", str(self.fallback)])
         finally:
             rd.real_host = real
-        answers.append(json.loads(answer.read_text(encoding="utf-8")))
-        return 9000 + len(answers)
+        self.answers.append(json.loads(answer.read_text(encoding="utf-8")))
+        return 9000 + len(self.answers)
 
-    def now():
-        clock[0] += 1
-        return clock[0]
+    def mark(self, branch: str, heading: str, why: str) -> None:
+        import train  # noqa: PLC0415
+        report = next(p for p in self.reports if rd.reports.parse_report(p).branch == branch)
+        train.mark_red(rd.reports.parse_report(report), why, heading)
 
-    used = {"unstamped": unstamped, "stamp": stamp, "stamp_answer": rd.answer, "now": now,
-            "mark": lambda branch, heading, why: train.mark_red(rd.reports.parse_report(report), why, heading),
-            "notify": lambda subject, body: notes.append(subject)}
+    def notify(self, subject: str, body: str) -> None:
+        self.notes.append(subject)
+        self.bodies.append(body)
 
-    def unused(field):
-        def call(*args):
-            raise AssertionError(f"the stamp steps call no `{field}`")
-        return call
-    fx = tl.Effects(**{f.name: used.get(f.name, unused(f.name)) for f in dataclasses.fields(tl.Effects)
-                       if f.name not in ("probe_worktree", "account")}, probe_worktree="", account="operator")
+    def now(self) -> float:
+        self.clock += 1
+        return self.clock
+
+    def tick(self) -> dict[str, dict]:
+        """One tick -> {branch: its round's journal, its report's status, turn-back headings and stamp}."""
+        import train_lane as tl  # noqa: PLC0415
+        import train_state as ts  # noqa: PLC0415
+        for step in tl.STAMP_STEPS.values():
+            step(self.lane, self.fx, lambda line: None)
+        out = {}
+        for report in self.reports:
+            rep = rd.reports.parse_report(report)
+            out[rep.branch] = {"journal": [e["event"] for e in ts.read(ts.stamp_path(self.lane, rep.branch))],
+                               "status": rep.status, "stamped": rep.stamped,
+                               "turn_backs": rd.reports.turn_backs(report.read_text(encoding="utf-8"))}
+        return out
+
+
+def _lane_round(name: str, runner, ticks: int) -> list[dict]:
+    """THE TRAIN LANE'S ROUND over one READY report whose stamps run the checks through `runner` (`_StampLane`).
+    Returns, after each tick: the round's journal, the stamps' answers, the report's status and turn-back headings, its
+    stamp, and the account's notices."""
+    repo, report, _ = _lane(name)
+    lane = _StampLane(repo, report.parent, runner)
+    lane.add(report, repo.git("rev-parse", "HEAD"))
     after = []
     for _ in range(ticks):
-        for step in tl.STAMP_STEPS.values():
-            step(lane, fx, lambda line: None)
-        rep = rd.reports.parse_report(report)
-        after.append({"journal": [e["event"] for e in ts.read(ts.stamp_path(lane, rep.branch))],
-                      "answers": [a["verdict"] for a in answers], "status": rep.status,
-                      "turn_backs": rd.reports.turn_backs(report.read_text(encoding="utf-8")), "stamped": rep.stamped,
-                      "notes": list(notes), "branch": rep.branch})
+        (branch, got), = lane.tick().items()
+        after.append({**got, "answers": [a["verdict"] for a in lane.answers], "notes": list(lane.notes),
+                      "branch": branch})
     return after
 
 
@@ -610,26 +728,139 @@ def case_n_a_check_that_printed_no_verdict_line_stamps_nothing_and_turns_nothing
                  (PARKED_JOURNAL, [f"Train lane: the READY stamp of {ticks[3]['branch']} PARKED"], "READY", []))
 
 
-def case_o_a_red_beside_a_check_that_did_not_judge_is_red_and_names_both(expect):
-    """DESIGN-landing-pipeline.md section 5.2: a red is never hidden by a loss beside it."""
+def _raised(report, runner) -> tuple:
+    """The hand form's stamp of `report` -> (what it raised, its reds, its findings)."""
+    try:
+        rd.stamp(report, runner=runner, say=lambda s: None)
+    except rd.Refused as exc:
+        return type(exc).__name__, getattr(exc, "reds", None), getattr(exc, "findings", None)
+    return "nothing", None, None
+
+
+def case_o_a_red_beside_a_check_that_did_not_judge_names_both(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a red is never hidden by a loss beside it, whether it is the branch's or
+    not shown to be."""
     repo, report = _world("red-beside-died")
     before = report.read_text(encoding="utf-8")
-    try:
-        rd.stamp(report, runner=_runner(audits=AUDITS_DIED, preflight=RED_PREFLIGHT), say=lambda s: None)
-        raised = None
-    except rd.Refused as exc:
-        raised = exc
     reds = [RED_PREFLIGHT.strip(), "not judged: === GATE AUDITS: printed no verdict line (the run died)"]
-    expect.equal("a RED preflight beside audits that died: Red, its reds the RED line, then the audits named as not "
-                 "judged; no audit finding is read from a run that judged nothing",
-                 (type(raised).__name__, getattr(raised, "reds", None), getattr(raised, "findings", None)),
-                 ("Red", reds, []))
+    expect.equal("a RED preflight beside audits that died: Unattributed (a red preflight attributes nobody), its reds "
+                 "the RED line, then the audits named as not judged; no audit finding is read from a run that judged "
+                 "nothing", _raised(report, _runner(audits=AUDITS_DIED, preflight=RED_PREFLIGHT)),
+                 ("Unattributed", reds, []))
     expect("and nothing is written to the report", report.read_text(encoding="utf-8") == before)
     repo, report, fallback = _lane("lane-red-beside-died")
     got = rd.lane_stamp(report, fallback, _Host(repo, runner=_runner(audits=AUDITS_DIED, preflight=RED_PREFLIGHT)).host(),
                         say=lambda s: None)
-    expect.equal("the lane's form answers RED with the same reds", (got["verdict"], got["reds"], got["findings"]),
-                 (rd.RED, reds, []))
+    expect.equal("the lane's form answers UNATTRIBUTED with the same reds", (got["verdict"], got["reds"], got["findings"]),
+                 (rd.UNATTRIBUTED, reds, []))
+    own = ("--- audit RETIRED NAMES (1.0s) ---\n    a.txt:1: spells an old name\n=== RETIRED NAMES: RED (see above) ===\n"
+           "=== GATE AUDITS: RED — RETIRED NAMES — planted ===\n")
+    died = "Traceback (most recent call last):\n"
+    expect.equal("an audit red naming the path the branch changes beside a preflight that died: Red, its reds the RED "
+                 "line, then the preflight named as not judged",
+                 _raised(_world("own-red-beside-died")[1], _runner(audits=own, preflight=died)),
+                 ("Red", ["=== GATE AUDITS: RED — RETIRED NAMES — planted ===",
+                          "not judged: === PREFLIGHT: printed no verdict line (the run died)"],
+                  ["RETIRED NAMES: a.txt:1: spells an old name"]))
+
+
+# ── a red no branch's path explains ────────────────────────────────────────────────────────────────────────────────
+#: A red every tree shares: the WORK REGISTER audit (`spec/work.py check`) reads the coordination directory's train
+#: journals, and refuses a closed note whose case a train saw unobserved since its fix landed whatever the tree
+#: (`unobserved_since_fix`, its line in the shape that function prints), closed by the verdict line
+#: `gate.py --audits-only` prints for a red run.
+SHARED_RED = (
+    "--- audit WORK REGISTER (31.8s) ---\n"
+    "⛔ 1 problem(s) in the work register:\n"
+    "      PB1.md: closed while the journal shows its case unobserved since its fix landed: train T1 "
+    "(E:\\COBOL-coord\\lanes\\operator\\trains\\T1.jsonl) on base 0a0a0a0a0a0a, which carries the close 0b0b0b0b0b0b: "
+    "Unit.Case: not judged in 1-T1 (host-exhausted); observed and passed in 2-T1; members b-1, b-2 — reopen it "
+    "(status: open) with this evidence (DESIGN-landing-pipeline.md section 3.1)\n"
+    "=== WORK REGISTER: RED (see above) ===\n"
+    "=== GATE AUDITS: RED — WORK REGISTER — the gate's 43 audit(s) (full lane, base 0a0a0a0a0a0a) in 32.0s; fix it "
+    "before READY: the train's gate would be RED on it ===\n")
+#: The same red beside a checker's red whose finding names `src/Own.cs`.
+OWN_RED = SHARED_RED.replace(
+    "=== GATE AUDITS: RED — WORK REGISTER —",
+    "--- audit RETIRED NAMES (2.0s) ---\n    src/Own.cs:4: spells an old name\n=== RETIRED NAMES: RED (see above) ===\n"
+    "=== GATE AUDITS: RED — WORK REGISTER; RETIRED NAMES —")
+#: A round whose red is not shown to be its branch's, once the lane acted on it: parked, its account told once.
+UNATTRIBUTED_JOURNAL = ["stamping", "stamp-unattributed", "parked", "notified"]
+
+
+def case_p_a_red_no_branchs_path_explains_turns_no_branch_back(expect):
+    """DESIGN-landing-pipeline.md section 5.2: the stamp names a branch RED only on evidence that the branch brought the
+    red. Seven READY branches and one red every tree shares (SHARED_RED), whose finding names no path any of them
+    changes: each stamp answers UNATTRIBUTED, and the lane marks nothing and turns no report back; each round is PARKED
+    once and its account told once, and no stamp is started again at those heads however many ticks follow. Then an
+    eighth branch whose own path a finding names: RED, its report turned back under the stamp's heading, while the
+    seven rounds stay as they were."""
+    changes = {f"b-{i}": {f"src/B{i}.cs": f"b{i}\n"} for i in range(1, 8)}
+    repo, root, rounds = _branches("shared-red", changes)
+    lane = _StampLane(repo, root, _runner(audits=SHARED_RED))
+    for report, tip in rounds:
+        lane.add(report, tip)
+    for _ in range(4):
+        after = lane.tick()
+    expect.equal("one shared red over seven READY branches: (marked, turned back, parked, notices, stamps started, the "
+                 "reports' statuses)",
+                 (sum("marked" in got["journal"] for got in after.values()),
+                  sum(bool(got["turn_backs"]) for got in after.values()),
+                  sum("parked" in got["journal"] for got in after.values()), len(lane.notes), len(lane.answers),
+                  sorted({got["status"] for got in after.values()})),
+                 (0, 0, 7, 7, 7, ["READY"]))
+    expect.equal("each round: one stamp, UNATTRIBUTED, PARKED, its account told once",
+                 ({b: got["journal"] for b, got in after.items()}, sorted(lane.notes)),
+                 ({b: UNATTRIBUTED_JOURNAL for b in changes},
+                  sorted(f"Train lane: the READY stamp of {b} PARKED" for b in changes)))
+    verdict = SHARED_RED.splitlines()[-1]
+    expect.equal("each notice names the red, says it is not shown to be the branch's, and names the merge base read",
+                 [(verdict in body, "the red is not shown to be the branch's" in body, "against its merge base" in body)
+                  for body in lane.bodies], [(True, True, True)] * 7)
+    report, tip = _branch(repo, root, 8, "b-own", {"src/Own.cs": "o\n"})
+    lane.add(report, tip)
+    lane.host.runner = _runner(audits=OWN_RED)
+    for _ in range(3):
+        after = lane.tick()
+    expect.equal("then a branch whose own path a finding names: RED and marked, its report SPLIT under the stamp's "
+                 "heading", (after["b-own"]["journal"], after["b-own"]["status"], after["b-own"]["turn_backs"]),
+                 (["stamping", "stamp-red", "marked"], "SPLIT", [f"## Ready stamp RED at {tip[:12]}"]))
+    expect.equal("... and the seven rounds as they were: no second stamp at their heads, no second notice",
+                 ({b: after[b]["journal"] for b in changes}, len(lane.notes), [a["verdict"] for a in lane.answers]),
+                 ({b: UNATTRIBUTED_JOURNAL for b in changes}, 7, [rd.UNATTRIBUTED] * 7 + [rd.RED]))
+
+
+# ── the clean tree ─────────────────────────────────────────────────────────────────────────────────────────────────
+def _stamped(report, runner) -> tuple[str, str]:
+    """The hand form's stamp of `report` -> ("written", the line) or (what it raised, its text)."""
+    try:
+        return "written", rd.stamp(report, runner=runner, say=lambda s: None)
+    except rd.Refused as exc:
+        return type(exc).__name__, str(exc)
+
+
+def case_q_a_worktree_whose_only_change_is_the_harness_settings_file_is_stamped_in_place(expect):
+    """DESIGN-landing-pipeline.md section 5.2: the clean tree the stamp proves a head in is clean of work
+    (coord.NEVER_WORK_PATHSPECS, before the checks run and after): the harness's own settings file, which it changes in
+    every worktree it runs in, is never work, so a worktree whose only change is that file is stamped in place, by hand
+    and by the lane. CONTROL: a change to a file that can be work is refused as not clean."""
+    settings = ".claude/settings.local.json"
+    harness = '{"permissions": {"allow": ["Bash"]}}\n'
+    repo, report = _world("harness-settings")
+    (repo.path / settings).write_text(harness, encoding="utf-8", newline="\n")
+    head = repo.git("rev-parse", "HEAD")
+    expect.equal("by hand: the stamp is written at the head",
+                 _stamped(report, _runner()),
+                 ("written", f"**ready-check:** `{head[:12]}` · audits GREEN · preflight GREEN (812 classes)"))
+    repo, report, fallback = _lane("lane-harness-settings")
+    (repo.path / settings).write_text(harness, encoding="utf-8", newline="\n")
+    got = rd.lane_stamp(report, fallback, _Host(repo).host(), say=lambda s: None)
+    expect.equal("by the lane: WRITTEN in the report's own worktree, no worktree passed over",
+                 (got["verdict"], got.get("worktree"), got["fell"]), (rd.WRITTEN, str(repo.path), []))
+    repo, report = _world("work-change")
+    (repo.path / "README.md").write_text("changed\n", encoding="utf-8", newline="\n")
+    expect.equal("CONTROL: a changed file that can be work is refused as not clean",
+                 _stamped(report, _runner())[0], "Unfit")
 
 
 if __name__ == "__main__":
