@@ -315,6 +315,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'fires   on a file WITHOUT', 'silent  on the same file WITH it',
         'in-process: every ruling made with no process spawned',
         '("1985, misfiled", "misfiled"',  # a 1985 citation checked against the 1985 transcription
+        'PAIRS fires on a register',
     ),
     'scripts/spec/cite.py': (
         'fires EMPTY-NEEDLE (check)', 'fires EMPTY-NEEDLE (find)', 'pins 14.7.7 2) bare', 'pins 14.9.8.4 1) b)',
