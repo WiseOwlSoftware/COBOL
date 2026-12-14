@@ -791,12 +791,12 @@ def self_test() -> int:
         # THE JOBS THAT DID NOT PASS beside the results: the run's jobs API answer, reduced to each job that failed or
         # was stopped and its steps that did not pass.
         api_jobs = {'total_count': 4, 'jobs': [
-            {'name': 'audits (selftests)', 'conclusion': 'failure', 'runner_name': 'GitHub Actions 7', 'steps': [
+            {'name': 'Linux script self-tests 2/4', 'conclusion': 'failure', 'runner_name': 'GitHub Actions 7', 'steps': [
                 {'number': 1, 'name': 'Set up job', 'conclusion': 'success'},
                 {'number': 41, 'name': 'Script self-tests', 'conclusion': 'failure'},
                 {'number': 43, 'name': 'Work register', 'conclusion': 'skipped'}]},
             {'name': 'audits (tree)', 'conclusion': 'success', 'runner_name': 'GitHub Actions 8', 'steps': []},
-            {'name': 'Windows script self-tests 1/2', 'conclusion': 'cancelled', 'runner_name': 'GitHub Actions 3',
+            {'name': 'Windows script self-tests 1/5', 'conclusion': 'cancelled', 'runner_name': 'GitHub Actions 3',
              'steps': [{'number': 7, 'name': 'Script self-tests on Windows', 'conclusion': 'cancelled'},
                        {'number': 9, 'name': 'Upload the verdict', 'conclusion': 'success'}]},
             {'name': 'ci-gate', 'conclusion': 'failure', 'runner_name': 'GitHub Actions 9', 'steps': [
@@ -806,8 +806,8 @@ def self_test() -> int:
         expect("a bounce keeps its run's jobs that failed or were stopped beside its results, each with its steps that "
                "did not pass, in order, and their conclusions (the run's jobs API, reduced), and bounce_jobs reads them back",
                '3 failed or stopped job(s) beside them' in kept.line and bounce_jobs(jobs_dir) == (
-                   FailedJob('audits (selftests)', 'failure', (FailedStep(41, 'Script self-tests', 'failure'),)),
-                   FailedJob('Windows script self-tests 1/2', 'cancelled',
+                   FailedJob('Linux script self-tests 2/4', 'failure', (FailedStep(41, 'Script self-tests', 'failure'),)),
+                   FailedJob('Windows script self-tests 1/5', 'cancelled',
                              (FailedStep(7, 'Script self-tests on Windows', 'cancelled'),)),
                    FailedJob('ci-gate', 'failure', (FailedStep(7, 'Verdict', 'failure'),))),
                f'{kept.line} {bounce_jobs(jobs_dir)}')

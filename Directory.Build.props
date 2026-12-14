@@ -5,6 +5,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Every warning is an error but NU1900: the package audit could not reach a source of vulnerability data. That is the
+         network's state, not the tree's, and as an error it would fail every fresh restore while nuget.org is unreachable.
+         What the audit finds stays an error (NU1901 to NU1904, a package with a known vulnerability). NuGet reads this list,
+         and MSBuild's own (MSBuildWarningsNotAsErrors) defaults to it. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
     <Copyright>Copyright (c) 2026 Brent Rector</Copyright>
     <Authors>Brent Rector</Authors>
     <!-- kb/Work PB3146: every package carries the repository's LICENSE (the Business Source License 1.1 with its

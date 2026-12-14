@@ -57,7 +57,7 @@ internal static class IlVerifier
     {
         var set = ImmutableDictionary.CreateBuilder<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (string path in AssemblyPackager.ReferenceAssemblyPaths) set[Path.GetFileNameWithoutExtension(path)] = path;
-        if (File.Exists(AssemblyPackager.RuntimePath)) set[Path.GetFileNameWithoutExtension(AssemblyPackager.RuntimePath)] = AssemblyPackager.RuntimePath;
+        set[Path.GetFileNameWithoutExtension(AssemblyPackager.RuntimePath)] = AssemblyPackager.RuntimePath;
         return set.ToImmutable();
     }
 

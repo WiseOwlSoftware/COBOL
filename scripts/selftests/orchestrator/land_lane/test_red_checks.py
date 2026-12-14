@@ -499,7 +499,8 @@ def case_007_the_live_workflow_holds_the_machinery_rules(expect):
                    if ll._unquoted(s.value("uses") or "").split("@", 1)[0] == ll.UPLOAD_ACTION
                    and ll._unquoted(s.input("path") or "").rstrip("/") == self_tests.VERDICT_DIR.as_posix()]
         exprs = sorted(set(ll.EXPRESSION.findall(" ".join([job.value("name") or "", *uploads]))))
-        values = {e: f"v{i}" for i, e in enumerate(exprs)}
+        os_name = ll.RUNNER_OS.get((job.value("runs-on") or "").split("-", 1)[0])
+        values = {e: os_name if e == "runner.os" and os_name else f"v{i}" for i, e in enumerate(exprs)}
         mine = dest / shown_as(uploads[0], values) / "self-tests.planted.json" if uploads else None
         other = dest / shown_as(uploads[0], {e: v + "x" for e, v in values.items()}) / "self-tests.planted.json" \
             if uploads else None
@@ -509,20 +510,36 @@ def case_007_the_live_workflow_holds_the_machinery_rules(expect):
                 p.write_text(json.dumps(_verdict("linux", {"scripts/x.py": self_tests.RED}, "x", 1)), encoding="utf-8",
                              newline="\n")
         got = [p for p, _ in job_verdicts(live, job_name(job, values), dest)]
-        legs = bool(set(ll.EXPRESSION.findall(job.value("name") or "")) & set(ll.EXPRESSION.findall(uploads[0]))) \
-            if uploads else False
+        bound = set(ll.EXPRESSION.findall(job.value("name") or "")) | ({"runner.os"} if os_name else set())
+        legs = bool(bound & set(ll.EXPRESSION.findall(uploads[0]))) if uploads else False
         found[job.id] = ([step_kind(live, job_name(job, values), shown_as(ll._step_shows(s), values)).kind
                           for s in runs], mine in got, (other in got) != legs)
         for p in (mine, other):
             if p is not None:
                 p.unlink()
     expect("every job of the live workflow that runs the self-tests: its step is SELFTEST, and its verdict file is found "
-           "under the artifact its upload names, never under another matrix leg's",
-           found == {"audits": ([SELFTEST], True, True), "linux-built-self-tests": ([SELFTEST], True, True),
+           "under the artifact its upload names, never under another matrix leg's or another runner OS's",
+           found == {"linux-built-self-tests": ([SELFTEST], True, True), "linux-self-tests": ([SELFTEST], True, True),
                      "windows-self-tests": ([SELFTEST], True, True)}, str(found))
+    # The Linux and the Windows self-test jobs upload one name template; shard 1 of each is its own job's alone.
+    both = {}
+    for os_name in ("Linux", "Windows"):
+        p = dest / f"test-results-{os_name}-self-tests-1" / "self-tests.planted.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(_verdict(os_name.lower(), {"scripts/x.py": self_tests.RED}, "x", 1)), encoding="utf-8",
+                     newline="\n")
+        both[os_name] = p
+    read = {jid: [p.parent.name for p, _ in job_verdicts(live, job_name(by[jid], {"matrix.shard": "1"}), dest)]
+            for jid in ("linux-self-tests", "windows-self-tests")}
+    for p in both.values():
+        p.unlink()
+    expect("shard 1 of the Linux self-tests reads the Linux artifact of shard 1 and shard 1 of the Windows self-tests the "
+           "Windows one, never each other's", read == {"linux-self-tests": ["test-results-Linux-self-tests-1"],
+                                                       "windows-self-tests": ["test-results-Windows-self-tests-1"]},
+           str(read))
     expect("a step or a job the workflow does not have is a check that names itself, never machinery; GitHub's own "
            "steps and an action's Post step are machinery",
-           [step_kind(live, "audits (selftests)", "No such step").kind, step_kind(live, "No such job", "Verdict").kind,
+           [step_kind(live, "audits (views)", "No such step").kind, step_kind(live, "No such job", "Verdict").kind,
             step_kind(live, "ci-gate", "Set up job").kind, step_kind(live, "ci-gate", "Post Run actions/checkout@v7").kind,
             step_kind(live, "ci-gate", "Verdict").kind]
            == [STEP, STEP, MACHINERY, MACHINERY, MACHINERY])
