@@ -3,15 +3,18 @@
 passing is GREEN, an empty declaration and a declared class that ran no case fail loudly, a failed build is RED, and the host
 environment is the gate's own, so a WISEOWL_COBOL_UPDATE_* switch in the caller's environment can never make it GREEN. The
 hosts are planted runners that write a trx, so no dotnet runs. A change the Conformance target reads also runs its classes outside the
-two suite theories, read from the listing after the build."""
+two suite theories, read from the listing after the build. A run whose failed cases the gate's table leaves unjudged is
+NOT RUN, never RED or GREEN."""
 import os
 import sys
+from pathlib import Path
 
 import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 pf = selftest_cases.subject(__file__)   # scripts/preflight.py
+from test_population import failed_texts  # noqa: E402
 
 NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 DECLARED = {"Unit": ("N.SnapshotTests", "N.PinTests")}
@@ -108,29 +111,40 @@ def case_06_the_declaration_is_the_targets_files_and_the_retry_file_names_whole_
 
 
 
-def case_07_the_diffs_governing_classes_are_placed_capped_and_excluded_by_name(expect):
-    """A governing class is placed in every assembly that holds its name and by each of its partitions; a
-    class over the weight cap and a declared exclusion are left to the gate by name with why; a class with no weights row
-    is placed from its source and runs; only a class nothing places is left, by name."""
-    heavy = pf.GOVERNED_CLASS_WEIGHT_S + 1
-    excluded = next(iter(pf.GOVERNED_EXCLUDED))
-    weights = {"Unit": {"W.Unit.RatchetDriftTests": 8.5, "W.Unit.HeavyDriftTests": heavy, "W.Unit.TwinDriftTests": 0.1,
-                        "W.Unit.SlotDriftTests_P0": 0.4, "W.Unit.SlotDriftTests_P1": 0.8, "W.Unit.SlotDriftTestsBase": 0.0},
-               "RepoDrift": {"W.Repo.TwinDriftTests": 0.2, excluded: 1.0}}
-    sources = {"NewDriftTests": ("Unit", "W.Unit.Fresh")}
-    run, left = pf.governed({"RatchetDriftTests", "HeavyDriftTests", "TwinDriftTests", "SlotDriftTests", excluded.rsplit(".", 1)[-1],
-                             "NewDriftTests", "LostDriftTests"}, weights, sources.get)
-    expect("the light classes run, a twin in each assembly, each partition, and the unmeasured class from its source",
-           run == {"RepoDrift": ("W.Repo.TwinDriftTests",),
-                   "Unit": ("W.Unit.Fresh.NewDriftTests", "W.Unit.RatchetDriftTests", "W.Unit.SlotDriftTests_P0",
-                            "W.Unit.SlotDriftTests_P1", "W.Unit.TwinDriftTests")}, run)
-    expect("the heavy class is left by its weight", any(x.startswith("HeavyDriftTests (") and "over" in x for x in left), left)
-    expect("the declared exclusion is left with its reason", any(pf.GOVERNED_EXCLUDED[excluded] in x for x in left), left)
-    expect("only the class nothing places is left as unplaced", [x for x in left if "places it" in x] == [
-        "LostDriftTests (no weights row and no source file places it: run it by hand if its rule applies)"], left)
+def case_07_the_drift_stage_is_every_drift_class_of_every_target_by_rule(expect):
+    """DESIGN-landing-pipeline.md section 5.1: the drift stage is every listed class whose name (less a partition suffix) ends DriftTests or
+    RatchetTests, in every test target, and the classes the targets file adds; an unmeasured class runs (the rule reads
+    the listing, never the weights); the excluded build-spawning class is left by name with why; the compile-through
+    classes join only when the change reaches them; a listing that fails raises, never a smaller stage."""
+    graph = pf.buildgraph.load_targets()
+    excluded = next(iter(pf.buildgraph.DRIFT_STAGE_EXCLUDED))
+    added = graph.drift_extra[0][0]
+    listings = {a: [] for a in graph.by_assembly()}
+    listings["Unit"] = ["W.Unit.RatchetTests.A", "W.Unit.NewDriftTests.Fresh", "W.Unit.SlotDriftTests_P1.B",
+                        "W.Unit.PlainTests.C", f"{added}.D"]
+    listings["RepoDrift"] = [f"{excluded}.E", "W.Repo.ShapeDriftTests.F(x: 1)"]
+    listings[pf.COMPILE_ASSEMBLY] = ["C.ExternalRepositoryResolutionTests.G", "C.ArchOracleDriftTests.H"]
+    said = []
+    stage = pf.stage_lister(said.append, graph, compiler=False, listing=lambda a: listings[a])()
+    expect.equal("the stage, by rule", stage,
+                 {"Conformance": ("C.ArchOracleDriftTests",), "RepoDrift": ("W.Repo.ShapeDriftTests",),
+                  "Unit": tuple(sorted(("W.Unit.NewDriftTests", "W.Unit.RatchetTests", "W.Unit.SlotDriftTests_P1", added)))})
+    expect("the excluded class is left with its reason and said",
+           any(pf.buildgraph.DRIFT_STAGE_EXCLUDED[excluded] in s and "drift stage" in s for s in said), said)
+    both = pf.stage_lister(lambda s: None, graph, compiler=True, listing=lambda a: listings[a])()
+    expect.equal("a change that reaches the compiler adds the compile-through classes, once each",
+                 both["Conformance"], ("C.ArchOracleDriftTests", "C.ExternalRepositoryResolutionTests"))
+
+    def broken(a):
+        raise pf.PopulationError(f"{a}: `--list-tests` failed")
+    try:
+        pf.stage_lister(lambda s: None, graph, compiler=False, listing=broken)()
+        expect("an assembly that cannot be listed raises: RED, never a smaller stage", False)
+    except pf.PopulationError:
+        expect("an assembly that cannot be listed raises: RED, never a smaller stage", True)
 
 
-def case_08_the_governing_classes_join_the_declared_ones_once(expect):
+def case_08_the_listed_classes_join_the_declared_ones_once(expect):
     got = pf.merged(DECLARED, {"Unit": ("N.PinTests", "N.RatchetDriftTests"), "RepoDrift": ("R.ShapeDriftTests",)})
     expect("a declared class is not doubled and a new assembly joins",
            got == {"Unit": ("N.PinTests", "N.RatchetDriftTests", "N.SnapshotTests"), "RepoDrift": ("R.ShapeDriftTests",)}, got)
@@ -210,6 +224,42 @@ def case_11_the_listed_classes_run_after_the_build_and_a_red_one_is_named(expect
     listed = []
     rc, line = _go(declared, _runner({}), build=lambda: False, after_build=lambda: listed.append(1) or {})
     expect("a failed build lists nothing", rc == 1 and not listed, line)
+
+
+def case_12_a_run_whose_failures_are_all_unjudged_is_not_run_and_names_them(expect):
+    """DESIGN-landing-pipeline.md section 3.1, the gate's table: the recorded preflight host's four failures (its trx
+    and log, scripts/testdata/gate/) are the host's, the starved-child signature explaining each, so the run is NOT RUN
+    [host-exhausted] with the gate's words, exit 2, never RED; with the host 58 % busy they are UNOBSERVED, NOT RUN
+    [unobserved]; beside a FAILED case the run is RED on it alone, the others named apart."""
+    recorded = Path(__file__).resolve().parents[2] / "testdata" / "gate" / "000002-20261213T180817Z"
+    declared = {"RepoDrift": ("WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests",
+                              "WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests")}
+    failed = sorted(failed_texts([recorded / "preflight-RepoDrift.trx"]))
+
+    def host(edit):
+        """The recorded host: its trx and log written as recorded, each through `edit`, and its exit code, 1."""
+        def run(asm, env, results):
+            for suffix in (".trx", ".log"):
+                text = (recorded / f"preflight-RepoDrift{suffix}").read_text(encoding="utf-8")
+                (results / f"preflight-{asm}{suffix}").write_text(edit(text), encoding="utf-8", newline="\n")
+            return 1
+        return run
+
+    rc, line = _go(declared, host(lambda t: t))
+    expect("the recorded run: NOT RUN [host-exhausted], exit 2, naming the processor time and the four, and to run it again",
+           rc == 2 and line.startswith("=== PREFLIGHT: NOT RUN [host-exhausted] - HOST EXHAUSTED (processor time exhausted): "
+                                       "4 case(s) UNJUDGED (WiseOwl.Cobol.Tests.RepoDrift.") and "run it again" in line
+           and "RED" not in line, line)
+    rc, line = _go(declared, host(lambda t: t.replace("100 % busy", "58 % busy")))
+    expect("at 58 % busy: NOT RUN [unobserved], exit 2, in the gate's words",
+           rc == 2 and line.startswith("=== PREFLIGHT: NOT RUN [unobserved] - UNOBSERVED: 4 case(s) the harness could not "
+                                       "observe (RepoDrift: ") and "never passed and no test red" in line, line)
+    message = "<Message>WiseOwl.Cobol.Tests.Shared.HarnessNonObservationException"
+    rc, line = _go(declared, host(lambda t: t.replace("100 % busy", "58 % busy").replace(
+        message, "<Message>Assert.Equal() Failure: Values differ", 1)))
+    expect("a FAILED case beside the others: RED on it alone, exit 1, the three UNOBSERVED named apart",
+           rc == 1 and line.startswith("=== PREFLIGHT: RED - 1 of 2 class(es) red: ") and "UNOBSERVED: 3 case(s)" in line,
+           line)
 
 
 if __name__ == "__main__":

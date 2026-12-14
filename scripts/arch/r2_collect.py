@@ -79,7 +79,7 @@ DECISIONS.
 
 Usage:
     python scripts/arch/r2_collect.py --out <batch dir>                 # decide; writes collected.json
-    python scripts/arch/r2_collect.py --out <batch dir> --launch [--shards a,b] [--borrow-days N] [--session-reserve P]
+    python scripts/arch/r2_collect.py --out <batch dir> --launch [--shards a,b] [--session-reserve P]
                                                                         # size the plan; write <batch dir>/launch.js
     python scripts/arch/r2_collect.py --status <batch dir> <pair>       # an agent: what its pair has decided
     python scripts/arch/r2_collect.py --append <checkpoint file> '<one JSON object>'   # an agent: one decision
@@ -906,7 +906,7 @@ def main():
     if a.launch:
         only = [s.strip() for s in a.shards.split(",") if s.strip()] if a.shards else None
         pl, est = launch(a.out, r2_cost.budget_from(a), a.session_reserve, only, mix=a.mix)
-        flags = "".join((" --mix %s" % a.mix if a.mix != "new" else "", " --borrow-days %d" % a.borrow_days if a.borrow_days else "",
+        flags = "".join((" --mix %s" % a.mix if a.mix != "new" else "",
                          " --session-reserve %g" % a.session_reserve if a.session_reserve else ""))
         print(r2_cost.report(est, "launch of %s%s" % (a.out, " (shards %s)" % a.shards if a.shards else ""),
                              lambda p, i: "python scripts/arch/r2_collect.py --out %s --launch --shards %s%s" % (

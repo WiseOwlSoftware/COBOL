@@ -227,6 +227,26 @@ def case_009b_a_split_a_lane_turned_back_is_the_lane_s_never_a_planned_finisher(
                   p["waiting"].get("PB5", "").startswith("TURNED BACK")), (None, True))
 
 
+def case_009bb_a_split_the_ready_stamp_turned_back_is_the_lane_s_never_a_planned_finisher(expect):
+    # 6b-bis, the fifth turn-back: the train lane's READY stamp found the report's head red and turned it SPLIT
+    #     under `## Ready stamp RED at <tip12>` (reports.is_turn_back), so it is the lane's finisher job's, never the
+    #     planner's.
+    stamp_reports = TMP / "reports-stamp-red"
+    stamp_reports.mkdir()
+    (stamp_reports / "w1020d-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_ggg-4` · "
+        "**branch:** `worktree-wf_ggg-4` · **HEAD:** `3333333cc3333333cc3333333cc3333333cc3333`\n\n## Reproduced?\n\n"
+        "## Ready stamp RED at 3333333cc333\nThe train lane's READY stamp (`ready.py stamp`) ran at `3333333cc333` and "
+        "is not GREEN: === GATE AUDITS: RED ===.\n", encoding="utf-8", newline="\n")
+    returned(stamp_reports)
+    p = pw.plan(notes, CLUSTERS, HALF, load_reports(stamp_reports), lambda b: "UNLANDED", {}, RULES, budget_points=100)
+    expect.equal("a SPLIT the READY stamp turned back plans no finisher: PB5 waits for the lane's finisher job, naming "
+                 "the stamp's heading",
+                 (next((g.kind for g in p["groups"] if "PB5" in g.notes), None),
+                  p["waiting"].get("PB5", "").startswith("TURNED BACK"),
+                  "`## Ready stamp RED at 3333333cc333`" in p["waiting"].get("PB5", "")), (None, True, True))
+
+
 def case_009c_a_split_the_rule_of_evidence_holds_is_planned_no_finisher(expect):
     # 6b-ter. AN IMPLEMENTER'S OWN SPLIT THE SURVEY READS HELD (DESIGN-landing-pipeline.md section 7.5): another live
     #     branch carries its note with better evidence, so no finisher is planned over it while that branch goes on;
@@ -684,6 +704,105 @@ def case_030_pb3404_a_carried_findings_branch_whose_c(expect):
     expect.equal("PB3404: a carried FINDINGS branch whose carrier's review answers them gets no finisher and names who does",
           (any(g.notes == ["PB79"] for g in pa["groups"]), "answered by worktree-wf_dr-2's own review" in pa["waiting"].get("PB79", ""),
            any("PB77" in g.notes for g in pa["groups"])), (False, True, True))
+
+
+def _plan_beside_an_integration(parts, merged, cdir, plan_args, read_integration=True):
+    """THE SURVEY, THEN THE PLAN, beside a hand integration (DESIGN-landing-pipeline.md section 6.2): each part
+    (`parts`: (branch, its report, its tip), read DECISION, as an idle part reads) and `integration-all`, a merge of the
+    parts' tips (`merged`: each commit of their histories -> its parents), go through the real prune_worktrees.contained over that graph and the
+    landing lane's abandon records under `cdir`; the planner then reads what an integration carries as plan_main does
+    (landing_states.integration_carried; `read_integration` False reads none: the CONTROL) and plans with `plan_args`
+    (pw.plan's positional arguments). -> (each part's state, what the planner read as carried, the plan)."""
+    import landing_states  # noqa: PLC0415
+    tip = "7171717dd"
+    graph = git_batch.Ancestry.of({tip: tuple(t for _, _, t in parts), **merged})
+    rows = [prune_worktrees.Row(b, "UNLANDED", [], [], 1, None, None, 0, 999.0, "", report=rep, state="DECISION", tip=t)
+            for b, rep, t in parts]
+    rows.append(prune_worktrees.Row("integration-all", "UNLANDED", [], [], 2, None, None, 0, 999.0, "", state="DECISION",
+                                    tip=tip))
+    prune_worktrees.contained(rows, graph, [], None, cdir)
+    carried = landing_states.integration_carried(rows) if read_integration else {}
+    p = pw.plan(*plan_args, budget_points=100, owned=prune_worktrees.owned(rows), integration_carried=carried)
+    return tuple(r.state for r in rows[:-1]), carried, p
+
+
+def _abandon_integration(cdir):
+    """The landing lane's abandon record of `integration-all` under `cdir`, as `land_lane.abandon` writes it."""
+    import land_lane  # noqa: PLC0415
+    import landing_states  # noqa: PLC0415
+    record = land_lane.lane_dir(cdir) / land_lane.ABANDONED / f"{land_lane.slug('integration-all')}.md"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(landing_states.abandon_text("integration-all", "the operator", "each part lands on its own", []),
+                      encoding="utf-8", newline="\n")
+
+
+#: the planner's one line for a note a carried part holds (plan_held's keep-off)
+CARRIED_LINE = "{}: contained in integration-all (a hand integration), which lands it and answers what it owes"
+
+
+def case_030b_a_findings_branch_a_hand_integration_carries_is_the_integration_s_to_answer(expect):
+    # ONE OWNER PER SUBJECT (DESIGN-landing-pipeline.md section 6.2): the unseen lead's branch, FINDINGS at its tip, is
+    # merged into the hand integration `integration-all`, whatever the integration's own state. The survey reads it
+    # carried, and the planner reads that through landing_states.integration_carried: no finisher, the note waiting
+    # with the one line.
+    # CONTROL: the same plan with no integration read plans the lead's finisher. Abandoned (the landing lane's record),
+    # the integration carries nothing and the finisher is planned again.
+    cdir = TMP / "coord-integration"
+    rep79 = next(r for r in report_index(DR, lambda _i: False) if r.lead == "PB79")
+    parts = [("worktree-wf_dr-5", rep79, "6060606ff")]
+    merged = {"6060606ff": ()}
+    args = (dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES)
+
+    def reading(read_integration=True):
+        states, carried, p = _plan_beside_an_integration(parts, merged, cdir, args, read_integration)
+        return states, carried, any(g.notes == ["PB79"] for g in p["groups"]), p["waiting"].get("PB79", "")
+    expect.equal("carried by a hand integration: no finisher for PB79, which waits naming the integration", reading(),
+                 (("IN FLIGHT",), {"worktree-wf_dr-5": "integration-all"}, False, CARRIED_LINE.format("worktree-wf_dr-5")))
+    expect.equal("CONTROL: the same survey with no integration read plans PB79's finisher", reading(False)[2:], (True, ""))
+    _abandon_integration(cdir)
+    expect.equal("the integration abandoned: PB79's branch is a DECISION again and its finisher is planned", reading(),
+                 (("DECISION",), {}, True, ""))
+
+
+def case_030c_no_arm_plans_from_a_part_a_hand_integration_carries(expect):
+    # ONE TEST BEFORE EVERY ARM (plan_held's keep-off, DESIGN-landing-pipeline.md section 6.2): two idle parts merged into
+    # `integration-all`. worktree-wf_ic-1's report is SPLIT (the unfinished-report arm plans its finisher); worktree-wf_ic-2's
+    # report is DONE at 2222222bb and its tip is one commit past that head, whose subject names an open note no report
+    # names (the unlanded-branch arm plans a finisher continuing the branch, and the DONE report's lead awaits landing).
+    # Carried: no finisher, no awaiting entry, and each note waits with the part's one line. CONTROL (no integration
+    # read, the planner's reading before the rule): both finishers planned. Abandoned: both planned again.
+    IC = TMP / "reports-integration-parts"
+    IC.mkdir()
+    (IC / "w1090a-PB10-report.md").write_text(
+        "SPLIT\n# PB10 group\n**branch:** `worktree-wf_ic-1` · **HEAD:** `1111111aa`\n\n## Reproduced?\n",
+        encoding="utf-8", newline="\n")
+    (IC / "w1090b-PB13-report.md").write_text(
+        "Status: DONE\nBranch: worktree-wf_ic-2\nHEAD: 2222222bb\n\n## Reproduced?\n", encoding="utf-8", newline="\n")
+    returned(IC)
+    rep = {r.lead: r for r in report_index(IC, lambda _i: False)}
+    parts = [("worktree-wf_ic-1", rep["PB10"], "1111111aa"), ("worktree-wf_ic-2", rep["PB13"], "2323232cc")]
+    merged = {"1111111aa": (), "2323232cc": ("2222222bb",), "2222222bb": ()}
+    ic_class = {"worktree-wf_ic-1": "UNLANDED", "worktree-wf_ic-2": "UNLANDED"}
+    args = (notes, CLUSTERS, HALF, load_reports(IC), lambda b: ic_class.get(b, "ABSENT"),
+            {"worktree-wf_ic-2": ["PB13", "PB11"]}, RULES)
+    cdir = TMP / "coord-integration-parts"
+
+    def reading(read_integration=True):
+        """(the parts' states, the carried map, the finishers of the three notes with the branch each continues, the
+        branches awaiting landing, the three notes' waiting lines)."""
+        states, carried, p = _plan_beside_an_integration(parts, merged, cdir, args, read_integration)
+        return (states, carried, sorted((g.notes, g.continues) for g in p["groups"] if {"PB10", "PB13", "PB11"} & set(g.notes)),
+                sorted(p["awaiting_landing"]), {i: p["waiting"][i] for i in ("PB10", "PB13", "PB11") if i in p["waiting"]})
+    planned = ([(["PB10"], ["worktree-wf_ic-1"]), (["PB11"], ["worktree-wf_ic-2"])], ["worktree-wf_ic-2"], {})
+    expect.equal("carried: nothing planned from either part, and each of its notes waits with the part's one line", reading(),
+                 (("IN FLIGHT", "IN FLIGHT"), {"worktree-wf_ic-1": "integration-all", "worktree-wf_ic-2": "integration-all"},
+                  [], [], {"PB10": CARRIED_LINE.format("worktree-wf_ic-1"), "PB13": CARRIED_LINE.format("worktree-wf_ic-2"),
+                           "PB11": CARRIED_LINE.format("worktree-wf_ic-2")}))
+    expect.equal("CONTROL: the same survey with no integration read plans the SPLIT part's finisher and the finisher of the "
+                 "note past the DONE part's head, whose lead awaits landing", reading(False)[2:], planned)
+    _abandon_integration(cdir)
+    expect.equal("the integration abandoned: both parts are DECISIONs again and both finishers are planned again",
+                 reading(), (("DECISION", "DECISION"), {}, *planned))
 
 
 def case_031_every_mode_an_unseen_lead_s_findings_get(expect):
@@ -2776,17 +2895,59 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
         (gdir / "w9g1i-PB1-report.md").write_text(
             f"Status: GATE-PENDING\nWorktree: {wt_i}\nBranch: b\nHEAD: {head[:12]}\nGate run: TestResults/build-local/r\n\n"
             "## Gate\n", encoding="utf-8", newline="\n")
+        # A gate whose built settlers committed over the report's HEAD measured the settle commit: its record's head is
+        # that commit and its settled_from the report's HEAD (reports.answers_for)
+        wt_k = ScratchRepo.init(gdir / "worktrees" / "wf_gp-k")
+        wt_k.commit("the report's head", {"a.txt": "a\n"})
+        began = wt_k.git("rev-parse", "HEAD")
+        wt_k.commit("settle: architecture-edges", {"a.txt": "settled\n"})
+        settled = wt_k.git("rev-parse", "HEAD")
+        settled_tree = wt_k.git("rev-parse", f"{settled}^{{tree}}")
+        (wt_k.path / "TestResults" / "build-local" / "r").mkdir(parents=True)
+        (wt_k.path / "TestResults" / "build-local" / "r" / "verdict.json").write_text(
+            json.dumps({"verdict": "x", "line": "=== BUILD-LOCAL GATE: x ===", **green, "head": settled,
+                        "settled_from": began, "tree": settled_tree, "tree_end": settled_tree}),
+            encoding="utf-8", newline="\n")
+        (gdir / "w9g1k-PB1-report.md").write_text(
+            f"Status: GATE-PENDING\nWorktree: {wt_k.path}\nBranch: b\nHEAD: {began[:12]}\n"
+            "Gate run: TestResults/build-local/r\n\n## Gate\n", encoding="utf-8", newline="\n")
+        # A try that settled and ended with no verdict leaves its worktree at the settle commit, and the next try
+        # measures that commit with nothing to settle, so its record names no settled_from: it answers for the report's
+        # HEAD when every commit over the HEAD is a settle commit (l), never over one that also changes a file no settler
+        # owns, whatever its subject says (m)
+        baseline = "scripts/spec/data/cite-resolve-baseline/x.cs.json"
+        entry = {"citation": "§2023:1.2", "kind": "RESOLVE"}
+        for letter, subject, files in (
+                ("l", "settle: citation-baseline", {baseline: json.dumps([entry]) + "\n"}),
+                ("m", "settle: citation-baseline", {baseline: json.dumps([entry]) + "\n", "a.txt": "edited\n"})):
+            wt_x = ScratchRepo.init(gdir / "worktrees" / f"wf_gp-{letter}")
+            wt_x.commit("the report's head", {"a.txt": "a\n", baseline: json.dumps([entry, {**entry, "citation": "§2023:3.4"}])})
+            began_x = wt_x.git("rev-parse", "HEAD")
+            wt_x.commit(subject, files)
+            tip = wt_x.git("rev-parse", "HEAD")
+            tip_tree = wt_x.git("rev-parse", f"{tip}^{{tree}}")
+            (wt_x.path / "TestResults" / "build-local" / "r").mkdir(parents=True)
+            (wt_x.path / "TestResults" / "build-local" / "r" / "verdict.json").write_text(
+                json.dumps({"verdict": "x", "line": "=== BUILD-LOCAL GATE: x ===", **green, "head": tip,
+                            "tree": tip_tree, "tree_end": tip_tree}), encoding="utf-8", newline="\n")
+            (gdir / f"w9g1{letter}-PB1-report.md").write_text(
+                f"Status: GATE-PENDING\nWorktree: {wt_x.path}\nBranch: b\nHEAD: {began_x[:12]}\n"
+                "Gate run: TestResults/build-local/r\n\n## Gate\n", encoding="utf-8", newline="\n")
         got = {n[4]: (r.status, r.gate_state, r.finished) for n in sorted(p.name for p in gdir.glob("*.md"))
                if (r := parse_report(gdir / n))}
         expect.equal("PB3536: a GATE-PENDING report is finished only when its gate run is GREEN for its HEAD and that commit's "
               "tree; RUNNING while the gate holds its worktree's gate lock; ENDED on a red, a death (even when gate.pid names "
               "a live process: a reused pid), another tree or head, or no run named; a run named relative to the report's "
-              "worktree is that worktree's",
+              "worktree is that worktree's; a gate that settled over the HEAD is GREEN at its settle commit's own tree, and "
+              "so is a later try that measured that settle commit with nothing left to settle; a commit over the HEAD that "
+              "is no settle commit answers for nothing",
               got, {"a": ("GATE-PENDING", "GREEN", True), "b": ("GATE-PENDING", "ENDED", False),
                     "c": ("GATE-PENDING", "RUNNING", False), "d": ("GATE-PENDING", "ENDED", False),
                     "e": ("GATE-PENDING", "ENDED", False), "f": ("GATE-PENDING", "ENDED", False),
                     "g": ("GATE-PENDING", "ENDED", False), "h": ("GATE-PENDING", "ENDED", False),
-                    "j": ("GATE-PENDING", "ENDED", False), "i":("GATE-PENDING", "GREEN", True)})
+                    "j": ("GATE-PENDING", "ENDED", False), "i":("GATE-PENDING", "GREEN", True),
+                    "k": ("GATE-PENDING", "GREEN", True), "l": ("GATE-PENDING", "GREEN", True),
+                    "m": ("GATE-PENDING", "ENDED", False)})
         expect.equal("PB3536: --finished answers a GATE-PENDING report from its gate run (GREEN 0, running 1, red 1)",
               [pw.main(["--finished", str(gdir / f"w9g1{x}-PB1-report.md")]) for x in "acb"], [0, 1, 1])
         # End to end: a HARNESS worktree (a clean commit plus the harness's edit of its TRACKED

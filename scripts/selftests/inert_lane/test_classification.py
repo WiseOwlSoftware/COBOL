@@ -276,13 +276,13 @@ def case_26_the_rule_on_a_planted_classification(expect):
                  ["README.md", "docs/a.md", "docs/b/"])
 
 
-#: A 1985 slice's diff as git lists it (abridged): added cases and points records, the gnucobol records
-#: and the points inputs edited, a note addendum and a DEVLOG entry.
+#: A 1985 slice's diff as git lists it (abridged): added cases and points records, the gnucobol records and the
+#: status reads edited, a note addendum and a DEVLOG entry.
 SLICE = {"conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85.cob": "A",
          "conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85.out": "A",
          "conformance-suite/wiseowl/points/pb7030_add_operand_kinds_85.json": "A",
          "conformance-suite/baselines/gnucobol.json": "M", "conformance-suite/measurements/gnucobol.json": "M",
-         "conformance-suite/wiseowl/points-inputs.json": "M", "conformance-suite/wiseowl/status-reads/85.json": "M",
+         "conformance-suite/wiseowl/status-reads/85.json": "M",
          "kb/Work/PB7030/2026-12-12-slice-outcome.md": "A", "kb/Work/PB7092.md": "A",
          "DEVLOG/pending-pb7030-1985-slice.md": "A"}
 
