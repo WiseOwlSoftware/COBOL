@@ -1,7 +1,8 @@
 ## The landing pipeline: the red train's search reads ABSENT, a Linux host outage waits, a red self-test is said at once, the compile's completion record, a verdict that names an assertion's cause, and the merge group's self-test legs
 
-The fifth integration of the landing pipeline's work: the items the fourth filed open, and three found while it was
-gated and queued. Each was built on its own branch by a builder and merged here once.
+The fifth integration of the landing pipeline's work: the items the fourth filed open, and those found while it was
+gated and queued. Each was built on its own branch by a builder and merged here once. The verdict lines quoted in a
+section are its builder's runs on that branch; the checks made at the head that lands are in the last section.
 
 ### The red train's search reads the probe's ABSENT (PB7161)
 
@@ -19,7 +20,7 @@ carried checks main passes. A finisher already at work sees no change: its brief
 each of those checks fails.
 
 The replays are `test_train_lane.py` cases 0916, 065, 0650 and 0651 and the incident
-`red-on-a-self-test-a-member-adds.json`. Each is red on the commit before its fix and green after:
+`red-on-a-self-test-a-member-adds.json`. The builder ran each on the commit before its fix and on the branch:
 `=== SELF-TESTS: RED — 2 of 2 failed ===` on the search before, `FAIL (111 cases, 420 expectations, 2 failed)` on the
 record before, `=== SELF-TESTS: GREEN — 5 ran in 194s ===` on the branch.
 
@@ -58,3 +59,36 @@ Two siblings in the tool. The built self-tests leg read both test assemblies, ra
 said that the legs asked for "neither" when one was named; it runs when either is named, and its statements agree. And
 a run of `--legs repo-drift`, the lane's own, built the whole solution a second time in the audit clone, 1 minute 51
 seconds beside the first build, for no leg that reads it; the audit clone is built only for a leg that does.
+
+### The gate says a red self-test the moment the runner finds it (PB7157)
+
+The SELF-TESTS audit printed nothing until its runner ended. In the fourth integration's first pre-check two self-tests
+were red within minutes, and the first word of either came after 930 seconds, the gate's test hosts running throughout.
+The runner now takes `--red-file PATH` and appends one line to that plain file as each red self-test ends, after it has
+printed the self-test's report. Nothing waits on a reader, and a failed append is printed and never fatal. The gate
+reads the file four times a second and once more when the audit ends, prints
+`⛔ SELF-TESTS: <self-test> ended RED — <its first failing line>` at once, records SELF-TESTS RED and stops its test
+hosts then. The pre-check and a run of named audits print the same line.
+
+What did not change: the runner runs to its end, so its block still names every red self-test; "the first red stops the
+rest" still fires only when an audit ENDS red; a runner another audit's red stops, after it said a red of its own, is
+RED and never STOPPED; and a hang is never written to the file, so SELF-TESTS HANG stands. On the code before, the
+replay's red came at 0.2 seconds and the hosts were stopped at 60.7, when the audit ended.
+
+Two things it leaves: the post-build self-tests are no audit, so the gate reads their reds when it joins them, with no
+line at once; and hosts stopped sooner record fewer passes for the next gate to carry.
+
+### The merge group's script self-tests run in shards (PB7164)
+
+The merge group's wall was its two script self-test legs. The three groups before this change (runs 49277044832,
+49224091437 and 49215534943) took 22.3 to 23.0 minutes: `Windows script self-tests 1/2` ended at minute 22.1 to 22.3,
+`audits (selftests)` ran 9.3 to 11.2 minutes of a 15-minute limit, and the last Linux test shard ended near minute 11
+in two of the three. The nightly's `Job limits` job was red on the audits job for that.
+
+Each self-test's seconds were read from the job logs of run 49277044832 and the deal simulated for two to eight
+shards; the model gives 1091 seconds for the Windows leg's first shard, which measured 1095. The Linux self-tests are a
+job of their own, `linux-self-tests`, in every merge group, and the audits run in four legs, the longest 4.1 minutes.
+Each sharded job states its count once, as its matrix list: `self_tests.ci_shard_findings` holds its name and its
+`--shard` argument to that count and allows one such job a platform. `ci_bounds.py` counts a matrix leg's runs only
+for the values the matrix lists, so a leg that is gone stops counting against its job's limit. Every job runs on the
+runner label it had.
