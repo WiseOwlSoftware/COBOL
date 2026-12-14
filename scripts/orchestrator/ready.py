@@ -358,7 +358,7 @@ def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Ru
 
 
 def unchanged(wt: pathlib.Path, head: str) -> None:
-    """Raises Unfit when `wt` no longer stands clean at `head`: the checks that ran there prove nothing."""
+    """Raises Unfit unless `wt` stands clean at `head`: checks that ran in a tree that moved prove nothing."""
     if git(wt, "rev-parse", "HEAD") != head or dirt(wt):
         raise Unfit(f"{wt}: the tree changed while the checks ran: nothing is stamped")
 
