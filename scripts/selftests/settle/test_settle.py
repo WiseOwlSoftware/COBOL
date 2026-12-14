@@ -273,7 +273,8 @@ def case_f_the_edges_row_is_the_drift_tests_ratchet(expect):
 def case_g_review_excuses_only_a_settled_shrink(expect):
     """settled_commit (prune_worktrees.mechanical's excuse): the settlers' subject AND every change a shrink of a
     settler's file. A grown baseline under the settlers' subject, a shrink under another subject, a new file with
-    entries, a path no settler owns and content that is not a list of entries are all read by a reviewer."""
+    entries, a path no settler owns, content that is not a list of entries and an entry given a `file` of its own (its
+    toleration moved to another source) are all read by a reviewer."""
     isolate()
     repo = ScratchRepo.init(scratch_dir("settle-excuse-") / "repo")
     entry = lambda line, cit: {"line": line, "citation": cit, "kind": "k", "reason": "r"}   # noqa: E731
@@ -304,6 +305,10 @@ def case_g_review_excuses_only_a_settled_shrink(expect):
            not judged("settle: planted", {"baseline/a.txt.json": one_moved, "src/a.txt": "y\n"}))
     expect("content that is not a list of entries is not excused",
            not judged("settle: planted", {"baseline/a.txt.json": json.dumps({"count": 1}) + "\n"}))
+    expect("an entry given a `file` of its own (its toleration moved to another source, its citation and kind kept) is "
+           "not excused: the identity reader refuses a key the format does not have",
+           not judged("settle: planted", {"baseline/a.txt.json": json.dumps([{**entry(1, "A"), "file": "docs/other.md"},
+                                                                             entry(2, "B")]) + "\n"}))
     expect("an entry the baseline listed twice, listed twice again, is no growth; a third is",
            judged("settle: planted", {"baseline/a.txt.json": json.dumps([entry(5, "A"), entry(6, "B")]) + "\n"})
            and not judged("settle: planted", {"baseline/a.txt.json": json.dumps([entry(1, "A"), entry(4, "A"), entry(2, "B")]) + "\n"}))

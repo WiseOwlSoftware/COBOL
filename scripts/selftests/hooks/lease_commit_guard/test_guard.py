@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cases of lease_commit_guard.py (DESIGN-landing-pipeline.md section 9.1): a commit mid-gate (the TreeMoved red) and mid-landing is refused, through
 git's own pre-commit hook too; the holder's own process commits; a job's lease, a gone gate and the main checkout refuse
-nothing.
+nothing; and a gone gate's layer over a landing's live lease leaves the landing refusing.
 Run: python scripts/self_tests.py --only scripts/selftests/hooks/lease_commit_guard/test_guard.py"""
 from __future__ import annotations
 
@@ -60,6 +60,29 @@ def case_b_a_gone_gate_refuses_nothing(expect):
                     {"pid": 2 ** 31 - 3, "started_at": "2026-12-12T00:00:00+00:00"})
     wl.lock_path(wt).write_text(gone.reason() + "\n", encoding="utf-8", newline="\n")
     expect("a gate lease whose process is gone refuses nothing", guard.refusal(wt, None) is None)
+
+
+def case_c_a_gone_gate_s_layer_leaves_the_holder_beneath(expect):
+    """The guard reads the lock's live holder through its stale layers (worktree_lease.live_holder): a gate whose process
+    is gone, its layer left over a landing's live lease, leaves the landing holding the worktree, so a commit is still
+    refused; over a job's live lease it refuses nothing."""
+    isolate()
+    tmp = scratch_dir("lease-commit-guard-layers-")
+    repo = ScratchRepo.init(tmp / "repo")
+    repo.commit("base", {"a.txt": "a"})
+    wt = tmp / "wt"
+    repo.worktree(wt, branch="topic")
+    cdir = tmp / "coord"
+    land = wl.take(wt, "land", "enqueue", "land", wl.process_heartbeat(), coord_dir=cdir)
+    gone = {"pid": 2 ** 31 - 3, "started_at": land.taken}
+    gate = wl.take(wt, "gate", "gate", "gate run", gone, present=land.id, coord_dir=cdir)
+    why = guard.refusal(wt, None) or ""
+    expect("a gone gate's layer over a live landing: the commit is refused, naming the landing",
+           "land lease" in why and land.id in why and wl.Lease.parse(wl.read_reason(wt)) == gate, why)
+    wl.surrender(wt, land.id)
+    job = wl.take(wt, "job", "F1", "finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir)
+    wl.take(wt, "gate", "gate", "gate run", gone, present=job.id, coord_dir=cdir)
+    expect("a gone gate's layer over a job's live lease refuses nothing", guard.refusal(wt, None) is None)
 
 
 if __name__ == "__main__":

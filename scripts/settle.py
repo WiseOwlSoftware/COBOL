@@ -60,6 +60,8 @@ SOURCE_SUFFIXES = (".cs", ".py", ".ps1", ".sh", ".g4", ".csproj", ".props", ".ta
 #: A command's first word that names the Python running this module (`run`'s `python`), so the table spells a script's
 #: command as it is typed.
 PYTHON = "python"
+#: Where the citation audit lives: its reader of a baseline file is the citation settler's identity (`citation_entries`).
+SPEC_DIR = REPO / "scripts" / "spec"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -77,14 +79,16 @@ class Settler:
 
 
 def citation_entries(doc: object) -> list[Hashable]:
-    """A citation baseline file's entries (a JSON list; an absent file holds none), each by
-    audit_code_citations.Resolved.key less the file, which the baseline file's own path names: a moved line or a rewritten
-    reason is the same entry."""
+    """A citation baseline file's entries (an absent file holds none), read by the audit's own reader of one
+    (audit_code_citations.baseline_entries), each by audit_code_citations.Resolved.key less the file, which the baseline
+    file's own path names: a moved line or a rewritten reason is the same entry. An entry carrying a key the format does
+    not have (a `file` naming another source) is refused, ValueError, so a commit holding one is no shrink."""
     if doc is None:
         return []
-    if not isinstance(doc, list):
-        raise ValueError("not a JSON list")
-    return [(e["citation"], e["kind"]) for e in doc]
+    if str(SPEC_DIR) not in sys.path:
+        sys.path.append(str(SPEC_DIR))
+    import audit_code_citations  # noqa: PLC0415  (scripts/spec: THE baseline's writer and reader)
+    return [(e["citation"], e["kind"]) for e in audit_code_citations.baseline_entries(doc)]
 
 
 #: The architecture edges file's rows, and the key naming the census record it is keyed to: the newest record in the
@@ -237,8 +241,10 @@ def settled_commit(repo: pathlib.Path | str, commit: str, parent: str, subject: 
     """THE REVIEW EXCUSE OF A SETTLE COMMIT (DESIGN-landing-pipeline.md section 5.3; prune_worktrees.mechanical): the
     one-parent `commit` (over `parent`, changing `paths`) is the settlers' own only when its subject starts with
     SUBJECT, every path is a file a settler owns, and every such file only lost entries (`shrinks`, read from the two
-    commits' blobs). A path's ownership alone excuses nothing: a hand-grown baseline committed under any subject is a
-    ratchet raised, which a reviewer must see."""
+    commits' blobs by the settler's own identity, which refuses an entry of a shape the settler never writes: a
+    citation entry naming a `file` of its own moves its toleration to another source, and is no shrink). A path's
+    ownership alone excuses nothing: a hand-grown baseline committed under any subject is a ratchet raised, which a
+    reviewer must see."""
     if not subject.startswith(SUBJECT) or not paths:
         return False
     owner = {p: next((s for s in settlers if owned(p, s.writes)), None) for p in paths}

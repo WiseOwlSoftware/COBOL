@@ -155,8 +155,8 @@ def case_025_select_and_build_over_a_real_repository(expect):
 def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_before_git_removes_it(expect):
     """THE LEASE (DESIGN-landing-pipeline.md section 9.1): the lane's build passes its lease's reason (`lock`), so the
     worktree is created locked to the train with no moment unlocked; a half-built worktree locked to the train is
-    removed (git removes no locked worktree: `adopt` gives the train's own lease back first), and one another holder
-    holds is never removed."""
+    removed (git removes no locked worktree: `adopt` gives the train's own lease back first, from under a killed gate's
+    layer too), and one another holder holds is never removed."""
     import worktree_lease as wl
     d = scratch_dir("train-born-leased-")
     repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}})
@@ -185,6 +185,16 @@ def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_b
         expect.equal("a half-built worktree another holder holds is not removed: TrainError GIT, its lease untouched",
                      (kind, wl.Lease.parse(wl.read_reason(d / "wt3"))), ("GIT", other))
         wl.release(d / "wt3", other.id)
+        under = wl.mint("train", "T4", "the train lane's build of T4")
+        repo.git("worktree", "add", "-q", "--lock", "--reason", under.reason(), "-b", "train-T4", str(d / "wt4"), base)
+        killed = wl.Lease("L-killed", "gate", "gate.py", wl.boot_time(), under.taken, "a gate killed mid-run",
+                          {"pid": 2 ** 31 - 3, "started_at": under.taken}, under.reason())
+        wl._replace(wl.lock_path(d / "wt4"), killed.reason())
+        fourth = wl.mint("train", "T4", "the train lane's build of T4, again")
+        tr.build(ms, "T4", d / "wt4", 1, 4, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=fourth.reason())
+        expect.equal("a half-built worktree whose own lease lies under a killed gate's layer is given back from under it, "
+                     "removed and built again, born leased",
+                     ((d / "wt4/src/A.cs").read_text(), wl.Lease.parse(wl.read_reason(d / "wt4"))), ("a1\n", fourth))
     finally:
         tr.REPO = saved
 
@@ -675,7 +685,7 @@ def _shelved_rows(repo: ScratchRepo, rdir: Path, branch: str, members: list[str]
                    report=reports.newest_report(index, b, None)) for b in [branch, *members]]
     pw.shelved_rows(rows, tr.shelved_branches(rdir))
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False)
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))
     return rows
 
 
@@ -799,7 +809,7 @@ def case_108_replay_a_shelved_train_s_branch_is_shelved_never_a_decision(expect)
     def state(table: dict[str, str] | None) -> str:
         row = pw.Row(over, "UNLANDED", [], [], 3, "E:/wt/train", None, 0, 600.0, "x", tip="a" * 40)
         pw.shelved_rows([row], table)
-        return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: False)[0]
+        return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))[0]
     expect.equal("its branch reads SHELVED, the lane's to delete, never a DECISION", state(shelved), landing_states.SHELVED)
     expect.equal("CONTROL: the same branch with its train report unread (the survey before) is a DECISION nobody owns",
                  state(None), "DECISION")

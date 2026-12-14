@@ -7,8 +7,9 @@ another holder leases starts no job, said once, and the job starts once the leas
 its own lease, its own stale lease is taken over and journaled, and another holder's live lease makes its resume wait,
 unparked; the runner presents its lease to its agent, beats it and gives it back whatever the end; a gate beside a
 running finisher job is BUSY and a landing refused, while the finisher's own gate nests (TreeMoved); the close names a
-live lease's holder and reads a BUSY gate as no verdict; and a worktree an operator holds starts and resumes no job of
-any role until the hold is lifted. Each replay fails on the code before the change.
+live lease's holder, read through the stale layer a killed gate leaves over it, and reads a BUSY gate as no verdict; and
+a worktree an operator holds starts and resumes no job of any role until the hold is lifted. Each replay fails on the
+code before the change.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_job_lease.py"""
 from __future__ import annotations
 
@@ -488,6 +489,26 @@ def case_110_replay_a_dead_job_in_a_worktree_the_operator_holds_is_neither_resum
                  (back, got_tb.resumes, _lock(wt1) and _lock(wt1).holder), ("resumed", 1, tb.id))
     wl.release(wt1, got_tb.lease or "")
 
+
+
+def case_120_the_close_reads_the_live_holder_under_a_dead_gate_s_layer(expect):
+    """The close's lock reading (`jobs.lock_holder`) is the lock's live holder read through its stale layers
+    (worktree_lease.live_holder): a gate killed over another holder's live lease leaves that holder holding the
+    worktree, named; over a stale lease nothing holds it. A reading of the top layer alone takes the dead gate's layer
+    for nothing holding the worktree, and the close starts a gate the live lease beneath refuses."""
+    c, repo, (wt,) = _world("close-layers")
+    hand = wl.take(wt, "hand", "an operator's session", "hand work", {}, coord_dir=c)
+    gone = {"pid": 2 ** 31 - 3, "started_at": hand.taken}
+    gate = wl.take(wt, "gate", "gate.py", "a gate killed mid-run", gone, present=hand.id, coord_dir=c)
+    over_live = jobs.lock_holder(str(wt))
+    wl.surrender(wt, hand.id)
+    wl.take(wt, "job", "PB2-gone", "a finisher whose runner died", wl.heartbeat_file(wt, "PB2-gone"), coord_dir=c)
+    _quiet(wt)
+    wl._replace(wl.lock_path(wt), dataclasses.replace(gate, under=wl.read_reason(wt)).reason())
+    expect.equal("a gate killed over another holder's live lease leaves that holder holding the worktree, named; over a "
+                 "stale lease nothing holds it",
+                 (over_live is not None and "an operator's session" in over_live and hand.id in over_live,
+                  jobs.lock_holder(str(wt))), (True, None))
 
 if __name__ == "__main__":
     ensure_utf8()
