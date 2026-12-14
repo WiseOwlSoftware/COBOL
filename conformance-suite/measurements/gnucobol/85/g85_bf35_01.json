@@ -1,0 +1,1 @@
+{"verdict": "NO VERDICT", "bucket": "runaway: the program wrote past the harness's output limit", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.7.4 GR1"}

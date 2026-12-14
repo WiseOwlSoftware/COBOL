@@ -14,26 +14,24 @@ from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 pf = selftest_cases.subject(__file__)   # scripts/preflight.py
-from test_population import failed_texts  # noqa: E402
+from test_population import COLLECTIONS_DIFFER, failed_texts, synthetic_trx  # noqa: E402
 
-NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 DECLARED = {"Unit": ("N.SnapshotTests", "N.PinTests")}
 
 
-def _write(trx, cases):
-    rows = "".join(f'<UnitTest name="{n}" id="{i}"><TestMethod className="{n.rsplit(".", 1)[0]}"/></UnitTest>'
-                   for i, n in enumerate(cases))
-    results = "".join(f'<UnitTestResult testId="{i}" outcome="{o}"/>' for i, o in enumerate(cases.values()))
-    trx.write_text(f'<?xml version="1.0"?><TestRun xmlns="{NS}"><Results>{results}</Results>'
-                   f'<TestDefinitions>{rows}</TestDefinitions></TestRun>', encoding="utf-8", newline="\n")
+def _write(trx, cases, messages=None):
+    """A trx of `cases` (name -> outcome) by the one fixture writer (`test_population.synthetic_trx`), each failed case
+    named in `messages` with that error message."""
+    synthetic_trx(trx, [(n, [o]) for n, o in cases.items()], messages=messages)
 
 
-def _runner(cases, rc=0, seen=None):
-    """A host that ran `cases` (display name -> outcome), exits `rc` and records the environment it was handed."""
+def _runner(cases, rc=0, seen=None, messages=None):
+    """A host that ran `cases` (display name -> outcome), exits `rc` and records the environment it was handed; each
+    failed case `messages` names fails with that error message."""
     def run(asm, env, results):
         if seen is not None:
             seen.append(env)
-        _write(results / f"preflight-{asm}.trx", cases)
+        _write(results / f"preflight-{asm}.trx", cases, messages)
         return rc
     return run
 
@@ -260,6 +258,69 @@ def case_12_a_run_whose_failures_are_all_unjudged_is_not_run_and_names_them(expe
     expect("a FAILED case beside the others: RED on it alone, exit 1, the three UNOBSERVED named apart",
            rc == 1 and line.startswith("=== PREFLIGHT: RED - 1 of 2 class(es) red: ") and "UNOBSERVED: 3 case(s)" in line,
            line)
+
+
+def case_13_a_red_run_names_each_red_case_and_each_caseless_red_before_its_verdict(expect):
+    """The READY stamp's reading of a red preflight (scripts/orchestrator/ready.py): each FAILED case is said in the
+    probe's spelling of a check, each red no case accounts for (a class that ran no case, a host red with every case
+    passed) is said as caseless, and a green run says neither."""
+    import probe
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A(x: 1)": "Failed", "N.PinTests.B": "Passed"}, rc=1), said=said)
+    expect.equal("a failed case: one red case line in the probe's spelling, no caseless line",
+                 (rc, [s for s in said if s.startswith((pf.RED_CASE, pf.RED_CASELESS))]),
+                 (1, [pf.RED_CASE + probe.check_of("Unit", "N.SnapshotTests.A(x: 1)")]))
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed"}), said=said)
+    expect("a class that ran no case: a caseless line naming it, no red case line",
+           rc == 1 and not any(s.startswith(pf.RED_CASE) for s in said)
+           and any(s.startswith(pf.RED_CASELESS) and "N.PinTests" in s for s in said), said)
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed"}, rc=1), said=said)
+    expect("a host red with every case passed: a caseless line, no red case line",
+           rc == 1 and not any(s.startswith(pf.RED_CASE) for s in said)
+           and any(s.startswith(pf.RED_CASELESS) and "no red case" in s for s in said), said)
+    said = []
+    rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed"}), said=said)
+    expect("a green run: neither line", rc == 0 and not any(s.startswith(("preflight: red")) for s in said), said)
+
+
+def case_14_a_red_line_says_what_was_observed(expect):
+    """The gate's words (`gate_legs.observed`): a failed case's own named cause first; the meaning of a declared
+    class's red only when no message names one and every failed case is of a declared class; a listed class's red whose
+    message names none says so."""
+    cause = "System.InvalidOperationException : the runtime image is 0 bytes"
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": cause + "\n   at N.SnapshotTests.A()"}))
+    expect("RED, carrying the failed case's own cause and not the meaning of the class's red",
+           rc == 1 and f" - observed: N.SnapshotTests.A: {cause} (logs in " in line and "stale" not in line, line)
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": "Assert.Equal() Failure: Strings differ"}))
+    expect("a declared class's red whose message names no cause: what such a red means, said as the declaration's",
+           rc == 1 and " - observed: a derived or pinned file is stale, what a red of a class scripts/build_targets.json "
+           "declares means; no failed case's message names its cause (logs in " in line, line)
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed", "N.PinTests.B": "Passed",
+                                      "N.ShapeDriftTests.C": "Failed"}, rc=1),
+                   after_build=lambda: {"Unit": ("N.ShapeDriftTests",)})
+    expect("a listed class's red whose message names no cause says so, never the declared classes' meaning",
+           rc == 1 and " - observed: no failed case's message names its cause (logs in " in line and "stale" not in line,
+           line)
+
+
+def case_15_an_assertion_that_compared_two_lists_says_what_they_were(expect):
+    """DESIGN-test-build-ci.md section 3.14.15: an assertion's message names its cause under its header, in what it
+    compared. The replay: a drift test compared a list of files with the tree, and xunit's message
+    (`test_population.COLLECTIONS_DIFFER`, written through the one fixture writer) says in its header only that the
+    collections differ; the file the actual list holds that the expected does not is on the lines under it."""
+    rc, line = _go(DECLARED, _runner({"N.SnapshotTests.A": "Failed", "N.PinTests.B": "Passed"}, rc=1,
+                                     messages={"N.SnapshotTests.A": COLLECTIONS_DIFFER}))
+    expect("RED, the line carrying the assertion's header and the first file the actual list holds that the expected does "
+           "not", rc == 1 and "Collections differ" in line and "AssemblyPackager.cs" in line, line)
+    expect("the observation is that cause, header then expected then actual in one line, and neither the words of a "
+           "message that names none nor the meaning of the declared class's red",
+           ' - observed: N.SnapshotTests.A: Assert.Equal() Failure: Collections differ | Expected: string[] '
+           '["IlDisassembler.cs", ' in line and ' | Actual: OrderedIterator<string, string> ["AssemblyPackager.cs", '
+           in line and "no failed case's message names its cause" not in line and "is stale" not in line, line)
 
 
 if __name__ == "__main__":

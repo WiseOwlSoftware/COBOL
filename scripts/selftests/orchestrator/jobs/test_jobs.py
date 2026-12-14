@@ -80,6 +80,31 @@ def _cdir(tag: str) -> Path:
 
 
 # ── 8.1 and 8.2 ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def case_009_a_registration_is_one_step_under_the_record_s_lock(expect):
+    """Section 8.1: `register` reads and creates under the record's lock, the lock `update` takes. A registration made
+    while another writer holds that lock waits for it, then returns the record that writer wrote, as it stands. Read and
+    created outside the lock, it returned at once with a record of its own, which the writer under the lock then
+    replaced: two starters of one id each held a different record."""
+    import threading  # noqa: PLC0415
+    c = _cdir("register-locked")
+    d = jobs.jobs_dir(c)
+    d.mkdir(parents=True, exist_ok=True)
+    got: list = []
+    second = threading.Thread(target=lambda: got.append(
+        jobs.register(c, subject="w9a", role="implementer", now=NOW + 60, job_id="w9a-implementer", why="second")))
+    with coord.locked(d, "w9a-implementer.lock"):
+        held = time.time()   # a lock's age is its file's time read on the clock this run is at (coord.LOCK_STALE_S)
+        os.utime(d / "w9a-implementer.lock", (held, held))
+        second.start()
+        second.join(1.0)
+        waited = second.is_alive() and not got
+        first = jobs.save(c, jobs.Job("w9a-implementer", "w9a", "implementer", NOW, NOW, why="first"))
+    second.join()
+    expect.equal("a registration made while the record's lock is held waits for it, then returns the record written "
+                 "under the lock; the record on disk is that one",
+                 (waited, got[0].why, got[0].started, jobs.get(c, first.id).why), (True, "first", NOW, "first"))
+
+
 def case_010_a_job_is_registered_once_and_alive_by_its_pid_and_its_last_act(expect):
     c = _cdir("record")
     j = jobs.register(c, subject="w9a", role="implementer", now=NOW, job_id="w9a-implementer")
@@ -380,6 +405,96 @@ def case_065_replay_a_review_lane_finisher_running_on_the_branch_holds_the_close
 
 
 # ── replay 3: the DECISION class ────────────────────────────────────────────────────────────────────────────────────
+#: The carriers of a part (DESIGN-landing-pipeline.md section 7.4), whoever they are, each with the why the survey's row
+#: of the part reads (prune_worktrees.contained): a hand integration, and a branch a report names.
+CARRIERS = (("integration-all", "contained in integration-all (a hand integration, DECISION), which lands it; idle 3.0 h"),
+            ("w1b-succ", "contained in w1b-succ (WAITING FOR REVIEW), which lands it; idle 3.0 h"))
+#: The part: its report's head, and its tip past it.
+PART = {"branch": "w1a-part", "head": "0c0c0c0c0c0c", "tip": "1d1d1d1d1d1d"}
+
+
+def _part_row(c: Path, wt: str, carrier: str = "", why: str = "", state: str = "") -> dict:
+    """The part's survey row, the fields the close reads (land_lane.row_dicts), its DONE report written under `c`:
+    carried by `carrier` (IN FLIGHT, the carrier's `why`), or with no carrier as the survey reads it on its own: LANDED
+    (`state`: its content on main, no commit past its head), else DECISION (its tip past its report's head, which the
+    landing lane closes)."""
+    rep = _report(c, "w1a-PB1-report.md", PART["branch"], PART["head"], wt)
+    own = "LANDED" if state == "LANDED" else "DECISION"
+    return {"name": PART["branch"], "state": "IN FLIGHT" if carrier else own, "carrier": carrier,
+            "why": why or ("MERGED: its content is on main" if own == "LANDED" else
+                           "w1a-PB1-report.md: DONE, but 1 commit since the report's HEAD: the landing lane gates the tip"),
+            "tip": PART["tip"], "worktree": wt, "report": str(rep), "report_head": PART["head"], "finished": True,
+            "past_head": own != "LANDED", "foreign": False, "abandoned": None}
+
+
+def _done_part(tag: str) -> tuple[Path, str, str, World]:
+    """A part whose finisher job returned DONE in its own worktree, a GREEN gate record at its tip -> (its coordination
+    directory, its worktree, the job's id, the close's world)."""
+    c = _cdir(tag)
+    wt = str(c.parent / "wt" / PART["branch"])
+    jid = f"{PART['branch']}-main"
+    jobs.register(c, subject=PART["branch"], role="main", now=NOW, worktree=wt, head=PART["head"], job_id=jid)
+    jobs.finish(c, jid, "DONE", prose="merged main; the red case answered")
+    return c, wt, jid, _world(origin={PART["branch"]: PART["tip"]}, wt_head={wt: PART["tip"]},
+                              gates={PART["tip"]: ("GREEN", "run 9: GREEN")})
+
+
+def case_066_a_part_a_carrier_carries_is_no_subject_of_the_close_whoever_the_carrier_is(expect):
+    """DESIGN-landing-pipeline.md sections 7.4 and 8.3: a row the survey reads carried (IN FLIGHT, its `carrier` named: a
+    hand integration, or a branch a report names) is its carrier's, so the jobs step's close (`close_step`) makes no
+    subject of it: its tip past its report's head is not published, no gate starts and no head line is written, and the
+    tick says so once, with the row's own why. CONTROL: the same part as the survey reads it with no carrier is closed
+    as before, the lane gating its tip."""
+    for carrier, why in CARRIERS:
+        c = _cdir("carried")
+        wt = str(c.parent / "wt" / PART["branch"])
+        w = _world(origin={PART["branch"]: PART["tip"]}, wt_head={wt: PART["tip"]}, gates={})
+        said: list[str] = []
+        jobs.close_step(c, [_part_row(c, wt, carrier, why)], w, w.wt_head.get, NOW, said.append)
+        expect.equal(f"carried by {carrier}: nothing published, no gate started, no head line, and one line, the row's "
+                     "own why", (w.published, w.launched, w.written, said),
+                     ([], [], [], [f"jobs: {PART['branch']}: no close while its carrier carries it: {why}"]))
+    c = _cdir("carried-control")
+    wt = str(c.parent / "wt" / PART["branch"])
+    w = _world(origin={PART["branch"]: PART["tip"]}, wt_head={wt: PART["tip"]}, gates={})
+    said = []
+    jobs.close_step(c, [_part_row(c, wt)], w, w.wt_head.get, NOW, said.append)
+    expect.equal("CONTROL, carried by nothing: the lane gates the tip past the report's head",
+                 (w.launched, [s.split(": ")[2] for s in said]), ([wt], ["close_tip GATING"]))
+
+
+def case_067_a_done_job_of_a_carried_part_waits_for_its_carrier_then_closes_landed_or_as_before(expect):
+    """DESIGN-landing-pipeline.md sections 7.4 and 8.3: the DONE of a carried part's job stays as it is while the carrier
+    carries it: not closed, nothing published, gated or written. Once the carrier's content is on main the survey reads
+    the part LANDED, and the close marks the DONE closed as landed at the part's tip, once, with nothing published,
+    gated or written. Once the carrier is abandoned the survey reads the part on its own, and the close goes on as
+    before: the tip, gated GREEN, is written DONE and the job closed at it."""
+    for carrier, why in CARRIERS:
+        for end in ("landed", "abandoned"):
+            c, wt, jid, w = _done_part(f"carried-done-{end}")
+            said: list[str] = []
+            jobs.close_step(c, [_part_row(c, wt, carrier, why)], w, w.wt_head.get, NOW, said.append)
+            expect.equal(f"carried by {carrier}: the DONE is not closed, and nothing is published, gated or written",
+                         (jobs.get(c, jid).closed, w.published, w.launched, w.written, len(said)), (None, [], [], [], 1))
+            own = _part_row(c, wt, state="LANDED" if end == "landed" else "")
+            jobs.close_step(c, [own], w, w.wt_head.get, NOW, said.append)
+            if end == "landed":
+                jobs.close_step(c, [own], w, w.wt_head.get, NOW, said.append)
+                expect.equal(f"{carrier} landed: the part reads LANDED and its DONE is closed as landed at its tip, once, "
+                             "with nothing published, gated or written",
+                             (jobs.get(c, jid).closed, w.published, w.launched, w.written,
+                              [s.split(": ")[2] for s in said[1:]]),
+                             (PART["tip"], [], [], [], ["close_tip CLOSED"]))
+                expect("its line says the branch is LANDED and nothing was gated or written",
+                       "the branch is LANDED" in said[-1] and "nothing published, gated or written" in said[-1], said)
+            else:
+                parsed = reports.parse_report(Path(own["report"]))
+                expect.equal(f"{carrier} abandoned: the close goes on as before: the tip gated GREEN is written DONE at "
+                             "its head and the job closed at it", (jobs.get(c, jid).closed, w.written, parsed.status,
+                                                                    parsed.head, w.launched),
+                             (PART["tip"], [(PART["branch"], PART["tip"])], "DONE", PART["tip"], []))
+
+
 def case_070_replay_a_decide_unit_s_enqueued_notes_pull_request_is_its_answer(expect):
     inc = _incident("decision-class-20261212")
     unit, pr, row = inc["decide_unit"], inc["notes_pr"], inc["row"]
@@ -787,6 +902,91 @@ def case_125_the_runner_ends_a_job_whose_exit_is_its_result_and_stops_its_agent_
                      (rc_v2, v2.outcome, v2.end), (0, None, None))
     finally:
         jobs.POLL_S = poll
+
+
+def _exited_finisher(c: Path, inc: dict, wt: str, end_head: str, job_id: str | None = None) -> str:
+    """The incident's findings job as its runner and the review lane's judge left it: registered at the reviewed head,
+    its exit its result, ENDED at `end_head` with the record's exit code, verdict and end, published and judged."""
+    rec = inc["job"]
+    jid = job_id or rec["id"]
+    jobs.register(c, subject=rec["subject"], role=rec["role"], now=NOW, worktree=wt, branch=rec["subject"],
+                  head=rec["head"], job_id=jid, ends_at_exit=True, round=rec["round"], account=rec["account"],
+                  findings=str(c / "scratch" / "review-suite85-points-key.jsonl"))
+    jobs.end_start(c, jid, rc=rec["rc"], end_head=end_head, verdict=rec["verdict"], end=rec["end"], now=NOW + 1080)
+
+    def judged(j: jobs.Job) -> None:
+        j.published, j.judged = rec["published"], rec["judged"]
+    jobs.update(c, jid, judged)
+    return jid
+
+
+def case_130_replay_a_findings_finisher_that_ended_after_another_session_moved_the_head_is_closed_done_at_that_head(
+        expect):
+    """Section 8.3, a review-lane finisher's exit (`jobs.exit_answer`): findings job 000869 ENDED rc 0 at fdae71edc9,
+    a head another session committed and pushed past the reviewed ca6521a2ec while it oriented; the report read WORKING
+    and already named fdae71edc9. The close took no subject (the report was not finished, and its head was the tip),
+    so the branch read DECISION with no lane on it for 12 h. Fixed: the job holds the branch until the lane closes it
+    at its end head, gated and written DONE, once, so the survey reads it WAITING FOR REVIEW and round 2 reviews it.
+    Controls: a findings finisher that pushed its own commit past a DONE report's head closes as before, and one that
+    ended at the head it was given is no subject (the review lane starts it once more, then holds)."""
+    inc = _incident("findings-head-moved-by-another-20261214")
+    rec, end_head = inc["job"], inc["job"]["end_head"]
+    c = _cdir("exit-moved")
+    wt = str(c.parent / "wt" / rec["subject"])
+    rep = c / "scratch" / "reports" / inc["report"]
+    rep.write_text("\n".join(inc["report_header"]).replace("{worktree}", wt)
+                   + "\n\n# PB7148: the points freshness key\n\n## Review findings\n- R1-1 FIXED in fdae71edc9\n",
+                   encoding="utf-8", newline="\n")
+    jid = _exited_finisher(c, inc, wt, end_head)
+    row = {**inc["row"], "report": str(rep), "worktree": wt}
+    expect.equal("the report reads as the survey read it: no finished status, its head the tip",
+                 (reports.parse_report(rep).finished, reports.same_commit(reports.parse_report(rep).head, end_head)),
+                 (False, True))
+    got = jobs.subjects([row], jobs.load(c), lambda w: end_head, NOW + 1200, lambda s: None)
+    expect.equal("the jobs step takes the branch as the subject its ENDED finisher answers, though its report is "
+                 "unfinished and names the tip", [(s.branch, s.job, s.tip) for s in got], [(rec["subject"], jid, end_head)])
+    expect.equal("until the lane closes it the job has the branch, so the survey reads it IN FLIGHT, not parked",
+                 getattr(jobs.holding(c, rec["subject"], NOW + 1200), "id", None), jid)
+    w = _world(origin={rec["subject"]: end_head}, wt_head={wt: end_head}, gates={end_head: tuple(inc["gate"])})
+    said: list[str] = []
+    jobs.close_step(c, [row], w, lambda p: w.wt_head.get(p), NOW + 1200, said.append)
+    parsed = reports.parse_report(rep)
+    expect.equal("the lane writes the report DONE at the end head with the gate's line, launching no gate (a GREEN "
+                 "record covers the tip)", (w.written, parsed.status, reports.same_commit(parsed.head, end_head),
+                                            w.launched), ([(rec["subject"], end_head)], "DONE", True, []))
+    expect.equal("the job is closed at that head, so no second close answers it and it holds the branch no more",
+                 (jobs.get(c, jid).closed, jobs.subjects([row], jobs.load(c), lambda p: end_head, NOW + 1300,
+                                                         said.append), jobs.holding(c, rec["subject"], NOW + 1300)),
+                 (end_head, [], None))
+    review = parsed.review
+    expect.equal("the round-1 FINDINGS stamp stands at the reviewed head, so the DONE tip is unreviewed: WAITING FOR "
+                 "REVIEW, round 2", (review.verdict, reports.same_commit(review.sha, end_head)), ("FINDINGS", False))
+
+    # CONTROL 1: the finisher's own commit past a DONE report's head is closed as before, and its job closed once.
+    c1 = _cdir("exit-own-commit")
+    own = inc["control_commit"]
+    rep1 = _report(c1, inc["report"], rec["subject"], rec["head"], wt)
+    jid1 = _exited_finisher(c1, inc, wt, own)
+    row1 = {**inc["row"], "state": "DECISION", "report": str(rep1), "worktree": wt, "tip": own,
+            "report_head": rec["head"], "finished": True, "past_head": True, "parked": False}
+    w1 = _world(origin={rec["subject"]: own}, wt_head={wt: own}, gates={own: tuple(inc["gate"])})
+    jobs.close_step(c1, [row1], w1, lambda p: own, NOW + 1200, said.append)
+    expect.equal("CONTROL: a finisher that pushed its own commit past a DONE report's head is closed DONE there",
+                 (w1.written, reports.parse_report(rep1).status), ([(rec["subject"], own)], "DONE"))
+    expect.equal("and the close now answers its job, so it is closed once at that head", jobs.get(c1, jid1).closed, own)
+
+    # CONTROL 2: ENDED at the head it was given: no subject and no holder; the review lane retries, then holds.
+    c2 = _cdir("exit-unmoved")
+    rep2 = _report(c2, inc["report"], rec["subject"], rec["head"], wt)
+    _exited_finisher(c2, inc, wt, rec["head"])
+    row2 = {**inc["row"], "report": str(rep2), "worktree": wt, "tip": rec["head"], "report_head": rec["head"],
+            "finished": True}
+    w2 = _world(origin={rec["subject"]: rec["head"]}, wt_head={wt: rec["head"]}, gates={})
+    expect.equal("CONTROL: a finisher that ended at the head it was given is answered by no close (the report covers "
+                 "the tip: NOTHING) and holds nothing",
+                 ([(s.job, jobs.close_tip(s, w2).state) for s in
+                   jobs.subjects([row2], jobs.load(c2), lambda p: rec["head"], NOW + 1200, said.append)],
+                  jobs.holding(c2, rec["subject"], NOW + 1200), w2.written), ([("", "NOTHING")], None, []))
 
 
 if __name__ == "__main__":

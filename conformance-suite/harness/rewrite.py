@@ -586,8 +586,8 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, dict[Path, st
         expected = expected_outputs(path, text)
     except Skip as e:
         return f"SKIP {path.name}: {e}", None, None
-    declared = re.findall(r"^(?:      )?\*> (servers|build): ", text, re.M)
-    if declared:  # the probe runner collects no file and starts no server: a run here would prove nothing
+    declared = re.findall(r"^(?:      )?\*> (servers|build|environment): ", text, re.M)
+    if declared:  # the probe runner collects no file, starts no server and sets no variable: a run here would prove nothing
         return f"SKIP {path.name}: declares {declared[0]}, which the probe run does not supply", None, None
     beside = []
     for listed in re.findall(r"^(?:      )?\*> files: \[([^\]]*)\]", text, re.M):

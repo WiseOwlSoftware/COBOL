@@ -10,7 +10,8 @@ adapter, and reports a verdict per test (DESIGN-conformance-suite.md §5).
 
 It executes `suites/<edition>/manifest.json`, which `generate.py` writes (run it first); it never reads a test's
 header (§10: one reader of the headers). The compiler is described by `adapters/<compiler>.json`, what it claims by
-the profile the adapter names, and its recorded verdicts by `baselines/<compiler>.json` (their formats: `config.py`).
+the profile the adapter names, and its recorded verdicts by `baselines/<compiler>/`, one file per test and edition
+(their formats: `config.py`).
 
 EACH TEST runs in its own fresh working directory, holding its source (under a name the harness chooses, within the
 adapter's name limit) and its declared files, with stdin closed (end of file) unless the test declares its standard
@@ -37,8 +38,8 @@ RESULTS go to `--out` (default `conformance-suite/results/<compiler>/`, git-igno
 with its reason; totals per edition and per clause; the CHANGES) and `junit.xml` (FAIL a failure, NO VERDICT an
 error, NOT APPLICABLE skipped).
 
-THE CHANGES (§5) compare the run with `baselines/<compiler>.json`: a regression (a recorded PASS that is no longer
-one), a new FAIL or NO VERDICT, any other change of verdict, an improvement, and a recorded test that did not run.
+THE CHANGES (§5) compare the run with `baselines/<compiler>/`: a regression (a recorded PASS that this run does
+not PASS), a new FAIL or NO VERDICT, any other change of verdict, an improvement, and a recorded test that did not run.
 The run is RED when a verdict differs from its recorded one (or has none) and is FAIL or NO VERDICT, or was a
 recorded PASS; so a second compiler's known failures are a regression net, never a permanently red leg, and a
 compiler with no baseline is RED on every FAIL. `--record-baseline` writes the run's verdicts as the baseline: a
@@ -396,7 +397,12 @@ class Run:
         argv = tuple(fill(a, values) for a in template) if template is not None else None
         # Only the program's run reads the test's declared input (§3.1 `stdin`); a compile always sees it closed.
         stdin = (self.root / entry["stdin"]).read_bytes() if op == "run" and "stdin" in entry else None
-        ctx = StepContext(op, argv, work, self.environment_for(entry, work, values), self.timeout, values, stdin)
+        environment = self.environment_for(entry, work, values)
+        # The variables a test sets in its program's process (§3.1 `environment`): the run's alone, never a compile's, and this
+        # test's alone, since each process gets its own copy.
+        if op == "run":
+            environment.update(entry.get("environment", {}))
+        ctx = StepContext(op, argv, work, environment, self.timeout, values, stdin)
         hook = getattr(self.adapter.hook, op, None) if self.adapter.hook is not None else None
         if callable(hook):
             step = hook(ctx)
@@ -678,7 +684,7 @@ def write_results(out: Path, run: Run, results: list[Result], found: dict[str, l
     tree.write(out / "junit.xml", encoding="utf-8", xml_declaration=True)
 
 
-def print_summary(run: Run, results: list[Result], found: dict[str, list], baseline_path: Path) -> None:
+def print_summary(run: Run, results: list[Result], found: dict[str, list], baseline_path: Path, recorded: bool) -> None:
     by_edition, by_clause = totals(results)
     print(f"=== CONFORMANCE RESULTS: {run.adapter.compiler} (DESIGN-conformance-suite.md §5) ===")
     print("  " + "  ".join(f"{h:>14}" for h in ("edition", *VERDICTS)))
@@ -689,7 +695,7 @@ def print_summary(run: Run, results: list[Result], found: dict[str, list], basel
             print(f"  {r.verdict:<14} {r.edition:>4} {r.test_id}: {r.reason}")
     shown = [(k, row) for k in ("regression", "new", "changed", "improvement", "not-run") for row in found[k]]
     print(f"  CHANGES against {baseline_path.relative_to(run.root).as_posix() if baseline_path.is_relative_to(run.root) else baseline_path}"
-          f"{'' if baseline_path.is_file() else ' (no baseline recorded)'}: {len(shown) or 'none'}")
+          f"{'' if recorded else ' (no baseline recorded)'}: {len(shown) or 'none'}")
     for kind, row in shown:
         print(f"    {kind:<11} {row['edition']:>4} {row['id']}: {row['was'] or '-'} -> {row['now'] or 'not run'}")
 
@@ -785,8 +791,8 @@ def _run(args: argparse.Namespace, root: Path) -> int:
     if unstated:
         raise UsageError(f"the profile states no value of Annex A.1 item(s) {', '.join(map(str, unstated))}, "
                          f"which tests of these suites depend on")
-    baseline_path = root / "baselines" / f"{adapter.compiler}.json"
-    baseline, problems = config.load_baseline(baseline_path)
+    baseline_path = config.baseline_dir(root, adapter.compiler)
+    baseline, problems = config.load_baseline(root, adapter.compiler)
     if problems:
         raise UsageError("; ".join(problems))
     with tempfile.TemporaryDirectory(prefix="conformance-") as scratch:
@@ -808,7 +814,7 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         found = changes(results, baseline, whole=only is None)
         out = args.out or root / "results" / adapter.compiler
         write_results(out, run, results, found)
-        print_summary(run, results, found, baseline_path)
+        print_summary(run, results, found, baseline_path, baseline is not None)
         if args.keep:
             print(f"  working directories kept under {run.work}")
     by = {v: sum(r.verdict == v for r in results) for v in VERDICTS}
@@ -819,7 +825,7 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         # editions it ran, so every other edition's recorded verdicts stay a regression net (§5).
         recorded = dict(baseline or {}) if editions else {}
         recorded.update({e: {r.test_id: r.verdict for r in results if r.edition == e} for e in tests})
-        config.write_baseline(baseline_path, adapter.compiler, recorded)
+        config.write_baseline(root, adapter.compiler, recorded)
         print(f"{VERDICT}BASELINE RECORDED — {adapter.compiler}: {where}; written to {baseline_path} ===")
         return 0
     red = found["red"]
@@ -854,6 +860,8 @@ if op == "run":
             sys.stdout.buffer.write((rest + "   " + chr(13) + chr(10)).encode("utf-8"))
         elif word == "stdin":
             out.append("STDIN=" + repr(sys.stdin.read()))
+        elif word == "printenv":
+            out.append(rest + "=" + repr(os.environ.get(rest)))
         elif word == "run-hang":
             time.sleep(60)
         elif word == "run-flood":
@@ -976,7 +984,7 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
 def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, ...] = (), requires: tuple[str, ...] = (),
            words: tuple[str, ...] = (), outputs: dict[str, str] | None = None, items: tuple[int, ...] = (),
            line: int = 0, control: str = "", stdin: str | None = None,
-           output_file: tuple[str, str] | None = None) -> dict[str, Any]:
+           output_file: tuple[str, str] | None = None, environment: dict[str, str] | None = None) -> dict[str, Any]:
     entry: dict[str, Any] = {"id": test_id, "clause": clause, "source": f"cases/{clause}/{test_id}.cob",
                              "source-format": "fixed", "rules": ["GR-1.1.1-1"],
                              "files": [f"cases/{clause}/{f}" for f in files], "requires": list(requires),
@@ -988,6 +996,8 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
             entry["stdin"] = f"cases/{clause}/{stdin}"
         if output_file is not None:
             entry["output-file"] = {"name": output_file[0], "expected": f"cases/{clause}/{output_file[1]}"}
+        if environment is not None:
+            entry["environment"] = environment
     else:
         entry.update({"expect": "flag", "flag": "syntax", "line": line, "control": control})
     return entry
@@ -1054,6 +1064,13 @@ def self_test() -> int:
         "stdin": (["run stdin"], "STDIN=''\n", _entry("stdin", c)),
         # A declared standard input (§3.1 `stdin`, kb/Work PB5755): the run is fed the file, byte for byte.
         "stdin-fed": (["run stdin"], "STDIN='L1\\nL2\\n'\n", _entry("stdin-fed", c, stdin="fed.in")),
+        # A declared environment (§3.1 `environment`): the run's process holds the variable; another test's run, a compile
+        # and the harness's own process do not.
+        "env-set": (["run printenv STUB_ENV_VAR"], "STUB_ENV_VAR='T1'\n",
+                    _entry("env-set", c, environment={"STUB_ENV_VAR": "T1"})),
+        "env-unset": (["run printenv STUB_ENV_VAR"], "STUB_ENV_VAR=None\n", _entry("env-unset", c)),
+        "env-compile-blind": (["env STUB_ENV_VAR=T1", "run out x"], "x\n",
+                              _entry("env-compile-blind", c, environment={"STUB_ENV_VAR": "T1"})),
         # A declared output file (§3.1 `output-file`, kb/Work PB5765): judged after the process ends, in addition to stdout.
         "of-pass": (["run write R.DAT A|B"], "", _entry("of-pass", c, output_file=("R.DAT", "of-pass.exp"))),
         "of-differs": (["run write R.DAT A|C"], "", _entry("of-differs", c, output_file=("R.DAT", "of-pass.exp"))),
@@ -1100,7 +1117,7 @@ def self_test() -> int:
     }
     expected = {
         "passes": PASS, "differs": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
-        "stdin": PASS, "stdin-fed": PASS, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
+        "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
@@ -1350,17 +1367,21 @@ def self_test() -> int:
         whole = ["--compiler", "stub", "--out", str(out)]
         small = whole + ["--editions", "85"]
         code = quiet(whole + ["--record-baseline"])
-        recorded, problems = config.load_baseline(root / "baselines" / "stub.json")
+        recorded, problems = config.load_baseline(root, "stub")
         check("arm: --record-baseline writes every verdict of the run", code == 0 and not problems
               and recorded == {"85": verdicts85, "2023": verdicts2023}, (code, problems, recorded))
-        config.write_baseline(root / "baselines" / "stub.json", "stub",
-                              {"85": {"passes": FAIL}, "2023": {**verdicts2023, "passes": FAIL}})
+        check("arm: ... one file per test and edition, its verdict on one line",
+              (root / "baselines" / "stub" / "85" / "passes.json").read_text(encoding="utf-8")
+              == json.dumps({"verdict": verdicts85["passes"]}) + "\n")
+        config.write_baseline(root, "stub", {"85": {"passes": FAIL}, "2023": {**verdicts2023, "passes": FAIL}})
+        check("arm: a baseline written with fewer tests holds no file of the others",
+              sorted(f.name for f in (root / "baselines" / "stub" / "85").iterdir()) == ["passes.json"])
         code = quiet(small + ["--record-baseline"])
-        recorded, problems = config.load_baseline(root / "baselines" / "stub.json")
+        recorded, problems = config.load_baseline(root, "stub")
         check("arm: --record-baseline with --editions re-records only the editions it ran and keeps the others",
               code == 0 and not problems and recorded == {"85": verdicts85, "2023": {**verdicts2023, "passes": FAIL}},
               (code, problems, recorded))
-        config.write_baseline(root / "baselines" / "stub.json", "stub", {"85": verdicts85, "2023": verdicts2023})
+        config.write_baseline(root, "stub", {"85": verdicts85, "2023": verdicts2023})
         recorded = {"85": dict(verdicts85), "2023": dict(verdicts2023)}
         code, doc = results_of(quiet(small))
         check("arm: a run equal to its baseline is GREEN with no CHANGES despite its FAILs",
@@ -1373,7 +1394,7 @@ def self_test() -> int:
               == ["passes"], (code, ch))
         check("arm: a gained PASS is an improvement", [r["id"] for r in ch.get("improvement", [])] == ["differs"], ch)
         recorded["85"]["gone"] = PASS
-        config.write_baseline(root / "baselines" / "stub.json", "stub", recorded)
+        config.write_baseline(root, "stub", recorded)
         code, doc = results_of(quiet(small))
         check("arm: a recorded test that no longer runs is reported not-run",
               [r["id"] for r in doc.get("changes", {}).get("not-run", [])] == ["gone"], doc.get("changes"))
@@ -1412,20 +1433,26 @@ def self_test() -> int:
         (root / "profiles" / "lax.json").write_text(json.dumps(
             {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y"},
              "implementor-defined": {"9": "three"}}), encoding="utf-8", newline="\n")
-        (root / "baselines" / "orphan.json").write_text(json.dumps(
-            {"compiler": "orphan", "verdicts": {"85": {"ghost": "MAYBE"}}}), encoding="utf-8", newline="\n")
+        (root / "baselines" / "orphan" / "85").mkdir(parents=True)
+        (root / "baselines" / "orphan" / "85" / "ghost.json").write_text(json.dumps({"verdict": "MAYBE"}), encoding="utf-8",
+                                                                         newline="\n")
+        (root / "baselines" / "retired.json").write_text(json.dumps(
+            {"compiler": "retired", "verdicts": {"85": {"ghost": "PASS"}}}), encoding="utf-8", newline="\n")
+        recorded = config.load_baselines(root)
         found = [f"{p}: {m}" for p, m in config.check_tree(root, ["85", "2002", "2014", "2023"],
                                                             frozenset({"A.4.4", "A.4.11", "A.3-15"}), {9: ("one", "two")},
-                                                            {"85": set(expected) - {"gone"}, "2023": set(expected)})]
+                                                            {"85": set(expected) - {"gone"}, "2023": set(expected)},
+                                                            recorded)]
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",
                        "profiles/lax.json: editions are listed in ascending order",
                        "profiles/lax.json: A.4.99 is not an Annex A.4 module", "profiles/lax.json: modules names A.4.",
-                       "profiles/lax.json: item 9 is 'three'", "baselines/orphan.json: 85 ghost: 'MAYBE'",
-                       "baselines/orphan.json: a baseline of 'orphan', which has no adapter"):
+                       "profiles/lax.json: item 9 is 'three'", "baselines/orphan/85/ghost.json: 'MAYBE'",
+                       "baselines/orphan: a baseline of 'orphan', which has no adapter",
+                       "baselines/retired.json: a file where a record of one file per test belongs"):
             check(f"arm: the configuration audit reports {needle!r}", any(f.startswith(needle) for f in found), found)
-        stale = [f"{p}: {m}" for p, m in config.stale_records(root, {"85": set(expected) - {"gone"}, "2023": set(expected)})]
+        stale = [f"{p}: {m}" for p, m in config.stale_records(recorded, {"85": set(expected) - {"gone"}, "2023": set(expected)})]
         check("arm: a baseline naming a test its suite no longer holds is a stale record, not a problem of the tree",
-              any(s.startswith("baselines/stub.json: 85 gone: no test of the 85 suite") for s in stale)
+              any(s.startswith("baselines/stub/85/gone.json: 85 gone: no test of the 85 suite") for s in stale)
               and not any("no test of the" in f for f in found), stale + found)
         check("arm: the well-formed stub adapter and profile are not reported",
               not any(f.startswith(("adapters/stub.json", "profiles/stub.json", "adapters/hooked.json"))

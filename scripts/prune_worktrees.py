@@ -74,7 +74,8 @@ who acts next:
                    fixes a finding. A FINDINGS stamp at an older head is unreviewed work too, never a finisher's: the
                    planner reads the same coverage.
   WAITING TO LAND  coverages 1 and 2 hold and no attempt stopped at this tip (none ran here, one is running, or its exit
-                   is one the lane retries by itself: 12, 13, 15 or 16 once what it waits on is free, 2 or 9 once, 8 after the halt; or
+                   is one the lane retries by itself: 12, 13, 15, 18 or 19 once what it waits on is free, 2, 9 or 16 once, 8
+                   after the halt; or
                    the enqueue unit re-armed it): the loop's landing lane runs `enqueue.py land <branch>` on it
                    (land_lane.py, PB3023), one branch at a time, the most harmful lead first (`--brief`
                    lists them in that order's ranking). (A stamp that says FINDINGS and covers the tip is
@@ -253,8 +254,8 @@ from queue_facts import PullRequest  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 # THE fleet-report reader (scripts/orchestrator/reports.py): the survey's index of the reports, the
 # newest report about a branch, the review stamp and a file's age, read there and never here
-from reports import (FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_report, planner_continues,  # noqa: E402
-                     report_index, same_commit)
+from reports import (FINISH_STATUSES, IndexedReport, RefusedReport, Review, age_minutes, newest_report, planner_continues,  # noqa: E402
+                     refused_reports, report_index, same_commit)
 if TYPE_CHECKING:
     from land_lane import Lane  # noqa: E402  (likewise: land_lane imports this module back)
     from train_state import Stamp  # noqa: E402  (a stamp round: survey() reads them through train_lane)
@@ -756,6 +757,8 @@ class Row:
     takers: tuple[str, ...] = ()    # survey(): of a SHELVED branch, the members whose newest report is turned back
                                     # under `## Train PARKED` naming it (Report.parked_by): they still take its own
                                     # commits, so `apply` keeps it
+    refused: str = ''               # survey(): of a row with no report, what names each file that looks like a report of it and
+                                    # that REPORT_NAME refuses (coord.refused_report_message); evidence() says it
 
 
 def register_path(path: str) -> bool:
@@ -1040,7 +1043,8 @@ def parked(row: Row) -> bool:
 def job_rows(rows: list[Row], lane_jobs: list[jobs_mod.Job], cdir: pathlib.Path, now: float,
              stands: Callable[[jobs_mod.Job], bool] = jobs_mod.runner_stands) -> None:
     """A PARKED row a job has reads IN FLIGHT (DESIGN-landing-pipeline.md section 7.5): its newest job (jobs.holding:
-    with no outcome, alive or resumable, or a `decide` job whose DONE the lane has not closed yet) is a decision already
+    with no outcome, alive or resumable, a `decide` job whose DONE the lane has not closed yet, or a review-lane finisher
+    that ENDED with the head moved, jobs.exit_answer, the lane has not closed yet) is a decision already
     taken on it (the `decide` unit's FINISH, `jobs.py decide`), so it is that job's until the lane closes its DONE
     (jobs.subjects): no `decide` unit is asked about it, the planner holds its notes (inflight.IDLE_STATES), no hold
     weighs it (landing_states.UNHELD). A job that ended BLOCKED leaves it the `decide` unit's again. A turned-back
@@ -1051,7 +1055,9 @@ def job_rows(rows: list[Row], lane_jobs: list[jobs_mod.Job], cdir: pathlib.Path,
         r.job = job.id if job is not None else ''
         if parked(r) and job is not None:
             r.state, r.why = 'IN FLIGHT', (f'job {job.id} ({job.role}) has it: '
-                                           + ('it returned DONE, and the lane closes it at its tip' if job.outcome else
+                                           + (f'it ENDED at {str(job.end_head)[:12]}, past the head it was given, and '
+                                              'the lane closes it at its tip' if jobs_mod.exit_answer(job) else
+                                              'it returned DONE, and the lane closes it at its tip' if job.outcome else
                                               'alive' if jobs_mod.alive(job, now, stands) else
                                               'registered and not started: the review lane starts it'
                                               if not jobs_mod.started(job) else
@@ -1287,7 +1293,7 @@ def evidence(row: Row) -> str:
         ev.append(f'stale lock ({row.lock})')
     rep = row.report
     ev.append(f'{rep.name}: {rep.status or "no status"} ({rep.lead} {"landed" if rep.lead_terminal else "open"})'
-              if rep else 'no fix-lane report names it')
+              if rep else (row.refused or 'no fix-lane report names it'))
     return '; '.join(ev)
 
 
@@ -1339,18 +1345,20 @@ def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir
         terminal = terminal or note_terminal(pathlib.Path(repo) / 'kb' / 'Work')
         rdir = reports_dir or coord.reports_dir(str(coord_dir) if coord_dir else None)
         reports = report_index(rdir, terminal)
+        refused = refused_reports(rdir)
         slugs, chains = in_flight_slugs(coord_dir, terminal, rdir), chain_records(coord_dir, terminal)
         cdir = pathlib.Path(coord_dir) if coord_dir else coord.coord_path()
         from train import shelved_branches  # noqa: PLC0415  (scripts/orchestrator: it imports enqueue, as the survey does)
         shelved = shelved_branches(rdir)
         if fetching:
             fetching.result()
-        return survey(repo, reports=reports, slugs=slugs, chains=chains,
+        return survey(repo, reports=reports, refused=refused, slugs=slugs, chains=chains,
                       min_age=min_age, stale_hours=stale_hours, live=live, coord_dir=coord_dir, prs=pulls,
                       account=owner_mod.mine(cdir) if account is MINE else account, terminal=terminal, shelved=shelved)
 
 
 def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: list[IndexedReport] = (),
+           refused: list[RefusedReport] = (),
            slugs: set[str] = frozenset(), min_age: int = 180, stale_hours: float = 24,
            live: Callable[[str | None], Holder] = live_holder, coord_dir: pathlib.Path | None = None,
            chains: Iterable[ChainRecord] = (), account: str | None,
@@ -1364,6 +1372,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     no owner (a self-test of the lifecycle alone). `terminal(note id)`: whether a note is landed or retired, for each
     unlanded row's `named`; None names no note (a self-test that plants no register). `shelved`: {train branch: its
     shelved report} (train.shelved_branches over the reports directory; None: no train is read shelved).
+    `refused`: reports.refused_reports, the files that look like a report and that REPORT_NAME refuses: a row with no
+    report that one names says so (Row.refused), never only "no report".
 
     THE SLOW READS RUN CONCURRENTLY (the SessionStart hook runs this survey): every worktree's `git status`
     (~1 s each on a 48,000-file tree, 80 trees), the `git grep` of main's names and the pull-request read start at once
@@ -1418,8 +1428,11 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
         if t:
             stamps += [worktree_git_dir(t.path) / 'logs' / 'HEAD', pathlib.Path(t.path) / 'STATUS.md']
             dirty = dirty_read[t.path].result()
-        return Row(b, kind, absent, lost, len(graph.beyond(tip)), t.path if t else None, t.lock if t else None, dirty,
-                   age_minutes(*stamps), last, newest_report(reports, b, t.path if t else None), how=how, tip=tip,
+        path = t.path if t else None
+        report = newest_report(reports, b, path)
+        misses = [] if report else [m.message for m in refused if newest_report([m], b, path)]
+        return Row(b, kind, absent, lost, len(graph.beyond(tip)), path, t.lock if t else None, dirty,
+                   age_minutes(*stamps), last, report, how=how, tip=tip, refused='; '.join(misses),
                    on_main_line=kind == 'MERGED' and graph.on_base_line(tip), named=named)
 
     shown = {}
@@ -1519,6 +1532,27 @@ def assign_owners(rows: list[Row], accounts: owner_mod.Accounts) -> None:
         r.foreign = f[0]
         if r.state in FOREIGN_OVER:
             r.own_state, r.state, r.why = r.state, f[0], f'{f[1]}; for its owner it reads {r.state}: {r.why}'
+    assign_integration_owners(rows, accounts.mine)
+
+
+def assign_integration_owners(rows: list[Row], mine: str) -> None:
+    """A hand integration (`integration-<slug>`) has no report of its own: it belongs to the account whose lane carries it
+    (DESIGN-landing-pipeline.md section 6.2), the one account that owns every part it carries (`Row.carrier`). Parts of two
+    accounts, or parts with no readable owner, leave it with no owner, which an alert names loudly (owner.alert_lane).
+    An integration another account owns reads OTHER ACCOUNT as any foreign branch does."""
+    for r in rows:
+        if r.owner or r.report is not None or not landing_states.integration(r.name):
+            continue
+        parts = {p.owner for p in rows if p.carrier == r.name}
+        if len(parts) != 1 or not (lane := next(iter(parts))):
+            continue
+        r.owner = lane
+        if lane != mine:
+            r.foreign = owner_mod.OTHER_ACCOUNT
+            if r.state in FOREIGN_OVER:
+                r.own_state, r.state = r.state, r.foreign
+                r.why = (f'the `{lane}` account runs it, not this `{mine}` account (it carries branches of that account); '
+                         f'for its owner it reads {r.own_state}: {r.why}')
 
 
 def foreign_rows(rows: list[Row]) -> dict[str, str]:
@@ -2758,7 +2792,9 @@ def self_test() -> int:
                 ('w9990m-PB75-report.md', f'Status: DONE\nBranch: cw-succ\nHEAD: {scratch.git("rev-parse", "cw-succ")}\n'
                                           f'**Review:** CLEAN w9990m-r1 {scratch.git("rev-parse", "cw-succ")}\n', 10),
                 ('w9998b-PB2-report.md', 'SPLIT\nBranch: split-branch\n', 10),
-                ('w9998c-PB3-report-v2.md', 'Status: DONE\nBranch: orphan\n', 10),        # suffixed: invisible
+                ('w9998c-PB3-report-v2.md', 'Status: DONE\nBranch: orphan\n', 10),        # suffixed: invisible, and said so
+                ('w1op25-suite85-pins-report.md', 'Status: DONE\nBranch: orphan\n', 11),   # no PB lead: invisible, and said so
+                ('clerk-pins-report.md', 'Status: DONE\nBranch: orphan\n', 10),            # another role's: no refused report
                 ('w9998d-PB4-report.md', '**Status:** DONE · **branch:** `superseded`\n', 10),
                 ('w9998e-PB5-report.md', 'DONE\n**worktree:** `E:/x/.claude/worktrees/stale-wt` · branch stale-done\n', 30),
                 ('w9998f-PB6-report.md', f'Status: DONE\nBranch: resumed\nHEAD: {resumed_at}\n', 10),
@@ -2847,7 +2883,8 @@ def self_test() -> int:
         alive = {101: 'claude.exe', 102: None}
         live = lambda reason: live_holder(reason, alive_pid=lambda pid: alive.get(pid))  # noqa: E731
         terminal = lambda n: n == 'PB4'  # noqa: E731
-        rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
+        rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal),
+                                          refused=refused_reports(rdir), slugs={'w9999a'}, min_age=180,
                                           stale_hours=24, live=live, coord_dir=landed_coord, prs=None, account=None)}
         want = {'merged': 'LANDED', 'merged-own': 'LANDED', 'merged-bare': 'IN FLIGHT', 'merged-ff': 'IN FLIGHT',
                 'tm-base': 'LANDED', 'tm-member': 'LANDED', 'tm-edit': 'LANDED', 'tm-add': 'LANDED', 'train-clean': 'LANDED',
@@ -2967,8 +3004,15 @@ def self_test() -> int:
               'a merged branch with no commit of its own reads LANDED once it is idle (the age guard, as before)')
         check(lifecycle(dataclasses.replace(rows['merged-own'], dirty=1), in_flight_slugs=set(), min_age=180, live=live)[0]
               == 'IN FLIGHT', 'a fresh merged branch with uncommitted edits is not LANDED: its worktree holds work')
-        check('no fix-lane report' in rows['orphan'].why,
-              'a suffixed report name is invisible (coord.REPORT_NAME), and a name below the header binds nothing')
+        check(rows['orphan'].why.count('looks like a fix-lane report') == 2 and 'w9998c-PB3-report-v2.md' in rows['orphan'].why
+              and 'w1op25-suite85-pins-report.md' in rows['orphan'].why
+              and 'w<wave><letter>-PB<lead note>-report.md' in rows['orphan'].why
+              and 'no fix-lane report names it' not in rows['orphan'].why and rows['done-branch'].refused == '',
+              'a report name REPORT_NAME refuses (a suffix, no PB lead) stays invisible to the lanes, and the survey names each '
+              'file and the name they need; a correctly named report reads as before; a name below the header binds nothing: '
+              + rows['orphan'].why)
+        check([p.name for p in coord.refused_report_names(rdir)] == ['w1op25-suite85-pins-report.md', 'w9998c-PB3-report-v2.md'],
+              'the refused names are the wave-named files REPORT_NAME refuses, never a file of another role (clerk-...-report.md)')
         check('SPLIT' in rows['split-branch'].why, 'a DECISION row names its report status')
         check('already landed' in rows['superseded'].why, 'a DONE report whose lead note landed is superseded')
         check('never landed' in rows['stale-done'].why, 'a DONE report over --stale-hours is a DECISION, said so')

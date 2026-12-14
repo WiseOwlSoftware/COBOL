@@ -2,8 +2,8 @@
 """lane_replay.py — THE LANES REPLAYED AGAINST PLANTED WORLDS (docs/rearchitecture/DESIGN-landing-pipeline.md section 11).
 
 The train lane runs here through its effects table (`train_lane.Effects`) against a world of planted READY branches and
-gates: no git, no gate and no agent. Two uses, both run by its self-test
-(scripts/selftests/orchestrator/lane_replay/test_lane_replay.py):
+gates: no git, no gate and no agent. Two uses, both run by its self-test (scripts/selftests/orchestrator/lane_replay/:
+the incidents in test_lane_replay.py, THE SWEEP in parts, a case file per kind and point, test_sweep_<kind>_<when>.py):
 
   INCIDENTS  `testdata/lane_replay/<name>.json` beside this script holds a recorded failure: the world at its start (the journal,
              the READY branches, the READY branches with no stamp and what each stamp answers, what each gate answers),
@@ -50,6 +50,8 @@ from typing import Any, Callable, Iterable
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+import jobs  # noqa: E402  (the finisher job of MAIN RED a scenario plants: jobs.main_id)
+import probe  # noqa: E402  (scripts/: the answers the world's probe gives, in the probe's words)
 import reports as reports_mod  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 import train  # noqa: E402
@@ -117,8 +119,15 @@ class World:
     when a check fails on its member set (`failing`). THE CHECKS (DESIGN-landing-pipeline.md section 4), each seen the
     same way by a whole gate and by a probe unless said: `red` members each fail `Unit::<member>.red`; `main_red` checks
     fail at the base until main moves (`main_moves`: the tick at which origin/main's head becomes `moved`, where they
-    pass); `merge_only`: {check: [members]} fails only with all of them merged; `flaky`: {check: k} fails the whole gate of
-    each of the first k trains and never a probe or a subset (a red only the population shows); `population`: {check:
+    pass), and `main_job` plants the finisher job of that red (jobs.main_id of the base) ended so, which the planner's
+    rule of who has the red reads (DESIGN-landing-pipeline.md section 4.1): a DONE one closed, its fix READY nowhere and
+    never on main (`on_main` holds no commit); `theirs_job` plants the other account's lane holding the same red at an
+    older base, its record naming its finisher job ended so (a DONE one closed, its fix on its way), which this lane's
+    record is born naming (train_lane.fix_on_its_way); `merge_only`: {check: [members]} fails only with all of them
+    merged; `adds`: {member: [checks]} the checks a member adds (a self-test, a case, an audit of its own): a tree that
+    does not merge it does not have them, so no gate there fails them and a probe there answers ABSENT;
+    `flaky`: {check: k} fails the whole gate of each of the first k trains and never a probe or a subset (a red
+    only the population shows); `population`: {check:
     [members]} fails every whole-population gate holding them and never a probe; `unobserved`: the first
     probes that answer UNOBSERVED; `findings`: {member: [check, line]} fails the check wherever the member is merged, and a
     gate holding it itemizes the line under its verdict (a generator's `REFUSED <path>: ...`); `paths`: {member: [the
@@ -150,15 +159,30 @@ class World:
                  waits: dict[str, str] | None = None, closed_faults: Iterable[str] = (),
                  members: dict[str, list[str]] | None = None, released: Iterable[str] = (), n: int = 20,
                  account: str = "mythos", main_red: Iterable[str] = (), main_moves: int | None = None,
-                 merge_only: dict[str, list[str]] | None = None, flaky: dict[str, int] | None = None,
+                 merge_only: dict[str, list[str]] | None = None, adds: dict[str, list[str]] | None = None,
+                 flaky: dict[str, int] | None = None,
                  unobserved: int = 0, filed: Iterable[str] = (), population: dict[str, list[str]] | None = None,
                  findings: dict[str, list[str]] | None = None, paths: dict[str, list[str]] | None = None,
                  again: dict[str, list[str]] | None = None, filed_at: dict[str, int] | None = None,
                  gate_s: float = 0.0, probe_s: float = 0.0,
                  reboots: Iterable[int] = (), starters: list[dict[str, Any]] | None = None,
-                 unstamped: Iterable[str] = (), stamps: dict[str, list[Any]] | None = None):
+                 unstamped: Iterable[str] = (), stamps: dict[str, list[Any]] | None = None,
+                 main_job: str | None = None, theirs_job: str | None = None):
         self.root, self.cdir, self.account = root, root / "coord", account
         self.cdir.mkdir(parents=True, exist_ok=True)
+        if theirs_job is not None:
+            other = next(p for p in ("operator", "mythos") if p != account)
+            jobs.save(self.cdir, jobs.Job(jobs.main_id("older"), jobs.main_branch("older"), jobs.MAIN, EPOCH, EPOCH,
+                                          pid=1, outcome=theirs_job, argv=["claude"], account=other, why="planted",
+                                          closed="c" * 40 if theirs_job == "DONE" else None))
+            tl.lane_dir(self.cdir, other).mkdir(parents=True, exist_ok=True)
+            tl.coord.write_json(tl.lane_dir(self.cdir, other) / tl.MAIN_RED,
+                                {"base": "older", "checks": list(main_red), "train": "T0",
+                                 "job": jobs.main_id("older")})
+        if main_job is not None:
+            jobs.save(self.cdir, jobs.Job(jobs.main_id("base"), jobs.main_branch("base"), jobs.MAIN, EPOCH, EPOCH,
+                                          pid=1, outcome=main_job, argv=["claude"], account=account, why="planted",
+                                          closed="c" * 40 if main_job == "DONE" else None))
         rdir = root / "reports"
         rdir.mkdir(exist_ok=True)
         self.t = EPOCH
@@ -204,6 +228,7 @@ class World:
         self.main_red = list(main_red)
         self.main_moves = None if main_moves is None else EPOCH + main_moves * TICK_S
         self.merge_only = {k: list(v) for k, v in (merge_only or {}).items()}
+        self.adds = {k: list(v) for k, v in (adds or {}).items()}
         self.flaky = dict(flaky or {})
         self.population = {k: list(v) for k, v in (population or {}).items()}
         self.unobserved = unobserved
@@ -260,7 +285,13 @@ class World:
             trains = [sid for sid in self.members if self.suffix(sid) == "train"]
             k = trains.index(whole_train) if whole_train in trains else len(trains)
             out += [c for c, times in self.flaky.items() if k < times]
-        return out
+        lacks = self.lacks(ms)
+        return [c for c in out if c not in lacks]
+
+    def lacks(self, members: Iterable[str]) -> set[str]:
+        """The checks a tree with `members` merged does not have: each one a member it does not merge adds (`adds`)."""
+        ms = set(members)
+        return {c for m, cs in self.adds.items() if m not in ms for c in cs}
 
     def _probe(self, req: dict[str, Any], answer: pathlib.Path) -> int:
         if str(answer) not in self.probes:
@@ -277,10 +308,12 @@ class World:
             req = self.probes[key]
             if self.unobserved > 0:
                 self.unobserved -= 1
-                self.answers[key] = {c: train.UNOBSERVED for c in req["checks"]}
+                self.answers[key] = {c: probe.UNOBSERVED for c in req["checks"]}
             else:
-                fails = set(self.failing([m for m, _ in req.get("merge") or []], req["base"]))
-                self.answers[key] = {c: train.FAIL if c in fails else train.PASS for c in req["checks"]}
+                merged = [m for m, _ in req.get("merge") or []]
+                fails, lacks = set(self.failing(merged, req["base"])), self.lacks(merged)
+                self.answers[key] = {c: probe.ABSENT if c in lacks else probe.FAIL if c in fails else probe.PASS
+                                     for c in req["checks"]}
         return "DONE", dict(self.answers[key]), "planted probe"
 
     def _build_control(self, sid: str, base: str) -> dict[str, Any]:
@@ -506,6 +539,7 @@ class World:
                "mark": self._mark, "record": self._record, "notify": lambda s, b: self.notes.append(s),
                "lane_fault_closed": lambda k: k in self.closed_faults, "probe": self._probe,
                "probe_answer": self._probe_answer, "build_control": self._build_control, "main_head": self.head,
+               "on_main": lambda commit: False,
                "flake_filed": lambda c: c in self.filed, "changed": self._changed,
                "survey": lambda: ([{"name": "in-flight", "state": "IN FLIGHT", "owner": self.account, "tip": "f" * 12}], ""),
                "shares": lambda base, a, b: False, "lease": self._lease, "unlease": self._unlease,
@@ -630,6 +664,9 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "red": {"ready": ["a", "b", "c"], "red": ["c"]},
     "red-beside": {"ready": ["a", "b", "c"], "merge_only": {"Unit::T.pair": ["a", "c"]}},
     "main-red": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8},
+    "main-red-parked": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "main_job": "BLOCKED"},
+    "main-red-rides": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "main_job": "DONE"},
+    "main-red-theirs": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "theirs_job": "DONE"},
     "unobserved": {"ready": ["a", "b"], "red": ["b"], "unobserved": 2},
     "flake-recurs": {"ready": ["a", "b", "c", "d"], "n": 2, "flaky": {"Unit::T.flaky": 2}},
     "unreproduced": {"ready": ["a", "b"], "verdicts": {"train#1": "RED"}},
@@ -666,7 +703,8 @@ def world(root: pathlib.Path, scenario: dict[str, Any]) -> World:
                  again=scenario.get("again"), filed_at=scenario.get("filed_at"),
                  gate_s=float(scenario.get("gate_s", 0)), probe_s=float(scenario.get("probe_s", 0)),
                  reboots=scenario.get("reboots", ()), starters=scenario.get("starters"),
-                 unstamped=scenario.get("unstamped", ()), stamps=scenario.get("stamps"))
+                 unstamped=scenario.get("unstamped", ()), stamps=scenario.get("stamps"),
+                 main_job=scenario.get("main_job"), theirs_job=scenario.get("theirs_job"))
 
 
 def calls(root: pathlib.Path, scenario: dict[str, Any], observing: int = 0) -> set[tuple[str, str]]:
@@ -801,7 +839,8 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
     w = World(root, spec["ready"], red=spec.get("red", ()), verdicts=spec.get("verdicts"),
               members=spec.get("members"), released=spec.get("released", ()), refuse_release=int(spec.get("refuse_release", 0)),
               account=spec.get("account", "mythos"), stale=spec.get("stale"), main_red=spec.get("main_red", ()),
-              main_moves=spec.get("main_moves"), merge_only=spec.get("merge_only"), flaky=spec.get("flaky"),
+              main_moves=spec.get("main_moves"), merge_only=spec.get("merge_only"), adds=spec.get("adds"),
+              flaky=spec.get("flaky"),
               n=int(spec.get("n", 20)), findings=spec.get("findings"), paths=spec.get("paths"),
               again=spec.get("again"), filed_at=spec.get("filed_at"), gate_s=float(spec.get("gate_s", 0)),
               reboots=spec.get("reboots", ()), starters=spec.get("starters"),

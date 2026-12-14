@@ -4,7 +4,7 @@ section 3.3, kb/Work PB6883); the reading itself, and the rule's text, are `crit
 
     python conformance-suite/harness/status_reads.py --edition 85 --record [--cobol <cobol.exe>] [--jobs N]
                                                                     run every portable test of the edition that declares a file
-                                                                    under WiseOwl with the I-O status trace, write wiseowl/status-reads/85.json
+                                                                    under WiseOwl with the I-O status trace, write wiseowl/status-reads/85/
     python conformance-suite/harness/status_reads.py --edition 85 --survey OUT.json [--cobol <cobol.exe>]
                                                                     the same run over EVERY test the edition accepts, written to
                                                                     OUT.json and not recorded: the sweep that finds what to withdraw or restore
@@ -33,7 +33,7 @@ sys.path.append(str(REPO / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
 import critical_status as reads  # noqa: E402  (this directory's: the reading and the record's check)
-import config  # noqa: E402  (this directory's: the harness's adapter and profile formats)
+import config  # noqa: E402  (this directory's: the adapter and profile formats, and the writer of one file per test)
 import run as runner  # noqa: E402  (this directory's: the suite runner)
 
 #: The environment variable the runtime reads (src/WiseOwl.Cobol.Runtime/IO/IoStatusTrace.cs, registered in RuntimeConfig).
@@ -106,11 +106,11 @@ def measure(root: Path, cases: list[Any], edition: str, cobol: str, jobs: int, e
 
 
 def write(root: Path, edition: str, tests: dict[str, dict[str, str]]) -> Path:
-    path = reads.path_of(root, edition)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    body = {"reading": reads.reading(), "tests": {t: {k: v for k, v in e.items() if v or k != "why"} for t, e in sorted(tests.items())}}
-    path.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return path
+    """Make the edition's record hold exactly `tests`, each entry made by this reading, one file per test."""
+    directory = reads.path_of(root, edition)
+    made_by = reads.reading()
+    config.write_sidecars(directory, {t: reads.entry_of(e["inputs"], made_by, e["verdict"], e["why"]) for t, e in sorted(tests.items())})
+    return directory
 
 
 def main(argv: list[str]) -> int:

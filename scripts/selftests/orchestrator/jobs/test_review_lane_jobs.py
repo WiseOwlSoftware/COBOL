@@ -8,8 +8,9 @@ head is held, read from the jobs alone; (D) the run records of the live director
 end stay alive under their own runners and no second agent starts for them, a runner's end written after the adoption
 is recorded on its job, a runner gone with no end has its agent resumed, and no record is left; (E) the driver's paths,
 `agent_work`, the stall detector and `status` give over the adopted directory the answers the run-record readers gave
-(pinned from that code over the same directory). Each fails on the code before the change, which kept a run record per
-agent and no job of it.
+(pinned from that code over the same directory); (F) a part a carrier carries gets no agent: the review lane starts no
+registered job of it and the jobs step resumes no dead one. Each of (A) to (E) fails on the code before the change,
+which kept a run record per agent and no job of it; (F) fails on steps that keep only the HELD rows off.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py"""
 from __future__ import annotations
 
@@ -99,10 +100,11 @@ class Spawns:
         return [a for a in self.argvs if job_id in a]
 
 
-def _jobs_step(c: Path, rows: list[dict], said: list) -> Spawns:
-    """One tick of the landing lane's jobs step (jobs.real_step): adoption, recovery, the close."""
+def _jobs_step(c: Path, rows: list[dict], said: list, at: dt.datetime | None = None) -> Spawns:
+    """One tick of the landing lane's jobs step (jobs.real_step): adoption, recovery, the close, the housekeeping; at
+    the recorded time `at` when the case reads what the step leaves against answers pinned at that time."""
     with Spawns() as s:
-        jobs.real_step(c, REPO, rows, said.append)
+        jobs.real_step(c, REPO, rows, said.append, at.timestamp() if at else None)
     return s
 
 
@@ -385,7 +387,7 @@ def case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_ru
     rows, records = _plant_runs(c, inc)
     said: list[str] = []
     with Runners(set(RUNNER_PIDS.values())):
-        spawned = _jobs_step(c, rows, said)
+        spawned = _jobs_step(c, rows, said, at)
     expect.equal("one jobs step adopted every record, left none and started nothing (the live runs' runners run)",
                  (sorted(j.id for j in jobs.load(c)),
                   [p.name for p in (review_lane.lane_dir(c) / "runs").glob("*.json")], spawned.argvs),
@@ -406,6 +408,42 @@ def case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_ru
     for what in ("paths", "agent_work", "status", "stall"):
         expect.equal(f"{what}: the same answers over the adopted directory as the run-record readers gave",
                      got[what], inc["pinned"][what])
+
+
+def case_060_a_carried_part_gets_no_agent_from_the_review_lane_s_start_or_the_jobs_step_s_resume(expect):
+    """(F) DESIGN-landing-pipeline.md section 7.4: a row the survey reads carried is its carrier's, so no lane step starts
+    an agent on it. The review lane's START starts no registered job of it (`due_starts` reads no state: the tick keeps
+    the carried rows off every arm, beside the HELD ones), and the jobs step resumes no dead job of it (it waits,
+    untouched, as a HELD branch's does). CONTROL: the same parts as the survey reads them with no carrier: the review
+    lane starts the registered job, and the jobs step resumes the dead one."""
+    t0 = dt.datetime.now(dt.timezone.utc)
+    for carrier in ("integration-all", ""):
+        c = _cdir("carried" if carrier else "carried-control")
+        brief = c / "scratch" / "red-gate-brief.md"
+        brief.write_text("the lane's record of the red gate\n", encoding="utf-8", newline="\n")
+        heads = {"w1a-due": _h("d1"), "w1b-dead": _h("e2")}
+        # The worktrees are names under the case's own scratch, absolute on every host: the jobs step is the real one and
+        # runs git in a job's worktree, and a path of one host's form is a relative one on another, inside this tree.
+        wt = {b: str(c.parent / "wt" / b) for b in heads}
+        due = jobs.register(c, subject="w1a-due", role=jobs.RED_GATE, now=t0.timestamp() - jobs.DUE_GRACE_S - 60,
+                            worktree=wt["w1a-due"], head=heads["w1a-due"], job_id="red-w1a-due",
+                            argv=["claude", "-p"], brief=str(brief))
+        dead = jobs.register(c, subject="w1b-dead", role="main", now=t0.timestamp() - 2 * jobs.HEARTBEAT_MAX_S,
+                             worktree=wt["w1b-dead"], head=heads["w1b-dead"], job_id="main-w1b-dead", pid=DEAD_PID,
+                             argv=["claude", "-p"], brief=str(brief))
+        why = f"contained in {carrier} (a hand integration, DECISION), which lands it" if carrier else "parked"
+        rows = _survey(c, [{"name": b, "state": "IN FLIGHT" if carrier else "DECISION", "carrier": carrier, "why": why,
+                            "tip": head, "worktree": wt[b], "report": str(c / "scratch" / "reports" / f"{b}.md")}
+                           for b, head in heads.items()], t0)
+        started: list = []
+        said: list = []
+        _tick(c, rows, started, said, t0)
+        spawned = _jobs_step(c, rows, said)
+        expect.equal(f"{'carried by ' + carrier if carrier else 'CONTROL, carried by nothing'}: the registered job "
+                     f"{'is not' if carrier else 'is'} started and the dead one {'not ' if carrier else ''}resumed",
+                     (len(started), jobs.started(jobs.get(c, due.id)), len(spawned.of(dead.id)),
+                      jobs.get(c, dead.id).resumes),
+                     (0, False, 0, 0) if carrier else (1, True, 1, 1))
 
 
 if __name__ == "__main__":

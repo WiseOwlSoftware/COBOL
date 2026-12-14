@@ -79,7 +79,7 @@ leads, the records and the ledger.
      register, diagnostic prefix, retired names, code reads, edges, comment history, the conformance suite): the review
      lane already started its finisher, briefed by the attempt (the conflict brief; the refusing check's own lines), and
      collected the attempt, a train's branch as any other's (a refusal leaves the train, its members' reports, its gate and
-     its review as they are); read it in `review_lane.py status`, step 2. `UNTESTED` (exit 14: no recorded GREEN local gate covers the tip, kb/Work PB3612; a finisher gates it), `MERGE NOT COMPLETED, BRANCH-CARRIED` (exit 5:
+     its review as they are); read it in `review_lane.py status`, step 2. `UNTESTED` (exit 14: no recorded GREEN local gate covers the tip, kb/Work PB3612; a finisher gates it), `UNTESTED ON LINUX` (exit 14 too: the change touches `scripts/` and its Linux run, which the lane made before the landing, is RED, or the branch's own tool could not run; the report's line names the legs' logs, a finisher's), `MERGE NOT COMPLETED, BRANCH-CARRIED` (exit 5:
      bringing main in was clean but the merged tree's own ABI pin, build or measuring test failed; the
      landing runs no gate), the landing check's STOP (exit 3: a never-carried path such as
      `.claude/settings.local.json`, or a public-API baseline listing a symbol twice; an edit meeting another branch's
@@ -89,18 +89,22 @@ leads, the records and the ledger.
      step 4. `UNREVIEWED` (exit 11): the branch's tip is not covered by its CLEAN review stamp (MANDATORY-PRACTICES
      I10): it goes back to step 2's reviewer (dispatched by hand, as the review lane does not review a STOPPED row),
      never to a finisher and never landed another way. A repeated exit 2 or
-     9 (main kept moving, GitHub refused twice at one head, or a gate NOT RUN twice for a cause in the environment or
-     one main fails the same way: no finisher fixes it): name it in the handoff with its log.
+     9 (main kept moving, GitHub refused twice at one head, a gate NOT RUN twice for a cause in the environment or
+     one main fails the same way, or `LINUX NOT RUN` twice: the Linux run a landing of a script change asks for began
+     and left neither a record nor a verdict; its lines are in the log, and no finisher fixes a host): name it in the
+     handoff with its log.
    - `RETRY-WHEN-FREE` (exit 12, `GATE BUSY`:
      another gate held the worktree's gate lock, the branch's own gate has not written its verdict yet, nothing ran and
      nothing is red; or exit 13: another
      `land` of the branch holds the worktree's land lock, nothing ran and nothing is red; or exit 15,
      `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
      entry beside its own, nothing queued and nothing red; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
-     kb/Work PB6357) and
+     kb/Work PB6357; or exit 19, `LINUX WAIT`, the lane's runner's own: the Linux host cannot make the run a landing of
+     a script change asks for, in the Linux tool's own words, nothing ran and nothing is red) and
      `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
-     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits).
-     Nothing to do here.
+     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits, exit 19 once the Linux
+     tool's question answers READY: the lane told the account once, `lane_health.py` names the cause, and no re-arm is
+     needed). Nothing to do here.
    - `HALT` (exit 8, `QUEUE NOT ACTIVE`): the lane starts no landing until the operator runs `land_lane.py clear-halt`
      once `ruleset.py check` reports ACTIVE; it already named it in the running account's mailbox. Land nothing another way:
      name it in the handoff.
@@ -113,13 +117,20 @@ leads, the records and the ledger.
 4. FINISHERS. For each branch that stopped in step 3, and each BOUNCED branch `land_lane.py status --json` names in its
    `agent_work` (`bounced: ...`: a pull request a required check failed on before the queue took it, or one the lane did
    not queue at that head; GitHub's reason named), start ONE finisher JOB, never an Agent-tool dispatch (a job is what
-   the lanes supervise, resume and close: DESIGN-landing-pipeline.md section 8). Write its brief to a file in the
-   scratch directory from `.claude/skills/workstream/templates/finisher-brief.md`, naming the branch, its worktree, its
-   report, the stop line verbatim (or the PR number and the bounce reason, with the merge group's failed run from
-   `gh run list --event merge_group --limit 20`) and both stop files, then `python scripts/orchestrator/jobs.py register
-   --subject <branch> --role stop --agent cobol-finisher --model opus --worktree <worktree> --branch <branch> --head
-   <tip> --brief <file> --why "<the stop line>"` and `python scripts/orchestrator/jobs.py start <the id it printed>` (the
-   review lane starts a registered job nobody started: `jobs.due`). NOT a `CONFLICT` (exit 4) or a
+   the lanes supervise, resume and close: DESIGN-landing-pipeline.md section 8): REGISTER it, then WRITE its brief, then
+   START it, in that order, so that a session that dies part-way leaves a registered job the lanes read (`jobs.py list`;
+   the review lane starts a registered job nobody started once its brief exists: `jobs.due`) and never a brief no job
+   owns. The job's id is its brief's name, `<role>-<branch>-<tip>` (role `stop` here, `conflict` for the finisher
+   below): each character of the branch name outside A-Z a-z 0-9 . _ - becomes `-`, and the tip is its first 12
+   characters. `register` returns a job already registered under an id as it stands, so a unit that finds its own
+   earlier job registered and never started (`jobs.py list`) goes on with it, and a finisher for a tip whose earlier
+   finisher ended takes `-2`, `-3` ... after the tip. First `python
+   scripts/orchestrator/jobs.py register --id <id> --subject <branch> --role stop --agent cobol-finisher --model opus
+   --worktree <worktree> --branch <branch> --head <tip> --brief '{SCRATCH}\<id>-brief.md' --why "<the stop line>"`. Then
+   write the brief to that file from `.claude/skills/workstream/templates/finisher-brief.md`, naming the branch, its
+   worktree, its report, the stop line verbatim (or the PR number and the bounce reason, with the merge group's failed
+   run from `gh run list --event merge_group --limit 20`) and both stop files. Then `python
+   scripts/orchestrator/jobs.py start <id>`. NOT a `CONFLICT` (exit 4) or a
    refusal (exit 6, its finisher briefed by the refusing check's own lines), not a BOUNCE stop (the review lane's
    bounce finisher, briefed by the queue watch's record) or a bounce HELD for its cause's fix, and not
    a BOUNCED pull request that conflicts with main (merge state DIRTY), or a queued one whose head the survey FORESEES

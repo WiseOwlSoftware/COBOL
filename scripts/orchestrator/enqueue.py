@@ -78,6 +78,17 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      own older driver writes the same record). The lanes MANDATORY-PRACTICES I10 does not review
      (UNREVIEWED_LANES: they write no fix-lane report) are held to the same record: each gates its own tip before it
      lands (its notes and goldens take the gate's inert or code lane by their paths), and with none it is exit 14 too.
+     THEN THE LINUX RECORD OF A CHANGE THAT TOUCHES A SCRIPT (`linux_tested`; DESIGN-test-build-ci.md section 3.15). The
+     per-change gate runs nothing on Linux, and a script that is green on Windows and red on Linux reaches the merge
+     queue as a bounce. So a branch whose change against its merge base with origin/main touches a path under
+     `scripts/` lands only when the worktree's Linux run record (scripts/linux_gate_record.py: the newest run of the
+     Linux tool there, the record module's COMMAND) reads GREEN, with the Linux self-tests, RepoDrift and the inert
+     watch GREEN, at a head that covers the tip by the same coverage rule. None is exit 14, UNTESTED ON LINUX, before
+     anything is merged: the report gains `BLOCKED: enqueue — no Linux run is recorded GREEN …` with the command.
+     THE LANDING STARTS NO RUN: the landing lane's runner makes it before it starts the landing (land_lane.py
+     `linux_first`), and a landing by hand runs it by hand. A change that touches no script owes none, and neither
+     does a branch that carries the record's writer neither at its tip nor at its merge base: its own tool can
+     leave no record, and it is held to the rule from its first merge of main.
   4. MAIN AGAIN, then the stamp, then `queue` (below). Main moves while a branch waits (the queue merges other pull
      requests), and `queue` takes only a head that descends from main; so origin/main is fetched again and, when it
      moved, MERGED in once more, never gated: the merge group, which builds this pull
@@ -223,9 +234,11 @@ sys.path.insert(0, str(HERE.parent))
 import buildgraph  # noqa: E402  (scripts/: the build store and its transport to CI, kb/Work PB5235)
 import abi_pin  # noqa: E402  (scripts/: the ABI pin's Failure, the class a merge that could not be completed carries)
 import coord  # noqa: E402
+import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 import gate_slot  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
+import linux_gate_record  # noqa: E402  (scripts/: the record of a Linux run, and the run a landing asks for)
 import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
 import git_merge  # noqa: E402  (scripts/: the one merge of main into a branch, plain git, PB5110)
 import train  # noqa: E402  (the READY branches waiting for a train: the solo landing's refusal, kb/Work PB6357)
@@ -516,8 +529,12 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
         say("⛔ enqueue: --title is empty — the pull request's title is the landing's one-line subject")
         return 2
     body = pathlib.Path(body_file)
-    if not body.is_file() or not body.read_text(encoding="utf-8").strip():
+    if not body.is_file() or not (message := body.read_text(encoding="utf-8")).strip():
         say(f"⛔ enqueue: --body-file {body_file} is missing or empty — it is the landing's forensic message")
+        return 2
+    if body_size(message) > BODY_LIMIT:
+        say(f"⛔ enqueue: --body-file {body_file} is {body_size(message)} long and GitHub takes {BODY_LIMIT} as a pull "
+            "request's body: nothing pushed, nothing opened. Shorten it, and name the file that holds the rest.")
         return 2
     here = worktree_state(cwd)
     branch, dirty = here.branch, here.dirty
@@ -739,7 +756,7 @@ def record_blocked(branch: str, wt: pathlib.Path, line: str, say: Say,
     if rep is None:
         say(f"enqueue: no fix-lane report under {rdir} names {branch}; recorded nowhere but here: {line}")
         return
-    with (rdir / rep.name).open("a", encoding="utf-8", newline="\n") as f:
+    with detached.open_shared_text(rdir / rep.name) as f:
         f.write(f"\n{line}\n")
     say(f"enqueue: recorded in {rep.name}: {line}")
 
@@ -773,11 +790,50 @@ def review_gate(branch: str, wt: pathlib.Path, base: str, reports_dir: pathlib.P
     return None
 
 
-def pull_request_text(wt: pathlib.Path, base: str, branch: str) -> tuple[str, str]:
+#: The most GitHub takes as a pull request's body: `gh pr create` is refused past it ("Body is too long (maximum is
+#: 65536 characters)"), counted here by `body_size`.
+BODY_LIMIT = 65536
+
+
+def body_size(text: str) -> int:
+    """No fewer than GitHub can count of `text`: its UTF-8 bytes, each line end as two (a body posted with CRLF line
+    ends), which is never under its characters or its UTF-16 units."""
+    return len(text.encode("utf-8")) + text.count("\n")
+
+
+def bounded_body(entry: str, entry_path: str, branch: str, commits: str, closing: str = "",
+                 limit: int = BODY_LIMIT) -> str:
+    """The pull request's body within GitHub's limit (`body_size`). The entry, the branch, the commit list and the
+    landing's `closing` lines when they fit. Else the commit list is its count: the pull request's own page lists the
+    commits. Else the entry too is cut, after the last whole paragraph that fits, and a line names the file that holds
+    all of it, which the pull request adds. The branch and the closing lines are in every shape. A landing whose entry
+    is longer than the limit is queued like any other, never refused at `gh pr create`."""
+    listed = f"\n\nBranch: `{branch}`\n\nCommits:\n{commits}\n{closing}"
+    if body_size(entry + listed) <= limit:
+        return entry + listed
+    counted = (f"\n\nBranch: `{branch}`\n\nCommits: {len(commits.splitlines())}, listed on the pull request's own page.\n"
+               f"{closing}")
+    if body_size(entry + counted) <= limit:
+        return entry + counted
+    more = f"\n\nThe entry continues in `{entry_path}`, which this pull request adds."
+    room = limit - body_size(more + counted)
+    kept: list[str] = []
+    used = 0
+    for paragraph in entry.split("\n\n"):
+        need = body_size(paragraph) + (body_size("\n\n") if kept else 0)
+        if used + need > room:
+            break
+        kept.append(paragraph)
+        used += need
+    return "\n\n".join(kept) + more + counted
+
+
+def pull_request_text(wt: pathlib.Path, base: str, branch: str, closing: str = "") -> tuple[str, str]:
     """(title, body) of the branch's pull request: the title of the ONE DEVLOG entry the landing adds — the landing
     rule's own definition, `devlog.landing_entries` (kb/Work PB3023 a file-name test read the migrating
-    landing, which adds the whole history as files, as ~1,940 entries) — and as the body that entry and the branch's
-    commit list. ("", "") when the landing adds no single entry or the range cannot be read."""
+    landing, which adds the whole history as files, as ~1,940 entries) — and as the body that entry, the branch's
+    commit list and the landing's `closing` lines, within GitHub's limit (`bounded_body`). ("", "") when the landing
+    adds no single entry or the range cannot be read."""
     try:
         files, new = devlog.landing_entries(wt, base, "HEAD")
     except devlog.RangeError:
@@ -788,7 +844,7 @@ def pull_request_text(wt: pathlib.Path, base: str, branch: str) -> tuple[str, st
     m = re.match(r"^## Entry (\d+) \S+ \S+ \S+ \S+ \S+ (.+)$", header)
     title = f"DEVLOG {m.group(1)}: {m.group(2).strip()}" if m else header.lstrip("# ").strip()
     commits = _git(wt, "log", "--no-merges", "--format=- %h %s", f"{base}..HEAD").stdout.strip()
-    return title, f"{body.strip()}\n\nBranch: `{branch}`\n\nCommits:\n{commits}\n"
+    return title, bounded_body(body.strip(), f"{devlog.DIR}/{new[0]}", branch, commits, closing)
 
 
 #: What `open_predecessors` asks GitHub for: each open pull request's CURRENT head and the files it changes (GitHub lists
@@ -895,6 +951,14 @@ REMEDY_GATE_TIP = "A finisher runs `pwsh scripts/build-local.ps1 -Priority Below
 REMEDY_OLD_GATE = ("The branch's own gate driver is older than this lander's reading, so gating the tip again writes the "
                    "same record: a finisher merges origin/main into the branch first (`git merge "
                    "origin/main`), then runs `pwsh scripts/build-local.ps1 -Priority BelowNormal` on the merged head")
+#: What is done about a tip no Linux run covers (`linux_tested`): the run, at the committed tip; when the record is of
+#: a RED run at this tip, its red first.
+REMEDY_LINUX = (f"Run `{linux_gate_record.COMMAND}` in the worktree at the committed tip, to its verdict, and land the "
+                "tip again: the run writes the record, and no new commit is needed. The landing lane's own landing "
+                "makes this run first; a landing by hand runs it by hand")
+REMEDY_LINUX_RED = ("The run is RED: a finisher fixes it at its root from the legs' logs in the worktree's "
+                    f"`{linux_gate_record.LINUX_GATE_RESULTS.as_posix()}/`, commits and gates the new tip, and the "
+                    f"landing lane's landing runs `{linux_gate_record.COMMAND}` at it")
 
 
 class Tested(NamedTuple):
@@ -905,6 +969,7 @@ class Tested(NamedTuple):
     gated: str = ""   # the head the covering run measured; "" = the tip itself (a planted record in the self-test)
     stale: bool = False  # the newest GREEN run was written by a gate older than this lander (`gate_runs.predates_landing`)
     run: pathlib.Path | None = None   # the covering run's directory (the landing lane reads its cases)
+    red: bool = False    # `linux_tested`: the worktree's Linux run AT this tip ended RED (it is not made again there)
 
 
 def gate_busy(wt: pathlib.Path) -> str:
@@ -939,8 +1004,8 @@ def tested_locally(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> T
     GREEN record of an ancestor would cover it.
     The newest run is not special: a REUSED answer is a run too, and a later RED does not unrecord an earlier GREEN of
     the same head. A run with no verdict file is no record (`gate_busy`, asked first, has told a gate still running or
-    starting from one that died). There is no Linux half to require: CI's merge group runs the whole
-    Linux population, and every `audits` run the Linux self-tests."""
+    starting from one that died). The gate has no Linux half to require: CI's merge group runs the whole Linux
+    population. The Linux run a change that touches a script owes is a record of its own (`linux_tested`)."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the gate's run store owns the record, its verdict module the vocabulary)
     import gate_runs  # noqa: PLC0415
     import prune_worktrees  # noqa: PLC0415  (scripts/: it imports coord and the report reader back)
@@ -982,6 +1047,53 @@ def tested_locally(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> T
                   stale=bool(newest_green_is_old))
 
 
+def linux_tested(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> Tested | None:
+    """THE LINUX EVIDENCE OF A CHANGE THAT TOUCHES A SCRIPT (DESIGN-test-build-ci.md section 3.15; module doc, step 3):
+    None when the change `head` makes against its merge base with `base` touches no path under `scripts/`
+    (linux_gate_record.SCRIPTS): such a change owes no Linux run. Else whether the worktree's Linux run record
+    (linux_gate_record.read: the newest run of the tool there) is proof of it: the run read GREEN with every leg a
+    landing asks for GREEN (`Record.problem`), at a head that COVERS `head` by the gate record's own rule
+    (`tested_locally`: it IS `head`, or every later commit is main's, a clean merge of main or register-only).
+    A BRANCH THAT NEVER CARRIED THE RECORD'S WRITER (linux_gate_record.WRITER is neither in `head` nor in the merge
+    base) owes none either, and the answer says so: its own tool can leave no record, and it is held to the rule from
+    its first merge of main. A change whose paths cannot be read is held to the record: the refusal stands on a failed
+    read. EVIDENCE ONLY: the landing starts no run. `red`: the record is of a run AT `head` that ended RED, a
+    finisher's, and the same run of the same commit is never made again."""
+    import lane_classification  # noqa: PLC0415  (scripts/: the one reader of a change's paths)
+    import prune_worktrees  # noqa: PLC0415  (scripts/: the one coverage rule)
+    mb = _git(wt, "merge-base", base, head)
+    fork = mb.stdout.strip()
+    try:
+        if mb.returncode != 0 or not fork:
+            raise OSError(mb.stderr.strip() or f"no merge base of {base} and {head[:12]}")
+        touched = [p for p in lane_classification.changed(wt, fork, head) if p.startswith(linux_gate_record.SCRIPTS)]
+    except (OSError, subprocess.SubprocessError) as e:
+        what = (f"whether the change touches {linux_gate_record.SCRIPTS} could not be read "
+                f"({one_line(str(e), 160)}), so it is held to the record")
+    else:
+        if not touched:
+            return None
+        if not any(_git(wt, "cat-file", "-e", f"{rev}:{linux_gate_record.WRITER}").returncode == 0 for rev in (head, fork)):
+            return Tested(True, f"{head[:12]} was cut before the Linux tool wrote a record (neither it nor its merge base "
+                                f"{fork[:12]} carries {linux_gate_record.WRITER}), so no Linux run is asked of it")
+        what = (f"the change touches {len(touched)} path(s) under {linux_gate_record.SCRIPTS} ({touched[0]}"
+                + (", …)" if len(touched) > 1 else ")"))
+    try:
+        rec = linux_gate_record.read(wt)
+    except linux_gate_record.Unreadable as e:
+        return Tested(False, f"{what}, and {e}")
+    if rec is None:
+        return Tested(False, f"{what}, and no Linux run of the worktree ended with a verdict of its legs "
+                             f"({linux_gate_record.record_path(wt)} is absent)")
+    if why := rec.problem():
+        return Tested(False, f"{what}, and its Linux run at {rec.head[:12]} is no proof: {why}",
+                      red=rec.red and rec.head == head)
+    if rec.head != head and prune_worktrees.unreviewed_since(rec.head, head, repo=wt, base=base) != []:
+        return Tested(False, f"{what}, and its Linux run tested {rec.head[:12]}: the commits since are not all main's, "
+                             "a clean merge of main or register-only (DEVLOG and kb/Work notes)")
+    return Tested(True, f"{head[:12]} is covered by the GREEN Linux run at {rec.head[:12]} ({what})", rec.head)
+
+
 def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: Gh,
          state: Callable[[], tuple[str, str]], checks: Callable[[pathlib.Path, str, str], int],
          stamp: Callable[[pathlib.Path, str], int] | None = None,
@@ -989,6 +1101,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
          review: Callable[[str, pathlib.Path, str], str | None] = review_gate,
          busy: Callable[[pathlib.Path], str] = gate_busy,
          tested: Callable[[pathlib.Path, str, str], Tested] = tested_locally,
+         linux: Callable[[pathlib.Path, str, str], Tested | None] = linux_tested,
          merge: Callable[[pathlib.Path, str, str], git_merge.Merged] = merge_main,
          measure: Callable[[pathlib.Path, str, int, dict | None], None] | None = None,
          lane: str | None = None, dry_run: bool = False, fix_first: str | None = None, say: Say = print,
@@ -1009,7 +1122,8 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     step 5). `fix_first`: the stated cause of a FIX FIRST landing (kb/Work PB5483), checked before anything is touched;
     every other guard and step is the same, and only the queueing jumps.
     `busy(worktree)` is the gate lock, asked before every write of the worktree (`gate_busy`).
-    `tested(worktree, head, base)` is the evidence a landing reads instead of a gate (`tested_locally`).
+    `tested(worktree, head, base)` is the evidence a landing reads instead of a gate (`tested_locally`), and
+    `linux(worktree, head, base)` the Linux run a change that touches a script owes (`linux_tested`; None: it owes none).
     `merge(worktree, branch, base)` brings main in (`merge_main`, steps 2 and 4): what it answers (a conflict, or a clean
     merge that could not be completed) decides the exit, so the self-test plants each."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the gate's one NOT RUN classification)
@@ -1169,6 +1283,15 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         return end(EXIT_UNTESTED, f"UNTESTED — {proof.text}")
     say(f"enqueue: {proof.text}; the merge with main is the merge queue's to test (the landing gates nothing, kb/Work "
         "PB4331)")
+    # 1d. The Linux run of a change that touches a script: its record, read as the gate's is. The landing starts no run.
+    on_linux = linux(wt, here.head, base)
+    if on_linux is not None and not on_linux.ok:
+        blocked(branch, wt, "BLOCKED: enqueue — no Linux run is recorded GREEN at this tip, and a change that touches "
+                            f"{linux_gate_record.SCRIPTS} lands only with one (DESIGN-test-build-ci.md section 3.15): "
+                            f"{on_linux.text}. {REMEDY_LINUX_RED if on_linux.red else REMEDY_LINUX}")
+        return end(EXIT_UNTESTED, f"UNTESTED ON LINUX — {on_linux.text}")
+    if on_linux is not None:
+        say(f"enqueue: {on_linux.text}")
     # 2. Main in, by merge.
     if dry_run:
         behind = _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode != 0
@@ -1210,7 +1333,8 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         if stamp_rc != 0:
             return end(EXIT_REFUSED, "DEVLOG STAMP FAILED (above): the branch needs one `DEVLOG/pending-<slug>.md` "
                           "(first line `## <Title>`) that the stamp can number")
-        title, body = pull_request_text(wt, base, branch)
+        title, body = pull_request_text(
+            wt, base, branch, f"\nFix first (kb/Work PB5483): {first.cause}\n" if first is not None else "")
         if not title:
             # A merged predecessor's stamped entry rides beside this branch's own until ITS pull request merges
             #: a wait, with nothing queued and no report line; the lane lands this head again once no
@@ -1226,8 +1350,6 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
                            "again once they merge")
             return end(EXIT_REFUSED, "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request")
         body_file = pathlib.Path(_git(wt, "rev-parse", "--absolute-git-dir").stdout.strip()) / "enqueue-pr-body.md"
-        if first is not None:
-            body += f"\nFix first (kb/Work PB5483): {first.cause}\n"
         body_file.write_text(body, encoding="utf-8", newline="\n")
         rc = queue(wt, title, str(body_file), gh=gh, state=state,
                    checks=lambda sha, b: checks(wt, sha, b),
@@ -1325,6 +1447,22 @@ def self_test() -> int:
         expect("a landing check's refusal stops the queue with its own exit code and opens nothing",
                [c for c, _ in codes] == [6, 7, 3] and all(not log for _, log in codes)
                and "land-train" not in scratch.git("ls-remote", "--heads", "origin"), str(codes))
+
+        at_limit, past_limit = root / "body-at-the-limit.txt", root / "body-past-the-limit.txt"
+        at_limit.write_text("x" * BODY_LIMIT, encoding="utf-8", newline="\n")
+        past_limit.write_text("x" * (BODY_LIMIT + 1), encoding="utf-8", newline="\n")
+        log, ran_checks = [], []
+        rc_past = queue(wt, "T", str(past_limit), gh=fake_gh([], log), state=active,
+                        checks=lambda s, b: ran_checks.append(s) or 0, say=lines.append)
+        past_line, checked_past = lines[-1], list(ran_checks)
+        rc_at = queue(wt, "T", str(at_limit), gh=fake_gh([], log), state=active,
+                      checks=lambda s, b: ran_checks.append(s) or 6, say=lines.append)
+        expect("a body past GitHub's limit is refused, exit 2, naming its size and the limit, before anything is "
+               "checked, pushed or opened; the control, a body at the limit goes on to the landing checks",
+               rc_past == 2 and not checked_past and f"is {BODY_LIMIT + 1} long and GitHub takes {BODY_LIMIT}" in past_line
+               and rc_at == 6 and len(ran_checks) == 1 and not log
+               and "land-train" not in scratch.git("ls-remote", "--heads", "origin"),
+               f"rc={rc_past} {checked_past} {past_line!r} rc_at={rc_at} {ran_checks} {log}")
 
         def broken_publish(cwd: pathlib.Path, say: Say) -> None:
             raise RuntimeError("the lease was lost 3 times")
@@ -1658,6 +1796,49 @@ def self_test() -> int:
                "entry, the landing rule's own (devlog.landing_entries)",
                mig_title == "DEVLOG 12: PB7: the migration" and "Why it moved." in mig_body, f"{mig_title!r}")
 
+        # THE BODY'S LIMIT: GitHub refuses a pull request body past BODY_LIMIT, and the body is the landing's whole entry
+        # and commit list. The replay: a landing whose one entry is longer than the limit.
+        expect("body: an entry and a commit list that fit are the body as they stand",
+               bounded_body("Why.", "DEVLOG/0001-x.md", "fix", "- 1 a\n- 2 b")
+               == "Why.\n\nBranch: `fix`\n\nCommits:\n- 1 a\n- 2 b\n")
+        many = "\n".join(f"- {n:07x} a commit whose subject is as long as subjects are, give or take a few words"
+                         for n in range(900))
+        counted = bounded_body("Why.", "DEVLOG/0001-x.md", "fix", many)
+        expect("body: a commit list that does not fit beside the entry is its count, the entry whole",
+               body_size("Why." + many) > BODY_LIMIT and body_size(counted) <= BODY_LIMIT
+               and counted == "Why.\n\nBranch: `fix`\n\nCommits: 900, listed on the pull request's own page.\n",
+               counted[-120:])
+        paragraphs = [f"Paragraph {n}: " + "the landing's own words, " * 9 for n in range(400)]
+        long_body = "\n\n".join(paragraphs)
+        migr.git("switch", "--quiet", "-c", "long")
+        (mig / "DEVLOG" / "0013-pb8-a-long-entry.md").write_text(
+            "## Entry 13 — 2026-10-13 09:00 PDT — PB8: a long entry\n\n" + long_body + "\n", encoding="utf-8",
+            newline="\n")
+        migr.git("add", "DEVLOG")
+        migr.git("commit", "--quiet", "-m", "a long entry")
+        long_title, cut = pull_request_text(mig, "migrating", "long")
+        more = "\n\nThe entry continues in `DEVLOG/0013-pb8-a-long-entry.md`, which this pull request adds."
+        tail = more + "\n\nBranch: `long`\n\nCommits: 1, listed on the pull request's own page.\n"
+        kept = cut[:-len(tail)].split("\n\n") if cut.endswith(tail) else []
+        expect("REPLAY, THE ENTRY LONGER THAN GITHUB'S LIMIT: the control, the entry alone is past the limit; the body is "
+               "within it, cut after the last whole paragraph that fits, and names the entry's file, the branch and "
+               "the commits' count",
+               long_title == "DEVLOG 13: PB8: a long entry" and body_size(long_body) > BODY_LIMIT
+               and body_size(cut) <= BODY_LIMIT and 0 < len(kept) < len(paragraphs) and kept == paragraphs[:len(kept)]
+               and body_size("\n\n".join(paragraphs[:len(kept) + 1]) + tail) > BODY_LIMIT,
+               f"{long_title!r} {body_size(long_body)} {body_size(cut)} {len(kept)} of {len(paragraphs)} {cut[-200:]!r}")
+        closing = "\nFix first: the cause\n"
+        _, cut_closed = pull_request_text(mig, "migrating", "long", closing)
+        kept_closed = cut_closed[:-len(tail + closing)].split("\n\n") if cut_closed.endswith(tail + closing) else []
+        expect("body: the landing's closing lines end the body in every shape and are inside the limit: the entry that "
+               "fits, and the cut one, which keeps no more paragraphs than it does without them",
+               bounded_body("Why.", "DEVLOG/0001-x.md", "fix", "- 1 a", closing)
+               == "Why.\n\nBranch: `fix`\n\nCommits:\n- 1 a\n" + closing
+               and bounded_body("Why.", "DEVLOG/0001-x.md", "fix", many, closing) == counted + closing
+               and body_size(cut_closed) <= BODY_LIMIT and 0 < len(kept_closed) <= len(kept)
+               and kept_closed == paragraphs[:len(kept_closed)],
+               f"{body_size(cut_closed)} {len(kept_closed)} of {len(kept)} {cut_closed[-160:]!r}")
+
         # ── land (kb/Work PB3023): a branch `fix` in its own worktree, cut before main moved twice ──────────────────
         scratch.git("switch", "--quiet", "main")
         scratch.git("reset", "--quiet", "--hard", "origin/main")
@@ -1699,6 +1880,7 @@ def self_test() -> int:
                      stamped: list[str] | None = None, branch: str = "fix", wtree: pathlib.Path = lw, **kw) -> int:
             """`land` with planted collaborators; the gate lock is the REAL one (`gate_busy` on the scratch worktree)."""
             return land(root, branch, wtree, review=kw.pop("review", reviewed), tested=kw.pop("tested", proved),
+                        linux=kw.pop("linux", lambda w, head, base: None),
                         settle=kw.pop("settle", lambda w: settled_in.append(w)),
                         waiting=kw.pop("waiting", lambda b, w: ([], False)),
                         gh=gh or fake_gh([], []), state=state, checks=checks,
@@ -2054,6 +2236,114 @@ def self_test() -> int:
                rc_lane_untested == EXIT_UNTESTED and not stamped and fix.git("rev-parse", "HEAD") == fix_tip
                and len(notes) == 1 and "The registrar lane gates its own tip" in notes[0]
                and lines[-1].startswith(verdict_line.PREFIX + "UNTESTED"), f"{rc_lane_untested} {notes} {lines[-1:]}")
+
+        # THE LINUX EVIDENCE OF A CHANGE THAT TOUCHES A SCRIPT (`linux_tested`, step 1d), on branches of its own: `lin`
+        # adds a script and carries the record's writer. The gate's evidence is planted GREEN and the Linux record is
+        # the real reader's, over record files planted where the tool writes them. Each landing here is a dry run: it
+        # ends at the evidence, and a refusal is the same refusal.
+        lin = scratch.worktree(root / "lin-wt", branch="lin", start="origin/main")
+        lin.commit("the branch touches a script", {"scripts/tool.py": "x = 1\n", linux_gate_record.WRITER: "# planted\n"})
+        lin_tip = lin.git("rev-parse", "HEAD")
+        lin_results = lin.path / linux_gate_record.LINUX_GATE_RESULTS
+        green_legs = {"selftests": "GREEN", "repo-drift": "GREEN", "inert-watch": "GREEN"}
+
+        def linux_run(head: str, verdict: str = "GREEN (legs selftests repo-drift inert-watch; HEAD 0)",
+                      legs: dict[str, str] = green_legs) -> None:
+            """The record a Linux run of `lin`'s worktree left: the head it tested, its verdict, its legs' statuses."""
+            lin_results.mkdir(parents=True, exist_ok=True)
+            for old in lin_results.iterdir():
+                old.unlink()
+            for leg, status in legs.items():
+                (lin_results / f"{leg}{linux_gate_record.STATUS_SUFFIX}").write_text(status + "\n", encoding="utf-8",
+                                                                                    newline="\n")
+            linux_gate_record.write(lin_results, head, f"{linux_gate_record.PREFIX}{verdict} ===")
+
+        def land_lin(of: ScratchRepo = lin, name: str = "lin") -> tuple[int, list[str], list[str]]:
+            """A dry-run landing of the branch -> (its exit, the report lines it wrote, its last two lines said)."""
+            notes[:] = []
+            rc = run_land(branch=name, wtree=of.path, dry_run=True, linux=linux_tested)
+            return rc, list(notes), lines[-2:]
+
+        def lin_commits(message: str, path: str, text: str) -> str:
+            """One commit of `lin` that changes `path` alone (the worktree's planted results stay untracked) -> the tip."""
+            lin.write({path: text})
+            lin.git("add", path)
+            lin.git("commit", "--quiet", "-m", message)
+            return lin.git("rev-parse", "HEAD")
+
+        rc_no_linux, no_linux_notes, no_linux_said = land_lin()
+        expect("land: a change that touches a script, with no Linux run recorded, is exit 14 UNTESTED ON LINUX before "
+               "anything is merged, the report naming the run",
+               rc_no_linux == EXIT_UNTESTED and lin.git("rev-parse", "HEAD") == lin_tip and len(no_linux_notes) == 1
+               and no_linux_notes[0].startswith("BLOCKED: enqueue — no Linux run is recorded GREEN at this tip")
+               and "scripts/linux_gate_record.py" in no_linux_notes[0]
+               and f"Run `{linux_gate_record.COMMAND}`" in no_linux_notes[0]
+               and no_linux_said[-1].startswith(verdict_line.PREFIX + "UNTESTED ON LINUX"),
+               f"{rc_no_linux} {no_linux_notes} {no_linux_said}")
+        linux_run(lin_tip)
+        rc_linux, linux_notes, linux_said = land_lin()
+        expect("land: a change that touches a script lands on the GREEN Linux run recorded at its tip",
+               rc_linux == 0 and not linux_notes
+               and f"{lin_tip[:12]} is covered by the GREEN Linux run at {lin_tip[:12]}" in linux_said[0]
+               and linux_said[-1].startswith(verdict_line.PREFIX + "DRY RUN"), f"{rc_linux} {linux_notes} {linux_said}")
+        plain = scratch.worktree(root / "plain-wt", branch="plain", start="origin/main")
+        plain.commit("the branch touches no script", {"notes.txt": "a note\n"})
+        rc_plain, plain_notes, plain_said = land_lin(plain, "plain")
+        expect("land: a change that touches no script owes no Linux run and lands with none",
+               rc_plain == 0 and not plain_notes and linux_tested(plain.path, plain.git("rev-parse", "HEAD")) is None
+               and not any("Linux" in s for s in plain_said), f"{rc_plain} {plain_notes} {plain_said}")
+        linux_run(lin_tip, "RED (failed or not run: selftests; HEAD 0; logs in TestResults/linux-gate/)",
+                  {**green_legs, "selftests": "RED"})
+        rc_linux_red, linux_red_notes, _ = land_lin()
+        red_reading = linux_tested(lin.path, lin_tip)
+        expect("land: a Linux run recorded RED at the tip is exit 14, a finisher's: the report says the run is red and "
+               "names the legs' logs, never the run to make again",
+               rc_linux_red == EXIT_UNTESTED and red_reading.red and "The run is RED" in linux_red_notes[0]
+               and "it read RED (failed or not run: selftests" in linux_red_notes[0]
+               and f"Run `{linux_gate_record.COMMAND}`" not in linux_red_notes[0], f"{rc_linux_red} {linux_red_notes}")
+        linux_run(lin_tip, "GREEN (legs unit inert-watch; HEAD 0)", {"unit": "GREEN", "inert-watch": "GREEN"})
+        rc_other_legs, other_legs_notes, _ = land_lin()
+        expect("land: a GREEN Linux run of other legs is no proof: it did not run what a landing asks for",
+               rc_other_legs == EXIT_UNTESTED and "it did not run selftests, repo-drift GREEN" in other_legs_notes[0]
+               and f"Run `{linux_gate_record.COMMAND}`" in other_legs_notes[0], f"{rc_other_legs} {other_legs_notes}")
+        linux_gate_record.record_path(lin.path).write_text("{", encoding="utf-8", newline="\n")
+        rc_torn, torn_notes, _ = land_lin()
+        expect("land: a record file that is no record is said, never read as a run",
+               rc_torn == EXIT_UNTESTED and "is no record of a Linux run" in torn_notes[0], f"{rc_torn} {torn_notes}")
+        # The coverage rule is the gate record's own: a register-only commit after the run is covered, a commit that
+        # changes the script is not.
+        linux_run(lin_tip)
+        noted_tip = lin_commits("a note of the register", "kb/Work/PB1.md", "---\nid: PB1\n---\n")
+        rc_noted, noted_notes, noted_said = land_lin()
+        lin_commits("the script changes", "scripts/tool.py", "x = 2\n")
+        rc_moved_on, moved_on_notes, _ = land_lin()
+        expect("land: the GREEN Linux run at an older head covers a tip whose later commits are register-only, and "
+               "does not cover a later change of the script",
+               rc_noted == 0 and f"{noted_tip[:12]} is covered by the GREEN Linux run at {lin_tip[:12]}" in noted_said[0]
+               and rc_moved_on == EXIT_UNTESTED and f"its Linux run tested {lin_tip[:12]}" in moved_on_notes[0],
+               f"{rc_noted} {noted_notes} {noted_said} {rc_moved_on} {moved_on_notes}")
+        # A branch that never carried the record's writer owes no run: its own tool can leave no record. One whose
+        # merge base carries the writer is held to the record, the writer deleted from its tip or not.
+        early = scratch.worktree(root / "early-wt", branch="early", start="origin/main")
+        early.commit("a branch cut before the tool wrote a record touches a script", {"scripts/tool.py": "x = 1\n"})
+        rc_early, early_notes, early_said = land_lin(early, "early")
+        expect("land: a branch that carries the record's writer neither at its tip nor at its merge base owes no Linux "
+               "run, and the landing says so",
+               rc_early == 0 and not early_notes and "was cut before the Linux tool wrote a record" in early_said[0]
+               and early_said[-1].startswith(verdict_line.PREFIX + "DRY RUN"), f"{rc_early} {early_notes} {early_said}")
+        carried = ScratchRepo.init(root / "carried")
+        carried.commit("main carries the record's writer", {linux_gate_record.WRITER: "# planted\n"})
+        carried.git("update-ref", git_batch.BASE, "HEAD")
+        carried.commit("the branch deletes the writer and touches a script",
+                       {linux_gate_record.WRITER: None, "scripts/tool.py": "x = 1\n"})
+        dropped = linux_tested(carried.path, carried.git("rev-parse", "HEAD"))
+        expect("linux_tested: a branch whose merge base carries the record's writer is held to the record, though its "
+               "tip deleted the writer",
+               dropped is not None and not dropped.ok and "no Linux run of the worktree" in dropped.text, f"{dropped}")
+        rc_planted = run_land(branch="lin", wtree=lin.path, dry_run=True)
+        expect("land: the Linux evidence is a collaborator like the gate's (a planted reader decides)",
+               rc_planted == 0, f"{rc_planted} {lines[-1:]}")
+        notes[:] = []
 
         # a second `land` of a branch whose first still runs is REFUSED at the land lock (exit 13): it
         # touches nothing (no gate, no stamp, no report line), a dry run takes no lock, and every outcome releases it.

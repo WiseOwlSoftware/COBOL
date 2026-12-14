@@ -304,6 +304,116 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])
 
 
+def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
+    # §1985:VI.4.5.4 GR4d: the literals of an ALPHABET clause take ascending places (GR4d.2), ALSO characters share one
+    # (GR4d.6) and a character the clause does not list sits above every listed one (GR4d.3); a THROUGH phrase's contiguous
+    # characters are the native set's (GR4d.5), so a character it leaves unlisted may fall below its end.
+    def found(*statements, data=(), program="REV", alphabets=('ALPHABET REV IS "Z" "B" "A" "K" ALSO "Q" "M"',)):
+        clause = [f"       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS {program}."] if program else []
+        files = ["       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
+                 "       DATA DIVISION.", "       FILE SECTION.", "       SD F.", "       01 R.", "           05 RK PIC X."]
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       CONFIGURATION SECTION.", *clause, "       SPECIAL-NAMES.",
+                    *("           " + a for a in alphabets[:-1]), "           " + alphabets[-1] + ".", *files,
+                    "       WORKING-STORAGE SECTION.",
+                    "       01 WA PIC X VALUE 'A'.", "       01 WB PIC X VALUE 'B'.", "       01 WD PIC X VALUE 'D'.",
+                    "       01 WE PIC X VALUE 'E'.", "       01 WK PIC X VALUE 'K'.", "       01 WM PIC X VALUE 'M'.",
+                    "       01 WQ PIC X VALUE 'Q'.", "       01 WZ PIC X VALUE 'Z'.", "       01 WW PIC XX VALUE 'AB'.",
+                    "       01 WN PIC X.", *data, "       PROCEDURE DIVISION.", *("           " + s for s in statements),
+                    "           STOP RUN.")
+        return [i.operand for i in T.ordering_issues(got)]
+
+    relation = "an ordering relation condition"
+    expect.equal("two listed characters, ALSO characters at one place, a listed one against an unlisted one, a SPACE "
+                 "against a listed character, an item of two characters padded with spaces", found(
+                     "IF WA > WB DISPLAY 'Y'.", "IF WZ < WA DISPLAY 'Y'.", "IF WQ > WA DISPLAY 'Y'.",
+                     "IF WK NOT < WQ DISPLAY 'Y'.", "IF WK <= WQ DISPLAY 'Y'.", "IF WD > WM DISPLAY 'Y'.",
+                     "IF WM < WD DISPLAY 'Y'.", "IF WA > SPACE DISPLAY 'Y'.", "IF WW > WA DISPLAY 'Y'.",
+                     "IF WA < WB AND > WZ DISPLAY 'Y'."), [])
+    expect.equal("two different unlisted characters: their order is the native one's", found(
+        "IF WD < WE DISPLAY 'Y'.", "IF WD NOT > WE DISPLAY 'Y'."), [relation] * 2)
+    expect.equal("an item moved a literal carries each literal it is moved, the listed ones pass, an unlisted second "
+                 "value against an unlisted operand does not", found(
+                     "MOVE 'B' TO WZ.", "IF WZ < WA DISPLAY 'Y'.", "MOVE 'M' TO WZ.", "IF WZ > WK DISPLAY 'Y'.",
+                     "MOVE 'E' TO WB.", "IF WB < WD DISPLAY 'Y'."), [relation])
+    expect.equal("the native sequence, or an alphabet that lists nothing (NATIVE), fixes no place", found(
+        "IF WA > WB DISPLAY 'Y'.", program=None), [relation])
+    expect.equal("an item another statement may write is no literal: a MOVE from an item, ACCEPT, a CALL, STRING, READ INTO, "
+                 "an item without a VALUE clause", found(
+                     "MOVE WB TO WA.", "IF WA > WZ DISPLAY 'Y'.", "ACCEPT WB.", "IF WB > WZ DISPLAY 'Y'.",
+                     "CALL 'C' USING WD.", "IF WD > WM DISPLAY 'Y'.", "STRING 'A' DELIMITED BY SIZE INTO WK.",
+                     "IF WK > WZ DISPLAY 'Y'.", "READ F INTO WQ.", "IF WQ > WZ DISPLAY 'Y'.", "IF WN > WA DISPLAY 'Y'."),
+                 [relation] * 6)
+    expect.equal("an item in a group that another entry redefines, an item that redefines, and a name declared twice are "
+                 "no literal's", found(
+                     "IF GA > WZ DISPLAY 'Y'.", "IF GB > WZ DISPLAY 'Y'.", "IF WA > WZ DISPLAY 'Y'.",
+                     data=["       01 G.", "           05 GA PIC X VALUE 'A'.", "       01 H REDEFINES G.",
+                           "           05 GB PIC X.", "       01 WA PIC X VALUE 'B'."]), [relation] * 3)
+    asc = ["ALPHABET T IS 'A' THRU 'C' 'X'"]
+    expect.equal("a THROUGH phrase's end, and the characters listed after it, may lie above an unlisted character", found(
+        "IF WA < WD DISPLAY 'Y'.", "IF WA < WB DISPLAY 'Y'.", "IF WE > WA DISPLAY 'Y'.", program="T", alphabets=asc), [])
+    expect.equal("an unlisted character against the range's end, or against what is listed after it", found(
+        "IF WC > WA DISPLAY 'Y'.", "IF WC < WD DISPLAY 'Y'.", "IF WX > WD DISPLAY 'Y'.",
+        data=["       01 WC PIC X VALUE 'C'.", "       01 WX PIC X VALUE 'X'."], program="T", alphabets=asc), [relation] * 2)
+    just = ["       01 WJ PIC X JUSTIFIED RIGHT VALUE 'A'.", "       01 WR PIC XX JUST VALUE 'D'."]
+    # §1985:VI.5.6.4 GR1: a MOVE to a JUSTIFIED item truncates its leftmost characters and space-fills on the left;
+    # §1985:VI.5.15.4 GR1c: its VALUE clause is not affected, so WR starts as 'D ' and a MOVE of 'A' leaves ' A'.
+    expect.equal("a MOVE to a JUSTIFIED item keeps the literal's rightmost characters: 'DA' leaves the listed "
+                 "'A'", found("MOVE 'DA' TO WJ.", "IF WJ < WE DISPLAY 'Y'.", data=just), [])
+    expect.equal("a MOVE of 'AD' to a JUSTIFIED item of one character leaves the unlisted 'D'", found(
+        "MOVE 'AD' TO WJ.", "IF WJ < WE DISPLAY 'Y'.", data=just), [relation])
+    expect.equal("a short literal is space-filled on the left of a JUSTIFIED item, its VALUE on the right", found(
+        "MOVE 'A' TO WR.", "IF WR < WD DISPLAY 'Y'.", data=just), [relation])
+    expect.equal("a figurative constant fills a JUSTIFIED item as any other", found(
+        "MOVE SPACES TO WJ.", "IF WJ < WA DISPLAY 'Y'.", data=just), [])
+    expect.equal("a character the clause lists twice has no place the standard gives", found(
+        "IF WA > WZ DISPLAY 'Y'.", "IF WA > WB DISPLAY 'Y'.", "IF WB > WZ DISPLAY 'Y'.",
+        alphabets=['ALPHABET REV IS "Z" "B" "A" "B"']), [relation] * 2)
+
+    thru = "a THRU range of alphanumeric literals"
+    range_a_c = ["       01 WL PIC X VALUE 'Z'.", "       88 AC-RANGE VALUE 'A' THRU 'C'."]
+    expect.equal("a condition-name range whose item holds characters listed below the unlisted upper bound, or the bound "
+                 "itself, is in or out the same under every sequence", found(
+                     "MOVE 'B' TO WL.", "IF AC-RANGE DISPLAY 'Y'.", "MOVE 'K' TO WL.", "IF AC-RANGE DISPLAY 'Y'.",
+                     "MOVE 'C' TO WL.", "IF AC-RANGE DISPLAY 'Y'.", data=range_a_c), [])
+    expect.equal("a condition-name range an unlisted value may fall inside or outside of", found(
+                     "MOVE 'D' TO WL.", "IF AC-RANGE DISPLAY 'Y'.", data=range_a_c), [thru])
+    expect.equal("an item that may hold anything gives a range no settled membership", found(
+        "IF AC-RANGE DISPLAY 'Y'.", data=["       01 WL PIC X.", "       88 AC-RANGE VALUE 'A' THRU 'C'."]), [thru])
+    expect.equal("an EVALUATE range of one subject is judged by the values the subject holds; several subjects, a subject "
+                 "that is no item and a subject that may hold anything are not", found(
+                     "EVALUATE WZ WHEN 'A' THRU 'C' DISPLAY 'Y' END-EVALUATE.",
+                     "EVALUATE WZ ALSO WA WHEN 'A' THRU 'C' ALSO 'A' DISPLAY 'Y' END-EVALUATE.",
+                     "EVALUATE TRUE WHEN 'A' THRU 'C' DISPLAY 'Y' END-EVALUATE.",
+                     "EVALUATE WN WHEN 'A' THRU 'C' DISPLAY 'Y' END-EVALUATE."), [thru] * 3)
+    expect.equal("an unlisted bound against an unlisted value", found(
+        "EVALUATE WD WHEN 'A' THRU 'B' DISPLAY 'Y' END-EVALUATE.", program="T", alphabets=asc), [thru])
+
+    sort = "a SORT on a nonnumeric key"
+    keys = ("MOVE 'M' TO RK.", "RELEASE R.", "MOVE 'A' TO RK.", "RELEASE R.", "MOVE 'Z' TO RK.", "RELEASE R.")
+    one = "SORT F ON ASCENDING KEY RK INPUT PROCEDURE IS IP OUTPUT PROCEDURE IS OP."
+    expect.equal("a sort whose records the program builds, with at most one unlisted key value", found(*keys, one), [])
+    expect.equal("a second unlisted key value", found(*keys, "MOVE 'D' TO RK.", "MOVE 'E' TO RK.", one), [sort])
+    expect.equal("the COLLATING SEQUENCE phrase's alphabet orders the keys: FWD lists A and Z, so M is the one unlisted key",
+                 found(*keys, "SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS FWD INPUT PROCEDURE IS IP OUTPUT PROCEDURE "
+                       "IS OP.", alphabets=['ALPHABET REV IS "Z" "B" "A" "K" ALSO "Q" "M"', 'ALPHABET FWD IS "A" "B" "Z"']), [])
+    expect.equal("a NATIVE alphabet lists no key value", found(
+        *keys, "SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS NAT INPUT PROCEDURE IS IP OUTPUT PROCEDURE IS OP.",
+        alphabets=['ALPHABET REV IS "Z" "B" "A" "K" ALSO "Q" "M"', "ALPHABET NAT IS NATIVE"]), [sort])
+    expect.equal("a key moved an item's value may hold any", found("MOVE WA TO RK.", one), [sort])
+    expect.equal("a USING file fills the records", found(*keys, "SORT F ON ASCENDING KEY RK USING F GIVING F."), [sort])
+    expect.equal("a MERGE merges files the program does not build", found(*keys, "MERGE F ON ASCENDING KEY RK USING F GIVING F."),
+                 ["a MERGE on a nonnumeric key"])
+    expect.equal("no value ever moved to the key", found(one), [sort])
+    expect.equal("RELEASE FROM puts an item's value in the record", found(*keys, "RELEASE R FROM WD.", one), [sort])
+    expect.equal("two different key values at one place come back in no fixed order, unless DUPLICATES IN ORDER fixes it",
+                 found("MOVE 'K' TO RK.", "RELEASE R.", "MOVE 'Q' TO RK.", "RELEASE R.", one,
+                       "SORT F ON ASCENDING KEY RK WITH DUPLICATES IN ORDER INPUT PROCEDURE IS IP OUTPUT PROCEDURE IS OP."),
+                 [sort])
+    expect.equal("a sequence that is STANDARD-1 fixes every key", found(
+        *keys, "MOVE 'D' TO RK.", "MOVE WA TO RK.", one, alphabets=["ALPHABET REV IS STANDARD-1"]), [])
+
+
 def case_name_declared_in_an_edited_and_in_another_form_is_never_guessed(expect):
     data = _data("       01 G1.", "          05 NI PIC 9(5).", "       01 G2.", "          05 NI PIC A(5).")
     expect.equal("the unqualified name maps to None", T.editable_items(data), {"NI": None})

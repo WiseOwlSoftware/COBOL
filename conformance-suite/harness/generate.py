@@ -133,7 +133,17 @@ FIELDS = {
     "id": "scalar", "rules": "list", "accept": "editions", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
     "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
+    "environment": "map",
 }
+#: The prefix of every variable an `environment` map may name (§3.1): the runtime's own configuration variables, the only
+#: ones a WiseOwl test has a reason to set before its run.
+ENVIRONMENT_PREFIX = "WISEOWL_COBOL_"
+#: The variables the runner itself sets for every program it runs (DESIGN-conformance-suite.md §5): the USER and SYSTEM default locales
+#: and the MCS directory. A test's `environment` does not name them, so each test keeps the pinned locale and its own message
+#: control system directory; `ConformanceSuiteRunnerDriftTests` holds this list equal to the in-process runner's.
+RUNNER_ENVIRONMENT = ("WISEOWL_COBOL_MCS", "WISEOWL_COBOL_SYSTEM_LOCALE", "WISEOWL_COBOL_USER_LOCALE")
+#: A variable name an `environment` map may hold: the prefix, then upper-case letters, digits and `_`.
+ENVIRONMENT_NAME = re.compile(r"^WISEOWL_COBOL_[A-Z0-9_]+$")
 #: The two keys of an `output-file` map (§3.1): the file the program leaves in its run directory, and the file beside the
 #: test that holds what it must contain.
 OUTPUT_FILE_KEYS = ("name", "expected")
@@ -207,6 +217,9 @@ class Case:
     #: A WiseOwl test's message servers (§3.1 `servers`, DESIGN-message-control.md §0 Q9): in the header's order, each `(server
     #: name as written, declared file)`; None for a test that starts none.
     servers: tuple[tuple[str, str], ...] | None = None
+    #: A WiseOwl test's environment (§3.1 `environment`): in the header's order, each `(variable, value)` set in the program's process before
+    #: its run; None for a test that sets none.
+    environment: tuple[tuple[str, str], ...] | None = None
     #: Where the program (or a library text it copies) observes an exception condition, `(path, line)`, None when it
     #: observes none; and the header line of its `source-format`. Read once from the text, so the checks that depend on
     #: the editions a test is placed at (`check_editions`) are made from the Case alone (kb/Work PB5730: a band widened
@@ -556,7 +569,8 @@ class Reader:
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
             portable=portable_value is None, marked_line=None,
             build=build, stdin=stdin, output_file=output_file,
-            servers=self._servers(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or (), build))
+            servers=self._servers(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or (), build),
+            environment=self._environment(rel, h, tree, accept))
         self.sources[test_id] = text
         self._check_program(case, h, text)
         return case
@@ -706,6 +720,43 @@ class Reader:
                 taken_outputs.add(Path(file).stem.casefold())
                 servers.append((name, file))
         return tuple(servers)
+
+    def _environment(self, rel: Path, h: Header, tree: str, accept: tuple[str, ...]) -> tuple[tuple[str, str], ...] | None:
+        """A WiseOwl test's `environment` (§3.1): a map from a runtime variable (`WISEOWL_COBOL_` and upper-case letters, digits and `_`)
+        to the non-empty value the runner sets in the program's process, and in that test's alone, before its run. A value that
+        is empty is refused: setting a variable to the empty string removes it on Windows and keeps it on Linux, so the
+        two hosts would run the program differently. A name the runner sets itself (`RUNNER_ENVIRONMENT`) is refused. The map is
+        refused in `cases/`: which variable configures a run unit is the implementor's, and a test that no edition
+        accepts is never run, so it sets nothing."""
+        raw = self._shaped(rel, h, "environment", "map")
+        if raw is None:
+            return None
+        line = h.lines["environment"]
+        if tree != "wiseowl":
+            self.refuse(rel, line, "environment is a WiseOwl-only field: the variables that configure a run unit are the "
+                                   "implementor's, so no test of cases/ sets one (§4)")
+            return None
+        if not accept:
+            self.refuse(rel, line, "environment on a test no edition accepts: it is never run, so nothing sets it")
+            return None
+        if not raw:
+            self.refuse(rel, line, "environment names at least one variable")
+            return None
+        variables: list[tuple[str, str]] = []
+        for name, value in raw.items():
+            if not name.strip():
+                self.refuse(rel, line, "environment: a variable name is not blank")
+            elif not ENVIRONMENT_NAME.match(name):
+                self.refuse(rel, line, f"environment: {name!r} is not a runtime variable ({ENVIRONMENT_PREFIX} then upper-case "
+                                       f"letters, digits and `_`)")
+            elif name in RUNNER_ENVIRONMENT:
+                self.refuse(rel, line, f"environment: {name!r} is set by the runner for every program it runs (the pinned "
+                                       f"locales and the test's own MCS directory)")
+            elif not isinstance(value, str) or not value:
+                self.refuse(rel, line, f"environment: {name!r} maps to a non-empty value, not {value!r}")
+            else:
+                variables.append((name, value))
+        return tuple(variables)
 
     def _flag(self, rel: Path, line: int, raw: dict[str, Any]) -> Flag | None:
         for key in raw:
@@ -1273,6 +1324,8 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
         folder = case.path.parent
         if case.stdin is not None:
             entry["stdin"] = _posix(folder / case.stdin)
+        if case.environment is not None:
+            entry["environment"] = dict(case.environment)
         if case.output_file is not None:
             entry["output-file"] = {"name": case.output_file[0], "expected": _posix(folder / case.output_file[1])}
     else:
@@ -1330,34 +1383,9 @@ def annex_names(spec_text: str) -> frozenset[str]:
     return frozenset(names)
 
 
-def sidecar_key(file_name: str) -> str:
-    """The key a one-file-per-test registry file (`wiseowl/diagnostics/`, `wiseowl/options/`) stands for: `<id>.json` is
-    `<id>`, and `<id>.<step file>.json` is `<id>/<step file>` (a build step of a multi-unit test, §3.1). A test id holds
-    no `.` (§3.1 `id`), so the first one begins the step file."""
-    test_id, _, step = file_name.removesuffix(".json").partition(".")
-    return f"{test_id}/{step}" if step else test_id
-
-
 def sidecar_path(directory: Path, key: str) -> Path:
-    """The file, relative to the suite, that holds `key`'s entry: the inverse of `sidecar_key`."""
-    return (directory / (key.replace("/", ".") + ".json")).relative_to(SUITE)
-
-
-def load_sidecars(directory: Path, suite: Path = SUITE) -> tuple[dict[str, Any], list[Problem]]:
-    """A one-file-per-test registry (§4): key -> the entry its file holds, and the problems of the directory (a file
-    that is not `<key>.json`, a subdirectory, a file that is not JSON). An absent directory holds no entry."""
-    entries: dict[str, Any] = {}
-    problems: list[Problem] = []
-    for f in sorted(directory.iterdir() if directory.is_dir() else (), key=lambda f: f.name):
-        where = f.relative_to(suite)
-        if not f.is_file() or f.suffix != ".json" or f.name.startswith("."):
-            problems.append((str(where), "a registry directory holds one `<test id>.json` per test and nothing else"))
-            continue
-        try:
-            entries[sidecar_key(f.name)] = json.loads(f.read_text(encoding="utf-8"))
-        except ValueError as e:
-            problems.append((str(where), f"is not JSON: {e}"))
-    return entries, problems
+    """The file, relative to the suite, that holds `key`'s entry in the registry `directory` (`config.sidecar_name`)."""
+    return (directory / config.sidecar_name(key)).relative_to(SUITE)
 
 
 def expand_diagnostic_editions(diagnostics: dict[str, Any], schema: inventory_schema.Schema) -> list[Problem]:
@@ -1514,9 +1542,9 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
     implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows, older)
     problems += bad_implementor_only
-    diagnostics, bad_diagnostics = load_sidecars(DIAGNOSTICS_DIR)
+    diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
-    options, bad_options = load_sidecars(OPTIONS_DIR)
+    options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
     problems += bad_measured
@@ -1587,10 +1615,11 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(path, 1, message)
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     held_suites = suite_ids(reader.cases, inputs.editions)
+    recorded = config.load_baselines(root)
     for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
-                                          held_suites):
+                                          held_suites, recorded):
         reader.refuse(rel, 1, message)
-    for rel, message in config.stale_records(root, held_suites):
+    for rel, message in config.stale_records(recorded, held_suites):
         reader.stale.append(Refusal(rel, 1, message))
     # The run's own reading of every portable test that declares a file: none may go on past a critical I-O status, which the
     # implementor determines (§3.3, kb/Work PB6883).
@@ -1598,11 +1627,12 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
     held_populations = measurements.populations(reader.cases, inputs.schema)
-    for rel, message in measurements.check_tree(root, held_populations):
+    measured = measurements.load_all(root)
+    for rel, message in measurements.check_tree(measured, held_populations):
         reader.refuse(rel, 1, message)
-    for rel, message in measurements.stale_records(root, held_populations):
+    for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
-    for rel, message in measurements.unrecorded_verdicts(root, held_populations):
+    for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
@@ -1795,6 +1825,11 @@ def self_test() -> int:
             ["id: served", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl, U2.cbl]",
              "build: [\"U1.cbl > Lib\"]", "servers: {BALANCE: U2.cbl, \"audit \": U1.cbl}", "source-format: fixed"], _PROGRAM),
         "wiseowl/cases/1.1.1-Rule/served.out": "x\n",
+        # The variables a test sets in its program's process (§3.1 `environment`): each reaches its accepted entry, in the header's order.
+        "wiseowl/cases/1.1.1-Rule/env.cob": _fixed(
+            ["id: env", "rules: [GR-1.1.1-1]", "accept: {from: 2023}",
+             "environment: {WISEOWL_COBOL_MCS_SCHEDULED: T1, WISEOWL_COBOL_X1: \"a b\"}", "source-format: fixed"], _PROGRAM),
+        "wiseowl/cases/1.1.1-Rule/env.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/U1.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U1.\n",
         "wiseowl/cases/1.1.1-Rule/U2.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U2.\n",
         # The standard input and the output file a test declares (§3.1, kb/Work PB5755, PB5765): each reaches its entry as
@@ -1893,6 +1928,10 @@ def self_test() -> int:
                       {"name": "BALANCE", "file": unit + "U2.cbl", "output": "U2", "options": {"repository-update": "off"}},
                       {"name": "audit ", "file": unit + "U1.cbl", "output": "U1", "options": {}}]
                   and "servers" not in w2023["multi"], w2023["served"])
+            check("arm: a test's environment reaches its accepted entry as a map in the header's order (a quoted value keeps its "
+                  "space); a test that sets none has no key",
+                  list(w2023["env"]["environment"].items()) == [("WISEOWL_COBOL_MCS_SCHEDULED", "T1"), ("WISEOWL_COBOL_X1", "a b")]
+                  and "environment" not in w2023["own"], w2023["env"])
             check("arm: a test's declared standard input and output file reach its entry as suite-relative paths, and a test "
                   "that declares neither has no key",
                   w2023["fed"]["stdin"] == unit + "fed.in"
@@ -1967,8 +2006,8 @@ def self_test() -> int:
         # A record naming a test no population holds (a test withdrawn since the record) is reported and the tree is RED,
         # but the suites are still written: `run.py --record-baseline` needs them to bring the record up to date (kb/Work PB6900).
         shutil.rmtree(root / "suites")
-        _plant(root, {"measurements/stub.json": json.dumps(
-            {"compiler": "stub", "editions": {"85": {"verdicts": {"nobody": "PASS"}, "failures": {}}}})})
+        _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": []}),
+                      "measurements/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_stale, stale_reader = generate(root, inputs, [], root / "suites", echo=False)
         check("arm: a measurement of a test no population holds is a stale record: reported, the tree RED, no refusal",
               rc_stale == 1 and not stale_reader.refusals
@@ -1976,7 +2015,7 @@ def self_test() -> int:
               [str(r) for r in stale_reader.refusals + stale_reader.stale][:4])
         check("arm: ... and the suites are written all the same",
               (root / "suites" / "85" / "manifest.json").is_file())
-        (root / "measurements" / "stub.json").unlink()
+        shutil.rmtree(root / "measurements")
         # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
         # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
         # PB6903: no arm planted this, so deleting that loop in generate() left every other arm green).
@@ -1987,18 +2026,19 @@ def self_test() -> int:
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
                 "source-formats": {"fixed": "fixed", "free": "free"}, "compile": ["stub-compile", "{source}"],
                 "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
-            "baselines/stub.json": json.dumps({"compiler": "stub", "verdicts": {"85": {"nobody": "PASS"}}})})
+            "baselines/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
-        check("arm: a baseline entry of a test no suite holds is a stale record: reported against the baseline, the tree "
+        check("arm: a baseline entry of a test no suite holds is a stale record: reported against its file, the tree "
               "RED, no refusal",
               rc_base == 1 and not base_reader.refusals
-              and [r.path for r in base_reader.stale] == ["baselines/stub.json"]
+              and [r.path for r in base_reader.stale] == ["baselines/stub/85/nobody.json"]
               and any("85 nobody: no test of the 85 suite has this id" in r.message for r in base_reader.stale),
               [str(r) for r in base_reader.refusals + base_reader.stale][:4])
         check("arm: ... and the suites are written all the same (`run.py --record-baseline` reads them)",
               (root / "suites" / "85" / "manifest.json").is_file())
-        for stub in ("profiles", "adapters", "baselines"):
+        for stub in ("profiles", "adapters"):
             (root / stub / "stub.json").unlink()
+        shutil.rmtree(root / "baselines")
         shutil.rmtree(root / "suites")
         (root / "suites").mkdir()
         rc_empty_dir, _ = generate(root, inputs, [], root / "suites", echo=False)
@@ -2227,12 +2267,17 @@ def self_test() -> int:
             "profiles/silent.json", json.dumps({"compiler": "silent", "editions": ["85"]}),
             "states no value of Annex A.1 item 9"),
         "a baseline of no adapter": (
-            "baselines/nobody.json", json.dumps({"compiler": "nobody", "verdicts": {"85": {"ok": "PASS"}}}),
-            "a baseline of 'nobody', which has no adapter"),
+            "baselines/nobody/85/ok.json", json.dumps({"verdict": "PASS"}), "a baseline of 'nobody', which has no adapter"),
+        "a baseline holding a file where a compiler's directory belongs": (
+            "baselines/stray.json", json.dumps({"compiler": "stray", "verdicts": {"85": {"ok": "PASS"}}}),
+            "a file where a record of one file per test belongs"),
         "a measurement failure with no cause": (
-            "measurements/silent.json",
-            json.dumps({"compiler": "silent", "editions": {"85": {"verdicts": {"nobody": "FAIL"}, "failures": {}}}}),
-            "nobody: a FAIL with no bucket and cause"),
+            "measurements/silent/85/nobody.json", json.dumps({"verdict": "FAIL"}), "a FAIL with no bucket and cause"),
+        "a measurement header naming no complete editions": (
+            "measurements/silent/record.json", json.dumps({"version": "silent 1"}), "the record's header holds version"),
+        "a status read holding a file where an edition's directory belongs": (
+            "wiseowl/status-reads/2002.json", json.dumps({"reading": "x", "tests": {}}),
+            "a record holds one directory per edition"),
         "build in a suite test": ("cases/1.1.1-Rule/bld-suite.cob",
                                   _fixed(["id: bld-suite", "rules: [GR-1.1.1-1]", "accept: [85]", "files: [CPY1.cpy]",
                                           "build: [CPY1.cpy]", "source-format: fixed"], _PROGRAM),
@@ -2299,6 +2344,35 @@ def self_test() -> int:
             _fixed(["id: srv-nonfile", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "servers: {SRV: [U1.cbl]}", "source-format: fixed"], _PROGRAM),
             "maps to a declared file"),
+        "environment in a suite test": ("cases/1.1.1-Rule/env-suite.cob",
+                                        _fixed(["id: env-suite", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                "environment: {WISEOWL_COBOL_X1: a}", "source-format: fixed"], _PROGRAM),
+                                        "environment is a WiseOwl-only field"),
+        "environment on a test no edition accepts": (
+            "wiseowl/cases/1.1.1-Rule/env-unrun.cob",
+            _fixed(["id: env-unrun", "rules: [GR-1.1.1-1]", "environment: {WISEOWL_COBOL_X1: a}", "source-format: fixed"], _PROGRAM),
+            "environment on a test no edition accepts"),
+        **{label: (f"wiseowl/cases/1.1.1-Rule/{test_id}.cob",
+                   _fixed([f"id: {test_id}", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", f"environment: {value}",
+                           "source-format: fixed"], _PROGRAM), want)
+           for label, (test_id, value, want) in {
+               "environment with an empty map": ("env-empty", "{}", "environment names at least one variable"),
+               "environment naming a variable outside the runtime's": (
+                   "env-path", "{PATH: x}", "'PATH' is not a runtime variable"),
+               "environment naming a lower-case variable": (
+                   "env-lower", "{wiseowl_cobol_x: x}", "'wiseowl_cobol_x' is not a runtime variable"),
+               "environment naming the prefix alone": (
+                   "env-prefix", "{WISEOWL_COBOL_: x}", "'WISEOWL_COBOL_' is not a runtime variable"),
+               "environment with a blank name": ("env-blank", "{\"  \": x}", "a variable name is not blank"),
+               "environment naming a variable the runner sets": (
+                   "env-pinned", "{WISEOWL_COBOL_MCS: x}", "is set by the runner"),
+               "environment naming a pinned locale": (
+                   "env-locale", "{WISEOWL_COBOL_USER_LOCALE: x}", "is set by the runner"),
+               "environment with an empty value": ("env-novalue", "{WISEOWL_COBOL_X1: \"\"}", "a non-empty value"),
+               "environment with a list for a value": ("env-list", "{WISEOWL_COBOL_X1: [a]}", "a non-empty value"),
+               "environment naming a variable twice": (
+                   "env-twice", "{WISEOWL_COBOL_X1: a, WISEOWL_COBOL_X1: b}", "the key 'WISEOWL_COBOL_X1' twice"),
+           }.items()},
         **{label: (f"wiseowl/cases/1.1.1-Rule/{test_id}.cob",
                    _fixed([f"id: {test_id}", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", *header, "source-format: fixed"],
                           program), want)
@@ -2465,17 +2539,17 @@ def self_test() -> int:
                            ("broken.json", "{"), ("stray.txt", "")):
             (registry / name).write_text(text, encoding="utf-8", newline="\n")
         (registry / "sub").mkdir()
-        entries, bad = load_sidecars(registry, suite)
+        entries, bad = config.load_sidecars(registry, suite)
         check("arm: a registry file <id>.json is the entry of <id>, and <id>.<step file>.json that of <id>/<step file>",
               entries == {"plain": {"sign-encoding": "ascii"}, "multi/U1.cbl": {"repository-update": "off"}}, entries)
         check("arm: ... a file that is not JSON, one that is not <key>.json and a subdirectory are problems, filed "
               "against their own path",
-              sorted(p.replace("\\", "/") for p, _ in bad)
+              sorted(p for p, _ in bad)
               == ["wiseowl/options/broken.json", "wiseowl/options/stray.txt", "wiseowl/options/sub"], bad)
         check("arm: ... an absent registry directory holds no entry",
-              load_sidecars(suite / "wiseowl" / "diagnostics", suite) == ({}, []))
+              config.load_sidecars(suite / "wiseowl" / "diagnostics", suite) == ({}, []))
         check("arm: a key names its file and the file its key",
-              all(sidecar_key(sidecar_path(OPTIONS_DIR, k).name) == k for k in ("plain", "multi/U1.cbl")))
+              all(config.sidecar_key(sidecar_path(OPTIONS_DIR, k).name) == k for k in ("plain", "multi/U1.cbl")))
 
     # implementor-only.json: each refusal of an entry, and the one that stands (DESIGN-conformance-suite.md section 6.1).
     with tempfile.TemporaryDirectory() as d:

@@ -1122,8 +1122,11 @@ changes are hygiene:
    (`obj/antlr-generation.stamp`, rewritten only when its text changes) carrying the namespace and the jar path. It
    runs the generator directly with `-PackageName`, `-JarPath` and `-OutputDir`, all mandatory and without defaults;
    the generator always generates, empties `Generated/` first and again on any failure (so a run ANTLR wrote before a
-   warning cannot pass for up to date), and has no self-invocation guard. A warm tree therefore regenerates on a
-   namespace, jar or flag change exactly as a fresh CI checkout does. `AntlrGenerationDriftTests` pins it.
+   warning cannot pass for up to date), and has no self-invocation guard. ANTLR writes into `obj/antlr-out/`, which each
+   run empties first, and each file is renamed into `Generated/` only after both generations succeeded: a run stopped
+   part way leaves each output whole or absent, never a torn file newer than every input (DESIGN-test-build-ci §3.16).
+   A warm tree therefore regenerates on a namespace, jar or flag change exactly as a fresh CI checkout does.
+   `AntlrGenerationDriftTests` pins it.
 2. **Delete the committed `.antlr/` caches** (`Grammar/.antlr/`, `Grammar/Core/.antlr/`) and add
    `**/.antlr/` to `.gitignore`. They are IDE build output; one caches a dead grammar.
 3. **Narrow the SLL-bail catch** (`Frontend.cs:135`): `catch (Antlr4.Runtime.Misc.ParseCanceledException)`

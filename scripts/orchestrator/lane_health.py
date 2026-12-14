@@ -18,8 +18,11 @@ the gate's, and it is a stop only as a subject of a lane nobody drives (THE DRIV
 the open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section
 9.2), each with its age; the branches the lane is stamping and the stamps it parked; the driver as that lane sees it
 (THE DRIVER FIGURE); and MAIN RED (`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so
-the lane plans no train) and a release held for such a case (an open train the lane held in GREEN, its notice sent
-under `train_lane.held_key`, until a defect names it, an OBSERVE hold over it included; printed with the case and its
+the lane plans no train but its fix's), with who has it (`jobs.main_red` over the jobs and the lane's survey: the
+finisher job for `main`, its state and its age against its deadline, the turn-back rule's while a train or its stamp
+has the fix turned back, or the account's when the record names no check or its job or the fix parked: section
+4.1), and a release held for such a case (an open train the lane held in GREEN, its notice sent under
+`train_lane.held_key`, until a defect names it, an OBSERVE hold over it included; printed with the case and its
 evidence, `train_state.unobserved_line`), which always print ⛔.
 Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
 and the subjects behind it. A lane inside every threshold prints one plain line. A lane has a line when it has a train
@@ -52,8 +55,9 @@ its journal alone.
 THE STAMPS (section 5.2). The train lane stamps each READY report that has no stamp at its HEAD
 (train_lane.ensure_stamps), one journal per branch (`<coord>/train-lane/<account>/stamps/*.jsonl`). A branch whose
 stamp runs is counted `stamping`: it waits for its stamp as a train waits for its gate, so it is never stalled and
-never a stop. A stamp the lane PARKED in the window (two stamps started at one HEAD and none left it stamped, a red
-not shown to be the branch's, or FAULT_MAX faults) is a stop: ⛔ `stamp parked:` and the branch. A stamp that runs is a subject of the driver's stop
+never a stop. A stamp the lane PARKED in the window (two stamps started at one HEAD and none left it stamped, or
+FAULT_MAX faults) is a stop: ⛔ `stamp parked:` and the branch; a round a retired answer reopened (train_state.RETIRED)
+reads as the lane's work again, no stop. A stamp that runs is a subject of the driver's stop
 while the driver is not running at all (THE DRIVER FIGURE): nobody reads it back. A driver that observes does (section
 9.2), so beside it a stamp that runs stays a plain figure. A stamp journal's `fault` events and the lane journal's
 `stamp-fault` count among the faults of the 24 hours.
@@ -80,10 +84,23 @@ account that runs as the lane, in its words (`borrowing 3 days by the owner's gr
 driver's run record, so the line is right with no driver running (`lane_grants`). A grants file budget.py cannot read
 is a stop: ⛔ `GRANT FILE PROBLEM:` and what is wrong.
 
+THE LINUX WAIT (DESIGN-orchestrator-loop.md section 4.9). While landings wait for the Linux host (land_lane.py's exit
+19: the Linux tool's question answers no), one more line follows the accounts', always with ⛔: the tool's answer in its
+own words, since when, and how many landings wait and which, read from the landing lane's record
+(`<coord>/land-lane/linux-wait.json`, coord.LAND_LINUX_WAIT), never by asking the question. No landing waiting, no line.
+
 THE LEASES (DESIGN-landing-pipeline.md section 9.1). The lease journal (`<coord>/landing/leases.jsonl`) holds each
 `lease-stolen` event (a holder died holding a worktree's lease and the next taker took it over) and each hand take. When
 the last 24 hours hold a stolen lease, one more line follows the accounts', always with ⛔: the stolen leases and the
 hand takes counted, and each stolen lease with its holder (the stale lease) and its taker. None stolen, no line.
+
+THE FINISHERS (DESIGN-landing-pipeline.md section 10.1). A finisher job in flight whose present phase (lane_measure.py,
+THE PHASES OF A JOB: the time it has spent under the phase its newest fact begins) is past the 90th percentile of that
+phase over the window's ended jobs of its role gets one more line, always with ⛔: the job, its phase, its minutes and
+the percentile it is past. A phase the window measured for fewer than PHASE_MIN jobs has no percentile to be past. A
+start's acts reach the job's record only when the start ends (its runner reads them then), so the line reads the
+present start's acts itself, from the job's worktree and by the runner's own reader (`seen_now`): without that a
+finisher in its gate would read as one that has done nothing since it started.
 """
 from __future__ import annotations
 
@@ -102,10 +119,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import jobs  # noqa: E402  (who has MAIN RED: jobs.main_red, the job, its state and its age against its deadline)
 import lane_measure  # noqa: E402
 from landing_states import STATES  # noqa: E402  (which landing state is terminal)
 import train_state as ts  # noqa: E402
 from train_lane import MAIN_RED, held_key  # noqa: E402  (MAIN RED stops the line; a held release's notice key)
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 ACTOR_ENV = "COBOL_LANE_ACTOR"
@@ -114,6 +133,8 @@ HAND = LANDING / "hand.jsonl"
 LEASES = LANDING / "leases.jsonl"
 #: The window of every figure of the line, in days.
 WINDOW_DAYS = 7
+#: The ended jobs of a role that must have had a phase before a job in flight can be past its 90th percentile.
+PHASE_MIN = 5
 #: The two figures flow_numbers.py owns, as the line words them.
 FLOW_TRAINS = "trains with no outcome per 100 built"
 FLOW_DUPLICATES = "notes on two branches"
@@ -134,7 +155,7 @@ def hand_event(cdir: pathlib.Path, command: str, now: float | None = None) -> No
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         t = time.time() if now is None else now
-        with path.open("a", encoding="utf-8", newline="\n") as fh:
+        with open_shared_text(path) as fh:
             fh.write(json.dumps({"at": ts.now_iso(t), "t": t, "command": command, "pid": os.getpid()}) + "\n")
     except OSError:
         pass
@@ -339,6 +360,64 @@ def lease_line(cdir: pathlib.Path, now: float) -> str | None:
     return f"⛔ leases 24h: {len(stolen)} stolen, {hands} hand take(s) — {each}"
 
 
+def seen_now(job: jobs.Job, acts: Callable[..., list[list[Any]]] = jobs.worktree_acts) -> jobs.Job | None:
+    """A JOB IN FLIGHT WITH WHAT ITS PRESENT START HAS DONE SO FAR (module doc, THE FINISHERS): its record's facts and
+    the acts of the start that is running, read from its worktree as its runner reads them when the start ends
+    (jobs.worktree_acts). A job that waits for a start (none yet, or its last one ended) is its record. None when the
+    worktree's reading fails: a job the line cannot read is one it says nothing of."""
+    starts = [float(at) for kind, at in job.facts if kind == jobs.START]
+    ends = [float(at) for kind, at in job.facts if kind == jobs.END]
+    if not starts or (ends and max(ends) >= max(starts)):
+        return job
+    try:
+        return dataclasses.replace(job, facts=[*job.facts, *acts(job.worktree, job.branch, job.head, max(starts))])
+    except (OSError, ValueError):
+        return None
+
+
+def finisher_line(cdir: pathlib.Path, now: float, days: float = WINDOW_DAYS,
+                  acts: Callable[..., list[list[Any]]] = jobs.worktree_acts) -> str | None:
+    """The finishers' line (module doc, THE FINISHERS), or None when no finisher in flight is past its phase. The
+    window's ended jobs, the retired store's among them, are read only while a finisher is in flight; `acts` reads
+    what a start has done in its worktree."""
+    live = jobs.load(cdir)
+    flying = [j for j in live if j.outcome is None and j.role in jobs.FINISHER_ROLES and j.facts]
+    if not flying:
+        return None
+    since = now - days * DAY
+    ended = [j for j in [*jobs.load_retired(cdir, since), *live] if j.outcome is not None and j.started >= since]
+    by_account: dict[str | None, dict[str, dict[str, Any]]] = {}
+    past = []
+    for job in flying:
+        if (j := seen_now(job, acts)) is None or (phase := lane_measure.phase_now(j)) is None:
+            continue
+        if j.account not in by_account:
+            by_account[j.account] = lane_measure.phase_table(e for e in ended if e.account == j.account)
+        measured = by_account[j.account].get(j.role, {}).get("phases", {}).get(phase)
+        spent = lane_measure.phases(j, now).get(phase, 0.0) / 60
+        if measured is not None and measured["jobs"] >= PHASE_MIN and spent > measured["p90_min"]:
+            past.append(f"{j.id} ({j.role} of {j.subject}): {phase} for {spent:.0f} min, past the 90th percentile "
+                        f"of {measured['p90_min']} min over {measured['jobs']} job(s)")
+    return f"⛔ finishers past their phase, {days:g} d: " + "; ".join(past) if past else None
+
+
+def linux_wait_line(cdir: pathlib.Path) -> str | None:
+    """THE LINUX WAIT's one line (module doc), from the landing lane's record, None when no landing waits for the Linux
+    host; a record that cannot be read is a line saying so."""
+    path = cdir / coord.LAND_LANE_DIR / coord.LAND_LINUX_WAIT
+    try:
+        rec = coord.read_json(path, None)
+    except ValueError as exc:
+        return f"⛔ Linux host: the landing lane's wait record {path} cannot be read ({exc})"
+    if not isinstance(rec, dict):
+        return None
+    import linux_gate_record  # noqa: PLC0415  (scripts/: the tool's answer in its own words)
+    waiting = rec.get("waiting") or []
+    return (f"⛔ Linux host: {len(waiting)} landing(s) wait for it since {rec.get('since')} — "
+            f"{linux_gate_record.words(str(rec.get('cause')))} (the tool's question, asked {rec.get('at')}; each lands "
+            f"by itself once it answers READY: {', '.join(waiting)})")
+
+
 def unclosed_prs(cdir: pathlib.Path) -> list[str]:
     """Each pull request of a train that is over that the landing lane's last tick to act could not close (module doc),
     as `#<n> <branch> (<shelved report>): <GitHub's answer>`; a record that cannot be read is one entry saying so."""
@@ -400,19 +479,44 @@ def driver_state(cdir: pathlib.Path, now: float, lane: str) -> Driver:
     return Driver(ld.ACT, False, True)
 
 
-def waiting_rows(cdir: pathlib.Path, lane: str) -> dict[str, str]:
-    """{branch: `<branch> <state>`} of the rows of the lane's own survey (land_lane.survey_path; a row of another account
-    is not its own) whose state landing_states does not mark terminal. A survey that cannot be read is one subject, keyed
-    by the empty name, since it is no branch: what it holds is unknown."""
+def survey_rows(cdir: pathlib.Path, lane: str) -> list[dict[str, Any]]:
+    """The rows of the lane's own survey (land_lane.survey_path), none when it holds none; ValueError when it cannot be
+    read."""
     import land_lane  # noqa: PLC0415  (survey_path: THE survey file of a lane)
+    survey = coord.read_json(land_lane.survey_path(cdir, lane), None)
+    rows = survey.get("rows") if isinstance(survey, dict) else None
+    return [r for r in rows or [] if isinstance(r, dict)]
+
+
+def waiting_rows(cdir: pathlib.Path, lane: str) -> dict[str, str]:
+    """{branch: `<branch> <state>`} of the rows of the lane's own survey (`survey_rows`; a row of another account is not
+    its own) whose state landing_states does not mark terminal. A survey that cannot be read is one subject, keyed by the
+    empty name, since it is no branch: what it holds is unknown."""
     try:
-        survey = coord.read_json(land_lane.survey_path(cdir, lane), None)
+        rows = survey_rows(cdir, lane)
     except ValueError as exc:
         return {"": f"its survey, which cannot be read ({exc})"}
-    rows = survey.get("rows") if isinstance(survey, dict) else None
-    return {str(r.get("name")): f"{r.get('name')} {r.get('state')}" for r in rows or []
-            if isinstance(r, dict) and not r.get("foreign")
+    return {str(r.get("name")): f"{r.get('name')} {r.get('state')}" for r in rows if not r.get("foreign")
             and not (str(r.get("state")) in STATES and STATES[str(r.get("state"))].terminal)}
+
+
+def refused_report_line(cdir: pathlib.Path) -> str | None:
+    """THE REFUSED REPORTS (coord.refused_report_names): a file in the reports directory that looks like a fix-lane report
+    and that REPORT_NAME refuses is invisible to every lane, so its branch reads "no report" and nothing starts on it. One
+    ⛔ line names each such file and the name the lanes need, for the branches the lanes' surveys hold that have no report
+    (the survey rows' `refused`); a survey that cannot be read names none (waiting_rows says so)."""
+    said: dict[str, str] = {}
+    for lane in lanes_of(cdir):
+        try:
+            rows = survey_rows(cdir, lane)
+        except ValueError:
+            continue
+        for r in rows:
+            if r.get("refused") and not r.get("foreign"):
+                said[str(r["refused"])] = str(r.get("name"))
+    if not said:
+        return None
+    return "⛔ report name refused: " + "; ".join(f"{why} (branch {branch})" for why, branch in sorted(said.items()))
 
 
 def lanes_of(cdir: pathlib.Path) -> list[str]:
@@ -515,7 +619,14 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
-            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
+            try:   # the fix's row: while it stands turned back, its state is the turn-back rule's
+                surveyed = survey_rows(cdir, name)
+            except ValueError:
+                surveyed = None                  # unread: the job records alone answer
+            # who has it: the one rule, never a second record
+            has = jobs.main_red(red, jobs.load(cdir), now, name, rows=surveyed)
+            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} "
+                        f"(no train is planned{' but its fix' if red.get('checks') else ''}; {has.step}: {has.why})")
         # a driver that is not running reads no stamp back (THE STAMPS): each stamp that runs is a subject of its stop, and
         # stands for its branch's survey row: one subject is one branch, named once
         stamps = {} if driver.reads else {b: f"stamp {words}" for b, words in h.stamping.items()}
@@ -537,8 +648,9 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
                 + f"{len(bounces)} bounce(s) open · {len(h.stamping)} stamping · {flow_txt} · driver {driver.text}"
                 + (f" · {grant}" if grant else ""))
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
-    leases = lease_line(cdir, now)
-    return (out or ["no train lane journal yet"]) + ([leases] if leases else [])
+    more = [line for line in (linux_wait_line(cdir), lease_line(cdir, now), finisher_line(cdir, now),
+                               refused_report_line(cdir)) if line]
+    return (out or ["no train lane journal yet"]) + more
 
 
 def main(argv: list[str] | None = None) -> int:

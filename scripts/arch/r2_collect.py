@@ -108,7 +108,8 @@ SEVERITIES = ("Critical", "Warning", "Suggestion")
 HARMS = tuple(FINDING_HARMS)   # the register's harm words (work.FINDING_HARMS), so a new harm class is accepted here
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import r2_cost  # noqa: E402  (the ONE estimator of what a launch plan spends)
-sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
 TEMPLATE = REPO / ".claude" / "skills" / "workstream" / "templates" / "wf_r2_review.js"
 # the template's one plan line, which `--launch` replaces with the plan (the line's own comment says so)
@@ -616,7 +617,7 @@ def append(path: Path, line: str, tracked: set[str] | None = None) -> str:
         bad = problems(rec, tracked)
         if bad:
             raise ValueError("the collector would reject it: " + "; ".join(bad))
-    with open(path, "a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(path) as fh:
         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return "APPENDED %s" % (rec.get("id") or rec.get("finding") or rec["type"])
 

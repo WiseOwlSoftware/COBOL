@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """train_state.py — THE TRAIN'S JOURNAL AND ITS FOLD (docs/rearchitecture/DESIGN-landing-pipeline.md sections 7.1 to 7.3).
 
-A train's state is one append-only journal, `<coord>/train-lane/<account>/trains/<train id>.jsonl`, with one writer: the
-account's landing driver, inside the landing lane's tick lock (train_lane.py). Each line is one event with a sequence
-number; a torn last line (a writer killed mid-write) is ignored. The state is the fold of the journal (`fold`): there is
-no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
+A train's state is one append-only journal, `<coord>/train-lane/<account>/trains/<train id>.jsonl`, with one writer at a
+time: whoever holds the landing lane's tick lock (train_lane.py: the account's landing driver in its tick, or the verb
+`step` run by hand). Each line is one event with a sequence number; a torn last line (a writer killed mid-write) is
+ignored. The state is the fold of the journal (`fold`): there is no second file beside it to tear. The lane's own events that belong to no train (a branch waiting on a member, a fault
 of the planner) go to `<coord>/train-lane/<account>/lane.jsonl`. THE JOURNAL OF UNOBSERVED CASES (`unobserved_events`,
 DESIGN-landing-pipeline.md section 3.1) is every account's `unobserved` events, read here, so `work.py check` reads it
 with no lane code.
@@ -39,17 +39,21 @@ count no fault and end no run of faults, and the time a train spends under one i
 
 THE STAMP JOURNALS (section 5.2), one per branch whose READY report the lane stamps, use the same `read` and `append`; a
 round's phases: STAMPING `stamping` (a stamp started), STAMPED `stamped-by-lane`, STAMP_RED `stamp-red` (the branch's
-red), STAMP_UNATTRIBUTED `stamp-unattributed` (a red not shown to be the branch's), STAMP_REFUSED `stamp-refused`,
-STAMP_DIED `stamp-died` (it ended with no answer), PARKED `parked` (`fold_stamp`).
+red), STAMP_REFUSED `stamp-refused`, STAMP_DIED `stamp-died` (it ended with no answer), PARKED `parked` (`fold_stamp`).
+A RETIRED answer (`stamp-unattributed`) is read and never written: it reopens its round.
 """
 from __future__ import annotations
 
 import dataclasses
 import json
 import pathlib
+import sys
 import time
 import urllib.parse
 from typing import Any, Iterable
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for detached
+from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 
 #: The coordination directory's train lane: one directory per account lane, each holding its JOURNALS and LANE_JOURNAL.
 LANES = "train-lane"
@@ -81,13 +85,18 @@ HOLD_ENDED = "hold-ended"
 #: starts a new ROUND, and the branch's stamp state is the fold of its newest round (`fold_stamp`). `marked`,
 #: `notified`, `parked` and `fault` mean there what they mean in a train's journal.
 STAMPS = "stamps"
-STAMPING, STAMPED, STAMP_RED, STAMP_UNATTRIBUTED, STAMP_REFUSED, STAMP_DIED = (
-    "STAMPING", "STAMPED", "STAMP_RED", "STAMP_UNATTRIBUTED", "STAMP_REFUSED", "STAMP_DIED")
+STAMPING, STAMPED, STAMP_RED, STAMP_REFUSED, STAMP_DIED = (
+    "STAMPING", "STAMPED", "STAMP_RED", "STAMP_REFUSED", "STAMP_DIED")
 #: The events that read a stamp's answer back (or its death), each entering its phase.
-STAMP_ANSWERS = {"stamped-by-lane": STAMPED, "stamp-red": STAMP_RED, "stamp-unattributed": STAMP_UNATTRIBUTED,
-                 "stamp-refused": STAMP_REFUSED, "stamp-died": STAMP_DIED}
+STAMP_ANSWERS = {"stamped-by-lane": STAMPED, "stamp-red": STAMP_RED, "stamp-refused": STAMP_REFUSED,
+                 "stamp-died": STAMP_DIED}
 #: The event that enters each phase of a round: a stamp started, then its answer read back (or its death).
 STAMP_ENTERS = {"stamping": STAMPING, **STAMP_ANSWERS, "parked": PARKED}
+#: A RETIRED STAMP ANSWER, which no stamp gives any more and a journal may still hold: `stamp-unattributed`, a red no path
+#: of the branch explained, which the lane parked with nothing decided. `read` accepts it and `append` refuses it; it
+#: REOPENS its round (`fold_stamp`), so the next acting tick starts the round's next stamp and its base control decides
+#: the red (DESIGN-landing-pipeline.md section 5.2).
+RETIRED = ("stamp-unattributed",)
 EVENTS = (*ENTERS, "gate-read", *WITHIN, HOLD_ENDED, *(e for e in STAMP_ENTERS if e not in ENTERS))
 
 
@@ -120,8 +129,8 @@ def journal_path(lane: pathlib.Path, train: str) -> pathlib.Path:
 
 
 def read(path: pathlib.Path) -> list[dict[str, Any]]:
-    """The events of a journal in order. A last line that does not parse is a torn write and is ignored; any other is a
-    JournalError (the journal has one writer that writes whole lines)."""
+    """The events of a journal in order, a RETIRED one among them. A last line that does not parse is a torn write and is
+    ignored; any other is a JournalError (the journal has one writer that writes whole lines)."""
     if not path.is_file():
         return []
     lines = path.read_text(encoding="utf-8").split("\n")
@@ -131,7 +140,7 @@ def read(path: pathlib.Path) -> list[dict[str, Any]]:
     for i, line in enumerate(lines):
         try:
             ev = json.loads(line)
-            if not isinstance(ev, dict) or ev.get("event") not in EVENTS:
+            if not isinstance(ev, dict) or ev.get("event") not in (*EVENTS, *RETIRED):
                 raise ValueError(f"not an event: {line[:120]}")
         except ValueError as exc:
             if i == len(lines) - 1:
@@ -143,7 +152,7 @@ def read(path: pathlib.Path) -> list[dict[str, Any]]:
 
 def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str, Any]:
     """Append one event (the next sequence number, its time) to the journal at `path`; -> the event. A torn last line is
-    cut first, so the new event starts a line of its own."""
+    cut first, so the new event starts a line of its own. A RETIRED event is never written."""
     if event not in EVENTS:
         raise ValueError(f"{event!r} is not a journal event")
     events = read(path)
@@ -153,16 +162,16 @@ def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str,
         # a torn last line (no newline: its writer was killed mid-line) is cut before the next event
         path.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8", newline="\n")
     ev = {"seq": (events[-1]["seq"] + 1) if events else 1, "at": now_iso(t), "t": t, "event": event, **fields}
-    with path.open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(path) as fh:
         fh.write(json.dumps(ev) + "\n")
     return ev
 
 
 def lane_event(lane: pathlib.Path, t: float, event: str, **fields: Any) -> None:
     """One event of the lane that belongs to no train (lane.jsonl): `waits-on`, `stale`, `plan-fault`, `reshelve-fault`,
-    `stamp-fault`, `adopted`."""
+    `stamp-fault`, `adopted`, `main-red-cleared`, `main-red-moved`, `main-red-told`, `jobs-retired`."""
     lane.mkdir(parents=True, exist_ok=True)
-    with (lane / LANE_JOURNAL).open("a", encoding="utf-8", newline="\n") as fh:
+    with open_shared_text(lane / LANE_JOURNAL) as fh:
         fh.write(json.dumps({"at": now_iso(t), "t": t, "event": event, **fields}) + "\n")
 
 
@@ -222,6 +231,7 @@ class State:
     events: int = 0
     leases: dict[str, str] = dataclasses.field(default_factory=dict)   # worktree -> the id of the lease the train holds
     refused: str | None = None           # the standing refusal of a take (`lease-refused`), until a lease is taken
+    fixes: dict[str, Any] | None = None  # the MAIN RED record whose fix this train carries alone (`planned`'s `fixes`)
 
     @property
     def terminal(self) -> bool:
@@ -258,7 +268,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         if kind == "planned":
             st = State(train=ev["train"], members=[list(m) for m in ev["members"]], base=ev.get("base", ""),
                        why=ev.get("why", ""), n=int(ev.get("n") or 0), parent=ev.get("parent"), subject=ev["train"],
-                       subject_members=[m[0] for m in ev["members"]])
+                       subject_members=[m[0] for m in ev["members"]], fixes=ev.get("fixes"))
         if st is None:
             continue
         st.events += 1
@@ -453,12 +463,21 @@ def stamp_path(lane: pathlib.Path, branch: str) -> pathlib.Path:
 def fold_stamp(branch: str, events: Iterable[dict[str, Any]]) -> Stamp | None:
     """The branch's newest round (`Stamp`), folded from its stamp journal; None for a journal with no event. A round is
     the events that carry one head, the tip's whole sha the lane wrote into `stamping` and copied into each later event,
-    so plain equality tells one round from the next."""
+    so plain equality tells one round from the next. A RETIRED answer REOPENS the round: it keeps its report and the
+    stamps it started (`tries`, so the next is numbered after them) and enters no phase, and the park and notice the lane
+    gave that answer are none of the reopened round's, up to its next `stamping`."""
     st: Stamp | None = None
+    reopened = False
     for ev in events:
         kind, head = ev["event"], str(ev.get("head") or "")
         if st is None or (head and head != st.head):
-            st = Stamp(branch=branch, head=head)
+            st, reopened = Stamp(branch=branch, head=head), False
+        if kind in RETIRED:
+            st, reopened = Stamp(branch=branch, head=st.head, report=st.report, tries=st.tries), True
+            continue
+        if reopened and kind in ("parked", "notified"):
+            continue
+        reopened = reopened and kind != "stamping"
         if kind == "stamping":
             st.stamp = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
             st.tries = int(ev.get("try") or st.tries + 1)

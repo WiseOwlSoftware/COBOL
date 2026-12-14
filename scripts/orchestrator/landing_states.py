@@ -17,8 +17,9 @@ ask: a branch that `prefer` ranks above a live branch carrying the same note is 
 `holds` is the held loser of section 7.5: every carrier the first unparked one outranks is HELD (no agent, no gate, no
 train) until it lands, and `hold_step` says what the landing lane does with a hold it recorded; `held` is the question
 every starter asks of the survey's rows.
-INTEGRATION_PREFIX names a hand integration (section 6.2): `integration` is the one test of a branch's name, and
-`integration_carried` reads the survey's rows that one carries, which no starter takes up.
+`carried` reads the survey's rows that a carrier carries, whoever the carrier is: its carrier's, they are no lane
+step's subject (section 7.4). INTEGRATION_PREFIX names a hand integration (section 6.2), one such carrier:
+`integration` is the one test of a branch's name.
 """
 from __future__ import annotations
 
@@ -59,11 +60,13 @@ SHELVED = "SHELVED"
 INTEGRATION_PREFIX = "integration-"
 
 STATES: dict[str, State] = {
-    "IN FLIGHT": State("the job that has it (jobs.py: its heartbeat): a dispatch's, or a parked branch's `decide` job",
-                       "its report (a `decide` job's DONE: the lane's close), or the job's death",
+    "IN FLIGHT": State("the job that has it (jobs.py: its heartbeat): a dispatch's, or a parked branch's `decide` job; "
+                       "a carried branch's carrier (`carried`: no lane step acts on it)",
+                       "its report (a `decide` job's DONE: the lane's close), or the job's death; a carried branch: "
+                       "its carrier lands (LANDED) or carries it no more",
                        30, "progress.py: ENDED or NOT STARTED, and the planner continues the notes; a `decide` job: "
                            "jobs.recover"),
-    "READY": State("train lane `plan`", "a train carries it, or a hand integration does (section 6.2)", 2 * TICK_MIN,
+    "READY": State("train lane `plan`", "a train carries it, or another carrier does (`carried`)", 2 * TICK_MIN,
                    "the lone bound builds the train"),
     "in a train": State("the train's journal (train_lane.py)", "`finished`, `parked`, or named",
                         None, "section 7.3: a fault, then a park"),
@@ -255,13 +258,25 @@ def integration(name: str) -> bool:
     return branch.startswith(INTEGRATION_PREFIX) and len(branch) > len(INTEGRATION_PREFIX)
 
 
-def integration_carried(rows: Iterable) -> dict[str, str]:
-    """{branch: the hand integration that carries it} of every survey row one carries (section 6.2): IN FLIGHT, its
-    `carrier` an integration's (prune_worktrees.contained). The integration lands it and answers what it owes, so no
-    starter takes it up: no train and no stamp (its row is not READY, train_lane.offered), and no planner arm reads it
-    (plan_wave.plan_held, through this reader). A row is read by `_field`."""
+def carried(rows: Iterable) -> dict[str, str]:
+    """{branch: its carrier} of every survey row the survey reads carried (section 7.4): IN FLIGHT with a `carrier`
+    (prune_worktrees.contained: a train's member, a branch a reported carrier contains or replays, a hand integration's
+    part; prune_worktrees.carrying_landing_branch: a branch an enqueued pull request contains). The carrier lands it, so
+    it is the carrier's, whoever the carrier is, and no lane step makes a subject of it: no train and no stamp (its row
+    is not READY, train_lane.offered), no agent (review_lane.tick, beside the HELD rows), no close and no resume
+    (jobs.subjects, jobs.real_step), and the jobs step says so with the row's own why. The planner keeps a part a hand
+    integration carries off every arm (`integration_carried`, plan_wave.plan_held: section 6.2). THE one reader of
+    carriage. A row is read by `_field`."""
     return {str(_field(r, "name")): carrier for r in rows
-            if _field(r, "state") == "IN FLIGHT" and integration(carrier := str(_field(r, "carrier") or ""))}
+            if _field(r, "state") == "IN FLIGHT" and (carrier := str(_field(r, "carrier") or ""))}
+
+
+def integration_carried(rows: Iterable) -> dict[str, str]:
+    """{branch: the hand integration that carries it} (section 6.2): `carried`, the carriers that are integrations
+    (`integration`). The integration answers what its parts owe, so the planner keeps such a part off every arm
+    (plan_wave.plan_held), and a red train's mark of one is withheld (train_lane.real_effects' `markable`: a train's own
+    member is carried by its train, so the mark asks of integrations alone)."""
+    return {branch: carrier for branch, carrier in carried(rows).items() if integration(carrier)}
 
 
 def carried_why(carrier: str) -> str:
