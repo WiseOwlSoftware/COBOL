@@ -651,7 +651,7 @@ the wait ends and no further call starts), and `landing_rules.py --self-test` ho
    coverage; and this lane's newest attempt AT THE TIP (`land_lane.view`, its head or end head) is read back: STOPPED
    at the tip reads **STOPPED** (the enqueue unit's; never WAITING TO LAND, so the table's "never relaunched at this
    head" and the survey agree), exit 0 at the tip reads ENQUEUED, and only a tip with no attempt, a running one or a
-   retryable one (exit 2, 9, 8, 12, 13, 15, 16, or a re-arm) reads WAITING TO LAND; exit 3 is a STOP. A STOPPED branch carries the predecessors it
+   retryable one (exit 2, 9, 8, 12, 13, 15, 16, 18, 19, or a re-arm) reads WAITING TO LAND; exit 3 is a STOP. A STOPPED branch carries the predecessors it
    contains that have no clean stamp at their tips (they read IN FLIGHT); a predecessor reviewed CLEAN keeps its own
    state and lands on its own. The commit a report describes is its header's HEAD, else the head its
    review stamp names (`reports.parse_report`, the one reader: the reviewer stamps the head it reviewed, so a header whose
@@ -692,7 +692,8 @@ the wait ends and no further call starts), and `landing_rules.py --self-test` ho
 | exit 15, PREDECESSOR QUEUED (the branch merged a predecessor whose pull request is still open into main, so it adds that pull request's stamped DEVLOG entry beside its own and `devlog.landing_entries` finds no single entry to title its pull request with; `enqueue.open_predecessors` names the pull requests; nothing queued, nothing red, no report line) | retries at this head once the same reader finds no open pull request owning an entry the branch carries (`wait_free`, `predecessor_free`; GitHub unreadable is not free); a predecessor pull request that closed unmerged is not open, and the same head then ends exit 6 NO ENTRY, the finisher's; never the enqueue unit's |
 | exit 18, TRAIN WAITING (enqueue step 0b: READY branches wait for a train and the branch is no train, no `--lane`, no `--fix-first`, no `--solo`; nothing ran, nothing is red, no report line) | retries at this head once `train.waiting_for` finds no READY branch the branch does not contain waiting, or the branch is a train (`wait_free`, `train_wait_free`; an unreadable worktree is not free); never the enqueue unit's |
 | exit 13, another `land` of the branch runs (the worktree's land lock, `<git dir>/cobol-land.lock`, is held: a hand-run `land` beside the lane's, or two by hand; nothing ran, nothing is red, no report line) | retries at this head once the worktree's land lock is free (`wait_free`); never the enqueue unit's |
-| exit 2 (main moved under every catch-up merge; or GATE NOT RUN: the gate measured nothing, for an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES` — malformed shared gate settings, a host with no WSL, Python or SDK — or a BRANCH cause main fails the same way at the same step, and so writes no BLOCKED line; a BRANCH cause main does not share — the tree's gate driver, its population listing, no verdict line — is exit 5, below; or MERGE NOT COMPLETED: a clean merge of main whose ABI-pin settle the host blocked, `merge-blocked` in `gate_verdict.NOT_RUN_CAUSES` — a build output another process holds, a full disk, no SDK — no report line; the merged tree's own failure, `merge-failed`, is exit 5, below; or LINUX NOT RUN: the Linux run the landing asks for measured nothing for a cause outside the branch, and the runner started no landing, `land_lane.linux_first`), exit 9 (GitHub refused), or a DIED runner | retries ONCE at this head |
+| exit 19, LINUX WAIT, the lane's runner's own exit, never one of `enqueue.py land` (the Linux host cannot make the run the landing will ask for: the Linux tool's question answered a NOT RUN of an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES`, no line of its own or nothing within its bound, no bash could ask it, or another run of the tree still held it after the runner's tries; no landing started, nothing is red, no report line) | retries at this head once the same question answers READY (`wait_free`, `linux_ready`), asked at most once a tick for every landing that waits on it (THE LINUX WAIT, below); never the enqueue unit's |
+| exit 2 (main moved under every catch-up merge; or GATE NOT RUN: the gate measured nothing, for an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES` — malformed shared gate settings, a host with no WSL, Python or SDK — or a BRANCH cause main fails the same way at the same step, and so writes no BLOCKED line; a BRANCH cause main does not share — the tree's gate driver, its population listing, no verdict line — is exit 5, below; or MERGE NOT COMPLETED: a clean merge of main whose ABI-pin settle the host blocked, `merge-blocked` in `gate_verdict.NOT_RUN_CAUSES` — a build output another process holds, a full disk, no SDK — no report line; the merged tree's own failure, `merge-failed`, is exit 5, below; or LINUX NOT RUN: the Linux run the landing asks for began and left neither a record nor a verdict of the branch's, and the runner started no landing, `land_lane.linux_first`), exit 9 (GitHub refused), or a DIED runner | retries ONCE at this head |
 | exit 8, QUEUE NOT ACTIVE | HALT; relaunches once the operator runs `land_lane.py clear-halt` |
 | exit 4, 5, 6, 7, 11, 14 (UNTESTED: no recorded GREEN local gate covers the tip, or no GREEN Linux run does for a change that touches a script), or a second exit 2 or 9 at this head | STOPPED: never relaunched at this head unless re-armed, a train's branch as any other's (no stop dissolves a train); exit 4 and exit 6 are the review lane's finishers (4.9.1), every other stop the enqueue unit's |
 
@@ -702,11 +703,30 @@ by the lane's own attempt record, never by the survey.
 **The Linux run first** (`land_lane.linux_first`; DESIGN-test-build-ci.md section 3.15). `enqueue.py land` refuses a
 change that touches a script until its worktree's Linux run is recorded GREEN at the tip, and it starts no run. The
 runner of the lane's own landing asks the landing's question (`enqueue.linux_tested`) and, when the answer is a run not
-yet made and no gate of the worktree runs, makes it before the landing: `linux_gate_record.run`, the tool's one start
-by a script, in a gate slot of the landing class, its output copied into the attempt's log. Then the landing starts and
-reads the record: GREEN lands, and RED is exit 14 and a finisher's. A run that measured nothing for a cause outside the
-branch ends the attempt exit 2 with the verdict `LINUX NOT RUN` and no landing; a second at the same head is named in
-the handoff, and no finisher is sent to fix a host.
+yet made and no gate of the worktree runs, asks the Linux tool's question (`linux_gate_record.ready`: would the run start
+now? the tool's own refusals, no gate slot, no clone) and on READY makes the run before the landing, as it does on
+`NOT RUN [arguments]`, the one answer that predicts nothing of the run (the question's own argument is the one the run
+is not given):
+`linux_gate_record.run`, in a gate slot of the landing class, its output copied into the attempt's log. Then the
+landing starts and reads the record: GREEN lands, and RED is exit 14 and a finisher's. A question the host answers no
+ends the attempt exit 19 (above) with a verdict `LINUX WAIT — …` that names the tool's answer and the question that
+clears it, and no landing; no finisher is sent to fix a host. A run that began and left neither a record nor a
+verdict of the branch's ends exit 2 with the verdict `LINUX NOT RUN`, retried once; a second at the same head is named
+in the handoff.
+
+**THE LINUX WAIT** (`land_lane.LinuxQuestion`, `step_linux_wait`). A branch whose attempt ended exit 19 at its tip is
+landed again by the tick once the same question answers READY, with no re-arm. The tick asks it AT MOST ONCE, and only
+while such a branch is a candidate, in the worktree of the waiting branch asked longest ago (so one tree's own refusal
+holds no other branch for good), and every waiting branch reads that answer: READY starts them all at that tick, and
+each runner asks again in its own tree before its run. A NOT RUN the asked branch carries says nothing of the host: it
+frees that branch alone, whose runner reads it as above, and clears no other branch's wait. An answer of no from the host writes `land-lane\linux-wait.json`
+(the tool's answer, since when, the landings that wait, when each worktree was asked), and its first writing tells the
+lane of the account running the loop through the mailbox, once for the outage, in the tool's own words; READY, or no
+landing waiting, removes it, so the next outage is told again. `lane_health.py` prints one ⛔ line from the record (the
+cause and how many landings wait), and `land_lane.py status` a `LINUX WAIT` line beside each waiting branch's own
+attempt line. The question costs one run of the tool's refusals a tick while a landing waits on it (8.6 s measured on
+the Windows host through WSL, DESIGN-test-build-ci.md section 3.15) and nothing otherwise; it is bounded at
+`linux_gate_record.READY_LIMIT_S`, 120 s, the longest a tick waits on it.
 
 The attempt's log has two writers: `enqueue.py land` and, after it, the runner's own end lines. The launcher opens the
 log for the runner, and the runner opens it again for `enqueue.py land`, both through `detached.open_shared_log`, the one
@@ -1816,8 +1836,8 @@ while a driver on a directory outside the root keeps running.
 **Every one of them runs in every gate and in CI, found by discovery.** `scripts/self_tests.py` finds
 each `test_*.py`/`test_*.ps1` and each script that handles `--self-test` under `scripts/` and runs them all in parallel,
 each with a private `COBOL_COORD_DIR`, so none touches the live coordination directory. It is one of the gate driver's
-audits (`gate.py` `AUDITS`, before the gate slot), a leg of `linux-gate.sh`, and a step of CI's `audits` job
-(Linux) and `windows-self-tests` job (Windows, where the Windows-only parts run); a self-test for the other platform is
+audits (`gate.py` `AUDITS`, before the gate slot), a leg of `linux-gate.sh`, and CI's `linux-self-tests` job
+(Linux) and `windows-self-tests` job (Windows, where the Windows-only parts run), each a matrix of shards; a self-test for the other platform is
 reported `NOT RUN on <platform>` with its declared reason, never skipped silently. An implementer gate reuses the
 recorded PASS of a self-test whose inputs its change left unchanged, so these long parts run there only when a change
 touches what they read (DESIGN-test-build-ci.md §3.14.10). The plan_wave fixtures import
@@ -2096,7 +2116,7 @@ plug-in. Sorted order makes the insertion point of a new case its name, so two b
 their names are adjacent, where an append-point list would conflict every pair.
 
 **How the runner finds them.** `scripts/self_tests.py`'s discovery rule (b) runs a tracked `test_*.py` bare, so a case
-file is found the day it is added, and the gate's self-tests, `linux-gate.sh`'s `selftests` leg, CI's `audits` and
+file is found the day it is added, and the gate's self-tests, `linux-gate.sh`'s `selftests` leg, CI's `linux-self-tests` and
 `windows-self-tests` jobs and the nightly run the runner and name nothing. Reuse traces what each file reads: a
 change to the subject or to `fixtures.py` re-runs every file of the subject, a change to one case file re-runs that
 file, and the PASS store, the lanes' TOOLING_READS proof and the clock proof apply per file exactly as they apply to a
@@ -2891,14 +2911,17 @@ observation (a case or host a carried run of the tree could not judge, DESIGN-la
 `flaky_cases`. **RED** the report
 shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
 `train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
-with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
-reproduces the red, the base's own whole-population gate (`<id>-c`, cached per base) and, GREEN there, halves gated as
-subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends (**LOCATED**) on the members it names,
+with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe` (a check the probed
+tree does not have, ABSENT, is not red there, and ABSENT at the base is not `main`'s); when no probe reproduces the
+red, the base's own whole-population gate (`<id>-c`, cached per base; none when the base has no check of the red) and,
+GREEN there, halves gated as subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends
+(**LOCATED**) on the members it names,
 whose newest reports `train.mark_red` turns SPLIT (an ensure, from the train's own record, not the survey's reading of
 the branch, DESIGN-landing-pipeline.md section 4; a member that is no READY branch at the tip the train merged, or
 that a hand integration carries, is not marked), on MAIN RED (a
-check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks passes at a newer
-`origin/main`, but the train of the lane's fix of `main` alone: the review lane starts a finisher job for `main` from the
+check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks at a newer
+`origin/main` finds each one passing or ABSENT there, but the train of the lane's fix of `main` alone: the review lane
+starts a finisher job for `main` from the
 record, the lane writes its branch READY, and its train's gate is the proof, DESIGN-landing-pipeline.md section 4.1), or
 on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
@@ -2928,7 +2951,8 @@ check_practices): an audit red (RETIRED NAMES, LINE ENDINGS, CODE CITATIONS, BUI
 its member could have seen in seconds. Three parts, one list. (1) `python scripts/gate.py --audits-only [--base <sha>]` (`gate.audits_only`)
 is the gate's audit phase alone: the same base, measured tree and lane (`Host.lane`), the same change scope (`gate.audit_change`,
 shared with `Gate._audits`) and the same `Host.audits` over `gate_audits.AUDITS`, with no lock, run directory, slot, build, test
-host or record; it prints the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
+host or record; it prints each red self-test's line the moment the runner says it (`gate_host.said_at_once`,
+DESIGN-test-build-ci.md §3.14.10), then the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
 (`gate_audits.AUDITS_VERDICT`). With `--audit <NAME>` (repeatable) it runs only the named audits, each alone and none
 stopped by another's red (`gate.named_audits`, `Host.audits`' `only`); a name that is no audit of the tree is said
 ABSENT (`gate_audits.ABSENT_AUDIT`), and the verdict is RED when a named audit is red (exit 1), NOT RUN when none is

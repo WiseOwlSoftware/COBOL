@@ -26,7 +26,9 @@ the target's parent is gone before anyone walks the caller's tree, and no walk f
     gives no console) is replaced by its console twin (`console_interpreter`), for the launcher and for the target, so a
     caller that runs under pythonw (a scheduled task's action) still starts a target that owns a console.
   * POSIX: the target starts a new session (no signal to the caller's process group reaches it) and is re-parented to
-    init when the launcher exits.
+    init when the launcher exits. A process job the caller is in keeps the target, as a Windows job that refuses
+    breakaway does: the target's environment carries the job's mark (process_job.py, THE MECHANISM), so the job's kill
+    ends it, and the launcher's answer says it did not leave.
 The target's stdin is the null device and its stdout and stderr are APPENDED to `log`, opened by `open_shared_log`, the
 one opener of a log a process shares with its children: a runner that hands its log to a child opens it there too.
 
@@ -55,7 +57,7 @@ import signal
 import subprocess
 import sys
 import time
-from typing import Callable, Mapping
+from typing import Callable, Mapping, NamedTuple
 from standard_streams import ensure_utf8
 
 #: The launcher's one answer line: `DETACHED <json>` with the target's pid and whether it left the caller's job.
@@ -149,7 +151,9 @@ def _launch(spec: dict) -> int:
                 p = subprocess.Popen(spec["argv"], creationflags=base, **kw)
                 left_job = False
         else:
+            from process_job import job_ids  # noqa: PLC0415  (this directory's: the one read of a process job's mark)
             p = subprocess.Popen(spec["argv"], start_new_session=True, **kw)
+            left_job = not job_ids(os.environ)   # the target's environment is this one: a mark keeps it in the job
     print(ANSWER + json.dumps({"pid": p.pid, "left_job": left_job}), flush=True)
     return 0
 
@@ -208,42 +212,87 @@ def pid_alive(pid: int) -> bool:
     except PermissionError:
         pass   # EPERM: it exists and is another user's; its /proc stat still says whether it is a zombie
     stat = proc_stat(pid)
-    return stat is None or stat[0] != "Z"   # no readable stat: it exists (kill said so), so it reads as running
+    return stat is None or stat.running   # no readable stat: it exists (kill said so), so it reads as running
 
 
-def proc_stat(pid: int) -> "tuple[str, int] | None":
-    """Linux: (state, process group id) from /proc/<pid>/stat, or None when it cannot be read (no such pid, no /proc).
+class ProcStat(NamedTuple):
+    """Linux: what /proc/<pid>/stat says of a process (`proc_stat`)."""
+    state: str       # R running, S sleeping, D waiting on a device, T stopped, Z zombie, X dead, ...
+    ppid: int        # its parent: the process that started it, or the one that adopted it when that one exited
+    pgid: int        # its process group
+    cpu_ticks: int   # the CPU it and its reaped children have used (utime, stime, cutime, cstime), in clock ticks
+    start: int       # when it started, in clock ticks since boot: with the pid, the process's identity for this boot
+
+    @property
+    def running(self) -> bool:
+        """Whether it still runs: a zombie, or a process already reaped, holds nothing and is dead."""
+        return self.state not in ("Z", "X")
+
+
+def proc_stat(pid: int) -> ProcStat | None:
+    """Linux: /proc/<pid>/stat read (ProcStat), or None when it cannot be read (no such pid, no /proc).
     THE ONE parse of that file: the second field, the command name, is the process's own
     choice of up to 15 BYTES in parentheses, so it may hold spaces, ')' and bytes that are not ASCII; the fields after
     it start after the LAST ') ', and are read as bytes so no name can make the parse raise."""
     try:
         with open(f"/proc/{pid}/stat", "rb") as fh:
             fields = fh.read().rsplit(b") ", 1)[1].split()
-        return fields[0].decode("ascii", "replace"), int(fields[2])
+        return ProcStat(fields[0].decode("ascii", "replace"), int(fields[1]), int(fields[2]),
+                        sum(int(f) for f in fields[11:15]), int(fields[19]))
     except (OSError, IndexError, ValueError):
         return None
 
 
+def signal_exact(pid: int, start: int, sig: int) -> bool:
+    """Linux: send `sig` to process `pid` only while it is still the process a read found there, the one that started
+    at `start` (`ProcStat.start`): NEVER A PROCESS NOT JUST READ. A pidfd is opened first and the pid's process read
+    again; the signal goes through the pidfd, so it reaches the process the read saw or none, never one that took the
+    pid after it. True when it was sent; False when that process is gone, or is not ours to signal."""
+    try:
+        fd = os.pidfd_open(pid)
+    except ProcessLookupError:
+        return False
+    try:
+        now = proc_stat(pid)
+        if now is None or now.start != start:
+            return False
+        signal.pidfd_send_signal(fd, sig)
+        return True
+    except (ProcessLookupError, PermissionError):
+        return False
+    finally:
+        os.close(fd)
+
+
 def kill_tree(pid: int) -> None:
     """Kill `pid` and every process its TREE reaches, as the agent harness does when an agent returns: on Windows
-    `taskkill /T /F` walks the tree by parent id; on POSIX the tree is `pid`'s process GROUP, so `pid` must lead one
-    (start it with `start_new_session=True`, as the launcher here does). A `pid` already gone is no error. A LIVE `pid`
-    that leads no group is the caller's defect, never "already gone": it is killed alone and ChildProcessError says so,
-    since whatever it started lives on (a reviewer started with a plain Popen would
-    swallow the ProcessLookupError, a hung reviewer would never be killed on Linux, and the self-test would wait out
-    its sleeps and pass)."""
+    `taskkill /T /F` walks the tree by parent id. On POSIX the tree is anchored at `pid`'s process GROUP, so `pid` must
+    lead one (start it with `start_new_session=True`, as the launcher here does); it is read as a process job's tree is
+    (process_job.kill_group_tree): every process of the group, every descendant of one by parent link, and every
+    process of a job one of them started, so a process job inside the tree, in a session of its own, ends with it. A
+    target `spawn_detached` started is no part of it once the launcher has exited, unless a job the tree started holds
+    it. A `pid` already gone is no error. A LIVE `pid` that leads no group is the caller's defect, never "already
+    gone": it is killed alone and ChildProcessError says so, since whatever it started lives on (a reviewer started
+    with a plain Popen would swallow the ProcessLookupError, a hung reviewer would never be killed on Linux, and the
+    self-test would wait out its sleeps and pass)."""
     if os.name == "nt":
         subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
         return
     try:
-        os.killpg(pid, signal.SIGKILL)
+        os.killpg(pid, 0)
     except ProcessLookupError:
         if not pid_alive(pid):
             return
-        os.kill(pid, signal.SIGKILL)
+        stat = proc_stat(pid)
+        if stat is None:
+            os.kill(pid, signal.SIGKILL)   # no /proc to read it by: the pid alone
+        else:
+            signal_exact(pid, stat.start, signal.SIGKILL)
         raise ChildProcessError(f"kill_tree: process {pid} leads no process group (it was started without "
                                 "start_new_session), so it alone was killed and what it started may live on "
                                 "(kb/Work PB4072)") from None
+    from process_job import kill_group_tree  # noqa: PLC0415  (this directory's: the one read of a POSIX tree)
+    kill_group_tree(pid)
 
 
 def run_bounded(argv: list[str], timeout: float, *, cwd: str | os.PathLike | None = None,
@@ -539,6 +588,67 @@ def _windows_caller_arms(root: pathlib.Path, expect) -> None:
                and console_interpreter(str(root / "pythonw.exe")) == str(root / "pythonw.exe"), twin)
 
 
+def _tree_kill_arm(arm: pathlib.Path, expect) -> None:
+    """The self-test's arm 10 (its comment there): kill_tree of a caller ends the orphan of the process job the caller
+    holds and the child the caller started in a session of its own. Every process the arm made that still runs at its
+    end is ended there, whatever the arm found."""
+    import sharedfile  # noqa: PLC0415  (scripts/: the one read of a file another process writes)
+    arm.mkdir()
+    (arm / "orphaner.py").write_text(
+        "import os, pathlib, subprocess, sys\n"
+        "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'], stdin=subprocess.DEVNULL)\n"
+        "pathlib.Path(sys.argv[1] + '.tmp').write_text(str(p.pid), encoding='utf-8')\n"
+        "os.replace(sys.argv[1] + '.tmp', sys.argv[1])\n", encoding="utf-8", newline="\n")
+    (arm / "caller.py").write_text(
+        "import os, pathlib, subprocess, sys, time\n"
+        "here, d = sys.argv[1], pathlib.Path(sys.argv[2])\n"
+        "sys.path.insert(0, here)\n"
+        "import process_job\n"
+        "def note(name, pid):\n"
+        "    (d / (name + '.tmp')).write_text(str(pid), encoding='utf-8')\n"
+        "    os.replace(d / (name + '.tmp'), d / name)\n"
+        "job = process_job.ProcessJob.start([sys.executable, str(d / 'orphaner.py'), str(d / 'orphan.pid')],\n"
+        "                                   stdin=subprocess.DEVNULL)\n"
+        "note('root.pid', job.pid)\n"
+        "unmarked = {k: v for k, v in os.environ.items() if k != process_job.JOBS_ENV}\n"
+        "s = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'], stdin=subprocess.DEVNULL,\n"
+        "                     env=unmarked, start_new_session=os.name != 'nt')\n"
+        "note('session.pid', s.pid)\n"
+        "job.wait()\n"
+        "time.sleep(600)\n", encoding="utf-8", newline="\n")
+    caller = subprocess.Popen([sys.executable, str(arm / "caller.py"), str(pathlib.Path(__file__).resolve().parent),
+                               str(arm)], stdin=subprocess.DEVNULL, start_new_session=os.name != "nt")
+    made: dict[str, tuple[int, int | None]] = {}
+    try:
+        for name in ("root.pid", "orphan.pid", "session.pid"):
+            pid = int(sharedfile.await_text(arm / name, f"the caller's {name}"))
+            stat = None if os.name == "nt" else proc_stat(pid)
+            made[name] = (pid, None if stat is None else stat.start)
+        _wait_for(lambda: not pid_alive(made["root.pid"][0]), "the exit of the job's root")
+        kill_tree(caller.pid)
+        caller.wait()
+        ended = {}
+        for name in ("orphan.pid", "session.pid"):
+            try:
+                _wait_for(lambda: not pid_alive(made[name][0]), f"the end of the {name} process", limit_s=30.0)
+                ended[name] = True
+            except TimeoutError:
+                ended[name] = False
+        expect("kill_tree ends the orphan of a process job its tree holds and a child its tree started in a session of "
+               "its own", all(ended.values()), repr(ended))
+    finally:
+        if caller.poll() is None:   # the arm ended before its kill: the caller's tree, and below what it had read
+            kill_tree(caller.pid)
+            caller.wait()
+        for pid, start in made.values():
+            if not pid_alive(pid):
+                continue
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True, check=False)
+            elif start is not None:
+                signal_exact(pid, start, signal.SIGKILL)
+
+
 def self_test() -> int:
     from scratch_repo import remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     import sharedfile  # noqa: PLC0415  (scripts/: the one read of a file another process writes)
@@ -564,7 +674,7 @@ def self_test() -> int:
             name = pathlib.Path(f"/proc/{named.pid}/comm").read_bytes()
             expect("the probe child carries the hostile name", name.startswith(b"x) Z "), repr(name))
             stat = proc_stat(named.pid)
-            expect("proc_stat reads its state past the name", stat is not None and stat[0] in "RS", repr(stat))
+            expect("proc_stat reads its state past the name", stat is not None and stat.state in "RS", repr(stat))
             expect("a running process with ') Z ' in its name is alive", pid_alive(named.pid))
         finally:
             named.kill()
@@ -572,7 +682,9 @@ def self_test() -> int:
     try:
         # 1. a detached process OUTLIVES a tree kill of its caller (the agent harness's kill): a caller
         #    process starts it, the caller's whole tree is killed, and the target still runs and still writes its log.
-        mark, log, go = root / "target.pid", root / "target.log", root / "go"
+        #    The tree is walked by parent link on both systems, so the kill comes once `spawn_detached` has returned,
+        #    its launcher gone (module doc, THE MECHANISM): the caller says so in `returned`.
+        mark, log, go, returned = root / "target.pid", root / "target.log", root / "go", root / "returned"
         # The pid is written atomically (a temp file beside the name, then os.replace onto it), so a reader that sees the
         # name sees the whole pid (a read between the name's creation and its write would find an empty file).
         target = ("import os, pathlib, time\n"
@@ -584,13 +696,17 @@ def self_test() -> int:
                   "print('outlived its caller', flush=True)\n")
         caller = subprocess.Popen(
             [sys.executable, "-c",
-             "import sys, time\n"
+             "import os, pathlib, sys, time\n"
              f"sys.path.insert(0, {str(pathlib.Path(__file__).resolve().parent)!r})\n"
              "from detached import spawn_detached\n"
-             f"spawn_detached([sys.executable, '-c', {target!r}], __import__('pathlib').Path({str(log)!r}))\n"
+             f"spawn_detached([sys.executable, '-c', {target!r}], pathlib.Path({str(log)!r}))\n"
+             f"tmp = pathlib.Path({str(returned)!r} + '.tmp')\n"
+             "tmp.write_text('returned', encoding='utf-8')\n"
+             f"os.replace(tmp, {str(returned)!r})\n"
              "time.sleep(3600)\n"],
             start_new_session=os.name != "nt")
         survivor = int(sharedfile.await_text(mark, "the detached target's pid file"))
+        sharedfile.await_text(returned, "the caller's word that spawn_detached returned")
         kill_tree(caller.pid)
         caller.wait()
         alive_after_kill = pid_alive(survivor)
@@ -771,6 +887,14 @@ def self_test() -> int:
         # 9. THE ONE OPENER OF A FILE SEVERAL WRITERS APPEND TO: processes and threads that append records at once lose none
         #    through `open_shared_log` and `open_shared_text`, and the plain append loses them on Windows (`_append_arms`).
         _append_arms(root, expect)
+
+        # 10. kill_tree ENDS WHAT THE TREE STARTED IN SESSIONS OF ITS OWN: a caller that leads its group, as a runner's
+        #     agent does, holds a process job whose root has exited, leaving its child an orphan in the job's session,
+        #     and a child it started in a session of its own in an environment without the job mark. The caller's
+        #     group alone holds neither; the tree's kill ends the first as a process of a job a member started, the
+        #     second by its parent link (process_job.py, THE MECHANISM). On Windows the walk by parent id reaches the
+        #     second, and the job's close, with the caller's death, the first. The waits are hang guards.
+        _tree_kill_arm(root / "tree-kill", expect)
     finally:
         if survivor is not None and pid_alive(survivor):
             kill_tree(survivor)

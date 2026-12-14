@@ -59,6 +59,9 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       file when none), read by lane_health.py (`coord.LAND_UNCLOSED`, the record's one name).
   HALT                written when a run ends QUEUE NOT ACTIVE (exit 8): no attempt starts until the operator runs
                       `clear-halt`; the operator is named through the mailbox.
+  linux-wait.json     THE LINUX WAIT's record (below; coord.LAND_LINUX_WAIT, read by lane_health.py and `status`), present
+                      while the Linux tool's question answers no to a landing that waits on it: the tool's answer, since
+                      when, the landings that wait, when each one's worktree was asked, and when the account was told.
   held/<branch>.json  this lane's record of a branch the survey read HELD (DESIGN-landing-pipeline.md section 7.5: the
                       branch that holds it, the note both carry, both evidence rows, the account): the survey keeps the
                       branch HELD while the record stands, whatever the order says later (prune_worktrees.hold_rows),
@@ -112,9 +115,12 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 starting when the landing would write the worktree   is free (`wait_free`; a gate holds it until;
                nothing written,   its verdict is written); never the enqueue
                 nothing red                                          unit's
+       exit 19 — THE LINUX WAIT, the runner's own exit (below):     retried at this head once the Linux tool's question
+                the Linux host cannot make the run the landing     answers READY (`wait_free`, asked at most once a
+                will ask for (nothing ran, nothing red)            tick); never the enqueue unit's
        exit 2 (main moved under every catch-up, the branch could not be read, a clean merge of main could not be
-                completed for a cause in the ENVIRONMENT, or the Linux run the landing asks for measured nothing for a
-                cause outside the branch: `linux_first`), exit 9 (GitHub refused the push, the PR or
+                completed for a cause in the ENVIRONMENT, or the Linux run the landing asks for began and measured
+                nothing: `linux_first`), exit 9 (GitHub refused the push, the PR or
                 the queue), exit 16 (STORE NOT PUBLISHED: the passes could not reach origin's store ref, kb/Work
                 PB5235), or a runner that DIED                   retried ONCE at this head (enqueue.md's own rule)
        exit 8 — QUEUE NOT ACTIVE                                   HALT (above); relaunched once the halt is cleared
@@ -139,13 +145,27 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      THE LINUX RUN FIRST (`linux_first`, DESIGN-test-build-ci.md section 3.15): `enqueue.py land` refuses a change that
      touches a script until the worktree's Linux run is recorded GREEN at its tip, and it starts no run. So the runner
      of the lane's own landing asks what the landing will ask (enqueue.linux_tested) and, when the answer is a run not
-     yet made, makes it before the landing (linux_gate_record.run: the tool at the committed tip, in a gate slot of
-     the landing class, its output in the attempt's log). It makes none while a gate of the worktree runs: the landing
-     answers GATE BUSY, and the retry makes the run. A run that ends GREEN or RED leaves the answer to the landing,
-     which reads the record. One that measured nothing for a cause outside the branch (the tool's NOT RUN of an
-     ENVIRONMENT cause, a tool that could not start or left no verdict, another run of the tree still running after
-     LINUX_BUSY_TRIES tries) ends the attempt exit 2 with the verdict `LINUX NOT RUN` and no landing: no finisher
-     fixes a host.
+     yet made, asks the tool's QUESTION first (linux_gate_record.ready: would the run start now? the tool's own
+     refusals, no gate slot, no clone) and on READY makes the run before the landing (linux_gate_record.run: the tool at
+     the committed tip, in a gate slot of the landing class, its output in the attempt's log). A question answered
+     NOT RUN [arguments] predicts nothing of the run (its own argument, `--ready`, is the one the run is not given), so
+     the run is made then too. It makes none while a gate of the worktree runs: the landing answers GATE BUSY, and the
+     retry makes the run. A run that ends GREEN or RED leaves the answer to the landing, which reads the record; another
+     run of the tree (BUSY) is waited for, up to LINUX_BUSY_TRIES tries. A question that answers no for a cause outside
+     the branch (the tool's NOT RUN of an ENVIRONMENT cause, a tool that could not start or answered no line of its own
+     within the bound, BUSY past the tries) ends the attempt in THE LINUX WAIT, exit 19, its verdict `LINUX WAIT` naming
+     the tool's answer and the question that clears it, and no landing: no finisher fixes a host. A run that began and
+     left neither a record nor a verdict of the branch's ends exit 2, `LINUX NOT RUN`, retried once.
+     THE LINUX WAIT (`LinuxQuestion`, `step_linux_wait`): a branch whose last attempt ended exit 19 at its tip is landed
+     again by the tick once the same question answers READY, with no re-arm. The tick asks it AT MOST ONCE, and only
+     when such a branch is a candidate, in the worktree of the waiting branch asked longest ago, and every branch that
+     waits reads that answer: READY starts them all at that tick (each runner asks again before its run). A NOT RUN the
+     asked branch carries says nothing of the host: it starts that branch alone, whose runner reads it as its own, and
+     clears no other branch's wait. An answer of no writes `linux-wait.json`, and its first writing tells the running
+     account through the mailbox, once for the outage, in the tool's own words; READY, or no landing waiting, removes
+     it, so a later outage is told again.
+     lane_health.py prints one line from it (the cause and how many landings wait), and `status` one more line beside
+     each waiting branch's own.
      A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (`close_shelved_trains`, DESIGN-landing-pipeline.md section 7.4),
      right after the queue watch (step 4), on the facts the survey read: each open pull request into main whose head
      branch is a train whose report is shelved and that no live train report names (`train.shelved_branches`) is closed
@@ -242,12 +262,17 @@ TICK_LOCK_WAIT_S = 90.0
 #: How often a waiting tick tries the lock again.
 TICK_LOCK_POLL_S = 1.0
 EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved under every catch-up merge"
+#: THE LINUX WAIT'S EXIT (module doc): the lane's runner's own, never an exit of `enqueue.py land` (a self-test holds it
+#: apart from every one of enqueue.py's): the Linux host cannot make the run the landing will ask for, by the tool's own
+#: answer to its question, and nothing of the branch's is wrong.
+EXIT_LINUX_WAIT = 19
 #: The exits the lane retries at the same head once what they wait on is free (wait_free asks): nothing is wrong with
 #: the branch, so neither is ever the enqueue unit's(a held gate lock was read as a red).
 WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it until its verdict is written)",
          EXIT_LAND_BUSY: "the worktree's land lock",
          EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries",
-         EXIT_TRAIN_WAITING: "the READY branches waiting for a train (enqueue step 0b: none may wait, or the branch is a train)"}
+         EXIT_TRAIN_WAITING: "the READY branches waiting for a train (enqueue step 0b: none may wait, or the branch is a train)",
+         EXIT_LINUX_WAIT: "the Linux host the landing's Linux run needs"}
 # How old survey-<lane>.json may be before next_unit.py treats the lane as not ticking (the landing driver ticks every 30 s
 # while a path is in flight and every 300 s otherwise, for as long as its supervisor lives, unit or no unit).
 SURVEY_MAX_AGE_MIN = 30
@@ -607,11 +632,28 @@ class Decision:
     why: str
 
 
+def waits_at(tip: str, atts: list[dict[str, Any]], rearmed: dict[str, Any] | None = None) -> int | None:
+    """The retry-when-free exit (WAITS) a branch at `tip` waits on: its last attempt finished with one at this head (its
+    head or its end head) and no re-arm at this head stands; else None. THE ONE STATEMENT of when `decide` asks what it
+    waits on: decide asks `free_now` for exactly these, and the tick asks the Linux question (`LinuxQuestion`) for the
+    branches whose wait is EXIT_LINUX_WAIT."""
+    last = atts[-1] if atts else None
+    if (last is None or not finished(last) or (rearmed is not None and rearmed.get("head") == tip)
+            or tip not in (last.get("head"), last.get("end_head")) or classify(last) != FREE):
+        return None
+    return last.get("rc")
+
+
 def decide(tip: str, atts: list[dict[str, Any]], free_now: Callable[[], tuple[bool, str]],
            rearmed: dict[str, Any] | None = None) -> Decision:
     """Whether to start `enqueue.py land` for a branch at `tip`, given its attempts (oldest first) and the enqueue
     unit's re-arm of it, if any. The global stops (HALT, STOP, the loop's fleet stop) are the caller's; `free_now` is
-    asked only for a retry-when-free exit at this head (WAITS names what it waits on; wait_free says if it is free)."""
+    asked only for a retry-when-free exit at this head (`waits_at`; WAITS names what it waits on; wait_free says if it
+    is free)."""
+    if (rc := waits_at(tip, atts, rearmed)) is not None:
+        free, detail = free_now()
+        return Decision(free, (f"{WAITS[rc]} is free now; retried at this head" if free else
+                               f"exit {rc} at this head and it still waits on {WAITS[rc]} ({detail})"))
     last = atts[-1] if atts else None
     if last is not None and not finished(last):
         return Decision(False, f"being landed (attempt {last['id']}, pid {last.get('pid')})")
@@ -627,10 +669,6 @@ def decide(tip: str, atts: list[dict[str, Any]], free_now: Callable[[], tuple[bo
         return Decision(False, f"{last.get('verdict') or 'exit 0'} at this head: the merge queue has it")
     if cls == HALTED:
         return Decision(True, "the queue halt was cleared since its exit 8")
-    if cls == FREE:
-        free, detail = free_now()
-        return Decision(free, (f"{WAITS[rc]} is free now; retried at this head" if free else
-                               f"exit {rc} at this head and it still waits on {WAITS[rc]} ({detail})"))
     if cls == ONCE and trailing(atts, ONCE) < 2:
         return Decision(True, f"{'its runner DIED' if rc is None else f'exit {rc}'} at this head: retried once")
     return Decision(False, f"STOPPED at this head ({'exit ' + str(rc) if rc is not None else 'DIED'}: "
@@ -802,11 +840,21 @@ def train_wait_free(worktree: str) -> tuple[bool, str]:
     return False, f"{len(ready)} READY branch(es) wait for a train: " + ", ".join(sorted(ready)[:5])
 
 
+def linux_ready(worktree: str) -> tuple[bool, str]:
+    """Whether the Linux wait (EXIT_LINUX_WAIT) is over: the tool's question answers READY in the worktree
+    (linux_gate_record.ready, its one start). A host with no bash to ask it with is NOT free (with why)."""
+    import linux_gate_record  # noqa: PLC0415  (scripts/: the question's one start)
+    try:
+        return linux_gate_record.ready(pathlib.Path(worktree))
+    except OSError as exc:
+        return False, f"the tool's question could not be started ({one_line(str(exc), 200)})"
+
+
 def wait_free(rc: int | None, worktree: str, *,
               gh: Callable[[list[str]], tuple[int, str, str]] | None = None) -> tuple[bool, str]:
     """Whether what a retry-when-free exit (WAITS) waits on is free now: exit 12, the worktree's gate lock is free; exit 13, the worktree's land lock
     is free; exit 18, no READY branch waits for a train (or the branch is one); exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
-    unless a self-test plants it)."""
+    unless a self-test plants it); exit 19, the Linux tool's question answers READY in the worktree (`linux_ready`)."""
     if rc == EXIT_PREDECESSOR_QUEUED:
         import ruleset  # noqa: PLC0415
         return predecessor_free(worktree, gh or ruleset.real_gh)
@@ -816,19 +864,24 @@ def wait_free(rc: int | None, worktree: str, *,
         return land_lock_free(worktree)
     if rc == EXIT_TRAIN_WAITING:
         return train_wait_free(worktree)
+    if rc == EXIT_LINUX_WAIT:
+        return linux_ready(worktree)
     raise ValueError(f"exit {rc} is no retry-when-free exit (WAITS)")
 
 
-def notify_account(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info") -> None:
+def notify_account(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info") -> bool:
     """One open mailbox message per subject (the supervisor's own pattern for an owed publish), to the lane of the
-    account the loop runs under (mailbox.TO_ACCOUNT: account 1's loop alerted account 2); never fatal.
+    account the loop runs under (mailbox.TO_ACCOUNT: account 1's loop alerted account 2); never fatal: True when the
+    message is in that inbox (written now, or the same one still open there), False when it could not be written (said).
     `kind`: `info` for what that session should know, `question` for what it must decide (the queue watch's alert)."""
     try:
         import mailbox  # noqa: PLC0415
         mailbox.send(cdir, to=mailbox.recipient(cdir, mailbox.TO_ACCOUNT), kind=kind, subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref],
                      sender="loop", session=f"land_lane.py pid {os.getpid()}", unless_pending=True)
+        return True
     except Exception as exc:  # noqa: BLE001  (a mailbox that cannot be written must not stop the lane; it is said)
         say(f"land lane: the account's mailbox was not written ({exc}); {subject}")
+        return False
 
 
 # ── the enqueue unit's re-arm ──────────────────────────────────────────────────────────────────────────────────────
@@ -1010,8 +1063,9 @@ BOUNCE_FINISHER = "the review lane's bounce finisher"   # who answers a watch th
 # cancelled while it ran; a verdict never comes from the clock), died there, and its later failures and stops are that
 # death's; a stopped step after a failed check is no check either. A failed job with no such step died outside its
 # steps. A failed self-test step's red files are its job's verdict file's (scripts/self_tests.py, THE VERDICT FILE),
-# found under the artifact the job's own upload step names. The drift test holds every MACHINERY_* entry and every
-# self-test and audit step of the workflow to these rules.
+# found under the artifact the job's own upload step names, its `runner.os` the one its runner label gives (RUNNER_OS:
+# the Linux and the Windows self-test jobs upload the same name but for it). The drift test holds every MACHINERY_*
+# entry and every self-test and audit step of the workflow to these rules.
 #: The kinds of a failed step (`step_kind`) that are no check of their own. A red check's kind is its head:
 #: probe.SELFTEST, probe.AUDIT or probe.STEP.
 MACHINERY, TEST = "machinery", "test"
@@ -1022,7 +1076,7 @@ MACHINERY_ACTIONS = ("actions/checkout", "actions/cache/restore", "actions/cache
                      UPLOAD_ACTION, "./.github/actions/download-results")
 GITHUB_STEPS = ("Set up job", "Complete job")
 MACHINERY_STEPS = {
-    "audits": ("Python packages for the tooling self-tests (pyyaml, numpy, pinned)",),
+    "linux-self-tests": ("Python packages for the script self-tests (pyyaml, numpy, pinned)",),
     "windows-self-tests": ("Python packages for the script self-tests (tzdata, pyyaml, numpy, pinned)",),
     "linux-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
     "windows-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
@@ -1030,6 +1084,8 @@ MACHINERY_STEPS = {
 }
 EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
 DOTNET_TEST = re.compile(r"\bdotnet\s+test\b")   # a step's code that runs the .NET tests (TEST)
+#: `runner.os` on a GitHub-hosted runner, by the first word of its `runs-on` label (`ubuntu-26.04`, `windows-2025-vs2026`).
+RUNNER_OS = {"ubuntu": "Linux", "windows": "Windows", "macos": "macOS"}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1137,12 +1193,15 @@ def job_verdicts(workflow: list[Any], job_name: str, dest: pathlib.Path) -> list
     """The self-test verdict files the job GitHub shows as `job_name` uploaded into the run's results `dest`, each read
     (self_tests.read_verdict) or why it does not read: those under an artifact the job's own upload of the verdict
     directory names, the values of its `${{ … }}` expressions agreeing with the job's shown name (a matrix leg's
-    artifact is that leg's)."""
+    artifact is that leg's) and `runner.os` with its runner label (RUNNER_OS: a Linux job's artifact is never the
+    Windows job's of the same shard)."""
     import self_tests  # noqa: PLC0415  (scripts/: THE verdict file and its one reader)
     job = _placed(workflow, job_name)
     if job is None or not dest.is_dir():
         return []
     values = _job_shows(job, job_name) or {}
+    if (os_name := RUNNER_OS.get(_unquoted(job.value("runs-on") or "").split("-", 1)[0])) is not None:
+        values = {**values, "runner.os": os_name}
     names = [_unquoted(s.input("name") or "") for s in job.steps
              if _unquoted(s.value("uses") or "").split("@", 1)[0] == UPLOAD_ACTION
              and _unquoted(s.input("path") or "").rstrip("/") == self_tests.VERDICT_DIR.as_posix()]
@@ -2126,6 +2185,94 @@ def launch(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any], why: str
     return update(rec, {"pid": pid})
 
 
+# ── THE LINUX WAIT (module doc) ────────────────────────────────────────────────────────────────────────────────────
+@dataclasses.dataclass
+class LinuxQuestion:
+    """THE LINUX WAIT'S QUESTION, asked at most once a tick and never when no landing waits on it (module doc, THE
+    LINUX WAIT). `waiting` are the tick's candidates whose wait is EXIT_LINUX_WAIT (`waits_at`), `asked_before` the
+    wait record's last asking in each one's worktree, `ask` the tick's wait_free. The first of them `decide` asks
+    about asks it, in the worktree of the waiting branch asked longest ago (one never asked first, then landing order),
+    so a refusal of one tree's own (another run of that tree, a toolchain.env of its own) holds no other branch for
+    good; every other one this tick reads that answer (`answer`, asked in `asked`'s worktree). An answer that is a NOT
+    RUN the BRANCH carries (gate_verdict.NOT_RUN_CAUSES: that tree's own tool refused) says nothing of the host: it
+    frees the asked branch alone, whose runner reads that answer as it reads its own (`linux_first`: a NOT RUN
+    [arguments] predicts nothing of the run, which it makes; any other is the landing's to refuse), and the others
+    wait for the next tick's question (`carried`)."""
+    waiting: list[dict[str, Any]]
+    asked_before: dict[str, str]
+    ask: Callable[[int | None, str], tuple[bool, str]]
+    answer: tuple[bool, str] | None = None
+    asked: str | None = None
+
+    @property
+    def carried(self) -> bool:
+        """The answer is a NOT RUN the asked branch carries: no answer of the host's."""
+        import linux_gate_record  # noqa: PLC0415  (scripts/: the tool's lines)
+        said = linux_gate_record.verdict_of(self.answer[1]) if self.answer and not self.answer[0] else None
+        return said is not None and said.branch_carried
+
+    def __call__(self, row: dict[str, Any]) -> tuple[bool, str]:
+        if self.answer is None:
+            self.waiting = self.waiting or [row]
+            order = {r["name"]: n for n, r in enumerate(self.waiting)}
+            first = min(self.waiting, key=lambda r: (str(self.asked_before.get(r["name"], "")), order[r["name"]]))
+            self.asked = first["name"]
+            self.answer = self.ask(EXIT_LINUX_WAIT, first["worktree"])
+        if not self.carried:
+            return self.answer
+        if row["name"] == self.asked:
+            return True, f"the question's answer is the branch's own ({self.answer[1]}): its runner reads it (linux_first)"
+        return False, (f"not asked this tick: the question asked in {self.asked}'s worktree answered with that branch's "
+                       "own refusal")
+
+
+def linux_wait_record(cdir: pathlib.Path) -> dict[str, Any]:
+    """THE LINUX WAIT'S RECORD (module doc), {} when there is none, or none that can be read (the tick's next answer
+    of no writes it whole again)."""
+    try:
+        rec = coord.read_json(lane_dir(cdir) / coord.LAND_LINUX_WAIT, {})
+    except ValueError:
+        return {}
+    return rec if isinstance(rec, dict) else {}
+
+
+def step_linux_wait(cdir: pathlib.Path, question: LinuxQuestion, now: dt.datetime, say: Say) -> None:
+    """THE LINUX WAIT'S RECORD AND ITS ONE NOTICE (module doc), once the tick has decided every candidate. An answer of
+    no writes the record (the tool's answer, since when the host has answered no, the landings that wait, and when each
+    one's worktree was asked), and its first writing tells the account, once, through the mailbox (`told`; a mailbox
+    that cannot be written is tried again at the next answer of no). READY, or no landing waiting, removes it: the next
+    outage is told again. An answer the asked branch carries (`LinuxQuestion.carried`) leaves it as it is."""
+    import linux_gate_record  # noqa: PLC0415  (scripts/: the question's own words)
+    path = lane_dir(cdir) / coord.LAND_LINUX_WAIT
+    if question.carried:
+        return   # no answer of the host's: the record stands as the last one left it
+    if question.answer is None or question.answer[0]:
+        if path.exists():
+            path.unlink(missing_ok=True)
+            say("land lane: the Linux wait is over: " + (
+                f"the tool's question answers READY in {question.asked}'s worktree, so the waiting landings start"
+                if question.answer else "no landing waits for the Linux host"))
+        return
+    old = linux_wait_record(cdir)
+    at = now.isoformat(timespec="seconds")
+    cause = question.answer[1]
+    rec = {"cause": cause, "since": old.get("since") or at, "at": at,
+           "waiting": [r["name"] for r in question.waiting], "asked_last": question.asked,
+           "asked": {**(old.get("asked") or {}), question.asked: at}, "told": old.get("told")}
+    coord.write_json(path, rec)
+    if rec["told"]:
+        return
+    told = linux_gate_record.words(cause)
+    if notify_account(cdir, "Landing lane: landings wait for the Linux host",
+                      f"{len(rec['waiting'])} landing(s) wait for the Linux host ({', '.join(rec['waiting'])}): the "
+                      f"tool's question (`{linux_gate_record.QUESTION}`, asked in {question.asked}'s worktree) answers: "
+                      f"{told}. Nothing landed and nothing is red. The landing lane asks again at most once a tick and "
+                      "lands each one again by itself once it answers READY: no re-arm is needed. The host's tools: "
+                      "`python scripts/toolchain.py linux-host`.", str(path), say):
+        coord.write_json(path, {**rec, "told": at})
+        say(f"land lane: {len(rec['waiting'])} landing(s) wait for the Linux host ({told}); the account is told once")
+
+
 def take_tick_lock(path: pathlib.Path, label: str, lane: str, say: Say, *, clock: Callable[[], float] = time.monotonic,
                    sleep: Callable[[float], None] = time.sleep) -> ExclusiveLock | None:
     """THE TICK LOCK'S WAIT (DESIGN-landing-pipeline.md section 9.3): the one take of every lane's tick lock, the landing
@@ -2201,12 +2348,20 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         for line in owner.passed_over(rows, LANDS, "land lane"):
             say(line)
         pending = drop_stale_rearms(cdir, rows, say)
+        cands = candidates(rows, order, branches, pending)
+        linux = LinuxQuestion([r for r in cands if r["worktree"] and waits_at(
+            r["tip"], branches.get(r["name"], []), pending.get(r["name"])) == EXIT_LINUX_WAIT],
+            linux_wait_record(cdir).get("asked") or {}, wait_free)
+
+        def free_now(r: dict[str, Any]) -> tuple[bool, str]:
+            if not r["worktree"]:
+                return False, "no worktree"
+            rc = waits_at(r["tip"], branches.get(r["name"], []), pending.get(r["name"]))
+            return linux(r) if rc == EXIT_LINUX_WAIT else wait_free(rc, r["worktree"])
+
         failed = 0
-        for row in candidates(rows, order, branches, pending):
-            dec = decide(row["tip"], branches.get(row["name"], []),
-                         lambda r=row: (wait_free((branches.get(r["name"]) or [{}])[-1].get("rc"), r["worktree"])
-                                        if r["worktree"] else (False, "no worktree")),
-                         pending.get(row["name"]))
+        for row in cands:
+            dec = decide(row["tip"], branches.get(row["name"], []), lambda r=row: free_now(r), pending.get(row["name"]))
             if not dec.launch:
                 if branches.get(row["name"]) and classify(branches[row["name"]][-1]) == FREE \
                         and finished(branches[row["name"]][-1]):
@@ -2224,6 +2379,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
             branches.setdefault(row["name"], []).append(rec)
             say(f"land lane: {row['name']} @{row['tip'][:12]}: enqueue.py land started ({dec.why}; pid {rec['pid']}, "
                 f"{rec['log']})")
+        step_linux_wait(cdir, linux, now or now_utc(), say)
         return 1 if failed else 0
 
 
@@ -2423,44 +2579,78 @@ def abandon_command(cdir: pathlib.Path, branch: str, why: str, by: str, owner_wo
 #: 9.5 minutes one run of the asked legs measured on this host.
 LINUX_BUSY_POLL_S = 60.0
 LINUX_BUSY_TRIES = 30
-#: The outcome of an attempt whose Linux run measured nothing for a cause outside the branch: no landing started.
+#: THE LINUX WAIT's outcome (module doc): the host cannot make the run, by the tool's own answer to its question. No
+#: landing started; the tick lands the head again once the question answers READY.
+LINUX_WAIT = ("LINUX WAIT — {why}: nothing landed and nothing is red; the lane lands this head again by itself once "
+              "`{question}` answers READY")
+#: The outcome of an attempt whose Linux run began (the question answered READY, or predicted nothing of it) and left
+#: neither a record nor a verdict of the branch's: no landing started, and the lane retries it once, as any exit 2.
 LINUX_NOT_RUN = ("LINUX NOT RUN — {why}: nothing landed and nothing is red; the lane retries it once at this head, and "
-                 "a second is the operator's, who reads the host with `python scripts/toolchain.py linux-host`")
+                 "a second is the operator's (the run's own lines stand in this log)")
 
 
 def linux_first(rec: dict[str, Any], log: IO[bytes], *,
                 needs: Callable[[pathlib.Path, str], Any] = linux_tested,
                 gate_free: Callable[[str], tuple[bool, str]] = gate_lock_free,
+                ask: Callable[[str], tuple[bool, str]] = linux_ready,
                 run: Callable[[pathlib.Path, IO[bytes], dict[str, str]], int] | None = None,
                 sleep: Callable[[float], None] = time.sleep,
-                say: Say = lambda line: print(line, flush=True)) -> str | None:
+                say: Say = lambda line: print(line, flush=True)) -> tuple[int, str] | None:
     """THE LINUX RUN A LANDING WILL ASK FOR, MADE FIRST (module doc; DESIGN-test-build-ci.md section 3.15) -> None: the
-    landing starts, and reads the record itself; else the outcome the attempt ends on, with NO landing.
+    landing starts, and reads the record itself; else (the exit, the outcome) the attempt ends on, with NO landing.
     `needs(worktree, tip)` is the landing's own question (enqueue.linux_tested). No run is made when the change owes
     none, when its run is recorded GREEN, when a run recorded AT this tip ended RED (a finisher's: the same run of the
     same commit proves nothing new) and while a gate of the worktree runs (`gate_free`: the landing answers GATE BUSY,
-    and the lane's retry makes the run): the landing words each of those. Otherwise `run(worktree, log, environment)`
-    makes it (linux_gate_record.run) in the landing class of the gate slots, and the RECORD says what it found, never
-    its exit code: asked again, a GREEN or a RED record of the tip starts the landing. A run that left no such record
-    measured nothing: BUSY (another run of the tree) is waited for and the question asked again, since that run's
-    record may be the proof; a RED the tool could not record, and a NOT RUN of a cause the BRANCH carries
-    (gate_verdict.NOT_RUN_CAUSES: the tree's own tool), are the branch's, so the landing starts and refuses it, a
-    finisher's; anything else is the host's, which no finisher can fix, and ends the attempt (LINUX_NOT_RUN)."""
+    and the lane's retry makes the run): the landing words each of those.
+    Otherwise the tool's QUESTION is asked first (`ask(worktree)`, linux_ready): would the run start now? BUSY (another
+    run of the tree) is waited for and the landing's question asked again, since that run's record may be the proof; a
+    NOT RUN [arguments] predicts nothing of the run (linux_gate_record.no_prediction: the question's own argument is
+    the one the run is not given), so the run is made as on READY; any other NOT RUN of a cause the BRANCH carries
+    (gate_verdict.NOT_RUN_CAUSES: the tree's own tool) is the branch's, so the landing starts and refuses it, a
+    finisher's; any other no (a NOT RUN of an ENVIRONMENT cause, a question that could not be started or answered no
+    line of the tool's own, BUSY past LINUX_BUSY_TRIES tries) is the host's, which no finisher fixes: THE LINUX WAIT,
+    EXIT_LINUX_WAIT with the tool's answer (LINUX_WAIT), which the tick lands again once the same question answers
+    READY.
+    Then `run(worktree, log, environment)` makes the run (linux_gate_record.run) in the landing class of the gate
+    slots, and the RECORD says what it found, never its exit code: asked again, a GREEN or a RED record of the tip starts
+    the landing. A run that left no such record measured nothing: BUSY is waited for as above; a RED the tool could not
+    record and a branch-carried NOT RUN (its own NOT RUN [arguments] included) are the branch's (the landing starts); a
+    run that could not be started waits as a question that could not; anything else began on a host the question did
+    not refuse, so it ends exit 2 (LINUX_NOT_RUN), retried once: a wait that the question answers at once would start it
+    again every tick."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the one classification of a NOT RUN's cause)
-    import linux_gate_record  # noqa: PLC0415  (scripts/: the record, the tool's verdict line, the one start of the run)
+    import linux_gate_record  # noqa: PLC0415  (scripts/: the record, the tool's lines, the one start of the run)
     run = run or linux_gate_record.run
     wt = pathlib.Path(rec["worktree"])
+
+    def wait(why: str) -> tuple[int, str]:
+        return EXIT_LINUX_WAIT, LINUX_WAIT.format(why=why, question=linux_gate_record.QUESTION)
+
     for _ in range(LINUX_BUSY_TRIES):
         tip = tip_of(rec["worktree"])
         need = needs(wt, tip) if tip else None
         if need is None or need.ok or need.red or not gate_free(rec["worktree"])[0]:
             return None
+        ready, answer = ask(rec["worktree"])
+        if not ready and linux_gate_record.no_prediction(answer):
+            say(f"land lane: {rec['branch']}: the tool's question answered {linux_gate_record.words(answer)}, which "
+                "predicts nothing of the run: it is made")
+        elif not ready:
+            said = linux_gate_record.verdict_of(answer)
+            if said == gate_verdict.BUSY_READING:
+                sleep(LINUX_BUSY_POLL_S)
+                continue
+            if said is not None and said.branch_carried:
+                return None
+            told = one_line(linux_gate_record.words(answer), 300)
+            say(f"land lane: {rec['branch']}: the Linux host cannot make the run of {tip[:12]}: {told}")
+            return wait(f"the Linux host cannot make the run of {tip[:12]}: {told}")
         say(f"land lane: {rec['branch']}: {need.text}: `{linux_gate_record.COMMAND}` runs before the landing")
         logged = pathlib.Path(rec["log"]).stat().st_size
         try:
             rc = run(wt, log, {**os.environ, CLASS_ENV: LANDING_CLASS})
         except OSError as exc:
-            return LINUX_NOT_RUN.format(why=f"the tool could not be started ({one_line(str(exc), 200)})")
+            return wait(f"the tool could not be started ({one_line(str(exc), 200)})")
         after = needs(wt, tip)
         if after is None or after.ok or after.red:
             return None
@@ -2473,18 +2663,19 @@ def linux_first(rec: dict[str, Any], log: IO[bytes], *,
             continue
         if said is not None and (said == gate_verdict.RED_READING or said.branch_carried):
             return None
-        told = one_line(line.removeprefix(linux_gate_record.PREFIX).removesuffix(" ==="), 300) if line else "no verdict line"
-        return LINUX_NOT_RUN.format(why=f"the run left no record of {tip[:12]} (exit {rc}; the tool said: {told})")
-    return LINUX_NOT_RUN.format(why=f"another Linux run of the tree was still running after {LINUX_BUSY_TRIES} tries "
-                                    f"{LINUX_BUSY_POLL_S:.0f} s apart")
+        told = one_line(linux_gate_record.words(line), 300) if line else "no verdict line"
+        return EXIT_STATE, LINUX_NOT_RUN.format(why=f"the run of {tip[:12]} began and left no record (exit {rc}; the "
+                                                    f"tool said: {told})")
+    return wait(f"another Linux run of the tree was still running after {LINUX_BUSY_TRIES} tries "
+                f"{LINUX_BUSY_POLL_S:.0f} s apart")
 
 
 def run_attempt(path: pathlib.Path) -> int:
     """Run the attempt's argv to completion, its output appended to the attempt's log (handed over explicitly: a
     detached Windows process's own standard handles are not inherited by a child it starts without redirection), then
     record rc, the verdict and the branch's tip after it. The lane's own landing (`linux_first` on the record) is
-    preceded by the Linux run it will ask for; when that run measured nothing for a cause outside the branch, the
-    attempt ends there, exit 2 with its verdict line, and no landing starts."""
+    preceded by the Linux run it will ask for; when the host cannot make that run (THE LINUX WAIT, EXIT_LINUX_WAIT), or
+    the run began and measured nothing (exit 2), the attempt ends there with its verdict line, and no landing starts."""
     rec = coord.read_json(path, None)
     if not isinstance(rec, dict):
         print(f"land lane: {path} is not an attempt record")
@@ -2495,9 +2686,9 @@ def run_attempt(path: pathlib.Path) -> int:
             rc = subprocess.run(rec["argv"], cwd=rec.get("cwd") or None, stdin=subprocess.DEVNULL, stdout=log,
                                 stderr=subprocess.STDOUT).returncode
         else:
-            log.write((verdict_line.render(ended, rec["branch"]) + "\n").encode("utf-8"))
+            rc, outcome_line = ended
+            log.write((verdict_line.render(outcome_line, rec["branch"]) + "\n").encode("utf-8"))
             log.flush()
-            rc = EXIT_STATE
     current = update({**rec, "_path": str(path)},
                      {"rc": rc, "ended": now_utc().isoformat(timespec="seconds"), "end_head": tip_of(rec.get("worktree")),
                       "verdict": last_verdict(pathlib.Path(rec["log"])), "pr": queued_pr(pathlib.Path(rec["log"]))})
@@ -2522,7 +2713,10 @@ ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT or REFUSAL o
                    "handoff)",
           DONE: "the lane's queue watch follows its pull request into the merge queue; the enqueue unit's: file its "
                 "leads (step 5), complete its landing record (step 6b), then collect it",
-          FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free; exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch carries)",
+          FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free; "
+                "exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch "
+                "carries; exit 18: no READY branch waits for a train; exit 19, THE LINUX WAIT: the Linux tool's question "
+                "answers READY, asked at most once a tick for every landing that waits on it)",
           ONCE: "the lane retries it once at this head",
           HALTED: "HALT: the operator clears it once the merge queue is ACTIVE",
           "running": "being landed"}
@@ -2537,6 +2731,7 @@ class Lane:
     unreadable: list[str]                      # attempt and re-arm files that are not records
     rearms: dict[str, dict[str, Any]]          # the enqueue unit's pending re-arms, by branch
     held: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)   # the held records (step_held), by branch
+    linux_wait: dict[str, Any] = dataclasses.field(default_factory=dict)   # THE LINUX WAIT's record ({} when none)
 
     def survey_age_min(self, now: dt.datetime | None = None) -> float | None:
         return None if self.survey_at is None else ((now or now_utc()) - self.survey_at).total_seconds() / 60
@@ -2544,7 +2739,7 @@ class Lane:
 
 def view(cdir: pathlib.Path, lane: str | None = None) -> Lane:
     """The landing lane as the account lane `lane` sees it (default owner.mine): its own survey file, and the attempts,
-    HALT and re-arms every lane shares."""
+    HALT, re-arms and the Linux wait's record every lane shares."""
     d = lane_dir(cdir)
     try:
         s = coord.read_json(survey_path(cdir, lane), None)
@@ -2556,7 +2751,7 @@ def view(cdir: pathlib.Path, lane: str | None = None) -> Lane:
     halt = (d / coord.LAND_HALT).read_text(encoding="utf-8").strip() if (d / coord.LAND_HALT).exists() else None
     pending = rearms(cdir, unreadable)
     return Lane(at, (s or {}).get("rows", []) if isinstance(s, dict) else [], latest, halt, unreadable, pending,
-                held_records(cdir, unreadable))
+                held_records(cdir, unreadable), linux_wait_record(cdir))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -2702,6 +2897,12 @@ def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str
            f"{' · HALTED: ' + lane.halt if lane.halt else ''} ==="]
     out += [f"UNREADABLE       {p}: not a lane record (inspect it; its branch may be landed again, or wait)"
             for p in lane.unreadable]
+    if w := lane.linux_wait:
+        import linux_gate_record  # noqa: PLC0415  (scripts/: the question's own words)
+        out.append(f"{'LINUX WAIT':16} {len(w.get('waiting') or [])} landing(s) wait for the Linux host since "
+                   f"{w.get('since')}: {linux_gate_record.words(str(w.get('cause')))} (the tool's question, asked in "
+                   f"{w.get('asked_last')}'s worktree at {w.get('at')}; each lands again by itself once it answers "
+                   f"READY: {', '.join(w.get('waiting') or [])})")
     rows = {r.get("name"): r for r in lane.rows}
     out += [f"{'REARMED':16} {b} @{str(r.get('head'))[:12]}: {r.get('why') or '-'} — {rearm_effect(r, rows.get(b))} "
             f"(re-armed {r.get('at')})" for b, r in sorted(lane.rearms.items())]

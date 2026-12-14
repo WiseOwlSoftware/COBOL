@@ -21,9 +21,12 @@ REPO = Path(__file__).resolve().parents[1]
 #: phase costs its slowest audit, not their sum.
 #: ⛔ AND THE FIRST RED STOPS THE REST: the moment one audit exits non-zero, every audit still running
 #: is stopped — its whole process tree, so the self-test runner's children go with it — and reported STOPPED, never
-#: RED. Wave 1062's agents A and B each had CITATIONS RED at 23 s and their verdict 5–7 min later, after the
-#: self-tests. A stopped self-test run loses nothing: every self-test that finished has recorded its PASS, which the
-#: re-gate reuses; the rest run then.
+#: RED, so a red found in seconds is the verdict in seconds, not after the self-tests. A stopped self-test run loses
+#: nothing: every self-test that finished has recorded its PASS, which the re-gate reuses; the rest run then.
+#: ⛔ A RED SELF-TEST IS SAID AT ONCE: the runner says each self-test that ends RED the moment it ends (self_tests.py,
+#: THE RED FILE), and the gate prints its line and stops the test hosts then, as for an audit that ends RED. It is no
+#: audit's end, so it stops no audit: the runner runs on to its end and its block names every red self-test; a runner
+#: an audit's red stops after it said a red has judged the tree, so it is RED, never STOPPED (gate_host.Host.audits).
 #: ⛔ SELF-TESTS is EVERY script self-test, found by discovery (scripts/self_tests.py) — never a self-test
 #: named here by hand: this tuple once named five while eleven orchestrator self-tests ran in no gate at all. The few
 #: that read the BUILT assemblies run beside the test hosts of a gate that builds (`self_tests.py --built`,
@@ -159,14 +162,13 @@ AUDITS = (
 )
 
 
-#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS: one serial job of every audit was 14-15 minutes of the merge
-#: group's 16, so each group is one matrix leg (`matrix.group`) with its own runner, and no leg runs past about six minutes.
-#: A partition of `AUDITS` by name: every audit is in exactly one group, and `ci_audit_group_findings` holds CI's steps to it, so a
-#: new audit lands in exactly one leg and a step cannot run in a leg its audit is not in. Each audit is placed by the
-#: time it takes
-#: (the self-tests 280 s, the rendered views 200 s, the code citations 97 s, the rest 20-30 s a step).
+#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS: one serial job of every audit would hold the merge group for the
+#: whole list, so each group is one matrix leg (`matrix.group`) with its own runner. With CI_AUDIT_JOBS, a partition of
+#: `AUDITS` by name: every audit is in exactly one group or one job of its own, and `ci_audit_group_findings` holds CI's
+#: steps to it, so a new audit lands in exactly one leg and a step cannot run in a leg its audit is not in. Each audit is
+#: placed by the time it takes (the rendered views 200 s, the code citations 97 s, the rest 20-30 s a step); no leg
+#: runs past about five minutes.
 AUDIT_GROUPS = {
-    "selftests": ("SELF-TESTS",),
     "views": ("RENDERED VIEWS", "INERT LANE", "BUILD TARGETS", "ONE SHAPE", "DIAGNOSTIC PREFIX", "RETIRED NAMES"),
     "citations": ("CITATIONS", "DOC CITATIONS", "EVIDENCE SUPERSESSION", "WITNESS LOSS", "DOC AUDITS", "WORK REGISTER",
                   "FLEET PRACTICES", "CONFORMANCE SUITE", "OWNER RULES"),
@@ -177,6 +179,13 @@ AUDIT_GROUPS = {
              "COMMENT HISTORY ADDED", "PIN GROWTH",
              "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
 }
+
+
+#: ⛔ THE AUDITS CI RUNS IN A JOB OF THEIR OWN, never a leg of the `audits` matrix: SELF-TESTS is CI's
+#: `linux-self-tests` job, the discovered Linux self-tests dealt to shards (`self_tests.py --shard K/N`) as
+#: `windows-self-tests` deals the Windows ones, since one leg running them all would end minutes after every other job of
+#: the merge group. The job runs the audit's script and the `audits` job does not (`ci_audit_group_findings`).
+CI_AUDIT_JOBS = {"SELF-TESTS": "linux-self-tests"}
 
 
 #: The audits-only run's verdict line (scripts/gate.py `audits_only`): what an implementer quotes before
@@ -191,9 +200,9 @@ ABSENT_AUDIT = "=== {name}: ABSENT (no audit of this tree's gate is named so) ==
 #: `Lane.tooling`): a script, a workflow, a tool, an agent definition, a root manifest the self-tests read or any
 #: .py/.ps1/.sh file. A compiler data file a self-test reads (lane_classification.py's TOOLING_READS) starts none here
 #: (owner: "I see no reason why a compiler change should need to run script self-tests"); its first run is CI's.
-#: The rest of the population is CI's: the merge group's `audits` job runs every Linux self-test whatever the change (a
-#: declared population reader and the DEVLOG/kb corpora are the named residue, lane_classification.py) and `windows-self-tests`
-#: the Windows ones whenever the change touches a script or that data (`Lane.reads_tooling`). The recorded-inputs
+#: The rest of the population is CI's: the merge group's `linux-self-tests` job runs every Linux self-test whatever the
+#: change (a declared population reader and the DEVLOG/kb corpora are the named residue, lane_classification.py) and
+#: `windows-self-tests` the Windows ones whenever the change touches a script or that data (`Lane.reads_tooling`). The recorded-inputs
 #: reuse still lets a script change re-run exactly the self-tests that read it.
 TOOLING_ONLY = ("SELF-TESTS",)
 
@@ -279,20 +288,25 @@ CI_ELSEWHERE_GROUPS = {"scripts/devlog.py": "citations"}
 CI_GROUP_RE = re.compile(r"matrix\.group\s*==\s*'([a-z]+)'")
 
 
-CI_MATRIX_RE = re.compile(r"^\s*group:\s*\[([^\]]*)\]", re.MULTILINE)
+def _runs_script(lines: list[str], script: str) -> bool:
+    return any(m.group(1) == script for x in lines for m in CI_PYTHON_RE.finditer(x))
 
 
 def ci_audit_group_findings(workflow: str, audits=AUDITS, groups: dict[str, tuple[str, ...]] = AUDIT_GROUPS,
-                            elsewhere_groups: dict[str, str] = CI_ELSEWHERE_GROUPS) -> list[str]:
-    """THE PARTITION OF CI's `audits` MATRIX: `groups` partitions the names of `audits` (each in exactly one
-    group, none unknown), the job's `matrix.group` list is exactly the groups, and every step that runs a `python3 <script>`
-    carries `matrix.group == '<g>'` in its `if` for a group `g` that holds that script's audit (or, for a script no audit
-    names, `elsewhere_groups`' leg), so each audit runs in exactly the leg that owns it."""
-    from ci_workflow import job  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
+                            elsewhere_groups: dict[str, str] = CI_ELSEWHERE_GROUPS,
+                            own_jobs: dict[str, str] = CI_AUDIT_JOBS) -> list[str]:
+    """THE PARTITION OF CI's AUDITS: `groups` and `own_jobs` partition the names of `audits` (each in exactly one group
+    or one job of its own, none unknown). The `audits` job's `matrix.group` list is exactly the groups, and every step of
+    it that runs a `python3 <script>` carries `matrix.group == '<g>'` in its `if` for a group `g` that holds that script's
+    audit (or, for a script no audit names, `elsewhere_groups`' leg), so each audit runs in exactly the leg that owns it.
+    An audit of `own_jobs` runs in its job (a step of it runs the audit's script) and in no step of the `audits` job."""
+    from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
     names = [n for n, _ in audits]
-    bad = [f"audit {n} is in no AUDIT_GROUPS group" for n in names if not any(n in g for g in groups.values())]
-    bad += [f"audit {n} is in more than one AUDIT_GROUPS group" for n in names if sum(n in g for g in groups.values()) > 1]
+    placed = {n: sum(n in g for g in groups.values()) + (n in own_jobs) for n in names}
+    bad = [f"audit {n} is in no AUDIT_GROUPS group and no CI_AUDIT_JOBS job" for n in names if not placed[n]]
+    bad += [f"audit {n} is in more than one AUDIT_GROUPS group or CI_AUDIT_JOBS job" for n in names if placed[n] > 1]
     bad += [f"AUDIT_GROUPS names {n}, which is no audit" for g in groups.values() for n in g if n not in names]
+    bad += [f"CI_AUDIT_JOBS names {n}, which is no audit" for n in own_jobs if n not in names]
     owner: dict[str, set[str]] = {}
     for group, members in groups.items():
         for name, cmd in audits:
@@ -300,13 +314,27 @@ def ci_audit_group_findings(workflow: str, audits=AUDITS, groups: dict[str, tupl
                 owner.setdefault(cmd[0], set()).add(group)
     for script, group in elsewhere_groups.items():
         owner.setdefault(script, set()).add(group)
-    j = job(workflow, "audits")
-    matrix = CI_MATRIX_RE.search(j.code)
-    legs = [x.strip() for x in matrix.group(1).split(",")] if matrix else []
+    by = {j.id: j for j in jobs(workflow)}
+    own_script: dict[str, str] = {}
+    for name, cmd in audits:
+        if (jid := own_jobs.get(name)) is not None:
+            own_script[cmd[0]] = jid
+            if jid not in by:
+                bad.append(f"CI_AUDIT_JOBS runs {name} in the job `{jid}`, which the workflow does not have")
+            elif not _runs_script(by[jid].code_lines, cmd[0]):
+                bad.append(f"CI's `{jid}` job runs no step of {cmd[0]}, the audit {name} CI_AUDIT_JOBS gives it")
+    if "audits" not in by:
+        return bad + ["the workflow has no `audits` job"]
+    j = by["audits"]
+    legs = list(j.matrix.get("group", ()))
     if sorted(legs) != sorted(groups):
         bad.append(f"CI's audits job runs the legs {legs}, AUDIT_GROUPS has {sorted(groups)}")
     for step in j.steps:
         for script in dict.fromkeys(m.group(1) for x in step.code_lines for m in CI_PYTHON_RE.finditer(x)):
+            if script in own_script:
+                bad.append(f"CI's audits job step `{step.label}` runs {script}, which CI_AUDIT_JOBS runs in its own job "
+                           f"`{own_script[script]}`")
+                continue
             owned = owner.get(script)
             if owned is None:
                 continue  # not an audit: `ci_audits_not_in_gate` names it
@@ -320,7 +348,7 @@ def ci_audit_group_findings(workflow: str, audits=AUDITS, groups: dict[str, tupl
 #: ⛔ EVERY GATE REUSES A SELF-TEST'S RECORDED PASS (generalized to the one gate by PB3022;
 #: DESIGN-test-build-ci.md §3.14.10, §3.17.3): the gate's audits add this to SELF-TESTS, so a self-test whose inputs
 #: are unchanged since a recorded PASS is REUSED, not run, and one that does run records its PASS for the next gate.
-#: CI's `audits` job, the Linux gate and a hand run never pass it: they run every self-test.
+#: CI's self-test jobs, the Linux gate and a hand run never pass it: they run every self-test.
 SELF_TESTS_REUSE = "--reuse"
 
 

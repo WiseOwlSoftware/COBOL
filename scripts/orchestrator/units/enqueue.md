@@ -90,19 +90,21 @@ leads, the records and the ledger.
      I10): it goes back to step 2's reviewer (dispatched by hand, as the review lane does not review a STOPPED row),
      never to a finisher and never landed another way. A repeated exit 2 or
      9 (main kept moving, GitHub refused twice at one head, a gate NOT RUN twice for a cause in the environment or
-     one main fails the same way, or `LINUX NOT RUN` twice: the Linux host could not make the run a landing of a script
-     change asks for, which `python scripts/toolchain.py linux-host` reads; no finisher fixes it): name it in the handoff
-     with its log.
+     one main fails the same way, or `LINUX NOT RUN` twice: the Linux run a landing of a script change asks for began
+     and left neither a record nor a verdict; its lines are in the log, and no finisher fixes a host): name it in the
+     handoff with its log.
    - `RETRY-WHEN-FREE` (exit 12, `GATE BUSY`:
      another gate held the worktree's gate lock, the branch's own gate has not written its verdict yet, nothing ran and
      nothing is red; or exit 13: another
      `land` of the branch holds the worktree's land lock, nothing ran and nothing is red; or exit 15,
      `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
      entry beside its own, nothing queued and nothing red; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
-     kb/Work PB6357) and
+     kb/Work PB6357; or exit 19, `LINUX WAIT`, the lane's runner's own: the Linux host cannot make the run a landing of
+     a script change asks for, in the Linux tool's own words, nothing ran and nothing is red) and
      `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
-     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits).
-     Nothing to do here.
+     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits, exit 19 once the Linux
+     tool's question answers READY: the lane told the account once, `lane_health.py` names the cause, and no re-arm is
+     needed). Nothing to do here.
    - `HALT` (exit 8, `QUEUE NOT ACTIVE`): the lane starts no landing until the operator runs `land_lane.py clear-halt`
      once `ruleset.py check` reports ACTIVE; it already named it in the running account's mailbox. Land nothing another way:
      name it in the handoff.
