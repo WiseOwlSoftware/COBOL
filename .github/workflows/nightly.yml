@@ -113,7 +113,7 @@ jobs:
   self-tests:
     name: Script self-tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 65   # 2x the longest recent run (30.4 min, the Windows leg of nightly run 49187821786; ci_bounds.py --durations) plus room
     strategy:
       fail-fast: false
       matrix:

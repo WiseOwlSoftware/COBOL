@@ -679,7 +679,7 @@ jobs:
     # `!failure()`: linux-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
     if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.linux_targets != '[]' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 35   # 2x the longest recent run (15.9 min, shard 12/16 of merge group 49224091437; ci_bounds.py --durations) plus room
     strategy:
       fail-fast: false
       matrix:
@@ -995,21 +995,22 @@ jobs:
   # declared population reader and the DEVLOG/kb corpora are what the lanes' proof leaves to it (lane_classification.py).
   # A Windows-only self-test is reported NOT RUN here with its reason and runs in windows-self-tests; one that reads the
   # built assemblies runs in linux-built-self-tests.
-  # ⛔ FOUR SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard): the smallest
-  # count whose slowest shard ends inside ten minutes of the run's creation. Dealt from each self-test's measured seconds,
-  # the slowest of the four runs 6.8 minutes of self-tests, 6.6 of them test_runs_and_locks.py alone, so no larger count
-  # up to eight ends more than seconds sooner. The count is the matrix list; the name and the `--shard` argument say the same N, and the runner's own
-  # self-test (`self_tests.ci_shard_findings`) holds the three to one count. ──
+  # ⛔ TWO SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard): the smallest
+  # count whose slowest shard ends before the last Linux test shard does, so this job never sets the merge group's wall.
+  # Dealt from each self-test's measured seconds, the slowest of the two runs 4.7 minutes of self-tests and ends about
+  # 7.7 minutes after the run's creation; the longest file here, test_planner.py, runs 1.4. The count is the matrix list;
+  # the name and the `--shard` argument say the same N, and the runner's own self-test (`self_tests.ci_shard_findings`)
+  # holds the three to one count. ──
   linux-self-tests:
-    name: Linux script self-tests ${{ matrix.shard }}/4
+    name: Linux script self-tests ${{ matrix.shard }}/2
     needs: changes
     if: github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 20   # 2x a shard's longest predicted run (8.4 min: 1.3 of setup and 6.8 of self-tests, dealt from the measured seconds; ci_bounds.py --durations) plus room
+    timeout-minutes: 15   # 2x a shard's longest predicted run (6.3 min: 1.3 of setup and 4.7 of self-tests, dealt from the measured seconds; ci_bounds.py --durations) plus room
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2]
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -1046,7 +1047,7 @@ jobs:
           path: tests/external/gnucobol-3.2.tar.xz
           key: gnucobol-tests-3.2-3bb48af4
       - name: Script self-tests on Linux, this shard's deal (self_tests.py --shard)
-        run: python3 scripts/self_tests.py --shard ${{ matrix.shard }}/4
+        run: python3 scripts/self_tests.py --shard ${{ matrix.shard }}/2
       # THE SELF-TESTS' VERDICT FILE (self_tests.py, THE VERDICT FILE): each discovered self-test's state, read by the
       # landing lane when the merge group is red (land_lane.py red_facts).
       - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
@@ -1109,23 +1110,24 @@ jobs:
   # whatever the change. A compiler change to such a data file runs none in its local gate (an owner decision), so this is
   # their first run on Windows (THE RULE, class (d)). ITS OWN JOB, beside the shards (kb/Work PB3581): the default phase
   # never builds (self_tests.py BUILD), so it waits for no build. ──
-  # ⛔ FIVE SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard). A whole file is
-  # the unit of the deal, and test_lane_replay.py alone runs 10.8 minutes here (both runs of its clock proof;
-  # test_runs_and_locks.py 7.5), so no count ends this job inside eleven minutes of the run's creation and no deal beats
-  # that file. Dealt from each self-test's measured seconds, the slowest shard runs 12.4 minutes of self-tests at five,
-  # 11.9 at eight: five is the smallest count whose slowest shard is within two minutes of that file's own run. The count
-  # is the matrix list; the name and the `--shard` argument say the same N, and the runner's own self-test
-  # (`self_tests.ci_shard_findings`) holds the three to one count. ──
+  # ⛔ SIX SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard): the smallest
+  # count whose slowest shard ends before the last Linux test shard does, so this job never sets the merge group's wall.
+  # A whole file is the unit of the deal, and the longest here is orchestrator/enqueue.py's inline self-test, 5.1 minutes
+  # (both runs of its clock proof), so no count ends this job sooner than about ten minutes after the run's creation.
+  # Dealt from each self-test's measured seconds, the slowest shard runs 5.6 minutes of self-tests at six and ends about
+  # 10.4 minutes after the run's creation (6.4 and 11.2 at five, 5.1 and 9.8 at seven). The count is the matrix list; the
+  # name and the `--shard` argument say the same N, and the runner's own self-test (`self_tests.ci_shard_findings`) holds
+  # the three to one count. ──
   windows-self-tests:
-    name: Windows script self-tests ${{ matrix.shard }}/5
+    name: Windows script self-tests ${{ matrix.shard }}/6
     needs: changes
     if: needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.reads_tooling == 'true'
     runs-on: windows-2025-vs2026
-    timeout-minutes: 35   # 2x a shard's longest predicted run (15.8 min: 3.0 of setup and 12.4 of self-tests, dealt from the measured seconds; ci_bounds.py --durations) plus room
+    timeout-minutes: 20   # 2x a shard's longest predicted run (8.9 min: 3.0 of setup and 5.6 of self-tests, dealt from the measured seconds; ci_bounds.py --durations) plus room
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -1157,7 +1159,7 @@ jobs:
           key: gnucobol-tests-3.2-3bb48af4
       - name: Script self-tests on Windows, this shard's deal (self_tests.py --shard)
         shell: pwsh
-        run: python scripts/self_tests.py --shard ${{ matrix.shard }}/5
+        run: python scripts/self_tests.py --shard ${{ matrix.shard }}/6
       - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
         if: ${{ always() }}
         uses: ./.github/actions/upload-results
