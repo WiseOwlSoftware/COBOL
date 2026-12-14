@@ -1082,7 +1082,7 @@ longest first by the committed weights file. The growth trigger reads the
   audits begun at the first head are GREEN, and the gate measures that commit: its head, trees, keys and audits are fixed
   again there.
 - **The threads**: xunit's default `maxParallelThreads`, the processor count, measured best (§3.13); no
-  `xunit.runner.json` caps it. The test hosts run Server GC.
+  `xunit.runner.json` caps it. The test hosts run Server GC with no background collection.
 - **The record** (`verdict.json`, schema 5): the verdict, its line and exit code, the measured head and trees, the head
   a settle commit was made over (`settled_from`), the base,
   the toolchain, the slot, the lane, whether tooling was touched, the first classes, each host's exit, wall and finish,
@@ -1231,6 +1231,13 @@ scaling probe), never by assuming.
   count and memory to the application's size): the host keeps its fixed 8 heaps. Each gated assembly's
   `GateLegDriftTests` asserts its host's runtimeconfig carries `System.GC.Server` and a `System.GC.HeapCount` of 1 to
   `GateLegAudit.MaxGcHeapCount`.
+- **No background collection in a test host** (kb/Work PB7172). The zero-allocation witnesses read
+  `GC.GetAllocatedBytesForCurrentThread`, and under a background (concurrent) GC that counter is not an allocation count:
+  a background gen2 collection that completes inside the window retires the measured thread's allocation context and the
+  counter adds its unused remainder, with no object allocated (dotnet/runtime#134724). `tests/Directory.Build.props`
+  sets `ConcurrentGarbageCollection` false for every test host but the benchmark host, so each collection is a blocking
+  one, for which the counter is exact. `AllocationCounterHostTests` replays the condition (non-blocking gen2 requests
+  beside the locale key order's comparisons of cached keys) and asserts the host's latency mode is `Batch`.
 - **M7 — the long poles.** `pb505-table-value-dynamic-span-levels` (266 s; 29.6 s alone through the CLI for a 26-line
   program) and `DynamicWithoutTo_HigherSubscriptsShallBeEqual_1946` (116 s) were one product defect: `TableValueOdometer.Resolve`
   filled up to 64,000,000 elements before reaching the SR23 violation that `COBOL1946` reports (ISO §2023:13.18.63.3 SR23). The
