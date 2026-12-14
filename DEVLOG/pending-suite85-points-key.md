@@ -7,8 +7,10 @@ hand-picked functions and a few tables. So when the PB7026 matcher change merged
 `coverage.py --check` still read CURRENT, and 36 records of the old reading landed on main.
 
 `reading_of` now holds the source of every module the measure is built from. `coverage.measure_sources` reads that set from
-the module-level import statements, so a helper added later is keyed once it is imported. The set is `coverage.py`,
-`formats.py`, `points.py`, `text_frames.py`, `cobol_text.py` and their own imports. Imports inside a function choose which
+the module-level import statements within the harness, so a harness helper added later is keyed once it is imported.
+The set is exactly `coverage.py`, `formats.py`, `points.py`, `text_frames.py` and `cobol_text.py`. The transcription
+readers in `scripts/spec` that build the catalog are keyed through the catalog's digest, and the console helper decides
+nothing. A harness module that `scripts/spec` shadows on the import path is refused. Imports inside a function choose which
 tests are measured, or audit the record, and are left out.
 
 To keep the lint out of the key, the text layer of `cobol_source.py` moves into a new module, `cobol_text.py`: the
