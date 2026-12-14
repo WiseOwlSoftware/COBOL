@@ -1172,12 +1172,16 @@ review lane's reviewer and its conflict, refusal, bounce and findings finishers 
 lane's close (8.3), the `decide` unit's of a parked branch (7.5) and the enqueue unit's of a landing stop (role `stop`,
 `units/enqueue.md` step 4). A finisher a hand registers with its agent (`jobs.py register --agent`) is one too, and
 returns through `finish`: one of a review lane role is not the review lane's (`review_lane.agents` reads only the jobs
-whose exit is their result), and no lane starts a `main` finisher. A job binds its agent to its subject by REGISTRATION,
-never by a prompt's text: the dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`,
-or `jobs.py register` by hand) naming its scratch directory and no command (the dispatch starts its agent; the lane
-neither starts nor resumes it), and `progress.py` reads that directory's acts and the job's heartbeat as the group's, so
-a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded (the
-recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
+whose exit is their result), and no lane starts a `main` finisher. A hand registers the job BEFORE it writes the brief
+and starts it AFTER, under an id it chooses that names the brief (`<role>-<branch>-<tip12>`, the form of the lane's own
+`decide-`, `red-` and `tb-` ids), so a session that dies between the steps leaves a job the lanes read, never a brief no
+job owns: a registered job nobody started is DUE (8.2), and its start is said and counted until its brief exists. A job
+binds its agent to its subject by REGISTRATION, never by a prompt's text: the dispatch registers an implementer job for
+each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by hand) naming its scratch directory and no
+command (the dispatch starts its agent; the lane neither starts nor resumes it), and `progress.py` reads that
+directory's acts and the job's heartbeat as the group's, so a group whose job is alive is never NOT STARTED, wherever
+its scratch sits and however its prompt is worded (the recorded case: a wave's three hand-dispatched groups, reported
+NOT STARTED while they worked).
 
 **One field rule.** A fact a rule or a reader reads after the start is a field of the job, never of a record beside it:
 a review's `round` and its `findings` file; and, for a job whose exit is its result (`ends_at_exit`: the review lane's,
