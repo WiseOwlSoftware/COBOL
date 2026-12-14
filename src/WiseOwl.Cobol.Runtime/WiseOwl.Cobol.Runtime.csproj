@@ -69,17 +69,17 @@
     * A publish builds no references (BuildProjectReferences=false): this outer build has built them, and a publish that
       built them again would build the build's analyzer as another configuration (src/Directory.Build.props, kb/Work PB4950).
     * It is incremental through the SDK's own Inputs/Outputs: the compile and crossgen rerun exactly when the
-      runtime's sources or build files change; an unchanged runtime costs two up-to-date checks. A crossgen run stopped
-      part way leaves no image the next build trusts: the completion record of the repository's Directory.Build.targets
-      deletes what it wrote, and crossgen runs again.
+      runtime's sources or build files change; an unchanged runtime costs two up-to-date checks. A compile or crossgen
+      run stopped part way leaves nothing the next build trusts: the completion records of the repository's
+      Directory.Build.targets delete what it wrote, and the step runs again.
     * Each image is a content item copied, by equality (IfDifferent), to ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll in
       the output of every project that references this one (the compiler, the CLI, the test hosts) and in the CLI's
       publish output, which is what the tool package packs. The compiler's Backend/AssemblyPackager.cs picks this
       platform's image, and refuses one that is not a whole assembly.
     * AN IMAGE IS HANDED ON ONLY WHEN ITS PUBLISH FINISHED. When every platform's publish has succeeded, the images'
-      completion record (bin/ReadyToRun/images.completion) holds each image's path and write time; where the images are
-      handed to a copy (GetCopyToOutputDirectoryItems, GetCopyToPublishDirectoryItems) an image no line matches is an
-      error naming it, never a copy into ReadyToRun/<rid>/.
+      completion record (bin/ReadyToRun/CobolRuntimeReadyToRunImages.completion) holds each image's path and write
+      time; where the images are handed to a copy (GetCopyToOutputDirectoryItems, GetCopyToPublishDirectoryItems) an
+      image no line matches is an error naming it, never a copy into ReadyToRun/<rid>/.
     * RuntimeIdentifiers + PublishReadyToRun are static so restore fetches the crossgen2 pack and each platform's
       runtime pack; the portable build itself is unchanged.
     * CobolRuntimeReadyToRun=false turns it off: the portable assembly is then the one programs load.
@@ -118,31 +118,37 @@
   </Target>
 
   <!-- The images' completion record (the repository's Directory.Build.targets): each platform's image, recorded in
-       bin/ReadyToRun/. -->
-  <Target Name="_CobolReadyToRunImagesRecord" DependsOnTargets="_CobolReadyToRunPlatforms">
-    <Error Condition="'$(CompletionRecord)' != ''"
-           Text="$(MSBuildProjectFile) declares a second completion-recorded step, its ReadyToRun images, in a project instance that declared $(CompletionRecord): Directory.Build.targets reads one record per instance." />
-    <PropertyGroup>
-      <CompletionRecord>$(CobolRuntimeReadyToRunDir)images.completion</CompletionRecord>
-    </PropertyGroup>
+       bin/ReadyToRun/CobolRuntimeReadyToRunImages.completion by the target every record is read and written by. The two
+       targets below that call it run only when an image present is newer than the record, or the record is missing. -->
+  <Target Name="_CobolReadyToRunImages" DependsOnTargets="_CobolReadyToRunPlatforms">
     <ItemGroup>
-      <CompletionRecordOutput Include="$(CobolRuntimeReadyToRunDir)%(_CobolReadyToRunPlatform.Identity)$([System.IO.Path]::DirectorySeparatorChar)$(TargetFileName)" />
+      <_CobolReadyToRunImage Include="$(CobolRuntimeReadyToRunDir)%(_CobolReadyToRunPlatform.Identity)$([System.IO.Path]::DirectorySeparatorChar)$(TargetFileName)" />
     </ItemGroup>
+    <PropertyGroup>
+      <_CobolReadyToRunImagesRecord>CompletionRecord=$(CobolRuntimeReadyToRunDir)CobolRuntimeReadyToRunImages.completion;CompletionRecordOutputs=@(_CobolReadyToRunImage->'%(FullPath)', '%3B')</_CobolReadyToRunImagesRecord>
+    </PropertyGroup>
   </Target>
 
   <!-- Recorded only after every platform's publish succeeded: a failed publish fails CobolRuntimeReadyToRunImages, and no
        hook runs after a failed target. -->
   <Target Name="RecordRuntimeReadyToRunImages" AfterTargets="CobolRuntimeReadyToRunImages"
-          Condition="'$(RuntimeIdentifier)' == '' and '$(CobolRuntimeReadyToRun)' == 'true'"
-          DependsOnTargets="_CobolReadyToRunImagesRecord;_WriteCompletionRecord" />
+          Condition="'$(RuntimeIdentifier)' == '' and '$(CobolRuntimeReadyToRun)' == 'true' and '$(_CompletionRecorded)' == 'true'"
+          DependsOnTargets="_CobolReadyToRunImages"
+          Inputs="@(_CobolReadyToRunImage->Exists())" Outputs="$(CobolRuntimeReadyToRunDir)CobolRuntimeReadyToRunImages.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Write;$(_CobolReadyToRunImagesRecord)" />
+  </Target>
 
   <!-- Read where the images are handed to a copy: this project's own build, and every referencing project's, which calls
        these two targets of this project (a build of it alone, or with BuildProjectReferences=false, among them). -->
   <Target Name="RefuseUnfinishedRuntimeImages" BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems"
-          Condition="'$(RuntimeIdentifier)' == '' and '$(CobolRuntimeReadyToRun)' == 'true'"
-          DependsOnTargets="_CobolReadyToRunImagesRecord;_UnfinishedOutputs">
-    <Error Condition="'@(UnfinishedOutput)' != ''"
-           Text="The ReadyToRun runtime image @(UnfinishedOutput, ', ') is not one its publish finished: no line of $(CompletionRecord) holds its path and write time. A build stopped while it wrote the image leaves the file so, torn at any length, and it is not copied on. Build src/WiseOwl.Cobol.Runtime again: its publish writes the image again and records it." />
+          Condition="'$(RuntimeIdentifier)' == '' and '$(CobolRuntimeReadyToRun)' == 'true' and '$(_CompletionRecorded)' == 'true'"
+          DependsOnTargets="_CobolReadyToRunImages"
+          Inputs="@(_CobolReadyToRunImage->Exists())" Outputs="$(CobolRuntimeReadyToRunDir)CobolRuntimeReadyToRunImages.completion">
+    <MSBuild Projects="$(CompletionRecordProject)" Targets="CompletionRecord" Properties="CompletionRecordMode=Read;$(_CobolReadyToRunImagesRecord)">
+      <Output TaskParameter="TargetOutputs" ItemName="_UnfinishedRuntimeImage" />
+    </MSBuild>
+    <Error Condition="'@(_UnfinishedRuntimeImage)' != ''"
+           Text="The ReadyToRun runtime image @(_UnfinishedRuntimeImage, ', ') is not one its publish finished: no line of $(CobolRuntimeReadyToRunDir)CobolRuntimeReadyToRunImages.completion holds its path and write time. A build stopped while it wrote the image leaves the file so, torn at any length, and it is not copied on. Build src/WiseOwl.Cobol.Runtime again: its publish writes the image again and records it." />
   </Target>
 
   <!-- Carry the images into every referencing project's output and publish output (AssignTargetPaths precedes both

@@ -29,11 +29,12 @@
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
-  <!-- THE PACKAGE SHIPS EVERY READYTORUN RUNTIME IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16). The CLI's publish
-       output is what the WiseOwl.COBOL tool package packs (PackAsTool publishes, then packs that). The runtime
-       project lays one image per platform of $(CobolRuntimeReadyToRunIdentifiers) at ReadyToRun/<rid>/ in every
-       referencing project's output; a publish that would ship without one of them fails here rather than ship a
-       package whose compiled programs JIT the runtime on that platform. -->
+  <!-- THE PUBLISH SHIPS EVERY READYTORUN RUNTIME IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16). The CLI's publish
+       output is what the WiseOwl.COBOL tool package of DESIGN-USER-DOCUMENTATION section 6 packs. This project sets no
+       PackAsTool (publishing the tool is the owner's decision), so a pack of it makes the library package cobol, which
+       carries no image. The runtime project lays one image per platform of $(CobolRuntimeReadyToRunIdentifiers) at
+       ReadyToRun/<rid>/ in every referencing project's output; a publish that would ship without one of them fails here
+       rather than ship a package whose compiled programs JIT the runtime on that platform. -->
   <Target Name="CobolAssertReadyToRunRuntimePublished" AfterTargets="ComputeResolvedFilesToPublishList"
           Condition="'$(CobolRuntimeReadyToRun)' != 'false'">
     <ItemGroup>
