@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected +, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.52.2 SR1"}

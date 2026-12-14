@@ -121,12 +121,13 @@ class _Case:
 
 
 def _tree(root, cases, entries, reading=None):
+    """The sources of `cases` as first written, and the 85 status reads of `entries`, one file per test, each made by
+    `reading` (the current reading when None)."""
     for c in cases:
         (root / c.path).parent.mkdir(parents=True, exist_ok=True)
         (root / c.path).write_text(f"       PROGRAM-ID. {c.test_id}.\n", encoding="utf-8", newline="\n")
-    path = T.path_of(root, "85")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"reading": reading or T.reading(), "tests": entries}), encoding="utf-8", newline="\n")
+    T.config.write_sidecars(T.path_of(root, "85"), {t: T.entry_of(e["inputs"], reading or T.reading(), e["verdict"], e["why"])
+                                                    for t, e in entries.items()})
 
 
 def _entry(root, case, verdict, why=""):
@@ -143,6 +144,10 @@ def case_07_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expec
     _tree(root, cases, entries)
     expect.equal("the population is the portable tests of the edition that declare a file",
                  [c.test_id for c in T.population(cases, "85")], ["bad", "ok"])
+    expect.equal("each test's reading is one file: its inputs, the reading that made it, its verdict and why",
+                 json.loads((T.path_of(root, "85") / "bad.json").read_text(encoding="utf-8")),
+                 {"inputs": entries["bad"]["inputs"], "reading": T.reading(), "verdict": T.CONTINUES,
+                  "why": "46 on f.dat, then STOP RUN outside any USE procedure"})
     found = T.check_tree(root, cases, ["85"])
     expect.equal("one refusal: the test that goes on, at its own path", [p for p, _ in found], ["cases/c/bad.cob"])
     expect("the refusal names the status, the rule of each edition and the way out",
@@ -165,6 +170,23 @@ def case_07_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expec
     _tree(root, cases, {"ok": _entry(root, ok, T.NONE), "bad": _entry(root, bad, T.NONE)}, reading="000000000000")
     found = T.check_tree(root, cases, ["85"])
     expect("a record made by another reading is refused whole", len(found) == 1 and "another reading" in found[0][1], found)
+    _tree(root, cases, {"ok": _entry(root, ok, T.NONE)})
+    T.config.write_sidecars(T.path_of(root, "85"), {
+        "ok": T.entry_of(_entry(root, ok, T.NONE)["inputs"], T.reading(), T.NONE),
+        "bad": T.entry_of(_entry(root, bad, T.NONE)["inputs"], "000000000000", T.NONE)})
+    found = T.check_tree(root, cases, ["85"])
+    expect("one entry made by another reading, beside current ones, is refused by its test", len(found) == 1
+           and found[0][0] == "wiseowl/status-reads/85" and "another reading" in found[0][1] and "(bad)" in found[0][1], found)
+    (T.path_of(root, "85") / "bad.json").write_text('{"verdict": "none"}\n', encoding="utf-8", newline="\n")
+    found = T.check_tree(root, cases, ["85"])
+    expect("a malformed entry is refused at its file", ("wiseowl/status-reads/85/bad.json",
+           "an entry is {inputs, reading, verdict[, why]}, each a text") in found, found)
+    (T.path_of(root, "85") / "bad.json").unlink()
+    (root / "wiseowl/status-reads/2002.json").write_text('{"tests": {}}\n', encoding="utf-8", newline="\n")
+    found = T.check_tree(root, cases, ["85"])
+    expect("a record of one file per edition is refused", [p for p, _ in found if p.endswith(".json")]
+           == ["wiseowl/status-reads/2002.json"], found)
+    (root / "wiseowl/status-reads/2002.json").unlink()
     expect("an edition with no record is refused at its first test", len(T.check_tree(root, cases, ["2002"])) == 1)
 
 

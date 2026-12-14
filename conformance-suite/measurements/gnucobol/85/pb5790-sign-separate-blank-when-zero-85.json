@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: 'N' cannot have S in PICTURE string and BLANK WHEN ZERO", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.5.12.3 SR1"}

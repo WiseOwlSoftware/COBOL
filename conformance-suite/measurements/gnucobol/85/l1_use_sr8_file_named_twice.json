@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: multiple reference to 'N'", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.4.6.3"}
