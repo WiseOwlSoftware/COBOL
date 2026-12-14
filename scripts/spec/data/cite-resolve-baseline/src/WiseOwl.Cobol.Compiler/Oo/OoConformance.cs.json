@@ -42,73 +42,73 @@
   "reason": "an interpolation hole or a format item follows the designator and may complete it"
  },
  {
-  "line": 454,
+  "line": 456,
   "citation": "§2023:9.3.8.2.3",
   "kind": "designator-not-canonical",
   "reason": "a list of designators: no one designator says it"
  },
  {
-  "line": 479,
-  "citation": "§2023:14.8.2.3.2",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
-  "line": 480,
-  "citation": "§2023:14.8.3.3",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
   "line": 481,
+  "citation": "§2023:14.8.2.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 482,
   "citation": "§2023:14.8.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 487,
-  "citation": "§2023:14.8.2.3.2",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
-  "line": 487,
-  "citation": "§2023:14.8.2.3.3",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
-  "line": 492,
-  "citation": "§2023:14.8.2.3.2",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
-  "line": 492,
-  "citation": "§2023:14.8.2.3.3",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
-  "line": 498,
-  "citation": "§2023:14.8.2.3.2",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
-  "line": 534,
-  "citation": "§2023:14.8.2.3.2",
-  "kind": "designator-not-canonical",
-  "reason": "the catalog gives that ordinal no one rule of the clause"
- },
- {
-  "line": 552,
+  "line": 483,
   "citation": "§2023:14.8.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 585,
+  "line": 489,
+  "citation": "§2023:14.8.2.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 489,
+  "citation": "§2023:14.8.2.3.3",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 494,
+  "citation": "§2023:14.8.2.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 494,
+  "citation": "§2023:14.8.2.3.3",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 500,
+  "citation": "§2023:14.8.2.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 536,
+  "citation": "§2023:14.8.2.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 554,
+  "citation": "§2023:14.8.3.3",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 587,
   "citation": "§2023:14.8.3.3",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
