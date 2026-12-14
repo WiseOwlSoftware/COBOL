@@ -739,6 +739,9 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              # (train.possible_partners)
              "carrier": r.carrier,
              "report": str(r.report.path) if r.report else None,
+             # a file that looks like a report and names the branch, that REPORT_NAME refuses (coord.refused_report_message):
+             # the lanes cannot read it, and lane_health says so
+             "refused": r.refused,
              # what the lane's close of a tip past the report's head reads (jobs.subjects, section 8.3)
              "report_head": r.report.head if r.report else None,
              # commits of the tip that no report describes, mechanical ones aside (prune_worktrees.report_since)
