@@ -182,6 +182,9 @@ AUDIT_GROUPS = {
 #: The audits-only run's verdict line (scripts/gate.py `audits_only`): what an implementer quotes before
 #: READY and what the train's pre-check reads (scripts/orchestrator/train.py `parse_audits`), one spelling for both.
 AUDITS_VERDICT = "=== GATE AUDITS: "
+#: The named audits' line for a name the tree's gate has no audit of (scripts/gate.py `named_audits`), which the probe
+#: reads as ABSENT (scripts/probe.py `audit_outcomes`): one spelling for both.
+ABSENT_AUDIT = "=== {name}: ABSENT (no audit of this tree's gate is named so) ==="
 
 
 #: ⛔ THE AUDITS THAT RUN ONLY WHEN THE CHANGE TOUCHES A SCRIPT (PB4409; scripts/lane_classification.py

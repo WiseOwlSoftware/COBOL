@@ -3,14 +3,17 @@
 runs the gate's audit set, as the gate runs it. Both are planted over one FakeHost world and must hand `Host.audits` the same lane
 tooling flag and the same change scope; over the real Host the command list it counts is `Host.audit_commands`, which is
 gate_audits.AUDITS (less TOOLING_ONLY when the change touches no tooling), never a copy; and its verdict line is GREEN or RED with
-the gate's own reasons and exit code."""
+the gate's own reasons and exit code. The named run (`--audit NAME`) runs exactly the named audits, each alone, and says a name
+the tree's gate has not ABSENT."""
 import sys
+from pathlib import Path
 
 import fixtures
 import selftest_cases
 from gate_audits import AUDITS, TOOLING_ONLY
 from gate_fake_host import FakeHost
 from gate_host import Host
+from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
@@ -61,6 +64,51 @@ def case_20_the_real_host_counts_the_one_list(expect):
     expect("audits_only names no audit and no audit script: it reaches the list only through the Host (a copied name here is "
            "a second list that drifts)",
            not any(f'"{n}"' in body or cmd[0] in body for n, cmd in AUDITS), body[:200])
+
+
+def case_25_named_audits_run_each_alone_and_say_an_absent_name(expect):
+    """`--audits-only --audit NAME` (gate.named_audits; DESIGN-landing-pipeline.md section 5.2): exactly the named audits
+    of the tree's gate, a TOOLING_ONLY one included, with the change scope the whole run hands; a name the gate has not
+    is said ABSENT; and over the real Host no red stops another named audit."""
+    root, *_ = fixtures.world()
+    d = root / "named"
+    d.mkdir()
+    host = FakeHost(d, d / "gate.lock", trees=["tree-n"], base="b" * 40)
+    lines: list[str] = []
+    rc = gate_mod.named_audits(host, None, ["SELF-TESTS", "NO SUCH AUDIT", "WORK REGISTER", "SELF-TESTS"], lines.append)
+    expect.equal("the named audits that exist reach Host.audits as `only`, once each in the order named, with the "
+                 "(base, measured tree) change scope; the absent name is said ABSENT; GREEN audits beside an absent name "
+                 "read NOT RUN, exit 2",
+                 (host.only_seen, host.change_seen, gate_mod.ABSENT_AUDIT.format(name="NO SUCH AUDIT") in lines, rc,
+                  lines[-1].startswith(gate_mod.AUDITS_VERDICT + "NOT RUN")),
+                 (("SELF-TESTS", "WORK REGISTER"), ("b" * 40, "tree-n"), True, 2, True))
+    red = FakeHost(d, d / "gate.lock", plant={"audit"})
+    lines = []
+    expect.equal("a red named audit: RED, exit 1, its reason in the verdict line",
+                 (gate_mod.named_audits(red, "c" * 40, ["WORK REGISTER"], lines.append),
+                  lines[-1].startswith(gate_mod.AUDITS_VERDICT + "RED — RENDERED VIEWS RED")), (1, True))
+
+    class Planted(Host):   # the real Host.audits over real processes: a red audit, and one that finishes after it
+        def __init__(self, mark: Path):
+            super().__init__(root)
+            self.mark = mark
+
+        def audit_prerequisites(self):
+            return ()
+
+        def audit_commands(self, tooling):
+            red = f"import pathlib\npathlib.Path({str(self.mark)!r}).write_text('red', encoding='utf-8')\nraise SystemExit(1)"
+            after = (f"import pathlib, time\nm = pathlib.Path({str(self.mark)!r})\n"
+                     "while not m.exists():\n    time.sleep(0.05)\ntime.sleep(0.5)\nprint('judged after the red')")
+            return (("QUICK-RED", ["-c", red]), ("AFTER-RED", ["-c", after]), ("UNNAMED", ["-c", "raise SystemExit(1)"]))
+    heard: list[str] = []
+    reasons = Planted(scratch_dir("named-audits-") / "red.mark").audits(lambda **kw: kw, heard.append, False, None,
+                                                                         only=("QUICK-RED", "AFTER-RED"))
+    expect.equal("named, a red stops no other audit: the one still running after it is judged (its block printed, never "
+                 "STOPPED), and an audit not named does not run",
+                 (reasons, any(s.startswith("--- audit AFTER-RED (") for s in heard), "judged after the red" in heard,
+                  any("STOPPED" in s for s in heard), any("UNNAMED" in s for s in heard)),
+                 (["QUICK-RED RED"], True, True, False, False))
 
 
 #: Where READY is defined, each of which must require the audits-only run and name its verdict line.
