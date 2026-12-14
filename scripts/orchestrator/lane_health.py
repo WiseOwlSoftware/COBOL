@@ -87,6 +87,11 @@ THE LEASES (DESIGN-landing-pipeline.md section 9.1). The lease journal (`<coord>
 `lease-stolen` event (a holder died holding a worktree's lease and the next taker took it over) and each hand take. When
 the last 24 hours hold a stolen lease, one more line follows the accounts', always with ⛔: the stolen leases and the
 hand takes counted, and each stolen lease with its holder (the stale lease) and its taker. None stolen, no line.
+
+THE FINISHERS (DESIGN-landing-pipeline.md section 10.1). A finisher job in flight whose present phase (lane_measure.py,
+THE PHASES OF A JOB: the time it has spent under the phase its newest fact begins) is past the 90th percentile of that
+phase over the window's ended jobs of its role gets one more line, always with ⛔: the job, its phase, its minutes and
+the percentile it is past. A phase the window measured for fewer than PHASE_MIN jobs has no percentile to be past.
 """
 from __future__ import annotations
 
@@ -119,6 +124,8 @@ HAND = LANDING / "hand.jsonl"
 LEASES = LANDING / "leases.jsonl"
 #: The window of every figure of the line, in days.
 WINDOW_DAYS = 7
+#: The ended jobs of a role that must have had a phase before a job in flight can be past its 90th percentile.
+PHASE_MIN = 5
 #: The two figures flow_numbers.py owns, as the line words them.
 FLOW_TRAINS = "trains with no outcome per 100 built"
 FLOW_DUPLICATES = "notes on two branches"
@@ -344,6 +351,26 @@ def lease_line(cdir: pathlib.Path, now: float) -> str | None:
     return f"⛔ leases 24h: {len(stolen)} stolen, {hands} hand take(s) — {each}"
 
 
+def finisher_line(cdir: pathlib.Path, now: float, days: float = WINDOW_DAYS) -> str | None:
+    """The finishers' line (module doc, THE FINISHERS), or None when no finisher in flight is past its phase."""
+    live = jobs.load(cdir)
+    since = now - days * DAY
+    ended = [j for j in [*jobs.load_retired(cdir, since), *live] if j.outcome is not None and j.started >= since]
+    by_account: dict[str | None, dict[str, dict[str, Any]]] = {}
+    past = []
+    for j in live:
+        if j.outcome is not None or j.role not in jobs.FINISHER_ROLES or (phase := lane_measure.phase_now(j)) is None:
+            continue
+        if j.account not in by_account:
+            by_account[j.account] = lane_measure.phase_table(e for e in ended if e.account == j.account)
+        measured = by_account[j.account].get(j.role, {}).get("phases", {}).get(phase)
+        spent = lane_measure.phases(j, now).get(phase, 0.0) / 60
+        if measured is not None and measured["jobs"] >= PHASE_MIN and spent > measured["p90_min"]:
+            past.append(f"{j.id} ({j.role} of {j.subject}): {phase} for {spent:.0f} min, past the 90th percentile "
+                        f"of {measured['p90_min']} min over {measured['jobs']} job(s)")
+    return f"⛔ finishers past their phase, {days:g} d: " + "; ".join(past) if past else None
+
+
 def unclosed_prs(cdir: pathlib.Path) -> list[str]:
     """Each pull request of a train that is over that the landing lane's last tick to act could not close (module doc),
     as `#<n> <branch> (<shelved report>): <GitHub's answer>`; a record that cannot be read is one entry saying so."""
@@ -555,8 +582,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
                 + f"{len(bounces)} bounce(s) open · {len(h.stamping)} stamping · {flow_txt} · driver {driver.text}"
                 + (f" · {grant}" if grant else ""))
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
-    leases = lease_line(cdir, now)
-    return (out or ["no train lane journal yet"]) + ([leases] if leases else [])
+    more = [line for line in (lease_line(cdir, now), finisher_line(cdir, now)) if line]
+    return (out or ["no train lane journal yet"]) + more
 
 
 def main(argv: list[str] | None = None) -> int:

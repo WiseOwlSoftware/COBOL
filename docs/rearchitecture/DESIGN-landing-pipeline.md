@@ -32,6 +32,9 @@ workstream (W1 to W11, section 12).
 | A hand integration carries what its tip contains, in every state, until it lands or is abandoned | 6.2 | | BUILT (`landing_states.INTEGRATION_PREFIX`, `integration`, `integration_carried`; `prune_worktrees.contained`; `train_lane.offered`; `plan_wave.plan_held`) |
 | A carried row is its carrier's: no lane step makes a subject of it | 7.4, 8.3 | | BUILT (`landing_states.carried`, the one reader of carriage; `jobs.subjects`, `jobs.real_step`, `review_lane.tick`, `train.possible_partners`; a LANDED row's DONE is closed as landed, `jobs.Subject.landed`) |
 | Every file more than one process appends to opens through one opener | 10 | | BUILT (`detached.open_shared_text`, `detached.open_shared_log`; the sweep `test_no_plain_append.py`) |
+| A job's record holds its facts; the measurement prints the phases of a job's wall time, and the health line a finisher past its phase | 10.1 | | BUILT (`Job.facts`, `jobs.worktree_acts`, `lane_measure.phases`, `phase_table`, `window_jobs`, `lane_health.finisher_line`) |
+| A job the lanes read no more is retired past the measurement's window, with one door back | 8.4 | | BUILT (`jobs.retire_step`, `retirable`, `red_subjects`, `retire`, `revive`, `known`, `load_retired`; `jobs.py list --retired`) |
+| A job that waits is told as waiting, with what it waits for | 8.2 | | BUILT (`jobs.narration`, `review_lane.at_work`) |
 
 ### 0.1 The order of what is left
 
@@ -1304,7 +1307,9 @@ the operator; a FINISH that pushed past the head and ended BLOCKED is closed for
 
 A job is `<coord>/jobs/<id>.json`: the subject, the role, the worktree and its lease, the brief, the head at the start,
 the runner's pid and when that process started, the agent's process the runner started, the open claim of the next
-start (8.2), the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
+start (8.2), the agent's session id, a heartbeat the runner writes each poll, the resumes so far, the outcome, and
+the facts of what happened to it, each with its time (`facts`, section 10.1). A job the lanes read no more leaves this
+directory for the retired store (8.4).
 There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id, read
 and created in one step under the record's lock, so of two starters that register one id at once the second gets the
 first's record; `beat`; `finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually
@@ -1421,6 +1426,16 @@ wait, a turned-back branch's WAIT, the review lane's status). When the operator 
 the rule above: the job is resumed at its commits, then parked. A hold is the operator's and ends when the operator
 lifts it; a lease is a lane's own holder and ends with its process.
 
+**A job that waits is told as waiting.** To the steps that act, a job with no outcome that is neither alive nor held is
+DEAD: the jobs step starts or resumes it (`jobs.standing`, the word `recover` and the close read). A line that tells a
+person of the job says what it waits for, through the one reader of a job for such lines (`jobs.narration`: `jobs.py
+list`, the review lane's plans and its status): `waiting for its worktree (<the refusal's own words>)` for a start its
+worktree refused (`refused`: another holder's lease, or the operator's hold), `registered, not started` for a job that
+never started, and DEAD only for one that ran and whose runner is gone. The review lane's tick lines say `is running`
+of a job that is alive or dead (the jobs step resumes a dead one in its tick) and `is not running: <what it waits
+for>` of the others (`review_lane.at_work`), so a finisher that waits for a leased worktree is never read as one at
+work.
+
 A job whose agent died after a commit (a merge of `main`, a fix) is therefore resumed at that commit by the lane within
 one tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
 command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and resumes the agent's
@@ -1522,6 +1537,50 @@ lane's write names that branch and worktree in the report. `close_tip` runs as t
 evidence: a `decide` unit's answer that is an enqueued, unmerged pull request is PENDING, not a failed answer
 (`next_unit.pending_keys`), and a report's `**Lead:**` header field, not its file name, names the note the survey reads
 "superseded" from.
+
+### 8.4 The retired store
+
+Every tick of both lanes reads every record of `<coord>/jobs/` (`jobs.load`) to find the few it acts on. Nothing removed
+a record: the recorded directory held 877, every one with an outcome, 459 of them with their last act over seven days
+before, so a tick's cost grew with the lanes' whole history. A job the lanes read no more is RETIRED by the landing
+tick's jobs step, after its close and under the tick lock (`jobs.retire_step`, the last act of `jobs.real_step`): its
+record, its brief and each start's prompt move to `<coord>/jobs/retired/<yyyy-mm>/`, the month the job was registered
+in, under the record's lock (`jobs.retire`: the brief and the prompts first and the record last, so a move cut short
+leaves the record where every reader still finds the job).
+
+A job is retired when all of this holds (`jobs.retirable`):
+
+- **It has an outcome.** A job with no outcome is never retired, whatever its age: it is alive, due, dead or held, and a
+  lane step owns it.
+- **Nothing the lanes read names its subject or its branch:** no row of the account's survey, and no standing MAIN RED
+  record (`jobs.red_subjects`: the fix branch of each record's base and the subject and branch of the job the record
+  names, which `jobs.main_red` reads from the record for as long as it stands, whatever the survey lists). Every rule
+  that counts a subject's older jobs (the turn-backs of one report, the red gates between two closes, the attempts at
+  one head) reads the jobs of a subject that is still listed, so none loses a job it counts.
+- **Its last fact is over `jobs.RETAIN_DAYS` (7) old** (its newest fact, its end, its heartbeat): the window of the
+  measurement and of the health line (`lane_health.WINDOW_DAYS`, held equal by the replay), which read every job of
+  their window from the live records and the store together.
+
+The step retires its own account's jobs and those that name no account, as each account's lanes act only on their own
+branches. A survey with no row retires nothing: an empty survey is one that failed or has not run, never evidence that
+every subject is closed. A step that retired any says so once and appends one `jobs-retired` event to the account lane's
+journal (the count, the first and the last id); a step that retired none says and journals nothing. A job the store
+refuses (its move fails) is said and stays live, and the tick goes on. The step takes its clock from the tick, as
+every step that compares ages does.
+
+**One door back.** An id that is a function of its subject can be formed again after its job was retired
+(`decide-<branch>-<tip12>`, `main-<base12>`, a hand's `<role>-<branch>-<tip12>`). `jobs.register` is an ensure on the id
+over the live records and the store: a retired job of that id is moved back beside the live ones (`jobs.revive`) and
+returned with its outcome, so the second starter reads that the job already ran, as it did before the retirement, and
+two records of one id never exist. A starter that asks before it writes a brief asks `jobs.known` (live or retired). No
+other reader decides anything from the store: `jobs.py list --retired` prints it, and the measurement reads it (section
+10.1).
+
+The replay (`scripts/selftests/orchestrator/jobs/test_facts.py`, the recorded directory's roles) holds it: one step
+retires exactly the jobs past the window that nothing lists, with their files; the next retires and journals nothing; a
+job with no outcome, a job of a listed subject or branch, another account's job and a MAIN RED record's job stay; that
+last one goes once its record is gone; and a retired id registered again is the retired job, live again with its
+outcome.
 
 ## 9. Worktrees and the driver
 
@@ -2002,6 +2061,7 @@ one process and missed by the others.
   | a pull request of a train that is over that the landing tick could not close (section 7.4) | any, with GitHub's answer |
   | hand events, 24 h (a hand take of a lease among them) | over 2 |
   | a lease stolen (its holder died holding it), 24 h | any: a line of its own after the accounts', each stolen lease with its holder and its taker, and the hand takes counted; none stolen, no line |
+  | a finisher job in flight past the 90th percentile of its present phase, 7 days (section 10.1) | any: a line of its own after the accounts', each such job with its role and subject, the phase, its minutes and the percentile; a phase fewer than 5 jobs of the window had, no line |
   | trains with no outcome per 100 built; notes carried by two live branches (both asked of `flow_numbers.py`, which owns them: never computed a second time here) | none: `flow_numbers.py` and `model_rules.json` define no threshold for them, so the line prints both and ⛔ never names them |
   | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.4) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, a held one among them, or a row of its own survey; beside a driver that is not running at all, a stamp that runs: nobody reads it back) is not terminal; a subject is one branch, so a stamp that runs stands for its branch's survey row (it says more), and the stop counts and names each branch once |
   | the owner's grant in force for the lane's account, in its words, read from the record (section 9.5) | a grants file that cannot be read (`GRANT FILE PROBLEM`) |
@@ -2019,6 +2079,44 @@ one process and missed by the others.
   `flow_numbers.why_unmeasured` (`UNMEASURED` and the owner's reason in brackets, the wording the report and `--brief` print
   too), never a bare `UNMEASURED` and never a number. The window is `WINDOW_DAYS`, which `account_health`'s
   default and the `7d` of the line also read.
+
+### 10.1 The facts of a job and the phases of its wall time
+
+A finisher's hour was one number, its start to its end. The measurement of section 1 could say that the conflict
+finishers took 34 hours in 72 and nothing of where in the hour, so a faster finisher had no measured basis to be designed
+from. A job's record holds what happened to it and when (`Job.facts`, each `[kind, epoch seconds]`), each fact written at
+its source and never derived later from a log:
+
+| Fact | Written by | Read from |
+|---|---|---|
+| `registered` | `jobs.register` | the registration |
+| `start` | the start's record (`jobs.start_completed`), once per start | the claim's completion |
+| `merge` | the runner, with the start's end (`jobs.worktree_acts`) | the first merge commit the branch gained over the job's head: its commit time |
+| `gate-start`, `gate-end` | the same | each gate run begun in the worktree since the start: the run store's own reading of a run's start (`gate_runs.run_started`) and its verdict file's last write; a gate cut off has a start and no end |
+| `push` | the same | each push of the branch since the start, in the reflog of its remote-tracking ref; a fetch that moved the ref is no push |
+| `finish` | `jobs.finish` | the agent's DONE or BLOCKED |
+| `end` | the runner (`jobs.end_start`), once per start | the agent's exit |
+| `close` | the lane's close (`jobs.close_job`) | the tick that closed the subject |
+
+The runner reads the worktree as its agent exits, while its records are there, and writes the acts in the same write as
+the end. The reading is a measurement: whatever it meets is said, and the end is recorded without the acts (a job with
+no end recorded is a dead job, which the lane would resume).
+
+**The phases.** A job's wall time is the sum of the gaps between consecutive facts in time, each gap named by the fact
+that begins it (`lane_measure.PHASE`, `lane_measure.phases`): waiting for its start; at work, before its first recorded
+act; after its merge; gating; after a gate; after its push; after its finish; ended, waiting for the lane; after its
+close. After an account's trains, `python scripts/orchestrator/lane_measure.py` prints per role, the conflict finisher
+first, each phase's jobs, its median and 90th percentile in minutes and its share of the role's wall time
+(`phase_table`, `render_phases`), over the jobs registered in the window (`--since`, else the last `jobs.RETAIN_DAYS`
+days), the live records and the retired store together (`window_jobs`). A job with fewer than two facts has no phase and
+is counted apart (`N more with no facts`), never as a job whose phases took no time: every record written before the
+facts were is one. The table is the measured basis a redesign of the conflict finisher is decided from; it is a
+measurement, and it changes nothing a finisher does.
+
+**A finisher past its phase.** `lane_health.finisher_line` names each finisher job in flight (`jobs.FINISHER_ROLES`)
+whose present phase has run longer than the 90th percentile of that phase over the window's jobs of its role: its id,
+its role and subject, the phase, its minutes, and the percentile with the count behind it. A phase that fewer than
+`PHASE_MIN` (5) jobs of the window had has no percentile to be past, and prints nothing.
 
 ## 11. The replay harness (W7)
 
