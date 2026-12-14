@@ -1,4 +1,4 @@
-## The portability lint reads the orders a literal alphabet fixes
+## Entry 4767 — 2026-12-14 12:33 PST — The portability lint reads the orders a literal alphabet fixes
 
 The conformance suite's portability lint refused every ordering read under an ALPHABET of literals unless both operands
 were listed literals, a pair that legal 1985 source never writes (§1985:VI.6.3.1.1 requires a variable in a relation). It
@@ -66,3 +66,4 @@ Review round 1 found that the item's values ignored a JUSTIFIED receiver: a MOVE
 modelled as 'A', though the item holds '1' (§1985:VI.5.6.4 GR1), so a relation the native order decides passed. `_fill` now
 right-aligns a MOVE'd literal into a JUSTIFIED item and truncates on the left; a VALUE clause and a figurative constant are
 unaffected (§1985:VI.5.15.4 GR1c, §1985:IV.4.2.2.2.3 GRL2.1). Two docstring citations were corrected (SR4b, GRL2.1).
+
