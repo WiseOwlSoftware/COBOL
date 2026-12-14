@@ -1,4 +1,4 @@
-## The landing lane closes a review-lane finisher that ended with its branch's head moved, whatever its report reads (PB7171)
+## Entry 4766 — 2026-12-14 12:16 PST — The landing lane closes a review-lane finisher that ended with its branch's head moved, whatever its report reads (PB7171)
 
 **The incident.** The review lane stamped `suite85-points-key` FINDINGS 1 at `ca6521a2ec` and started findings job
 000869. While it oriented, the owning session committed and pushed the fixes itself as `fdae71edc9` and wrote the
@@ -40,3 +40,4 @@ of `_PosixTree.read`, so the kill's last read missed it and returned. A process 
 one while it lives (`owners`, which each read already kept). The self-test reads the tree blind to every environment in
 the two cases whose deepest member only its mark keeps: RED on the read before, GREEN after; 70 runs after the fix, 0
 failures.
+
