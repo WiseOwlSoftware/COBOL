@@ -752,9 +752,9 @@ class Store:
 
     @classmethod
     def for_repo(cls, repo: Path) -> "Store":
-        """The store in the git common dir of the repository `repo` is a checkout of, as `gate_slot.git_common_dir`
+        """The store in the git common dir of the repository `repo` is a checkout of, as `capacity.git_common_dir`
         reads it (the one reader: the checkout's pointer files, so a Windows worktree resolves under WSL too)."""
-        from gate_slot import git_common_dir  # noqa: PLC0415  (scripts/, beside this module)
+        from pipeline.capacity import git_common_dir  # noqa: PLC0415  (scripts/, beside this module)
         return cls(git_common_dir(repo) / STORE_DIR)
 
     def _path(self, target: str, k: str) -> Path:
@@ -2026,10 +2026,10 @@ def self_test() -> int:
         wt = repo.worktree(root / "linked", detach=True)
         arm("every worktree of a repository has the ONE store (its git common directory)",
             Store.for_repo(wt.path).dir == real.dir and real.dir.name == STORE_DIR, f"{real.dir} {Store.for_repo(wt.path).dir}")
-        import gate_slot  # noqa: PLC0415
-        arm("the store's directory is gate_slot's git common dir, the one reader of it (PB6845 review R1-5)",
-            real.dir == gate_slot.git_common_dir(repo.path) / STORE_DIR
-            and Store.for_repo(wt.path).dir == gate_slot.git_common_dir(wt.path) / STORE_DIR, str(real.dir))
+        from pipeline import capacity  # noqa: PLC0415
+        arm("the store's directory is capacity's git common dir, the one reader of it (PB6845 review R1-5)",
+            real.dir == capacity.git_common_dir(repo.path) / STORE_DIR
+            and Store.for_repo(wt.path).dir == capacity.git_common_dir(wt.path) / STORE_DIR, str(real.dir))
 
         # the declared-inputs audit, on planted sources
         conf = test("conformance", "tests/C/", ("src/", "conformance-suite/", "tests/nist/"), ("@inert",))

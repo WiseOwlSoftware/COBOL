@@ -224,18 +224,20 @@ bought.
 
 ### 5.3 One owner per duty (R3)
 
-The duties are a registry in code (`scripts/pipeline/duties.py`, seeded from section 6's table). Each duty has an id, its
-trigger, its owner, a deadline and the check that reports it overdue. An owner is one of four kinds:
+The duties are a registry in data, `scripts/pipeline/duties.json` (section 6 is its table), read and held by
+`scripts/pipeline/duties.py`. Each duty has an id, its trigger, its owner, the effect it leaves true, a deadline and the check
+that reports it overdue. No two duties name one effect. An owner is one of four kinds:
 
 | Kind | Meaning | What the drift test requires |
 |---|---|---|
-| step | a step of the pipeline process performs it | the step exists and names the duty; no other step names its effect |
+| step | a step of the pipeline process performs it | the step is an entry of `duties.STEPS`, and once its build step (section 8) sets the entry's code, that code names the duty; no other duty names its effect |
 | person | a person performs it through a `pipeline` verb or a named tool | the verb or tool exists; the duty's overdue check is on the health line |
 | outside | a component outside the pipeline owns it, with its own check | the owning document's section exists and names the duty |
 | retired | no one performs it | the reason is stated |
 
-The health line prints every overdue duty with its owner. Retiring or replacing a component is a change to the registry
-first: a duty that loses its owner fails the test in the same change.
+The health line prints every overdue duty with its owner (`duties.overdue_report`), and every step or person duty whose
+check it did not run as NOT CHECKED, never as on time. Retiring or replacing a component is a change to the registry first:
+a duty that loses its owner fails the test in the same change.
 
 ### 5.4 One state of a subject
 
@@ -269,8 +271,35 @@ grants capacity by class:
 | run | `pipeline run --cases`, the one way an agent runs tests, a reproduction or a stress run |
 
 A PreToolUse rule refuses `dotnet build`, `dotnet test`, `build-local.ps1` and the suite runners outside `pipeline run`, in
-both accounts' sessions. The cap is the host's cores less the owner's reserve, measured (section 11); the health line prints
-its use.
+both accounts' sessions. The cap is the host's cores less the owner's reserve, measured (below); the health line prints its
+use.
+
+**As built.** `scripts/pipeline/capacity.py` is the governor; it replaced `scripts/gate_slot.py` (its gate and check pools
+and the host-wide child budget of `DESIGN-test-build-ci.md` 3.11.3 are the governor's pools now) and
+`process_job.below_normal`. Its parts:
+
+| Part | Mechanism |
+|---|---|
+| the governed job | `capacity.govern()`, the first act of every entry point of governed work (the gate, `hold_check`, the probe, the self-tests' runner, `pipeline run`, `hold`): a named Windows Job object (`process_job.bind_governed`) whose PRIORITY_CLASS limit holds every member at BelowNormal (a member that asks for Normal stays BelowNormal) under a CPU hard cap of the budget's share of the host; POSIX, niceness 10. The job grants breakaway, so `detached.py` still starts a process outside it; such a process is not in the job its environment names (`process_job.in_job_named`) and governs itself again |
+| the classes | `capacity.CLASSES`, one table: `gate`, `probe` and `exclusive` hold the gate pool (one slot; one slot served first; every slot), `check` the check pool, `run` the run pool, `agent` the agent pool. `capacity.hold(class, label)` governs the process and waits in the class's pool; under every class each leaf child holds a slot of the child budget |
+| the caps | gate 2 and check 2 (the recorded decisions of `DESIGN-test-build-ci.md` 3.14.6); run 2 (a targeted run is a build and its hosts, the check pool's measured shape); agent 4 (two for each gate slot, so one agent codes while another's work is validated); the child budget the host's budget. Each is a pool setting (`capacity.py set-<pool>-cap`, `clear`) with its coded default |
+| the child budget's cap | the slot directory's `cap` file, which `govern` writes as the host's budget when it has none, so the Python and C# holders read one cap (`capacity.ensure_child_cap`, `tests/_shared/ChildSlotPool.cs`) |
+| `pipeline run` | `python scripts/pipeline/cli.py run` with `--cases` (each `<target>[:<filter>]` or `selftest:<path>`), `--build`, `-- <command>` and `--repeat N`: governs, holds a run slot, runs each step in it, and prints `=== PIPELINE RUN: GREEN` or `RED` |
+| the PreToolUse rule | `scripts/hooks/forbidden_commands.py` rule 4 refuses what `scripts/pipeline/run_rule.py` `refused` names (`dotnet` with `build`, `test`, `msbuild`, `run`, `publish`, `pack`, `vstest` or `watch`, MSBuild, the VSTest console, `build-local.ps1`, `gate.py`, `linux-gate.sh`, `harness/run.py`, `self_tests.py`), at the command position only; `pipeline run` refuses the same after `--` and a property-less filter term in a case |
+
+**Measured: the host and the owner's reserve.** This host has 32 logical processors (an i9-13900K: 8 performance cores
+with two threads each and 16 efficiency cores, 24 cores) and 127.7 GB of RAM. Sampled over 2 s five times with two gates
+and their test hosts running, the host read 99.8 % busy on average; over 5 s the pipeline's own processes at BelowNormal
+(four test hosts 11.7 processors, eleven Python processes 5.9, ten `dotnet` 0.7) took about 18 processors, the processes
+at Normal about 2.2 (the owner's interactive programs about 1.2 of them). A gate alone saturates the host (3.11.3: 32
+processors at 100 %), so the reserve cannot come from what the pipeline leaves idle. The reserve is **8 logical
+processors** (`capacity.OWNER_RESERVE_PROCESSORS`): four times the owner's measured interactive use, a quarter of the
+host, which keeps the reserve's worth of processors out of every governed job (its hard cap is 24 of 32, 75 %) and of the
+child budget (24 slots), and sizes the self-tests' runner's places (`self_tests.BUDGET_CAP`). A CI runner keeps no
+reserve (`capacity.owner_reserve`: no owner works at a GitHub Actions runner, `GITHUB_ACTIONS=true`), so a 4-processor
+runner's budget is its 4. BelowNormal keeps the owner's Normal work ahead of the pipeline's within the budget besides. A
+CPU hard cap bounds each governed job, not their sum: two governed trees can together use the whole host, and the child
+budget and the class caps are what bound the sum.
 
 ### 5.7 One door to git
 
@@ -335,86 +364,91 @@ The pipeline lands its own changes by the one path; nothing lands beside it.
 
 ## 6. The duty registry
 
-Each duty of `scripts/pipeline/duties-before.json` and its owner in this design. Step names are the stages and steps of 5.1,
-5.8 and 5.10; "retired" gives the reason.
+Each duty of `scripts/pipeline/duties-before.json` and its owner in this design. A step owner begins with its identifier, an
+entry of `STEPS` in `scripts/pipeline/duties.py` (the stages and steps of 5.1 to 5.11, each with the build step of section 8
+that builds it); "retired" gives the reason. An effect has one owner: S15 is retired because a stalled pipeline job is a job
+past its deadline (S06), and L18's commits past a landed head are the survey's (L01), leaving L18 the dead job.
 
 | Id | Duty | Owner kind | Owner |
 |---|---|---|---|
-| S01 | one supervisor per coordination directory | step | process lock (5.10) |
-| S02 | honour the stop files | step | stop record (5.10) |
-| S03 | circuit breaker | step | breaker (5.10) |
-| S04 | quota hold | step | quota decision before every dispatch and land (5.9) |
+| S01 | one supervisor per coordination directory | step | `process-lock`: process lock (5.10) |
+| S02 | honour the stop files | step | `stop` record (5.10) |
+| S03 | circuit breaker | step | `breaker` (5.10) |
+| S04 | quota hold | step | `quota` decision before every dispatch and land (5.9) |
 | S05 | checkpoint the running unit | retired | no units; a job's state is its commits and journal (5.8) |
-| S06 | context and time caps | step | job step: deadline and context cap (5.8) |
+| S06 | context and time caps | step | `job` step: deadline and context cap (5.8) |
 | S07 | the unit handoff | retired | no units; the report is the job's output (5.8) |
-| S08 | record each step | step | journal (5.10) |
-| S09 | follow `main`, adopt the merged scripts | step | adoption (5.11) |
-| S10 | keep the process running | step | `pipeline ensure`, one starter (5.10) |
+| S08 | record each step | step | `journal` (5.10) |
+| S09 | follow `main`, adopt the merged scripts | step | `adoption` (5.11) |
+| S10 | keep the process running | step | `ensure`: `pipeline ensure`, one starter (5.10) |
 | S11 | apply the operator steer | retired | the hand verbs replace the steer file (5.1) |
 | S12 | publish an owner question | outside | the mailbox (`DESIGN-orchestrator-loop.md` 15); the alert step writes it |
-| S13 | ask about held branches | step | the hold verb's deadline: an overdue hold alerts its account (5.1, 5.9) |
-| S14 | progress line and group sizes | step | health line and the per-validation record (5.10) |
-| S15 | detect a stalled fleet | step | job step for pipeline jobs (5.8); a session's fleet reaches the survey (5.1) |
-| S16 | remove landed and shelved worktrees and branches | step | after-landing prune, by containment (5.1) |
-| S17 | announce LEDGER PUBLISH OWED | step | health line overdue check of S19 |
-| S18 | render the ledger | step | after-landing |
+| S13 | ask about held branches | step | `alert`: the hold verb's deadline: an overdue hold alerts its account (5.1, 5.9) |
+| S14 | progress line and group sizes | step | `health` line and the per-validation record (5.10) |
+| S15 | detect a stalled fleet | retired | a stalled pipeline job is a job past its deadline, ended by S06; a session's fleet is not the pipeline's, and its branches reach the survey (L01) |
+| S16 | remove landed and shelved worktrees and branches | step | `after-landing` prune, by containment (5.1) |
+| S17 | announce LEDGER PUBLISH OWED | step | `health` line overdue check of S19 |
+| S18 | render the ledger | step | `after-landing` |
 | S19 | publish the ledger artifact | person | the operator, `pipeline ledger publish`; overdue on the health line |
 | S20 | reap a dry run, synthesize a leftover checkpoint | retired | no units |
 | S21 | campaign alternation | outside | the wave planner (`DESIGN-orchestrator-loop.md` 9.1) |
 | W01 | plan the next wave | outside | the wave planner (`DESIGN-orchestrator-loop.md` 9), run by the session |
 | W02 | dispatch the wave and its stall watch | outside | the session's workflow; its branches reach the survey (5.1) |
 | W03 | record each non-DONE reason | outside | the session (`DESIGN-orchestrator-loop.md` 9); a pipeline job's end is journaled by the job step |
-| W04 | hand finished work on | step | submit; the survey (5.1) |
+| W04 | hand finished work on | step | `submit`; the survey (5.1) |
 | W05 | decide PARKED and DECISION rows | person | the operator through `hold`, `release`, `abandon`; the hold's deadline is overdue on the health line |
-| W06 | inventory ratchet | step | validate: `inventory_ratchet.py` is an audit case keyed on the inventory |
-| L01 | survey every branch | step | survey (5.1) |
-| L02 | stamp READY at the head | step | validate: the verdict at H is the record (5.4) |
-| L03 | plan and build trains | step | integrate |
-| L04 | gate a train and read its verdict | step | integrate |
-| L05 | attribute a red train | step | integrate: probe against the base (rule 3) |
-| L06 | re-observe a gate with no verdict | step | validate (rule 2) |
+| W06 | inventory ratchet | step | `validate`: `inventory_ratchet.py` is an audit case keyed on the inventory |
+| L01 | survey every branch | step | `survey` (5.1) |
+| L02 | stamp READY at the head | step | `validate`: the verdict at H is the record (5.4) |
+| L03 | plan and build trains | step | `integrate` |
+| L04 | gate a train and read its verdict | step | `integrate` |
+| L05 | attribute a red train | step | `integrate`: probe against the base (rule 3) |
+| L06 | re-observe a gate with no verdict | step | `validate` (rule 2) |
 | L07 | release a train hold | person | `pipeline release`; overdue at the hold's deadline |
-| L08 | MAIN RED | step | integrate: `main-fix` priority, every other train held (5.1) |
-| L09 | launch a landing | step | land |
-| L10 | watch the queue, re-queue INFRA once | step | land: merge-group watch (5.1) |
-| L11 | journal bounces, close shelved trains | step | land |
-| L12 | reap dead attempts | step | land: an attempt is a journal event, never a process to reap |
-| L13 | review a branch | step | review (5.1) |
-| L14 | conflict and refusal finishers | step | finisher triggers (5.1) |
-| L15 | findings finisher | step | review: findings open a finisher (5.1) |
-| L16 | bounce finisher | step | land: a merge-group red classified as the change's (5.1) |
-| L17 | turned-back finisher | step | review (5.1) |
-| L18 | commits past the head; a dead job | step | fold: landed at the carried head, a new submission (5.1); job step (5.8) |
+| L08 | MAIN RED | step | `integrate`: `main-fix` priority, every other train held (5.1) |
+| L09 | launch a landing | step | `land` |
+| L10 | watch the queue, re-queue INFRA once | step | `land`: merge-group watch (5.1) |
+| L11 | journal bounces, close shelved trains | step | `land` |
+| L12 | reap dead attempts | step | `land`: an attempt is a journal event, never a process to reap |
+| L13 | review a branch | step | `review` (5.1) |
+| L14 | conflict and refusal finishers | step | `finisher`: the finisher triggers (5.1): a conflict at integrate or land, a landing check's refusal |
+| L15 | findings finisher | step | `finisher`: the finisher triggers (5.1): review findings |
+| L16 | bounce finisher | step | `finisher`: the finisher triggers (5.1): a merge-group red classified as the change's |
+| L17 | turned-back finisher | step | `finisher`: the finisher triggers (5.1): a turned-back review |
+| L18 | resume a dead job | step | `job`: a dead job's subject re-enters the stage that dispatched it (5.8); commits past a landed head are a branch the survey submits (5.1) |
 | L19 | hold, release, abandon | person | the hand verbs (5.1) |
 | L20 | finishers for STOPPED exits 3, 5, 11, 14 | retired | those exits exist only for a hand `enqueue.py land`; each land failure is a typed error with its finisher or hold (5.1) |
 | L21 | hand-dispatch a reviewer | retired | review is a stage (5.1) |
 | L22 | collect review-lane holds | retired | review is a stage; a hold is a fold state (5.4) |
-| L23 | collect attempts | step | after-landing |
-| L24 | file the leads of landed reports | step | after-landing: one examiner per landed train with leads |
+| L23 | collect attempts | step | `after-landing` |
+| L24 | file the leads of landed reports | step | `after-landing`: one examiner per landed train with leads |
 | L25 | re-arm a branch | person | `pipeline re-arm` |
 | L26 | clear a halt | person | `pipeline release` on the fault record; the breaker's fault is overdue on the health line |
 | L27 | abandon with a record | person | `pipeline abandon` |
-| L28 | BOUNCED with no red | step | land: classify, re-queue once, then hold and alert (5.1) |
-| L29 | complete the landing measurement | step | after-landing |
-| L30 | record every hand command | step | every verb is a journal event (5.1) |
-| L31 | the lone wait | step | integrate: the lone wait bound (`DESIGN-orchestrator-loop.md` 17, moved here) |
-| L32 | read a subject's account | step | `owner.py` (5.9) |
+| L28 | BOUNCED with no red | step | `land`: classify, re-queue once, then hold and alert (5.1) |
+| L29 | complete the landing measurement | step | `after-landing` |
+| L30 | record every hand command | step | `verbs`: every verb is a journal event (5.1) |
+| L31 | the lone wait | step | `integrate`: the lone wait bound (`DESIGN-orchestrator-loop.md` 17, moved here) |
+| L32 | read a subject's account | step | `owner`: `owner.py` (5.9) |
 | L33 | claim for an account | person | `pipeline claim` (5.9) |
-| L34 | alert the owning account | step | `owner.alert_lane` (5.9) |
+| L34 | alert the owning account | step | `alert`: `owner.alert_lane` (5.9) |
 | L35 | grant quota | person | the owner's words, recorded by `budget.record_grant` (5.9) |
-| L36 | one lease per worktree | step | the lease (5.5) |
+| L36 | one lease per worktree | step | `lease`: the lease (5.5) |
 | E01 | run the session probe at start | outside | the SessionStart hook and `session-start` skill |
 | E02 | read `work.py next` and pick the work | outside | the session (CLAUDE.md, Start here) |
 | E03 | before a session ends, update notes, plan section 0, DEVLOG | outside | the session (CLAUDE.md, Start here) |
 | E04 | read each unit's handoff | retired | no units |
-| E05 | the comprehensive battery per landing batch | step | the nightly (5.2) runs the battery's jobs every day; the pipeline's nightly-read step reads it |
+| E05 | the comprehensive battery per landing batch | step | `nightly-read`: the nightly (5.2) runs the battery's jobs every day; the pipeline's nightly-read step reads it |
 | E06 | act on the probe's remedies | outside | the session |
 | E07 | arm the mailbox watcher, read the inbox | outside | the session (`DESIGN-orchestrator-loop.md` 15) |
 | E08 | allocate ids from `alloc.py` | outside | `alloc.py` (`DESIGN-orchestrator-loop.md` 6), its drift test |
-| E09 | number the DEVLOG entry at landing | step | land: one stamped entry per landing (5.1) |
+| E09 | number the DEVLOG entry at landing | step | `land`: one stamped entry per landing (5.1) |
 
-Counts: 44 step, 9 person, 11 outside, 8 retired. `scripts/pipeline/duties.json` is this table in data; the registry's test
-holds the code to it, and `duties-before.json` is deleted when the registry lands.
+Counts: 43 step, 9 person, 11 outside, 9 retired. `scripts/pipeline/duties.json` is this table in data, with each duty's
+trigger, effect, deadline and overdue check. `duties-before.json` stays: it is the measured inventory section 3 cites, and
+the registry's rules refuse any id of it the registry neither maps nor retires. `python scripts/pipeline/duties.py check`
+holds the data to this table (every id, kind, step identifier and the counts) and to each outside owner's section; the
+registry's self-test holds every rule of 5.3 over `duties.json` and refuses each break of them.
 
 ## 7. The failure classes this design excludes
 
@@ -577,7 +611,8 @@ that cite a moved section as a current mechanism are updated; closed notes and t
 
 ## 11. What is measured before it is decided
 
-- The governor's cap and the owner's reserve: the host's cores against the gates' and agents' measured use.
+- The agent pool's cap against the agents' measured use, once the job step (5.8) dispatches agents through it; the
+  owner's reserve is measured in 5.6.
 - The carry rate each family's key reaches, the sampling rate that finds a seeded key defect within one day, and the keys the
   nightly finds wrong.
 - The per-case capture's cost on a GitHub runner and the Linux carry rate, before the merge group carries per case.

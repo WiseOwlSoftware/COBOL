@@ -18,7 +18,7 @@ from enqueue import EXIT_LAND_BUSY
 from enqueue import EXIT_PREDECESSOR_QUEUED
 from enqueue import PR_LIST_FIELDS
 from enqueue import land_lock_path
-from gate_slot import ExclusiveLock
+from pipeline.capacity import ExclusiveLock
 from scratch_repo import ScratchRepo
 import coord
 import datetime as dt

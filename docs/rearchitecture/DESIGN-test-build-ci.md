@@ -833,17 +833,19 @@ run.py processes, 203 `cobol.exe` on 32 processors, at 100% CPU, and a second ga
 more processes add JIT, context switches and memory pressure, not throughput, and the load turned unrelated cases into
 non-observations. A parallelism sized per partition, per test host or per gate is a multiplication nobody states.
 
-**The mechanism: one counting semaphore per machine, sized to the processors.** `ChildSlots` (`scripts/gate_slot.py`) and its C#
+**The mechanism: one counting semaphore per machine, sized to the host's budget.** `ChildSlots` (`scripts/pipeline/capacity.py`) and its C#
 twin `ChildSlotPool` (`tests/_shared/ChildSlotPool.cs`) share one lock-file protocol, extending the gate cap's primitives (§3.14.6):
 slot `k` is `<git common dir>/cobol-gate-slots/child-slots/<k>.lock`, held by an exclusive OS lock on the one byte at offset 2^30
 (`LockFile` on Windows; `fcntl` `F_SETLK` on Linux, the primitive both .NET's `FileStream.Lock` and Python's `fcntl.lockf` are), the
 holder's label at the start of the file. The OS drops a lock when its holder dies, so a crashed holder frees its slot and no pid is
 guessed at. The cap is the directory's `cap` file when it holds a positive integer (a malformed one is an error), else the
-processors (`WISEOWL_COBOL_CHILD_SLOT_DIR` names a throwaway directory for a test). It is NOT the gate pool: that pool counts whole
+processors; the governor writes that file as the host's budget, the processors less the owner's reserve, when it has none
+(`capacity.ensure_child_cap`, called by `capacity.govern`; DESIGN-pipeline.md section 5.6), so every holder in either language
+reads one cap (`WISEOWL_COBOL_CHILD_SLOT_DIR` names a throwaway directory for a test). It is NOT the gate pool: that pool counts whole
 gates (3), orders them by ticket and class and admits them by commit; this one counts processes, has no queue (a waiter polls in
 index order with jitter), no admission and no job binding, so the gate pool's machinery is reused where it is the same job (the lock
-primitives, the slot directory, the status listing) and left out where it is not. `python scripts/gate_slot.py status` lists the
-held child slots; `gate_slot.py child-run -- <command>` holds one around a command.
+primitives, the slot directory, the status listing) and left out where it is not. `python scripts/pipeline/capacity.py status` lists the
+held child slots; `capacity.py child-run -- <command>` holds one around a command.
 
 **Who holds a slot.** Only a LEAF, for its life: run.py's `execute` (one per compiler or program process) and the C#
 `ProcessObserver.Observe` of every budget but a supervisor's. A SUPERVISOR holds none (`ObservationBudget.ForSlotHolders`: run.py
@@ -961,7 +963,7 @@ of the review's incident survey). The selection machinery is gone: the order pla
 collection cap and whole-tier switch), the impact map (`impacted_tests.py`, `impact_store.py`, `record_impact_map.py`,
 `impact_lane.py`, `tools/impact/`, `cs_members.py`, `adopt_main.py`'s feed), the shared timings store
 (`.git/cobol-gate-timings/`), the leg handshake and identity records (`GateHandshake`, `GatePlan`, `GateIdentityRecord`,
-`GateNameKey`), the implementer scope `leg1|whole` and the light slot pool of `gate_slot.py`.
+`GateNameKey`), the implementer scope `leg1|whole` and the light slot pool of `capacity.py`.
 
 **The acceptance measurement** (one worktree's build, the
 compile cache OFF so every run is cold as after a compiler change, BelowNormal, the box otherwise idle: gate slots 0
@@ -1257,9 +1259,9 @@ scaling probe), never by assuming.
 #### 3.14.6 The gate cap (M2)
 
 > The gate cap counts WHOLE GATES. The processes inside them (the compiler and the programs a test starts) draw from a second, finer
-> pool in the same directory, one slot per processor, held across gates and test hosts: §3.11.3.
+> pool in the same directory, one slot per processor of the host's budget, held across gates and test hosts: §3.11.3.
 
-`scripts/gate_slot.py` is ONE counting semaphore for the whole repository, served FIFO. It rations builds and test legs, so
+`scripts/pipeline/capacity.py` is ONE counting semaphore for the whole repository, served FIFO. It rations builds and test legs, so
 the cap bounds the concurrent solution builds as well as the test legs (an inert-lane gate runs neither and takes no slot).
 - **Slots.** N lock files `<git common dir>/cobol-gate-slots/<k>.lock`, each held by an exclusive OS file lock (`LockFile` on
   Windows, `flock` on Linux), so a crashed holder releases its slot when it dies and no stale-pid cleanup exists. The holder
@@ -1275,7 +1277,7 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   WHY it waits (a count that rises while it waits is a ticket of an earlier class numbered after its own and served first; the gate next
   in line says it waits for the first released slot). A queue whose place does not move, and a gate in its test phase, are never silent either: each writes a
   heartbeat line (`gate-slot: still waiting, …`; `build-local: tests running, n of m test host(s) finished, …`) at least every
-  `gate_slot.HEARTBEAT_S` (120 s, `Heartbeat`, an injected clock), because the loop's progress report reads the log the gate
+  `capacity.HEARTBEAT_S` (120 s, `Heartbeat`, an injected clock), because the loop's progress report reads the log the gate
   is redirected into as the group's act (26.7 minutes of silence in the queue, 20 and more in the test phase).
 - **Three classes, served in `GATE_CLASSES` order.** A ticket is `landing`
   (`ticket-<seq>-landing.lock`, `COBOL_GATE_CLASS=landing`), `fix` (`ticket-<seq>-fix.lock`, `COBOL_GATE_CLASS=fix`: the
@@ -1285,7 +1287,7 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   it is served at its place. ⚠ Since the landing stopped gating nothing sets `landing`
   deletes that one class.
 - **What holds it.** A Python caller uses `GateSlots.for_repo().acquire(label)` (released by its `with` block or the holder's
-  death); a shell caller wraps a command with `gate_slot.py run [--label TEXT] -- <command>`. `gate.py` takes the slot after
+  death); a shell caller wraps a command with `capacity.py run [--label TEXT] -- <command>`. `gate.py` takes the slot after
   the worktree's gate lock and BEFORE the build, and holds it through the population check. The audits run BESIDE the
   slot wait, not ahead of it, and a RED audit decides the verdict: `acquire(..., abandon=)` polls the gate's "an audit is
   RED" predicate on every poll, and when it turns true the ticket is withdrawn (the dead waiter's way out), `QueueAbandoned`
@@ -1305,7 +1307,7 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   process tree has committed now, read from the holder's pid in its label; a holder it cannot read is reserved a whole peak)
   must be at least `host_resources.GATE_NEED_BYTES`, the measured peak `GATE_PEAK_COMMIT_BYTES` plus the margin
   `ADMISSION_MARGIN_BYTES`, stated there and nowhere else. Otherwise it gives the slot back at once and WAITS first in line,
-  saying `gate-slot: waiting for COMMIT … (reading)` and at every heartbeat; `gate_slot.py status` prints `commit admission
+  saying `gate-slot: waiting for COMMIT … (reading)` and at every heartbeat; `capacity.py status` prints `commit admission
   OPEN|WAITS — <reading>`. It is not a second cap: with room it never waits. It is right whatever the paging-file size (the
   owner's machine setting, which sets the limit) and whatever else has committed, because it reads both live. Off Windows
   there is no reading and it is open by that policy (Linux does not refuse a commit by default). ⚠ What a gate adds to the
@@ -1322,17 +1324,17 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   three gates beside two probe fleets, and an interactive program of 30 GiB later showed the same pressure, which the
   admission now waits out.
 - **Long holds are flagged, never killed.** Every released hold records its duration per kind in
-  `holds.json` (the last 50 per kind); `gate_slot.py status` marks a held slot older than 5 times the median of its kind
+  `holds.json` (the last 50 per kind); `capacity.py status` marks a held slot older than 5 times the median of its kind
   (at least 5 recorded) `LONG HOLD`, and the session probe prints it. The flag is advice; the operator verifies the holder's
   pid before stopping anything.
-- **The cap is ONE shared setting**: `cobol-gate-slots/settings.json`, written only by `gate_slot.py set-cap N
+- **The cap is ONE shared setting**: `cobol-gate-slots/settings.json`, written only by `capacity.py set-cap N
   [--until ISO] [--why TEXT]` (under `settings.lock`, replaced atomically) and re-read by every waiter on every poll, so a raise
   reaches the queue at once (while each gate read N from its own environment, a cap-1 gate at the head waited for slot 1
   while slot 3 stood free, blocking every cap-3 gate behind it). An expiry (an ISO time with its UTC offset) returns the
   CODED DEFAULT with no one acting; `clear [cap]` removes the setting (the one repair of a malformed file); malformed settings
-  stop the gate with the reason. ⛔ THE CODED DEFAULT IS A RECORDED DECISION (kb/Work PB7002), in `gate_slot.py`
+  stop the gate with the reason. ⛔ THE CODED DEFAULT IS A RECORDED DECISION (kb/Work PB7002), in `capacity.py`
   and nowhere else: `DEFAULT_SLOTS = 2`. A setting lives in the slot directory's OWN file, never as a new key of another
-  tool's settings (every worktree reads it with its own copy of `gate_slot.py` and refuses an unknown key).
+  tool's settings (every worktree reads it with its own copy of `capacity.py` and refuses an unknown key).
 - **Why 2.** The bound is the growth trigger's test-phase limit of 360 s (§3.14.13, `gate_growth.py`): a gate's test legs cost
   about 5,000 CPU seconds (Conformance host about 2,500 to 2,700, Unit 1,450 to 1,800, RepoDrift about 400, the capture about
   350; `process_job` accounting), so N gates testing at once on the 32 processors take at least N × 156 s: 312 s at 2, inside
@@ -1341,7 +1343,7 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   cap 1 implementer gates waited 62 % of their wall time (the w1033 survey), and a whole-Conformance leg stayed within 1.25×
   of its quiet time only with no other gate beside it (1.24× and 1.30× with one other gate, 1.58× with two, 1.56× with three:
   evidence `m13`). The trade is measured by `flow_numbers.py` (landings per day, gate minutes per landed note); kb/Work PB7002
-  names the reading that raises the cap (`gate_slot.py set-cap 3`). **The host's
+  names the reading that raises the cap (`capacity.py set-cap 3`). **The host's
   throughput at N concurrent legs (the reserved host):** N copies of the Conformance assembly
   started together inside one slot, runs per hour = N × 3600 / the batch's wall:
 
@@ -1354,10 +1356,10 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   busy, counting the compiled programs it runs as children). At N = 8 ten runs ended RED on a HARNESS NON-OBSERVATION (a
   compiled program not finished in two 120 s attempts at 77–87 % host load), never on a value.
 - **Who takes one.** Every gate (one shape, kb/Work PB3022). The BATTERY never takes a slot and never waits.
-  `gate_slot.py status` prints the cap with who set it, EVERY held slot (one taken under an earlier, higher cap included) and
+  `capacity.py status` prints the cap with who set it, EVERY held slot (one taken under an earlier, higher cap included) and
   the live tickets in queue order. ⛔ The cap does not span operating systems: a Windows lock and a WSL lock on a drvfs mount
   do not see each other. So the Linux tool (§3.15) takes its slot on the host it is started on: on the Windows host, around its
-  hand-off to WSL (`gate_slot.py run`, a hold of the kind `linux-gate.sh`), where it is counted against the cap like a gate.
+  hand-off to WSL (`capacity.py run`, a hold of the kind `linux-gate.sh`), where it is counted against the cap like a gate.
 - **THE CHECK POOL: the standalone checks run BelowNormal and bounded, by construction.** The gate's checks also run
   OUTSIDE any gate: `gate.py --audits-only` (the named audits included) and `preflight.py` are the READY proof of every
   implementer and finisher, the READY stamp's two checks (`ready.py stamp`, by hand or the train lane's), the train's
@@ -1366,9 +1368,10 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   fan-outs, and one started at Normal outruns a `BelowNormal` gate
   beside it. So the WORK guards itself,
   not its callers: each ENTRY of whole-population work calls its guard first in `main`, whoever starts it.
-  `process_job.below_normal` lowers the process to `BelowNormal` (Windows: the priority class a child inherits; POSIX:
-  niceness 10), never raising one already lower; `gate.py` (every form that runs work), `self_tests.py` and `probe.py`
-  call it. `gate_slot.hold_check` calls it and then holds a slot of the CHECK POOL (`CHECK_POOL`, its own slots, tickets,
+  `capacity.govern` puts the process in the governed job (DESIGN-pipeline.md section 5.6: Windows, a Job object that
+  holds every member at `BelowNormal` under the CPU hard cap of the host's budget; POSIX, niceness 10, never raising one
+  already lower); `gate.py` (every form that runs work), `self_tests.py` and `probe.py` call it.
+  `capacity.hold_check` calls it and then holds a slot of the CHECK POOL (`CHECK_POOL`, its own slots, tickets,
   hold history and settings under `cobol-gate-slots/check-slots/`) for the life of the process: `gate.py --audits-only` and
   `preflight.py` call it. The class is the environment's (`COBOL_GATE_CLASS`; the lane's stamp names `landing` for its
   children), and a check started inside a holder's tree (`WISEOWL_CHECK_SLOT`, which no product scrub drops) takes none,
@@ -1391,13 +1394,13 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   audits alone a wider pool costs little. The cap is 2 because the pool also holds the preflight, a solution build and a
   test host per target, the shape the gate cap of 2 was measured for above, and the stamp runs both checks in turn.
   The cost is the wait of a third and fourth concurrent check (about one audits run, 5 minutes). The reading that
-  raises it (`gate_slot.py set-check-cap 3`, then the coded default) is the train lane's stamp logs: `took check slot
+  raises it (`capacity.py set-check-cap 3`, then the coded default) is the train lane's stamp logs: `took check slot
   ... waited` regularly above a minute while the host has idle cores.
 - **A rolling wave runs as many implementers as the cap in force.** `plan_wave.py wave_concurrency` returns the
   cap, never fewer than 1; it is NOT reduced by the slots held or tickets waiting when the wave is planned, because an
   implementer codes far longer than it gates, so the planning-time holds say nothing about the slots free when its gates
   arrive. The slot queue above serializes the gates.
-- **`gate_slot.py --self-test` declares fourteen arms** against throwaway repositories, each with one linked worktree: FIFO
+- **`capacity.py --self-test` declares fourteen arms** against throwaway repositories, each with one linked worktree: FIFO
   order (three waiters behind a holder are served in ticket order, and the holder re-gating the moment it releases is served
   LAST), release on a killed holder, a dead waiter leaving the queue, the orphaned tree (the job kills the orphaned child and
   grandchild on Windows; on Linux the tree keeps the slot until it exits), sharing across worktrees, the SHARED CAP (a gate
@@ -1538,7 +1541,7 @@ group. The `--built` phase reads build output no record covers: it always runs a
 self-test whose trace does not show its own file had no tracer, and records no PASS.
 
 **2. The machine-wide budget.** A self-test waits for one of `BUDGET_CAP` places (one per core) before it starts, and holds
-it to its end: one OS file lock per place under `<git common dir>/cobol-self-test-slots/` (gate_slot.py's `ExclusiveLock`,
+it to its end: one OS file lock per place under `<git common dir>/cobol-self-test-slots/` (capacity.py's `ExclusiveLock`,
 so a dead holder's place is freed by the OS). N gates therefore share the cores instead of multiplying them. ⚖ It is a budget
 of its own and not the gate slot: the slot rations builds and test legs and is held for a whole gate, so moving the
 self-tests inside it would make a red self-test wait behind up to three other gates' builds, which is what moving the audits
@@ -1702,7 +1705,7 @@ the reason, among its first five lines: `# SELF-TEST-CLOCK: real — <why>`, and
 not reused past the day it was recorded either (a declared PASS with no horizon would be answered REUSED
 forever while CI runs the self-test fresh). Measured over every self-test (the shifted-clock sweep, repeated
 through this runner): the Python ones that compare file modification times, a process's start time or git commit times with
-the clock declare it (`gate_slot.py`, `prune_worktrees.py`, `selftests/orchestrator/plan_wave/test_planner.py`, `orchestrator/test_alloc.py`;
+the clock declare it (`capacity.py`, `prune_worktrees.py`, `selftests/orchestrator/plan_wave/test_planner.py`, `orchestrator/test_alloc.py`;
 `spec/impact_store.py` did), and so do the runner's own self-test (`self_tests.py`: its arms nest
 runners that move the clock themselves and compare it with modification times) and this module's (`self_test_clock.py`: its
 arms compare child processes' clocks with its own); every other shifted self-test passed. The runner removes
@@ -2716,7 +2719,7 @@ built there ONCE with the Linux SDK, and every leg runs in PARALLEL against that
 uncommitted changes are counted, reported and not tested. Two earlier designs failed, each measured: (1) Windows-built
 binaries run `--no-build` bake `[CallerFilePath]` goldens in as `E:\…` paths, which are relative on Linux (363 false reds);
 (2) the Windows tree with `GIT_DIR`/`GIT_WORK_TREE` exported let those variables reach every test process, and
-`gate_slot.py`'s self-test wrote `core.worktree` into the REAL repository's shared `.git/config`. So the script
+`capacity.py`'s self-test wrote `core.worktree` into the REAL repository's shared `.git/config`. So the script
 exports nothing; its only git calls on the tree are READS (HEAD, the git directory, the count of uncommitted changes, the
 tripwire below), all through one function, `wgit`, the TREE'S OWN git without optional locks (a Windows-drive tree is read by
 `git.exe` through WSL interop: Linux git re-hashed ~16,000 tracked files across 9P for one `status`, 34 s).
@@ -2767,7 +2770,7 @@ GREEN run whose record cannot be written ends RED naming `record`: the record is
 
 **The slot.** A run makes two clones, builds one or both, and runs its legs on every core, so it holds ONE gate slot (§3.14.6) from before its
 clone to its verdict and never runs beside more gates than the cap allows. Started on the Windows host, the form every
-session uses, it takes the slot around its hand-off to WSL (`run_on_linux`: `gate_slot.py run -- wsl.exe …`, and the run it
+session uses, it takes the slot around its hand-off to WSL (`run_on_linux`: `capacity.py run -- wsl.exe …`, and the run it
 starts is told `--slot-held`). Started on a Linux host it runs itself again inside a slot of that host's pool (`hold_slot`).
 A pool is a host's own: a run started inside WSL on a tree of a Windows drive cannot take the Windows pool's slot, so it
 holds none and says so. The question (`--ready`) builds nothing and holds no slot.
@@ -2821,7 +2824,7 @@ Its cost is one question a tick while a landing waits on it, 8.6 s on this host 
 **Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the tool
 runs Debug where CI also runs Release : it catches platform assumptions, and
 CI's merge-group run remains the proof. The landing lane's run has no time bound of its own: a WSL that hangs holds
-the attempt and its gate slot until its process is ended, and `gate_slot.py status` marks the slot `LONG HOLD`. Its
+the attempt and its gate slot until its process is ended, and `capacity.py status` marks the slot `LONG HOLD`. Its
 question is bounded: a WSL that hangs answers nothing within `READY_LIMIT_S`, a no of the host's, and the tick that asked
 waited that long.
 

@@ -37,7 +37,7 @@ closed per weekly-quota point.
 | `scripts/orchestrator/once_rule.py` | THE once rule: a dispatch spec states each sentence once (the sentence, the test `check_practices.py` applies, the repair `groups.join_preds` applies) |
 | `scripts/orchestrator/dispatch_ledger.py` | the dispatch ledger's one writer, its hold and its release, and the partition's measurement (sections 9, 16.3) |
 | `scripts/script_layering.py` | the pipeline scripts' import DAG, declared once and held by its own `--self-test` over the tree (section 16.10) |
-| `scripts/orchestrator/coord.py` | names the coordination directory, loads `model_rules.json`, reads and writes JSON atomically through `scripts/sharedfile.py` (the one Windows share-retry rule, which `gate_slot.py` uses too), and holds its one short mutex (`locked(cdir, name)`: the allocator's and the landing lane's records') |
+| `scripts/orchestrator/coord.py` | names the coordination directory, loads `model_rules.json`, reads and writes JSON atomically through `scripts/sharedfile.py` (the one Windows share-retry rule, which `capacity.py` uses too), and holds its one short mutex (`locked(cdir, name)`: the allocator's and the landing lane's records') |
 | `scripts/orchestrator/mailbox.py` | the two attended sessions' mailbox: send, list, take, finish and watch messages, and `operator-session.json` (section 15) |
 | `scripts/account-profile.ps1` | seeds a named account's config dir from the default one (section 2.1) |
 | `scripts/orchestrator/account.py` | the ONE resolver of the Claude account a script runs as: its config dir, its global config and account id, its row of `model_rules.json` `accounts` (section 2.1) |
@@ -469,7 +469,7 @@ one chain link per wave, hand off at ~60 min". Three mechanisms carry it:
   coordination directory for 20 minutes (`progress.group_activity`: its scratch directory and files at the top of `scratch/`
   and one level below it, where a campaign wave's groups write, its review's `review-w<wave>-<letter>` findings file and
   scratch, and its reports; a gate in its test phase and a gate waiting for a slot each write a heartbeat line to the log they
-  redirect into that scratch at least every `gate_slot.HEARTBEAT_S` (120 s), so neither is a stall).
+  redirect into that scratch at least every `capacity.HEARTBEAT_S` (120 s), so neither is a stall).
   A group with no report and no act is QUEUED, the rolling wave has not started it (its implementer's first act is its scratch
   directory): counted apart from running, never a stall, never over-size. A queued group of a wave that began and has shown no act
   for 120 minutes with no group running is ORPHANED (its runner is gone), and `progress.py --record` answers its dispatch with a
@@ -2313,7 +2313,7 @@ own message name `gate_audits.py`. `FIRST_CLASSES` and `ONLY_CASES` are the name
 their VALUES (the environment variable names) are a contract with `tests/_shared/Gate/` and do not change; its
 docstrings' `scripts/gate.py FIRST_CLASSES` and `Legs.first` are re-pointed. Importers re-pointed: `enqueue.py`
 (`Reading`, `NOT_RUN_CAUSES`, `read_verdict`, `read_record`, `predates_landing`, `RUN_ROOT`, `RECORD_SCHEMA`),
-`land_lane.py` (`live_gate`, `lock_of_run`, `gate_phase` → `gate_runs`), `gate_plan.py`, `gate_growth.py`, `gate_slot.py`'s
+`land_lane.py` (`live_gate`, `lock_of_run`, `gate_phase` → `gate_runs`), `gate_plan.py`, `gate_growth.py`, `capacity.py`'s
 docstring, `buildgraph.py`, `inert_lane.py`, `self_tests.py`, `test_population.py` and `test_leg_report.py` (or their
 renamed successors), `scripts/arch/perf_baseline.py` (its self-test plants `gate.Gate` over `gate_fake_host.FakeHost`), `scripts/linux-gate.sh`, `orchestrator/progress.py`, `orchestrator/reports.py` (a lazy `import gate` for
 `resolve_run`, `watch`, `gate_running` and `read_record` → `gate_runs`),
@@ -2369,7 +2369,7 @@ here in the same landing (CLAUDE.md rule 2).
 after this. Importers re-pointed: `land_lane.py` (the `EXIT_*` imports and the verdict line → `landing_verdict`;
 `rerun_check`, `requeue` → `land_checks`, `land_queue`; `tested_locally`, `open_predecessors` → `land_evidence`,
 `land_queue`; `worktree_state`, `queue_state`, `merge_main`, `QUEUED_LINE` by owner), `review_lane.py`, `next_unit.py`,
-`gate_slot.py`'s and `detached.py`'s docstrings, `scripts/hooks/forbidden_commands.py` (`enqueue.py land` is still the
+`capacity.py`'s and `detached.py`'s docstrings, `scripts/hooks/forbidden_commands.py` (`enqueue.py land` is still the
 command), `.claude/skills/workstream/references/landing.md` and `units/enqueue.md` (names only).
 
 ### 16.7 `land_lane.py` → the landing lane's modules (`scripts/orchestrator/`)

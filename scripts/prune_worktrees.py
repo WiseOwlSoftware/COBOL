@@ -241,7 +241,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'scripts' / 'orchestrator'))
 import coord  # noqa: E402  (the coordination directory, the live-process probe)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
-import gate_slot  # noqa: E402  (scripts/: THE reader of the git common dir)
+from pipeline import capacity  # noqa: E402  (scripts/: THE reader of the git common dir)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
@@ -1428,7 +1428,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     names_read = pool.submit(main_names, repo)
     trees = worktrees(repo)
     by_branch = {t.branch: t for t in trees if t.branch}
-    common = gate_slot.git_common_dir(pathlib.Path(repo))  # the one reader of it
+    common = capacity.git_common_dir(pathlib.Path(repo))  # the one reader of it
 
     # Every branch's tip and last-commit line from ONE `git for-each-ref`, and the ancestry every row reads (MERGED, the
     # count ahead, the review's coverage, contained(), carrying_findings()) from ONE graph: never a `rev-parse`,

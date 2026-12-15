@@ -63,10 +63,10 @@ const IMPL_SCHEMA = {
 }
 // A FINISHER'S GATE IS A FIX GATE, AND FOLLOWS THE TARGETED TESTS (MANDATORY-PRACTICES I12; owner decision).
 // A fix cycle that gates first is mostly gate time and often RED: the finisher runs the tests that cover what it changed before it
-// spends a slot, and its re-gate (a branch one fix away from CLEAN) is served before an implementer's first gate (gate_slot.py GATE_CLASSES).
+// spends a slot, and its re-gate (a branch one fix away from CLEAN) is served before an implementer's first gate (capacity.py GATE_CLASSES).
 const FIX_GATE_LINE =
   `BEFORE YOU GATE (MANDATORY-PRACTICES I12, kb/Work PB4888): when you changed code or a test, run \`dotnet test --filter\` (P12's filter rules) over the tests that cover what each finding touched, the finding's own golden or test and the tests of the members you changed, and launch the gate only once they pass (the gate stays the only evidence; this only stops a known RED from spending a slot and a whole run). ` +
-  `Launch the gate as a FIX gate: \`$env:COBOL_GATE_CLASS = 'fix'\` in the PowerShell that starts \`pwsh scripts/build-local.ps1 -Priority BelowNormal\` (gate_slot.py serves a fix gate before an implementer's, so this branch does not queue behind a new group's first gate). `
+  `Launch the gate as a FIX gate: \`$env:COBOL_GATE_CLASS = 'fix'\` in the PowerShell that starts \`pwsh scripts/build-local.ps1 -Priority BelowNormal\` (capacity.py serves a fix gate before an implementer's, so this branch does not queue behind a new group's first gate). `
 const RETURN_LINE =
   `⛔ YOUR LAST ACTION MUST BE THE StructuredOutput CALL — never end on a report file or a summary message (three agents in waves 65-67 did, and their finished branches were stranded): ` +
   `status, your ACTUAL branch (git branch --show-current), your worktree path, base sha, head sha, report path, your last gate's run directory (TestResults/build-local/<run>, whose verdict.json records its timings) and its verdict line, the notes you landed, the codes you used, and any new leads (text; do NOT allocate PB ids). ` +

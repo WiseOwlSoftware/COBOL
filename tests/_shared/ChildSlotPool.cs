@@ -8,14 +8,14 @@ namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// ⛔ THE HOST-WIDE CHILD BUDGET, C# SIDE (DESIGN-test-build-ci.md §3.11.3): one machine-wide counting semaphore
-/// over the child processes the test assemblies and <c>conformance-suite/harness/run.py</c> start, sized to the processors, and
-/// the same pool <c>scripts/gate_slot.py</c>'s <c>ChildSlots</c> holds for run.py. Without it, one Conformance test host
+/// over the child processes the test assemblies and <c>conformance-suite/harness/run.py</c> start, sized to the host's budget, and
+/// the same pool <c>scripts/pipeline/capacity.py</c>'s <c>ChildSlots</c> holds for run.py. Without it, one Conformance test host
 /// would run 31 run.py processes at <c>--jobs 8</c>, 203 <c>cobol.exe</c> on 32 processors at 100% CPU, because each of 32
 /// partitions sizes its own parallelism and nothing else bounds the sum.
 /// </summary>
 /// <remarks>
 /// <para>
-/// THE PROTOCOL (one statement, shared with gate_slot.py): slot <c>k</c> is the file <c>&lt;git common dir&gt;/cobol-gate-slots/
+/// THE PROTOCOL (one statement, shared with capacity.py): slot <c>k</c> is the file <c>&lt;git common dir&gt;/cobol-gate-slots/
 /// child-slots/&lt;k&gt;.lock</c>, held by an exclusive OS lock on the single byte at offset 2<sup>30</sup> (LockFile on Windows;
 /// fcntl <c>F_SETLK</c> on Linux, which is what <see cref="FileStream.Lock"/> and Python's <c>fcntl.lockf</c> both are), with the
 /// holder's label written at the start of the file. The OS drops a lock when its holder dies, so nothing is cleaned up by
@@ -38,7 +38,7 @@ internal sealed class ChildSlotPool
     public const string DirectoryVariable = "WISEOWL_COBOL_CHILD_SLOT_DIR";
 
     /// <summary>Names the file a SUPERVISOR's observer gives it: each wait of a child of it for a slot appends its milliseconds
-    /// as one line (written by <c>gate_slot.py</c>'s <c>ChildSlots</c>, read by <see cref="CreditMs"/>).</summary>
+    /// as one line (written by <c>capacity.py</c>'s <c>ChildSlots</c>, read by <see cref="CreditMs"/>).</summary>
     public const string LedgerVariable = "WISEOWL_COBOL_CHILD_WAIT_LEDGER";
 
     /// <summary>The file in a slot directory that fixes its cap, when it is not the processors.</summary>
@@ -63,7 +63,8 @@ internal sealed class ChildSlotPool
     /// <summary>The slot directory.</summary>
     public string Directory { get; }
 
-    /// <summary>The cap in force: the constructor's, else the directory's <see cref="CapFile"/>, else the processors. A malformed
+    /// <summary>The cap in force: the constructor's, else the directory's <see cref="CapFile"/> (the governor writes it as the
+    /// host's budget: <c>scripts/pipeline/capacity.py</c> <c>ensure_child_cap</c>), else the processors. A malformed
     /// file is an error, never a silent default.</summary>
     public int Cap
     {
@@ -141,7 +142,7 @@ internal sealed class ChildSlotPool
     }
 
     /// <summary>Wait for a free slot and take it; the caller starts its process, and its clock, only after this returns. (The
-    /// waits of a supervisor's children are recorded by the children themselves, in <c>gate_slot.py</c>'s <c>ChildSlots</c>.)</summary>
+    /// waits of a supervisor's children are recorded by the children themselves, in <c>capacity.py</c>'s <c>ChildSlots</c>.)</summary>
     public ChildSlotHold Acquire(string label)
     {
         long start = Environment.TickCount64;

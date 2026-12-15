@@ -68,7 +68,7 @@ BRANCH = "main"
 #: locks nothing another git process writes.
 FETCH_REF = f"refs/adopt-main/{BRANCH}"
 MARKER = "adopted-main.json"
-#: The one adopter's OS lock (gate_slot.ExclusiveLock, released by the OS when its holder dies), in the coordination
+#: The one adopter's OS lock (capacity.ExclusiveLock, released by the OS when its holder dies), in the coordination
 #: directory: every adopter of one loop's checkout (the supervisor, autostart.ps1, the landing driver) names it.
 ADOPT_LOCK = "adopt-main.lock"
 SETTINGS = "settings.local.json"   # the always-dirty per-machine file (.claude/settings.local.json)
@@ -155,7 +155,7 @@ def adopt(repo: pathlib.Path, cdir: pathlib.Path, gh: Gh | None = None, *, dry_r
     """Fast-forward the checkout when it is available and stable, and say whether the supervisor must restart.
     `loaded` is the checkout's HEAD when the calling supervisor loaded its script ("" for a caller that holds none).
     Under ADOPT_LOCK (module doc): while another adoption holds it, the checkout is KEPT and the reason names it."""
-    from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/, on the path above)
+    from pipeline.capacity import ExclusiveLock  # noqa: PLC0415  (scripts/, on the path above)
     pathlib.Path(cdir).mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(pathlib.Path(cdir) / ADOPT_LOCK, f"adopt_main.py adopt (pid {os.getpid()})")
     if lock is None:

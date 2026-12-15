@@ -8,7 +8,7 @@ source; there is no list here) are the cases whose red means a derived or pinned
 architecture-edges pin, the runtime ABI pin, the listing schema. The gate runs them first and ends RED in seconds when one
 is red; an implementer who reports READY without running them pays a whole gate and a fix round.
 This runs them the way the gate does, so the two cannot disagree:
-  * it runs BelowNormal and holds a slot of the CHECK POOL for its life (`gate_slot.hold_check`, its main's first act;
+  * it runs BelowNormal and holds a slot of the CHECK POOL for its life (`capacity.hold_check`, its main's first act;
     DESIGN-test-build-ci.md section 3.14.6), whoever starts it, so N agents' READY proofs never build at once beside a gate;
   * it BUILDS first (`Host.build`, the gate's incremental build), so the verdict is of the tree as it is now, never of
     binaries an earlier edit left; run it LAST, on the committed head;
@@ -65,7 +65,7 @@ from gate_legs import TRUNCATION, host_judgement, listed_class, observed, read_p
 from gate_verdict import NOT_RUN_CAUSES, unjudged_named, unobserved_named  # noqa: E402
 from probe import check_of  # noqa: E402  (THE one spelling of a check: a red case's line)
 from test_population import PopulationError  # noqa: E402
-from gate_slot import hold_check  # noqa: E402  (THE entry of a standalone whole-population check: BelowNormal, a check slot)
+from pipeline.capacity import hold_check  # noqa: E402  (THE entry of a standalone whole-population check: BelowNormal, a check slot)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import git  # noqa: E402  (the one door to git)
 

@@ -71,7 +71,7 @@ MERGE_BLOCKED, MERGE_FAILED = "merge-blocked", "merge-failed"
 #: What a failed build or test run says when the cause is the host's, not the tree's, ON A LINE THAT REPORTS THE FAILURE
 #:: MSBuild's copy of an output over a file another process holds, once its retries are spent (`error
 #: MSB3027`, or `error MSB3021`: the language server of a session holds an analyzer DLL, an antivirus scan holds a new
-#: one), a full disk, and a command that cannot start (gate_slot.py's `run` lets the spawn's FileNotFoundError reach its
+#: one), a full disk, and a command that cannot start (capacity.py's `run` lets the spawn's FileNotFoundError reach its
 #: stderr when there is no `dotnet` on the PATH).
 _HOST_ERROR = re.compile(r"\berror\s+MSB3027\b|\berror\s+MSB3021\b", re.IGNORECASE)
 _HOST_PHRASE = re.compile(r"being used by another process|is locked by|not enough space on the disk"
@@ -140,7 +140,7 @@ def run_measurement(repo: pathlib.Path) -> Failure | None:
     command that cannot start is too). The filter is asserted to select something first (filter_population.py: vstest
     answers an unmatched filter with a passing run of zero tests) and the run is scrubbed of the gate's
     environment (test_population.scrubbed_env); the write switch is the one variable added."""
-    slot = [sys.executable, str(HERE / "gate_slot.py"), "run", "--repo", str(repo), "--label", "abi_pin: measure", "--"]
+    slot = [sys.executable, str(HERE / "pipeline" / "capacity.py"), "run", "--repo", str(repo), "--label", "abi_pin: measure", "--"]
     spawn = {"cwd": repo, "capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace"}
     try:
         guard = subprocess.run([*slot, sys.executable, str(HERE / "filter_population.py"), "--filter", TEST_FILTER, "--filtered",

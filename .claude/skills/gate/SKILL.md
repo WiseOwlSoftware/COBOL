@@ -53,7 +53,7 @@ hour after taking its budget place is `SELF-TESTS HANG`, never RED, DESIGN-test-
 script's tests live in `<root>/selftests/<path>/<name>/` as `case_` functions, `scripts/selftest_layout.py` is the run's
 first step and its refusal is `=== SELF-TESTS: RED — layout: … ===`, and `python scripts/self_tests.py --only <case file>`
 runs one by hand, DESIGN-orchestrator-loop.md §16.2) and
-fetches the per-worktree GnuCOBOL corpus when absent, then takes a GATE SLOT (`scripts/gate_slot.py`: at most N gates
+fetches the per-worktree GnuCOBOL corpus when absent, then takes a GATE SLOT (`scripts/pipeline/capacity.py`: at most N gates
 build or test at once, repository-wide — `gate-slot: waiting, k ahead` is the cap working), builds the solution, runs
 the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test` host each, started on the built dll (no MSBuild evaluation), at once (Server GC), each population then checked by name against its `--list-tests` (`scripts/test_population.py check`).
 
@@ -108,10 +108,10 @@ the PREFLIGHT and then the WHOLE population of every test target (`scripts/build
   and of Release.
 - **The cap is ONE shared setting, 2 by default** (decision, kb/Work PB7002: N gates testing at once take at least N x 156 s of
   the 32 processors, so only 2 fit the 360 s test-phase limit):
-  `python scripts/gate_slot.py set-cap N [--until ISO] [--why TEXT]` departs from it in the slot directory every
+  `python scripts/pipeline/capacity.py set-cap N [--until ISO] [--why TEXT]` departs from it in the slot directory every
   worktree shares; every gate re-reads it while it waits, so a change reaches the queue at once, and an expired setting
-  is the coded default again with no one acting. `gate_slot.py clear` returns it to its coded default at once, and
-  `gate_slot.py status` prints the cap, every held slot and the queue. No environment variable sets it. **An inert-lane
+  is the coded default again with no one acting. `capacity.py clear` returns it to its coded default at once, and
+  `capacity.py status` prints the cap, every held slot and the queue. No environment variable sets it. **An inert-lane
   gate takes no slot at all**.
 - **The gate runs nothing on Linux** (owner decision; MANDATORY-PRACTICES I8): CI's merge group runs
   the whole Linux population and every Linux self-test, so a Linux-only red is found in the queue. `bash
@@ -207,7 +207,7 @@ re-run). Here, additionally:
   record), BRANCH `[driver]` `[population]` is code your tree carries: fix it;
   `[host-exhausted]`, ENVIRONMENT: every red was this host running out of commit or memory, the line
   names the resource and the UNJUDGED cases (`<run>/unjudged.txt`): they are neither passed nor your defect, so do not
-  hunt them; check `python scripts/gate_slot.py status` (its `commit admission` line), then gate again, which runs only
+  hunt them; check `python scripts/pipeline/capacity.py status` (its `commit admission` line), then gate again, which runs only
   what this gate did not pass. A `RED` line that also says `HOST EXHAUSTED` has a test red besides: fix that one, the
   unjudged cases are not it) —
   block on that line, never on the exit code. The run directory it names holds

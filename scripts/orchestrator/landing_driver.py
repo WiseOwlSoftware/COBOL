@@ -84,7 +84,7 @@ exit and takes the driver's lock (`take_over`); the predecessor ends once the re
 released as it exits, never left behind. A successor that does not start or record within HANDOVER_S leaves the old
 driver driving, said, and is not started again at the same commit; the lock makes two drivers impossible either way.
 
-ONE DRIVER, RESUMED WHEN DEAD. `<coord>/landing-driver/driver.lock` is an OS lock (gate_slot.ExclusiveLock) the driver holds
+ONE DRIVER, RESUMED WHEN DEAD. `<coord>/landing-driver/driver.lock` is an OS lock (capacity.ExclusiveLock) the driver holds
 for its life: a second `drive` finds it taken and ends, and a killed driver's lock is released by the OS, so `ensure` (what
 the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (a train's journal, the
 attempt records, the review runs): a killed driver costs one step. `run.json` names the driver, its pid, each lane's mode
@@ -788,10 +788,10 @@ def take_over(cdir: pathlib.Path, predecessor: int) -> None:
 
 
 def take_lock(cdir: pathlib.Path, world: World) -> Any:
-    """The driver's lock (gate_slot.ExclusiveLock), tried every second for up to HANDOVER_S (module doc, ONE DRIVER):
+    """The driver's lock (capacity.ExclusiveLock), tried every second for up to HANDOVER_S (module doc, ONE DRIVER):
     a successor waits there for its predecessor's exit, and a fresh driver outwaits an `ensure` that holds it for the
     instant of its probe; None when another driver still holds it after that."""
-    from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
+    from pipeline.capacity import ExclusiveLock  # noqa: PLC0415  (scripts/)
     for waited in range(HANDOVER_S + 1):
         lock = ExclusiveLock.try_take(driver_dir(cdir) / LOCK, f"landing_driver.py drive (pid {os.getpid()}, {now_iso()})")
         if lock is not None or waited == HANDOVER_S:
@@ -805,7 +805,7 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, world: Wo
     """THE DRIVER (module doc): one cycle after another for as long as it lives, following main between cycles
     (`follow_main`). `successor_of` is the driver it takes over from (`take_over`). `once` runs a single cycle (a
     self-test seam); `world` is what it does to the world (World; None: the real one)."""
-    from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
+    from pipeline.capacity import ExclusiveLock  # noqa: PLC0415  (scripts/)
     import lane_health  # noqa: PLC0415  (the actor mark: a lane verb the driver's steps run is no hand event)
     world = world or World()
     os.environ[lane_health.ACTOR_ENV] = "landing-driver"
@@ -847,7 +847,7 @@ def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervis
     driver's OS lock: a dead driver is resumed here, from the lanes' own state; a driver that runs but is older than this
     code is named, with what ends it (`older_driver`). `start` (argv, log, cwd) -> pid is the launch (a self-test seam;
     None: spawn_detached)."""
-    from gate_slot import ExclusiveLock  # noqa: PLC0415
+    from pipeline.capacity import ExclusiveLock  # noqa: PLC0415
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     if supervisor_pid is not None and (line := configure(cdir, supervisor_pid, settings or Settings())):

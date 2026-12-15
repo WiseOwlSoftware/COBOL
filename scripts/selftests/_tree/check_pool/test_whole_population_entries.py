@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The tree's drift test of WHOLE-POPULATION WORK RUNS BELOW NORMAL AND BOUNDED, BY CONSTRUCTION (DESIGN-test-build-ci.md
-section 3.14.6, THE CHECK POOL; scripts/gate_slot.py `hold_check`, scripts/process_job.py `below_normal`).
+section 3.14.6, THE CHECK POOL; DESIGN-pipeline.md section 5.6; scripts/pipeline/capacity.py `hold_check` and `govern`).
 
 The gate's checks (its audits, its preflight, the self-tests, a probe's controls) are started by many callers: the gate,
 the READY stamp, the train's pre-check, the probe, and every agent and hand that proves its own head. A rule each caller
@@ -26,7 +26,7 @@ import time
 from collections.abc import Mapping
 from pathlib import Path
 
-import gate_slot
+from pipeline import capacity
 import live_tools
 import process_job
 import scratch_repo
@@ -37,14 +37,14 @@ from standard_streams import ensure_utf8
 
 REPO = selftest_cases.REPO
 
-#: THE ENTRIES: each live script that runs whole-population work -> the guards its `main` calls. `hold_check` lowers the
-#: process to BelowNormal and holds a check slot (a standalone check); `process_job.below_normal` only lowers it (the
-#: gate holds a gate slot, the self-tests' runner the machine-wide budget, the probe its landing slot).
+#: THE ENTRIES: each live script that runs whole-population work -> the guards its `main` calls. `hold_check` governs the
+#: process and holds a check slot (a standalone check); `capacity.govern` only governs it: BelowNormal under the host's
+#: CPU cap (the gate holds a gate slot, the self-tests' runner the machine-wide budget, the probe its landing slot).
 ENTRIES: dict[str, tuple[str, ...]] = {
-    "scripts/gate.py": ("hold_check", "process_job.below_normal"),
+    "scripts/gate.py": ("hold_check", "capacity.govern"),
     "scripts/preflight.py": ("hold_check",),
-    "scripts/self_tests.py": ("process_job.below_normal",),
-    "scripts/probe.py": ("process_job.below_normal",),
+    "scripts/self_tests.py": ("capacity.govern",),
+    "scripts/probe.py": ("capacity.govern",),
 }
 #: The calls that ARE whole-population work: the gate host's methods that run the audits and a test host (gate_host.Host,
 #: called on a host: `host.audits(...)`), and the standalone checks' bodies, by the file that defines and guards each.
@@ -120,15 +120,15 @@ def _findings(sources: Mapping[str, str], entries: Mapping[str, tuple[str, ...]]
 
 
 def case_00_an_entry_whose_main_skips_its_guard_is_a_finding(expect):
-    entries = {"scripts/w.py": ("hold_check", "process_job.below_normal")}
-    guarded = ("import process_job\nfrom gate_slot import hold_check\ndef main():\n    process_job.below_normal()\n"
+    entries = {"scripts/w.py": ("hold_check", "capacity.govern")}
+    guarded = ("from pipeline import capacity\nfrom pipeline.capacity import hold_check\ndef main():\n    capacity.govern()\n"
                "    hold_check('x')\n    return Host().run_host(1)\nif __name__ == '__main__':\n    main()\n")
     expect.equal("an entry whose main calls each of its guards is no finding", _findings({"scripts/w.py": guarded}, entries), [])
     bare = "def main():\n    return Host().run_host(1)\nif __name__ == '__main__':\n    main()\n"
     expect.equal("an entry whose main calls neither guard is a finding per guard",
                  [f.split(": ")[1] for f in _findings({"scripts/w.py": bare}, entries)],
-                 ["its main does not call hold_check", "its main does not call process_job.below_normal"])
-    elsewhere = ("import process_job\ndef helper():\n    process_job.below_normal()\ndef main():\n    return 1\n"
+                 ["its main does not call hold_check", "its main does not call capacity.govern"])
+    elsewhere = ("from pipeline import capacity\ndef helper():\n    capacity.govern()\ndef main():\n    return 1\n"
                  "if __name__ == '__main__':\n    main()\n")
     expect("a guard called outside main does not count", len(_findings({"scripts/w.py": elsewhere}, entries)) == 2,
            repr(_findings({"scripts/w.py": elsewhere}, entries)))
@@ -166,12 +166,13 @@ def case_02_the_live_tools_start_whole_population_work_only_through_a_guarded_en
 _HOLDER = r"""
 import json, os, subprocess, sys
 sys.path.insert(0, sys.argv[1])
-import gate_slot, process_job
-slot = gate_slot.hold_check(sys.argv[3], say=lambda line: print("SAY " + line, flush=True), root=__import__("pathlib").Path(sys.argv[2]))
+from pipeline import capacity
+import process_job
+slot = capacity.hold_check(sys.argv[3], say=lambda line: print("SAY " + line, flush=True), root=__import__("pathlib").Path(sys.argv[2]))
 kid = subprocess.run([sys.executable, "-c", "import os, sys; sys.path.insert(0, sys.argv[1]); import process_job; "
                       "print(process_job.runs_below_normal(os.getpid()))", sys.argv[1]], capture_output=True, text=True)
 print("HELD " + json.dumps({"slot": slot is not None, "me": process_job.runs_below_normal(os.getpid()),
-                            "child": kid.stdout.strip() == "True", "env": os.environ.get(gate_slot.CHECK_HELD_ENV, "")}),
+                            "child": kid.stdout.strip() == "True", "env": os.environ.get(capacity.CHECK_HELD_ENV, "")}),
       flush=True)
 sys.stdin.readline()
 """
@@ -216,7 +217,7 @@ class _Holder:
 
 
 def _clean_env() -> dict[str, str]:
-    return {k: v for k, v in os.environ.items() if k != gate_slot.CHECK_HELD_ENV}
+    return {k: v for k, v in os.environ.items() if k not in (capacity.CHECK_HELD_ENV, capacity.GOVERNED_ENV)}
 
 
 def case_03_a_check_slot_holder_runs_below_normal_and_so_does_its_child(expect):
@@ -235,7 +236,7 @@ def case_03_a_check_slot_holder_runs_below_normal_and_so_does_its_child(expect):
 
 def case_04_at_a_cap_of_one_the_second_check_waits_and_a_nested_check_takes_none(expect):
     root = scratch_dir("check-pool-")
-    gate_slot.GateSettings.write(root / gate_slot.CHECK_POOL.subdir, "cap", 1, None, "the self-test's cap", "self-test")
+    capacity.GateSettings.write(root / capacity.CHECK_POOL.subdir, "cap", 1, None, "the self-test's cap", "self-test")
     a = _Holder(root, "first", _clean_env())
     b = None
     try:
@@ -244,7 +245,7 @@ def case_04_at_a_cap_of_one_the_second_check_waits_and_a_nested_check_takes_none
         expect("the second check queues behind the first",
                b.wait_for(lambda: any("waiting" in ln for ln in b.lines)), repr(b.lines))
         expect("and holds nothing while the first holds the one slot", b.held() is None, repr(b.lines))
-        nested = _Holder(root, "nested", {**_clean_env(), gate_slot.CHECK_HELD_ENV: "check slot 1 of 1 (pid 1)"})
+        nested = _Holder(root, "nested", {**_clean_env(), capacity.CHECK_HELD_ENV: "check slot 1 of 1 (pid 1)"})
         try:
             expect("a check inside a holder's tree takes no slot and does not wait",
                    nested.wait_for(lambda: nested.held() is not None) and (nested.held() or {}).get("slot") is False,

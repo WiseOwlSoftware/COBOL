@@ -184,7 +184,8 @@ import selftest_layout  # this directory's: the case layout rule, called first b
 import lane_classification  # this directory's: the one classification of what a change touches, whose tooling flag `_record` proves
 import self_test_inputs as inputs  # this directory's: what a self-test read, and the tracer that records it
 import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against
-from gate_slot import ExclusiveLock, git_common_dir  # this directory's: the OS file lock every gate place is
+from pipeline import capacity  # scripts/pipeline/: the governor, which every self-test run is under
+from pipeline.capacity import ExclusiveLock, git_common_dir  # scripts/pipeline/: the OS file lock every gate place is
 # this directory's: the one scratch-repository fixture, whose identity, maintenance settings and scrubbed environment
 # the private global config and every self-test's environment share
 from scratch_repo import IDENTITY, NO_AUTO_MAINTENANCE, ScratchRepo, config_text, git_env
@@ -202,10 +203,11 @@ SUBMODULE = "tools/claude-skills"
 #: test_orchestrate_stop.ps1, took 466 s beside four other gates and 1,291 s under an unbounded fleet load. A run past it is HANG, exit HANG_EXIT.
 HANG_AFTER_S = 3600
 HANG_EXIT = 3
-#: The machine-wide budget (module docstring): one place per core, the width one gate alone runs at. Whether a 4-core CI runner gains from more places is a measurement, since
+#: The machine-wide budget (module docstring): one place per processor of the host's budget (`capacity.budget_processors`:
+#: the processors less the owner's reserve, DESIGN-pipeline.md section 5.6). Whether a 4-core CI runner gains from more places is a measurement, since
 #: the self-tests start processes and touch disk: the verdict line says how busy the host's processors were across the run (`HostCpu`), which answers it from every
 #: run, and `--budget N` runs one phase at another width for a measurement.
-BUDGET_CAP = os.cpu_count() or 4
+BUDGET_CAP = capacity.budget_processors()
 BUDGET_DIR = "cobol-self-test-slots"
 BUDGET_POLL_S = 0.25
 #: The shared PASS store (module docstring), and how many PASS records it keeps per self-test and platform.
@@ -543,7 +545,7 @@ class HostCpu:
 
 class Budget:
     """THE MACHINE-WIDE SELF-TEST BUDGET (module docstring): `cap` places, each an OS lock file
-    `<directory>/<k>.lock` (gate_slot.ExclusiveLock — the OS drops a lock when its holder dies, so a crashed gate never
+    `<directory>/<k>.lock` (capacity.ExclusiveLock — the OS drops a lock when its holder dies, so a crashed gate never
     keeps a place). One thread per Budget polls for a place at a time; the others wait on it without spinning, so N
     gates poll the directory N times per BUDGET_POLL_S, never once per waiting self-test."""
 
@@ -1228,7 +1230,7 @@ def main(argv: list[str] | None = None) -> int:
                          "docstring, THE RED FILE): the gate reads it while the run goes on")
     ap.add_argument("--self-test", action="store_true", help="prove the discovery rule and the verdict")
     args = ap.parse_args(argv)
-    process_job.below_normal()   # whole-population work: BelowNormal, inherited by every process it starts
+    capacity.govern()   # governed work: BelowNormal under the host's CPU cap, inherited by every process it starts
     if args.self_test:
         return self_test()
     platform = this_platform()

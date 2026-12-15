@@ -308,7 +308,7 @@ class Outcome:
     exit_code: int = 2
     reasons: list[str] = field(default_factory=list)
     slot: str | None = None
-    gate_class: str | None = None  # the class the slot was queued under (gate_slot.GATE_CLASSES)
+    gate_class: str | None = None  # the class the slot was queued under (capacity.GATE_CLASSES)
     #: The test classes this gate ran first (`Legs.first`): red at the previous run or in the merge queue.
     first: list[str] = field(default_factory=list)
     runs: list[HostRun] = field(default_factory=list)
