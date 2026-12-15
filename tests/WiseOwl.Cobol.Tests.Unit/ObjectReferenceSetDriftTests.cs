@@ -85,7 +85,7 @@ public sealed class ObjectReferenceSetDriftTests
     }
 
     /// <summary>A refusal prints the operand's <see cref="ObjectReferenceOperand.DisplayName"/>, the word as written, while the
-    /// comparison reads <see cref="ObjectReferenceOperand.Name"/>, the key (kb/Work PB7038): a message never prints the key when a
+    /// comparison reads <see cref="ObjectReferenceOperand.Name"/>, the key: a message never prints the key when a
     /// display name is set, and the display name takes no part in the comparison.</summary>
     [Fact]
     public void TheTable_PrintsTheDisplayNameAndComparesTheKey()
