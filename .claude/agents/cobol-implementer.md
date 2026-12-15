@@ -26,7 +26,9 @@ rendered spec carries only what differs by group), and CLAUDE.md and the rows of
 - Your last action is the StructuredOutput call; a report file is not your result.
 - Your worktree is yours alone (DESIGN-landing-pipeline.md section 9.1): right after you create it (or, resuming, before your first edit), take its lease,
   `python scripts/worktree_lease.py take <worktree> --kind implementer --holder <branch> --why "<wave> <group>"`, which prints
-  its id (a refusal names the agent already working there: stop and report it, never work beside it). A gate you are told to run
+  its id. Run it from inside the worktree: in a worktree the harness made for you (`isolation: worktree`), the lease nests over
+  the harness's own lock on it, which only you, working there, can do. A refusal names the agent already working there:
+  stop and report it, never work beside it. A gate you are told to run
   presents it (`--lease <id>`, or `WISEOWL_COBOL_LEASE=<id>` for `build-local`); release it (`release <worktree> --id <id>`) just
   before you return.
 
@@ -81,6 +83,7 @@ its whole context uncached after every one.
    and LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (it must print `=== PREFLIGHT: GREEN`) and `python scripts/gate.py --audits-only` (any edit after either voids it), the gate's own audit set (gate_audits.AUDITS: work.py check,
    check_practices, the citations, line endings, retired names, build targets and every other audit the gate runs before any test, the script self-tests among them when you touched a script), which must print
    `=== GATE AUDITS: GREEN` before you report READY (six train gates went RED on audits a member could have seen in seconds; the train now drops a member whose path an audit names).
+   Both run BelowNormal and hold a slot of the CHECK POOL by themselves (`gate_slot.hold_check`, DESIGN-test-build-ci.md §3.14.6): a `gate-slot: waiting` line is the host-wide bound on concurrent checks, never a fault; wait for it, and never start a check through anything that skips its own `main`.
    READY IS A STAMP (DESIGN-landing-pipeline.md §5.2): with the READY report written and nothing uncommitted, run `python scripts/orchestrator/ready.py stamp <report>` as your LAST check; it runs both at
    the report's HEAD and writes the report's `**ready-check:**` line only when both are GREEN (it must print `=== READY STAMP: WRITTEN`); a commit after it voids the stamp.
    A train carries only a READY report stamped at its HEAD. One left unstamped is stamped by the train lane, which runs the same two checks detached before any train carries it; a red

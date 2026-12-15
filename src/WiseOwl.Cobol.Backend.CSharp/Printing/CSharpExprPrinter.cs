@@ -206,6 +206,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
     }
 
+    /// <summary>A call of a local function (kb/Work PB6907): its name and every argument, each at its parameter's typed target.</summary>
+    string IEmitExprVisitor<string>.Visit(LocalFunctionCall n) => $"{n.Function.Name}({string.Join(", ", n.Args.Select(Target))})";
+
     /// <summary>The C# symbol of an equality operator method of <c>string</c>, or null.</summary>
     private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", _ => null };
 
@@ -335,9 +338,14 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
     }
 
-    /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902).</summary>
-    string IEmitExprVisitor<string>.Visit(MethodGroup n) =>
-        n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}";
+    /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902); an instance method's by its receiver unless
+    /// the receiver is <c>this</c>, which C# leaves implicit as it does for a call (kb/Work PB6977).</summary>
+    string IEmitExprVisitor<string>.Visit(MethodGroup n) => n.Receiver switch
+    {
+        Load { Place: ThisPlace } => n.Method.Name,
+        { } receiver => $"{Receiver(receiver)}.{n.Method.Name}",
+        null => n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}",
+    };
 
     /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>
     string IEmitExprVisitor<string>.Visit(SwitchExpr n) =>

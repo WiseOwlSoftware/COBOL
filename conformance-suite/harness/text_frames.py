@@ -6,11 +6,11 @@ COPY and REPLACE are text manipulation: the compiler reads each statement and re
 §1985:XII.3), so no parse node holds its words and `cobol points-batch` cannot print it. The reference-format conversion discards
 a comment-entry (§1985:VI.3.2.1.2) and writes the paragraph's period itself, so the parse of the Identification Division
 holds no entry whether the program wrote one or not. The measure reads both from the test's own text instead, with the one
-reading of reference format, comments, continuation and literals the suite's generator holds (`cobol_source`), each as the
+reading of reference format, comments, continuation and literals the suite's generator holds (`cobol_text`), each as the
 token stream the matcher takes of a parse node (`coverage.Token`): the statements the test writes, in the order it writes them,
 and each Identification Division with a `commentEntry` placeholder after the header of every comment-entry paragraph that writes
 an entry, one per line of the entry. A COPY or REPLACE inside a comment, in a comment-entry or after a compiler directive on its
-line is no statement (`cobol_source.read_lines`).
+line is no statement (`cobol_text.read_lines`).
 
 The operand a format prints as `==pseudo-text-1==` is one `pseudo-text` placeholder, whatever text it holds. An operand of a
 REPLACING phrase or a REPLACE statement is the `word-1` of the format when it is one word, a `literal-1` when it is a literal, and an
@@ -24,7 +24,7 @@ from typing import Iterable
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import cobol_source as cobol  # noqa: E402
+import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
 
 #: A token as the coverage matcher takes it: `(text, kind)`.
 Token = tuple[str, str]
@@ -41,41 +41,41 @@ DIVISION_HEADERS = frozenset({"IDENTIFICATION", "ID", "ENVIRONMENT", "DATA", "PR
 _JOINERS = frozenset({"OF", "IN", "REPLACING", "BY", "SUPPRESS", "OFF"})
 
 
-def _word(token: cobol.Token) -> Token:
+def _word(token: cobol_text.Token) -> Token:
     """A word the statement itself prints: its text, as a reserved word of the matcher."""
     return (token.upper, "kw")
 
 
-def _name(token: cobol.Token) -> Token:
+def _name(token: cobol_text.Token) -> Token:
     """A text-name or library-name: a user word, or a literal's content."""
-    return ("", "str" if token.kind == cobol.ALPHANUMERIC else "id")
+    return ("", "str" if token.kind == cobol_text.ALPHANUMERIC else "id")
 
 
-def _operand(tokens: list[cobol.Token], at: int, end: int) -> tuple[Token, int]:
+def _operand(tokens: list[cobol_text.Token], at: int, end: int) -> tuple[Token, int]:
     """The operand of a REPLACING phrase or REPLACE statement that begins at `tokens[at]`, and the index past it."""
-    got = cobol.replacing_operand(tokens[:end], at)
+    got = cobol_text.replacing_operand(tokens[:end], at)
     if got is None:                                       # pseudo-text never closed: the rest of the statement is its text
         return ("pseudo-text", "ph"), end
     run, after = got
-    if tokens[at].kind == cobol.PUNCT:                    # `==`
+    if tokens[at].kind == cobol_text.PUNCT:                    # `==`
         return ("pseudo-text", "ph"), after
     if len(run) == 1:
         one = run[0]
-        if one.kind == cobol.ALPHANUMERIC:
+        if one.kind == cobol_text.ALPHANUMERIC:
             return ("", "str"), after
-        if one.kind == cobol.NUMBER:
+        if one.kind == cobol_text.NUMBER:
             return ("", "int" if one.text.isdigit() else "num"), after
         return ("", "kw"), after
     return ("dataReference", "ph"), after
 
 
-def _pairs(tokens: list[cobol.Token], at: int, end: int, operand_next: bool) -> list[Token]:
+def _pairs(tokens: list[cobol_text.Token], at: int, end: int, operand_next: bool) -> list[Token]:
     """The operands and the words between them from `tokens[at]` to `end`: `operand BY operand` pairs, REPLACING and OFF. The word BY
     is an operand where an operand stands (`REPLACING BY BY "B"` replaces the word BY)."""
     out: list[Token] = []
     while at < end:
         tok = tokens[at]
-        if not operand_next and tok.kind == cobol.WORD and tok.upper in _JOINERS:
+        if not operand_next and tok.kind == cobol_text.WORD and tok.upper in _JOINERS:
             out.append(_word(tok))
             operand_next = tok.upper in ("REPLACING", "BY")
             at += 1
@@ -86,7 +86,7 @@ def _pairs(tokens: list[cobol.Token], at: int, end: int, operand_next: bool) -> 
     return out
 
 
-def _stream(tokens: list[cobol.Token], at: int, end: int, verb: str) -> list[Token]:
+def _stream(tokens: list[cobol_text.Token], at: int, end: int, verb: str) -> list[Token]:
     """The statement `tokens[at:end]` (its verb at `at`) as a token stream: a COPY statement's text-name and library-name are one
     token each, then its REPLACING phrase and a REPLACE statement's operands, as `_pairs` reads them."""
     out: list[Token] = [_word(tokens[at])]
@@ -94,34 +94,34 @@ def _stream(tokens: list[cobol.Token], at: int, end: int, verb: str) -> list[Tok
     if verb == COPY and at < end:
         out.append(_name(tokens[at]))
         at += 1
-        while at + 1 < end and tokens[at].kind == cobol.WORD and tokens[at].upper in ("OF", "IN"):
+        while at + 1 < end and tokens[at].kind == cobol_text.WORD and tokens[at].upper in ("OF", "IN"):
             out += [_word(tokens[at]), _name(tokens[at + 1])]
             at += 2
         return out + _pairs(tokens, at, end, operand_next=False)
-    off = at < end and tokens[at].kind == cobol.WORD and tokens[at].upper == "OFF"
+    off = at < end and tokens[at].kind == cobol_text.WORD and tokens[at].upper == "OFF"
     return out + _pairs(tokens, at, end, operand_next=not off)
 
 
-def statements(tokens: list[cobol.Token]) -> list[tuple[str, list[Token]]]:
+def statements(tokens: list[cobol_text.Token]) -> list[tuple[str, list[Token]]]:
     """Every COPY and REPLACE statement `tokens` write, in order, as `(frame, tokens)`: the frame is `copyStatement` or
     `replaceStatement`, the tokens the statement from its verb to before its separator period."""
-    directive_lines = {(t.source, t.line) for t in tokens if t.kind == cobol.DIRECTIVE}
+    directive_lines = {(t.source, t.line) for t in tokens if t.kind == cobol_text.DIRECTIVE}
     out: list[tuple[str, list[Token]]] = []
     i = 0
     while i < len(tokens):
         tok = tokens[i]
         verb = COPY if tok.upper == "COPY" else REPLACE if tok.upper == "REPLACE" else None
-        if (verb is None or tok.kind != cobol.WORD or i + 1 >= len(tokens) or tokens[i + 1].kind == cobol.PERIOD
+        if (verb is None or tok.kind != cobol_text.WORD or i + 1 >= len(tokens) or tokens[i + 1].kind == cobol_text.PERIOD
                 or (tok.source, tok.line) in directive_lines):
             i += 1
             continue
-        end = cobol.statement_end(tokens, i + 1)
+        end = cobol_text.statement_end(tokens, i + 1)
         out.append((verb, _stream(tokens, i, end, verb)))
         i = end + 1
     return out
 
 
-def _division_end(tokens: list[cobol.Token], start: int) -> int:
+def _division_end(tokens: list[cobol_text.Token], start: int) -> int:
     """The index past the Identification Division that opens at `tokens[start]`: where the next division header, or the next
     Identification Division, begins."""
     for k in range(start + 2, len(tokens) - 1):
@@ -130,22 +130,22 @@ def _division_end(tokens: list[cobol.Token], start: int) -> int:
     return len(tokens)
 
 
-def _plain(token: cobol.Token, keywords: "set[str] | frozenset[str]") -> Token:
+def _plain(token: cobol_text.Token, keywords: "set[str] | frozenset[str]") -> Token:
     """A token of a division's text as the matcher takes a lexer token (`coverage.token_of`)."""
-    if token.kind == cobol.WORD:
+    if token.kind == cobol_text.WORD:
         return (token.upper, "kw") if token.upper in keywords else ("", "id")
-    if token.kind == cobol.NUMBER:
+    if token.kind == cobol_text.NUMBER:
         return ("", "int" if token.text.isdigit() else "num")
-    if token.kind == cobol.PUNCT:
+    if token.kind == cobol_text.PUNCT:
         return (token.text, "kw")
     return ("", "str")
 
 
-def identification(tokens: list[cobol.Token], entries: dict[int, int],
+def identification(tokens: list[cobol_text.Token], entries: dict[int, int],
                    keywords: "set[str] | frozenset[str]") -> list[tuple[str, list[Token]]]:
     """Each Identification Division the tokens write, and each DATE-COMPILED paragraph in it, as `(frame, tokens)`: the words of
     the text with a `commentEntry` placeholder per line of comment-entry after the header of a paragraph that writes one
-    (`entries`: the header's line -> its lines of entry, `cobol_source.SourceLine.entry`)."""
+    (`entries`: the header's line -> its lines of entry, `cobol_text.SourceLine.entry`)."""
     out: list[tuple[str, list[Token]]] = []
     i = 0
     while i + 1 < len(tokens):
@@ -155,10 +155,10 @@ def identification(tokens: list[cobol.Token], entries: dict[int, int],
         end = _division_end(tokens, i)
         division: list[Token] = []
         for t in tokens[i:end]:
-            if t.kind == cobol.PERIOD:
+            if t.kind == cobol_text.PERIOD:
                 continue
             division.append(_plain(t, keywords))
-            if t.kind == cobol.WORD and t.upper in COMMENT_PARAGRAPHS:
+            if t.kind == cobol_text.WORD and t.upper in COMMENT_PARAGRAPHS:
                 entry = [("commentEntry", "ph")] * entries.get(t.line, 0)
                 division += entry
                 if t.upper == "DATE-COMPILED":
@@ -170,12 +170,12 @@ def identification(tokens: list[cobol.Token], entries: dict[int, int],
 
 def nodes(text: str, source_format: str, keywords: "set[str] | frozenset[str]") -> list[tuple[str, list[Token]]]:
     """Every node of `TEXT_FRAMES` the text writes: its COPY and REPLACE statements and its Identification Divisions, in order."""
-    lines = cobol.read_lines(text, source_format)
-    tokens = cobol.tokenize(lines)
+    lines = cobol_text.read_lines(text, source_format)
+    tokens = cobol_text.tokenize(lines)
     entries = {line.number: line.entry for line in lines if line.entry}
     return statements(tokens) + identification(tokens, entries, keywords)
 
 
 def nodes_of(path: Path, source_format: str, keywords: "set[str] | frozenset[str]") -> list[tuple[str, list[Token]]]:
     """`nodes` of the file at `path`."""
-    return nodes(cobol.decode(path.read_bytes()), source_format, keywords)
+    return nodes(cobol_text.decode(path.read_bytes()), source_format, keywords)

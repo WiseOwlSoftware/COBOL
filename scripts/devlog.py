@@ -47,6 +47,9 @@ WHAT `check` REFUSES (exit 1), on the committed trees of <base> and <rev>, never
   - an entry whose first line is not an `## Entry` header, whose header number disagrees with its file name, or whose
     number (with its letter) another file also holds;
   - a landing that adds no NEW entry, or more than one (new = a header line the base's history does not carry);
+  - a new entry the base already CARRIES (`carrier_of`): its body is the body of an entry of <base>, or one of the two
+    is a whole `### <title>` section of the other (a stamp folds each entry it carries under its own title): the
+    landing's work landed already, through another branch;
   - a new entry without the strict header, with a letter, or whose number is not above every number of the tree it
     was STAMPED on (the first parent of the commit in <base>..<rev> that added its file, which is `stamp`'s; <base>'s
     own entries when no commit in the range added it). Never "above <base>'s newest": a merge group is built on the
@@ -247,6 +250,57 @@ def render(files: dict[str, str], since: int | None = None) -> str:
     return "".join(p if p.endswith("\n") else p + "\n" for p in parts)
 
 
+# ── an entry main carries already ─────────────────────────────────────────────────────────────────────────────────
+def title_and_body(text: str) -> tuple[str, str] | None:
+    """(title, body) of a stamped or a pending entry: its header's title (`title_of`, or a pending `## <Title>`) and the
+    text after the header, its surrounding blank lines and trailing spaces dropped; None when the first line is neither
+    header."""
+    head, _, body = text.partition("\n")
+    head = head.rstrip("\r")
+    if HEADER.match(head):
+        title = title_of(head)
+    elif m := PENDING_HEADER.match(head):
+        title = m.group("title").strip()
+    else:
+        return None
+    return title, body.strip("\n").rstrip()
+
+
+def _has_section(body: str, section: str) -> bool:
+    """Is `section` one whole `### ` section of `body`: at its start or after a blank line, and at its end or before a
+    blank line and the next `### ` section, as `stamp` and `fold_into_own` join the entries they fold."""
+    padded, needle = f"\n\n{body}\n\n", f"\n\n{section}\n\n"
+    at = padded.find(needle)
+    while at >= 0:
+        after = padded[at + len(needle):]
+        if not after or after.startswith("### "):
+            return True
+        at = padded.find(needle, at + 1)
+    return False
+
+
+def carrier_of(text: str, entries_: dict[str, str]) -> str | None:
+    """THE ONE RULE OF AN ENTRY ALREADY CARRIED: the name of the entry of `entries_` ({file name: text}) that already
+    carries the entry `text` (stamped or pending), or None. It carries it when the two bodies are the same, or when
+    either is one whole `### <title>` section of the other: a stamp folds each entry it carries under its own title
+    (`stamp`, `fold_into_own`), so a landing that carried an entry folded and a landing that carries it alone carry one
+    landing's work twice. An entry with no body is carried by none. `check` refuses a new entry the base carries, and
+    the survey reads a branch whose only change is such entries as having nothing to land
+    (prune_worktrees.nothing_to_land)."""
+    mine = title_and_body(text)
+    if mine is None or not mine[1]:
+        return None
+    title, body = mine
+    section = f"### {title}\n\n{body}"
+    for name, other in entries_.items():
+        theirs = title_and_body(other)
+        if theirs is None or not theirs[1]:
+            continue
+        if theirs[1] == body or _has_section(theirs[1], section) or _has_section(body, f"### {theirs[0]}\n\n{theirs[1]}"):
+            return name
+    return None
+
+
 # ── check ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def lint(files: dict[str, str], monolith: bool) -> list[str]:
     """What is wrong with a DEVLOG/ tree as a whole, whatever the landing: the monolith back, a stray file, an entry
@@ -310,6 +364,12 @@ def check(base: dict[str, str], base_extra_headers: list[str], rev: dict[str, st
                        "stamp it with `python scripts/devlog.py stamp <branch>`")
     if len(new) > 1:
         reasons.append(f"the landing adds {len(new)} new entries ({', '.join(new)}); a landing carries exactly one")
+    on_base = {n: base[n] for _, n in entries(base)}
+    for n in new:
+        if (old := carrier_of(rev[n], on_base)) is not None:
+            reasons.append(f"{DIR}/{n} carries what {DIR}/{old} on the base already carries (the same body, or one is a "
+                           "`### ` section the other folds): this landing's work landed already, through another "
+                           "branch; it has nothing to land")
     for n in new:
         head = first_line(rev[n])
         if not STAMPED.match(head):
@@ -644,7 +704,9 @@ def self_test() -> int:
                                                          "â\u0080\u0094 R20: walk") == "R20: walk")
     ok("title of an undated header", title_of(f"## Entry 511 {DASH} WiseOwl COBOL: IS NUMERIC") == "WiseOwl COBOL: IS NUMERIC")
 
-    def e(num: str, title: str = "t", body: str = "body\n\n") -> str:
+    def e(num: str, title: str = "t", body: str | None = None) -> str:
+        """An entry; its body, unless given, is its own (no two planted entries carry one landing's work)."""
+        body = f"The work of entry {num}, {title}.\n\n" if body is None else body
         return f"## Entry {num} {DASH} 2026-10-11 10:00 PDT {DASH} {title}\n\n{body}"
 
     # render: README first; number, then letter, descending; a duplicate's file-name letter orders it
@@ -697,6 +759,36 @@ def self_test() -> int:
             "same entry number")
     landing("editing an old entry's body, with the new entry -> PASS",
             {**new12, f"{DIR}/0010-oldest.md": e("10", "oldest", "body, corrected\n\n")}, 0)
+    # ONE LANDING'S WORK TWICE: main carries an entry folding two members' work (a train landed whole), and a subset
+    # of that train lands the first member's alone: its body is one folded section of main's entry
+    folded = {f"{DIR}/0012-a-b.md": e("12", "PB1: a; PB2: b", "### PB1: a\n\nThe fix of a.\n\n### PB2: b\n\nThe fix of b.\n\n")}
+    scratch.git("checkout", "-q", "-B", "folded-base", base)
+    scratch.write(folded)
+    scratch.git("add", "-A")
+    scratch.git("commit", "-qm", "the whole train lands")
+    folded_base = scratch.git("rev-parse", "HEAD")
+
+    def on_folded(label: str, entry: str, want: int, needle: str = "") -> None:
+        scratch.git("checkout", "-q", "-B", "subset", folded_base)
+        scratch.write({f"{DIR}/0013-x.md": entry})
+        scratch.git("add", "-A")
+        scratch.git("commit", "-qm", "the subset's stamp")
+        reasons, _ = check(commit_files(repo, folded_base)[0], [], *commit_files(repo, "HEAD"))
+        ok(label, (1 if reasons else 0) == want and (not needle or any(needle in x for x in reasons)),
+           "; ".join(reasons) or "PASS")
+
+    on_folded("a new entry whose body is a section the base's entry folds -> REFUSED (a subset landing beside its whole train)",
+              e("13", "PB1: a", "The fix of a.\n\n"), 1, "0012-a-b.md on the base already carries")
+    on_folded("a new entry whose body equals a base entry's, its title changed -> REFUSED",
+              e("13", "PB1: a, retitled", "### PB1: a\n\nThe fix of a.\n\n### PB2: b\n\nThe fix of b.\n\n"), 1,
+              "already carries")
+    on_folded("a new entry that only begins like a folded section -> PASS (a section is matched whole)",
+              e("13", "PB1: a", "The fix of a.\n\nAnd more work.\n\n"), 0)
+    ok("carrier_of: a folded new entry carries a base entry as its section (the other order)",
+       carrier_of(e("13", "PB1: a; PB3: c", "### PB1: a\n\nThe fix of a.\n\n### PB3: c\n\nc.\n\n"),
+                  {"0012-a.md": e("12", "PB1: a", "The fix of a.\n\n")}) == "0012-a.md")
+    ok("carrier_of: a pending entry is read by its `## <Title>` header",
+       carrier_of("## PB2: b\n\nThe fix of b.\n", {"0012-a-b.md": folded[f"{DIR}/0012-a-b.md"]}) == "0012-a-b.md")
     # the migrating landing: the base has only the monolith; its headers are history, one new entry is new
     scratch.git("checkout", "-q", "--orphan", "mono")
     scratch.git("rm", "-rq", "--cached", ".")

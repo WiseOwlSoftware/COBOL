@@ -177,7 +177,9 @@ re-applying their commits):
   MERGED   the branch tip is an ancestor of origin/main.
   LANDED   not an ancestor, but MERGING it into origin/main would change nothing: `git merge-tree --write-tree
            origin/main <branch>`, the merge the landing makes (git_merge.merged_tree, PB5110), merges
-           cleanly to origin/main's own tree. That is the one proof (train 1039b review):
+           cleanly to origin/main's own tree, or changes it only by DEVLOG entries main already carries or may never
+           lose (`nothing_to_land`: a pending or stamped entry whose work main's log carries, devlog.carrier_of, and a
+           stamped entry the merge would delete, which devlog.py check refuses). That is the one proof (train 1039b review):
            the earlier test (every added file and every declared C# name on main) called a branch that only MODIFIED
            existing files LANDED, so an unlanded method-body fix would have been deleted.
            Also LANDED when its own merge would change main but its work reached main as OTHER commits (carried()):
@@ -319,19 +321,55 @@ def main_names(repo=REPO):
     return set(out.split())
 
 
-def merges_to_main_unchanged(branch, graph: Ancestry, repo=REPO) -> bool:
-    """Would merging `branch` into origin/main leave main's tree exactly as it is? THE MERGE IS THE LANDING'S OWN,
-    git's own (git_merge.merged_tree, PB5110). Any git failure (unrelated histories, a conflict, a
-    missing ref) is a NO: an unproven landing is never LANDED. Main's tree is the graph's, read once a pass."""
-    tree = graph.base_tree()
-    return bool(tree) and git_merge.merged_tree(repo, ['origin/main', branch]) == tree
+#: The DEVLOG/ files of main's tree, keyed by that tree's id: read once a pass (`nothing_to_land`).
+_MAIN_LOG: dict[str, dict[str, str]] = {}
+
+
+def nothing_to_land(branch: str, repo=REPO, main_tree: str | None = None, main: str = 'origin/main') -> str | None:
+    """THE ONE RULE OF A BRANCH WITH NOTHING TO LAND: None when merging `branch` (a branch or a commit) into `main` would
+    land work, else the evidence that it would not ('' when the merge leaves main's tree exactly as it is). THE MERGE IS
+    THE LANDING'S OWN, git's own (git_merge.merged_tree). A merge that changes main's tree lands nothing when every
+    change is a DEVLOG entry: an entry it adds that main's log already carries (devlog.carrier_of: the same work stamped
+    by the landing that carried it, a pending entry whose landing main stamped), or a stamped entry it deletes, which no
+    landing may do (devlog.py check). A branch whose work main received through another branch (a successor that
+    cherry-picked it, a train that carried it, a merge of main that dropped its duplicate entry) is such a branch. Any
+    git failure (unrelated histories, a conflict, a missing ref) is None: an unproven landing never reads landed.
+    `main_tree`: main's tree id when the caller has read it (the survey's graph, once a pass)."""
+    import devlog  # noqa: PLC0415  (scripts/: THE rule of an entry already carried)
+    tree = git_merge.merged_tree(repo, [main, branch])
+    base = main_tree or git('rev-parse', '--verify', '--quiet', f'{main}^{{tree}}', cwd=repo).stdout.strip()
+    if not tree or not base:
+        return None
+    if tree == base:
+        return ''
+    diff = git('diff', '--name-status', '--no-renames', base, tree, cwd=repo)
+    changes = [line.split('\t', 1) for line in diff.stdout.splitlines() if line.strip()]
+    if diff.returncode or not changes or any(len(c) != 2 or not c[1].startswith(f'{devlog.DIR}/') for c in changes):
+        return None
+    if base not in _MAIN_LOG:
+        _MAIN_LOG.clear()
+        _MAIN_LOG[base] = {n: t for n, t in devlog.commit_files(pathlib.Path(repo), main)[0].items() if devlog.key_of(n)}
+    log = _MAIN_LOG[base]
+    said = []
+    for status, path in changes:
+        name = path[len(devlog.DIR) + 1:]
+        if status == 'D' and devlog.key_of(name):
+            said.append(f'it deletes {path}, a stamped entry no landing may delete')
+            continue
+        if status != 'A' or not (devlog.key_of(name) or devlog.PENDING_NAME.match(name)):
+            return None
+        shown = git('show', f'{tree}:{path}', cwd=repo)
+        if shown.returncode or (old := devlog.carrier_of(shown.stdout, log)) is None:
+            return None
+        said.append(f'it adds {path}, whose work main carries as {devlog.DIR}/{old}')
+    return 'merging it into main changes only DEVLOG entries: ' + '; '.join(said)
 
 
 def uncommitted(path) -> int:
     """The worktree's uncommitted paths that are work (coord.NEVER_WORK aside). A status git cannot
     produce (a corrupt index, a dubious-ownership refusal) counts as ONE dirty path: an unmeasured worktree is never
     removed (train 1039b review)."""
-    r = git('status', '--porcelain', '--', '.', *coord.NEVER_WORK_PATHSPECS, cwd=path)
+    r = git('--no-optional-locks', 'status', '--porcelain', '--', '.', *coord.NEVER_WORK_PATHSPECS, cwd=path)
     if r.returncode != 0:
         return 1
     return len([l for l in r.stdout.splitlines() if l.strip()])
@@ -583,11 +621,14 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
     if absent:
         # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing,
         # as `devlog.py stamp` renames every DEVLOG/pending-<slug>.md. carried() is asked first, or such a branch could
-        # never read LANDED (worktree-wf_31376f43-8da-8, landed by #2263 and read UNLANDED).
+        # never read LANDED (worktree-wf_31376f43-8da-8, landed by #2263 and read UNLANDED). Else a branch whose
+        # only absent file is a DEVLOG entry main's log already carries has nothing to land (`nothing_to_land`).
         how = carried(branch, lost, graph, repo, coord_dir)
+        if not how and (nothing := nothing_to_land(branch, repo, graph.base_tree())) is not None:
+            how = nothing or 'merging it into main changes nothing'
         return ('LANDED', absent, lost, how) if how else ('UNLANDED', absent, lost, '')
-    if merges_to_main_unchanged(branch, graph, repo):
-        return 'LANDED', absent, lost, ''
+    if (nothing := nothing_to_land(branch, repo, graph.base_tree())) is not None:
+        return 'LANDED', absent, lost, nothing
     how = carried(branch, lost, graph, repo, coord_dir)
     return ('LANDED' if how else 'CHECK'), absent, lost, how
 
@@ -1353,7 +1394,7 @@ def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir
         slugs, chains = in_flight_slugs(coord_dir, terminal, rdir), chain_records(coord_dir, terminal)
         cdir = pathlib.Path(coord_dir) if coord_dir else coord.coord_path()
         from train import shelved_branches  # noqa: PLC0415  (scripts/orchestrator: it imports enqueue, as the survey does)
-        shelved = shelved_branches(rdir)
+        shelved = shelved_branches(rdir, cdir)
         if fetching:
             fetching.result()
         return survey(repo, reports=reports, refused=refused, slugs=slugs, chains=chains,
@@ -3973,6 +4014,84 @@ def self_test() -> int:
         check(reading(got, hand, pins, itrain, member) == [('LANDED', '')] * 4 and offered == [],
               f'(d) THE RELEASE, landed: once the integration\'s content is on main, everything it carried reads '
               f'LANDED by content: {reading(got, hand, pins, itrain, member)}, offered {offered}')
+        # NOTHING TO LAND, the recorded shapes: (a) a successor cherry-picked a branch's commits and landed, and the
+        # branch's turn-back finisher merged main, so its merge leaves main's tree as it is; (b) a branch whose work
+        # landed through another branch, all but its pending DEVLOG entry, whose work main's log carries; (c) a landed
+        # train subset whose finisher's merge of main dropped its duplicate stamped entry, so its merge would only delete
+        # it. Each has nothing to land; a branch with one real change, or a pending entry main's log lacks, has.
+        nscratch = ScratchRepo.init(tmp / 'nothing-repo')
+        nrepo = nscratch.path
+        entry = lambda n, title, body: f'## Entry {n} — 2026-12-12 10:55 PST — {title}\n\n{body}\n\n'  # noqa: E731
+        nscratch.commit('base', {'src/A.cs': 'class Alpha {}\n', 'DEVLOG/README.md': '# Log\n',
+                                 'DEVLOG/0001-first.md': entry(1, 'first', 'The first work.')})
+        nscratch.origin(tmp / 'nothing-origin.git')
+        nscratch.git('push', '-q', 'origin', 'main')
+        nscratch.git('switch', '-q', '-c', 'pred', 'main')
+        nscratch.commit('the fix', {'src/B.cs': 'class Bravo {}\n',
+                                    'DEVLOG/pending-the-fix.md': '## PB1: the fix\n\nThe fix of bravo.\n'})
+        nscratch.git('switch', '-q', 'main')
+        nscratch.commit('the successor lands the fix', {'src/B.cs': 'class Bravo {}\n', 'DEVLOG/0002-pb1-the-fix.md':
+                                                        entry(2, 'PB1: the fix', 'The fix of bravo.')})
+        nscratch.git('push', '-q', 'origin', 'main')
+        nscratch.git('fetch', '-q', 'origin')
+        nscratch.git('switch', '-q', '-c', 'pending-only', 'pred')
+        nscratch.git('rm', '-q', 'src/B.cs')
+        nscratch.git('commit', '-q', '-m', 'drop the file main has')
+        nscratch.git('switch', '-q', '-c', 'merged-main', 'pred')
+        nscratch.git('merge', '-q', '-s', 'ours', '-m', 'Merge origin/main: main already carries every commit', 'origin/main')
+        nscratch.git('rm', '-q', 'DEVLOG/pending-the-fix.md')
+        nscratch.git('checkout', '-q', 'origin/main', '--', '.')
+        nscratch.git('commit', '-q', '--amend', '--no-edit')
+        nscratch.git('switch', '-q', '-c', 'drops-entry', 'origin/main')
+        nscratch.git('rm', '-q', 'DEVLOG/0002-pb1-the-fix.md')
+        nscratch.git('commit', '-q', '-m', 'Merge origin/main: drop the duplicate entry')
+        nscratch.git('switch', '-q', '-c', 'real-work', 'origin/main')
+        nscratch.commit('more', {'src/C.cs': 'class Charlie {}\n', 'DEVLOG/pending-more.md': '## PB2: more\n\nCharlie.\n'})
+        nscratch.git('switch', '-q', '-c', 'new-entry-only', 'origin/main')
+        nscratch.commit('a note', {'DEVLOG/pending-note.md': '## PB3: a note\n\nA note main lacks.\n'})
+        nscratch.git('switch', '-q', 'main')
+        got = {b: nothing_to_land(b, nrepo) for b in ('merged-main', 'pending-only', 'drops-entry', 'real-work',
+                                                      'new-entry-only')}
+        check(got['merged-main'] == '' and 'DEVLOG/pending-the-fix.md, whose work main carries as DEVLOG/0002-pb1-the-fix.md'
+              in (got['pending-only'] or '') and 'deletes DEVLOG/0002-pb1-the-fix.md' in (got['drops-entry'] or '')
+              and got['real-work'] is None and got['new-entry-only'] is None,
+              f'nothing_to_land: a merge of main that changes nothing, an entry main carries, a stamped entry it would '
+              f'delete; never a real change or an entry main lacks: {got}')
+
+        # REPLAY: a read of a worktree takes no index lock (git_batch.py, A READ TAKES NO LOCK). A writer there (the
+        # landing's merge) was refused because a lane's `git status` held `index.lock`; status takes it to write back
+        # the index it refreshed. One entry is made stale (its file's stat information changed, its content not), so
+        # a status that writes the index back is seen to: the control, the bare form, rewrites it; `uncommitted`
+        # leaves it as it is, and answers the same while a writer holds the lock.
+        lscratch = ScratchRepo.init(tmp / 'lock-free')
+        lscratch.commit('base', {'f.txt': 'same\n'})
+        index = pathlib.Path(lscratch.git('rev-parse', '--absolute-git-dir')) / 'index'
+        stamps = iter(range(1_000_000_000, 1_000_000_100))
+
+        def stale() -> bytes:
+            """The index's bytes once f.txt's modification time differs from every time the index has recorded."""
+            t = next(stamps)
+            os.utime(lscratch.path / 'f.txt', (t, t))
+            return index.read_bytes()
+
+        before = stale()
+        control = lscratch.run('status', '--porcelain')
+        check(control.returncode == 0 and index.read_bytes() != before,
+              f'REPLAY control: the bare `git status` writes back the index it refreshed (so it took index.lock): '
+              f'{control.stderr}')
+        before = stale()
+        dirty = uncommitted(lscratch.path)
+        check(dirty == 0 and index.read_bytes() == before,
+              f'REPLAY: the survey\'s read of a worktree (uncommitted) leaves the index as it was: {dirty}')
+        lock = index.with_name('index.lock')
+        lock.write_bytes(b"a writer's")
+        try:
+            held = uncommitted(lscratch.path)
+            check(held == 0 and lock.read_bytes() == b"a writer's",
+                  f'REPLAY: while a writer holds index.lock, the read answers the same and leaves the writer\'s lock: '
+                  f'{held}')
+        finally:
+            lock.unlink()
     except ScratchRepoError as e:
         fails.append(f'the fixture could not be built, so nothing above it was measured: {e}')
     finally:

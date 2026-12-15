@@ -6,25 +6,13 @@
   "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
  },
  {
-  "line": 855,
-  "citation": "§2023:12.3.7.4 GR11",
-  "kind": "designator-not-canonical",
-  "reason": "the parentheses around the designator do not balance in its string"
- },
- {
-  "line": 855,
-  "citation": "§2023:8.3.3.6.3 SR1",
-  "kind": "designator-not-canonical",
-  "reason": "the parentheses around the designator do not balance in its string"
- },
- {
-  "line": 1072,
+  "line": 1080,
   "citation": "§2023:8.4.3.2.4 GR5",
   "kind": "designator-not-canonical",
   "reason": "a list of designators: no one designator says it"
  },
  {
-  "line": 1514,
+  "line": 1532,
   "citation": "§2023:8.8.1.5.2",
   "kind": "designator-not-canonical",
   "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"

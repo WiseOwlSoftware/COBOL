@@ -101,6 +101,16 @@ public sealed record CatchClause(EmitType ExceptionType, Local? Variable, EmitEx
 public sealed record Try(Block Body, ImmutableArray<CatchClause> Catches, Block? Finally) : EmitStmt;
 
 /// <summary>
+/// ⛔ A LOCAL FUNCTION (kb/Work PB6907; C# <c>int __MDispatch(int __startPc, int __exitPc, bool __direct = false) { … }</c>): a function declared inside a body, in scope in the
+/// whole block that declares it (a call may precede the declaration) and in no other. Its body reads and writes the enclosing body's locals declared before it (it captures
+/// them: an OO method's dispatcher and USE machinery reach the method's data so, and a local of the method's name shadows a member of the class, §2023:14.9.49.4 GR4a); a
+/// <see cref="ParamPlace"/> in it names one of <paramref name="Parameters"/>, never the enclosing method's. It is an instance function where the enclosing body has an instance.
+/// A call of it is a <see cref="LocalFunctionCall"/>. The C# printer prints it where it stands; the IL printers refuse it (Roslyn's closure conversion of a capturing local
+/// function, a struct display class passed by reference to a method of the containing type, is not reproduced), as they refuse a <see cref="DisplayClassDecl"/>.
+/// </summary>
+public sealed record LocalFunctionDecl(LocalFunction Function, ImmutableArray<ParameterDecl> Parameters, Block Body) : EmitStmt;
+
+/// <summary>
 /// The COBOL statement boundary (the plan's section 2.2): code inside it belongs to the statement whose <paramref name="Span"/> it carries (the span holds the verb's
 /// end column). Both printers derive their sequence points from this one structure. Code outside every scope is the dispatcher scaffolding and the prologues.
 /// </summary>
