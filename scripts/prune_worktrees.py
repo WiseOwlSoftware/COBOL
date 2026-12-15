@@ -243,6 +243,7 @@ import coord  # noqa: E402  (the coordination directory, the live-process probe)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 from pipeline import capacity  # noqa: E402  (scripts/: THE reader of the git common dir)
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the old lanes' trains, folded)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
@@ -1617,7 +1618,7 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     first form skipped every DECISION that had a report unless its review ended FINDINGS added the
     unfinished ones, so a SPLIT predecessor its successor merged read DECISION until then.
 
-    A TRAIN CARRIES ITS READY MEMBERS WHATEVER ITS OWN STATE, as the train lane reads them (train.live_trains: each member
+    A TRAIN CARRIES ITS READY MEMBERS WHATEVER ITS OWN STATE, as the train lane reads them (lane_import.carried_by_trains: each member
     at the tip the train merged, while the train's report is not shelved and its branch is not on main), and
     train.ready_branches takes no member a live train carries. So a READY member of a released train that reads DECISION
     is carried by that train, whose decision decides both, and never reads READY with no lane to take it. The survey
@@ -3746,7 +3747,7 @@ def self_test() -> int:
 
         def rlanded(b: str) -> bool:
             return rscratch.run('merge-base', '--is-ancestor', f'refs/heads/{b}', 'origin/main').returncode == 0
-        rcarried = train.live_trains(rrdir, rtip, rlanded)
+        rcarried = lane_import.carried_by_trains(rrdir, rtip, rlanded)
         raccounts = owner_mod.Accounts('operator', (), {}.get)
         taken, refused = train.ready_branches(load_reports(rrdir), rtip, rlanded, rcarried, accounts=raccounts)
         to_stamp = train.unstamped_branches(load_reports(rrdir), rtip, rlanded, rcarried, accounts=raccounts)
@@ -3875,7 +3876,7 @@ def self_test() -> int:
                 'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
                 'rows': land_lane.row_dicts(rows_now, None, icoord)})
             taken_now, _ = train.ready_branches(load_reports(irdir), itip, ilanded,
-                                                train.live_trains(irdir, itip, ilanded),
+                                                lane_import.carried_by_trains(irdir, itip, ilanded),
                                                 accounts=owner_mod.Accounts('operator', (), {}.get))
             said: list[str] = []
             offered = [r.branch for r in train_lane.offered(taken_now, icoord, said.append)]

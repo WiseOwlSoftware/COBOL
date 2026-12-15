@@ -156,6 +156,7 @@ import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the old lanes' trains, folded)
 
 HOLD = "hold.json"
 #: The file the lane kept its cycle in before the journal; `adopt_cycle` turns one into a journal once.
@@ -251,7 +252,7 @@ class Effects:
     effect that changes the world is an ENSURE (module doc): called twice, it does its work once."""
     ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, `offered`, oldest first
     markable: Callable[[str, str], bool]                          # (branch, the tip a train merged) -> a READY branch at that tip no hand integration carries; held or not: a mark starts nothing
-    carried: Callable[[], set[str]]                               # the members a live train carries (train.live_trains)
+    carried: Callable[[], set[str]]                               # the members a live train carries (lane_import.carried_by_trains)
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
     select: Callable[[list[train.Ready], int], train.Selection]   # membership by the merge (train.select)
@@ -605,7 +606,7 @@ def still_waiting(lane: pathlib.Path, ready: list[train.Ready], fx: Effects) -> 
 
 def reshelve_parked(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """A park whose shelve failed (`parked` carries the error) left the subject's pending report, which still carries its
-    members (`train.live_trains`): the planner shelves it before it plans, so the members ride a later train and the park
+    members (`lane_import.carried_by_trains`): the planner shelves it before it plans, so the members ride a later train and the park
     held nothing. An ensure, journaled `shelved` in the parked train's journal. A shelve that fails again is journaled
     `reshelve-fault` in the lane journal (lane_health counts it and names the train unshelved) and never stops the
     planner: a park never holds the lane (section 7.3), so the other READY branches are planned whatever it answers."""
@@ -1940,7 +1941,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         return reports_mod.load_reports(rdir, cdir)
 
     def carried() -> set[str]:
-        return set(train.live_trains(rdir, train.tip_of, subject.landed))
+        return set(lane_import.carried_by_trains(rdir, train.tip_of, subject.landed))
 
     said: set[str] = set()
 
@@ -1954,7 +1955,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         """`train.ready_branches` over the reports now: the READY branches and the reports it refused, before the survey's
         test (`offered`) weighs any of them."""
         rs = reps()
-        return train.ready_branches(rs, train.tip_of, subject.landed, train.live_trains(rdir, train.tip_of, subject.landed),
+        return train.ready_branches(rs, train.tip_of, subject.landed, lane_import.carried_by_trains(rdir, train.tip_of, subject.landed),
                                     accounts=owner.Accounts.read(cdir, rs, account))
 
     def ready() -> list[train.Ready]:
@@ -1976,7 +1977,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     def unstamped() -> list[train.Ready]:
         rs = reps()
         return offered(train.unstamped_branches(rs, train.tip_of, subject.landed,
-                                                train.live_trains(rdir, train.tip_of, subject.landed),
+                                                lane_import.carried_by_trains(rdir, train.tip_of, subject.landed),
                                                 accounts=owner.Accounts.read(cdir, rs, account)), cdir, say_once)
 
     def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:

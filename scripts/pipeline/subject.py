@@ -5,8 +5,8 @@
 A SUBJECT is a submission (one branch's commits up to one head) or a train. Each has ONE journal, a list of `Event`s, and
 ONE fold (`fold`) that answers every question about it with a typed `Subject`: its `State`, the head that state is about,
 the subject that carries it, the hold over it. Every reader asks the fold; no other function derives these states from git,
-reports or files (the drift test, `scripts/selftests/pipeline/subject/test_drift.py`, holds every other derivation in
-`DERIVED`).
+reports or files (the drift test, `scripts/selftests/pipeline/subject/test_drift.py`, refuses one and names each
+derivation still owed to a later build step).
 
 THE STATES (`State`): SUBMITTED, VALIDATING, VALIDATED at H, RED at H, IN REVIEW, REVIEWED at H, TURNED BACK, IN TRAIN,
 QUEUED, LANDED at H, NOTHING TO LAND, HELD, ABANDONED, CARRIED by another subject, BOUNCED, BYPASS. LANDED, NOTHING TO LAND,
@@ -63,8 +63,11 @@ from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-if str(REPO / "scripts") not in sys.path:
-    sys.path.append(str(REPO / "scripts"))
+for _p in (REPO / "scripts", REPO / "scripts" / "orchestrator"):
+    if str(_p) not in sys.path:
+        sys.path.append(str(_p))
+
+from reports import same_commit  # noqa: E402  (scripts/orchestrator/: THE rule of two names of one commit)
 
 MAIN = "origin/main"
 
@@ -193,16 +196,6 @@ class Subject:
         return bool(tip and self.head and same_commit(tip, self.head))
 
 
-def same_commit(a: str | None, b: str | None) -> bool:
-    """Two commit names name one commit: equal, or one an abbreviation (7 or more hex digits) of the other."""
-    if not a or not b:
-        return False
-    a, b = a.strip().lower(), b.strip().lower()
-    if len(a) < 7 or len(b) < 7:
-        return a == b
-    return a.startswith(b) or b.startswith(a)
-
-
 def _carrier_end(carrier: Subject | None) -> State | None:
     """What a carrier's state means for what it carries: QUEUED or LANDED follow it; a carrier that ended without landing
     (RED, BOUNCED, ABANDONED, TURNED BACK) lets it go (None, with `_released` True); any other is still carrying."""
@@ -256,7 +249,7 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
             if progress is not None:
                 refuse("submitted twice: a commit past the head is a new submission")
                 continue
-            kind = Kind(e.data.get("kind_of", Kind.SUBMISSION.value))
+            kind = Kind(e.data.get("subject_kind", Kind.SUBMISSION.value))
             branch = e.data.get("branch")
             members = dict(e.data.get("members") or {})
             progress, head = State.SUBMITTED, e.head
@@ -435,24 +428,7 @@ def landed(branch: str, repo: pathlib.Path | str | None = None) -> bool:
     return nothing_to_land(f"refs/heads/{branch}", repo) is not None
 
 
-# ── the derivations the drift test admits outside this module ──────────────────────────────────────────────────────────
-#: (file, function) -> why that function, outside this module, derives a state of the subject vocabulary from git,
-#: reports or files. Two kinds, each named in its reason:
-#:   "other question: ..."   it answers a question that is no subject's state (a tip against its own remote, an
-#:                           adoption's fast-forward, a note's status in the work register), and stays;
-#:   "moves at step N: ..."  a subject state still derived beside the fold, owed to the build step of DESIGN-pipeline.md
-#:                           section 8 named, which moves its readers here and deletes it.
-#: The drift test refuses a derivation this table does not name and an entry that names no derivation.
-DERIVED: Mapping[tuple[str, str], str] = {}
-
-
 def self_check() -> list[str]:
-    """Findings of the module's own invariants: every state is reached by a fact or a carrier's end."""
+    """Findings of the module's own invariants: every state is reached by a fact or by a carrier's end."""
     reached = set(_PROGRESS.values()) | {State.IN_TRAIN, State.CARRIED, State.HELD}
     return [f"State.{s.name} is reached by no fact" for s in State if s not in reached]
-
-
-if __name__ == "__main__":
-    bad = self_check()
-    print("\n".join(bad) or "=== SUBJECT: OK ===")
-    raise SystemExit(1 if bad else 0)

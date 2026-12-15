@@ -2196,7 +2196,7 @@ def self_test() -> int:
         assert fetch_main(lw) is None
         merge_main(lw, "fix", base_ref)
         (lw / "DEVLOG").mkdir(exist_ok=True)
-        (lw / "DEVLOG" / "pending-fix.md").write_text("## PB1: the fix\n\nWhy.\n", encoding="utf-8", newline="\n")
+        (lw / "DEVLOG" / "pending-fix.md").write_text("## PB1: the fix\n\nWhy the fix.\n", encoding="utf-8", newline="\n")
         fix.git("add", "DEVLOG")
         fix.git("commit", "--quiet", "-m", "the entry")
         after_main = seen()
@@ -2513,7 +2513,7 @@ def self_test() -> int:
         rev.git("fetch", "--quiet", "origin")
         rev.git("merge", "--quiet", "--no-edit", base_ref)
         (rw / "DEVLOG").mkdir()
-        (rw / "DEVLOG" / "pending-rev.md").write_text("## PB1: rev\n\nWhy.\n", encoding="utf-8", newline="\n")
+        (rw / "DEVLOG" / "pending-rev.md").write_text("## PB1: rev\n\nWhy rev.\n", encoding="utf-8", newline="\n")
         rev.git("add", "DEVLOG")
         rev.git("commit", "--quiet", "-m", "the entry")
         mechanical_only = review_gate("rev", rw, base_ref, rdir)
@@ -2568,14 +2568,14 @@ def self_test() -> int:
         pred = scratch.worktree(root / "pred-wt", branch="pred", start="origin/main")
         (pred.path / "DEVLOG").mkdir()
         (pred.path / "DEVLOG" / "0050-pb9-the-predecessor.md").write_text(
-            "## Entry 50 — 2026-10-24 10:00 PDT — PB9: the predecessor\n\nWhy.\n", encoding="utf-8", newline="\n")
+            "## Entry 50 — 2026-10-24 10:00 PDT — PB9: the predecessor\n\nWhy the predecessor.\n", encoding="utf-8", newline="\n")
         pred.git("add", "DEVLOG")
         pred.git("commit", "--quiet", "-m", "the predecessor, stamped and queued as #701")
         pred_tip = pred.git("rev-parse", "HEAD")
         succ = scratch.worktree(root / "succ-wt", branch="succ", start="origin/main")
         succ.git("merge", "--quiet", "--no-edit", "pred")
         own_before_stamp = succ.git("rev-parse", "HEAD")
-        (succ.path / "DEVLOG" / "pending-successor.md").write_text("## PB9: the successor\n\nWhy.\n",
+        (succ.path / "DEVLOG" / "pending-successor.md").write_text("## PB9: the successor\n\nWhy the successor.\n",
                                                                     encoding="utf-8", newline="\n")
         succ.git("add", "DEVLOG")
         succ.git("commit", "--quiet", "-m", "the successor's entry")
@@ -2585,7 +2585,7 @@ def self_test() -> int:
                 for pending in (w / "DEVLOG").glob("pending-*.md"):
                     pending.unlink()
                 (w / "DEVLOG" / "0051-pb9-the-successor.md").write_text(
-                    "## Entry 51 — 2026-10-24 10:30 PDT — PB9: the successor\n\nWhy.\n", encoding="utf-8", newline="\n")
+                    "## Entry 51 — 2026-10-24 10:30 PDT — PB9: the successor\n\nWhy the successor.\n", encoding="utf-8", newline="\n")
                 ScratchRepo(w).git("add", "DEVLOG")
                 ScratchRepo(w).git("commit", "--quiet", "-m", "DEVLOG 51: stamp the entry")
             return 0
@@ -2671,13 +2671,13 @@ def self_test() -> int:
         assert fetch_main(wt) is None
         pre = scratch.worktree(root / "pre-wt", branch="pre", start="origin/main")
         (pre.path / "DEVLOG").mkdir(exist_ok=True)
-        (pre.path / "DEVLOG" / "pending-pre.md").write_text("## PB8: the predecessor that lands alone\n\nWhy.\n",
+        (pre.path / "DEVLOG" / "pending-pre.md").write_text("## PB8: the predecessor that lands alone\n\nWhy the predecessor lands alone.\n",
                                                             encoding="utf-8", newline="\n")
         pre.git("add", "DEVLOG")
         pre.git("commit", "--quiet", "-m", "the predecessor's checkpoint")
         carr = scratch.worktree(root / "carr-wt", branch="carr", start="origin/main")
         carr.git("merge", "--quiet", "--no-edit", "pre")
-        (carr.path / "DEVLOG" / "pending-carr.md").write_text("## PB8: the carrier's own\n\nWhy.\n",
+        (carr.path / "DEVLOG" / "pending-carr.md").write_text("## PB8: the carrier's own\n\nWhy the carrier.\n",
                                                               encoding="utf-8", newline="\n")
         carr.git("add", "DEVLOG")
         carr.git("commit", "--quiet", "-m", "the carrier's entry")
@@ -2722,11 +2722,11 @@ def self_test() -> int:
         # An INTERRUPTED stamp (entry written, pending file gone, nothing committed) is no "uncommitted path" refusal: the
         # stamp completes it; a stray edit beside it still is one.
         cut = scratch.worktree(root / "cut-wt", branch="cut", start="origin/main")
-        (cut.path / "DEVLOG" / "pending-cut.md").write_text("## PB8: cut\n\nWhy.\n", encoding="utf-8", newline="\n")
+        (cut.path / "DEVLOG" / "pending-cut.md").write_text("## PB8: cut\n\nWhy cut.\n", encoding="utf-8", newline="\n")
         cut.git("add", "DEVLOG")
         cut.git("commit", "--quiet", "-m", "the entry")
         (cut.path / "DEVLOG" / "0099-pb8-cut.md").write_text(
-            "## Entry 99 — 2026-10-24 10:00 PDT — PB8: cut\n\nWhy.\n", encoding="utf-8", newline="\n")
+            "## Entry 99 — 2026-10-24 10:00 PDT — PB8: cut\n\nWhy cut.\n", encoding="utf-8", newline="\n")
         (cut.path / "DEVLOG" / "pending-cut.md").unlink()
         stamped_calls.clear()
         cut_land = lambda gh, st, **kw: land(   # noqa: E731
@@ -2803,7 +2803,7 @@ def self_test() -> int:
         def stamp_drv(w: pathlib.Path, b: str) -> int:
             (w / "DEVLOG").mkdir(exist_ok=True)
             (w / "DEVLOG" / "0060-pb9-the-driver-files.md").write_text(
-                "## Entry 60 — 2026-10-25 10:00 PDT — PB9: the driver files\n\nWhy.\n", encoding="utf-8", newline="\n")
+                "## Entry 60 — 2026-10-25 10:00 PDT — PB9: the driver files\n\nWhy the driver files.\n", encoding="utf-8", newline="\n")
             ScratchRepo(w).git("add", "DEVLOG")
             ScratchRepo(w).git("commit", "--quiet", "-m", "DEVLOG 60: stamp the entry")
             return 0

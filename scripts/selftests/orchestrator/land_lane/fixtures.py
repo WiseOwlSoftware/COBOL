@@ -25,6 +25,7 @@ import reports  # noqa: E402
 import jobs  # noqa: E402
 import review_lane as rl  # noqa: E402
 import train  # noqa: E402
+from pipeline import lane_import  # noqa: E402
 RedFacts = ll.RedFacts
 WatchEffects = ll.WatchEffects
 attempts = ll.attempts
@@ -241,5 +242,5 @@ class TrainStop:
         live train carries)."""
         tips = {**self.member_tips, self.branch: head}
         ready, refused = train.ready_branches(reports.load_reports(self.rdir), tips.get, lambda b: False,
-                                              train.live_trains(self.rdir, tips.get, lambda b: False), accounts=ACCOUNTS)
+                                              lane_import.carried_by_trains(self.rdir, tips.get, lambda b: False), accounts=ACCOUNTS)
         return sorted(r.branch for r in ready), sorted(refused)
