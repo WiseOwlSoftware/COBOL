@@ -688,7 +688,7 @@ def reading_of(cat: "Catalog") -> list:
 
 
 def unmet(edition: str) -> int:
-    """The points no recorded test credits: the `points` term of `suite_status.py`. Raises when a record is not a measure of
+    """The points no recorded test credits and no upheld refuter ruling excludes: the `points` term of `suite_status.py`. Raises when a record is not a measure of
     its test, the catalog and the reading as they stand (`inputs_of`): a test accepted at `edition` with no record, a record
     of an older catalog or reading, of a test that changed, or naming a point number the catalog lacks; each refusal names
     every test it holds."""
@@ -706,7 +706,18 @@ def unmet(edition: str) -> int:
     if (changed := sorted(t for t, w in want.items() if entries[t]["text"] != w["text"])):
         raise RuntimeError(f"{len(changed)} test(s) changed since their points were recorded (coverage.py --record): {changed}")
     record = read_record(edition, ids=numbered(data), entries=entries)
-    return len(points.point_ids(data) - {p for c in tests for p in record[c.test_id]})
+    import reachable
+    return len(points.point_ids(data) - {p for c in tests for p in record[c.test_id]} - reachable.upheld(data))
+
+
+def argued_upheld(edition: str) -> int:
+    """The points that no test credits and that leave the owed count because a refuter upheld the argument that no portable program
+    earns them (`reachable.upheld`): the status line prints them beside the owed ones, so the exclusion is never silent."""
+    import reachable
+    data = points.load()
+    record = read_record(edition)
+    credited = {p for c in accepted(edition) for p in record.get(c.test_id, ())}
+    return len(reachable.upheld(data) - credited)
 
 
 def cobol_dll(given: str | None) -> Path:

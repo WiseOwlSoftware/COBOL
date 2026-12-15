@@ -15,8 +15,9 @@ above zero for ever, however many tests the content slices write. Two checks, in
                 named; so is one whose frame has no shell, for the shell is the next thing to write. A point a test credits is
                 earned by that test's program, which `coverage.py --record` and `--verify` measure the same way.
 
-A row whose points no portable program can earn is listed in `ARGUED` with the rule that makes it so; its points stay owed, and
-the status line counts them, so the argument is a claim for a refuter and never a way to lower the count.
+A row whose points no portable program can earn is listed in `ARGUED` with the rule that makes it so. Its points stay owed until a
+refuter's UPHELD ruling that cites the rule is stored in `argued-refutations/` (`upheld`); the status line then counts them as
+argued and upheld, apart from the owed ones, so the argument is a claim for a refuter and never a way to lower the count.
 
 A witness is the shortest text that carries the event and leaves everything else out: the event's node is written or left out,
 repeated twice, or written alone or out of order, and every other portion of the format is left out when the format lets it be and
@@ -24,6 +25,8 @@ is written in its shortest form when it does not.
 """
 from __future__ import annotations
 
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -185,13 +188,46 @@ def unearnable(catalog: dict) -> list[str]:
 
 # -- a witness as a program
 
-#: Rows whose points no portable program can earn, each with the rule that says so (a claim for a refuter: the points stay owed).
+#: Rows whose points no portable program can earn, each with the rule that says so. A row argued here keeps its points owed until a
+#: refuter has ruled UPHELD on each point and the ruling is stored in `argued-refutations/` (`upheld`): the argument alone is a claim
+#: and never a way to lower the count.
 ARGUED: dict[str, str] = {
-    "1985-FMT-VI.6.12.2": "§1985:VI.6.12.3 SR1 makes the language-name the implementor's, and §1985:VI.6.12.4 GR2 the way the other "
-                          "language is written, so no program of the standard writes the routine-name",
-    "1985-FMT-XII.2.2": "§1985:XII.2.3 SR1 qualifies a text-name by the COBOL library that holds it, and what a library-name names is "
-                        "the compiler's, which a portable test cannot supply",
+    "1985-FMT-VI.6.12.2": "§1985:I.1.5.2.5.5 leaves the ENTER statement to the implementor's option, so whether a program holding "
+                          "one is accepted at all is the implementor's choice, and no program of the standard has a result that "
+                          "does not depend on it",
 }
+
+#: The refuters' rulings on argued points: one JSON object per line, `{row, point-id, verdict, citations, reason}`.
+REFUTATIONS = HERE.parent / "argued-refutations"
+RULE = re.compile(r"§1985:[A-Za-z0-9.]+")
+
+
+def upheld(data: dict, directory: Path = REFUTATIONS) -> set[str]:
+    """The ids of the points of `data` that leave the owed count: a point of a row of `ARGUED` whose refuter record is UPHELD and cites
+    the rule `ARGUED` gives for its row (a citation opens with that rule's `§1985:` locator). A record of another verdict excludes
+    nothing. A record that names a row `ARGUED` lacks, a point its row lacks or that is not one JSON object fails loudly: a ruling
+    that no longer applies is never read as one that does."""
+    owned = {p["id"]: row for row, fmts in data["rows"].items() for f in fmts for p in f["points"]}
+    out: set[str] = set()
+    for path in sorted(directory.glob("*.jsonl")) if directory.is_dir() else ():
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            where = f"{path.name}:{n}"
+            try:
+                record = json.loads(line)
+                row, pid, verdict, citations = record["row"], record["point-id"], record["verdict"], record["citations"]
+            except (ValueError, KeyError, TypeError) as e:
+                raise RuntimeError(f"{where}: not a refuter record ({e!r})") from None
+            if row not in ARGUED:
+                raise RuntimeError(f"{where}: names the row {row}, which reachable.ARGUED does not argue")
+            if owned.get(pid) != row:
+                raise RuntimeError(f"{where}: {pid} is no point of {row}")
+            rule = RULE.match(ARGUED[row])
+            if verdict == "UPHELD" and rule and any(isinstance(c, str) and c.startswith(rule.group() + " ") for c in citations):
+                out.add(pid)
+    return out
+
 
 #: Source for a placeholder token (`coverage.Token` of kind `ph`): the shortest text the grammar reads as that rule.
 PLACEHOLDERS = {"dataReference": "Q1", "literal": "1", "arithmeticExpression": "1", "condition": "Q1 = 1", "integerLiteral": "1",

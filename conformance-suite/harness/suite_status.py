@@ -144,6 +144,8 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
            "transcription": "the text-layer diff does not measure this edition (PB6135)"}
     for name in why:
         detail[name] = f"{UNMEASURED}: {why[name]}" if terms[name] == UNMEASURED else f"{terms[name]} owed"
+    if terms["points"] != UNMEASURED and (argued := module_term("coverage", edition, root, "argued_upheld")):
+        detail["points"] += f" ({argued} argued, upheld)"
     return terms, detail
 
 

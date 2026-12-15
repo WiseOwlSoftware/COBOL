@@ -582,6 +582,35 @@ def case_34_an_owed_point_whose_witness_is_no_program_is_named_and_an_argued_row
     expect("an argued row carries the rule that argues it", all("§1985:" in why for why in R.ARGUED.values()), str(R.ARGUED))
 
 
+def case_35_an_argued_point_leaves_the_owed_count_only_with_an_upheld_record_that_cites_its_rule(expect):
+    """`reachable.upheld`: the record's verdict, its citation of the row's rule, the row and the point it names."""
+    import json
+    import tempfile
+    from pathlib import Path
+    import reachable as R
+    row = "1985-FMT-VI.6.12.2"
+    data = {"rows": {row: [{"format": 1, "tree": [F.WORD, "ENTER"], "points": [{"id": f"{row}/f1"}, {"id": f"{row}/f1/omit:x"}]}]}}
+    rule = R.RULE.match(R.ARGUED[row]).group()
+
+    def ruled(*records):
+        with tempfile.TemporaryDirectory(prefix="refutations-") as tmp:
+            (Path(tmp) / "r.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8", newline="\n")
+            try:
+                return sorted(R.upheld(data, Path(tmp)))
+            except RuntimeError as e:
+                return str(e)
+    good = {"row": row, "point-id": f"{row}/f1", "verdict": "UPHELD", "citations": [f'{rule} "text" (OK)']}
+    with tempfile.TemporaryDirectory(prefix="refutations-") as empty:
+        expect.equal("an argued point with no record stays owed", R.upheld(data, Path(empty)), set())
+    expect.equal("an UPHELD record that cites the rule excludes its point and no other", ruled(good), [f"{row}/f1"])
+    expect.equal("an OVERTURNED record excludes nothing", ruled({**good, "verdict": "OVERTURNED"}), [])
+    expect.equal("an UPHELD record that cites another rule excludes nothing", ruled({**good, "citations": ['§1985:VI.6.12.3 SR1 "x" (OK)']}), [])
+    expect.equal("a rule that only begins like the cited one is another rule", ruled({**good, "citations": [rule + '.1 "x" (OK)']}), [])
+    expect("a record of a row no one argues fails loudly", "does not argue" in str(ruled({**good, "row": "1985-FMT-XII.2.2"})), "")
+    expect("a record of a point the row lacks fails loudly", "is no point of" in str(ruled({**good, "point-id": f"{row}/f1/nope"})), "")
+    expect("a line that is no record fails loudly", "not a refuter record" in str(ruled({"row": row})), "")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

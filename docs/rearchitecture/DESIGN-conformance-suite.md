@@ -208,6 +208,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `requires` | Optional or processor-dependent elements needed, by stable `constructs/` module id (`module-report-writer`), never by A.4 number, which differs between editions. The module row records the element's status per edition; a profile not claiming it where it is optional or processor-dependent gets NOT APPLICABLE |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
 | `files` | Copybooks, data files and other units the test needs, beside the case file |
+| `libraries` | `{<library-name>: [<text>, ...], ...}`: the named COBOL libraries a COPY statement's OF or IN phrase names (§1985:XII.2.2), each with the library texts it holds. Which libraries are available during a compilation is a specification outside the source program (§1985:I.1.5.2.4), the way the default library is the harness's, so a portable test declares them: the standard gives a library-name no implementor-defined meaning (§1985:XII.2.3 SR1 says when a text-name is qualified; the Implementor-Defined Language Element List, §1985:p.XVII-87, holds no COPY item). Each text lies in a folder of the library's name beside the test (`<library-name>/<text>`) and is a `files` entry of the test; every adapter maps a library to that folder of its working directory (the WiseOwl `COPY ... OF library` finds the library in the folder, and `cobc -I .` does likewise, measured on 3.2.0). A library-name is a word of letters, digits and hyphens, at most 30 characters; a text is a file name; a COPY whose OF or IN names a library the test does not declare, or whose text the named library does not hold, is refused, as is an unqualified COPY of a text only a named library holds |
 | `stdin` | A file beside the test, LF line ends only, that is the program's standard input. Without it the input is closed (end of file), and what an ACCEPT then stores is the implementor's (DOC-A.1-5), which no rule states. The generator refuses a test that names a rule of the transfer of data from the input device (an ACCEPT statement's general rule whose catalog text speaks of its device and not of a screen: §1985:VI.6.5.4 GR1-GR5, §2023:14.9.1.4 GR1-GR5), executes an ACCEPT reading standard input (no FROM, or FROM CONSOLE, SYSIN or a mnemonic-name SPECIAL-NAMES binds to one) and declares none. The test runs solo |
 | `output-file` | `{name: <file the program leaves in its run directory>, expected: <file beside the test holding its content>}`: compared once the process has ended, on the normalization of the standard output, in addition to it, so a rule whose effect shows only after the run unit ends (STOP RUN's implicit CLOSE, §1985:VI.6.24.4 GR2) has an observable. A missing file, a file that differs and an absent expected file are three distinct FAILs, each naming the file. `expected` never ends in `.out`; the files of one test (`files`, `stdin`, `expected`) are distinct. Only an accepted test declares it; it runs solo |
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
@@ -633,9 +634,15 @@ denominator is fixed first.
   credits, write its witness text as a program (`reachable.render`, set in the shell its row's frame needs, `reachable.SHELLS`),
   parse it with the built `cobol` and credit it with the matcher; a point whose program does not parse, or parses and does not credit
   it, or whose frame has no shell, is a catalog error naming the point (exit 1). A point a test credits is earned by that test's
-  program. `reachable.ARGUED` lists the rows whose points no portable program can earn, each with the rule that says so: they stay owed
-  and the status line counts them, so an argument is a claim for a refuter and never lowers the count. `reachable.py --prove` runs the
-  second check over the whole catalog to find the frames that need a shell.
+  program. `reachable.ARGUED` lists the rows whose points no portable program can earn, each with the rule that says so. A point of
+  such a row stays owed until a refuter has ruled UPHELD on it and the ruling is stored in `argued-refutations/*.jsonl` (one record per
+  point: `{row, point-id, verdict, citations, reason}`, as `implementor-only-refutations/` holds the rulings on implementor-only rows):
+  `reachable.upheld` leaves the owed count only a point whose record is UPHELD and whose citations open with the rule `ARGUED` names for
+  its row, and it raises on a record that names a row `ARGUED` lacks, a point the row lacks or a line that is no record. The status line
+  prints the excluded points beside the owed ones (`points 0 owed (3 argued, upheld)`), so an argument alone never lowers the count and
+  an upheld one is never silent. An OVERTURNED ruling removes the row from `ARGUED` and the points are written: the named libraries of
+  §3.1 made `COPY ... OF library-name` portable. `reachable.py --prove` runs the second check over the whole catalog to find the frames
+  that need a shell.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
   the catalog's point numbers as ranges (a test credits hundreds of points; ids would weigh megabytes) and what they were
   measured from, each a digest: the test's text, the catalog, and the reading (the rules the parse is read through, the
@@ -707,8 +714,8 @@ for the clause pass), each `portable: unverified` until that pass clears it. A d
 placed beside its test and declared in its header (`files`, §3.1), the same texts the harness staged when it judged the
 draft; a clause folder holds one file of a name, so a draft needing a name another test of the folder holds with other
 text refuses the placement until the draft is given its own text-name, and a draft whose text lies in a library folder
-is placed as a WiseOwl test of the same clause folder under `wiseowl/cases/` (only a WiseOwl test may declare one: where
-a library-name's text is found is the implementor's; kb/Work PB5453). A draft whose expected outcome rests on
+is placed as a WiseOwl test of the same clause folder under `wiseowl/cases/` (only a WiseOwl test names a library folder
+in `files`; a portable test declares its named libraries in `libraries`, §3.1, which the placement script does not write). A draft whose expected outcome rests on
 an implementor's determination (a native ordinal, where margin R stands) carries it (`determination`), and the placed
 test's comment names it, so the header never says the rule alone requires that outcome (kb/Work PB5453). Its witness is recorded on the rule's store
 row as a witness-only `test-ref` where the rule's verdict is its own (CHANGED or REMOVED); a KEPT rule's test is its

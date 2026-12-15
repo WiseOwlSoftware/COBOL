@@ -121,6 +121,8 @@ UNASSIGNED = "_unassigned"
 #: design §3.5), so a folder of one edition's numbering is never read as another's.
 CLAUSE_FOLDER = re.compile(r"^(?P<clause>(?:[0-9]+|[A-Z]+)(?:\.[0-9]+)*)(?:@(?P<year>[0-9]{4}))?"
                            r"-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
+#: A library-name as a COPY statement writes it (§3.1 `libraries`).
+LIBRARY_NAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,28}[A-Za-z0-9])?$")
 TEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 #: A recorded withdrawal from the portable suites (§3.1): a comment line `*> NOT PORTABLE: <reason>`, or `*> kb/Work PB<n>:
 #: NOT PORTABLE.` when a decision note names it.
@@ -133,7 +135,7 @@ FIELDS = {
     "id": "scalar", "rules": "list", "accept": "editions", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
     "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
-    "environment": "map",
+    "environment": "map", "libraries": "map",
 }
 #: The prefix of every variable an `environment` map may name (§3.1): the runtime's own configuration variables, the only
 #: ones a WiseOwl test has a reason to set before its run.
@@ -234,6 +236,14 @@ class Case:
     #: Where the program (or a library text it copies) executes an ACCEPT that reads standard input, `(path, line)`, None
     #: when it executes none (`cobol_source.device_accepts`); read once so `check_cases` needs the Case alone.
     device_accept_at: tuple[Path | str, int] | None = None
+    #: The named COBOL libraries the test declares (§3.1 `libraries`), in the header's order, each `(library-name, its texts)`. Each text
+    #: is also in `files`, as `<library-name>/<text>`: the working directory holds each library as a folder of that name.
+    libraries: tuple[tuple[str, tuple[str, ...]], ...] = ()
+
+    @property
+    def library_files(self) -> frozenset[str]:
+        """The declared files that lie in a named library (`<library-name>/<text>`), which `libraries` declares."""
+        return frozenset(f"{name}/{text}" for name, texts in self.libraries for text in texts)
 
     @property
     def in_suite(self) -> bool:
@@ -560,21 +570,60 @@ class Reader:
                                                                  f"not {v!r}")
             else:
                 items.append(int(v))
-        build = self._build(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or ())
-        stdin, output_file = self._run_files(rel, h, test_id, accept, self._shaped(rel, h, "files", "list") or ())
+        libraries = self._libraries(rel, h)
+        files = (*(self._shaped(rel, h, "files", "list") or ()), *(f"{name}/{text}" for name, texts in libraries for text in texts))
+        build = self._build(rel, h, tree, test_id, files)
+        stdin, output_file = self._run_files(rel, h, test_id, accept, files)
         case = Case(
             tree=tree, folder=folder, path=rel, test_id=test_id, source_format=fmt, rules=rules, accept=accept,
             flag=flag, control=self._shaped(rel, h, "control", "scalar"),
             requires=tuple(self._shaped(rel, h, "requires", "list") or ()), implementor_defined=tuple(items),
-            files=tuple(self._shaped(rel, h, "files", "list") or ()),
+            files=files, libraries=libraries,
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
             portable=portable_value is None, marked_line=None,
             build=build, stdin=stdin, output_file=output_file,
-            servers=self._servers(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or (), build),
+            servers=self._servers(rel, h, tree, test_id, files, build),
             environment=self._environment(rel, h, tree, accept))
         self.sources[test_id] = text
         self._check_program(case, h, text)
         return case
+
+    def _libraries(self, rel: Path, h: Header) -> tuple[tuple[str, tuple[str, ...]], ...]:
+        """A test's `libraries` (§3.1): a map from a library-name to the list of library texts that library holds, as in
+        `libraries: {ALTLIB: [MSGTXT.cpy]}`. A named COBOL library is what a COPY statement's OF or IN phrase names (§1985:XII.2.2);
+        which libraries are available during a compilation is an external specification (§1985:I.1.5.2.4), so the harness makes
+        each available the one way every adapter maps: a folder of that name in the test's working directory, holding the texts,
+        which lie in the same folder beside the test (`<library-name>/<text>`). A library-name is written as the COPY statement
+        writes it: a word of letters, digits and hyphens, at most 30 characters, with no hyphen at either end. Each text is a file
+        name, not a path, and no text or library is declared twice."""
+        raw = self._shaped(rel, h, "libraries", "map")
+        if raw is None:
+            return ()
+        line = h.lines["libraries"]
+        if not raw:
+            self.refuse(rel, line, "libraries names at least one library")
+        out: list[tuple[str, tuple[str, ...]]] = []
+        seen: set[str] = set()
+        for name, texts in raw.items():
+            if not LIBRARY_NAME.match(name):
+                self.refuse(rel, line, f"libraries: {name!r} is no library-name (letters, digits and hyphens, at most 30, no "
+                                       f"hyphen at either end)")
+            elif name.casefold() in seen:
+                self.refuse(rel, line, f"libraries names {name!r} twice")
+            elif not isinstance(texts, list) or not texts or not all(isinstance(t, str) for t in texts):
+                self.refuse(rel, line, f"libraries: {name!r} maps to a list of its texts, not {texts!r}")
+            else:
+                seen.add(name.casefold())
+                kept: list[str] = []
+                for text in texts:
+                    if not text or "/" in text or "\\" in text:
+                        self.refuse(rel, line, f"libraries: {name!r} holds {text!r}: a text is a file name, not a path")
+                    elif text.casefold() in {k.casefold() for k in kept}:
+                        self.refuse(rel, line, f"libraries: {name!r} names {text!r} twice")
+                    else:
+                        kept.append(text)
+                out.append((name, tuple(kept)))
+        return tuple(out)
 
     def _run_files(self, rel: Path, h: Header, test_id: str, accept: tuple[str, ...],
                    files: Iterable[str]) -> tuple[str | None, tuple[str, str] | None]:
@@ -809,9 +858,10 @@ class Reader:
         declared = set(case.files)
         copies = self._all_copies(case, tokens)
         for stmt in copies if case.accept or case.flag is not None else ():
-            if not any(f == stmt.name or Path(f).stem == stmt.name for f in declared):
-                self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the library text is not a declared "
-                                                           f"file of this test (`files`, §3.1)")
+            if not any(self._names_text(f, stmt) for f in declared):
+                where = f"library {stmt.library}" if stmt.library else "the default library"
+                self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the text is not a declared file of {where} "
+                                                           f"(`files` for the default library, `libraries` for a named one, §3.1)")
         # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
         expanded = cobol.apply_replace_statements(cobol.expand_copies(tokens, lambda name: self._library(case, name)))
         case.words = frozenset(t.text.upper() for t in expanded
@@ -840,6 +890,14 @@ class Reader:
                           + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
                           + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
+
+    @staticmethod
+    def _names_text(declared: str, stmt: cobol.CopyStatement) -> bool:
+        """Is the declared file `declared` (a file beside the test, or `<library>/<file>`) the text the COPY statement names: the
+        text-name as the file's name or stem, in the library the statement's OF or IN phrase names, or in the default library
+        (a file beside the test) when it has none (§1985:XII.2.3 SR1)?"""
+        library, _, base = declared.rpartition("/")
+        return (library or None) == stmt.library and (base == stmt.name or Path(base).stem == stmt.name)
 
     def _library_text(self, case: Case, name: str) -> tuple[Path, str] | None:
         """The declared library text `name` names (a file of `files`, by its name or its stem): its path relative to
@@ -911,7 +969,9 @@ class Reader:
             claimed.update(p.name for p in case.outputs.values())
         # A WiseOwl test may declare library text in a LIBRARY folder beside it (`<library>/<file>`): where a
         # library-name's text is found is the implementor's (ISO 7.2.3.4 GR 2-3), so no suite test can depend on it.
-        libraries = {name.split("/")[0] for name in claimed if tree == "wiseowl" and name.count("/") == 1}
+        declared_libraries = {name for case in cases for name in case.library_files}
+        libraries = {name.split("/")[0] for name in claimed
+                     if name.count("/") == 1 and (tree == "wiseowl" or name in declared_libraries)}
         for f in sorted(folder.iterdir()):
             rel = f.relative_to(self.root)
             if f.is_dir() and f.name in libraries:
@@ -920,8 +980,8 @@ class Reader:
                         self.refuse(inner.relative_to(self.root), 1, "a file of a library folder no test of this folder "
                                                                      "declares (`files`)")
             elif f.is_dir():
-                self.refuse(rel, 1, "a folder inside a clause folder: a test's files lie beside it (a WiseOwl test's "
-                                    "library text may lie in a library folder it declares, `<library>/<file>`)")
+                self.refuse(rel, 1, "a folder inside a clause folder: a test's files lie beside it (a library's texts lie in "
+                                    "the folder of its name, which the test declares in `libraries`)")
             elif f.name not in claimed and not f.name.endswith(".cob"):
                 self.refuse(rel, 1, "a file no test of this folder declares (`files`) or expects as its output")
         for case in cases:
@@ -929,9 +989,10 @@ class Reader:
             for name in case.files:
                 if not (folder / name).is_file():
                     self.refuse(case.path, 1, f"files names {name!r}, which is not beside the test")
-                if "\\" in name or name.count("/") > (1 if tree == "wiseowl" else 0):
-                    self.refuse(case.path, 1, f"files names {name!r}: a declared file lies beside the test (a WiseOwl "
-                                              f"test's library text may lie in a library folder, `<library>/<file>`)")
+                if name not in case.library_files and ("\\" in name or name.count("/") > (1 if tree == "wiseowl" else 0)):
+                    self.refuse(case.path, 1, f"files names {name!r}: a declared file lies beside the test (a library text "
+                                              f"is declared by `libraries`; a WiseOwl test's `files` may name one in a "
+                                              f"library folder, `<library>/<file>`)")
         self.cases.extend(cases)
 
     @staticmethod
@@ -1809,6 +1870,12 @@ def self_test() -> int:
         "cases/1.1.1-Rule/CPY1.cpy": "      * a comment line of a library text runs on past column 72 to 80 COMMENT1\n"
                                      "       01 W-C PIC X.\n",
         "cases/1.1.1-Rule/copying.out": "OK ABC  0\n",
+        "cases/1.1.1-Rule/libd.cob": _fixed(["id: libd", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                             "libraries: {LIB1: [LT1.cpy], LIB2: [LT1.cpy]}", "source-format: fixed"],
+                                            _PROGRAM[:4] + ["       COPY LT1 OF LIB1.", "       COPY LT1 IN LIB2."] + _PROGRAM[4:]),
+        "cases/1.1.1-Rule/libd.out": "OK ABC  0\n",
+        "cases/1.1.1-Rule/LIB1/LT1.cpy": "       01 W-L PIC X.\n",
+        "cases/1.1.1-Rule/LIB2/LT1.cpy": "       01 W-M PIC X.\n",
         "cases/1.1.1-Rule/unverified.cob": _fixed(["id: unverified", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                    "portable: unverified", "source-format: fixed"],
                                                   ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."]
@@ -1882,9 +1949,9 @@ def self_test() -> int:
             m2023 = json.loads((root / "suites/2023/manifest.json").read_text(encoding="utf-8"))
             mw = json.loads((root / "suites/wiseowl/manifest.json").read_text(encoding="utf-8"))
             ids85 = [t["id"] for t in m85["tests"]]
-            check("arm: the 85 suite holds its accepted, flagged, valued and copying tests and the test of a 1985 rule "
+            check("arm: the 85 suite holds its accepted, flagged, valued and copying and named-library tests and the test of a 1985 rule "
                   "filed in its own clause, and not a 2002 one",
-                  ids85 == ["accepted", "copying", "flagged", "older", "valued"], ids85)
+                  ids85 == ["accepted", "copying", "flagged", "libd", "older", "valued"], ids85)
             check("arm: a 1985 rule's test is no test of the 2023 suite (the rule exists at 85 alone)",
                   "older" not in {t["id"] for t in m2023["tests"]}, m2023["tests"])
             pe = {t["id"]: t for t in m2023["tests"]}
@@ -1906,6 +1973,10 @@ def self_test() -> int:
                   m2002["free-flag"]["line"] == 11 and m2002["free-flag"]["control"] == "free-test", m2002)
             check("arm: a test's declared files reach its entry",
                   m85["tests"][1]["files"] == ["cases/1.1.1-Rule/CPY1.cpy"], m85["tests"][1])
+            libd = next(t for t in m85["tests"] if t["id"] == "libd")
+            check("arm: a test's named libraries reach its entry as the files of a folder of each name, each library holding "
+                  "its own text of one name",
+                  libd["files"] == ["cases/1.1.1-Rule/LIB1/LT1.cpy", "cases/1.1.1-Rule/LIB2/LT1.cpy"], libd)
             check("arm: an entry names its clause folder, and its words without the edition's reserved ones (a "
                   "copied library text's words included)",
                   m85["tests"][1]["clause"] == "1.1.1-Rule"
@@ -2134,7 +2205,33 @@ def self_test() -> int:
         "undeclared copy": ("cases/1.1.1-Rule/copy-undeclared.cob",
                             _fixed(["id: copy-undeclared", "rules: [GR-1.1.1-1]", "accept: [85]",
                                     "source-format: fixed"], _PROGRAM[:4] + ["       COPY NOPE."] + _PROGRAM[4:]),
-                            "COPY NOPE: the library text is not a declared file"),
+                            "COPY NOPE: the text is not a declared file of the default library"),
+        "library name that is no word": ("cases/1.1.1-Rule/lib-badname.cob",
+                                         _fixed(["id: lib-badname", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                 "libraries: {BAD_NAME: [LT1.cpy]}", "source-format: fixed"], _PROGRAM),
+                                         "is no library-name"),
+        "library text that is a path": ("cases/1.1.1-Rule/lib-path.cob",
+                                        _fixed(["id: lib-path", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                "libraries: {LIB1: [sub/LT1.cpy]}", "source-format: fixed"], _PROGRAM),
+                                        "a text is a file name, not a path"),
+        "library text that is not beside the test": ("cases/1.1.1-Rule/lib-gone.cob",
+                                                     _fixed(["id: lib-gone", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                             "libraries: {LIB1: [GONE.cpy]}", "source-format: fixed"], _PROGRAM),
+                                                     "'LIB1/GONE.cpy', which is not beside the test"),
+        "library declared twice": ("cases/1.1.1-Rule/lib-twice.cob",
+                                   _fixed(["id: lib-twice", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                           "libraries: {LIB1: [LT1.cpy], lib1: [LT1.cpy]}", "source-format: fixed"], _PROGRAM),
+                                   "names 'lib1' twice"),
+        "COPY OF a library the test does not declare": ("cases/1.1.1-Rule/lib-nolib.cob",
+                                                        _fixed(["id: lib-nolib", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                                "libraries: {LIB1: [LT1.cpy]}", "source-format: fixed"],
+                                                               _PROGRAM[:4] + ["       COPY LT1 OF NOLIB."] + _PROGRAM[4:]),
+                                                        "COPY LT1: the text is not a declared file of library NOLIB"),
+        "COPY of a library text from the default library": ("cases/1.1.1-Rule/lib-default.cob",
+                                                            _fixed(["id: lib-default", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                                    "libraries: {LIB1: [LT1.cpy]}", "source-format: fixed"],
+                                                                   _PROGRAM[:4] + ["       COPY LT1."] + _PROGRAM[4:]),
+                                                            "COPY LT1: the text is not a declared file of the default library"),
         "lint numeric": ("cases/1.1.1-Rule/lint-numeric.cob",
                          _fixed(["id: lint-numeric", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                                 _PROGRAM[:9] + ["           DISPLAY W-N"] + _PROGRAM[9:]),
@@ -2463,6 +2560,8 @@ def self_test() -> int:
                  "copy-undeclared",
                  "lint-numeric", "lint-function", "lint-numlit", "lint-upon", "lint-margin", "a1-unknown", "needs",
                  "misfiled", "norules", "mismatch", "field", "unsorted", "runtime", "stray"):
+        base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
+    for name in ("lib-badname", "lib-path", "lib-gone", "lib-twice", "lib-nolib", "lib-default"):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
     for name in ("older-here",):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"

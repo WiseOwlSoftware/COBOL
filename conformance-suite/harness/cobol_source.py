@@ -437,6 +437,8 @@ class CopyStatement:
     line: int
     replacing: bool
     source: str | None = None
+    #: The library-name of an OF or IN phrase as written, None for a COPY of the default library.
+    library: str | None = None
 
 
 def copy_statements(tokens: list[Token]) -> list[CopyStatement]:
@@ -459,7 +461,10 @@ def copy_statements(tokens: list[Token]) -> list[CopyStatement]:
             continue
         end = statement_end(tokens, i + 2)
         replacing = any(t.kind == WORD and t.upper == "REPLACING" for t in tokens[i + 2:end])
-        found.append(CopyStatement(name, tok.line, replacing, tok.source))
+        qualifier = tokens[i + 2:i + 4]
+        library = qualifier[1].text if (len(qualifier) == 2 and qualifier[0].kind == WORD and qualifier[0].upper in ("OF", "IN")
+                                        and qualifier[1].kind in (WORD, NUMBER)) else None
+        found.append(CopyStatement(name, tok.line, replacing, tok.source, library))
     return found
 
 
