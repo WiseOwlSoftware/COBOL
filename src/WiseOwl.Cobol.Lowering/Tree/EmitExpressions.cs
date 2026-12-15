@@ -441,10 +441,12 @@ public sealed record Lambda(int? EnvironmentId, ImmutableArray<ParameterDecl> Pa
     public override EmitType Type => DelegateType;
 }
 
-/// <summary>⛔ A METHOD GROUP CONVERTED TO A DELEGATE (kb/Work PB6902): <paramref name="Method"/>, a static method, as a <paramref name="DelegateType"/> (C# <c>Register</c> passed to an
-/// <c>Action</c>; ECMA-335 III.4.21 <c>ldnull; ldftn method; newobj</c> the delegate's constructor). No lambda stands between: the delegate binds the method itself. The method's
-/// parameters and return are its delegate's Invoke signature, by the runtime's metadata (rule B5).</summary>
-public sealed record MethodGroup(MethodRef Method, EmitType DelegateType) : EmitExpr
+/// <summary>⛔ A METHOD GROUP CONVERTED TO A DELEGATE (kb/Work PB6902, PB6977): <paramref name="Method"/> as a <paramref name="DelegateType"/>. A static method has no
+/// <paramref name="Receiver"/> (C# <c>Register</c> passed to an <c>Action</c>; ECMA-335 III.4.21 <c>ldnull; ldftn method; newobj</c> the delegate's constructor); a non-virtual
+/// instance method of a module type binds the object <paramref name="Receiver"/> evaluates to (C# <c>__CommitSave</c> passed from the class that declares it: the receiver,
+/// then <c>ldftn method; newobj</c>, II.14.6). No lambda stands between: the delegate binds the method itself. The method's parameters and return are its delegate's Invoke
+/// signature, by the runtime's metadata (rule B5).</summary>
+public sealed record MethodGroup(MethodRef Method, EmitType DelegateType, EmitExpr? Receiver = null) : EmitExpr
 {
     /// <inheritdoc/>
     public override EmitType Type => DelegateType;

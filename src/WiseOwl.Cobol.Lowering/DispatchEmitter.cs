@@ -38,13 +38,12 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     /// <summary>⛔ THE DISPATCHER'S DOORS (kb/Work PB6906 decision 9): what the program class's dispatcher (<see cref="Dispatcher"/>, nodes) takes from the producers whose
     /// families still write text, each a run its producer writes and the door closes, so the shell's own members open no run of text. <see cref="ProducerMembers"/> is the
-    /// run of members the ALTER and segment state and the report engines write (it sets <see cref="DispatchState.SegmentEntry"/>); the three statement runs are
+    /// run of members the ALTER and segment state and the report engines write (it sets <see cref="DispatchState.SegmentEntry"/>); the two statement runs are
     /// <c>__Activate</c>'s prologue; <see cref="UseMachinery"/> and <see cref="DispatchMethod"/> are the USE machinery and the <c>__Dispatch</c> body behind their own doors.</summary>
     private sealed record ProgramDoors(
         Func<ImmutableArray<EmitMember>> ProducerMembers,
         Func<UnconvertedStatements> FileRegistration,
         Func<UnconvertedStatements> ReportConstruction,
-        Func<UnconvertedStatements> Activation,
         Func<IReadOnlyList<BoundDeclarative>, int, bool, bool, ImmutableArray<EmitMember>> UseMachinery,
         Func<int, int, int, int, Block> DispatchMethod);
 
@@ -69,11 +68,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             },
             FileRegistration: () => Text(() => seqIo.Registration.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
             ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text
-            Activation: () => Text(() =>
-            {
-                transactions.EmitActivation(w);
-                communication.EmitActivation(w);
-            }),
             UseMachinery: (decls, f3Handlers, hasIoChecked, hasF3Perform) => EmitUseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, w, method: null),
             DispatchMethod: (fromPc, toPc, handlerFromPc, handlerToPc) => EmitDispatchMethod(bound, w, null, fromPc, toPc, inMethod: false, handlerFromPc, handlerToPc)));
     }
@@ -154,8 +148,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             }
             // The APPLY COMMIT clause becomes active with its element (ISO §2023:12.4.6.3.4 GR5) — after the
             // registration, because commit control sets the connector's registered posture (FileRegistry.RegisterCommitControl).
-            // ISO/IEC 1989:2002 A.1.2.3 GR6, GR28: the communication facility's, before the first procedure division statement. Both are their emitters' text.
-            AddRun(body, doors.Activation());
+            // ISO/IEC 1989:2002 A.1.2.3 GR6, GR28: the communication facility's, before the first procedure division statement.
+            body.AddRange(transactions.EmitActivation());
+            body.AddRange(communication.EmitActivation());
             // Execution begins at the first NONdeclarative procedure (ISO §2023:14.2.3 GR1) — declarative sections
             // occupy the pcs below EntryPc, entered only via __RunUse or an explicit PERFORM (ISO §2023:14.9.49.3 SR4 —
             // no other statement may reference them from outside their section).
