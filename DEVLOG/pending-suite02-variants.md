@@ -12,7 +12,9 @@ not-an-edition-delta). A variant names its 1985 rows, its 2002 rows where it has
 passes `cite.py --check` and carries at least three real words, except a printed format (no sentence to quote), cited with a null quotation
 and the format row it names. Of the variants, by the change their text makes: 65 rules `alters` (the same legal source has another effect), 212
 `restricts` (1985 made legal what 2002 refuses or leaves undefined: the 18 removed elements, segmentation, the debug module), 107 `relaxes` (a 1985
-restriction 2002 lifts). `restricts` and `relaxes` ask a flagged twin; `alters` a per-edition expected output.
+restriction 2002 lifts). `restricts` makes a test of the 1985 form a flagged twin (accepted at 85, flagged at 2002); `alters` asks a
+per-edition expected output; `relaxes` only adds legality, so a test accepted at 85 stands at 2002 unchanged and the twin it asks is a
+test of the newly legal form, accepted at 2002 and flagged at 85 (`newer-form-twin`).
 `variants` is not an inventory row field (a row field is one string, held by the newest edition's row), so the vocabulary is the
 `variants` block of `inventory-schema.json` and the reader `scripts/spec/variants.py` and its audit `scripts/spec/audit_variants.py`, whose `--check` is the gate audit `VARIANTS 85-2002`
 (CI group `tree`): every F.1 and F.2 number the text prints and every Table 7 row is judged by exactly one item, every id exists in its
@@ -27,11 +29,11 @@ VCR-7.63 alters the effect rather than refusing the source (2002 reports status 
 SORT USING and the READ item.
 
 **Placement.** `placement.standing` classes a test by its rules: each 1985 rule stands for itself, a 2023 rule for the 1985 rules that carry into it
-(`next.to`). `flagged-twin` (a restricts or relaxes variant), `per-edition-out` (alters), `unresolved` (a rule whose change record is CHANGED or REMOVED
-with no variant, or with no 1985 source: nothing shows it unchanged), `unchanged` (every source KEPT, none a variant). Of the 2962 tests accepted at 85:
-434 flagged-twin, 167 per-edition-out, 1266 unresolved, 1095 unchanged (the counts by clause family are `placement.py --report`; the unresolved are
+(`next.to`). `flagged-twin` (a restricts variant), `per-edition-out` (alters), `unresolved` (a rule whose change record is CHANGED or REMOVED
+with no variant, or with no 1985 source: nothing shows it unchanged), `unchanged` (every source KEPT or relaxed, none a restricts or alters variant).
+Of the 2962 tests accepted at 85: 260 flagged-twin, 201 per-edition-out, 1322 unresolved, 1179 unchanged (the counts by clause family are `placement.py --report`; the unresolved are
 for the 2002 writing wave to adjudicate, not to place). `generate.py` refuses a test accepted at both 85 and 2002 across a variant that is not a flagged
-twin or holds no `<id>.2002.out`. 88 tests already stood across a variant; they are `conformance-suite/harness/variant-baseline.json`, a ratchet
+twin or holds no `<id>.2002.out`. 75 tests already stood across a variant; they are `conformance-suite/harness/variant-baseline.json`, a ratchet
 the wave empties (a test off the list is refused; one on it that no longer stands across a variant is refused until it leaves).
 
 Validation: `audit_variants.py --check` GREEN, `generate.py --check` GREEN (12285 tests), the self-tests `scripts/selftests/spec/audit_variants` and
