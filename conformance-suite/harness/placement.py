@@ -23,6 +23,8 @@ from typing import Iterable, Mapping
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
+sys.path.append(str(REPO / "scripts"))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
 import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window)
 import variants  # noqa: E402  (scripts/spec: the one reader of an edge's content variants)
 
@@ -219,4 +221,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main(sys.argv[1:]))
