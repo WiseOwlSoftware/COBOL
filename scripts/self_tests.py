@@ -1228,6 +1228,7 @@ def main(argv: list[str] | None = None) -> int:
                          "docstring, THE RED FILE): the gate reads it while the run goes on")
     ap.add_argument("--self-test", action="store_true", help="prove the discovery rule and the verdict")
     args = ap.parse_args(argv)
+    process_job.below_normal()   # whole-population work: BelowNormal, inherited by every process it starts
     if args.self_test:
         return self_test()
     platform = this_platform()
