@@ -83,4 +83,22 @@ public sealed class ObjectReferenceSetDriftTests
         Assert.Contains("SR14", ObjectReferenceSet.Refusal(sub, activeReceiver, ObjectReferenceSet.Rules2023));
         Assert.Contains("unresolvable", ObjectReferenceSet.Refusal(Class("X", classes: null) with { Classes = null }, parent, ObjectReferenceSet.Rules2023));
     }
+
+    /// <summary>A refusal prints the operand's <see cref="ObjectReferenceOperand.DisplayName"/>, the word as written, while the
+    /// comparison reads <see cref="ObjectReferenceOperand.Name"/>, the key: a message never prints the key when a
+    /// display name is set, and the display name takes no part in the comparison.</summary>
+    [Fact]
+    public void TheTable_PrintsTheDisplayNameAndComparesTheKey()
+    {
+        const string KeyI = "IB", KeyC = "CB", WrittenI = "IႠB", WrittenC = "CႠB";
+        var recv = new ObjectReferenceOperand(ObjectReferenceKind.Interface, KeyI, false, false, null, [KeyI], WrittenI);
+        var send = new ObjectReferenceOperand(ObjectReferenceKind.ObjectClass, KeyC, false, false, [KeyC], [], WrittenC);
+
+        string refusal = ObjectReferenceSet.Refusal(send, recv, ObjectReferenceSet.Rules2002)!;
+        Assert.Contains(WrittenC, refusal);
+        Assert.Contains(WrittenI, refusal);
+        Assert.DoesNotContain("", refusal);
+        Assert.Contains(WrittenC, send.Spelled);
+        Assert.Null(ObjectReferenceSet.Refusal(send with { Interfaces = [KeyI], DisplayName = "other" }, recv, ObjectReferenceSet.Rules2002));
+    }
 }
