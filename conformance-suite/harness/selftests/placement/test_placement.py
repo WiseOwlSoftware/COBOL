@@ -52,16 +52,18 @@ def case_03_the_latest_introduction_of_the_declared_constructs(expect):
 
 V = T.variants
 CHANGES = {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
-           "relaxes": {"expression": "flagged-twin"}}
+           "relaxes": {"expression": "newer-form-twin"}}
 
 
 def _item(item_id, change, rows):
     return V.Item(item_id, (item_id,), "variant", "t", change, None, tuple(rows), (), (), (), "")
 
 
-EDGE = V.Register("85|2002", "85", "2002", (_item("I-alters", "alters", ["R-a"]), _item("I-restricts", "restricts", ["R-r"])), {})
-OLDER = {"R-a": {}, "R-r": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}}
-EDGE_ROWS = {"R-a": {"next": {"kind": "KEPT"}}, "R-r": {"next": {"kind": "KEPT"}}, "R-kept": {"next": {"kind": "KEPT"}},
+EDGE = V.Register("85|2002", "85", "2002", (_item("I-alters", "alters", ["R-a"]), _item("I-restricts", "restricts", ["R-r"]),
+                                            _item("I-relaxes", "relaxes", ["R-x"])), {})
+OLDER = {"R-a": {}, "R-r": {}, "R-x": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}}
+EDGE_ROWS = {"R-a": {"next": {"kind": "KEPT"}}, "R-r": {"next": {"kind": "KEPT"}}, "R-x": {"next": {"kind": "CHANGED"}},
+             "R-kept": {"next": {"kind": "KEPT"}},
              "R-changed": {"next": {"kind": "CHANGED"}}, "R-gone": {"next": {"kind": "REMOVED"}}, "N-1": {}}
 
 
@@ -97,6 +99,28 @@ def case_06_a_test_across_a_variant_is_refused_unless_it_holds_the_output(expect
     expect.equal("one side only is never refused", T.variant_refusals(["85"], False, twin, CHANGES), [])
     expect.equal("newer side only is never refused", T.variant_refusals(["2002", "2023"], False, twin, CHANGES), [])
     expect.equal("an unchanged test is never refused", T.variant_refusals(["85", "2002"], False, _stand(["R-kept"]), CHANGES), [])
+
+
+def case_08_a_relaxation_leaves_a_test_of_the_older_form_standing_on_both_sides(expect):
+    # A test accepted at 85 obeys the restriction 2002 lifts, so its source is legal at 2002 too (pb1129_rd_code_literal on
+    # VCR-7.94); only a test of the newly legal form is a twin, and placement never sees it at 85.
+    relaxed = _stand(["R-x"])
+    expect.equal("a relaxation alone stands unchanged, though its change record says CHANGED", relaxed.klass, "unchanged")
+    expect.equal("its hit is still recorded", relaxed.hits, (("R-x", "I-relaxes", "relaxes"),))
+    expect.equal("accepted on both sides across it is not refused", T.variant_refusals(["85", "2002"], False, relaxed, CHANGES), [])
+    expect.equal("it does not hide a stronger change", _stand(["R-x", "R-r"]).klass, "flagged-twin")
+    expect.equal("nor an altering one", _stand(["R-x", "R-a"]).klass, "per-edition-out")
+    expect.equal("nor an unresolved rule", _stand(["R-x", "R-gone"]).klass, "unresolved")
+
+
+def case_09_an_expression_placement_does_not_know_is_refused_loudly(expect):
+    edge = V.Register("85|2002", "85", "2002", (_item("I-new", "widens", ["R-a"]),), {})
+    try:
+        T.standing(["R-a"], EDGE_ROWS, OLDER, {}, edge, {"widens": {"expression": "something-new"}})
+    except ValueError as e:
+        expect("the error names the change and the expression", "widens" in str(e) and "something-new" in str(e), str(e))
+    else:
+        expect("an unknown expression raises", False, "no error")
 
 
 def case_07_the_older_rules_a_newer_rule_carries_from(expect):
