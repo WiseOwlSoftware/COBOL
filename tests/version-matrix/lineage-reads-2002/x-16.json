@@ -1,0 +1,1154 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-16 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-16",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.5.4-4",
+   "2002-GR-8.5.4-p1",
+   "2002-GR-8.6-p1",
+   "2002-GR-8.6.2-p1",
+   "2002-GR-8.6.2-p2",
+   "2002-GR-8.6.2-p3",
+   "2002-GR-8.6.2-p4",
+   "2002-GR-8.6.2-p5",
+   "2002-GR-8.6.2-p7",
+   "2002-GR-8.6.2-p8",
+   "2002-SR-8.6.2-p6",
+   "2002-GR-8.6.3-p1",
+   "2002-GR-8.6.3-p10",
+   "2002-GR-8.6.3-p11",
+   "2002-GR-8.6.3-p2",
+   "2002-GR-8.6.3-p3",
+   "2002-GR-8.6.3-p4",
+   "2002-GR-8.6.3-p5",
+   "2002-GR-8.6.3-p6",
+   "2002-GR-8.6.3-p7",
+   "2002-GR-8.6.3-p8",
+   "2002-GR-8.6.3-p9",
+   "2002-GR-8.6.4-p1",
+   "2002-GR-8.6.4-p2",
+   "2002-GR-8.6.4-p3"
+  ]
+ },
+ "read": {
+  "slice": "x-16",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree's build, per the brief's COMPILER section)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.5.4-4",
+    "to": [
+     "GR-8.5.4-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.4 GR4",
+    "clause-2023": "8.5.4 GR5",
+    "scope-2002": [
+     "a logical record of the variable-length or fixed-or-variable-length RECORD format whose number of character positions is zero is a zero-length item"
+    ],
+    "evidence-2002": {
+     "zero-length record": "covered by the 2023 row's tests at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb721_zero_length_record-2002-1 (the 2023 row's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1409_read_into_zero_length_record_takes_the_literal_substitution-2002-1 (the 2023 row's test, MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb721_zero_length_record-2002-1 (the 2023 row's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1409_read_into_zero_length_record_takes_the_literal_substitution-2002-1 (the 2023 row's test, MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.4 GR4",
+      "quote": "A logical record that has been specified using the variable-length or the fixed- or-variable-length format of the RECORD clause in which the number of characters positions is zero.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.4 GR5",
+      "quote": "A logical record that has been specified using the variable-length or the fixed-or-variable-length format of the RECORD clause in which the number of characters positions is zero.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:F.1 item 29",
+      "quote": "Also, the minimum record size for a relative or sequential file where the record is varying can be zero.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 says the minimum varying record size of zero and zero-length items are new (F.1 item 29); 1985 has no such rule (its RECORD VARYING FROM minimum is not a zero-length item notion). The same words in 2023; both of the 2023 row's tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb721_zero_length_record-2002-1 (the 2023 row's test, MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2002 witness: pb721_zero_length_record and pb1409 credited to this row (both match at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.4",
+    "clause-2023": "8.5.4 p1 (no catalog row)",
+    "scope-2002": [
+     "definition of zero-length item (the lead-in of the list GR1-GR5)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.4 p1",
+      "quote": "A zero-length item is a data item whose minimum length is zero and whose length at execution time is zero.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.4 p1",
+      "quote": "A zero-length item is a data item or a literal whose minimum length is zero and whose length at runtime is zero.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition whose cases are the five numbered rules; 2023 adds literals (the 2014 zero-length literal), which the 2002 definition does not include. New in 2002 (F.1 item 29).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.1-p1",
+     "1985-GR-X.2.1-p1"
+    ],
+    "clause-2002": "8.6",
+    "clause-2023": "8.6.1 (no catalog row)",
+    "scope-2002": [
+     "source units may contain source units that reference some resources of their container (details in clause 10)"
+    ],
+    "evidence-2002": {
+     "contained programs reference container resources": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_2_1-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_2_1-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.6 p1",
+      "quote": "A source unit may contain other source units, and these contained source units may reference some of the resources of the source unit in which they are contained.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.1 p1",
+      "quote": "A COBOL source program may contain other COBOL source programs and these contained programs may reference some of the resources of the programs within which they are contained.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence restated, 'source program' becoming 'source unit' (a widening to 2002's class and function definitions). It mostly points at clause 10. The 2023 sentence (8.6.1) is uncatalogued, so there is no pointer; the 1985 twins are their own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-X_2_1-p1 (matches at --std 2002) as the row's 2002 witness, or by a decision that the paragraph is not-a-rule (it points at clause 10)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p1"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p1 (no catalog row)",
+    "scope-2002": [
+     "description: data items and file connectors need storage, which is external or internal"
+    ],
+    "evidence-2002": {
+     "(description)": "the 1985 twin's own test 1985-GR-X_1_3_2-p1 matches at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "not probed beyond the twin's test: a description",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p1",
+      "quote": "The storage associated with a data item or a file connector may be external or internal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p1",
+      "quote": "The storage associated with a data item or a file connector may be external or internal to the program in which the object is declared.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated without 'usually' and without 'to the program in which the object is declared'. It states no requirement of its own (the following paragraphs do). No 2023 row; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by a decision that the paragraph is not-a-rule, or by crediting 1985-GR-X_1_3_2-p1 (matches at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.2-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p5"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p2 (no catalog row)",
+    "scope-2002": [
+     "a working-storage record with EXTERNAL and its subordinates are external; any other record or item is internal"
+    ],
+    "evidence-2002": {
+     "external working-storage record shared": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf31_04-001 (external record across programs, EXPECT: MATCH at --std 2002) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-extfn-2002-1 (an EXTERNAL record described in a user-defined function, the main program and a second program is one item: FN-RET=0041 SHARED=0041, SUB-SEES=0041, AFTER-SUB SHARED=0141)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-extfn-2002-1 (an EXTERNAL record described in a user-defined function, the main program and a second program is one item: FN-RET=0041 SHARED=0041, SUB-SEES=0041, AFTER-SUB SHARED=0141))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p2",
+      "quote": "A record described in the working-storage section is given the external attribute by the presence of the EXTERNAL clause in its data description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p5",
+      "quote": "A data record described in the Working-Storage Section is given the external attribute by the presence of the EXTERNAL clause in its data description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('part of the internal data of the program' becomes 'internal'). 2002 widens the describing element to functions and methods; the probe shows a function's EXTERNAL record shared with programs. The 2023 paragraph (8.6.3 p2, adding type declarations) is uncatalogued; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/extfn.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-X_1_3_2-p1 (matches at --std 2002) and probe extfn.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.2-p3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p6"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p3 (no catalog row)",
+    "scope-2002": [
+     "a file connector is external by the EXTERNAL clause in its file description entry, otherwise internal"
+    ],
+    "evidence-2002": {
+     "external file connector shared across programs": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf24_04-001 (external file connector and its records across programs, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf24_04-001 (external file connector and its records across programs, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p3",
+      "quote": "A file connector is given the external attribute by the presence of the EXTERNAL clause in the associated file description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p6",
+      "quote": "A file connector is given the external attribute by the presence of the EXTERNAL clause in the associated file description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('internal to the program in which the associated file-name is described' becomes 'internal'). No 2023 row; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by crediting g85_bf24_04 / 1985-GR-X_1_3_2-p1 (both match at --std 2002) as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.2-p4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p7"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p4 (no catalog row)",
+    "scope-2002": [
+     "records under a file description entry without EXTERNAL, or under a sort-merge file description entry, are internal; under an EXTERNAL file description entry they are external"
+    ],
+    "evidence-2002": {
+     "records of an external file are external": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf24_04-001 (external file connector and its records across programs, EXPECT: MATCH at --std 2002)",
+     "records of an internal file are internal": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf24_04-001 (external file connector and its records across programs, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p4",
+      "quote": "If the EXTERNAL clause is included in the file description entry, its records and their subordinate data items attain the external attribute.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p7",
+      "quote": "If the EXTERNAL clause is included in the file description entry, the data records and the",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('internal to the program describing the file-name' becomes 'internal'). No 2023 row; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by crediting g85_bf24_04 / 1985-GR-X_1_3_2-p1 (both match at --std 2002) as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.2-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p8"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p5 (no catalog row)",
+    "scope-2002": [
+     "records and items of the local-storage section are internal (EXTERNAL not admitted there)",
+     "of the linkage section",
+     "of the communication section",
+     "of the report section",
+     "of the screen section"
+    ],
+    "evidence-2002": {
+     "local-storage and linkage": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-extls-2002-1 (EXTERNAL in the local-storage and in the linkage section refused, COBOL2404) and the 1985 twin's test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_4-p8-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+     "communication section": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-cdext-2002-1 (EXTERNAL on a record under a CD refused, COBOL2404 'this entry is in the communication section')",
+     "report section": "not shown",
+     "screen section": "the screen section is declined at --std 2002 under §2002:B.3 item 1 (see x-33's free-a42-screen-erase-2002-1: COBOL1560)"
+    },
+    "compiler-at-2002": "correct for local-storage, linkage and communication (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-extls-2002-1 (EXTERNAL in the local-storage and in the linkage section refused, COBOL2404); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-cdext-2002-1 (EXTERNAL on a record under a CD refused, COBOL2404 'this entry is in the communication section'))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p5",
+      "quote": "Records, subordinate data items, and various associated control information described in the local-storage, linkage, communication, report, and screen sections are always internal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p8",
+      "quote": "Data records, subordinate data items, and various associated control information described in the Linkage, Communication, and Report Sections of a program are always considered to be internal to the program describing that data.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds the local-storage and screen sections (both new in 2002) to 1985's list; the linkage, communication and report parts are 1985's. 2023 drops the communication section. No 2023 row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/extls.cob",
+    "widening": null,
+    "needs": "its own verdict: probes extls.cob and cdext.cob as candidate 2002 witnesses, 1985-GR-X_1_3_4-p8 for linkage, a report-section case; the screen part is declined under §2002:B.3 item 1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.2-p7",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p2"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p7 (no catalog row)",
+    "scope-2002": [
+     "the storage of an external item belongs to the run unit; every runtime element describing it references the one item"
+    ],
+    "evidence-2002": {
+     "one external item across programs": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf31_04-001 (external record across programs, EXPECT: MATCH at --std 2002)",
+     "across a function and programs (2002 runtime elements)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-extfn-2002-1 (an EXTERNAL record described in a user-defined function, the main program and a second program is one item: FN-RET=0041 SHARED=0041, SUB-SEES=0041, AFTER-SUB SHARED=0141)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf31_04-001 (external record across programs, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-extfn-2002-1 (an EXTERNAL record described in a user-defined function, the main program and a second program is one item: FN-RET=0041 SHARED=0041, SUB-SEES=0041, AFTER-SUB SHARED=0141))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p7",
+      "quote": "In a run unit, there is only one representation of an external item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p2",
+      "quote": "In a run unit, there is only one representation of an external object.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('program' becomes 'runtime element', 'object' becomes 'item'), widening the sharers to functions and methods; the probe shows a function's description sharing the item. No 2023 row; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/extfn.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-X_1_3_2-p1 / g85_bf31_04 and probe extfn.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.2-p8",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p3"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p8 (no catalog row)",
+    "scope-2002": [
+     "the storage of an internal item belongs only to the runtime module that describes it"
+    ],
+    "evidence-2002": {
+     "internal items are per program": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_2-p1-001 (the 1985 twins' own test for X.1.3.4 p1-p3, p5-p7, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p8",
+      "quote": "If a data item or file connector is internal, the storage associated with it is associated only with the runtime module that describes it.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p3",
+      "quote": "An object is internal if the storage associated with that object is associated only with the program which describes the object.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('program' becomes 'runtime module'); the pointer sentence to 8.6.3 adds nothing. No 2023 row; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-X_1_3_2-p1 (matches at --std 2002) as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.6.2-p6",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p4"
+    ],
+    "clause-2002": "8.6.2",
+    "clause-2023": "8.6.3 p6 (no catalog row)",
+    "scope-2002": [
+     "external and internal data items and file connectors may have global or local names"
+    ],
+    "evidence-2002": {
+     "global and local names on external and internal items": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_4-p4-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-X_1_3_4-p4-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.2 p6",
+      "quote": "External and internal data items and file connectors may have either global or local names.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p4",
+      "quote": "External and internal objects may have either global or local names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('objects' spelled out). No 2023 row; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-X_1_3_4-p4 (matches at --std 2002) as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 p1 (no catalog row)",
+    "scope-2002": [
+     "description: each internal item has one persistence attribute, automatic, initial or static"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p1",
+      "quote": "Each internal item has one of the three persistence attributes: automatic, initial, or static.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the persistence attributes the following paragraphs define; the attribute names are new in 2002 (1985 speaks only of a program's initial state). No 2023 row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only introduces terms that the following paragraphs define",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p2",
+    "to": [
+     "GR-14.6.2.3.2-L2.3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.2.4.1-1",
+     "1985-GR-X.2.4.1-2"
+    ],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 p2 (no catalog row; the file-connector state is GR-14.6.2.3.2-L2.3)",
+    "scope-2002": [
+     "data items, file connectors and screen item attributes have an initial and a last-used state",
+     "a data item's initial state depends on its VALUE clause, its section and its description",
+     "a file connector's initial state is not open",
+     "a screen item attribute's initial state depends on the screen description"
+    ],
+    "evidence-2002": {
+     "file connector not open in the initial state": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf06_02-001 (CANCEL then CALL: initial state, file not open; EXPECT: MATCH at --std 2002) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-initp-2002-1 (an INITIAL program with a file: each activation prints C=1 and OPEN OUTPUT status 00, the connector not open on entry)",
+     "data initial state by VALUE and section": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3) (local-storage re-initialized per activation) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_f02_02-001 (EXPECT: MATCH at --std 2002)",
+     "screen item attributes": "the screen section is declined at --std 2002 under §2002:B.3 item 1 (see x-33's free-a42-screen-erase-2002-1: COBOL1560)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf06_02-001 (CANCEL then CALL: initial state, file not open; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-initp-2002-1 (an INITIAL program with a file: each activation prints C=1 and OPEN OUTPUT status 00, the connector not open on entry))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p2",
+      "quote": "The initial state of a file connector is that it is not in an open mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.4.1 GR2",
+      "quote": "Files with internal file connectors associated with the program are not in the open mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.4.1 GR1",
+      "quote": "If a VALUE clause is used in the description of the data item, the data item is initialized to the defined value.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the initial state of a program's data and files (X.2.4.1); 2002 defines it per item and adds the section (local-storage is new), screen item attributes (new) and the term last-used state. The file-connector part is 1985's X.2.4.1 GR2, KEPT to GR-14.6.2.3.2-L2.3. No 2023 row for the paragraph.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/initp.cob",
+    "widening": null,
+    "needs": "its own verdict: g85_bf06_02 and probe initp.cob for the file-connector part, recurs.cob for the section part; the screen part is declined under §2002:B.3 item 1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 p3 (no catalog row)",
+    "scope-2002": [
+     "definition of last-used state"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p3",
+      "quote": "Last-used state means that the content of the data item, file connector, or screen item attribute is that of the last time it was modified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition (1985 says the same in its CALL rule, X.5.2.4 GR5, 'unchanged from its state when last exited', which is that rule's requirement, not a definition). No 2023 row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p4",
+    "to": [
+     "GR-13.6.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 p4 (no catalog row; GR-13.6.4-1 'automatic data')",
+    "scope-2002": [
+     "local-storage items are automatic: allocated and set to their initial state at each activation, one copy per activation, persisting while that activation is active"
+    ],
+    "evidence-2002": {
+     "re-initialized at each activation": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w67q_pb1132_ls_activation_reseed-2002-1 (the 2023 row GR-13.6.4-1's test, MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3)",
+     "one copy per activation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3) (each activation leaves with its own LSVAL)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w67q_pb1132_ls_activation_reseed-2002-1 (the 2023 row GR-13.6.4-1's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p4",
+      "quote": "Data items defined in the local-storage section are automatic items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.6.4 GR1",
+      "quote": "Data items in the local-storage section are automatic data.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The local-storage section is new in 2002 (1985 has no LOCAL-STORAGE). The 2023 paragraph is uncatalogued; GR-13.6.4-1 is the pointer to code and its test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/recurs.cob",
+    "widening": null,
+    "needs": "a 2002 witness: w67q_pb1132_ls_activation_reseed and probe recurs.cob credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p5",
+    "to": [
+     "GR-11.10.4-3",
+     "GR-13.5.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-6",
+     "1985-GR-X.2.4.2-3",
+     "1985-GR-X.2.4.1-1"
+    ],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 p5 (no catalog row)",
+    "scope-2002": [
+     "file, working-storage and communication section items and file connectors of an initial program are initial items, set to the initial state at each activation",
+     "screen item attributes of an initial program likewise",
+     "whether each activation has its own copy is undefined"
+    ],
+    "evidence-2002": {
+     "working-storage and file connectors reset at each activation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c21_initial_program_state-001 (the 2023 row GR-11.10.4-3's test, EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_f02_02-001 (EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb154_cancel_cascade-2002-1 (the 2023 rows GR-13.5.4-2 / GR-14.6.2.3.2-3's test, MATCH at --std 2002) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-initp-2002-1 (an INITIAL program with a file: each activation prints C=1 and OPEN OUTPUT status 00, the connector not open on entry)",
+     "communication section items": "not shown",
+     "screen item attributes": "the screen section is declined at --std 2002 under §2002:B.3 item 1 (see x-33's free-a42-screen-erase-2002-1: COBOL1560)"
+    },
+    "compiler-at-2002": "correct for working-storage and file connectors (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c21_initial_program_state-001 (the 2023 row GR-11.10.4-3's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-initp-2002-1 (an INITIAL program with a file: each activation prints C=1 and OPEN OUTPUT status 00, the connector not open on entry))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p5",
+      "quote": "Data items and file connectors defined in the file, working-storage, and communication sections of an initial program are initial items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR6",
+      "quote": "If the called program possesses the initial attribute, it and each program directly or indirectly contained within it, is placed into its initial state every time the called program is called within a run unit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:11.10.4 GR3",
+      "quote": "When an initial program is activated, the data items and file connectors contained in it and any program contained within it are set to their initial states.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 requirement (X.5.2.4 GR6, KEPT to GR-11.10.4-3 and GR-13.5.4-2; communication-section data per X.2.4.1 GR1) restated per item, with screen item attributes added (new in 2002) and the undefined-copy sentence (2002 recursion makes it askable). 2023 drops the communication section. No 2023 row for the paragraph itself.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/initp.cob",
+    "widening": null,
+    "needs": "its own verdict: l1c21_initial_program_state, g85_f02_02 and probe initp.cob as 2002 witnesses, plus a communication-section case; the screen part is declined under §2002:B.3 item 1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p6",
+    "to": [
+     "GR-13.5.4-1",
+     "GR-14.6.2.3.2-1",
+     "GR-14.6.2.3.2-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-5",
+     "1985-GR-X.2.4.2-1",
+     "1985-GR-X.2.4.2-2"
+    ],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 p6 (no catalog row)",
+    "scope-2002": [
+     "working-storage, communication and file section items and file connectors of a non-initial source element are static: initialized when the element is set to its initial state",
+     "they persist to the end of the run unit, a CANCEL of the program or a containing program, or the end of the object's life cycle",
+     "screen item attributes likewise",
+     "object data (factory and instance working-storage)"
+    ],
+    "evidence-2002": {
+     "static data last-used between calls, reset after CANCEL": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf06_02-001 (CANCEL then CALL: initial state, file not open; EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb154_cancel_cascade-2002-1 (the 2023 rows GR-13.5.4-2 / GR-14.6.2.3.2-3's test, MATCH at --std 2002) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-statc-2002-1 (a non-initial program CNT called from two programs: CNT=1, 2, 3, then after CANCEL CNT=1)",
+     "static across recursive activations": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recursive_ws-2002-1 (the 2023 row GR-13.5.4-1's test, MATCH at --std 2002)",
+     "object data": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-objdata-2002-1 (two instances keep their own instance data V=011 and V=022; the factory datum MADE=002 is one copy) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb1086_inherited_factory_data_is_distinct-001 (EXPECT: MATCH at --std 2002)",
+     "communication section items": "not shown",
+     "screen item attributes": "the screen section is declined at --std 2002 under §2002:B.3 item 1 (see x-33's free-a42-screen-erase-2002-1: COBOL1560)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-statc-2002-1 (a non-initial program CNT called from two programs: CNT=1, 2, 3, then after CANCEL CNT=1); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb154_cancel_cascade-2002-1 (the 2023 rows GR-13.5.4-2 / GR-14.6.2.3.2-3's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-objdata-2002-1 (two instances keep their own instance data V=011 and V=022; the factory datum MADE=002 is one copy))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p6",
+      "quote": "Data items and file connectors defined in the working-storage, communication, or file section of a source element that is not an initial program are static items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR5",
+      "quote": "On all other entries into the called program, the state of the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 requirement (X.5.2.4 GR5 and X.2.4.2 GR1-2, all KEPT to the 2023 rows named) restated for 'source elements', adding object data and its life cycle and screen item attributes (2002 facilities). 2023 drops the communication section. No 2023 row for the paragraph itself.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/statc.cob",
+    "widening": null,
+    "needs": "its own verdict: g85_bf06_02, pb154_cancel_cascade, recursive_ws and probes statc.cob and objdata.cob as 2002 witnesses, plus a communication-section case; the screen part is declined under §2002:B.3 item 1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p7",
+    "to": [
+     "GR-13.5.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 (no catalog row; GR-13.5.4-1 'static data')",
+    "scope-2002": [
+     "a static item that is not object data has one copy in the run unit"
+    ],
+    "evidence-2002": {
+     "one copy across callers": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-statc-2002-1 (a non-initial program CNT called from two programs: CNT=1, 2, 3, then after CANCEL CNT=1) (CNT counts on across calls from two programs)",
+     "one copy across recursive activations": "covered by the 2023 row GR-13.5.4-1's test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recursive_ws-2002-1 (the 2023 row GR-13.5.4-1's test, MATCH at --std 2002) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-statc-2002-1 (a non-initial program CNT called from two programs: CNT=1, 2, 3, then after CANCEL CNT=1); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recursive_ws-2002-1 (the 2023 row GR-13.5.4-1's test, MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p7",
+      "quote": "For static items that are not object data, there is one copy in a run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states the number of copies (1985 has neither recursion nor object data, so the question does not arise beyond X.5.2.4 GR5's last-used state). New in 2002 as a statement; GR-13.5.4-1 is the pointer and its test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/statc.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe statc.cob and recursive_ws credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p8",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 (no catalog row)",
+    "scope-2002": [
+     "a factory object has one copy of each static item described in or inherited by its factory definition",
+     "each instance object has one copy of each static item described in or inherited by its instance definition"
+    ],
+    "evidence-2002": {
+     "one factory copy": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-objdata-2002-1 (two instances keep their own instance data V=011 and V=022; the factory datum MADE=002 is one copy) (MADE counts both NEWs) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb1086_inherited_factory_data_is_distinct-001 (EXPECT: MATCH at --std 2002) (inherited factory data distinct)",
+     "one copy per instance": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-objdata-2002-1 (two instances keep their own instance data V=011 and V=022; the factory datum MADE=002 is one copy) (V=011, V=022)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-objdata-2002-1 (two instances keep their own instance data V=011 and V=022; the factory datum MADE=002 is one copy); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb1086_inherited_factory_data_is_distinct-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p8",
+      "quote": "In each instance object of a given class, there is one copy of each static item that is described in or inherited by the instance definition of that class.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Objects are new in 2002 (no CLASS-ID or FACTORY in 1985). The 2023 paragraph is uncatalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/objdata.cob",
+    "widening": null,
+    "needs": "its own verdict: probe objdata.cob and pb1086_inherited_factory_data_is_distinct as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p9",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 (no catalog row)",
+    "scope-2002": [
+     "a cross-reference to 9.3.1, 9.3.9 and 9.3.14"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p9",
+      "quote": "Further details are specified in 9.3.1, Objects and classes, 9.3.9, Class inheritance, and 9.3.14, Object life cycle.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A cross-reference with no requirement of its own.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only points at other clauses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p10",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 (no catalog row)",
+    "scope-2002": [
+     "linkage-section formal parameters and returning items take their arguments' persistence",
+     "they are in last-used state at activation and persist while the argument persists and the element is active"
+    ],
+    "evidence-2002": {
+     "last-used state of arguments seen at activation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-lnk-2002-1 (formal parameters see the arguments' last-used values, including a LOCAL-STORAGE argument, and changes reach the arguments: SUB SEES PA=007 PL=009, A=008 L=010, SUB SEES PA=050 PL=010) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf32_01-001 (BY REFERENCE parameters, EXPECT: MATCH at --std 2002)",
+     "an automatic (local-storage) argument": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-lnk-2002-1 (formal parameters see the arguments' last-used values, including a LOCAL-STORAGE argument, and changes reach the arguments: SUB SEES PA=007 PL=009, A=008 L=010, SUB SEES PA=050 PL=010)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-lnk-2002-1 (formal parameters see the arguments' last-used values, including a LOCAL-STORAGE argument, and changes reach the arguments: SUB SEES PA=007 PL=009, A=008 L=010, SUB SEES PA=050 PL=010))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p10",
+      "quote": "They are in last-used state when the runtime element is activated, and they persist while the argument persists and the source element that contains their definition is in active state.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR13",
+      "quote": "the object program operates as if the corresponding data item in the called program occupies the same storage area as the data item in the calling program",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states only the storage sharing of BY REFERENCE parameters (X.5.2.4 GR13); persistence attributes and automatic arguments are 2002 notions, so the rule is new in 2002. The 2023 paragraph is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/lnk.cob",
+    "widening": null,
+    "needs": "its own verdict: probe lnk.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.3-p11",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.3",
+    "clause-2023": "8.6.4 (no catalog row)",
+    "scope-2002": [
+     "the index of a static table is static",
+     "the index of an automatic table is automatic"
+    ],
+    "evidence-2002": {
+     "automatic table's index per activation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs2-2002-1 (RECURSIVE program: an index of a LOCAL-STORAGE table keeps each activation's value (LX=3, 2, 1), an index of a WORKING-STORAGE table is shared (WX=3 in all)) (LX=3, 2, 1)",
+     "static table's index shared": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs2-2002-1 (RECURSIVE program: an index of a LOCAL-STORAGE table keeps each activation's value (LX=3, 2, 1), an index of a WORKING-STORAGE table is shared (WX=3 in all)) (WX=3 throughout)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs2-2002-1 (RECURSIVE program: an index of a LOCAL-STORAGE table keeps each activation's value (LX=3, 2, 1), an index of a WORKING-STORAGE table is shared (WX=3 in all)))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.3 p11",
+      "quote": "A table index is treated as a static item if the associated table is static and as an automatic item if the associated table is automatic.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Automatic items (local-storage, recursion) are new in 2002, so the distinction is new. The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/recurs2.cob",
+    "widening": null,
+    "needs": "its own verdict: probe recurs2.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.4-p1",
+    "to": [
+     "GR-13.18.5.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.4",
+    "clause-2023": "8.6.5 p1 (no catalog row; GR-13.18.5.4-1)",
+    "scope-2002": [
+     "a BASED entry in working-storage, local-storage or linkage has no data until its implicit data-address pointer is set to an existing item's address or ALLOCATE storage",
+     "the association is held in ADDRESS OF data-name"
+    ],
+    "evidence-2002": {
+     "association by SET ADDRESS OF and by ALLOCATE": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-based_pointer-2002-1 (the 2023 row GR-13.18.5.4-1's test, MATCH at --std 2002)), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c17_linkage_based_access-001 (EXPECT: MATCH at --std 2002) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-based-2002-1 (BASED item: B-NULL before association; B=XXXX after SET ADDRESS OF B TO ADDRESS OF X and MOVE reaches X; after SET to ADDRESS OF Y, B=YYYY and X unchanged; ALLOCATE B RETURNING P gives storage separate from Y)",
+     "local-storage based entry": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w67q_pb1132_ls_activation_reseed-2002-1 (the 2023 row GR-13.6.4-1's test, MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-based_pointer-2002-1 (the 2023 row GR-13.18.5.4-1's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-based-2002-1 (BASED item: B-NULL before association; B=XXXX after SET ADDRESS OF B TO ADDRESS OF X and MOVE reaches X; after SET to ADDRESS OF Y, B=YYYY and X unchanged; ALLOCATE B RETURNING P gives storage separate from Y))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.4 p1",
+      "quote": "A based entry is not initially associated with an actual data item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.5.4 GR1",
+      "quote": "The BASED clause specifies that the subject of the entry is a based entry defining a template that is dynamically associated with storage through an implicit data-address pointer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "BASED, ALLOCATE and data-address pointers are new in 2002 (no BASED clause in 1985). The 2023 paragraph is uncatalogued; GR-13.18.5.4-1 is the pointer and its test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/based.cob",
+    "widening": null,
+    "needs": "a 2002 witness: based_pointer and probe based.cob credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.4",
+    "clause-2023": "8.6.5 p2 (no catalog row)",
+    "scope-2002": [
+     "a based item's association ceases when the actual data ceases to exist (8.6.3 life cycles, ALLOCATE/FREE) or the pointer no longer references it"
+    ],
+    "evidence-2002": {
+     "data ceased (local-storage returned, CANCEL, recursion)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1216_ls_and_cancel_pointer_lifetime-2002-1 (accept [2002]; output equals its .out but for trailing spaces and the final newline) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1216_recursive_initial_pointer_lifetime-2002-1 (accept [2002]; output equals its .out but for trailing spaces) (EC-BOUND-PTR handled on the stale address)",
+     "pointer re-set": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-based-2002-1 (BASED item: B-NULL before association; B=XXXX after SET ADDRESS OF B TO ADDRESS OF X and MOVE reaches X; after SET to ADDRESS OF Y, B=YYYY and X unchanged; ALLOCATE B RETURNING P gives storage separate from Y)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1216_ls_and_cancel_pointer_lifetime-2002-1 (accept [2002]; output equals its .out but for trailing spaces and the final newline); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1216_recursive_initial_pointer_lifetime-2002-1 (accept [2002]; output equals its .out but for trailing spaces))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.4 p2",
+      "quote": "or because the implicit data-address pointer no longer references the actual data",
+      "check": "OK"
+     }
+    ],
+    "reason": "Based items are new in 2002. Largely a pointer to the life-cycle rules; the pb1216 tests (accept [2002]) show the stale-address case. The 2023 paragraph is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict: pb1216_ls_and_cancel_pointer_lifetime and pb1216_recursive_initial_pointer_lifetime (equal to their .out but for trailing spaces at --std 2002) as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.4-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.4",
+    "clause-2023": "8.6.5 p3 (no catalog row)",
+    "scope-2002": [
+     "the association ends when the pointer is set to another value",
+     "for working-storage and local-storage based entries at the end of that section's life cycle",
+     "for linkage based entries at the end of the runtime element's execution"
+    ],
+    "evidence-2002": {
+     "pointer set to another value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-based-2002-1 (BASED item: B-NULL before association; B=XXXX after SET ADDRESS OF B TO ADDRESS OF X and MOVE reaches X; after SET to ADDRESS OF Y, B=YYYY and X unchanged; ALLOCATE B RETURNING P gives storage separate from Y) (after SET to Y, B shows Y and X is unchanged)",
+     "end of local-storage life cycle": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w67q_pb1132_ls_activation_reseed-2002-1 (the 2023 row GR-13.6.4-1's test, MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1216_recursive_initial_pointer_lifetime-2002-1 (accept [2002]; output equals its .out but for trailing spaces)",
+     "end of a working-storage life cycle (CANCEL)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1216_ls_and_cancel_pointer_lifetime-2002-1 (accept [2002]; output equals its .out but for trailing spaces and the final newline)",
+     "linkage based entry at end of execution": "not shown"
+    },
+    "compiler-at-2002": "correct for the cases shown",
+    "citations": [
+     {
+      "cite": "§2002:8.6.4 p3",
+      "quote": "when its implicit data-address pointer is set to a different value",
+      "check": "OK"
+     }
+    ],
+    "reason": "Based items are new in 2002. The 2023 list is word for word and uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/based.cob",
+    "widening": null,
+    "needs": "its own verdict: probe based.cob, w67q and pb1216 tests as 2002 witnesses, plus a linkage based-entry case",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-16",
+  "note": "no SAME read in this slice. new-in-2002 DIFFERENT rows (zero-length minimum record size, local-storage, copies of static data, object data, linkage persistence, automatic items, based items) checked against the 1985 text: no 1985 rule found ('one copy', 'separate copy', LOCAL-STORAGE, BASED: 0 hits); none disputed",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "26de0442b8ba2c32ce479a7a308698d66b1bf5cbbe170fb62c91011ad9d38ef3",
+  "read": "725aa7397b1298d2d12426eda8491ff8b091a4d6856e190b9a91b7680ca9848d",
+  "refute": "89c57d40bdec0ddef4de16b256f1b364784ee1b56af247cf8772056ca9c50ef3"
+ }
+}
