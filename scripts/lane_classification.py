@@ -277,14 +277,15 @@ class Classification:
         `<kind>:<directory>` (self_test_inputs.Deps). A path is seen when it is tooling or lies under a CORPORA entry (the
         accepted corpora); an INERT path is NOT seen (the inert lane runs no self-test, so a self-test that
         reads one must name it as a TOOLING_READS entry, which takes it out of the inert lane); a directory listing
-        (`entries:`) and the whole tree (`paths:`/`content:` of "") are not judged here (the residue, module docstring)."""
+        (`entries:`) and the whole tree (`paths:`/`content:`/`index:` of "") are not judged here (the residue, module
+        docstring)."""
         def seen(p: str) -> bool:
             return self.is_tooling(p) or any(under(p, e) for e in self.corpora)
 
         bad = [p for p in files if not seen(p)]
         for key in trees:
             kind, _, d = key.partition(":")
-            if kind in ("paths", "content") and d and not seen(d + "/"):
+            if kind in ("paths", "content", "index") and d and not seen(d + "/"):
                 bad.append(d + "/")
         return sorted(set(bad))
 

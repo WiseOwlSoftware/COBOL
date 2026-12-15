@@ -35,6 +35,11 @@ run's passed cases, and those of a run an audit stopped after the Conformance ho
 next gate, and a red at a key keeps the case running there until a kb/Work defect names it. A family suspended by a KEY
 DEFECT (`keys.Suspensions`) keys every case at the target's floor instead.
 
+THE SAMPLING (DESIGN-pipeline.md 5.2, the nets): the selection is `keys.decide`, so a seeded `keys.SAMPLE_RATE` of the
+carried cases (`keys.sample`, seeded by the gate's head) runs uncarried. A case the sampling drew that comes back RED
+where its key carried is a KEY DEFECT (`keys.key_defects`): the gate says so at once and journals it (`keys.KeyDefects`)
+for the key-defect step, which files it and suspends its family.
+
 THE CAPTURES are the same store's `conformance-capture` family (`CaseKeys.capture`: the facets and, as OWN, the
 COMPILER KEY with the case's own inputs): one observation per compile, its detail the oracle's digests, recorded when
 the compile is made, so a gate compiles only what no earlier compile at the same key made.
@@ -324,6 +329,7 @@ class Selection:
     captured: "Captured | None" = None   # the capture it selected on
     compiler: str = ""
     keys: dict[str, keys.Key] = field(default_factory=dict)   # listed name -> its key in the one store
+    sampled: set[str] = field(default_factory=set)   # carried cases the sampling drew: they run uncarried
 
     def describe(self) -> str:
         why = ", ".join(f"{n:,} {r}" for r, n in self.runs.most_common())
@@ -333,27 +339,33 @@ class Selection:
 
     def record(self) -> dict:
         return {"harness": self.harness, "stands": self.stands, "carried": sum(self.carried.values()),
+                "sampled": len(self.sampled),
                 "digested": len(self.digests.by_name), "ran": dict(self.runs), "compiler": self.compiler,
                 "compiles": {"reused": self.captured.reused, "compiled": self.captured.compiled} if self.captured else {}}
 
 
-def select(case_keys: CaseKeys, digests: Digests, store: keys.Store) -> Selection:
-    """THE SELECTION: a case is carried when the carry rule holds at its key (`keys.Store.carry`); every other case
-    runs, by its reason."""
+#: Why a case runs (`select`): the carry rule's two reasons, and the sampling's.
+NOT_CARRIED = ("its key does not carry (no PASS there, an unnamed red there, or its program, diagnostics, entry or "
+               "files changed)")
+UNOBSERVED = "no observation at its key (it is new, or what it reads changed)"
+SAMPLED = f"carried, drawn by the sampling ({keys.SAMPLE_RATE:.0%} of the carried cases run uncarried)"
+
+
+def select(case_keys: CaseKeys, digests: Digests, store: keys.Store, seed: str,
+           rate: float = keys.SAMPLE_RATE) -> Selection:
+    """THE SELECTION (`keys.decide`): a case is carried when the carry rule holds at its key, unless the sampling seeded
+    by `seed` (the gate's head) draws it; every other case runs, by its reason."""
     sel = Selection(case_keys.harness, digests, False, compiler=case_keys.compiler)
     sel.runs.update(digests.uncarriable)
-    for name, digest in digests.by_name.items():
-        key = case_keys.case(name, digests.own[name], digest)
-        sel.keys[name] = key
-        observations = store.observations(key)
-        sel.stands = sel.stands or bool(observations)
-        c = keys.carry(observations)
-        if c.carries:
+    sel.keys = {name: case_keys.case(name, digests.own[name], digest) for name, digest in digests.by_name.items()}
+    for name, d in keys.decide(sel.keys, store, seed, rate).items():
+        sel.stands = sel.stands or d.sampled or not d.runs or d.why != keys.NO_OBSERVATION
+        if not d.runs:
             sel.carried[name] = 1
-        else:
-            sel.runs["its key does not carry (no PASS there, an unnamed red there, or its program, diagnostics, entry "
-                     "or files changed)" if observations else "no observation at its key (it is new, or what it "
-                     "reads changed)"] += 1
+            continue
+        if d.sampled:
+            sel.sampled.add(name)
+        sel.runs[SAMPLED if d.sampled else UNOBSERVED if d.why == keys.NO_OBSERVATION else NOT_CARRIED] += 1
     return sel
 
 
@@ -444,13 +456,14 @@ class Differ:
             f"compiler key {prepared.compiler[:12]}, {len(missing):,} compiled, in {time.monotonic() - t:.1f} s")
         return Captured(rows, len(rows) - len(missing), len(missing))
 
-    def select(self, prepared: Prepared, captured: Captured | None, inputs: Inputs, say) -> Selection | None:
-        """The selection over the listing whose own inputs are `inputs`, said through `say`; None when the capture
-        failed."""
+    def select(self, prepared: Prepared, captured: Captured | None, inputs: Inputs, say, seed: str) -> Selection | None:
+        """The selection over the listing whose own inputs are `inputs`, its sampling seeded by `seed` (the gate's
+        head), said through `say`; None when the capture failed."""
         if captured is None:
             return None
         oracle = {i: d for i, (_, d) in captured.rows.items()}
-        sel = select(prepared.keys, case_digests(inputs, oracle, self.host.portable_exists), self.host.store())
+        sel = select(prepared.keys, case_digests(inputs, oracle, self.host.portable_exists), self.host.store(), seed,
+                     self.host.sample_rate())
         sel.captured = captured
         say(f"build-local: {sel.describe()}")
         return sel
@@ -474,17 +487,29 @@ class Differ:
             self.say(f"build-local: program differential: no case is recorded ({e}); the verdict stands")
             return
         counts: Counter = Counter()
+        found: list[keys.KeyDefect] = []
         try:
             store = self.host.store()
             for name, key in selection.keys.items():
                 outcome = keys.Outcome.RED if name in red else keys.Outcome.PASS if name in passed else None
                 if outcome is None or (name in selection.carried and outcome is keys.Outcome.PASS):
                     continue
-                store.record(key, keys.Observation(outcome, name, head=out.head or "", run=run.name))
+                observation = keys.Observation(outcome, name, head=out.head or "", run=run.name)
+                if name in selection.sampled:   # before it is recorded: the store as the sampling found it
+                    found += keys.key_defects([(key, observation)], store)
+                store.record(key, observation)
                 counts[outcome.value] += 1
+            for defect in found:
+                keys.KeyDefects(store).add(defect, "sampling")
         except OSError as e:
             self.say(f"build-local: program differential: the cases were not all recorded ({e}); the verdict stands")
             return
+        for defect in found:
+            self.say(f"build-local: KEY DEFECT (DESIGN-pipeline.md 5.2): {defect.case}, drawn by the sampling, ran RED "
+                     f"where its key carries a PASS (family {defect.family}, key {defect.key[:12]}); journaled for the "
+                     f"key-defect step, which files it and suspends the family")
+        if found:
+            out.differential["key_defects"] = [d.case for d in found]
         out.differential["recorded"] = sum(counts.values())
         self.say(f"build-local: program differential: {counts['PASS']:,} passed and {counts['RED']:,} red case(s) "
                  f"recorded at their keys (harness key {selection.harness[:12]})")

@@ -108,7 +108,7 @@ import posixpath
 import re
 import subprocess
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 import self_test_clock as clock  # this directory's: the shim every traced process starts with
@@ -157,9 +157,14 @@ TRACE_ENV = "COBOL_SELF_TEST_TRACE"
 TRACE_ROOT_ENV = "COBOL_SELF_TEST_TRACE_ROOT"
 TRACE_SCRATCH_ENV = "COBOL_SELF_TEST_TRACE_SCRATCH"
 UNTRACKED = "-"
-#: What a run can have seen (`Tree.digest`): of a directory, the names in it, every path under it, or all their content;
-#: of a revision expression (`rev`), the object it resolves to.
-DIGESTS = ("entries", "paths", "content", "rev")
+#: What a run can have seen (`Tree.digest`): of a directory, the names in it, every path under it, all their content
+#: (the working tree's), or the INDEX's entries at it and under it (`index`: mode, object and stage, so a `git add` or a
+#: conflict moves it); of a revision expression (`rev`), the object it resolves to. A git command can also read ONE
+#: PATH (`file`, `git_reads`): a `.gitignore` check-ignore consults, keyed as a file the run looked for (`Deps.files`),
+#: so one appearing where there was none re-runs it.
+DIGESTS = ("entries", "paths", "content", "index", "rev")
+#: The kinds `git_reads` returns that are not directory digests: one path, keyed as a file read.
+FILE_READ = "file"
 OBJECT_ID_RE = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 #: The file suffixes an import finds a module by (source, bytecode, extension) on THIS interpreter: an entry `name<s>`
 #: of a searched directory can answer `import name` (`Tree.importable`). From importlib, never a hand list.
@@ -348,15 +353,20 @@ class Tree:
     repo: Path
     blobs: dict[str, str]
     gitlinks: frozenset[str]
+    index: dict[str, str] = field(default_factory=dict)   # path → its index entries (`Tree.load`); {}: as `blobs`
     paths: list[str] = field(init=False)
     dirs: frozenset[str] = field(init=False)
     _folded: dict[str, str] = field(init=False)
     _digests: dict[tuple[str, str], str] = field(init=False, default_factory=dict)
     _entry_sets: dict[str, frozenset[str]] = field(init=False, default_factory=dict)
     _revisions: dict[str, str] = field(init=False, default_factory=dict)
+    _index_paths: list[str] = field(init=False, default_factory=list)
 
     def __post_init__(self) -> None:
         self.paths = sorted(self.blobs)
+        if not self.index:   # a planted tree: its index is its files, each at stage 0
+            self.index = {p: f"{'160000' if p in self.gitlinks else '100644'} {b} 0" for p, b in self.blobs.items()}
+        self._index_paths = sorted(self.index)
         dirs = {""}
         for p in self.paths:
             parts = p.split("/")[:-1]
@@ -368,17 +378,19 @@ class Tree:
 
     @classmethod
     def load(cls, repo: Path) -> "Tree":
-        """`git ls-files -s` for the index, then `git hash-object` for every file the working tree has edited (the
+        """`git ls-files -s` for the index (kept whole as `index`, every stage of a conflicted path), then `git
+        hash-object` for every file the working tree has edited (the
         marker DELETED for one it has removed) and for every UNTRACKED file git does not ignore: a gate tests the working
         tree, uncommitted edits and not-yet-added files included, so an untracked helper a self-test imports is keyed
         by its content, never by the "-" of a path that is absent (train 1052 review: a false REUSED)."""
-        blobs, gitlinks = {}, set()
+        blobs, gitlinks, index = {}, set(), {}
         for entry in git.run("ls-files", "-s", "-z", cwd=repo).stdout.split("\0"):
             if not entry:
                 continue
             meta, path = entry.split("\t", 1)
             mode, blob, _stage = meta.split(" ")
             blobs[path] = blob
+            index[path] = f"{index[path]}\n{meta}" if path in index else meta
             if mode == "160000":
                 gitlinks.add(path)
         edited = [p for p in git.run("ls-files", "-m", "-z", cwd=repo).stdout.split("\0") if p and p not in gitlinks]
@@ -389,7 +401,7 @@ class Tree:
         if present:
             ids = git.run("hash-object", "--stdin-paths", cwd=repo, input="\n".join(present) + "\n").stdout.split()
             blobs.update(zip(present, ids))
-        return cls(repo, blobs, frozenset(gitlinks))
+        return cls(repo, blobs, frozenset(gitlinks), index)
 
     def under(self, d: str) -> list[str]:
         """Every tracked path under directory `d` (`""`: the whole tree). ⛔ `d` must be a repository-relative POSIX path:
@@ -406,10 +418,22 @@ class Tree:
         cut = len(d) + 1 if d else 0
         return sorted({p[cut:].split("/", 1)[0] for p in self.under(d)})
 
+    def indexed(self, d: str) -> list[str]:
+        """The index's paths at `d` or under it (`""`: all of them): a path's own entry counts, so `git diff -- x.py`
+        is keyed by x.py's entry."""
+        self.under(d)   # the same refusal of a path that is not repository-relative
+        if not d:
+            return list(self._index_paths)
+        at = bisect.bisect_left(self._index_paths, d)
+        own = self._index_paths[at:at + 1] if self._index_paths[at:at + 1] == [d] else []
+        return own + self._index_paths[bisect.bisect_left(self._index_paths, d + "/"):
+                                       bisect.bisect_left(self._index_paths, d + "0")]
+
     def digest(self, kind: str, d: str) -> str:
         """What a run saw of directory `d` (`""`: the whole tree), as one digest — by KIND (DIGESTS): `entries`, the
         names directly in it (a directory listing); `paths`, every tracked path under it (`git ls-files`); `content`,
-        every tracked path under it and its content id (a STATIC directory input, `git diff` or `ls-files -s`)."""
+        every tracked path under it and its content id (a STATIC directory input, `git diff` or `ls-files -s`);
+        `index`, the index's entries at it and under it (`git status`, `git diff` against the index)."""
         if (kind, d) not in self._digests:
             if kind == "entries":
                 lines = self.entries(d)
@@ -417,6 +441,8 @@ class Tree:
                 lines = self.under(d)
             elif kind == "content":
                 lines = [f"{p}\0{self.blobs[p]}" for p in self.under(d)]
+            elif kind == "index":
+                lines = [f"{p}\0{self.index[p]}" for p in self.indexed(d)]
             elif kind == "rev":
                 return self.revision(d)
             else:
@@ -771,7 +797,21 @@ def traced_env(env: dict[str, str], tracer_dir: Path, trace_out: Path, repo: Pat
 #: form not declared here is NOT UNDERSTOOD, and its read is UNKEYED: the runner fails the self-test, never keys a
 #: guess. Declared: the subcommands the self-tests run in the real checkout (`ls-files`, `rev-parse`; `ls-tree`, which
 #: ci_plan.py's self-test runs on the real HEAD's tree to plan the real targets file), `log` and `grep`, cheap to model exactly, and `merge-base` and `show`
-#: (toolchain.expected, which gate_host.Host.toolchain runs on the real checkout).
+#: (toolchain.expected, which gate_host.Host.toolchain runs on the real checkout); and the four the gate's audits run on
+#: the real checkout: `cat-file` (one object), `diff` and `status` (the WORKING TREE: below) and `check-ignore`.
+#:
+#: THE WORKING TREE. `diff` and `status` compare the working tree, the index and a commit. `Tree` holds all three: the
+#: working tree's content (`content`, the tracked files and the untracked ones git does not ignore), the index's entries
+#: (`index`) and the revisions (`rev`). `status` reads all three under its pathspecs (HEAD for the commit), and only in a
+#: format that prints no branch (`--porcelain`, `--short`: the long format and `--branch` read the upstream's refs, which
+#: no key holds); `diff` reads what its form compares (`_worktree_reads`). A submodule's checkout is no part of `Tree`
+#: (its gitlink is the index's commit), so a working-tree read whose pathspecs cover a gitlink is UNKEYED unless it says
+#: `--ignore-submodules` (all).
+#:
+#: CHECK-IGNORE. `check-ignore <path>…` answers from the `.gitignore` of each directory from the root to each path's
+#: own (`file` reads, present or absent) and, without `--no-index`, from whether the path is in the index (`index`);
+#: `.git/info/exclude` and `core.excludesFile` are git's configuration, which no key holds, as `config` reads. Its
+#: `--stdin` form names its paths where no trace sees them: undeclared.
 #:
 #: HISTORY. A command that reads history (`log`, `rev-parse <rev>`, a `<rev>:<path>`) answers from COMMITS, which no
 #: working-tree key holds, and a ref moves on every commit. Its read is keyed by what it names: each REVISION it
@@ -790,11 +830,14 @@ class GitGrammar:
     no mode flag it takes exactly one (`config <name>`, an implicit `--get`), or "tree-ish" (`ls-tree`: exactly one revision, then pathspecs that
     narrow what it lists of that revision's tree, so they parse but key nothing). A second positional with no mode is a
     value WRITTEN, and every writing flag (`--add`, `--unset`, `--replace-all`, `--edit`, …) is undeclared, so a write
-    is never keyed."""
+    is never keyed. `positionals` "object" (`cat-file`): one revision, after an object type for the typed form
+    (`cat-file blob <rev>`). `reads` "worktree" (`diff`, `status`) and "ignore" (`check-ignore`): THE WORKING TREE and
+    CHECK-IGNORE above."""
     reads: str
     positionals: str
     verb: str = ""
     modes: tuple[tuple[str, int, int], ...] = ()
+    required: frozenset[str] = frozenset()     # one of these must be given (`status`: a format that prints no branch)
     flags: frozenset[str] = frozenset()        # options with no value
     valued: frozenset[str] = frozenset()       # options with a value: `--x=v`, or `--x v` / `-x v` (the next word)
     content_flags: frozenset[str] = frozenset()   # flags that make a "paths" read a "content" one
@@ -838,6 +881,24 @@ GIT_GRAMMAR = {
                          "--name-only", "--includes", "--no-includes"})),
     "remote": GitGrammar(   # `remote get-url <name>`: the remote's URL, a read of git's configuration as `config` is
         "nothing", "key", verb="get-url", flags=frozenset({"--push", "--all"})),
+    "cat-file": GitGrammar(   # one object: its existence, type, size or content; `--batch*` read stdin, undeclared
+        "history", "object", flags=frozenset({"-e", "-t", "-s", "-p"})),
+    "diff": GitGrammar(
+        "worktree", "revisions",
+        flags=frozenset({"--cached", "--staged", "--name-only", "--name-status", "--no-renames", "-z", "--stat",
+                         "--numstat", "--shortstat", "--no-color", "--quiet", "--exit-code", "-p", "--patch",
+                         "--no-patch", "--no-ext-diff", "--no-textconv", "--ignore-submodules", "--full-index",
+                         "--binary", "-R"}),
+        valued=frozenset({"--diff-filter", "--unified", "--src-prefix", "--dst-prefix"}),
+        optional=frozenset({"--ignore-submodules"}), count_flags=True),
+    "status": GitGrammar(
+        "worktree", "pathspecs", required=frozenset({"--porcelain", "-s", "--short"}),
+        flags=frozenset({"--porcelain", "-s", "--short", "-z", "--no-renames", "--ignore-submodules", "-uno",
+                         "-unormal", "-uall", "--untracked-files"}),
+        optional=frozenset({"--porcelain", "--untracked-files", "--ignore-submodules"})),
+    "check-ignore": GitGrammar(
+        "ignore", "pathspecs", flags=frozenset({"-q", "--quiet", "-v", "--verbose", "-n", "--non-matching", "-z",
+                                                "--no-index"})),
     "grep": GitGrammar(
         "content", "pattern",
         flags=frozenset({"-n", "-l", "-L", "-c", "--count", "-i", "-w", "-v", "-E", "-F", "-G", "-P", "-I", "-z", "-q",
@@ -859,6 +920,12 @@ PATHSPEC_SHORT = {"/": "top", "!": "exclude", "^": "exclude"}
 WILDCARDS = "*?["
 DRIVE_RE = re.compile(r"[A-Za-z]:")
 COUNT_RE = re.compile(r"-[0-9]+")
+#: `diff`'s count flags are its context width (`-U0`); `log`'s, its count (`-1`).
+DIFF_COUNT_RE = re.compile(r"-U[0-9]*")
+#: The object types `cat-file <type> <object>` names.
+OBJECT_TYPES = frozenset({"blob", "tree", "commit", "tag"})
+#: Every form of `--ignore-submodules` that leaves a submodule's checkout unread (`all`, its default).
+IGNORE_SUBMODULES_ALL = frozenset({"--ignore-submodules", "--ignore-submodules=all"})
 
 
 @dataclass(frozen=True)
@@ -963,10 +1030,71 @@ def _revisions(arg: str, where: str, root: Path) -> list[str] | None:
     return ends if all(ends) else None
 
 
+def _ignore_reads(paths: list[str], indexed: bool, where: str, root: Path) -> list[tuple[str, str]]:
+    """What `check-ignore` reads for `paths` (CHECK-IGNORE, GIT_GRAMMAR): the `.gitignore` of every directory from the
+    root to each path's own, and with the index each path's entries. [] when a path names no place in the repository."""
+    reads: set[tuple[str, str]] = set()
+    for path in paths:
+        p = repo_path(path.rstrip("/") or ".", where, root)
+        if not p:   # the root itself, or outside the repository
+            return []
+        parts = p.split("/")
+        reads.update((FILE_READ, "/".join(parts[:i] + [".gitignore"])) for i in range(len(parts)))
+        if indexed:
+            reads.add(("index", p))
+    return sorted(reads)
+
+
+def _worktree_reads(sub: str, flags: set[str], revisions: set[tuple[str, str]], specs: list[str], where: str,
+                    root: Path, unkeyed: Callable[[str], "UnkeyedRead"]) -> list[tuple[str, str]] | UnkeyedRead:
+    """What `diff` or `status` reads (THE WORKING TREE, GIT_GRAMMAR) under its pathspecs: `status` the working tree,
+    the index and HEAD; `diff` with two revisions (or a range) only them, with one the revision and the working tree,
+    with none the index and the working tree, and with `--cached` the revision (HEAD when it names none) and the index."""
+    dirs: set[str] = set()
+    for spec in specs:
+        p, why = _spec_read(spec, where, root)
+        if why:
+            return unkeyed(why)
+        if p is not None:
+            dirs.add(p)
+    dirs = dirs or {""}
+    revs = sorted(r for _, r in revisions)
+    cached = bool(flags & {"--cached", "--staged"})
+    if sub == "diff" and len(revs) > 2:
+        return unkeyed("`git diff` of more than two revisions (a combined diff) is not modelled")
+    if sub == "status":
+        kinds, revs = ("content", "index"), ["HEAD"]
+    elif len(revs) == 2:
+        if cached:
+            return unkeyed("`git diff --cached` of two revisions is not a form git accepts")
+        kinds = ()
+    elif cached:
+        kinds, revs = ("index",), revs or ["HEAD"]
+    else:
+        kinds = ("content",) if revs else ("content", "index")
+    if "content" in kinds and not flags & IGNORE_SUBMODULES_ALL:
+        tree_gitlinks = [g for g in _gitlinks(root) if any(not d or g == d or g.startswith(d + "/") for d in dirs)]
+        if tree_gitlinks:
+            return unkeyed(f"its pathspecs cover the submodule {tree_gitlinks[0]}, whose checkout no key holds: give "
+                           f"--ignore-submodules")
+    return sorted({(k, d) for k in kinds for d in dirs} | {("rev", r) for r in revs})
+
+
+def _gitlinks(root: Path) -> list[str]:
+    """The repository's submodule paths, from its `.gitmodules` (the working tree's: what git reads)."""
+    try:
+        text = (root / ".gitmodules").read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return [line.split("=", 1)[1].strip() for line in text.splitlines() if line.strip().startswith("path")
+            and "=" in line]
+
+
 def git_reads(args: list[str], where: str, root: Path) -> list[tuple[str, str]] | UnkeyedRead:
     """What a git command run in directory `where` (its arguments after the leading `-C <dir>`s) of the repository at
-    `root` reads, by its DECLARED GRAMMAR (GIT_GRAMMAR): (kind, what) pairs — `paths` or `content` of a directory ("" the
-    whole tree), `rev` of a revision expression — or an UnkeyedRead for any form the grammar does not declare.
+    `root` reads, by its DECLARED GRAMMAR (GIT_GRAMMAR): (kind, what) pairs — `paths`, `content` or `index` of a
+    directory ("" the whole tree), `rev` of a revision expression, `file` of one path — or an UnkeyedRead for any form
+    the grammar does not declare.
 
     THREE OUTCOMES. RESOLVED: each pathspec keys the directory it reads under (`_spec_read`: an absolute path made
     relative to the root, a wildcard narrowed to its literal prefix's directory, `scripts/spec/work*.py` reading under
@@ -1008,10 +1136,10 @@ def git_reads(args: list[str], where: str, root: Path) -> list[tuple[str, str]] 
                 if name == "-e":
                     flags.add("pattern-given")
             elif a in grammar.flags or a in grammar.content_flags or a in grammar.location_flags or (
-                    grammar.count_flags and COUNT_RE.fullmatch(a)):
+                    grammar.count_flags and (DIFF_COUNT_RE if sub == "diff" else COUNT_RE).fullmatch(a)):
                 flags.add(a)
             elif "=" in a and name in grammar.optional:
-                flags.add(name)
+                flags.update((name, a))
             else:
                 return unkeyed(f"option {a} is not declared for `git {sub}`")
         else:
@@ -1019,6 +1147,18 @@ def git_reads(args: list[str], where: str, root: Path) -> list[tuple[str, str]] 
         j += 1
     if sub == "ls-files" and flags & {"-o", "--others"} and "--exclude-standard" not in flags:
         return unkeyed("`ls-files --others` without --exclude-standard lists ignored files, which no key holds")
+    if grammar.required and not flags & grammar.required:
+        return unkeyed(f"`git {sub}` is modelled only with one of {', '.join(sorted(grammar.required))}")
+    if grammar.positionals == "object":
+        if len(positional) == 2 and positional[0] in OBJECT_TYPES and not flags:
+            positional = positional[1:]
+        if len(positional) != 1 or after is not None:
+            return unkeyed(f"`git {sub}` is modelled only as one object, or an object type and one object")
+    if grammar.reads == "ignore":
+        if not positional and not after:
+            return unkeyed(f"`git {sub}` with no path is not modelled")
+        return _ignore_reads(positional + list(after or []), "--no-index" not in flags, where, root) or unkeyed(
+            "a path it checks names no place inside the repository")
     if grammar.location_flags and flags & grammar.location_flags:
         if positional or after is not None or flags - grammar.location_flags:
             return unkeyed(f"a location query of `git {sub}` mixed with other arguments is not modelled")
@@ -1058,6 +1198,8 @@ def git_reads(args: list[str], where: str, root: Path) -> list[tuple[str, str]] 
             if revs is None:
                 return unkeyed(f"{a!r} is not a revision form git_reads models")
             reads.update(("rev", r) for r in revs)
+    if grammar.reads == "worktree":
+        return _worktree_reads(sub, flags, reads, specs, where, root, unkeyed)
     if grammar.reads == "history":
         if not reads:
             if sub == "rev-parse":
@@ -1183,10 +1325,12 @@ class Deps:
     def of(cls, tree: Tree, files: set[str], seen: set[tuple[str, str]] = frozenset(),
            imported: set[tuple[str, str]] = frozenset()) -> "Deps":
         """`files` read, directories `seen` as (kind, directory) pairs — a `content` read of a single tracked file
-        is that file — and modules `imported` as (directory, name) pairs."""
-        files = set(files) | {d for kind, d in seen if kind == "content" and d in tree.blobs}
+        is that file, and a `file` read (FILE_READ) is that path, present or not — and modules `imported` as
+        (directory, name) pairs."""
+        files = set(files) | {d for kind, d in seen if (kind == "content" and d in tree.blobs) or kind == FILE_READ}
         tree.resolve(d for kind, d in seen if kind == "rev")
-        trees = {f"{kind}:{d}": tree.digest(kind, d) for kind, d in seen if not (kind == "content" and d in tree.blobs)}
+        trees = {f"{kind}:{d}": tree.digest(kind, d) for kind, d in seen
+                 if not (kind == "content" and d in tree.blobs) and kind != FILE_READ}
         names: dict[str, set[str]] = {}
         for d, name in imported:
             names.setdefault(d, set()).add(name)
@@ -1424,6 +1568,26 @@ def self_test() -> int:
                [("rev", "HEAD")], [("rev", "origin/main")], [("rev", "abc^{tree}")], [("rev", "HEAD:docs/x")],
                [("rev", "HEAD")], [("rev", "a"), ("rev", "b")],
                [("rev", "HEAD^{tree}")], [("rev", "HEAD")]])
+        check("arm: THE WORKING TREE, CHECK-IGNORE and one OBJECT, by the declared grammar — status reads the working "
+              "tree, the index and HEAD under its pathspecs; diff with two revisions or a range reads them, with one the "
+              "revision and the working tree, with none the index and the working tree, with --cached the index and "
+              "HEAD; check-ignore reads the .gitignore of each directory to the path and, without --no-index, its index "
+              "entry; cat-file one object, typed or not; global `-c` options read nothing",
+              [outcome(c, w) for c, w in (
+                  (["status", "--porcelain", "--", "src", ":(exclude)src/x"], ""),
+                  (["-c", "core.quotepath=false", "diff", "--name-only", "-z", "a...b"], ""),
+                  (["diff", "-U0", "--no-renames", "--diff-filter=AM", "a", "b", "--", "kb"], ""),
+                  (["diff", "--name-only", "HEAD", "--", "docs"], ""),
+                  (["diff", "--name-only", "--diff-filter=U", "--", "docs"], ""),
+                  (["diff", "--cached", "--name-only"], ""),
+                  (["check-ignore", "-q", "x/y.txt"], "docs"), (["check-ignore", "--no-index", "-q", "a.txt"], ""),
+                  (["cat-file", "-e", "HEAD:docs/x"], ""), (["cat-file", "blob", "abc"], ""))],
+              [[("content", "src"), ("index", "src"), ("rev", "HEAD")], [("rev", "a"), ("rev", "b")],
+               [("rev", "a"), ("rev", "b")], [("content", "docs"), ("rev", "HEAD")],
+               [("content", "docs"), ("index", "docs")], [("index", ""), ("rev", "HEAD")],
+               [("file", ".gitignore"), ("file", "docs/.gitignore"), ("file", "docs/x/.gitignore"),
+                ("index", "docs/x/y.txt")], [("file", ".gitignore")],
+               [("rev", "HEAD:docs/x")], [("rev", "abc")]])
         check("arm: THREE OUTCOMES, NOTHING OR THE WHOLE TREE BY MEANING — a location query reads nothing; no pathspec, "
               "a wildcard at the root and only exclusions read the whole tree: that is the read set, not a fallback",
               [outcome(c, w) for c, w in (
@@ -1443,7 +1607,11 @@ def self_test() -> int:
             (["ls-files", "--", "//server/share/x"], ""), (["rev-parse", "HEAD:../x"], ""),
             (["ls-files", "--", ":(icase)docs"], ""), (["ls-files", "--", ":(attr:x)docs"], ""),
             (["ls-files", "--", ":(glob,literal)docs"], ""), (["ls-files", "--", ""], ""),
-            (["fetch", "origin", "main"], ""), (["diff", "HEAD"], ""), (["--git-dir=x", "status"], ""),
+            (["fetch", "origin", "main"], ""), (["diff", "--no-index", "a", "b"], ""), (["--git-dir=x", "status"], ""),
+            (["status"], ""), (["status", "--porcelain", "-b"], ""), (["cat-file", "--batch-check"], ""),
+            (["cat-file", "-p", "a", "b"], ""), (["check-ignore", "--stdin"], ""), (["check-ignore", "-q"], ""),
+            (["check-ignore", "--", "../../x"], "docs"), (["diff", "a", "b", "c"], ""),
+            (["diff", "--cached", "a", "b"], ""), (["diff", "-c", "HEAD"], ""), (["diff", "--", ":(icase)x"], ""),
             (["-c", "a=b", "-C", "x", "status"], ""),
             (["ls-files", "--", "a\\b"] if os.sep == "/" else ["ls-files", "--", "E:x"], ""),
             # one undeclared option per declared subcommand, and each argument form the grammar refuses
@@ -1483,6 +1651,19 @@ def self_test() -> int:
               "a HEAD read, a `HEAD:a.txt` read re-runs only when a.txt changes; a revision that names nothing is `-`",
               (Deps.of(hist_tree(), set(), {("rev", "no-such-ref")}).trees, after_b, history.changed(hist_tree())),
               ({"rev:no-such-ref": UNTRACKED}, ["rev:HEAD"], ["rev:HEAD", "rev:HEAD:a.txt"]))
+        # THE WORKING TREE: a `git add` moves only the index, an edit only the content; a .gitignore appearing where
+        # check-ignore found none moves its `file` read
+        worktree = Deps.of(hist_tree(), set(), {("index", ""), ("content", ""), ("file", "sub/.gitignore")})
+        (hist.path / "a.txt").write_text("a3\n", encoding="utf-8", newline="\n")
+        edited_only = worktree.changed(hist_tree())
+        hist.git("add", "a.txt")
+        added_too = worktree.changed(hist_tree())
+        (hist.path / "sub").mkdir()
+        (hist.path / "sub" / ".gitignore").write_text("x\n", encoding="utf-8", newline="\n")
+        check("arm: THE WORKING TREE is keyed exactly: an edit moves the content alone, its `git add` the index too, and "
+              "a .gitignore appearing where a check-ignore found none moves that read",
+              (edited_only, added_too, "sub/.gitignore" in worktree.changed(hist_tree())),
+              (["content:"], ["content:", "index:"], True))
 
         out = root / "trace-out"
         out.mkdir()

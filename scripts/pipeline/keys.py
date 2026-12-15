@@ -335,10 +335,14 @@ class Carry:
     why: str
 
 
+#: The carry rule's reason for a key no validation observed (`carry`): a new case, or one whose reads changed.
+NO_OBSERVATION = "no observation at its key"
+
+
 def carry(observations: Sequence[Observation]) -> Carry:
     """THE CARRY RULE (module docstring): a PASS, and every RED or UNJUDGED observation named by a later NAMED one."""
     if not observations:
-        return Carry(False, "no observation at its key")
+        return Carry(False, NO_OBSERVATION)
     unnamed: list[Observation] = []
     passed = False
     for o in observations:
@@ -621,6 +625,42 @@ class KeyDefect:
     observed: Outcome
     head: str
     run: str
+
+
+@dataclasses.dataclass(frozen=True)
+class KeyDefects:
+    """`<store>/key-defects.jsonl`: THE KEY-DEFECT JOURNAL. Each key defect a net found (`key_defects`: the sampling in
+    a validation, the nightly's uncarried run) is one line, journaled the moment it is found; the key-defect step files
+    its kb/Work defect and suspends its family (`Suspensions`) from here, so no defect a net saw waits on the net that
+    saw it."""
+    store: Store
+
+    @property
+    def path(self) -> pathlib.Path:
+        return self.store.dir / "key-defects.jsonl"
+
+    def add(self, defect: KeyDefect, net: str) -> None:
+        from detached import open_shared_text  # noqa: PLC0415
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open_shared_text(self.path) as fh:
+            fh.write(json.dumps({**dataclasses.asdict(defect), "observed": defect.observed.value, "net": net,
+                                 "at": _now()}, sort_keys=True) + "\n")
+
+    def entries(self) -> list[dict]:
+        """Every journaled defect, oldest first; a line that is not one whole record is skipped (a writer killed mid-line)."""
+        try:
+            text = self.path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return []
+        out = []
+        for line in text.splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(d, dict) and {"case", "family", "key", "net"} <= d.keys():
+                out.append(d)
+        return out
 
 
 def key_defects(uncarried: Iterable[tuple[Key, Observation]], store: Store) -> list[KeyDefect]:

@@ -31,6 +31,7 @@ from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, HEADER_LINES, RED_FILE
 import self_test_inputs as inputs  # noqa: E402  — THE tracer: what an audit's run read, as a self-test's
 import self_test_clock as clocks  # noqa: E402  — THE rule of what reads the wall clock
 from pipeline import keys  # noqa: E402  — THE one store and its carry rule (DESIGN-pipeline.md 5.2)
+from pipeline import impact  # noqa: E402  — THE impact of a change on the keys (DESIGN-pipeline.md 5.2)
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from pipeline import capacity  # noqa: E402  — the governor: the gate class (DESIGN-pipeline.md 5.6)
 from pipeline.capacity import GateSlots, Slot  # noqa: E402
@@ -576,6 +577,15 @@ class Host:
     def store(self) -> keys.Store:
         """THE ONE STORE (DESIGN-pipeline.md 5.2), in the git common directory: every worktree's."""
         return keys.Store.for_repo(self.repo)
+
+    def sample_rate(self) -> float:
+        """The share of the carried cases a validation runs uncarried (`keys.SAMPLE_RATE`, DESIGN-pipeline.md 5.2)."""
+        return keys.SAMPLE_RATE
+
+    def changed_paths(self, a: str, b: str) -> tuple[str, ...]:
+        """The paths that differ between two measured trees (`measured_tree`: git tree ids), through the git door;
+        git.GitError when git no longer holds either."""
+        return impact.diff_paths(self.repo, a, b)
 
     def head_reflog(self) -> list[tuple[str, int]] | None:
         """THIS WORKTREE'S HEAD REFLOG (`PassCarry.rederive`): (commit, Unix time HEAD moved to it), newest first;

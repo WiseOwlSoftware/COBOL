@@ -3,7 +3,8 @@
 3.14.13): over a planted suite, which Conformance cases a gate carries as byte-identical to a passed case and which it runs,
 each arm one input that changes (a program, an expected output, the harness, the runtime, the compiler alone, a path no
 carried case reads, the suite's adapter), one case that is new, a store that is empty, one capture that fails, and a red
-that keeps its case running at its key. Each arm can fail: its expectation names the cases that run."""
+that keeps its case running at its key; the sampling's KEY DEFECT and the plan after a red. Each arm can fail: its
+expectation names the cases that run."""
 import json
 import shutil
 import sys
@@ -18,6 +19,7 @@ gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 Gate = gate_mod.Gate
 import buildgraph  # noqa: E402
 import gate_differential  # noqa: E402
+from pipeline import impact, keys  # noqa: E402
 from gate_host import ONLY_CASES  # noqa: E402
 
 NAMES = FakeHost.DIFFERENTIAL_POPULATION
@@ -286,6 +288,57 @@ def case_02_a_case_the_rule_cannot_name_exactly_runs(expect):
                "a file its entry names is not tracked": 1, "no digest of its compile": 1, "listed more than once": 2,
                "its program reads the compile clock (WHEN-COMPILED)": 1,
                "not a carried family": 2}), f"{sorted(got.by_name)} {dict(got.uncarriable)}")
+
+
+def case_03_the_sampling_and_the_plan_after_a_red(expect):
+    """THE SAMPLING (`keys.decide` in the selection): a carried case the sampling draws runs uncarried, and when it runs
+    RED where its key carries a PASS it is a KEY DEFECT, said at once and journaled (`keys.KeyDefects`). THE PLAN AFTER A
+    RED (`impact.plan`): the gate after a red names the cases that failed there and what the change since moves."""
+    isolate()
+    d = scratch_dir("gate-differential-sampling-")
+    sink: list[str] = []
+
+    def gate(tree, plant=frozenset(), sampling=0.0, changes=None):
+        host = FakeHost(d, d / "gate.lock", plant={"differential", *plant}, trees=[tree],
+                        keys={tree: {"Unit": "u", "RepoDrift": "r", "Characterization": "c"}})
+        host.suite_manifest, host.blobs, host.oracle = _world()
+        host.sampling, host.changes = sampling, dict(changes or {})
+        sink.clear()
+        out = Gate(host, d / "runs", say=sink.append).run()
+        only = host.envs.get("Conformance", {}).get(ONLY_CASES)
+        ran = Path(only).read_text(encoding="utf-8").splitlines() if only else (
+            list(host.POPULATION["Conformance"]) if "Conformance" in host.envs else [])
+        return out, host, sorted(ran)
+
+    gate("tree-1")
+    unsampled, _, ran = gate("tree-2")
+    expect("at a rate of 0 the sampling draws nothing: the five are carried", unsampled.differential.get("carried") == 5
+           and unsampled.differential.get("sampled") == 0 and ran == [HAND], f"{ran} {unsampled.differential}")
+    drawn, hd, ran = gate("tree-3", plant={"red"}, sampling=1.0)
+    journal = keys.KeyDefects(hd.store()).entries()
+    expect("at a rate of 1 every carried case is drawn and runs uncarried; the one that runs RED where its key carries a "
+           "PASS is a KEY DEFECT: the gate is RED, says so at once and journals it for the key-defect step",
+           drawn.verdict == "RED" and ran == sorted(hd.POPULATION["Conformance"]) and drawn.differential.get("sampled") == 5
+           and drawn.differential.get("carried") == 0 and drawn.differential.get("key_defects") == [NAMES[0]]
+           and any("KEY DEFECT" in line and NAMES[0] in line for line in sink)
+           and [(e["case"], e["net"], e["observed"]) for e in journal] == [(NAMES[0], "sampling", "RED")],
+           f"{drawn.line} | {drawn.differential} | {journal}")
+    fix = ("src/WiseOwl.Cobol.Compiler/Emit.cs",)
+    after, _, ran = gate("tree-4", changes={("tree-3", "tree-4"): fix})
+    expect("THE PLAN AFTER A RED: the next gate names the previous red run, its failed case and the change's reach "
+           "(the compiler, a `program` path, moves Conformance through its capture), and runs the failed case",
+           after.after_red.get("failed") == [NAMES[0]] and after.after_red.get("paths") == 1
+           and after.after_red.get("targets", {}).get("conformance") == impact.CAPTURE
+           and after.after_red.get("uncarried") is False and NAMES[0] in ran
+           and any("after the red of run" in line and "1 failed case(s)" in line for line in sink),
+           f"{after.after_red} | {ran}")
+    unread, _, _ = gate("tree-5")
+    expect("after a GREEN gate there is no plan, and no line names one",
+           unread.after_red == {} and not any("after the red of run" in line for line in sink), f"{unread.after_red}")
+    gate("tree-6", plant={"red"})
+    lost, _, _ = gate("tree-7")
+    expect("a change between trees git does not hold leaves no plan, and the line says why",
+           lost.after_red == {} and any("no plan (GitError" in line for line in sink), f"{lost.after_red}")
 
 
 def case_04_no_product_variable_of_the_shell_reaches_a_test_host(expect):

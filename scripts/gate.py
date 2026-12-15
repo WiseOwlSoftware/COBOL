@@ -126,6 +126,9 @@ import buildgraph  # noqa: E402  — THE targets, their keys and the one store o
 from pipeline import capacity  # noqa: E402  (the governor: every form of the gate that runs work is governed)
 from pipeline.capacity import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env, hold_check  # noqa: E402
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
+import test_population  # noqa: E402  — the failed cases of a run's trx (`Gate._after_red`)
+from pipeline import impact  # noqa: E402  — THE impact of a change on the keys (DESIGN-pipeline.md 5.2)
+from pipeline import git as git_door  # noqa: E402  — THE one door to git
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import ABSENT_AUDIT, AUDITS_VERDICT, audit_shape_main  # noqa: E402
 from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, PREFLIGHT_PREFIX, UNOBSERVED_MARK, VERDICT, Outcome, classed, host_case, unjudged_named, unobserved_named  # noqa: E402
@@ -359,6 +362,30 @@ class Gate:
             if p != current and (p / VERDICT_FILE).exists() and any(p.glob("*.trx")):
                 return p
         return None
+
+    def _after_red(self, out: Outcome, previous: Path | None) -> None:
+        """THE PLAN AFTER A RED (DESIGN-pipeline.md 5.2, `impact.plan`): when this worktree's previous gate was RED, this
+        gate validates its fix, and it says what that runs: the cases and audits that failed there, plus every target
+        whose key the change since the tree it measured moves (`impact.impact` over `Host.changed_paths`). The carry rule
+        makes it so (a failed case's RED at its key keeps it running; a key the change moves holds no observation), so
+        the plan selects nothing itself: it is the line and the record (`after_red`) the operator reads the fix's reach
+        by. A previous record or tree it cannot read leaves no plan, and the line says why."""
+        rec = read_record(previous) if previous is not None else None
+        if not rec or not str(rec.get("verdict", "")).startswith("RED"):
+            return
+        try:
+            failed = sorted(test_population.red_cases(sorted(previous.rglob("*.trx")))) + list(rec.get("audit_reds") or [])
+            paths = self.host.changed_paths(str(rec.get("tree")), str(out.tree)) if rec.get("tree") and out.tree else None
+            if paths is None:
+                raise ValueError("a measured tree is unknown")
+            plan = impact.plan(impact.impact(self.host.graph(), paths), failed)
+        except (OSError, ValueError, git_door.GitError, buildgraph.GraphError, test_population.UnreadableTrx) as e:
+            self.say(f"build-local: after the red of run {previous.name}: no plan ({type(e).__name__}: {e})")
+            return
+        out.after_red = {"run": previous.name, "failed": list(plan.failed), "paths": len(paths),
+                         "targets": dict(plan.targets), "uncarried": plan.uncarried}
+        self.say(f"build-local: after the red of run {previous.name}, the fix ({len(paths)} changed path(s)) runs "
+                 f"{plan.describe()} (impact.plan, DESIGN-pipeline.md 5.2)")
 
     def _prune(self, current: Path, keep: tuple[str, ...] | list[str] = ()) -> None:
         """Delete the oldest runs past KEEP_RUNS, never `current` and never a run the verdict composes with (`keep`, the
@@ -756,7 +783,7 @@ class Gate:
                 return None
             inputs = gate_differential.case_inputs(listing, prepared.manifest, prepared.blobs)
             sel = self.differential.select(prepared, self.differential.capture(prepared, inputs, run, spawn, handed, say),
-                                           inputs, say)
+                                           inputs, say, str(out.head or ""))
             if sel is not None:
                 selection.append(sel)
             return sel
@@ -790,7 +817,9 @@ class Gate:
             plan[asm_d] = conformance_plan
         if out.tooling:
             self._beside(out, "post_build_self_tests", lambda: self.host.built_self_tests(spawn))
-        first = self.legs.first(out, run, self.previous_run(run))
+        previous = self.previous_run(run)
+        self._after_red(out, previous)
+        first = self.legs.first(out, run, previous)
         hosts_started = time.monotonic()
         out.runs += self.legs.run_hosts(out, run, first, spawn, hosts_started, plan)
         out.timings["tests_s"] = round(time.monotonic() - hosts_started, 1)
@@ -1053,7 +1082,7 @@ class Gate:
                 "toolchain": out.toolchain,
                 "reused_from": out.reused_from, "reused_detail": out.reused_detail, "reasons": out.reasons,
                 "composed_from": out.composed_from, "carried": out.carried,
-                "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
+                "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "after_red": out.after_red, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
                 "generated": out.generated, "preflight": out.preflight, "hung": out.hung, "died": out.died,
                 "hung_before": out.hung_before, "died_before": out.died_before,
                 "exhausted": out.exhausted, "unjudged": out.unjudged, "peak_commit_bytes": out.peak_commit_bytes,

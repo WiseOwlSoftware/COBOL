@@ -1509,7 +1509,8 @@ names it.
   `scripts/selftests`, which only guard-fast.sh runs;
 - **git** — a `git` command a traced process runs inside the repository reads what `git_reads` says, by the DECLARED
   GRAMMAR of its subcommand (`GIT_GRAMMAR`: its options, which of them take a value, what its arguments are; declared:
-  `ls-files`, `rev-parse`, `log`, `grep`, `config`'s READ modes and `remote get-url <name>`): nothing for git's
+  `ls-files`, `rev-parse`, `ls-tree`, `log`, `grep`, `merge-base`, `show`, `cat-file` (one object, typed or not),
+  `diff`, `status`, `check-ignore`, `config`'s READ modes and `remote get-url <name>`): nothing for git's
   configuration (`config <name>`, `--get`, `--get-all`, `--get-regexp`, `--list`/`-l`, each with the arguments its
   mode takes; every writing form is undeclared, and so is `symbolic-ref`, whose answer, the checked-out branch, no key
   holds) or a location query (`rev-parse --show-toplevel`, `--exec-path`); the
@@ -1519,13 +1520,23 @@ names it.
   (`rev-parse <rev>`, `log`) the object each revision it names resolves to (`rev:<expression>`, `HEAD` for a log naming
   none). An object is immutable, so a PASS reused while every named revision resolves to the same object is sound: a
   `rev-parse HEAD` reader re-runs on every new commit, which is the price of reading the real checkout's history.
+  A WORKING-TREE read (`status`, `diff`) is keyed by what it compares under its pathspecs: the working tree's content,
+  the INDEX's entries (`index:<directory>`, every stage, so a `git add` or a conflict moves it; `Tree.index`) and its
+  revisions. `status` reads all three, HEAD for the commit, and only in a format that prints no branch (`--porcelain`,
+  `--short`); `diff` with two revisions or a range reads only them, with one the revision and the working tree, with none
+  the index and the working tree, with `--cached` the index and a revision (HEAD by default). A submodule's checkout is
+  in no key, so a working-tree read whose pathspecs cover a gitlink without `--ignore-submodules` is unkeyed.
+  `check-ignore <path>` reads the `.gitignore` of each directory from the root to the path's own (`file:` reads, present
+  or absent) and, without `--no-index`, the path's index entry; `.git/info/exclude` and `core.excludesFile` are git's
+  configuration, as `config` is;
   The tracer records a git child's path arguments from the directory git resolves them in: the child's own working
   directory, then each leading `-C` pair in turn, never the tracing process's. A git child in one of the run's own
   directories outside the repository reads a scratch repository the self-test made, and no key: those directories are
   the temp directory the runner hands the self-test and the runner's scratch (`traced_env`'s `scratch`,
   `TRACE_SCRATCH_ENV`), under their canonical names;
 - **unkeyed** — anything else a trace records is an UNKEYED READ (`UnkeyedRead`): a subcommand, option or argument form
-  the grammar does not declare (`git diff`, `ls-files --with-tree`, `grep -f`), pathspec magic it does not model
+  the grammar does not declare (`git diff --no-index`, `git diff -c`, `status` in its long format or with `--branch`,
+  `cat-file --batch`, `check-ignore --stdin`, `ls-files --with-tree`, `grep -f`), pathspec magic it does not model
   (`:(icase)`, `:(attr:…)`), a global option such as `--git-dir`, a path outside the repository or past its top, a trace
   line that is not one whole record (cut short, of no known kind or of the wrong shape), and a `git` child whose
   directory is neither the repository nor one of the run's own (`OUTSIDE`): it asks git about whatever that path is on

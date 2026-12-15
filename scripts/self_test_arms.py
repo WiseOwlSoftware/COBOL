@@ -48,15 +48,10 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "a change to an input of one target only (the inventory) changes that target's key and not the other's",
         'a docs, kb or tooling-lane change leaves every key',
         'the store: a pass recorded at a key (worktree A) is up to date at that key for another reader (worktree B)',
-        'a record that is not a pass is not up to date',
+        'a record that is not a pass, or one filed under a key it does not name, is not up to date',
         'every worktree of a repository has the ONE store',
         "the store's directory is capacity's git common dir, the one reader of it",
         'the BUILD TARGETS audit: sources whose reads lie in the declared inputs are clean',
-        # kb/Work PB5235: the store's transport, the ref
-        "the transport: a pass published from the host's store is read back from the remote ref by a partial clone",
-        "a record read from the ref is held to the store's one rule",
-        "two publishers' records are a union on the ref (neither loses the other's)",
-        'a publisher that loses its lease to another mid-publish re-reads and re-sends',
         'the real targets file loads',
         # kb/Work PB5231: generated targets, their output digests and the dependencies keyed on them
         "a generated target's first run is traced and recorded",
@@ -75,6 +70,12 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'the static check refuses an existence probe of a path outside the inputs',
         "the generator's program is reached through the dependency only at its ONE hand-off site",
         'a module loaded by spec_from_file_location + exec_module (never in sys.modules), with a warm cache',
+    ),
+    # kb/Work PB5235: the store's transport, the ref (its cases: scripts/selftests/pipeline/store_ref/)
+    'scripts/pipeline/store_ref.py': (
+        'case_a_a_record_published_from_the_store_is_read_back_by_a_partial_clone',
+        'case_b_a_record_read_from_the_ref_is_held_to_the_stores_one_rule',
+        'case_c_two_publishers_are_a_union_and_a_lost_lease_re_reads',
     ),
     # kb/Work PB5235: the merge group's plan over the store ref, and the workflow held to it
     'scripts/ci_plan.py': (
@@ -452,9 +453,8 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "clone: a second clone of the origin, with the fixture's settings",
         "worktree: a linked worktree on its own branch, its commit dated by `when`",
         "options: given to every command of the object that holds them",
-        "audit SPAWN: a git argv in a self-test function",
+        "audit SPAWN: the door called from a self-test function",
         "audit INIT: an `init` argv list and an `init` helper call in a self-test",
-        "audit HELPER: a self-test's nested helper over the module's own git function",
         "audit INIT: a top-level function only self-test code reaches is read by the INIT arm",
         "audit: the code under test's git, and a self-test CALLING it, are no finding",
         "audit EMPTY: a tree with no self-test code is RED, never a green over nothing",

@@ -333,6 +333,9 @@ class Outcome:
     #: The RED reasons of the audits, set by the audit work BESIDE the critical path before it stops the hosts;
     #: empty while they run or when none is red.
     audit_reds: list[str] = field(default_factory=list)
+    #: THE PLAN AFTER A RED (`Gate._after_red`): the previous red run, its failed cases and audits, how many paths
+    #: changed since, each target's share (`impact.TargetImpact.runs`) and whether the key code moved; {} after no red.
+    after_red: dict = field(default_factory=dict)
     head_tree: str | None = None
     #: THE HEAD THE GATE BEGAN WITH, when its built settlers committed over it (`Gate._settle`, DESIGN-landing-pipeline.md
     #: section 5.3): `head` is then the settle commit, and the record's trees, keys and audits are that commit's. None when

@@ -597,11 +597,12 @@ def self_test() -> int:
            "instrument", ok and not (REPO / RETIRED_TRAIN_WRITER).exists(), detail)
 
     # Main is merged in by plain git (kb/Work PB5110).
-    prune = read("scripts/prune_worktrees.py")
-    expect("the review's coverage rule and the survey's LANDED proof merge as the landing does (git_merge."
-           "is_clean_merge, merged_tree), never a plain merge-tree of their own",
-           "git_merge.is_clean_merge(" in prune and "git_merge.merged_tree(" in prune
-           and "'merge" + "-tree'" not in prune)
+    prune, subject = read("scripts/prune_worktrees.py"), read("scripts/pipeline/subject.py")
+    expect("the review's coverage rule (prune_worktrees.py) and the survey's LANDED proof (pipeline/subject.py "
+           "nothing_to_land) merge as the landing does (git_merge.is_clean_merge, merged_tree), never a plain "
+           "merge-tree of their own",
+           "git_merge.is_clean_merge(" in prune and "git_merge.merged_tree(" in subject
+           and "'merge" + "-tree'" not in prune and "'merge" + "-tree'" not in subject)
     briefs = ("scripts/orchestrator/groups.py", ".claude/skills/workstream/templates/wf_rolling_wave.js",
               ".claude/skills/workstream/templates/finisher-brief.md",
               ".claude/skills/workstream/templates/golden-lane-brief.md")

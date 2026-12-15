@@ -7,6 +7,7 @@ from collections import Counter
 import json
 from pipeline.capacity import QueueAbandoned, Slot
 from pipeline.keys import Store as KeyStore  # noqa: E402  — THE one store (DESIGN-pipeline.md 5.2)
+from pipeline import git as git_door  # noqa: E402  — THE one door to git (its GitError)
 from pathlib import Path
 from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing, synthetic_trx
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
@@ -114,6 +115,8 @@ class FakeHost(Host):
         self.store_dir, self.platform_name = store_dir or root / "store", platform
         self.trees, self.base_sha = list(trees or ["tree-1"]), base
         self.planted_preflight = dict(self.PREFLIGHT if preflight is None else preflight)
+        self.sampling = 0.0   # the sampling rate (`sample_rate`)
+        self.changes: dict[tuple[str, str], tuple[str, ...]] = {}   # (tree, tree) -> the paths between (`changed_paths`)
         self.failures = {a: dict(cs) for a, cs in (failures or {}).items()}
         #: Every host the gate started, in order, by its file name (`<assembly>` or `preflight-<assembly>`), and the
         #: cases each ran (a case runs once).
@@ -320,6 +323,17 @@ class FakeHost(Host):
 
     def store(self) -> KeyStore:
         return KeyStore(self.store_dir)
+
+    def sample_rate(self) -> float:
+        """The planted rate (`sampling`): 0 by default, so an arm's carried cases are its own to name."""
+        return self.sampling
+
+    def changed_paths(self, a: str, b: str) -> tuple[str, ...]:
+        """The planted paths between two planted trees (`changes[(a, b)]`); a pair not planted is one git cannot read."""
+        try:
+            return self.changes[(a, b)]
+        except KeyError:
+            raise git_door.GitError(f"no planted change between {a} and {b}") from None
 
     def graph(self) -> buildgraph.Graph:
         return self.planted_graph if self.planted_graph is not None else super().graph()

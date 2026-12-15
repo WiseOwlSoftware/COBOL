@@ -123,3 +123,13 @@ own validated head (`train_lane.split_next`). A red naming no check names the me
 longer one. Replayed: the recorded bisection of 20261204T045640Z (two subset gates, 79 minutes, a member named with no
 control) is five probes and no gate; a red already on the base is MAIN RED from one probe, naming nobody; a flake is
 filed and its members land on the next train; a combination's red splits its train with nobody turned back.
+
+Step 6 adds the nets and the fix's reach. The traced reads' grammar now declares the four git commands the gate's audits
+run on the real checkout: `cat-file`, `diff`, `status` and `check-ignore`. A working-tree read is keyed by what it
+compares: the working tree's content, the index's entries (every stage) and its revisions. A `check-ignore` is keyed by
+the `.gitignore` of each directory on its path, so those audits carry where they used to run in every gate. After a red,
+the gate computes `impact.plan` over the change since the red tree and says what the fix runs. The Conformance selection
+is `keys.decide`: a seeded 2 % of the carried cases runs uncarried. One that comes back red where its key carries a PASS
+is a KEY DEFECT, said at once and journaled for the key-defect step. The nightly's uncarried run and the filing of a key
+defect wait on two facts (DESIGN-pipeline.md 5.2): every key holds the host's environment, so a runner's result is at
+another key, and the filer a notes subject needs belongs to the train lane today.

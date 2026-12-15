@@ -81,9 +81,8 @@ def case_c_two_publishers_are_a_union_and_a_lost_lease_re_reads(expect):
     _unit(other, K2, "000002")
     second = store_ref.publish(host.path, other, TARGETS, "origin", NOW, say=said.append)
     both = store_ref.fetch_published(ci.path, "origin")
-    stale = git.run("push", "--quiet", f"--force-with-lease={store_ref.STORE_REF}:{first}", "origin",
-                    f"{store_ref.write_records(host.path, {})}:{store_ref.STORE_REF}", check=False, text=False,
-                    cwd=host.path)
+    stale = host.run("push", "--quiet", f"--force-with-lease={store_ref.STORE_REF}:{first}", "origin",
+                     f"{store_ref.write_records(host.path, {})}:{store_ref.STORE_REF}")
     again = store_ref.publish(host.path, other, TARGETS, "origin", NOW, say=said.append)
     expect("two publishers' records are a union on the ref; a push leased on a commit the ref no longer names is "
            "refused; publishing nothing new pushes nothing",
