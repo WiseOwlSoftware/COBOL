@@ -133,7 +133,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on "
                             + $"'{file.DisplayName}': '{WrittenSource.Of(keyRef)}' is a record-key-name of another file; "
                             + "record-key-name-1 shall be specified in the RECORD KEY clause or an ALTERNATE RECORD KEY "
-                            + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
+                            + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11", y2002: "§2002:14.8.29.2 SR10", y2014: "§2014:14.9.29.2 SR9")})");
                     keyIndex = rki;
                 }
                 else if (host.Expr.ResolveSending(keyRef).PlaceOrReported(ctx.Edition) is not { } keyPlace)
@@ -153,7 +153,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     // above; the clause's error fails the compile.
                     if (file.CouldBeRefusedRecordKey(keyPlace.DenotedItem)) keyIndex = -1;
                     else return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on '{file.DisplayName}': the "
-                        + $"operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
+                        + $"operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11", y2002: "§2002:14.8.29.2 SR10", y2014: "§2014:14.9.29.2 SR9")})");
                 }
                 else keyIndex = ki;
             }
@@ -197,7 +197,11 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     + "identifier-1]\" with the INVALID KEY phrases, and no print-control phrase ("
                     + ctx.Validation.IoRule(file, "§1985:VII.4.7.2", "§1985:VIII.4.9.2", "§1985:IX.4.9.2", "", "", "") + ")",
                     "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO "
-                    + "§2023:14.9.51.3 SR3), and Format 2 prints no print-control phrase"));
+                    + "§2023:14.9.51.3 SR3), and Format 2 prints no print-control phrase",
+                    y2002: "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO "
+                    + "§2002:14.8.47.2 SR3), and Format 2 prints no print-control phrase",
+                    y2014: "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO "
+                    + "§2014:14.9.47.2 SR3), and Format 2 prints no print-control phrase"));
         KeyedInvalidKey? invalid = KeyedInvalidPhrase(w.conditionalPhrases());
         ctx.ExceptionPhrases.Require(file, InvalidKeyVerb.Write, w.conditionalPhrases());   // COBOL-85's mandatory INVALID KEY
         return new BoundKeyedWrite(file, record, bindFrom(), invalid)
@@ -222,7 +226,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     && file.AccessMode == FileAccessMode.Sequential,
                 ConditionalPhrases.KindOf(ik).Words, "REWRITE",
                 "a file with relative organization and sequential access mode",
-                ctx.Edition.Edition.CiteRule("§1985:VIII.4.6.3 SR3", "§2023:14.9.35.3 SR2"));
+                ctx.Edition.Edition.CiteRule("§1985:VIII.4.6.3 SR3", "§2023:14.9.35.3 SR2", y2002: "§2002:14.8.33.2 SR3", y2014: "§2014:14.9.33.2 SR2"));
             invalid = KeyedInvalidPhrase(rw.conditionalPhrases());
         }
         ctx.ExceptionPhrases.Require(file, InvalidKeyVerb.Rewrite, rw.conditionalPhrases());   // COBOL-85's mandatory INVALID KEY
@@ -255,7 +259,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     "the sequential I-O module has no DELETE statement: \"the Sequential I-O level 2 provides full capabilities for the "
                     + "CLOSE, OPEN, READ, REWRITE, USE, and WRITE statements\" (§1985:VII.1.2); \"DELETE file-name-1 RECORD\" is a "
                     + "statement of the relative and indexed I-O modules (§1985:VIII.4.3.2, §1985:IX.4.3.2)",
-                    "ISO §2023:14.9.10.3 SR1")
+                    "ISO §2023:14.9.10.3 SR1",
+                    y2002: "ISO §2002:14.8.9.2 SR1",
+                    y2014: "ISO §2014:14.9.9.2 SR1")
                 + ")");
         }
         // §2023:14.9.10.3 SR2 — the INVALID KEY / NOT INVALID KEY phrases shall not be specified for a DELETE RECORD
@@ -380,7 +386,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START WITH LENGTH on '{name}': the LENGTH phrase requires "
                 + "indexed organization (" + ctx.Edition.Edition.CiteRule(
                     "§1985:IX.4.7.2 — START has no LENGTH phrase in COBOL-85, and the relative and indexed formats of START are the only ones",
-                    "§2023:14.9.41.3 SR8") + ")");
+                    "§2023:14.9.41.3 SR8", y2002: "§2002:14.8.37.2 SR8", y2014: "§2014:14.9.37.2 SR8") + ")");
         Place? operand = null;
         // §2023:14.9.41.3 SR7 — "Record-key-name-1 shall be specified with the SOURCE phrase in the RECORD KEY clause or in
         // the ALTERNATE RECORD KEY clause in the file control entry for file-name-1" (kb/Work PB1099). The name is
@@ -424,7 +430,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                 + "FIRST or the LAST phrase shall be specified (" + ctx.Edition.Edition.CiteRule(
                     "§1985:VIII.4.7.1 — START positions a relative or an indexed file, the sequential I-O module (§1985:VII) has no START statement, "
                     + "and FIRST and LAST begin in COBOL-2002",
-                    "§2023:14.9.41.3 SR2") + ")");
+                    "§2023:14.9.41.3 SR2", y2002: "§2002:14.8.37.2 SR2", y2014: "§2014:14.9.37.2 SR2") + ")");
         }
         // A refused shape is reported; the key screens below have no operand to read, so the statement stops here.
         if (shapeRefused) return BoundRejected.Reported(ctx.Edition);
@@ -464,7 +470,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             if (operand is null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': the KEY phrase is omitted, so "
-                    + ctx.Edition.Edition.CiteRule("§1985:VIII.4.7.4 GR2 and GR10 imply KEY IS EQUAL TO", "§2023:14.9.41.4 GR8 substitutes KEY IS EQUAL TO")
+                    + ctx.Edition.Edition.CiteRule("§1985:VIII.4.7.4 GR2 and GR10 imply KEY IS EQUAL TO", "§2023:14.9.41.4 GR8 substitutes KEY IS EQUAL TO",
+                    y2002: "§2002:14.8.37.3 GR8 substitutes KEY IS EQUAL TO", y2014: "§2014:14.9.37.3 GR8 substitutes KEY IS EQUAL TO")
                     + " the RELATIVE KEY item — but this file control "
                     + "entry has no RELATIVE KEY clause, so there is no key to compare. Add a RELATIVE KEY "
                     + "clause to the SELECT, or write an explicit KEY phrase.");
