@@ -15,6 +15,12 @@ data associated with a basic or extended offset time format shall contain a valu
 and outside the range of CURRENT-DATE: the standard's newer facility supports the true-offset reading, and CURRENT-DATE's
 table is carried unchanged from 1989, before the Line Islands moved to UTC+14:00 in 1995.
 
+**The 2027 draft keeps both rules.** ISO/IEC CD 1.3 1989:202x (2026-05-13, E:/COBOL-coord/specs-drafts) prints the same
+CURRENT-DATE table (printed page 883: "two numeric digits are returned in the range 00 through 12" behind, "in the range
+00 through 13" ahead) and the same WHEN-COMPILED table (printed page 988), and keeps 15.3.3.6.2's "a value from 00 to 23
+inclusive" for the offset time formats. The inconsistency is unresolved in the next edition as drafted. The draft is not
+held by cite.py, so these quotations are from its pdftotext rendering.
+
 **GnuCOBOL agrees.** GnuCOBOL 3.2.0 under WSL, `DISPLAY FUNCTION CURRENT-DATE` with `TZ=Pacific/Kiritimati` printed
 `2026121515131730+1400` (and `+1345` for Pacific/Chatham, `-1200` for Etc/GMT+12): the true offset, as WiseOwl reports it.
 
