@@ -136,7 +136,7 @@ AUDITS = (
     ("ROW FIELDS", ["scripts/spec/row_fields.py", "--check"]),
     # the 85|2002 register of content variants: every change item the 2002 text and Table 7 print is judged once, each variant
     # quotes both editions (every citation checked), and an independent refuter's verdict stands beside each item.
-    ("VARIANTS 85-2002", ["scripts/spec/variants.py", "--check"]),
+    ("VARIANTS 85-2002", ["scripts/spec/audit_variants.py", "--check"]),
     # every 1985 figure verdict names the block of the transcription its page and ordinal say; it reads no
     # PDF, so the gate runs it where `sweep_figures.py --edition 1985 --check` (which measures the scan) cannot.
     ("FIGURE VERDICTS 1985", ["scripts/spec/sweep_figures.py", "--edition", "1985", "--identity"]),

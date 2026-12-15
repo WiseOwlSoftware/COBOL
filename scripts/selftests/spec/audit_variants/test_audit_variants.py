@@ -7,7 +7,7 @@ import sys
 import selftest_cases
 from standard_streams import ensure_utf8
 
-T = selftest_cases.subject(__file__)   # scripts/spec/variants.py
+T = selftest_cases.subject(__file__)   # scripts/spec/audit_variants.py
 
 RULES = {
     "changes": {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
@@ -148,7 +148,7 @@ def case_07_each_item_has_one_refutation_record(expect):
 
 
 def case_08_the_register_reads_back_by_older_rule(expect):
-    reg = T.parse(copy.deepcopy(_register()))
+    reg = T.variants.parse(copy.deepcopy(_register()))
     expect.equal("the variants", [i.id for i in reg.variants()], ["A"])
     expect.equal("a rule carries its items", [i.id for i in reg.by_rule()["O-1"]], ["A"])
     expect.equal("the editions of the edge", (reg.older, reg.newer), ("85", "2002"))
