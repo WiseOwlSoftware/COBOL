@@ -1,4 +1,4 @@
-## PB7191: the telemetry sink keeps an exporter's connection open
+## Entry 4778 — 2026-12-14 22:07 PST — PB7191: the telemetry sink keeps an exporter's connection open
 
 The concurrent-posts self-test of `scripts/telemetry/otlp_sink.py` went RED once in a gate on a busy host: one of 1,200
 loopback connects timed out (WinError 10060). The sink answered HTTP/1.0, so it closed every connection after its
@@ -17,3 +17,4 @@ The first gate of this branch went RED on another self-test, `test_job_lease.py`
 agent lived a fixed 0.5 s, and when the job runner's setup before its first poll outlasted that, the runner never beat
 the lease and the case read no heartbeat. A replay that slows the runner's setup by 2 s reproduces the gate's tuple.
 The stub now runs until its lease's heartbeat file exists, and the replay passes at 0, 2 and 5 s.
+
