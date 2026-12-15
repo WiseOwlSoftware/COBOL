@@ -11,7 +11,7 @@ diagnostic), `output-differs:`, `abend:`, `hang:` or `runaway:`; a flagged (nega
 fails only as `accepted-must-reject:`. The cause is `unclassified` (what `record` writes), `test-defect` or `wiseowl-defect` with its
 kb/Work note. `record --compiler wiseowl` writes failing tests from a real run, removes the file of a passing test, keeps the
 others; `verify` compares a run with the files and names every disagreement (the one check that sees a failure no file shows).
-`generate.py --check` refuses a file on a cleared test or a defect naming no note, and reports a file on a test of no `cases/`
+`generate.py --check` refuses a file on a cleared test and reports a file on a test of no `cases/`
 accepted or flagged at the edition as stale. Clearing is unchanged.
 
 **The points.** `coverage.measure` raises on an accepted test that did not parse unless WiseOwl's failure record holds that test with

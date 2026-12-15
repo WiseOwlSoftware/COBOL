@@ -630,7 +630,7 @@ denominator is fixed first.
   train merging two of them. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
   whose credit differs from the record, writing nothing; the nightly runs it after its solution build, so a stale record is
   red within a day.
-- **A test WiseOwl cannot parse credits no points** (kb/Work PB7194, PB7195). The credit is WiseOwl's parse, so a test whose
+- **A test WiseOwl cannot parse credits no points**. The credit is WiseOwl's parse, so a test whose
   source WiseOwl refuses or crashes on has none to credit. `coverage.measure` raises on an accepted test that did not parse
   UNLESS WiseOwl's own failure record (§5) holds that test with a failure in translation (a bucket `refused-legal:`, `abend:` or
   `hang:`, `measurements.UNPARSED_BUCKETS`); then the test credits nothing, `--record` writes no points file for it, and
@@ -1075,7 +1075,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   to the population; a changed test's record is stale until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
   rewrote a test re-measures it with a run of that test alone.
-- **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194, PB7195): `measurements/wiseowl/<edition>/<test id>.json`
+- **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`
   holds `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}` for each test of `cases/` accepted or flagged at the edition that
   WiseOwl fails, and no file for a test it passes; there is no `record.json`. WiseOwl is judged against EACH TEST'S OWN
   expectation, so a compile failure is a failure only of a positive test: the bucket says which. A positive test (accepted at the
@@ -1084,7 +1084,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   (flagged at the edition, §3.2; its correct result is the diagnostic) fails only as `accepted-must-reject: <clause folder>`, when WiseOwl
   reports no diagnostic at the marked line that its control did not. The cause is `unclassified` (what `record` writes), `test-defect`
   (the test is wrong: it is corrected until it passes, or withdrawn) or `wiseowl-defect` (a compiler fault; its `note` is the kb/Work
-  defect, which `generate.py --check` requires to exist). `measurements.py record --compiler wiseowl --edition 85 results.json`
+  defect that holds it, `PB<number>`). `measurements.py record --compiler wiseowl --edition 85 results.json`
   writes a failing test's file from a real run (a whole run is fine, as for GnuCOBOL; it keeps a cause already adjudicated for the same
   bucket), removes the file of a test the run shows passing, and leaves the files of tests the run did not cover; no file is written by hand.
   **Clearing is unchanged: a test WiseOwl fails does not clear** (it stays `portable: unverified` or in no suite), so the check refuses
@@ -1824,7 +1824,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
 5. **The shipped shape**: case files (decision 17, S5b) over the 85 folders, held neutral by both compilers'
    verdicts; results; the archive (S4, held for the license, kb/Work PB3159).
 
-**The owner's order of work** (kb/Work PB7194, owner decision 2026-12-15):
+**The owner's order of work** (kb/Work PB7194):
 1. **Write every 1985 test**, each expected result derived from the rule's text and never from a compiler's output. A test WiseOwl fails
    (it refuses legal source, cannot parse it, prints other output, or accepts a program it must diagnose) lands as written, uncleared,
    with its failure recorded (§5, `measurements/wiseowl/`); no compiler change rides with a test.
