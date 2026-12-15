@@ -1,15 +1,3 @@
----
-title: "PB7215 decision — the three policies of the 85|2002 register and how a program reaches a variant"
-id: PB7215
-kind: decision
-status: open
-area: tests/conformance-suite
-process_only: true
-related: [PB7210, PB7212, PB7213, PB7214]
-filed: 2026-12-15
-tags: [suite02, harness]
-editions: [2002]
----
 # The classification policies (PB7215)
 
 A test accepted at 1985 is classed by what its PROGRAM writes and observes, never by the rules it names. A register item says what
