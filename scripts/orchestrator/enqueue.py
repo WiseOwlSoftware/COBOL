@@ -2767,7 +2767,7 @@ def self_test() -> int:
                "LAND, exit 0: nothing gated, stamped or queued, never exit 6 NO ENTRY (kb/Work PB3157)",
                rc_merged == 0 and lines[-1].startswith(verdict_line.PREFIX + "NOTHING TO LAND")
                and not stamped_merged and not log_merged, f"{rc_merged} {lines[-1:]} {stamped_merged} {log_merged}")
-        # ── a branch whose work main received by other commits (kb/Work PB7184's shape) ──────────────────
+        # ── a branch whose work main received by other commits ──────────────────────────────────────────
         # Its finisher merged main and found main's tree: no ancestor of main, so the ancestry test this landing once
         # read called it work to land, and a train gated its empty diff. The one rule (subject.nothing_to_land) reads it.
         carried_wt = scratch.worktree(root / "carried-wt", branch="carried", start="main")
@@ -2780,8 +2780,7 @@ def self_test() -> int:
         stamped_carried, log_carried = [], []
         rc_carried = run_land(branch="carried", wtree=carried_wt.path, stamped=stamped_carried, gh=fake_gh([], log_carried))
         expect("land: a branch whose merge into main leaves main's tree as it is (its work came by other commits; no "
-               "ancestor of main, the control) is NOTHING TO LAND, exit 0: nothing gated, stamped or queued (kb/Work "
-               "PB7184)",
+               "ancestor of main, the control) is NOTHING TO LAND, exit 0: nothing gated, stamped or queued",
                ancestry != 0 and rc_carried == 0 and lines[-1].startswith(verdict_line.PREFIX + "NOTHING TO LAND")
                and not stamped_carried and not log_carried,
                f"{ancestry} {rc_carried} {lines[-1:]} {stamped_carried} {log_carried}")

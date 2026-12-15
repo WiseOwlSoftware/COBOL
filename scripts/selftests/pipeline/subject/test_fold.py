@@ -2,11 +2,11 @@
 """Cases of scripts/pipeline/subject.py (DESIGN-pipeline.md 5.4): every state is reached; the fold walks a submission from
 SUBMITTED to LANDED through its train; a subject is landed at the head its carrier carried, and a commit past it is a new
 submission (H1); a carrier that ends without landing gives the subject back; one subject is never carried by two live
-carriers (kb/Work PB7181's train and its bisected subset); a terminal state takes no fact; a hold overlays a state and its
+carriers (a train and its bisected subset); a terminal state takes no fact; a hold overlays a state and its
 release restores it; the journal writes only what the fold admits. The one rule of nothing to land is replayed on the
 recorded shapes against the ancestry test the landing, the train readiness and the MAIN RED fix check read before it
-(kb/Work PB7184: a branch whose merge leaves main's tree as it is; kb/Work PB7181: a branch that only deletes a stamped
-DEVLOG entry).
+(a branch whose merge leaves main's tree as it is; a branch that only deletes a stamped DEVLOG entry). Each replayed
+record and its source are listed in the fold inventory of the pipeline redesign's work note.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/subject/test_fold.py"""
 from __future__ import annotations
 
@@ -87,9 +87,8 @@ def case_d_a_carrier_that_ends_without_landing_gives_the_subject_back(expect):
 
 
 def case_e_one_subject_is_never_carried_by_two_live_carriers(expect):
-    """kb/Work PB7181 (`<coord>/train-lane/mythos/history.jsonl`): train 20261212T074209Z carried
-    worktree-wf_6973dfb2-66e-1 and its bisected subset 20261212T074209Z-b1 carried it again; both landed (PRs #2731 and
-    #2732, DEVLOG 4708 and 4709). The fold refuses the second carrier while the first is live."""
+    """The recorded train carried a member and its bisected subset carried the same member again, and both landed (the
+    names below are the record's). The fold refuses the second carrier while the first is live."""
     first = E(F.CARRIED, H, data={"by": "20261212T074209Z"})
     second = E(F.CARRIED, H, data={"by": "20261212T074209Z-b1"})
     try:
@@ -170,8 +169,7 @@ def case_h_the_one_rule_of_nothing_to_land_against_the_ancestry_test(expect):
     repo.commit("merged work", {"src/M.cs": "class M {}\n"})
     repo.git("switch", "-q", "main")
     repo.git("merge", "-q", "--no-ff", "-m", "Merge pull request #1 from merged", "merged")
-    # kb/Work PB7184: worktree-wf_62226f5a-960-1 at 641ff86e51 -- its successor landed the same change, and its finisher
-    # merged main: "The merged tree equals origin/main's".
+    # A branch whose successor landed the same change, and whose finisher then merged main: the merged tree is main's.
     repo.git("switch", "-q", "-c", "carried", "main")
     repo.commit("the fix", {"src/C.cs": "class C {}\n"})
     repo.git("switch", "-q", "main")
@@ -180,7 +178,7 @@ def case_h_the_one_rule_of_nothing_to_land_against_the_ancestry_test(expect):
     repo.git("fetch", "-q", "origin")
     repo.git("switch", "-q", "carried")
     repo.git("merge", "-q", "--no-edit", "origin/main")
-    # kb/Work PB7181: train-20261212T074209Z-b1 at 5c36129dcf -- a merge of main that deleted the stamped DEVLOG 4709.
+    # A landed subset's branch, where a later merge of main deleted a stamped DEVLOG entry.
     repo.git("switch", "-q", "-c", "drops-entry", "origin/main")
     repo.git("rm", "-q", "DEVLOG/0001-pb1-the-fix.md")
     repo.commit("Merge origin/main: drop the duplicate entry")
@@ -190,9 +188,9 @@ def case_h_the_one_rule_of_nothing_to_land_against_the_ancestry_test(expect):
     got = {b: sj.nothing_to_land(b, repo.path) for b in ("merged", "carried", "drops-entry", "real-work", "no-such-branch")}
     anc = {b: _ancestor(repo, b) for b in ("merged", "carried", "drops-entry", "real-work")}
     expect.equal("a tip on main: both rules read nothing to land", (got["merged"], anc["merged"]), ("", True))
-    expect.equal("PB7184's shape: the one rule reads nothing to land; the ancestry test read work to land (the "
+    expect.equal("a branch main carries by other commits: the one rule reads nothing to land; the ancestry test read work to land (the "
                  "disagreement: a train gated its empty diff)", (got["carried"], anc["carried"]), ("", False))
-    expect("PB7181's shape: a branch that only deletes a stamped entry has nothing to land; the ancestry test read work",
+    expect("a branch that only deletes a stamped entry has nothing to land; the ancestry test read work",
            "deletes DEVLOG/0001-pb1-the-fix.md" in (got["drops-entry"] or "") and not anc["drops-entry"],
            str(got["drops-entry"]))
     expect.equal("real work, and a ref git cannot read, are never read landed", (got["real-work"], got["no-such-branch"]),

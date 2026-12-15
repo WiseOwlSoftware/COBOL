@@ -3,7 +3,7 @@
 pending train carries its members, a released one too (VALIDATED); a landed train lands its members at the heads it
 merged and carries none at the branch tip; a train whose branch is gone carries nothing; a member whose agent went on is a
 new submission at its new tip, which no train carries (H1); and a member two live train reports carry is refused the
-second time and named (kb/Work PB7181), where the old reader answered with the later train alone and said nothing.
+second time and named, where the old reader answered with the later train alone and said nothing.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/lane_import/test_import.py"""
 from __future__ import annotations
 
@@ -89,8 +89,8 @@ def case_c_a_member_past_the_merged_head_is_a_new_submission(expect):
 
 
 def case_d_a_member_two_live_trains_carry_is_refused_the_second_time(expect):
-    """kb/Work PB7181: train 20261212T074209Z (worktree-wf_6973dfb2-66e-1 and -66e-2) and its subset
-    20261212T074209Z-b1 (-66e-1 alone) both stood live; both landed (PRs #2731 and #2732). The old reader of carriage
+    """The recorded train (two members) and its bisected subset (the first member alone) both stood live, and both
+    landed (the names below are the record's). The old reader of carriage
     (`train.live_trains`, deleted) mapped -66e-1 to whichever report it read last, and nothing said two trains held it."""
     d = scratch_dir("lane-import-twice-")
     one, two = "worktree-wf_6973dfb2-66e-1", "worktree-wf_6973dfb2-66e-2"
