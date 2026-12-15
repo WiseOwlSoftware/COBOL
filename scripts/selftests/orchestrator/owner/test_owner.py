@@ -25,6 +25,7 @@ import coord  # noqa: E402
 import land_lane  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
 import reports  # noqa: E402
+from pipeline import subject  # noqa: E402
 import review_lane  # noqa: E402
 import train  # noqa: E402
 import train_lane  # noqa: E402
@@ -188,8 +189,8 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
         coord.write_json(survey, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                                   "rows": [{"name": b, "state": "READY" if b in own[me] else
                                             ow.OWNER_UNKNOWN if b == "b-nobody" else ow.OTHER_ACCOUNT} for b in tips]})
-    saved = (train.tip_of, train.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
-    train.tip_of, train.landed = tips.get, (lambda b: False)
+    saved = (train.tip_of, subject.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
+    train.tip_of, subject.landed = tips.get, (lambda b, repo=None: False)
     picked = {}
     try:
         for me, config in ((OP, cdir / "acct2"), (MY, cdir / "acct1")):
@@ -198,7 +199,7 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
             members = [r.branch for r in train_lane.real_effects(cdir, cdir, said.append).ready()]
             picked[me] = (members, said)
     finally:
-        train.tip_of, train.landed = saved[0], saved[1]
+        train.tip_of, subject.landed = saved[0], saved[1]
         if saved[2] is None:
             os.environ.pop("CLAUDE_CONFIG_DIR", None)
         else:

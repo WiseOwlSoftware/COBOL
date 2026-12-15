@@ -20,6 +20,8 @@ import landing_states  # noqa: E402
 import measured_params as mp  # noqa: E402
 import owner  # noqa: E402
 import reports  # noqa: E402
+from pipeline import subject  # noqa: E402
+from pipeline import lane_import  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parents[3]
 GREEN_AUDITS = tr.AuditRun(tr.AUDITS_VERDICT + "GREEN — planted ===", (), {})
@@ -555,16 +557,17 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
     name, text = tr.train_report("T7", "train-T7", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
     (d / name[:-len(tr.PENDING)]).write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8", newline="\n")
     tips = {"b-a": "11111119", "b-b": "22222229", "b-c": "33333339", "train-T7": "e" * 40}
-    carried = tr.live_trains(d, tips.get, lambda br: False)
+    carried = lane_import.carried_by_trains(d, tips.get, lambda br: False)
     ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, carried, accounts=ACCOUNTS)
     expect.equal("a RELEASED (DONE) train whose branch is not landed carries its members: plan offers only the rest",
                  ([r.branch for r in ready], sorted(refused)), (["b-c"], ["b-a", "b-b"]))
     expect.equal("once the train branch lands, it carries nothing (its members are on main)",
-                 tr.live_trains(d, tips.get, lambda br: br == "train-T7"), {})
+                 lane_import.carried_by_trains(d, tips.get, lambda br: br == "train-T7"), {})
     src = (SCRIPTS / "orchestrator" / "train.py").read_text(encoding="utf-8")
     body = src[src.index("\ndef main("):]
     expect("`train.py plan`, `build` and `waiting` read the live trains",
-           "carried = live_trains(coord.reports_dir()" in body and "ready_branches(reps, tip_of, landed, carried, accounts=accounts)" in body)
+           "carried = lane_import.carried_by_trains(coord.reports_dir()" in body
+           and "ready_branches(reps, tip_of, landed, carried, accounts=accounts)" in body)
 
 
 def case_105_a_member_at_a_new_tip_rides_the_next_train_and_a_parked_train_carries_nothing(expect):
@@ -587,11 +590,11 @@ def case_105_a_member_at_a_new_tip_rides_the_next_train_and_a_parked_train_carri
         pending.write_text(pending_text, encoding="utf-8", newline="\n")
         tips = {"b-a": "11111119", "b-b": "22222229", "train-T8": "e" * 40}
         expect.equal("a released, unlanded train carries its members at the tips it merged",
-                     tr.live_trains(d, tips.get, lambda br: False), {"b-a": "T8", "b-b": "T8"})
+                     lane_import.carried_by_trains(d, tips.get, lambda br: False), {"b-a": "T8", "b-b": "T8"})
         _report(d, 2, "a", "PB1", "READY", "b-a", "aaaa1111")   # A's agent went on: a newer READY report at a new head
         tips["b-a"] = "aaaa1111f"
         ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
-                                           tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
+                                           lane_import.carried_by_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
         expect.equal("a member whose tip is no longer the one the train merged is not carried: its newer READY "
                      "rides the next train, and the member still at its merged tip stays carried",
                      ([r.branch for r in ready], sorted(refused)), (["b-a"], ["b-b"]))
@@ -605,10 +608,10 @@ def case_105_a_member_at_a_new_tip_rides_the_next_train_and_a_parked_train_carri
                       "GREEN: run 3" in parked),
                      (released.name + tr.SHELVED, False, True, True))
         ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
-                                           tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
+                                           lane_import.carried_by_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
         expect.equal("... so it carries nothing: the planner offers every member to the next train (b-a at its newer "
                      "READY, b-b at the tip the train merged), and no member's own report is touched",
-                     (tr.live_trains(d, tips.get, lambda br: False), sorted(r.branch for r in ready), sorted(refused),
+                     (lane_import.carried_by_trains(d, tips.get, lambda br: False), sorted(r.branch for r in ready), sorted(refused),
                       all(q.read_text(encoding="utf-8") == s for q, s in members.items()), len(members)),
                      ({}, ["b-a", "b-b"], [], True, 3))
         expect.equal("parking is an ensure: a train already parked, a branch with no train report and a train still "
@@ -856,20 +859,15 @@ def case_109_replay_a_bisected_red_train_a_finisher_reported_whole_stays_over(ex
 
 def case_109b_a_ready_branch_whose_work_main_carries_rides_no_train(expect):
     """A READY branch whose work reached main through another branch (main received the same change; its finisher merged
-    main) has nothing to land (prune_worktrees.nothing_to_land): `landed` reads it so, and the train lane neither stamps
+    main) has nothing to land (subject.nothing_to_land): `subject.landed` reads it so, and the train lane neither stamps
     it nor offers it to a train, which would gate an empty diff."""
     d = scratch_dir("train-nothing-")
     repo, _, _ = _scratch_train(d, {"b-same": {"src/C.cs": "c\n"}, "b-work": {"src/D.cs": "d\n"}})
     repo.commit("the successor lands the same change", {"src/C.cs": "c\n"})
     repo.git("push", "-q", "origin", "main")
     repo.git("fetch", "-q", "origin")
-    saved = tr.REPO
-    tr.REPO = repo.path
-    try:
-        expect.equal("the branch main carries reads landed; the branch with work of its own does not",
-                     (tr.landed("b-same"), tr.landed("b-work")), (True, False))
-    finally:
-        tr.REPO = saved
+    expect.equal("the branch main carries reads landed; the branch with work of its own does not",
+                 (subject.landed("b-same", repo.path), subject.landed("b-work", repo.path)), (True, False))
 
 
 def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):

@@ -2809,7 +2809,7 @@ the rule and the tooling is a test.
 reports `READY` (`reports.Report.ready`: never `finished`, so no review, finisher or landing reads it as DONE; the branch
 survey names it `READY` where `train.py plan` takes it, by the same test, and IN FLIGHT once a train branch contains it or
 a released train names it a member: DESIGN-landing-pipeline.md section 7.4). `train.py plan` lists the READY branches (the newest
-report of a branch says READY and its HEAD is the tip, the tip is not on main, and no LIVE train carries it: `train.live_trains`,
+report of a branch says READY and its HEAD is the tip, the tip is not on main, and no LIVE train carries it: `lane_import.carried_by_trains`,
 a train whose report, pending or released, names it and whose branch exists unlanded) and the train they make: the first N, oldest
 report first, whatever files they share (git merges independent edits to one file, so the merge is the
 one test of a real overlap). Only THIS account's READY branches are offered (section 2.1): `ready_branches`
@@ -2835,17 +2835,17 @@ operator wrote it a report). Every command that ends the wait is the loop's own 
 **A train refused at enqueue** (exit 6, `enqueue.EXIT_REFUSED`: a landing check its gate did not run, such as the code
 reads or the conformance suite, or NO ENTRY) is STOPPED like any other branch and is never dissolved for it
 (DESIGN-landing-pipeline.md section 7.4): its released report, its members' reports, its gate record and its review stand,
-and the train carries its members (`live_trains`) while it stands. The review lane's refusal finisher (4.9.1) fixes the
+and the train carries its members (`lane_import.carried_by_trains`) while it stands. The review lane's refusal finisher (4.9.1) fixes the
 TRAIN's branch, briefed by the refusing check's own lines: those after the last `enqueue.CHECK_MARK` line (`run_checks`
 announces each check, and stops at the first refusal) up to enqueue's own refusal line (`enqueue.refusing_output`); a
 PASSING check's lines never count, since landing_check.py's in-flight overlap warnings name paths the refusal does not
 concern. Its commits are gated, reviewed and landed as any finisher's. Only the stop's recovery exhausted (two
 finishers that ended with the head unchanged) ends the train short of main: the REFUSAL hold PARKS it
 (`train.park_released`: each member that takes the train's own commits, made on it after its build, turned back under
-`## Train PARKED`, then the released report shelved `.red` under `## Parked`), so `live_trains` carries none of its
+`## Train PARKED`, then the released report shelved `.red` under `## Parked`), so `lane_import.carried_by_trains` carries none of its
 members and each other member rides the next train; the train's branch is deleted only once no member takes its
 commits (DESIGN-landing-pipeline.md section 7.4). A member whose tip differs from the tip a live train merged is never carried by
-it (`live_trains`): its newer READY report rides the next train.
+it (`lane_import.carried_by_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
 log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
@@ -2950,7 +2950,7 @@ lane; members parked twice at one phase with one error type ride no train until 
 prints the open train and the last ones and writes nothing; `train_lane.py step` run by hand takes the landing lane's tick
 lock (`train_lane.hand_step`, DESIGN-landing-pipeline.md section 9.3), refuses under a stop, journals a hand event when it
 acts, and the drift test holds every caller of `real_step` to a taker. A train the operator builds by hand is respected
-(`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command
+(`lane_import.carried_by_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command
 the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
 `train_lane.STARTED_BY`, its starter reached from `step`; holds each phase's step to its row of
 `train_lane.PHASE_EFFECTS`; and holds `no_exit_in_library`. The replay harness (`scripts/orchestrator/lane_replay.py`, its

@@ -50,6 +50,7 @@ import owner  # noqa: E402
 import probe as probe_mod  # noqa: E402  (scripts/: a planted probe's answers; `probe` names the effect)
 import reports  # noqa: E402
 import train  # noqa: E402
+from pipeline import lane_import  # noqa: E402
 import train_state as ts  # noqa: E402
 from pipeline.capacity import ExclusiveLock  # noqa: E402  (the lock a tick holds: a case plants its holder)
 
@@ -1474,7 +1475,7 @@ def case_082_a_parked_train_whose_shelve_keeps_failing_never_stops_the_planner(e
                  "given back by the planner)", (w.events(tid)[-2:], w.shelved), (["parked", "unleased"], []))
     w.refuse_release = False
     w.readies.append(train.Ready("b-new", w.readies[0].report, "7" * 12, "operator"))
-    w.gone.add("b-a")                       # the unshelved pending report still carries b-a (train.live_trains)
+    w.gone.add("b-a")                       # the unshelved pending report still carries b-a (lane_import.carried_by_trains)
     w.run_out()
     lane = tl.lane_dir(w.cdir, w.account)
     faults = [e for e in ts.lane_events(lane) if e["event"] == "reshelve-fault"]
@@ -2024,7 +2025,7 @@ def case_097_a_torn_last_line_is_ignored_and_a_journal_folds_the_same_after_a_re
     expect("a malformed line anywhere but the last is a JournalError, never skipped", bad)
 
 
-def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_split(expect):
+def case_100_a_live_train_carries_its_members_until_shelved_and_a_red_member_turns_split(expect):
     d = scratch_dir("train-lane-files-")
     rdir = d / "reports"
     rdir.mkdir()
@@ -2035,11 +2036,11 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     (rdir / name).write_text(text, encoding="utf-8", newline="\n")
     tips = {"train-T1": "e" * 40, "b-a": "1" * 12, "b-b": "2" * 12}
     expect.equal("a pending train whose branch exists unlanded carries every member",
-                 train.live_trains(rdir, tips.get, lambda br: False), {"b-a": "T1", "b-b": "T1"})
+                 lane_import.carried_by_trains(rdir, tips.get, lambda br: False), {"b-a": "T1", "b-b": "T1"})
     expect.equal("a landed train branch, or a gone one, carries nothing",
-                 (train.live_trains(rdir, tips.get, lambda br: True), train.live_trains(rdir, {}.get, lambda br: False)), ({}, {}))
+                 (lane_import.carried_by_trains(rdir, tips.get, lambda br: True), lane_import.carried_by_trains(rdir, {}.get, lambda br: False)), ({}, {}))
     reps = reports.load_reports(rdir)
-    ready, refused = train.ready_branches(reps, tips.get, lambda br: False, train.live_trains(rdir, tips.get, lambda br: False), accounts=ACCOUNTS)
+    ready, refused = train.ready_branches(reps, tips.get, lambda br: False, lane_import.carried_by_trains(rdir, tips.get, lambda br: False), accounts=ACCOUNTS)
     expect.equal("a carried branch is no READY branch, named with its train",
                  ([r.branch for r in ready], refused.get("b-a", "")[:22]), ([], "carried by train T1: i"))
     expect.equal("the solo refusal does not count a carried branch as waiting",
@@ -2047,7 +2048,7 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     out = train.shelve(rdir / name, "run 3: RED [Unit]")
     expect.equal("a shelved train is <name>.red, carries its gate's RED, and carries no member",
                  (out.name, "RED: run 3: RED [Unit]" in out.read_text(encoding="utf-8"), (rdir / name).exists(),
-                  train.live_trains(rdir, tips.get, lambda br: False)), ("w1t1-PB1-report.md.red", True, False, {}))
+                  lane_import.carried_by_trains(rdir, tips.get, lambda br: False)), ("w1t1-PB1-report.md.red", True, False, {}))
     train.mark_red(a, "the bisection ended here")
     again = reports.parse_report(a.path)
     expect.equal("the red member's report is SPLIT (the wave planner's finisher), with the evidence, and no longer READY",

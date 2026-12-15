@@ -658,7 +658,7 @@ FAIL, ABSENT): a check no control observed is asked again by the next stamp.
 the base's. `Report.ready` is the one "READY for a train" predicate: the report says READY and is stamped.
 `Report.unstamped` is its complement among READY reports: no stamp at its HEAD. Every reader of readiness reads these
 two and nothing else (`train._readiness`, under `ready_branches`, `unstamped_branches` and `waiting_ready`; the survey's
-READY arm). A READY branch with nothing to land (`train.landed`: on main, or `prune_worktrees.nothing_to_land`) is no
+READY arm). A READY branch with nothing to land (`subject.landed`: on main, or `subject.nothing_to_land`) is no
 READY branch: it is neither stamped nor carried, and the survey reads it LANDED. No train carries an unstamped report (`ready_branches` refuses it as `train.UNSTAMPED`, and the planner
 counts only stamped members) until the lane has stamped it, so no READY branch written before the stamp existed is
 stranded outside every train.
@@ -1070,7 +1070,7 @@ oldest first, is merged in memory onto the base and the members already chosen.
 
 A branch that waits on a member is offered again when that member lands or leaves the train; it is then stale against
 `main` or clean, by the same table. The planner holds it back itself (`train_lane.still_waiting`): its newest `waits-on`,
-at the tip the branch still has, names a member that a live train still carries (`train.live_trains`: the train's report
+at the tip the branch still has, names a member that a live train still carries (`lane_import.carried_by_trains`: the train's report
 pending or released and its branch not on `main`). A finished train is not a landed one: until its branch reaches `main`
 a merge onto `origin/main` lacks the member and would call the waiting branch clean. A new tip (the branch merged `main`)
 ends the wait. No finisher is sent to merge a `main` that does not yet hold the conflict. When
@@ -1126,7 +1126,7 @@ test: the branch's newest report says READY and its HEAD is the tip (`reports.sa
 `main`. The report's coverage (`report_since`) is not that test: it reads a tip past the HEAD by mechanical commits
 alone (a clean merge of `main`, a register-only commit) as covered, the train lane takes no such tip, and a READY row no
 lane takes would hold the driver at its fast cadence. A train carries its READY members whatever its own state, as
-`train.live_trains` does (`prune_worktrees.contained`): a READY member of a released train that reads DECISION is in
+`lane_import.carried_by_trains` does (`prune_worktrees.contained`): a READY member of a released train that reads DECISION is in
 that train, whose own row has the owner. A hand integration carries what its tip contains whatever its own state (6.2),
 and the train lane offers no train a READY branch the survey reads carried, whoever carries it (below). The survey
 indexes no pending train report, so the members of the train being gated read READY, and `landing_driver.paths` names
@@ -1232,7 +1232,7 @@ and collects the attempt. The finisher's commits close as every finisher's do (s
 covers the new tip, the new commits reviewed, then the landing lane lands the train. A finisher that ends with the head
 unchanged is started once more; the second exhausts the stop's recovery (section 8.2): a REFUSAL hold, and for a
 released train the PARK (`train.park_released`: the members that take the train's own commits turned back, then its
-report shelved `.red` under `## Parked`), so the train carries no member (`train.live_trains`) and the planner offers
+report shelved `.red` under `## Parked`), so the train carries no member (`lane_import.carried_by_trains`) and the planner offers
 each member not turned back, at the tip the train merged, to the next train. A park is the only end of a GREEN train
 short of `main`. No refusal finisher starts under a stop file, in OBSERVE (the driver's
 cycle is the observing landing tick alone) or above the quota line: the review lane's own guards. The park writes no
@@ -1620,7 +1620,7 @@ read is said, never closed in silence. For each, `close_tip` runs:
    It then waits for a live lease or lock of the worktree, naming its holder (`jobs.lock_holder`: a train's, an
    implementer's, a hand's, an operator's hold); a stale lease holds nothing, and the gate the close starts takes it
    over (section 9.1).
-2. The tree is clean. A tip with nothing to land (`prune_worktrees.nothing_to_land`, the survey's LANDED rule, read at
+2. The tree is clean. A tip with nothing to land (`subject.nothing_to_land`, the survey's LANDED rule, read at
    the tip the close found, which the survey's row read at the tip before cannot know) is closed as landed there: no
    publish, gate or write, and no READY for a train to gate an empty diff. A finisher that found its branch's work
    already on main and merged main, or a finisher whose merge of main dropped a duplicate entry after its branch

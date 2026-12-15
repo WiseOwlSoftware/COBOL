@@ -244,8 +244,40 @@ a duty that loses its owner fails the test in the same change.
 A subject (a submission, a train) has one journal and one fold that answers every question about it: submitted, validating,
 validated at H, in review, reviewed at H, in a train, queued, landed at H, nothing to land, held, abandoned, carried by
 another subject, bypass. Every reader calls the fold; a drift test refuses any other function that derives these states from
-git, reports or files. "Nothing to land" is one rule there (its diff against `main` is empty, or holds only entries `main`
-already carries). A subject is landed at the head its train carried (5.1).
+git, reports or files. "Nothing to land" is one rule there (git's merge of its head into `main` leaves `main`'s tree as it
+is, or changes it only by DEVLOG entries `main` already carries or by deleting a stamped entry, which no landing may do). A
+subject is landed at the head its train carried (5.1).
+
+**As built.** `scripts/pipeline/subject.py` is the journal and the fold:
+
+| Part | Mechanism |
+|---|---|
+| the states | `State`: SUBMITTED, VALIDATING, VALIDATED, RED, IN REVIEW, REVIEWED, TURNED BACK, IN TRAIN, CARRIED, QUEUED, BOUNCED, LANDED, NOTHING TO LAND, HELD, ABANDONED, BYPASS; LANDED, NOTHING TO LAND, ABANDONED and BYPASS are terminal |
+| the facts | `Fact`, each an `Event` with the head it is about: submit (a train's with its members), validating, validated, red, reviewing, reviewed, turned-back, carried (by another subject), uncarried, queued, bounced, landed, nothing, held, released, abandoned, bypass |
+| the fold | `fold(id, events, carriers)`: a subject a train carries is IN TRAIN (another subject: CARRIED) and follows its carrier, QUEUED while it is queued and LANDED at the head the carrier carried once it lands (H1; a commit past that head is a new submission, `submission_id(branch, head)`); a carrier that ends without landing (RED, BOUNCED, ABANDONED, TURNED BACK) gives the subject back in the state it had; a second live carrier, a fact after a terminal state and a carried subject's own progress are refused; a hold overlays any non-terminal state; `fold_all` folds every carrier before what it carries |
+| the journal | `Journal`: one JSON line per fact under `<coord>/pipeline/subjects/`, appended through `detached.open_shared_text`; `record` folds strictly and writes nothing the fold refuses |
+| the one rule | `nothing_to_land(rev, repo, main_tree, main)`, git's own merge (`git_merge.merged_tree`) and the DEVLOG rule (`devlog.carrier_of`); `landed(branch)` asks it of a local branch |
+
+**The old lanes' state, through one adapter.** Until section 9 the old lanes keep a train's state in its train report.
+`scripts/pipeline/lane_import.py` is the one module that reads those files into facts for the fold (`trains`,
+`carried_by_trains`); section 9's `pipeline import` writes the same facts into the journals once and the adapter is deleted
+with the lanes. It names a member two live train reports carry (`Import.refusals`) instead of answering with one of them.
+
+**The drift test** (`scripts/selftests/pipeline/subject/test_drift.py`) reads every tracked Python file under `scripts/`
+that is no self-test. A function derives a state when its own body holds the git argument `--is-ancestor` or `cherry`, or
+`rev-list` beside a name of `main`, or when its name says it decides one (a word of landed, carried, carrier, contained,
+ready, stamped, unstamped, finished, unfinished, lifecycle; `nothing_to_land`, `on_main`) and it asks neither `subject` nor
+`lane_import`. Every such function outside the fold and its adapter is a finding unless the test's `DERIVED` table names
+it, with a reason of one of two forms: "other question" (a tip against its own pushed branch, an adoption, a gate's carried
+result, a note's status in the work register; it stays) or "moves at step N" (a subject state still derived beside the
+fold, which build step N moves to the fold and deletes). An entry that names no derivation is a finding too, so the table
+shrinks as each step lands. Step 4 moved the landed family: `prune_worktrees.nothing_to_land`, `train.landed` and
+`train.live_trains` are deleted, and the survey, the train readiness, the close, the MAIN RED fix check and the landing
+read the fold. The rest of step 4 (the table's "moves at step 4" entries) moves the READY and finished families and the
+survey's carriage to the fold, reading the fix-lane reports through the same adapter; the solo refusal's count and the hand
+integration's carriage leave with step 8's one path, the replay harness's planted states with step 9, and the retired
+applier's carriage (`prune_worktrees.carried`) with section 9's import. The inventory, the rules of every decider and where
+they disagreed are kb/Work PB7203's fold inventory.
 
 ### 5.5 One owner of a worktree
 
