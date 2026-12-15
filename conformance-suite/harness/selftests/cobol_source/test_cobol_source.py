@@ -62,6 +62,62 @@ def case_a_portable_computer_name_is_the_suite_placeholder(expect):
                  [("SUITE-COMPUTER", 6)])
 
 
+def case_a_relation_of_literals_is_judged_at_the_oldest_edition_held(expect):
+    # §2002:8.8.4.1.1, §2014:8.8.4.1.1, §2023:8.8.4.2.1: "A relation condition shall contain at least one reference to an
+    # operand that is not a literal"; an arithmetic expression is an operand that is not a literal.
+    def cited(editions, statement):
+        toks, _ = _relation_program(statement)
+        return [i.why.split('" (')[1].split(")")[0] for i in T.relation_of_literals_issues(toks, editions)]
+    literal = "           IF 1 = 1" + _Y
+    expect.equal("1985 gives the 1985 sentence even when later editions are held too",
+                 cited(("85", "2002", "2023"), literal), ["§1985:VI.6.3.1.1"])
+    for edition, clause in (("2002", "§2002:8.8.4.1.1"), ("2014", "§2014:8.8.4.1.1"), ("2023", "§2023:8.8.4.2.1")):
+        expect.equal(f"{edition} gives its own sentence", cited((edition,), literal), [clause])
+    expect.equal("from 2002 an arithmetic expression of literals is an operand that is not a literal",
+                 cited(("2002", "2014", "2023"), "           IF 2 * 2 = 4" + _Y), [])
+    expect.equal("a test accepted at no edition is judged at none", cited((), literal), [])
+
+def case_a_relation_of_literals_is_no_1985_program(expect):
+    # §1985:VI.6.3.1.1: "The relation condition must contain at least one reference to a variable."
+    rel, none = "relation condition", []
+    expect.equal("two literals, a figurative constant and a literal, two figuratives, ALL and a signed number",
+                 _relation_issues(("85",), "           IF 1 = 1" + _Y, '           IF "A" = SPACE' + _Y,
+                                  "           IF ZERO = ZERO" + _Y, '           IF ALL "AB" NOT = "ABAB"' + _Y,
+                                  "           IF -1 < +2" + _Y, "           IF 1 IS LESS THAN OR EQUAL TO 2" + _Y,
+                                  "           PERFORM UNTIL 1 = 1 STOP RUN END-PERFORM."),
+                 [(1, rel), (2, rel), (3, rel), (4, rel), (5, rel), (6, rel), (7, rel)])
+    expect.equal("at 1985 an arithmetic expression of literals references no variable, with or without parentheses",
+                 _relation_issues(("85",), "           IF 2 * 2 = 4" + _Y, "           IF (1 + 1) = 2" + _Y),
+                 [(1, rel), (2, rel)])
+    expect.equal("a data item, a subscripted item, a reference-modified item or a function on either side is a variable",
+                 _relation_issues(("85",), "           IF N = 1" + _Y, "           IF 1 = N" + _Y,
+                                  "           IF TE (1) = 1" + _Y, '           IF TX (1:2) = "AB"' + _Y,
+                                  "           IF 1 = FUNCTION LENGTH (TX)" + _Y, "           IF N + 1 > 2 AND < 4" + _Y,
+                                  "           COMPUTE N = 1 + 1."), none)
+    expect.equal("an abbreviated condition's inserted subject is a literal when the written one is",
+                 _relation_issues(("85",), "           IF 1 = N OR 2" + _Y, "           IF N = 1 OR 2" + _Y),
+                 [(1, "abbreviated relation condition")])
+    expect.equal("a symbolic-character is a figurative constant, in either operand",
+                 _relation_issues(("85",), '           IF SB = "B"' + _Y, "           IF N = SB" + _Y,
+                                  environment=("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+                                               "       SPECIAL-NAMES.", "           SYMBOLIC CHARACTERS SB IS 67.")),
+                 [(1, rel)])
+    expect.equal("the statements a run does not execute are read too",
+                 _relation_issues(("85",), "           STOP RUN.", "           IF 1 = 2" + _Y), [(2, rel)])
+
+def case_a_sign_condition_of_literals_is_no_1985_program(expect):
+    # §1985:VI.6.3.1.5: "Arithmetic-expression-1 must contain at least one reference to a variable."
+    sign = "sign condition"
+    expect.equal("a literal and an arithmetic expression of literals, with IS and NOT",
+                 _relation_issues(("85",), "           IF 3 IS POSITIVE" + _Y, "           IF 0 IS NOT ZERO" + _Y,
+                                  "           IF 2 * 2 NEGATIVE" + _Y), [(1, sign), (2, sign), (3, sign)])
+    expect.equal("an item, a class condition and a relation to ZERO are no sign condition of literals",
+                 _relation_issues(("85",), "           IF N IS POSITIVE" + _Y, "           IF N IS NOT ZERO" + _Y,
+                                  "           IF TX IS NUMERIC" + _Y, "           IF N = ZERO" + _Y), [])
+    expect.equal("the later editions have no sign-condition sentence",
+                 _relation_issues(("2002", "2014", "2023"), "           IF 3 IS POSITIVE" + _Y), [])
+
+
 def case_blank_when_zero_makes_a_numeric_item_numeric_edited(expect):
     # §1985:VI.5.4.4 GR2: "the category of the item is considered to be numeric edited"; §2023:13.18.8.4 GR2: "defines the item as numeric-edited"
     ws = ["       WORKING-STORAGE SECTION.", "       01 B1 PIC 9(3) BLANK WHEN ZERO.", "       01 B2 PIC 99V9 BLANK ZERO.",
@@ -1007,64 +1063,6 @@ def _relation_issues(editions, *statements, environment=()):
     """(statement number, operand) of each relation-of-literals issue of `statements`, numbered from 1 by line."""
     toks, before = _relation_program(*statements, environment=environment)
     return [(i.line - before, i.operand) for i in T.relation_of_literals_issues(toks, editions)]
-
-
-def case_a_relation_of_literals_is_no_1985_program(expect):
-    # §1985:VI.6.3.1.1: "The relation condition must contain at least one reference to a variable."
-    rel, none = "relation condition", []
-    expect.equal("two literals, a figurative constant and a literal, two figuratives, ALL and a signed number",
-                 _relation_issues(("85",), "           IF 1 = 1" + _Y, '           IF "A" = SPACE' + _Y,
-                                  "           IF ZERO = ZERO" + _Y, '           IF ALL "AB" NOT = "ABAB"' + _Y,
-                                  "           IF -1 < +2" + _Y, "           IF 1 IS LESS THAN OR EQUAL TO 2" + _Y,
-                                  "           PERFORM UNTIL 1 = 1 STOP RUN END-PERFORM."),
-                 [(1, rel), (2, rel), (3, rel), (4, rel), (5, rel), (6, rel), (7, rel)])
-    expect.equal("at 1985 an arithmetic expression of literals references no variable, with or without parentheses",
-                 _relation_issues(("85",), "           IF 2 * 2 = 4" + _Y, "           IF (1 + 1) = 2" + _Y),
-                 [(1, rel), (2, rel)])
-    expect.equal("a data item, a subscripted item, a reference-modified item or a function on either side is a variable",
-                 _relation_issues(("85",), "           IF N = 1" + _Y, "           IF 1 = N" + _Y,
-                                  "           IF TE (1) = 1" + _Y, '           IF TX (1:2) = "AB"' + _Y,
-                                  "           IF 1 = FUNCTION LENGTH (TX)" + _Y, "           IF N + 1 > 2 AND < 4" + _Y,
-                                  "           COMPUTE N = 1 + 1."), none)
-    expect.equal("an abbreviated condition's inserted subject is a literal when the written one is",
-                 _relation_issues(("85",), "           IF 1 = N OR 2" + _Y, "           IF N = 1 OR 2" + _Y),
-                 [(1, "abbreviated relation condition")])
-    expect.equal("a symbolic-character is a figurative constant, in either operand",
-                 _relation_issues(("85",), '           IF SB = "B"' + _Y, "           IF N = SB" + _Y,
-                                  environment=("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
-                                               "       SPECIAL-NAMES.", "           SYMBOLIC CHARACTERS SB IS 67.")),
-                 [(1, rel)])
-    expect.equal("the statements a run does not execute are read too",
-                 _relation_issues(("85",), "           STOP RUN.", "           IF 1 = 2" + _Y), [(2, rel)])
-
-
-def case_a_sign_condition_of_literals_is_no_1985_program(expect):
-    # §1985:VI.6.3.1.5: "Arithmetic-expression-1 must contain at least one reference to a variable."
-    sign = "sign condition"
-    expect.equal("a literal and an arithmetic expression of literals, with IS and NOT",
-                 _relation_issues(("85",), "           IF 3 IS POSITIVE" + _Y, "           IF 0 IS NOT ZERO" + _Y,
-                                  "           IF 2 * 2 NEGATIVE" + _Y), [(1, sign), (2, sign), (3, sign)])
-    expect.equal("an item, a class condition and a relation to ZERO are no sign condition of literals",
-                 _relation_issues(("85",), "           IF N IS POSITIVE" + _Y, "           IF N IS NOT ZERO" + _Y,
-                                  "           IF TX IS NUMERIC" + _Y, "           IF N = ZERO" + _Y), [])
-    expect.equal("the later editions have no sign-condition sentence",
-                 _relation_issues(("2002", "2014", "2023"), "           IF 3 IS POSITIVE" + _Y), [])
-
-
-def case_a_relation_of_literals_is_judged_at_the_oldest_edition_held(expect):
-    # §2002:8.8.4.1.1, §2014:8.8.4.1.1, §2023:8.8.4.2.1: "A relation condition shall contain at least one reference to an
-    # operand that is not a literal"; an arithmetic expression is an operand that is not a literal.
-    def cited(editions, statement):
-        toks, _ = _relation_program(statement)
-        return [i.why.split('" (')[1].split(")")[0] for i in T.relation_of_literals_issues(toks, editions)]
-    literal = "           IF 1 = 1" + _Y
-    expect.equal("1985 gives the 1985 sentence even when later editions are held too",
-                 cited(("85", "2002", "2023"), literal), ["§1985:VI.6.3.1.1"])
-    for edition, clause in (("2002", "§2002:8.8.4.1.1"), ("2014", "§2014:8.8.4.1.1"), ("2023", "§2023:8.8.4.2.1")):
-        expect.equal(f"{edition} gives its own sentence", cited((edition,), literal), [clause])
-    expect.equal("from 2002 an arithmetic expression of literals is an operand that is not a literal",
-                 cited(("2002", "2014", "2023"), "           IF 2 * 2 = 4" + _Y), [])
-    expect.equal("a test accepted at no edition is judged at none", cited((), literal), [])
 
 
 _SYSTEM_HEAD = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION."]

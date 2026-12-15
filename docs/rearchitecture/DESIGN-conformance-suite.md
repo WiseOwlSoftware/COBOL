@@ -407,6 +407,16 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   words once (`_Entry.usage_words`; a name-slot word and the word a GROUP-USAGE clause names excluded). The sweeps restored
   `portable: unverified` on 3 tests and none for the later editions' usages (no accepted test wrote one
   below its edition).
+- **A relation or sign condition of literals only is no portable program** (`cobol_source.relation_of_literals_issues`, read over
+  the token stream, every statement, the unexecuted ones too). "The relation condition must contain at least one reference to a
+  variable." (§1985:VI.6.3.1.1) and, for a sign condition, "Arithmetic-expression-1 must contain at least one reference to a
+  variable" (§1985:VI.6.3.1.5); from 2002 "A relation condition shall contain at least one reference to an operand that is not a
+  literal" (§2002:8.8.4.1.1, §2014:8.8.4.1.1, §2023:8.8.4.2.1; the later editions have no sign-condition sentence, and an
+  arithmetic expression of literals is an operand that is not a literal). A figurative constant and a symbolic-character are
+  literals; a function-identifier is the data item its function represents (§1985:III.2, Function-Identifier). The lint cites the
+  oldest edition the test is accepted at and applies at 2002, 2014 and 2023 as well. WiseOwl accepts such a relation as its own
+  extension (docs/conformance/3/D-RELLITERAL.md), so a test that pins the extension lives in `wiseowl/cases/`, and every portable
+  test holds the value in a data item.
 - **A system-name is the implementor's, so a portable test writes none but the suite's computer-name placeholder**
   (`cobol_source.system_name_issues`; the placeholder `SUITE-COMPUTER`). "Computer-name is a system-name; thus the
   formation of a computer-name is defined by the implementor" (§1985:C.2 item 8; item 9 for OBJECT-COMPUTER), and "Rules

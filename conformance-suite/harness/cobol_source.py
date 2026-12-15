@@ -3919,12 +3919,15 @@ def relation_of_literals_issues(tokens: list[Token], editions: Iterable[str]) ->
         proc = unit.procedure
         symbolic = _symbolic_names(unit.environment)
         subject: bool | None = None  # whether the subject of the condition being read is literals only
+        read_to = 0   # the index past the relational operator last read: its own words start no operator
         for j, t in enumerate(proc):
+            if j < read_to:
+                continue
             if t.kind == PERIOD or (t.kind == WORD and t.upper in ("IF", "UNTIL", "WHEN")):
                 subject = None
             if j > 0 and proc[j - 1].kind == WORD and proc[j - 1].upper in ("IS", "NOT"):
                 continue   # the operator that starts at the IS or NOT before this token has been read from there
-            if at85 and t.kind == WORD and t.upper in ("IS", "NOT"):
+            if at85 and t.kind == WORD and t.upper in ("IS", "NOT", "POSITIVE", "NEGATIVE"):
                 k = j
                 while k < len(proc) and proc[k].kind == WORD and proc[k].upper in ("IS", "NOT"):
                     k += 1
@@ -3939,6 +3942,7 @@ def relation_of_literals_issues(tokens: list[Token], editions: Iterable[str]) ->
             end = _relation_operator_end(proc, j)
             if end is None or (j > 0 and proc[j - 1].kind == WORD and proc[j - 1].upper == "KEY"):
                 continue   # a KEY phrase is no relation condition
+            read_to = end
             left_kind, left_arithmetic = _literal_run_left(proc, j - 1, symbolic)
             right_kind, right_arithmetic, after = _operand_run_right(proc, end, symbolic)
             if left_kind != "empty":
