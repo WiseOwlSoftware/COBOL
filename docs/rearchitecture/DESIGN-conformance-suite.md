@@ -1785,11 +1785,17 @@ crosswalk self-test replays the defect (a unit citing the rules of WRITE maps wi
 table: the ENTER rows (`1985-SR-VI.6.12.3-1`, `-3`, `1985-GR-VI.6.12.4-1` to `-3`) are observable by a unit that uses ENTER, which fails on
 WiseOwl (the corpus holds none), `1985-GR-IV.4.3.7-p5` (special alignment) no unit's reference reaches, and IF107A F-WHENCOMP-02 never maps
 to `1989-RV-A.2.11.3-1` (it reads no position of the offset) while F-WHENCOMP-01 does: a row joins the table only by a reading of its text
-against the units that would name it. Measured: 1 unit is `awaiting`, IF107A F-WHENCOMP-01. The row's range for the offset hours is 00 through 13 ahead of
-GMT and 00 through 12 behind (§1989:A.2.11.3 RV1). The owner's determination (kb/Work PB191) reports the true offset
-beyond those bounds: +14:00 on a Line Islands host, and −13:00 or −14:00 only through the `WISEOWL_COBOL_CLOCK` pin, since
-no host zone is below −12:00. The unit's CON-OFFSET condition accepts 00 through 13 for either sign, so it fails only at
-+14:00.
+against the units that would name it. IF107A F-WHENCOMP-01 maps to `1989-RV-A.2.11.3-1`, whose departure the owner closed (kb/Work PB191, documented in
+`docs/conformance/3/D-UTC-OFFSET.md`): the row's range for the offset hours is 00 through 13 ahead of GMT and 00 through 12 behind
+(§1989:A.2.11.3 RV1), the true offset is reported beyond those bounds (+14:00 on a Line Islands host, and -13:00 or -14:00 only through
+the `WISEOWL_COBOL_CLOCK` pin, since no host zone is below -12:00), and the unit's CON-OFFSET condition accepts 00 through 13 for either
+sign, so it fails only at +14:00. No implementation will ever make it pass, so it does not wait: a non-support row that a landed
+owner decision closes is a **closed departure** (kb/Work PB7229). `conformance-suite/closed-departures.json` names each one with its
+deciding `kind: decision` note and the conformance document that states the departure; `generate.py` (`load_closed_departures`)
+refuses an entry whose row is not DOCUMENTED-NON-SUPPORT or whose note is not landed; `obligations.py` gives the row the witness
+`closed-departure` (unobservable, like `non-support`); and the crosswalk's MET admits it as it admits a `determination`. A non-support
+row with no entry (the ENTER rows) stays `awaiting`: `awaiting` counts only the units that wait on work. Measured: 0 units are
+`awaiting` (IF107A F-WHENCOMP-01 was the one, and is met by the determination).
 
 **What remains after S17 is Stage 3 authoring work, not S17:** witnessing each owed `rows` unit's rows (a cleared 85 test per row, the
 authoring lane of section 6.1 and 6.2). The crosswalk's per-program adjudication is complete (every unit `rows` or `excluded`, 6 sites
