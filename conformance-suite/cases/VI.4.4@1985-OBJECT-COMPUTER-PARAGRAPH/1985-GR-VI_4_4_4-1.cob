@@ -3,7 +3,13 @@
       *> rules: [1985-GR-VI.4.4.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7151: NOT PORTABLE. The computer-name "and its
+      *>   implied configuration are specified by each implementor"
+      *>   (§1985:VI.4.4.4 GR1), and the implementor defines what is
+      *>   done when the MEMORY SIZE is less than the minimum
+      *>   configuration (§1985:C.2 item 10), the test's one-word size.
       *> §1985:VI.4.4.4 GR1 (THE OBJECT-COMPUTER PARAGRAPH): "The
       *> computer-name may provide a means for identifying equipment
       *> configuration, in which case the computer-name and its implied

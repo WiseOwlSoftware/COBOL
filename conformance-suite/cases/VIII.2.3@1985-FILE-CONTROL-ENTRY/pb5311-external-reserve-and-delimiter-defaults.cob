@@ -3,7 +3,15 @@
       *> rules: [1985-GR-VIII.2.3.4-1, DOC-A.1-149]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. Both of its legs pin an
+      *>   implementor's choice: an omitted RESERVE clause allocates
+      *>   the number of areas the implementor specifies (§1985:C.2
+      *>   item 56), and the consistency of RECORD DELIMITER STANDARD-1
+      *>   with an omitted clause is the implementor's (§1985:C.2 item
+      *>   54); STANDARD-1 is a tape element an implementation without
+      *>   tapes need not implement (§1985:I.1.5.2.5.1).
       *> kb/Work PB5311. The entries of an external file connector agree
       *> when they specify "The same value for integer-1 in the RESERVE
       *> clause" (§1985:VIII.2.3.4 GR1), and a clause the entry omits has

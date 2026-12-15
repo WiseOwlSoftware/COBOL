@@ -3,7 +3,12 @@
       *> rules: [1985-GR-VII.4.7.4-16]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads a print file back and counts the lines the
+      *>   advancing left in it, but "automatic advancing will be provided by
+      *>   the implementor" (§1985:VII.4.7.4 GR16), so the representation of the
+      *>   printed page on the medium is the implementor's.
       *> §1985:VII.4.7.4 GR16 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

@@ -3,7 +3,13 @@
       *> rules: [1985-GR-XIV.2.2.4-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines hold only when the message control
+      *>   system did not schedule the program, and "Whenever a program is
+      *>   scheduled by the message control system (MCS) to process a message"
+      *>   the CD items are set by it (§1985:XIV.2.2.4 GR6), which the
+      *>   implementor decides.
       *> §1985:XIV.2.2.4 GR6 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

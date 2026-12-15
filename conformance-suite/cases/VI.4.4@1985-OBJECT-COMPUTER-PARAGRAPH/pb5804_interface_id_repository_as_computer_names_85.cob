@@ -3,7 +3,12 @@
       *> rules: [1985-SR-VI.4.3.3-1, 1985-SR-VI.4.4.3-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7151: NOT PORTABLE. Its subject is the spelling of a
+      *>   computer-name, whose formation is the implementor's
+      *>   (§1985:C.2 item 8; §1985:IV.4.2.2.1.2 p1): a conforming
+      *>   implementation may refuse INTERFACE-ID and REPOSITORY.
       *> kb/Work PB5804. "Computer-name is a system-name."
       *> (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1). INTERFACE-ID and
       *> REPOSITORY are reserved from COBOL-2002, not by 1985

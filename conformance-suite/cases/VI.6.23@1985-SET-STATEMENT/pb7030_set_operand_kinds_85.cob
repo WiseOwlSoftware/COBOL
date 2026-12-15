@@ -1,8 +1,7 @@
       *>--- conformance-case
       *> id: pb7030_set_operand_kinds_85
       *> rules: [1985-SR-VI.6.23.3-2, 1985-SR-VI.6.23.3-3,
-      *>     1985-SR-VI.6.23.3-4, 1985-SR-VI.6.23.3-5,
-      *>     1985-SR-VI.6.23.3-6, 1985-GR-VI.6.23.4-6]
+      *>     1985-SR-VI.6.23.3-4, 1985-SR-VI.6.23.3-6]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -16,18 +15,13 @@
       *> UP BY -1, gives 2 (the integers of UP and DOWN may be signed).
       *> L7: SET N TO I gives the occurrence number of I, here 4 after
       *> SET I TO 4, so N is 4.
-      *> SR5, GR6 - format 3: SW1 is an implementor-defined external
-      *> switch (docs/conformance/7/DOC-A.1-191.md): after SET SW1 TO ON
-      *> its ON STATUS condition SW1-ON is true (L8), after SET SW1 TO
-      *> OFF its OFF STATUS condition SW1-OFF is true (L9).
+      *> Format 3 (SR5, GR6) is not written: it sets an external
+      *> switch, which is "defined and named by the implementor"
+      *> (§1985:C.2 item 5).
       *> SR6 - format 4: ST-Y is a condition-name of the conditional
       *> variable ST; SET ST-Y TO TRUE makes ST its value "Y" (L10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030Y1.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T.
@@ -56,10 +50,6 @@
            SET N TO I.
            MOVE N TO NA.
            DISPLAY "L7 N " NA.
-           SET SW1 TO ON.
-           IF SW1-ON DISPLAY "L8 ON" ELSE DISPLAY "L8 BAD".
-           SET SW1 TO OFF.
-           IF SW1-OFF DISPLAY "L9 OFF" ELSE DISPLAY "L9 BAD".
            SET ST-Y TO TRUE.
            DISPLAY "L10 " ST.
            STOP RUN.

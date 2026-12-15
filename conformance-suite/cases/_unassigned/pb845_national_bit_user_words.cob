@@ -18,8 +18,10 @@
       *> NAME only where 8.9 leaves them free), and these two programs
       *> are the witness that the gate frees them at 85 in each slot: a
       *> data-name and an index-name in the first, a class-name and a
-      *> mnemonic-name in the second (8.3.2.2 lets a word name only one
-      *> type of thing per source element, hence two programs). The
+      *> data-name in the second (8.3.2.2 lets a word name only one
+      *> type of thing per source element, hence two programs; a
+      *> mnemonic-name would name an implementor-name, which is the
+      *> implementor's, §1985:C.2 item 12). The
       *> 2002 negatives hold the other side, ISO 8.3.2.1 1): "Reserved
       *> words shall not be used as user-defined words".
       *> EXPECTED, by the rule: A / B2 / I2 / CLASS TRUE / M.
@@ -48,11 +50,11 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SYSOUT IS NATIONAL
            CLASS BIT IS "A" THRU "C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 Y PIC X VALUE "C".
+       01 NATIONAL PIC X VALUE "M".
        PROCEDURE DIVISION.
        PB4305-LEAD.
            IF Y BIT
@@ -60,6 +62,6 @@
            ELSE
                DISPLAY "CLASS FALSE"
            END-IF
-           DISPLAY "M" UPON NATIONAL
+           DISPLAY NATIONAL
            EXIT PROGRAM.
        END PROGRAM PB845C.

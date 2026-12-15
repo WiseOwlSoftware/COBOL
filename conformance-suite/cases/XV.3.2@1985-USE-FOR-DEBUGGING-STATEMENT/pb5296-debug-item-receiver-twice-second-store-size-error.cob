@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5296 (review R1-2). §1985:XV.3.2.4 GR6: the debugging
       *> section for A runs after a statement that causes A to be changed.
       *> ADD 4 TO A A stores 8 by the first receiver (A 4 -> 8, an item of
@@ -13,7 +18,7 @@
        PROGRAM-ID. PB5296T.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANYCOMP WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A PIC 9 VALUE 4.

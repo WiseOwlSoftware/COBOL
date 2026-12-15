@@ -13,23 +13,23 @@
       * 1985-GR-IV.6.2.1-p1 / -IV.6.2.2-p2 / -IV.6.2.2-p3: the
       * Environment Division with both sections and all five
       * paragraphs; SPECIAL-NAMES supplies the currency sign, decimal
-      * point, a symbolic-character, an implementor-name mnemonic, an
-      * alphabet-name and a class-name; FILE-CONTROL associates a file
-      * and I-O-CONTROL names a control technique (SAME RECORD AREA:
+      * point, a symbolic-character, an alphabet-name and a class-name,
+      * and no implementor-name, whose system-names are the
+      * implementor's (§1985:C.2 item 12); FILE-CONTROL associates a
+      * file and I-O-CONTROL names a control technique (SAME RECORD AREA:
       * F2-REC shares F1's record area, so it shows the record read).
       * kb/Work PB6844: AMT is DISPLAYed with no UPON phrase, whose device is the
-      * implementor's (§1985:VI.6.10.4 GR7); SYSOUT IS OUT-DEV stays declared.
+      * implementor's (§1985:VI.6.10.4 GR7).
       * Expect: AMT=1.234,50 / CUR=$ / SYM=YES / CLS=YES / ALF=YES /
       *         FILE=REC1 / ENV OK
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ENVDIV.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. WISEOWL.
-       OBJECT-COMPUTER. WISEOWL
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS STD.
        SPECIAL-NAMES.
-           SYSOUT IS OUT-DEV
            ALPHABET STD IS STANDARD-1
            SYMBOLIC CHARACTERS STAR IS 43
            CLASS VOWEL IS "A" "E" "I" "O" "U"

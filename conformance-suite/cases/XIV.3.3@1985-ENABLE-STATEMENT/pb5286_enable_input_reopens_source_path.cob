@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XIV.3.3.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> §1985:XIV.3.3.4 GR2 (THE ENABLE STATEMENT). An output test.
       * X3.23-1985 XIV 3.3.4 general rule 2: ENABLE INPUT of a queue
       * activates the logical paths between the queue and its sources,

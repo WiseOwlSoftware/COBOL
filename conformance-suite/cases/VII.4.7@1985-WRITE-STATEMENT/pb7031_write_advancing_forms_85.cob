@@ -1,12 +1,11 @@
       *>--- conformance-case
       *> id: pb7031_write_advancing_forms_85
-      *> rules: [1985-SR-VII.4.7.3-3, 1985-SR-VII.4.7.3-5,
-      *>     1985-SR-VII.4.7.3-6, 1985-SR-VII.4.7.3-7,
+      *> rules: [1985-SR-VII.4.7.3-5, 1985-SR-VII.4.7.3-7,
       *>     1985-SR-VII.4.7.3-8]
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:VII.4.7.3 SR3, SR5 to SR8 (THE WRITE STATEMENT), the legal
+      *> §1985:VII.4.7.3 SR5, SR7 and SR8 (THE WRITE STATEMENT), the legal
       *> forms. P has LINAGE IS 6 LINES WITH FOOTING AT 5 (SR8: the
       *> END-OF-PAGE and NOT END-OF-PAGE phrases need a LINAGE clause).
       *> LINAGE-COUNTER is 1 after OPEN and a write adds the advance
@@ -22,37 +21,26 @@
       *>      forbids both in one statement): counter 1 (GR9c.1).
       *>   D: BEFORE ADVANCING 1 LINE NOT AT END-OF-PAGE: counter 2,
       *>      NOT END-OF-PAGE is executed (§1985:VII.4.7.4 GR9).
-      *> The file Q has no LINAGE clause, so SR3 (no ADVANCING
-      *> mnemonic-name with LINAGE) allows the mnemonic-name
-      *> TOP-FORM that SPECIAL-NAMES (SR6) ties to the implementor-name
-      *> C01; its write completes with status 00. The position the
-      *> mnemonic names is the implementor's and is not read.
+      *> The ADVANCING mnemonic-name form (SR3, SR6) is not written:
+      *> its mnemonic-name "is associated with a particular feature
+      *> specified by the implementor" (§1985:C.2 item 62).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7031H.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           C01 IS TOP-FORM.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT P ASSIGN TO "pb7031h-p.prt"
                ORGANIZATION IS SEQUENTIAL.
-           SELECT Q ASSIGN TO "pb7031h-q.prt"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS Q-ST.
        DATA DIVISION.
        FILE SECTION.
        FD  P LINAGE IS 6 LINES WITH FOOTING AT 5.
        01  P-REC PIC X(4).
-       FD  Q.
-       01  Q-REC PIC X(4).
        WORKING-STORAGE SECTION.
-       01  Q-ST PIC XX.
        01  WS-LC PIC 99.
        01  WS-LC-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT P Q.
+           OPEN OUTPUT P.
            MOVE "ZERO" TO P-REC.
            WRITE P-REC AFTER ADVANCING 0 LINES.
            MOVE LINAGE-COUNTER OF P TO WS-LC.
@@ -86,8 +74,5 @@
            MOVE LINAGE-COUNTER OF P TO WS-LC.
            MOVE WS-LC TO WS-LC-E.
            DISPLAY "D LC " WS-LC-E.
-           MOVE "QQQQ" TO Q-REC.
-           WRITE Q-REC AFTER ADVANCING TOP-FORM.
-           DISPLAY "Q STATUS " Q-ST.
-           CLOSE P Q.
+           CLOSE P.
            STOP RUN.

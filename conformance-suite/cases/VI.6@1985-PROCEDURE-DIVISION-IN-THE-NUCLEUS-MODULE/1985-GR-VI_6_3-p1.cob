@@ -14,11 +14,12 @@
        PROGRAM-ID. S10CTX.
       * 1985 VI.6.3 p1 / VI.6.3.1 p1: conditions in EVALUATE, IF,
       * PERFORM and SEARCH; simple and complex conditions in any
-      * number of paired parentheses keep their truth value.
+      * number of paired parentheses keep their truth value. No
+      * switch-status condition is among them: its switch is "defined
+      * and named by the implementor" (§1985:C.2 item 5).
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF
            CLASS VOWEL IS "A" "E" "I" "O" "U".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -42,10 +43,6 @@
            IF ((C-TWO))
            DISPLAY "R3 T" ELSE
            DISPLAY "R3 F".
-           IF ((SW1-OFF)) OR (SW1-ON)
-           DISPLAY "R4 T"
-               ELSE
-               DISPLAY "R4 F".
            IF ((N IS NEGATIVE))
            DISPLAY "R5 T" ELSE
            DISPLAY "R5 F".

@@ -39,6 +39,12 @@
       "argument": "Each line is true because GR6, GR4b and GR7 all name 'the native collating sequence', and each of those rows owns its line: GR6 is quoted 'the program collating sequence is the native collating sequence'. p180's own content is only that the sequence is the implementor's and belongs to the object computer, and every order, position or highest/lowest character in it is that choice. The cross-program form of (a) is weaker still, because separately compiled programs may name different OBJECT-COMPUTER computers. (c) is the GR6 + A.2.31 consequence the earlier refuter credited elsewhere. No line shows p180's own content without pinning the implementor's sequence.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-IV.4.2.2.1.1-10": {
+      "citation": "§1985:IV.4.2.2.1.1.2 p1",
+      "quote": "A mnemonic-name assigns a user-defined word to an implementor-name",
+      "argument": "A mnemonic-name exists only as the name of an implementor-name (§1985:C.2 item 12), so no portable program declares one. Precedents 1985-GR-IV.4.2.2.1.1-9 (library-name) and 1985-GR-IV.4.2.2.1.1.2-p1.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-GR-IV.4.2.2.1.1-9": {
       "citation": "§1985:X.1.3.8 p3",
       "quote": "provided that the compiling system supports the associated library or other system and the entities referenced are known to that system",
@@ -50,6 +56,24 @@
       "quote": "Implementor-name is a system-name; thus the formation of an implementor-name is defined by the implementor",
       "argument": "A mnemonic-name is associated only with an implementor-name ('A system-name that refers to a particular feature available on that implementor's computing system', §1985:III.2 p126), in the SPECIAL-NAMES format implementor-name-1 IS mnemonic-name-1 (§1985:VI.4.5.2). The standard names no implementor-name: every device (CONSOLE, SYSOUT), switch and channel name is the implementor's, so every program that makes the association names a feature one implementor has and another need not, and the effect of using the mnemonic-name (DISPLAY UPON, ACCEPT FROM, a switch-status condition, ADVANCING mnemonic-name) is that device's or switch's, which the implementor defines (§1985:VI.6.10.4 GR2). No source text holding the association is acceptable to every conforming implementor, so no portable program shows it.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-GR-IV.4.2.2.1.2-2": {
+      "citation": "§1985:C.2 item 12",
+      "quote": "Implementor-name is a system-name; thus the formation of an implementor-name is defined by the implementor",
+      "argument": "Every implementor-name's spelling is the implementor's and the suite has no substituted placeholder for one, so no portable program writes a member of this type.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-GR-IV.4.5-p1": {
+      "citation": "§1985:IV.4.5 p1",
+      "quote": "An external switch is a hardware or software device, defined and named by the implementor",
+      "argument": "The paragraph defines the device and leaves both its existence and its name to the implementor; its one consequence (an on and an off status) is observable only by a condition-name or SET on a mnemonic-name of a switch. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-GR-IV.4.5-p3": {
+      "citation": "§1985:C.2 item 6",
+      "quote": "The implementor defines the scope (program, run unit, etc.) of each external switch",
+      "argument": "The scope and the facility that changes the status are both the implementor's (also §1985:IV.4.5 p3 itself), and any program showing scope names the switch. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
     },
     "1985-GR-IX.1.3.4-6": {
       "citation": "§1985:IX.1.3.4 GRL2.6a",
@@ -63,6 +87,24 @@
       "argument": "DATE-COMPILED 'causes the current date to be inserted during program compilation': the paragraph is replaced in the source listing (§1985:VI.3.4.1 p1, 'provides the compilation date in the Identification Division source program listing'). It has no run-time effect: no statement can reference the paragraph or its comment-entry, so no DISPLAYed line of any program differs with or without it. Its only effect is in the listing, whose medium, lines and file are the implementor's (§1985:IV.7.1 p1, 'The meaning of lines and character positions is defined by the implementor'); a program could read it only through an ASSIGN to an implementor-defined name, and the date inserted is the compile instant, which no fixed expected line holds. (FUNCTION WHEN-COMPILED is a different element, not tied to the paragraph in 1985.)",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-VI.4.4.4-1": {
+      "citation": "§1985:VI.4.4.4 GR1",
+      "quote": "the computer-name and its implied configuration are specified by each implementor",
+      "argument": "Every sentence leaves its effect to the implementor: the configuration a computer-name implies, its memory-size information, and what is done when the subset is below the minimum (§1985:C.2 item 10). The placeholder makes the name portable, but not the configuration it implies, so the standard fixes no expected line.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-GR-VI.4.5.4-2": {
+      "citation": "§1985:C.2 item 5",
+      "quote": "An external switch is a hardware or software device, defined and named by the implementor",
+      "argument": "The rule speaks only 'If implementor-name-1 references an external switch'. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-GR-VI.4.5.4-3": {
+      "citation": "§1985:VI.4.5.4 GR3",
+      "quote": "The implementor defines which external switches can be referenced by the SET statement",
+      "argument": "Conditional on implementor-name-1 referencing a switch, and which switches SET may name is the implementor's in the rule itself. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-GR-VI.5.14.4-4": {
       "citation": "§1985:VI.5.14.4 GR4",
       "quote": "and upon the range of values that the data item can hold",
@@ -75,11 +117,23 @@
       "argument": "'An implementation of Standard COBOL may include the ENTER statement or not, at the option of the implementor.' A conforming implementation may refuse every ENTER statement, so no program holding one is portable; and where ENTER exists, language-name-1 'is specified by the implementor' (§1985:VI.6.12.3 SR1) and 'Implementors will specify, for their compilers, all details on how the other language(s) are to be written' (§1985:VI.6.12.4 GR2), so the function (another language's statements executed) has no implementor-independent spelling. Note: WiseOwl takes the option not to provide ENTER (COBOL7240); this row and the two ENTER rows below may belong under a witness kind for an option not taken rather than CONFORMS-with-a-test.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-VI.6.23.4-6": {
+      "citation": "§1985:VI.6.23.3 SR5",
+      "quote": "The implementor defines which external switches can be referenced by the SET statement",
+      "argument": "Format 3's operand must be a mnemonic-name of an alterable switch, and which switches are alterable is the implementor's. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-GR-VI.6.24.4-3": {
       "citation": "§1985:XIV.2.2.4 GR4",
       "quote": "These symbolic names must follow the rules for the formation of system-names, and must have been previously defined to the message control system",
       "argument": "STOP RUN makes the MCS eliminate a message partially received by the run unit and purge a portion SENT without EMI or EGI (§1985:VI.6.24.4 GR3). Showing it needs a queue or destination the program names in its CD, and those symbolic names 'must follow the rules for the formation of system-names, and must have been previously defined to the message control system (MCS)' (§1985:XIV.2.2.4 GR4): defined outside the program, in the implementor's MCS. The effect is visible only after this run unit has ended, to another run unit reading that queue through the same MCS. No program text fixes either.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-GR-VI.6.3.1.4-p2": {
+      "citation": "§1985:C.2 item 5",
+      "quote": "An external switch is a hardware or software device, defined and named by the implementor",
+      "argument": "The test is true when the switch is in condition-name-1's position; condition-name-1 is a SPECIAL-NAMES switch condition-name (§1985:VI.6.3.1.4 p1). An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
     },
     "1985-GR-VII.2.8.4-2": {
       "citation": "§1985:VII.2.8.3 SR2",
@@ -147,11 +201,35 @@
       "argument": "Set 7, library-names, of the disjoint sets. The legal form is a library-name used as one (COPY ... OF/IN it) and belonging to no other set. The 1985 standard has no language element that creates a COBOL library, declares one, or binds a library-name to one: a library-name is only 'A user-defined word that names a COBOL library that is to be used by the compiler for a given source program compilation' (§1985:III.2 p156), and it 'may be referenced by any COBOL program, provided that the compiling system supports the associated library or other system and the entities referenced are known to that system' (§1985:X.1.3.8 p3). Which word names which library, and which libraries exist, is the compiling system's. Every program that shows a library-name (its only reference is COPY text-name OF/IN library-name, §1985:XII.2.2) is legal and copies the intended text only on a system that knows that library under that word; a conforming system that knows no such library refuses the COPY. NIST concurs: SM207A writes its library-name as an X-card (COPY ALTLB OF XXXXX047, tests/nist/programs/SM207A.cob line 320), substituted per installation. The suite already rules the same (DESIGN-conformance-suite.md, placement of drafts: 'where a library-name's text is found is the implementor's; kb/Work PB5453'; generate.py lets only a wiseowl/ test declare a <library>/<file> text). The default library, reached by an unqualified text-name, is the one library the suite stages portably (files:), so the text-name rows are witnessed (w85_pb7024_text_name_*) but a library-name row is not.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-SR-IV.4.2.2.1.1-L2.8": {
+      "citation": "§1985:IV.4.2.2.1.1.2 p1",
+      "quote": "A mnemonic-name assigns a user-defined word to an implementor-name",
+      "argument": "Every 1985 mnemonic-name is declared by 'implementor-name IS mnemonic-name', whose implementor-name is the implementor's to form (§1985:C.2 item 12), so no portable program holds a member of this set; the disjointness shows only by a flagged duplicate, which is not portable at 1985. Same ground as precedent 1985-SR-IV.4.2.2.1.1-L2.7 and 1985-GR-IV.4.2.2.1.1.2-p1.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-SR-IV.4.2.2.1.2-p3": {
+      "citation": "§1985:IV.4.2.2.1.2 p3",
+      "quote": "a given system-name may belong to one and only one of them",
+      "argument": "The rule relates the sets of the system-name types within one implementation; any program reaching it writes an implementor-name or a language-name (§1985:C.2 item 12; ENTER is optional, §1985:I.1.5.2.5.5), and the restriction itself shows only by a flagged test, not portable at 1985.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-SR-IV.7.2-p6": {
       "citation": "§1985:C.2 item 7",
       "quote": "Area B occupies a finite number of character positions specified by the implementor",
       "argument": "p6 says only that margin R lies right of a line's last position, and the line's length is the implementor's: 'Area B occupies a finite number of character positions specified by the implementor' (§1985:C.2 item 7; §1985:IV.7.2 p10). A program sees margin R only through text whose meaning changes with its column: (a) text past a column (73-80 or beyond) that is or is not program text; (b) a continued nonnumeric literal, where 'All spaces at the end of the continued line are considered part of the literal' (§1985:IV.7.2.2 p2), so the number of spaces added is margin R's column less the last character's; (c) a word broken at the line's end. In each case two conforming implementors with different margins give different results, and a program free of all three (the portable rule: nothing past column 72, no literal continued over trailing spaces) gives the same result wherever margin R lies, so it shows nothing of p6. The standard does not even guarantee margin R lies past column 72.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-SR-VI.4.5.3-1": {
+      "citation": "§1985:C.2 item 5",
+      "quote": "An external switch is a hardware or software device, defined and named by the implementor",
+      "argument": "The rule restricts the mnemonic-name of a switch. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-SR-VI.4.5.3-2": {
+      "citation": "§1985:C.2 item 12",
+      "quote": "Implementor-name is a system-name; thus the formation of an implementor-name is defined by the implementor",
+      "argument": "Conditional on an implementor-name that is not a switch: both the statements its mnemonic-name may appear in and the ban on its condition-names need that implementor-name in the program.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
     },
     "1985-SR-VI.6.10.3-1": {
       "citation": "§1985:C.2 item 12",
@@ -165,6 +243,24 @@
       "argument": "Routine-name-1 'may be referred to only in an ENTER sentence': its legal form is an ENTER sentence naming it, which every conforming implementation that does not include ENTER refuses (§1985:I.1.5.2.5.5), and whose language-name is the implementor's (§1985:VI.6.12.3 SR1).",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-SR-VI.6.23.3-5": {
+      "citation": "§1985:VI.6.23.3 SR5",
+      "quote": "The implementor defines which external switches can be referenced by the SET statement",
+      "argument": "The legal form needs a mnemonic-name of a switch the implementor lets SET alter. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-SR-VI.6.3.1.4-p1": {
+      "citation": "§1985:C.2 item 12",
+      "quote": "Implementor-name is a system-name; thus the formation of an implementor-name is defined by the implementor",
+      "argument": "The rule requires the implementor-name and its on/off value to be named in SPECIAL-NAMES; the legal form is therefore an implementor-name of a switch. An external switch reaches a program only through 'implementor-name IS mnemonic-name' and its ON/OFF STATUS phrases (§1985:VI.4.5.2), and the switch is 'defined and named by the implementor' (§1985:C.2 item 5) with an implementor-name whose formation is the implementor's (§1985:C.2 item 12). So every program that reaches this rule writes a word one conforming implementation may refuse; a flagged test is not portable at 1985, which lets an implementation accept extensions.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-SR-VI.6.5.3-1": {
+      "citation": "§1985:C.2 item 28",
+      "quote": "Mnemonic-name in the ACCEPT statement must be associated with a hardware device",
+      "argument": "The legal form is ACCEPT FROM a mnemonic-name of a hardware device, declared by an implementor-name (§1985:C.2 item 12); no portable program writes one, and a flagged test is not portable at 1985.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-SR-VII.2.8.3-1": {
       "citation": "§1985:VII.2.8.4 GR3",
       "quote": "the method used for determining the length of a variable length record is that associated with implementor-name-1 by the implementor",
@@ -177,11 +273,29 @@
       "argument": "'If the STANDARD-1 phrase is specified, the external medium must be a magnetic tape file.' The legal form is a STANDARD-1 file on magnetic tape. A tape is hardware the implementor may not support (§1985:C.3 item 6 lists STANDARD-1 as dependent on a reel device; §1985:I.1.5.2.5.1 lets such elements go unimplemented), and which external medium a file is assigned to is named only by an implementor-name in ASSIGN. No portable program can make its file a tape file.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-SR-VII.4.7.3-3": {
+      "citation": "§1985:C.2 item 62",
+      "quote": "When mnemonic-name-1 is specified, the name is associated with a particular feature specified by the implementor",
+      "argument": "The rule forbids ADVANCING mnemonic-name-1 with LINAGE; the legal and the forbidden form both need a feature mnemonic-name (§1985:C.2 items 12 and 62), and the forbidden one shows only by a flagged test.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-SR-VII.4.7.3-6": {
+      "citation": "§1985:VII.4.7.3 SR6",
+      "quote": "the name is associated with a particular feature specified by the implementor",
+      "argument": "The rule's whole subject is the implementor's feature name, declared by an implementor-name (§1985:C.2 item 12).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
     "1985-SR-X.1.3.8-L2.1": {
       "citation": "§1985:X.1.3.8 p3",
       "quote": "provided that the compiling system supports the associated library or other system and the entities referenced are known to that system",
       "argument": "Item 1 of the grant: a library-name may be referenced by any program 'provided that the compiling system supports the associated library'. The 1985 standard has no language element that creates a COBOL library, declares one, or binds a library-name to one: a library-name is only 'A user-defined word that names a COBOL library that is to be used by the compiler for a given source program compilation' (§1985:III.2 p156), and it 'may be referenced by any COBOL program, provided that the compiling system supports the associated library or other system and the entities referenced are known to that system' (§1985:X.1.3.8 p3). Which word names which library, and which libraries exist, is the compiling system's. Every program that shows a library-name (its only reference is COPY text-name OF/IN library-name, §1985:XII.2.2) is legal and copies the intended text only on a system that knows that library under that word; a conforming system that knows no such library refuses the COPY. NIST concurs: SM207A writes its library-name as an X-card (COPY ALTLB OF XXXXX047, tests/nist/programs/SM207A.cob line 320), substituted per installation. The suite already rules the same (DESIGN-conformance-suite.md, placement of drafts: 'where a library-name's text is found is the implementor's; kb/Work PB5453'; generate.py lets only a wiseowl/ test declare a <library>/<file> text). The default library, reached by an unqualified text-name, is the one library the suite stages portably (files:), so the text-name rows are witnessed (w85_pb7024_text_name_*) but a library-name row is not.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-SR-X.1.3.8-L4.3": {
+      "citation": "§1985:VI.4.5.4 GR2",
+      "quote": "the on status and/or off status of that switch may be associated with condition-names",
+      "argument": "The only condition-names a 1985 Configuration Section declares are the SPECIAL-NAMES ON/OFF STATUS names of an external switch, so every program that reaches the item writes an implementor-name (§1985:C.2 items 5 and 12). Same ground as precedent 1985-SR-X.1.3.8-L4.4.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
     },
     "1985-SR-X.1.3.8-L4.4": {
       "citation": "§1985:C.2 item 12",

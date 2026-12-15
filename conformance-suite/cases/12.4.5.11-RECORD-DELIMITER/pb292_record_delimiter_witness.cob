@@ -6,7 +6,12 @@
       *>    DOC-A.1-150, DOC-A.1-151]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes RECORD DELIMITER IS
+      *>   BINARY-SEQUENTIAL, WiseOwl's implementor-name (§1985:C.2
+      *>   item 53), and STANDARD-1, a tape element an implementation
+      *>   without tapes need not implement (§1985:I.1.5.2.5.1).
       *> ISO 12.4.5.11 RECORD DELIMITER clause - THE INERTNESS HALF of the
       *> kb/Work PB292 witness. The DECLINE half (COBOL1778 on the
       *> STANDARD-1 arm, every edition) cannot be asserted by a positive

@@ -1,0 +1,28 @@
+{
+  "$comment": [
+    "The ONE fixture of the computer-name placeholder (DESIGN-conformance-suite.md \u00a73.3): a portable test writes its",
+    "computer-name as SUITE-COMPUTER, and each runner stages the test's source with every whole word SUITE-COMPUTER of its",
+    "program text replaced by the computer-name the compiler's adapter declares. A comment line, a floating comment and a",
+    "literal (a continued one too) are not program text; the fixed form's sequence number area, indicator area and the columns",
+    "past 72 are kept, and a name that would carry program text past column 72 is refused, never a moved margin. A declared",
+    "name that is the placeholder stages the text unchanged. The rule exists in two languages by nature,",
+    "cobol_source.substitute_computer_name (run.py's stage) and SuiteComputerName.Substitute in",
+    "tests/WiseOwl.Cobol.Tests.Conformance/SuiteComputerName.cs (ConformanceSuiteRunner's Stage), and both are held to every",
+    "case below: the cobol_source self-test and ConformanceSuiteRunnerDriftTests.",
+    "Each case: its source-format and computer-name, the input, and its output or `refused`."
+  ],
+  "cases": [
+    {"name": "fixed: both paragraphs name the adapter's computer-name", "source-format": "fixed", "computer-name": "HOST-9", "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       OBJECT-COMPUTER. SUITE-COMPUTER\n", "output": "       SOURCE-COMPUTER. HOST-9.\n       OBJECT-COMPUTER. HOST-9\n"},
+    {"name": "the placeholder declared: the text itself, whatever it holds", "source-format": "fixed", "computer-name": "suite-computer", "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE OF A LONG LINE.\n", "output": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE OF A LONG LINE.\n"},
+    {"name": "a word matches without regard to case", "source-format": "fixed", "computer-name": "HOST-9", "input": "       SOURCE-COMPUTER. suite-Computer.\n", "output": "       SOURCE-COMPUTER. HOST-9.\n"},
+    {"name": "a longer word is another word", "source-format": "fixed", "computer-name": "HOST-9", "input": "       SOURCE-COMPUTER. SUITE-COMPUTER-2.\n       OBJECT-COMPUTER. MY-SUITE-COMPUTER.\n       01 SUITE-COMPUTER_X PIC X.\n", "output": "       SOURCE-COMPUTER. SUITE-COMPUTER-2.\n       OBJECT-COMPUTER. MY-SUITE-COMPUTER.\n       01 SUITE-COMPUTER_X PIC X.\n"},
+    {"name": "a literal, a floating comment and a comment line are not program text", "source-format": "fixed", "computer-name": "HOST-9", "input": "      *SOURCE-COMPUTER. SUITE-COMPUTER.\n      /SUITE-COMPUTER\n           DISPLAY \"SUITE-COMPUTER\" 'SUITE-COMPUTER' *> SUITE-COMPUTER\n           DISPLAY \"A \"\"SUITE-COMPUTER\"\" B\" SUITE-COMPUTER\n", "output": "      *SOURCE-COMPUTER. SUITE-COMPUTER.\n      /SUITE-COMPUTER\n           DISPLAY \"SUITE-COMPUTER\" 'SUITE-COMPUTER' *> SUITE-COMPUTER\n           DISPLAY \"A \"\"SUITE-COMPUTER\"\" B\" HOST-9\n"},
+    {"name": "a continued literal stays open across its continuation line", "source-format": "fixed", "computer-name": "HOST-9", "input": "           DISPLAY \"ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ\n      -    \"SUITE-COMPUTER\" SUITE-COMPUTER.\n", "output": "           DISPLAY \"ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ\n      -    \"SUITE-COMPUTER\" HOST-9.\n"},
+    {"name": "the sequence number area and the columns past 72 are kept", "source-format": "fixed", "computer-name": "HOST-9", "input": "000100 SOURCE-COMPUTER. SUITE-COMPUTER.                                 PROGRAM1\n000200 OBJECT-COMPUTER. SUITE-COMPUTER.\n", "output": "000100 SOURCE-COMPUTER. HOST-9.                                         PROGRAM1\n000200 OBJECT-COMPUTER. HOST-9.\n"},
+    {"name": "a longer name fills toward column 72 and keeps the columns past it", "source-format": "fixed", "computer-name": "A-COMPUTER-NAME-OF-THIRTY-CHAR", "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.                                 ID\n", "output": "       SOURCE-COMPUTER. A-COMPUTER-NAME-OF-THIRTY-CHAR.                 ID\n"},
+    {"name": "a name that would carry program text past column 72 is refused", "source-format": "fixed", "computer-name": "A-COMPUTER-NAME-OF-THIRTY-CHAR", "input": "       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.\n", "refused": true},
+    {"name": "a CR LF line end is kept", "source-format": "fixed", "computer-name": "HOST-9", "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.\r\n       OBJECT-COMPUTER. SUITE-COMPUTER.\r\n", "output": "       SOURCE-COMPUTER. HOST-9.\r\n       OBJECT-COMPUTER. HOST-9.\r\n"},
+    {"name": "free form: program text is replaced, a comment line is not", "source-format": "free", "computer-name": "HOST-9", "input": "*> SOURCE-COMPUTER. SUITE-COMPUTER.\nSOURCE-COMPUTER. SUITE-COMPUTER. *> SUITE-COMPUTER\n  OBJECT-COMPUTER. \"SUITE-COMPUTER\" SUITE-COMPUTER.\n", "output": "*> SOURCE-COMPUTER. SUITE-COMPUTER.\nSOURCE-COMPUTER. HOST-9. *> SUITE-COMPUTER\n  OBJECT-COMPUTER. \"SUITE-COMPUTER\" HOST-9.\n"},
+    {"name": "a SOURCE FORMAT directive switches the form of the lines after it", "source-format": "fixed", "computer-name": "HOST-9", "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       >>SOURCE FORMAT IS FREE\nOBJECT-COMPUTER. SUITE-COMPUTER. XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\n>>SOURCE FIXED\n       OBJECT-COMPUTER. SUITE-COMPUTER.\n", "output": "       SOURCE-COMPUTER. HOST-9.\n       >>SOURCE FORMAT IS FREE\nOBJECT-COMPUTER. HOST-9. XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\n>>SOURCE FIXED\n       OBJECT-COMPUTER. HOST-9.\n"}
+  ]
+}

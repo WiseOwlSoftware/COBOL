@@ -3,7 +3,14 @@
       *> rules: [GR-8.8.4.6.3-1, SR-14.9.37.3-6, FMT-8.8.4.6.2]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-1, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the switch-status condition the test
+      *>   evaluates reaches a switch only through such a name, so no
+      *>   conforming implementation is bound to accept it.
       *> ISO §2023:14.9.37.3 SR6 — "Condition-1 may be any conditional
       *> expression evaluated as specified in 8.8.4, Conditional
       *> expressions." SR6 is a PERMISSION, so its testable content is

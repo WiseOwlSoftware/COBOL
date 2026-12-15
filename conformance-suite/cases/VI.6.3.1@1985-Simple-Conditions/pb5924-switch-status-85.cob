@@ -3,7 +3,14 @@
       *> rules: [1985-SR-VI.6.3.1.4-p1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-1, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the switch-status condition the test
+      *>   evaluates reaches a switch only through such a name, so no
+      *>   conforming implementation is bound to accept it.
       *> kb/Work PB5924. §1985:VI.6.3.1.4 (cite.py: OK): "must be named
       *> in the SPECIAL-NAMES paragraph"
       *> Condition-names the SPECIAL-NAMES paragraph names for a

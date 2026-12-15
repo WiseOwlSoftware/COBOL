@@ -19,11 +19,11 @@
        PROGRAM-ID. PARFRM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. WISEOWL.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        OBJECT-COMPUTER.
 
       * a comment line before the entry
-           WISEOWL.
+           SUITE-COMPUTER.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC X VALUE "A".

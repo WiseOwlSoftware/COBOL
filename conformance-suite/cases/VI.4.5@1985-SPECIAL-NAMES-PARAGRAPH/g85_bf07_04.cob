@@ -3,7 +3,14 @@
       *> rules: [1985-SR-VI.4.5.3-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-3, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the switch mnemonic-name the test sets
+      *>   reaches a switch only through such a name, so no conforming
+      *>   implementation is bound to accept it.
       *> §1985:VI.4.5.3 SR1 - "If implementor-name-1 references an
       *> external switch, the associated mnemonic-name may be specified
       *> only in the SET statement." The rule grants the form: the

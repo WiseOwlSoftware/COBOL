@@ -4,7 +4,14 @@
       *>    FMT-8.8.4.6.2]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-1, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the switch-status condition the test
+      *>   evaluates reaches a switch only through such a name, so no
+      *>   conforming implementation is bound to accept it.
       *> ISO §2023:14.9.13.3 SR10 Table 15 marks subject=Condition × object=TRUE-or-FALSE
       *> permissible (and its transpose, subject=TRUE-or-FALSE × object=Condition),
       *> §2023:14.9.13.4 GR3e assigns "any selection subject specified by condition-1 …

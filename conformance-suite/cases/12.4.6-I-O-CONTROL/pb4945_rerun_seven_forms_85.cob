@@ -3,7 +3,13 @@
       *> rules: [FMT-12.4.6.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the forms of the RERUN
+      *>   clause, of which "The implementor must provide at least one"
+      *>   (§1985:C.2 item 15), with RERUN ON implementor-names and an
+      *>   EVERY condition-name of the switch SWITCH-1, an
+      *>   implementor-name (§1985:C.2 item 12).
       *> kb/Work PB4945 - the seven forms of the X3.23-1985 RERUN clause
       *> (§1985:VII.2.12.4 GR2 a-g), each written once, and every
       *> syntax rule of §1985:VII.2.12.3 respected:
