@@ -126,7 +126,7 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.57.1": ["screenUnderlineClause"], "13.16.62.1": ["reportVaryingClause"], "13.16.31.1": ["levelNumber"],
     "13.4.1": ["workingStorageSection"], "13.5.1": ["localStorageSection"], "13.6.1": ["linkageSection"],
     "12.2.1": ["configurationSection"], "12.3.1": ["inputOutputSection"], "12.1.1": ["environmentDivision"],
-    "11.1.1": ["identificationDivisionText"], "13.1.1": ["dataDivision"], "14.1.1": ["procedureDivision"],
+    "11.1.1": ["identificationDivisionText"], "13.1.1": ["dataDivision"], "14.1.1": ["procedureDivision", "factoryParagraph"],
     "14.8.46.1": ["validateFacilityStatement"], "8.8.3.1": ["concatenationExpression"], "8.4.2.8.1": ["selfAndSuper", "dataReference"],
     "8.4.2.7.1": ["predefinedNull"],
     "8.4.1.1.1": ["dataReference"],
@@ -210,7 +210,7 @@ SUBFORMATS: dict[str, dict[int, tuple[str, str]]] = {
                   4: ("EVALUATE Q9 WHEN", "CONTINUE END-EVALUATE")},
     "14.8.19.1": {2: ("INITIALIZE Q9 REPLACING", "")},
     "14.8.26.1": {2: ("OPEN INPUT Q1", "")},
-    "14.1.1": {5: ("PROCEDURE DIVISION", "")},
+    "14.1.1": {3: ("FACTORY.", "END FACTORY"), 5: ("PROCEDURE DIVISION", "")},
     "12.2.5.1": {2: ("CHARACTER CLASSIFICATION IS", ""), 3: ("CHARACTER CLASSIFICATION IS", "")},
     "12.2.6.1": {2: ("", ""), 3: ("ALPHABET Q1 IS", ""), 4: ("", "")},
     "12.2.7.1": dict.fromkeys(range(2, 8), ("", "")),
@@ -300,6 +300,9 @@ CONDITION_OPERANDS = SEARCH_ALL_OPERANDS + ("primaryCondition",)
 #: division and its end marker stand token by token, since the format of the unit prints their words (§2002:10.5.1: `PROGRAM-ID`,
 #: `END PROGRAM`). The 1985 formats of a program print `identification-division` and the end header as one metavariable each.
 UNIT_OPERANDS = tuple(r for r in OPERAND_RULES if r not in ("identificationDivision", "endProgramHeader"))
+#: What a Procedure Division holds as one token each at 2002: the paragraphs stand as their names and sentences, which the format
+#: of the division prints (§2002:14.1.1).
+PROCEDURE_OPERANDS = tuple(r for r in OPERAND_RULES if r != "paragraphDefinition")
 UNITS = ("programUnit", "classDefinition", "interfaceDefinition", "methodDefinition", "factoryParagraph", "objectParagraph")
 OWN_OPERANDS: dict[str, tuple[str, ...]] = {"environmentDivision": DIVISION_OPERANDS, "dataDivision": DIVISION_OPERANDS,
                                            "searchAllStatement": SEARCH_ALL_OPERANDS,
@@ -308,7 +311,7 @@ OWN_OPERANDS: dict[str, tuple[str, ...]] = {"environmentDivision": DIVISION_OPER
 
 def own_operands(edition: str) -> dict[str, tuple[str, ...]]:
     """`OWN_OPERANDS` as `edition` reads its frames."""
-    return {**OWN_OPERANDS, **dict.fromkeys(UNITS, UNIT_OPERANDS)} if edition == "2002" else OWN_OPERANDS
+    return {**OWN_OPERANDS, **dict.fromkeys(UNITS, UNIT_OPERANDS), "procedureDivision": PROCEDURE_OPERANDS} if edition == "2002" else OWN_OPERANDS
 
 
 DIVISIONS = {"program-prototype": "programUnit", "function-prototype": "programUnit", "program-definition": "programUnit",
@@ -464,6 +467,20 @@ class Matcher:
             return frozenset(range(i if stem in ANY_RUN else i + 1, end + 1))
         if stem == "reference-modifier":
             return self._reference_modifier(i)
+        if stem == "procedure-division-header" and i + 1 < self.n and self.t[i] == ("PROCEDURE", "kw") and self.t[i + 1] == ("DIVISION", "kw"):
+            # `PROCEDURE DIVISION [USING ...] [RETURNING ...]`: the words up to the declaratives, the first section or the first sentence
+            j = i + 2
+            while j < self.n and self.t[j][1] in ("kw", "id", "int") and self.t[j] != ("DECLARATIVES", "kw") and not (
+                    self.t[j][1] == "id" and j + 1 < self.n and self.t[j + 1] == ("SECTION", "kw")):
+                j += 1
+            return frozenset(range(i + 2, j + 1))
+        if stem == "procedure-division" and i + 1 < self.n and self.t[i] == ("PROCEDURE", "kw") and self.t[i + 1] == ("DIVISION", "kw"):
+            # the Procedure Division of a factory, an object or an interface is held as its words and the methods it holds
+            out, j = {i + 2}, i + 2
+            while j < self.n and self.t[j] == ("methodDefinition", "ph"):
+                j += 1
+                out.add(j)
+            return frozenset(out)
         if stem == "object-view":                       # `AS [FACTORY [OF]] class-name [ONLY]` or `AS UNIVERSAL`, §2002:8.4.2.5.1
             if not (i + 1 < self.n and self.t[i] == ("AS", "kw")):
                 return frozenset()

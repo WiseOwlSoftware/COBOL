@@ -48,6 +48,9 @@ CANDIDATES: tuple[Token, ...] = (("", "id"), ("", "int"), ("", "str"), ("", "num
 #: Operands that are a run of tokens in a program (a reference modifier is `( p : l )`, §1985:IV.4.3.8.4.2).
 OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
     "object-view": (("AS", "kw"), ("", "id")),
+    # the Procedure Division's header, its declaratives' USE sentence, a sentence and a paragraph header (§2002:14.1.1)
+    "procedure-division-header": (("PROCEDURE", "kw"), ("DIVISION", "kw")), "use-statement": (("useSentence", "ph"),),
+    "sentence": (("sentence", "ph"),), "paragraph-name": (("", "id"), (".", "kw")),
     "data-qualifier": (("IN", "kw"), ("", "id")), "file-cd-report-qualifier": (("IN", "kw"), ("", "id")),
     "reference-modifier": (("(", "kw"), ("", "int"), (":", "kw"), ("", "int"), (")", "kw")),
     "simple-relational-operator": ((">", "kw"),), "extended-relational-operator": ((">=", "kw"),),
@@ -410,11 +413,12 @@ class NoShell(Exception):
 
 #: The words a structure witness ends with a separator period: the header of a division or section, and the first word of a
 #: paragraph or entry whose header ends with one.
-SEPARATED_WORDS = frozenset({"DIVISION", "SECTION"})
+SEPARATED_WORDS = frozenset({"DIVISION", "SECTION", "DECLARATIVES"})
 HEADER_WORDS = frozenset({"SPECIAL-NAMES", "OBJECT-COMPUTER", "SOURCE-COMPUTER", "REPOSITORY", "PROGRAM-ID", "CLASS-ID", "FUNCTION-ID",
                           "INTERFACE-ID", "METHOD-ID", "FILE-CONTROL", "I-O-CONTROL", "OPTIONS", "FACTORY", "OBJECT"})
 #: The source of an entry a division's or paragraph's format names, each a whole sentence.
-ENTRY_SOURCE = {"dataDescriptionEntry": "01 Q3 PIC X.", "fileControlClauseGroup": "SELECT Q3 ASSIGN TO Q4.",
+ENTRY_SOURCE = {"sentence": "CONTINUE.", "useSentence": "USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT.",
+                "dataDescriptionEntry": "01 Q3 PIC X.", "fileControlClauseGroup": "SELECT Q3 ASSIGN TO Q4.",
                 "reportGroupEntry": "01 Q3 TYPE DETAIL.", "fileDescriptionClauses": "FD Q3.", "fileDescriptionEntry": "FD Q3.",
                 "sortMergeDescriptionClauses": "SD Q3.", "sortMergeDescriptionEntry": "SD Q3.", "reportDescriptionClause": "RD Q3.",
                 "reportDescriptionEntry": "RD Q3.", "cdClause": "CD Q3 INPUT.", "communicationDescriptionEntry": "CD Q3 INPUT.",
@@ -439,13 +443,13 @@ def render(tokens: list[Token], structure: bool = False) -> str:
     separator period a header and an entry end with (`SEPARATED_WORDS`, `HEADER_WORDS`, `ENTRY_SOURCE`)."""
     out = []
     for at, (text, kind) in enumerate(tokens):
-        if structure and out and out[-1] != "." and ((kind == "kw" and text == "END" and at) or (kind == "ph" and text in ENTRY_SOURCE and not text.endswith("Phrase"))):
+        if structure and out and not out[-1].endswith(".") and ((kind == "kw" and text == "END" and at) or (kind == "ph" and text in ENTRY_SOURCE and not text.endswith("Phrase"))):
             out.append(".")                              # the paragraph or entry before an end marker or a unit ends with its period
         if kind == "kw" and text == ":" and at and tokens[at - 1] == (":", "kw") and out and out[-1] == ":":
             out[-1] = "::"                               # the invocation operator is two contiguous colons (§2002:8.4.2.4)
         elif kind == "kw":
             out.append(text)
-            if structure and (text in SEPARATED_WORDS or (at == 0 and text in HEADER_WORDS)):
+            if structure and (text in SEPARATED_WORDS or (text in HEADER_WORDS and (at == 0 or tokens[at - 1] == ("DIVISION", "kw")))):
                 out.append(".")
         elif kind == "id":
             out.append(text or "Q1")
