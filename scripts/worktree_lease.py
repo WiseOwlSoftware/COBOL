@@ -24,7 +24,13 @@ atomic step only one taker wins (the taker checks that what it moved is what it 
 journaled, naming every stale layer it took over. Stale layers nested over a live lock (a gate killed under a train's
 lease or an operator's hold) are no holder: they are set aside, the lock reverts to that live lock, and the take reads
 it. A starter of work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another
-agent or an operator's hold. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add
+agent or an operator's hold, with one exception, the taker's OWN harness lock (`own_harness_lock`): an agent the harness
+gave a worktree of its own (Claude Code's `isolation: worktree`, which locks it `claude agent <agent id> (pid N)`) takes
+its lease over that lock, nested in `under` so `release` writes it back. The lock is the taker's own only when it names
+the worktree it locks (the harness names the worktree after its agent), its pid is an ancestor of the taker (the same
+session) and the taker works inside that worktree (the harness starts each agent's shell in the agent's own worktree):
+every subagent of one session shares the session's pid, so a sibling subagent, working in its own worktree, is refused
+over a worktree it does not own. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add
 --lock --reason`), with no moment unlocked.
 
 THE LIVE HOLDER (`live_holder`). Who holds a worktree is its lock read down through the stale layers nested over it to the
@@ -102,6 +108,9 @@ LEASE_JOURNAL = ("landing", "leases.jsonl")
 HAND_JOURNAL = ("landing", "hand.jsonl")
 #: An agent harness's lock names its session's process (`claude agent <id> (pid N)`).
 LOCK_PID = re.compile(r"\(pid (\d+)\)")
+#: The whole of an agent harness's lock: the agent's id, which names the worktree the harness made for it, and its
+#: session's pid (`own_harness_lock`).
+HARNESS_LOCK = re.compile(r"^claude agent (\S+) \(pid (\d+)\)$")
 #: AN OPERATOR'S HOLD: a lock reason that begins `HELD` (prune_worktrees.hold_of reads its setter and dates).
 HOLD = re.compile(r"^HELD\b")
 #: The kinds of worktree lock (`lock_kind`): a hold, a live agent harness's lock (its pid a live claude process), a dead
@@ -285,6 +294,25 @@ def live_holder(reason: str | None, alive_pid: Callable[[int], str | None] = coo
     return Holder(None, None, tuple(stale))
 
 
+def _inside(path: str | pathlib.Path, root: str | pathlib.Path) -> bool:
+    """Does `path` lie in `root` or under it (case-folded where the file system folds case)?"""
+    p, r = (os.path.normcase(os.path.abspath(x)) for x in (path, root))
+    return p == r or p.startswith(r.rstrip(os.sep) + os.sep)
+
+
+def own_harness_lock(worktree: str | pathlib.Path, reason: str | None, *,
+                     ancestry: Callable[[], list[int]] | None = None, cwd: str | pathlib.Path | None = None) -> bool:
+    """Is `reason` the harness lock of the agent this process works as (module doc, EXCLUSION IS AT THE TAKE)? All three:
+    the lock names the worktree it locks (its agent id is the worktree's git directory name), its pid is in this
+    process's chain (`ancestry`: this process and every process above it), and this process works inside the worktree
+    (`cwd`). The pid alone is not the agent's: every subagent of a session carries the session's pid."""
+    m = HARNESS_LOCK.match(reason or "")
+    if m is None or m.group(1) != git_dir(worktree).name:
+        return False
+    chain = ancestry() if ancestry is not None else coord.ancestors(coord.process_table(), os.getpid())
+    return int(m.group(2)) in chain and _inside(os.getcwd() if cwd is None else cwd, worktree)
+
+
 def presented(explicit: str | None = None) -> str | None:
     """The lease id this process presents: the one it was handed (`--lease`), else its environment's."""
     return explicit or os.environ.get(PRESENT_ENV) or None
@@ -351,9 +379,11 @@ def mint(kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = No
 def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
          present: str | None = None, coord_dir: pathlib.Path | None = None,
          alive_pid: Callable[[int], str | None] = coord.process_name,
-         lease_alive: Callable[[Lease], bool] = alive) -> Lease:
+         lease_alive: Callable[[Lease], bool] = alive, ancestry: Callable[[], list[int]] | None = None,
+         cwd: str | pathlib.Path | None = None) -> Lease:
     """Take the worktree's lease for `holder` (module doc, EXCLUSION IS AT THE TAKE): the new Lease, or LeaseHeld naming
-    the live holder, or NotLinked. `present` is the id of a lease the taker runs under (`presented`)."""
+    the live holder, or NotLinked. `present` is the id of a lease the taker runs under (`presented`); `ancestry` and
+    `cwd` are the taker's process chain and working directory, read for its own harness lock (`own_harness_lock`)."""
     minted = mint(kind, holder, why, heartbeat)
     path = lock_path(worktree)
     for _ in range(8):
@@ -377,7 +407,8 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
             return new
         old = held.lease
         mine = old is not None and present is not None and present == old.id
-        if mine or (kind in NESTING and held.kind != "lease"):
+        if (mine or (kind in NESTING and held.kind != "lease")
+                or (held.kind == "agent" and own_harness_lock(worktree, held.reason, ancestry=ancestry, cwd=cwd))):
             new = dataclasses.replace(new, under=reason)
             _replace(path, new.reason())
             return new
