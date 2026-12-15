@@ -49,6 +49,13 @@
       *> (NO-EOP with LC=  4): under the rejected literal reading of
       *> GR26 a) both would read EOP with LC=  1, and the last line of
       *> every page body would be unwritable.
+      *> THE 2002 OUTPUT. Every WRITE names both phrases.
+      *> §2002:14.8.47.3 GR23b: "The NOT END-OF-PAGE phrase, if
+      *> specified, is ignored." so at 2002 an end-of-page condition
+      *> runs only the END-OF-PAGE statements, which is the line each
+      *> EOP row of the expected output holds; the LINAGE values are
+      *> literals greater than zero. The 2002 expected output is
+      *> therefore the 1985 one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB686EOPB85.
        ENVIRONMENT DIVISION.
