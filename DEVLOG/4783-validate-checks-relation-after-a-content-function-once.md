@@ -1,4 +1,4 @@
-## VALIDATE checks relation after a content function once; Binding/Procedure cites each edition's own clause
+## Entry 4783 — 2026-12-14 23:52 PST — VALIDATE checks relation after a content function once; Binding/Procedure cites each edition's own clause
 
 **PB5577 (VALIDATE, S4 in part): the relation check of an element whose content check activates a function.** The re-probe on the base
 refused such an element with COBOL7363 (`ValidateBinder.TryRelationOf`): stage four asked the content check again to learn whether the
@@ -37,3 +37,4 @@ Targeted tests:
 - `DisplayName~pb6488-s4`: Passed 9/9.
 - Three Conformance classes pinned the 2023 clause at 2002 and 2014 (`ArithmeticOperandClassTests`, `FileControlKeyRuleSpecTests`,
   `SequentialFileIoSpecTests`); they now expect each edition's own clause: Passed 165/165.
+
