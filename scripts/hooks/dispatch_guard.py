@@ -30,7 +30,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "orchestrat
 import coord  # noqa: E402  (the one definition of STOP-UNIT and the loop-unit marker)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and worktree_lease
 from standard_streams import ensure_utf8  # noqa: E402
-import worktree_lease  # noqa: E402  (THE worktree lease: its reader and its liveness)
+from pipeline import worktree_lease  # noqa: E402  (THE worktree lease: its reader and its liveness)
 
 #: The roles that start write-capable work: with a Workflow, the calls a winding-down unit may not make.
 FLEET_ROLES = {"cobol-implementer", "cobol-finisher"}
@@ -47,7 +47,7 @@ def leased_refusal(prompt: str) -> str | None:
     lease leaves the implementer holding the worktree."""
     for path in dict.fromkeys(m.group(0) for m in WORKTREE_PATH.finditer(prompt)):
         try:
-            lease = worktree_lease.live_holder(worktree_lease.read_reason(path)).lease
+            lease = worktree_lease.worktree_holder(path).lease
         except (worktree_lease.NotLinked, OSError):
             continue
         if lease is not None and lease.id not in prompt:

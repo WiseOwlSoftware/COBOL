@@ -28,7 +28,7 @@ import sys
 
 from pipeline import capacity
 import selftest_cases
-import worktree_lease
+from pipeline import worktree_lease
 from scratch_repo import ScratchRepo, isolate, scratch_dir
 from standard_streams import ensure_utf8
 from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report)

@@ -137,7 +137,7 @@ from gate_generated import Generations  # noqa: E402
 from gate_legs import Legs, host_judgement, red_stems  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
-import worktree_lease  # noqa: E402  — THE worktree lease (DESIGN-landing-pipeline.md section 9.1)
+from pipeline import worktree_lease  # noqa: E402  — THE worktree lease (DESIGN-landing-pipeline.md section 9.1)
 import settle  # noqa: E402  — THE settlers: the built ones run after the build (DESIGN-landing-pipeline.md section 5.3)
 import process_job  # noqa: E402  — THE opt-out of power throttling for the gate's whole tree
 import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says

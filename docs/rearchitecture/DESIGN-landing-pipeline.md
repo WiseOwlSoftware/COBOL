@@ -1528,7 +1528,7 @@ holds its worktree (below):
 4. After the last resume fails, the subject is PARKED with the job's logs.
 
 **An operator's hold starts nothing.** A worktree an operator holds (a `git worktree lock` whose reason begins `HELD`,
-the hold `prune_worktrees.hold_of` reads and `prune_worktrees.py --holds` lists, on top of the lock or under the leases
+the hold `worktree_lease.hold_of` reads and `prune_worktrees.py --holds` lists, on top of the lock or under the leases
 nested over it: `jobs.operator_hold`) is the lanes' to leave alone, whatever the job's role, a reviewer's included: a
 reviewer on a held branch is the lanes acting on it too. The jobs step reads the hold before the steps above: a dead job
 on a held worktree is not resumed, no resume is counted and it is not parked, and the hold is said once per hold, in its

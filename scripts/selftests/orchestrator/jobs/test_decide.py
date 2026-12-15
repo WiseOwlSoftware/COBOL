@@ -65,7 +65,7 @@ def _report(c: Path, name: str, branch: str, head: str, age_h: float = 0.0, stat
 
 def _lifecycle(*rows: pw.Row) -> list[pw.Row]:
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock, written=None: pw.Holder(None, None))
     return list(rows)
 
 

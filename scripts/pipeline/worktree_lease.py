@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
-"""worktree_lease.py — THE ONE LOCK ON A LINKED WORKTREE: who works in it now (docs/rearchitecture/DESIGN-landing-pipeline.md
-section 9.1).
+"""worktree_lease.py — THE ONE LOCK ON A LINKED WORKTREE, THE PIPELINE'S LEASE: who works in it now
+(docs/rearchitecture/DESIGN-pipeline.md 5.5; DESIGN-landing-pipeline.md section 9.1).
 
-    python scripts/worktree_lease.py show <worktree>                       # the lock, its kind and whether it is alive
-    python scripts/worktree_lease.py take <worktree> --why "<words>"       # a hand lease; prints its id (journaled as hand)
-    python scripts/worktree_lease.py take <worktree> --kind implementer --holder <branch> --why "<wave group>"
-    python scripts/worktree_lease.py release <worktree> --id <lease id>
+    python scripts/pipeline/worktree_lease.py show <worktree>                  # the lock, its kind and whether it is alive
+    python scripts/pipeline/worktree_lease.py take <worktree> --why "<words>"  # a hand lease; prints its id (journaled as hand)
+    python scripts/pipeline/worktree_lease.py take <worktree> --kind implementer --holder <branch> --why "<wave group>"
+    python scripts/pipeline/worktree_lease.py release <worktree> --id <lease id>
+
+THE HOLDERS (HOLDER_KINDS). Every layer of a worktree's lock is one holder of four kinds, and this module is the one
+reader and writer of each: a STAGE's lease (KINDS: a job, an implementer, a train, a gate, a landing, a probe; and a
+hand lease, an operator's take by the command), written and given back here; an AGENT's harness lock (`HarnessLock`:
+Claude Code's `isolation: worktree` lock, `claude agent <agent id> (pid N)`), written by the harness and read here; the
+OPERATOR'S HOLD (`Hold`, a reason that begins `HELD`), written by the operator and read here; and a HAND lock, any other
+reason, honoured and never taken over. Every other lock file of the tools is no worktree's owner (a gate run's lock, a
+coordination file's mutex, git's own `index.lock`): the drift test (scripts/selftests/pipeline/worktree_lease/
+test_drift.py) refuses a new worktree lock written anywhere else.
 
 STORAGE. git's own worktree lock, `<git dir>/worktrees/<name>/locked`, whose text is the lock's reason. A lease's reason
 is `lease ` and percent-encoded `key=value` fields (`Lease.reason`): its id, the holder's kind (KINDS) and id, the
@@ -26,12 +35,21 @@ lease or an operator's hold) are no holder: they are set aside, the lock reverts
 it. A starter of work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another
 agent or an operator's hold, with one exception, the taker's OWN harness lock (`own_harness_lock`): an agent the harness
 gave a worktree of its own (Claude Code's `isolation: worktree`, which locks it `claude agent <agent id> (pid N)`) takes
-its lease over that lock, nested in `under` so `release` writes it back. The lock is the taker's own only when it names
-the worktree it locks (the harness names the worktree after its agent), its pid is an ancestor of the taker (the same
-session) and the taker works inside that worktree (the harness starts each agent's shell in the agent's own worktree):
-every subagent of one session shares the session's pid, so a sibling subagent, working in its own worktree, is refused
-over a worktree it does not own. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add
---lock --reason`), with no moment unlocked.
+its lease over that lock, nested in `under` so `release` writes it back. The lock is the taker's own only when it is
+live (below), it names the worktree it locks (the harness names the worktree after its agent), its pid is the taker's
+session's (`CLAUDE_PID`, which the harness sets in every process of its session: SESSION_PID_ENV), and the taker works
+inside that worktree (the harness starts each agent's shell in the agent's own worktree): every subagent of one session
+shares the session's pid, so a sibling subagent, working in its own worktree, is refused over a worktree it does not
+own. No process ancestry is read. A worktree its holder creates is created BORN LEASED (`mint`, then `born`: the
+arguments of `git worktree add` that lock it with the lease's reason), with no moment unlocked.
+
+AN AGENT'S HARNESS LOCK IS READ BY ITS OWN RECORD (`HarnessLock`). The harness records the agent's id and its session's
+pid, and nothing else: no session id, no start time (measured, kb/Work PB7203's leases addendum). Its writer's start is
+bounded by when the lock was written: the lock file's modification time while the harness lock is the top layer, the
+`taken` of the lease nested over it once one is (the harness lock stood before that take), and `release` writes the
+harness lock back with that time, never the release's. The lock is live while its pid is a running claude process that
+started no later than that bound (coord.lock_held's rule); a process that started after the lock was written holds a
+REUSED pid, and the lock is a dead agent's, taken over like a stale lease.
 
 THE LIVE HOLDER (`live_holder`). Who holds a worktree is its lock read down through the stale layers nested over it to the
 first live one: a gate killed over an implementer's lease leaves a stale top layer, and the implementer still holds the
@@ -55,10 +73,11 @@ fresh within `quiet_s`, the take itself counting as their newest write, or `none
 until released or the host restarts).
 
 A SELF-TEST WRITES ONLY SCRATCH LOCKS (`SCRATCH_ONLY_ENV`). A self-test's fixture may name a real worktree (a
-recorded incident's path), and the lane code it drives would take, replace or release that worktree's real lock. Every
-case file's run (selftest_cases.run) sets SCRATCH_ONLY_ENV, and in a process that carries it each write of a lock
-(`_create`, `_replace`, `_set_aside`, `release`) outside the temporary directory raises ScratchOnly: the case is RED,
-the real lock untouched.
+recorded incident's path), and the lane code it drives would take, replace or release that worktree's real lock. The
+self-tests' runner sets SCRATCH_ONLY_ENV in every self-test it runs (self_tests.Runner.run_one), and a case file run by
+itself sets it too (selftest_cases.run); in a process that carries it each write of a lock (`_create`, `_replace`,
+`_set_aside`, `release`, `born`) outside the temporary directory, the self-test's scratch, raises ScratchOnly: the test
+is RED, the real lock untouched.
 
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
 in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id; the
@@ -81,8 +100,9 @@ import time
 import urllib.parse
 from typing import Any, Callable
 
-REPO = pathlib.Path(__file__).resolve().parents[1]
+REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
+sys.path.insert(0, str(REPO / "scripts"))
 import coord  # noqa: E402  (the coordination directory, the live-process probe, lock_held)
 from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -102,8 +122,9 @@ NO_COMMIT = ("gate", "land", "probe")
 #: The environment variable through which a holder's own process tree presents its lease's id (a gate under a job's
 #: lease, the landing's own merge commit under its land lease).
 PRESENT_ENV = "WISEOWL_COBOL_LEASE"
-#: Set in a self-test's process (selftest_cases.run): every lock this module writes must lie in the temporary directory,
-#: where a self-test's scratch repositories live (module doc, A SELF-TEST WRITES ONLY SCRATCH LOCKS).
+#: Set in a self-test's process (self_tests.Runner.run_one, selftest_cases.run): every lock this module writes must lie
+#: in the temporary directory, where a self-test's scratch repositories live (module doc, A SELF-TEST WRITES ONLY
+#: SCRATCH LOCKS).
 SCRATCH_ONLY_ENV = "WISEOWL_COBOL_SCRATCH_LOCKS_ONLY"
 #: Two readings of one boot time differ by the clock's drift and rounding; a gap past this is another boot.
 BOOT_SLACK_S = 120
@@ -121,11 +142,29 @@ LOCK_PID = re.compile(r"\(pid (\d+)\)")
 #: The whole of an agent harness's lock: the agent's id, which names the worktree the harness made for it, and its
 #: session's pid (`own_harness_lock`).
 HARNESS_LOCK = re.compile(r"^claude agent (\S+) \(pid (\d+)\)$")
-#: AN OPERATOR'S HOLD: a lock reason that begins `HELD` (prune_worktrees.hold_of reads its setter and dates).
+#: The variable the agent harness sets in every process of its session: the session's own process id, the pid its
+#: harness locks name (`own_harness_lock`).
+SESSION_PID_ENV = "CLAUDE_PID"
+#: AN OPERATOR'S HOLD: a lock reason that begins `HELD` (`HELD by <setter> <YYYY-MM-DD>: <why>`, or the older
+#: `HELD: <why>, <setter> <YYYY-MM-DD>`). It freezes the worktree on someone's order: no starter takes it, and the
+#: survey names it as a hold with its reason, setter and age; session_probe.py asks the owner about every hold past its
+#: re-ask date (`re-ask <YYYY-MM-DD>` in the reason; else HOLD_REASK_DAYS after the date it was set; a hold with no date
+#: is due at once). `hold_of` is its one reader.
 HOLD = re.compile(r"^HELD\b")
-#: The kinds of worktree lock (`lock_kind`): a hold, a live agent harness's lock (its pid a live claude process), a dead
-#: one's (its pid gone: no owner), one placed by hand with no pid and no HELD prefix (honoured as live), a live lease and
-#: a stale lease.
+HOLD_DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+HOLD_REASK = re.compile(r"\bre-ask (\d{4}-\d{2}-\d{2})\b", re.I)
+HOLD_SETTER = re.compile(r"^HELD by (.+?) \d{4}-\d{2}-\d{2}|,\s*([^,:]+?) \d{4}-\d{2}-\d{2}")
+HOLD_REASK_DAYS = 7
+#: THE HOLDERS OF A WORKTREE (module doc, THE HOLDERS): each kind, who writes its layer, and its reader here.
+HOLDER_KINDS = {
+    "stage": "a lease of KINDS, written and given back by this module (`take`, `own`, `born`, `release`, `surrender`)",
+    "agent": "an agent harness's lock, written by the harness, read by its own record (`HarnessLock`)",
+    "hold": "the operator's hold, written by the operator, read by `hold_of`",
+    "hand": "any other reason, placed by hand: honoured, never taken over",
+}
+#: The kinds of worktree lock (`lock_kind`): a hold, a live agent harness's lock (its pid a live claude process that
+#: started before the lock was written), a dead one's (its pid gone or reused: no owner), one placed by hand with no pid
+#: and no HELD prefix (honoured as live), a live lease and a stale lease.
 LOCK_KINDS = ("hold", "agent", "dead agent", "hand", "lease", "stale lease")
 #: The lock kinds a new holder may take over without being handed anything.
 TAKEN_OVER = ("dead agent", "stale lease")
@@ -179,6 +218,76 @@ class Lease:
     def describe(self) -> str:
         return f"a {self.kind} lease {self.id} held by {self.holder} since {self.taken} ({self.why})"
 
+    def taken_at(self) -> dt.datetime | None:
+        """When the lease was taken, or None when its `taken` does not parse as a zoned time."""
+        try:
+            at = dt.datetime.fromisoformat(self.taken)
+        except ValueError:
+            return None
+        return at if at.tzinfo is not None else None
+
+
+@dataclasses.dataclass(frozen=True)
+class HarnessLock:
+    """AN AGENT'S HARNESS LOCK (module doc): what the harness records, the agent's id (None when the reason names a pid
+    but not in the harness's exact form) and its session's pid."""
+    agent: str | None
+    pid: int
+
+    @staticmethod
+    def parse(reason: str | None) -> "HarnessLock | None":
+        """The harness lock a reason states: any reason that names `(pid N)` and is neither a lease nor a hold."""
+        if not reason or Lease.parse(reason) is not None or HOLD.match(reason):
+            return None
+        if (m := HARNESS_LOCK.match(reason)) is not None:
+            return HarnessLock(m.group(1), int(m.group(2)))
+        m = LOCK_PID.search(reason)
+        return HarnessLock(None, int(m.group(1))) if m else None
+
+    def alive(self, written: dt.datetime | None, alive_pid: Callable[[int], str | None] = coord.process_name,
+              started: Callable[[int], dt.datetime | None] = coord.process_start_time) -> bool:
+        """Is the agent at work: its pid a running claude process that started no later than `written`, the bound of
+        when the lock was written (module doc, AN AGENT'S HARNESS LOCK IS READ BY ITS OWN RECORD)? A start time or a
+        bound that cannot be read cannot disprove a live claude pid."""
+        name = alive_pid(self.pid)
+        if not name or "claude" not in name.lower():
+            return False
+        if written is None or (since := started(self.pid)) is None:
+            return True
+        return since <= written + coord.LOCK_START_SLACK
+
+
+@dataclasses.dataclass(frozen=True)
+class Hold:
+    """An operator's hold (HOLD): the lock's whole reason, who set it, the day it was set and the day the owner is asked
+    again (None: no date at all, so it is due now)."""
+    reason: str
+    setter: str
+    set_on: dt.date | None
+    reask_on: dt.date | None
+
+    def due(self, today: dt.date) -> bool:
+        return self.reask_on is None or today >= self.reask_on
+
+    def describe(self, today: dt.date) -> str:
+        age = f"{(today - self.set_on).days} days ago" if self.set_on else "on no recorded day"
+        when = f"re-ask {self.reask_on}" if self.reask_on else "no re-ask date"
+        return f"HELD by {self.setter}, set {age}, {when}: {self.reason}"
+
+
+def hold_of(reason: str | None) -> Hold | None:
+    """THE READER OF AN OPERATOR'S HOLD: the hold a lock reason states, or None when it is no hold (HOLD)."""
+    if reason is None or not HOLD.match(reason):
+        return None
+    m = HOLD_SETTER.search(reason)
+    setter = (m.group(1) or m.group(2)).strip() if m else "an unnamed setter"
+    d = HOLD_DATE.search(reason)
+    set_on = dt.date.fromisoformat(d.group(1)) if d else None
+    r = HOLD_REASK.search(reason)
+    reask = (dt.date.fromisoformat(r.group(1)) if r else
+             set_on + dt.timedelta(days=HOLD_REASK_DAYS) if set_on else None)
+    return Hold(reason, setter, set_on, reask)
+
 
 def boot_time() -> int | None:
     """When this host last started (seconds since the epoch), or None when it cannot be read."""
@@ -217,10 +326,19 @@ def lock_path(worktree: str | pathlib.Path) -> pathlib.Path:
 
 def read_reason(worktree: str | pathlib.Path) -> str | None:
     """The lock's reason ('' when locked with none), or None when the worktree is not locked."""
+    return read_lock(worktree)[0]
+
+
+def read_lock(worktree: str | pathlib.Path) -> tuple[str | None, dt.datetime | None]:
+    """The lock's reason (`read_reason`) and when its file was last written (UTC; None when not locked): the bound of
+    the top layer's writer's start (module doc, AN AGENT'S HARNESS LOCK IS READ BY ITS OWN RECORD)."""
+    path = lock_path(worktree)
     try:
-        return lock_path(worktree).read_text(encoding="utf-8").strip()
+        reason = path.read_text(encoding="utf-8").strip()
+        written = dt.datetime.fromtimestamp(path.stat().st_mtime, dt.timezone.utc)
     except FileNotFoundError:
-        return None
+        return None, None
+    return reason, written
 
 
 def alive(lease: Lease, *, boot: int | None = None, now: float | None = None,
@@ -244,22 +362,22 @@ def alive(lease: Lease, *, boot: int | None = None, now: float | None = None,
 
 
 def lock_kind(reason: str | None, alive_pid: Callable[[int], str | None] = coord.process_name, *,
-              lease_alive: Callable[[Lease], bool] = alive) -> str | None:
+              lease_alive: Callable[[Lease], bool] = alive, written: dt.datetime | None = None,
+              started: Callable[[int], dt.datetime | None] = coord.process_start_time) -> str | None:
     """THE classification of one layer of a worktree lock (LOCK_KINDS; None: not locked). A lease is live or stale
-    (`alive`); a HELD reason is a hold whatever else it names; a harness lock names its agent's pid, which must be a live
-    claude process (a reused pid is some other image), else the lock is a dead agent's; any other reason was placed by
-    hand. Who holds the worktree is the first live layer (`live_holder`), never the top layer's kind alone."""
+    (`alive`); a HELD reason is a hold whatever else it names; a harness lock is live by its own record
+    (`HarnessLock.alive`: its pid a running claude process that started no later than `written`, the bound of when the
+    layer was written), else it is a dead agent's; any other reason was placed by hand. Who holds the worktree is the
+    first live layer (`live_holder`), never the top layer's kind alone."""
     if reason is None:
         return None
     if (lease := Lease.parse(reason)) is not None:
         return "lease" if lease_alive(lease) else "stale lease"
     if HOLD.match(reason):
         return "hold"
-    m = LOCK_PID.search(reason)
-    if not m:
+    if (harness := HarnessLock.parse(reason)) is None:
         return "hand"
-    name = alive_pid(int(m.group(1)))
-    return "agent" if name and "claude" in name.lower() else "dead agent"
+    return "agent" if harness.alive(written, alive_pid, started) else "dead agent"
 
 
 def layers(reason: str | None) -> list[str]:
@@ -295,17 +413,29 @@ class Holder:
 
 
 def live_holder(reason: str | None, alive_pid: Callable[[int], str | None] = coord.process_name, *,
-                lease_alive: Callable[[Lease], bool] = alive) -> Holder:
+                lease_alive: Callable[[Lease], bool] = alive, written: dt.datetime | None = None,
+                started: Callable[[int], dt.datetime | None] = coord.process_start_time) -> Holder:
     """THE LIVE HOLDER of a worktree lock (module doc): its stack (`layers`) read down through each stale layer
     (`lock_kind`: a stale lease, a dead agent's lock) to the first live one. A lock whose every layer is stale holds
-    nothing."""
+    nothing. `written` bounds when the top layer was written (`read_lock`); a layer under a lease was written no later
+    than that lease was taken."""
     stale: list[str] = []
     for layer in layers(reason):
-        kind = lock_kind(layer, alive_pid, lease_alive=lease_alive)
+        kind = lock_kind(layer, alive_pid, lease_alive=lease_alive, written=written, started=started)
         if kind not in TAKEN_OVER:
             return Holder(layer, kind, tuple(stale))
         stale.append(layer)
+        written = lease.taken_at() if (lease := Lease.parse(layer)) is not None else None
     return Holder(None, None, tuple(stale))
+
+
+def worktree_holder(worktree: str | pathlib.Path, alive_pid: Callable[[int], str | None] = coord.process_name, *,
+           lease_alive: Callable[[Lease], bool] = alive,
+           started: Callable[[int], dt.datetime | None] = coord.process_start_time) -> Holder:
+    """THE LIVE HOLDER of a worktree, read from its lock file (`read_lock`, `live_holder`); NotLinked for a path that is
+    no linked worktree."""
+    reason, written = read_lock(worktree)
+    return live_holder(reason, alive_pid, lease_alive=lease_alive, written=written, started=started)
 
 
 def _inside(path: str | pathlib.Path, root: str | pathlib.Path) -> bool:
@@ -315,17 +445,22 @@ def _inside(path: str | pathlib.Path, root: str | pathlib.Path) -> bool:
     return p == r or p.startswith(r.rstrip(os.sep) + os.sep)
 
 
-def own_harness_lock(worktree: str | pathlib.Path, reason: str | None, *,
-                     ancestry: Callable[[], list[int]] | None = None, cwd: str | pathlib.Path | None = None) -> bool:
+def own_harness_lock(worktree: str | pathlib.Path, reason: str | None, *, session_pid: int | None = None,
+                     cwd: str | pathlib.Path | None = None) -> bool:
     """Is `reason` the harness lock of the agent this process works as (module doc, EXCLUSION IS AT THE TAKE)? All three:
-    the lock names the worktree it locks (its agent id is the worktree's git directory name), its pid is in this
-    process's chain (`ancestry`: this process and every process above it), and this process works inside the worktree
-    (`cwd`). The pid alone is not the agent's: every subagent of a session carries the session's pid."""
-    m = HARNESS_LOCK.match(reason or "")
-    if m is None or m.group(1) != git_dir(worktree).name:
+    the lock names the worktree it locks (its agent id is the worktree's git directory name), its pid is this process's
+    session's (`session_pid`, default SESSION_PID_ENV in the environment), and this process works inside the worktree
+    (`cwd`). The pid alone is not the agent's: every subagent of a session carries the session's pid. Whether the lock is
+    live is the take's question, asked first (`lock_kind`)."""
+    harness = HarnessLock.parse(reason)
+    if harness is None or harness.agent is None or harness.agent != git_dir(worktree).name:
         return False
-    chain = ancestry() if ancestry is not None else coord.ancestors(coord.process_table(), os.getpid())
-    return int(m.group(2)) in chain and _inside(os.getcwd() if cwd is None else cwd, worktree)
+    if session_pid is None:
+        try:
+            session_pid = int(os.environ.get(SESSION_PID_ENV, ""))
+        except ValueError:
+            return False
+    return harness.pid == session_pid and _inside(os.getcwd() if cwd is None else cwd, worktree)
 
 
 def presented(explicit: str | None = None) -> str | None:
@@ -377,6 +512,16 @@ def _replace(path: pathlib.Path, text: str) -> None:
     os.replace(tmp, path)
 
 
+def _write_back(path: pathlib.Path, reason: str, written: dt.datetime | None) -> None:
+    """Write a layer that was nested under a lease back as the whole lock, with the bound of when it was first written
+    (the `taken` of the lease that nested over it; never later than now) as the file's time, so a harness lock written
+    back keeps its own record (module doc, AN AGENT'S HARNESS LOCK IS READ BY ITS OWN RECORD)."""
+    _replace(path, reason)
+    if written is not None:
+        at = min(written.timestamp(), time.time())
+        os.utime(path, (at, at))
+
+
 def _set_aside(path: pathlib.Path, expected: str) -> bool:
     """Move the lock whose reason was read as `expected` out of the way; only one of two takers racing for it wins the
     rename, and a lock that changed between the read and the rename (another taker's new lease) is put back: False."""
@@ -387,34 +532,44 @@ def _set_aside(path: pathlib.Path, expected: str) -> bool:
     except FileNotFoundError:
         return False
     moved = aside.read_text(encoding="utf-8").strip()
-    if moved != expected:
-        _create(path, moved)
+    if moved != expected and _create(path, moved):
+        at = aside.stat().st_mtime   # the lock put back keeps its own time: its writer's start is bounded by it
+        os.utime(path, (at, at))
     aside.unlink(missing_ok=True)
     return moved == expected
 
 
 def mint(kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None) -> Lease:
     """A new lease of `holder`, in no lock yet: what `take` writes, and the reason a holder that creates its worktree
-    passes to `git worktree add --lock --reason`, so the worktree is born leased."""
+    gives git (`born`), so the worktree is born leased."""
     if kind not in KINDS:
         raise ValueError(f"lease kind {kind!r} is not one of {KINDS}")
     return Lease(f"L-{secrets.token_hex(6)}", kind, holder, boot_time(),
                  dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), why, dict(heartbeat or {}), None)
 
 
+def born(lease: Lease, worktree: str | pathlib.Path) -> tuple[str, ...]:
+    """The arguments of `git worktree add` that create `worktree` BORN LEASED to `lease` (module doc): locked with its
+    reason from the start, no moment unlocked. ScratchOnly in a self-test's process for a worktree outside its scratch."""
+    _writable(pathlib.Path(worktree))
+    return ("--lock", "--reason", lease.reason())
+
+
 def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
          present: str | None = None, coord_dir: pathlib.Path | None = None,
          alive_pid: Callable[[int], str | None] = coord.process_name,
-         lease_alive: Callable[[Lease], bool] = alive, ancestry: Callable[[], list[int]] | None = None,
-         cwd: str | pathlib.Path | None = None) -> Lease:
+         lease_alive: Callable[[Lease], bool] = alive,
+         started: Callable[[int], dt.datetime | None] = coord.process_start_time,
+         session_pid: int | None = None, cwd: str | pathlib.Path | None = None) -> Lease:
     """Take the worktree's lease for `holder` (module doc, EXCLUSION IS AT THE TAKE): the new Lease, or LeaseHeld naming
-    the live holder, or NotLinked. `present` is the id of a lease the taker runs under (`presented`); `ancestry` and
-    `cwd` are the taker's process chain and working directory, read for its own harness lock (`own_harness_lock`)."""
+    the live holder, or NotLinked. `present` is the id of a lease the taker runs under (`presented`); `session_pid` and
+    `cwd` are the taker's session's process and its working directory, read for its own harness lock
+    (`own_harness_lock`); `alive_pid` and `started` read a harness lock's process (`HarnessLock.alive`)."""
     minted = mint(kind, holder, why, heartbeat)
     path = lock_path(worktree)
     for _ in range(8):
-        reason = read_reason(worktree)
-        held = live_holder(reason, alive_pid, lease_alive=lease_alive)
+        reason, written = read_lock(worktree)
+        held = live_holder(reason, alive_pid, lease_alive=lease_alive, written=written, started=started)
         new = minted
         if reason is None:
             if _create(path, new.reason()):
@@ -424,7 +579,10 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
             if not _set_aside(path, reason):
                 continue
             if held.reason is not None:
-                _create(path, held.reason)
+                if _create(path, held.reason):
+                    over = Lease.parse(held.stale[-1])
+                    if over is not None and (at := over.taken_at()) is not None:
+                        os.utime(path, (min(at.timestamp(), time.time()),) * 2)
                 continue
             if not _create(path, new.reason()):
                 continue
@@ -434,7 +592,7 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
         old = held.lease
         mine = old is not None and present is not None and present == old.id
         if (mine or (kind in NESTING and held.kind != "lease")
-                or (held.kind == "agent" and own_harness_lock(worktree, held.reason, ancestry=ancestry, cwd=cwd))):
+                or (held.kind == "agent" and own_harness_lock(worktree, held.reason, session_pid=session_pid, cwd=cwd))):
             new = dataclasses.replace(new, under=reason)
             _replace(path, new.reason())
             return new
@@ -456,7 +614,7 @@ def release(worktree: str | pathlib.Path, lease_id: str) -> bool:
         return False
     path = lock_path(worktree)
     if lease.under is not None:
-        _replace(path, lease.under)
+        _write_back(path, lease.under, lease.taken_at())
     else:
         _writable(path)
         path.unlink(missing_ok=True)
@@ -507,8 +665,9 @@ def surrender(worktree: str | pathlib.Path, lease_id: str, *,
             continue
         if lock_kind(reason, alive_pid, lease_alive=lease_alive) not in TAKEN_OVER:
             return False
-        if _set_aside(lock_path(worktree), reason or ""):
-            _create(lock_path(worktree), str(top.under))
+        if _set_aside(lock_path(worktree), reason or "") and _create(lock_path(worktree), str(top.under)):
+            if (at := top.taken_at()) is not None:   # the layer beneath keeps the bound of when it was written
+                os.utime(lock_path(worktree), (min(at.timestamp(), time.time()),) * 2)
     return False
 
 
@@ -604,7 +763,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "show":
             reason = read_reason(args.worktree)
-            held = live_holder(reason)
+            held = worktree_holder(args.worktree)
             words = lambda r: le.describe() if (le := Lease.parse(r)) else (r or "no reason")  # noqa: E731
             print(f"{args.worktree}: "
                   + ("not locked" if reason is None else f"{held.kind}: {words(held.reason)}" if held.kind else
@@ -617,7 +776,7 @@ def main(argv: list[str] | None = None) -> int:
                 heartbeat_file(args.worktree, holder) if args.kind == "job" else {})
             lease = take(args.worktree, args.kind, holder, args.why, hb, present=presented(args.lease))
             if args.kind == "hand":
-                journal("hand", args.worktree, hand=True, verb="worktree_lease.py take", lease=lease.id, why=args.why)
+                journal("hand", args.worktree, hand=True, verb="pipeline/worktree_lease.py take", lease=lease.id, why=args.why)
             print(lease.id)
             return 0
         if args.cmd == "release":

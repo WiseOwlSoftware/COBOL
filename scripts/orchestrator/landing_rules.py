@@ -310,9 +310,9 @@ DECLARED: dict[str, tuple[str, ...]] = {
             'exit 11 before anything is merged or gated, the report told why',
         'review: a FINDINGS stamp or no report is unreviewed; only a lane I10 does not review, named with --lane, '
             'lands without a stamp',
-        'land: a second land of a branch whose first still runs is REFUSED at the land lock, exit 13, naming the '
-            'holder: nothing gated, stamped or reported (kb/Work PB3310); a dry run takes no lock; an early outcome '
-            'releases it',
+        "land: a second land of a branch whose first still runs is REFUSED by the first's land lease, exit 13, "
+            'naming the holder: nothing gated, stamped or reported (kb/Work PB3310); a dry run takes no lease; an '
+            'early outcome releases it',
         "the queue watch's remedies: a re-run of the stuck check's run, then (no run on the head still in progress) "
             'close, reopen and auto-merge again (in that order, each naming the repository); refused touching nothing '
             'while the queue is not ACTIVE; a failed close stops before anything else (kb/Work PB3527)',

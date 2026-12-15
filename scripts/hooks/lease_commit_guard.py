@@ -24,14 +24,14 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import worktree_lease  # noqa: E402  (THE worktree lease)
+from pipeline import worktree_lease  # noqa: E402  (THE worktree lease)
 from standard_streams import ensure_utf8  # noqa: E402
 
 
 def refusal(worktree: pathlib.Path, present: str | None) -> str | None:
     """Why a commit in `worktree` is refused now, or None."""
     try:
-        lease = worktree_lease.live_holder(worktree_lease.read_reason(worktree)).lease
+        lease = worktree_lease.worktree_holder(worktree).lease
     except worktree_lease.NotLinked:
         return None
     if lease is None or lease.kind not in worktree_lease.NO_COMMIT or present == lease.id:

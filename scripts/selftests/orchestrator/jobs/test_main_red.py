@@ -34,7 +34,7 @@ import review_lane  # noqa: E402
 import train  # noqa: E402
 import train_lane  # noqa: E402
 import train_state as ts  # noqa: E402
-import worktree_lease as wl  # noqa: E402  (scripts/: the lease the fix's worktree is born with)
+from pipeline import worktree_lease as wl  # noqa: E402  (scripts/: the lease the fix's worktree is born with)
 from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's readiness of the reports)
 
 #: The clock of every tick: the survey is read at it, and the jobs are registered at it.
@@ -484,8 +484,8 @@ def case_070_the_fix_worktree_is_born_leased_to_its_job_and_its_resume_adopts_th
     started, said, born, second = [], [], [], []
     real_add = train.add_worktree
 
-    def add_then_take(branch, worktree, base, lock=None):
-        real_add(branch, worktree, base, lock)
+    def add_then_take(branch, worktree, base, lease=None):
+        real_add(branch, worktree, base, lease)
         born.append(wl.Lease.parse(wl.read_reason(worktree)))
         try:   # a second starter, at the moment the worktree exists and its job has not started
             second.append(wl.take(worktree, "job", "a-second-starter", "another job's start",

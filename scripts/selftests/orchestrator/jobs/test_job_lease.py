@@ -32,13 +32,13 @@ import gate_runs  # noqa: E402  (scripts/: the run store the close reads)
 import lane_health  # noqa: E402  (the leases' line)
 import review_lane  # noqa: E402  (its status's word for a job)
 import train  # noqa: E402  (the lanes' one creator of a worktree: its git runs in train.REPO)
-import worktree_lease as wl  # noqa: E402  (scripts/: THE worktree lease)
+from pipeline import worktree_lease as wl  # noqa: E402  (scripts/: THE worktree lease)
 from gate_fake_host import FakeHost  # noqa: E402  (scripts/: a planted machine for the gate)
 
 sys.path.insert(0, str(Path(jobs.__file__).resolve().parents[1] / "hooks"))
 import dispatch_guard  # noqa: E402  (scripts/hooks/: the refusal of a dispatch into a leased worktree)
 
-#: An operator's hold, as `git worktree lock --reason` writes it (prune_worktrees.hold_of reads it).
+#: An operator's hold, as `git worktree lock --reason` writes it (worktree_lease.hold_of reads it).
 HOLD = "HELD by the operator 2000-01-01: a fixture hold, frozen until the operator says otherwise"
 #: The finisher's agent command a job carries: the lane starts it (`launch`); the spawn below stands in for the runner.
 ARGV = ["claude", "-p", "--agent", "cobol-finisher"]

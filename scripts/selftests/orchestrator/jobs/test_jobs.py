@@ -39,7 +39,7 @@ import queue_facts  # noqa: E402
 import reports  # noqa: E402
 import review_lane  # noqa: E402
 import train_state  # noqa: E402  (the account lane's journal, where a job's events go)
-import worktree_lease as wl  # noqa: E402  (scripts/: a process's start time, process_heartbeat)
+from pipeline import worktree_lease as wl  # noqa: E402  (scripts/: a process's start time, process_heartbeat)
 
 from fixtures import INCIDENTS  # noqa: E402
 from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report)

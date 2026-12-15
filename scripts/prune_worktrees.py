@@ -249,7 +249,7 @@ import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of ma
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
 import landing_states  # noqa: E402  (the rule of evidence and the held loser: DESIGN-landing-pipeline.md section 7.5)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
-from worktree_lease import HOLD, LOCK_KINDS, LOCK_PID, Holder, Lease, layers, live_holder, lock_kind  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
+from pipeline.worktree_lease import HOLD_REASK_DAYS, LOCK_KINDS, Hold, Holder, HarnessLock, Lease, NotLinked, hold_of, layers, live_holder, lock_kind, read_lock  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
 import settle  # noqa: E402  (scripts/: THE settlers, and the proof that a commit is their own shrink)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
@@ -285,17 +285,6 @@ FOREIGN_OVER = ('READY', 'TURNED BACK', 'WAITING FOR REVIEW', 'WAITING TO LAND',
                 'DECISION')
 #: live_survey's default `account`: the lane this process runs as (owner.mine).
 MINE = object()
-#: AN OPERATOR'S HOLD (worktree_lease.HOLD): a worktree lock whose reason begins `HELD` (`HELD by <setter> <YYYY-MM-DD>: <why>`, or
-#: the older `HELD: <why>, <setter> <YYYY-MM-DD>`). It freezes the branch on someone's order, so the branch stays IN FLIGHT
-#: and no finisher is planned over it, but it is no agent at work: the survey and the planner name it as a hold, with its
-#: reason, its setter and its age, and session_probe.py asks the owner about every hold past its re-ask date
-#: (`re-ask <YYYY-MM-DD>` in the reason; else HOLD_REASK_DAYS after the date it was set; a hold with no date is due at once).
-#: Without it an owner-frozen branch reads "locked by a live agent ... started by hand" and holds its notes
-#: with no end and no owner.
-HOLD_DATE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b')
-HOLD_REASK = re.compile(r'\bre-ask (\d{4}-\d{2}-\d{2})\b', re.I)
-HOLD_SETTER = re.compile(r'^HELD by (.+?) \d{4}-\d{2}-\d{2}|,\s*([^,:]+?) \d{4}-\d{2}-\d{2}')
-HOLD_REASK_DAYS = 7
 #: live_survey's default `prs`: read the pull requests here (a caller that already read them passes its read, None
 #: included: an unobserved read is not re-read into a different answer on the same pass).
 UNREAD = object()
@@ -597,6 +586,8 @@ class Tree:
     branch: str | None       # None: a detached worktree
     lock: str | None         # None: not locked; '' : locked with no reason; else the lock reason
     head: str
+    lock_written: dt.datetime | None = None   # when the lock file was last written (worktree_lease.read_lock): the
+                                              # bound of its top layer's writer's start
 
 
 def worktrees(repo=REPO) -> list[Tree]:
@@ -607,8 +598,17 @@ def worktrees(repo=REPO) -> list[Tree]:
         br = re.search(r'^branch refs/heads/(.+)$', blk, re.M)
         lk = re.search(r'^locked(?: (.*))?$', blk, re.M)
         head = re.search(r'^HEAD ([0-9a-f]+)$', blk, re.M)
-        found.append(Tree(path, br.group(1) if br else None, (lk.group(1) or '') if lk else None, head.group(1) if head else ''))
+        found.append(Tree(path, br.group(1) if br else None, (lk.group(1) or '') if lk else None, head.group(1) if head else '',
+                          lock_written(path) if lk else None))
     return found
+
+
+def lock_written(path: str) -> dt.datetime | None:
+    """When the worktree's lock file was last written (worktree_lease.read_lock), or None when it cannot be read."""
+    try:
+        return read_lock(path)[1]
+    except (NotLinked, OSError):
+        return None
 
 
 def worktree_git_dir(path: str | pathlib.Path) -> pathlib.Path:
@@ -628,38 +628,6 @@ def worktree_git_dir(path: str | pathlib.Path) -> pathlib.Path:
     return gitdir if gitdir.is_absolute() else (pathlib.Path(path) / gitdir).resolve()
 
 
-@dataclasses.dataclass(frozen=True)
-class Hold:
-    """An operator's hold (HOLD): the lock's whole reason, who set it, the day it was set and the day
-    the owner is asked again (None: no date at all, so it is due now)."""
-    reason: str
-    setter: str
-    set_on: dt.date | None
-    reask_on: dt.date | None
-
-    def due(self, today: dt.date) -> bool:
-        return self.reask_on is None or today >= self.reask_on
-
-    def describe(self, today: dt.date) -> str:
-        age = f'{(today - self.set_on).days} days ago' if self.set_on else 'on no recorded day'
-        when = f're-ask {self.reask_on}' if self.reask_on else 'no re-ask date'
-        return f'HELD by {self.setter}, set {age}, {when}: {self.reason}'
-
-
-def hold_of(reason: str | None) -> Hold | None:
-    """The hold a lock reason states, or None when it is no hold (HOLD)."""
-    if reason is None or not HOLD.match(reason):
-        return None
-    m = HOLD_SETTER.search(reason)
-    setter = (m.group(1) or m.group(2)).strip() if m else 'an unnamed setter'
-    d = HOLD_DATE.search(reason)
-    set_on = dt.date.fromisoformat(d.group(1)) if d else None
-    r = HOLD_REASK.search(reason)
-    reask = (dt.date.fromisoformat(r.group(1)) if r else
-             set_on + dt.timedelta(days=HOLD_REASK_DAYS) if set_on else None)
-    return Hold(reason, setter, set_on, reask)
-
-
 def _count(n: int, noun: str) -> str:
     """`n` of `noun`, with the noun in the plural unless n is one."""
     return f'{n} {noun}' if n == 1 else f'{n} {noun}s'
@@ -674,7 +642,7 @@ def lock_owner(reason: str, today: dt.date | None = None) -> str:
         return f"an operator's hold, not an agent ({h.describe(today or dt.date.today())})"
     if (lease := Lease.parse(reason)) is not None:
         return lease.describe()
-    if LOCK_PID.search(reason):
+    if HarnessLock.parse(reason) is not None:
         return f'a live agent, {reason}'
     return f'a lock placed by hand with no pid and no HELD reason ({reason or "no reason"})'
 
@@ -760,6 +728,7 @@ class Row:
     takers: tuple[str, ...] = ()    # survey(): of a SHELVED branch, the members whose newest report is turned back
                                     # under `## Train PARKED` naming it (Report.parked_by): they still take its own
                                     # commits, so `apply` keeps it
+    lock_written: dt.datetime | None = None   # Tree.lock_written: the bound its lock's live holder is read by (`live`)
     refused: str = ''               # survey(): of a row with no report, what names each file that looks like a report of it and
                                     # that REPORT_NAME refuses (coord.refused_report_message); evidence() says it
 
@@ -1135,7 +1104,7 @@ def pr_bounce(row: Row, pr: PullRequest | None,
 
 
 def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours: float = 24,
-              live: Callable[[str | None], Holder] = live_holder,
+              live: Callable[..., Holder] = live_holder,
               prs: dict[str, PullRequest] | None = None, lane: Lane | None = None,
               now: dt.datetime | None = None,
               foreseen: dict[str, git_merge.Foreseen] | None = None,
@@ -1147,7 +1116,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     the time a NOT QUEUED row's wait is measured to (default: now). `foreseen`: foresee_queued's answer. `lane_jobs`:
     the coordination directory's jobs (jobs.load), which a TURNED BACK branch's owner step reads (jobs.turn_back).
     `stamps`: the train lane's stamp rounds (train_lane.stamp_rounds: {branch: its newest round})."""
-    if (held := live(row.lock)).kind is not None:
+    if (held := live(row.lock, written=row.lock_written)).kind is not None:
         return 'IN FLIGHT', f'worktree locked by {lock_owner(held.reason or "")}'
     pr = (prs or {}).get(row.name)
     bounce = pr_bounce(row, pr, foreseen)
@@ -1347,7 +1316,7 @@ def in_flight_slugs(coord_dir: pathlib.Path | None, terminal: Callable[[str], bo
 
 def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir: pathlib.Path | None = None,
                 terminal: Callable[[str], bool] | None = None, min_age: int = 180, stale_hours: float = 24,
-                live: Callable[[str | None], Holder] = live_holder, gh=None,
+                live: Callable[..., Holder] = live_holder, gh=None,
                 prs: dict[str, PullRequest] | None | object = UNREAD, fetching: Future | None = None,
                 account: str | None | object = MINE) -> list[Row]:
     """THE lifecycle as every production reader takes it: this module's main, the landing lane (land_lane.survey) and
@@ -1385,7 +1354,7 @@ def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir
 def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: list[IndexedReport] = (),
            refused: list[RefusedReport] = (),
            slugs: set[str] = frozenset(), min_age: int = 180, stale_hours: float = 24,
-           live: Callable[[str | None], Holder] = live_holder, coord_dir: pathlib.Path | None = None,
+           live: Callable[..., Holder] = live_holder, coord_dir: pathlib.Path | None = None,
            chains: Iterable[ChainRecord] = (), account: str | None,
            terminal: Callable[[str], bool] | None = None, shelved: dict[str, str] | None = None) -> list[Row]:
     """Every local branch but main, every branch of origin (Row.origin) and every detached worktree, measured and given its lifecycle state. `prs`:
@@ -1455,7 +1424,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
         misses = [] if report else [m.message for m in refused if newest_report([m], b, path)]
         return Row(b, kind, absent, lost, len(graph.beyond(tip)), path, t.lock if t else None, dirty,
                    age_minutes(*stamps), last, report, how=how, tip=tip, refused='; '.join(misses),
-                   on_main_line=kind == 'MERGED' and graph.on_base_line(tip), named=named)
+                   on_main_line=kind == 'MERGED' and graph.on_base_line(tip), named=named,
+                   lock_written=t.lock_written if t else None)
 
     shown = {}
     valid = sorted({sha for t in detached if t.head and (sha := graph.sha(t.head))})
@@ -1468,7 +1438,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
         dirty = dirty_read[t.path].result()
         last = shown.get(graph.sha(t.head) or '', '') if t.head else '?'
         return Row(f'(detached) {pathlib.PurePath(t.path).name}', 'DETACHED', [], [], 0, t.path, t.lock, dirty,
-                   age_minutes(worktree_git_dir(t.path) / 'logs' / 'HEAD', pathlib.Path(t.path) / 'STATUS.md'), last)
+                   age_minutes(worktree_git_dir(t.path) / 'logs' / 'HEAD', pathlib.Path(t.path) / 'STATUS.md'), last,
+                   lock_written=t.lock_written)
 
     def measure_origin(name: str) -> Row:
         """A branch of origin, measured as a local one is: its content against origin/main, by the same
@@ -1943,7 +1914,7 @@ def owned(rows: list[Row]) -> set[str]:
     return {r.name for r in rows if r.state == 'IN FLIGHT' and not r.carrier and not r.waits_on and not r.chain}
 
 
-def locked(rows: list[Row], live: Callable[[str | None], Holder] = live_holder) -> dict[str, str]:
+def locked(rows: list[Row], live: Callable[..., Holder] = live_holder) -> dict[str, str]:
     """{branch: the reason of its lock's live holder}: the LOCK-ONLY half of owned(), the branches whose worktree a live
     lock holds (worktree_lease.live_holder, the lock read through its stale layers: the one liveness rule lifecycle()
     reads first). owned() folds three signals into one set: this lock, a dispatch-ledger
@@ -1954,7 +1925,7 @@ def locked(rows: list[Row], live: Callable[[str | None], Holder] = live_holder) 
     branch: a finisher planned over it would cherry-pick the same commits twice (plan_wave.plan's branch-unit hold).
     The reason says WHO holds it (lock_owner: an operator's hold, a live agent, a hand lock).
     `live`: the survey's reader of a lock's live holder (a self-test's fake)."""
-    return {r.name: held.reason or '' for r in rows if (held := live(r.lock)).kind is not None}
+    return {r.name: held.reason or '' for r in rows if (held := live(r.lock, written=r.lock_written)).kind is not None}
 
 
 def verdict(rows: list[Row]) -> str:
@@ -2936,7 +2907,7 @@ def self_test() -> int:
             os.utime(d / 'logs' / 'HEAD', (hours(10), hours(10)))
         os.utime(common / 'logs' / 'refs' / 'heads' / 'stale-done', (hours(40), hours(40)))  # idle since before its report
         alive = {101: 'claude.exe', 102: None}
-        live = lambda reason: live_holder(reason, alive_pid=lambda pid: alive.get(pid))  # noqa: E731
+        live = lambda reason, written=None: live_holder(reason, alive_pid=lambda pid: alive.get(pid), written=written)  # noqa: E731
         terminal = lambda n: n == 'PB4'  # noqa: E731
         rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal),
                                           refused=refused_reports(rdir), slugs={'w9999a'}, min_age=180,

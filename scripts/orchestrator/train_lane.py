@@ -152,7 +152,7 @@ import mailbox  # noqa: E402  (PARTIES: the account lanes)
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
-import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
+from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
@@ -1999,7 +1999,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 members = train.resolve_members([(b, tip) for b, tip in branches], reps(), account, train.tip_of)
                 wave = max(m.report.wave for m in members)
                 k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
-                branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lock=held.reason())
+                branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lease=held)
             _, head = train.git("rev-parse", "HEAD", cwd=wt)
             built = {"branch": branch, "worktree": str(wt), "head": head, "base": base,
                      "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
@@ -2028,7 +2028,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         built: dict[str, Any] | None = None
         try:
             if not (wt / ".git").exists():
-                rc, out = train.git("worktree", "add", "--detach", "--lock", "--reason", held.reason(), str(wt), base)
+                rc, out = train.git("worktree", "add", "--detach", *worktree_lease.born(held, wt), str(wt), base)
                 if rc:
                     raise train.TrainError(train.TrainError.GIT, f"git worktree add {wt} at {base[:12]} failed: {out}")
             _, head = train.git("rev-parse", "HEAD", cwd=wt)

@@ -18,7 +18,7 @@ from standard_streams import ensure_utf8
 
 pr = selftest_cases.subject(__file__)   # scripts/probe.py
 import detached  # noqa: E402
-import worktree_lease as wl  # noqa: E402
+from pipeline import worktree_lease as wl  # noqa: E402
 
 CHECKS = ["Unit::T.a", "audit::RETIRED NAMES"]
 
