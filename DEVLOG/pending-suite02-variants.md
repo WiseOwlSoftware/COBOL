@@ -14,7 +14,7 @@ and the format row it names. Of the variants, by the change their text makes: 65
 `restricts` (1985 made legal what 2002 refuses or leaves undefined: the 18 removed elements, segmentation, the debug module), 107 `relaxes` (a 1985
 restriction 2002 lifts). `restricts` and `relaxes` ask a flagged twin; `alters` a per-edition expected output.
 `variants` is not an inventory row field (a row field is one string, held by the newest edition's row), so the vocabulary is the
-`variants` block of `inventory-schema.json` and the reader `scripts/spec/variants.py`, whose `--check` is the gate audit `VARIANTS 85-2002`
+`variants` block of `inventory-schema.json` and the reader `scripts/spec/variants.py` and its audit `scripts/spec/audit_variants.py`, whose `--check` is the gate audit `VARIANTS 85-2002`
 (CI group `tree`): every F.1 and F.2 number the text prints and every Table 7 row is judged by exactly one item, every id exists in its
 catalog, every FLAG-85 option resolves, and each item has exactly one refutation record.
 
@@ -34,6 +34,6 @@ for the 2002 writing wave to adjudicate, not to place). `generate.py` refuses a 
 twin or holds no `<id>.2002.out`. 88 tests already stood across a variant; they are `conformance-suite/harness/variant-baseline.json`, a ratchet
 the wave empties (a test off the list is refused; one on it that no longer stands across a variant is refused until it leaves).
 
-Validation: `variants.py --check` GREEN, `generate.py --check` GREEN (12285 tests), the self-tests `scripts/selftests/spec/variants` and
+Validation: `audit_variants.py --check` GREEN, `generate.py --check` GREEN (12285 tests), the self-tests `scripts/selftests/spec/audit_variants` and
 `conformance-suite/harness/selftests/placement`, `coverage.py --edition 85 --check`, the inventory drift tests that read `inventory-schema.json`,
 `work.py check`, `preflight.py` and `gate.py --audits-only`.

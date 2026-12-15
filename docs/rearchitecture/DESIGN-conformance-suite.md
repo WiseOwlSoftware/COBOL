@@ -789,7 +789,7 @@ clause passes.
 
 **The 85|2002 variants, as built (S12).** `variants` is not a field of an inventory row (a row field is one string held by the
 newest edition's row), so an edge's variants are one register, `tests/version-matrix/variants/<older>-<newer>.json`, whose
-vocabulary the `variants` block of `inventory-schema.json` owns and `scripts/spec/variants.py` reads (`--check` is a gate audit).
+vocabulary the `variants` block of `inventory-schema.json` owns and `scripts/spec/variants.py` reads (`audit_variants.py --check` is a gate audit).
 The register has one ITEM for each entry of every change list the held 2002 text prints (F.1's 40 items, F.2's items, the
 FLAG-85 options) and of Table 7's rows, each a variant or a not-variant with its class. A variant names the 1985 rule ids it
 changes, the 2002 ids it has, and a checked quotation of each edition (a printed format, which has no sentence, is cited with
@@ -802,7 +802,7 @@ of the 1985 rows that map to it): `flagged-twin`, `per-edition-out`, `unresolved
 REMOVED and has no variant, or has no 1985 source: nothing shows it unchanged) and `unchanged`. `generate.py` refuses a test
 accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`, a
-ratchet the 2002 writing wave empties: a test not on it is refused, one on it that no longer stands across a variant is
+ratchet the 2002 writing wave empties: a test not on it is refused, one on it that stands across no variant is
 refused until it leaves it. `python conformance-suite/harness/placement.py --report` prints the counts by class and by clause
 family and `--list <file>` writes every test with its hits.
 

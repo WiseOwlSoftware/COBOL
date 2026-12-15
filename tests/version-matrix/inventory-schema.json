@@ -1254,7 +1254,7 @@
       "THE CONTENT VARIANTS OF AN EDITION EDGE (DESIGN-conformance-suite.md section 3.5 'A rule whose content changed says so', slice S12,",
       "kb/Work PB7209): the rules whose content differs on the two sides of an edge between adjacent held editions, so a test of an older",
       "edition is placed at the newer one only on evidence. A band models existence only; a rule that exists on both sides in other words is",
-      "a VARIANT of the edge. `scripts/spec/variants.py` is the one reader and its `--check` the audit: each register is `edges.<edge>.register`,",
+      "a VARIANT of the edge. `scripts/spec/variants.py` is the one reader and `scripts/spec/audit_variants.py --check` the audit: each register is `edges.<edge>.register`,",
       "a list of ITEMS, one per entry of every change list the held newer text prints (`seeds`: its Annex F.1 and F.2, the directive of its",
       "`flag-heading`, and docs/VERSION_CHANGE_REFERENCE.md's Table 7 `vcr`), each a variant or a not-variant. A VARIANT names the older",
       "edition's rule ids it changes (`rows-older`), the newer edition's when it has them (`rows-newer`), and quotes each edition",
