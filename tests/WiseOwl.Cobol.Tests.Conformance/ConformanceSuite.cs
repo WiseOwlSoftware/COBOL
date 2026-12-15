@@ -44,7 +44,7 @@ internal static class ConformanceSuite
     /// <summary>The compiler-neutral runner, <c>harness/run.py</c>.</summary>
     internal static string Harness { get; } = TestRepo.At("conformance-suite", "harness", "run.py");
 
-    private static readonly Lazy<(SuiteProfile Profile, Regex Diagnostic)> s_compiler =
+    private static readonly Lazy<(SuiteProfile Profile, Regex Diagnostic, string ComputerName)> s_compiler =
         new(LoadCompiler, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The WiseOwl profile.</summary>
@@ -53,11 +53,16 @@ internal static class ConformanceSuite
     /// <summary>A WiseOwl diagnostic as its adapter reads one: a <c>line</c> group, and a <c>file</c> group.</summary>
     internal static Regex Diagnostic => s_compiler.Value.Diagnostic;
 
-    private static (SuiteProfile, Regex) LoadCompiler()
+    /// <summary>The computer-name the WiseOwl adapter declares (<c>computer-name</c>), which the runner writes over every
+    /// <see cref="SuiteComputerName.Placeholder"/> of a test's staged source (DESIGN-conformance-suite.md §3.3).</summary>
+    internal static string ComputerName => s_compiler.Value.ComputerName;
+
+    private static (SuiteProfile, Regex, string) LoadCompiler()
     {
         using var adapter = JsonDocument.Parse(File.ReadAllText(Path.Combine(SuiteManifest.Root, "adapters", Compiler + ".json")));
         string profileName = adapter.RootElement.GetProperty("profile").GetString()!;
         string pattern = adapter.RootElement.GetProperty("diagnostic").GetString()!;
+        string computerName = adapter.RootElement.GetProperty("computer-name").GetString()!;
         if (pattern.Contains("(?P=", StringComparison.Ordinal))
             throw new InvalidOperationException(
                 $"adapters/{Compiler}.json's diagnostic uses a Python back-reference (?P=…), which this reader does not translate");
@@ -77,7 +82,7 @@ internal static class ConformanceSuite
                 e => e.Name, e => (IReadOnlySet<string>)e.Value.EnumerateArray().Select(w => w.GetString()!).ToHashSet(StringComparer.Ordinal))
             : [];
         var editions = p.GetProperty("editions").EnumerateArray().Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal);
-        return (new SuiteProfile(editions, claims, a1, extra), diagnostic);
+        return (new SuiteProfile(editions, claims, a1, extra), diagnostic, computerName);
     }
 }
 
