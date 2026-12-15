@@ -56,7 +56,7 @@ from typing import Any, Callable, Iterable
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-import process_job  # noqa: E402  (BelowNormal for the probe's whole tree)
+from pipeline import capacity  # noqa: E402  (the governor: the probe and its whole tree are governed)
 from gate_audits import ABSENT_AUDIT  # noqa: E402  (the named audits' line for a name its tree's gate has not)
 from standard_streams import ensure_utf8  # noqa: E402
 

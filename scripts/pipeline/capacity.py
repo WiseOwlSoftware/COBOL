@@ -235,6 +235,8 @@ CLASSES: dict[str, Class] = {c.name: c for c in (
 #: ⛔ THE OWNER'S RESERVE (DESIGN-pipeline.md section 5.6, measured there): the logical processors no governed work may
 #: take, so the owner's own work on this host keeps them. The rest is the host's budget (`budget_processors`).
 OWNER_RESERVE_PROCESSORS = 8
+#: Set to "true" on a GitHub Actions runner: a machine with no owner at it keeps no reserve (`owner_reserve`).
+CI_ENV = "GITHUB_ACTIONS"
 #: The name of the governed job, in the environment of every process `govern` put in it and of each process it starts.
 GOVERNED_ENV = "WISEOWL_COBOL_GOVERNED"
 #: What a slot holder's children run without (Slot.spawn_kwargs): the persistent build servers that would outlive them.
@@ -1062,10 +1064,16 @@ def hold_check(label: str, say: Callable[[str], None] = print, root: Path | None
 
 # ── the governed job and the classes ────────────────────────────────────────────────────────────────────────────
 
+def owner_reserve() -> int:
+    """The processors this host keeps for its owner: OWNER_RESERVE_PROCESSORS, except on a CI runner (CI_ENV is
+    "true"), a machine no one works at, whose whole width is the budget."""
+    return 0 if os.environ.get(CI_ENV, "").strip().lower() == "true" else OWNER_RESERVE_PROCESSORS
+
+
 def budget_processors(processors: int | None = None) -> int:
     """THE HOST'S BUDGET: the logical processors governed work may use, the host's (`host_processors`, or `processors`)
-    less the owner's reserve, never fewer than one."""
-    return max(1, (processors if processors is not None else host_processors()) - OWNER_RESERVE_PROCESSORS)
+    less the owner's reserve (`owner_reserve`), never fewer than one."""
+    return max(1, (processors if processors is not None else host_processors()) - owner_reserve())
 
 
 def cpu_rate_basis_points(processors: int | None = None) -> int:

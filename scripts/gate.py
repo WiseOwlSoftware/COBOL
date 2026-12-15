@@ -123,6 +123,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import lane_classification  # noqa: E402  — THE classification of a change no test reads
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
+from pipeline import capacity  # noqa: E402  (the governor: every form of the gate that runs work is governed)
 from pipeline.capacity import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env, hold_check  # noqa: E402
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402

@@ -430,6 +430,7 @@ CLASSIFICATION = Classification(inert={
                             "test_shape.py), conformance_1985/test_render.py, scripts/spec/inventory_view.py, "
                             "scripts/differential_fuzz.py and fuzz_batch.py",
        "docs/history/": "scripts/history_sha.py (the rewrite's commit map)",
+       "docs/rearchitecture/DESIGN-pipeline.md": "scripts/selftests/pipeline/cli/test_run.py (the class table of section 5.6)",
        "docs/rearchitecture/DESIGN-test-build-ci.md": "scripts/ci_bounds.py (the section its docstring cites)",
        "docs/rearchitecture/evidence/fleet-optimization/": "scripts/orchestrator/landing_measure.py and scripts/test_fuzz_triage.py",
        "docs/rearchitecture/spec-dispositions-2002/": "scripts/spec/cite.py, audit_code_citations.py, the lineage_reads and "

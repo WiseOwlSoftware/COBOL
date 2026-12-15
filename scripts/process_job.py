@@ -499,15 +499,26 @@ def in_job_named(name: str) -> bool:
         _k32.CloseHandle(job)
 
 
-def governed_cpu_rate() -> int | None:
-    """Windows: the CPU hard cap, in hundredths of a percent, of the job `bind_governed` put this process in; None when
-    it made none (POSIX, or not governed)."""
-    if not IS_WINDOWS or _GOVERNED_JOB is None:
-        return None
-    rate = _CPU_RATE_CONTROL()
-    _check(_k32.QueryInformationJobObject(_GOVERNED_JOB, _JobObjectCpuRateControlInformation, ctypes.byref(rate),
-                                          ctypes.sizeof(rate), None))
-    return int(rate.CpuRate) if rate.ControlFlags & _CPU_RATE_CONTROL_HARD_CAP else None
+def job_limits(name: str) -> tuple[bool, int | None]:
+    """Windows: what the job `name` names holds its members to: whether its PRIORITY_CLASS limit holds them at the
+    BELOW_NORMAL class, and its CPU hard cap in hundredths of a percent (None: no hard cap). OSError when no job has that
+    name. POSIX: (False, None), there being no such job."""
+    if not IS_WINDOWS:
+        return False, None
+    job = _k32.OpenJobObjectW(_JOB_OBJECT_QUERY, False, name)
+    _check(job)
+    try:
+        info = _EXTENDED_LIMIT()
+        _check(_k32.QueryInformationJobObject(job, _JobObjectExtendedLimitInformation, ctypes.byref(info),
+                                              ctypes.sizeof(info), None))
+        rate = _CPU_RATE_CONTROL()
+        _check(_k32.QueryInformationJobObject(job, _JobObjectCpuRateControlInformation, ctypes.byref(rate),
+                                              ctypes.sizeof(rate), None))
+    finally:
+        _k32.CloseHandle(job)
+    basic = info.BasicLimitInformation
+    below = bool(basic.LimitFlags & _JOB_OBJECT_LIMIT_PRIORITY_CLASS) and basic.PriorityClass == _BELOW_NORMAL_PRIORITY_CLASS
+    return below, (int(rate.CpuRate) if rate.ControlFlags & _CPU_RATE_CONTROL_HARD_CAP else None)
 
 
 def set_priority_normal() -> None:
