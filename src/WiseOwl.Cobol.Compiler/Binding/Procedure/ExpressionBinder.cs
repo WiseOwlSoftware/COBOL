@@ -806,22 +806,26 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // rule written in two places. The class is ClassNameOf's, over the ONE §2023:8.5.2.1 classifier.
         RefModPlace =>
             $"a reference-modified operand of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
-            + edition.CiteRule("§1985:IV.4.3.8.4.4 GR2", "§2023:8.4.3.3.4 GR6") + ")",
+            + edition.CiteRule("§1985:IV.4.3.8.4.4 GR2", "§2023:8.4.3.3.4 GR6", y2002: "§2002:8.4.2.3.3 GR6", y2014: "§2014:8.4.2.3.3 GR6") + ")",
         _ when p.Item.IsGroup =>
             $"group item '{p.Item.DisplayName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
-            + edition.CiteRule("§1985:IV.4.3.3", "§2023:8.5.2.1") + ")",
+            + edition.CiteRule("§1985:IV.4.3.3", "§2023:8.5.2.1", y2002: "§2002:8.5.2", y2014: "§2014:8.5.2") + ")",
         // The INDEX arm the old switch lacked: §2023:8.5.2.1 Table 2 puts an index data item in class
         // INDEX, and §2023:13.18.60.3 SR10's closed reference list — "a SEARCH or SET statement, a relation condition,
         // an intrinsic function argument" — has no arithmetic-operand entry. Named by the same words
         // ScreenResultant already used for the receiving side, so the two halves of one rule read alike.
         _ when p.Item.Pic is { Usage: Usage.Index } =>
             $"item '{p.Item.DisplayName}', an index data item ("
-            + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ")
+            + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ",
+                    y2002: "class index, ISO §2002:8.5.2 Table 3; ",
+                    y2014: "class index, ISO §2014:8.5.2 Table 3; ")
             + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")",
         _ when p.Item.Pic is { Category: PicCategory.NumericEdited } =>
             $"item '{p.Item.DisplayName}' of category numeric-edited (a numeric-edited data item is not a NUMERIC "
             + edition.Cite("data item — §1985:IV.4.3.3, whose numeric edited category is of the alphanumeric class)",
-                "data item — ISO §2023:8.5.2.13 + §2023:8.5.2.1 Table 2; de-editing is a MOVE rule, §2023:14.9.25.4 GR6d.1)"),
+                "data item — ISO §2023:8.5.2.13 + §2023:8.5.2.1 Table 2; de-editing is a MOVE rule, §2023:14.9.25.4 GR6d.1)",
+                    y2002: "data item — ISO §2002:8.5.2.10 + §2002:8.5.2 Table 3; de-editing is a MOVE rule, §2002:14.8.24.3 GR4b)",
+                    y2014: "data item — ISO §2014:8.5.2.11 + §2014:8.5.2 Table 3; de-editing is a MOVE rule, §2014:14.9.24.3 GR6d.1)"),
         // NO EditMask condition: an alphanumeric-edited/national-edited picture is modeled as
         // Category Alphanumeric/National WITH an EditMask (there is no *Edited enum member for them), and the
         // old `EditMask: null` pattern let `ADD <PIC XXBXX> TO N` slip past the screen and digit-decode under
@@ -831,7 +835,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             $"item '{p.Item.DisplayName}' of category {ItemCategory.CategoryName(pic)}"
             + (pic.EditMask is not null ? edition.Cite(
                 " (an edited item is not a NUMERIC data item — §1985:IV.4.3.3)",
-                " (an edited item is not a NUMERIC data item — ISO §2023:8.5.2.1 Table 2; the de-editing grant is MOVE's alone, §2023:14.9.25.4 GR6d.1)") : ""),
+                " (an edited item is not a NUMERIC data item — ISO §2023:8.5.2.1 Table 2; the de-editing grant is MOVE's alone, §2023:14.9.25.4 GR6d.1)",
+                    y2002: " (an edited item is not a NUMERIC data item — ISO §2002:8.5.2 Table 3; the de-editing grant is MOVE's alone, §2002:14.8.24.3 GR4b)",
+                    y2014: " (an edited item is not a NUMERIC data item — ISO §2014:8.5.2 Table 3; the de-editing grant is MOVE's alone, §2014:14.9.24.3 GR6d.1)") : ""),
         // ⛔ TOTAL BY CONSTRUCTION. The classifier has already said "not class numeric", so there is no
         // admissible shape left to fall through to — a pointer, a program-pointer, an object reference and an
         // elementary boolean item all land here and are NAMED rather than silently admitted (which is what the
@@ -852,7 +858,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO and is not a numeric operand "
                 + ctx.Edition.Edition.Cite(
                     "(§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
-                    "(ISO §2023:8.8.1.1; §2023:12.3.7.4 GR11 a); §2023:8.3.3.6.3 SR1 a))"));
+                    "(ISO §2023:8.8.1.1; §2023:12.3.7.4 GR11a; §2023:8.3.3.6.3 SR1a)",
+                    y2002: "(ISO §2002:8.8.1; §2002:12.2.6.3 GR11a; §2002:8.3.1.2.5.2 SR1a)",
+                    y2014: "(ISO §2014:8.8.1; §2014:12.3.6.3 GR11a; §2014:8.3.1.2.5.2 SR1a)"));
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"'{alias.Word}' in a numeric context");
     }
 
@@ -1112,7 +1120,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 ? $"constant-name '{alias.Word}' shall not be specified as a receiving operand — it substitutes a literal "
                     + "(ISO §2023:13.10.4 GR1)"
                 : $"symbolic-character '{alias.Word}' shall not be specified as a receiving operand — it is a figurative "
-                    + $"constant ({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.2.3", "§2023:12.3.7.4 GR11a")}), and a literal is never a receiving operand");
+                    + $"constant ({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.2.3", "§2023:12.3.7.4 GR11a", y2002: "§2002:12.2.6.3 GR11a", y2014: "§2014:12.3.6.3 GR11a")}), and a literal is never a receiving operand");
         return null;
     }
 
@@ -1202,9 +1210,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // The category words are the place's own (ItemCategory.CategoryName): a slice has the category §2023:8.4.3.3.4 GR6 gives it,
         // alphanumeric or national for a numeric or edited item and alphabetic for an alphabetic one.
         string actual = p is RefModPlace ? $"a reference-modified slice (category {ItemCategory.CategoryName(p)}, "
-                + $"{ctx.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6")})"
+                + $"{ctx.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", y2002: "§2002:8.4.2.3.3 GR6", y2014: "§2014:8.4.2.3.3 GR6")})"
             : p.Item.IsGroup ? "a group item"
-            : pic is { Usage: Usage.Index } ? $"an index data item ({ctx.Edition.Edition.CiteByChain("§2023:13.18.60.3 SR10")})"
+            : pic is { Usage: Usage.Index } ? $"an index data item ({ctx.Edition.Edition.CiteByChain("§2023:13.18.60.3 SR10", y2002: "§2002:13.16.58.2 SR9", y2014: "§2014:13.18.60.2 SR10")})"
             : edited ? "a numeric-edited item, which this receiver position does not admit"
             : $"of category {ItemCategory.CategoryName(p) ?? "unknown"}";
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticResultantCategory,
@@ -1436,6 +1444,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     + "(ZEROS, ZEROES))",
                     "operand (ISO §2023:8.8.1.1 — the only figurative constant an arithmetic expression admits is ZERO "
                     + "(ZEROS, ZEROES); §2023:8.3.3.6.3 SR1a — where the literal is restricted to a numeric literal, ZERO "
+                    + "is permitted WITHOUT the ALL phrase)",
+                    y2002: "operand (ISO §2002:8.8.1 — the only figurative constant an arithmetic expression admits is ZERO "
+                    + "(ZEROS, ZEROES); §2002:8.3.1.2.5.2 SR1a — where the literal is restricted to a numeric literal, ZERO "
+                    + "is permitted WITHOUT the ALL phrase)",
+                    y2014: "operand (ISO §2014:8.8.1 — the only figurative constant an arithmetic expression admits is ZERO "
+                    + "(ZEROS, ZEROES); §2014:8.3.1.2.5.2 SR1a — where the literal is restricted to a numeric literal, ZERO "
                     + "is permitted WITHOUT the ALL phrase)") + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a numeric context");
         }
@@ -1457,6 +1471,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     "(§1985:VI.6.2.1 — an arithmetic expression is an identifier of a numeric elementary item, a numeric "
                     + "literal or the figurative constant ZERO; a nonnumeric literal is none of them)",
                     "(ISO §2023:8.8.1.1 — arithmetic operands shall be numeric; §2023:8.3.3.2.1 — both formats of the "
+                    + "alphanumeric literal are of class and category alphanumeric)",
+                    y2002: "(ISO §2002:8.8.1 — arithmetic operands shall be numeric; §2002:8.3.1.2.1 — both formats of the "
+                    + "alphanumeric literal are of class and category alphanumeric)",
+                    y2014: "(ISO §2014:8.8.1 — arithmetic operands shall be numeric; §2014:8.3.1.2.1 — both formats of the "
                     + "alphanumeric literal are of class and category alphanumeric)") + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal {text} in a numeric context");
         }
@@ -1618,7 +1636,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         string cls =IntrinsicArgumentRules.ClassOf(operand) is { } c ? IntrinsicArgumentRules.Name(c) : "non-numeric";
         string article = cls[0] is 'a' or 'e' or 'i' or 'o' or 'u' ? "an" : "a";
         string what = bound is BoundIntrinsicCall sc
-            ? $"FUNCTION {sc.Sig.Name} ({article} {cls} function, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2")})"
+            ? $"FUNCTION {sc.Sig.Name} ({article} {cls} function, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2", y2002: "§2002:15.1", y2014: "§2014:15.2")})"
             : id switch
             {
                 Core.InlineMethodInvocationContext =>
@@ -1627,7 +1645,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     $"the object-view '{WrittenSource.Of(id)}' (an object reference, ISO §2023:8.4.3.5.4 GR1)",
                 Core.SelfAndSuperContext =>
                     $"'{WrittenSource.Of(id)}' (an object reference, ISO §2023:8.4.3.8.3 SR7)",
-                _ => $"the function-identifier '{WrittenSource.Of(id)}' ({article} {cls} result, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2")})",
+                _ => $"the function-identifier '{WrittenSource.Of(id)}' ({article} {cls} result, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2", y2002: "§2002:15.1", y2014: "§2014:15.2")})",
             };
         bool decodable = IntrinsicArgumentRules.IsDigitDecodable(operand);
         if (ctx.Edition.Permissive && decodable)

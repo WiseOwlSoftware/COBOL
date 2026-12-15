@@ -2033,7 +2033,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (operands.Count is < 1 or > 2)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes "
-                + ctx.Edition.Edition.Cite("argument-1 [argument-2] (§1989:A.2.30.2)",
+                + ctx.Edition.Edition.Choose("argument-1 [argument-2] (§1989:A.2.30.2)",
                     $"argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE] ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)})")
                 + $"; {operands.Count} operand argument(s) given");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
@@ -2452,7 +2452,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             ArgumentClause(sig, "§2023:15.14.3 AR1")),
         _ => InadmissibleArgument(sig,
             $"is {WrittenForm(args[0])}, which {ArgumentClause(sig, "§2023:15.50.3 AR1")} does not admit — it takes "
-            + ctx.Edition.Edition.Cite("a nonnumeric literal or a data item of any class or category (a numeric ITEM is fine)",
+            + ctx.Edition.Edition.Choose("a nonnumeric literal or a data item of any class or category (a numeric ITEM is fine)",
                 "an alphanumeric, national or boolean literal, a based entry, a type-name, or a DATA ITEM of any class (a numeric ITEM is fine)"),
             ArgumentClause(sig, "§2023:15.50.3 AR1")),
     };
@@ -2578,7 +2578,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid,
                 $"FUNCTION {sig.Name} takes "
-                + ctx.Edition.Edition.Cite("argument-1 (§1985:IV.4.3.8.3.3 SR1; §1989:A.2.19.1)",
+                + ctx.Edition.Edition.Choose("argument-1 (§1985:IV.4.3.8.3.3 SR1; §1989:A.2.19.1)",
                     $"argument-1 [PHYSICAL] ({IntrinsicCitations.Rule(ctx.Edition.Edition, isByte ? "§2023:15.14.2" : "§2023:15.50.2")})")
                 + $"; {operands.Count} operand argument(s) given");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
@@ -3139,7 +3139,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // diagnostics and throws at run time (§2023:4.2.2 ¶3 obliges the indication).
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
                 $"the reserved phrase word '{kw.GetText()}' is written as an intrinsic-function argument, but "
-                + ctx.Edition.Edition.Cite(
+                + ctx.Edition.Edition.Choose(
                     "an argument \"must be an identifier, a literal, or an arithmetic expression\" (§1985:IV.4.3.8.3.3 SR1), "
                     + "and a phrase word is none of them",
                     "this function's §15.x.2 general format takes no phrase — a phrase word is not an identifier, "

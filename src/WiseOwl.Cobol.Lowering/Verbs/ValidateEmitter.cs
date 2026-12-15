@@ -18,8 +18,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// is all stage five asks ("If any of these internal indicators is set to invalid on format…"). An occurrence takes one kind at most (GR5: "An
 /// indicator is set to indicate an error only if it is in its initial valid state"): stage three checks an elementary occurrence only when its
 /// stage-one test holds ("An elementary item that is invalid on format does not undergo a content check"), asked again of the same content, which no
-/// stage changes (GR5, GR9), and stage four only when its stage-one and stage-three tests hold ("a data item that is invalid on content does not
-/// undergo a relation check"). The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
+/// stage changes (GR5, GR9), and stage four only when the occurrence is still valid ("a data item that is invalid on content does not
+/// undergo a relation check"): its indicator for an element outside every loop, stage three's answer recorded per occurrence for an element of a
+/// table, so a function a content check activates runs once. The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
 /// the conditions' checking off and no DESTINATION clause among its elements it has no effect and emits nothing.</para></summary>
 internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize)
 {
@@ -70,6 +71,24 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             w.Line($"int {indicator} = {Valid};   // internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)");
         }
 
+        // §2023:14.9.50.4 GR5: "If any data description contains an OCCURS clause, internal indicators are assigned independently to each
+        // occurrence of the data item". The one local above records which kinds any occurrence took, all stage five asks; stage four asks, per
+        // occurrence, whether that occurrence is still valid after stage three. For an element outside every loop that is its indicator. For an
+        // element of a table whose content stage three checked, stage three records each occurrence's answer in walk order and stage four reads them
+        // back in the same order (both stages walk the same loops over the same counts, and neither changes the operand, GR5), so the content check,
+        // which may activate a function (§2023:8.4.3.2.4 GR1), is evaluated once per occurrence.
+        var looped = new HashSet<ValidateElement>(v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)).SelectMany(l => l.Elements()),
+            ReferenceEqualityComparer.Instance);
+        var stillValid = new Dictionary<ValidateElement, (string Record, string Cursor)>(ReferenceEqualityComparer.Instance);
+        if (raisesRelation)
+            foreach (var element in v.Elements().Where(e => e.ContentValid is not null && e.RelationInvalid is not null && looped.Contains(e)))
+            {
+                string record = $"__vs{id}_{stillValid.Count}", cursor = $"__vc{id}_{stillValid.Count}";
+                stillValid[element] = (record, cursor);
+                w.Line($"var {record} = new global::System.Collections.Generic.List<bool>();   // per occurrence: still valid after stage three (GR5)");
+                w.Line($"int {cursor} = 0;");
+            }
+
         // §2002:14.8.46.3 GR7 c: a table's occurrence count is fixed at stage one "for this and all subsequent stages", so a stage-two move into
         // the DEPENDING item cannot change it. A loop at the operand's top level (under no other loop) is counted once here; a nested one at each entry to it.
         var counts = new Dictionary<ValidateLoop, string>(ReferenceEqualityComparer.Instance);
@@ -100,7 +119,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             Walk(v.Steps, new DistributionStage(ctx, cond, move), counts);
         }
 
-        if (raisesContent)
+        // Stage three runs when EC-VALIDATE-CONTENT is enabled, and when stage four reads its answer: an element with a content check and an INVALID
+        // clause is checked on relation only while it is still valid on content (GR5), and stage three, which may activate a function, runs in full
+        // before stage four (GR4).
+        if (raisesContent || raisesRelation && v.Elements().Any(e => e.ContentValid is not null && e.RelationInvalid is not null))
         {
             // Stage three — content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order except that
             // a subordinate is checked before its group (§2002:14.8.46.3 GR6c: "content validation on the subordinate data item is applied before
@@ -109,6 +131,17 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e =>
             {
                 if (e.ContentValid is not { } content || !indicators.TryGetValue(e, out var indicator)) return;
+                if (stillValid.TryGetValue(e, out var held))
+                {
+                    // The occurrence's answer, recorded for stage four: the content is checked only when the format test holds (GR5).
+                    string valid = e.FormatValid is { } checkedFormat ? $"({cond.Render(checkedFormat)}) && ({cond.Render(content)})" : $"({cond.Render(content)})";
+                    string answer = held.Record + "v";
+                    w.Line($"bool {answer} = {valid};");
+                    string failed = e.FormatValid is { } format1 ? $"!{answer} && ({cond.Render(format1)})" : $"!{answer}";
+                    w.Line($"if ({failed}) {indicator} |= {InvalidOnContent};   // invalid on content; the content is unchanged (GR5)");
+                    w.Line($"{held.Record}.Add({answer});");
+                    return;
+                }
                 string invalid = e.FormatValid is { } format ? $"({cond.Render(format)}) && !({cond.Render(content)})" : $"!({cond.Render(content)})";
                 w.Line($"if ({invalid}) {indicator} |= {InvalidOnContent};   // invalid on content; the content is unchanged (GR5)");
             }), counts);
@@ -124,8 +157,12 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             {
                 if (e.RelationInvalid is not { } relation || !indicators.TryGetValue(e, out var indicator)) return;
                 var invalid = new List<string>(3);
-                if (e.FormatValid is { } format) invalid.Add($"({cond.Render(format)})");
-                if (e.ContentValid is { } content) invalid.Add($"({cond.Render(content)})");
+                if (stillValid.TryGetValue(e, out var held))
+                    invalid.Add($"{held.Record}[{held.Cursor}++]");   // first, so every occurrence advances the cursor
+                else if (!looped.Contains(e))
+                    invalid.Add($"{indicator} == {Valid}");   // its own indicator: stage one set its format bit, stage three its content bit
+                else if (e.FormatValid is { } format)
+                    invalid.Add($"({cond.Render(format)})");   // an occurrence with no content check: its format test, asked again of unchanged content
                 invalid.Add($"({cond.Render(relation)})");
                 w.Line($"if ({string.Join(" && ", invalid)}) {indicator} |= {InvalidOnRelation};   // invalid on relation; the content is unchanged (GR5)");
             }), counts);

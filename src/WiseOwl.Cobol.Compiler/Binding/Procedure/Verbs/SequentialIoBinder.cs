@@ -115,7 +115,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ClosePhraseOrganization,
                     $"CLOSE '{name}' with the {(o.REWIND() is not null ? "NO REWIND" : "REEL/UNIT")} phrase — "
-                    + $"the phrase may be used only with a sequential-organization file ({ctx.Edition.Edition.CiteRule("§1985:VIII.4.2.2 and §1985:IX.4.2.2: the relative and indexed CLOSE formats print WITH LOCK alone", "§2023:14.9.6.3 SR1")})");
+                    + $"the phrase may be used only with a sequential-organization file ({ctx.Edition.Edition.CiteRule("§1985:VIII.4.2.2 and §1985:IX.4.2.2: the relative and indexed CLOSE formats print WITH LOCK alone", "§2023:14.9.6.3 SR1", y2002: "§2002:14.8.6.2 SR1", y2014: "§2014:14.9.6.2 SR1")})");
             }
             // The WRITTEN FORM only — the four rows of Table 14 (§2023:14.9.6.4 GR3) plus WITH LOCK. What each form
             // DOES is the runtime's Table14 lookup against the file's §2023:14.9.6.4 GR2 category; the binder no
@@ -150,10 +150,9 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         FromPhraseRules rules, out FileModel file, out Place record)
     {
         record = null!;
-        string statementRule2002 = verb == "WRITE"
-            ? "ISO §2023:14.9.51.3 SR12 (§2002:14.8.47.2 SR12)"
-            : "ISO §2023:14.9.35.3 SR11 (§2002:14.8.33.2 SR11)";
-        string statementRule = ctx.Edition.Edition.Cite("", statementRule2002);
+        string statementRule = verb == "WRITE"
+            ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12", y2002: "ISO §2002:14.8.47.2 SR12", y2014: "ISO §2014:14.9.47.2 SR12")
+            : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11", y2002: "ISO §2002:14.8.33.2 SR11", y2014: "ISO §2014:14.9.33.2 SR10");
         if (!ctx.Validation.ResolveFile(fileName, verb, out file!, statementRule: statementRule)) return false;
         if (host.Move.BindFilePhraseRecord(rules, file, from) is not { } implicitRecord) return false;
         record = implicitRecord;
@@ -188,7 +187,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (!ctx.Validation.ResolveRecordName(rn, resolved, "WRITE",
                 "record-name-1 \"is the name of a logical record in the file section of the data division and "
                 + "may be qualified\" ("
-                + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR2, §1985:VIII.4.9.3 SR2, §1985:IX.4.9.3 SR2", "§2023:14.9.51.3 SR5") + ")",
+                + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR2, §1985:VIII.4.9.3 SR2, §1985:IX.4.9.3 SR2", "§2023:14.9.51.3 SR5", y2002: "§2002:14.8.47.2 SR5", y2014: "§2014:14.9.47.2 SR5") + ")",
                 "ISO §2023:14.9.51.3 SR21 — \"If record-name-1 is defined in a containing program and is referenced in a "
                 + "contained program, the file description entry for the file-name associated with record-name-1 shall "
                 + "contain a GLOBAL clause.\"", out file!))
@@ -204,6 +203,10 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (ResolveWriteRecord(w, out var file, out var record, out var bindFrom) is { } refused) return refused;
         // §2023:14.9.51.3 SR12's REPORT half (its sort-merge half is UnsupportedOrg's).
         if (!ctx.Validation.ScreenReportFileReference(file, "WRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12 — \"The file description "
+                + "entry associated with the write file shall not contain the REPORT clause\"",
+                y2002: "ISO §2002:14.8.47.2 SR12 — \"The file description "
+                + "entry associated with the write file shall not contain the REPORT clause\"",
+                y2014: "ISO §2014:14.9.47.2 SR12 — \"The file description "
                 + "entry associated with the write file shall not contain the REPORT clause\"")))
             return BoundRejected.Reported(ctx.Edition);
         if (!ctx.Validation.ScreenImplicitLinkageFileOperands(file, "WRITE", w))
@@ -237,7 +240,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             ctx.Validation.ScreenForbiddenPhrase(true,
                 ConditionalPhrases.KindOf(wik).Words, "WRITE",
                 "a file with sequential organization",
-                ctx.Edition.Edition.CiteRule("§1985:VII.4.7.2", "§2023:14.9.51.3 SR2"));
+                ctx.Edition.Edition.CiteRule("§1985:VII.4.7.2", "§2023:14.9.51.3 SR2", y2002: "§2002:14.8.47.2 SR2", y2014: "§2014:14.9.47.2 SR2"));
             winvalid = keyedIo.KeyedInvalidPhrase(w.conditionalPhrases());
         }
 
@@ -357,7 +360,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (!ctx.Validation.ResolveRecordName(rn, resolved, "REWRITE",
                 "record-name-1 \"is the name of a logical record in the file section of the data division and "
                 + "may be qualified\" ("
-                + ctx.Edition.Edition.CiteRule("§1985:VII.4.5.3 SR2, §1985:VIII.4.6.3 SR2, §1985:IX.4.6.3 SR2", "§2023:14.9.35.3 SR1") + ")",
+                + ctx.Edition.Edition.CiteRule("§1985:VII.4.5.3 SR2, §1985:VIII.4.6.3 SR2, §1985:IX.4.6.3 SR2", "§2023:14.9.35.3 SR1", y2002: "§2002:14.8.33.2 SR2", y2014: "§2014:14.9.33.2 SR1") + ")",
                 "ISO §2023:14.9.35.3 SR3 — \"If record-name-1 is defined in a containing program and is referenced in a "
                 + "contained program, the file description entry for the file associated with record-name-1 shall "
                 + "contain a GLOBAL clause.\"", out file!))
@@ -373,6 +376,10 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (ResolveRewriteRecord(rw, out var file, out var record, out var bindFrom) is { } refused) return refused;
         // §2023:14.9.35.3 SR11's REPORT half, asked of the record's file (the FILE format asks it in ResolveFile).
         if (!ctx.Validation.ScreenReportFileReference(file, "REWRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11 — \"File-name-1 shall "
+                + "not reference a report file or a sort-merge file description entry\"",
+                y2002: "ISO §2002:14.8.33.2 SR11 — \"File-name-1 shall "
+                + "not reference a report file or a sort-merge file description entry\"",
+                y2014: "ISO §2014:14.9.33.2 SR10 — \"File-name-1 shall "
                 + "not reference a report file or a sort-merge file description entry\"")))
             return BoundRejected.Reported(ctx.Edition);
         if (!ctx.Validation.ScreenImplicitLinkageFileOperands(file, "REWRITE", rw))
@@ -398,7 +405,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             ctx.Validation.ScreenForbiddenPhrase(true,
                 ConditionalPhrases.KindOf(ik).Words, "REWRITE",
                 "a file with sequential organization",
-                ctx.Edition.Edition.CiteRule("§1985:VII.4.5.2", "§2023:14.9.35.3 SR2"));
+                ctx.Edition.Edition.CiteRule("§1985:VII.4.5.2", "§2023:14.9.35.3 SR2", y2002: "§2002:14.8.33.2 SR3", y2014: "§2014:14.9.33.2 SR2"));
             rinvalid = keyedIo.KeyedInvalidPhrase(rw.conditionalPhrases());
         }
         var rewriteFrom = bindFrom();
@@ -522,7 +529,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             if ((wba.LINE() ?? wba.LINES()) is { } word)
                 ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
                     $"WRITE ADVANCING {WrittenSource.Of(m)} {word.GetText()}: '{name}' "
-                    + "is a mnemonic-name, and " + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.2", "§2023:14.9.51.2 Format 1")
+                    + "is a mnemonic-name, and " + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.2", "§2023:14.9.51.2 Format 1", y2002: "§2002:14.8.47.1 Format 1", y2014: "§2014:14.9.47.1 Format 1")
                     + " writes LINE or LINES only after the count "
                     + "alternative { identifier-2 | integer-1 } — the other alternative is { mnemonic-name-1 | PAGE } "
                     + $"with no such word. Remove '{word.GetText()}'.");
@@ -636,7 +643,13 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                     + "specified in WRITE (§1985:VI.4.5.3 SR1, SR2)",
                     "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the "
                     + "implementor\" (ISO §2023:14.9.51.3 SR16), and a mnemonic-name that is not a feature-name's may not be "
-                    + "specified in WRITE (§2023:12.3.7.3 SR5, SR7)"));
+                    + "specified in WRITE (§2023:12.3.7.3 SR5, SR7)",
+                    y2002: "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the "
+                    + "implementor\" (ISO §2002:14.8.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be "
+                    + "specified in WRITE (§2002:12.2.6.2 SR5, SR7)",
+                    y2014: "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the "
+                    + "implementor\" (ISO §2014:14.9.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be "
+                    + "specified in WRITE (§2014:12.3.6.2 SR5, SR7)"));
         return system.Advance == FeatureAdvance.TopOfPage
             ? new BoundAdvancing(before, true, null)
             : new BoundAdvancing(before, false, new BoundNumericLiteral("0"));
