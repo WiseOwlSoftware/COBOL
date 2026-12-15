@@ -22,6 +22,12 @@
     item of every table element: "the table element containing the key data item with the lower value has the lower occurrence
     number" (§2002:14.8.36.3 GR18), and a subscript would name the key data item of one element. **WiseOwl COBOL refuses it at
     COBOL-2002** (COBOL2024), as COBOL-2014 and COBOL-2023 do in words (§2014:14.9.36.2 SR14b, §2023:14.9.40.3 SR14b).
+  - The READ and START KEY phrase's record-key-name-1 takes no subscript at COBOL-2002, although its data-name-1 does: a
+    record-key-name is qualified only by its file-name (§2002:8.4.1.1.1 Format 6) and names "a record key consisting of the
+    concatenation of all occurrences of data-name-2" (§2002:12.3.4.12.3 GR2), no data description entry, while a subscript
+    needs one that contains an OCCURS clause (§2002:8.4.1.2.2 SR2) (COBOL2024, `KeyedIoBinder.RecordKeyNameOf`).
+  - The SEND and RECEIVE statements' data-name operands (§2023:14.9.38.2, §2023:14.9.31.2) exist only in COBOL-2023 (the
+    asynchronous messaging facility), so no COBOL-2002 or COBOL-2014 cell applies to them.
   - COBOL-2014 and COBOL-2023: ASSIGN USING (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7) and RECORD VARYING DEPENDING ON
     (§2014:13.18.43.2 SR5, §2023:13.18.43.3 SR6) admit it, no rule of either clause refusing a subscript. The other clauses above
     refuse it: COBOL-2014 by "shall not be subscripted" (§2014:13.18.16.2 SR3, §2014:12.4.4.11.2 SR1), COBOL-2023 by "shall not be
@@ -49,9 +55,11 @@
   `conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/pb5602-collating-key-subscripted-2002`,
   `conformance:cases/12.4.5-File-control/pb6993_assign_using_subscripted` and
   `conformance:cases/13.18.43-RECORD/pb6993_record_depending_subscripted`,
+  `conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb5658_sd_depending_subscripted`,
   `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted`,
   `conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/pb5658_padding_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_odo_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_report_odo_subscripted`,
-  `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb5658_same_as_subscripted` and the refusal
-  `conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5658_sort_table_key_subscripted`.
+  `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb5658_same_as_subscripted` and the refusals
+  `conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5658_sort_table_key_subscripted` and
+  `conformance:cases/14.8.29@2002-READ-STATEMENT/pb5658_read_record_key_name_subscripted`.

@@ -175,6 +175,9 @@ class CloseWorld:
     def prose(self, s):
         return "reverted the change that broke the checks"
 
+    def landed(self, wt, tip):
+        return None
+
 
 class RecoverWorld:
     """recover's world: the resumed start recorded."""

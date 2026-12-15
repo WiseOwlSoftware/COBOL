@@ -241,6 +241,10 @@ public sealed record PropertyRef(EmitType DeclaringType, string Name, EmitType T
 /// <summary>A local variable of a method body: a unique <paramref name="Id"/> within the unit (allocated by <see cref="EmitBuilder"/>) and a name from <c>CsNames</c>.</summary>
 public sealed record Local(int Id, string Name, EmitType Type) : EmitValue;
 
+/// <summary>A local function of a method body (kb/Work PB6907), by unique <paramref name="Id"/> within the unit: what a <see cref="LocalFunctionDecl"/> declares and a
+/// <see cref="LocalFunctionCall"/> names. <paramref name="Return"/> is the type its calls have.</summary>
+public sealed record LocalFunction(int Id, string Name, EmitType Return) : EmitValue;
+
 /// <summary>A label of a method body, by unique <paramref name="Id"/> within the unit.</summary>
 public sealed record LabelRef(int Id, string Name) : EmitValue;
 

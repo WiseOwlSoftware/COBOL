@@ -555,9 +555,16 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // record-key-name carries neither — §2023:8.4.2.2.2 Format 6 prints only the file-name qualifier — so the
         // operand's shape is screened before the name is taken as one. The caller's ScreenKeyOperandShape has refused
         // every other shape already; what can reach here is COBOL-2002's subscript, which data-name-1 may carry
-        // (§2002:5.1.3) and a record-key-name may not.
-        if (!DataBinder.ScreenDataNameShape(dref, "the KEY phrase's record-key-name", ctx.Edition,
-                "a record-key-name is qualified only by its file-name (ISO §2023:8.4.2.2.2 Format 6)"))
+        // (§2002:5.1.3, SubscriptedClauseOperand.KeyPhrase) and a record-key-name may not: it names the concatenation of its
+        // SOURCE data items (§2002:12.3.4.12.3 GR2, §2002:12.3.4.5.3 GR2), no data description entry, so no OCCURS clause is there for a subscript to
+        // select (§2002:8.4.1.2.2 SR2). Each edition cites its own text; COBOL-85 has no record-key-name.
+        if (!DataBinder.ScreenDataNameShape(dref, "the KEY phrase's record-key-name", ctx.Edition, ctx.Edition.Edition.CiteFrom2002(
+                "a record-key-name is qualified only by its file-name (ISO §2002:8.4.1.1.1 Format 6) and is described by no data "
+                    + "description entry, which a subscript requires to contain an OCCURS clause (ISO §2002:8.4.1.2.2 SR2)",
+                "a record-key-name is qualified only by its file-name (ISO §2023:8.4.2.2.2 Format 6) and is described by no data "
+                    + "description entry, which a subscript requires to contain an OCCURS clause (ISO §2023:8.4.2.3.3 SR2)",
+                y2014: "a record-key-name is qualified only by its file-name (ISO §2014:8.4.1.1.1 Format 6) and is described by no data "
+                    + "description entry, which a subscript requires to contain an OCCURS clause (ISO §2014:8.4.1.2.2 SR2)")))
             return (RecordKeyNameUse.Refused, 0);
         names = names.Plus(ctx.Data.Symbols.IdentifyDataName(written, ctx.Data.ActiveScope)
             .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));

@@ -277,6 +277,9 @@ class World:
     def prose(self, s):
         return "merged main; no conflict"
 
+    def landed(self, wt, tip):
+        return None
+
 
 def _world(**kw) -> World:
     return World(**kw)
