@@ -1,0 +1,9 @@
+{
+  "$comment": "DOCUMENTED-NON-SUPPORT rows whose departure a landed owner decision closes for good (kb/Work PB7229): nothing will implement them, so no unit waits on one and the status line's `awaiting` term does not count it. A row with no entry waits on work.",
+  "rows": {
+    "1989-RV-A.2.11.3-1": {
+      "decision": "PB191",
+      "document": "docs/conformance/3/D-UTC-OFFSET.md"
+    }
+  }
+}

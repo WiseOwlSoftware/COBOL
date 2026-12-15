@@ -139,7 +139,8 @@ def build(cases: list[Any], inputs: Any) -> dict[str, dict[str, Any]]:
         if catalog:
             report[e] = obligations.counts(obligations.classify(
                 catalog, cases, diagnostics=inputs.diagnostics, determined=inputs.determined, derived=inputs.derived,
-                test_refs=split_refs, edition=e, implementor_only=inputs.implementor_only))
+                test_refs=split_refs, edition=e, implementor_only=inputs.implementor_only,
+                departure_closed=inputs.departure_closed))
             continue
         counts: dict[str, Any] = dict.fromkeys(WITNESS_KINDS, 0)
         split = dict.fromkeys(WISEOWL_ONLY, 0)

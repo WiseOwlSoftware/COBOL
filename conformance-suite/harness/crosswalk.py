@@ -44,7 +44,7 @@ names the element n. An element with one row maps to it; one with several is `am
 `unmet(edition)` is the NIST term of `suite_status.py`: the units that need an authored witness (`open`, an
 `unenumerated` site, and a `rows` unit with an observable row no cleared test, determination or derivation witnesses: row
 level only, since the coverage points are PB6050's). `awaiting(edition)` is the status line's own term for the `rows`
-units whose only unmet rows are documented non-support: no test can be authored for them, so they are not in `unmet`, and
+units whose only unmet rows are documented non-support that waits on work (a closed departure is met, kb/Work PB7229): no test can be authored for them, so they are not in `unmet`, and
 the suite is not COMPLETE while one remains.
 """
 from __future__ import annotations
@@ -78,9 +78,10 @@ EXCLUSIONS = {"fips-pub-21-1": "FIPS PUB 21-1 subset flagging (decision 11): a U
               "nist-deleted": "a test NIST ships deleted: its golden reports it TEST DELETED, or control never reaches it, "
                               "so it checks no statement"}
 #: the rows a `rows` unit is subsumed by: a cleared test, a determination, or a standing derivation settles the row, or
+#: the row is a closed departure (`closed-departures.json`: a landed owner decision settles it for good, kb/Work PB7229), or
 #: the row is ruled implementor-only (`obligations.py`): what the unit checks is the implementor's choice, which WiseOwl's
 #: own accepted test of the row pins, and no portable test can check it
-MET = frozenset({"suite", "determination", "derivation", "implementor-only"})
+MET = frozenset({"suite", "determination", "derivation", "implementor-only", "closed-departure"})
 #: the witness of a row whose verdict is DOCUMENTED-NON-SUPPORT (`obligations.py`): no program can observe it until WiseOwl
 #: implements it, so no test can be authored and it is in no way MET. A unit whose every unmet row is of this kind is
 #: `awaiting` the implementation (design 6.3, "Units on documented-non-support rows"): never subsumed, never owed an authored test
@@ -880,7 +881,7 @@ def unmet(edition: str) -> int:
 
 
 def awaiting(edition: str) -> int:
-    """The `awaiting` term of the status line: the units that wait for an implementation of a documented non-support row."""
+    """The `awaiting` term of the status line: the units that wait for an implementation of a documented non-support row no landed decision closes."""
     if str(edition) != EDITION:
         raise CrosswalkError(f"the crosswalk maps NIST CCVS85 and no edition but {EDITION} (asked for {edition})")
     import obligations
