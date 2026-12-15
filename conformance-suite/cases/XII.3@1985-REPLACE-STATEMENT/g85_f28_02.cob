@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f28_02
       *> rules: [1985-SR-XII.3.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XII.3.3 SR5 - character-strings within pseudo-text-1 and

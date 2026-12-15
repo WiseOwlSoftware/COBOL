@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f39_01
       *> rules: [1989-RV-A.2.35.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.35.4 RV3 - the seeds 0 through 32767 are inside the

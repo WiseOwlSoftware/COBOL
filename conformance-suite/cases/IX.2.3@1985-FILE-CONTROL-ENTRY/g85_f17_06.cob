@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f17_06
       *> rules: [1985-GR-IX.2.3.4-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.3.4 GR7 - the FILE STATUS clause of an indexed file is

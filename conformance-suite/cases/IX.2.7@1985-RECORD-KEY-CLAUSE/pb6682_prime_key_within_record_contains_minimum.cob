@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6682_prime_key_within_record_contains_minimum
       *> rules: [1985-SR-IX.2.7.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6682, the accepted side of pb6682_prime_key_past_record_contains_minimum.

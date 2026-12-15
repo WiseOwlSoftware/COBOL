@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1446_comma_point_literal_value_and_size
       *> rules: [SR-8.3.3.3.2-3, GR-8.3.3.3.2-4, 1985-GR-IV.4.2.2.2.2-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1446 - ISO 8.3.3.3.2 3) and 4) under DECIMAL-POINT IS COMMA, at the

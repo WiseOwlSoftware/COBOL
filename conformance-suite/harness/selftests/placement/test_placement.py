@@ -50,6 +50,72 @@ def case_03_the_latest_introduction_of_the_declared_constructs(expect):
     expect.equal("only unknown ones", T.introduced(["nope"], REGISTRY), None)
 
 
+V = T.variants
+CHANGES = {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
+           "relaxes": {"expression": "flagged-twin"}}
+
+
+def _item(item_id, change, rows):
+    return V.Item(item_id, (item_id,), "variant", "t", change, None, tuple(rows), (), (), (), "")
+
+
+EDGE = V.Register("85|2002", "85", "2002", (_item("I-alters", "alters", ["R-a"]), _item("I-restricts", "restricts", ["R-r"])), {})
+OLDER = {"R-a": {}, "R-r": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}}
+EDGE_ROWS = {"R-a": {"next": {"kind": "KEPT"}}, "R-r": {"next": {"kind": "KEPT"}}, "R-kept": {"next": {"kind": "KEPT"}},
+             "R-changed": {"next": {"kind": "CHANGED"}}, "R-gone": {"next": {"kind": "REMOVED"}}, "N-1": {}}
+
+
+def _stand(rules, successors=None):
+    return T.standing(rules, EDGE_ROWS, OLDER, successors or {}, EDGE, CHANGES)
+
+
+def case_04_a_test_is_classed_by_the_strongest_change_its_rules_meet(expect):
+    expect.equal("a kept rule with no variant is unchanged", _stand(["R-kept"]).klass, "unchanged")
+    expect.equal("an altering variant needs a per-edition output", _stand(["R-kept", "R-a"]).klass, "per-edition-out")
+    expect.equal("a restricting variant needs a flagged twin, over an altering one", _stand(["R-a", "R-r"]).klass, "flagged-twin")
+    got = _stand(["R-a", "R-r"]).hits
+    expect.equal("each hit names the rule, the item and the change", got, (("R-a", "I-alters", "alters"), ("R-r", "I-restricts", "restricts")))
+
+
+def case_05_a_rule_no_change_record_clears_leaves_the_test_unresolved(expect):
+    expect.equal("a changed rule with no variant", _stand(["R-changed"]).klass, "unresolved")
+    expect.equal("a removed rule with no variant", _stand(["R-gone"]).klass, "unresolved")
+    expect.equal("a rule with no older source", _stand(["N-9"]).klass, "unresolved")
+    expect.equal("a newer rule stands for the older rule that carries into it", _stand(["N-1"], {"N-1": ["R-r"]}).klass, "flagged-twin")
+    expect.equal("a variant outranks an unresolved rule", _stand(["R-changed", "R-a"]).klass, "per-edition-out")
+
+
+def case_06_a_test_across_a_variant_is_refused_unless_it_holds_the_output(expect):
+    twin = _stand(["R-r"])
+    got = T.variant_refusals(["85", "2002"], False, twin, CHANGES)
+    expect("a restriction accepted on both sides is refused whatever its outputs", len(got) == 1 and "flagged twin" in got[0], str(got))
+    expect.equal("even with a newer output", len(T.variant_refusals(["85", "2002"], True, twin, CHANGES)), 1)
+    alters = _stand(["R-a"])
+    got = T.variant_refusals(["85", "2002"], False, alters, CHANGES)
+    expect("an alteration with no newer output is refused", len(got) == 1 and "<id>.2002.out" in got[0], str(got))
+    expect.equal("the newer output clears it", T.variant_refusals(["85", "2002"], True, alters, CHANGES), [])
+    expect.equal("one side only is never refused", T.variant_refusals(["85"], False, twin, CHANGES), [])
+    expect.equal("newer side only is never refused", T.variant_refusals(["2002", "2023"], False, twin, CHANGES), [])
+    expect.equal("an unchanged test is never refused", T.variant_refusals(["85", "2002"], False, _stand(["R-kept"]), CHANGES), [])
+
+
+def case_07_the_older_rules_a_newer_rule_carries_from(expect):
+    rows = {"A": {"next": {"to": ["N-1", "N-2"]}}, "B": {"next": {"to": ["N-1"]}}, "C": {}, "D": {"next": None}}
+    expect.equal("successors inverts next.to", T.successors(rows, ["A", "B", "C", "D"]), {"N-1": ["A", "B"], "N-2": ["A"]})
+
+
+def case_08_an_unchanged_test_is_placed_by_its_accept_field_alone(expect):
+    order = ["85", "2002", "2014", "2023"]
+    expect.equal("the newer edition joins in the order of the editions", T.placed(["85", "2014"], "2002", order), ["85", "2002", "2014"])
+    src = ("      *>--- conformance-case\n      *> id: t\n      *> accept: [85]\n      *> source-format: fixed\n"
+           "      *>---\n       IDENTIFICATION DIVISION.\n")
+    expect.equal("only the header's accept line changes", T.with_accept(src, "[85, 2002]"), src.replace("accept: [85]", "accept: [85, 2002]"))
+    crlf = src.replace("\n", "\r\n")
+    expect.equal("a CRLF file keeps its line ends", T.with_accept(crlf, "{from: 85}"), crlf.replace("accept: [85]", "accept: {from: 85}"))
+    expect.equal("a header with no accept line is refused", T.with_accept(src.replace("      *> accept: [85]\n", ""), "[85, 2002]"), None)
+    expect.equal("a wrapped accept is refused", T.with_accept(src.replace("[85]\n", "[85,\n      *>     2002]\n"), "[85]"), None)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

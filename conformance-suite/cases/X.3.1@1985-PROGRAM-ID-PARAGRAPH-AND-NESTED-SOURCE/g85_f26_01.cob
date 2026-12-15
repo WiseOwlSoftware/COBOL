@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f26_01
       *> rules: [1985-SR-X.3.1.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.3.1.3 SR3 - "The optional COMMON clause may be used

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf21_09
       *> rules: [1985-SR-IX.2.7.3-1, 1985-GR-IX.2.7.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.7.3 SR1 - data-name-1 of the RECORD KEY clause may

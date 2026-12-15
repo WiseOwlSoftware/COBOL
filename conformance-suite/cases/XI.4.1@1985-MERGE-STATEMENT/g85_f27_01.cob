@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f27_01
       *> rules: [1985-GR-XI.4.1.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.1.4 GR1 - MERGE merges all records contained on

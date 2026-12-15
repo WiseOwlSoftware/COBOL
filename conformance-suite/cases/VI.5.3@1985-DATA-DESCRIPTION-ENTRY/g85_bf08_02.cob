@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf08_02
       *> rules: [1985-SR-VI.5.3.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.3.3 SR1 - "Level-number in format 1 may be any number

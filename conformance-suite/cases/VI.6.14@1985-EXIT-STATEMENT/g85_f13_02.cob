@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f13_02
       *> rules: [1985-FMT-VI.6.14.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.14.2 - the general format of the EXIT statement is

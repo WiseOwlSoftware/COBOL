@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f34_03
       *> rules: [1989-FMT-A.2.10.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.10.2 - FUNCTION COS ( argument-1 ), argument-1 as a

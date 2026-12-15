@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_factorial_eae_native
       *> rules: [RV-15.36.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.36.4 RV1 — the same three lettered arms of FACTORIAL's equivalent arithmetic

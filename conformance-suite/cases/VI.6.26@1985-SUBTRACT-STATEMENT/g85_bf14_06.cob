@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf14_06
       *> rules: [1985-GR-VI.6.26.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.26.4 GR2 - format 2: the operands before FROM are summed,

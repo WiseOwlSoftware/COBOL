@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f32_01
       *> rules: [1989-AR-A.2.2-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.2 AR1 - a numeric argument is an arithmetic

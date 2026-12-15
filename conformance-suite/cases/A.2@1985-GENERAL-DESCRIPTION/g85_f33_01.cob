@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f33_01
       *> rules: [1989-AR-A.2.2-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.2 AR3 - an alphanumeric argument may be a data item of

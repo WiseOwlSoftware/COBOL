@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f21_07
       *> rules: [1985-GR-X.5.2.4-10, 1985-GR-X.5.2.4-16]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR10 - "This correspondence is positional and not

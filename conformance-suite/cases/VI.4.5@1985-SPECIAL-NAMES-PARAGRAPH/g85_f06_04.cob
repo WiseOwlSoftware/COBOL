@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f06_04
       *> rules: [1985-GR-VI.4.5.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is

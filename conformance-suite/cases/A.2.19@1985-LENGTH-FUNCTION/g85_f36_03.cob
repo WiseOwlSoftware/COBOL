@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f36_03
       *> rules: [1989-AR-A.2.19.3-2, 1989-RV-A.2.19.4-1, 1989-RV-A.2.19.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.19.3 AR2 - the DEPENDING item's contents at the

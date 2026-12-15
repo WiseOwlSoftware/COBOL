@@ -2,7 +2,7 @@
       *> id: pb7032_indexed_duplicate_keys_85
       *> rules: [1985-GR-IX.4.5.4-14, 1985-SR-IX.4.6.3-2,
       *>     1985-GR-IX.4.6.4-7, 1985-GR-IX.4.6.4-15, 1985-GR-IX.4.9.4-16]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.9.4 GR16, §1985:IX.4.5.4 GR14, §1985:IX.4.6.4 GR7,

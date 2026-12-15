@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_1_3_5-4
       *> rules: [1985-GR-VII.1.3.5-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5 GR4 (LANGUAGE CONCEPTS). An output test: the

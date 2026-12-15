@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_computational_values
       *> rules: [1985-SR-VI.5.14.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. §1985:VI.5.14.3 SR4: "COMP is an abbreviation

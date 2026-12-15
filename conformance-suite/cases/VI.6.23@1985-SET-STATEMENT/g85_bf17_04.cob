@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf17_04
       *> rules: [1985-GR-VI.6.23.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.23.4 GR8 - several condition-names in one

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6888-redefines-record-size-85
       *> rules: [1985-GR-VI.5.10.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.10.4 GR1: "Storage allocation starts at

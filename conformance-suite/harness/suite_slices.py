@@ -164,9 +164,11 @@ def read(edition: str = "85") -> Partition:
     data = points_catalog.load()
     record = coverage.read_record(edition)
     credited = {p for t in {c.test_id for c in coverage.accepted(edition)} for p in record.get(t, ())}
+    import reachable
+    settled = credited | reachable.upheld(data)       # a point a refuter upheld as no portable program's leaves the owed count
     owed: dict[str, int] = {}
     for row, formats in data["rows"].items():
-        n = len({p["id"] for f in formats for p in f["points"]} - credited)
+        n = len({p["id"] for f in formats for p in f["points"]} - settled)
         if not n:
             continue
         rid = row if re.match(r"\d{4}-", row) else f"1985-FMT-{row}"

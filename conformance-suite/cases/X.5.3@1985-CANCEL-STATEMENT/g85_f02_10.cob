@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_10
       *> rules: [1985-GR-X.5.3.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.3.4 GR4 - CANCEL "G85F02SL" also cancels its

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c37_relative_io_insert
       *> rules: [GR-14.9.51.4-32, 1985-GR-VIII.4.9.4-13]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.51.4 GR32 — relative file, I-O mode, random/dynamic

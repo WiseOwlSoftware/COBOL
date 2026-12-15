@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb336_optional_absent_read_46_85-use-85
       *> rules: [1985-GR-VIII.4.5.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of the relative leg (3) of pb336_optional_absent_read_46_85. §1985:VIII.4.5.4 GR3: "The

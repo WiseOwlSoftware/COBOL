@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-occurs-depending-variable-records-85
       *> rules: [1985-GR-VI.5.8.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.4 GR5, "If format 2 is specified in a record description entry and the associated

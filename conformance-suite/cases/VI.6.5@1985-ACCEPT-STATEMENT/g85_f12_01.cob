@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f12_01
       *> rules: [1985-GR-VI.6.5.4-7, 1985-GR-VI.6.5.4-8, 1985-GR-VI.6.5.4-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.5.4 GR7 - DATE is YYMMDD, an unsigned integer six

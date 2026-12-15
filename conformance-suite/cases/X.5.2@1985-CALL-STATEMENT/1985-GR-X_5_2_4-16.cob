@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-X_5_2_4-16
       *> rules: [1985-GR-X.5.2.4-16]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR16 (THE CALL STATEMENT). An output test: the

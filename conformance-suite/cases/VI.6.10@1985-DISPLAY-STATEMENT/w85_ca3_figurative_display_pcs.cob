@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_ca3_figurative_display_pcs
       *> rules: [1985-GR-VI.6.10.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

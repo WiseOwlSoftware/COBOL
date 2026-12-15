@@ -2,7 +2,7 @@
       *> id: g85_f09_01
       *> rules: [1985-SR-VI.5.10.3-8, 1985-SR-VI.5.10.3-10,
       *>    1985-SR-VI.5.10.3-12]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.10.3 SR8 - two redefinitions (RD1, RD2) of ORIG,

@@ -2,7 +2,7 @@
       *> id: w85_pb3511_sort_merge_procedure_ends_at_last_paragraph
       *> rules: [1985-GR-XI.4.1.4-9, 1985-GR-XI.4.4.4-11,
       *>    1985-GR-XI.4.4.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

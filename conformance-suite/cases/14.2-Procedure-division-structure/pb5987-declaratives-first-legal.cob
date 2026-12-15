@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5987-declaratives-first-legal
       *> rules: [FMT-14.2.1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5987. The legal side of the ordering rule (§1985:IV.6.4.1.1, §2023:14.3): the DECLARATIVES portion

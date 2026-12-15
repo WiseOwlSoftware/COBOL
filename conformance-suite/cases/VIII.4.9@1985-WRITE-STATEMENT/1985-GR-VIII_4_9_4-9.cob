@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VIII_4_9_4-9
       *> rules: [1985-GR-VIII.4.9.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.9.4 GR9 (THE WRITE STATEMENT). An output test: the

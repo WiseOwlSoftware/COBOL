@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf38_01
       *> rules: [1989-FMT-A.2.7.2, 1989-AR-A.2.7.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.7.2 - FUNCTION ASIN ( argument-1 ) is accepted with an

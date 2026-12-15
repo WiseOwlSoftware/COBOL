@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf10_02
       *> rules: [1985-GR-VI.5.7.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.7.4 GR3 - "Multiple level 01 entries subordinate to any

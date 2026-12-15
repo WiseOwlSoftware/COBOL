@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf08_01
       *> rules: [1985-GR-VI.4.5.4-12]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.4.5.4 GR12 - "The clause DECIMAL-POINT IS COMMA means

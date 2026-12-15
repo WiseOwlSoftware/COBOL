@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf34_01
       *> rules: [1985-GR-XII.2.4-1, 1985-GR-XII.2.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> files: [G85BF34A.cpy, G85BF34B.cpy, G85BF34C.cpy]
       *> source-format: fixed
       *>---

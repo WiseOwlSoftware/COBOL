@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_21_4-4
       *> rules: [1985-GR-XIII.3.21.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.21.4 GR4 (THE USAGE CLAUSE). An output test: the

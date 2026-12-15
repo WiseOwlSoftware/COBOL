@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf09_08
       *> rules: [1985-GR-XIII.3.18.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.18.4 GR1 - the implicit MOVEs of SOURCE clauses

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5893_argument_fixed_receiver_85
       *> rules: [GR-8.4.3.2.4-2]
-      *> accept: [85, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5893 - the values an all-fixed-point argument gives

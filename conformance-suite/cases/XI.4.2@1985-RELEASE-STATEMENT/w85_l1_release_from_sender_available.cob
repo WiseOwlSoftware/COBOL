@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1_release_from_sender_available
       *> rules: [1985-GR-XI.4.2.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf29_04
       *> rules: [1985-GR-IX.2.5.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * §1985:IX.2.5.4 GR1 - "An ALTERNATE RECORD KEY clause specifies an

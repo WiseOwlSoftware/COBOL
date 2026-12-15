@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf13_02
       *> rules: [1985-GR-VI.5.14.4-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.4 GR7 - a USAGE IS INDEX item holds a value that

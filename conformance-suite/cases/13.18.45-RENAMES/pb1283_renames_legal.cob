@@ -2,7 +2,7 @@
       *> id: pb1283_renames_legal
       *> rules: [SR-13.18.45.3-2, SR-13.18.45.3-5, SR-13.18.45.3-11,
       *>    1985-SR-VI.5.11.3-2, 1985-SR-VI.5.11.3-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1283 - THE LEGAL RENAMES SHAPES NEXT TO THE ENTRY RULES (negatives pb1283-renames-*).

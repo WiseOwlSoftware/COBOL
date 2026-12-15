@@ -2,7 +2,7 @@
       *> id: pb7032_indexed_external_file_85
       *> rules: [1985-GR-IX.2.4.4-5, 1985-GR-IX.2.5.4-5,
       *>     1985-GR-IX.2.7.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.4.4 GR5, §1985:IX.2.5.4 GR5, §1985:IX.2.7.4 GR4.

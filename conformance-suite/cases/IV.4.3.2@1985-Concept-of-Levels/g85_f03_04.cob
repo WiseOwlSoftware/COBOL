@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f03_04
       *> rules: [1985-GR-IV.4.3.2.1-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.2.1 GR3 - the special level-numbers: 66 regroups

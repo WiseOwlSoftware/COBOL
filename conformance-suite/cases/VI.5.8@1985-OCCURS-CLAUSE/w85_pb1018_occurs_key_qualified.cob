@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb1018_occurs_key_qualified
       *> rules: [1985-SR-VI.5.8.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

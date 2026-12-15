@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f34_01
       *> rules: [1989-FMT-A.2.5.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.5.2 - FUNCTION ACOS ( argument-1 ), argument-1 as a

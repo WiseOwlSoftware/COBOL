@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf38_02
       *> rules: [1989-FMT-A.2.8.2, 1989-RV-A.2.8.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.8.2 - FUNCTION ATAN ( argument-1 ) is accepted with an

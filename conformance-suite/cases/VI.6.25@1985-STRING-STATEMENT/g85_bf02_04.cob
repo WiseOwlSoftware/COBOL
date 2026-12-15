@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf02_04
       *> rules: [1985-GR-VI.6.25.4-10, 1985-GR-VI.6.25.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.25.4 GR10 - with no overflow, NOT ON OVERFLOW's

@@ -71,8 +71,9 @@ the tests pin.
   the year (`cases/VI.6.18@1985-INSPECT-STATEMENT/`; design §3.5). A test of WiseOwl COBOL's own behaviour goes in
   `wiseowl/cases/<clause>-<Name>/`: documented non-support, an implementor-defined value the standard does not
   enumerate, a WiseOwl compile option, free form at 85 (WiseOwl's `--source-format free` extension), a library
-  folder (`COPY X OF LIB`, whose location is the implementor's). The generator refuses a file under the removed
-  `tests/conformance/`.
+  folder `files` names directly (`<library>/<file>`). A test of `COPY X OF LIB` is portable: it declares the library
+  and its texts in `libraries: {LIB: [X.cpy]}`, and each adapter maps the library to a folder of that name. The
+  generator refuses a file under the removed `tests/conformance/`.
 - **The program.** `<id>.cob`, opening with its metadata block (above; a long list continues on lines indented four
   spaces past `*>`, so a fixed-form block stays inside margin R and a free-form line inside its 255 positions), then a
   comment block naming the ISO clause, quoting the rule (each citation through `scripts/spec/cite.py --check`) and
@@ -137,7 +138,7 @@ python conformance-suite/harness/generate.py --self-test
 
 ```
 python conformance-suite/harness/suite_status.py --edition 85    # how far the 85 suite is from complete, term by term
-python conformance-suite/harness/obligations.py                  # the 85 catalog's rows by witness kind
+python conformance-suite/harness/obligations.py [--edition 2002] # one edition's catalog rows by witness kind (default 85)
 python conformance-suite/harness/crosswalk.py --check            # the NIST-85 crosswalk files against the programs and the catalog
 python conformance-suite/harness/measurements.py record --compiler gnucobol --edition 85 --version "<cobc --version line>" results.json
 ```

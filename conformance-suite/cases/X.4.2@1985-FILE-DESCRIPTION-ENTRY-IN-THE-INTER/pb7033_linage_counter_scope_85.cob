@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7033_linage_counter_scope_85
       *> rules: [1985-GR-X.4.2.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.4.2.4 GR1: "If the file description entry for a

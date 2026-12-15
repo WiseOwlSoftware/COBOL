@@ -864,6 +864,12 @@ def authoring_owed(c: dict[str, int]) -> int:
     return sum(n for kind, n in c.items() if kind != "awaiting")
 
 
+def applies(edition: str) -> bool:
+    """Is NIST a term of `edition`'s suite? CCVS85 tests the 1985 standard (kb/Work PB6049): the crosswalk maps it to that
+    edition's rows alone, so the status line of any other edition prints the term as not applicable."""
+    return str(edition) == EDITION
+
+
 def unmet(edition: str) -> int:
     """The NIST term of the status line: the units neither dispositioned nor subsumed, those awaiting an implementation apart."""
     if str(edition) != EDITION:

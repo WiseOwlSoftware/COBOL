@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf26_05
       *> rules: [1985-GR-VIII.4.9.4-9, 1985-GR-VIII.4.9.4-15]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.9.4 GR9 - control after a relative WRITE follows

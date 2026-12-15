@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f38_01
       *> rules: [1989-RV-A.2.27.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.27.4 RV3 - an alphanumeric MIN returns a value

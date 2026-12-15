@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f29_03
       *> rules: [1985-GR-XIII.3.10.10-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.10.10 GR4 - final LINE-COUNTER setting rules of

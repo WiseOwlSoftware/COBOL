@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5814_subtract_corresponding_subscript_once_85
       *> rules: [1985-GR-VI.6.26.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5814 - §1985:VI.6.26.4 (THE SUBTRACT STATEMENT, format 3)

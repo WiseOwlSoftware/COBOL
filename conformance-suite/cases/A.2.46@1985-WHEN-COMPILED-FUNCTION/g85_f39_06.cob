@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f39_06
       *> rules: [1989-FMT-A.2.46.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.46.2 - the general format FUNCTION WHEN-COMPILED,

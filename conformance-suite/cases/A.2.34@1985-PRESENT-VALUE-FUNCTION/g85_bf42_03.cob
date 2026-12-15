@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf42_03
       *> rules: [1989-FMT-A.2.34.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.34.2 - FUNCTION PRESENT-VALUE ( argument-1 { argument-2 } ... ):

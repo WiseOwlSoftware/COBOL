@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf02_02
       *> rules: [1985-GR-VI.6.8.4-1, 1985-GR-VI.6.8.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.8.4 GR1 - an arithmetic expression that is a single

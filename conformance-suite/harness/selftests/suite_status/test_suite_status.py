@@ -52,6 +52,9 @@ class World:
         return T.status("85", rows=lambda: rows or ZERO, population=lambda: set(population), root=self.root,
                         transcription=self.run if transcription else None)[0]
 
+    def detail(self):
+        return T.status("85", rows=lambda: ZERO, population=lambda: {"a", "b"}, root=self.root, transcription=self.run)[1]
+
     def close(self):
         sys.path.remove(str(self.root / "harness"))
         for name in ("coverage", "crosswalk"):
@@ -60,7 +63,7 @@ class World:
 
 def _world(expect, **kw):
     w = World(**kw)
-    w.tool("coverage", "def unmet(edition):\n    return 0\n")
+    w.tool("coverage", "def unmet(edition):\n    return 0\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 0\n")
     w.tool("crosswalk", "def unmet(edition):\n    return 0\n\ndef awaiting(edition):\n    return 0\n")
     return w
 
@@ -113,7 +116,7 @@ def case_04_the_transcription_term_planted_red(expect):
 def case_05_the_points_and_nist_terms_planted_red(expect):
     w = _world(expect)
     try:
-        w.tool("coverage", "def unmet(edition):\n    return 5\n")
+        w.tool("coverage", "def unmet(edition):\n    return 5\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 0\n")
         w.tool("crosswalk", "def unmet(edition):\n    return 2\n\ndef awaiting(edition):\n    return 3\n")
         t = w.terms()
         expect.equal("points red", t["points"], 5)
@@ -204,6 +207,56 @@ def case_08_the_wiseowl_failures_term_counts_each_failure_and_the_unclassified(e
             expect("a malformed failure file fails loudly", True)
     finally:
         w.close()
+
+
+def case_09_an_argued_point_a_refuter_upheld_is_shown_beside_the_owed_count_and_not_in_it(expect):
+    w = _world(expect)
+    try:
+        w.tool("coverage", "def unmet(edition):\n    return 0\n\ndef argued_upheld(edition):\n    return 3\n\ndef unframed(edition):\n    return 0\n")
+        expect.equal("the term is zero", w.terms()["points"], 0)
+        expect.equal("the detail names the argued points", w.detail()["points"], "0 owed (3 argued, upheld)")
+        w.tool("coverage", "def unmet(edition):\n    return 2\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 0\n")
+        expect.equal("with none upheld the detail is the owed count alone", w.detail()["points"], "2 owed")
+        w.tool("coverage", "def unmet(edition):\n    return 0\n")
+        try:
+            w.detail()
+            expect("a coverage tool that cannot count its upheld points fails loudly", False, "no error")
+        except T.StatusError:
+            expect("a coverage tool that cannot count its upheld points fails loudly", True)
+    finally:
+        w.close()
+
+
+def case_10_nist_is_not_applicable_where_ccvs85_does_not_test(expect):
+    w = _world(expect)
+    try:
+        w.tool("crosswalk", "def applies(edition):\n    return edition == '85'\n\ndef unmet(edition):\n    return 2\n\ndef awaiting(edition):\n    return 3\n")
+        t, detail = T.status("2002", rows=lambda: ZERO, population=lambda: {"a", "b"}, root=w.root, transcription=w.run)
+        expect.equal("NIST at 2002", (t["NIST"], t["awaiting"]), (T.NOT_APPLICABLE, T.NOT_APPLICABLE))
+        expect("the detail says so and is no count", detail["NIST"].startswith("n/a: ") and "owed" not in detail["NIST"], detail["NIST"])
+        expect("n/a with every other term zero is COMPLETE, never 0 and never an error",
+               T.verdict_line("2002", {k: 0 for k in T.TERMS} | {"NIST": T.NOT_APPLICABLE, "awaiting": T.NOT_APPLICABLE}) == "=== SUITE 2002: COMPLETE ===")
+        line = T.verdict_line("2002", {k: 0 for k in T.TERMS} | {"NIST": T.NOT_APPLICABLE, "awaiting": T.NOT_APPLICABLE, "rows": 3})
+        expect("n/a prints as n/a beside a red term", "NIST n/a" in line and line.startswith("=== SUITE 2002: INCOMPLETE"), line)
+        expect.equal("at 85 the same tool answers", w.terms()["NIST"], 2)
+    finally:
+        w.close()
+
+
+def case_11_the_points_detail_names_the_points_of_rows_no_frame_carries(expect):
+    w = _world(expect)
+    try:
+        w.tool("coverage", "def unmet(edition):\n    return 7\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 4\n")
+        expect.equal("the owed count and its unframed share", w.detail()["points"],
+                     "7 owed (4 of them in rows no frame carries yet, coverage.UNFRAMED)")
+    finally:
+        w.close()
+
+
+def case_12_the_2002_transcription_is_measured_by_its_own_text_layer_diff(expect):
+    expect.equal("85 and 2002 each name their diff", dict(T.TRANSCRIPTIONS), {"85": 1985, "2002": 2002})
+    expect("a text-layer diff run exists for each", all(y in text_layer_diff.RUNS for y in T.TRANSCRIPTIONS.values()))
+    expect("an edition the diff does not measure is UNMEASURED, never 0", T.transcription_term(T.transcription_run("2014")) == T.UNMEASURED)
 
 
 if __name__ == "__main__":

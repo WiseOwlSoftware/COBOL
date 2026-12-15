@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_23_3-1
       *> rules: [1985-SR-VI.6.23.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.23.3 SR1 (THE SET STATEMENT). An output test: the

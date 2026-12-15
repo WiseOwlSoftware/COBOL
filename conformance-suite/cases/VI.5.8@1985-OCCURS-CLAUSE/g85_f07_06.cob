@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f07_06
       *> rules: [1985-SR-VI.5.8.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.3 SR5 - "integer-1 must be greater than or equal

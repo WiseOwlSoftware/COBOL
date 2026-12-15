@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf06_02
       *> rules: [1985-GR-X.2.4.1-2, 1985-GR-X.2.4.2-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * §1985:X.2.4.1 GR2 - initial state: "Files with internal file

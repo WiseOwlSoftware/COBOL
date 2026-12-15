@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6888-rel-write-size-small-85
       *> rules: [1985-GR-VIII.4.9.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of pb1190_varying_advancing_bounds for a relative file. §1985:VIII.4.9.4 GR8: "The number of

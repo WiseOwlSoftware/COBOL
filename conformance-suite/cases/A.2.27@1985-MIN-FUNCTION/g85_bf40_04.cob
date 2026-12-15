@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf40_04
       *> rules: [1989-RV-A.2.27.4-1, 1989-RV-A.2.27.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.27.4 RV1 - the content of the least argument-1,

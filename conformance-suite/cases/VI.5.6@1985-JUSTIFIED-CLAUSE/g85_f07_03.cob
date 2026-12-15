@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f07_03
       *> rules: [1985-SR-VI.5.6.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.6.3 SR1 - "The JUSTIFIED clause can be specified

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5878-report-file-both-modes-85
       *> rules: [1985-GR-XIII.4.8.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

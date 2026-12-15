@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c22_call_positional_formals
       *> rules: [GR-14.2.3-2, GR-14.2.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.2.3 GR2/GR5 — CALL USING arguments bind to the USING

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf36_07
       *> rules: [1985-GR-XIII.3.15.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.15.4 GR5 - "The NEXT PAGE phrase specifies that

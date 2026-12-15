@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f04_05
       *> rules: [1985-GR-VI.6.11.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.11.4 GR9 - "Additional rules and explanations relative

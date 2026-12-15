@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5870_file_status_group_item_85
       *> rules: [1985-SR-VII.2.5.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5870, item 1. §1985:VII.2.5.3 SR2: the FILE STATUS

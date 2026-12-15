@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_18_4-13
       *> rules: [1985-GR-VI.6.18.4-13]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.18.4 GR13 (THE INSPECT STATEMENT). An output test:

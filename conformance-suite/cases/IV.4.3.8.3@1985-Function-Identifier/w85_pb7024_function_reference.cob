@@ -2,7 +2,7 @@
       *> id: w85_pb7024_function_reference
       *> rules: [1985-GR-IV.4.3.8.3.4-1, 1985-GR-IV.4.3.8.3.4-2,
       *>    1985-GR-IV.4.3.8.4.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. The program collating sequence is STANDARD-1,

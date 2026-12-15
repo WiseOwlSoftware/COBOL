@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6842_report_default_operational_sign_85
       *> rules: [1985-GR-XIII.3.17.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6842, the portable witness of the Report Writer row of pb803_sign_default_representation_85.

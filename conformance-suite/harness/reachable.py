@@ -1,20 +1,32 @@
 #!/usr/bin/env python3
-"""Every coverage point of the catalog can be earned: a witness text for each, credited by the matcher (DESIGN-conformance-suite.md
-section 3.4).
+"""Every coverage point of the catalog can be earned by a legal program (DESIGN-conformance-suite.md section 3.4).
 
 A point no legal program can earn is a catalog error (a figure read into a tree that does not derive what the page prints, a
 point named for an event the matcher cannot see), and left in the catalog it keeps the `points` term of the suite's status
-above zero for ever, however many tests the content slices write. This module finds each such point at `coverage.py --check`,
-before a slice meets it: for every point of every format it builds, from the format's tree alone, a token text on which that
-point's event happens (`witness`), runs the matcher over it, and reports the point when the matcher does not credit it.
+above zero for ever, however many tests the content slices write. Two checks, in order:
+
+  `unearnable`  the matcher's: for every point of every format, the text built from the format's tree alone (the shortest on
+                which the point's event happens, `Witness`) is a text the matcher credits at that point. A text of tokens is
+                not COBOL, so this finds a point the matcher cannot see and proves nothing about a program: it is necessary,
+                it is not enough (`<int> OCCURS <int> OCCURS <int> TO <int> DEPENDING <id>` passes it).
+  `prove`       the compiler's: a point no accepted test credits has a witness PROGRAM, the witness text written as source and
+                set in the shell its row's frame needs (`SHELLS`), which the built `cobol` parses (`cobol points-batch`) and
+                the matcher credits at that point. A point whose witness does not parse, or parses and does not credit it, is
+                named; so is one whose frame has no shell, for the shell is the next thing to write. A point a test credits is
+                earned by that test's program, which `coverage.py --record` and `--verify` measure the same way.
+
+A row whose points no portable program can earn is listed in `ARGUED` with the rule that makes it so. Its points stay owed until a
+refuter's UPHELD ruling that cites the rule is stored in `argued-refutations/` (`upheld`); the status line then counts them as
+argued and upheld, apart from the owed ones, so the argument is a claim for a refuter and never a way to lower the count.
 
 A witness is the shortest text that carries the event and leaves everything else out: the event's node is written or left out,
 repeated twice, or written alone or out of order, and every other portion of the format is left out when the format lets it be and
-is written in its shortest form when it does not. The text is built from the tree, never from the matcher, so a matcher that
-fails to credit an event a format's text carries shows here.
+is written in its shortest form when it does not.
 """
 from __future__ import annotations
 
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -30,6 +42,12 @@ Token = coverage.Token
 #: The operand tokens a witness tries, in order, for an operand no other reading names: the first one `coverage.operand_ok` takes.
 CANDIDATES: tuple[Token, ...] = (("", "id"), ("", "int"), ("", "str"), ("", "num"), ("dataReference", "ph"), ("literal", "ph"),
                                  ("arithmeticExpression", "ph"), ("condition", "ph"))
+
+
+#: Operands that are a run of tokens in a program (a reference modifier is `( p : l )`, §1985:IV.4.3.8.4.2).
+OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
+    "reference-modifier": (("(", "kw"), ("", "int"), (":", "kw"), ("", "int"), (")", "kw")),
+}
 
 
 def operand_token(stem: str) -> Token:
@@ -67,7 +85,7 @@ class Witness:
         if k == formats.WORD:
             return [("", "int")] if n.text.isdigit() else [(n.text, "kw")]
         if k == formats.OPERAND:
-            return [operand_token(n.text)]
+            return list(OPERAND_RUNS.get(n.text) or [operand_token(n.text)])
         if k == formats.SEQ:
             return [t for kid in n.kids for t in self.minimal(kid)]
         if k in (formats.ALT, formats.BAR):
@@ -146,8 +164,8 @@ class Witness:
         return n is target or any(Witness._contains(k, target) for k in n.kids)
 
 
-def unreachable(catalog: dict) -> list[str]:
-    """The points of `catalog` the matcher credits on no witness text, as `<point id>: <why>`; empty when every point can be earned."""
+def unearnable(catalog: dict) -> list[str]:
+    """The points of `catalog` the matcher credits on no witness text, as `<point id>: <why>`; empty when the matcher can see every point."""
     out: list[str] = []
     for row, fmts in catalog["rows"].items():
         for f in fmts:
@@ -168,13 +186,172 @@ def unreachable(catalog: dict) -> list[str]:
     return out
 
 
+# -- a witness as a program
+
+#: Rows whose points no portable program can earn, each with the rule that says so. A row argued here keeps its points owed until a
+#: refuter has ruled UPHELD on each point and the ruling is stored in `argued-refutations/` (`upheld`): the argument alone is a claim
+#: and never a way to lower the count.
+ARGUED: dict[str, str] = {
+    "1985-FMT-VI.6.12.2": "§1985:I.1.5.2.5.5 leaves the ENTER statement to the implementor's option, so whether a program holding "
+                          "one is accepted at all is the implementor's choice, and no program of the standard has a result that "
+                          "does not depend on it",
+}
+
+#: The refuters' rulings on argued points: one JSON object per line, `{row, point-id, verdict, citations, reason}`.
+REFUTATIONS = HERE.parent / "argued-refutations"
+RULE = re.compile(r"§1985:[A-Za-z0-9.]+")
+
+
+def upheld(data: dict, directory: Path = REFUTATIONS) -> set[str]:
+    """The ids of the points of `data` that leave the owed count: a point of a row of `ARGUED` whose refuter record is UPHELD and cites
+    the rule `ARGUED` gives for its row (a citation opens with that rule's `§1985:` locator). A record of another verdict excludes
+    nothing. A record that names a row `ARGUED` lacks, a point its row lacks or that is not one JSON object fails loudly: a ruling
+    that no longer applies is never read as one that does."""
+    owned = {p["id"]: row for row, fmts in data["rows"].items() for f in fmts for p in f["points"]}
+    out: set[str] = set()
+    for path in sorted(directory.glob("*.jsonl")) if directory.is_dir() else ():
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            where = f"{path.name}:{n}"
+            try:
+                record = json.loads(line)
+                row, pid, verdict, citations = record["row"], record["point-id"], record["verdict"], record["citations"]
+            except (ValueError, KeyError, TypeError) as e:
+                raise RuntimeError(f"{where}: not a refuter record ({e!r})") from None
+            if not row.startswith(f"{data['edition']}-"):
+                continue          # a ruling on another edition's row: that edition's catalog reads it
+            if row not in ARGUED:
+                raise RuntimeError(f"{where}: names the row {row}, which reachable.ARGUED does not argue")
+            if owned.get(pid) != row:
+                raise RuntimeError(f"{where}: {pid} is no point of {row}")
+            rule = RULE.match(ARGUED[row])
+            if verdict == "UPHELD" and rule and any(isinstance(c, str) and c.startswith(rule.group() + " ") for c in citations):
+                out.add(pid)
+    return out
+
+
+#: Source for a placeholder token (`coverage.Token` of kind `ph`): the shortest text the grammar reads as that rule.
+PLACEHOLDERS = {"dataReference": "Q1", "literal": "1", "arithmeticExpression": "1", "condition": "Q1 = 1", "integerLiteral": "1",
+                "integerOperand": "1", "signedIntegerLiteral": "1", "figurativeConstant": "ZERO",
+                "functionCall": "FUNCTION CURRENT-DATE", coverage.STATEMENT: "CONTINUE"}
+
+PROCEDURE_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nPROCEDURE DIVISION.\nP1.\n{W}\n.\n"
+DATA_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{W}\n.\n"
+EXPRESSION_SHELL = PROCEDURE_SHELL.replace("{W}", "MOVE {W} TO Q1")
+#: The program around a witness, by the grammar rule that carries its row (`coverage.frames_of`); a rule named `...Statement`
+#: sits in a paragraph of the Procedure Division. A frame with no shell is named by `prove`: the shell is the next thing to write.
+SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "dataReference": EXPRESSION_SHELL, "functionCall": EXPRESSION_SHELL}
+
+
+class NoShell(Exception):
+    """A witness that cannot be set in a program: a frame with no shell, a placeholder with no source."""
+
+
+def render(tokens: list[Token]) -> str:
+    """The source text of a witness: a reserved word as itself, a user word `Q1`, an integer `1`, a literal `"S"`, a placeholder
+    its shortest source (`PLACEHOLDERS`)."""
+    out = []
+    for text, kind in tokens:
+        if kind == "kw":
+            out.append(text)
+        elif kind == "id":
+            out.append(text or "Q1")
+        elif kind == "int":
+            out.append("1")
+        elif kind == "num":
+            out.append("1.5")
+        elif kind == "str":
+            out.append('"S"')
+        elif text in PLACEHOLDERS:
+            out.append(PLACEHOLDERS[text])
+        else:
+            raise NoShell(f"no source for the placeholder {text!r}")
+    return " ".join(out)
+
+
+def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = "") -> str:
+    """The witness `tokens`, between `lead` and `tail`, set in the shell of the first of `frames` that has one."""
+    for frame in frames:
+        shell = SHELLS.get(frame) or (PROCEDURE_SHELL if frame.endswith("Statement") else None)
+        if shell is not None:
+            return shell.replace("{W}", " ".join(part for part in (lead, render(tokens), tail) if part))
+    raise NoShell(f"no shell for the frame(s) {', '.join(frames)}: add one to reachable.SHELLS")
+
+
+def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str]) -> tuple[list[tuple[str, list[Token], str]], list[str]]:
+    """For each point of `owed` outside the rows of `ARGUED`: `(point id, witness text, program)`; and the points that have no
+    program, as `<point id>: <why>`."""
+    frames_of_row: dict[str, list[str]] = {}
+    for frame, indexes in cat.by_rule.items():
+        for k in indexes:
+            frames_of_row.setdefault(cat.formats[k][0], []).append(frame)
+    made: list[tuple[str, list[Token], str]] = []
+    problems: list[str] = []
+    for row, fmts in data["rows"].items():
+        if row in ARGUED:
+            continue
+        for f in fmts:
+            w = Witness(formats.from_json(f["tree"]))
+            for p in f["points"]:
+                if p["id"] not in owed:
+                    continue
+                text = w.carrying(w.nodes[p["node"]], p["event"])
+                if text is None:
+                    problems.append(f"{p['id']}: the format's tree has no text on which the event happens")
+                    continue
+                # a row matched against the head of an entry (`coverage.ENTRY_PREFIX`) is set after the level number it leaves out,
+                # and before the clause that makes an elementary item whole
+                lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(row.split("-FMT-", 1)[1]) == 1 else ("", "")
+                if row not in frames_of_row:
+                    problems.append(f"{p['id']}: the row has no frame yet (coverage.UNFRAMED)")
+                    continue
+                try:
+                    made.append((p["id"], text, program(sorted(frames_of_row[row]), text, lead, tail)))
+                except NoShell as e:
+                    problems.append(f"{p['id']}: {e}")
+    return made, problems
+
+
+def prove(cat: "coverage.Catalog", data: dict, owed: set[str], dll: Path, edition: str) -> list[str]:
+    """The points of `owed` (no test credits them) whose witness program the built `dll` does not parse, or parses and the matcher
+    does not credit at that point, as `<point id>: <why>`; a point with no program is named too (`witnesses`)."""
+    import tempfile
+    from types import SimpleNamespace
+    made, problems = witnesses(cat, data, owed)
+    if not made:
+        return problems
+    with tempfile.TemporaryDirectory(prefix="witness-") as tmp:
+        cases = []
+        for n, (pid, text, source) in enumerate(made):
+            path = Path(tmp) / f"w{n}.cob"
+            path.write_text(source, encoding="utf-8", newline="\n")
+            cases.append(SimpleNamespace(test_id=pid, path=str(path), source_format="free"))
+        credited, refused, _ = coverage.parse_credit(cat, cases, dll, edition)
+    for pid, text, _source in made:
+        shown = " ".join(t[0] or t[1] for t in text)
+        if pid in refused:
+            problems.append(f"{pid}: the witness program ({shown!r}) does not parse")
+        elif pid not in credited[pid]:
+            problems.append(f"{pid}: the witness program ({shown!r}) parses and does not credit the point")
+    return problems
+
+
 def main(argv: list[str]) -> int:
-    data = points.load()
-    bad = unreachable(data)
+    """`reachable.py` alone runs the matcher's check; `reachable.py --prove` also parses a witness program for every point (the
+    whole catalog, not only the owed ones) with the built `cobol`, which names every point whose frame has no shell yet.
+    `--edition <spelling>` (default 85) names the catalog."""
+    edition = argv[argv.index("--edition") + 1] if "--edition" in argv else "85"
+    data = points.load(edition)
+    bad = unearnable(data)
+    if "--prove" in argv:
+        cat = coverage.Catalog(data)
+        everything = {p["id"] for fm in data["rows"].values() for f in fm for p in f["points"]}
+        bad += prove(cat, data, everything, coverage.cobol_dll(None), edition)
     for line in bad:
         print(line)
     n = sum(len(f["points"]) for fm in data["rows"].values() for f in fm)
-    print(f"=== REACHABLE 85: {'every point of ' + str(n) + ' can be earned' if not bad else str(len(bad)) + ' point(s) of ' + str(n) + ' cannot be earned'} ===")
+    print(f"=== REACHABLE {edition}: {'every point of ' + str(n) + ' can be earned' if not bad else str(len(bad)) + ' point(s) of ' + str(n) + ' cannot be earned'} ===")
     return 1 if bad else 0
 
 

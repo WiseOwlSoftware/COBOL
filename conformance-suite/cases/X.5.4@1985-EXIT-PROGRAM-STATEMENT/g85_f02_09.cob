@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_09
       *> rules: [1985-GR-X.5.4.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.4.4 GR3 - EXIT PROGRAM in INITIAL G85F02IX acts as

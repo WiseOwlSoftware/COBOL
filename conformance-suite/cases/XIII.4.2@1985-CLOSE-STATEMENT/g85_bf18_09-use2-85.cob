@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf18_09-use2-85
       *> rules: [1985-GR-XIII.4.2.4-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_bf18_09, second leg: "CLOSE PB FA", FA never opened, ends with the one

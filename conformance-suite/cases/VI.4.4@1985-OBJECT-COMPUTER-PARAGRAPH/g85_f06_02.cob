@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f06_02
       *> rules: [1985-GR-VI.4.4.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.4.4.4 GR4 - the OBJECT-COMPUTER paragraph is
