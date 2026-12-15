@@ -308,7 +308,13 @@ question whose "no" is git's non-zero exit and `git.popen` for a long-lived batc
 (`TIMEOUT_S` unless the caller bounds the command; past it git and every process it started are killed), its typed error
 (`GitError`: the argv, the directory, the exit code, both streams, `timed_out`) and its lock rule. A PowerShell or shell
 script reaches it as `python scripts/pipeline/git.py <git arguments>`, which keeps git's streams and exit code. A writer
-that may meet another process's `index.lock` names its `lock_waits`, and the door re-runs it after each.
+that may meet another process's `index.lock` names its `lock_waits`, and the door re-runs it after each. The directory a
+caller names (`cwd`) reaches git as `-C <cwd>`, never as the child's working directory: a worktree removed under a
+reader is git's own exit 128 in the answer, never a process that could not start, so a reader of a vanishing worktree
+needs no runner of its own. `git.popen`'s stderr is this process's: a batch reader's git errors reach its console.
+A seam a self-test replaces is the door with its arguments bound (`functools.partial(git.run, cwd=..., check=False)`),
+and a module that reads git's answer in its own shape reads the finished process (`train.said`), never forwards its
+arguments.
 
 **A read takes no lock.** Every command runs with `--no-optional-locks` (`GIT_OPTIONAL_LOCKS=0`), which keeps `status` off
 the index. The flag is not enough for a diff (measured on git 2.56.1): a work-tree `git diff` with stale stat information,
@@ -326,7 +332,11 @@ in those states.
 a git process started outside the door in Python (a git argv or command string handed to a spawn call, `which("git")`, a
 function forwarding its arguments to the door as a private runner), shell (git at a command position) and PowerShell,
 outside its allow-list, each entry with its reason; an entry whose file starts no git process is refused too. The C# test
-helpers (`tests/_shared/`) call git only through their language's one named runner, held the same way.
+helpers (`tests/_shared/`) call git only through their language's one named runner, held the same way. Not yet built
+(kb/Work PB7206): the seven test files that start git directly (`TrackedTree.cs`, `StagedRepository.cs`,
+`ChildSlotCrossLanguageTests.cs`, `RotatingRealRuns.cs`, `StreamPumpDriftTests.cs`, `TrackedTreeHandedListDriftTests.cs`,
+`LiveProcessTests.cs`) still construct `ProcessStartInfo("git")`; the runner and its RepoDrift test are the remaining
+item of this section.
 
 ### 5.8 Agents
 
