@@ -20,7 +20,8 @@ import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
-ow = selftest_cases.subject(__file__)   # scripts/pipeline/owner.py
+selftest_cases.subject(__file__)   # scripts/pipeline/owner.py: its directory on the path
+from pipeline import owner as ow  # noqa: E402  (the one module object the lanes import)
 import coord  # noqa: E402
 import land_lane  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
@@ -191,8 +192,11 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
         coord.write_json(survey, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                                   "rows": [{"name": b, "state": "READY" if b in own[me] else
                                             ow.OWNER_UNKNOWN if b == "b-nobody" else ow.OTHER_ACCOUNT} for b in tips]})
-    saved = (train.tip_of, subject.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
+    saved = (train.tip_of, subject.landed, os.environ.get("CLAUDE_CONFIG_DIR"), ow.register_editions)
     train.tip_of, subject.landed = tips.get, (lambda b, repo=None: False)
+    # the incident's notes declare editions in the live register; this replay is of the accounts alone (case_120 is the
+    # 1985 rule's)
+    ow.register_editions = lambda: (lambda note: None)
     picked = {}
     try:
         for me, config in ((OP, cdir / "acct2"), (MY, cdir / "acct1")):
@@ -201,7 +205,7 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
             members = [r.branch for r in train_lane.real_effects(cdir, cdir, said.append).ready()]
             picked[me] = (members, said)
     finally:
-        train.tip_of, subject.landed = saved[0], saved[1]
+        train.tip_of, subject.landed, ow.register_editions = saved[0], saved[1], saved[3]
         if saved[2] is None:
             os.environ.pop("CLAUDE_CONFIG_DIR", None)
         else:
@@ -482,6 +486,89 @@ def case_110_a_hand_integration_belongs_to_the_account_whose_branches_it_carries
     none = survey([], OP)
     expect.equal("a carrier of nothing has no owner", none.owner, "")
     expect.equal("a report-less branch of another name has no owner either", by["nobody-waiting-to-land"].owner, "")
+
+
+E1985, E2002 = frozenset({1985}), frozenset({2002})
+EDITIONS = {"PB85": E1985, "PB02": E2002, "PB8502": frozenset({1985, 2002})}
+
+
+def case_120_1985_work_is_account_2_s_and_no_report_or_claim_moves_it(expect):
+    d = scratch_dir("owner-1985-")
+    _write(d, "w20262330a-PB85-report.md", "READY", "b-85-my", "5" * 12, MY)
+    _write(d, "w20262330b-PB85-report.md", "READY", "b-85-none", "6" * 12, None)
+    _write(d, "w20262330c-PB02-report.md", "READY", "suite85-x", "7" * 12, None)
+    _write(d, "w20262330d-PB8502-report.md", "READY", "b-both", "8" * 12, MY)
+    _write(d, "w20262330e-PB02-report.md", "READY", "b-02-my", "9" * 12, MY)
+    reps = {r.branch: r for r in reports.load_reports(d)}
+    acc = ow.Accounts.of(OP, list(reps.values()), [], EDITIONS.get)
+    got = {b: acc.owner(r).lane for b, r in reps.items()}
+    expect.equal("a report naming account 1 for a 1985 note is OWNER UNKNOWN; one naming no account, a 1985 note's or "
+                 "a suite85-* branch's, is account 2's; a note of 1985 and another edition, and a 2002 note, follow the "
+                 "report", got, {"b-85-my": None, "b-85-none": OP, "suite85-x": OP, "b-both": MY, "b-02-my": MY})
+    expect("the unknown one says why: the field and the rule",
+           "names `mythos`" in acc.owner(reps["b-85-my"]).how and "1985" in acc.owner(reps["b-85-my"]).how,
+           acc.owner(reps["b-85-my"]).how)
+
+    cdir = scratch_dir("owner-1985-claim-")
+    st = {"PB85": "open", "PB02": "open"}
+    try:
+        ow.claim(cdir, ["PB85"], "x", st, MY, lambda: "20269990", [], EDITIONS.get)
+        refused = ""
+    except ValueError as exc:
+        refused = str(exc)
+    expect("a claim of a 1985 note for account 1 is refused, naming the rule",
+           "1985 work is account 2's" in refused and not (cdir / coord.DISPATCH_LEDGER).exists(), refused)
+
+    def journal(sid: str, data: dict) -> subject.Journal:
+        j = subject.Journal(cdir, sid)
+        j.record(subject.Event(subject.Fact.SUBMIT, "a" * 12, data=data))
+        return j
+    nobody = journal("b-nobody@aaaa", {"branch": "b-nobody", "notes": ["PB02"]})
+    said = ow.ensure_owner_hold(nobody)
+    again = ow.ensure_owner_hold(nobody)
+    s = subject.fold(nobody.subject_id, nobody.events())
+    expect.equal("a subject no account owns is HELD OWNER UNKNOWN, once",
+                 (bool(said), again, s.held is not None, list(s.holds), ow.of_subject(s).lane),
+                 (True, None, True, [subject.OWNER_UNKNOWN], None))
+    s = ow.claim_subject(nobody, MY, "account 1 runs it", EDITIONS.get, OP)
+    expect.equal("the claim is its account from now on, and releases the hold",
+                 (s.account, s.held, ow.of_subject(s).lane, ow.ensure_owner_hold(nobody)), (MY, None, MY, None))
+    of85 = journal("b-85@aaaa", {"branch": "b-85", "notes": ["PB85"]})
+    suite = journal("suite85-y@aaaa", {"branch": "suite85-y", "notes": []})
+    refusals = []
+    for j, lane, why in ((of85, MY, "x"), (suite, MY, "x"), (of85, "nobody", "x"), (of85, OP, " ")):
+        try:
+            ow.claim_subject(j, lane, why, EDITIONS.get, OP)
+            refusals.append("")
+        except ValueError as exc:
+            refusals.append(str(exc))
+    expect.equal("a claim of 1985 work for account 1 (a 1985 note, a suite85-* branch), of no account lane, or with no "
+                 "why is refused, with nothing written",
+                 ([("1985" in r, "no account lane" in r, "--why" in r) for r in refusals],
+                  [len(j.events()) for j in (of85, suite)]),
+                 ([(True, False, False), (True, False, False), (False, True, False), (False, False, True)], [1, 1]))
+    expect.equal("... and account 2's claim of it is taken", ow.claim_subject(of85, OP, "1985", EDITIONS.get, OP).account,
+                 OP)
+
+
+def case_130_pipeline_claim_is_the_verb_of_the_claim(expect):
+    import subprocess  # noqa: PLC0415
+    cdir = scratch_dir("owner-claim-verb-")
+    for sid, branch in (("b-85@abc", "suite85-q"), ("b-y@abc", "b-y")):
+        subject.Journal(cdir, sid).record(subject.Event(subject.Fact.SUBMIT, "abc", data={"branch": branch}))
+    cli = Path(ow.__file__).parent / "cli.py"
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+
+    def claim(sid: str, lane: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(cli), "claim", sid, "--account", lane, "--why", "t", "--coord", str(cdir)],
+                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=300)
+    got = [claim("b-85@abc", MY), claim("b-y@abc", MY), claim("nope@abc", MY)]
+    expect.equal("`pipeline claim` takes a claim (exit 0), refuses 1985 work for account 1 and a subject with no journal "
+                 "(exit 2), with no traceback",
+                 [(r.returncode, "Traceback" in r.stderr) for r in got], [(2, False), (0, False), (2, False)])
+    expect.equal("... and the claim is journaled; the refused one is not",
+                 (subject.fold("b-y@abc", subject.Journal(cdir, "b-y@abc").events()).account,
+                  len(subject.Journal(cdir, "b-85@abc").events())), (MY, 1))
 
 
 if __name__ == "__main__":

@@ -97,3 +97,20 @@ own validated head (`train_lane.split_next`). A red naming no check names the me
 longer one. Replayed: the recorded bisection of 20261204T045640Z (two subset gates, 79 minutes, a member named with no
 control) is five probes and no gate; a red already on the base is MAIN RED from one probe, naming nobody; a flake is
 filed and its members land on the next train; a combination's red splits its train with nobody turned back.
+
+Step 7, accounts, quota, models and the job step: `owner.py` moved to `scripts/pipeline/` and became the one home of an
+account's environment (`account_env`, `step_env`, `lane_account`, moved from the landing driver) and the one writer of
+every alert (`alert_lane`; `land_lane.notify_account` and nine direct `mailbox.send` calls deleted, the supervisor's
+through `owner.py --alert`). The 1985 rule is code now: a `suite85-*` branch or a note declaring `editions: [1985]` is
+account 2's, a report naming account 1 for it is OWNER UNKNOWN, and neither claim moves it (`owner.claim` for notes,
+the new `pipeline claim` for a journaled subject, which records CLAIMED and releases the OWNER UNKNOWN hold). The fold
+keeps one hold per cause (hand, OWNER UNKNOWN, QUOTA). `quota.py` took the driver's quota reading and the review lane's
+second one; each driver cycle holds an above-the-line account's live subjects QUOTA and journals the account's
+transition. `models.py` records the owner's approval of one frontier-model dispatch and the job step consumes it. The
+job step's rules are `job_step.py`: the agent's one command (moved from the review lane), the admission in
+`jobs.launch` (OWNER UNKNOWN, another account's job, an unapproved frontier tier), the account's environment checked by
+the runner, the governor's agent slot held for the agent's life (`capacity.hold("agent")`, defined and never called
+until now), the context cap beside the deadline, and a resume that is a fresh agent at the last commit, never
+`--resume`. The design was corrected in two places: the quota is read once per account per cycle (budget.py reads the
+whole telemetry sink), not before each start, and section 6 had no duty for the model approval (L37, L38 added). The
+inventory of what each mechanism replaced is PB7203's accounts addendum.

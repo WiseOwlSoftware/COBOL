@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""owner.py — THE OWNING ACCOUNT OF A SUBJECT (DESIGN-pipeline.md 5.9; DESIGN-orchestrator-loop.md section 2.1).
+"""owner.py — THE OWNING ACCOUNT OF A SUBJECT, ITS ENVIRONMENT AND ITS ALERTS (DESIGN-pipeline.md 5.9, the duties L32,
+S13 and L34; DESIGN-orchestrator-loop.md section 2.1).
 
     python scripts/pipeline/owner.py                       # this process's account lane
     python scripts/pipeline/owner.py --lane                # ... alone, bare (orchestrate.ps1 records it in its lock)
@@ -19,7 +20,12 @@ branch, and the later train's pending report would replace the earlier one's.
 AN ACCOUNT is named by its mailbox lane (`mailbox.account_lane`, the one rule of which lane a process belongs to):
 `operator` (account 2, the config dir `operator-session.json` names) or `mythos` (account 1).
 
-THE OWNER of a branch is read from its newest fix-lane report, in this order (`Accounts.owner`):
+THE 1985 RULE (owner decision: account 2 owns all 1985 work). A subject whose branch is `suite85-*`, or a note of which
+(one it answers or closes) declares `editions: [1985]` alone, is account 2's, lane `operator` (`LANE_1985`, `work_1985`),
+whatever else is read: a report or claim naming account 1 for it is OWNER UNKNOWN with why, and no claim moves it to
+account 1 (`claim`, `claim_subject`).
+
+THE OWNER of a branch is read from its newest fix-lane report, in this order (`Accounts.owner`), after the 1985 rule:
   1. the report's ACCOUNT field (`**account:** `<lane>``, reports.ACCOUNT_FIELD). make_dispatch_specs.py renders the
      dispatching process's lane into every implementer spec, and the implementer writes it into its Status line;
      train.py writes its members' owner into a train's report; an attended report writes `Account: <lane>`;
@@ -33,6 +39,21 @@ THE OWNER of a branch is read from its newest fix-lane report, in this order (`A
      UNKNOWN, no lane of either account acts on it, and every pass says so with the remedy (write the field).
 A field that names no account lane, members of two accounts, a dispatch both lanes recorded, or a report whose wave the
 ledger holds but whose letter or lead no group of that wave names is UNKNOWN too, with why.
+
+THE OWNER OF A SUBJECT (DESIGN-pipeline.md 5.9). A subject of the pipeline's journal (`subject.Subject`) is owned by
+its `account`: its submission's, replaced by a person's claim (`pipeline claim <subject> --account <lane> --why`,
+`claim_subject`, which journals CLAIMED). A subject whose account is no account lane is OWNER UNKNOWN and HELD
+(`ensure_owner_hold`: a hold of cause OWNER UNKNOWN, journaled once; the claim releases it), so no job of either account
+starts for it (job_step.admit).
+
+THE ACCOUNT'S ENVIRONMENT. Every process the pipeline starts as an account runs in `account_env` of that account: the
+starter's environment less what a Claude Code session exports (`step_env`: SESSION_VARS and every CLAUDE_CODE_* name,
+with the host's own CLAUDE_CODE_* settings put back, `host_env`), with `CLAUDE_CONFIG_DIR` set to the account's config
+directory, or unset for the default account. `lane_account` names the one account of the table that runs as a lane.
+
+ALERTS. `alert_lane` is the one writer of every alert the pipeline, its lanes and the loop send: one open mailbox message
+per subject line, to the account lane that owns what it is about (`python scripts/pipeline/owner.py --alert` for a
+script in another language). A session's own message to the other (`mailbox.py send`) is no alert.
 
 WHAT THE READERS DO WITH IT. The branch survey (prune_worktrees.live_survey) carries each row's owner; a row whose owner is
 another account reads OTHER ACCOUNT, and one whose owner cannot be read reads OWNER UNKNOWN, in place of every state
@@ -60,11 +81,17 @@ import account  # noqa: E402  (THE account table: the account a lane's environme
 import coord  # noqa: E402
 import reports  # noqa: E402  (ledger_slug: the slug a ledger group's report carries)
 import mailbox  # noqa: E402  (account_lane: THE lane of the account a process runs under; PARTIES: the lanes)
+from pipeline import subject  # noqa: E402  (the journal and the fold: a subject's account and its holds)
 from standard_streams import ensure_utf8  # noqa: E402
 
-#: The survey's state of a branch another account owns, and of one whose owner cannot be read (module doc).
+#: The survey's state of a branch another account owns, and of one whose owner cannot be read (module doc); the second is
+#: also the cause of a subject's hold (subject.OWNER_UNKNOWN).
 OTHER_ACCOUNT = "OTHER ACCOUNT"
-OWNER_UNKNOWN = "OWNER UNKNOWN"
+OWNER_UNKNOWN = subject.OWNER_UNKNOWN
+#: THE 1985 RULE (module doc): the lane of account 2, which owns all 1985 work, and how a 1985 branch is named.
+LANE_1985 = "operator"
+BRANCH_1985 = "suite85-"
+EDITION_1985 = frozenset({1985})
 FOREIGN_STATES = (OTHER_ACCOUNT, OWNER_UNKNOWN)
 #: How a report's author fixes an unknown owner: the one sentence every refusal ends with.
 REMEDY = ("write `**account:** `<lane>`` into its report's Status line (`operator` is account 2, `mythos` account 1: the "
@@ -105,6 +132,29 @@ def alert_lane(cdir: pathlib.Path, lane: str | None, subject: str, body: str, re
     except Exception as exc:  # noqa: BLE001  (a mailbox that cannot be written must not stop the step; it is said)
         say(f"owner: the `{to}` account's mailbox was not written ({type(exc).__name__}: {exc}); {subject}")
         return False
+
+
+def work_1985(branch: str | None, editions: Iterable[frozenset[int] | None]) -> str | None:
+    """THE 1985 RULE (module doc): why a subject on `branch` whose notes declare `editions` (one per note; None for a
+    note with none) is 1985 work, account 2's, or None when it is not."""
+    if branch and branch.startswith(BRANCH_1985):
+        return f"its branch is {BRANCH_1985}*: 1985 work is account 2's"
+    if any(e == EDITION_1985 for e in editions):
+        return "a note it answers or closes declares editions: [1985]: 1985 work is account 2's"
+    return None
+
+
+def register_editions() -> Callable[[str], frozenset[int] | None]:
+    """note id -> the editions it declares (work.declared_editions), read from the work register once, on first use."""
+    cache: dict[str, frozenset[int] | None] = {}
+
+    def of(note: str) -> frozenset[int] | None:
+        if not cache:
+            import work  # noqa: PLC0415  (scripts/spec/: the register)
+            cache.update({str(it.get("id")): work.declared_editions(it) for it in work.load()})
+            cache.setdefault("", None)
+        return cache.get(note)
+    return of
 
 
 def field(lane: str) -> str:
@@ -172,7 +222,8 @@ def lane_account(cdir: pathlib.Path) -> Callable[[str], tuple[account.Account | 
         rules = coord.rules()
         accts = [account.by_name(row["name"], rules) for row in rules["accounts"]["list"]]
     except (account.UnknownAccount, KeyError, TypeError, ValueError, OSError) as exc:
-        return lambda lane: (None, f"the account table cannot be read ({type(exc).__name__}: {exc})")
+        why = f"the account table cannot be read ({type(exc).__name__}: {exc})"
+        return lambda lane: (None, why)
     by_lane: dict[str, list[account.Account]] = {}
     for a in accts:
         by_lane.setdefault(mine(cdir, account_env(a, {}, {})), []).append(a)
@@ -190,30 +241,40 @@ class Accounts:
     """The owners of one pass's reports, read for the account `mine` (module doc). `groups`: the dispatch ledger's groups
     (coord.ledger_groups); `newest_of(branch)`: the newest report about a branch (a train member's), or None."""
 
-    def __init__(self, mine: str, groups: Iterable[Mapping[str, Any]], newest_of: Callable[[str], Any | None]):
+    def __init__(self, mine: str, groups: Iterable[Mapping[str, Any]], newest_of: Callable[[str], Any | None],
+                 editions_of: Callable[[str], frozenset[int] | None] = lambda note: None):
         if mine not in mailbox.PARTIES:
             raise ValueError(f"{mine!r} is no account lane ({', '.join(mailbox.PARTIES)}): a lane's owner cannot be read")
         self.mine = mine
         self.newest_of = newest_of
+        self.editions_of = editions_of
         self.groups = [g for g in groups if g.get("lane")]
 
     @classmethod
-    def of(cls, mine: str, reports: Iterable[Any], groups: Iterable[Mapping[str, Any]] = ()) -> "Accounts":
+    def of(cls, mine: str, reports: Iterable[Any], groups: Iterable[Mapping[str, Any]] = (),
+           editions_of: Callable[[str], frozenset[int] | None] = lambda note: None) -> "Accounts":
         """For reports that carry their branch (reports.Report): a member's newest report is the last of the given
         reports, in their order (reports.load_reports: oldest first), that names it."""
         newest: dict[str, Any] = {}
         for r in reports:
             if getattr(r, "branch", None):
                 newest[r.branch] = r
-        return cls(mine, groups, newest.get)
+        return cls(mine, groups, newest.get, editions_of)
 
     @classmethod
     def read(cls, cdir: pathlib.Path, reports: Iterable[Any], account: str | None = None) -> "Accounts":
-        """`of` over the coordination directory's ledger, for `account` (default: this process's lane, `mine`)."""
-        return cls.of(account or mine(cdir), reports, coord.ledger_groups(cdir))
+        """`of` over the coordination directory's ledger and the work register's editions, for `account` (default: this
+        process's lane, `mine`)."""
+        return cls.of(account or mine(cdir), reports, coord.ledger_groups(cdir), register_editions())
 
     def owner(self, rep: Any, *, members: bool = True) -> Owner:
-        """The owner of the branch `rep` (a reports.Report or IndexedReport) describes (module doc, steps 1 to 4)."""
+        """The owner of the branch `rep` (a reports.Report or IndexedReport) describes (module doc: the 1985 rule, then
+        steps 1 to 4)."""
+        notes = [*getattr(rep, "notes", ()), *getattr(rep, "closed", ())]
+        if why := work_1985(getattr(rep, "branch", None), (self.editions_of(n) for n in notes)):
+            if rep.account and rep.account != LANE_1985:
+                return Owner(None, f"its report's account field names `{rep.account}`, and {why}")
+            return Owner(LANE_1985, f"the 1985 rule ({why})")
         if rep.account:
             if rep.account in mailbox.PARTIES:
                 return Owner(rep.account, f"its report's account field ({rep.path.name})")
@@ -266,19 +327,24 @@ def passed_over(rows: Iterable[Mapping[str, Any]], acted: Iterable[str], lane: s
 
 
 def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, str | None], lane: str,
-          allocate: Callable[[], str], reports: list[Any] | None = None) -> dict[str, Any]:
+          allocate: Callable[[], str], reports: list[Any] | None = None,
+          editions_of: Callable[[str], frozenset[int] | None] = lambda note: None) -> dict[str, Any]:
     """Record `lane`'s CLAIM on the open notes `ids`: one dispatch-ledger entry, letter `C` of a wave
     number of its own (`allocate`), `lane` and `claim: <reason>`, written by THE ledger writer. From then on another
     account's planner holds those notes (dispatch_ledger.held_by_dispatch) and its renderer refuses a group on them
     (in_flight_overlaps), while the claimant's own plan and render pass it by (is_own_claim). The claim ends as a
     dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release <wave>c`), or stale after
     dispatch_ledger.STALE_DAYS. A mailed claim reaches no planner: a loop dispatches a claimed note, even
-    after acknowledging one. `status` is each note's status, None for a note that does not exist."""
+    after acknowledging one. `status` is each note's status, None for a note that does not exist; `editions_of` each
+    note's declared editions: a 1985 note is never claimed for account 1 (the 1985 rule)."""
     import dispatch_ledger  # noqa: PLC0415
     import work  # noqa: PLC0415
     bad = [i for i in ids if status.get(i) is None or status[i] in work.TERMINAL_STATUSES]
     if bad:
         raise ValueError(f"only an open kb/Work note can be claimed: {', '.join(bad)} is missing or terminal")
+    if lane != LANE_1985 and (of_1985 := [i for i in ids if work_1985(None, [editions_of(i)])]):
+        raise ValueError(f"{', '.join(of_1985)} declare editions: [1985]: 1985 work is account 2's (`{LANE_1985}`), "
+                         f"and no claim moves it to `{lane}`")
     terminal = lambda n: status.get(n) in work.TERMINAL_STATUSES  # noqa: E731
     # `reports` as the planner reads them: a dispatch its report answered holds nothing there, so it refuses no claim
     held = dispatch_ledger.held_by_dispatch(cdir, list(reports or []), terminal, lane)
@@ -291,6 +357,40 @@ def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, 
                                                                  "claim": reason.strip()}],
                                              terminal, lane=lane)
     return entry
+
+
+def of_subject(s: subject.Subject) -> Owner:
+    """THE OWNER OF A SUBJECT (module doc): its journal's account, or None when it names no account lane."""
+    if s.account in mailbox.PARTIES:
+        return Owner(s.account, "its journal's account (its submission's, or a claim)")
+    return Owner(None, f"its journal names no account lane ({s.account!r}); {REMEDY}")
+
+
+def ensure_owner_hold(journal: subject.Journal) -> str | None:
+    """OWNER UNKNOWN HELD (module doc): a live subject no account owns gets a hold of cause OWNER UNKNOWN, once. Returns
+    the line said when it was held now, else None."""
+    s = subject.fold(journal.subject_id, journal.events())
+    o = of_subject(s)
+    if s.terminal or o.lane is not None or subject.OWNER_UNKNOWN in s.holds:
+        return None
+    journal.record(subject.Event(subject.Fact.HELD, s.head, data={"cause": subject.OWNER_UNKNOWN, "why": o.how}))
+    return f"owner: {journal.subject_id}: HELD {OWNER_UNKNOWN} ({o.how})"
+
+
+def claim_subject(journal: subject.Journal, lane: str, why: str, editions_of: Callable[[str], frozenset[int] | None],
+                  by: str) -> subject.Subject:
+    """`pipeline claim` (the duty L33): journal CLAIMED, the subject's account from now on, which releases its OWNER
+    UNKNOWN hold. ValueError, with nothing written, for a lane that is no account lane, a claim with no why, or a 1985
+    subject claimed for account 1 (the 1985 rule)."""
+    if lane not in mailbox.PARTIES:
+        raise ValueError(f"{lane!r} is no account lane ({', '.join(mailbox.PARTIES)})")
+    if not why.strip():
+        raise ValueError("a claim names its reason (--why)")
+    s = subject.fold(journal.subject_id, journal.events())
+    if lane != LANE_1985 and (rule := work_1985(s.branch, (editions_of(n) for n in s.notes))):
+        raise ValueError(f"{journal.subject_id}: {rule}, and no claim moves it to `{lane}`")
+    return journal.record(subject.Event(subject.Fact.CLAIMED, s.head,
+                                        data={"account": lane, "why": why.strip(), "by": by}))
 
 
 def release_selector(entry: Mapping[str, Any]) -> str:
@@ -335,7 +435,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             e = claim(cdir, a.claim, a.reason, status, me,
                       lambda: str(alloc.allocate("wave", 1, REPO, cdir)[0]),
-                      reports_mod.load_reports(coord.reports_dir(str(cdir))))
+                      reports_mod.load_reports(coord.reports_dir(str(cdir))), register_editions())
         except ValueError as err:
             print(f"⛔ {err}")
             return 2

@@ -173,6 +173,9 @@ from landing_states import STATES, TURNED_BACK, carried, held  # noqa: E402  (th
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, which a writing job's every start takes)
 from pipeline import git  # noqa: E402  (the one door to git)
+from pipeline import capacity  # noqa: E402  (the governor: a job's agent holds a slot of its agent class)
+from pipeline import job_step  # noqa: E402  (the job step's rules: the command, the admission, the environment, the
+# deadline and the context cap, the resume from the last commit)
 
 
 def git_said(p: subprocess.CompletedProcess) -> tuple[int, str]:
@@ -222,9 +225,10 @@ ENDED = "ENDED"
 #: started, no attempt of anything.
 OVERTAKEN = "OVERTAKEN"
 OUTCOMES = ("DONE", "BLOCKED", "PARKED", ENDED, OVERTAKEN)
-#: Who ended a start other than its agent's own exit (`Job.end`): the runner past the job's deadline (STALLED), the runner
-#: on a loop stop (STOPPED), or nobody, a run the review lane adopted that its runner never ended (DIED).
-STALLED, STOPPED, DIED = "STALLED", "STOPPED", "DIED"
+#: Who ended a start other than its agent's own exit (`Job.end`), beside the job step's two (job_step.STALLED past the
+#: job's deadline, job_step.CONTEXT past its context cap): the runner on a loop stop (STOPPED), or nobody, a run the
+#: review lane adopted that its runner never ended (DIED).
+STOPPED, DIED = "STOPPED", "DIED"
 #: The loop-session mark (coord.LOOP_UNIT_ENV) the runner gives every agent it starts, as orchestrate.ps1 marks a unit's:
 #: a lane's agent is the loop's, so it answers no inbox (mailbox.lane), inbox_guard never holds its turn end for a watcher,
 #: and session_start names it no attended lane's skills. Unmarked, the review lane's agents read as the attended operator,
@@ -299,8 +303,8 @@ class Job:
     round: int | None = None
     findings: str | None = None
     #: THE END OF THE LAST START (`end_start`): the agent's exit code, when it ended (epoch seconds), the worktree's head
-    #: then, the verdict a reviewer's findings file holds for its round, and who ended it (`end`: STALLED, STOPPED, DIED,
-    #: or None for the agent's own exit). A new start clears them (`launch`).
+    #: then, the verdict a reviewer's findings file holds for its round, and who ended it (`end`: STALLED, CONTEXT,
+    #: STOPPED, DIED, or None for the agent's own exit). A new start clears them (`launch`).
     rc: int | None = None
     ended: float | None = None
     end_head: str | None = None
@@ -479,18 +483,21 @@ def end_recorded(*, rc: int | None, end_head: str | None, verdict: str | None, e
                  now: float, acts: Iterable[list[Any]] = ()) -> Callable[[Job], None]:
     """THE RECORD OF THE END OF ONE START, applied through `update` by its runner (`end_start`) and by the adoption of
     a review-lane run record that holds its run's end (review_lane.adopt_runs): the exit code, the worktree's head, a
-    reviewer's verdict and who ended it (`end`: STALLED, STOPPED or DIED; None, its own exit), and no agent process of
-    the start (`agent`: it exited). A job whose exit is its result (`ends_at_exit`) is ENDED by it. Any other's result
-    is its own `finish`, so a start that ends without one leaves the job dead, for `recover`, and one its runner ended
-    past the deadline says so in its `why`."""
+    reviewer's verdict and who ended it (`end`: STALLED, CONTEXT, STOPPED or DIED; None, its own exit), and no agent
+    process of the start (`agent`: it exited). A job whose exit is its result (`ends_at_exit`) is ENDED by it. Any
+    other's result is its own `finish`, so a start that ends without one leaves the job dead, for `recover`, and one its
+    runner ended past the deadline or the context cap says so in its `why`."""
     def ended(job: Job) -> None:
         job.rc, job.ended, job.end_head, job.verdict, job.end = rc, now, end_head, verdict, end
         job.agent = None
         job.facts += [*acts, [END, now]]
         if job.ends_at_exit and job.outcome is None:
             job.outcome = ENDED
-        elif end == STALLED and job.outcome is None:
+        elif end == job_step.STALLED and job.outcome is None:
             job.why = f"ended by its runner past its deadline ({job.deadline_min} min) at resume {job.resumes}"
+        elif end == job_step.CONTEXT and job.outcome is None:
+            job.why = (f"ended by its runner past its context cap ({job_step.CONTEXT_CAP_TOKENS} tokens) at resume "
+                       f"{job.resumes}")
     return ended
 
 
@@ -718,20 +725,6 @@ class RecoverEffects(Protocol):
     def park(self, job: Job, why: str) -> None: ...
 
 
-def preamble(job: Job, commits: list[str], clean: bool) -> str:
-    """What the lane writes above a resumed job's brief (8.2 step 2). A job whose exit is its result (`ends_at_exit`)
-    ends as its brief says; any other returns through `finish`."""
-    done = "\n".join(f"- {c}" for c in commits) or "- none"
-    back = ("End as the brief below says, with its result line: your end is your result, and the lane reads it."
-            if job.ends_at_exit else
-            f"Return DONE or BLOCKED through `jobs.py finish {job.id}`; the lane writes the report's head, status and gate "
-            "line.")
-    return (f"RESUMED BY THE LANE (resume {job.resumes} of {RESUME_MAX}): the agent of job {job.id} ({job.role} of "
-            f"{job.subject}) died with no result. Its worktree {job.worktree} holds these commits since {job.head or '?'}:\n"
-            f"{done}\nThe tree is {'clean' if clean else 'NOT clean: read `git status` first'}. Continue from here; do not "
-            f"redo a commit above. {back}\n\n")
-
-
 def recover(cdir: pathlib.Path, job: Job, fx: RecoverEffects, now: float, say: Callable[[str], None],
             stands: Callable[[Job], bool] = runner_stands) -> str:
     """8.2 for one job: nothing while it is alive or has an outcome, or was never started (`due`: the review lane's
@@ -775,8 +768,10 @@ def recover(cdir: pathlib.Path, job: Job, fx: RecoverEffects, now: float, say: C
         say(f"jobs: {job.subject}: job {job.id} is not resumed: {why}")
         return "finished" if fresh is not None and fresh.outcome is not None else "claimed"
     try:
-        pid = fx.start(claimed, preamble(claimed, commits, clean))
-    except (HeldByOperator, worktree_lease.LeaseHeld) as exc:
+        pid = fx.start(claimed, job_step.preamble(claimed.id, claimed.role, claimed.subject, claimed.worktree,
+                                                  claimed.head, claimed.resumes, RESUME_MAX, commits, clean,
+                                                  claimed.ends_at_exit))
+    except (HeldByOperator, worktree_lease.LeaseHeld, job_step.Refused) as exc:
         unclaim(cdir, claimed)
         refuse(cdir, job, str(exc), say, "resumed")
         return "held" if isinstance(exc, HeldByOperator) else "refused"
@@ -1142,13 +1137,15 @@ def launch(cdir: pathlib.Path, job: Job, prompt_text: str,
     for it when its role writes the worktree (`take_lease`; worktree_lease.LeaseHeld, with nothing written, when another
     holder's live lease holds it) and its id written on the job before its runner reads it; the prompt written beside
     the job record, ending with the lease's line (`lease_line`); the claim's log for this start, and `jobs.py run <id>`
-    started detached (scripts/detached.py, the one launch that outlives its caller); -> the runner's pid. A start that is
-    refused or fails gives the lease back when it took it, and the claim (`unclaim`). The caller records the start with
-    the pid (`start_recorded`)."""
+    started detached (scripts/detached.py, the one launch that outlives its caller); -> the runner's pid. Before all of
+    it, the job step's admission (job_step.admit: its account read and this process's, and a frontier tier's approval
+    consumed): job_step.Refused, with nothing written. A start that is refused or fails gives the lease back when it
+    took it, and the claim (`unclaim`). The caller records the start with the pid (`start_recorded`)."""
     if job.claim is None:
         raise ValueError(f"job {job.id}: a start is launched only under its claim (jobs.claim)")
     lease = None
     try:
+        job_step.admit(cdir, job.id, job.account, job_step.resume_argv(job.argv or [], job.resumes))
         if (hold := operator_hold(job.worktree)) is not None:
             raise HeldByOperator(held_by_operator(str(job.worktree), hold))
         lease = take_lease(cdir, job)
@@ -1554,7 +1551,6 @@ class RealClose:
             return (f"its {last.role} job {last.id} PARKED ({last.why}): no finisher is asked again"
                     + ("; the branch is parked, the `decide` unit's" if branch_parked else ""))
         import gate_runs  # noqa: PLC0415  (scripts/: the run store the gate wrote)
-        import review_lane  # noqa: PLC0415  (the lane prompts' own lines, and the one headless command of an agent)
         runs = gate_runs.run_dirs(pathlib.Path(s.worktree) / gate_runs.RUN_ROOT)
         scratch = self.cdir / "scratch" / f"{RED_GATE}-{coord_slug(s.branch)}"
         scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
@@ -1567,7 +1563,7 @@ class RealClose:
         register(self.cdir, subject=s.branch, role=RED_GATE, now=self.now, worktree=s.worktree, branch=s.branch,
                  scratch=str(scratch), brief=str(brief), head=tip, job_id=jid,
                  why=f"the lane's gate of {tip[:12]} is RED: {gate_line}",
-                 argv=review_lane.claude_argv(["claude"], "cobol-finisher", "bypassPermissions"), cwd=str(self.repo),
+                 argv=job_step.claude_argv(["claude"], "cobol-finisher", "bypassPermissions"), cwd=str(self.repo),
                  # one start runs at most a finisher's deadline, the one a turned-back branch's job runs to
                  deadline_min=STATES[TURNED_BACK].deadline_min)
         return f"finisher job {jid} registered with them: the review lane starts it once {DUE_GRACE_S} s have passed"
@@ -1758,31 +1754,21 @@ def main_subjects(cdir: pathlib.Path, jobs: list[Job], mine: str, tip_of: Callab
 POLL_S = 30.0
 
 
-def agent_argv(job: Job) -> list[str]:
-    """The agent's command for this start (8.2): its argv, and once it has started before, its own session resumed: a
-    `--session-id <id>` the lane gave it becomes `--resume <id>`, else a session its agent reported (`beat`) is resumed."""
-    argv = list(job.argv or [])
-    if not job.resumes:
-        return argv
-    if "--session-id" in argv[:-1]:
-        i = argv.index("--session-id")
-        return [*argv[:i], "--resume", argv[i + 1], *argv[i + 2:]]
-    return [*argv, "--resume", job.session] if job.session else argv
-
-
 def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
-    """THE RUNNER of every job a lane starts (`launch`): the agent's command (`agent_argv`) on the prompt in its own
-    process (its own session on POSIX: `kill_tree`'s tree there is read from the process group the agent leads, and
-    holds every process job the agent's tree starts), marked a loop
-    session (`LANE_UNIT`), its output in the job's newest log, a heartbeat every POLL_S. The runner shares that log with
-    its agent, so it opens the agent's handle with `detached.open_shared_log`. An agent still running `deadline_min`
-    after this start is ended (its process tree: STALLED), and so is the agent of a job whose exit is its result on a
-    loop stop addressed to the lane (land_lane.loop_stop: STOPPED); then the end of the start is recorded once
-    (`end_start`). The agent's result is its exit when the job `ends_at_exit`, else its own `finish`. THE LEASE (module
+    """THE RUNNER of every job a lane starts (`launch`): the agent's command for this start (job_step.resume_argv: a
+    resume is a fresh agent) on the prompt in its own process (its own session on POSIX: `kill_tree`'s tree there is
+    read from the process group the agent leads, and holds every process job the agent's tree starts), in the job's
+    account's environment (job_step.environment: a runner of another account starts no agent), inside a slot of the
+    governor's agent class (capacity.hold("agent"): the governed job object, BelowNormal under the host's CPU cap),
+    marked a loop session (`LANE_UNIT`), its output in the job's newest log, a heartbeat every POLL_S. The runner shares
+    that log with its agent, so it opens the agent's handle with `detached.open_shared_log`. An agent past the job's
+    deadline or its context cap (job_step.ended_by: STALLED, CONTEXT) is ended (its process tree), and so is the agent
+    of a job whose exit is its result on a loop stop addressed to the lane (land_lane.loop_stop: STOPPED); then the end
+    of the start is recorded once (`end_start`). The agent's result is its exit when the job `ends_at_exit`, else its own `finish`. THE LEASE (module
     doc): the runner presents the start's lease (`Job.lease`) to its agent and to no other (worktree_lease.PRESENT_ENV,
     never one its own environment carried), touches its heartbeat each poll, and gives it back once the agent has
-    exited, before the end is recorded, whatever the end: its result, STALLED, STOPPED, or an agent that crashed or
-    never started. THE START'S PROCESSES (8.2): the runner's first act takes the start it was spawned for (`take_start`),
+    exited, before the end is recorded, whatever the end: its result, STALLED, CONTEXT, STOPPED, or an agent that crashed
+    or never started. THE START'S PROCESSES (8.2): the runner's first act takes the start it was spawned for (`take_start`),
     and a runner refused it starts no agent; it records its agent's process on the job at the spawn (`Job.agent`); and
     a loop that ends otherwise (an exception, or the lease gone from the worktree's lock on LEASE_MISSES polls running)
     ends the agent's process tree and writes why in the job's `why`, recording no end: the job is dead with no result,
@@ -1804,19 +1790,27 @@ def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     started = time.time()
     end = lost = None
     misses = 0
-    env = {k: v for k, v in os.environ.items() if k != worktree_lease.PRESENT_ENV}
+    try:
+        env = job_step.environment(cdir, job.account,
+                                   {k: v for k, v in os.environ.items() if k != worktree_lease.PRESENT_ENV})
+    except job_step.Refused as exc:
+        runner_ended(cdir, job_id, f"its runner started no agent: {exc}", None)
+        print(f"jobs: {job_id}: {exc}", flush=True)
+        return 2
     env.update({"COBOL_COORD_DIR": str(cdir), coord.LOOP_UNIT_ENV: LANE_UNIT,
                 **({worktree_lease.PRESENT_ENV: job.lease} if job.lease else {})})
     proc = None
     try:
-        with open(prompt, "rb") as stdin, open_shared_log(log) as out:
-            proc = subprocess.Popen(agent_argv(job), cwd=job.cwd or None, stdin=stdin, stdout=out,
-                                    stderr=subprocess.STDOUT, env=env, start_new_session=os.name != "nt")
+        with capacity.hold("agent", f"job {job_id}", say=lambda line: print(line, flush=True)), \
+                open(prompt, "rb") as stdin, open_shared_log(log) as out:
+            proc = subprocess.Popen(job_step.resume_argv(job.argv, job.resumes), cwd=job.cwd or None, stdin=stdin,
+                                    stdout=out, stderr=subprocess.STDOUT, env=env, start_new_session=os.name != "nt")
+            spawned = time.time()
             agent = worktree_lease.process_heartbeat(proc.pid)
             update(cdir, job_id, lambda j: setattr(j, "agent", agent))
             while proc.poll() is None:
-                if job.deadline_min and time.time() - started > job.deadline_min * 60:
-                    end = STALLED
+                if over := job_step.ended_by(job.deadline_min, spawned, time.time(), log):
+                    end = over
                 elif job.ends_at_exit and loop_stopped(cdir):
                     end = STOPPED
                 if end:
@@ -1926,7 +1920,7 @@ def start_registered(cdir: pathlib.Path, job_id: str, say: Callable[[str], None]
         return 0
     try:
         pid = launch(cdir, claimed, pathlib.Path(job.brief).read_text(encoding="utf-8"), spawn)
-    except (HeldByOperator, worktree_lease.LeaseHeld) as exc:
+    except (HeldByOperator, worktree_lease.LeaseHeld, job_step.Refused) as exc:
         refuse(cdir, job, str(exc), say)
         return EXIT_REFUSED
     job = update(cdir, job_id, start_recorded(claimed, pid, time.time() if now is None else now)) or claimed
@@ -2031,11 +2025,10 @@ def start_decided(cdir: pathlib.Path, repo: pathlib.Path, branch: str, task: str
                                         "head": tip, "job": jid, "scratch": str(scratch),
                                         "turned_back": row.get("turned_back")}, cdir, repo, task),
                          encoding="utf-8", newline="\n")
-    import review_lane  # noqa: PLC0415  (the one headless command of an agent: claude_argv)
     job = register(cdir, subject=branch, role=DECIDE, now=t, worktree=worktree, branch=branch,
                    scratch=str(scratch), brief=str(brief), head=tip, job_id=jid,
                    why=f"the `decide` unit's FINISH of a parked branch at {tip[:12]}",
-                   argv=review_lane.claude_argv(["claude"], "cobol-finisher", "bypassPermissions", model), cwd=str(repo),
+                   argv=job_step.claude_argv(["claude"], "cobol-finisher", "bypassPermissions", model), cwd=str(repo),
                    # one start runs at most a finisher's deadline, the one a turned-back branch's job runs to
                    deadline_min=STATES[TURNED_BACK].deadline_min)
     return start_registered(cdir, job.id, say, spawn, t)
@@ -2263,8 +2256,7 @@ def main(argv: list[str] | None = None) -> int:
             if WRITES[a.role] and not a.worktree:
                 ap.error(f"a {a.role} job writes its worktree, and its agent never starts without one: name it "
                          "(--worktree; DESIGN-landing-pipeline.md section 9.1)")
-            import review_lane  # noqa: PLC0415  (the one headless command of an agent: claude_argv)
-            argv = review_lane.claude_argv(["claude"], a.agent, "bypassPermissions", a.model)
+            argv = job_step.claude_argv(["claude"], a.agent, "bypassPermissions", a.model)
         job = register(cdir, subject=a.subject, role=a.role, worktree=a.worktree, branch=a.branch, scratch=a.scratch,
                        brief=a.brief, head=a.head, pid=a.pid, session=a.session, job_id=a.id, why=a.why or "",
                        argv=argv, cwd=str(coord.REPO) if argv else None, deadline_min=a.deadline_min)

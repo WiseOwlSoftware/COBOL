@@ -22,6 +22,7 @@ import fixtures
 import coord
 import landing_driver
 from pipeline import owner
+from pipeline import quota  # noqa: E402  (the quota reading a lane is planned by)
 import review_lane as rl
 import train
 import verdict_line
@@ -186,7 +187,7 @@ def _replay(attempt: str) -> list[tuple[str, bool, str]]:
                 again == [] and w.untouched(), f"{again} {w.said}"))
     acct = lambda lane: (landing_driver.account.by_name("account1"), "")  # noqa: E731  (the planted lane's account)
     plan = landing_driver.plan_lane(w.c, Path("repo"), owner.mine(w.c), acct, None,
-                                    lambda *a: landing_driver.QuotaRead("hold-day"), lambda *a: "")
+                                    lambda *a: quota.QuotaRead("hold-day"), lambda *a: "")
     steps = landing_driver.cycle_steps(w.c, Path("repo"), list(plan.args), plan.review,
                                        plan.why if plan.mode == landing_driver.OBSERVE else None)
     out.append((f"{attempt}: in OBSERVE (here its quota above the line) the driver's cycle is the lane's observing "

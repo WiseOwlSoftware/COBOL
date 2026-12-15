@@ -33,6 +33,7 @@ import lane_health  # noqa: E402  (the leases' line)
 import review_lane  # noqa: E402  (its status's word for a job)
 import train  # noqa: E402  (the lanes' one creator of a worktree: its git runs in train.REPO)
 from pipeline import worktree_lease as wl  # noqa: E402  (scripts/: THE worktree lease)
+from pipeline import job_step  # noqa: E402  (who ended a start)
 from gate_fake_host import FakeHost  # noqa: E402  (scripts/: a planted machine for the gate)
 
 sys.path.insert(0, str(Path(jobs.__file__).resolve().parents[1] / "hooks"))
@@ -350,7 +351,7 @@ def case_080_the_runner_presents_its_lease_beats_it_and_gives_it_back_whatever_t
                      "lease back",
                      (rc1, [wl.read_reason(w) for w in wts[1:4]],
                       [jobs.get(c, j2.id).end, jobs.get(cs, j3.id).end], all((j1.lease, j2.lease, j3.lease))),
-                     (3, [None, None, None], [jobs.STALLED, jobs.STOPPED], True))
+                     (3, [None, None, None], [job_step.STALLED, jobs.STOPPED], True))
         j4, p4, _ = started(4, "ok", argv=[str(c.parent / "no-such-agent.exe")])
         try:
             jobs.run_job(c, j4.id, p4)

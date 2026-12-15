@@ -485,18 +485,54 @@ review stamp) the pipeline derives itself (rule 7). The job step supervises jobs
 and its subject re-enters the stage that dispatched it, which resumes from the job's last commit with a fresh agent. A job
 started by a session outside the pipeline is not supervised by it; its branch reaches the survey (5.1).
 
+**As built.** `scripts/pipeline/job_step.py` states the job step's rules; `scripts/orchestrator/jobs.py`, the job record
+and the old lanes' roles (`DESIGN-landing-pipeline.md` 8), calls each at the point named, until section 8's stages
+dispatch their own jobs:
+
+| Part | Mechanism |
+|---|---|
+| the command | `job_step.claude_argv`, the one command of every agent a lane or a job starts (the role's definition, the permission mode, stream-json into the job's log, a fresh session id); moved from the review lane, every caller moved |
+| the admission | `job_step.admit`, in `jobs.launch` before every start, the first and every resume: the job's account (`Job.account`; none is OWNER UNKNOWN and starts nothing), the starter's own account (`owner.mine`: no account starts another's job), and a frontier tier's approval consumed (`models.require`, 5.9). A refusal is `job_step.Refused`: nothing is written, the job stays registered, and the refusal is said once (`jobs.refuse`) |
+| the account's environment | the landing driver runs each account's lane steps in `owner.account_env` of that account, and each job inherits it; the runner checks it (`job_step.environment`: an environment of another account starts no agent) and drops every variable of a session (`owner.step_env`) |
+| the job object | the runner holds a slot of the governor's agent class (`capacity.hold("agent", …)`) for its agent's life: the agent and its children run in the governed job object at BelowNormal under the host's CPU cap, at most the agent pool's cap at once (5.6) |
+| the deadline and the context cap | `job_step.ended_by`, read each poll of the runner: STALLED past the job's `deadline_min` (its role's ceiling), CONTEXT past `CONTEXT_CAP_TOKENS` (160,000) of the newest assistant turn's input, cache and output tokens in its stream-json log (`context_used`). The runner ends the agent's process tree; the worktree keeps its commits and the job is dead with no result |
+| the resume | `jobs.recover` re-enters the dispatching stage with a fresh agent: the same command with a new session id, never `--resume` (`job_step.resume_argv`), under `job_step.preamble`, which names the job's commits since its start head and the tree's state |
+| the worktree | the job's lease (5.5): every start of a writing role takes it, its runner presents and beats it |
+| the result | the agent returns prose through `jobs.py finish`, or its exit for a role whose exit is its result; the runner reads the head from the worktree (`jobs.head_of`) and a reviewer's verdict from its findings file |
+
+The drift test (`scripts/selftests/pipeline/job_step/test_job_step.py`) refuses any live tool but `job_step.py` that
+composes an agent's command or resumes an agent's session.
+
 ### 5.9 Accounts, quota and models
 
 | Rule | Mechanism |
 |---|---|
 | A subject has one owning account | `owner.py` reads it (the report's `**account:**`, or the claim record); a subject it cannot read is OWNER UNKNOWN and held |
-| Account 2 owns 1985 work | a subject whose branch is `suite85-*` or whose closed note carries `editions: [1985]` is account 2's; the `claim` verb refuses to move it to account 1 |
+| Account 2 owns 1985 work | a subject whose branch is `suite85-*`, or a note of which (one it answers or closes) declares `editions: [1985]` alone, is account 2's; the `claim` verb refuses to move it to account 1 |
 | Each account runs its own subjects start to finish | every job of a subject runs with the owning account's environment (`account_env`, `CLAUDE_CONFIG_DIR`); a train holds one account's members, so its attribution, finishers and reviews spend that account's quota |
-| An account above the borrow-0 line starts no worker, fleet or landing | before every dispatch and every land step, the quota decision of `budget.py` at borrow 0, with the owner's grant record (`budget.GRANTS`; `DESIGN-landing-pipeline.md` 9.5, moved here); above the line the account's subjects are held as QUOTA, journaled, shown on the health line; validation, which spends no quota, continues |
+| An account above the borrow-0 line starts no worker, fleet or landing | before each cycle's dispatches and land steps of the account's lanes, the quota decision of `budget.py` at borrow 0, with the owner's grant record (`budget.GRANTS`; `DESIGN-landing-pipeline.md` 9.5, moved here); above the line the account's subjects are held as QUOTA, journaled, shown on the health line; validation, which spends no quota, continues |
 | A Mythos or Fable dispatch needs the owner's approval for that dispatch | the dispatch step refuses a Mythos or Fable tier unless `<coord>/model-approvals.jsonl` holds an approval naming that job, quoting the owner's words; an approval is consumed by the one dispatch it names |
 | An alert goes to the account that owns the subject | `owner.alert_lane` is the one writer of every alert |
 
 The pipeline's own subjects (a key-defect note, a bypass import) are owned by the account whose process runs the pipeline.
+
+**As built.**
+
+| Part | Mechanism |
+|---|---|
+| the owner of a branch | `scripts/pipeline/owner.py` (moved from `scripts/orchestrator/`, every importer moved): `Accounts.owner` applies the 1985 rule first (`work_1985`: the branch, the notes the report answers or closes and their `editions:` from the work register), then the report's `**account:**`, a train's members' owner, and the dispatch ledger's lane of the group the report is (the record a claim of notes also writes); anything else is OWNER UNKNOWN with why. A report naming account 1 for 1985 work is OWNER UNKNOWN |
+| the owner of a subject | the journal's `account` (`subject.Subject.account`: the submission's, replaced by a CLAIMED fact); `owner.of_subject`; `owner.ensure_owner_hold` holds a live subject no account owns with a hold of cause OWNER UNKNOWN, once, which the claim releases |
+| the claim | `pipeline claim <subject> --account <lane> --why` (`owner.claim_subject`) journals CLAIMED; it refuses a lane that is no account's and 1985 work for account 1. The planner's claim of notes (`owner.py --claim`) refuses a 1985 note for account 1 by the same rule |
+| holds by cause | the fold keeps one hold per cause (`subject.HAND`, `OWNER_UNKNOWN`, `QUOTA`): a release ends its own cause's hold, and a QUOTA hold holds no validation (`Subject.holds_validation`) |
+| the account's environment | `owner.account_env`, with `step_env`, `host_env` and `lane_account` (moved from the landing driver, every caller moved): the landing driver runs each account's lane steps in it, and the job step checks it (5.8). A train holds one account's members (`train.build` refuses MIXED_OWNERS) |
+| the quota decision | `scripts/pipeline/quota.py`: `read` is budget.py's estimate at the owner's grant in force (`budget.grant_in_force`; the grant record and its one writer `budget.record_grant` stay in budget.py), `check` makes a reading that cannot be made a reading above the line. The landing driver reads it for each account once per cycle (`plan_lane`; one read of the telemetry for the cycle's starts, never one per start) and an account above the line observes: its lanes resume, start and land nothing; the review lane reads it again before its starts. `ensure_holds` holds each live subject of the account QUOTA and journals the account's transition in `<coord>/pipeline/quota.jsonl`; back at `go` the QUOTA holds are released |
+| the model approval | `scripts/pipeline/models.py`: `approve` records the owner's words for one job and one frontier model in `<coord>/model-approvals.jsonl`; `require`, in the job step's admission, consumes the oldest unconsumed approval naming the job and the model's family, under the record's lock, or refuses. The tier is the command's `--model`, else its role's definition's (`coord.agent_model`); the frontier families are `model_rules.json` `routing.frontier` |
+| alerts | `owner.alert_lane` writes every alert: the lanes' (the landing lane's queue watch and halts, the review lane's holds and stalls, the train lane's, a parked job), the progress stalls, the planner's release notice, the loop's stall question and the supervisor's held rows and ledger publish (`owner.py --alert`). A session's own message (`mailbox.py send`) is no alert |
+
+The drift tests: `scripts/selftests/pipeline/owner/test_drift.py` refuses any live tool but `owner.py` that writes an alert
+or sets the account a process runs as (the session starter and the retired loop's supervisor are declared);
+`scripts/selftests/pipeline/quota/test_quota.py` refuses any decision by budget.py's `decision` outside `quota.py`. The
+inventory of the mechanisms each replaced is kb/Work PB7203's accounts addendum.
 
 ### 5.10 The process
 
@@ -532,7 +568,8 @@ The pipeline lands its own changes by the one path; nothing lands beside it.
 Each duty of `scripts/pipeline/duties-before.json` and its owner in this design. A step owner begins with its identifier, an
 entry of `STEPS` in `scripts/pipeline/duties.py` (the stages and steps of 5.1 to 5.11, each with the build step of section 8
 that builds it); "retired" gives the reason. An effect has one owner: S15 is retired because a stalled pipeline job is a job
-past its deadline (S06), and L18's commits past a landed head are the survey's (L01), leaving L18 the dead job.
+past its deadline (S06), and L18's commits past a landed head are the survey's (L01), leaving L18 the dead job. L37 and
+L38 are no rows of the inventory: they are 5.9's model rule, which the inventory had no duty for.
 
 | Id | Duty | Owner kind | Owner |
 |---|---|---|---|
@@ -599,6 +636,8 @@ past its deadline (S06), and L18's commits past a landed head are the survey's (
 | L34 | alert the owning account | step | `alert`: `owner.alert_lane` (5.9) |
 | L35 | grant quota | person | the owner's words, recorded by `budget.record_grant` (5.9) |
 | L36 | one lease per worktree | step | `lease`: the lease (5.5) |
+| L37 | refuse a frontier-model dispatch the owner did not approve | step | `job`: the admission consumes the owner's approval naming the job (5.8, 5.9) |
+| L38 | approve a frontier-model dispatch | person | the owner's words, recorded by `models.approve` (5.9) |
 | E01 | run the session probe at start | outside | the SessionStart hook and `session-start` skill |
 | E02 | read `work.py next` and pick the work | outside | the session (CLAUDE.md, Start here) |
 | E03 | before a session ends, update notes, plan section 0, DEVLOG | outside | the session (CLAUDE.md, Start here) |
@@ -609,7 +648,7 @@ past its deadline (S06), and L18's commits past a landed head are the survey's (
 | E08 | allocate ids from `alloc.py` | outside | `alloc.py` (`DESIGN-orchestrator-loop.md` 6), its drift test |
 | E09 | number the DEVLOG entry at landing | step | `land`: one stamped entry per landing (5.1) |
 
-Counts: 43 step, 9 person, 11 outside, 9 retired. `scripts/pipeline/duties.json` is this table in data, with each duty's
+Counts: 44 step, 10 person, 11 outside, 9 retired. `scripts/pipeline/duties.json` is this table in data, with each duty's
 trigger, effect, deadline and overdue check. `duties-before.json` stays: it is the measured inventory section 3 cites, and
 the registry's rules refuse any id of it the registry neither maps nor retires. `python scripts/pipeline/duties.py check`
 holds the data to this table (every id, kind, step identifier and the counts) and to each outside owner's section; the
@@ -777,7 +816,8 @@ that cite a moved section as a current mechanism are updated; closed notes and t
 ## 11. What is measured before it is decided
 
 - The agent pool's cap against the agents' measured use, once the job step (5.8) dispatches agents through it; the
-  owner's reserve is measured in 5.6.
+  owner's reserve is measured in 5.6. The context cap (`job_step.CONTEXT_CAP_TOKENS`) against the context the agents'
+  finished jobs reached.
 - The carry rate each family's key reaches, the sampling rate that finds a seeded key defect within one day, and the keys the
   nightly finds wrong.
 - The per-case capture's cost on a GitHub runner and the Linux carry rate, before the merge group carries per case.

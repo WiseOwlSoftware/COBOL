@@ -1555,9 +1555,9 @@ work.
 
 A job whose agent died after a commit (a merge of `main`, a fix) is therefore resumed at that commit by the lane within
 one tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
-command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and resumes the agent's
-session (`jobs.agent_argv`: the `--session-id` the lane gave the first start becomes `--resume`, else the session the
-agent reported). A job past its deadline is ended by its runner (8.1): one whose exit is its result is ENDED
+command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and starts a fresh agent
+at the job's last commit (`job_step.resume_argv`: a new session id, never `--resume`; DESIGN-pipeline.md 5.8). A job past
+its deadline is ended by its runner (8.1): one whose exit is its result is ENDED
 STALLED, and any other, dead with no result, is the lane's to recover, then PARKED. A dead job whose branch the survey
 reads HELD (7.5) is not recovered: it waits, untouched, for the hold's end.
 
@@ -1979,8 +1979,8 @@ The driver therefore serves every account, acts on its own, and is started by th
   as its own, the attempts and review runs among them.
 - **An alert about a branch is mailed to the account that owns the branch**, never to "the account the loop runs under":
   one driver process ticks both accounts' lanes, so the process's own account names nobody's branch. The one function that
-  decides it is `owner.alert_lane`, and `land_lane.notify_account` (every lane alert's one writer) requires the owning lane
-  (`owner_lane`): a survey row's `owner` (the review lane's stall and hold), a job's `account` (a parked job), the train's
+  decides and writes it is `owner.alert_lane` (every alert's one writer; DESIGN-pipeline.md 5.9), which takes the owning
+  lane: a survey row's `owner` (the review lane's stall and hold), a job's `account` (a parked job), the train's
   account (the train lane's notices), and the running lane (`owner.mine`) for an alert that is about the lane itself (the
   queue watch, a halted landing lane, the Linux wait). An owner that cannot be read falls back to the running account's lane
   and the tick says so, with the remedy (`owner.REMEDY`). `mailbox.TO_ACCOUNT` is the command line's `--to account`
@@ -1999,7 +1999,7 @@ The driver therefore serves every account, acts on its own, and is started by th
      records its writer (`{writer, pid, started_at, why}`) and ends with that supervisor, which removes it as it ends; a
      reader that finds its writer ended removes it (`coord.loop_fleet_stop`; a fleet stop that names no writer is the
      loop lock's holder's). The OBSERVE line names who wrote the stop.
-  2. *Its account's quota above its line*: `budget.py` read as that account (`quota_decision`), at the owner's grant
+  2. *Its account's quota above its line*: `budget.py` read as that account (`quota.check`), at the owner's grant
      in force for it (section 9.5), the one statement of borrowed days: no setting passes any. A quota that cannot
      be read counts as above the line. The OBSERVE names the grant its line is (`hold-day; no owner's grant in force`,
      the grant that expired, a grant file problem, or the grant in force when even its line is passed), and a lane
@@ -2139,7 +2139,7 @@ one process and missed by the others.
   example, `account1: weekly ≈ 30.0 % of an allowance of 57.2 % (day 1, borrowing 3 days by the owner's grant
   until <expiry>, set by <who>: "<words>"; the plan's line is 14.3 %)`. An expired newest grant adds `(the owner's
   grant of 3 days expired <expiry>)`, and a problem adds `(GRANT FILE PROBLEM: ...)`. Every reader of the quota
-  reads it this way: the driver's `quota_decision`, each lane's own tick through `budget.current` as its account,
+  reads it this way: `quota.check` (the driver's plan of each lane, the review lane's starts) as its account,
   the supervisor's gate, `plan_wave.py --from-budget` (which passes its `--coord`), and the R2 tools' room.
 - **What a grant moves.** It moves only the day line: `allowance = min(weekly cap, (day + days) × daily_pct)`. The
   weekly cap and the session's soft and hard stops stand. `stop-week` stays `stop-week`, and a session above its

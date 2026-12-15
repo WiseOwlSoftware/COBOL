@@ -638,6 +638,29 @@
   "overdue": "a worktree whose lock names a dead holder"
  },
  {
+  "id": "L37",
+  "duty": "refuse a frontier-model dispatch the owner did not approve",
+  "trigger": "before every start of a job's agent",
+  "kind": "step",
+  "step": "job",
+  "effect": "a Mythos or Fable dispatch starts only by consuming the owner's approval naming that job",
+  "deadline": "before the start it gates",
+  "overdue": "a frontier-model start journaled with no consumed approval naming its job"
+ },
+ {
+  "id": "L38",
+  "duty": "approve a frontier-model dispatch",
+  "trigger": "the owner approves one dispatch",
+  "kind": "person",
+  "person": "the owner",
+  "via": [
+   "scripts/pipeline/models.py#approve"
+  ],
+  "effect": "the owner's approval of one job's frontier-model dispatch is recorded with the owner's words",
+  "deadline": "when the owner approves it",
+  "overdue": "the health line: a job refused for want of an approval, waiting"
+ },
+ {
   "id": "E01",
   "duty": "run the session probe at start",
   "trigger": "a session starts",

@@ -30,6 +30,7 @@ import landing_states  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
 import reports  # noqa: E402
 from pipeline import owner  # noqa: E402
+from pipeline import job_step  # noqa: E402  (a resume is a fresh agent)
 import review_lane  # noqa: E402
 import train  # noqa: E402
 
@@ -350,15 +351,17 @@ def case_050_a_parked_turn_back_is_the_decide_unit_s_decision(expect):
     expect.equal("... and the review lane starts no job for it", review_lane.turn_back_starts(dicts, [], T0), [])
 
 
-def case_060_a_resumed_job_resumes_the_session_the_lane_gave_it(expect):
+def case_060_a_resumed_job_is_a_fresh_agent(expect):
     j = _job("tb-x-1", "x")
     j.argv = ["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1", "--verbose"]
-    first = jobs.agent_argv(j)
+    first = job_step.resume_argv(j.argv, j.resumes)
     j.resumes = 1
-    expect.equal("the first start opens the session the lane named; a resume resumes it, in its place",
-                 (first, jobs.agent_argv(j)),
+    again = job_step.resume_argv(j.argv, j.resumes)
+    expect.equal("the first start opens the session the lane named; a resume opens a new one in its place and resumes "
+                 "none (a session ended at its context cap has no room)",
+                 (first, again[:5], again[6:], again[5] != "S1", "--resume" in again),
                  (["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1", "--verbose"],
-                  ["claude", "-p", "--agent", "cobol-finisher", "--resume", "S1", "--verbose"]))
+                  ["claude", "-p", "--agent", "cobol-finisher", "--session-id"], ["--verbose"], True, False))
 
 
 def case_070_a_lane_s_turn_back_is_an_ensure_and_a_report_written_ready_again_turns_back_again(expect):
