@@ -1,20 +1,54 @@
 {
-  "why": "Train 20261208T121621Z (account mythos; logs/train-lane-20261208T121621Z-gate1.log): its first gate HUNG at the PREFLIGHT after 39 min, preflight-Characterization with no test frame on its stacks (an awaited test holds no thread; 0.00 s CPU and nothing written for 18 s), and the lane bisected the hang: [worktree-wf_4bbfdd19-d75-3] GREEN and released (55 min), then [worktree-wf_4bbfdd19-d75-1] RED on RepoDrift (31 min) and named. A hang is no verdict about the train: the lane gates the same worktree again, and here the same host hangs again in the same name, which the gate reds RED — UNJUDGED TWICE, a red that names no check. No probe can ask it, so the base's own gate comes first (GREEN), then the halves the recorded subsets were: d75-3 GREEN and released, d75-1 RED and named.",
+  "why": "Train 20261208T121621Z (account mythos; logs/train-lane-20261208T121621Z-gate1.log): its first gate HUNG at the PREFLIGHT after 39 min, preflight-Characterization with no test frame on its stacks (an awaited test holds no thread; 0.00 s CPU and nothing written for 18 s), and the lane bisected the hang: [worktree-wf_4bbfdd19-d75-3] GREEN and released (55 min), then [worktree-wf_4bbfdd19-d75-1] RED on RepoDrift (31 min) and named. A hang is no verdict about the train: the lane gates the same worktree again, and here the same host hangs again in the same name, which the gate reds RED — UNJUDGED TWICE, a red that names no check. No probe can ask it, so no member can be named against a control: the train is split with no whole-population gate spent on attribution, and each member lands through its own validated head. d75-3 alone is GREEN and released; d75-1 alone is red on its own check, which the base passes and d75-1 alone fails: named from two probes.",
   "train": "20261208T121621Z",
   "account": "mythos",
-  "ready": ["worktree-wf_4bbfdd19-d75-3", "worktree-wf_4bbfdd19-d75-1"],
-  "red": ["worktree-wf_4bbfdd19-d75-1"],
-  "verdicts": {"train#1": "HUNG", "train#2": "RED"},
+  "ready": [
+    "worktree-wf_4bbfdd19-d75-3",
+    "worktree-wf_4bbfdd19-d75-1"
+  ],
+  "red": [
+    "worktree-wf_4bbfdd19-d75-1"
+  ],
+  "verdicts": {
+    "train1#1": "HUNG",
+    "train1#2": "RED"
+  },
   "ticks": 20,
   "expect": {
     "phase": "FINISHED",
     "outcome": "red",
-    "events": ["control", "located", "marked", "finished"],
-    "not_events": ["probe-launched", "held", "fault"],
+    "events": [
+      "located",
+      "finished"
+    ],
+    "not_events": [
+      "probe-launched",
+      "held",
+      "fault",
+      "marked"
+    ],
     "own_gates": 2,
-    "sequence": ["gate-read", "gate-launched", "gate-read", "shelved"],
-    "marked": ["worktree-wf_4bbfdd19-d75-1"],
-    "attribution_gates": 3,
-    "probes": 0
+    "sequence": [
+      "gate-read",
+      "gate-launched",
+      "gate-read",
+      "shelved"
+    ],
+    "located": {
+      "named": [],
+      "split": [
+        "the train's gate"
+      ],
+      "main_red": false
+    },
+    "marked": [
+      "worktree-wf_4bbfdd19-d75-1"
+    ],
+    "rides": {
+      "worktree-wf_4bbfdd19-d75-3": 2,
+      "worktree-wf_4bbfdd19-d75-1": 2
+    },
+    "attribution_gates": 0,
+    "probes": 2
   }
 }

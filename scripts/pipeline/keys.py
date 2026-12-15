@@ -1,0 +1,456 @@
+#!/usr/bin/env python3
+"""keys.py — INPUT KEYS: the key of a case, the store of every observation at a key, and the carry rule
+(DESIGN-pipeline.md 5.2).
+
+THE UNIT is the CASE: a test case, an audit, a self-test, a pin. Every case that may carry has a KEY, a digest of
+everything it reads; its result is stored at its key, and a carryable result is not run again. A case with no declared
+key RUNS, never carries (`decide` with no key).
+
+THE PARTS OF A KEY (`Part`), each a digest the caller computes from its source, named in the design's table:
+    FLOOR        the case's target key as `buildgraph.key` makes it: the target's declared inputs, the output digests of
+                 its dependencies, its facets, less its stated exclusions
+    FACETS       platform, configuration, toolchain (a narrowed key names them itself: it has no floor)
+    ENVIRONMENT  the OS build, the .NET runtime and SDK builds, the culture, the working directory and every
+                 `WISEOWL_COBOL_*` variable (`environment`)
+    HARNESS      the test host project, `tests/_shared/`, the runner and adapter versions
+    EXPECTED     the case's expected-output, data and manifest-entry files
+    GIT          for a case that reads git state: the base commit and the refs it reads
+    OWN          what a narrowing declaration puts in place of the floor (the program bytes of a carried Conformance case,
+                 the contents of a self-test's traced reads)
+    KEY_CODE     this module, impact.py, buildgraph.py, gate_differential.py and build_targets.json (`KEY_CODE`): in
+                 EVERY key, put there by the `Keyer`, never by a caller, so a change to the key code changes every key
+
+THE FLOOR AND A NARROWING. A key is either AT THE FLOOR (`Keyer.floor`: FLOOR, ENVIRONMENT, KEY_CODE) or NARROWED by a
+family's DECLARATION (`Keyer.narrowed`: the parts the declaration requires, ENVIRONMENT, KEY_CODE). Only a family in
+`DECLARATIONS` may narrow, each naming the drift test that holds its declaration to what its cases read; a family the
+nightly-read step found a KEY DEFECT in is SUSPENDED (`Suspensions`) and every key of it falls back to the floor, so
+nothing more carries by the wrong declaration, until the defect's fix lands and `resume` lifts it.
+
+THE STORE (`Store`) keeps EVERY observation at a key, never only the last: one JSON line per observation in
+`<dir>/<two hex>/<key digest>.jsonl`, appended through the one opener of a shared file. An observation is PASS, RED or
+UNJUDGED (no verdict: a host that died, a stop before the case ended; DESIGN-landing-pipeline.md rule 1), or NAMED: a
+kb/Work defect that names the red and UNJUDGED observations before it.
+
+THE CARRY RULE (`carry`): a key carries only when it holds a PASS and every RED or UNJUDGED observation at it is named by a
+kb/Work defect (rule 2 applied to the store). A red at a key, a flake included, keeps the case running at that key until
+a defect names it.
+
+SAMPLING (`sample`): a seeded random share (`SAMPLE_RATE`) of the carried cases of every validation runs uncarried, the
+seed the validation's own (its head), so a replay draws the same cases. An uncarried result that disagrees with the
+carryable result at the same key is a KEY DEFECT (`key_defects`), which the sampling and the nightly-read step report.
+"""
+from __future__ import annotations
+
+import dataclasses
+import datetime as dt
+import enum
+import hashlib
+import json
+import locale
+import os
+import pathlib
+import platform
+import re
+import sys
+from collections.abc import Callable, Iterable, Mapping, Sequence
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+if str(REPO / "scripts") not in sys.path:
+    sys.path.append(str(REPO / "scripts"))
+
+KEY_SCHEMA = "pipeline-key 1"
+OBSERVATION_SCHEMA = 1
+
+#: THE KEY CODE: every file whose content decides what a key is. A change to one changes every key, so a subject that
+#: changes the key code runs uncarried (DESIGN-pipeline.md 5.2 "Carry", 5.11).
+KEY_CODE = ("scripts/pipeline/keys.py", "scripts/pipeline/impact.py", "scripts/buildgraph.py",
+            "scripts/gate_differential.py", "scripts/build_targets.json")
+
+#: The share of the carried cases a validation runs uncarried (DESIGN-pipeline.md 5.2 "The nets"; section 11 measures
+#: the rate that finds a seeded key defect within one day).
+SAMPLE_RATE = 0.02
+
+#: The store, in the git common directory every checkout of the repository shares.
+STORE_DIR = "cobol-pipeline-keys"
+
+#: The environment variables a case's run reads, by prefix (DESIGN-test-build-ci.md 3.14.13 "What the run reads").
+ENV_PREFIXES = ("WISEOWL_COBOL_",)
+
+_DEFECT = re.compile(r"PB\d+")
+
+
+class Part(enum.Enum):
+    FLOOR = "floor"
+    FACETS = "facets"
+    ENVIRONMENT = "environment"
+    HARNESS = "harness"
+    EXPECTED = "expected"
+    GIT = "git"
+    OWN = "own"
+    KEY_CODE = "key-code"
+
+
+class Outcome(enum.Enum):
+    PASS = "PASS"
+    RED = "RED"
+    UNJUDGED = "UNJUDGED"
+    NAMED = "NAMED"
+
+
+class KeyRefused(ValueError):
+    """A key that cannot be made as asked: a part missing, a family with no declaration."""
+
+
+@dataclasses.dataclass(frozen=True)
+class Declaration:
+    """A FAMILY's narrowing below its floor: the parts its key holds in place of FLOOR, the drift test that holds the
+    declaration to what the family's cases read, and the design section that states it."""
+    family: str
+    requires: frozenset[Part]
+    drift_test: str
+    section: str
+
+
+#: THE FAMILIES THAT MAY NARROW. A family not named here is keyed at its floor; a case of no family with a floor is not
+#: keyed at all and runs.
+DECLARATIONS: dict[str, Declaration] = {
+    d.family: d for d in (
+        Declaration("conformance-carried", frozenset({Part.FACETS, Part.HARNESS, Part.EXPECTED, Part.OWN}),
+                    "the BUILD TARGETS audit (buildgraph.load_targets, buildgraph._differential)",
+                    "DESIGN-test-build-ci.md 3.14.13"),
+        Declaration("selftest", frozenset({Part.FACETS, Part.OWN}),
+                    "self_tests.py's self-test (fleet_arms) and self_test_inputs.py's",
+                    "DESIGN-test-build-ci.md 3.14.10"),
+    )
+}
+
+
+def _digest(*chunks: bytes) -> str:
+    h = hashlib.sha256()
+    for c in chunks:
+        h.update(c + b"\0")
+    return h.hexdigest()
+
+
+def canonical(value: object) -> bytes:
+    """The one byte form a part's value is digested in: sorted keys, no spaces, UTF-8."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+@dataclasses.dataclass(frozen=True)
+class Key:
+    """ONE CASE'S KEY: the case, its family, whether it is at the floor, and its parts. `digest` is what the store files
+    the case's observations under; two cases never share a key (the case is in it)."""
+    case: str
+    family: str
+    narrowed: bool
+    parts: tuple[tuple[str, str], ...]
+
+    @property
+    def digest(self) -> str:
+        return _digest(KEY_SCHEMA.encode(), self.case.encode("utf-8"), self.family.encode("utf-8"),
+                       b"narrowed" if self.narrowed else b"floor", canonical(dict(self.parts)))
+
+    def part(self, part: Part) -> str | None:
+        return dict(self.parts).get(part.value)
+
+
+def key_code_digest(blob_of: Callable[[str], str | None]) -> str:
+    """The KEY_CODE part: the blob id of each key-code file at the tree being validated (`-` for one it lacks)."""
+    return _digest(*(f"{p}\t{blob_of(p) or '-'}".encode("utf-8") for p in KEY_CODE))
+
+
+def environment(dotnet: str, env: Mapping[str, str] | None = None, cwd: str | None = None) -> str:
+    """The ENVIRONMENT part of this host: the OS build, `dotnet` (the .NET runtime and SDK builds, as the caller read
+    them: `dotnet --list-runtimes` and `--version`, which this module does not start), the culture, the working
+    directory and every `WISEOWL_COBOL_*` variable."""
+    env = os.environ if env is None else env
+    values = {"os": platform.platform(), "dotnet": dotnet, "culture": locale.setlocale(locale.LC_CTYPE),
+              "cwd": cwd if cwd is not None else os.getcwd(),
+              "vars": {k: v for k, v in env.items() if k.startswith(ENV_PREFIXES)}}
+    return _digest(canonical(values))
+
+
+@dataclasses.dataclass(frozen=True)
+class Keyer:
+    """Makes the keys of one validation: one tree's KEY_CODE digest, one host's ENVIRONMENT, and the suspended families
+    (`Suspensions.suspended`). Every key it makes holds both; no other constructor of a `Key` is used by the pipeline."""
+    key_code: str
+    environment: str
+    suspended: frozenset[str] = frozenset()
+
+    def _key(self, case: str, family: str, narrowed: bool, parts: Mapping[Part, str]) -> Key:
+        if empty := sorted(p.value for p, v in parts.items() if not v):
+            raise KeyRefused(f"{case}: the part(s) {', '.join(empty)} of its key are empty")
+        full = {**{p.value: v for p, v in parts.items()},
+                Part.ENVIRONMENT.value: self.environment, Part.KEY_CODE.value: self.key_code}
+        return Key(case, family, narrowed, tuple(sorted(full.items())))
+
+    def floor(self, case: str, family: str, floor: str) -> Key:
+        """The case keyed at its target's floor (`buildgraph.key`)."""
+        return self._key(case, family, False, {Part.FLOOR: floor})
+
+    def narrowed(self, case: str, family: str, floor: str, parts: Mapping[Part, str]) -> Key:
+        """The case keyed by its family's declaration, or AT THE FLOOR when the family is suspended by a key defect.
+        KeyRefused for a family with no declaration, or parts other than the declaration's."""
+        decl = DECLARATIONS.get(family)
+        if decl is None:
+            raise KeyRefused(f"{case}: the family {family!r} has no declaration (keys.DECLARATIONS), so it is keyed at "
+                            "its floor")
+        if family in self.suspended:
+            return self.floor(case, family, floor)
+        if set(parts) != decl.requires:
+            raise KeyRefused(f"{case}: the family {family!r} declares the parts "
+                            f"{', '.join(sorted(p.value for p in decl.requires))}; given "
+                            f"{', '.join(sorted(p.value for p in parts))}")
+        return self._key(case, family, True, parts)
+
+
+# ── the store ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+@dataclasses.dataclass(frozen=True)
+class Observation:
+    """One observation at a key: what the case did (`outcome`), when, at which head, in which run, whether it ran
+    uncarried as a sample; a NAMED one is a kb/Work `defect` naming the red and UNJUDGED observations before it."""
+    outcome: Outcome
+    case: str
+    at: str = ""
+    head: str = ""
+    run: str = ""
+    sampled: bool = False
+    defect: str = ""
+
+    def to_json(self) -> str:
+        return json.dumps({"schema": OBSERVATION_SCHEMA, "outcome": self.outcome.value, "case": self.case,
+                           "at": self.at, "head": self.head, "run": self.run, "sampled": self.sampled,
+                           "defect": self.defect}, sort_keys=True, ensure_ascii=False)
+
+    @classmethod
+    def from_json(cls, line: str) -> "Observation | None":
+        """The observation a store line holds; None for a line of another schema or shape (it is no observation)."""
+        try:
+            d = json.loads(line)
+            if d.get("schema") != OBSERVATION_SCHEMA:
+                return None
+            return cls(Outcome(d["outcome"]), str(d["case"]), str(d.get("at", "")), str(d.get("head", "")),
+                       str(d.get("run", "")), bool(d.get("sampled", False)), str(d.get("defect", "")))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return None
+
+
+@dataclasses.dataclass(frozen=True)
+class Carry:
+    """The carry rule's answer at one key: whether it carries, and why (the line a validation prints for the case)."""
+    carries: bool
+    why: str
+
+
+def carry(observations: Sequence[Observation]) -> Carry:
+    """THE CARRY RULE (module docstring): a PASS, and every RED or UNJUDGED observation named by a later NAMED one."""
+    if not observations:
+        return Carry(False, "no observation at its key")
+    unnamed: list[Observation] = []
+    passed = False
+    for o in observations:
+        if o.outcome in (Outcome.RED, Outcome.UNJUDGED):
+            unnamed.append(o)
+        elif o.outcome is Outcome.NAMED:
+            unnamed.clear()
+        elif o.outcome is Outcome.PASS:
+            passed = True
+    if unnamed:
+        first = unnamed[0]
+        return Carry(False, f"{len(unnamed)} {first.outcome.value} observation(s) at its key "
+                            f"(first {first.at or '?'} in run {first.run or '?'}) and no kb/Work defect names them")
+    if not passed:
+        return Carry(False, "no PASS at its key")
+    return Carry(True, "a PASS at its key and no unnamed red")
+
+
+class Store:
+    """THE PER-OBSERVATION STORE (module docstring)."""
+
+    def __init__(self, directory: pathlib.Path):
+        self.dir = pathlib.Path(directory)
+
+    @classmethod
+    def for_repo(cls, repo: pathlib.Path) -> "Store":
+        from pipeline.capacity import git_common_dir  # noqa: PLC0415  (this directory's, by the scripts/ path)
+        return cls(git_common_dir(repo) / STORE_DIR)
+
+    def path(self, digest: str) -> pathlib.Path:
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"{digest!r} is no key digest")
+        return self.dir / digest[:2] / f"{digest}.jsonl"
+
+    def observations(self, key: Key) -> list[Observation]:
+        """Every observation at the key, in the order written; a line of another case or shape is skipped."""
+        try:
+            text = self.path(key.digest).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return []
+        found = (Observation.from_json(line) for line in text.splitlines() if line.strip())
+        return [o for o in found if o is not None and o.case == key.case]
+
+    def record(self, key: Key, observation: Observation) -> None:
+        """Append one observation at the key (one write of one whole line)."""
+        from detached import open_shared_text  # noqa: PLC0415  (scripts/: THE one opener of a shared file)
+        if observation.case != key.case:
+            raise ValueError(f"an observation of {observation.case} recorded at the key of {key.case}")
+        if observation.outcome is Outcome.NAMED and not _DEFECT.fullmatch(observation.defect):
+            raise ValueError(f"a NAMED observation names a kb/Work defect, PB<n>; given {observation.defect!r}")
+        if not observation.at:
+            observation = dataclasses.replace(observation, at=_now())
+        path = self.path(key.digest)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open_shared_text(path) as fh:
+            fh.write(observation.to_json() + "\n")
+
+    def name(self, key: Key, defect: str, head: str = "", run: str = "") -> None:
+        """A kb/Work defect names the red and UNJUDGED observations at the key so far."""
+        self.record(key, Observation(Outcome.NAMED, key.case, head=head, run=run, defect=defect))
+
+    def carry(self, key: Key) -> Carry:
+        return carry(self.observations(key))
+
+
+def _now() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+# ── suspensions: a family a KEY DEFECT stopped narrowing ────────────────────────────────────────────────────────────
+
+
+@dataclasses.dataclass(frozen=True)
+class Suspensions:
+    """`<store>/suspended.jsonl`: one line per SUSPEND (a family, the key defect's note) or RESUME (the same note, when
+    its fix landed). A family is suspended while a SUSPEND of it has no RESUME naming the same defect."""
+    store: Store
+
+    @property
+    def path(self) -> pathlib.Path:
+        return self.store.dir / "suspended.jsonl"
+
+    def _lines(self) -> list[dict]:
+        try:
+            text = self.path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return []
+        out = []
+        for line in text.splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(d, dict) and d.get("event") in ("suspend", "resume"):
+                out.append(d)
+        return out
+
+    def suspended(self) -> dict[str, tuple[str, ...]]:
+        """Each suspended family and the defects that hold it."""
+        held: dict[str, list[str]] = {}
+        for d in self._lines():
+            fam, defect = str(d.get("family")), str(d.get("defect"))
+            if d["event"] == "suspend":
+                held.setdefault(fam, []).append(defect)
+            elif defect in held.get(fam, []):
+                held[fam].remove(defect)
+        return {f: tuple(ds) for f, ds in held.items() if ds}
+
+    def _write(self, event: str, family: str, defect: str, why: str) -> None:
+        from detached import open_shared_text  # noqa: PLC0415
+        if not _DEFECT.fullmatch(defect):
+            raise ValueError(f"a {event} names a kb/Work defect, PB<n>; given {defect!r}")
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open_shared_text(self.path) as fh:
+            fh.write(json.dumps({"event": event, "family": family, "defect": defect, "why": why, "at": _now()},
+                                sort_keys=True) + "\n")
+
+    def suspend(self, family: str, defect: str, why: str) -> None:
+        self._write("suspend", family, defect, why)
+
+    def resume(self, family: str, defect: str, why: str) -> None:
+        self._write("resume", family, defect, why)
+
+
+# ── a validation's decisions ────────────────────────────────────────────────────────────────────────────────────────
+
+
+@dataclasses.dataclass(frozen=True)
+class Decision:
+    """Whether a case runs, and why; a carried case drawn by the sampling runs uncarried (`sampled`)."""
+    case: str
+    runs: bool
+    why: str
+    sampled: bool = False
+
+
+def sample(carried: Iterable[str], seed: str, rate: float = SAMPLE_RATE) -> frozenset[str]:
+    """The carried cases this validation runs uncarried: each case whose digest with the seed falls under `rate`, so
+    the draw is the same for the same seed and independent per case."""
+    if not 0 <= rate <= 1:
+        raise ValueError(f"a sampling rate is a share of the carried cases, 0 to 1; given {rate}")
+    bound = int(rate * (1 << 64))
+    return frozenset(c for c in carried
+                     if int.from_bytes(hashlib.sha256(f"{seed}\0{c}".encode("utf-8")).digest()[:8], "big") < bound)
+
+
+def decide(cases: Mapping[str, Key | None], store: Store, seed: str, rate: float = SAMPLE_RATE) -> dict[str, Decision]:
+    """EVERY CASE'S DECISION in one validation: a case with no key runs; a case whose key carries is carried, unless
+    the sampling draws it; every other case runs, with the carry rule's reason."""
+    out: dict[str, Decision] = {}
+    carried: list[str] = []
+    for case, key in cases.items():
+        if key is None:
+            out[case] = Decision(case, True, "no declared key")
+            continue
+        c = store.carry(key)
+        if c.carries:
+            carried.append(case)
+            out[case] = Decision(case, False, c.why)
+        else:
+            out[case] = Decision(case, True, c.why)
+    for case in sample(carried, seed, rate):
+        out[case] = Decision(case, True, "carried, drawn by the sampling: runs uncarried", sampled=True)
+    return out
+
+
+@dataclasses.dataclass(frozen=True)
+class KeyDefect:
+    """A case whose uncarried result disagrees with the carryable result at the same key."""
+    case: str
+    family: str
+    key: str
+    narrowed: bool
+    observed: Outcome
+    head: str
+    run: str
+
+
+def key_defects(uncarried: Iterable[tuple[Key, Observation]], store: Store) -> list[KeyDefect]:
+    """Each uncarried observation (a sample's, the nightly's) that is RED where the store, before it, carries the key.
+    An UNJUDGED observation judges nothing and names no defect; a PASS agrees with a carried PASS."""
+    out = []
+    for key, obs in uncarried:
+        if obs.outcome is not Outcome.RED:
+            continue
+        before = [o for o in store.observations(key) if not (o.run == obs.run and o.run)]
+        if carry(before).carries:
+            out.append(KeyDefect(key.case, key.family, key.digest, key.narrowed, obs.outcome, obs.head, obs.run))
+    return out
+
+
+def self_check() -> list[str]:
+    """The module's own rules over its tables: every declaration names its drift test and requires OWN or FACETS in
+    place of the floor, and never FLOOR, ENVIRONMENT or KEY_CODE (the Keyer adds those)."""
+    found = []
+    for d in DECLARATIONS.values():
+        if not d.drift_test or not d.section:
+            found.append(f"{d.family}: a declaration names its drift test and its design section")
+        if d.requires & {Part.FLOOR, Part.ENVIRONMENT, Part.KEY_CODE}:
+            found.append(f"{d.family}: requires a part the Keyer adds or the floor it replaces")
+        if Part.FACETS not in d.requires:
+            found.append(f"{d.family}: a narrowed key has no floor, so it names its facets")
+    return found

@@ -6,12 +6,14 @@ is, recorded by landing_measure.py).
 THE RECORDS (`landing_measure.py` writes them, this module reads them; both files in the coordination directory):
   train-runs.jsonl   one JSON object per TRAIN, keyed on `train`: {train, at, n_cap: the N in force when it was built,
                      size: members built, fixes: notes it carried, outcome: green|red, gates: whole-population gates it
-                     took (1 + bisect_gates), bisect_gates, dropped: [branches], tokens: the members' implementer tokens}
+                     took (its own gate runs; a red is attributed by probe), dropped: [branches], tokens: the members'
+                     implementer tokens}
   group-fixes.jsonl  one object per DISPATCHED GROUP that returned, keyed on `group`: {group, at, notes, files, cap: the
                      group cap in force when it was planned, tokens}
 
-THE TRAIN SIZE N (`train_n`). The owner's model: with p the chance a READY branch reds a train, gates per fix is about
-(1 + (1-(1-p)^N) * log2 N) / N, so N is raised while trains pass and lowered while they red. It starts at
+THE TRAIN SIZE N (`train_n`). The model: with p the chance a READY branch reds a train, gates per fix is about
+(1 + (1-(1-p)^N)) / N (a red costs the remainder's one gate: its attribution runs probes, never a gate), so N is raised
+while trains pass and lowered while they red. It starts at
 `model_rules.json` `train.n_start` (20). The move is made from the trains built AT THE CURRENT N only (the latest
 `train.min_samples`, at most `train.window`, whose `n_cap` equals the N in force): too red (more than
 `train.shrink_red_rate` of them red) shrinks it by a quarter, all green with the latest one FULL (size = n_cap) grows it
@@ -27,7 +29,6 @@ of a size), the size with the lowest MEDIAN tokens per fix, the larger on a tie;
 from __future__ import annotations
 
 import json
-import math
 import pathlib
 import statistics
 from typing import Any, Mapping, Sequence
@@ -57,9 +58,10 @@ def gates_per_fix(trains: Sequence[Mapping[str, Any]]) -> float | None:
 
 
 def predicted_gates_per_fix(p: float, n: int) -> float:
-    """The owner's model of gates per fix at red chance `p` per READY branch and train size `n` (kb/Work PB6357): a train reds with
-    1-(1-p)^n and a red costs about log2(n) bisect gates."""
-    return (1 + (1 - (1 - p) ** n) * math.log2(n)) / n if n > 1 else 1.0
+    """The model of gates per fix at red chance `p` per READY branch and train size `n` (kb/Work PB6357): a train reds with
+    1-(1-p)^n and a red costs one more gate, its remainder's (the attribution runs probes, DESIGN-landing-pipeline.md
+    section 4)."""
+    return (1 + (1 - (1 - p) ** n)) / n if n > 1 else 1.0
 
 
 def train_n(train_rules: Mapping[str, Any], trains: Sequence[Mapping[str, Any]]) -> tuple[int, str]:

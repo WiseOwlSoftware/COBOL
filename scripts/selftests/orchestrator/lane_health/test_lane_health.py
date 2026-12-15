@@ -50,7 +50,7 @@ def _train(lane, tid, t, outcome="green", gate_class="GREEN", minutes=60.0, extr
     for k, (ev, fields) in enumerate(extra):
         ts.append(jp, t + 4 + k, ev, **fields)
     if outcome:
-        ts.append(jp, t + 50, "finished", outcome=outcome, bisect_gates=0, red=None)
+        ts.append(jp, t + 50, "finished", outcome=outcome, red=None)
 
 
 #: No process has this id (detached.py's own self-test reads it dead).
@@ -330,7 +330,7 @@ def _gated(lane, tid, t, timings):
     ts.append(jp, t, "planned", train=tid, members=[["b", "1" * 12]], base="b")
     ts.append(jp, t + 3, "gate-read", subject=tid, **{"class": "GREEN"}, detail="d", minutes=30.0, members=["b"],
               drift_stage_s=evidence["drift_stage_s"])
-    ts.append(jp, t + 50, "finished", outcome="green", bisect_gates=0, red=None)
+    ts.append(jp, t + 50, "finished", outcome="green", red=None)
 
 
 def case_028_the_drift_stage_s_median_wall_time_is_a_figure_and_a_stop_past_six_minutes(expect):
@@ -749,8 +749,8 @@ def case_080_the_flow_figures_are_asked_of_their_owner_over_what_its_writers_wri
     expect.equal("six trains were built in the 7 days (P3 was not), two of them with no outcome; one note is on two branches "
                  "and its reading is 3 hours old: each lane's line prints the two numbers",
                  [flow in x for x in lh.lines(cdir, NOW, RULES)], [True, True])
-    m = fn.measure(7, END, cdir, scratch_dir("lane-health-telemetry-"), run=lambda argv: (128, "no git here"),
-                   brief=True)
+    m = fn.measure(7, END, cdir, scratch_dir("lane-health-telemetry-"),
+                   run=lambda *argv: subprocess.CompletedProcess(argv, 128, "no git here", ""), brief=True)
     expect.equal("flow_numbers.py's brief line reads the same two figures of the same directory",
                  (round(m["trains_no_outcome"]["per_100_built"], 1), m["duplicate_work"]["notes"], m["duplicate_work"]["age_h"]),
                  (33.3, 1, 3.0))

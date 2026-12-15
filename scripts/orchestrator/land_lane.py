@@ -135,7 +135,7 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    reviewer, and re-arms a stop resolved with no new
                                                                    commit (`rearm`)
      Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py): it plans,
-     builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
+     builds, gates, releases, records and attributes the train the READY branches wait for, so an exit 18 waits on work the
      loop runs, and a branch a train took this tick is not waited on. Under a stop or OBSERVE the tick runs the train
      lane's observing half instead (`observe_trains`, train_lane.observe): the open train is HELD, and a gate or a probe
      of it that ended is read back and journaled; nothing starts.
@@ -2398,7 +2398,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
 def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None,
                 say: Say) -> None:
     """THE TRAIN LANE'S STEP(train_lane.py): every tick plans, builds, gates, releases, records and
-    bisects the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
+    attributes the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
     runs. Before the landings: a branch a train took this tick is not waited on. Never fatal, like the tick: the train
     lane journals its own faults (train_lane.step's guard); anything that still escapes it but KeyboardInterrupt, a
     SystemExit included, is said with its cause and the landings go on (DESIGN-landing-pipeline.md section 7.3)."""

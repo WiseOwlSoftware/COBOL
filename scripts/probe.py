@@ -6,7 +6,8 @@
 
 A targeted helper like `preflight.py`, not a gate shape: it writes no gate record and nothing carries from it. The train
 lane (`train_lane.search`) starts it detached (`launch`) to answer one question of its search: do these checks pass at
-the base, with one member merged, or with a prefix of the merge? It checks `--base` out in the probe worktree (one per
+the base, with one member merged, or at the train's own head (`--base` the train's built head, nothing merged)? It
+checks `--base` out in the probe worktree (one per
 account, reused, so each build is incremental over the last), merges each `--merge` tip in order, and observes exactly
 the named checks inside a gate slot of the `landing` class (`observe`):
 
@@ -27,8 +28,8 @@ stands at that self-test's path or its runner discovers no self-test in it, its 
 test method), UNOBSERVED (the run gave no result for it: a case its host did not report, a self-test that hung, an
 audit run that printed no line for it) or NOT RUN (the merge conflicted; for a case, the build failed). PASS, FAIL
 and ABSENT are observations to the search (`train.locate`): a check ABSENT at the base is not main's, and one ABSENT
-with a member or a prefix merged is not red on that tree. The search takes a check UNOBSERVED or NOT RUN again once
-and then sends it to the whole-population control. The answer file is written whole when the probe ends
+with a member merged or at the train's head is not red on that tree. The search takes a check UNOBSERVED or NOT RUN
+again once; a second is twice unjudged, a red (MAIN RED at the base, red again at the head). The answer file is written whole when the probe ends
 ({"answers", "detail", "head"}); `answer` reads it, and a probe whose process died with no answer file answers
 UNOBSERVED for every check.
 

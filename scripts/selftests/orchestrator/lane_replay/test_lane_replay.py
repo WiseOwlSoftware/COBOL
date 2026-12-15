@@ -89,9 +89,10 @@ def case_030_the_sweep_catches_a_lane_that_launches_twice(expect):
 
 
 def case_040_recorded_red_trains_are_searched_again_by_their_measured_mechanism(expect):
-    """The acceptance figure's reading (`recorded`) over a planted measurement: a main red (C) the old search blamed on its
-    member with one subset gate, and a member's own red (A) it found with two, are each located by probes alone; a
-    non-observation (D) with no member named is searched through the base's gate and the halves."""
+    """The acceptance figure's reading (`recorded`) over a planted measurement: a main red (C) the retired search blamed on
+    its member with one subset gate is MAIN RED from one probe of the base; a member's own red (A) it found with two is
+    named from the base's probe and one per member; a non-observation (D) with no member named passes at the base, with
+    each member and at the train's head, a flake. None spends a whole-population gate on attribution."""
     import json
     d = scratch_dir("replay-recorded-")
     gate = {"v_kind": "RED", "gate_min": 30.0}
@@ -108,11 +109,12 @@ def case_040_recorded_red_trains_are_searched_again_by_their_measured_mechanism(
     (d / "classified.jsonl").write_text("".join(json.dumps({"train": k, "base": k, "mechanism": v}) + "\n"
                                                 for k, v in mech.items()), encoding="utf-8", newline="\n")
     got = lr.recorded(d, d / "worlds")
-    expect.equal("three red trains; four recorded subset gates before; C and A take none after; D takes the base's gate and "
-                 "its two halves; nobody is named with no control; the main red is MAIN RED",
-                 (got["red_trains"], got["before_gates"], got["by_mechanism"]["C"]["after"], got["by_mechanism"]["A"]["after"],
-                  got["by_mechanism"]["D"]["after"], got["named_without_control"], got["main_red"]),
-                 (3, 4, 0, 0, 3, 0, 1))
+    expect.equal("three red trains; four recorded subset gates before and none after; probes 1 (C), 4 (A), 4 (D); nobody "
+                 "is named with no control; the main red is MAIN RED, the non-observation a flake, nothing split",
+                 (got["red_trains"], got["before_gates"], got["after_gates"],
+                  [got["by_mechanism"][k]["probes"] for k in "CAD"], got["named_without_control"], got["main_red"],
+                  got["flake"], got["split"]),
+                 (3, 4, 0, [1, 4, 4], 0, 1, 1, 0))
 
 
 def case_050_the_observed_runs_catch_an_observing_tick_that_acts_or_holds_twice(expect):
@@ -202,7 +204,7 @@ def case_060_an_observing_tick_takes_no_lease_and_the_acting_tick_resumes_the_tr
                "of it; if another holder's live lease refuses that take, it waits in UNJUDGED until that lease ends" in s
                for s in w.said), w.said)
     takes = wrong(*run("takes", lambda lane, st, fx, say: tl.take_lease(lane, st, fx, say, str(st.built["worktree"]),
-                                                                        st.subject, "a planted observing take")))
+                                                                        st.train, "a planted observing take")))
     expect("CONTROL: an observing tick that takes the train's lease is caught", "the observing ticks called lease" in takes,
            takes)
     gives = wrong(*run("gives", lambda lane, st, fx, say: tl.give_back(lane, st, fx, say)))
