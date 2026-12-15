@@ -1,0 +1,1101 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-29 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-29",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-9.3.4-p1",
+   "2002-GR-9.3.5-2",
+   "2002-GR-9.3.5-L2.1",
+   "2002-GR-9.3.5-L2.2",
+   "2002-GR-9.3.5-p1",
+   "2002-GR-9.3.5-p4",
+   "2002-GR-9.3.6-p1",
+   "2002-GR-9.3.7-p1",
+   "2002-GR-9.3.7.1-p1",
+   "2002-GR-9.3.7.1.1-p1",
+   "2002-GR-9.3.7.1.1-p2",
+   "2002-GR-9.3.7.1.2-1",
+   "2002-GR-9.3.7.1.2-10",
+   "2002-GR-9.3.7.1.2-2",
+   "2002-GR-9.3.7.1.2-3",
+   "2002-GR-9.3.7.1.2-4",
+   "2002-GR-9.3.7.1.2-5",
+   "2002-GR-9.3.7.1.2-6",
+   "2002-GR-9.3.7.1.2-9",
+   "2002-GR-9.3.7.1.2-p1",
+   "2002-GR-9.3.7.1.2-p2",
+   "2002-GR-9.3.7.1.3-p1",
+   "2002-GR-9.3.8-p1",
+   "2002-GR-9.3.9-p1",
+   "2002-GR-9.3.9-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-29",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's COMPILER section: a build of the worktree, read only)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-9.3.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.4 p1",
+    "clause-2023": "9.3.4 (no catalog row)",
+    "scope-2002": [
+     "a method has its own name, data division and procedure division",
+     "invoked by an object identifier and the method name, with parameters and a returning item",
+     "a method is always recursive and may invoke itself"
+    ],
+    "evidence-2002": {
+     "parameters and returning item": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo1-001 (probe oo1.cob: SETV/GETV with BY VALUE parameter and RETURNING item on two instances printed O1-V=0011, O2-V=0022)",
+     "recursive invocation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo2-001 (probe oo2.cob: KS INHERITS FROM KP with no members of its own; S1 INCV twice printed S1-V=0007 while S2-V=0005 and KP instance P1-V=0005; KS factory FBUMP x3 printed KS-FC=0103 and KP factory FBUMP printed KP-FC=0101 (VALUE 100 each); method REC with LOCAL-STORAGE invoked itself through SELF: REC-IN 0003/0002/0001 then REC-OUT 0001/0002/0003) (REC through SELF, each activation with its own LOCAL-STORAGE)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo1-001 (probe oo1.cob: SETV/GETV with BY VALUE parameter and RETURNING item on two instances printed O1-V=0011, O2-V=0022); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo2-001 (probe oo2.cob: KS INHERITS FROM KP with no members of its own; S1 INCV twice printed S1-V=0007 while S2-V=0005 and KP instance P1-V=0005; KS factory FBUMP x3 printed KS-FC=0103 and KP factory FBUMP printed KP-FC=0101 (VALUE 100 each); method REC with LOCAL-STORAGE invoked itself through SELF: REC-IN 0003/0002/0001 then REC-OUT 0001/0002/0003))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.4 p1",
+      "quote": "A method always possesses the recursive attribute and may call itself.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The 2023 paragraph has no catalog row; the probes show the testable sentences at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oo2.cob",
+    "widening": null,
+    "needs": "its own verdict: probes oo1.cob and oo2.cob as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.5-2",
+    "to": [
+     "GR-9.3.6-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.5 GR2",
+    "clause-2023": "9.3.6 GR2",
+    "scope-2002": [
+     "an invocation through an object reference to an object that is not a factory object resolves to an instance method"
+    ],
+    "evidence-2002": {
+     "instance method through an object reference": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)') (U \"M\") and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.5 GR2",
+      "quote": "otherwise, the resolution will be to an instance method.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.6 GR2",
+      "quote": "otherwise, the resolution will be to an instance method.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The 2023 pointer begins with the same words and also carries the SUPER and class-name sentences (2002 9.3.5's separate paragraphs). The pointer's own witness is a unit test (OoSpineTests) that takes no --std, so the probe and oo_inherit supply the evidence at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oores.cob",
+    "widening": "2023's GR2 also states the SUPER and class-name cases",
+    "needs": "its own verdict: probe oores.cob and oo_inherit as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.5-L2.1",
+    "to": [
+     "GR-9.3.6-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.5 GRL2.1",
+    "clause-2023": "9.3.6 GRL2.1",
+    "scope-2002": [
+     "a method of the invoked name defined in the object's class is bound"
+    ],
+    "evidence-2002": {
+     "own-class method bound": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override) (DOG's SPEAK) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores2-001 (probe oores2.cob: KA and KB both define Q; KC INHERITS FROM KA KB printed KA-Q, KD INHERITS FROM KB KA printed KB-Q; the oores lines follow)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.5 GRL2.1",
+      "quote": "if a method with the method-name specified in the invocation is defined in the class of the object, that method is bound;",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.4 p2",
+      "quote": "The methods declared in a class definition shall have unique method-names within that class definition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.6 GRL2.1",
+      "quote": "if a method with the method-name specified in the invocation is defined in the class of the object and that method is an exact match between the method invocation and the method resolution signature as specified below, that method is bound;",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. 2002 binds by name alone; 2023 adds 'an exact match' because 2023 allows several methods of one name (parametric polymorphism). 2002 allows one method of a name per class (§2002:8.4.5.4 p2; a second SHOW is refused at --std 2002, COBOL0822, oo-parametric-polymorphism), so for a 2002 program the name identifies the method and the 2023 test's binding is the 2002 binding. Argument checking after binding is 2002's INVOKE rule, a separate row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override)",
+    "widening": null,
+    "needs": "its own verdict: oo_inherit (accept [2002], matches) as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.5-L2.2",
+    "to": [
+     "GR-9.3.6-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.5 GRL2.2",
+    "clause-2023": "9.3.6 GRL2.2",
+    "scope-2002": [
+     "otherwise each inherited class is searched upward, left to right as written in INHERITS; the first method of the name found is bound",
+     "if none is found, EC-OO-METHOD is set to exist (fatal in 2002, Table 14)"
+    ],
+    "evidence-2002": {
+     "upward search": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)') (KC inherits M from KA and N from KB)",
+     "left-to-right order": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores2-001 (probe oores2.cob: KA and KB both define Q; KC INHERITS FROM KA KB printed KA-Q, KD INHERITS FROM KB KA printed KB-Q; the oores lines follow) (KA KB gives KA-Q, KB KA gives KB-Q)",
+     "EC-OO-METHOD": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)') (declarative ran, then the fatal exception ended the run)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores2-001 (probe oores2.cob: KA and KB both define Q; KC INHERITS FROM KA KB printed KA-Q, KD INHERITS FROM KB KA printed KB-Q; the oores lines follow))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.5 GRL2.2",
+      "quote": "otherwise, each inherited class upward in the hierarchy of inheritance is inspected in left to right order as written in the INHERITS clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.3.5 GRL2.2",
+      "quote": "If a method is found, that method is bound; otherwise, the EC-OO-METHOD exception condition is set to exist.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14",
+      "quote": "Requested method is not available",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.6 GRL2.2",
+      "quote": "otherwise, each inherited class upward in the hierarchy of inheritance is inspected in the order in which the hierarchy is specified in the INHERITS clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. 2023 adds the exact-match condition and sends a miss on to further steps before EC-OO-METHOD; with one method per name (2002) the 2002 search is the 2023 search. The probes show the order and the exception at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oores2.cob",
+    "widening": null,
+    "needs": "its own verdict: probes oores.cob and oores2.cob as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.5 p1",
+    "clause-2023": "9.3.6 (no catalog row)",
+    "scope-2002": [
+     "a method runs through INVOKE, an inline method invocation, or an object property reference",
+     "the method bound depends on the runtime class of the object, not the reference's declared class"
+    ],
+    "evidence-2002": {
+     "INVOKE and runtime class": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override)",
+     "inline method invocation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1051_method_by_value-001 (inline method invocation, accept [2002]; EXPECT: MATCH at --std 2002)",
+     "object property": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/g2opr01_property_named_in_repository-001 (object property reference, accept [2002]; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1051_method_by_value-001 (inline method invocation, accept [2002]; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/g2opr01_property_named_in_repository-001 (object property reference, accept [2002]; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.5 p1",
+      "quote": "The method implementation that is bound to the invocation depends on the class, at runtime, of the object on which the method is invoked.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The 2023 paragraph has no catalog row; the accept-[2002] tests show each form at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override)",
+    "widening": null,
+    "needs": "its own verdict: oo_inherit, pb1051_method_by_value and g2opr01_property_named_in_repository as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.5-p4",
+    "to": [
+     "GR-9.3.6-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.5 p4",
+    "clause-2023": "9.3.6 GR2 (last sentence)",
+    "scope-2002": [
+     "an invocation naming a class-name uses that class's factory object and resolves to a factory method"
+    ],
+    "evidence-2002": {
+     "class-name invocation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)') (INVOKE KA \"FM\"; INVOKE KC \"FM\" reaches the inherited factory method)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.5 p4",
+      "quote": "If an invocation specifies the object using a class name, the factory object of the specified class is used as the object on which the method is invoked, and the method invocation will resolve to a factory method.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. 2023 carries the sentence in GR-9.3.6-2, whose witness is a unit test that takes no --std; the probe shows it at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oores.cob",
+    "widening": null,
+    "needs": "its own verdict: probe oores.cob as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.6 p1",
+    "clause-2023": "9.3.7 (no catalog row)",
+    "scope-2002": [
+     "method definitions in an interface definition are prototypes: no procedural code; they carry what conformance is checked against"
+    ],
+    "evidence-2002": {
+     "prototypes checked": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-absent-in-impl-001 (refusal case: COBOL0841 'RETURNING presence differs from the L1C05PI prototype' at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-absent-in-impl-001 (refusal case: COBOL0841 'RETURNING presence differs from the L1C05PI prototype' at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.6 p1",
+      "quote": "Method prototypes do not specify procedural code, but rather they specify the details needed to interface with and check the conformance of a method.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. No 2023 catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: pb1497_interface_active_class_prototype and l1c05-oo-returning-absent-in-impl as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7 p1",
+    "clause-2023": "9.3.8 (no catalog row)",
+    "scope-2002": [
+     "description: what 'conformance' means for object orientation; NOTE on when it is checked"
+    ],
+    "evidence-2002": {
+     "(description)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7 p1",
+      "quote": "In the context of object orientation, the term “conformance” is used to describe a relationship between object interfaces, and it is the basis of such fundamental features as inheritance, interface definitions, and conformance checking.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. A statement of terminology with a NOTE; no requirement of its own.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1 p1",
+    "clause-2023": "9.3.8.1 (no catalog row)",
+    "scope-2002": [
+     "description: conformance lets an object be used through another interface; it is one-directional"
+    ],
+    "evidence-2002": {
+     "(description)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1 p1",
+      "quote": "Conformance is a unidirectional relation from one interface to another interface and from an object to an interface.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. A description; the requirements are 9.3.7.1.2.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.1 p1",
+    "clause-2023": "9.3.8.2.1 (no catalog row)",
+    "scope-2002": [
+     "definition: an object's interface (names and parameter specifications, inherited ones included); a class has a factory and an instance interface"
+    ],
+    "evidence-2002": {
+     "(definition)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.1 p1",
+      "quote": "Each class has two interfaces: an interface for the factory object and an interface for the instance objects.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. A definition used by 9.3.7.1.2.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.1 p2",
+    "clause-2023": "9.3.8.2.1 (no catalog row)",
+    "scope-2002": [
+     "description: an interface may be defined apart from a class by method prototypes in an interface definition"
+    ],
+    "evidence-2002": {
+     "(description)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.1 p2",
+      "quote": "Interfaces may also be defined independently from a specific class by specifying method prototypes in an interface definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. A description; interface definitions are governed by their own clause (11.4 in 2002).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-1",
+    "to": [
+     "GR-9.3.8.2.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR1",
+    "clause-2023": "9.3.8.2.3 GR1",
+    "scope-2002": [
+     "for every method of interface-2 a method of interface-1 of the same name and number of parameters, with consistent BY REFERENCE / BY VALUE"
+    ],
+    "evidence-2002": {
+     "BY REFERENCE vs BY VALUE refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1051-implements-by-reference-vs-prototype-by-value-001 (refusal case: COBOL0841 'BY REFERENCE here but BY VALUE on the corresponding parameter' at --std 2002)",
+     "consistent pair accepted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1051-implements-by-reference-vs-prototype-by-value-001 (refusal case: COBOL0841 'BY REFERENCE here but BY VALUE on the corresponding parameter' at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR1",
+      "quote": "For every method in interface-2 there is a method in interface-1 with the same name taking the same number of parameters, with consistent BY REFERENCE and BY VALUE specifications.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR1",
+      "quote": "The number of parameters are the same, with consistent BY REFERENCE and BY VALUE specifications.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. 2023 moves 'for every method ... with the same name' into the clause's lead sentence; the requirement is the same and the pointer's refusal test refuses at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1051-implements-by-reference-vs-prototype-by-value-001 (refusal case: COBOL0841 'BY REFERENCE here but BY VALUE on the corresponding parameter' at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-9.3.8.2.3-1 at 2002 with pb1051-implements-by-reference-vs-prototype-by-value (refused at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-10",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR10",
+    "clause-2023": "9.3.8.2.3 lead sentence (no catalog row)",
+    "scope-2002": [
+     "the entry conventions of interface-1 and interface-2 are the same; an explicit COBOL convention conforms to an implicit one"
+    ],
+    "evidence-2002": {
+     "entry conventions": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ecv-001 (probe ecv.cob: OPTIONS. ENTRY-CONVENTION IS COBOL in an interface refused, COBOL0900 'OPTIONS ENTRY-CONVENTION IS COBOL requires COBOL-2014 (targeting COBOL-2002)'): the implementation provides no entry-convention-name at 2002 (an optional item, §2002:B.1 item 44; inventory-2002 row 2002-GR-11.8.5.3-2 records the same), so every interface has the implementor's default convention and the condition always holds"
+    },
+    "compiler-at-2002": "correct: the condition holds trivially. The refusal text ('requires COBOL-2014') misstates why: 2002 has the ENTRY-CONVENTION clause (§2002:11.8.5), and the refusal at 2002 is that no entry-convention-name is provided",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR10",
+      "quote": "The entry conventions for interface-1 and interface-2 are the same.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.8.5.3 GR2",
+      "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.1 item 44",
+      "quote": "ENTRY-CONVENTION clause (entry-convention-names, their meanings and the default when not specified). This item is optional.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. 2023 states the condition in 9.3.8.2.3's lead sentence, which has no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/ecv.cob",
+    "widening": null,
+    "needs": "a signed derivation: no entry-convention-name is provided at 2002 (§2002:B.1 item 44 optional), so the rule cannot fail; ecv.cob shows no explicit convention can be written",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-2",
+    "to": [
+     "GR-9.3.8.2.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR2",
+    "clause-2023": "9.3.8.2.3 GR2",
+    "scope-2002": [
+     "object reference formals: universal / interface-name / class-name with FACTORY and ONLY / ACTIVE-CLASS with FACTORY correspond exactly"
+    ],
+    "evidence-2002": {
+     "ACTIVE-CLASS arm": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1112_active_class_override-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+     "the other arms": "covered by the 2023 row's conformance-test Rule2ObjectReferenceConformanceTests (no --std) only"
+    },
+    "compiler-at-2002": "correct for the arms shown (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1112_active_class_override-001 (accept [2002]; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR2",
+      "quote": "If the parameter in interface-2 is a universal object reference, the corresponding parameter in interface-1 is a universal object reference.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR2",
+      "quote": "If the parameter in interface-2 is a universal object reference, the corresponding parameter in interface-1 is a universal object reference.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The 2023 rule's four arms are the same; its program tests are accept-[2002] and match at --std 2002, and the universal, interface-name and class-name arms are witnessed by a conformance-test that takes no --std.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-9.3.8.2.3-2 at 2002 if the Rule2ObjectReferenceConformanceTests arms are accepted as edition-independent; otherwise a 2002 refusal case per arm",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-3",
+    "to": [
+     "GR-9.3.8.2.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR3",
+    "clause-2023": "9.3.8.2.3 GR3",
+    "scope-2002": [
+     "a non-object-reference formal has the same ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE clauses",
+     "currency symbols match iff their strings match; period/comma iff DECIMAL-POINT IS COMMA agrees",
+     "LOCALE phrases match iff the SIZE phrase and the external locale identification agree"
+    ],
+    "evidence-2002": {
+     "clause identity and currency": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/w61b-pb1166-implements-picture-clause-001 (refusal case: COBOL0841 for the GBP currency string and the PICTURE X(4) mismatch at --std 2002)",
+     "locale arm": "not shown by a conformance (IMPLEMENTS/override) case at --std 2002"
+    },
+    "compiler-at-2002": "correct for the clause and currency arms (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/w61b-pb1166-implements-picture-clause-001 (refusal case: COBOL0841 for the GBP currency string and the PICTURE X(4) mismatch at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR3",
+      "quote": "If the formal parameter of a given method in interface-2 is not an object reference, the corresponding formal parameter in interface-1 has the same ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, and USAGE clauses",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR3",
+      "quote": "the corresponding formal parameter in interface-1 has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. 2023 adds ALIGNED and DYNAMIC LENGTH (clauses 2002 does not have), a widening that leaves the 2002 cases as they were. The pointer's refusal tests refuse at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/w61b-pb1166-implements-picture-clause-001 (refusal case: COBOL0841 for the GBP currency string and the PICTURE X(4) mismatch at --std 2002)",
+    "widening": "2023 adds ALIGNED and DYNAMIC LENGTH",
+    "needs": "a 2002 witness for the LOCALE arm (two interfaces whose PICTURE LOCALE SIZE differs), with w61b-pb1166-implements-picture-clause for the rest",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-4",
+    "to": [
+     "GR-9.3.8.2.3-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR4",
+    "clause-2023": "9.3.8.2.3 GR4",
+    "scope-2002": [
+     "RETURNING present in both corresponding methods or in neither"
+    ],
+    "evidence-2002": {
+     "absent in one / present in one": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-absent-in-impl-001 (refusal case: COBOL0841 'RETURNING presence differs from the L1C05PI prototype' at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-extra-in-impl-001 (refusal case: COBOL0841 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-absent-in-impl-001 (refusal case: COBOL0841 'RETURNING presence differs from the L1C05PI prototype' at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-extra-in-impl-001 (refusal case: COBOL0841 at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR4",
+      "quote": "The presence or absence of the procedure division RETURNING phrase is the same in the corresponding methods.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR4",
+      "quote": "The presence or absence of the procedure division RETURNING phrase is the same.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The same rule; the pointer's refusal tests refuse at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-absent-in-impl-001 (refusal case: COBOL0841 'RETURNING presence differs from the L1C05PI prototype' at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-9.3.8.2.3-4 at 2002 with the two l1c05 refusal cases",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-5",
+    "to": [
+     "GR-9.3.8.2.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR5",
+    "clause-2023": "9.3.8.2.3 GR5",
+    "scope-2002": [
+     "object-reference returning items: universal, interface-name (with INHERITS / IMPLEMENTS), class-name (ONLY, subclass, FACTORY), ACTIVE-CLASS; no mutual circularity"
+    ],
+    "evidence-2002": {
+     "interface covariance": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1499_interface_return_covariance-001 (accept [2002]; EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_interface_covariant-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+     "ONLY": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05_oo_returning_only_same_class-001 (accept [2002]; EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-only-dropped-001 (refusal case: COBOL0841 'the receiver is described with the ONLY phrase, so the sender shall also be described ONLY' at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1499_interface_return_covariance-001 (accept [2002]; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-only-dropped-001 (refusal case: COBOL0841 'the receiver is described with the ONLY phrase, so the sender shall also be described ONLY' at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR5",
+      "quote": "If the returning item in a given method of interface-2 is an object reference, the corresponding returning item in interface-1 is an object reference following these rules",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR5",
+      "quote": "the corresponding returning item in interface-1 is an object reference following these rules",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The same rule with the same arms; the pointer's tests (accept [2002] and refusals) behave the same at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1499_interface_return_covariance-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-9.3.8.2.3-5 at 2002 with pb1499_interface_return_covariance, l1c05_oo_returning_only_same_class and l1c05-oo-returning-only-dropped",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-6",
+    "to": [
+     "GR-9.3.8.2.3-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR6",
+    "clause-2023": "9.3.8.2.3 GR6",
+    "scope-2002": [
+     "a non-object-reference returning item: same clauses, currency, period/comma and locale exceptions as GR3"
+    ],
+    "evidence-2002": {
+     "clause identity": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/w61b-pb1166-override-picture-clause-001 (refusal case: COBOL0829 for formal and RETURNING picture mismatches, including MR's returning item, at --std 2002) (MR's returning item) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1012_strong_type_override_factory-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+     "locale arm": "not shown at --std 2002"
+    },
+    "compiler-at-2002": "correct for the clause arm (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/w61b-pb1166-override-picture-clause-001 (refusal case: COBOL0829 for formal and RETURNING picture mismatches, including MR's returning item, at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR6",
+      "quote": "If the returning item in a given method of interface-2 is not an object reference, the corresponding returning item has the same ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, and USAGE clauses",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR6",
+      "quote": "the corresponding returning item has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. As GR3: 2023 adds ALIGNED and DYNAMIC LENGTH.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/w61b-pb1166-override-picture-clause-001 (refusal case: COBOL0829 for formal and RETURNING picture mismatches, including MR's returning item, at --std 2002)",
+    "widening": "2023 adds ALIGNED and DYNAMIC LENGTH",
+    "needs": "a 2002 witness for the LOCALE arm, with w61b-pb1166-override-picture-clause for the rest",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-9",
+    "to": [
+     "GR-9.3.8.2.3-9"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 GR9",
+    "clause-2023": "9.3.8.2.3 GR9",
+    "scope-2002": [
+     "RAISING in interface-1 requires a matching RAISING in interface-2: same exception-name; class-name or superclass (FACTORY), or an implemented interface; interface-name or an inherited interface"
+    ],
+    "evidence-2002": {
+     "accepted shapes": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972_raising_conformance-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+     "exception-name differs": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972-raising-exception-name-differs-001 (refusal case: COBOL0841 at --std 2002)",
+     "class not in interface": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972-raising-class-not-in-interface-001 (refusal case: COBOL0841 at --std 2002)",
+     "interface not inherited": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972-raising-interface-not-inherited-001 (refusal case: COBOL0841 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972_raising_conformance-001 (accept [2002]; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972-raising-exception-name-differs-001 (refusal case: COBOL0841 at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972-raising-class-not-in-interface-001 (refusal case: COBOL0841 at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972-raising-interface-not-inherited-001 (refusal case: COBOL0841 at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 GR9",
+      "quote": "If the RAISING phrase is specified in the procedure division header of a given method in interface-1, the corresponding method in interface-2 specifies the RAISING phrase following these rules",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR9",
+      "quote": "If the RAISING phrase is specified in the procedure division header of the method in interface-1, the corresponding method in interface-2 specifies the RAISING phrase following these rules",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The same arms; the pointer's tests behave the same at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972_raising_conformance-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-9.3.8.2.3-9 at 2002 with the four pb972 cases",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 p1",
+    "clause-2023": "9.3.8.2.3 lead sentence (no catalog row)",
+    "scope-2002": [
+     "an interface conforms to itself; different interfaces conform iff all of GR1-GR10 hold"
+    ],
+    "evidence-2002": {
+     "conforming pair accepted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_interface_covariant-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+     "a failed condition refuses": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-absent-in-impl-001 (refusal case: COBOL0841 'RETURNING presence differs from the L1C05PI prototype' at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb972-raising-exception-name-differs-001 (refusal case: COBOL0841 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c05-oo-returning-absent-in-impl-001 (refusal case: COBOL0841 'RETURNING presence differs from the L1C05PI prototype' at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 p1",
+      "quote": "If an interface interface-1 and an interface interface-2 are the same interface, they conform to each other.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The 2023 lead sentence has no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb1497_interface_active_class_prototype-001 (interface prototype, accept [2002]; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: the GR1-GR10 witnesses above",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.2-p2",
+    "to": [
+     "GR-9.3.8.2.3-9"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.2 p2",
+    "clause-2023": "9.3.8.2.3 (trailing text of GR9's row)",
+    "scope-2002": [
+     "for conformance checking an alphanumeric group that is not strongly typed is an elementary alphanumeric item of its length"
+    ],
+    "evidence-2002": {
+     "group opposite PIC X of the same length": "WRONG: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oogrp-001 (probe oogrp.cob: interface GI's method M has formal 01 P PIC X(6); class GC IMPLEMENTS GI with formal 01 G (05 GA PIC X(2), 05 GB PIC X(4)), a 6-position alphanumeric group, not strongly typed: REFUSED, COBOL0841 'a group carries none of the ... clauses an elementary item is described with, so the two are not described the same (ISO §2023:9.3.8.2.3 rules 3 / 6)'; the same refusal at --std 2023)",
+     "groups or lengths that differ": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oogrp2-001 (probe oogrp2.cob: the same with a 7-position group: refused, COBOL0841 (correct: not the same length)) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oogrp3-001 (probe oogrp3.cob: a 6-position group prototype against a 7-position group formal: refused, COBOL0841 'groups of different lengths' (correct))"
+    },
+    "compiler-at-2002": "wrong (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oogrp-001 (probe oogrp.cob: interface GI's method M has formal 01 P PIC X(6); class GC IMPLEMENTS GI with formal 01 G (05 GA PIC X(2), 05 GB PIC X(4)), a 6-position alphanumeric group, not strongly typed: REFUSED, COBOL0841 'a group carries none of the ... clauses an elementary item is described with, so the two are not described the same (ISO §2023:9.3.8.2.3 rules 3 / 6)'; the same refusal at --std 2023))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.2 p2",
+      "quote": "An alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be equivalent to an elementary alphanumeric data item of the same length.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.3.7.1.2 GR3",
+      "quote": "If the formal parameter of a given method in interface-2 is not an object reference, the corresponding formal parameter in interface-1 has the same ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, and USAGE clauses",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.8.2.3 GR9",
+      "quote": "An alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be equivalent to an elementary alphanumeric data item of the same length.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. A COMPILER DEFECT at --std 2002 (and 2023): a class implementing an interface whose prototype formal is PIC X(6), with a 6-position non-strongly-typed alphanumeric group as its formal, is refused (COBOL0841). By this rule the group is 'equivalent to an elementary alphanumeric data item of the same length', i.e. PIC X(6) USAGE DISPLAY, so GR3's clause identity holds and the class conforms. The conformance check applies the method-resolution match identity ('a group never matches a PIC X(n)', src/WiseOwl.Cobol.Runtime/Control/ActivationDescription.cs, the 9.3.6 rule 3e note) to interface conformance, where this sentence makes the two equivalent. The group-against-group length check is right (oogrp3). The 2023 row GR-9.3.8.2.3-9 carries this sentence in its text, but none of its tests (pb972_*) exercises it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oogrp.cob",
+    "widening": null,
+    "needs": "a fix: interface conformance (GR3/GR6 and the IMPLEMENTS/override checks behind COBOL0841/COBOL0829) treats a non-strongly-typed alphanumeric group as PIC X(length); then oogrp.cob (accept, prints GA=AB GB=CDEF) and oogrp2.cob (refuse) are the 2002 witnesses",
+    "defect": {
+     "program": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oogrp.cob",
+     "expected": "translates and runs, printing 'GA=AB GB=CDEF' (§2002:9.3.7.1.2 p2 with GR3)",
+     "observed": "COBOL0841 at line 22, exit 65, at --std 2002 and --std 2023",
+     "code-site": "src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs (the 'a group carries none of the ... clauses' arm) and src/WiseOwl.Cobol.Runtime/Control/ActivationDescription.cs"
+    },
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.7.1.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.7.1.3 p1",
+    "clause-2023": "9.3.8.3 (no catalog row)",
+    "scope-2002": [
+     "a parameterized class or interface is treated as if the actual parameters were substituted throughout"
+    ],
+    "evidence-2002": {
+     "substitution": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb759_parameterized_class-001 (accept [2002]; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb759_parameterized_class-001 (accept [2002]; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.7.1.3 p1",
+      "quote": "When using a parameterized class or interface, the class or interface is treated as if the actual parameter classes or interfaces were substituted for the parameters throughout the class definition or interface definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The identical 2023 sentence has no catalog row; parameterized classes run at --std 2002 (pb759, accept [2002]).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb759_parameterized_class-001 (accept [2002]; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: pb759_parameterized_class as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.8-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.8 p1",
+    "clause-2023": "9.3.5 (no catalog row)",
+    "scope-2002": [
+     "description: polymorphism, binding a method invocation to one of many methods, in general at runtime"
+    ],
+    "evidence-2002": {
+     "(description)": "not probed: a description with no behaviour a program can show; the behaviour is 9.3.5 p1's (oo_inherit)"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.3.8 p1",
+      "quote": "Sometimes the method can be identified before execution, but in general, the method cannot be identified until runtime.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. 2023 rewrites the paragraph (two kinds of polymorphism); the 2002 text describes and requires nothing beyond 9.3.5.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.9-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.9 p1",
+    "clause-2023": "9.3.10 (no catalog row)",
+    "scope-2002": [
+     "a subclass has every method and every data definition of its superclasses, inherited ones included, from one or more superclasses"
+    ],
+    "evidence-2002": {
+     "methods from two superclasses": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)')",
+     "inherited data": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo2-001 (probe oo2.cob: KS INHERITS FROM KP with no members of its own; S1 INCV twice printed S1-V=0007 while S2-V=0005 and KP instance P1-V=0005; KS factory FBUMP x3 printed KS-FC=0103 and KP factory FBUMP printed KP-FC=0101 (VALUE 100 each); method REC with LOCAL-STORAGE invoked itself through SELF: REC-IN 0003/0002/0001 then REC-OUT 0001/0002/0003) (KS objects carry V)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oores-001 (probe oores.cob, >>TURN EC-OO CHECKING ON: KC INHERITS FROM KA KB; universal reference U to a KC: INVOKE U \"M\" printed KA-M, U \"N\" printed KB-N; INVOKE KA \"FM\" and INVOKE KC \"FM\" (class-names) printed KA-FM (factory method, inherited by KC's factory); INVOKE U \"NOPE\" ran the USE AFTER EXCEPTION CONDITION EC-OO-METHOD declarative (DECL EC-OO-METHOD) and the run then ended 'EC-OO-METHOD (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo2-001 (probe oo2.cob: KS INHERITS FROM KP with no members of its own; S1 INCV twice printed S1-V=0007 while S2-V=0005 and KP instance P1-V=0005; KS factory FBUMP x3 printed KS-FC=0103 and KP factory FBUMP printed KP-FC=0101 (VALUE 100 each); method REC with LOCAL-STORAGE invoked itself through SELF: REC-IN 0003/0002/0001 then REC-OUT 0001/0002/0003))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.9 p1",
+      "quote": "The subclass has all the methods defined for the inherited class definition or definitions, including any methods that the inherited definition or definitions inherited.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The identical 2023 paragraph has no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oores.cob",
+    "widening": null,
+    "needs": "its own verdict: probes oores.cob and oo2.cob as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.3.9-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.9 p2",
+    "clause-2023": "9.3.10 (no catalog row)",
+    "scope-2002": [
+     "each subclass instance and factory has its own copy of inherited data, initialized at creation",
+     "inherited names are not visible in the subclass",
+     "inherited data is reached only through the superclass's methods",
+     "a subclass may add or override methods and add data and files"
+    ],
+    "evidence-2002": {
+     "own copies, initialized": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo2-001 (probe oo2.cob: KS INHERITS FROM KP with no members of its own; S1 INCV twice printed S1-V=0007 while S2-V=0005 and KP instance P1-V=0005; KS factory FBUMP x3 printed KS-FC=0103 and KP factory FBUMP printed KP-FC=0101 (VALUE 100 each); method REC with LOCAL-STORAGE invoked itself through SELF: REC-IN 0003/0002/0001 then REC-OUT 0001/0002/0003) (S1 7, S2 5, P1 5; KS factory 103 and KP factory 101 from VALUE 100)",
+     "names not visible": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oovis-001 (probe oovis.cob: VS INHERITS FROM VP; VS method PEEK names VP's object data item V: refused, COBOL1639 ''V' is not defined')",
+     "methods added or overridden": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo_inherit-001 (2023 row GR-9.3.6-L2.1's test, accept [2002]; EXPECT: MATCH at --std 2002: an ANIMAL-typed reference holding a DOG runs DOG's SPEAK override)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oo2-001 (probe oo2.cob: KS INHERITS FROM KP with no members of its own; S1 INCV twice printed S1-V=0007 while S2-V=0005 and KP instance P1-V=0005; KS factory FBUMP x3 printed KS-FC=0103 and KP factory FBUMP printed KP-FC=0101 (VALUE 100 each); method REC with LOCAL-STORAGE invoked itself through SELF: REC-IN 0003/0002/0001 then REC-OUT 0001/0002/0003); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/oovis-001 (probe oovis.cob: VS INHERITS FROM VP; VS method PEEK names VP's object data item V: refused, COBOL1639 ''V' is not defined'))",
+    "citations": [
+     {
+      "cite": "§2002:9.3.9 p2",
+      "quote": "Names and attributes of inherited data items are not visible in the inheriting class.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.3.9 p2",
+      "quote": "The inherited factory data is allocated independently from the factory data of the inherited class or classes and is initialized when the factory of the subclass is created.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'INVOKE', 'CLASS-ID' and 'INHERITS' (its 'method' and 'interface' are ordinary prose), so no 1985 rule states this. The 2023 paragraph has no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/oo2.cob",
+    "widening": null,
+    "needs": "its own verdict: probes oo2.cob and oovis.cob as 2002 witnesses; inherited files not probed",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-29",
+  "note": "No SAME. new-in-2002 rows are OO (methods, method resolution, interfaces, interface conformance, parameterized classes, inheritance); no 1985 counterpart.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "58e5f4a40a652dba46e2155886b8b4bd350e9a39c205562867def19d7c40aa86",
+  "read": "b7f7a22effbb09bc7e2e4d405a95d01c15f80bcdc5b85dbf8bb940c4621473a0",
+  "refute": "eb9a9e4320f49cb5db30eed3178519da47eda0437dc39ce836dfc99fa4588f99"
+ }
+}
