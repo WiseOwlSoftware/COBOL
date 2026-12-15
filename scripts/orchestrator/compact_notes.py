@@ -177,7 +177,7 @@ def self_test() -> int:
         repo.commit("base", files)
         repo.git("push", "-q", "origin", "main")
         repo.git("fetch", "-q", "origin")
-        git = lambda *a, cwd=None, stdin=None: repo.run(*a, cwd=cwd, input=stdin)   # noqa: E731
+        git = lambda *a, cwd=None, input=None: repo.run(*a, cwd=cwd, input=input)   # noqa: E731
         work_dir = repo.path / "kb" / "Work"
         before = {it["id"]: it["_body"] for it in work.read_notes(work_dir)[0]}
 

@@ -1554,12 +1554,12 @@ def self_test() -> int:
                   "scripts/o/runner.py and no runner.py of the root",
                   (seen.saw("scripts/o/runner.py"), seen.saw("runner.py"), sorted(seen.git_in_repo),
                    sorted(map(str, seen.unkeyed))),
-                  (True, False, ["scripts/o: git ls-files runner.py"], []))
+                  (True, False, ["scripts/o: git --no-optional-locks ls-files runner.py"], []))
             seen = git_child("trace-git-outside", other, "status")
             check("arm: a git child in a directory that is neither the repository nor the run's scratch is UNKEYED, "
                   "named with its directory",
                   [(u.what, os.path.normcase(u.where), u.why) for u in seen.unkeyed],
-                  [("git status", os.path.normcase(os.path.abspath(other)), OUTSIDE)])
+                  [("git --no-optional-locks status", os.path.normcase(os.path.abspath(other)), OUTSIDE)])
             seen = git_child("trace-git-named", other, "status", scratch=(run, other))
             check("arm: the same child is no record once the runner names that directory among the run's scratch",
                   sorted(map(str, seen.unkeyed)), [])

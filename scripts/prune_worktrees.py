@@ -3612,8 +3612,7 @@ def self_test() -> int:
         scratch.git('push', '-q', 'origin', 'picked')
         scratch.git('fetch', '-q', 'origin')
         scratch.git('update-ref', '-d', 'refs/heads/picked', cwd=origin_git)
-        check(bool(git.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked', cwd=repo,
-                           check=False).stdout.strip()),
+        check(bool(scratch.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked').stdout.strip()),
               'the stale tracking ref of a branch origin deleted is the fixture of the apply below')
         out = []
         n = apply(list(rows.values()), repo=repo, abandon=['orphan', 'split-branch', 'fresh', 'dirty-merged'],
@@ -3622,16 +3621,15 @@ def self_test() -> int:
         check(n == 13, f'--apply removed {n}, want 13 (11 LANDED + orphan + the origin-only ro-landed): {out}')
         # a branch of origin whose work is on main is deleted on origin, with no local branch to remove;
         # an unlanded one and one origin moved on past stay, and the merge queue's are no rows at all
-        on_origin = set(git.run('ls-remote', '--heads', 'origin', cwd=repo,
-                                check=False).stdout.replace('refs/heads/', '').split()[1::2])
+        on_origin = set(scratch.run('ls-remote', '--heads', 'origin').stdout.replace('refs/heads/', '').split()[1::2])
         check('ro-landed' not in on_origin and {'ro-unlanded', 'ro-moved'} <= on_origin
               and any(l == 'deleted origin/ro-landed' for l in out),
               f'--apply deletes the LANDED branch of origin and keeps the others: {sorted(on_origin)} {out}')
         lease_out: list[str] = []
         refused = delete_origin('ro-unlanded', expect='0' * 40, repo=repo, say=lease_out.append)
         check(not refused and lease_out and lease_out[0].startswith('could not delete origin/ro-unlanded')
-              and 'ro-unlanded' in set(git.run('ls-remote', '--heads', 'origin', cwd=repo,
-                                               check=False).stdout.replace('refs/heads/', '').split()[1::2]),
+              and 'ro-unlanded' in set(scratch.run('ls-remote', '--heads', 'origin').stdout
+                                       .replace('refs/heads/', '').split()[1::2]),
               f'a delete is refused when origin\'s branch is no longer the tip the survey judged: {lease_out}')
         queued = queue_facts.PullRequest(77, 'https://github.com/o/r/pull/77', rows['ro-unlanded'].tip, True)
         check(lifecycle(rows['ro-unlanded'], in_flight_slugs=set(), min_age=180, live=live, prs={'ro-unlanded': queued})[0]
@@ -3706,8 +3704,7 @@ def self_test() -> int:
         # a branch origin already deleted is no failure: apply pruned its tracking ref first, so no
         # `could not delete` line stands beside the real ones, and origin/* says what origin holds
         check(not any('could not delete' in l for l in out)
-              and not git.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked', cwd=repo,
-                              check=False).stdout.strip()
+              and not scratch.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked').stdout.strip()
               and any('pruned 1 remote-tracking ref' in l for l in out),
               f'a branch origin already deleted reports no error and loses its tracking ref: {out}')
         # ... and a delete origin REFUSES still reports (the real failure the old noise buried), its ref kept
@@ -3718,8 +3715,7 @@ def self_test() -> int:
         denied = []
         drop_remote('denied', scratch.git('rev-parse', 'denied'), repo=repo, say=denied.append)
         check(len(denied) == 1 and denied[0].startswith('could not delete origin/denied:')
-              and bool(git.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/denied', cwd=repo,
-                               check=False).stdout.strip()),
+              and bool(scratch.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/denied').stdout.strip()),
               f'a delete origin refuses is reported as the failure it is, the tracking ref kept: {denied}')
         # THE TRAIN'S INPUT, READ AS THE TRAIN LANE READS IT: a replay of the `mythos` survey its coordination directory
         # is named for, where no row of 96 read READY and the four READY members of the train on

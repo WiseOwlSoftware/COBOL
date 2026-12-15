@@ -17,7 +17,13 @@ $Here = $PSScriptRoot
 # adopt_main.py itself failed, and any tool's stderr the supervisor said.
 $script:Evidence = 'adopt main:|main not adopted|wrote to stderr'
 
-function G { & $PY $GitDoor -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
+# git in a scratch repository: a leading `-C <dir>` stays first, where the door and the self-test tracer read it.
+function G {
+    $at = @(); $rest = @($args)
+    if ($rest.Count -ge 2 -and $rest[0] -eq '-C') { $at = $rest[0..1]; $rest = @($rest | Select-Object -Skip 2) }
+    & $PY $GitDoor @at -c user.email=t@t -c user.name=t @rest 2>&1 | Out-Null
+    if ($LASTEXITCODE) { throw "git $args failed" }
+}
 function Land([string]$clone, [string]$file, [string]$text) {
     New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $clone $file)) | Out-Null
     Set-Content -Path (Join-Path $clone $file) -Value $text -Encoding utf8
@@ -28,13 +34,13 @@ function Head([string]$clone) { (& $PY $GitDoor -C $clone rev-parse HEAD).Trim()
 $Origin = Join-Path $Root 'adopt-origin.git'
 $Checkout = Join-Path $Root 'adopt-checkout'
 $Lander = Join-Path $Root 'adopt-lander'
-G init -q --bare -b main $Origin
-G init -q -b main $Checkout
+G -C $Root init -q --bare -b main $Origin
+G -C $Root init -q -b main $Checkout
 G -C $Checkout remote add origin $Origin
 # The "supervisor" of the checkout is a stub that says it ran and with which arguments: the restart re-executes THAT file.
 Land $Checkout 'scripts/orchestrator/orchestrate.ps1' 'Write-Host "STUB-SUPERVISOR v1 $args"; exit 0'
 Land $Checkout 'kb/Work/PB1.md' (Note 'PB1' 'the register')
-G clone -q $Origin $Lander
+G -C $Root clone -q $Origin $Lander
 
 # A fake GitHub CLI: answers with the run list the case puts in FAKE_GH_JSON (generated here, so no .cmd is tracked).
 $FakeGh = Join-Path $Root 'fake-gh.cmd'

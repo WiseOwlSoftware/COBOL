@@ -472,7 +472,8 @@ def refresh_index(root: Path) -> int:
                      input="".join(p + "\n" for p in candidates).encode("utf-8")).stdout.decode("ascii").split()
     same = [p for p, sha in zip(candidates, hashed, strict=True) if staged[p] == sha]
     if same:
-        git.run("update-index", "-z", "--stdin", cwd=root, text=False, input="".join(p + "\0" for p in same).encode("utf-8"))
+        git.run("update-index", "-z", "--stdin", cwd=root, text=False,
+                input="".join(p + "\0" for p in same).encode("utf-8"))
     return len(same)
 
 
@@ -617,7 +618,7 @@ def self_test() -> int:
         # kb/Work PB3029 finisher: the rewrite changed crlf.txt's SIZE, and git trusts a size mismatch on a nonzero
         # recorded size without comparing content, so without the re-stat `git status` listed it ` M` over an empty
         # `git diff`, and enqueue.py's dirty-tree check refused the landing.
-        status = git.run("status", "--porcelain", cwd=root, text=False).stdout.decode("utf-8")
+        status = scratch.run("status", "--porcelain", binary=True).stdout.decode("utf-8")
         expect("after --fix git status lists only the real edit, unstaged", status, " M lf.txt\n")
         scratch.git("checkout", "--", "lf.txt")
         # Branch `git update-index` records the working tree's MODE too, so re-stating an entry whose
@@ -629,9 +630,9 @@ def self_test() -> int:
         scratch.git("add", "mode.sh")
         scratch.git("commit", "-q", "-m", "a script")
         scratch.git("update-index", "--chmod=+x", "mode.sh")
-        before = git.run("ls-files", "-s", "mode.sh", cwd=root).stdout
+        before = scratch.git("ls-files", "-s", "mode.sh")
         expect("--fix never re-states an entry whose working-tree mode differs from the index's (no mode is staged)",
-               (refresh_index(root), git.run("ls-files", "-s", "mode.sh", cwd=root).stdout), (0, before))
+               (refresh_index(root), scratch.git("ls-files", "-s", "mode.sh")), (0, before))
         scratch.git("reset", "-q", "--", "mode.sh")
         # Branch mid-merge, `git diff-files --raw` gives a conflicted path a `U` record AND an `M` record
         # against ours, so re-stating it would put ours at stage 0 and silently resolve the conflict. Planted as a
@@ -647,7 +648,7 @@ def self_test() -> int:
         scratch.git("commit", "-q", "-am", "ours modifies")
         scratch.run("merge", "-q", "side")  # unchecked: it conflicts, which is the case
         expect("--fix never re-states a conflicted path (a modify/delete conflict keeps its two stages)",
-               (refresh_index(root), len(git.run("ls-files", "-u", "--", "conflict.txt", cwd=root).stdout.splitlines())), (0, 2))
+               (refresh_index(root), len(scratch.git("ls-files", "-u", "--", "conflict.txt").splitlines())), (0, 2))
         scratch.git("merge", "--abort")
 
         accident = b"one" + CRLF + b"two" + CR + CRLF

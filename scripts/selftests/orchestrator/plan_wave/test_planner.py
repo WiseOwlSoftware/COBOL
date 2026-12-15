@@ -2424,13 +2424,13 @@ def case_121_a_dispatched_worktree_with_no_commit_is(expect):
                   ("ccc", "c0"): ["src/Landed.cs"], ("ccc", "m0"): []}
 
 
-    def fake_git(*args, cwd=None, stdin=None):
+    def fake_git(*args, cwd=None, input=None):
         """The in-flight reader's git, as it asks it: one status per worktree, one listing of the
     unmerged branches, one merge base per commit and ONE diff-tree for every pair."""
         key = (str(cwd).replace(chr(92), "/"), args)
         if key == ("/r", DIFF_TREE_ARGS):
             return _R("".join(f"{c}{NL}" + "".join(f"{n}{NL}" for n in FAKE_PAIRS[(c, p)])
-                              for c, p in (ln.split() for ln in stdin.splitlines())))
+                              for c, p in (ln.split() for ln in input.splitlines())))
         table = {
             ("/r", ("worktree", "list", "--porcelain")): _R(NL.join([
                 "worktree /r", "HEAD m0", "branch refs/heads/main", "",
@@ -3497,8 +3497,8 @@ def case_180_inflight_units_a_committed_body_edit_and(expect):
                  "src/New.cs": "class New { }\n"}, cwd=uwt.path)
 
 
-    def ugit(*args, cwd=None, stdin=None):
-        return urepo.run(*args, cwd=cwd, input=stdin)
+    def ugit(*args, cwd=None, input=None):
+        return urepo.run(*args, cwd=cwd, input=input)
 
 
     UMETA = {}
@@ -3518,9 +3518,9 @@ def case_180_inflight_units_a_committed_body_edit_and(expect):
 
 
 def case_181_inflight_units_a_git_failure_leaves_ever(expect):
-    def failing_git(*args, cwd=None, stdin=None):
+    def failing_git(*args, cwd=None, input=None):
         """git that fails every batched read (diff-tree): an unmeasured unit must never read as "touches nothing"."""
-        r = urepo.run(*args, cwd=cwd, input=stdin)
+        r = urepo.run(*args, cwd=cwd, input=input)
         return subprocess.CompletedProcess(r.args, 1, "", "planted failure") if args[:1] == ("diff-tree",) else r
 
 
@@ -3556,10 +3556,10 @@ def case_182_pb3786_a_shared_set_within_the_bound_goe(expect):
     MDIFFS = []
 
 
-    def mgit(*args, cwd=None, stdin=None):
+    def mgit(*args, cwd=None, input=None):
         if args[:1] == ("diff",) and "HEAD" in args:
             MDIFFS.append(list(args))
-        return mrepo.run(*args, cwd=cwd, input=stdin)
+        return mrepo.run(*args, cwd=cwd, input=input)
 
 
     def midmerge_members(files):

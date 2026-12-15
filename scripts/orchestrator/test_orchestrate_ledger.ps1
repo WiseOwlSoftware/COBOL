@@ -11,7 +11,13 @@ $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
-function G { & $PY $GitDoor -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
+# git in a scratch repository: a leading `-C <dir>` stays first, where the door and the self-test tracer read it.
+function G {
+    $at = @(); $rest = @($args)
+    if ($rest.Count -ge 2 -and $rest[0] -eq '-C') { $at = $rest[0..1]; $rest = @($rest | Select-Object -Skip 2) }
+    & $PY $GitDoor @at -c user.email=t@t -c user.name=t @rest 2>&1 | Out-Null
+    if ($LASTEXITCODE) { throw "git $args failed" }
+}
 function Land([string]$clone, [string]$file, [string]$text) {
     New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $clone $file)) | Out-Null
     Set-Content -Path (Join-Path $clone $file) -Value $text -Encoding utf8
@@ -20,11 +26,11 @@ function Land([string]$clone, [string]$file, [string]$text) {
 $Origin = Join-Path $Root 'origin.git'
 $LedgerRepo = Join-Path $Root 'checkout'
 $Lander = Join-Path $Root 'lander'
-G init -q --bare -b main $Origin
-G init -q -b main $LedgerRepo
+G -C $Root init -q --bare -b main $Origin
+G -C $Root init -q -b main $LedgerRepo
 G -C $LedgerRepo remote add origin $Origin
 Land $LedgerRepo 'kb/Work/PB1.md' (Note 'PB1' 'a ledger input')
-G clone -q $Origin $Lander
+G -C $Root clone -q $Origin $Lander
 
 # 4i. PUBLISH THE LEDGER EACH TIME: a headless unit cannot publish, so the supervisor announces an owed publish after every unit
 # (and says nothing once the current stamp is marked published)
