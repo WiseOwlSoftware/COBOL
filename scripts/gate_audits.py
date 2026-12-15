@@ -134,6 +134,9 @@ AUDITS = (
     # the 2023 store's row fields are the seed of row_fields.py with the reviewers' decisions over it, and each
     # cites words its rule's text carries; a row decided outside the decisions file, or a new catalog rule, is named here.
     ("ROW FIELDS", ["scripts/spec/row_fields.py", "--check"]),
+    # the 85|2002 register of content variants: every change item the 2002 text and Table 7 print is judged once, each variant
+    # quotes both editions (every citation checked), and an independent refuter's verdict stands beside each item.
+    ("VARIANTS 85-2002", ["scripts/spec/variants.py", "--check"]),
     # every 1985 figure verdict names the block of the transcription its page and ordinal say; it reads no
     # PDF, so the gate runs it where `sweep_figures.py --edition 1985 --check` (which measures the scan) cannot.
     ("FIGURE VERDICTS 1985", ["scripts/spec/sweep_figures.py", "--edition", "1985", "--identity"]),
@@ -177,7 +180,7 @@ AUDIT_GROUPS = {
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
              "CONFLICT MARKERS", "CASE COLLISIONS", "HOOK MODES", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
              "COMMENT HISTORY ADDED", "PIN GROWTH",
-             "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
+             "NIST-85 CROSSWALK", "ROW FIELDS", "VARIANTS 85-2002", "FIGURE VERDICTS 1985"),
 }
 
 
