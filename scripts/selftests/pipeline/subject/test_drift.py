@@ -17,7 +17,8 @@ THE DECLARATIONS (`DERIVED`): (file, function) -> the reason, which begins with 
   "other question: "     the function answers a question that is no subject's state (a tip against its own remote, an
                          adoption's fast-forward, a gate's carried result, a note's status in the work register); it stays;
   "moves at step N: "    a subject state still derived beside the fold, owed to the build step N of DESIGN-pipeline.md
-                         section 8, which moves its readers to the fold and deletes it.
+                         section 8, which moves its readers to the fold and deletes it (step 4: the rest of this step,
+                         whose fold reads the old lanes' reports through the one adapter, lane_import.py).
 A derivation `DERIVED` does not name is a finding; so is an entry that names no derivation, and a reason of neither form.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/subject/test_drift.py"""
 from __future__ import annotations
@@ -41,24 +42,26 @@ STATE_WORDS = frozenset({"landed", "carried", "carrier", "contained", "ready", "
 STATE_NAMES = frozenset({"nothing_to_land", "on_main"})
 GIT_TESTS = frozenset({"--is-ancestor", "cherry"})
 FOLD_MODULES = frozenset({"subject", "lane_import"})
-REASON = re.compile(r"^(other question: |moves at step (?:[5-9]|10): )\S")
+REASON = re.compile(r"^(other question: |moves at step (?:[4-9]|10): )\S")
 
+_REST = "moves at step 4: "
 _LATER = "moves at step 8: "
+_REPLAY = "moves at step 9: "
 _IMPORT = "moves at step 10: "
 DERIVED: dict[tuple[str, str], str] = {
     # ── landed / nothing to land ──
     ("scripts/orchestrator/flow_numbers.py", "landed_at_from"):
-        _LATER + "when a branch landed, read from the merge record or ancestry; the LANDED event carries its time",
+        _REST + "when a branch landed, read from the merge record or ancestry; the LANDED event carries its time",
     ("scripts/orchestrator/flow_numbers.py", "landed_at_from.by_head"):
-        _LATER + "a head's landing time by ancestry; the LANDED event carries it",
+        _REST + "a head's landing time by ancestry; the LANDED event carries it",
     ("scripts/orchestrator/flow_numbers.py", "landed_at_from.landed"):
-        _LATER + "a branch's landing time; the LANDED event carries it",
+        _REST + "a branch's landing time; the LANDED event carries it",
     ("scripts/orchestrator/flow_numbers.py", "landed_notes"):
         "other question: the notes whose status turned landed on main, read from the work register's history",
     ("scripts/orchestrator/flow_numbers.py", "landed_figures"):
         "other question: the flow numbers computed from the landed notes",
     ("scripts/orchestrator/landing_measure.py", "done_times.is_ancestor"):
-        _LATER + "a report's head on main by ancestry (the measurement's own git runner); the LANDED event answers it",
+        _REST + "a report's head on main by ancestry (the measurement's own git runner); the LANDED event answers it",
     ("scripts/orchestrator/landing_measure.py", "done_times.finished"):
         "other question: the commit time of a report's head, a measurement",
     ("scripts/orchestrator/land_lane.py", "note_landed"):
@@ -66,11 +69,11 @@ DERIVED: dict[tuple[str, str], str] = {
     ("scripts/orchestrator/land_lane.py", "finished"):
         "other question: whether a landing attempt's process has ended (its exit code or DIED)",
     ("scripts/orchestrator/train.py", "contained_in"):
-        _LATER + "a member inside the branch being landed, by ancestry; the CARRIED fact answers it",
+        _REST + "a member inside the branch being landed, by ancestry; the CARRIED fact answers it",
     ("scripts/orchestrator/train_lane.py", "fix_landed"):
         "other question: whether MAIN RED's fix went to main, asked of the injected effect, which reads subject",
     ("scripts/orchestrator/train_lane.py", "shares_unlanded"):
-        _LATER + "two READY tips that share a commit main lacks, for the lone wait; integrate's partner rule",
+        _REST + "two READY tips that share a commit main lacks, for the lone wait; integrate's partner rule",
     ("scripts/orchestrator/enqueue.py", "land"):
         "other question: whether main moved past the branch's base (merge main in again); its nothing-to-land test "
         "reads subject.nothing_to_land",
@@ -93,9 +96,9 @@ DERIVED: dict[tuple[str, str], str] = {
     ("scripts/prune_worktrees.py", "drop_remote"):
         "other question: whether origin's copy of a removed branch holds commits the local one did not",
     ("scripts/prune_worktrees.py", "lifecycle"):
-        _LATER + "the survey's lifecycle rule over its measured row; the survey step folds it",
+        _REST + "the survey's lifecycle rule over its measured row; the survey step folds it",
     ("scripts/orchestrator/checkpoint.py", "worktrees"):
-        _LATER + "a worktree's commits not on main (rev-list); the survey's",
+        _REST + "a worktree's commits not on main (rev-list); the survey's",
     ("scripts/spec/gen_ledger.py", "measure_landings"):
         "other question: the ledger's count of landings on main, a measurement of history",
     ("scripts/spec/work.py", "unobserved_since_fix"):
@@ -109,17 +112,17 @@ DERIVED: dict[tuple[str, str], str] = {
         _IMPORT + "work main received as other commits (a retired applier's manifest, a clean merge, git cherry); "
         "section 9's import reads it once into LANDED events",
     ("scripts/prune_worktrees.py", "contained"):
-        _LATER + "a branch a reported carrier contains; the survey submits it CARRIED by its carrier",
+        _REST + "a branch a reported carrier contains; the survey submits it CARRIED by its carrier",
     ("scripts/prune_worktrees.py", "answered_by_carrier"):
-        _LATER + "a carried branch's findings answered by its carrier's review; the review stage's",
+        _REST + "a carried branch's findings answered by its carrier's review; the review stage's",
     ("scripts/prune_worktrees.py", "notes_carried"):
         "other question: the notes a branch carries, for the rule of evidence",
     ("scripts/orchestrator/inflight.py", "branch_carrier"):
-        _LATER + "the finished branch that contains another (the planner's carrier); the CARRIED fact answers it",
+        _REST + "the finished branch that contains another (the planner's carrier); the CARRIED fact answers it",
     ("scripts/orchestrator/inflight.py", "branch_carrier.carried"):
-        _LATER + "the planner's carrier of one branch; the CARRIED fact answers it",
+        _REST + "the planner's carrier of one branch; the CARRIED fact answers it",
     ("scripts/orchestrator/landing_states.py", "carried"):
-        _LATER + "carriage read from the survey's rows; the fold's CARRIED state answers it",
+        _REST + "carriage read from the survey's rows; the fold's CARRIED state answers it",
     ("scripts/orchestrator/landing_states.py", "integration_carried"):
         _LATER + "a hand integration's parts; no hand integration exists after section 5.1",
     ("scripts/orchestrator/landing_states.py", "carried_why"):
@@ -139,30 +142,30 @@ DERIVED: dict[tuple[str, str], str] = {
     ("scripts/gate_verdict.py", "Reading.branch_carried"):
         "other question: a NOT RUN cause the branch carries (a gate verdict)",
     ("scripts/orchestrator/lane_replay.py", "World._carried"):
-        _LATER + "the replay harness's planted carriage, replaced with the train lane it replays",
+        _REPLAY + "the replay harness's planted carriage, replaced with the train lane it replays",
     # ── READY ──
     ("scripts/orchestrator/reports.py", "Report.ready"):
-        _LATER + "READY read from a report's status and stamp; VALIDATED at H is the record",
+        _REST + "READY read from a report's status and stamp; VALIDATED at H is the record",
     ("scripts/orchestrator/reports.py", "Report.stamped"):
-        _LATER + "the READY stamp at the report's head; VALIDATED at H is the record",
+        _REST + "the READY stamp at the report's head; VALIDATED at H is the record",
     ("scripts/orchestrator/reports.py", "Report.unstamped"):
-        _LATER + "a READY report with no stamp at its head; SUBMITTED awaiting validation",
+        _REST + "a READY report with no stamp at its head; SUBMITTED awaiting validation",
     ("scripts/orchestrator/train.py", "ready_branches"):
-        _LATER + "the READY branches of the reports; integrate reads the VALIDATED and REVIEWED subjects",
+        _REST + "the READY branches of the reports; integrate reads the VALIDATED and REVIEWED subjects",
     ("scripts/orchestrator/train.py", "unstamped_branches"):
-        _LATER + "the READY branches awaiting their stamp; validate's SUBMITTED subjects",
+        _REST + "the READY branches awaiting their stamp; validate's SUBMITTED subjects",
     ("scripts/orchestrator/train.py", "waiting_ready"):
         _LATER + "the READY branches the solo refusal counts; no solo landing after section 5.1",
     ("scripts/orchestrator/train_lane.py", "real_effects.ready"):
-        _LATER + "the train lane's READY members; integrate's",
+        _REST + "the train lane's READY members; integrate's",
     ("scripts/orchestrator/lane_replay.py", "World._ready"):
-        _LATER + "the replay harness's planted READY members",
+        _REPLAY + "the replay harness's planted READY members",
     ("scripts/orchestrator/lane_replay.py", "World._unstamped"):
-        _LATER + "the replay harness's planted unstamped members",
+        _REPLAY + "the replay harness's planted unstamped members",
     ("scripts/orchestrator/lane_replay.py", "stamped_as_expected"):
-        _LATER + "the replay harness's check of the stamps it planted",
+        _REPLAY + "the replay harness's check of the stamps it planted",
     ("scripts/orchestrator/plan_wave.py", "PlanState.stamped"):
-        _LATER + "a finished report whose review stamped FINDINGS; the review stage's outcome",
+        _REST + "a finished report whose review stamped FINDINGS; the review stage's outcome",
     ("scripts/linux_gate_record.py", "ready"):
         "other question: whether a Linux run would start now (another meaning of the word)",
     ("scripts/linux_gate_record.py", "is_ready"):
@@ -175,11 +178,11 @@ DERIVED: dict[tuple[str, str], str] = {
         "other question: a rendered view's stamp of its generator",
     # ── finished ──
     ("scripts/orchestrator/reports.py", "Report.finished"):
-        _LATER + "a finished report (DONE, DISCHARGED with work, GATE-PENDING GREEN); the job's end and REVIEWED",
+        _REST + "a finished report (DONE, DISCHARGED with work, GATE-PENDING GREEN); the job's end and REVIEWED",
     ("scripts/orchestrator/reports.py", "unfinished"):
-        _LATER + "a report whose work stopped short; the job step's dead job re-enters its stage (5.8)",
+        _REST + "a report whose work stopped short; the job step's dead job re-enters its stage (5.8)",
     ("scripts/orchestrator/plan_wave.py", "finished_main"):
-        _LATER + "the rolling wave's finished-report exit code",
+        _REST + "the rolling wave's finished-report exit code",
     ("scripts/orchestrator/jobs.py", "finish.finished"):
         "other question: a job record's end, written by the job step",
     ("scripts/orchestrator/cancel_superseded.py", "unfinished_runs"):

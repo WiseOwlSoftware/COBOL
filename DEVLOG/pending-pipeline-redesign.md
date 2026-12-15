@@ -20,3 +20,12 @@ the owner's reserve of 8, measured with two gates running (the host at 99.8 %, t
 processors); the child budget's cap file and the self-tests' places follow the same budget. `pipeline run`
 (`scripts/pipeline/cli.py`) is the one way to build and test at a tool call, and the PreToolUse hook refuses `dotnet
 build|test`, MSBuild, the gate and the suite runners outside it (`scripts/pipeline/run_rule.py`).
+
+Step 4, one state of a subject (first part): `scripts/pipeline/subject.py` holds the subject's typed states and facts, its
+journal and the one fold, in which a member lands at the head its train carried and no member rides two live trains, and
+the one rule of nothing to land. `scripts/pipeline/lane_import.py` is the one adapter from the old lanes' train reports to
+the fold. `prune_worktrees.nothing_to_land`, `train.landed` and `train.live_trains` are deleted; the landing, the MAIN RED
+fix check, the train readiness, the close and the survey read the fold. Two of those readers had tested ancestry alone,
+so a branch whose merge leaves main's tree as it is read as work to land. The drift test refuses any other function that
+derives a subject state and names the 73 that remain, each with its reason; the READY and finished families are the rest
+of the step.
