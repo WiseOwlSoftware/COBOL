@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5803-replace-pseudo-text-2-line-initial-gt-at-85
       *> rules: [1985-SR-XII.3.3-4]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> kb/Work PB5803. §1985:XII.3.3 SR4: "Pseudo-text-2 may contain zero,

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5803-copy-pseudo-text-1-line-initial-gt-at-85
       *> rules: [1985-SR-XII.2.3-3]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> files: [PB5803L.cpy]
       *> source-format: fixed
       *>---

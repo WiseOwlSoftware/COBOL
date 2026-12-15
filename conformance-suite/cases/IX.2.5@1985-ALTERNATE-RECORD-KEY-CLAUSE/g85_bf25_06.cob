@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf25_06
       *> rules: [1985-GR-IX.2.5.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

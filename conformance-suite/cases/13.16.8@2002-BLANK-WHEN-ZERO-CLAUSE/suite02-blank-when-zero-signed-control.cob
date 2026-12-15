@@ -11,8 +11,7 @@
        PROGRAM-ID. TW2BWC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  N2 PIC 9(4)
-           BLANK WHEN ZERO.
+       01  N2 PIC 9(4) BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        P0.
            DISPLAY "MAIN".

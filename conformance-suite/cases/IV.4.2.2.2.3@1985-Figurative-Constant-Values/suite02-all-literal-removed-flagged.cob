@@ -10,9 +10,9 @@
       *> constant ALL literal where the length of the literal is
       *> greater than one with a data item that is numeric or numeric
       *> edited is an obsolete feature"
-      *> §2002:F.1 item 1: "The following features that were
-      *> classified as obsolete in the previous COBOL standard, have
-      *> been removed from this International Standard". The line
+      *> §2002:8.3.1.2.5.2 SR3: "If the length of literal-1 is greater
+      *> than one, it is not permitted to be associated with a numeric
+      *> or numeric-edited item." The line
       *> whose sequence number area reads << writes the
       *> multi-character ALL literal moved to a numeric item, the one
       *> violation at 2002; it is legal at 85, where the same program
