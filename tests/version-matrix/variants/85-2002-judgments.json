@@ -787,12 +787,6 @@
     "why": "The 23s are absent-key and absent-OPTIONAL-file accesses, causes 1985 already gives 23; the value at 2002 is the same."
    }
   },
-  "g85_f18_01": {
-   "VCR-7.108": {
-    "reached": false,
-    "why": "Each range is ordered: 'BLOCK CONTAINS 10 TO 60 CHARACTERS' and '2 TO 5 RECORDS' have integer-1 < integer-2."
-   }
-  },
   "g85_f18_03-use-85": {
    "VCR-7.143": {
     "reached": false,
@@ -1099,22 +1093,6 @@
    "VCR-7.144": {
     "reached": false,
     "why": "Each ALL literal goes to a data item (MOVE ALL '*' TO T(7:3) and others); no figurative constant is compared with a literal."
-   }
-  },
-  "pb1907_keyed_rewrite_past_record": {
-   "R:GR-14.9.35.4-15": {
-    "reached": true,
-    "why": "REWRITE RL-SHORT (5 bytes) of the 20-byte relative record, REWRITE XF-SHORT and REWRITE VF-SHORT with VF-LEN 12 write bytes past record-name-1, and the READ lines show them (klmnoXXX..., KEYWWW..., vwxyzQQQ...): 1985 writes the record area there, 2002 leaves those bytes undefined."
-   },
-   "R:GR-14.9.51.4-13": {
-    "reached": true,
-    "why": "WRITE RL-SHORT / WRITE RL-SHORT FROM WS-SRC / WRITE XF-SHORT / WRITE VF-SHORT (12 bytes) write past record-name-1, and the READ lines show the area bytes (ABCDEZZZ..., KEYabZZZ...), which 2002 leaves undefined."
-   }
-  },
-  "pb1907_write_past_record": {
-   "R:GR-14.9.51.4-13": {
-    "reached": true,
-    "why": "WRITE VF-SHORT with VF-LEN 12/9, WRITE FF-SHORT and WRITE IF-SHORT (20-byte records) write past the 5-byte record-name-1, and the READ lines show those bytes (ABCDEZZZZZZZ, QRSTU + spaces), which 2002 leaves undefined."
    }
   },
   "pb1910_value_all_literal_redefined_record": {
@@ -1569,10 +1547,6 @@
    "F.1-2": {
     "reached": false,
     "why": "Shows 00, 22 and 23 for the absent KEY2/KEY9 on READ, START, DELETE and REWRITE; those meanings are unchanged at 2002. The WRITEs to the dynamic-access XF1 open I-O are allowed in both editions, so no 48."
-   },
-   "R:GR-14.9.51.4-13": {
-    "reached": true,
-    "why": "WRITE S-R3 (7 bytes) to the fixed 10-byte file, WRITE R-R3, and WRITE V-R3 with L = 9 send bytes past record-name-1, and the reads show them (ABCDEFGZZZ, ABCDEFGYY), which 2002 leaves undefined."
    }
   },
   "pb5238_read_inside_record_clause_is_no_length_conflict": {

@@ -3,12 +3,11 @@
  "reach": {
   "F.1-1-double-character": {
    "judged": "Does the program substitute a doubled character for a single one (the character set lacks the lowercase letters)?",
-   "named": true,
    "why": "a double character substitution is a spelling in the program, not a word the stream holds"
   },
   "F.1-1-all-literal-numeric": {
    "tokens": [
-    "ALL <A:(?:[2-9]|[1-9][0-9]+):"
+    "ALL <A:(?:[2-9]|[1-9][0-9]+):[^>]*>"
    ],
    "judged": "Is the ALL literal of more than one character associated with a numeric or numeric-edited item (the operand of a MOVE, a VALUE, a comparison)?",
    "why": "an ALL literal of more than one character"
@@ -31,7 +30,7 @@
   },
   "F.1-1-memory-size": {
    "tokens": [
-    "MEMORY SIZE"
+    "MEMORY"
    ],
    "why": "the MEMORY SIZE clause"
   },
@@ -141,8 +140,7 @@
   },
   "F.1-1-stop-literal": {
    "tokens": [
-    "STOP <A:[^>]*>",
-    "STOP <#:[^>]*>"
+    "STOP (?!RUN(?![^ ]))[^ .]+"
    ],
    "why": "STOP literal"
   },
@@ -158,7 +156,7 @@
   },
   "F.1-1-debug-module": {
    "tokens": [
-    "FOR DEBUGGING",
+    "USE (?:FOR )?DEBUGGING",
     "DEBUGGING MODE",
     "DEBUG-(?:ITEM|LINE|NAME|CONTENTS|SUB-[123])"
    ],
@@ -170,13 +168,13 @@
   },
   "F.1-9": {
    "tokens": [
-    "CURRENCY SIGN (?:IS )?<A:1:[Nn]>"
+    "CURRENCY (?:SIGN )?(?:IS )?<A:1:[Nn]>"
    ],
    "why": "the currency sign is the letter N"
   },
   "F.1-10": {
    "tokens": [
-    "CURRENCY SIGN (?:IS )?<A:1:[Ee]>"
+    "CURRENCY (?:SIGN )?(?:IS )?<A:1:[Ee]>"
    ],
    "why": "the currency sign is the letter E"
   },
@@ -188,29 +186,25 @@
   },
   "F.1-33": {
    "tokens": [
-    "BLANK WHEN ZERO"
+    "BLANK (?:WHEN )?ZERO(?:S|ES)?"
    ],
    "judged": "Is the item with BLANK WHEN ZERO a numeric item whose PICTURE contains S?",
    "why": "a BLANK WHEN ZERO clause is the only way to write the refused combination"
   },
   "F.1-18": {
    "judged": "Does a USE procedure name a sort or merge (SD) file?",
-   "named": true,
    "why": "the file a USE names is a fact of the program's file descriptions"
   },
   "F.1-19": {
    "judged": "Is the FROM operand of a WRITE, REWRITE or RELEASE not a valid sender of a MOVE to the record?",
-   "named": true,
    "why": "the validity of a MOVE is a fact of two descriptions"
   },
   "F.1-39": {
    "judged": "Does the USING file of a SORT or MERGE have random access mode?",
-   "named": true,
    "why": "a file's access mode is a fact of its SELECT"
   },
   "F.1-2": {
    "judged": "Does the program observe an I-O status among 23, 42, 48 or the 5x and 6x values, or does its expected output depend on one?",
-   "named": true,
    "why": "an I-O status value is observed through the program's output"
   },
   "F.1-7": {
@@ -218,7 +212,6 @@
     "STANDARD-1"
    ],
    "judged": "Does the program use a character at one of ISO/IEC 646's national-variation positions under STANDARD-1?",
-   "named": true,
    "why": "the alphabet is named STANDARD-1"
   },
   "F.1-14": {
@@ -230,7 +223,6 @@
   },
   "F.1-15": {
    "judged": "Does an arithmetic statement without ON SIZE ERROR meet a size error condition and the program go on?",
-   "named": true,
    "why": "the size error is an effect of the data, not a clause"
   },
   "F.1-17": {
@@ -245,7 +237,6 @@
     "EVALUATE"
    ],
    "judged": "Does an EVALUATE's expected result depend on when each selection object is evaluated?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "F.1-26": {
@@ -260,12 +251,10 @@
     "(?:NOT )?(?:AT )?(?:END-OF-PAGE|EOP)"
    ],
    "judged": "Does a page overflow run the END-OF-PAGE and also the NOT END-OF-PAGE imperative statements of one WRITE?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "F.1-31": {
    "judged": "Does an implicit GIVING WRITE of a MERGE or SORT fail with a nonfatal status and no USE procedure?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.53": {
@@ -273,7 +262,6 @@
     "VARYING [^.]*AFTER"
    ],
    "judged": "Does the order of the two operations of an AFTER step (TEST BEFORE) change a value the program shows?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.54": {
@@ -282,7 +270,6 @@
     "NEXT GROUP"
    ],
    "judged": "Does a control footing's page advance reach a page heading or footing that shows a control value?",
-   "named": true,
    "why": "a control footing's page advance is a NEXT PAGE or NEXT GROUP of its LINE clause"
   },
   "VCR-7.58": {
@@ -290,7 +277,6 @@
     "SUM"
    ],
    "judged": "Does a SUM counter take a size error and the program print it?",
-   "named": true,
    "why": "a SUM counter is written with the SUM clause"
   },
   "VCR-7.59": {
@@ -298,7 +284,6 @@
     "NEXT GROUP"
    ],
    "judged": "Does TERMINATE produce control footings after a saved NEXT GROUP integer?",
-   "named": true,
    "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause"
   },
   "VCR-7.60": {
@@ -306,7 +291,6 @@
     "GROUP (?:IS )?INDICATE|INDICATE"
    ],
    "judged": "Does a suppressed GENERATE use up a GROUP INDICATE occasion?",
-   "named": true,
    "why": "a GROUP INDICATE occasion is written with the GROUP INDICATE clause"
   },
   "VCR-7.82": {
@@ -314,7 +298,6 @@
     "NEXT GROUP"
    ],
    "judged": "Does a saved NEXT GROUP integer force a page advance before the next body group?",
-   "named": true,
    "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause"
   },
   "VCR-7.87": {
@@ -322,7 +305,6 @@
     "SUM"
    ],
    "judged": "Does a counter's addend chain make the order of additions between sum counters visible?",
-   "named": true,
    "why": "sum counters are written with the SUM clause"
   },
   "VCR-7.140": {
@@ -330,7 +312,6 @@
     "NEXT PAGE"
    ],
    "judged": "Does a report footing whose first LINE clause is NEXT PAGE fall on a page that holds no report group?",
-   "named": true,
    "why": "the report footing's first LINE clause is written NEXT PAGE"
   },
   "VCR-7.90": {
@@ -338,7 +319,6 @@
     "COLUMNS?"
    ],
    "judged": "Does the report's page width change what the program prints?",
-   "named": true,
    "why": "a page width is written with COLUMNS in the PAGE LIMIT clause"
   },
   "VCR-7.92": {
@@ -346,7 +326,6 @@
     "CONTROLS? (?:IS|ARE)"
    ],
    "judged": "Is a name written twice in a CONTROL clause, by reference or by item?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.96": {
@@ -354,7 +333,6 @@
     "RESET"
    ],
    "judged": "Is the RESET phrase's level the footing's level or lower?",
-   "named": true,
    "why": "the RESET phrase is written"
   },
   "VCR-7.99": {
@@ -362,12 +340,10 @@
     "TYPE (?:IS )?(?:PH|PAGE HEADING|PF|PAGE FOOTING|RH|REPORT HEADING|RF|REPORT FOOTING)"
    ],
    "judged": "Does a heading or footing group's vertical limit follow the 1985 rule of its type and not TYPE GR8?",
-   "named": true,
    "why": "a heading or footing group is written with its TYPE clause"
   },
   "VCR-7.102": {
    "judged": "Does a report group description entry combine clauses 1985's Table 1 allows and 2002's syntax rules do not?",
-   "named": true,
    "why": "the entry's clauses are facts of the report group descriptions"
   },
   "VCR-7.55": {
@@ -375,7 +351,6 @@
     "ALTERNATE RECORD"
    ],
    "judged": "Is a random READ of an alternate key with duplicates observed through its I-O status?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.56": {
@@ -383,7 +358,6 @@
     "SEARCH(?! ALL)"
    ],
    "judged": "Does a SEARCH start with an index below the first occurrence of the table?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.57": {
@@ -391,7 +365,6 @@
     "^(?=.*(?:^| )INSPECT )(?=.* DEPENDING )"
    ],
    "judged": "Does an INSPECT format 3 handle a group with OCCURS DEPENDING whose length changes between its halves?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.61": {
@@ -399,7 +372,6 @@
     "INTEGER-OF-DATE|DATE-OF-INTEGER|DAY-OF-INTEGER|INTEGER-OF-DAY"
    ],
    "judged": "Is the integer date argument above the 2002 limit (the year 9999)?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.62": {
@@ -407,15 +379,14 @@
     "NUMVAL-C"
    ],
    "judged": "Does argument-2 of NUMVAL-C hold a content 2002's rules refuse?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.63": {
    "tokens": [
-    "RECORD (?:IS )?VARYING|RECORD CONTAINS <#:[^>]*> TO <#:[^>]*>"
+    "RECORD (?:IS )?VARYING",
+    "RECORD (?:CONTAINS )?<#:[^>]*> TO <#:[^>]*>"
    ],
    "judged": "Does a WRITE or REWRITE fall outside the RECORD CONTAINS range?",
-   "named": true,
    "why": "the clause bounds are written"
   },
   "VCR-7.66": {
@@ -423,7 +394,6 @@
     "CANCEL"
    ],
    "judged": "Does a CANCEL name a program that is in the active state?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.70": {
@@ -431,7 +401,6 @@
     "LOCK"
    ],
    "judged": "Does the program observe what a CLOSE WITH LOCK locks (another connector of the same file)?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.74": {
@@ -439,15 +408,14 @@
     "(?:AND|OR) NOT (?:IS )?(?:GREATER|LESS|EQUAL|<|>|=)"
    ],
    "judged": "Does an abbreviated relation's NOT before an IS-led operator change the condition's value?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.75": {
    "tokens": [
-    "^(?=.*(?:^| )EVALUATE )(?=.* WHEN <(?:#|A))"
+    "EVALUATE (?:(?!WHEN(?![^ ]))[^ ]+ )*?<[#A]:[^>]*>",
+    "EVALUATE (?:(?!WHEN(?![^ ]))[^ ]+ )*?(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)(?![^ ])"
    ],
    "judged": "Is a literal selection subject written against a literal selection object?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.80": {
@@ -455,7 +423,6 @@
     "UNSTRING"
    ],
    "judged": "Is the sending item of an UNSTRING of zero length?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.84": {
@@ -463,7 +430,6 @@
     "LINAGE"
    ],
    "judged": "Does an OPEN OUTPUT meet LINAGE values that violate the value rules?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.145": {
@@ -471,7 +437,6 @@
     "LINAGE"
    ],
    "judged": "Does a WRITE find LINAGE values that violate the value rules, and a later WRITE follow?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "F.2-108": {
@@ -479,24 +444,20 @@
     "INDEXED BY"
    ],
    "judged": "Is an index-name written twice (declared in one table and referenced elsewhere)?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.108": {
    "tokens": [
-    "BLOCK CONTAINS <#:[^>]*> TO"
+    "BLOCK (?:CONTAINS )?<#:[^>]*> TO"
    ],
-   "judged": "Is integer-1 of BLOCK CONTAINS greater than integer-2?",
-   "named": true,
+   "judged": "Is integer-1 of BLOCK CONTAINS greater than or equal to integer-2?",
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.109": {
    "tokens": [
-    "IF <",
-    "WHEN <"
+    "(?:<[#A]:[^>]*>|(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)) (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<|>|>=|<=) (?:<[#A]:[^>]*>|(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?))"
    ],
    "judged": "Is the condition made of literals only (no variable)?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.111": {
@@ -504,7 +465,6 @@
     "RELEASE"
    ],
    "judged": "Does a RELEASE write outside the record range?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.113": {
@@ -512,12 +472,10 @@
     "INSPECT"
    ],
    "judged": "Do the sizes of INSPECT's operands differ at run time?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.114": {
    "judged": "Is a numeric operand compared with a group item?",
-   "named": true,
    "why": "the comparison's operands are facts of the data descriptions"
   },
   "VCR-7.115": {
@@ -525,15 +483,13 @@
     "COMP-[12]|COMPUTATIONAL-[12]|FLOAT"
    ],
    "judged": "Is a floating-point operand compared?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.138": {
    "tokens": [
-    "MOVE ALL"
+    "MOVE (?:ALL|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)"
    ],
    "judged": "Does a digit fill send a number to a numeric MOVE receiver?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.143": {
@@ -541,17 +497,19 @@
     "REWRITE"
    ],
    "judged": "Is the description of a REWRITE record shorter than the file's fixed record size?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "VCR-7.144": {
    "judged": "Is a figurative constant compared with a literal of another size?",
-   "named": true,
-   "why": "the comparison's operands are facts of the program"
+   "why": "the comparison's operands are facts of the program",
+   "tokens": [
+    "(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?) (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<|>|>=|<=) <[#A]:[^>]*>",
+    "<[#A]:[^>]*> (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<|>|>=|<=) (?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)",
+    "^(?=.*(?:^| )EVALUATE (?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)(?: |$))(?=.* WHEN <[#A]:)"
+   ]
   },
   "VCR-7.28": {
    "judged": "Is a figurative constant other than ZERO written where a numeric literal's restriction allows only ZERO?",
-   "named": true,
    "why": "the operand's restriction is a fact of the program"
   },
   "R:1985-SR-III.2-p213": {
@@ -774,7 +732,7 @@
   },
   "R:1985-GR-VI.4.4.4-1": {
    "tokens": [
-    "MEMORY SIZE"
+    "MEMORY"
    ],
    "why": "the MEMORY SIZE clause"
   },
@@ -1213,48 +1171,47 @@
   },
   "R:SR-8.3.3.6.3-3": {
    "tokens": [
-    "ALL <A:(?:[2-9]|[1-9][0-9]+):"
+    "ALL <A:(?:[2-9]|[1-9][0-9]+):[^>]*>"
    ],
    "judged": "Is the ALL literal of more than one character associated with a numeric or numeric-edited item?",
    "why": "an ALL literal of more than one character"
   },
   "R:SR-8.3.3.2.3-1": {
    "tokens": [
-    "<A:(?:16[1-9]|1[7-9][0-9]|[2-9][0-9][0-9]|[0-9]{4,}):"
+    "<A:(?:16[1-9]|1[7-9][0-9]|[2-9][0-9][0-9]|[0-9]{4,}):[^>]*>"
    ],
    "why": "an alphanumeric literal of more than 160 characters"
   },
   "R:SR-8.8.4.4.3-4": {
    "tokens": [
-    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+    "(?:IS )?(?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
    ],
    "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
    "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
   },
   "R:1985-GR-VI.6.3.1.2-p6": {
    "tokens": [
-    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+    "(?:IS )?(?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
    ],
    "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
    "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
   },
   "R:1985-GR-VI.6.3.1.2-p7": {
    "tokens": [
-    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+    "(?:IS )?(?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
    ],
    "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
    "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
   },
   "R:1985-GR-VI.6.3.1.2-p8": {
    "tokens": [
-    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+    "(?:IS )?(?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
    ],
    "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
    "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
   },
   "R:1985-SR-VI.6.3.1.2-p9": {
    "judged": "Is a class-name test written on a numeric-edited item?",
-   "named": true,
    "why": "a class-name is a user-defined word; its operand's class is a fact of its PICTURE"
   },
   "R:1985-SR-VI.6.3.3-2": {
@@ -1265,12 +1222,10 @@
   },
   "R:1985-SR-IV.4.2.2.1.1-L2.4": {
    "judged": "Is a word used as both a condition-name and a data-name, each reference made unique by qualification?",
-   "named": true,
    "why": "a word's two uses are facts of the program's definitions"
   },
   "R:1985-SR-IV.4.3.8.1-p2": {
    "judged": "Does a program reuse the name of an external record for another external item in a separately compiled program?",
-   "named": true,
    "why": "the reuse is a fact of the run unit's definitions"
   },
   "R:1985-SR-VI.4.5.3-11": {
@@ -1278,7 +1233,6 @@
     "CLASS"
    ],
    "judged": "Does a CLASS clause specify more characters in total than 2002 allows?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "R:1985-GR-VII.3.3.3-5": {
@@ -1286,7 +1240,6 @@
     "EXTERNAL"
    ],
    "judged": "Does an FD of an external file connector carry BLOCK CONTAINS beside one that does not?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "R:1985-GR-VII.3.4.4-3": {
@@ -1294,12 +1247,10 @@
     "EXTERNAL"
    ],
    "judged": "Does an FD of an external file connector carry CODE-SET beside one that does not?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "R:1985-FMT-X.2.3.1": {
    "judged": "Does a program without a procedure division contain programs?",
-   "named": true,
    "why": "the absence of a division is a fact of the program's structure"
   },
   "R:1985-GR-X.5.4.4-4": {
@@ -1307,7 +1258,6 @@
     "^(?=.*(?: |^)GLOBAL )(?=.*(?: |^)EXIT PROGRAM )"
    ],
    "judged": "Is EXIT PROGRAM written in a GLOBAL declarative?",
-   "named": true,
    "why": "the program holds a GLOBAL and an EXIT PROGRAM"
   },
   "R:1985-SR-XIII.2.4.3-2": {
@@ -1320,7 +1270,6 @@
     "SAME"
    ],
    "judged": "Does a SAME clause of the program name a report file?",
-   "named": true,
    "why": "the MULTIPLE FILE TAPE clause"
   },
   "R:1985-GR-VI.6.22.4-10": {
@@ -1328,21 +1277,18 @@
     "SEARCH"
    ],
    "judged": "Does a SEARCH start with an index below 1 or past the last occurrence and show the result?",
-   "named": true,
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
   "R:1985-GR-VII.3.8.4-1": {
    "judged": "Does the file hold records of several sizes with no RECORD clause, and its expected output show the record size?",
-   "named": true,
    "why": "the record sizes are facts of the record descriptions"
   },
   "R:1985-GR-XII.3.4-3": {
-   "tokens": [
-    "REPLACE"
-   ],
    "judged": "Does a REPLACE statement stay active across the end of a separately compiled program?",
-   "named": true,
-   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+   "why": "a REPLACE statement in a compilation group of more than one program, the form the changed effect belongs to; the effect itself is decided per test",
+   "written": [
+    "^(?=.*(?:^| )REPLACE )(?=.*(?:^| )PROGRAM-ID .*(?:^| )PROGRAM-ID )"
+   ]
   },
   "R:1985-GR-XIII.3.10.10-1": {
    "tokens": [
@@ -1350,7 +1296,6 @@
     "NEXT PAGE"
    ],
    "judged": "Does a report footing's upper limit depend on a page footing's NEXT GROUP?",
-   "named": true,
    "why": "the limit is set by a NEXT GROUP or NEXT PAGE of the page footing"
   },
   "R:1985-GR-XIII.4.3.4-6": {
@@ -1358,24 +1303,42 @@
     "PAGE HEADING|PAGE FOOTING|TYPE (?:IS )?(?:PH|PF)"
    ],
    "judged": "Does a page heading or footing show prior control values?",
-   "named": true,
    "why": "a page heading or footing is written with its TYPE clause"
   },
   "R:GR-14.9.35.4-15": {
    "tokens": [
-    "REWRITE [^ ]+ FROM"
+    "^(?=.*(?:^| )RECORD [^.]*DEPENDING)(?=.*(?:^| )REWRITE )"
    ],
-   "judged": "Does the REWRITE FROM operand exceed record-name-1 and the program show the record area?",
-   "named": true,
-   "why": "data-name-1 is the FROM operand of a REWRITE"
+   "judged": "Is data-name-1 of the file's RECORD clause larger than the record the REWRITE names, and does the program show the bytes beyond it?",
+   "why": "data-name-1 of RECORD VARYING or RECORD CONTAINS ... DEPENDING ON sizes the record rewritten, with or without FROM"
   },
   "R:GR-14.9.51.4-13": {
    "tokens": [
-    "WRITE [^ ]+ FROM"
+    "^(?=.*(?:^| )RECORD [^.]*DEPENDING)(?=.*(?:^| )WRITE )"
    ],
-   "judged": "Does the WRITE FROM operand exceed record-name-1 and the program show the record area?",
-   "named": true,
-   "why": "data-name-1 is the FROM operand of a WRITE"
+   "judged": "Is data-name-1 of the file's RECORD clause larger than the record the WRITE names, and does the program show the bytes beyond it?",
+   "why": "data-name-1 of RECORD VARYING or RECORD CONTAINS ... DEPENDING ON sizes the record written, with or without FROM"
+  },
+  "R:1985-FMT-VII.3.8.2": {
+   "tokens": [
+    "RECORD (?:CONTAINS )?<#:[^>]*> TO <#:[^>]*>"
+   ],
+   "judged": "Is the RECORD clause Format 3 (CONTAINS integer-4 TO integer-5) with integer-5 equal to integer-4?",
+   "why": "Format 3 of the RECORD clause is the only form with two bounds written as RECORD CONTAINS integer TO integer"
+  },
+  "R:SR-14.9.21.3-2": {
+   "tokens": [
+    "^(?=.*(?:^| )(?:INITIATE|GENERATE|TERMINATE) )(?=.*(?:^| )END PROGRAM .*(?:^| )END PROGRAM )"
+   ],
+   "judged": "Does a contained program INITIATE, GENERATE or TERMINATE a report defined in a containing program whose file description entry has no GLOBAL clause?",
+   "why": "the statements the rule belongs to, in a source unit holding more than one program"
+  },
+  "R:GR-14.9.32.4-6": {
+   "tokens": [
+    "^(?=.*(?:^| )RECORD [^.]*DEPENDING)(?=.*(?:^| )RELEASE )"
+   ],
+   "judged": "Is data-name-1 of the sort file's RECORD clause larger than the record the RELEASE names, and does the program show the bytes beyond it?",
+   "why": "data-name-1 of RECORD VARYING or RECORD CONTAINS ... DEPENDING ON sizes the record released, with or without FROM"
   }
  }
 }

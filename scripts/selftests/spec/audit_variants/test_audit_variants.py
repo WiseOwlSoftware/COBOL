@@ -237,6 +237,18 @@ def case_13_each_judgment_has_one_refuter_record(expect):
            _has(_reach(doc, {"A": {"tokens": ["X"], "why": "w"}}, judged, [rec]), "names no `judged` question"), "")
 
 
+def case_14_a_token_no_program_matches_is_dead(expect):
+    entries = {"reach": {"A": {"tokens": ["ALL <A:[2-9]:[^>]*>"], "written": ["REPLACE"], "why": "w"}}}
+    programs = [("MOVE ALL <A:2:AB> TO X", "REPLACE ==A== BY ==B== ."), ("STOP RUN", "STOP RUN")]
+    expect.equal("tokens and written patterns that match a program are alive", T.dead_token_problems(entries, programs), [])
+    dead = {"reach": {"A": {"tokens": ["ALL <A:[2-9]:"], "why": "w"}, "B": {"written": ["REPLACE"], "tokens": ["STOP"], "why": "w"}}}
+    got = T.dead_token_problems(dead, [("MOVE ALL <A:2:AB> TO X", "MOVE ALL <A:2:AB> TO X")])
+    expect("a token that ends inside a stand-in is named", len(got) == 3 and "reach A: tokens pattern 'ALL <A:[2-9]:'" in got[0], str(got))
+    expect("a written pattern is read against the written text, a tokens pattern against the stream", "reach B: tokens pattern 'STOP'" in got[1] and "reach B: written pattern 'REPLACE'" in got[2], str(got))
+    expect("a written pattern is not read against the stream", T.dead_token_problems({"reach": {"A": {"written": ["REPLACE"], "why": "w"}}},
+           [("REPLACE X", "X")]) != [], "")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

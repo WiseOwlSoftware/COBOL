@@ -212,7 +212,7 @@
 {"item": "R:1985-FMT-VII.3.2.2", "outcome": "UPHELD", "reason": "2002 Format 1 drops LABEL RECORDS, VALUE OF and DATA RECORDS (§2002:F.1); their use is a general-format violation the 3.1.1 warning mechanism indicates."}
 {"item": "R:1985-FMT-VII.3.3.2", "outcome": "UPHELD", "reason": "Same BLOCK CONTAINS format with alternatives reordered."}
 {"item": "R:1985-FMT-VII.3.4.2", "outcome": "UPHELD", "reason": "2002 keeps CODE-SET IS alphabet-name-1; the rest is new."}
-{"item": "R:1985-FMT-VII.3.8.2", "outcome": "UPHELD", "reason": "The three RECORD formats are the same."}
+{"item": "R:1985-FMT-VII.3.8.2", "outcome": "OVERTURNED", "reason": "§2002:13.16.41.2 SR8 ('Integer-5 shall be greater than integer-4.') refuses Format 3 equal bounds and §1985:VII.3.8.3 has no such rule for Format 3, so the item is a restricts variant, not same-rule (PB7215 refutation, pb5196_record_contains_equal_bounds)."}
 {"item": "R:1985-FMT-VII.4.2.2", "outcome": "UPHELD", "reason": "2002 CLOSE format is the 1985 one."}
 {"item": "R:1985-FMT-VII.4.4.2", "outcome": "OVERTURNED", "reason": "2002 Format 1 encloses AT END and NOT AT END in bracketed choice indicators (any order per §2002:5.1.5.3); 1985 fixes AT END first. This is the order relaxation the register records as relaxes for the ADD/SUBTRACT/MULTIPLY/UNSTRING formats."}
 {"item": "R:1985-FMT-VII.4.7.2", "outcome": "OVERTURNED", "reason": "2002 Format 1 encloses AT END-OF-PAGE and NOT AT END-OF-PAGE in bracketed choice indicators (any order per §2002:5.1.5.3); 1985 fixes AT END-OF-PAGE first. The register records this change as relaxes for the ADD/SUBTRACT/MULTIPLY/UNSTRING formats."}

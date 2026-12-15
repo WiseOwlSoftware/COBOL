@@ -2556,6 +2556,7 @@
    "change": "alters",
    "title": "UNSTRING from a zero-length sending item: terminates immediately from 2002, an overflow in 1985",
    "rows-older": [
+    "1985-GR-VI.6.27.4-17",
     "1985-GR-VI.6.25.4-6"
    ],
    "rows-newer": [
@@ -27839,20 +27840,20 @@
      null
     ]
    ],
-   "title": "§1985:VII.3.8.2 (THE RECORD CLAUSE)",
+   "title": "§1985:VII.3.8.2 (THE RECORD CLAUSE): Format 3 with equal bounds is legal in 1985, refused from 2002",
    "rows-newer": [
     "2002-FMT-13.16.41.1",
     "2002-SR-13.16.41.2-8"
    ],
    "quotes-newer": [
     [
-     "§2002:13.16.41.3 GR1",
-     "Each integer in a RECORD clause specifies a record size in terms of bytes."
+     "§2002:13.16.41.2 SR8",
+     "Integer-5 shall be greater than integer-4."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 keeps the three RECORD formats (CONTAINS integer-1 CHARACTERS; IS VARYING IN SIZE ... DEPENDING ON; CONTAINS integer-4 TO integer-5 CHARACTERS) as in 1985."
+   "verdict": "variant",
+   "why": "§1985:VII.3.8.3 states no syntax rule for Format 3 (its integer-3 over integer-2 rule is Format 2 only); §2002:13.16.41.2 SR8 requires integer-5 greater than integer-4, so RECORD CONTAINS n TO n is legal at 1985 and refused at 2002.",
+   "change": "restricts"
   },
   {
    "id": "R:1985-GR-VII.3.8.4-1",
@@ -41562,6 +41563,68 @@
    "verdict": "variant",
    "change": "relaxes",
    "why": "1985 allows WITH DEBUGGING MODE only after computer-name ([computer-name [WITH DEBUGGING MODE] .]); the 2002 format makes them independent ([computer-name-1] [WITH DEBUGGING MODE]), so SOURCE-COMPUTER. WITH DEBUGGING MODE. becomes legal. (The 1985 Debug module's USE FOR DEBUGGING is removed at 2002, but that is not this format's content.)"
+  },
+  {
+   "id": "R:SR-14.9.21.3-2",
+   "sources": [
+    "RULE-SR-14.9.16.3-4",
+    "RULE-SR-14.9.21.3-2",
+    "RULE-SR-14.9.46.3-2"
+   ],
+   "rows-latest": [
+    "SR-14.9.16.3-4",
+    "SR-14.9.21.3-2",
+    "SR-14.9.46.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.4.4.3 SR1",
+     "Report-name-1 must be defined by a report description entry in the Report Section of the Data Division."
+    ]
+   ],
+   "title": "GENERATE, INITIATE and TERMINATE of a report defined in a containing program: the file description entry need not be GLOBAL at 1985, shall be from 2002",
+   "rows-newer": [
+    "2002-SR-14.8.15.2-4",
+    "2002-SR-14.8.20.2-2",
+    "2002-SR-14.8.42.2-2"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.20.2 SR2",
+     "If report-name-1 is defined in a containing program, the file description entry associated with report-name-1 shall contain a GLOBAL clause."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "1985 asks nothing of the file description entry that names the report beyond the report description entry's own GLOBAL clause (§1985:XIII.4.4.3 SR1 and its siblings for GENERATE and TERMINATE); 2002 also requires the file description entry to contain GLOBAL, so a contained program referencing a report whose FD is local is legal at 1985 and refused from 2002."
+  },
+  {
+   "id": "R:GR-14.9.32.4-6",
+   "sources": [
+    "RULE-GR-14.9.32.4-6"
+   ],
+   "rows-latest": [
+    "GR-14.9.32.4-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.3.8.4 GR10a",
+     "If data-name-1 is specified, by the content of the data item referenced by data-name-1."
+    ]
+   ],
+   "title": "GR-14.9.32.4-6 (RELEASE statement): a 2023 rule no 1985 rule carries into",
+   "rows-newer": [
+    "2002-GR-14.8.30.3-6"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.30.3 GR6",
+     "the content of the bytes that extend beyond the end of record-name-1 are undefined"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "removed",
+   "why": "A RELEASE whose data-name-1 size exceeds record-name-1 releases the record-area bytes at 1985 (GR10a with implicit redefinition); at 2002 those bytes are undefined. (PB7215 P2: 2002 states no effect a test can expect, so the test is accepted at 1985 only.)"
   }
  ],
  "flag-85": {
