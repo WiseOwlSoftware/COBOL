@@ -238,6 +238,7 @@ import detached  # noqa: E402  (scripts/: THE one opener of a file several proce
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 from pipeline import capacity  # noqa: E402  (the OS lock: the land lock)
 from pipeline import git  # noqa: E402  (the one door to git)
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 import landing_measure  # noqa: E402
 import linux_gate_record  # noqa: E402  (scripts/: the record of a Linux run, and the run a landing asks for)
 import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
@@ -1229,14 +1230,12 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if failed := fetch_main(wt):
         return end(2, f"REFUSED — {failed}")
     base = "refs/remotes/origin/main"
-    if here.head == git.run("rev-parse", base, cwd=wt, check=False).stdout.strip():
-        return end(0, "NOTHING TO LAND — the branch is origin/main")
-    # A branch the queue already merged has its tip INSIDE main (the merge commit has it as a parent): a second run of the
-    # landing has nothing to merge, gate, stamp or queue, and would fall through to exit 6 NO ENTRY, which the lane reads
-    # as a stop. The run that merged it holds the land lock while it queues, so a run that gets here
-    # either follows it or is a re-run after the merge.
-    if git.run("merge-base", "--is-ancestor", here.head, base, cwd=wt, check=False).returncode == 0:
-        return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
+    # THE ONE RULE OF NOTHING TO LAND (subject.nothing_to_land): a tip on main (the queue already merged its pull request,
+    # so the merge commit has it as a parent), or one whose merge into main changes nothing but DEVLOG entries main
+    # carries (its work reached main through another branch), has nothing to merge, gate, stamp or queue, and would
+    # fall through to exit 6 NO ENTRY, which the lane reads as a stop.
+    if (nothing := subject.nothing_to_land(here.head, wt, main=base)) is not None:
+        return end(0, f"NOTHING TO LAND — {nothing or 'merging the branch into origin/main changes nothing'}")
     # 0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): refused before anything is merged or queued
     ready, is_train = (waiting or train.waiting_for)(branch, wt)
     refusable = bool(ready) and not (is_train or solo or lane or first)   # the inert and retry reads only when they decide
@@ -2199,7 +2198,7 @@ def self_test() -> int:
         assert fetch_main(lw) is None
         merge_main(lw, "fix", base_ref)
         (lw / "DEVLOG").mkdir(exist_ok=True)
-        (lw / "DEVLOG" / "pending-fix.md").write_text("## PB1: the fix\n\nWhy.\n", encoding="utf-8", newline="\n")
+        (lw / "DEVLOG" / "pending-fix.md").write_text("## PB1: the fix\n\nWhy the fix.\n", encoding="utf-8", newline="\n")
         fix.git("add", "DEVLOG")
         fix.git("commit", "--quiet", "-m", "the entry")
         after_main = seen()
@@ -2516,7 +2515,7 @@ def self_test() -> int:
         rev.git("fetch", "--quiet", "origin")
         rev.git("merge", "--quiet", "--no-edit", base_ref)
         (rw / "DEVLOG").mkdir()
-        (rw / "DEVLOG" / "pending-rev.md").write_text("## PB1: rev\n\nWhy.\n", encoding="utf-8", newline="\n")
+        (rw / "DEVLOG" / "pending-rev.md").write_text("## PB1: rev\n\nWhy rev.\n", encoding="utf-8", newline="\n")
         rev.git("add", "DEVLOG")
         rev.git("commit", "--quiet", "-m", "the entry")
         mechanical_only = review_gate("rev", rw, base_ref, rdir)
@@ -2571,14 +2570,14 @@ def self_test() -> int:
         pred = scratch.worktree(root / "pred-wt", branch="pred", start="origin/main")
         (pred.path / "DEVLOG").mkdir()
         (pred.path / "DEVLOG" / "0050-pb9-the-predecessor.md").write_text(
-            "## Entry 50 — 2026-10-24 10:00 PDT — PB9: the predecessor\n\nWhy.\n", encoding="utf-8", newline="\n")
+            "## Entry 50 — 2026-10-24 10:00 PDT — PB9: the predecessor\n\nWhy the predecessor.\n", encoding="utf-8", newline="\n")
         pred.git("add", "DEVLOG")
         pred.git("commit", "--quiet", "-m", "the predecessor, stamped and queued as #701")
         pred_tip = pred.git("rev-parse", "HEAD")
         succ = scratch.worktree(root / "succ-wt", branch="succ", start="origin/main")
         succ.git("merge", "--quiet", "--no-edit", "pred")
         own_before_stamp = succ.git("rev-parse", "HEAD")
-        (succ.path / "DEVLOG" / "pending-successor.md").write_text("## PB9: the successor\n\nWhy.\n",
+        (succ.path / "DEVLOG" / "pending-successor.md").write_text("## PB9: the successor\n\nWhy the successor.\n",
                                                                     encoding="utf-8", newline="\n")
         succ.git("add", "DEVLOG")
         succ.git("commit", "--quiet", "-m", "the successor's entry")
@@ -2588,7 +2587,7 @@ def self_test() -> int:
                 for pending in (w / "DEVLOG").glob("pending-*.md"):
                     pending.unlink()
                 (w / "DEVLOG" / "0051-pb9-the-successor.md").write_text(
-                    "## Entry 51 — 2026-10-24 10:30 PDT — PB9: the successor\n\nWhy.\n", encoding="utf-8", newline="\n")
+                    "## Entry 51 — 2026-10-24 10:30 PDT — PB9: the successor\n\nWhy the successor.\n", encoding="utf-8", newline="\n")
                 ScratchRepo(w).git("add", "DEVLOG")
                 ScratchRepo(w).git("commit", "--quiet", "-m", "DEVLOG 51: stamp the entry")
             return 0
@@ -2674,13 +2673,13 @@ def self_test() -> int:
         assert fetch_main(wt) is None
         pre = scratch.worktree(root / "pre-wt", branch="pre", start="origin/main")
         (pre.path / "DEVLOG").mkdir(exist_ok=True)
-        (pre.path / "DEVLOG" / "pending-pre.md").write_text("## PB8: the predecessor that lands alone\n\nWhy.\n",
+        (pre.path / "DEVLOG" / "pending-pre.md").write_text("## PB8: the predecessor that lands alone\n\nWhy the predecessor lands alone.\n",
                                                             encoding="utf-8", newline="\n")
         pre.git("add", "DEVLOG")
         pre.git("commit", "--quiet", "-m", "the predecessor's checkpoint")
         carr = scratch.worktree(root / "carr-wt", branch="carr", start="origin/main")
         carr.git("merge", "--quiet", "--no-edit", "pre")
-        (carr.path / "DEVLOG" / "pending-carr.md").write_text("## PB8: the carrier's own\n\nWhy.\n",
+        (carr.path / "DEVLOG" / "pending-carr.md").write_text("## PB8: the carrier's own\n\nWhy the carrier.\n",
                                                               encoding="utf-8", newline="\n")
         carr.git("add", "DEVLOG")
         carr.git("commit", "--quiet", "-m", "the carrier's entry")
@@ -2725,11 +2724,11 @@ def self_test() -> int:
         # An INTERRUPTED stamp (entry written, pending file gone, nothing committed) is no "uncommitted path" refusal: the
         # stamp completes it; a stray edit beside it still is one.
         cut = scratch.worktree(root / "cut-wt", branch="cut", start="origin/main")
-        (cut.path / "DEVLOG" / "pending-cut.md").write_text("## PB8: cut\n\nWhy.\n", encoding="utf-8", newline="\n")
+        (cut.path / "DEVLOG" / "pending-cut.md").write_text("## PB8: cut\n\nWhy cut.\n", encoding="utf-8", newline="\n")
         cut.git("add", "DEVLOG")
         cut.git("commit", "--quiet", "-m", "the entry")
         (cut.path / "DEVLOG" / "0099-pb8-cut.md").write_text(
-            "## Entry 99 — 2026-10-24 10:00 PDT — PB8: cut\n\nWhy.\n", encoding="utf-8", newline="\n")
+            "## Entry 99 — 2026-10-24 10:00 PDT — PB8: cut\n\nWhy cut.\n", encoding="utf-8", newline="\n")
         (cut.path / "DEVLOG" / "pending-cut.md").unlink()
         stamped_calls.clear()
         cut_land = lambda gh, st, **kw: land(   # noqa: E731
@@ -2770,6 +2769,23 @@ def self_test() -> int:
                "LAND, exit 0: nothing gated, stamped or queued, never exit 6 NO ENTRY (kb/Work PB3157)",
                rc_merged == 0 and lines[-1].startswith(verdict_line.PREFIX + "NOTHING TO LAND")
                and not stamped_merged and not log_merged, f"{rc_merged} {lines[-1:]} {stamped_merged} {log_merged}")
+        # ── a branch whose work main received by other commits ──────────────────────────────────────────
+        # Its finisher merged main and found main's tree: no ancestor of main, so the ancestry test this landing once
+        # read called it work to land, and a train gated its empty diff. The one rule (subject.nothing_to_land) reads it.
+        carried_wt = scratch.worktree(root / "carried-wt", branch="carried", start="main")
+        carried_wt.commit("the fix", {"carried.txt": "the fix\n"})
+        scratch.commit("a successor lands the same fix", {"carried.txt": "the fix\n"})
+        scratch.git("push", "--quiet", "origin", "main")
+        carried_wt.git("fetch", "--quiet", "origin")
+        carried_wt.git("merge", "--quiet", "--no-edit", "origin/main")
+        ancestry = carried_wt.run("merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/main").returncode
+        stamped_carried, log_carried = [], []
+        rc_carried = run_land(branch="carried", wtree=carried_wt.path, stamped=stamped_carried, gh=fake_gh([], log_carried))
+        expect("land: a branch whose merge into main leaves main's tree as it is (its work came by other commits; no "
+               "ancestor of main, the control) is NOTHING TO LAND, exit 0: nothing gated, stamped or queued",
+               ancestry != 0 and rc_carried == 0 and lines[-1].startswith(verdict_line.PREFIX + "NOTHING TO LAND")
+               and not stamped_carried and not log_carried,
+               f"{ancestry} {rc_carried} {lines[-1:]} {stamped_carried} {log_carried}")
         # ── a shared file never holds a branch (owner) ─────────────────────────────────────────────────
         # A branch that changes the files two landings most often both edit (a work note, a public-API baseline, the
         # runtime ABI pin), while another open pull request IN the queue changes the same files, is stamped and queued like
@@ -2788,7 +2804,7 @@ def self_test() -> int:
         def stamp_drv(w: pathlib.Path, b: str) -> int:
             (w / "DEVLOG").mkdir(exist_ok=True)
             (w / "DEVLOG" / "0060-pb9-the-driver-files.md").write_text(
-                "## Entry 60 — 2026-10-25 10:00 PDT — PB9: the driver files\n\nWhy.\n", encoding="utf-8", newline="\n")
+                "## Entry 60 — 2026-10-25 10:00 PDT — PB9: the driver files\n\nWhy the driver files.\n", encoding="utf-8", newline="\n")
             ScratchRepo(w).git("add", "DEVLOG")
             ScratchRepo(w).git("commit", "--quiet", "-m", "DEVLOG 60: stamp the entry")
             return 0

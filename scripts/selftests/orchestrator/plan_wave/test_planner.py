@@ -52,6 +52,7 @@ from dispatch_ledger import (held_by_dispatch, partition_record, partition_summa
                              record_partition, release_dispatch)
 from scratch_repo import ScratchRepo, isolate, scratch_dir  # noqa: E402
 from fixtures import cl, sharing, note, on_members, report, returned, rules_capped, running, check_practices, once_rule, mds  # noqa: E402
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report)
 
 # the world's state: bound by case_000 from fixtures.plant(), read by every later case
 CLASS, CLUSTERS, F_BIND, F_EMIT, F_G4, F_OO, HALF, LIVE_RULES, REPORTS, RULES, TMP, UNLANDED, WORK, notes, reports = None, None, None, None, None, None, None, None, None, None, None, None, None, None, None
@@ -2809,7 +2810,7 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
         record_dispatch(tdir, "1045", [{"letter": "a", "notes": ["PB5"], "files": ["src/X.cs"]}], lambda i: False)
         expect.equal("the wave number counts a dispatched wave with no report", pw.alloc.peek("wave", tdir, tdir), 1046)
 
-    # THE ONE "FINISHED REPORT" PREDICATE (Report.finished) and its `--finished` arm, which the rolling wave asks
+    # THE FOLD'S FINISHED REPORT (lane_import.finished) and its `--finished` arm, which the rolling wave asks
     # before it reviews a return; the header's HEAD and BASE fields are read field-first.
     with tempfile.TemporaryDirectory() as td:
         fdir = pathlib.Path(td)
@@ -2826,9 +2827,10 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
                                                    " · head 5555555\n")):
             (fdir / name).write_text(text + "\n## Rule\nHEAD: 9999999 below the header binds nothing\n", encoding="utf-8",
                                      newline="\n")
-        got = {n[4]: (r.status, r.head, r.base, r.finished) for n in sorted(p.name for p in fdir.iterdir())
+        got = {n[4]: (r.status, r.head, r.base, lane_import.finished(r))
+               for n in sorted(p.name for p in fdir.iterdir())
                if (r := parse_report(fdir / n))}
-        expect.equal("Report.finished: DONE, or DISCHARGED with a HEAD past its base; never SPLIT, no status, head == base or none",
+        expect.equal("lane_import.finished: DONE, or DISCHARGED with a HEAD past its base; never SPLIT, no status, head == base or none",
               {k: v[3] for k, v in got.items()},
               {"a": True, "b": True, "c": False, "d": False, "e": False, "f": False, "g": True})
         expect.equal("the template's base and HEAD fields are read", got["b"][1:3], ("3333333", "2222222"))
@@ -2934,7 +2936,7 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
             (gdir / f"w9g1{letter}-PB1-report.md").write_text(
                 f"Status: GATE-PENDING\nWorktree: {wt_x.path}\nBranch: b\nHEAD: {began_x[:12]}\n"
                 "Gate run: TestResults/build-local/r\n\n## Gate\n", encoding="utf-8", newline="\n")
-        got = {n[4]: (r.status, r.gate_state, r.finished) for n in sorted(p.name for p in gdir.glob("*.md"))
+        got = {n[4]: (r.status, r.gate_state, lane_import.finished(r)) for n in sorted(p.name for p in gdir.glob("*.md"))
                if (r := parse_report(gdir / n))}
         expect.equal("PB3536: a GATE-PENDING report is finished only when its gate run is GREEN for its HEAD and that commit's "
               "tree; RUNNING while the gate holds its worktree's gate lock; ENDED on a red, a death (even when gate.pid names "
@@ -2976,7 +2978,7 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
         hr = parse_report(gdir / "w9g2a-PB1-report.md")
         expect.equal("PB3536 R1-2: a harness worktree's GREEN gate at its HEAD (the tracked settings file edited, nothing else) is "
               "GREEN and finished, its run named relative to that worktree",
-              (bool(htree), hr and hr.gate_state, hr and hr.finished), (True, "GREEN", True))
+              (bool(htree), hr and hr.gate_state, hr and lane_import.finished(hr)), (True, "GREEN", True))
         (gdir / "w9g2a-PB1-report.md").unlink()
         # the planner: a note whose agent handed over a gate that still runs waits for it; one whose gate ended gets a
         # finisher; one whose gate is GREEN is finished work, never re-planned
@@ -4006,15 +4008,12 @@ def case_203_pb4352_r1_1_a_branch_on_main_has_no_carr(expect):
     FR_ON_MAIN = {"worktree-fresh"}                                       # tip == origin/main: classify says MERGED
     fr_classify = lambda b: "MERGED" if b in FR_ON_MAIN else "UNLANDED"   # noqa: E731
     fr_asked = []
-
-
-    def fr_is_ancestor(a: str, c: str) -> bool:
-        """git merge-base --is-ancestor answers yes for an on-main tip against any branch that merged main."""
-        fr_asked.append((a, c))
-        return a in FR_ON_MAIN
-
-
-    fr_carrier = inb.branch_carrier(load_reports(FR_REPORTS), fr_classify, fr_is_ancestor)
+    # the local branches' graph: worktree-fd-1 beyond main; worktree-fresh is main's tip, which git would read as an
+    # ancestor of every branch that merged main. Each question the fold asks of the graph is recorded
+    fr_graph = git_batch.Ancestry.of({"6666666ff": ()}, names={"worktree-fd-1": "6666666ff"})
+    fr_beyond = fr_graph.beyond
+    fr_graph.beyond = lambda c: (fr_asked.append(c), fr_beyond(c))[1]
+    fr_carrier = inb.branch_carrier(load_reports(FR_REPORTS), fr_classify, fr_graph)
     expect.equal("PB4352 R1-1: a branch on main has no carrier, and git is not asked", (fr_carrier("worktree-fresh"), fr_asked),
           (None, []))
 

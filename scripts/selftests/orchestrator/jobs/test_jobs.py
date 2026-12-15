@@ -42,6 +42,7 @@ import train_state  # noqa: E402  (the account lane's journal, where a job's eve
 import worktree_lease as wl  # noqa: E402  (scripts/: a process's start time, process_heartbeat)
 
 from fixtures import INCIDENTS  # noqa: E402
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report)
 
 NOW = 1_797_000_000.0
 REPO = Path("repo")
@@ -943,7 +944,8 @@ def case_130_replay_a_findings_finisher_that_ended_after_another_session_moved_t
     jid = _exited_finisher(c, inc, wt, end_head)
     row = {**inc["row"], "report": str(rep), "worktree": wt}
     expect.equal("the report reads as the survey read it: no finished status, its head the tip",
-                 (reports.parse_report(rep).finished, reports.same_commit(reports.parse_report(rep).head, end_head)),
+                 (lane_import.finished(reports.parse_report(rep)),
+                  reports.same_commit(reports.parse_report(rep).head, end_head)),
                  (False, True))
     got = jobs.subjects([row], jobs.load(c), lambda w: end_head, NOW + 1200, lambda s: None)
     expect.equal("the jobs step takes the branch as the subject its ENDED finisher answers, though its report is "

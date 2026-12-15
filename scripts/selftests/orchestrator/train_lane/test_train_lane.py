@@ -50,6 +50,8 @@ import owner  # noqa: E402
 import probe as probe_mod  # noqa: E402  (scripts/: a planted probe's answers; `probe` names the effect)
 import reports  # noqa: E402
 import train  # noqa: E402
+from pipeline import lane_import  # noqa: E402
+from pipeline import subject  # noqa: E402
 import train_state as ts  # noqa: E402
 from pipeline.capacity import ExclusiveLock  # noqa: E402  (the lock a tick holds: a case plants its holder)
 
@@ -588,7 +590,7 @@ def case_0451_two_tips_share_an_unlanded_commit_when_a_merge_base_is_off_main(ex
     tip = {b: repo.git("rev-parse", b) for b in ("lone", "stacked", "beside")}
 
     def shares(base: str, a: str, b: str) -> bool:
-        return tl.shares_unlanded(base, a, b, repo.path)
+        return subject.shares_unlanded(base, a, b, repo.run)
     expect.equal("a branch built on the lone one shares its unlanded commit; one cut from main beside it shares none; a "
                  "commit git does not know answers nothing, so the row stays a possible partner",
                  (shares(main, tip["lone"], tip["stacked"]), shares(main, tip["lone"], tip["beside"]),
@@ -1474,7 +1476,7 @@ def case_082_a_parked_train_whose_shelve_keeps_failing_never_stops_the_planner(e
                  "given back by the planner)", (w.events(tid)[-2:], w.shelved), (["parked", "unleased"], []))
     w.refuse_release = False
     w.readies.append(train.Ready("b-new", w.readies[0].report, "7" * 12, "operator"))
-    w.gone.add("b-a")                       # the unshelved pending report still carries b-a (train.live_trains)
+    w.gone.add("b-a")                       # the unshelved pending report still carries b-a (lane_import.carried_by_trains)
     w.run_out()
     lane = tl.lane_dir(w.cdir, w.account)
     faults = [e for e in ts.lane_events(lane) if e["event"] == "reshelve-fault"]
@@ -2024,7 +2026,7 @@ def case_097_a_torn_last_line_is_ignored_and_a_journal_folds_the_same_after_a_re
     expect("a malformed line anywhere but the last is a JournalError, never skipped", bad)
 
 
-def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_split(expect):
+def case_100_a_live_train_carries_its_members_until_shelved_and_a_red_member_turns_split(expect):
     d = scratch_dir("train-lane-files-")
     rdir = d / "reports"
     rdir.mkdir()
@@ -2035,11 +2037,13 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     (rdir / name).write_text(text, encoding="utf-8", newline="\n")
     tips = {"train-T1": "e" * 40, "b-a": "1" * 12, "b-b": "2" * 12}
     expect.equal("a pending train whose branch exists unlanded carries every member",
-                 train.live_trains(rdir, tips.get, lambda br: False), {"b-a": "T1", "b-b": "T1"})
+                 lane_import.carried_by_trains(rdir, tips.get, lambda br: False), {"b-a": "T1", "b-b": "T1"})
     expect.equal("a landed train branch, or a gone one, carries nothing",
-                 (train.live_trains(rdir, tips.get, lambda br: True), train.live_trains(rdir, {}.get, lambda br: False)), ({}, {}))
+                 (lane_import.carried_by_trains(rdir, tips.get, lambda br: True), lane_import.carried_by_trains(rdir, {}.get, lambda br: False)), ({}, {}))
     reps = reports.load_reports(rdir)
-    ready, refused = train.ready_branches(reps, tips.get, lambda br: False, train.live_trains(rdir, tips.get, lambda br: False), accounts=ACCOUNTS)
+    got = lane_import.readiness(reps, tips.get, lambda br: False, lane_import.carried_by_trains(rdir, tips.get, lambda br: False),
+                                accounts=ACCOUNTS)
+    ready, refused = got.ready, got.refused
     expect.equal("a carried branch is no READY branch, named with its train",
                  ([r.branch for r in ready], refused.get("b-a", "")[:22]), ([], "carried by train T1: i"))
     expect.equal("the solo refusal does not count a carried branch as waiting",
@@ -2047,11 +2051,12 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     out = train.shelve(rdir / name, "run 3: RED [Unit]")
     expect.equal("a shelved train is <name>.red, carries its gate's RED, and carries no member",
                  (out.name, "RED: run 3: RED [Unit]" in out.read_text(encoding="utf-8"), (rdir / name).exists(),
-                  train.live_trains(rdir, tips.get, lambda br: False)), ("w1t1-PB1-report.md.red", True, False, {}))
+                  lane_import.carried_by_trains(rdir, tips.get, lambda br: False)), ("w1t1-PB1-report.md.red", True, False, {}))
     train.mark_red(a, "the bisection ended here")
     again = reports.parse_report(a.path)
     expect.equal("the red member's report is SPLIT (the wave planner's finisher), with the evidence, and no longer READY",
-                 (again.status, again.ready, again.branch, "## Train gate RED\nthe bisection ended here" in a.path.read_text(encoding="utf-8")),
+                 (again.status, lane_import.ready(again), again.branch,
+                  "## Train gate RED\nthe bisection ended here" in a.path.read_text(encoding="utf-8")),
                  ("SPLIT", False, "b-a", True))
     train.mark_red(again, "twice")
     expect.equal("marking it again under the same section is an ensure: the report is left as it was",
@@ -2486,7 +2491,7 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
     train_src = (ORCH / "train.py").read_text(encoding="utf-8")
     texts = [train.solo_refusal("worktree-x", ["worktree-y"], False, None, False), train.GATE_PLACEHOLDER,
              *land_lane.WAITS.values(), *[ln for ln in train_src.splitlines() if "gate it ONCE" in ln or "train.py release" in ln],
-             train.UNSTAMPED]
+             lane_import.UNSTAMPED]
     named = {m.group(0) for t in texts for m in re.finditer(r"train\.py [a-z]+|build-local\.ps1|ready\.py stamp", t)}
     expect("the messages name the commands the old loop never ran (the gate, the release, the READY stamp)",
            {"build-local.ps1", "train.py release", "ready.py stamp"} <= named, sorted(named))
@@ -3213,7 +3218,7 @@ def case_241_a_round_parked_on_a_retired_answer_is_reopened_and_decided_by_one_s
 
 def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelling(expect):
     """DESIGN-landing-pipeline.md section 5.2: a READY report may spell its HEAD in 9 characters; the round's head is
-    the branch tip's whole sha, which train._readiness proved the report's HEAD names. Every event of the stamp journal
+    the branch tip's whole sha, which lane_import.readiness proved the report's HEAD names. Every event of the stamp journal
     and the stamp's request carry the tip; its answer file and the RED heading carry the tip's first 12 characters."""
     w = World([], stamps={"b": ["RED"]})
     tip = "9f3c2a71b" * 4 + "abcd"                                         # a whole sha; the report writes its first 9
@@ -3221,7 +3226,7 @@ def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelli
     os.utime(rep.path, (w.t - 30 * 86400, w.t - 30 * 86400))
     w.unstamped.append(train.Ready("b", rep, tip, "operator"))
     expect.equal("the report spells its HEAD in 9 characters and is READY with no stamp at it",
-                 (len(tip), rep.head, rep.unstamped), (40, tip[:9], True))
+                 (len(tip), rep.head, lane_import.unstamped(rep)), (40, tip[:9], True))
     w.step(3)
     lane = tl.lane_dir(w.cdir, w.account)
     events = ts.read(ts.stamp_path(lane, "b"))

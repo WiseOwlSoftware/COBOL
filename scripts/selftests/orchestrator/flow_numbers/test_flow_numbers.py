@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -70,17 +71,34 @@ def _world(landing_gate: object = 600) -> dict:
     return {"cdir": cdir, "tele": tele}
 
 
-def _run(log: str = LOG, plan: dict | None = None, plan_rc: int = 0, plan_out: str = ""):
-    def run(argv):
-        if argv[0] == "log":
-            return 0, log
-        if argv[0] == "show":   # git show <sha>:kb/Work/<id>.md
-            sha, _, path = argv[1].partition(":")
+def _done(args, rc: int, out: str = "", err: str = "") -> subprocess.CompletedProcess:
+    return subprocess.CompletedProcess(list(args), rc, out, err)
+
+
+def _failing_git(says: str):
+    """A git that answers every question with exit 128 and `says` on its standard error."""
+    return lambda *args: _done(args, 128, err=says)
+
+
+def _run(log: str = LOG):
+    """The git of the world, in the door's shape: git's arguments -> the finished process."""
+    def run(*args):
+        if args[0] == "log":
+            return _done(args, 0, log)
+        if args[0] == "show":   # git show <sha>:kb/Work/<id>.md
+            sha, _, path = args[1].partition(":")
             nid = Path(path).stem
             if (nid, sha) not in NOTES:
-                return 128, "fatal: path does not exist"
+                return _done(args, 128, err="fatal: path does not exist")
             po, filed = NOTES[(nid, sha)]
-            return 0, f"---\nid: {nid}\nstatus: landed\nprocess_only: {po}\n" + (f"filed: {filed}\n" if filed else "") + "---\nbody\n"
+            return _done(args, 0, f"---\nid: {nid}\nstatus: landed\nprocess_only: {po}\n" + (f"filed: {filed}\n" if filed else "") + "---\nbody\n")
+        return _done(args, 128, err=f"this world's git has no answer for {args}")
+    return run
+
+
+def _plan(plan: dict | None = None, plan_rc: int = 0, plan_out: str = ""):
+    """The planner of the world: its argv -> (exit code, its output)."""
+    def run(argv):
         if plan is not None and plan_rc == 0:   # plan_wave.py ... --json-out <path>
             Path(argv[argv.index("--json-out") + 1]).write_text(json.dumps(plan), encoding="utf-8", newline="\n")
         return plan_rc, plan_out
@@ -148,8 +166,7 @@ def case_050_the_full_reading_runs_the_planner_and_keeps_it_for_the_brief_line(e
     brief0 = fn.measure(7, NOW, w["cdir"], w["tele"], run=_run(), brief=True)
     expect("before a full reading the waiting share is UNMEASURED and says to run the command",
            "run `python scripts/orchestrator/flow_numbers.py`" in brief0["waiting"][fn.UNMEASURED])
-    planned = _run(plan=_plan_record())
-    full = fn.measure(7, NOW, w["cdir"], w["tele"], run=planned, plan=planned)
+    full = fn.measure(7, NOW, w["cdir"], w["tele"], run=_run(), plan=_plan(plan=_plan_record()))
     expect.equal("the full reading is 6 of 8 waiting", (full["waiting"]["waiting"], full["waiting"]["actionable"]), (6, 8))
     brief = fn.measure(7, NOW + dt.timedelta(hours=2), w["cdir"], w["tele"], run=_run(), brief=True)
     expect.equal("the brief reading is the kept one, two hours old, and ran no planner",
@@ -160,13 +177,10 @@ def case_050_the_full_reading_runs_the_planner_and_keeps_it_for_the_brief_line(e
 
 def case_060_the_planner_failing_is_unmeasured_with_its_last_line(expect):
     w = _world()
-    refusing = _run(plan_rc=2, plan_out="⛔ stale checkout\n")
-    r = fn.measure(7, NOW, w["cdir"], w["tele"], run=refusing, plan=refusing)
+    r = fn.measure(7, NOW, w["cdir"], w["tele"], run=_run(), plan=_plan(plan_rc=2, plan_out="⛔ stale checkout\n"))
     expect("a refusing planner: UNMEASURED naming the exit code and its last line",
            "exit 2" in r["waiting"][fn.UNMEASURED] and "stale checkout" in r["waiting"][fn.UNMEASURED])
-    ok = _run(plan=_plan_record())
-    no_git = fn.measure(7, NOW, w["cdir"], w["tele"],
-                        run=lambda argv: (128, "fatal: bad ref"), plan=ok)
+    no_git = fn.measure(7, NOW, w["cdir"], w["tele"], run=_failing_git("fatal: bad ref"), plan=_plan(plan=_plan_record()))
     expect("git failing: numbers 1 and 2 are UNMEASURED naming git",
            "git log" in no_git["landed_per_day"][fn.UNMEASURED] and fn.UNMEASURED in no_git["actionable_to_merged"])
 
@@ -245,9 +259,9 @@ def case_082_a_group_listed_note_is_not_carried_and_a_section_is(expect):
     expect.equal("PB4711 has a section on branch one and is the lead of two: duplicate; PB4712 was not started on one: not",
                  list(_dup(root)["branches"]), ["PB4711"])
     expect("no reports directory is UNMEASURED with its reason, not 0",
-           fn.UNMEASURED in fn.duplicate_figures(root / "none", root, SINCE, [], fn.run_cmd))
+           fn.UNMEASURED in fn.duplicate_figures(root / "none", root, SINCE, [], _no_git))
     expect.equal("no landed note: the count stands, the per-100 figure says why it is absent",
-                 fn.duplicate_figures(root / "scratch" / "reports", root, SINCE, [], fn.run_cmd, _never)["per_100_reason"],
+                 fn.duplicate_figures(root / "scratch" / "reports", root, SINCE, [], _no_git, _never)["per_100_reason"],
                  "no note landed in the window")
 
 
@@ -343,8 +357,8 @@ def case_091_the_merge_of_a_train_member_is_read_from_the_train_lanes_history(ex
                  {k: v.hour for k, v in m.items()}, {"m1": 12, "m2": 13, "solo": 14, "train-T1-b1": 12, "train-T1": 13})
 
 
-def _no_git(argv):
-    raise AssertionError(f"this world asks no git: {argv}")
+def _no_git(*args):
+    raise AssertionError(f"this world asks no git: {args}")
 
 
 def case_092_the_kept_duplicate_reading_is_read_one_way_by_the_brief_line_and_the_health_line(expect):
@@ -362,7 +376,7 @@ def case_092_the_kept_duplicate_reading_is_read_one_way_by_the_brief_line_and_th
                  (full["notes"], kept["notes"], kept["read_at"], kept["age_h"]), (1, 1, taken.isoformat(timespec="seconds"), 3.0))
     expect.equal("`duplicate_reading` asked for the kept reading is `kept_duplicates`, so `--brief` and the health line agree",
                  fn.duplicate_reading(root, SINCE, NOW, None, _no_git, None, True), kept)
-    brief = fn.measure(7, NOW, root, scratch_dir("flow-dup-kept-tele-"), run=lambda argv: (128, "no git here"), brief=True)
+    brief = fn.measure(7, NOW, root, scratch_dir("flow-dup-kept-tele-"), run=_failing_git("no git here"), brief=True)
     expect.equal("`measure`'s brief reading is the same figure", brief["duplicate_work"], kept)
     path = root / fn.DUPLICATES_CACHE
     for text in ("{not json", json.dumps({"at": "2026-12-09T09:00:00-08:00"}), json.dumps({"at": "yesterday", "duplicate_work": {}}),
@@ -382,7 +396,7 @@ def case_093_an_unmeasured_figure_is_worded_by_one_function_in_the_report_the_br
                  "UNMEASURED (git said: fatal: no repo hint: init)")
     root = scratch_dir("flow-why-")
     git_says = "fatal: not a git repository\nhint: run git init"
-    r = fn.measure(7, NOW, root, scratch_dir("flow-why-tele-"), run=lambda argv: (128, git_says), brief=True)
+    r = fn.measure(7, NOW, root, scratch_dir("flow-why-tele-"), run=_failing_git(git_says), brief=True)
     figures = {"landed/day": r["landed_per_day"], "actionable→merged h": r["actionable_to_merged"], "waiting": r["waiting"],
                "$/note": r["per_landed_note"]["usd"], "gate min/note": r["per_landed_note"]["gate_min"],
                "dup notes": r["duplicate_work"], "trains no outcome/100": r["trains_no_outcome"]}

@@ -71,6 +71,7 @@ for _p in (HERE, REPO / "scripts", REPO / "scripts" / "spec", REPO / "scripts" /
 import coord  # noqa: E402
 import landing_measure  # noqa: E402
 from pipeline import git  # noqa: E402  (the one door to git)
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: when a head reached main)
 import reports  # noqa: E402
 import train_state as ts  # noqa: E402
 import usage_report  # noqa: E402
@@ -88,8 +89,9 @@ IN_FLIGHT_MAX_H = 6.0
 TRAIN_OUTCOMES = ("green", "red")
 #: A command (the planner's argv) -> (exit code, its output and errors): `run_cmd`, or a self-test's fake.
 Run = Callable[[Sequence[str]], tuple[int, str]]
-#: A git question: git's arguments -> (exit code, its output and errors), in REPO: `ask_git`, or a self-test's fake.
-Git = Callable[[Sequence[str]], tuple[int, str]]
+#: A git question in the door's shape: git's arguments -> the finished process, unchecked (DESIGN-pipeline.md 5.7), in
+#: REPO: `ask_git`, or a self-test's fake.
+Git = Callable[..., subprocess.CompletedProcess]
 
 
 def unmeasured(reason: str) -> dict:
@@ -102,9 +104,7 @@ def run_cmd(argv: Sequence[str]) -> tuple[int, str]:
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
-def ask_git(args: Sequence[str]) -> tuple[int, str]:
-    p = git.run(*args, cwd=REPO, check=False, timeout=PLAN_TIMEOUT_S)
-    return p.returncode, p.stdout + p.stderr
+ask_git: Git = functools.partial(git.run, cwd=REPO, check=False, timeout=PLAN_TIMEOUT_S)
 
 
 # ── 1 and 2: the notes landed ────────────────────────────────────────────────────────────────────────────────────
@@ -140,9 +140,10 @@ def parse_landings(log: str) -> list[tuple[str, str, str]]:
 
 
 def landed_notes(since: dt.datetime, run: Git) -> list[tuple[str, str, str]] | str:
-    rc, out = run(["log", "--first-parent", "-p", "-U0", f"--since={since.isoformat()}", "--format=@@%H %cI",
-                   "-G^status: ", MAIN, "--", "kb/Work/PB*.md"])
-    return parse_landings(out) if rc == 0 else f"git log of {MAIN} failed ({out.strip()[:120]})"
+    p = run("log", "--first-parent", "-p", "-U0", f"--since={since.isoformat()}", "--format=@@%H %cI",
+            "-G^status: ", MAIN, "--", "kb/Work/PB*.md")
+    return (parse_landings(p.stdout) if p.returncode == 0
+            else f"git log of {MAIN} failed ({(p.stdout + p.stderr).strip()[:120]})")
 
 
 ReadNote = Callable[[str, str], "dict | None"]
@@ -151,8 +152,8 @@ ReadNote = Callable[[str, str], "dict | None"]
 def git_note_reader(run: Git) -> ReadNote:
     """Reads a note's frontmatter as it stood in the commit that landed it, never in the running checkout."""
     def read(note_id: str, sha: str) -> dict | None:
-        rc, text = run(["show", f"{sha}:kb/Work/{note_id}.md"])
-        return work.parse_frontmatter(text.replace("\r\n", "\n")) if rc == 0 else None
+        p = run("show", f"{sha}:kb/Work/{note_id}.md")
+        return work.parse_frontmatter(p.stdout.replace("\r\n", "\n")) if p.returncode == 0 else None
     return read
 
 
@@ -306,15 +307,12 @@ def merge_times(cdir: pathlib.Path) -> dict[str, dt.datetime]:
 
 
 def landed_at_from(merged: dict[str, dt.datetime], run: Git) -> LandedAt:
-    """When a branch merged: the recorded merge (merge_times) of the branch, else, for a head that is an ancestor of
-    origin/main, the commit time of the first first-parent commit after it on the way to main; None when neither says."""
+    """When a branch merged: the recorded merge (merge_times) of the branch, else, for a head origin/main holds, the
+    commit time of the first first-parent commit after it on the way to main (subject.landed_at); None when neither
+    says."""
     @functools.cache
     def by_head(head: str) -> dt.datetime | None:
-        rc, _ = run(["merge-base", "--is-ancestor", head, MAIN])
-        if rc != 0:
-            return None
-        rc, out = run(["log", "--first-parent", "--ancestry-path", "--reverse", "--format=%cI", f"{head}..{MAIN}"])
-        first = out.strip().splitlines()[0] if rc == 0 and out.strip() else ""
+        first = subject.landed_at(head, run, MAIN)
         try:
             return landing_measure.iso_time(first) if first else None
         except ValueError:

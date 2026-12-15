@@ -25,9 +25,11 @@ import coord  # noqa: E402
 import land_lane  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
 import reports  # noqa: E402
+from pipeline import subject  # noqa: E402
 import review_lane  # noqa: E402
 import train  # noqa: E402
 import train_lane  # noqa: E402
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's readiness of the reports)
 
 OP, MY = "operator", "mythos"
 #: The branch of account 1 (lane `mythos`) that account 2's train lane must never take.
@@ -139,7 +141,8 @@ def case_020_each_accounts_train_lane_takes_only_its_own_members(expect):
     reps = reports.load_reports(d)
     for me, want in ((OP, ["b-op-1", "b-op-2"]), (MY, [INCIDENT, "b-my-ledger"])):
         acc = ow.Accounts.of(me, reps, LEDGER)
-        ready, refused = train.ready_branches(reps, tips.get, lambda b: False, accounts=acc)
+        got = lane_import.readiness(reps, tips.get, lambda b: False, accounts=acc)
+        ready, refused = got.ready, got.refused
         expect.equal(f"{me}: the READY branches are its own only, each carrying its owner",
                      ([r.branch for r in ready], {r.owner for r in ready}), (want, {me}))
         others = sorted(b for b in tips if b not in want and b != "b-nobody")
@@ -188,8 +191,8 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
         coord.write_json(survey, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                                   "rows": [{"name": b, "state": "READY" if b in own[me] else
                                             ow.OWNER_UNKNOWN if b == "b-nobody" else ow.OTHER_ACCOUNT} for b in tips]})
-    saved = (train.tip_of, train.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
-    train.tip_of, train.landed = tips.get, (lambda b: False)
+    saved = (train.tip_of, subject.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
+    train.tip_of, subject.landed = tips.get, (lambda b, repo=None: False)
     picked = {}
     try:
         for me, config in ((OP, cdir / "acct2"), (MY, cdir / "acct1")):
@@ -198,7 +201,7 @@ def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(ex
             members = [r.branch for r in train_lane.real_effects(cdir, cdir, said.append).ready()]
             picked[me] = (members, said)
     finally:
-        train.tip_of, train.landed = saved[0], saved[1]
+        train.tip_of, subject.landed = saved[0], saved[1]
         if saved[2] is None:
             os.environ.pop("CLAUDE_CONFIG_DIR", None)
         else:

@@ -35,3 +35,31 @@ the owner's reserve of 8, measured with two gates running (the host at 99.8 %, t
 processors); the child budget's cap file and the self-tests' places follow the same budget. `pipeline run`
 (`scripts/pipeline/cli.py`) is the one way to build and test at a tool call, and the PreToolUse hook refuses `dotnet
 build|test`, MSBuild, the gate and the suite runners outside it (`scripts/pipeline/run_rule.py`).
+
+Step 4, one state of a subject (first part): `scripts/pipeline/subject.py` holds the subject's typed states and facts, its
+journal and the one fold, in which a member lands at the head its train carried and no member rides two live trains, and
+the one rule of nothing to land. `scripts/pipeline/lane_import.py` is the one adapter from the old lanes' train reports to
+the fold. `prune_worktrees.nothing_to_land`, `train.landed` and `train.live_trains` are deleted; the landing, the MAIN RED
+fix check, the train readiness, the close and the survey read the fold. Two of those readers had tested ancestry alone,
+so a branch whose merge leaves main's tree as it is read as work to land. The drift test refuses any other function that
+derives a subject state and names the 73 that remained, each with its reason.
+
+Step 4, second part: the adapter reads the fix-lane reports into facts, so a report is its branch's submission at its HEAD
+in one of three lanes (READY, its own gate, stopped short), and READY, unstamped, finished, findings and unfinished are
+readings of the fold's state. `Report.ready`, `stamped`, `unstamped` and `finished`, `reports.unfinished`,
+`train.ready_branches`, `unstamped_branches`, `_readiness`, `train.contained_in` and `train_lane.shares_unlanded` are
+deleted; the train lane, `train.py plan`, the solo refusal's count, the planner, the review stamp and the measurements read
+`lane_import` (`readiness` folds each branch's newest READY report with its train, its branch and its tip) or the fold's
+ancestry (`subject.contains`, `landed_at`, `shares_unlanded`), and the survey's carriage reader folds the survey's rows.
+The drift table holds 53 entries; four, the survey's own lifecycle rule and its carriage by the ancestry graph, are the
+rest of the step. The measurements read a head on main by the commit itself while the survey reads the one rule of nothing
+to land; their docs now say so, and the LANDED event will carry the time for both.
+
+Step 4, last part, and step 4 is done: the fold offers its ancestry in a batched form, `subject.held` and the carriage rule
+`subject.carries`, over one ancestry graph for every pair (one resolve and one `git log`, never a git process per pair),
+and `lane_import.carried_by_ancestry` folds each carriage as CARRIED. The survey's carriage (`prune_worktrees.contained`),
+the findings rule (`answered_by_carrier`) and the planner's carrier (`inflight.branch_carrier`, which takes the graph
+now) ask it, and the survey's state rule (`prune_worktrees.lifecycle`) reads a row's subject folded from what it measured
+(`lane_import.survey_subject`: on main, queued, bounced). The drift table holds 49 entries and none "moves at step 4".
+The planner had read a commit as its own ancestor, so two finished branches at one commit each carried the other while the
+survey said neither did; one rule now, replayed in `test_import.py` case_g (kb/Work PB7203's carriage addendum).

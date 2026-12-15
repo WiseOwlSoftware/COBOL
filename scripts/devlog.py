@@ -260,7 +260,7 @@ def carrier_of(text: str, entries_: dict[str, str]) -> str | None:
     (`stamp`, `fold_into_own`), so a landing that carried an entry folded and a landing that carries it alone carry one
     landing's work twice. An entry with no body is carried by none. `check` refuses a new entry the base carries, and
     the survey reads a branch whose only change is such entries as having nothing to land
-    (prune_worktrees.nothing_to_land)."""
+    (subject.nothing_to_land, scripts/pipeline/)."""
     mine = title_and_body(text)
     if mine is None or not mine[1]:
         return None

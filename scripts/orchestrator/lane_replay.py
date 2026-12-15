@@ -53,6 +53,7 @@ sys.path.insert(0, str(HERE.parent))
 import jobs  # noqa: E402  (the finisher job of MAIN RED a scenario plants: jobs.main_id)
 import probe  # noqa: E402  (scripts/: the answers the world's probe gives, in the probe's words)
 import reports as reports_mod  # noqa: E402
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a planted report)
 from standard_streams import ensure_utf8  # noqa: E402
 import train  # noqa: E402
 import train_lane as tl  # noqa: E402
@@ -196,7 +197,7 @@ class World:
                          f"`{account}`\n{stamp}\n## Rule\nx\n", encoding="utf-8", newline="\n")
             os.utime(p, (EPOCH - 30 * 86400, EPOCH - 30 * 86400))
             rep = reports_mod.parse_report(p)
-            assert rep is not None and rep.ready == stamped and rep.unstamped != stamped
+            assert rep is not None and lane_import.ready(rep) == stamped and lane_import.unstamped(rep) != stamped
             (self.readies if stamped else self.unstamped).append(train.Ready(b, rep, tip, account))
         self.stamp_script: dict[str, list[Any]] = {b: list(v) for b, v in (stamps or {}).items()}
         self.stamp_runs: dict[str, dict[str, Any]] = {}     # answer file -> the stamp request: one run per answer file

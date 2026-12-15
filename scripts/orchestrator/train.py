@@ -12,19 +12,19 @@ build/test/verify pass; docs/rearchitecture/DESIGN-orchestrator-loop.md section 
 
 THE LOOP RUNS ALL OF IT: `train_lane.py`, stepped by every landing-lane tick, plans, builds, gates,
 releases, records and bisects with these functions, no operator step and no agent turn. The verbs above are the same
-functions by hand (a train the operator builds is carried like the lane's: `live_trains`).
+functions by hand (a train the operator builds is carried like the lane's: `lane_import.carried_by_trains`).
 
 WHY. An implementer's whole-population gate (~12 minutes, ~29.5 k Conformance and ~43 k Unit cases), its review, its
 merge-queue run, its DEVLOG entry and its ledger publish are PER-LANDING costs that do not scale with the size of the fix
 (sixteen single-mechanism groups would each pay all of them). So an implementer runs only its targeted
-tests and the cheap audits and reports `READY` (reports.Report.ready: its branch is complete, its goldens pass, its
+tests and the cheap audits and reports `READY` (lane_import.ready: its branch is complete, its goldens pass, its
 READY stamp, `ready.py stamp`, proves the gate's audits and the preflight GREEN at its HEAD, and the whole population
 has NOT run). This script collects the READY branches into a train; a READY report with no stamp at its HEAD waits for
-the train lane to stamp it (`unstamped_branches`, train_lane.ensure_stamps).
+the train lane to stamp it (`lane_import.readiness`' unstamped, train_lane.ensure_stamps).
 
 THE TRAIN. `plan` reads every fix-lane report; the newest of each branch that is READY, whose HEAD is the branch tip
 (an agent resumed after its report describes no commit), whose tip is not yet on main and which no live train carries
-(`live_trains`: a train whose report, pending or released, names it and whose branch exists unlanded), is a READY branch
+(`lane_import.carried_by_trains`: a train whose report, pending or released, names it and whose branch exists unlanded), is a READY branch
 when THIS account owns it (owner.py: each account trains, reviews and lands its own branches; another
 account's READY branch, or one whose owner cannot be read, is refused with the reason). A train is ONE account's
 branches: `build` refuses members of two owners, and its report carries their `**account:**` field. The train is
@@ -84,7 +84,7 @@ names the train's branch, its head and the commits, so the lane's finisher job b
 released report is shelved (`.red`, a `## Parked` section), so the train carries nothing, and the planner offers each
 member not turned back, at the tip the train merged, to the next train. The train's branch is deleted only once no
 member's report takes its commits (DESIGN-landing-pipeline.md section 7.4, SHELVED). A member whose tip differs from the
-tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
+tip a live train merged is never carried by it (`lane_import.carried_by_trains`): its newer READY report rides the next train.
 
 THE SOLO REFUSAL. `enqueue.py land <branch>` refuses a branch that is no train while READY branches (not inside it) wait
 (`solo_refusal`; the owner exempts one with `--solo "<reason>"`): a fix that lands alone pays a whole gate, review and
@@ -94,6 +94,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import json
 import pathlib
 import re
@@ -113,6 +114,8 @@ import reports as reports_mod  # noqa: E402
 from reports import TRAIN_FIELD, Report, report_order, same_commit, train_members  # noqa: E402  (a train report's fields)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import git  # noqa: E402  (the one door to git)
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the old lanes' trains, folded: who a live train carries)
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 from gate_audits import AUDITS_VERDICT, TEST_RUNS  # noqa: E402  (scripts/: the audits-only run's verdict line and the audits whose red names no cause)
 from probe import ABSENT, FAIL, PASS, UNOBSERVED  # noqa: E402,F401  (scripts/: a probe's answers, the lane's too)
 
@@ -122,7 +125,7 @@ SOLO_EXEMPT = "--solo"
 #: A built train's report waits under this suffix until its gate is GREEN (`release`): reports' readers glob `*-report.md`.
 PENDING = ".pending"
 #: A RED train's (or a bisection subset's) report is shelved under this suffix (`shelve`): no reader reads it, and the
-#: train it names carries nothing (`live_trains`).
+#: train it names carries nothing (`lane_import.carried_by_trains`).
 SHELVED = ".red"
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
 #: The section a parked released train carries in its shelved report (`park_released`).
@@ -172,61 +175,6 @@ def newest_by_branch(reports: Sequence[Report]) -> dict[str, Report]:
         if r.branch:
             out[r.branch] = r
     return out
-
-
-#: Why a READY report with no stamp at its HEAD is no READY branch yet (`ready_branches`' second value).
-UNSTAMPED = "READY with no ready-check at its HEAD: the train lane stamps it (ready.py stamp), then a train carries it"
-
-
-def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-                   carried: Mapping[str, str] | None = None, *,
-                   accounts: owner_mod.Accounts) -> tuple[list[Ready], dict[str, str]]:
-    """-> (the READY branches, oldest report first; {branch: why a READY report is no READY branch}). A branch is READY
-    when its newest report is (`Report.ready`: it says READY and its READY stamp is at its HEAD), this account owns it
-    (`accounts`, owner.Accounts: never another account's branch, and never one whose owner cannot be read), the branch
-    exists, its tip is the report's HEAD and is not on main, and no live train carries it (`carried`: {member: train id},
-    `live_trains`). A READY report of another account, with no readable owner, whose branch moved on (a resumed agent),
-    that a train carries or that has no stamp at its HEAD (UNSTAMPED, `unstamped_branches`) is listed in the second value
-    with its reason, never silently dropped; one whose work landed is not waiting."""
-    ready, unstamped, refused = _readiness(reports, tip_of, landed, carried, accounts)
-    return ready, {**refused, **{u.branch: UNSTAMPED for u in unstamped}}
-
-
-def unstamped_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-                       carried: Mapping[str, str] | None = None, *, accounts: owner_mod.Accounts) -> list[Ready]:
-    """The branches READY in all but the stamp, oldest report first: every rule of `ready_branches` holds, and the newest
-    report says READY with no READY stamp at its HEAD (`Report.unstamped`). The train lane stamps each one
-    (train_lane.ensure_stamps); a GREEN stamp makes it a READY branch, a red one turns its report SPLIT."""
-    return _readiness(reports, tip_of, landed, carried, accounts)[1]
-
-
-def _readiness(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-               carried: Mapping[str, str] | None,
-               accounts: owner_mod.Accounts) -> tuple[list[Ready], list[Ready], dict[str, str]]:
-    """The one reading of `ready_branches` and `unstamped_branches`: (stamped, unstamped, refused)."""
-    ready: list[Ready] = []
-    unstamped: list[Ready] = []
-    refused: dict[str, str] = {}
-    for branch, rep in newest_by_branch(reports).items():
-        if not (rep.ready or rep.unstamped):
-            continue
-        if foreign := accounts.foreign(rep):
-            refused[branch] = f"{foreign[0]}: {foreign[1]}"
-            continue
-        if carried and branch in carried:
-            refused[branch] = f"carried by train {carried[branch]}: it lands with that train"
-            continue
-        tip = tip_of(branch)
-        if tip is None:
-            refused[branch] = "the branch does not exist"
-        elif landed(branch):
-            continue    # on main already: the train that carried it landed
-        elif not rep.head or not same_commit(rep.head, tip):
-            refused[branch] = f"the report's HEAD {(rep.head or 'none')[:12]} is not the branch tip {tip[:12]}: it describes no commit of it"
-        else:
-            (ready if rep.ready else unstamped).append(Ready(branch, rep, tip, accounts.mine))
-    return (sorted(ready, key=lambda r: report_order(r.report)), sorted(unstamped, key=lambda r: report_order(r.report)),
-            refused)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -308,7 +256,8 @@ def resolve_members(branches: Sequence[tuple[str, str]], reports: Sequence[Repor
     bad: list[str] = []
     for branch, tip in branches:
         rep, now = newest.get(branch), tip_of_(branch)
-        if rep is None or not rep.ready or now is None or not same_commit(now, tip) or not same_commit(rep.head or "", tip):
+        if (rep is None or not lane_import.ready(rep) or now is None or not same_commit(now, tip)
+                or not same_commit(rep.head or "", tip)):
             bad.append(f"{branch} (planned at {tip[:12]}, now {(now or 'gone')[:12]}, its report "
                        f"{rep.status if rep else 'missing'})")
         else:
@@ -567,14 +516,14 @@ def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None]
                   inside: Callable[[str], bool] = lambda b: False,
                   excluding: Iterable[str] = (), carried: Mapping[str, str] | None = None, *,
                   accounts: owner_mod.Accounts) -> list[str]:
-    """This account's READY branches waiting for a train (`ready_branches`: another account's wait for that account's
+    """This account's READY branches waiting for a train (`lane_import.readiness`: another account's wait for that account's
     train, which a landing of this one can never ride), the ones the train lane stamps first among them
-    (`unstamped_branches`: a train carries each once its stamp is GREEN), not counting `excluding` (the branch being
+    (its `unstamped`: a train carries each once its stamp is GREEN), not counting `excluding` (the branch being
     landed), any `inside(branch)` (a member the branch being landed already contains: it lands with that branch) or any a
-    live train carries (`carried`, `live_trains`): a branch inside a train being gated or landed waits for no train."""
-    ready, unstamped, _ = _readiness(reports, tip_of, landed, carried, accounts)
+    live train carries (`carried`, `lane_import.carried_by_trains`): a branch inside a train being gated or landed waits for no train."""
+    got = lane_import.readiness(reports, tip_of, landed, carried, accounts=accounts)
     skip = set(excluding)
-    return [r.branch for r in sorted([*ready, *unstamped], key=lambda r: report_order(r.report))
+    return [r.branch for r in sorted([*got.ready, *got.unstamped], key=lambda r: report_order(r.report))
             if r.branch not in skip and not inside(r.branch)]
 
 
@@ -641,30 +590,18 @@ def tip_of(branch: str) -> str | None:
     return out if rc == 0 else None
 
 
-def landed(branch: str) -> bool:
-    """Whether `branch` has nothing to land: its tip is on main, or merging it into main lands nothing
-    (prune_worktrees.nothing_to_land, the survey's LANDED rule: its work reached main through another branch). Such a
-    branch is no READY branch, is never stamped and rides no train, whatever its report says."""
-    rc, _ = said(git.run("merge-base", "--is-ancestor", f"refs/heads/{branch}", "origin/main", cwd=REPO, check=False))
-    if rc == 0:
-        return True
-    import prune_worktrees  # noqa: PLC0415  (scripts/: it imports this module back, through enqueue)
-    return prune_worktrees.nothing_to_land(f"refs/heads/{branch}", REPO) is not None
-
-
-def contained_in(branch: str, carrier: str) -> bool:
-    rc, _ = said(git.run("merge-base", "--is-ancestor", f"refs/heads/{branch}", carrier, cwd=REPO, check=False))
-    return rc == 0
-
-
 def real_waiting(excluding: Iterable[str] = (), carrier: str | None = None, reports_dir: pathlib.Path | None = None,
                  coord_dir: pathlib.Path | None = None) -> list[str]:
     """waiting_ready over the real reports and repository, for the account this process runs as (owner.mine);
     `carrier` is the branch being landed (a member it contains is not waiting)."""
     rdir = reports_dir or coord.reports_dir()
     reps = reports_mod.load_reports(rdir, coord_dir)
-    return waiting_ready(reps, tip_of, landed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
-                         excluding, live_trains(rdir, tip_of, landed),
+    landed = functools.partial(subject.landed, repo=REPO)   # the repository tip_of reads
+    def inside(branch: str) -> bool:
+        return bool(carrier) and subject.contains(str(carrier), f"refs/heads/{branch}",
+                                                     functools.partial(git.run, cwd=REPO, check=False))
+    return waiting_ready(reps, tip_of, landed, inside,
+                         excluding, lane_import.carried_by_trains(rdir, tip_of, landed),
                          accounts=owner_mod.Accounts.read(coord.coord_dir(str(coord_dir) if coord_dir else None), reps))
 
 
@@ -964,27 +901,6 @@ def shelved_branches(reports_dir: pathlib.Path, cdir: pathlib.Path) -> dict[str,
             if b not in live or b in red}
 
 
-def live_trains(reports_dir: pathlib.Path, tip_of: Callable[[str], str | None],
-                landed: Callable[[str], bool]) -> dict[str, str]:
-    """{member branch: train id} of every LIVE train: its report is pending (being gated) or released (being reviewed and
-    landed), and its train branch exists and is not on main. A member such a train carries waits for no train: the
-    planner leaves it out and the solo refusal does not count it. A shelved train (RED, or a released one parked:
-    `park_released`) carries nothing, and neither does one whose branch is gone or landed. A member whose tip is no
-    longer the tip the train merged (its agent went on and re-reported READY at a new head) is not carried
-    either: the train does not contain its new commits, and its newer READY report rides the next train."""
-    out: dict[str, str] = {}
-    for p in train_reports(reports_dir):
-        text = p.read_text(encoding="utf-8", errors="replace")
-        tid, br = TRAIN_FIELD.search(text), TRAIN_BRANCH.search(text)
-        if not tid or not br or tip_of(br.group(1)) is None or landed(br.group(1)):
-            continue
-        for m, merged in train_members(text):
-            now = tip_of(m)
-            if merged is None or now is None or same_commit(merged, now):
-                out[m] = tid.group(1)
-    return out
-
-
 def released_report(train_branch: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
     """The RELEASED report (`*-report.md`, never a pending one) of the train on `train_branch`, or None."""
     for p in train_reports(reports_dir):
@@ -1093,7 +1009,7 @@ def park_released(train_branch: str, why: str, reports_dir: pathlib.Path) -> pat
        each such member's newest report turns SPLIT under reports.TRAIN_PARKED (`turn_split`, `parked_section`), so it
        is TURNED BACK and the lane's finisher job brings them into its branch before the train's branch is deleted;
     2. the released report is shelved with a `## Parked` section quoting `why` and naming those members (`shelve`), so
-       the train carries no member (`live_trains`) and the planner offers each one not turned back, at the tip the
+       the train carries no member (`lane_import.carried_by_trains`) and the planner offers each one not turned back, at the tip the
        train merged, to the next train.
     A train with no commit of its own turns nobody back. -> the shelved report, or None when `train_branch` has no
     released train report (no train, or one already shelved). TrainError GIT when its commits cannot be read, NOT_READY
@@ -1124,7 +1040,7 @@ def park_released(train_branch: str, why: str, reports_dir: pathlib.Path) -> pat
 def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
     """Shelve a train's report as `<report name>.red`: a RED train's (or bisection subset's) PENDING report with the gate's
     evidence in its Gate section, or a RELEASED report of a parked train (`park_released`) with a `## Parked` section.
-    The train is never reviewed or landed, and it carries none of its members any more (`live_trains`)."""
+    The train is never reviewed or landed, and it carries none of its members any more (`lane_import.carried_by_trains`)."""
     text = report.read_text(encoding="utf-8")
     if report.name.endswith(PENDING):
         out = report.with_name(report.name[:-len(PENDING)] + SHELVED)
@@ -1433,9 +1349,11 @@ def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
         print(f"train {rec['train']}: {rec['outcome']}, {rec['gates']} gate(s) for {rec['fixes']} fix(es)")
         return 0
     reps = reports_mod.load_reports(coord.reports_dir(), cdir)
-    carried = live_trains(coord.reports_dir(), tip_of, landed)
+    landed = functools.partial(subject.landed, repo=REPO)   # the repository tip_of reads
+    carried = lane_import.carried_by_trains(coord.reports_dir(), tip_of, landed)
     accounts = owner_mod.Accounts.read(cdir, reps)
-    ready, refused = ready_branches(reps, tip_of, landed, carried, accounts=accounts)
+    readiness = lane_import.readiness(reps, tip_of, landed, carried, accounts=accounts)
+    ready, refused = readiness.ready, readiness.refused
     if a.action == "waiting":
         for br in waiting_ready(reps, tip_of, landed, excluding=a.skip, carried=carried, accounts=accounts):
             print(br)

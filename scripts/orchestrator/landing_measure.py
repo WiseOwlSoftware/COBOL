@@ -73,11 +73,13 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import os
 import pathlib
 import re
 import statistics
+import subprocess
 import sys
 from typing import Callable
 
@@ -150,7 +152,7 @@ EVIDENCE_QUOTES = ("567 lander minutes, of which 233 (41 %) inside Windows/WSL g
 
 Gh = Callable[[list[str]], tuple[int, str, str]]
 Say = Callable[[str], None]
-Git = Callable[[list[str]], tuple[int, str]]   # git argv -> (exit, stdout), in the landing worktree
+Git = Callable[..., subprocess.CompletedProcess]   # git's arguments -> the finished process, unchecked: the door's shape
 
 
 def iso_time(text: str) -> dt.datetime:
@@ -779,11 +781,8 @@ def _names_branch(header: str, branch: str) -> bool:
 
 
 def git_runner(cwd: pathlib.Path) -> Git:
-    """The `git` seam's real value in `cwd`: a git argument list through the door, unchecked -> (exit code, stdout)."""
-    def run(args: list[str]) -> tuple[int, str]:
-        p = git.run(*args, cwd=cwd, check=False)
-        return p.returncode, p.stdout
-    return run
+    """The `git` seam's real value in `cwd`: the door bound to the landing worktree, unchecked (DESIGN-pipeline.md 5.7)."""
+    return functools.partial(git.run, cwd=cwd, check=False)
 
 
 def done_times(branch: str, reports_dir: pathlib.Path, not_after: str, git: Git,
@@ -807,37 +806,39 @@ def done_times(branch: str, reports_dir: pathlib.Path, not_after: str, git: Git,
     a chain. The merge queue merges with method MERGE (ruleset-main.json),
     so every landed branch head is an ancestor of main and of every branch cut after it; without this a later landing
     under a reused lead note (a lead note that lands in several records or phases) would take the FIRST
-    landing's finish as its DONE. plan_wave's branch survey applies the same rule: an ancestor of origin/main landed."""
+    landing's finish as its DONE. It reads the commit itself on `upstream` (subject.contains), never the one rule of
+    nothing to land the branch survey reads (subject.nothing_to_land, which reads a head whose work main received as
+    other commits as landed too): such a head stays in its chain here until its LANDED event carries the landing."""
     import reports  # noqa: PLC0415  (THE report reader: status, lead and HEAD are parsed in one place)
-    reps = [r for r in reports.load_reports(reports_dir) if r.finished and r.head]
+    from pipeline import lane_import, subject  # noqa: PLC0415  (scripts/pipeline/: the fold's reading of a report, ancestry)
+    reps = [r for r in reports.load_reports(reports_dir) if lane_import.finished(r) and r.head]
     if not reps:
         return []
-    rc, log = git(["log", "--format=%B", f"{upstream}..HEAD"])
-    named = {pathlib.PureWindowsPath(m.group(1).strip()).name for m in TRAILER_REPORT.finditer(log if rc == 0 else "")}
+    log = git("log", "--format=%B", f"{upstream}..HEAD")
+    named = {pathlib.PureWindowsPath(m.group(1).strip()).name
+             for m in TRAILER_REPORT.finditer(log.stdout if log.returncode == 0 else "")}
     seeds = [r for r in reps if r.path.name in named or _names_branch(_report_header(r.path), branch)]
     limit = iso_time(not_after)
     times: dict[str, str | None] = {}
 
     def finished(sha: str) -> str | None:
         if sha not in times:
-            rc, out = git(["show", "-s", "--format=%cI", sha])
-            t = out.strip() if rc == 0 and out.strip() else None
+            shown = git("show", "-s", "--format=%cI", sha)
+            t = shown.stdout.strip() if shown.returncode == 0 and shown.stdout.strip() else None
             times[sha] = t if t and iso_time(t) <= limit else None
         return times[sha]
-
-    def is_ancestor(a: str, b: str) -> bool:
-        return a == b or git(["merge-base", "--is-ancestor", a, b])[0] == 0
 
     landed: dict[str, bool] = {}
 
     def unlanded(r: reports.Report) -> bool:
         if r.head not in landed:
-            landed[r.head] = is_ancestor(r.head, upstream)
+            landed[r.head] = subject.contains(upstream, r.head, git)
         return not landed[r.head]
 
     per_lead: dict[str, dt.datetime] = {}
     for s in filter(unlanded, seeds):
-        chain = [r for r in reps if r.lead == s.lead and (r is s or is_ancestor(r.head, s.head)) and unlanded(r)]
+        chain = [r for r in reps
+                 if r.lead == s.lead and (r is s or subject.contains(s.head, r.head, git)) and unlanded(r)]
         found = [iso_time(t) for r in chain if (t := finished(r.head))]
         if found:
             per_lead[s.lead] = min([*found, *([per_lead[s.lead]] if s.lead in per_lead else [])])
@@ -881,7 +882,8 @@ def stage_times(branch: str, reports_dir: pathlib.Path, coord_dir: pathlib.Path,
     done = min((x for x in (done, old.get("done")) if x), key=iso_time, default=None)
     import review_findings  # noqa: PLC0415  (THE findings-file reader)
     reps = reports.load_reports(reports_dir)
-    mine = [r for r in reps if r.branch == branch and r.finished]
+    from pipeline import lane_import  # noqa: PLC0415  (scripts/pipeline/: the fold's reading of a report)
+    mine = [r for r in reps if r.branch == branch and lane_import.finished(r)]
     leads = {r.lead for r in mine}
     slugs = {r.slug.lower() for r in reps if r.lead in leads}
     ats = [g["at"] for g in coord.ledger_groups(coord_dir)
@@ -1192,14 +1194,16 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     on_main = frozenset({("1111111a", main), ("1111111a", "aaaaaaa1"), ("1111111a", "bbbbbbb2"), ("2222222b", main)})
 
     def fake_git(log: str = "", ancestry: frozenset = frozenset({("aaaaaaa1", "bbbbbbb2")}) | on_main) -> Git:
-        def run(args: list[str]) -> tuple[int, str]:
+        def run(*args: str) -> subprocess.CompletedProcess:
+            def done(rc: int, out: str = "") -> subprocess.CompletedProcess:
+                return subprocess.CompletedProcess(list(args), rc, out, "")
             if args[0] == "log":
-                return 0, log
-            if args[:2] == ["show", "-s"]:
-                return (0, commits[args[-1]] + chr(10)) if args[-1] in commits else (128, "")
-            if args[:2] == ["merge-base", "--is-ancestor"]:
-                return (0 if (args[2], args[3]) in ancestry else 1), ""
-            return 2, ""
+                return done(0, log)
+            if args[:2] == ("show", "-s"):
+                return done(0, commits[args[-1]] + chr(10)) if args[-1] in commits else done(128)
+            if args[:2] == ("merge-base", "--is-ancestor"):
+                return done(0 if (args[2], args[3]) in ancestry else 1)
+            return done(2)
         return run
     q = t("10:30")
     trailers = chr(10).join(["Cluster A brought in by the train applier", "Notes: PB2",

@@ -186,7 +186,8 @@ import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocke
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
 # held by scripts/script_layering.py):
-from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report, unfinished  # noqa: E402  (THE fleet-report reader)
+from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report: finished, unfinished, findings)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
                       branch_replays, classify_inflight, declared_sets, git_branch_classifier,
                       hold, inflight_file_sets, inflight_units, landing_view, lands_through, local_branches,
@@ -305,8 +306,9 @@ class PlanState:
         return g
 
     def stamped(self, r: Report, cls: str) -> bool:
-        """A finished report on an unlanded branch whose branch review stamped FINDINGS, at whatever head."""
-        return cls not in LANDED_CLASSES and r.finished and bool(r.review) and r.review.verdict == "FINDINGS"
+        """A finished report on an unlanded branch whose branch review stamped FINDINGS, at whatever head (its
+        submission TURNED BACK by its review, lane_import.findings)."""
+        return cls not in LANDED_CLASSES and lane_import.findings(r)
 
     def findings(self, r: Report, cls: str) -> bool:
         """... and the stamp covers the branch tip: only then does a review finisher answer it."""
@@ -364,7 +366,7 @@ def plan_held(s: PlanState) -> None:
         if s.stamped(r, cls):
             if r.lead not in s.open_ids and r.lead in s.notes:
                 unseen.add(r.lead)
-        elif cls not in LANDED_CLASSES and unfinished(r):
+        elif cls not in LANDED_CLASSES and lane_import.unfinished(r):
             unseen |= {i for i in r.notes
                        if i in s.notes and i not in s.open_ids and s.notes[i].status not in work.TERMINAL_STATUSES}
     s.leads = s.open_ids | unseen
@@ -386,7 +388,7 @@ def plan_held(s: PlanState) -> None:
         (inflight.unlanded_branch_notes) and each it flips to a terminal status (add_closed_notes). A note the dispatch
         group listed that neither names was never started on the branch, so no hold, wait or finisher of the report's
         belongs to it: it is the cluster arms' to plan, as for a landed branch (the loop below)."""
-        return (cls not in LANDED_CLASSES and not unfinished(r) and nid != r.lead and nid not in r.closed
+        return (cls not in LANDED_CLASSES and not lane_import.unfinished(r) and nid != r.lead and nid not in r.closed
                 and nid not in carries.get(r.branch or "", ()))
 
     def cls_of(r: Report) -> str:
@@ -624,7 +626,7 @@ def going_on(s: PlanState, r: Report) -> bool:
     if (r.branch and r.branch in s.owned) or r.gate_state == "RUNNING":
         return True
     unlanded = bool(r.branch) and r.branch not in s.abandoned and s.classify(r.branch) not in LANDED_CLASSES
-    return unlanded and not unfinished(r)
+    return unlanded and not lane_import.unfinished(r)
 
 
 def examine_wait(s: PlanState, nid: str) -> str | None:
@@ -1228,7 +1230,7 @@ def plannable_cluster(lead: str, coord_dir: pathlib.Path) -> Plannable:
 
 
 def finished_main(path: pathlib.Path) -> int:
-    """`--finished REPORT`: the one finished-report predicate (Report.finished) as an exit code, for the rolling wave,
+    """`--finished REPORT`: the fold's finished report (lane_import.finished) as an exit code, for the rolling wave,
     which has no Python of its own: 0 finished, 1 not (a SPLIT, BLOCKED or NOT STARTED report, a header with no status
     line, a DISCHARGED report whose HEAD is its base or names none), 2 unreadable (missing, or not a fix-lane report
     name: coord.REPORT_NAME)."""
@@ -1240,9 +1242,10 @@ def finished_main(path: pathlib.Path) -> int:
     if rep is None:
         print(f"=== REPORT: UNREADABLE {path}: not a fix-lane report name (w<wave><letter>-PB<lead>-report.md) ===")
         return 2
-    print(f"=== REPORT: {'FINISHED' if rep.finished else 'NOT FINISHED'} status={rep.status or '(none)'} "
+    done = lane_import.finished(rep)
+    print(f"=== REPORT: {'FINISHED' if done else 'NOT FINISHED'} status={rep.status or '(none)'} "
           f"head={rep.head or '(none)'} base={rep.base or '(none)'} ({path.name}) ===")
-    return 0 if rep.finished else 1
+    return 0 if done else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1297,8 +1300,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
                     "(adopt_main.py); without it the planner refuses and names both shas (kb/Work PB2699)")
     ap.add_argument("--release", metavar="SEL", help="drop the dispatch-ledger entries of an ABORTED dispatch and exit: "
                     "a wave (1040), a group (1040a) or a note id (PB2249); exit 1 when nothing matched")
-    ap.add_argument("--finished", metavar="REPORT", help="is this fix-lane report FINISHED (Report.finished: DONE, or "
-                    "DISCHARGED with a HEAD past its base)? Prints its status, head and base and exits 0 finished, 1 "
+    ap.add_argument("--finished", metavar="REPORT", help="is this fix-lane report FINISHED (lane_import.finished: DONE, "
+                    "DISCHARGED with a HEAD past its base, GATE-PENDING GREEN)? Prints its status, head and base and exits 0 finished, 1 "
                     "not, 2 unreadable: the rolling wave's one test before it reviews a return (kb/Work PB3181)")
     ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
     ap.add_argument("--no-index-regenerate", action="store_true", help="with --cluster: refuse (never regenerate) "
@@ -1405,7 +1408,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         import prune_worktrees  # noqa: PLC0415  (its git runner, reused)
         local, graph = local_branches()
         classify, unlanded = git_branch_classifier(local, graph), unlanded_branch_notes(local, graph)
-        carrier = branch_carrier(reports, classify, graph.is_ancestor)
+        carrier = branch_carrier(reports, classify, graph)
         newest_review = {r.branch: r.review for r in reports if r.branch}   # oldest first: the newest report of a branch wins
 
         def answered(rep: Report) -> str | None:
