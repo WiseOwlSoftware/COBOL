@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -43,6 +44,9 @@ internal sealed class DynamicResolvePass : IBindPass
         foreach (var item in binder.ClauseResolutionForest())
         {
             if (item.OccursSpec is not { IsDynamic: true } spec) continue;
+            // The dynamic-capacity OCCURS phrase is COBOL-2014's: below it the edition gate (COBOL0900) refuses the phrase and its
+            // rules (§2014:13.18.38.2 SR28, SR30; §2014:8.5.1.6.3 item 3) are the later edition's, so the refusal alone speaks.
+            bool rulesApply = ConstructRegistry.IsAvailable(binder.Edition.Edition, Constructs.OccursDynamic2014);
             using var _ = binder.Edition.At(item);
             string subject = item.DisplayNameOrMember;
 
@@ -54,19 +58,19 @@ internal sealed class DynamicResolvePass : IBindPass
             // at the clause's subject (DataItem.ReferenceSite) — the FD record or the group inside it — never at the
             // working-storage declaration, whose line the user would be told to change.
             // §2023:8.5.1.9.1 SR3: a dynamic-capacity table in a FILE SECTION record (its root is an FD or SD record) is refused.
-            if (item.Root.RecordOfFile is not null)
+            if (rulesApply && item.Root.RecordOfFile is not null)
             {
                 using var __ = binder.Edition.At(item.ReferenceSite);
                 binder.Edition.Error(DiagnosticCatalog.DynamicCapacityTableInFileSection, $"OCCURS DYNAMIC on '{subject}': a dynamic-capacity table shall not be "
-                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + item.ViaReference);
+                    + "defined in the FILE SECTION (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.6.3 item 3", "§2023:8.5.1.9.1 SR3") + ")" + item.ViaReference);
             }
 
             // SR28 (:19987): integer-4 (FROM) shall be nonnegative and integer-5 (TO), if both present, shall be
             // GREATER THAN integer-4. (FROM<0 cannot be written — the grammar takes an unsigned integerLiteral.)
-            if (spec.InitialCap is { } from && spec.ExpectedMax is { } to && to <= from)
+            if (rulesApply && spec.InitialCap is { } from && spec.ExpectedMax is { } to && to <= from)
                 binder.Edition.Error(DiagnosticCatalog.DynamicCapacityBoundsInvalid, $"OCCURS DYNAMIC FROM {from} TO {to} on '{subject}': the expected "
                     + $"capacity (TO integer-5) shall be greater than the minimum capacity (FROM integer-4) "
-                    + "(ISO §2023:13.18.38.3 SR28)");
+                    + "(" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR28", "§2023:13.18.38.3 SR28") + ")");
 
             // ⛔ A TYPE DECLARATION DEFINES NO REGISTER: SR28 above is a fact of the written phrase and is
             // asked of the declaration too (§2023:4.3), but the CAPACITY register is "implicitly defined" by an OCCURS entry that
@@ -175,9 +179,10 @@ internal sealed class DynamicResolvePass : IBindPass
             var methodScope = method?.DataScope;
             if (binder.Symbols.DuplicatesCapacityRegister(methodScope, capName, item))
             {
-                binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{reg.DisplayName}' on '{subject}': data-name-3 is implicitly "
-                    + "defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name or "
-                    + "CAPACITY register (ISO §2023:13.18.38.3 SR30)");
+                if (rulesApply)
+                    binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{reg.DisplayName}' on '{subject}': data-name-3 is implicitly "
+                        + "defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name or "
+                        + "CAPACITY register (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")");
                 continue;
             }
             // "Defined elsewhere" is any user-defined word of ANOTHER type too (§2023:8.3.2.2: a given user-defined word "may be
