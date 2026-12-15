@@ -3263,8 +3263,9 @@ demand and not committed.
   [--since NNNN] [--out <file>]` prints the descending narrative (`DEVLOG/README.md` first, then the entries newest first;
   `DEVLOG.rendered.md` is gitignored). `devlog.py check` is the landing rule: exactly one new, stamped entry file in the pull
   request (new meaning a header the base's history lacks), numbered above every number of the tree it was stamped on, header
-  well-formed; a `pending-` file, a stray file, an entry whose header disagrees with its name, two files with one number or a
-  deleted entry is a red. It runs in the landing checks and in CI's `audits` job on every merge group, and its tree half
+  well-formed; a `pending-` file, a stray file, an entry whose header disagrees with its name, two files with one number, a
+  deleted entry, or a new entry whose work the base's log already carries (`devlog.carrier_of`: the same body, or either
+  is one whole `### <title>` section the other folds, as a train's entry folds its members') is a red. It runs in the landing checks and in CI's `audits` job on every merge group, and its tree half
   (`lint`) runs over the repository's own `DEVLOG/` in `devlog.py --self-test`, so every gate holds the whole log to it.
   A branch that merged an unlanded predecessor lands it THROUGH itself, so `devlog.py stamp` folds every pending file the
   branch carries into its one entry, oldest first, each body under its own title (MANDATORY-PRACTICES L8); a predecessor
