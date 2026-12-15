@@ -584,7 +584,7 @@ class Host:
 
     def changed_paths(self, a: str, b: str) -> tuple[str, ...]:
         """The paths that differ between two measured trees (`measured_tree`: git tree ids), through the git door;
-        git.GitError when git no longer holds either."""
+        git.GitError when git does not hold either."""
         return impact.diff_paths(self.repo, a, b)
 
     def head_reflog(self) -> list[tuple[str, int]] | None:
