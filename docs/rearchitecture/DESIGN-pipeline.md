@@ -88,6 +88,13 @@ A change has one life, and each stage is a step of ONE process, the pipeline (5.
 | **land** | TRAIN GREEN at T | merges `main` in, runs the settlers and the DEVLOG stamp, re-keys them (below), publishes the store, queues the pull request through the one enqueue module; watches the merge group | QUEUED, LANDED at T, or BOUNCED with its class | the merge group's bound; a bounce classified within one cycle |
 | **after-landing** | LANDED | files the leads (one examiner per landed train with leads, deduplicated against kb/Work), closes the notes the report closes, collects the attempt, records the measurement, renders the ledger, prunes (H1 rule below), reads every merge to `main` for bypasses | DONE | each its own deadline; the train is not done until all are |
 
+**The gate is the validate stage's, so it is a pipeline verb** (operator decision, 2026-12-15). `pipeline gate
+[--worktree <path>]` runs build-local's gate inside the governor's `gate` class at BelowNormal (5.6); the run rule keeps
+refusing `build-local.ps1` and `gate.py` at a tool call. Until the switch-over a builder of the pipeline's own branch
+calls `pipeline gate` to verify its step; at the switch-over only the validate stage calls it (step 8 adds that
+refusal: a `pipeline gate` from a session outside the pipeline process is refused as `pipeline run` refuses a direct
+gate).
+
 **Review is a stage and its class follows the kind, never a flag.** A code kind (any path a test target, an audit's code or
 a script reads) gets the full branch review of the `review` skill's branch form. A notes kind (only `kb/`, `DEVLOG/` and `*.md`
 no test reads, the inert lane's own rule) gets the mechanical check: `work.py check`, the comment-history scan, the DEVLOG
@@ -392,6 +399,7 @@ and the host-wide child budget of `DESIGN-test-build-ci.md` 3.11.3 are the gover
 | the caps | gate 2 and check 2 (the recorded decisions of `DESIGN-test-build-ci.md` 3.14.6); run 2 (a targeted run is a build and its hosts, the check pool's measured shape); agent 4 (two for each gate slot, so one agent codes while another's work is validated); the child budget the host's budget. Each is a pool setting (`capacity.py set-<pool>-cap`, `clear`) with its coded default |
 | the child budget's cap | the slot directory's `cap` file, which `govern` writes as the host's budget when it has none, so the Python and C# holders read one cap (`capacity.ensure_child_cap`, `tests/_shared/ChildSlotPool.cs`) |
 | `pipeline run` | `python scripts/pipeline/cli.py run` with `--cases` (each `<target>[:<filter>]` or `selftest:<path>`), `--build`, `-- <command>` and `--repeat N`: governs, holds a run slot, runs each step in it, and prints `=== PIPELINE RUN: GREEN` or `RED` |
+| `pipeline gate` | `python scripts/pipeline/cli.py gate [--worktree <path>] [--base <sha>]`: governs, runs the worktree's own `scripts/gate.py` in it (detached and followed to its verdict, as `build-local` did), and returns the gate's exit code; the gate's build and test hosts hold a slot of the `gate` class (`gate_host.Host.take_slot` is `capacity.hold("gate", …)`). The verb is the gate's one door for a session: the rule below keeps refusing `build-local.ps1` and `gate.py` at a tool call |
 | the PreToolUse rule | `scripts/hooks/forbidden_commands.py` rule 4 refuses what `scripts/pipeline/run_rule.py` `refused` names (`dotnet` with `build`, `test`, `msbuild`, `run`, `publish`, `pack`, `vstest` or `watch`, MSBuild, the VSTest console, `build-local.ps1`, `gate.py`, `linux-gate.sh`, `harness/run.py`, `self_tests.py`), at the command position only; `pipeline run` refuses the same after `--` and a property-less filter term in a case |
 
 **Measured: the host and the owner's reserve.** This host has 32 logical processors (an i9-13900K: 8 performance cores
@@ -618,7 +626,8 @@ Each step lands on `pipeline-redesign` with its tests; nothing reaches `main` be
    trusted.
 7. Accounts, quota and models (5.9); the job step (5.8).
 8. The one path (5.1): `pipeline submit`, the stages, review classes, priority, finisher triggers, the land step's re-keying,
-   the after-landing stage, the survey, detection, the hand verbs; the guard hook's new refusals; the agents' instructions and
+   the after-landing stage, the survey, detection, the hand verbs; the guard hook's new refusals (a `pipeline gate` outside
+   the validate stage among them); the agents' instructions and
    templates rewritten to end at a commit and a report.
 9. The process (5.10) and self-landing (5.11): one process per coordination directory, `pipeline ensure`, stop, breaker,
    adoption, safe mode.

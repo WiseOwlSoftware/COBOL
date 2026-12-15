@@ -94,3 +94,10 @@ stops that key carrying until a defect names it. Every gate audit that is a trac
 self-test runs, and is the `audit` family: its command (a scoped audit's base included) and its reads key it, and an audit
 whose reads did not change carries (the measured residue: 9,020 of 9,288 audit-seconds re-ran in the sample). The working
 directory left the environment part of every key, since a train carries its member's validation from another worktree.
+
+Validation is the pipeline's stage, so its gate is a pipeline verb (operator decision): `pipeline gate [--worktree <path>]`
+governs itself and runs the worktree's own gate, whose build and test hosts take their slot as the governor's `gate` class.
+The run rule still refuses `build-local.ps1` and `gate.py` at a tool call; the switch-over's step 8 refuses `pipeline gate`
+outside the validate stage. The merged tree's three inherited reds were fixed at their root first: twelve Python writers
+that wrote without `newline=`, and the git door (`scripts/pipeline/git.py`), which `live_tools.py` imports, missing from
+the suite generator's declared inputs and the inert lane's code reads.

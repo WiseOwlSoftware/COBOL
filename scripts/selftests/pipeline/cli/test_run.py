@@ -2,7 +2,8 @@
 """Cases of `pipeline run` (scripts/pipeline/cli.py) and the governor it runs under (scripts/pipeline/capacity.py;
 DESIGN-pipeline.md section 5.6): a run plans only what it may start and refuses the rest; the class table is the
 design's and each class holds its own pool; a run's whole tree is governed, a grandchild that asks for Normal included;
-at a cap of one a second run waits, and takes the slot once the holder dies; the exclusive class holds every gate slot.
+at a cap of one a second run waits, and takes the slot once the holder dies; the exclusive class holds every gate slot;
+`pipeline gate` runs the worktree's own gate, whose slot is the `gate` class.
 Every case uses its own slot directory and child budget, never the repository's.
 Run: python scripts/self_tests.py --only scripts/selftests/pipeline/cli/test_run.py"""
 from __future__ import annotations
@@ -193,6 +194,22 @@ def case_e_the_exclusive_class_holds_every_gate_slot_and_a_gate_waits_for_it(exp
         expect("and has not taken a slot", not waiter.saw(r"^GATE IN"), "\n".join(waiter.lines))
     expect("once the exclusive stage ends the gate takes its slot", waiter.wait_for(r"^GATE IN"), "\n".join(waiter.lines))
     expect.equal("and exits cleanly", waiter.finish(), 0)
+
+
+def case_f_the_gate_verb_runs_the_worktrees_own_gate_and_its_slot_is_the_gate_class(expect):
+    expect.equal("`pipeline gate` runs the worktree's own gate, its base passed on",
+                 cli.gate_argv(REPO, "abc123"), [sys.executable, str(REPO / "scripts" / "gate.py"), "--base", "abc123"])
+    expect.equal("with no base the gate decides its own", cli.gate_argv(REPO, None),
+                 [sys.executable, str(REPO / "scripts" / "gate.py")])
+    try:
+        got = repr(cli.gate_argv(scratch_dir("gate-verb-"), None))
+    except ValueError as e:
+        got = str(e)
+    expect("a directory that carries no gate is refused", "carries no scripts/gate.py" in got, got)
+    host = (REPO / "scripts" / "gate_host.py").read_text(encoding="utf-8")
+    body = host[host.index("    def take_slot("):host.index("    def widen_slot(")]
+    expect("the gate's build and hosts hold the governor's `gate` class (capacity.hold), never a pool of their own",
+           'capacity.hold("gate", ' in body and ".acquire(" not in body, body)
 
 
 if __name__ == "__main__":

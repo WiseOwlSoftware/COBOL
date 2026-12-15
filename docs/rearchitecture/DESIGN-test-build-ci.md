@@ -1287,7 +1287,8 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   it is served at its place. ⚠ Since the landing stopped gating nothing sets `landing`
   deletes that one class.
 - **What holds it.** A Python caller uses `GateSlots.for_repo().acquire(label)` (released by its `with` block or the holder's
-  death); a shell caller wraps a command with `capacity.py run [--label TEXT] -- <command>`. `gate.py` takes the slot after
+  death); a shell caller wraps a command with `capacity.py run [--label TEXT] -- <command>`. `gate.py` (started by
+  `pipeline gate`, DESIGN-pipeline.md 5.1) takes the slot as the governor's `gate` class (`capacity.hold("gate", …)`) after
   the worktree's gate lock and BEFORE the build, and holds it through the population check. The audits run BESIDE the
   slot wait, not ahead of it, and a RED audit decides the verdict: `acquire(..., abandon=)` polls the gate's "an audit is
   RED" predicate on every poll, and when it turns true the ticket is withdrawn (the dead waiter's way out), `QueueAbandoned`

@@ -32,6 +32,7 @@ import self_test_inputs as inputs  # noqa: E402  — THE tracer: what an audit's
 import self_test_clock as clocks  # noqa: E402  — THE rule of what reads the wall clock
 from pipeline import keys  # noqa: E402  — THE one store and its carry rule (DESIGN-pipeline.md 5.2)
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
+from pipeline import capacity  # noqa: E402  — the governor: the gate class (DESIGN-pipeline.md 5.6)
 from pipeline.capacity import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one
@@ -397,9 +398,10 @@ class Host:
         return Path(git.run("rev-parse", "--absolute-git-dir", cwd=self.repo).stdout.strip()) / LOCK_NAME
 
     def take_slot(self, label: str, say: Callable[[str], None], abandon: Callable[[], bool]) -> Slot:
-        """A slot of the GATE pool: the builds and test hosts the cap rations. `abandon` is polled while the gate queues:
-        true withdraws its ticket and raises `QueueAbandoned`."""
-        return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
+        """A slot of the governor's `gate` class (DESIGN-pipeline.md 5.6; `capacity.hold`): the builds and test hosts
+        the gate pool's cap rations. `abandon` is polled while the gate queues: true withdraws its ticket and raises
+        `QueueAbandoned`."""
+        return capacity.hold("gate", label, say=say, root=capacity.slot_dir(self.repo), abandon=abandon)
 
     def widen_slot(self, slot: Slot, say: Callable[[str], None]) -> None:
         """THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): `slot` comes to hold every slot of the gate pool

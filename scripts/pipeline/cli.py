@@ -4,6 +4,7 @@ carries the verbs built so far.
 
     python scripts/pipeline/cli.py run --cases <case> [<case> …] [--repeat N]   # test cases, under the governor
     python scripts/pipeline/cli.py run --build [--repeat N] -- <command> [args…] # a reproduction or a stress run
+    python scripts/pipeline/cli.py gate [--worktree <path>] [--base <sha>]       # the gate of a worktree (validation)
 
 `pipeline run` (section 5.6, the `run` class) is the one way an agent or a person at a tool call builds and tests: the
 PreToolUse hook refuses every command `run_rule.refused` names outside it. It governs this process (`capacity.govern`:
@@ -19,6 +20,13 @@ A CASE is `<target>[:<filter>]`, a test target of scripts/build_targets.json (`k
 `--build` builds the solution first. After `--`, one COMMAND, run as given in the repository root; a command the run
 rule refuses is refused here too (use `--cases` or `--build`), so `pipeline run` is no second way around it. `--repeat N`
 runs the whole list N times and stops at the first red round (a stress run).
+
+`pipeline gate` (DESIGN-pipeline.md sections 5.1 and 5.6) is the gate as the pipeline's stage: validation is the
+pipeline's, so its gate is a pipeline verb. It governs this process (BelowNormal, the host's CPU cap, inherited by the
+detached gate and everything it starts) and runs the worktree's OWN `scripts/gate.py` in the worktree (`--worktree`,
+default this checkout), followed to its verdict, whose exit code it returns; the gate's build and test hosts hold a slot
+of the governor's `gate` class (`gate_host.Host.take_slot`, `capacity.hold("gate", …)`). The run rule keeps refusing
+`build-local` and `gate.py` at a tool call, so this verb is the one way a session starts a gate.
 """
 from __future__ import annotations
 
@@ -111,6 +119,28 @@ def _cmd_run(args: argparse.Namespace) -> int:
         return run(steps, args.repeat, slot)
 
 
+#: The gate a worktree carries, by its path in the worktree: `pipeline gate` runs the worktree's own copy.
+GATE_SCRIPT = ("scripts", "gate.py")
+
+
+def gate_argv(worktree: Path, base: str | None) -> list[str]:
+    """The command that runs `worktree`'s own gate (the module docstring, `pipeline gate`). ValueError when `worktree`
+    carries no gate."""
+    script = worktree.joinpath(*GATE_SCRIPT)
+    if not script.is_file():
+        raise ValueError(f"{worktree} carries no {'/'.join(GATE_SCRIPT)}: give --worktree a checkout of this repository")
+    return [sys.executable, str(script), *(("--base", base) if base else ())]
+
+
+def _cmd_gate(args: argparse.Namespace) -> int:
+    worktree = (args.worktree or REPO).resolve()
+    argv = gate_argv(worktree, args.base)
+    capacity.govern()
+    print(f"pipeline gate: {worktree} (governed: BelowNormal under the host's CPU cap; the gate class holds its slot)",
+          flush=True)
+    return subprocess.run(argv, cwd=worktree).returncode
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="verb", required=True)
@@ -121,9 +151,12 @@ def main(argv: list[str]) -> int:
     r.add_argument("--label", help="who holds the run slot, as `capacity.py status` shows it")
     r.add_argument("--slot-dir", type=Path, help=argparse.SUPPRESS)   # a test's own slot directory
     r.add_argument("command", nargs=argparse.REMAINDER, help="after `--`: one command, run as given")
+    g = sub.add_parser("gate", help="the gate of a worktree, governed (DESIGN-pipeline.md sections 5.1, 5.6)")
+    g.add_argument("--worktree", type=Path, help="the checkout to gate (default: this one); its own gate runs")
+    g.add_argument("--base", help="the change's cut point (default: the gate's, git merge-base HEAD origin/main)")
     args = ap.parse_args(argv)
     try:
-        return _cmd_run(args)
+        return _cmd_gate(args) if args.verb == "gate" else _cmd_run(args)
     except ValueError as e:
         print(f"pipeline {args.verb}: {e}", file=sys.stderr)
         return 2
