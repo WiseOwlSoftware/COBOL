@@ -1467,8 +1467,13 @@ hung self-test is `SELF-TESTS HANG`, never RED (rule 3 below). A green run print
 more. The post-build self-tests (`self_tests.py --built`) are no audit: their reds are read when the gate joins them.
 
 **1. Reuse — who records, who reuses.** `scripts/self_tests.py` TRACES every self-test it runs and records each PASS with
-the content of everything it read, in ONE store shared by every checkout of the repository:
-`<git common dir>/cobol-self-test-passes/<platform>/<test digest>/<deps digest>.json` (the newest PASS_KEEP per self-test).
+the content of everything it read, in the pipeline's ONE store shared by every checkout of the repository
+(`scripts/pipeline/keys.py` `Store`, `<git common dir>/cobol-pipeline-keys/`; DESIGN-pipeline.md 5.2): each run is an
+observation of the `selftest` family at its key (`self_tests.Passes`: FACETS the platform and Python, OWN the digest of
+what the run read, with the key code and the host's environment every key holds), its detail the reads, the clock proof,
+the seconds and who ran it, and the store's index keeps the newest `keys.HISTORY_KEEP` keys per self-test. A RED or a HANG
+is recorded at the key of what its run read too, so a key a self-test went red at does not carry until a kb/Work defect
+names it.
 `scripts/self_test_inputs.py` owns what "read" means:
 - **traced** — a `sitecustomize` tracer first on PYTHONPATH records, through the interpreter's audit hooks (PEP 578), each
   file a Python process opens (a module's `__pycache__` file counts as its source), each directory it lists and each path it
@@ -1666,10 +1671,10 @@ The shim is the first part of the runner's `sitecustomize` (the tracer's directo
 and leaves `time.monotonic` alone. The detection over-approximates on purpose (an extra run is harmless; the second run is
 the semantic check, so nothing is judged from intent); a file that does not parse reads no clock.
 *Reuse.* A PASS records `clock: {shift_days, real, until}` (the day the proof reaches, `Clock.until`: recorded at + 400 days for
-a shifted self-test, the day it was recorded for a clock that cannot be shifted), and `PassStore.lookup` refuses a record
+a shifted self-test, the day it was recorded for a clock that cannot be shifted), and `Passes.lookup` refuses a record
 past it (`re-run: the clock proof of the PASS of ... ended ...`), so a reused PASS cannot outlive the proof it rests on.
-Only a self-test that cannot read a clock records none and is reused whatever the day. The schema is 4 (3 added the
-proof; 4 its key and the day it ran, below): a PASS recorded under an earlier schema is not reused.
+Only a self-test that cannot read a clock records none and is reused whatever the day. A PASS's detail carries its
+version (`self_tests.DETAIL_SCHEMA`): a PASS recorded under another is not reused.
 *The clock key (kb/Work PB5226).* The shifted run proves one thing, that no fixture the self-test compares with the clock
 expires inside the shift, and only an input that reads a clock, does time arithmetic or carries a date can change that
 answer; yet every re-run of a clock-proved PASS re-ran the shifted run too. In one build-stage1 gate, 28 of 42 self-tests that ran were clock-proved and took 6,419 of 10,022 summed seconds, about half of it the
@@ -1684,7 +1689,7 @@ script that reads a clock, every other file that carries a date (`DATED_RE`: an 
 stamp), every file whose content cannot be read, and every directory a git command read whole. These are syntactic signs
 of time handling: they never find a module that only computes with time values it is handed. The runner's other files are left
 out, as `Clock.of` leaves them out. When a `--reuse` run (a gate's) re-runs a self-test because its PASS inputs changed,
-and after the first run the run's key equals a recorded proof's inside that proof's horizon (`PassStore.clock_proof`),
+and after the first run the run's key equals a recorded proof's inside that proof's horizon (`Passes.clock_proof`),
 it does not run the shifted run: the console says `clock proof reused: the shift of 400 days proved <when> holds until
 <day>, and none of its N clock input(s) changed`, and the new PASS keeps the reused proof's `proved` and `until`, so reuse
 never moves a horizon past 400 days from the day the clock was actually moved. Otherwise both runs run and the console

@@ -99,10 +99,13 @@ PATH lookup can find first. The public-skills submodule some of them import (`to
 
 REUSE (DESIGN-test-build-ci.md §3.14.10): every run of a self-test is TRACED, and each PASS is recorded
 with the content of everything it read (scripts/self_test_inputs.py: the files and directory listings its Python
-processes touched, plus what a PowerShell or bash script mentions and the runner itself) in ONE store shared by every
-checkout of the repository, `<git common dir>/cobol-self-test-passes/` (beside the gate slots, never keyed on a branch).
+processes touched, plus what a PowerShell or bash script mentions and the runner itself) in the pipeline's ONE store
+(scripts/pipeline/keys.py `Store`, `<git common dir>/cobol-pipeline-keys/`, shared by every checkout of the repository,
+never keyed on a branch), as an observation of the `selftest` family at its key (`Passes`: the platform and Python, the
+digest of what the run read, the key code and the host's environment). A RED or a HANG is recorded at the key of what
+its run read too, so a flake at a key stops that key carrying until a kb/Work defect names it (keys.py THE CARRY RULE).
 `--reuse` — every GATE's run (one shape since kb/Work PB3022) — reports a self-test REUSED, without running it, while
-a recorded PASS's inputs are all unchanged on this tree; a branch that changes nothing a self-test reads reuses the
+a recorded PASS's inputs are all unchanged on this tree and its key carries; a branch that changes nothing a self-test reads reuses the
 PASS an earlier gate recorded, and a change re-runs exactly the self-tests that read what it changed (and records each
 new PASS). The default run —
 CI, the Linux gate, a hand run — reuses nothing: it runs every self-test, and records each PASS. The `--built` phase
@@ -186,6 +189,7 @@ import self_test_inputs as inputs  # this directory's: what a self-test read, an
 import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against
 from pipeline import worktree_lease  # THE lease model: a self-test writes no worktree lock outside its scratch
 from pipeline import capacity  # scripts/pipeline/: the governor, which every self-test run is under
+from pipeline import keys  # scripts/pipeline/: the one store, the key and the carry rule (DESIGN-pipeline.md 5.2)
 from pipeline.capacity import ExclusiveLock, git_common_dir  # scripts/pipeline/: the OS file lock every gate place is
 # this directory's: the one scratch-repository fixture, whose identity, maintenance settings and scrubbed environment
 # the private global config and every self-test's environment share
@@ -211,13 +215,10 @@ HANG_EXIT = 3
 BUDGET_CAP = capacity.budget_processors()
 BUDGET_DIR = "cobol-self-test-slots"
 BUDGET_POLL_S = 0.25
-#: The shared PASS store (module docstring), and how many PASS records it keeps per self-test and platform.
-PASS_STORE_DIR = "cobol-self-test-passes"
-#: 2: Deps.trees; 3: the clock proof; 4: the clock proof's own key and the day its
-#: shifted run ran (`clock.key`, `clock.proved`); 5: git reads by a declared grammar, a history read
-#: keyed by its revisions (`rev:`), the import key's `__init__` entries
-PASS_SCHEMA = 5
-PASS_KEEP = 20
+#: The self-tests' family in the one store (keys.DECLARATIONS), and the version of what its PASS detail holds: a detail
+#: of another version is no PASS (its run is keyed on what a run then recorded, not on what a run records now).
+FAMILY = "selftest"
+DETAIL_SCHEMA = 1
 #: A marker counts only on a `#` line among a file's first lines: its header comment.
 HEADER_LINES = 5
 
@@ -580,74 +581,96 @@ class Budget:
             lock.release()
 
 
-class PassStore:
-    """THE SHARED PASS STORE (module docstring): `<directory>/<platform>/<test digest>/<deps digest>.json`, one record
-    per distinct set of read contents, written whole by an atomic replace (sharedfile) so a reader sees a record or
-    none. A record is a PASS for this tree only while none of what its run read has changed (self_test_inputs.Deps)."""
+class Passes:
+    """THE SELF-TESTS' RESULTS IN THE ONE STORE (module docstring, REUSE): each run of a self-test is an observation of the
+    `selftest` family (keys.DECLARATIONS) at its key, FACETS the platform and Python and OWN the digest of what the run
+    read (`self_test_inputs.Deps`), indexed by the self-test (`keys.Store.history`). A PASS's detail holds what it read,
+    its clock proof, its seconds and who ran it. A PASS is reused while what it read is unchanged on the tree, its clock
+    proof covers today, and the carry rule carries its key at this tree's key code and this host's environment."""
 
-    def __init__(self, directory: Path):
-        self.directory = directory
+    def __init__(self, store: keys.Store, environment: str | None = None):
+        self.store = store
+        self.environment = environment if environment is not None else _host_environment()
+        self._keyers: dict[int, tuple[inputs.Tree, keys.Keyer]] = {}
 
     @classmethod
-    def for_repo(cls, repo: Path) -> "PassStore":
-        return cls(git_common_dir(repo) / PASS_STORE_DIR)
+    def for_repo(cls, repo: Path) -> "Passes":
+        return cls(keys.Store.for_repo(repo))
 
-    def _dir(self, test: str, platform: str) -> Path:
-        return self.directory / platform / hashlib.sha256(test.encode("utf-8")).hexdigest()[:20]
+    def keyer(self, tree: "inputs.Tree") -> keys.Keyer:
+        """The keys of `tree`: its key code, this host's environment and the families suspended now."""
+        held = self._keyers.get(id(tree))
+        if held is None or held[0] is not tree:
+            suspended = frozenset(keys.Suspensions(self.store).suspended())
+            held = (tree, keys.Keyer(keys.key_code_digest(tree.blob), self.environment, suspended))
+            self._keyers[id(tree)] = held
+        return held[1]
 
-    def _records(self, test: str, platform: str) -> list[Path]:
-        """Newest first. A record removed while listed is skipped by the reader."""
-        try:
-            found = list(self._dir(test, platform).glob("*.json"))
-        except OSError:
-            return []
-        stamped = []
-        for p in found:
-            with contextlib.suppress(OSError):
-                stamped.append((p.stat().st_mtime, p))
-        return [p for _, p in sorted(stamped, reverse=True)]
+    def key(self, test: str, platform: str, deps: "inputs.Deps", tree: "inputs.Tree") -> keys.Key:
+        """The key of a run of `test` on `platform` that read `deps`, on `tree` (at the tree's whole content while the
+        family is suspended)."""
+        own = hashlib.sha256(keys.canonical(deps.to_json())).hexdigest()
+        return self.keyer(tree).narrowed(test, FAMILY, tree.digest("content", ""),
+                                         {keys.Part.FACETS: f"{platform} python {_python()}", keys.Part.OWN: own})
+
+    def _passes(self, test: str) -> Iterator[tuple[str, dict]]:
+        """Each recorded PASS of `test` as (its key digest, its detail), newest key first and newest PASS first."""
+        for digest in self.store.history(FAMILY, test):
+            for o in reversed(self.store.at(digest, test)):
+                if o.outcome is keys.Outcome.PASS:
+                    yield digest, dict(o.detail)
 
     def find(self, test: str, platform: str, tree: "inputs.Tree") -> dict | None:
-        """The newest recorded PASS of `test` whose inputs are all unchanged on `tree`, or None."""
+        """The newest recorded PASS of `test` that is reused on `tree`, or None."""
         return self.lookup(test, platform, tree)[0]
 
     def lookup(self, test: str, platform: str, tree: "inputs.Tree") -> tuple[dict | None, str]:
-        """`find`, with WHY when it finds none: `first run: …` when no PASS of this platform and Python
-        is recorded at all, else the inputs of the newest PASS that changed — so the gate log says what caused a
-        re-run (50 of 75 re-ran in every first gate of wave 1062 with no line saying why)."""
+        """`find`, with WHY when it finds none: `first run: …` when no PASS of this platform and Python is recorded at
+        all, else what moved since the newest PASS (its inputs, its clock proof, the key code or environment, or a red
+        at its key) — so the gate log says what caused a re-run (50 of 75 re-ran in every first gate of wave 1062 with
+        no line saying why)."""
         newest_changed: list[str] | None = None
-        unusable = 0   # records that are there but are no PASS here: the why-line must not call that a first run
-        lapsed: dict | None = None   # the newest record whose inputs are unchanged but whose clock proof has ended
+        unusable = 0   # PASSes that are there but are no PASS here: the why-line must not call that a first run
+        lapsed: dict | None = None   # the newest PASS whose inputs are unchanged but whose clock proof has ended
+        moved: str = ""              # the newest PASS whose inputs are unchanged but whose key does not carry here
         today = dt.datetime.now(dt.timezone.utc).date()
-        for path in self._records(test, platform):
-            try:
-                text = sharedfile.read_text(path)
-                rec = json.loads(text) if text is not None else None
-            except (OSError, ValueError):
-                continue  # pruned or half-gone under us: not a PASS
-            if (not isinstance(rec, dict) or rec.get("schema") != PASS_SCHEMA or rec.get("test") != test
+        for digest, rec in self._passes(test):
+            if (rec.get("schema") != DETAIL_SCHEMA or rec.get("platform") != platform
                     or rec.get("python") != _python()):
                 unusable += 1
                 continue
             try:
-                changed = inputs.Deps.from_json(rec["deps"]).changed(tree)
+                deps = inputs.Deps.from_json(rec["deps"])
+                changed = deps.changed(tree)
             except (KeyError, TypeError, ValueError, AttributeError):
                 unusable += 1
-                continue  # a record of another shape is not a PASS: the self-test runs, never a crash of the gate
-            if not changed:
-                # ⛔ A PASS is reused only inside the horizon its clock proof reached (self_test_clock.py): past it, a
-                # fixture dated near the day the PASS was recorded could have expired, and only a fresh run says so
-                try:
-                    holds = clocks.Clock.holds(rec.get("clock"), today)
-                except (KeyError, TypeError, ValueError):
-                    unusable += 1
-                    continue
-                if holds:
-                    return rec, ""
+                continue  # a PASS of another shape is not a PASS: the self-test runs, never a crash of the gate
+            if changed:
+                if newest_changed is None:
+                    newest_changed = changed
+                continue
+            # ⛔ A PASS is reused only inside the horizon its clock proof reached (self_test_clock.py): past it, a
+            # fixture dated near the day the PASS was recorded could have expired, and only a fresh run says so
+            try:
+                holds = clocks.Clock.holds(rec.get("clock"), today)
+            except (KeyError, TypeError, ValueError):
+                unusable += 1
+                continue
+            if not holds:
                 lapsed = lapsed or rec
                 continue
-            if newest_changed is None:
-                newest_changed = changed
+            key = self.key(test, platform, deps, tree)
+            if key.digest != digest:
+                moved = moved or ("re-run: the key code or this host's environment changed since the PASS of "
+                                  f"{rec.get('when', '?')} (scripts/pipeline/keys.py KEY_CODE, `environment`)")
+                continue
+            carried = self.store.carry(key)
+            if not carried.carries:
+                moved = moved or f"re-run: its inputs are unchanged since the PASS of {rec.get('when', '?')}, but {carried.why}"
+                continue
+            return rec, ""
+        if moved and newest_changed is None:
+            return None, moved
         if lapsed is not None and newest_changed is None:
             real = lapsed["clock"].get("real")
             return None, (f"re-run: the clock proof of the PASS of {lapsed.get('when', '?')} ended "
@@ -670,14 +693,8 @@ class PassStore:
         want = key.to_json()
         today = dt.datetime.now(dt.timezone.utc).date()
         newest: dict | None = None
-        for path in self._records(test, platform):
-            try:
-                text = sharedfile.read_text(path)
-                rec = json.loads(text) if text is not None else None
-            except (OSError, ValueError):
-                continue
-            if (not isinstance(rec, dict) or rec.get("schema") != PASS_SCHEMA or rec.get("test") != test
-                    or rec.get("python") != _python()):
+        for _, rec in self._passes(test):
+            if rec.get("schema") != DETAIL_SCHEMA or rec.get("platform") != platform or rec.get("python") != _python():
                 continue
             proof = rec.get("clock")
             if not isinstance(proof, dict) or proof.get("shift_days") != shift_days or not isinstance(proof.get("key"), dict):
@@ -688,8 +705,6 @@ class PassStore:
                         return rec, ""
                 except (KeyError, TypeError, ValueError):
                     continue
-                newest = newest or rec
-                continue
             newest = newest or rec
         if newest is None:
             return None, "clock proof run: none recorded for this self-test"
@@ -699,19 +714,15 @@ class PassStore:
         shown = ", ".join(changed[:3]) + (f" (+{len(changed) - 3} more)" if len(changed) > 3 else "")
         return None, f"clock proof run: {len(changed)} clock input(s) changed since the newest proof — {shown}"
 
-    def record(self, test: str, platform: str, deps: "inputs.Deps", seconds: float, by: str,
+    def record(self, test: str, platform: str, deps: "inputs.Deps", tree: "inputs.Tree", seconds: float, by: str,
                clock: "clocks.Clock | None" = None, key: "inputs.Deps | None" = None,
-               reused: dict | None = None) -> Path:
+               reused: dict | None = None) -> keys.Key:
         """Record a PASS. `clock` is the clock proof the run made (a shifted run that passed too, or a clock that cannot be
-        shifted): the record carries the last day it covers (`Clock.until`), which `lookup` holds a reuse to. Only a
+        shifted): the PASS carries the last day it covers (`Clock.until`), which `lookup` holds a reuse to. Only a
         self-test that cannot read a clock records none, and is reused whatever the day. A shifted proof also carries
         its CLOCK KEY (`key`, `clock_proof`) and the day its shifted run ran (`proved`); a PASS that REUSED a proof
-        (`reused`, the record it came from) carries that proof's `proved` and `until` unchanged, so reuse never moves a
+        (`reused`, the PASS it came from) carries that proof's `proved` and `until` unchanged, so reuse never moves a
         horizon past CLOCK_SHIFT_DAYS from the day the clock was actually moved."""
-        d = self._dir(test, platform)
-        d.mkdir(parents=True, exist_ok=True)
-        body = json.dumps(deps.to_json(), sort_keys=True)
-        path = d / f"{hashlib.sha256(body.encode('utf-8')).hexdigest()[:20]}.json"
         when = dt.datetime.now(dt.timezone.utc)
         proof = ({"shift_days": clock.shift_days, "real": clock.real, "until": clock.until(when),
                   "proved": when.isoformat(timespec="seconds")}
@@ -720,14 +731,32 @@ class PassStore:
             proof["key"] = key.to_json()
             if reused is not None:
                 proof.update(until=reused["clock"]["until"], proved=reused["clock"]["proved"])
-        sharedfile.replace_text(path, json.dumps(
-            {"schema": PASS_SCHEMA, "test": test, "platform": platform, "python": _python(), "seconds": round(seconds, 1),
-             "when": when.isoformat(timespec="seconds"), "by": by, "clock": proof,
-             "deps": deps.to_json()}, indent=1, sort_keys=True) + "\n")
-        for old in self._records(test, platform)[PASS_KEEP:]:
-            with contextlib.suppress(OSError):
-                sharedfile.remove(old, missing_ok=True)
-        return path
+        at = self.key(test, platform, deps, tree)
+        self.store.record(at, keys.Observation(keys.Outcome.PASS, test, run=by, detail={
+            "schema": DETAIL_SCHEMA, "test": test, "platform": platform, "python": _python(),
+            "seconds": round(seconds, 1), "when": when.isoformat(timespec="seconds"), "by": by, "clock": proof,
+            "deps": deps.to_json()}), index=True)
+        return at
+
+    def record_unjudged(self, test: str, platform: str, deps: "inputs.Deps", tree: "inputs.Tree", outcome: keys.Outcome,
+                        by: str) -> keys.Key:
+        """Record a RED (the self-test exited non-zero) or an UNJUDGED run (it hung) at the key of what it read: the
+        key does not carry again until a kb/Work defect names it (keys.py THE CARRY RULE)."""
+        at = self.key(test, platform, deps, tree)
+        self.store.record(at, keys.Observation(outcome, test, run=by, detail={
+            "schema": DETAIL_SCHEMA, "test": test, "platform": platform, "python": _python(),
+            "when": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "by": by}), index=True)
+        return at
+
+
+_ENVIRONMENT: list[str] = []
+
+
+def _host_environment() -> str:
+    """This host's keys.environment, read once per process (it starts `dotnet` twice)."""
+    if not _ENVIRONMENT:
+        _ENVIRONMENT.append(keys.environment(keys.host_dotnet()))
+    return _ENVIRONMENT[0]
 
 
 def _python() -> str:
@@ -752,7 +781,7 @@ class Runner:
     say: Callable[[str], None]
     reuse: bool = False
     budget: Budget | None = None
-    store: PassStore | None = None
+    passes: Passes | None = None
     hang_after_s: float = HANG_AFTER_S
     by: str = ""
     #: What counts as tooling when a PASS is recorded (`_record`'s proof); the fleet arms plant their own.
@@ -762,7 +791,7 @@ class Runner:
 
     def __post_init__(self) -> None:
         self.budget = self.budget or Budget.for_repo(self.repo)
-        self.store = self.store or PassStore.for_repo(self.repo)
+        self.passes = self.passes or Passes.for_repo(self.repo)
         self.by = self.by or f"{self.repo} pid {os.getpid()}"
         self.tree = inputs.Tree.load(self.repo)
         self.deriver = inputs.Deriver(self.tree, HEADER_LINES)
@@ -773,7 +802,7 @@ class Runner:
         todo = []
         why: dict[str, str] = {}  # why each one runs instead of reusing; "" when reuse is off
         for t in here:
-            rec, reason = (self.store.lookup(t.path, self.platform, self.tree) if self.reuse and not t.needs_build
+            rec, reason = (self.passes.lookup(t.path, self.platform, self.tree) if self.reuse and not t.needs_build
                            else (None, ""))
             if rec is None:
                 todo.append(t)
@@ -835,10 +864,13 @@ class Runner:
             waited = start - asked  # the budget's queue, reported apart from the run itself
             ran = self._exec(test, env, why, waited)
             if isinstance(ran, Result):
+                if ran.state == HANG:
+                    self._observe(test, trace, keys.Outcome.UNJUDGED)
                 return ran
             seconds = time.monotonic() - start
             out = (ran.stdout or "") + (ran.stderr or "")
             if ran.returncode != 0:
+                self._observe(test, trace, keys.Outcome.RED)
                 return Result(test, RED, ran.returncode, seconds, out, why, waited)
             # ⛔ THE CLOCK PROOF (scripts/self_test_clock.py): a self-test that can read the wall clock passes only if it
             # passes a second time with the clock moved forward, in the same budget place — unless (a gate's `--reuse`
@@ -855,7 +887,7 @@ class Runner:
             # a trace that does not show the self-test's own file is no trace (`_record`): no key, so no reuse
             key = (self._proof_key(test, deps) if clock.shift_days and deps is not None and seen.saw(test.path)
                    else None)
-            reused, key_why = (self.store.clock_proof(test.path, self.platform, key, clock.shift_days)
+            reused, key_why = (self.passes.clock_proof(test.path, self.platform, key, clock.shift_days)
                                if key is not None and self.reuse else (None, ""))
             if clock.shift_days and reused is None:
                 again = self._exec(test, self._shifted(env, scratch, clock), why, waited,
@@ -886,6 +918,20 @@ class Runner:
         except ValueError as e:  # a `SELF-TEST-READS` that names nothing: the self-test's declaration is the defect
             return Result(test, RED, 0, seconds, f"{out}\n⛔ it passed, but its PASS cannot be recorded: {e}", why,
                           waited)
+
+    def _observe(self, test: SelfTest, trace: Path, outcome: "keys.Outcome") -> None:
+        """Record a RED or HANG run at the key of what it read (`Passes.record_unjudged`), when that can be derived: a
+        run whose reads cannot be keyed records nothing, and its self-test runs again whatever its record says."""
+        if test.needs_build:
+            return
+        try:
+            seen = inputs.read_trace(trace, self.tree)
+            if seen.unkeyed or (test.path.endswith(".py") and not seen.saw(test.path)):
+                return
+            deps = inputs.run_deps(test.path, self.tree, self.deriver, seen)
+        except (OSError, ValueError):
+            return
+        self.passes.record_unjudged(test.path, self.platform, deps, self.tree, outcome, self.by)
 
     def _exec(self, test: SelfTest, env: dict[str, str], why: str, waited: float,
               label: str = "") -> "subprocess.CompletedProcess[str] | Result":
@@ -976,7 +1022,7 @@ class Runner:
     def _record(self, test: SelfTest, seen: "inputs.Trace", deps: "inputs.Deps | None", seconds: float,
                 clock: "clocks.Clock | None" = None, key: "inputs.Deps | None" = None, reused: dict | None = None) -> str:
         """Record the PASS with what it read (`deps`, from its trace `seen`), and its clock proof (`clock`; for a shifted
-        one its CLOCK KEY `key`, and the record whose proof it `reused`, `PassStore.record`); returns the console note
+        one its CLOCK KEY `key`, and the PASS whose proof it `reused`, `Passes.record`); returns the console note
         when it records none."""
         if test.needs_build or deps is None:
             return ""
@@ -997,7 +1043,7 @@ class Runner:
                     f"{test.path} in scripts/lane_classification.py"
                     + (f"; or, if it reads the tracked tree as a population, declare `# SELF-TEST-POPULATION: tree — "
                        f"<why>` in its first {HEADER_LINES} lines" if whole else "") + " (kb/Work PB4326)")
-        self.store.record(test.path, self.platform, deps, seconds, self.by, clock, key, reused)
+        self.passes.record(test.path, self.platform, deps, self.tree, seconds, self.by, clock, key, reused)
         if whole:
             what = "the whole tree's content" if "content" in whole else "the name of every tracked file"
             return (f"its PASS is keyed on {what}: a git command it ran inside the repository read it "
@@ -1848,7 +1894,7 @@ def red_file_arms(check: Callable[[str, object, object], None]) -> None:
 
 def fleet_arms(check: Callable[[str, object, object], None]) -> None:
     """the self-test phase from N CONCURRENT simulated gates over one planted repository — every gate
-    its own Runner, Budget and PassStore objects (separate processes in life) over the SAME shared directories. One
+    its own Runner, Budget and Passes objects (separate processes in life) over the SAME shared directories. One
     full run records; N gates on the unchanged tree re-run nothing; a changed input re-runs exactly the
     self-tests that read it, never more than the budget at once; a hang is HANG, never RED."""
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as s:
@@ -1955,12 +2001,32 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         # declared, as scripts/lane_classification.py declares the real tree's (the proof of the tooling flag, `_record`).
         planted = lane_classification.Classification(inert={}, tooling_under=("scripts/",), tooling_suffixes=(".py",),
                                             tooling_reads={"data/": "the fleet arms' fixtures"})
-        budget_dir, store_dir = root / ".git" / BUDGET_DIR, root / ".git" / PASS_STORE_DIR
+        budget_dir, store_dir = root / ".git" / BUDGET_DIR, root / ".git" / keys.STORE_DIR
+
+        def passes(at: Path = store_dir) -> Passes:
+            return Passes(keys.Store(at), environment="the fleet arms' host")
+
+        def newest(name: str, at: Path = store_dir) -> Path:
+            """The file of the newest key a PASS of `scripts/<name>` was recorded at."""
+            store = keys.Store(at)
+            return store.path(store.history(FAMILY, f"scripts/{name}")[0])
+
+        def edit_newest(name: str, edit: Callable[[dict], None]) -> None:
+            """Rewrite the detail of the newest PASS at the newest key of `scripts/<name>` by `edit`."""
+            path = newest(name)
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for i in range(len(lines) - 1, -1, -1):
+                o = json.loads(lines[i])
+                if o.get("outcome") == "PASS":
+                    edit(o["detail"])
+                    lines[i] = json.dumps(o, sort_keys=True)
+                    break
+            path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8", newline="\n")
 
         def gate(reuse: bool, said: list[str], hang_after_s: float = HANG_AFTER_S, which=None,
                  red_file: Path | None = None) -> list[Result]:
             return Runner(root, plat, said.append, reuse=reuse, budget=Budget(budget_dir, _FLEET_CAP),
-                          store=PassStore(store_dir), hang_after_s=hang_after_s, by="fleet arm",
+                          passes=passes(), hang_after_s=hang_after_s, by="fleet arm",
                           classification=planted, red_file=RedFile(red_file) if red_file else None).run(which or tests)
 
         def fleet(reuse: bool, which=None) -> list[list[Result]]:
@@ -1977,21 +2043,25 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
                     for p in set(spans_dir.glob(f"{name}-*")) - before]
 
         full = gate(False, [])
-        check("arm: a full run (CI, the Linux gate, a hand run) runs every self-test and records each PASS",
-              ([r.state for r in full], len(list(store_dir.rglob("*.json")))), ([GREEN] * 3, 3))
-        rec = PassStore(store_dir).find("scripts/test_c.py", plat, inputs.Tree.load(root))
+        check("arm: a full run (CI, the Linux gate, a hand run) runs every self-test and records each PASS at its key",
+              ([r.state for r in full], len(list(store_dir.glob("[0-9a-f][0-9a-f]/*.jsonl")))), ([GREEN] * 3, 3))
+        rec = passes().find("scripts/test_c.py", plat, inputs.Tree.load(root))
         check("arm: the recorded PASS holds a file read through a name built at run time (the trace saw it)",
               rec is not None and "data/c.txt" in rec["deps"]["files"], True)
-        bad = PassStore(store_dir)._dir("scripts/test_a.py", plat) / "malformed.json"
-        bad.write_text(json.dumps({"schema": PASS_SCHEMA, "test": "scripts/test_a.py", "python": _python(),
-                                   "deps": {"files": 5}}), encoding="utf-8", newline="\n")
+        bad = newest("test_a.py")
+        good_text = bad.read_text(encoding="utf-8")
+        bad.write_text(good_text + json.dumps({"schema": keys.OBSERVATION_SCHEMA, "outcome": "PASS",
+                                               "case": "scripts/test_a.py", "detail": {
+                                                   "schema": DETAIL_SCHEMA, "platform": plat, "python": _python(),
+                                                   "deps": {"files": 5}}}) + "\nnot json\n",
+                       encoding="utf-8", newline="\n")
         try:
-            found_a = PassStore(store_dir).find("scripts/test_a.py", plat, inputs.Tree.load(root)) is not None
+            found_a = passes().find("scripts/test_a.py", plat, inputs.Tree.load(root)) is not None
         except Exception as e:  # noqa: BLE001 — the arm reports a raise as its failure
             found_a = f"raised {type(e).__name__}: {e}"
         check("arm: a malformed record in the store is skipped, never a crash of the gate, and the good PASS still found",
               found_a, True)
-        bad.unlink()
+        bad.write_text(good_text, encoding="utf-8", newline="\n")
         before = set(spans_dir.iterdir())
         unchanged = fleet(True)
         check(f"arm: {_FLEET_GATES} concurrent gates on an unchanged tree re-run nothing (every one REUSED)",
@@ -2035,22 +2105,40 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
               (notes["scripts/test_b.py"], notes["scripts/test_a.py"].startswith("the PASS of")),
               ("re-run: 1 input(s) changed since the newest PASS — scripts/helper_u.py", True))
         fresh = Runner(root, plat, lambda _: None, reuse=True, budget=Budget(budget_dir, _FLEET_CAP),
-                       store=PassStore(Path(tempfile.mkdtemp(dir=s))), by="fleet arm",
+                       passes=passes(Path(tempfile.mkdtemp(dir=s))), by="fleet arm",
                        classification=planted).run([found["test_a.py"]])
         check("arm: a self-test with no PASS recorded at all says so — `first run` — rather than naming a change "
               "(kb/Work PB3061)", (fresh[0].state, fresh[0].note.startswith("first run: no PASS recorded for")),
               (GREEN, True))
         # A record that is THERE but unusable (another schema, Python or shape) is not a first run (train 1063 review).
-        odd = PassStore(Path(tempfile.mkdtemp(dir=s)))
-        src = PassStore(store_dir)._records("scripts/test_a.py", plat)[0]
-        rec_a = json.loads(src.read_text(encoding="utf-8"))
+        odd_dir = Path(tempfile.mkdtemp(dir=s))
+        src_key = passes().key("scripts/test_a.py", plat, inputs.Deps.from_json(
+            passes().find("scripts/test_a.py", plat, inputs.Tree.load(root))["deps"]), inputs.Tree.load(root))
+        rec_a = dict(keys.Store(store_dir).at(src_key.digest, "scripts/test_a.py")[-1].detail)
         rec_a["schema"] = "another"
-        odd._dir("scripts/test_a.py", plat).mkdir(parents=True, exist_ok=True)
-        (odd._dir("scripts/test_a.py", plat) / src.name).write_text(json.dumps(rec_a), encoding="utf-8", newline="\n")
-        other = Runner(root, plat, lambda _: None, reuse=True, budget=Budget(budget_dir, _FLEET_CAP), store=odd,
-                       by="fleet arm", classification=planted).run([found["test_a.py"]])
+        keys.Store(odd_dir).record(src_key, keys.Observation(keys.Outcome.PASS, "scripts/test_a.py", detail=rec_a),
+                                   index=True)
+        other = Runner(root, plat, lambda _: None, reuse=True, budget=Budget(budget_dir, _FLEET_CAP),
+                       passes=passes(odd_dir), by="fleet arm", classification=planted).run([found["test_a.py"]])
         check("arm: a self-test whose recorded PASSes are all unusable says so — never `first run` (train 1063 review)",
               (other[0].state, other[0].note.startswith("re-run: 1 recorded PASS(es)")), (GREEN, True))
+        # THE CARRY RULE in the one store (scripts/pipeline/keys.py): a red at the key of a recorded PASS stops it
+        # carrying until a kb/Work defect names the red; a change to the key code moves every key
+        tree_now = inputs.Tree.load(root)
+        a_deps = inputs.Deps.from_json(passes().find("scripts/test_a.py", plat, tree_now)["deps"])
+        red_key = passes().record_unjudged("scripts/test_a.py", plat, a_deps, tree_now, keys.Outcome.RED, "a flake")
+        flaked = gate(True, [], which=[found["test_a.py"]])
+        check("arm: a RED observed at the key of a recorded PASS stops the PASS carrying: the self-test runs and says why",
+              (flaked[0].state, "no kb/Work defect names them" in flaked[0].note), (GREEN, True))
+        keys.Store(store_dir).name(red_key, "PB7203")
+        check("arm: once a kb/Work defect names the red, the PASS at the key carries again",
+              gate(True, [], which=[found["test_a.py"]])[0].state, REUSED)
+        (root / "scripts" / "buildgraph.py").write_text("KEY = 1\n", encoding="utf-8", newline="\n")
+        moved = gate(True, [], which=[found["test_a.py"]])
+        check("arm: a change to the key code (keys.KEY_CODE) moves every key: the self-test runs and says so",
+              (moved[0].state, "the key code or this host's environment changed" in moved[0].note), (GREEN, True))
+        check("arm: and its new PASS carries at the new key", gate(True, [], which=[found["test_a.py"]])[0].state,
+              REUSED)
         said: list[str] = []
         hung_reds = Path(s) / "hung-reds.jsonl"
         hung = gate(False, said, hang_after_s=1.0, which=[found["test_hang.py"]], red_file=hung_reds)
@@ -2098,7 +2186,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         check("arm: a self-test that passes but read a file the tooling flag does not see is RED, naming the file and "
               "TOOLING_READS, and records no PASS (kb/Work PB4326, review R1-1)",
               (stray[0].state, "elsewhere/x.txt" in stray[0].output and "TOOLING_READS" in stray[0].output,
-               PassStore(store_dir).find("scripts/test_stray.py", plat, inputs.Tree.load(root))), (RED, True, None))
+               passes().find("scripts/test_stray.py", plat, inputs.Tree.load(root))), (RED, True, None))
         said_red = RedFile(stray_reds).heard()
         check("arm: a red the runner finds after the self-test passed is said in THE RED FILE too, by the runner's ⛔ line",
               [(r.test, r.first.startswith("⛔ it passed, but its PASS cannot be recorded: it read elsewhere/x.txt"))
@@ -2107,26 +2195,26 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         check("arm: a self-test that walks the whole tree with git WITHOUT declaring a population is judged like any "
               "other: RED, naming the file and the declaration, and records no PASS (kb/Work PB4326, review R2-1)",
               (walker[0].state, "elsewhere/x.txt" in walker[0].output and "SELF-TEST-POPULATION" in walker[0].output,
-               PassStore(store_dir).find("scripts/test_walker.py", plat, inputs.Tree.load(root))), (RED, True, None))
+               passes().find("scripts/test_walker.py", plat, inputs.Tree.load(root))), (RED, True, None))
         unkeyed = gate(False, [], which=[found["test_unkeyed.py"]])
         check("arm: a self-test that passes but read what no key can hold (a git pathspec magic git_reads does not "
               "model) is RED as an UNKEYED READ naming the command, and records no PASS (kb/Work PB5227, the owner "
               "2026-11-10: never keyed as the whole tree)",
               (unkeyed[0].state, inputs.UNKEYED_READ in unkeyed[0].output and ":(icase)DATA" in unkeyed[0].output,
-               PassStore(store_dir).find("scripts/test_unkeyed.py", plat, inputs.Tree.load(root))), (RED, True, None))
+               passes().find("scripts/test_unkeyed.py", plat, inputs.Tree.load(root))), (RED, True, None))
         population = gate(False, [], which=[found["test_population.py"]])
         check("arm: a self-test that declares a population and walks the whole tree with git is not judged: GREEN and "
               "recorded",
               (population[0].state,
-               PassStore(store_dir).find("scripts/test_population.py", plat, inputs.Tree.load(root)) is not None),
+               passes().find("scripts/test_population.py", plat, inputs.Tree.load(root)) is not None),
               (GREEN, True))
         claim = gate(False, [], which=[found["test_claim.py"]])
         check("arm: a declared population its trace does not bear out is RED and records no PASS (the declaration "
               "would otherwise exempt a self-test unproved)",
               (claim[0].state, "SELF-TEST-POPULATION" in claim[0].output,
-               PassStore(store_dir).find("scripts/test_claim.py", plat, inputs.Tree.load(root))), (RED, True, None))
+               passes().find("scripts/test_claim.py", plat, inputs.Tree.load(root))), (RED, True, None))
         empty = Path(tempfile.mkdtemp(dir=s))
-        bare = Runner(root, plat, lambda _: None, budget=Budget(budget_dir, 1), store=PassStore(store_dir),
+        bare = Runner(root, plat, lambda _: None, budget=Budget(budget_dir, 1), passes=passes(),
                       classification=planted)
         no_trace = inputs.read_trace(empty, bare.tree)
         note = bare._record(found["test_a.py"], no_trace,
@@ -2136,7 +2224,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
 
         # the clock proof (scripts/self_test_clock.py)
         def recorded(name: str) -> dict | None:
-            return PassStore(store_dir).find(f"scripts/{name}", plat, inputs.Tree.load(root))
+            return passes().find(f"scripts/{name}", plat, inputs.Tree.load(root))
 
         os.environ[clocks.SHIFT_ENV] = str(clocks.CLOCK_SHIFT_DAYS)  # a runner inside a shifted process still runs at the real clock
         try:
@@ -2172,7 +2260,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
               "shift can prove it past today); only a self-test that cannot read the clock records none",
               (horizon(recorded("test_relative.py")), horizon(recorded("test_plain.py")), horizon(recorded("test_real.py"))),
               ((clocks.CLOCK_SHIFT_DAYS, True), None, (0, True)))
-        arm_runner = Runner(root, plat, lambda _: None, budget=Budget(budget_dir, 1), store=PassStore(store_dir),
+        arm_runner = Runner(root, plat, lambda _: None, budget=Budget(budget_dir, 1), passes=passes(),
                             classification=planted)
         traced = Path(tempfile.mkdtemp(dir=s))  # the trace of a run in which a Python child opened scripts/py_clock.py
         (traced / "1.trace").write_text(inputs.trace_line("F", "scripts/py_clock.py"), encoding="utf-8", newline="")
@@ -2187,10 +2275,8 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
               {"test_date.sh": True, "test_none.sh": False, "test_sourced.sh": True, "test_pyrun.sh": True})
         check("arm: the same bash self-test, its Python child not in the trace, has no clock",
               arm_runner._clock(SelfTest("scripts/test_pyrun.sh", False, None, ""), no_trace).real, "")
-        realized = PassStore(store_dir)._records("scripts/test_real.py", plat)[0]
-        past = json.loads(realized.read_text(encoding="utf-8"))
-        past["clock"]["until"] = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)).date().isoformat()
-        realized.write_text(json.dumps(past), encoding="utf-8", newline="\n")
+        yesterday = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)).date().isoformat()
+        edit_newest("test_real.py", lambda d: d["clock"].update(until=yesterday))
         reran = gate(True, [], which=[found["test_real.py"]])
         check("arm: a declared-real PASS recorded on an earlier day is NOT reused (CI runs the self-test fresh against "
               "today's clock; a local gate must not answer REUSED for a fixture the clock may have overtaken), says why, and "
@@ -2199,10 +2285,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
               (GREEN, True, REUSED))
         reused = gate(True, [], which=[found["test_relative.py"]])
         check("arm: inside its horizon a clock-proved PASS is reused", reused[0].state, REUSED)
-        stored = PassStore(store_dir)._records("scripts/test_relative.py", plat)[0]
-        lapsed = json.loads(stored.read_text(encoding="utf-8"))
-        lapsed["clock"]["until"] = "2000-01-01"
-        stored.write_text(json.dumps(lapsed), encoding="utf-8", newline="\n")
+        edit_newest("test_relative.py", lambda d: d["clock"].update(until="2000-01-01"))
         again = gate(True, [], which=[found["test_relative.py"]])
         check("arm: past its horizon the PASS is NOT reused: the self-test runs again, says the clock proof ended, and "
               "records a fresh horizon",
@@ -2254,12 +2337,9 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         edit("helper_plain.py", "LIMIT = 4\n")  # out of the key again: the key is the one `own` proved
         check("arm: a run without --reuse (CI, the Linux gate, a hand run) never reuses a clock proof: both runs on a "
               "tree whose clock key a recorded proof matches", keyed_gate(False)[1], ["0", "400"])
-        stored = PassStore(store_dir)._records("scripts/test_keyed.py", plat)[0]
-        aged = json.loads(stored.read_text(encoding="utf-8"))
-        aged["clock"]["until"] = "2000-01-01"
-        stored.write_text(json.dumps(aged), encoding="utf-8", newline="\n")
-        for p in PassStore(store_dir)._records("scripts/test_keyed.py", plat)[1:]:
-            p.unlink()
+        edit_newest("test_keyed.py", lambda d: d["clock"].update(until="2000-01-01"))
+        for digest in keys.Store(store_dir).history(FAMILY, "scripts/test_keyed.py")[1:]:
+            keys.Store(store_dir).path(digest).unlink()
         edit("helper_plain.py", "LIMIT = 8\n")
         expired, expired_shifts, _ = keyed_gate(True)
         check("arm: a proof under an unchanged key whose horizon has ended is not reused: both runs, and it says so",

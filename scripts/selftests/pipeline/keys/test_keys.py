@@ -18,7 +18,7 @@ k = selftest_cases.subject(__file__)   # scripts/pipeline/keys.py
 P, O = k.Part, k.Outcome
 
 KC = k.key_code_digest(lambda p: "1" * 40)
-ENV = k.environment("dotnet 11.0.100", env={"WISEOWL_COBOL_X": "1", "PATH": "a"}, cwd="/r")
+ENV = k.environment("dotnet 11.0.100", env={"WISEOWL_COBOL_X": "1", "PATH": "a"})
 CONF = {P.FACETS: "f", P.HARNESS: "h", P.EXPECTED: "e", P.OWN: "program-bytes"}
 
 
@@ -56,12 +56,21 @@ def case_a_every_key_holds_the_key_code_and_the_environment(expect):
     expect.equal("the key code names this module, impact.py, buildgraph.py, gate_differential.py, build_targets.json",
                  set(k.KEY_CODE), {"scripts/pipeline/keys.py", "scripts/pipeline/impact.py", "scripts/buildgraph.py",
                                    "scripts/gate_differential.py", "scripts/build_targets.json"})
-    expect.equal("the environment reads WISEOWL_COBOL_* variables and the working directory, not PATH",
-                 (k.environment("d", env={"WISEOWL_COBOL_X": "2", "PATH": "a"}, cwd="/r") != ENV,
-                  k.environment("d", env={"WISEOWL_COBOL_X": "1", "PATH": "b"}, cwd="/r")
-                  == k.environment("d", env={"WISEOWL_COBOL_X": "1", "PATH": "a"}, cwd="/r"),
-                  k.environment("d", env={}, cwd="/s") != k.environment("d", env={}, cwd="/r")),
+    expect.equal("the environment reads WISEOWL_COBOL_* variables and the .NET builds, not PATH",
+                 (k.environment("dotnet 11.0.100", env={"WISEOWL_COBOL_X": "2", "PATH": "a"}) != ENV,
+                  k.environment("d", env={"WISEOWL_COBOL_X": "1", "PATH": "b"})
+                  == k.environment("d", env={"WISEOWL_COBOL_X": "1", "PATH": "a"}),
+                  k.environment("d2", env={}) != k.environment("d", env={})),
                  (True, True, True))
+    import os  # noqa: PLC0415
+    here = os.getcwd()
+    try:
+        os.chdir(Path(__file__).parent)
+        elsewhere = k.environment("d", env={})
+    finally:
+        os.chdir(here)
+    expect.equal("the working directory is no part of the environment: every checkout of a host shares its keys",
+                 elsewhere, k.environment("d", env={}))
     expect.equal("the case is in its key: two cases of one target never share a key",
                  _keyer().floor("c2", "unit", "floor1").digest != key.digest, True)
     expect("an empty part is refused", _raised(k.KeyRefused, lambda: _keyer().floor("c1", "unit", "")))
@@ -135,6 +144,34 @@ def case_d_the_store_keeps_every_observation(expect):
     expect("a NAMED observation names a kb/Work defect",
            _raised(ValueError, lambda: store.record(key, _obs(O.NAMED, defect="flaky"))))
     expect.equal("an unwritten key has no observation", store.observations(_keyer().floor("c9", "unit", "f")), [])
+    detailed = k.Observation(O.PASS, "c1", run="r5", detail={"reads": {"a.py": "1" * 40}})
+    store.record(key, detailed)
+    expect.equal("an observation keeps its family's detail", store.observations(key)[-1].detail,
+                 {"reads": {"a.py": "1" * 40}})
+
+
+def case_da_a_traced_case_is_indexed_by_case(expect):
+    store = _store()
+    kr = _keyer()
+    keys_ = [kr.narrowed("scripts/t.py", "selftest", "tree", {P.FACETS: "windows", P.OWN: f"reads{i}"})
+             for i in range(k.HISTORY_KEEP + 2)]
+    expect.equal("an untraced record is in no case's history", (store.record(keys_[0], _obs(O.PASS, "scripts/t.py")),
+                                                                store.history("selftest", "scripts/t.py"))[1], [])
+    store.record(keys_[0], _obs(O.PASS, "scripts/t.py"), index=True)
+    store.record(keys_[1], _obs(O.PASS, "scripts/t.py"), index=True)
+    store.record(keys_[0], _obs(O.PASS, "scripts/t.py", run="r2"), index=True)
+    expect.equal("the history lists each key once, newest first", store.history("selftest", "scripts/t.py"),
+                 [keys_[0].digest, keys_[1].digest])
+    expect.equal("a digest from the history reads its observations", len(store.at(keys_[0].digest, "scripts/t.py")), 3)
+    expect.equal("another family's case of the same name has its own history", store.history("audit", "scripts/t.py"),
+                 [])
+    for key in keys_[2:]:
+        store.record(key, _obs(O.PASS, "scripts/t.py"), index=True)
+    hist = store.history("selftest", "scripts/t.py")
+    expect.equal("the history keeps the newest HISTORY_KEEP keys",
+                 (len(hist), hist[0], keys_[1].digest in hist), (k.HISTORY_KEEP, keys_[-1].digest, False))
+    expect.equal("a key dropped from the history is removed with its observations",
+                 (store.path(keys_[1].digest).exists(), store.path(keys_[-1].digest).exists()), (False, True))
 
 
 def case_e_decisions_and_the_sampling(expect):

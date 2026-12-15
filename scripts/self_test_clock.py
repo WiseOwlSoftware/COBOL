@@ -9,7 +9,7 @@ the day it is written, not the day the wall clock overtakes it (docs/rearchitect
 ⛔ WHY. A self-test that plants merge-group runs dated the day before it is written and reads them through a real
 24-hour window passes on its branch, in its merge group and on main, then goes RED for every pull request once the window
 has passed. Without the proof no gate runs a self-test against any clock but today's, and a PASS store
-(scripts/self_tests.py `PassStore`) that keyed a recorded PASS on file content only would let the local gates keep
+(scripts/self_tests.py `Passes`) that keyed a recorded PASS on file content only would let the local gates keep
 reusing a pre-expiry PASS while CI, which never reuses, ran it fresh and went RED: local and CI would disagree for a
 second reason (the CI invariant).
 

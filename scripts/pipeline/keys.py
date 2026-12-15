@@ -10,8 +10,8 @@ THE PARTS OF A KEY (`Part`), each a digest the caller computes from its source, 
     FLOOR        the case's target key as `buildgraph.key` makes it: the target's declared inputs, the output digests of
                  its dependencies, its facets, less its stated exclusions
     FACETS       platform, configuration, toolchain (a narrowed key names them itself: it has no floor)
-    ENVIRONMENT  the OS build, the .NET runtime and SDK builds, the culture, the working directory and every
-                 `WISEOWL_COBOL_*` variable (`environment`)
+    ENVIRONMENT  the OS build, the .NET runtime and SDK builds, the culture and every `WISEOWL_COBOL_*` variable
+                 (`environment`); never the working directory, so every checkout of one host shares its keys
     HARNESS      the test host project, `tests/_shared/`, the runner and adapter versions
     EXPECTED     the case's expected-output, data and manifest-entry files
     GIT          for a case that reads git state: the base commit and the refs it reads
@@ -29,7 +29,14 @@ nothing more carries by the wrong declaration, until the defect's fix lands and 
 THE STORE (`Store`) keeps EVERY observation at a key, never only the last: one JSON line per observation in
 `<dir>/<two hex>/<key digest>.jsonl`, appended through the one opener of a shared file. An observation is PASS, RED or
 UNJUDGED (no verdict: a host that died, a stop before the case ended; DESIGN-landing-pipeline.md rule 1), or NAMED: a
-kb/Work defect that names the red and UNJUDGED observations before it.
+kb/Work defect that names the red and UNJUDGED observations before it. Its `detail` is what the family keeps with it (a
+traced case's reads, a clock proof, a generation's output digest).
+
+A TRACED FAMILY (a self-test, an audit) knows its key only after a run: its OWN part is the content of what the run read.
+Its observations are therefore also INDEXED by case (`<dir>/cases/<two hex>/<case digest>.jsonl`, one key digest per
+line), and `Store.history` lists the keys a case was observed at, newest first, so the family finds the recorded reads
+that are unchanged on this tree and asks the carry rule at that key. The index keeps a case's newest HISTORY_KEEP keys:
+recording past it removes the oldest key's file, which no later lookup reaches.
 
 THE CARRY RULE (`carry`): a key carries only when it holds a PASS and every RED or UNJUDGED observation at it is named by a
 kb/Work defect (rule 2 applied to the store). A red at a key, a flake included, keeps the case running at that key until
@@ -73,6 +80,10 @@ SAMPLE_RATE = 0.02
 
 #: The store, in the git common directory every checkout of the repository shares.
 STORE_DIR = "cobol-pipeline-keys"
+
+#: How many distinct keys of one traced case the index keeps (`Store.history`): the newest, so a branch that reverts a
+#: change finds the key it had before it.
+HISTORY_KEEP = 20
 
 #: The environment variables a case's run reads, by prefix (DESIGN-test-build-ci.md 3.14.13 "What the run reads").
 ENV_PREFIXES = ("WISEOWL_COBOL_",)
@@ -161,15 +172,27 @@ def key_code_digest(blob_of: Callable[[str], str | None]) -> str:
     return _digest(*(f"{p}\t{blob_of(p) or '-'}".encode("utf-8") for p in KEY_CODE))
 
 
-def environment(dotnet: str, env: Mapping[str, str] | None = None, cwd: str | None = None) -> str:
+def environment(dotnet: str, env: Mapping[str, str] | None = None) -> str:
     """The ENVIRONMENT part of this host: the OS build, `dotnet` (the .NET runtime and SDK builds, as the caller read
-    them: `dotnet --list-runtimes` and `--version`, which this module does not start), the culture, the working
-    directory and every `WISEOWL_COBOL_*` variable."""
+    them: `host_dotnet`), the culture and every `WISEOWL_COBOL_*` variable. Not the working directory: every checkout of
+    the repository runs its cases from its own root over the same tracked content, and a train's tree carries its
+    member's validation from another worktree (DESIGN-pipeline.md 5.2)."""
     env = os.environ if env is None else env
     values = {"os": platform.platform(), "dotnet": dotnet, "culture": locale.setlocale(locale.LC_CTYPE),
-              "cwd": cwd if cwd is not None else os.getcwd(),
               "vars": {k: v for k, v in env.items() if k.startswith(ENV_PREFIXES)}}
     return _digest(canonical(values))
+
+
+def host_dotnet() -> str:
+    """The .NET runtime and SDK builds of this host, the `dotnet` of `environment`: `dotnet --list-runtimes` and
+    `dotnet --version` as they print, or `none` for a host with no `dotnet` on its PATH."""
+    import subprocess  # noqa: PLC0415
+    try:
+        runtimes = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True, check=True).stdout
+        sdk = subprocess.run(["dotnet", "--version"], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return "none"
+    return f"{sdk.strip()}\n{runtimes.strip()}"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -221,11 +244,12 @@ class Observation:
     run: str = ""
     sampled: bool = False
     defect: str = ""
+    detail: Mapping[str, object] = dataclasses.field(default_factory=dict)
 
     def to_json(self) -> str:
         return json.dumps({"schema": OBSERVATION_SCHEMA, "outcome": self.outcome.value, "case": self.case,
                            "at": self.at, "head": self.head, "run": self.run, "sampled": self.sampled,
-                           "defect": self.defect}, sort_keys=True, ensure_ascii=False)
+                           "defect": self.defect, "detail": dict(self.detail)}, sort_keys=True, ensure_ascii=False)
 
     @classmethod
     def from_json(cls, line: str) -> "Observation | None":
@@ -234,8 +258,11 @@ class Observation:
             d = json.loads(line)
             if d.get("schema") != OBSERVATION_SCHEMA:
                 return None
+            detail = d.get("detail", {})
+            if not isinstance(detail, dict):
+                return None
             return cls(Outcome(d["outcome"]), str(d["case"]), str(d.get("at", "")), str(d.get("head", "")),
-                       str(d.get("run", "")), bool(d.get("sampled", False)), str(d.get("defect", "")))
+                       str(d.get("run", "")), bool(d.get("sampled", False)), str(d.get("defect", "")), detail)
         except (ValueError, KeyError, TypeError, AttributeError):
             return None
 
@@ -287,15 +314,39 @@ class Store:
 
     def observations(self, key: Key) -> list[Observation]:
         """Every observation at the key, in the order written; a line of another case or shape is skipped."""
+        return self.at(key.digest, key.case)
+
+    def at(self, digest: str, case: str) -> list[Observation]:
+        """Every observation of `case` filed at the key digest `digest` (`observations`, for a digest `history` gave)."""
         try:
-            text = self.path(key.digest).read_text(encoding="utf-8")
+            text = self.path(digest).read_text(encoding="utf-8")
         except FileNotFoundError:
             return []
         found = (Observation.from_json(line) for line in text.splitlines() if line.strip())
-        return [o for o in found if o is not None and o.case == key.case]
+        return [o for o in found if o is not None and o.case == case]
 
-    def record(self, key: Key, observation: Observation) -> None:
-        """Append one observation at the key (one write of one whole line)."""
+    def _index(self, family: str, case: str) -> pathlib.Path:
+        h = _digest(family.encode("utf-8"), case.encode("utf-8"))
+        return self.dir / "cases" / h[:2] / f"{h}.jsonl"
+
+    def history(self, family: str, case: str) -> list[str]:
+        """The key digests a TRACED case of `family` was recorded at (`record(..., index=True)`), newest first, at most
+        HISTORY_KEEP."""
+        try:
+            text = self._index(family, case).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return []
+        out: list[str] = []
+        for line in reversed(text.splitlines()):
+            digest = line.strip()
+            if re.fullmatch(r"[0-9a-f]{64}", digest) and digest not in out:
+                out.append(digest)
+        return out[:HISTORY_KEEP]
+
+    def record(self, key: Key, observation: Observation, index: bool = False) -> None:
+        """Append one observation at the key (one write of one whole line). `index`: the case is of a traced family, so
+        its key is also appended to the case's index (`history`), and the keys past its newest HISTORY_KEEP are
+        removed with their observations."""
         from detached import open_shared_text  # noqa: PLC0415  (scripts/: THE one opener of a shared file)
         if observation.case != key.case:
             raise ValueError(f"an observation of {observation.case} recorded at the key of {key.case}")
@@ -307,6 +358,27 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open_shared_text(path) as fh:
             fh.write(observation.to_json() + "\n")
+        if index:
+            self._indexed(key)
+
+    def _indexed(self, key: Key) -> None:
+        """Append the key to its case's index; past HISTORY_KEEP distinct keys, rewrite the index to its newest and
+        remove the dropped keys' files (another writer's append between the read and the rewrite can be lost from the
+        index, which costs that case one run, never a wrong carry)."""
+        import sharedfile  # noqa: PLC0415  (scripts/: a whole file replaced atomically)
+        from detached import open_shared_text  # noqa: PLC0415
+        index = self._index(key.family, key.case)
+        index.parent.mkdir(parents=True, exist_ok=True)
+        with open_shared_text(index) as fh:
+            fh.write(key.digest + "\n")
+        lines = [d.strip() for d in (sharedfile.read_text(index) or "").splitlines() if d.strip()]
+        if len(lines) <= HISTORY_KEEP:
+            return
+        keep = self.history(key.family, key.case)
+        sharedfile.replace_text(index, "".join(f"{d}\n" for d in reversed(keep)))
+        for d in set(lines) - set(keep):
+            if re.fullmatch(r"[0-9a-f]{64}", d):
+                sharedfile.remove(self.path(d), missing_ok=True)
 
     def name(self, key: Key, defect: str, head: str = "", run: str = "") -> None:
         """A kb/Work defect names the red and UNJUDGED observations at the key so far."""
