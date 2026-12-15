@@ -331,7 +331,7 @@ def uncommitted(path) -> int:
     """The worktree's uncommitted paths that are work (coord.NEVER_WORK aside). A status git cannot
     produce (a corrupt index, a dubious-ownership refusal) counts as ONE dirty path: an unmeasured worktree is never
     removed (train 1039b review)."""
-    r = git('status', '--porcelain', '--', '.', *coord.NEVER_WORK_PATHSPECS, cwd=path)
+    r = git('--no-optional-locks', 'status', '--porcelain', '--', '.', *coord.NEVER_WORK_PATHSPECS, cwd=path)
     if r.returncode != 0:
         return 1
     return len([l for l in r.stdout.splitlines() if l.strip()])
