@@ -61,7 +61,15 @@ public sealed class IlPrinterTests
             new Return(L(total)),
         ]), []);
         var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum], []);
-        return new EmitModule([], new ModuleDecl("IlPrinterProbe", [type], []));
+        // an instance method as a delegate bound to this (kb/Work PB6977): Func<int> Bind() => Seven;, the receiver, ldftn, newobj
+        var counter = new ModuleType("Counter");
+        var funcOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Int]);
+        var seven = new MethodDecl("Seven", [], Int, Nullability.Oblivious, false, Visibility.Private, new Block([new Return(K(7))]), []);
+        var bind = new MethodDecl("Bind", [], funcOfInt, Nullability.Oblivious, false, Visibility.Public, new Block([
+            new Return(new MethodGroup(new MethodRef(counter, "Seven", [], Int, false, 0), funcOfInt, new Load(new ThisPlace(counter)))),
+        ]), []);
+        var bound = new TypeDecl("Counter", TypeDeclKind.SealedClass, Visibility.Public, [], [seven, bind], []);
+        return new EmitModule([], new ModuleDecl("IlPrinterProbe", [type, bound], []));
     }
 
     private static Emitted Print(string writer) =>
@@ -82,6 +90,9 @@ public sealed class IlPrinterTests
             Assert.Equal(0.25f, (float)probe.GetMethod("Round")!.Invoke(null, [0.5f])!);
             Assert.Equal(10, (int)probe.GetMethod("Sum")!.Invoke(null, [4])!);   // 1 + 2 + 3 + 4: both declarators initialized before the first test
             Assert.Equal(0, (int)probe.GetMethod("Sum")!.Invoke(null, [0])!);
+            Type counter = a.GetTypes().Single(t => t.Name == "Counter");
+            var bound = (Func<int>)counter.GetMethod("Bind")!.Invoke(Activator.CreateInstance(counter), [])!;
+            Assert.Equal(7, bound());   // the delegate binds the instance method itself
         });
     }
 

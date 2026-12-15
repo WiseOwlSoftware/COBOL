@@ -16,7 +16,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import selftest_cases
 from scratch_repo import scratch_dir
@@ -42,10 +42,18 @@ FIXED = "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1"
 REPO = Path("repo")
 
 
+def _relocated(name: str, root: Path) -> dict:
+    """The incident with its worktree in this case's scratch `root`: the recorded path is a worktree of the host that
+    recorded it, whose real lock the lane's start would take there (worktree_lease.SCRATCH_ONLY_ENV refuses it)."""
+    inc = TURN_BACKS[name]
+    wt = str(root / "worktrees" / PureWindowsPath(inc["worktree"]).name)
+    return {**inc, "worktree": wt, "status_line": inc["status_line"].replace(inc["worktree"], wt)}
+
+
 def _plant(name: str) -> tuple[Path, dict, Path]:
     """A coordination directory holding the incident's report as the lane left it -> (cdir, incident, report)."""
-    inc = TURN_BACKS[name]
     c = scratch_dir(f"turn-back-{name.split('-')[0]}-") / "coord"
+    inc = _relocated(name, c.parent)
     rdir = c / "scratch" / "reports"
     rdir.mkdir(parents=True)
     (c / "logs").mkdir()
@@ -71,8 +79,8 @@ def _state(row: pw.Row, lane_jobs: list) -> tuple[str, str]:
 
 def _own_split(name: str) -> pw.Row:
     """The incident's row with the implementer's own SPLIT: the same report with no lane's turn-back heading."""
-    inc = TURN_BACKS[name]
     c = scratch_dir(f"own-split-{name.split('-')[0]}-") / "coord"
+    inc = _relocated(name, c.parent)
     rdir = c / "scratch" / "reports"
     rdir.mkdir(parents=True)
     (rdir / inc["report"]).write_text(f"{inc['first_line']}\n\n{inc['status_line']}\n\n## Gate\nthe implementer's gate\n",
@@ -104,6 +112,7 @@ class CloseWorld:
 
     def __init__(self, origin: dict[str, str]):
         self.origin, self.gated, self.finishers, self.written = origin, [], [], []
+        self.nothing: dict[str, str] = {}   # tip -> why it has nothing to land (prune_worktrees.nothing_to_land)
 
     def live(self, s):
         return None
@@ -144,6 +153,9 @@ class CloseWorld:
 
     def prose(self, s):
         return "merged origin/main and resolved the conflict"
+
+    def landed(self, wt, tip):
+        return self.nothing.get(tip)
 
 
 def _replay(name: str):
@@ -230,6 +242,39 @@ def case_025_replay_the_member_the_train_lane_s_ready_stamp_found_red(expect):
     `## Ready stamp RED at <tip12>` is TURNED BACK, the lane's, never a DECISION nobody owns and never the planner's."""
     for what, got, want in _replay("stamp-red-20261213T013219Z"):
         expect.equal(what, got, want)
+
+
+def case_027_replay_a_turn_back_whose_branch_landed_through_its_successor_closes_as_landed(expect):
+    """The turn-back finisher of a branch whose work main already carries merged main and returned DONE: the close reads
+    the tip it finds (prune_worktrees.nothing_to_land) and closes the job's DONE as landed, never writing READY for a
+    train to gate a branch that adds nothing to main."""
+    name = "landed-through-successor-20261213"
+    for planted, want in ((True, ("CLOSED", [], [], "SPLIT")), (False, ("CLOSED", "READY", [], "READY"))):
+        c, inc, path = _plant(name)
+        branch, head, merged = inc["branch"], inc["head"], inc["merged"]
+        started, said = [], []
+        _tick(c, inc, _survey(c, _row(c, inc, head), []), started, said)
+        jid = jobs.turn_back_id(branch, head, 1)
+        jobs.finish(c, jid, "DONE", prose="main already carries every commit of this branch: merged main",
+                    now=T0.timestamp())
+        dicts = _survey(c, _row(c, inc, merged), jobs.load(c))
+        subjects = jobs.subjects(dicts, jobs.load(c), lambda wt: merged, T0.timestamp())
+        world = CloseWorld({branch: merged})
+        if planted:
+            world.nothing[merged] = ""   # the merged tree is origin/main's
+        closed = jobs.close_tip(subjects[0], world) if subjects else None
+        parsed = reports.parse_report(path)
+        if planted:
+            expect.equal("the merged tip has nothing to land: the DONE is closed as landed, nothing written, published "
+                         "or gated, the report left as the turn-back wrote it",
+                         (closed.state if closed else None, world.written, world.gated, parsed.status), want)
+            expect("... and the close says why", closed is not None and "nothing to land" in closed.why,
+                   closed.why if closed else "no close")
+        else:
+            expect.equal("CONTROL: the same close with the tip's landing unread writes READY at it (the code before: "
+                         "a train then gated a branch that added nothing)",
+                         (closed.state if closed else None, world.written[0][2] if world.written else None,
+                          world.gated, parsed.status), want)
 
 
 def case_030_neither_observe_nor_a_stop_nor_the_quota_line_registers_a_job(expect):

@@ -66,6 +66,7 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
 import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window: constructs, functions, reserved words)
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
+import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
 import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
@@ -782,15 +783,15 @@ class Reader:
 
     def _check_program(self, case: Case, h: Header, text: str) -> None:
         rel = case.path
-        lines = cobol.read_lines(text, case.source_format)
-        tokens = cobol.tokenize(lines)
+        lines = cobol_text.read_lines(text, case.source_format)
+        tokens = cobol_text.tokenize(lines)
         # The marked line (§3.2).
         marks = []
         for number, raw in enumerate(text.split("\n"), start=1):
             raw = raw.rstrip("\r")
             if number <= h.end_line:
                 continue
-            if (case.source_format == "fixed" and raw[:cobol.SEQUENCE_AREA].startswith(FIXED_MARK)) or (
+            if (case.source_format == "fixed" and raw[:cobol_text.SEQUENCE_AREA].startswith(FIXED_MARK)) or (
                     case.source_format == "free" and FREE_MARK.search(raw)):
                 marks.append(number)
         if case.flag is not None:
@@ -813,9 +814,9 @@ class Reader:
                 self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the library text is not a declared "
                                                            f"file of this test (`files`, §3.1)")
         # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
-        expanded = cobol.apply_replace_statements(cobol.expand_copies(tokens, lambda name: self._library(case, name)))
+        expanded = cobol_text.apply_replace_statements(cobol_text.expand_copies(tokens, lambda name: self._library(case, name)))
         case.words = frozenset(t.text.upper() for t in expanded
-                               if t.kind == cobol.WORD and any(ch.isalpha() for ch in t.text))
+                               if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text))
         case.defined = frozenset(cobol.defined_names(expanded))
         observed = cobol.observes_exception(expanded)
         case.observes_at = (observed.source or rel, observed.line) if observed is not None else None
@@ -829,8 +830,8 @@ class Reader:
                 texts = [(rel, text)] + [t for t in (self._library_text(case, n) for n in
                                                      dict.fromkeys(s.name for s in copies)) if t is not None]
                 for path, program_text in texts:
-                    for number in cobol.program_text_past_margin(program_text):
-                        self.refuse(path, number, f"program text past column {cobol.FIXED_TEXT_END}: margin R is "
+                    for number in cobol_text.program_text_past_margin(program_text):
+                        self.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                                   f"implementor-defined (ISO 6.3.1)")
             for issue in cobol.display_issues(expanded):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
@@ -848,19 +849,19 @@ class Reader:
             if f == name or Path(f).stem == name:
                 rel = case.path.parent / f
                 path = self.root / rel
-                return (rel, cobol.decode(path.read_bytes())) if path.is_file() else None
+                return (rel, cobol_text.decode(path.read_bytes())) if path.is_file() else None
         return None
 
-    def _library(self, case: Case, name: str) -> list[cobol.Token] | None:
+    def _library(self, case: Case, name: str) -> list[cobol_text.Token] | None:
         found = self._library_text(case, name)
         if found is None:
             return None
         rel, text = found
-        return cobol.tokenize(cobol.read_lines(text, case.source_format), _posix(rel))
+        return cobol_text.tokenize(cobol_text.read_lines(text, case.source_format), _posix(rel))
 
-    def _all_copies(self, case: Case, tokens: list[cobol.Token]) -> list[cobol.CopyStatement]:
+    def _all_copies(self, case: Case, tokens: list[cobol_text.Token]) -> list[cobol_text.CopyStatement]:
         """The COPY statements of the program and, recursively, of the declared library texts it copies."""
-        found = list(cobol.copy_statements(tokens))
+        found = list(cobol_text.copy_statements(tokens))
         seen: set[str] = set()
         queue = [s.name for s in found]
         while queue:
@@ -870,7 +871,7 @@ class Reader:
             seen.add(name)
             included = self._library(case, name)
             if included is not None:
-                nested = cobol.copy_statements(included)
+                nested = cobol_text.copy_statements(included)
                 found.extend(nested)
                 queue.extend(s.name for s in nested)
         return found
@@ -2622,8 +2623,8 @@ def self_test() -> int:
               == (frozenset(), []))
 
     # The program-text reader's own arms.
-    def fixed_tokens(*lines: str) -> list[cobol.Token]:
-        return cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
+    def fixed_tokens(*lines: str) -> list[cobol_text.Token]:
+        return cobol_text.tokenize(cobol_text.read_lines("\n".join(lines), "fixed"))
 
     data = [
         "      * a comment line",
@@ -2658,7 +2659,7 @@ def self_test() -> int:
                     "       PROCEDURE DIVISION."]
 
     def replaced(*lines: str) -> list[str]:
-        return [i.operand for i in cobol.display_issues(cobol.apply_replace_statements(
+        return [i.operand for i in cobol.display_issues(cobol_text.apply_replace_statements(
             fixed_tokens(*replace_head, *lines, "           STOP RUN.")))]
 
     check("arm: a REPLACE statement's pseudo-text is no DISPLAY statement",
@@ -2669,7 +2670,7 @@ def self_test() -> int:
     check("arm: the first pair that matches replaces, a lowercase word matches its uppercase, a pair with no match "
           "leaves the text",
           replaced("       REPLACE ==NOPE== BY ==DISPLAY N== ==show== BY ==DISPLAY W==.", "           SHOW.") == [])
-    copy_tokens = cobol.expand_copies(fixed_tokens(*replace_head, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==."),
+    copy_tokens = cobol_text.expand_copies(fixed_tokens(*replace_head, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==."),
                                       lambda name: fixed_tokens("           SHOW.") if name == "LIB" else None)
     check("arm: COPY REPLACING is applied to the library text it copies",
           [i.operand for i in cobol.display_issues(copy_tokens)] == ["N"])
@@ -2757,7 +2758,7 @@ def self_test() -> int:
               "a program no CALL entered)", "8" in [i.operand for i in cobol.display_issues(falls)],
               [i.operand for i in cobol.display_issues(falls)])
     check("arm: a comment line past column 72 is no program text; a code line is",
-          cobol.program_text_past_margin("      * comment" + " " * 60 + "SEQ\n" + "       MOVE A TO B." + " " * 53
+          cobol_text.program_text_past_margin("      * comment" + " " * 60 + "SEQ\n" + "       MOVE A TO B." + " " * 53
                                          + "SEQ\n") == [2])
     named = cobol.defined_names(fixed_tokens(
         "       PROGRAM-ID. PROG1.",
@@ -2781,7 +2782,7 @@ def self_test() -> int:
     check("arm: a continued literal is one token", [t.text for t in cont][:2] == ["DISPLAY", "\"ABCDEF\""],
           [t.text for t in cont])
     check("arm: free form strips a floating comment and reads a line-initial one as a comment",
-          [t.text for t in cobol.tokenize(cobol.read_lines("*> all comment\nMOVE A TO B *> rest\n", "free"))]
+          [t.text for t in cobol_text.tokenize(cobol_text.read_lines("*> all comment\nMOVE A TO B *> rest\n", "free"))]
           == ["MOVE", "A", "TO", "B"])
     with tempfile.TemporaryDirectory() as tmp:
         stray = Path(tmp) / REMOVED_CORPUS / "2023" / "late.cob"
@@ -2790,21 +2791,21 @@ def self_test() -> int:
         check("arm: a file under the removed tests/conformance/ is refused (a branch cut before the move)",
               removed_corpus_files(Path(tmp)) == ["tests/conformance/2023/late.cob"]
               and removed_corpus_files(Path(tmp) / "nowhere") == [])
-    copies = cobol.copy_statements(fixed_tokens("       >>PAGE COPY FOO IS DOCUMENTATION", "           COPY BAR."))
+    copies = cobol_text.copy_statements(fixed_tokens("       >>PAGE COPY FOO IS DOCUMENTATION", "           COPY BAR."))
     check("arm: a COPY in a directive's text (a PAGE directive's comment-text, 7.3.19.4 GR 1) is no COPY statement",
           [c.name for c in copies] == ["BAR"], copies)
-    switched = cobol.tokenize(cobol.read_lines("       >>SOURCE FORMAT FREE\nCOPY A.\n>>SOURCE FIXED\n"
+    switched = cobol_text.tokenize(cobol_text.read_lines("       >>SOURCE FORMAT FREE\nCOPY A.\n>>SOURCE FIXED\n"
                                               "       COPY B.\n", "fixed"))
     check("arm: a SOURCE FORMAT directive switches the form of the lines after it (7.3.24.3 GR 1)",
-          [c.name for c in cobol.copy_statements(switched)] == ["A", "B"], [t.text for t in switched])
+          [c.name for c in cobol_text.copy_statements(switched)] == ["A", "B"], [t.text for t in switched])
     text = "       01 X PIC X.\n"
     check("arm: a library text is read in the encoding its byte-order mark names, else UTF-8",
-          all(cobol.decode(mark + text.encode(enc)) == text for mark, enc in (
+          all(cobol_text.decode(mark + text.encode(enc)) == text for mark, enc in (
               (b"\xfe\xff", "utf-16-be"), (b"\xff\xfe", "utf-16-le"), (b"\x00\x00\xfe\xff", "utf-32-be"),
               (b"\xff\xfe\x00\x00", "utf-32-le"), (b"\xef\xbb\xbf", "utf-8"), (b"", "utf-8"))))
     check("arm: a library text that is not well-formed is read leniently (its structure is all this reader needs)",
-          cobol.decode(b"COPY A\xe9.") == "COPY Aé." and cobol.decode(b"\xef\xbb\xbfCOPY A\xe9.") == "COPY A�.")
-    entries = cobol.copy_statements(fixed_tokens(
+          cobol_text.decode(b"COPY A\xe9.") == "COPY Aé." and cobol_text.decode(b"\xef\xbb\xbfCOPY A\xe9.") == "COPY A�.")
+    entries = cobol_text.copy_statements(fixed_tokens(
         "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       AUTHOR. COPY NOSUCH1.",
         "           COPY NOSUCH2.", "       SECURITY.", "           COPY NOSUCH3.", "       DATA DIVISION.",
         "       WORKING-STORAGE SECTION.", "           COPY REAL1.", "       PROCEDURE DIVISION.", "       AUTHOR.",

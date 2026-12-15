@@ -104,7 +104,9 @@ every coordination tool, never an assumption:
   the size (exit 1 over the cap) and `session_probe.py` shows it at every start, because a cap nobody sees drifts back.
 - **Telemetry is per MACHINE.** Every account's user settings export to the one sink (`otlp_sink.py`, 127.0.0.1:4318,
   `~\.claude\telemetry`), and each `api_request` event names its account in `user.account_uuid`. A consumer that needs
-  one account's spend filters on it (`budget.py`, `usage_report.py --account-uuid`).
+  one account's spend filters on it (`budget.py`, `usage_report.py --account-uuid`). The sink answers HTTP/1.1 and keeps
+  an exporter's connection open between exports, so the host holds one connection per exporting process, never a
+  connect and a TIME_WAIT entry per export.
 - **Coordination state is per account where it belongs to the account**: readings (`account` field), the published
   ledger artifact (`ledger-published.json` `accounts.<name>`, section 14). The STOP files are scoped by fleet, not by
   account (section 4.6). The two sessions pass work through `E:\COBOL-coord\mailbox` with `mailbox.py` (section 15).
@@ -758,7 +760,7 @@ opener itself and the plain control of its self-test, the output and summary fil
 git configuration and a test double's one planted line, each a file that no second writer appends to. The replays are
 `detached.py --self-test` arm 9 (four processes and eight threads: every record whole through the opener, records lost
 through the plain append on Windows) and `scripts/selftests/telemetry/otlp_sink/test_concurrent_posts.py` (eight clients
-exporting to the sink at once).
+exporting to the sink at once, each over the one connection the sink keeps open for it).
 The sweep reads Python. The PowerShell `Add-Content` of `orchestrate.ps1` (`units.jsonl`, `OWNER-QUESTIONS.md`: the one
 supervisor instance `orchestrate.lock` allows) and of `fuzz_night.ps1` (its night's log) is outside it, each a file one
 process writes.
@@ -2093,7 +2095,7 @@ insert: `inert_lane.import_closure` (the seed of `filter_population.py`'s build-
 **The fixtures are self-test code to every audit that reads self-test code.** `scratch_repo.py`'s audit (THE AUDIT:
 SPAWN, INIT, HELPER) reads a function as self-test scope only when its name says so, a whole
 `test_*.py`, or a top-level function only self-test code refers to; a `fixtures.py` is none of these, and its functions
-are called from other files. `_self_test_scopes` treats EVERY file under a `<root>/selftests/` tree
+are called from other files. `scratch_repo.self_test_scopes` treats EVERY file under a `<root>/selftests/` tree
 as whole self-test scope (the `standalone` reading, by the path, through `selftest_layout`), so a fixture that spawns
 `git init` around the scratch-repository helper is refused exactly as it is in a self-test today. A planted case covers
 each of the three readings: a `fixtures.py` that runs `git init` directly (the audit RED), a case
@@ -2267,7 +2269,7 @@ prints one line per such file named by a survey row; `alloc.wave_top` reads `REP
 
 | Module | The job it owns | What moves there |
 |---|---|---|
-| `scripts/orchestrator/branch_classify.py` | The git facts of a branch and of origin: landed by ancestry or by content, the graph, replays, the train records, origin's branches | `absent_from`, `main_names`, `_trains`, `merges_to_main_unchanged`, `train_heads`, `train_clusters`, `carried`, `Replay`, `replays`, `replay_view`, `branch_graph`, `classify`, `LANDED_CONTENT`, `Tree`, `worktrees`, `worktree_git_dir`, `uncommitted`, `live_holder`, `LOCK_PID`, `git` (the one runner the fixtures wrap), `ORIGIN_REFS`, `ORIGIN_SKIP`, `ORIGIN_SKIP_PREFIX`, `fetch_origin`, `origin_branches` |
+| `scripts/orchestrator/branch_classify.py` | The git facts of a branch and of origin: landed by ancestry or by content, the graph, replays, the train records, origin's branches | `absent_from`, `main_names`, `_trains`, `nothing_to_land`, `train_heads`, `train_clusters`, `carried`, `Replay`, `replays`, `replay_view`, `branch_graph`, `classify`, `LANDED_CONTENT`, `Tree`, `worktrees`, `worktree_git_dir`, `uncommitted`, `live_holder`, `LOCK_PID`, `git` (the one runner the fixtures wrap), `ORIGIN_REFS`, `ORIGIN_SKIP`, `ORIGIN_SKIP_PREFIX`, `fetch_origin`, `origin_branches` |
 | `scripts/orchestrator/review_coverage.py` | Whether a review covers a branch's head and answers its findings: the mechanical-commit rule, the unreviewed range, the stamp, the findings rule | `DECL`, `METH`, `TEST`, `register_path`, `mechanical`, `unreviewed_since`, `review_holds`, `stamp_covers`, `report_since`, `Coverage`, `findings_open`, `review_answers`, `answered_by_carrier`, `findings_answered_by` |
 | `scripts/orchestrator/branch_lifecycle.py` | The lifecycle state machine of one row: the states, the landing state, a one-file chain's links, who acts next | `STATES`, `CARRIER_STATES`, `CARRIED_STATES`, `Row`, `lane_latest`, `at_tip`, `not_queued`, `landing_state`, `stamp_held`, `finisher_due`, `lifecycle`, `evidence`, `note_terminal`, `ChainRecord`, `chain_records`, `chain_links` |
 | `scripts/orchestrator/branch_survey.py` | The survey: every branch measured and given its state, the holds between branches, the queue foreseen | `UNREAD`, `survey`, `live_survey`, `survey_json`, `in_flight_slugs`, `contained`, `survey_replays`, `findings_lead`, `carrying_findings`, `carrying_landing_branch`, `owned`, `locked`, `verdict`, `note_rank`, `landing_order`, `foresee_queued` |

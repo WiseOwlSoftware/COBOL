@@ -18,7 +18,7 @@ THE LAYOUT IS THE 1985 TEXT'S (§1985:IV.7), never what a compiler tolerates:
     entry, phrase, or clause may be continued by starting subsequent line(s) in area B", IV.7.2.2; IV.7.3.3);
   - any other data description entry "may begin any number of positions to the right of margin A" (IV.7.4): it keeps
     its column;
-  - margin R is column 72, where cobol_source.py (the harness's reader) ends the program-text area: a line that would
+  - margin R is column 72, where cobol_text.py (the harness's reader) ends the program-text area: a line that would
     pass it is re-wrapped between separators, its later parts in area B;
   - a comment line has its asterisk in the indicator area, column 7 (IV.7.2.4): the suite writes `      *> text`, and
     an inline floating comment (no 1985 form) becomes a comment line of its own before the line it was on.
@@ -31,7 +31,7 @@ directive (a debugging line among them); a tab; a literal left open at the end o
 (the continuation rule would be needed); a code line whose kind (area A or B) it cannot decide from the tokens; a
 comment-entry paragraph (the two formats read it differently); a line that cannot be re-wrapped between separators to
 end by column 72; a library text another case also declares, or that is copied in two divisions; a marked line whose
-comment is more than its mark; and any text whose tokens (cobol_source.tokenize, comments aside) are not the original's
+comment is more than its mark; and any text whose tokens (cobol_text.tokenize, comments aside) are not the original's
 in the same order. An input it cannot resolve fails loudly; a refused case is never half written.
 """
 from __future__ import annotations
@@ -46,14 +46,14 @@ from pathlib import Path
 HARNESS = Path(__file__).resolve().parent
 sys.path.insert(0, str(HARNESS))
 
-import cobol_source as cobol  # noqa: E402  (this directory's: THE reader of the program text, its tokens and comments)
+import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
 import generate  # noqa: E402  (THE reader of a case's header, its editions and its refusal entry)
 sys.path.append(str(HARNESS.parents[1] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: The fixed-form columns (1-based) of the 1985 layout (§1985:IV.7.2): the indicator area, area A and area B.
-INDICATOR, AREA_A, AREA_B = cobol.SEQUENCE_AREA + 1, cobol.SEQUENCE_AREA + 2, cobol.SEQUENCE_AREA + 2 + cobol.AREA_A_WIDTH
-MARGIN_R = cobol.FIXED_TEXT_END
+INDICATOR, AREA_A, AREA_B = cobol_text.SEQUENCE_AREA + 1, cobol_text.SEQUENCE_AREA + 2, cobol_text.SEQUENCE_AREA + 2 + cobol_text.AREA_A_WIDTH
+MARGIN_R = cobol_text.FIXED_TEXT_END
 #: The columns a re-wrapped part of a line is indented past the line it continues.
 CONTINUED_INDENT = 4
 #: What a line must be placed in: area A, area B, or anywhere right of margin A (a data description entry).
@@ -67,7 +67,7 @@ DIRECTIVE, TAB, CONTINUATION, UNDECIDED, COMMENT_ENTRY, TOO_LONG, LIBRARY, MARK,
 _DIVISIONS = {"IDENTIFICATION": "identification", "ID": "identification", "ENVIRONMENT": "environment",
               "DATA": "data", "PROCEDURE": "procedure"}
 #: The Identification Division's paragraph headers (§2023:11.1 and the 85 text's VI.3.2), and those whose paragraph is
-#: a comment-entry (cobol_source._COMMENT_ENTRY_PARAGRAPH's), which this converter refuses.
+#: a comment-entry (cobol_text._COMMENT_ENTRY_PARAGRAPH's), which this converter refuses.
 _ID_PARAGRAPHS = frozenset({"PROGRAM-ID", "FUNCTION-ID", "CLASS-ID", "INTERFACE-ID", "METHOD-ID", "FACTORY", "OBJECT",
                             "OPTIONS"})
 _COMMENT_ENTRIES = frozenset({"AUTHOR", "INSTALLATION", "DATE-WRITTEN", "DATE-COMPILED", "SECURITY", "REMARKS"})
@@ -119,7 +119,7 @@ class Converted:
 
 def _tokens(text: str, fmt: str) -> list[tuple[str, str]]:
     """The program text's tokens as the harness reads them, comments aside: what a conversion must keep."""
-    return [(t.kind, t.text) for t in cobol.tokenize(cobol.read_lines(text, fmt))]
+    return [(t.kind, t.text) for t in cobol_text.tokenize(cobol_text.read_lines(text, fmt))]
 
 
 def _breaks(code: str) -> list[int]:
@@ -162,17 +162,17 @@ def classify(text: str, path: str, reserved: dict[str, frozenset[str]], editions
     is reserved at each, a paragraph-name when at none, and undecidable otherwise. `division` starts a library text in
     the division it is copied into. The converter asks it of the original, to place each line, and of its own fixed-
     form result, to prove each placed line (a re-wrapped part among them) is where the layout puts it."""
-    toks = cobol.tokenize(cobol.read_lines(text, fmt))
+    toks = cobol_text.tokenize(cobol_text.read_lines(text, fmt))
     out: dict[int, str] = {}
     for i, t in enumerate(toks):
         if i and toks[i - 1].line == t.line:
             continue
-        nxt = [x.upper if x.kind != cobol.PERIOD else "." for x in toks[i + 1:i + 3]] + ["", ""]
-        word = t.upper if t.kind in (cobol.WORD, cobol.NUMBER) else ""
-        start = i == 0 or toks[i - 1].kind == cobol.PERIOD
+        nxt = [x.upper if x.kind != cobol_text.PERIOD else "." for x in toks[i + 1:i + 3]] + ["", ""]
+        word = t.upper if t.kind in (cobol_text.WORD, cobol_text.NUMBER) else ""
+        start = i == 0 or toks[i - 1].kind == cobol_text.PERIOD
         if start and word in _DIVISIONS and nxt[0] == "DIVISION":
             division, place = _DIVISIONS[word], A
-        elif not start or t.kind == cobol.PERIOD:
+        elif not start or t.kind == cobol_text.PERIOD:
             place = B
         elif word == "END" and nxt[0] in _END_MARKERS:
             place = A
@@ -185,7 +185,7 @@ def classify(text: str, path: str, reserved: dict[str, frozenset[str]], editions
             place = A if word in _ID_PARAGRAPHS and nxt[0] == "." else B
         elif division == "environment":
             place = A if word in _ENV_PARAGRAPHS and nxt[0] == "." else B
-        elif division == "data" and t.kind == cobol.NUMBER and t.text.isdigit():
+        elif division == "data" and t.kind == cobol_text.NUMBER and t.text.isdigit():
             place = A if int(t.text) in (1, 77) else ANY
         elif division == "data" and word in _LEVEL_INDICATORS:
             place = A
@@ -193,9 +193,9 @@ def classify(text: str, path: str, reserved: dict[str, frozenset[str]], editions
             place = B
         elif division == "procedure" and word == "DECLARATIVES" and nxt[0] == ".":
             place = A
-        elif division == "procedure" and t.kind == cobol.NUMBER and nxt[0] == ".":
+        elif division == "procedure" and t.kind == cobol_text.NUMBER and nxt[0] == ".":
             place = A                                      # an all-digit paragraph-name
-        elif division == "procedure" and t.kind == cobol.WORD:
+        elif division == "procedure" and t.kind == cobol_text.WORD:
             verb = _reserved_everywhere(word, reserved, editions)
             if verb is None:
                 raise Refused(UNDECIDED, path, t.line, f"{t.text} is reserved at some of {editions} only: a statement "
@@ -265,7 +265,7 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
             raise Refused(UNREADABLE, path, n, "a carriage return: the suite's line endings are LF")
         if n <= end or not raw.strip() or raw.lstrip().startswith("*>"):
             continue
-        code, comment, quote = cobol.floating_comment(raw)
+        code, comment, quote = cobol_text.floating_comment(raw)
         if code.strip().startswith(">>"):
             raise Refused(DIRECTIVE, path, n, "a compiler directive (a debugging line among them)")
         if quote or _FREE_CONTINUATION.search(code.strip()):
@@ -282,7 +282,7 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
                 out.append(raw)
                 continue
             body = raw.lstrip()
-            fixed = raw if raw.startswith(" " * cobol.SEQUENCE_AREA + "*>") else " " * cobol.SEQUENCE_AREA + body
+            fixed = raw if raw.startswith(" " * cobol_text.SEQUENCE_AREA + "*>") else " " * cobol_text.SEQUENCE_AREA + body
             moved[n] = [Segment(len(raw) - len(body) + 1, len(raw) + 1, len(out) + 1, len(fixed) - len(body) + 1)]
             out.append(fixed)
             continue
@@ -291,14 +291,14 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
             out.append("")
             continue
         code, comment = codes[n]
-        seq = " " * cobol.SEQUENCE_AREA
+        seq = " " * cobol_text.SEQUENCE_AREA
         if comment is not None:
             if generate.FREE_MARK.fullmatch(comment.rstrip()):
-                seq = generate.FIXED_MARK.ljust(cobol.SEQUENCE_AREA)
+                seq = generate.FIXED_MARK.ljust(cobol_text.SEQUENCE_AREA)
             elif generate.FREE_MARK.search(comment):
                 raise Refused(MARK, path, n, "a marked line whose comment holds more than its mark")
             else:
-                out.append(" " * cobol.SEQUENCE_AREA + comment.rstrip())
+                out.append(" " * cobol_text.SEQUENCE_AREA + comment.rstrip())
         if not code.strip():
             moved[n] = [Segment(1, len(raw) + 1, len(out) + 1, 1)]
             out.append(seq.rstrip())
@@ -310,7 +310,7 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
         body = code.strip()
         segs = []
         for s, e, at in _wrap(body, _place(col, place, offset), path, n):
-            line = (seq if not segs else " " * cobol.SEQUENCE_AREA) + " " * (at - cobol.SEQUENCE_AREA - 1) + body[s:e]
+            line = (seq if not segs else " " * cobol_text.SEQUENCE_AREA) + " " * (at - cobol_text.SEQUENCE_AREA - 1) + body[s:e]
             segs.append(Segment(col + s, col + e + 1, len(out) + 1, at))
             out.append(line.rstrip())
         moved[n] = segs
@@ -319,7 +319,7 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
         new = re.sub(r"(?m)^(\s*\*>\s*source-format:\s*)free\s*$", r"\1fixed", new, count=1)
     if _tokens(new, "fixed") != _tokens(text, "free"):
         raise Refused(ROUND_TRIP, path, 1, "the fixed-form text's tokens are not the original's")
-    if bad := cobol.program_text_past_margin(new):
+    if bad := cobol_text.program_text_past_margin(new):
         raise Refused(TOO_LONG, path, bad[0], f"program text past column {MARGIN_R}")
     new_lines = new.split("\n")
     for number, place in classify(new, path, reserved, editions, division, "fixed").items():
@@ -375,7 +375,7 @@ def plan_case(cob: Path, suite: Path = generate.SUITE, reserved: dict[str, froze
             p.read_bytes().decode("utf-8"))[0] or generate.Header({}, {}, "", 0)).fields.get("files", [])]
         if others:
             raise Refused(LIBRARY, rel, 1, f"the library text {name} is also declared by {others[0].name}")
-        files[lib] = convert_text(cobol.decode(lib.read_bytes()), f"{rel}:{name}", reserved, editions, division,
+        files[lib] = convert_text(cobol_text.decode(lib.read_bytes()), f"{rel}:{name}", reserved, editions, division,
                                   header=False).text
     new_entry = None
     if entry is not None:
@@ -396,9 +396,9 @@ def _libraries(text: str, rel: str, declared: list[str], folder: Path) -> dict[s
     """The declared library texts the case copies, each with the division it is copied into (a refusal when one is
     copied into two, or is declared and missing). A COPY of a text the case does not declare has none to convert: the
     generator refuses it in a case that runs, so only a refusal test (whose subject it may be) reaches here with one."""
-    toks = cobol.tokenize(cobol.read_lines(text, "free"))
+    toks = cobol_text.tokenize(cobol_text.read_lines(text, "free"))
     found: dict[str, str | None] = {}
-    for stmt in cobol.copy_statements(toks):
+    for stmt in cobol_text.copy_statements(toks):
         name = next((f for f in declared if f == stmt.name or Path(f).stem == stmt.name), None)
         if name is None:
             continue        # no library text the case declares: nothing to convert (a refusal test may copy none)
@@ -410,13 +410,13 @@ def _libraries(text: str, rel: str, declared: list[str], folder: Path) -> dict[s
     return found
 
 
-def _division_at(toks: list[cobol.Token], line: int) -> str | None:
+def _division_at(toks: list[cobol_text.Token], line: int) -> str | None:
     """The division the text is in at `line`: the last division header before it."""
     division = None
     for i, t in enumerate(toks):
         if t.line > line:
             break
-        if t.kind == cobol.WORD and t.upper in _DIVISIONS and i + 1 < len(toks) and toks[i + 1].upper == "DIVISION":
+        if t.kind == cobol_text.WORD and t.upper in _DIVISIONS and i + 1 < len(toks) and toks[i + 1].upper == "DIVISION":
             division = _DIVISIONS[t.upper]
     return division
 

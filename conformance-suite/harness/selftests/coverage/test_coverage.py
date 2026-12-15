@@ -181,19 +181,19 @@ def case_16_a_record_that_is_not_a_measure_of_the_tests_fails_loudly(expect):
 
 
 def case_17_the_reading_digest_moves_with_the_mapping_and_the_matcher(expect):
-    """kb/Work PB6050 review R1-1: a record measured under another row-to-frame mapping or matcher is stale."""
+    """A record measured under another row-to-frame mapping or matcher is stale: the mapping and the matcher's tables are
+    this module's source text, which the digest holds (`measure_sources`), so an edit to any keyed module moves it."""
     cat = T.Catalog(P.load())
     base = T.reading_digest(cat)
-    T.FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]
-    try:
-        expect("a row-to-frame mapping change moves the digest", T.reading_digest(cat) != base)
-    finally:
-        del T.FRAME_OVERRIDES["Z.9.9.2"]
-    T.FIGURATIVES.add("PLANTED")
-    try:
-        expect("a matcher table change moves the digest", T.reading_digest(cat) != base)
-    finally:
-        T.FIGURATIVES.discard("PLANTED")
+    real = T.measure_sources
+    for module, edit in (("conformance-suite/harness/coverage.py", 'FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]\n'),
+                         ("conformance-suite/harness/formats.py", "# a format reading changed\n"),
+                         ("conformance-suite/harness/cobol_text.py", "# the tokens changed\n")):
+        T.measure_sources = lambda m=module, e=edit: {k: v + (e if k == m else "") for k, v in real().items()}
+        try:
+            expect(f"an edit to {module} moves the digest", T.reading_digest(cat) != base)
+        finally:
+            T.measure_sources = real
     expect.equal("restored, the digest is the same", T.reading_digest(cat), base)
 
 
@@ -418,6 +418,52 @@ def case_28_two_branches_recording_different_tests_merge_clean(expect):
         T.POINTS_DIR, T.accepted, T.measure, T.inputs_of = saved
 
 
+def case_29_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_stales_the_record(expect):
+    """A record measured before a matcher or format change read CURRENT when the change lay outside a hand-picked list of
+    functions (the formats module, the crosswalk, the parse-dump reading). The key now holds the source of every module
+    the measure imports at module level, found from the import statements."""
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "start.py").write_text("import helper\nimport json\n\ndef audit():\n    import audited\n", encoding="utf-8", newline="\n")
+        (root / "helper.py").write_text("from deeper import X\nimport catalog_reader\n", encoding="utf-8", newline="\n")
+        (root / "deeper.py").write_text("X = 1\n", encoding="utf-8", newline="\n")
+        (root / "audited.py").write_text("Y = 2\n", encoding="utf-8", newline="\n")
+        outside = root / "outside"
+        outside.mkdir()
+        (outside / "catalog_reader.py").write_text("Z = 1\n", encoding="utf-8", newline="\n")
+        saved = T.REPO
+        T.REPO = root
+
+        def key() -> dict:
+            return T.measure_sources(root / "start.py", root, (outside,))
+        try:
+            before = key()
+            expect.equal("the harness's module-level closure: the standard library, a module outside the harness and "
+                         "function-level imports left out", sorted(before), ["deeper.py", "helper.py", "start.py"])
+            (root / "audited.py").write_text("Y = 3\n", encoding="utf-8", newline="\n")
+            expect.equal("a module imported inside a function does not move the key", key(), before)
+            (outside / "catalog_reader.py").write_text("Z = 2\n", encoding="utf-8", newline="\n")
+            expect.equal("a module outside the harness does not move the key", key(), before)
+            (root / "deeper.py").write_text("X = 2\n", encoding="utf-8", newline="\n")
+            expect("a change two imports deep moves the key", key() != before)
+            (root / "deeper.py").write_bytes(b"X = 2\r\n")
+            expect.equal("a CRLF checkout keys as LF", key()["deeper.py"], "X = 2\n")
+            (outside / "deeper.py").write_text("X = 9\n", encoding="utf-8", newline="\n")
+            try:
+                key()
+                expect("a harness module shadowed on the import path is refused", False)
+            except RuntimeError as e:
+                expect("a harness module shadowed on the import path is refused, naming both",
+                       "outside/deeper.py shadows deeper.py" in str(e), str(e))
+        finally:
+            T.REPO = saved
+    expect.equal("the measure's key is exactly the harness modules it is built from (no lint, no catalog builder outside "
+                 "the harness, no console helper)", sorted(T.measure_sources()),
+                 [f"conformance-suite/harness/{m}.py" for m in ("cobol_text", "coverage", "formats", "points", "text_frames")])
+
+
 
 class _Cat:
     """A catalog stand-in for `measure`: one parse reading, no text frames, nothing credited."""
@@ -447,7 +493,7 @@ def _measured(refused, translation_failures):
         T.read_parses, T.translation_failures = saved
 
 
-def case_29_a_test_wiseowl_cannot_parse_credits_nothing_only_with_a_failure_record_saying_so(expect):
+def case_30_a_test_wiseowl_cannot_parse_credits_nothing_only_with_a_failure_record_saying_so(expect):
     """kb/Work PB7195: an accepted test that does not parse is the failure `measure` names, unless WiseOwl's failure record
     holds that test's failure in translation; then it credits no points and the others are measured."""
     got = _measured({"t1"}, set())
@@ -461,7 +507,7 @@ def case_29_a_test_wiseowl_cannot_parse_credits_nothing_only_with_a_failure_reco
     expect.equal("a failure record on a test that parses is no reason to skip it", _measured(set(), {"t1"}), ["t0", "t1", "t2"])
 
 
-def case_30_a_missing_points_record_is_allowed_only_for_a_translation_failure(expect):
+def case_31_a_missing_points_record_is_allowed_only_for_a_translation_failure(expect):
     """kb/Work PB7195: `unmet` and `check` accept an accepted test with no points record exactly when WiseOwl's failure record
     says the test fails in translation."""
     tests = [_Case(n) for n in range(3)]

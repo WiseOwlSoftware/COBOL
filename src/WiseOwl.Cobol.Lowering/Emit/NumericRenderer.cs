@@ -1042,9 +1042,14 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// <summary>The mode the decimal engine's own operations run at: the program's INTERMEDIATE ROUNDING, except under standard
     /// arithmetic, whose operation results are TRUNCATED (§2002:8.8.1.3.2) — PROHIBITED excepted, which stays PROHIBITED so an
     /// inexact result is the size error §2014:8.8.1.3.1.3.3 names.</summary>
-    internal string IntermediateMode => StandardIntermediate && ctx.CurrentOptions.IntermediateRounding != CobolRounding.Prohibited
-        ? $"CobolRounding.{CobolRounding.Truncation}"
-        : $"CobolRounding.{ctx.CurrentOptions.IntermediateRounding}";
+    internal string IntermediateMode => $"CobolRounding.{IntermediateRoundingOf(ctx.CurrentOptions)}";
+
+    /// <summary>⛔ THE ONE RULE <see cref="IntermediateMode"/> spells: the decimal engine's mode under the options in force, as the typed value an emit-tree node
+    /// states (<c>NumericMove</c>'s floating-point literal).</summary>
+    internal static CobolRounding IntermediateRoundingOf(OptionsModel options) =>
+        options.Arithmetic == ArithmeticMode.Standard && options.IntermediateRounding != CobolRounding.Prohibited
+            ? CobolRounding.Truncation
+            : options.IntermediateRounding;
 
     /// <summary>The arithmetic an intrinsic function's decimal body evaluates its equivalent arithmetic expression in: the standard
     /// intermediate data item under ARITHMETIC IS STANDARD (§2002:8.8.1.3; the returned value "shall equal the value of the
