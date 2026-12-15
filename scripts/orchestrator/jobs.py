@@ -1481,10 +1481,14 @@ class RealClose:
         return "NONE", t.text
 
     def launch_gate(self, worktree: str) -> int:
+        """The close's gate (8.3 step 3), started detached through the one launcher. It presents no lease: the close
+        starts it only once `live` read no job, gate, live lease or lock holding the worktree (step 1), so the close
+        holds none to hand it, and the gate takes its own `gate` lease (section 9.1). A holder that takes the worktree
+        between the two meets the gate's take: the run ends BUSY, which `gate` reads as no verdict."""
         import train_lane  # noqa: PLC0415  (the one detached gate launcher)
         log = self.cdir / "logs" / f"close-tip-gate-{coord_slug(pathlib.Path(worktree).name)}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
-        return train_lane.launch_detached_gate(worktree, log)
+        return train_lane.launch_detached_gate(worktree, log, None)
 
     def commits(self, worktree: str, since: str, tip: str) -> list[str]:
         rc, out = self._git(worktree, "log", "--format=%H %s", f"{since}..{tip}")
@@ -2040,7 +2044,8 @@ class RealRecover:
 
     def park(self, job: Job, why: str) -> None:
         import land_lane  # noqa: PLC0415  (the account's mailbox: notify_account)
-        land_lane.notify_account(self.cdir, f"Job parked: {job.subject}", why, str(_path(self.cdir, job.id)), self.say)
+        land_lane.notify_account(self.cdir, f"Job parked: {job.subject}", why, str(_path(self.cdir, job.id)), self.say,
+                                owner_lane=job.account)
 
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]], say: Callable[[str], None],
