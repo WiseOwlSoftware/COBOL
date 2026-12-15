@@ -1,18 +1,18 @@
 [
  {
-  "line": 401,
+  "line": 390,
   "citation": "§2023:14.6.3",
   "kind": "designator-not-canonical",
   "reason": "it has one canonical form: run --canonicalize over its file"
  },
  {
-  "line": 830,
+  "line": 808,
   "citation": "§2023:14.6.13.1.2",
   "kind": "designator-not-canonical",
   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
  },
  {
-  "line": 836,
+  "line": 814,
   "citation": "§2023:14.6.13.1.2",
   "kind": "designator-not-canonical",
   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"

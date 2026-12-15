@@ -282,7 +282,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
                 ? null
                 : (od.Kind is ObjectRefKind.Interface ? "b" : "a", $"no class or interface the RAISING phrase of the "
                     + "procedure division header of the containing source element specifies can be the one "
-                    + $"'{od.Name}' names in an expansion — it shall be specified there");
+                    + $"'{od.Written}' names in an expansion — it shall be specified there");
         if (od.Kind is ObjectRefKind.Interface)
         {
             var mine = table?.Names.InterfaceOf(od);
@@ -291,7 +291,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
                     && table?.Names.InterfaceOf(t) is { } listed
                     && OoConformance.InterfaceConformsTo(table!, mine, listed))
                     return null;
-            return ("b", $"its interface '{od.Name}' shall conform to an interface specified in the RAISING phrase "
+            return ("b", $"its interface '{od.Written}' shall conform to an interface specified in the RAISING phrase "
                 + "of the procedure division header of the containing source element — interface conformance per "
                 + "ISO §2023:9.3.8.2.3, and");
         }
@@ -299,7 +299,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         // a) object-class-name / c) ACTIVE-CLASS: the class or a superclass, with the same FACTORY presence.
         string sub = od.Kind is ObjectRefKind.ActiveClass ? "c" : "a";
         string what = od.Kind is ObjectRefKind.ActiveClass
-            ? $"the class containing it ('{od.Name}', ACTIVE-CLASS)" : $"its declared class '{od.Name}'";
+            ? $"the class containing it ('{od.Written}', ACTIVE-CLASS)" : $"its declared class '{od.Written}'";
         RaisingTarget? factoryMismatch = null;
         foreach (var c in table?.Names.ClassOf(od)?.Lineage() ?? [])
             foreach (var t in raising)

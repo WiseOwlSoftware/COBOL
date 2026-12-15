@@ -75,7 +75,8 @@ public sealed class MoveIdentificationNodesTests
         Assert.Contains("CobolTable.At(T.NV, __idn1 = CobolPosition<PositionUse.Subscript>.Read(SUB, _P_", printed, StringComparison.Ordinal);
     }
 
-    /// <summary>The JUSTIFIED RIGHT receiver's leading positions are set to spaces by one Move node, before the store that reads the overlapping sender.</summary>
+    /// <summary>The JUSTIFIED RIGHT receiver's leading positions are set to spaces by one Move node, before the store that reads the overlapping sender (a slice of the receiver,
+    /// itself a Move node: §2023:8.4.3.3.4 GR6).</summary>
     [Fact]
     public void TheLeadingSpacesPrefill_IsOneMoveNodeBeforeTheStore()
     {
@@ -87,7 +88,7 @@ public sealed class MoveIdentificationNodesTests
         string printed = CSharpPrinter.Print(module);
         int at = printed.IndexOf("JR = CobolString.WindowInto(JR, 1, 2, \"  \");", StringComparison.Ordinal);
         Assert.True(at >= 0, "the prefill prints as its text");
-        Assert.True(printed.IndexOf("JR = CobolString.Store(CobolString.RefMod(JR, 1, 2), 4, justifiedRight: true);", at, StringComparison.Ordinal) > at,
+        Assert.True(printed.IndexOf("JR = CobolString.Store(CobolString.RefMod(JR, (Occurrence)((long)(1)), (Occurrence)((long)(2))), 4, true);", at, StringComparison.Ordinal) > at,
             "the store follows the prefill");
     }
 
