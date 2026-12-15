@@ -594,7 +594,9 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 `scripts/orchestrator/ready.py stamp <report>` runs `gate.py --audits-only` and `preflight.py` in the branch's worktree
 at a committed head clean of work (`ready.dirt`: every change but the NEVER_WORK paths', `coord.NEVER_WORK_PATHSPECS`,
 so the harness's own settings file, which it changes in every worktree it runs in, leaves the tree clean) and writes
-`**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report when both are GREEN. Each
+`**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report when both are GREEN. Each check
+runs BelowNormal in a slot of the CHECK POOL that its own `main` takes (`gate_slot.hold_check`,
+DESIGN-test-build-ci.md §3.14.6), whoever starts it; the lane's stamp also holds its landing-class gate slot. Each
 check's verdict line is read by the gate's own reader (`ready.verdict`, over `gate_verdict.read_verdict`) as one of
 three readings: GREEN; UNJUDGED, a check that did not judge the head (it printed no verdict line, or its line reads NOT
 RUN, BUSY or HUNG, as the preflight's `NOT RUN [host-exhausted]` and `NOT RUN [unobserved]` do: sections 3.1 and 5.1);
