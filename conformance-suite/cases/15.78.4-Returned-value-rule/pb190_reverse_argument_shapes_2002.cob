@@ -18,7 +18,7 @@
       *>         same single space; into PIC X(10) it pads to ten spaces.
       *>   ALL - an ALL literal. §2002:8.3.1.2.5.3 GR2d: "The length of the string is the length of literal-1", so
       *>         n = 2 and the returned value is "BA" - position 1 takes position 2, position 2 takes position 1.
-      *>   GRP - an alphanumeric GROUP containing a BINARY leaf. The group is of category alphanumeric, so its whole
+      *>   GRP - an alphanumeric GROUP containing a BINARY leaf. An alphanumeric group is of category alphanumeric, so its whole
       *>         image is a legal argument-1 whatever its leaves are. The size of `S9(4) BINARY` is the
       *>         implementor's (§2002:13.16.58.3 GR4), so the fixture pins neither bytes nor length: n is
       *>         FUNCTION LENGTH (G2), the reversed image lands in W-REV, a group of the same description and so of
