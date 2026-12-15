@@ -454,13 +454,24 @@ internal static class NumericMove
     /// receiver's digits; a <c>UInt128</c> carrier through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation of the container's bits the text writes
     /// as <c>unchecked((UInt128)(…))</c>: the compilation checks no overflow, so the cast calls that same operator (<c>HostEntryEmitter.Unsigned16</c> states it so).
     /// A sender's <c>long</c> or <c>ulong</c> enters the <c>Int128</c> parameter through <c>Int128</c>'s implicit widening, written explicit as an argument (B2).</summary>
-    internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier)
+    internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier) => Narrowed(b, Truncated(b, value, profile), carrier);
+
+    /// <summary>The store of a scaled value into a fixed-point receiver that holds its storage image (<see cref="PlaceRenderer.HoldsNumericImage"/>): the <c>Int128</c>
+    /// <see cref="Stored"/> lands, encoded by the receiver's own profile (<c>CobolNum.FormatImage</c>), <c>PlaceRenderer.WriteCarrier</c>'s image arm over
+    /// <c>ArithmeticEmitter.StoreArith</c>'s truncating store, as nodes. A SET statement's numeric receiver stored as its image takes it (<see cref="SetNodes"/>).</summary>
+    internal static EmitExpr StoredImage(EmitBuilder b, NumValue value, EmitExpr profile) =>
+        b.Call(FormatImageWide, null, Truncated(b, value, profile), profile);
+
+    private static readonly MethodRef FormatImageWide = RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
+
+    /// <summary>The <c>Int128</c> <c>CobolNum.Store</c> (or <c>StoreU</c> for an unsigned 16-byte value) returns, the value aligned at the receiver's scale with truncation
+    /// (§2023:14.6.8.2 GR4).</summary>
+    private static EmitExpr Truncated(EmitBuilder b, NumValue value, EmitExpr profile)
     {
         var rounding = b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation);
-        var store = NumValue.IsUnsignedWide(value.Unscaled)
+        return NumValue.IsUnsignedWide(value.Unscaled)
             ? b.Call(StoreUnsigned, null, value.Unscaled, b.Constant(Int, value.Scale), profile, rounding)
             : b.Call(Store, null, NumValue.Widened(b, value.Unscaled) ?? value.Unscaled, b.Constant(Int, value.Scale), profile, rounding);
-        return Narrowed(b, store, carrier);
     }
 
     /// <summary>The <c>Int128</c> a store returns, narrowed to the receiver's carrier as <see cref="Stored"/> states it.</summary>
