@@ -53,6 +53,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import IO
@@ -184,13 +185,40 @@ def _argv(user: list[str], *door: str) -> list[str]:
 
 def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Mapping[str, str] | None = None,
         input: str | bytes | None = None, text: bool = True, check: bool = True, timeout: float = TIMEOUT_S,
-        capture: bool = True, stdout: IO | None = None) -> subprocess.CompletedProcess:
+        capture: bool = True, stdout: IO | None = None,
+        lock_waits: Sequence[float] = ()) -> subprocess.CompletedProcess:
     """`git --no-optional-locks <args>` in `cwd` (default this process's directory) under `env` (default this
     process's environment): THE way a live tool runs git (module docstring). `input` is the standard input (closed when
     None); `text` decodes the output as UTF-8 (False: bytes); `check` raises GitError on a non-zero exit; `timeout`
     bounds the command; `capture` False leaves both streams on this process's (a hand-run tool showing git's progress);
-    `stdout`, a binary file, receives the output instead of memory (a batch read of many objects)."""
+    `stdout`, a binary file, receives the output instead of memory (a batch read of many objects). `lock_waits` is for
+    a command that writes the index or the history: when git refuses it because another process holds `index.lock`, it
+    runs again after each of these pauses in turn (a transient clash with another writer), and the last attempt is the
+    answer."""
     user = [os.fspath(a) for a in args]
+    for wait in (*lock_waits, None):
+        done = _attempt(user, cwd, env, input, text, timeout, capture, stdout)
+        stderr = done.stderr if isinstance(done.stderr, str) else _decode(done.stderr)
+        if wait is None or done.returncode == 0 or "index.lock" not in stderr:
+            break
+        _pause(wait)
+    if check and done.returncode != 0:
+        message = stderr.strip() if capture or stdout is not None else ""
+        raise GitError(f"git {' '.join(user)} (in {cwd or os.getcwd()}) failed ({done.returncode})"
+                       + (f": {message[:600]}" if message else ""), argv=done.args,
+                       cwd=None if cwd is None else os.fspath(cwd), returncode=done.returncode, stdout=done.stdout,
+                       stderr=done.stderr)
+    return done
+
+
+#: The pause between the attempts of a command that met another process's `index.lock` (`run`'s lock_waits).
+_pause = time.sleep
+
+
+def _attempt(user: list[str], cwd: str | os.PathLike | None, env: Mapping[str, str] | None,
+             input: str | bytes | None, text: bool, timeout: float, capture: bool,
+             stdout: IO | None) -> subprocess.CompletedProcess:
+    """One attempt of `run`, unchecked."""
     where = None if cwd is None else os.fspath(cwd)
     data = input.encode("utf-8") if isinstance(input, str) else input
     work_tree = reads_work_tree_index(user)
@@ -224,11 +252,6 @@ def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Map
     done = subprocess.CompletedProcess(argv, r.returncode,
                                        _decode(out) if text and out is not None else (out if out is not None else ""),
                                        _decode(err) if text and err is not None else (err if err is not None else ""))
-    if check and done.returncode != 0:
-        message = (done.stderr if text else _decode(done.stderr or b"")).strip() if capture or stdout else ""
-        raise GitError(f"git {' '.join(user)} (in {where or os.getcwd()}) failed ({done.returncode})"
-                       + (f": {message[:600]}" if message else ""),
-                       argv=argv, cwd=where, returncode=done.returncode, stdout=done.stdout, stderr=done.stderr)
     return done
 
 

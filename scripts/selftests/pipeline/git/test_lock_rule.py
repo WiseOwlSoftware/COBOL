@@ -193,7 +193,34 @@ def case_05_a_same_second_edit_is_seen_through_the_private_index(expect):
                  g.run("diff", "--name-only", cwd=repo.path, env=_env()).stdout, "r.txt\n")
 
 
-def case_06_the_command_line_door(expect):
+def case_06_a_writer_waits_out_a_held_lock(expect):
+    repo = ScratchRepo.init(scratch_dir("git-door-waits-"))
+    repo.commit("one", {"w.txt": "one\n"})
+    (repo.path / "w.txt").write_text("two\n", encoding="utf-8", newline="\n")
+    lock = _git_path(repo.path, "index.lock")
+    lock.write_text("held", encoding="utf-8")
+    try:
+        g.run("add", "--", "w.txt", cwd=repo.path, env=_env())
+        expect("without lock_waits a writer meeting a held index.lock is refused", False)
+    except g.GitError as e:
+        expect("without lock_waits a writer meeting a held index.lock is refused, git's words kept",
+               "index.lock" in str(e), str(e))
+    paused: list[float] = []
+
+    def release(wait: float) -> None:
+        paused.append(wait)
+        lock.unlink()
+    saved, g._pause = g._pause, release
+    try:
+        done = g.run("add", "--", "w.txt", cwd=repo.path, env=_env(), lock_waits=(0.01, 0.02))
+    finally:
+        g._pause = saved
+    expect.equal("with lock_waits it waits once, then writes", (done.returncode, paused), (0, [0.01]))
+    expect.equal("the write landed", g.run("diff", "--cached", "--name-only", cwd=repo.path, env=_env()).stdout,
+                 "w.txt\n")
+
+
+def case_07_the_command_line_door(expect):
     repo, _ = _repo()
     r = subprocess.run([sys.executable, g.__file__, "-C", str(repo.path), "log", "-1", "--format=%s"], env=_env(),
                        capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, timeout=120)

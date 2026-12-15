@@ -72,7 +72,6 @@ import re
 import shutil
 import subprocess
 import sys
-import time
 import unicodedata
 from standard_streams import ensure_utf8
 import git_batch  # (scripts/: one git process for many objects)
@@ -154,20 +153,6 @@ def entry_problems(name: str, text: str) -> list[str]:
 #: The waits (seconds) between the attempts of a git call that met another git process's `index.lock`; the stamp's
 #: writes retry on that one cause only (a transient lock clash must not lose a green branch).
 GIT_LOCK_WAITS = (0.2, 0.5, 1.0, 2.0, 4.0)
-_pause = time.sleep
-
-
-def _git_write(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    """A git call that WRITES the index or the history, retried while it fails on `index.lock` (another git process of
-    the same worktree holds it); GitError with git's stderr when it still fails or fails for any other reason."""
-    for wait in (*GIT_LOCK_WAITS, None):
-        r = git.run(*args, cwd=repo, check=False)
-        if r.returncode == 0:
-            return r
-        if wait is None or "index.lock" not in r.stderr:
-            break
-        _pause(wait)
-    raise GitError(f"git {' '.join(args)} exited {r.returncode}: {r.stderr.strip() or '(no stderr)'}")
 
 
 def worktree_files(repo: pathlib.Path) -> dict[str, str]:
@@ -584,17 +569,17 @@ def _commit_entry(wt: pathlib.Path, name: str, text: str, raw: dict[str, bytes],
     (wt / DIR / name).write_bytes(text.encode("utf-8"))
     try:
         # exactly these paths: the entry, and each removal (tracked or not); nothing else in DEVLOG/
-        _git_write(wt, "add", "--", entry)
-        _git_write(wt, "rm", "-q", "--cached", "--ignore-unmatch", "--", *removed)
+        git.run("add", "--", entry, lock_waits=GIT_LOCK_WAITS, cwd=wt)
+        git.run("rm", "-q", "--cached", "--ignore-unmatch", "--", *removed, lock_waits=GIT_LOCK_WAITS, cwd=wt)
         for n in pending:
             (wt / DIR / n).unlink()
         if replaced and replaced[0] != name:
             (wt / DIR / replaced[0]).unlink()
-        _git_write(wt, "commit", "-q", "-m", f"{message} ({entry})")
+        git.run("commit", "-q", "-m", f"{message} ({entry})", lock_waits=GIT_LOCK_WAITS, cwd=wt)
     except (GitError, OSError) as exc:
         stuck = ""
         try:
-            _git_write(wt, "reset", "-q", "HEAD", "--", entry, *removed)
+            git.run("reset", "-q", "HEAD", "--", entry, *removed, lock_waits=GIT_LOCK_WAITS, cwd=wt)
         except GitError as reset_exc:
             stuck = f" (the index could not be reset either: {reset_exc}; run `git reset -q HEAD -- {entry} {' '.join(removed)}`)"
         for n, data in raw.items():
@@ -626,10 +611,11 @@ def finish_half_stamp(wt: pathlib.Path, strays: list[str], gone: list[str]) -> s
     if not STAMPED.match(head):
         raise SystemExit(f"⛔ devlog stamp: {DIR}/{name} is not a stamped entry (`{head[:60]}`): not an interrupted "
                          "stamp's; remove it or finish it by hand")
-    _git_write(wt, "add", "--", f"{DIR}/{name}")
-    _git_write(wt, "rm", "-q", "--cached", "--ignore-unmatch", "--", *(f"{DIR}/{n}" for n in gone))
-    _git_write(wt, "commit", "-q", "-m", f"DEVLOG {key_of(name)[0]}: stamp the entry ({DIR}/{name}), completed after an "
-                                         "interrupted stamp")
+    git.run("add", "--", f"{DIR}/{name}", lock_waits=GIT_LOCK_WAITS, cwd=wt)
+    git.run("rm", "-q", "--cached", "--ignore-unmatch", "--", *(f"{DIR}/{n}" for n in gone), lock_waits=GIT_LOCK_WAITS,
+            cwd=wt)
+    git.run("commit", "-q", "-m", f"DEVLOG {key_of(name)[0]}: stamp the entry ({DIR}/{name}), completed after an "
+            "interrupted stamp", lock_waits=GIT_LOCK_WAITS, cwd=wt)
     return name
 
 
@@ -672,7 +658,7 @@ def run_stamp(repo: pathlib.Path, branch: str, coord_override: str | None) -> in
 
 # ── self-test: real repositories and real ranges ─────────────────────────────────────────────────────────────────
 def self_test() -> int:
-    global GIT_LOCK_WAITS, _pause
+    global GIT_LOCK_WAITS
     from scratch_repo import ScratchRepo, isolate, remove_tree, scratch_dir  # noqa: PLC0415
     # HERMETIC, like landing_check's: drop git's repository-selection variables so nothing reaches the caller's repo.
     isolate()
@@ -964,7 +950,7 @@ def self_test() -> int:
             rc = run_stamp(repo, branch, str(cdir))
         return rc, out.getvalue()
 
-    saved_waits, saved_pause = GIT_LOCK_WAITS, _pause
+    saved_waits, saved_pause = GIT_LOCK_WAITS, git._pause
     lock_wt = branch_with("locked", {"pending-lock.md": "## PB7: lock\n\nLock body.\n"})
     lock_file = pathlib.Path(scratch.git("rev-parse", "--absolute-git-dir", cwd=lock_wt)) / "index.lock"
     before_bytes = (lock_wt / DIR / "pending-lock.md").read_bytes()
@@ -996,9 +982,9 @@ def self_test() -> int:
     def release(wait: float) -> None:
         paused.append(wait)
         transient_lock.unlink(missing_ok=True)
-    GIT_LOCK_WAITS, _pause = (0.01, 0.02), release
+    GIT_LOCK_WAITS, git._pause = (0.01, 0.02), release
     transient_rc, transient_out = stamp_run("transient")
-    GIT_LOCK_WAITS, _pause = saved_waits, saved_pause
+    GIT_LOCK_WAITS, git._pause = saved_waits, saved_pause
     ok("stamp: a lock another git process holds briefly is waited out: one retry, then the stamp commits",
        transient_rc == 0 and paused == [0.01] and any(n.endswith("-pb8-transient.md") for n in names_in(transient))
        and not scratch.git("status", "--porcelain", cwd=transient), f"{transient_rc} {paused} {transient_out}")
