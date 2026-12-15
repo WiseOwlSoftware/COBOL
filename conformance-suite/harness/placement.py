@@ -82,6 +82,20 @@ def introduced(declared_constructs: Iterable[str], registry: facility.Registry) 
 #: newer edition makes legal (`standing_negative`).
 CLASSES = ("not-placed", "flagged-twin", "per-edition-out", "relaxation", "unresolved", "unchanged")
 
+#: The expressions a change may ask (inventory-schema.json `variants.changes`), each the class it gives a test: `relaxation` (a
+#: `relaxes` change) only adds legality, so a source the older edition accepts obeys the restriction lifted and stands on both
+#: sides unchanged; it classes only a test the older edition refuses, the twin of the newly legal form (`standing_negative`).
+EXPRESSIONS = ("not-placed", "flagged-twin", "per-edition-out", "relaxation")
+
+
+def expression_of(change: str, schema_changes: Mapping[str, Mapping[str, str]]) -> str:
+    """The expression the schema gives `change`, refused loudly when placement does not know it."""
+    expression = schema_changes[change]["expression"]
+    if expression not in EXPRESSIONS:
+        raise ValueError(f"the change {change!r} asks the expression {expression!r}, which placement does not know "
+                         f"(it knows {', '.join(sorted(EXPRESSIONS))})")
+    return expression
+
 
 def successors(rows: Mapping[str, Mapping[str, object]], older: Iterable[str]) -> dict[str, list[str]]:
     """Each newer-edition rule id to the older rules whose change record carries into it (`next.to`): the 1985 sources of a
@@ -126,7 +140,7 @@ def standing(test_id: str, stream_text: str, written_text: str, points: frozense
     hits: list[tuple[str, str, str]] = []
     unresolved: list[tuple[str, str]] = []
     for item in register.variants():
-        if schema_changes[str(item.change)]["expression"] == "relaxation":
+        if expression_of(str(item.change), schema_changes) == "relaxation":
             continue
         spec = rch.specs.get(item.id)
         if spec is None:
@@ -137,7 +151,7 @@ def standing(test_id: str, stream_text: str, written_text: str, points: frozense
             unresolved.append((item.id, "a candidate no judgment decides"))
         elif found:
             hits.append(((item.rows_older or item.rows_latest or ("-",))[0], item.id, str(item.change)))
-    expressions = {schema_changes[change]["expression"] for _, _, change in hits}
+    expressions = {expression_of(change, schema_changes) for _, _, change in hits}
     klass = next((k for k in CLASSES[:3] if k in expressions), "unresolved" if unresolved else "unchanged")
     return Standing(klass, tuple(hits), tuple(unresolved))
 
@@ -150,7 +164,7 @@ def standing_negative(test_id: str, rules: Iterable[str], older: Mapping[str, ob
     hits: list[tuple[str, str, str]] = []
     unresolved: list[tuple[str, str]] = []
     for item in register.variants():
-        if item.id not in named or schema_changes[str(item.change)]["expression"] != "relaxation":
+        if item.id not in named or expression_of(str(item.change), schema_changes) != "relaxation":
             continue
         decided = rch.judgments.get(test_id, {}).get(item.id)
         if decided is None:
@@ -171,7 +185,7 @@ def variant_refusals(accept: Iterable[str], has_newer_output: bool, found: Stand
     out: list[str] = [f"accepted at {older} and {newer}, across {item}: its program reaches a candidate no judgment decides ({why})"
                       for item, why in found.unresolved]
     for rule, item, change in found.hits:
-        expression = schema_changes[change]["expression"]
+        expression = expression_of(change, schema_changes)
         if expression == "not-placed":
             out.append(f"accepted at {older} and {newer}, across {item} ({rule}), which {change} the facility the rule states: the "
                        f"{newer} text no longer describes it, so the test is accepted at {older} only")
