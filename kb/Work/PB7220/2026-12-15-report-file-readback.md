@@ -1,30 +1,5 @@
----
-title: "PB7220 decision — a test that reads a report file back byte by byte is not portable"
-id: PB7220-readback
-kind: decision
-status: landed
-severity: MAJOR
-area: tests/conformance-suite
-wrong_answer: false
-crashes: false
-silent: false
-rejects_legal_source: false
-under_rejects: false
-misleads_diagnosis: false
-process_only: true
-blocked_by: []
-cluster: [PB6046]
-tier: []
-spec_refs: ["§2002:13.3.4.3 GR4"]
-inventory_rows: []
-closes_rows: []
-closes_rows_reason: "decision: the 2002 suite's treatment of a report file read back, no inventory row"
-related: [PB7220, PB7217, PB7194]
-filed: 2026-12-15
-source: "kb/Work PB7217's report: 84 tests read a report file back byte by byte"
-tags: [suite02, report-writer]
-editions: [2002]
----
+# PB7220 decision: a test that reads a report file back byte by byte is not portable
+
 # A test whose expected output depends on the bytes of a report file read back through another file connector is not portable
 
 **The question.** Some 2002 tests write a report file with the report writer, close it, reopen the same file name through a second
