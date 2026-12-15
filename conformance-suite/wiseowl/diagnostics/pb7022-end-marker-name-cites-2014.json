@@ -1,0 +1,1 @@
+{"refuse-at": ["2014"], "expect": "COBOL2793: the end marker names 'PB7022F', but the program-name declared in the PROGRAM-ID paragraph it ends is 'PB7022E' — the name in the end marker shall be identical to it (ISO §2014:10.7.2 SR2)"}
