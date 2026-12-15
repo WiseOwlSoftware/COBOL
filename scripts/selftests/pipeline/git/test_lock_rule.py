@@ -15,8 +15,8 @@ from standard_streams import ensure_utf8
 
 g = selftest_cases.subject(__file__)   # scripts/pipeline/git.py
 
-#: Each read verb with the answer git gives in the prepared state (a.txt staged, b.txt changed in the work tree), or None
-#: where only the exit matters. A prefix for `describe`, whose answer carries the commit id.
+#: Each read verb with the answer git gives in the prepared state (a.txt staged, b.txt changed in the work tree), or
+#: None where only the exit matters. A prefix for `describe`, whose answer carries the commit id.
 READS = (
     (("status", "--porcelain"), "M  a.txt\n M b.txt\n"),
     (("diff", "--name-only"), "b.txt\n"),
@@ -103,7 +103,8 @@ def case_01_a_read_of_a_stale_index_leaves_it_and_takes_no_lock(expect):
             expect(f"{label}, stale stat: git {' '.join(argv)} leaves the index and makes no lock",
                    _index(root) == before and not lock.exists(), f"{r.returncode}: {r.stderr.strip()}")
             if want is not None:
-                expect.equal(f"{label}, stale stat: git {' '.join(argv)} answers as git does", _got(argv, r, want), want)
+                expect.equal(f"{label}, stale stat: git {' '.join(argv)} answers as git does", _got(argv, r, want),
+                             want)
 
 
 def case_02_control_git_itself_rewrites_the_stale_index(expect):
@@ -174,7 +175,25 @@ def case_04_the_runner_s_contract(expect):
         expect("popen: a work-tree diff is refused", True)
 
 
-def case_05_the_command_line_door(expect):
+def case_05_a_same_second_edit_is_seen_through_the_private_index(expect):
+    # git's racy-git rule: an entry whose cached time is not older than the index file's is re-read by content. Plant
+    # one: an edit that keeps the size and the time git cached, with the index dated that same instant. A private copy
+    # dated later would read the entry as settled and miss the edit.
+    repo = ScratchRepo.init(scratch_dir("git-door-racy-"))
+    f = repo.path / "r.txt"
+    repo.write({"r.txt": "aaa\n"})
+    cached = f.stat().st_mtime_ns - 1000 * 1_000_000_000   # older than the index git writes next: no smudged entry
+    os.utime(f, ns=(cached, cached))
+    repo.commit("one")
+    f.write_bytes(b"bbb\n")
+    os.utime(f, ns=(cached, cached))
+    index = _git_path(repo.path, "index")
+    os.utime(index, ns=(cached, cached))
+    expect.equal("a work-tree diff through the door names the same-second edit",
+                 g.run("diff", "--name-only", cwd=repo.path, env=_env()).stdout, "r.txt\n")
+
+
+def case_06_the_command_line_door(expect):
     repo, _ = _repo()
     r = subprocess.run([sys.executable, g.__file__, "-C", str(repo.path), "log", "-1", "--format=%s"], env=_env(),
                        capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, timeout=120)

@@ -29,7 +29,6 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import subprocess
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -41,6 +40,7 @@ import git_batch  # noqa: E402  — THE batched object reads
 import settle  # noqa: E402  — the citation baseline's entry identity (`settle.citation_entries`)
 import verify as semgrep_verify  # noqa: E402  — the semgrep baseline's entry identity (`baseline_identities`)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 TOOL = "pin_growth.py"
 REPO = pathlib.Path(__file__).resolve().parents[1]
@@ -146,10 +146,10 @@ def added(kind: Callable[[object], Iterable[Entry]], before: object | None, afte
     return sum((Counter(e.identity for e in kind(after)) - held).values()) if after is not None else 0
 
 
-def _git(root: pathlib.Path, *args: str) -> str:
-    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def _ran(r) -> str:
+    """A git read's output; NotRun, with git's own words, when git refused it."""
     if r.returncode != 0:
-        raise NotRun(f"git {' '.join(args)}: {r.stderr.strip() or f'exit {r.returncode}'}")
+        raise NotRun(f"{' '.join(r.args)}: {r.stderr.strip() or f'exit {r.returncode}'}")
     return r.stdout
 
 
@@ -190,12 +190,13 @@ def kind_of(path: str, pins: dict[str, str]) -> str | None:
 
 
 def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = print) -> int:
-    since = _git(root, "merge-base", base, rev).strip()
+    since = _ran(git.run("merge-base", base, rev, cwd=root, check=False)).strip()
     at_base = declared(root, since)
     pins = {**at_base, **declared(root, rev)}   # both ends, the head's kind where both declare one
     if not pins:
         raise NotRun(f"no pin is declared: {PINS} is absent at every revision read")
-    changed = [p for p in _git(root, "diff", "--name-only", "-z", "--no-renames", since, rev, "--", *pins).split("\0")
+    changed = [p for p in _ran(git.run("diff", "--name-only", "-z", "--no-renames", since, rev, "--", *pins, cwd=root,
+                                       check=False)).split("\0")
                if p and kind_of(p, pins) is not None]
     after = _read(root, rev, changed)
     # A file is read at the base only where the change keeps it and the base declares it a pin of the kind it is judged
@@ -234,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     try:
         return check(a.root, a.rev, a.base)
-    except (NotRun, git_batch.GitError) as e:
+    except (NotRun, git.GitError) as e:
         print(f"⛔ {TOOL}: NOT RUN: {e}", file=sys.stderr)
         return 2
 

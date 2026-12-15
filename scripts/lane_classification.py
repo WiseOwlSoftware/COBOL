@@ -136,10 +136,11 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from pipeline import git
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -652,20 +653,18 @@ def suite_case_folders(status: dict[str, str]) -> list[str]:
 
 def changed_status(root: Path, base: str, head: str = "HEAD") -> dict[str, str]:
     """Each path `head` changes against `base`, to its git status letter (no renames: a rename is a delete and an add).
-    Raises CalledProcessError."""
-    out = subprocess.run(["git", "-C", str(root), "diff", "--name-status", "--no-renames", "-z", base, head],
-                         capture_output=True, check=True).stdout
+    Raises git.GitError."""
+    out = git.run("diff", "--name-status", "--no-renames", "-z", base, head, cwd=root, text=False).stdout
     fields = [f for f in out.decode("utf-8").split("\0") if f]
     return {fields[i + 1]: fields[i][0] for i in range(0, len(fields) - 1, 2)}
 
 
 def changed(root: Path, base: str, head: str = "HEAD") -> list[str]:
-    """The paths `head` (a commit or a tree) changes against `base`, both names of a rename. Raises CalledProcessError."""
-    out = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "--no-renames", "-z", base, head],
-                         capture_output=True, check=True).stdout
+    """The paths `head` (a commit or a tree) changes against `base`, both names of a rename. Raises git.GitError."""
+    out = git.run("diff", "--name-only", "--no-renames", "-z", base, head, cwd=root, text=False).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
 
 
 def tracked(root: Path) -> list[str]:
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
+    out = git.run("ls-files", "-z", cwd=root, text=False).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]

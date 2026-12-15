@@ -76,6 +76,8 @@ import time
 import unicodedata
 from standard_streams import ensure_utf8
 import git_batch  # (scripts/: one git process for many objects)
+from pipeline import git
+from pipeline.git import GitError
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -149,19 +151,6 @@ def entry_problems(name: str, text: str) -> list[str]:
 
 
 # ── reading a tree: the working tree (render, stamp, next) or a commit (check) ──────────────────────────────────
-class GitError(Exception):
-    """A git call failed: carries the command, its exit code and git's OWN stderr (a capture that hid it would make a transient
-    `index.lock` clash and a real fault read alike)."""
-
-
-def _git(repo: pathlib.Path, *args: str, check: bool = False, inp: str | None = None) -> subprocess.CompletedProcess:
-    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", input=inp)
-    if check and r.returncode != 0:
-        raise GitError(f"git {' '.join(args)} exited {r.returncode}: {r.stderr.strip() or '(no stderr)'}")
-    return r
-
-
 #: The waits (seconds) between the attempts of a git call that met another git process's `index.lock`; the stamp's
 #: writes retry on that one cause only (a transient lock clash must not lose a green branch).
 GIT_LOCK_WAITS = (0.2, 0.5, 1.0, 2.0, 4.0)
@@ -172,7 +161,7 @@ def _git_write(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
     """A git call that WRITES the index or the history, retried while it fails on `index.lock` (another git process of
     the same worktree holds it); GitError with git's stderr when it still fails or fails for any other reason."""
     for wait in (*GIT_LOCK_WAITS, None):
-        r = _git(repo, *args)
+        r = git.run(*args, cwd=repo, check=False)
         if r.returncode == 0:
             return r
         if wait is None or "index.lock" not in r.stderr:
@@ -213,7 +202,7 @@ def monolith_headers(repo: pathlib.Path, rev: str, has_monolith: bool = True) ->
     base does. `has_monolith` False (the caller's listing holds no DEVLOG.md) answers empty with no `git show`."""
     if not has_monolith:
         return []
-    r = _git(repo, "show", f"{rev}:{MONOLITH}")
+    r = git.run("show", f"{rev}:{MONOLITH}", cwd=repo, check=False)
     return [ln.rstrip("\r") for ln in r.stdout.split("\n") if HEADER.match(ln)] if r.returncode == 0 else []
 
 
@@ -418,8 +407,8 @@ def stamp_floor(repo: pathlib.Path, base: str, rev: str, name: str) -> int | Non
     m = ENTRY_NAME.match(name)
     if not m:
         return None
-    added = _git(repo, "log", "--no-renames", "--diff-filter=A", "--format=%H", f"{base}..{rev}", "--",
-                 f":(glob){DIR}/{m.group('num')}{m.group('sfx')}-*.md").stdout.split()
+    added = git.run("log", "--no-renames", "--diff-filter=A", "--format=%H", f"{base}..{rev}", "--",
+                    f":(glob){DIR}/{m.group('num')}{m.group('sfx')}-*.md", cwd=repo, check=False).stdout.split()
     if not added:
         return None
     parent = f"{added[-1]}^1"
@@ -457,7 +446,7 @@ def zone_abbrev(now: dt.datetime) -> str:
 def worktree_of(repo: pathlib.Path, branch: str) -> pathlib.Path:
     """The worktree that has `branch` checked out."""
     path = None
-    for line in _git(repo, "worktree", "list", "--porcelain", check=True).stdout.splitlines():
+    for line in git.run("worktree", "list", "--porcelain", cwd=repo).stdout.splitlines():
         if line.startswith("worktree "):
             path = pathlib.Path(line[len("worktree "):])
         elif line == f"branch refs/heads/{branch}" and path is not None:
@@ -468,7 +457,7 @@ def worktree_of(repo: pathlib.Path, branch: str) -> pathlib.Path:
 def added_order(wt: pathlib.Path, name: str) -> tuple[int, str]:
     """When `DEVLOG/<name>` first entered the branch's history (its oldest adding commit's time; an uncommitted file
     sorts last), then the name: the order a stamp folds pending entries in, the predecessor's first."""
-    times = _git(wt, "log", "--diff-filter=A", "--format=%ct", "--", f"{DIR}/{name}").stdout.split()
+    times = git.run("log", "--diff-filter=A", "--format=%ct", "--", f"{DIR}/{name}", cwd=wt, check=False).stdout.split()
     return (int(times[-1]) if times else sys.maxsize, name)
 
 
@@ -620,8 +609,7 @@ def _commit_entry(wt: pathlib.Path, name: str, text: str, raw: dict[str, bytes],
 def own_entries(wt: pathlib.Path, base: str = "refs/remotes/origin/main") -> list[str]:
     """The stamped entries this branch ADDS against `base` (the merge base with it): an earlier landing attempt's
     stamp, whose pull request is open. Empty when `base` cannot be read (a stamp then numbers as it always did)."""
-    r = subprocess.run(["git", "-C", str(wt), "diff", "--name-only", "--diff-filter=A", f"{base}...HEAD", "--", DIR],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = git.run("diff", "--name-only", "--diff-filter=A", f"{base}...HEAD", "--", DIR, cwd=wt, check=False)
     if r.returncode != 0:
         return []
     return [p.split("/", 1)[1] for p in r.stdout.splitlines() if p.startswith(DIR + "/") and ENTRY_NAME.match(p.split("/", 1)[1])]
@@ -1115,7 +1103,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.repo:
         repo = pathlib.Path(a.repo)
     else:
-        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        top = git.run("rev-parse", "--show-toplevel", check=False)
         if top.returncode != 0:
             print("=== DEVLOG: NOT RUN (not inside a git work tree) ===")
             return 2

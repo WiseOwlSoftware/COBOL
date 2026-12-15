@@ -210,7 +210,10 @@ def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Map
             scratch = tempfile.mkdtemp(prefix="git-door-")
             private = Path(scratch) / "index"
             if index.is_file():
-                shutil.copyfile(index, private)
+                # copy2, never copyfile: the copy keeps the index file's own modification time, git's racy-git
+                # reference. An entry whose file is not older than the index is re-read by content; a fresh time on
+                # the copy would make an edit made in the index's own second look settled, and the diff would miss it.
+                shutil.copy2(index, private)
             env = _env_with(env, GIT_INDEX_FILE=str(private))
         r = _spawn(argv, where, env, data, timeout, stdout, capture)
     finally:

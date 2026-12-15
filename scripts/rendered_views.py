@@ -54,6 +54,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from pipeline import git
 from standard_streams import ensure_utf8
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -128,14 +129,10 @@ def is_view_output(path: str) -> bool:
                for v in VIEWS)
 
 
-def _git(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8")
-
-
 def _ls_files(root: pathlib.Path, *args: str, sep: str | None = None) -> list[str]:
     """``git ls-files``, or an error: a failed listing is not an empty one (a rule that finds nothing tracked because git
     could not run would pass for the wrong reason)."""
-    r = _git(root, "ls-files", *args)
+    r = git.run("ls-files", *args, check=False, cwd=root)
     if r.returncode != 0:
         raise RuntimeError(f"git ls-files {' '.join(args)} failed in {root}: {r.stderr.strip()}")
     return r.stdout.split(sep)
@@ -154,7 +151,7 @@ def tree_problems(views, root: pathlib.Path = ROOT) -> list[str]:
             problems.append(f"{v.name}: its output is TRACKED ({shown}) — a view is rendered, never committed: "
                             f"`git rm --cached` it")
         probe = v.out + "x.md" if v.out.endswith("/") else v.out
-        if _git(root, "check-ignore", "-q", "--", probe).returncode != 0:
+        if git.run("check-ignore", "-q", "--", probe, check=False, cwd=root).returncode != 0:
             problems.append(f"{v.name}: {v.out} is not gitignored — rendering it would dirty the checkout; add it "
                             f"to .gitignore")
     return problems

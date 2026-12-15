@@ -102,8 +102,8 @@ def _checked(repo: pathlib.Path | str, *args: str, stdin: str | None = None, run
     return r.stdout
 
 
-def _batch_check(repo: pathlib.Path | str, specs: Sequence[str], runner: Runner | None = None) -> list[tuple[str,
-                                                                                                             str] | None]:
+def _batch_check(repo: pathlib.Path | str, specs: Sequence[str],
+                 runner: Runner | None = None) -> list[tuple[str, str] | None]:
     """[(object id, type) | None] per spec, from ONE `git cat-file --batch-check` (`<spec> missing` -> None)."""
     if not specs:
         return []

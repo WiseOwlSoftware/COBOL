@@ -33,6 +33,7 @@ from gate_slot import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one
 import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG
+from pipeline import git  # noqa: E402  — THE one door to git
 import settle  # noqa: E402  — THE settlers: the built ones run over the gate's build (DESIGN-landing-pipeline.md section 5.3)
 from test_population import (GATED_ASSEMBLIES, PopulationError, UnreadableTrx, list_population,  # noqa: E402
                              passed_cases, red_cases, scrubbed_env)
@@ -317,13 +318,9 @@ class Host:
         were running. The gate calls it when an audit that ran beside the hosts is RED."""
         return self.hosts_live.stop_all()
 
-    def git(self, *args: str) -> str:
-        return subprocess.run(["git", *args], cwd=self.repo, check=True, capture_output=True, text=True,
-                              encoding="utf-8").stdout.strip()
-
     def lock_path(self) -> Path:
         """`<worktree git dir>/cobol-gate.lock` — per WORKTREE (a linked worktree's git dir is its own)."""
-        return Path(self.git("rev-parse", "--absolute-git-dir")) / LOCK_NAME
+        return Path(git.run("rev-parse", "--absolute-git-dir", cwd=self.repo).stdout.strip()) / LOCK_NAME
 
     def take_slot(self, label: str, say: Callable[[str], None], abandon: Callable[[], bool]) -> Slot:
         """A slot of the GATE pool: the builds and test hosts the cap rations. `abandon` is polled while the gate queues:
@@ -357,7 +354,7 @@ class Host:
                                         digested)
 
     def default_base(self) -> str:
-        return self.git("merge-base", "HEAD", "origin/main")
+        return git.run("merge-base", "HEAD", "origin/main", cwd=self.repo).stdout.strip()
 
     def lane(self, base: str | None, tree: str | None) -> lane_classification.Lane:
         """The change's lane: what `tree` (the measured working tree) changes against `base`, classified by THE one
@@ -375,7 +372,7 @@ class Host:
                 if why and why != "it adds no conformance case":
                     lane = dataclasses.replace(lane, reason=f"{lane.reason}; not the suite lane: {why}")
             return lane
-        except (subprocess.CalledProcessError, OSError) as e:
+        except (git.GitError, OSError) as e:
             return lane_classification.Lane("full", f"the change could not be listed ({e}): the full lane", tooling=True,
                                    reads_tooling=True)
 
@@ -384,7 +381,7 @@ class Host:
         measured tree's declaration and facts. A change that cannot be listed triggers every lane, as it is the full lane."""
         try:
             changed = lane_classification.changed(self.repo, base, tree) if base and tree else None
-        except (subprocess.CalledProcessError, OSError):
+        except (git.GitError, OSError):
             changed = None
         return printer_lanes.decide_at(self.repo, changed, base)
 
@@ -411,7 +408,7 @@ class Host:
         assembly is left out and its reason kept there, by assembly (`buildgraph.keys`)."""
         try:
             entries = buildgraph.tree_entries(self.repo, tree)
-        except (subprocess.CalledProcessError, OSError):
+        except (git.GitError, OSError):
             return None
         graph = self.graph()
         by_name: dict[str, str] | None = {} if refused is not None else None
@@ -508,8 +505,8 @@ class Host:
         """THIS WORKTREE'S HEAD REFLOG (`PassCarry.rederive`): (commit, Unix time HEAD moved to it), newest first;
         None when git cannot say. A linked worktree's HEAD reflog is its own."""
         try:
-            text = self.git("log", "-g", "--date=unix", "--format=%H %gd", "HEAD")
-        except (subprocess.CalledProcessError, OSError):
+            text = git.run("log", "-g", "--date=unix", "--format=%H %gd", "HEAD", cwd=self.repo).stdout.strip()
+        except (git.GitError, OSError):
             return None
         moves = []
         for line in text.splitlines():
@@ -521,16 +518,16 @@ class Host:
 
     def head(self) -> str | None:
         try:
-            return self.git("rev-parse", "HEAD")
-        except (subprocess.CalledProcessError, OSError):
+            return git.run("rev-parse", "HEAD", cwd=self.repo).stdout.strip()
+        except (git.GitError, OSError):
             return None
 
     def head_tree(self) -> str | None:
         """The git tree id of HEAD's commit: what the working tree this gate measures must equal for the gate to attest
         the commit (None when git cannot say)."""
         try:
-            return self.git("rev-parse", "HEAD^{tree}")
-        except (subprocess.CalledProcessError, OSError):
+            return git.run("rev-parse", "HEAD^{tree}", cwd=self.repo).stdout.strip()
+        except (git.GitError, OSError):
             return None
 
     def toolchain(self) -> HostTools:
@@ -558,7 +555,7 @@ class Host:
         commit's own tree, the tree a GATE-PENDING report's HEAD is checked against (reports.Report.gate_state).
         None when git cannot say (then nothing is reused)."""
         try:
-            index = Path(self.git("rev-parse", "--git-path", "index"))
+            index = Path(git.run("rev-parse", "--git-path", "index", cwd=self.repo).stdout.strip())
             index = index if index.is_absolute() else self.repo / index
             with tempfile.TemporaryDirectory(prefix="gate-tree-") as tmp:
                 private = Path(tmp) / "index"
@@ -570,25 +567,24 @@ class Host:
                     # settled, and `add -A` would keep the cached blob for an edited file, so a same-second edit
                     # would measure as the unedited tree.
                     shutil.copy2(index, private)
-                env = {**os.environ, "GIT_INDEX_FILE": str(private)}
-
-                def git(*argv: str, stdin: bytes | None = None) -> bytes | None:
-                    # bytes, never text: a text-mode pipe on Windows writes CRLF, and `update-index` then ignores
-                    # the path it was handed (`Ignoring path <path>\r`)
-                    p = subprocess.run(["git", *argv], cwd=self.repo, env=env, input=stdin, capture_output=True)
-                    return p.stdout if p.returncode == 0 else None
-
+                # bytes, never text: a text-mode pipe on Windows writes CRLF, and `update-index` then ignores the
+                # path it was handed (`Ignoring path <path>\r`)
+                private_index = dict(cwd=self.repo, env={**os.environ, "GIT_INDEX_FILE": str(private)}, text=False,
+                                     check=False)
                 never = list(NEVER_WORK)
-                at_head = git("ls-tree", "-r", "-z", "HEAD", "--", *never)   # NUL-ended ls-tree lines are
-                # `update-index -z --index-info`'s own input form
+                at_head = git.run("ls-tree", "-r", "-z", "HEAD", "--", *never, **private_index)   # NUL-ended ls-tree
+                # lines are `update-index -z --index-info`'s own input form
                 # every path, then the NEVER_WORK ones back to HEAD's: an exclusion pathspec on `add` naming an ignored
                 # path (STATUS.md) is refused (`The following paths are ignored`), so none is passed to it
-                if (at_head is None or git("add", "-A", "--", ".") is None
-                        or git("rm", "--cached", "-r", "-q", "--ignore-unmatch", "--", *never) is None
-                        or (at_head and git("update-index", "-z", "--index-info", stdin=at_head) is None)):
+                if (at_head.returncode or git.run("add", "-A", "--", ".", **private_index).returncode
+                        or git.run("rm", "--cached", "-r", "-q", "--ignore-unmatch", "--", *never,
+                                   **private_index).returncode
+                        or (at_head.stdout and git.run("update-index", "-z", "--index-info", input=at_head.stdout,
+                                                       **private_index).returncode)):
                     return None
-                return (git("write-tree") or b"").decode("ascii", errors="replace").strip() or None
-        except (subprocess.CalledProcessError, OSError):
+                tree = git.run("write-tree", **private_index)
+                return (tree.stdout.decode("ascii", errors="replace").strip() or None) if tree.returncode == 0 else None
+        except (git.GitError, OSError):
             return None
 
     def _captured(self, cmd: list[str], spawn: Spawn, live: "_Live | None" = None) -> tuple[int | None, str, float]:
@@ -625,12 +621,14 @@ class Host:
         return AUDIT_PREREQUISITES
 
     def _prepared(self, spawn: Spawn, say: Callable[[str], None]) -> list[str]:
-        """Run every prerequisite (`audit_prerequisites`) in order; the first that fails is its RED reason."""
+        """Run every prerequisite (`audit_prerequisites`, git's arguments) in order; the first that fails is its RED
+        reason."""
         for name, cmd in self.audit_prerequisites():
-            p = subprocess.run(cmd, cwd=self.repo, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                               encoding="utf-8", errors="replace", **spawn())
+            # through the git door's command line, a process of its own, so the slot's spawn options still apply
+            p = subprocess.run([sys.executable, git.__file__, *cmd], cwd=self.repo, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", **spawn())
             if p.returncode != 0:
-                say(f"--- audit prerequisite {name} ({' '.join(cmd)}) ---")
+                say(f"--- audit prerequisite {name} (git {' '.join(cmd)}) ---")
                 for line in (p.stdout or "").rstrip().splitlines():
                     say(line)
                 say(f"=== {name}: RED (exit {p.returncode}; no audit ran) ===")
@@ -823,8 +821,8 @@ class Host:
         `CI_BOUNCE_RESULTS` (`queue_facts.fetch_bounce_results`, the one GitHub reader); the line it returns says what
         the directory holds. A detached HEAD asks nothing. Never raises: it only orders the run (`Legs.first`)."""
         try:
-            branch = self.git("rev-parse", "--abbrev-ref", "HEAD")
-        except (OSError, subprocess.SubprocessError):
+            branch = git.run("rev-parse", "--abbrev-ref", "HEAD", cwd=self.repo).stdout.strip()
+        except (OSError, git.GitError):
             branch = ""
         if not branch or branch == "HEAD":
             return "build-local: ci bounce: none (no branch is checked out)"
