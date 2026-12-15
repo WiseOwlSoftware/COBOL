@@ -655,7 +655,8 @@ FAIL, ABSENT): a check no control observed is asked again by the next stamp.
 the base's. `Report.ready` is the one "READY for a train" predicate: the report says READY and is stamped.
 `Report.unstamped` is its complement among READY reports: no stamp at its HEAD. Every reader of readiness reads these
 two and nothing else (`train._readiness`, under `ready_branches`, `unstamped_branches` and `waiting_ready`; the survey's
-READY arm). No train carries an unstamped report (`ready_branches` refuses it as `train.UNSTAMPED`, and the planner
+READY arm). A READY branch with nothing to land (`train.landed`: on main, or `prune_worktrees.nothing_to_land`) is no
+READY branch: it is neither stamped nor carried, and the survey reads it LANDED. No train carries an unstamped report (`ready_branches` refuses it as `train.UNSTAMPED`, and the planner
 counts only stamped members) until the lane has stamped it, so no READY branch written before the stamp existed is
 stranded outside every train.
 
@@ -1261,7 +1262,10 @@ change its paths) and a train with no commit of its own (parked as before).
 
 **A train that is over is SHELVED.** A train's branch whose train report is shelved (`.red`: a RED train or bisection
 subset, or a released train parked) and that no live report names (`train.shelved_branches`) reads SHELVED: terminal,
-since nothing lands it and its members ride later trains on their own branches. `prune_worktrees.py --apply` deletes it
+since nothing lands it and its members ride later trains on their own branches. A train whose own gate read RED
+(`train.red_trains`, by any account's journal) is over whatever report names it later: its members went to its
+bisection subsets, its remainder train and their own branches, so a finisher that takes its branch whole and reports
+it cannot revive it, and a subset's member never lands a second time inside its parent. `prune_worktrees.py --apply` deletes it
 once idle (the chooser's housekeeping runs it, `next_unit.housekeeping`), but never while a member's newest report is
 turned back under `## Train PARKED` naming it (`Row.takers`, `Report.parked_by`): the row's why names those members,
 and the housekeeping does not count it. The recorded case: three train branches whose reports were shelved at enqueue
@@ -1613,7 +1617,12 @@ read is said, never closed in silence. For each, `close_tip` runs:
    It then waits for a live lease or lock of the worktree, naming its holder (`jobs.lock_holder`: a train's, an
    implementer's, a hand's, an operator's hold); a stale lease holds nothing, and the gate the close starts takes it
    over (section 9.1).
-2. The tree is clean and the tip is pushed (`publish`, as now).
+2. The tree is clean. A tip with nothing to land (`prune_worktrees.nothing_to_land`, the survey's LANDED rule, read at
+   the tip the close found, which the survey's row read at the tip before cannot know) is closed as landed there: no
+   publish, gate or write, and no READY for a train to gate an empty diff. A finisher that found its branch's work
+   already on main and merged main, or a finisher whose merge of main dropped a duplicate entry after its branch
+   landed, is answered this way, and the branch is never gated or reviewed again. Otherwise the tip is pushed
+   (`publish`, as now).
 3. A GREEN gate record covers the tip (`enqueue.tested_locally` against origin/main, its default base, as the rule of
    evidence reads it: a record of an earlier commit covers the tip only when every commit since is main's or
    register-only, and where origin/main cannot be read none does). If none does, the lane gates the worktree itself,
@@ -1743,7 +1752,9 @@ environment: the implementers of one wave are subagents of one session and share
   (the harness names the worktree after its agent), its pid is the taker's ancestor (the same session), and the taker
   works inside the worktree (the harness starts each agent's shell there). Every subagent of one session carries the
   session's pid, so the pid alone cannot tell a sibling's worktree from the taker's own; the working directory does, and
-  a sibling is refused. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
+  a sibling is refused. A self-test's process writes no lock outside the temporary directory
+  (`worktree_lease.SCRATCH_ONLY_ENV`, set by `selftest_cases.run`): a fixture naming a recorded worktree would otherwise
+  take that real worktree's lease on the host that recorded it. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
   a take sets them aside and reads the live lock beneath; over nothing live, the whole stale stack is taken over at once.
   A holder creating its worktree creates it BORN LEASED (`worktree_lease.mint`, then `git worktree add --lock --reason`),
   with no moment unlocked.

@@ -683,7 +683,7 @@ def _shelved_rows(repo: ScratchRepo, rdir: Path, branch: str, members: list[str]
     index = reports.report_index(rdir, lambda lead: False)
     rows = [pw.Row(b, "UNLANDED", [], [], 1, None, None, 0, 600.0, "x", tip=repo.git("rev-parse", b),
                    report=reports.newest_report(index, b, None)) for b in [branch, *members]]
-    pw.shelved_rows(rows, tr.shelved_branches(rdir))
+    pw.shelved_rows(rows, tr.shelved_branches(rdir, rdir))
     for r in rows:
         r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))
     return rows
@@ -802,7 +802,7 @@ def case_108_replay_a_shelved_train_s_branch_is_shelved_never_a_decision(expect)
                               ("w5t1-PB2-report.md.red", "T5", live), ("w5t2-PB2-report.md", "T5", live)):
         (d / name).write_text(f"DONE\n# PB1 — train {tid}\n**Status:** DONE · **Train:** `{tid}` · **branch:** `{branch}`\n",
                               encoding="utf-8", newline="\n")
-    shelved = tr.shelved_branches(d)
+    shelved = tr.shelved_branches(d, d)
     expect.equal("the shelved train is read over; the one with a live report is not", shelved,
                  {over: "w20262475t1-PB1-report.md.red"})
 
@@ -813,6 +813,63 @@ def case_108_replay_a_shelved_train_s_branch_is_shelved_never_a_decision(expect)
     expect.equal("its branch reads SHELVED, the lane's to delete, never a DECISION", state(shelved), landing_states.SHELVED)
     expect.equal("CONTROL: the same branch with its train report unread (the survey before) is a DECISION nobody owns",
                  state(None), "DECISION")
+
+
+def case_109_replay_a_bisected_red_train_a_finisher_reported_whole_stays_over(expect):
+    """Train 20261212T074209Z (members PB6874's and PB6176's branches) gated RED and was bisected; its subset -b1, PB6874
+    alone, gated GREEN and was released. An account's finisher then took the RED train's branch whole, fixed PB6176's red
+    on it and wrote a live train report naming that branch, which revived it: both landed, PB6874 twice. A train whose
+    own gate read RED is over whatever report names it later: its branch reads SHELVED and its pull request is closed."""
+    import prune_worktrees as pw  # noqa: PLC0415  (scripts/)
+    import train_state as ts  # noqa: PLC0415
+    root = scratch_dir("train-red-revived-")
+    d, cdir = root / "reports", root / "coord"
+    d.mkdir()
+    tid, m1, m2 = "20261212T074209Z", "worktree-wf_6973dfb2-66e-1", "worktree-wf_6973dfb2-66e-2"
+    parent, subset = tr.TRAIN_PREFIX + tid, f"{tr.TRAIN_PREFIX}{tid}-b1"
+    for name, train_id, branch, extra in (
+            ("w20262471t1-PB6874-report.md.red", tid, parent, ""),
+            ("w20262471t2-PB6874-report.md", f"{tid}-b1", subset, ""),
+            ("w20262471t1-PB6176-report.md", tid, parent, "\n## Finisher\nfixed PB6176's red on the train's branch\n")):
+        (d / name).write_text(f"DONE\n# PB6874 — train {train_id}\n**Status:** DONE · **Train:** `{train_id}` · "
+                              f"**branch:** `{branch}`\n{extra}", encoding="utf-8", newline="\n")
+    expect.equal("CONTROL: with no journal read, the finisher's live report revives the red train (the code before: "
+                 "neither train is over, and both land)", tr.shelved_branches(d, cdir), {})
+    journal = ts.journal_path(cdir / ts.LANES / "mythos", tid)
+    for t, event, fields in (
+            (1.0, "planned", {"train": tid, "members": [[m1, "a" * 40], [m2, "b" * 40]], "base": "c" * 40}),
+            (2.0, "built", {"subject": tid}),
+            (3.0, "gate-read", {"subject": tid, "class": "RED", "failed": ["x"]}),
+            (4.0, "bisect", {"subset": f"{tid}-b1", "ask": [m1], "state": {"members": [m1, m2]}}),
+            (5.0, "gate-read", {"subject": f"{tid}-b1", "class": "GREEN"}),
+            (6.0, "released", {"subject": f"{tid}-b1", "report": "w20262471t2-PB6874-report.md"})):
+        ts.append(journal, t, event, **fields)
+    shelved = tr.shelved_branches(d, cdir)
+    expect.equal("the red train is over though a live report names it; its released subset is not",
+                 shelved, {parent: "w20262471t1-PB6874-report.md.red"})
+    row = pw.Row(parent, "UNLANDED", [], [], 3, "E:/wt/train", None, 0, 600.0, "x", tip="d" * 40)
+    pw.shelved_rows([row], shelved)
+    expect.equal("its branch reads SHELVED: no finisher, gate, review or landing takes it again",
+                 pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))[0],
+                 landing_states.SHELVED)
+
+
+def case_109b_a_ready_branch_whose_work_main_carries_rides_no_train(expect):
+    """A READY branch whose work reached main through another branch (main received the same change; its finisher merged
+    main) has nothing to land (prune_worktrees.nothing_to_land): `landed` reads it so, and the train lane neither stamps
+    it nor offers it to a train, which would gate an empty diff."""
+    d = scratch_dir("train-nothing-")
+    repo, _, _ = _scratch_train(d, {"b-same": {"src/C.cs": "c\n"}, "b-work": {"src/D.cs": "d\n"}})
+    repo.commit("the successor lands the same change", {"src/C.cs": "c\n"})
+    repo.git("push", "-q", "origin", "main")
+    repo.git("fetch", "-q", "origin")
+    saved = tr.REPO
+    tr.REPO = repo.path
+    try:
+        expect.equal("the branch main carries reads landed; the branch with work of its own does not",
+                     (tr.landed("b-same"), tr.landed("b-work")), (True, False))
+    finally:
+        tr.REPO = saved
 
 
 def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):

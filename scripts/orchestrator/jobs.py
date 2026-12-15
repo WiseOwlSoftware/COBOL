@@ -1263,6 +1263,8 @@ class CloseEffects(Protocol):
     def write(self, s: Subject, tip: str, gate_line: str, commits: list[str], prose: str, status: str) -> None: ...
     def finisher(self, s: Subject, tip: str, gate_line: str) -> str: ...  # what became of the reds, the close's words
     def prose(self, s: Subject) -> str: ...                        # the prose of the job the close answers (`Subject.job`)
+    def landed(self, worktree: str, tip: str) -> str | None: ...   # None, or why the tip has nothing to land
+                                                                  # (prune_worktrees.nothing_to_land)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1340,7 +1342,10 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
     review lane's again. So is one a review-lane finisher ENDED at with the head moved (`Subject.exited`): its tip is
     new work whatever the report's status or head reads. A `main` job's (`Subject.main_lead`) is closed READY at its tip, ungated, in the report the
     write creates (section 4.1: the train of its branch alone is its gate). A LANDED one (`Subject.landed`) is closed
-    as landed before any effect is read: its content is on main, so nothing is published, gated or written."""
+    as landed before any effect is read: its content is on main, so nothing is published, gated or written. So is a
+    tip that has nothing to land (`fx.landed`, the survey's LANDED rule read at the tip the close found, which the
+    survey's row, read at the tip before, cannot know): a finisher that found its branch's work already on main and
+    merged main is answered there, never written READY for a train or gated and reviewed again."""
     if s.landed:
         return Close("CLOSED", "the branch is LANDED (its content is on main): the job's DONE is closed as landed, with "
                                "nothing published, gated or written", s.tip)
@@ -1362,6 +1367,10 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
         return Close("WAIT", why, tip)
     if not fx.clean(s.worktree):
         return Close("WAIT", "the worktree is not clean", tip)
+    if (how := fx.landed(s.worktree, tip)) is not None:
+        return Close("CLOSED", f"the tip {tip[:12]} has nothing to land ({how or 'merging it into main changes nothing'}): "
+                               "the job's DONE is closed as landed, with nothing published, gated or written; the survey "
+                               "reads the branch LANDED", tip)
     if not same_commit(origin, tip) and (err := fx.publish(s.worktree, s.branch, tip)):
         return Close("WAIT", f"the tip {tip[:12]} is not published: {err}", tip)
     if s.turned_back or s.main_lead:
@@ -1454,6 +1463,10 @@ class RealClose:
     def fast_forward(self, worktree: str, sha: str) -> str | None:
         rc, out = self._git(worktree, "merge", "--ff-only", "--quiet", sha)
         return None if rc == 0 else (out or f"git merge exit {rc}")
+
+    def landed(self, worktree: str, tip: str) -> str | None:
+        import prune_worktrees  # noqa: PLC0415  (scripts/: THE rule of a branch with nothing to land; it imports this module)
+        return prune_worktrees.nothing_to_land(tip, self.repo)
 
     def publish(self, worktree: str, branch: str, tip: str) -> str | None:
         import review_lane  # noqa: PLC0415  (the one push rule: a fast-forward, never forced)
@@ -1628,7 +1641,8 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
                 f"{str(j.head)[:12]} it was given, and the branch has no report naming a head to write")
             continue
         if r.get("foreign") or r.get("abandoned") or name in evidence_held \
-                or not (r.get("finished") or turned or decided or exited) or not r.get("report") \
+                or not (r.get("finished") or turned or decided or exited or (landed and j is not None)) \
+                or not r.get("report") \
                 or not r.get("report_head") or ended_short(name, jobs) is not None:
             continue
         if name in carriers:

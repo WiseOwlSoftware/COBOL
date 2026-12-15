@@ -54,6 +54,12 @@ rest: `pid` (a gate's, a landing's or a probe's own process, coord.lock_held: a 
 fresh within `quiet_s`, the take itself counting as their newest write, or `none` (a hand lease, and a train's: alive
 until released or the host restarts).
 
+A SELF-TEST WRITES ONLY SCRATCH LOCKS (`SCRATCH_ONLY_ENV`). A self-test's fixture may name a real worktree (a
+recorded incident's path), and the lane code it drives would take, replace or release that worktree's real lock. Every
+case file's run (selftest_cases.run) sets SCRATCH_ONLY_ENV, and in a process that carries it each write of a lock
+(`_create`, `_replace`, `_set_aside`, `release`) outside the temporary directory raises ScratchOnly: the case is RED,
+the real lock untouched.
+
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
 in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id; the
 dispatch guard (scripts/hooks/dispatch_guard.py) refuses an Agent call whose prompt names a worktree whose live holder is
@@ -70,6 +76,7 @@ import pathlib
 import re
 import secrets
 import sys
+import tempfile
 import time
 import urllib.parse
 from typing import Any, Callable
@@ -95,6 +102,9 @@ NO_COMMIT = ("gate", "land", "probe")
 #: The environment variable through which a holder's own process tree presents its lease's id (a gate under a job's
 #: lease, the landing's own merge commit under its land lease).
 PRESENT_ENV = "WISEOWL_COBOL_LEASE"
+#: Set in a self-test's process (selftest_cases.run): every lock this module writes must lie in the temporary directory,
+#: where a self-test's scratch repositories live (module doc, A SELF-TEST WRITES ONLY SCRATCH LOCKS).
+SCRATCH_ONLY_ENV = "WISEOWL_COBOL_SCRATCH_LOCKS_ONLY"
 #: Two readings of one boot time differ by the clock's drift and rounding; a gap past this is another boot.
 BOOT_SLACK_S = 120
 #: How long an implementer's worktree may sit with no index or HEAD write before its lease is stale. An implementer
@@ -123,6 +133,10 @@ TAKEN_OVER = ("dead agent", "stale lease")
 
 class LeaseHeld(Exception):
     """A live lock another holder owns: nothing may start in the worktree. Its text names the holder."""
+
+
+class ScratchOnly(Exception):
+    """A self-test's process would write a lock outside the temporary directory: a real worktree's (`SCRATCH_ONLY_ENV`)."""
 
 
 class NotLinked(Exception):
@@ -295,8 +309,9 @@ def live_holder(reason: str | None, alive_pid: Callable[[int], str | None] = coo
 
 
 def _inside(path: str | pathlib.Path, root: str | pathlib.Path) -> bool:
-    """Does `path` lie in `root` or under it (case-folded where the file system folds case)?"""
-    p, r = (os.path.normcase(os.path.abspath(x)) for x in (path, root))
+    """Does `path` lie in `root` or under it, each read through its links (a temporary directory may be reached by an
+    alias) and case-folded where the file system folds case?"""
+    p, r = (os.path.normcase(os.path.realpath(x)) for x in (path, root))
     return p == r or p.startswith(r.rstrip(os.sep) + os.sep)
 
 
@@ -335,8 +350,17 @@ def journal(event: str, worktree: str | pathlib.Path, *, coord_dir: pathlib.Path
         print(f"worktree_lease: the {event} event of {worktree} was not journaled ({e})", file=sys.stderr)
 
 
+def _writable(path: pathlib.Path) -> None:
+    """ScratchOnly when this process is a self-test's (`SCRATCH_ONLY_ENV`) and `path` lies outside the temporary
+    directory: the lock is a real worktree's."""
+    if os.environ.get(SCRATCH_ONLY_ENV) and not _inside(path, tempfile.gettempdir()):
+        raise ScratchOnly(f"a self-test would write the lock {path}, outside the temporary directory "
+                          f"{tempfile.gettempdir()}: a fixture names a real worktree; plant its own in scratch")
+
+
 def _create(path: pathlib.Path, text: str) -> bool:
     """Create the lock file only when it is absent (an atomic exclusive create); False when another holder has one."""
+    _writable(path)
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
     except FileExistsError:
@@ -347,6 +371,7 @@ def _create(path: pathlib.Path, text: str) -> bool:
 
 
 def _replace(path: pathlib.Path, text: str) -> None:
+    _writable(path)
     tmp = path.with_name(f"locked.{os.getpid()}.{secrets.token_hex(4)}.tmp")
     tmp.write_text(text + "\n", encoding="utf-8", newline="\n")
     os.replace(tmp, path)
@@ -355,6 +380,7 @@ def _replace(path: pathlib.Path, text: str) -> None:
 def _set_aside(path: pathlib.Path, expected: str) -> bool:
     """Move the lock whose reason was read as `expected` out of the way; only one of two takers racing for it wins the
     rename, and a lock that changed between the read and the rename (another taker's new lease) is put back: False."""
+    _writable(path)
     aside = path.with_name(f"locked.stale.{os.getpid()}.{secrets.token_hex(4)}")
     try:
         os.rename(path, aside)
@@ -432,6 +458,7 @@ def release(worktree: str | pathlib.Path, lease_id: str) -> bool:
     if lease.under is not None:
         _replace(path, lease.under)
     else:
+        _writable(path)
         path.unlink(missing_ok=True)
     return True
 
