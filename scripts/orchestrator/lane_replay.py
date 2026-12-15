@@ -116,8 +116,8 @@ class World:
     lone READY branch has a possible partner and waits its bound (`train.possible_partners`), which every report, a month
     old, has passed.
 
-    `verdicts`: {"<subset suffix or 'train'>#<launch n>": RED|GREEN|HUNG|NONE|RUNNING}; any other gate is RED exactly
-    when a check fails on its member set (`failing`). THE CHECKS (DESIGN-landing-pipeline.md section 4), each seen the
+    `verdicts`: {"train#<launch n>": RED|GREEN|HUNG|NONE|RUNNING}, the n-th gate of each train's worktree; any other gate
+    is RED exactly when a check fails on its member set (`failing`). THE CHECKS (DESIGN-landing-pipeline.md section 4), each seen the
     same way by a whole gate and by a probe unless said: `red` members each fail `Unit::<member>.red`; `main_red` checks
     fail at the base until main moves (`main_moves`: the tick at which origin/main's head becomes `moved`, where they
     pass), and `main_job` plants the finisher job of that red (jobs.main_id of the base) ended so, which the planner's
@@ -127,23 +127,24 @@ class World:
     record is born naming (train_lane.fix_on_its_way); `merge_only`: {check: [members]} fails only with all of them
     merged; `adds`: {member: [checks]} the checks a member adds (a self-test, a case, an audit of its own): a tree that
     does not merge it does not have them, so no gate there fails them and a probe there answers ABSENT;
-    `flaky`: {check: k} fails the whole gate of each of the first k trains and never a probe or a subset (a red
-    only the population shows); `population`: {check:
-    [members]} fails every whole-population gate holding them and never a probe; `unobserved`: the first
+    `flaky`: {check: k} fails the whole gate of each of the first k trains and never a probe (a red only the population
+    shows, which the re-observation at the train's head passes: a flake); `population`: {check: [members]} fails every
+    whole-population gate holding them and never a probe; `unobserved`: the first
     probes that answer UNOBSERVED; `findings`: {member: [check, line]} fails the check wherever the member is merged, and a
     gate holding it itemizes the line under its verdict (a generator's `REFUSED <path>: ...`); `paths`: {member: [the
-    paths it changes]}. `build_fail`: {suffix: times the build refuses (TrainError GIT)}. `drop`: {suffix:
-    {member: why}} a subset's pre-check drops. `refuse_release`: the number of releases refused (TrainError NOT_GREEN);
+    paths it changes]}. `build_fail`: {"train": times a train's build refuses (TrainError GIT)}. `drop`: {"train":
+    {member: why}} a train's pre-check drops. `refuse_release`: the number of releases refused (TrainError NOT_GREEN);
     `shelve_fail`, of shelves (OSError). `stale`: {branch: conflict} the merge calls stale. `waits`: {branch: member} the
     merge calls conflicting only with that member when it is chosen. A released train's members land (no live train
     carries them) LAND_S after the release. `closed_faults`: the lane-fault keys a closed note carries; `filed`: the
-    checks an open kb/Work defect names. `again`: {"<suffix>#<n>": [cases]} a GREEN gate observed and passed only the
+    checks an open kb/Work defect names; a flake the lane files (`file_flake`, kept in `flake_files`) is named from then on.
+    `again`: {"train#<n>": [cases]} a GREEN gate observed and passed only the
     second time (its record's `observed_again`); `filed_at`: {case: the tick from which an open defect names it in
     `flaky_cases`}. Every gate read carries its run (`<n>-<subject>`) and its host's reading. `gate_s` and `probe_s`:
     every gate and every probe RUNS this long after its launch (a recorded gate's own time), then answers.
     `reboots`: the ticks at which the host restarts (every lease then held is another boot's); `starters`:
-    [{at, worktree, holder, for}] a second starter that tries to take the worktree of the first train's subject
-    `worktree` (`train`, a subset's suffix, or `probe`) at tick `at` and, when the take is its, holds it `for`
+    [{at, worktree, holder, for}] a second starter that tries to take the worktree `worktree` (`train`, the first
+    train's, or `probe`) at tick `at` and, when the take is its, holds it `for`
     ticks (module doc, THE LEASES). The host and the second starters move at every tick, acting or observing.
     THE STAMP (section 5.2): `ready` branches are READY and stamped at their HEAD; `unstamped` ones are READY with no
     stamp, and the lane stamps each: `stamps`: {branch: each stamp's answer in turn, a verdict (WRITTEN, RED, REFUSED,
@@ -221,7 +222,7 @@ class World:
         self.gone: set[str] = {m for s in self.released for m in self.members.get(s, [])}
         self.shelved: list[str] = []
         self.marked: list[str] = []
-        self.records: dict[str, tuple[str, int]] = {}
+        self.records: dict[str, str] = {}
         self.launches: list[tuple[str, float]] = []
         self.notes: list[str] = []
         self.said: list[str] = []
@@ -238,6 +239,8 @@ class World:
         self.paths = {k: list(v) for k, v in (paths or {}).items()}
         self.again = {k: list(v) for k, v in (again or {}).items()}
         self.filed_at = {c: EPOCH + k * TICK_S for c, k in (filed_at or {}).items()}
+        self.bases: dict[str, str] = {}                  # train -> the base it was built on (a head probe's tree)
+        self.flake_files: list[tuple[str, str, tuple[str, ...]]] = []   # (train, base, checks) each `file_flake` filed
         self.probes: dict[str, dict[str, Any]] = {}     # answer file -> the probe request: one run per answer file
         self.answers: dict[str, dict[str, str]] = {}    # answer file -> its answers, fixed when first read
         self.probe_wt = str(root / "wt" / "lane-probe")
@@ -259,10 +262,6 @@ class World:
         self.t += 1
         return self.t
 
-    @staticmethod
-    def suffix(sid: str) -> str:
-        return sid.rsplit("-", 1)[1] if "-" in sid else "train"
-
     def _ready(self) -> list[train.Ready]:
         return [r for r in self.readies if r.branch not in self.gone]
 
@@ -283,7 +282,7 @@ class World:
         out += [c for c, need in self.merge_only.items() if set(need) <= ms]
         out += [c for c, need in self.population.items() if gate and set(need) <= ms]
         if whole_train is not None:
-            trains = [sid for sid in self.members if self.suffix(sid) == "train"]
+            trains = list(self.members)
             k = trains.index(whole_train) if whole_train in trains else len(trains)
             out += [c for c, times in self.flaky.items() if k < times]
         lacks = self.lacks(ms)
@@ -311,19 +310,13 @@ class World:
                 self.unobserved -= 1
                 self.answers[key] = {c: probe.UNOBSERVED for c in req["checks"]}
             else:
-                merged = [m for m, _ in req.get("merge") or []]
-                fails, lacks = set(self.failing(merged, req["base"])), self.lacks(merged)
+                head = req.get("target") == train.HEAD
+                merged = list(req.get("members") or []) if head else [m for m, _ in req.get("merge") or []]
+                base = self.bases.get(str(req.get("subject")), "base") if head else req["base"]
+                fails, lacks = set(self.failing(merged, base)), self.lacks(merged)
                 self.answers[key] = {c: probe.ABSENT if c in lacks else probe.FAIL if c in fails else probe.PASS
                                      for c in req["checks"]}
         return "DONE", dict(self.answers[key]), "planted probe"
-
-    def _build_control(self, sid: str, base: str) -> dict[str, Any]:
-        wt = str(self.root / "wt" / sid)
-        lease = self._take(wt, sid)
-        self.worktrees.add(wt)
-        self.members.setdefault(sid, [])
-        self.dropped.setdefault(sid, {})
-        return {"branch": None, "worktree": wt, "head": base, "base": base, "merged": [], "dropped": {}, "lease": lease}
 
     def _select(self, ready: list[train.Ready], n: int) -> train.Selection:
         chosen: list[train.Ready] = []
@@ -344,12 +337,13 @@ class World:
     def _build(self, sid: str, members: list[list[str]], base: str) -> dict[str, Any]:
         wt = str(self.root / "wt" / sid)
         if sid not in self.members:
-            if self.build_fail.get(self.suffix(sid), 0) > 0:
-                self.build_fail[self.suffix(sid)] -= 1
+            if self.build_fail.get("train", 0) > 0:
+                self.build_fail["train"] -= 1
                 raise train.TrainError(train.TrainError.GIT, f"{sid}: planted build failure")
-            dropped = {m: why for m, why in self.drop.get(self.suffix(sid), {}).items() if m in [x[0] for x in members]}
+            dropped = {m: why for m, why in self.drop.get("train", {}).items() if m in [x[0] for x in members]}
             self.members[sid] = [m[0] for m in members if m[0] not in dropped]
             self.dropped[sid] = dropped
+            self.bases[sid] = base
             self.gone |= set(dropped)     # the pre-check's drop marks its member SPLIT
         lease = self._take(wt, sid)
         self.worktrees.add(wt)
@@ -402,7 +396,7 @@ class World:
         if not trains:
             return None
         tid = trains[0].train
-        return str(self.root / "wt" / (tid if x["worktree"] == "train" else f"{tid}-{x['worktree']}"))
+        return str(self.root / "wt" / tid)
 
     def _moves(self) -> None:
         """What happens beside the lane at this tick: a host restart, a second starter's lease ending, a second starter's
@@ -430,15 +424,14 @@ class World:
 
     def _outcome(self, g: dict[str, Any], now: float) -> tuple[str, str, dict[str, Any]]:
         n = sum(1 for w, _ in self.launches if w == g["worktree"])     # the gate read is the worktree's latest
-        key = f"{self.suffix(g['subject'])}#{max(n, 1)}"
+        key = f"train#{max(n, 1)}"
         if now < (end := float(g.get("launched") or 0) + self.gate_s):
             return "RUNNING", f"planted {key}: runs until {ts.now_iso(end)}", {}
         read = {"run": f"{max(n, 1):06d}-{g['subject']}", "host": "no resource signature", "again": self.again.get(key, [])}
         if key in self.verdicts:
             return self.verdicts[key], f"planted {key}", read
         sid = g["subject"]
-        fails = self.failing(g.get("members") or [], str(g.get("base") or "base"), sid if self.suffix(sid) == "train" else None,
-                             gate=True)
+        fails = self.failing(g.get("members") or [], str(g.get("base") or "base"), sid, gate=True)
         if fails:
             lines = [self.findings[m][1] for m in sorted(set(g.get("members") or []) & set(self.findings))]
             return "RED", "run: RED", {**read, "failed": ["Unit RED"], "unjudged": [], "checks": fails, "findings": lines}
@@ -500,8 +493,15 @@ class World:
         state, answer = self.stamp_answers[key]
         return state, dict(answer)
 
-    def _record(self, tid: str, outcome: str, gates: int) -> None:
-        self.records[tid] = (outcome, gates)
+    def _record(self, tid: str, outcome: str) -> None:
+        self.records[tid] = outcome
+
+    def _file_flake(self, tid: str, base: str, checks: list[str], why: str) -> dict[str, str]:
+        """The lane files a flake (`train_lane.file_flake`): an ensure, one note per check, named open from then on."""
+        if not any(t == tid for t, _, _ in self.flake_files):
+            self.flake_files.append((tid, base, tuple(checks)))
+        self.filed |= set(checks)
+        return {c: f"PB{9000 + sorted(self.filed).index(c)}" for c in checks}
 
     def phase(self) -> str:
         """The PHASE_EFFECTS row of the call being made: OBSERVE while the driver does not act (`observe_tick`),
@@ -539,7 +539,7 @@ class World:
                "outcome": self._outcome, "hang": lambda g: [{"tests": ["T.hung"], "paths": ["src/"]}], "release": self._release, "shelve": self._shelve,
                "mark": self._mark, "record": self._record, "notify": lambda s, b: self.notes.append(s),
                "lane_fault_closed": lambda k: k in self.closed_faults, "probe": self._probe,
-               "probe_answer": self._probe_answer, "build_control": self._build_control, "main_head": self.head,
+               "probe_answer": self._probe_answer, "file_flake": self._file_flake, "main_head": self.head,
                "on_main": lambda commit: False,
                "flake_filed": lambda c: c in self.filed, "changed": self._changed,
                "survey": lambda: ([{"name": "in-flight", "state": "IN FLIGHT", "owner": self.account, "tip": "f" * 12}], ""),
@@ -606,6 +606,7 @@ class World:
             launched[ms(pathlib.Path(wt).name)] = launched.get(ms(pathlib.Path(wt).name), 0) + 1
         return {"released": sorted(ms(s) for s in self.released), "shelved": sorted(ms(s) for s in self.shelved),
                 "marked": sorted(self.marked), "records": sorted(self.records.values()),
+                "flakes": sorted((ms(t), c) for t, _, c in self.flake_files),
                 "launches": sorted(launched.items()),
                 "probes": sorted((r.get("target"), tuple(r.get("members") or []), r.get("base"), tuple(r["checks"]))
                                  for r in self.probes.values()),
@@ -669,13 +670,14 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "main-red-rides": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "main_job": "DONE"},
     "main-red-theirs": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "theirs_job": "DONE"},
     "unobserved": {"ready": ["a", "b"], "red": ["b"], "unobserved": 2},
+    "flake": {"ready": ["a", "b"], "flaky": {"Unit::T.flaky": 1}},
     "flake-recurs": {"ready": ["a", "b", "c", "d"], "n": 2, "flaky": {"Unit::T.flaky": 2}},
     "unreproduced": {"ready": ["a", "b"], "verdicts": {"train#1": "RED"}},
     "unjudged": {"ready": ["a"], "verdicts": {"train#1": "NONE", "train#2": "NONE"}},
     "hung": {"ready": ["a", "b"], "verdicts": {"train#1": "HUNG"}, "again": {"train#2": ["T.hung"]},
              "filed_at": {"T.hung": 4}},
     "unbuilt": {"ready": ["a", "b"], "build_fail": {"train": 1}},
-    "dropped": {"ready": ["a", "b", "c"], "verdicts": {"train#1": "RED"}, "drop": {"b2": {"a": "planted audit red"}}},
+    "dropped": {"ready": ["a", "b", "c"], "drop": {"train": {"a": "planted audit red"}}},
     "park-unshelved": {"ready": ["a"], "refuse_release": tl.FAULT_MAX, "shelve_fail": 1},
     "parked-twice": {"ready": ["a"], "refuse_release": 2 * tl.FAULT_MAX, "closed_faults": ["GREEN:TrainError"]},
     "stale": {"ready": ["a", "b", "c"], "stale": {"c": "its merge conflicts in src/C.cs"}},
@@ -907,9 +909,21 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
         out.append(f"{w.fault_runs()} faults in a row in one phase, past FAULT_MAX {tl.FAULT_MAX}")
     if "marked" in exp and sorted(w.marked) != sorted(exp["marked"]):
         out.append(f"marked SPLIT {sorted(w.marked)}, expected {sorted(exp['marked'])}")
-    whole = sum(1 for wt, _ in w.launches if pathlib.Path(wt).name.startswith(f"{tid}-"))
+    started = next((i for i, e in enumerate(events) if e["event"] in ("probe-launched", "located")), len(events))
+    whole = sum(1 for e in events[started:] if e["event"] == "gate-launched")
     if "attribution_gates" in exp and whole != exp["attribution_gates"]:
         out.append(f"{whole} whole-population gate(s) spent on attribution, expected {exp['attribution_gates']}")
+    loc = next((e for e in events if e["event"] == "located"), None)
+    for key, want in (exp.get("located") or {}).items():
+        got_loc = None if loc is None else sorted(loc.get(key) or []) if key != "main_red" else bool(loc.get(key))
+        if got_loc != (sorted(want) if isinstance(want, list) else want):
+            out.append(f"the `located` event's {key} is {got_loc}, expected {want}")
+    if "probe_targets" in exp:
+        got_t = [[p["target"], *(p.get("members") or [])] for p in (e for e in events if e["event"] == "probe")]
+        if got_t != exp["probe_targets"]:
+            out.append(f"the probes asked {got_t}, expected {exp['probe_targets']}")
+    if "flakes_filed" in exp and sorted(c for _, _, cs in w.flake_files for c in cs) != sorted(exp["flakes_filed"]):
+        out.append(f"the lane filed flakes {[c for _, _, cs in w.flake_files for c in cs]}, expected {exp['flakes_filed']}")
     if "probes" in exp and len(w.probes) != exp["probes"]:
         out.append(f"{len(w.probes)} probe(s), expected {exp['probes']}")
     if "train_members" in exp and (st is None or sorted(m[0] for m in st.members) != sorted(exp["train_members"])):
@@ -1019,7 +1033,7 @@ def kept(w: World, tid: str, events: list[dict[str, Any]], exp: dict[str, Any]) 
 #: The measured mechanism of a red train (the measurement's `classified.jsonl`, by its first letter) and the world that
 #: plants it: A, a member's own red (a probe with that member fails its check); C, a red common to unrelated trains (main
 #: was red: the base fails it); D and E, a host or harness non-observation or the lane's own infrastructure (no probe
-#: reproduces it: only a whole-population gate holding the member the old search named shows it, or none when it named none).
+#: reproduces it, and the re-observation at the train's head passes it: a flake the lane files).
 MECHANISM_PLANT = {"A": "member", "C": "main", "D": "population", "E": "population"}
 
 
@@ -1044,40 +1058,42 @@ def plant(train_rec: dict[str, Any], mechanism: str) -> dict[str, Any]:
 
 def recorded(measure: pathlib.Path, root: pathlib.Path) -> dict[str, Any]:
     """Every recorded red train of the measurement (`trains.jsonl`, `classified.jsonl` in `measure`) searched again by
-    this lane over its planted world (`plant`) -> the acceptance figure of the search (DESIGN-landing-pipeline.md section
-    4): the whole-population gates spent on attribution and their gate-hours before (the recorded subset gates) and after
-    (the base controls and halves this search gates, at the train's own recorded gate minutes each), the probes it runs,
-    and the members named with no control probe at the base."""
+    this lane over its planted world (`plant`) -> the acceptance figure of the attribution (DESIGN-pipeline.md 5.2:
+    attribution never re-runs the population): the whole-population gates the retired search spent on attribution and
+    their gate-hours (the measurement's recorded `bisect_subsets`), the whole-population gates this search spends on it
+    (a gate the train's journal launches once its attribution started, which must stay zero), the probes it runs, the members
+    named with no probe of the base, the trains it ends MAIN RED, as a flake, and split."""
     trains = [json.loads(ln) for ln in (measure / "trains.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
     mech = {c["base"]: c["mechanism"] for ln in (measure / "classified.jsonl").read_text(encoding="utf-8").splitlines()
             if ln.strip() and (c := json.loads(ln))["train"] == c["base"]}
-    out = {"red_trains": 0, "before_gates": 0, "before_hours": 0.0, "after_gates": 0, "after_hours": 0.0, "probes": 0,
-           "named_without_control": 0, "main_red": 0, "by_mechanism": {}}
+    out = {"red_trains": 0, "before_gates": 0, "before_hours": 0.0, "after_gates": 0, "probes": 0,
+           "named_without_control": 0, "main_red": 0, "flake": 0, "split": 0, "by_mechanism": {}}
     for t in trains:
         if t.get("outcome") != "red" or not t.get("members"):
             continue
         sub = [g for s in t.get("bisect_subsets") or [] for g in s.get("gates") or []]
-        minutes = float((t.get("gates") or [{}])[0].get("gate_min") or 0)
         w = world(root / t["train"], plant(t, mech.get(t["train"], "?")))
         tid = _first_train(w)
-        whole = [wt for wt, _ in w.launches if pathlib.Path(wt).name.startswith(f"{tid}-")]
         events = ts.read(ts.journal_path(w.lane(), tid))
-        named = [e for e in events if e["event"] == "located" and e.get("named")]
-        controlled = any(e["event"] == "probe" and e.get("target") == train.BASE for e in events) or any(
-            e["event"] == "control" for e in events)
+        started = next((i for i, e in enumerate(events) if e["event"] in ("probe-launched", "located")), len(events))
+        located = next((e for e in events if e["event"] == "located"), {})
+        controlled = any(e["event"] == "probe" and e.get("target") == train.BASE for e in events)
+        after = sum(1 for e in events[started:] if e["event"] == "gate-launched")
         out["red_trains"] += 1
         out["before_gates"] += len(sub)
         out["before_hours"] += sum(float(g.get("gate_min") or 0) for g in sub) / 60
-        out["after_gates"] += len(whole)
-        out["after_hours"] += len(whole) * minutes / 60
+        out["after_gates"] += after
         out["probes"] += sum(1 for e in events if e["event"] == "probe")
-        out["named_without_control"] += sum(1 for _ in named) if not controlled else 0
-        out["main_red"] += any(e["event"] == "notified" and e.get("key") == "main-red" for e in events)
-        m = out["by_mechanism"].setdefault(mech.get(t["train"], "?")[:1], {"trains": 0, "before": 0, "after": 0})
+        out["named_without_control"] += len(located.get("named") or {}) if not controlled else 0
+        out["main_red"] += bool(located.get("main_red"))
+        out["flake"] += bool(located.get("flake")) and not located.get("split") and not located.get("named")
+        out["split"] += bool(located.get("split"))
+        m = out["by_mechanism"].setdefault(mech.get(t["train"], "?")[:1], {"trains": 0, "before": 0, "after": 0, "probes": 0})
         m["trains"] += 1
         m["before"] += len(sub)
-        m["after"] += len(whole)
-    out["before_hours"], out["after_hours"] = round(out["before_hours"], 1), round(out["after_hours"], 1)
+        m["after"] += after
+        m["probes"] += sum(1 for e in events if e["event"] == "probe")
+    out["before_hours"] = round(out["before_hours"], 1)
     return out
 
 
@@ -1103,8 +1119,9 @@ def main(argv: list[str] | None = None) -> int:
     got = recorded(a.measure, pathlib.Path(tempfile.mkdtemp(prefix="lane-replay-recorded-")))
     print(json.dumps(got, indent=1))
     print(f"=== RECORDED RED TRAINS: {got['red_trains']}: whole-population attribution gates {got['before_gates']} "
-          f"({got['before_hours']} h) before, {got['after_gates']} ({got['after_hours']} h) after; {got['probes']} probes; "
-          f"{got['named_without_control']} named with no control probe; {got['main_red']} MAIN RED ===")
+          f"({got['before_hours']} h) before, {got['after_gates']} after; {got['probes']} probes; "
+          f"{got['named_without_control']} named with no control probe; {got['main_red']} MAIN RED; {got['flake']} "
+          f"flake(s); {got['split']} split ===")
     return 0
 
 

@@ -223,7 +223,7 @@ BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED", "P
 #: ⛔ THE AUDITS WHOSE RED IS A TEST THAT FAILED, NOT A FINDING THAT NAMES ITS CAUSE:
 #: a red self-test's lines name the test, the inputs changed since its newest PASS (`self_tests.py` `_report`) and the
 #: files its traceback passed through, and none of them says which change broke it. A train's pre-check
-#: (scripts/orchestrator/train.py `audit_offenders`) blames no member from such a red; the gate and its bisection decide it.
+#: (scripts/orchestrator/train.py `audit_offenders`) blames no member from such a red; the gate and its probes decide it.
 TEST_RUNS = ("SELF-TESTS",)
 
 

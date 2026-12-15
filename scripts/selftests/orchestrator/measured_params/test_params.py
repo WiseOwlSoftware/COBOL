@@ -71,7 +71,8 @@ def case_050_gates_per_fix_is_total_gates_over_total_fixes(expect):
                  mp.gates_per_fix([{"fixes": 10, "gates": 1}, {"fixes": 10, "gates": 5}]), 0.3)
     expect.equal("no fix, no figure", mp.gates_per_fix([]), None)
     got = [round(mp.predicted_gates_per_fix(0.05, n), 2) for n in (12, 20, 30)]
-    expect.equal("the owner's model at p = 5 %: 0.22 at N = 12, 0.19 at 20, 0.16 at 30 (kb/Work PB6357)", got, [0.22, 0.19, 0.16])
+    expect.equal("the owner's model at p = 5 %, a red costing its remainder's one gate (its attribution runs probes): "
+                 "0.12 at N = 12, 0.08 at 20, 0.06 at 30 (kb/Work PB6357)", got, [0.12, 0.08, 0.06])
 
 
 def _g(notes: int, tokens_per_fix: float, cap: int = 8) -> dict:

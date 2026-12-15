@@ -6,12 +6,11 @@ build/test/verify pass; docs/rearchitecture/DESIGN-orchestrator-loop.md section 
     python scripts/orchestrator/train.py plan [--n N]                    # the READY branches, the train they make, who waits
     python scripts/orchestrator/train.py build [--n N] [--worktree DIR]  # the train branch + its report, from origin/main
     python scripts/orchestrator/train.py release <train id>              # the gate was GREEN at the train's tip: publish its DONE report
-    python scripts/orchestrator/train.py bisect <train id> [--green|--red]   # the next subset to gate, or the red branch
-    python scripts/orchestrator/train.py record <train id> --outcome green|red [--bisect-gates K] [--tokens T]
+    python scripts/orchestrator/train.py record <train id> --outcome green|red [--tokens T]
     python scripts/orchestrator/train.py waiting [--except BRANCH]       # the READY branches waiting for a train
 
 THE LOOP RUNS ALL OF IT: `train_lane.py`, stepped by every landing-lane tick, plans, builds, gates,
-releases, records and bisects with these functions, no operator step and no agent turn. The verbs above are the same
+releases, records and attributes with these functions, no operator step and no agent turn. The verbs above are the same
 functions by hand (a train the operator builds is carried like the lane's: `lane_import.carried_by_trains`).
 
 WHY. An implementer's whole-population gate (~12 minutes, ~29.5 k Conformance and ~43 k Unit cases), its review, its
@@ -48,9 +47,8 @@ reports sees a `.pending` file: the DONE report the review and landing lanes act
 measured the train), naming every member. The train lane gates the train's worktree ONCE; on
 GREEN, `release <train id>` checks the gate record covers the train's tip (`enqueue.tested_locally`, the record the landing
 reads) and renames the file to `...-report.md` with the evidence line, DONE: the existing review lane then reviews the ONE
-train branch and the landing lane lands it through `enqueue.py land`. A RED train is never released (it is bisected);
-a bisection's subset (`build --members`) is released only when its own gate is GREEN, so nothing reviews or lands a
-subset beside the bisection. The members' `DEVLOG/pending-*.md` entries fold into the train's one entry at
+train branch and the landing lane lands it through `enqueue.py land`. A RED train is never released (its red is
+attributed by probe, `locate`). The members' `DEVLOG/pending-*.md` entries fold into the train's one entry at
 the stamp (devlog.py stamp).
 
 THE AUDITS FIRST (DESIGN-orchestrator-loop.md section 17.7). Before the report is written, `build` runs the
@@ -58,19 +56,18 @@ gate's audits alone on the merged train (`gate_audits`: the train tree's own `sc
 names its path, so it is attributed for free (`audit_offenders`): each member whose changed path a red audit's finding spells
 drops to the next train with the audit and the line (`mark_red`: its report turns SPLIT, so no plan retakes it), the train is rebuilt from its base without it, and the audits run
 again; a red no member's path explains, and a red self-test (gate_audits.TEST_RUNS: its lines name the test and its
-changed inputs, never the change that broke it), is left to the gate and its bisection. `release` writes the gated tip as the report's
+changed inputs, never the change that broke it), is left to the gate and its probes. `release` writes the gated tip as the report's
 HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
 
-THE GATE RED. A red train is located by `locate` (DESIGN-landing-pipeline.md section 4; the train lane runs what it asks):
-probes of the gate's failed checks at the base (a check failing there is MAIN RED; one the base does not have, ABSENT,
-is the members'), with each member alone, then on prefixes of the merge; only a red no probe reproduces is searched with
-whole-population gates, the base's own (none when the base has no check of the red) and then
-halves (`bisect_next`: the first half gated as its own train, `build --members`; GREEN means the red is in the second
-half, RED means the first). Each named branch drops to the next train (`mark_red`: its report turns SPLIT with the
-evidence, TURNED BACK, so the lane's finisher job takes it, and it is no READY branch until the lane writes READY at a
-new tip) while
-the rest are gated as the remainder train. A red train's or subset's report is shelved (`shelve`: `.pending` becomes
-`.red`, which no reader reads and no live train counts). `record` writes the train and its gates into landing_measure's
+THE GATE RED. A red train is attributed by probe only (`locate`, DESIGN-landing-pipeline.md section 4; the train lane
+runs what it asks; no whole-population gate is spent on attribution, DESIGN-pipeline.md 5.2): probes of the gate's failed
+checks at the base, the control (a check failing there is MAIN RED; one the base does not have, ABSENT, is the members'),
+then with each member alone merged on the base; a red no member reproduces is observed once more at the train's head: a
+pass there is a flake (the lane files its kb/Work defect), a red again belongs to the combination and the train is split
+(each member rides a train of its own). Each named branch drops to the next train (`mark_red`: its report turns SPLIT
+with the evidence, TURNED BACK, so the lane's finisher job takes it, and it is no READY branch until the lane writes
+READY at a new tip) while the rest are gated as the remainder train. A red train's report is shelved (`shelve`:
+`.pending` becomes `.red`, which no reader reads and no live train counts). `record` writes the train and its gates into landing_measure's
 train file, the figures N is moved by.
 
 THE LANDING REFUSED. A released train that `enqueue.py land` refuses exit 6 (a landing check its gate did not run, or NO
@@ -95,7 +92,6 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import functools
-import json
 import pathlib
 import re
 import subprocess
@@ -126,7 +122,7 @@ TRAIN_PREFIX = "train-"
 SOLO_EXEMPT = "--solo"
 #: A built train's report waits under this suffix until its gate is GREEN (`release`): reports' readers glob `*-report.md`.
 PENDING = ".pending"
-#: A RED train's (or a bisection subset's) report is shelved under this suffix (`shelve`): no reader reads it, and the
+#: A RED train's report is shelved under this suffix (`shelve`): no reader reads it, and the
 #: train it names carries nothing (`lane_import.carried_by_trains`).
 SHELVED = ".red"
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
@@ -330,48 +326,20 @@ def train_due(ready: Sequence[Ready], n: int, oldest_min: float, rules: Mapping[
     return None
 
 
-def bisect_next(state: dict, green: bool | None) -> dict:
-    """The bisection of a red train over its members, one gate at a time (`state`: {"members": [...], "lo": i, "hi": j,
-    "confirmed": bool}, members[lo:hi] holding the red; a fresh one is lo=0, hi=len). `green` is the result of the gate
-    `bisect_next` asked for last (None on the first call). Returns the new state with `ask`: the members to gate next,
-    `red`: the ONE branch the search ended on, or `unreproduced`: True, a red no gate of the search reproduced. GREEN
-    first half: the red is in the second half; RED: in the first (the second half stays in the train and is re-gated with
-    it). About log2(N) gates for one red branch.
-
-    `confirmed` says whether a gate of exactly members[lo:hi] was red (absent: True, the train's own red gate). A RED half
-    is confirmed; the half a GREEN one leaves is red only by ELIMINATION, never gated alone. A member is named only from a
-    confirmed range: one left by elimination is gated alone first, and GREEN there ends the search `unreproduced`, naming
-    nobody (a red every subset passed is no member's)."""
-    members, lo, hi = state["members"], state["lo"], state["hi"]
-    confirmed = state.get("confirmed", True)
-    if not 0 <= lo < hi <= len(members):
-        raise ValueError(f"the range [{lo}, {hi}) is not inside the {len(members)} members")
-    if green is not None:
-        if hi - lo == 1:                       # the gate of the one member elimination left, alone
-            if green:
-                return {"members": members, "lo": lo, "hi": hi, "confirmed": False, "unreproduced": True}
-            confirmed = True
-        else:
-            mid = lo + (hi - lo + 1) // 2
-            lo, hi, confirmed = (mid, hi, False) if green else (lo, mid, True)
-    out = {"members": members, "lo": lo, "hi": hi, "confirmed": confirmed}
-    if hi - lo == 1:
-        return {**out, "red": members[lo]} if confirmed else {**out, "ask": [members[lo]]}
-    return {**out, "ask": members[lo:lo + (hi - lo + 1) // 2]}
-
-
 #: A probe's answer for one check (scripts/probe.py), as the search reads it. PASS, FAIL and ABSENT are observations.
 #: ABSENT says the probed tree does not have the check (its gate has no audit of that name, no file stands at that
 #: self-test's path or its runner discovers none there, its assembly has no case of that test method), so the check is
-#: not red on that tree (NOT_RED, as a PASS is): at the base it is not main's and is left to the members, with no
-#: whole-population control asked for it; with a member or a prefix of the merge, that tree does not fail it. UNOBSERVED
-#: and NOT RUN answer nothing and are taken again once (PROBE_TRIES), and a check no probe could observe goes to the
-#: whole-population control. MAIN RED reads its probes of a newer main the same way (`observed`,
-#: train_lane.main_red_stands): a check NOT_RED there leaves the record, and one no probe there could observe stays.
+#: not red on that tree (NOT_RED, as a PASS is): at the base it is not main's and is left to the members; with a member
+#: or at the train's head, that tree does not fail it. UNOBSERVED and NOT RUN answer nothing and are taken again once
+#: (PROBE_TRIES); a check PROBE_TRIES probes of one tree could not observe is twice unjudged there, which is a red of
+#: that tree (DESIGN-landing-pipeline.md section 2, rule 2). MAIN RED reads its probes of a newer main the same way
+#: (`observed`, train_lane.main_red_stands): a check NOT_RED there leaves the record, and one no probe there could observe
+#: stays.
 NOT_RED = (PASS, ABSENT)
 PROBE_TRIES = 2
-#: The probe targets: the base alone, the base with one member merged, the base with a prefix of the members merged.
-BASE, MEMBER, PREFIX = "base", "member", "prefix"
+#: The probe targets: the base alone (the control), the base with one member merged, and the train's own head (the
+#: re-observation of a red no member reproduced).
+BASE, MEMBER, HEAD = "base", "member", "head"
 
 
 def observed(probes: Sequence[Mapping[str, Any]], target: str, members: Sequence[str],
@@ -393,123 +361,91 @@ def observed(probes: Sequence[Mapping[str, Any]], target: str, members: Sequence
 
 
 def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mapping[str, Any]],
-           control: Mapping[str, Any] | None = None,
            offenders: Mapping[str, tuple[str, str]] | None = None) -> dict[str, Any]:
-    """THE SEARCH OF A RED TRAIN (DESIGN-landing-pipeline.md section 4). Pure: the lane runs what it asks and journals each
-    answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far,
-    each {target, members, answers: {check: PASS|FAIL|ABSENT|UNOBSERVED|NOT RUN}}; `control`: the base's
-    whole-population gate once read ({class: GREEN or RED, failed: the probe-spelled checks it failed}; a HUNG control
-    is a sample the lane gates again, never an answer); `offenders`: {member: (path, line)}, each member a finding line
-    of the red gate names a changed path of (`path_offenders`, step 0): they are named at once, with no probe and no
-    gate. A red that names no check (a host lost twice, RED — UNJUDGED TWICE) has nothing a probe can ask, so its
-    search starts at step 4.
+    """THE ATTRIBUTION OF A RED TRAIN, BY PROBE ONLY (DESIGN-landing-pipeline.md section 4; DESIGN-pipeline.md 5.2:
+    attribution never re-runs the population). Pure: the lane runs the probe it asks and journals each answer.
+    `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far, each
+    {target, members, answers: {check: PASS|FAIL|ABSENT|UNOBSERVED|NOT RUN}}; `offenders`: {member: (path, line)}, each
+    member a finding line of the red gate names a changed path of (`path_offenders`, step 0), named at once.
     -> the next thing to do:
-      {"probe": {"target", "members", "checks"}}  a probe of the base (step 1), one member (2) or a prefix of the merge (3);
-      {"control": True}                           the base's whole-population gate (4), never asked when the base has
-                                                  no check of F (each ABSENT there);
-      {"halves": True}                            the train searched by halves with whole-population gates (4);
-      {"located": {"named": {member: [checks]}, "beside": {member: [the members merged before it]}, "main": [checks],
-                   "main_red": whether the base itself is red (a RED control may name no probe-spelled check), "why"}}.
-    Past step 0, a member is named only when a check is not red at the base (it passes there, or the base does not have
-    it: NOT_RED) and fails with the member, both observed by a probe; the `why` says which the base answered. A probe's
-    red on a check outside F is no answer to this search: only the checks of F are asked and read."""
+      {"probe": {"target", "members", "checks"}}  a probe of the base (the control), of one member merged on the base,
+                                                  or of the train's head (the re-observation);
+      {"located": {"named": {member: [checks]}, "main": [checks], "main_red": bool, "flake": [checks],
+                   "split": [checks] (the red of the combination: the train is split), "why"}}.
+    THE RULE. The control first: F probed at the base. A check that fails there, or that PROBE_TRIES probes there could
+    not observe (twice unjudged is a red, rule 2), is `main`'s (MAIN RED). Each other check is NOT_RED at the base and
+    is probed with each member merged on the base; a member is named for a check that fails with it, both observed by a
+    probe. When nobody is named and nothing is main's, the verdict is UNJUDGED for each such check and it is observed
+    once more at the train's head: a check that passes there (or is absent there) is a FLAKE, which the lane files as a
+    kb/Work defect, naming nobody; a check red there again (FAIL, or twice unobserved) belongs to the COMBINATION of the
+    members, so the train is split and each member lands through its own validated head, save a train of one, whose
+    member is the combination and is named (the base passes the check, the member's tree fails it twice). A red that
+    names no check has nothing a probe can ask: a longer train is split, and a train of one names its member, its
+    gate being that member's own validation. A probe's red on a check outside F is no answer: only F is asked and read."""
     F = list(dict.fromkeys(failed))
     n = len(members)
     if named_by := [m for m in members if m in (offenders or {})]:
         hits = {m: (offenders or {})[m] for m in named_by}
-        return {"located": {"named": {m: F or [line] for m, (_, line) in hits.items()}, "beside": {}, "main": [],
-                            "why": "the red gate's finding names a path its member changes: "
-                                   + "; ".join(f"{line.strip()[:200]} names {path}, which {m} changes"
-                                               for m, (path, line) in hits.items())}}
-    at_base: dict[str, str] = {}
-    if F:
-        at_base, todo, lost = observed(probes, BASE, [], F)
+        return _located(named={m: F or [line] for m, (_, line) in hits.items()},
+                        why="the red gate's finding names a path its member changes: "
+                            + "; ".join(f"{line.strip()[:200]} names {path}, which {m} changes"
+                                        for m, (path, line) in hits.items()))
+    if not F:
+        if n == 1:
+            return _located(named={members[0]: ["the train's gate"]},
+                            why="the red names no check a probe can ask, and this train of one is its member's own "
+                                "validation: its member")
+        return _located(split=["the train's gate"],
+                        why="the red names no check a probe can ask, so no member can be named against a control: the "
+                            "train is split, and each member lands through its own validated head")
+    at_base, todo, lost = observed(probes, BASE, [], F)
+    if todo:
+        return {"probe": {"target": BASE, "members": [], "checks": todo}}
+    main = [c for c in F if at_base.get(c) == FAIL or c in lost]
+    left = [c for c in F if at_base.get(c) in NOT_RED]
+    named: dict[str, list[str]] = {}
+    for m in members:
+        seen, todo, _ = observed(probes, MEMBER, [m], left)
         if todo:
-            return {"probe": {"target": BASE, "members": [], "checks": todo}}
-        main = [c for c in F if at_base.get(c) == FAIL]
-        left = [c for c in F if at_base.get(c) in NOT_RED]
-        named: dict[str, list[str]] = {}
-        beside: dict[str, list[str]] = {}
-        for m in members:
-            seen, todo, gone = observed(probes, MEMBER, [m], left)
-            if todo:
-                return {"probe": {"target": MEMBER, "members": [m], "checks": todo}}
-            if fails := [c for c in left if seen.get(c) == FAIL]:
-                named[m] = fails
-            lost += [c for c in gone if c not in lost]
-        unexplained = [c for c in left if c not in lost and not any(c in v for v in named.values())]
-        if unexplained and n > 1:
-            found = _shortest_failing_prefix(probes, members, unexplained)
-            if "probe" in found:
-                return found
-            if (k := found.get("k")) is not None:
-                red = members[k - 1]
-                seen, _, _ = observed(probes, PREFIX, members[:k], unexplained)
-                named[red] = [*named.get(red, []), *(c for c in unexplained if seen.get(c) == FAIL and c not in named.get(red, []))]
-                beside[red] = list(members[:k - 1])
-        if named or main:
-            rest = [c for c in F if c not in main and not any(c in v for v in named.values())]
-            says = {PASS: "passes", ABSENT: "is absent"}
-            said = [*(f"{c} fails at the base (MAIN RED)" for c in main),
-                    *(f"{', '.join(cs)} {says[a]} at the base and fails with {m}"
-                      + (f" merged after {', '.join(beside[m])}" if m in beside else "")
-                      for m, v in named.items() for a in NOT_RED if (cs := [c for c in v if at_base.get(c) == a]))]
-            why = "a probe reproduced the red: " + "; ".join(said)
-            if rest:
-                why += f"; no probe reproduced {', '.join(rest)}, which the remainder's gate tests again"
-            return {"located": {"named": named, "beside": beside, "main": main, "main_red": bool(main), "why": why}}
-    # step 4: no probe reproduced the red, so the whole population is its control; but a check the base does not have
-    # cannot be main's red, so when the base has no check of F no control is asked, and the red is the members' as it
-    # is after a GREEN control: a train of one names its member, a longer one is searched by halves
-    absent = bool(F) and all(at_base.get(c) == ABSENT for c in F)
-    if control is None and not absent:
-        return {"control": True}
-    if control is not None:
-        if control.get("class") == "RED":
-            failed = list(control.get("failed") or [])
-            checks = [c for c in failed if c in F] or failed
-            return {"located": {"named": {}, "beside": {}, "main": checks, "main_red": True,
-                                "why": "the base's own whole-population gate is RED (MAIN RED)"
-                                       + ("" if checks else ", naming no check a probe can ask: the record clears when "
-                                                            "origin/main moves")}}
-        if control.get("class") != "GREEN":
-            raise ValueError(f"the base's control reads {control.get('class')}: only a GREEN or RED control is an "
-                             "answer (a HUNG one is a sample, gated again)")
+            return {"probe": {"target": MEMBER, "members": [m], "checks": todo}}
+        if fails := [c for c in left if seen.get(c) == FAIL]:
+            named[m] = fails
+    says = {PASS: "passes", ABSENT: "is absent"}
+    if named or main:
+        rest = [c for c in F if c not in main and not any(c in v for v in named.values())]
+        said = [*(f"{c} fails at the base (MAIN RED)" if c not in lost else
+                  f"{c} was not observed by {PROBE_TRIES} probes at the base, twice unjudged (MAIN RED)" for c in main),
+                *(f"{', '.join(cs)} {says[a]} at the base and fails with {m}"
+                  for m, v in named.items() for a in NOT_RED if (cs := [c for c in v if at_base.get(c) == a]))]
+        why = "a probe reproduced the red: " + "; ".join(said)
+        if rest:
+            why += f"; no probe reproduced {', '.join(rest)}, which the remainder's gate tests again"
+        return _located(named=named, main=main, why=why)
+    at_head, todo, gone = observed(probes, HEAD, members, left)
+    if todo:
+        return {"probe": {"target": HEAD, "members": list(members), "checks": todo}}
+    again = [c for c in left if at_head.get(c) == FAIL or c in gone]
+    flake = [c for c in left if c not in again]
+    said = [f"{', '.join(flake)} {'pass' if len(flake) > 1 else 'passes'} at the train's head when observed again: a "
+            "flake, which names nobody"] if flake else []
+    if not again:
+        return _located(flake=flake, why="no probe reproduced the red: " + "; ".join(said))
+    red = (f"{', '.join(again)} {'are' if len(again) > 1 else 'is'} red neither at the base nor with any member alone, "
+           "and red again at the train's head")
     if n == 1:
-        base = ("the base's whole-population gate is GREEN" if control is not None
-                else f"the base does not have {', '.join(F)} (ABSENT), so the red is not main's")
-        return {"located": {"named": {members[0]: F or ["the train's gate"]}, "beside": {}, "main": [],
-                            "why": f"no probe reproduced the red; {base}, and this train of one is RED: its member"}}
-    return {"halves": True}
+        return _located(named={members[0]: again}, flake=flake,
+                        why=f"{'; '.join([*said, red])}: this train of one is its member's tree, red twice against "
+                            "the base's pass")
+    return _located(split=again, flake=flake,
+                    why=f"{'; '.join([*said, red])}: the red belongs to the combination of the members, so the train "
+                        "is split and each member lands through its own validated head")
 
 
-def _shortest_failing_prefix(probes: Sequence[Mapping[str, Any]], members: Sequence[str],
-                             checks: list[str]) -> dict[str, Any]:
-    """Step 3: the shortest prefix of the merge, by halves, on which a probe fails a check of `checks` (a prefix of one
-    is its member alone, which did not fail it). -> {"probe": ...} to ask, {"k": its length}, or {} when the whole merge
-    does not fail them (each passes or is absent there) or cannot be observed (the red is the population's: step 4)."""
-    def answer(k: int) -> bool | None | dict[str, Any]:
-        seen, todo, _ = observed(probes, PREFIX, members[:k], checks)
-        if any(seen.get(c) == FAIL for c in checks):
-            return True
-        if todo:
-            return {"probe": {"target": PREFIX, "members": list(members[:k]), "checks": todo}}
-        return False if all(seen.get(c) in NOT_RED for c in checks) else None
-    whole = answer(len(members))
-    if isinstance(whole, dict):
-        return whole
-    if whole is not True:
-        return {}
-    lo, hi = 1, len(members)
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        got = answer(mid)
-        if isinstance(got, dict):
-            return got
-        if got is None:
-            return {}
-        lo, hi = (lo, mid) if got else (mid, hi)
-    return {"k": hi}
+def _located(named: Mapping[str, list[str]] | None = None, main: Sequence[str] = (), flake: Sequence[str] = (),
+             split: Sequence[str] = (), why: str = "") -> dict[str, Any]:
+    """The search's end (`locate`), every field present."""
+    return {"located": {"named": dict(named or {}), "main": list(main), "main_red": bool(main), "flake": list(flake),
+                        "split": list(split), "why": why}}
 
 
 def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
@@ -789,10 +725,10 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
     """{member: why} — the members of a train whose audit run is RED that introduced what it names: a member
     is an offender when a finding line of a red audit names a path the member changes (`paths`: {member: every path it
     changes against the train's base, the register's included}). An audit red is a fact about a named path, so it is
-    attributed for free, where a bisection would cost about log2(N) gates and drop a member at the end of it. A red no
+    attributed for free, before the train's gate and its probes. A red no
     member's path explains (main's own, a prerequisite) attributes nobody, and neither does a red of a TEST_RUNS audit (a
     self-test that failed: its lines name the test, its changed inputs and its traceback, never the change that broke
-    it): the gate and its bisection decide it. The READY stamp attributes its own red by it too, its one member the
+    it): the gate and its probes decide it. The READY stamp attributes its own red by it too, its one member the
     branch (ready.attribute)."""
     out: dict[str, str] = {}
     for audit in run.reds:
@@ -859,8 +795,8 @@ def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:
 
 def red_trains(cdir: pathlib.Path) -> set[str]:
     """The branches of every train whose own gate read RED, by any account lane's journal under the coordination
-    directory `cdir` (train_state.State.red_read: a subset's red is its own subject's, never the train's). A red train
-    never lands: its members went to its bisection subsets, to the remainder train or back to their own branches
+    directory `cdir` (train_state.State.red_read). A red train never lands: its members went to the remainder train,
+    to trains of their own (a split) or back to their own branches
     (`mark_red`), so its branch carries what those land on their own."""
     import train_state as ts  # noqa: PLC0415  (the journal's one fold)
     out = set()
@@ -873,12 +809,11 @@ def red_trains(cdir: pathlib.Path) -> set[str]:
 
 
 def shelved_branches(reports_dir: pathlib.Path, cdir: pathlib.Path) -> dict[str, str]:
-    """{train branch: its shelved report's file name} of every train whose report is shelved (`.red`: a RED train or
-    bisection subset, or a released train parked: `shelve`) and that no live train report (pending or released,
+    """{train branch: its shelved report's file name} of every train whose report is shelved (`.red`: a RED train, or a released train parked: `shelve`) and that no live train report (pending or released,
     `train_reports`) names, or whose own gate read RED (`red_trains`, the journal under the coordination directory
     `cdir`): the train is over and its members ride later trains on their own branches. A live report naming a red
-    train's branch (a finisher that took the branch whole and reported it) does not revive it: its members went to its
-    bisection subsets, and landing it too would land each released subset's member twice. It has two readers: the
+    train's branch (a finisher that took the branch whole and reported it) does not revive it: its members went to later
+    trains, and landing it too would land each of them twice. It has two readers: the
     survey reads its branch SHELVED and `prune_worktrees.py --apply` removes it once no member's report takes its own
     commits (`park_released`; the survey's `takers`), and the landing tick closes its pull request
     (`land_lane.close_shelved_trains`); DESIGN-landing-pipeline.md section 7.4."""
@@ -1036,7 +971,7 @@ def park_released(train_branch: str, why: str, reports_dir: pathlib.Path) -> pat
 
 
 def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
-    """Shelve a train's report as `<report name>.red`: a RED train's (or bisection subset's) PENDING report with the gate's
+    """Shelve a train's report as `<report name>.red`: a RED train's PENDING report with the gate's
     evidence in its Gate section, or a RELEASED report of a parked train (`park_released`) with a `## Parked` section.
     The train is never reviewed or landed, and it carries none of its members any more (`lane_import.carried_by_trains`)."""
     text = report.read_text(encoding="utf-8")
@@ -1107,14 +1042,14 @@ def train_worktree(train_id: str, reports_dir: pathlib.Path) -> pathlib.Path | N
     return None
 
 
-def record_outcome(cdir: pathlib.Path, train_id: str, outcome: str, bisect_gates: int, reports_dir: pathlib.Path,
+def record_outcome(cdir: pathlib.Path, train_id: str, outcome: str, reports_dir: pathlib.Path,
                    tokens: int | None = None) -> dict:
     """THE one record of a train's outcome (the `record` verb and the train lane): the gates its own worktree ran
-    (`counted_gates`, read from the gate records, never assumed 1) plus the bisection's subset gates."""
+    (`counted_gates`, read from the gate records, never assumed 1); its attribution runs probes, never a gate."""
     import landing_measure  # noqa: PLC0415
     wt = train_worktree(train_id, reports_dir)
     own = counted_gates(wt) if wt is not None and wt.is_dir() else None
-    return landing_measure.record_train(cdir, train_id, outcome=outcome, bisect_gates=bisect_gates, tokens=tokens,
+    return landing_measure.record_train(cdir, train_id, outcome=outcome, tokens=tokens,
                                         own_gates=own)
 
 
@@ -1202,7 +1137,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     moved, and the lane plans again; nothing is dropped), then `settle(worktree)` (settle.run) recomputes what the
     merged tree alone determines, as one mechanical commit, before the audits read it; run the gate's audits on the
     merged train (`audits`, the pre-check) and drop each member a red audit names (`audit_offenders`): its READY report
-    turns SPLIT (`mark`, default `mark_red` under reports.AUDIT_RED, the one drop a red bisection also makes, so no later
+    turns SPLIT (`mark`, default `mark_red` under reports.AUDIT_RED, the one drop a red train's attribution also makes, so no later
     plan retakes the branch until the lane's finisher job closes it READY at a new tip), the train is rebuilt from its
     base without it
     and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
@@ -1240,7 +1175,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     _, head = git("rev-parse", "HEAD", cwd=worktree)
     audit_line = run.verdict or "the audits-only run printed no verdict line: the gate decides"
     if not run.green and run.verdict:
-        audit_line += " — no member's path explains it: the gate (and its bisection) decides"
+        audit_line += " — no member's path explains it: the gate (and its probes) decides"
     name, text = train_report(train_id, branch, str(worktree), base, head, wave, merged[0].lead, k, merged, dropped,
                               audit_line)
     (reports_dir / name).write_text(text, encoding="utf-8", newline="\n")
@@ -1292,19 +1227,12 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--n", type=int)
     b.add_argument("--id", help="the train id (default: the UTC time)")
     b.add_argument("--worktree", help="the train's worktree (default: <repo>/.claude/worktrees/train-<id>)")
-    b.add_argument("--members", help="comma-separated READY branches to build (a bisection's subset), instead of the plan")
+    b.add_argument("--members", help="comma-separated READY branches to build, instead of the plan")
     rel = sub.add_parser("release", help="publish a gated train's report (the gate must be GREEN at the train's tip)")
     rel.add_argument("train")
-    q = sub.add_parser("bisect", help="the next subset to gate for a red train, or its red branch")
-    q.add_argument("state", help="the bisection's state file (created from --members on the first call)")
-    q.add_argument("--members", help="the red train's members, comma-separated (first call)")
-    g = q.add_mutually_exclusive_group()
-    g.add_argument("--green", action="store_true", help="the gate asked for last was GREEN")
-    g.add_argument("--red", action="store_true", help="the gate asked for last was RED")
     r = sub.add_parser("record", help="record a train in landing_measure's train file")
     r.add_argument("train")
     r.add_argument("--outcome", choices=("green", "red"), required=True)
-    r.add_argument("--bisect-gates", type=int, default=0)
     r.add_argument("--tokens", type=int)
     w = sub.add_parser("waiting", help="the READY branches waiting for a train")
     w.add_argument("--except", dest="skip", action="append", default=[])
@@ -1322,26 +1250,12 @@ def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
     if a.action in ("build", "release", "record"):
         import lane_health  # noqa: PLC0415  (a lane verb run by hand is journaled: DESIGN-landing-pipeline.md 10)
         lane_health.hand_event(cdir, f"train.py {a.action}" + (f" {a.train}" if a.action != "build" else ""))
-    if a.action == "bisect":
-        path = pathlib.Path(a.state)
-        if path.exists():
-            state = json.loads(path.read_text(encoding="utf-8"))
-        elif a.members:
-            ms = [m for m in a.members.split(",") if m]
-            state = {"members": ms, "lo": 0, "hi": len(ms)}
-        else:
-            ap.error("a first bisect call needs --members")
-        out = bisect_next(state, True if a.green else False if a.red else None)
-        path.write_text(json.dumps(out), encoding="utf-8", newline="\n")
-        print(f"RED BRANCH: {out['red']}" if "red" in out else "NOT REPRODUCED: no member is the red one"
-              if out.get("unreproduced") else "GATE THESE: " + ",".join(out["ask"]))
-        return 0
     if a.action == "release":
         out = release_train(a.train, coord.reports_dir())
         print(f"=== TRAIN {a.train}: RELEASED as {out.name} (DONE, gate GREEN at its tip) ===")
         return 0
     if a.action == "record":
-        rec = record_outcome(cdir, a.train, a.outcome, a.bisect_gates, coord.reports_dir(), a.tokens)
+        rec = record_outcome(cdir, a.train, a.outcome, coord.reports_dir(), a.tokens)
         print(f"train {rec['train']}: {rec['outcome']}, {rec['gates']} gate(s) for {rec['fixes']} fix(es)")
         return 0
     reps = reports_mod.load_reports(coord.reports_dir(), cdir)

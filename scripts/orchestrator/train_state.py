@@ -10,27 +10,30 @@ DESIGN-landing-pipeline.md section 3.1) is every account's `unobserved` events, 
 with no lane code.
 
 THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the step that leaves each:
-  PLANNED   `planned` (the members and the tips `select` merged, the base), or `bisect` (a subset of a red train)
+  PLANNED   `planned` (the members and the tips `select` merged, the base; a train of a split, the members still to
+            ride alone after it, `split`)
   NOT_BUILT `build-failed`: the build refused (a typed TrainError); the train ends, held unless the base merely moved
   BUILT     `built`
   GATING    `gate-launched`
   GREEN     `gate-read` GREEN; `unobserved` keeps it there, the evidence of each case a carried run could not judge
             (DESIGN-landing-pipeline.md section 3.1), until a defect names each and the release is made
-  RED       `gate-read` RED; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
-            `control` (the base's whole-population gate read) return the search to it
-  PROBING   `probe-launched`: a probe of the failed checks runs (section 4)
-  UNJUDGED  `gate-read` NONE or HUNG (no verdict about the subject: a hang of the train, a half or the base's control
-            is a sample, never a test red and never MAIN RED)
+  RED       `gate-read` RED; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) returns
+            the search to it
+  PROBING   `probe-launched`: a probe of the failed checks runs (section 4): at the base, with one member, or at the
+            train's head
+  UNJUDGED  `gate-read` NONE or HUNG (no verdict about the train: a hang is a sample, never a test red and never MAIN
+            RED)
   RELEASED  `released`
-  LOCATED   `located`: the search ended (members named, MAIN RED, a flake, or nobody)
+  LOCATED   `located`: the search ended (members named, MAIN RED, a flake, the combination's red that splits the
+            train)
   HELD      `held`: the gate's hold (`until`), gated again from try 1 once it ends; or `held` with `cause` OBSERVE, the
             driver observing (section 9.2): the phase under the hold (`under`) is kept, moved only by what the
             observing tick reads back (`gate-read`, `probe`), and `hold-ended`, journaled by the first acting tick,
             returns the train to it. No deadline runs while a train is HELD
   PARKED    `parked`: terminal; FAULT_MAX faults in one phase
   FINISHED  `finished`: terminal
-A `fault` changes no phase: it counts. `marked`, `notified`, `flake` and `unobserved` record an effect done, so a
-repeated step skips it. THE LEASES (DESIGN-landing-pipeline.md section 9.1): `leased` (a worktree's lease the train
+A `fault` changes no phase: it counts. `marked`, `notified`, `flake` (with the kb/Work defect the lane filed for each
+flaked check) and `unobserved` record an effect done, so a repeated step skips it. THE LEASES (DESIGN-landing-pipeline.md section 9.1): `leased` (a worktree's lease the train
 holds, its id), `unleased` (given back, or gone with its worktree) and `lease-refused` (another holder's live lease
 refused the take; the train waits on it, and the same refusal is journaled once) enter no phase either, and end no
 hold. A DEADLINE COUNTS ONLY TICKS IN WHICH THE DRIVER ACTS (section 7.2): an OBSERVE hold and its end
@@ -67,9 +70,9 @@ PHASES = (PLANNED, NOT_BUILT, BUILT, GATING, GREEN, RED, PROBING, UNJUDGED, RELE
 TERMINAL = (PARKED, FINISHED)
 
 #: The event that enters each phase it names (`gate-read` enters GREEN, RED or UNJUDGED by its class).
-ENTERS = {"planned": PLANNED, "bisect": PLANNED, "build-failed": NOT_BUILT, "built": BUILT, "gate-launched": GATING,
+ENTERS = {"planned": PLANNED, "build-failed": NOT_BUILT, "built": BUILT, "gate-launched": GATING,
           "released": RELEASED, "located": LOCATED, "held": HELD, "parked": PARKED, "finished": FINISHED,
-          "probe-launched": PROBING, "probe": RED, "control": RED}
+          "probe-launched": PROBING, "probe": RED}
 #: The gate-read classes and the phase each enters.
 READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": UNJUDGED, "NONE": UNJUDGED}
 #: Events that record an effect done inside a phase, entering none.
@@ -115,9 +118,9 @@ def now_iso(t: float) -> str:
 
 
 def stamp_time(train: str) -> float:
-    """The UTC time a train id names (its build second; a subset's suffix is ignored)."""
+    """The UTC time a train id names (its build second)."""
     import calendar  # noqa: PLC0415
-    return float(calendar.timegm(time.strptime(train.split("-")[0], "%Y%m%dT%H%M%SZ")))
+    return float(calendar.timegm(time.strptime(train, "%Y%m%dT%H%M%SZ")))
 
 
 def journal_dir(lane: pathlib.Path) -> pathlib.Path:
@@ -196,27 +199,22 @@ class State:
     why: str = ""
     n: int = 0
     parent: str | None = None
-    subject: str = ""                    # the train, or the bisection subset being built, gated and released
-    subject_members: list[str] = dataclasses.field(default_factory=list)
+    split: list[list[str]] = dataclasses.field(default_factory=list)   # [[branch, tip]] still to ride alone, in turn
     built: dict[str, Any] | None = None
     gate: dict[str, Any] | None = None
     read: dict[str, Any] | None = None
-    bisect: dict[str, Any] | None = None
-    bisect_gates: int = 0
     located: dict[str, Any] | None = None
-    train_built: dict[str, Any] | None = None   # the train's own `built` (a subset's never overwrites it)
-    red_read: dict[str, Any] | None = None      # the train's own RED `gate-read`: the search's failed checks
-    lost_reads: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # the subject's UNJUDGED `gate-read`s
+    red_read: dict[str, Any] | None = None      # the train's RED `gate-read`: the search's failed checks
+    lost_reads: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # the train's UNJUDGED `gate-read`s
     unobserved: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)   # case -> its `unobserved`, this read
     probe: dict[str, Any] | None = None         # the probe in flight (`probe-launched`)
     probes: list[dict[str, Any]] = dataclasses.field(default_factory=list)   # each probe's answers, in order
-    control: dict[str, Any] | None = None       # the base's whole-population gate, read (`control`)
     flake: list[str] | None = None              # the checks journaled `flake`
+    filed: dict[str, str] = dataclasses.field(default_factory=dict)   # flaked check -> the kb/Work defect the lane filed
     held_until: float | None = None
     failed: dict[str, Any] | None = None
     shelved: set[str] = dataclasses.field(default_factory=set)
     released: set[str] = dataclasses.field(default_factory=set)
-    released_members: set[str] = dataclasses.field(default_factory=set)   # the members a released subset carries
     remainder: dict[str, Any] | None = None     # the remainder train `finished` names ({train, members})
     marked: set[str] = dataclasses.field(default_factory=set)
     notified: set[str] = dataclasses.field(default_factory=set)
@@ -236,6 +234,11 @@ class State:
     @property
     def terminal(self) -> bool:
         return self.phase in TERMINAL
+
+    @property
+    def branches(self) -> list[str]:
+        """The members' branches, in merge order."""
+        return [m[0] for m in self.members]
 
     @property
     def gate_launches(self) -> int:
@@ -267,8 +270,8 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         kind = ev["event"]
         if kind == "planned":
             st = State(train=ev["train"], members=[list(m) for m in ev["members"]], base=ev.get("base", ""),
-                       why=ev.get("why", ""), n=int(ev.get("n") or 0), parent=ev.get("parent"), subject=ev["train"],
-                       subject_members=[m[0] for m in ev["members"]], fixes=ev.get("fixes"))
+                       why=ev.get("why", ""), n=int(ev.get("n") or 0), parent=ev.get("parent"),
+                       split=[list(m) for m in ev.get("split") or []], fixes=ev.get("fixes"))
         if st is None:
             continue
         st.events += 1
@@ -289,16 +292,8 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
                 st.held_s = float(u["held_s"]) + max(0.0, t - max(since, st.entered))
                 st.hold = st.under = None
             continue
-        if kind == "bisect":
-            st.bisect = ev["state"]
-            st.bisect_gates = int(ev.get("gate_no") or st.bisect_gates + 1)
-            st.subject, st.subject_members = ev["subset"], list(ev["ask"])
-            st.built = st.gate = st.read = None
-            st.lost_reads = []
-        elif kind == "built":
+        if kind == "built":
             st.built = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
-            if ev.get("subject") == st.train:
-                st.train_built = st.built
         elif kind == "build-failed":
             st.failed = {"kind": ev.get("kind"), "why": ev.get("why")}
         elif kind == "gate-launched":
@@ -307,7 +302,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         elif kind == "gate-read":
             st.read = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
             st.unobserved = {}
-            if ev.get("subject") == st.train and ev.get("class") == "RED":
+            if ev.get("class") == "RED":
                 st.red_read = st.read
             if READ_PHASE.get(str(ev.get("class"))) == UNJUDGED:
                 st.lost_reads.append(st.read)
@@ -316,17 +311,11 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         elif kind == "probe":
             st.probes.append({k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")})
             st.probe = None
-        elif kind == "control":
-            # the base's gate answered: the search goes on over the train itself
-            st.control = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event")}
-            st.bisect, st.subject, st.subject_members = None, st.train, [m[0] for m in st.members]
-            st.built, st.read, st.gate = st.train_built, st.red_read, None
-            st.lost_reads = []
         elif kind == "flake":
             st.flake = list(ev.get("checks") or [])
+            st.filed = {str(c): str(n) for c, n in (ev.get("filed") or {}).items()}
         elif kind == "released":
             st.released.add(ev["subject"])
-            st.released_members |= set(st.subject_members)
         elif kind == "shelved":
             st.shelved.add(ev["subject"])
         elif kind == "located":
@@ -427,9 +416,15 @@ def twice_parked(states: Iterable[State]) -> dict[str, str]:
 
 
 def flaked(states: Iterable[State]) -> set[str]:
-    """Every check a train of the lane journaled `flake` (DESIGN-landing-pipeline.md section 4, step 5): a later train
-    that fails only these is searched again only once an open kb/Work defect names each one."""
+    """Every check a train of the lane journaled `flake` (DESIGN-landing-pipeline.md section 4): a later train that
+    fails only these is searched again only once an open kb/Work defect names each one."""
     return {c for st in states for c in st.flake or []}
+
+
+def filed_flakes(states: Iterable[State]) -> dict[str, str]:
+    """{check: the kb/Work defect the lane filed for it} over every `flake` of the lane, the newest filing of a check
+    last (DESIGN-landing-pipeline.md section 4: a flake is filed by the lane, never retried)."""
+    return {c: n for st in states for c, n in st.filed.items()}
 
 
 # ── the stamp journals ─────────────────────────────────────────────────────────────────────────────────────────────

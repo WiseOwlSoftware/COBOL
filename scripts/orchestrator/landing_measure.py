@@ -314,29 +314,28 @@ def _upsert(path: pathlib.Path, key: str, rec: dict) -> dict:
 
 def record_train(cdir: pathlib.Path, train: str, *, n_cap: int | None = None, size: int | None = None,
                  fixes: int | None = None, members: list[str] | None = None, outcome: str | None = None,
-                 bisect_gates: int | None = None, dropped: list[str] | None = None, tokens: int | None = None,
+                 dropped: list[str] | None = None, tokens: int | None = None,
                  at: str | None = None, own_gates: int | None = None, conflicted: list[str] | None = None) -> dict:
     """One TRAIN of the fix lane (kb/Work PB6357 item 1) in `<coord>/train-runs.jsonl`, an upsert on its id: `build` writes
     it with the N in force (`n_cap`), the members built (`size`), the fixes they carry, the branches dropped and, of those,
     the ones dropped because their merge conflicted (`conflicted`, conflicts_per_100's input); the gate's
-    outcome (`green`|`red`), the `bisect_gates` a red cost and the implementers' `tokens` are patched in later. Its `gates`
-    are the whole-population gates the train took, `own_gates` (the gate runs its own worktree recorded,
-    `train.counted_gates`: a red fixed on the train branch and gated again is a gate too) + bisect_gates,
-    `own_gates` 1 when not counted, so `train_summary` states gates per fix."""
+    outcome (`green`|`red`) and the implementers' `tokens` are patched in later. Its `gates` are the whole-population
+    gates the train took, `own_gates` (the gate runs its own worktree recorded, `train.counted_gates`: a red fixed on the
+    train branch and gated again is a gate too; a red's attribution runs probes, never a gate), 1 when not counted, so
+    `train_summary` states gates per fix."""
     if outcome not in (None, "green", "red"):
         raise ValueError(f"--outcome {outcome!r} is not green or red")
-    for k, v in (("size", size), ("fixes", fixes), ("bisect_gates", bisect_gates), ("tokens", tokens),
-                 ("own_gates", own_gates)):
+    for k, v in (("size", size), ("fixes", fixes), ("tokens", tokens), ("own_gates", own_gates)):
         if v is not None and v < 0:
             raise ValueError(f"{k} {v} is negative")
     path = cdir / measured_params.TRAIN_FILE
     old = next((r for r in measured_params.read(path) if r.get("train") == train), {})
     own = own_gates if own_gates is not None else old.get("own_gates", 1)
-    gates = own + (bisect_gates if bisect_gates is not None else old.get("bisect_gates", 0))
+    gates = own
     if not old and (n_cap is None or size is None or fixes is None):
         raise ValueError(f"train {train}: the first record names n_cap, size and fixes")
     return _upsert(path, "train", {"train": train, "at": at or now_iso(), "n_cap": n_cap, "size": size, "fixes": fixes,
-                                   "members": members, "outcome": outcome, "bisect_gates": bisect_gates,
+                                   "members": members, "outcome": outcome,
                                    "dropped": dropped, "conflicted": conflicted, "tokens": tokens, "own_gates": own_gates,
                                    "gates": gates if (old or outcome) else None})
 
@@ -384,8 +383,7 @@ def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
         at = [t for t in trains if t.get("size", 0) == size and t.get("outcome")]
         if at:
             out.append(f"  size {size}: {len(at)} train(s), {sum(1 for t in at if t['outcome'] == 'red')} red, "
-                       f"{measured_params.gates_per_fix(at):.2f} gates per fix, "
-                       f"{sum(t.get('bisect_gates', 0) for t in at)} bisect gate(s)")
+                       f"{measured_params.gates_per_fix(at):.2f} gates per fix")
     n, why = measured_params.train_n(rules["train"], trains)
     out.append(f"train size N in force: {n} ({why})")
     by = measured_params.tokens_per_fix_by_size(groups)
@@ -1063,7 +1061,6 @@ def parser() -> argparse.ArgumentParser:
     t.add_argument("--size", type=int)
     t.add_argument("--fixes", type=int)
     t.add_argument("--outcome", choices=("green", "red"))
-    t.add_argument("--bisect-gates", type=int)
     t.add_argument("--tokens", type=int)
     g = sub.add_parser("group", help="record one returned group's tokens by size (kb/Work PB6357 item 2)")
     g.add_argument("group", help="the group's slug, w<wave><letter>")
@@ -1627,7 +1624,7 @@ def main(argv: list[str]) -> int:
             return freeze(coord.coord_dir(a.coord))
         if a.action == "train":
             rec = record_train(coord.coord_dir(a.coord), a.train, n_cap=a.n_cap, size=a.size, fixes=a.fixes,
-                               outcome=a.outcome, bisect_gates=a.bisect_gates, tokens=a.tokens)
+                               outcome=a.outcome, tokens=a.tokens)
             print(f"landing-measure: train {rec['train']}: {rec.get('outcome') or 'built'}, {rec.get('gates')} gate(s)")
             return 0
         if a.action == "group":

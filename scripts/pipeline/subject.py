@@ -31,7 +31,7 @@ THE RULES OF THE FOLD:
     carrier's (`fold`'s `carriers`): QUEUED while the carrier is queued, and LANDED AT THE HEAD THE CARRIER CARRIED once
     the carrier lands (H1): a commit past that head is no part of it, and is a new submission.
   * A subject is carried by at most ONE live carrier: a second CARRIED while one carrier is live is refused, so one member
-    cannot ride two trains (a train and its bisected subset), and two landings of one member cannot both be journaled.
+    cannot ride two trains, and two landings of one member cannot both be journaled.
   * A carrier that ends without landing (RED, ABANDONED, BOUNCED) returns the subject to the state it had before it was
     carried; UNCARRIED does the same for one member.
   * "Nothing to land" is one rule (`nothing_to_land`): the merge of H into main leaves main's tree as it is, or changes
