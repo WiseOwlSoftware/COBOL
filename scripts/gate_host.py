@@ -187,7 +187,8 @@ class AuditCarry:
     revisions a git child read, by the declared grammar), and each run is an observation of the `audit` family at its key
     in the one store (`self_tests.Passes` over `keys.Store`): FACETS the platform, the Python and the audit's command as the
     gate runs it (its name, its script, its arguments: a base or a measured tree a scoped audit is handed is in it, so a
-    BASE_SCOPED audit's git inputs are its base and the revisions it read), OWN the digest of what the run read, and the
+    BASE_SCOPED audit's git inputs are its base and the revisions it read), OWN the digest of what the run read (a file
+    it read only as Python code, its own script among them, by its code id: self_test_inputs.py CODE AND DATA), and the
     key code and host environment every key holds. The gate reuses an audit's PASS while what it read is unchanged, its
     clock rule holds (AUDIT_CLOCK) and its key carries; a RED is recorded at its key, so the key does not carry until a
     kb/Work defect names it. An audit that is no tracked Python script, a run whose trace does not show its own script, and
@@ -228,7 +229,7 @@ class AuditCarry:
         if not seen.saw(script):
             return "its trace does not show its own script (the tracer did not run): nothing is recorded"
         deps = inputs.Deps.of(self.tree, set(seen.files) | {script},
-                              {("entries", d) for d in seen.dirs} | set(seen.git_read), set(seen.imports))
+                              {("entries", d) for d in seen.dirs} | set(seen.git_read), set(seen.imports), seen.code)
         case = self.case(name, cmd)
         if rc != 0:
             self.passes.record_unjudged(case, self.platform, deps, self.tree, keys.Outcome.RED, self.by)

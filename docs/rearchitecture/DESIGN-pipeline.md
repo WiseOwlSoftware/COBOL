@@ -185,7 +185,11 @@ of everything it reads. A case's result is stored at its key; a carryable result
 a target classes its inputs (`program`, `case`, `uncarried`, `everything`), a carried family's case digest replaces the
 `program` and `case` classes with the emitted program's bytes and the case's own files, and `buildgraph._differential`
 refuses a class for code the test host compiles in. The same shape extends family by family: a unit-test class, a self-test
-(its import closure and the files it opens, 3.14.10), an audit (its declared inputs plus its git inputs). Until a family has
+(its import closure and the files it opens, 3.14.10), an audit (its declared inputs plus its git inputs). A traced case keys
+what it read by HOW it read it: a Python module it read only as code (imported, or run as a script) by its syntax tree
+without positions (`self_test_inputs.Tree.code`; docstrings stay in, a program can read them), so a comment or layout change
+to an imported module moves no key; a file it opened as data, a declared read, and a module that does not parse by its
+bytes. The key code (`KEY_CODE`) stays keyed by bytes: a change to it runs uncarried and is compared (5.11). Until a family has
 its declaration and drift test, its cases are keyed at the floor, so any change to the target's inputs runs the whole family.
 
 **Carry.** The store keeps every observation at a key, not only the last. A key carries only when it holds a pass and no red

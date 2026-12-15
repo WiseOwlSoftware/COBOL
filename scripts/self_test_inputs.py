@@ -73,7 +73,15 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            directory, with its `__init__<s>` entries, and `name<s>` for each suffix importlib gives, IMPORT_SUFFIXES),
            compared by the import system's own CASE RULE on each platform: the directory as the file system finds it
            (without case on Windows), a module entry exactly, an `__init__` file as the file system finds it.
-A run's Deps hold, per input file, its git blob id (`-` when the run looked for an untracked path), per directory it
+CODE AND DATA. A file a run read only as PYTHON CODE — a module's source or cached bytecode its import loaded
+(importlib's `get_data` called from `get_code`), the script a Python process runs as its main (the interpreter's own open,
+with no Python frame, and zipimport's probe of it), the script a traced process hands a Python child to run (`S`, the
+first argument after the interpreter's options) — is keyed by its CODE ID (`Tree.code`): the digest of its syntax tree
+without positions, so a comment, blank-line or formatting change keeps every key that read it and a change of one token
+moves them. Docstrings stay in the code id: a docstring is a value the program can read (`__doc__`, an argparse
+description, a `--help` text). A file the run ALSO read as data (an `open` of it by any other caller, a path handed to a
+non-Python child, a SELF-TEST-READS declaration, the runner) is keyed by its bytes, as is a module that does not parse.
+A run's Deps hold, per input file, its git blob id or its code id (`-` when the run looked for an untracked path), per directory it
 saw a digest of what it saw (`Tree.digest`: the names in a listed directory, the paths or the content under a git
 pathspec or a STATIC directory), per revision a history read named its object id, and per searched directory its
 import key. A recorded PASS is REUSED only while every
@@ -108,6 +116,7 @@ import posixpath
 import re
 import subprocess
 import sys
+import warnings
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -165,6 +174,8 @@ UNTRACKED = "-"
 DIGESTS = ("entries", "paths", "content", "index", "rev")
 #: The kinds `git_reads` returns that are not directory digests: one path, keyed as a file read.
 FILE_READ = "file"
+#: The prefix of a CODE ID (`Tree.code`): what `Deps.files` holds for a file a run read only as Python code.
+CODE_PREFIX = "code:"
 OBJECT_ID_RE = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 #: The file suffixes an import finds a module by (source, bytecode, extension) on THIS interpreter: an entry `name<s>`
 #: of a searched directory can answer `import name` (`Tree.importable`). From importlib, never a hand list.
@@ -173,8 +184,11 @@ IMPORT_SUFFIXES = tuple(importlib.machinery.all_suffixes())
 #: ⛔ THE TRACER — written as `sitecustomize.py` into a directory the runner puts first on PYTHONPATH, so every Python
 #: process a traced self-test starts (itself, and every child that inherits its environment) records its reads. It
 #: records only paths inside the traced repository, keeps them in memory and writes one file per process at exit;
-#: it never prints, so no self-test's output changes. F = a file opened, D = a directory listed, X = a path argument
-#: of a child process (a script it runs), G = a `git` child started inside the repository (its cwd and its arguments),
+#: it never prints, so no self-test's output changes. F = a file opened, M = a file opened as Python CODE (`_as_code`:
+#: a module's source or bytecode its import loads, the main script the interpreter opens itself), D = a directory
+#: listed, X = a path argument of a child process (a script it runs), S = the script a Python child runs (the first
+#: argument after the interpreter's options, `_script`), G = a `git` child started inside the repository (its cwd and
+#: its arguments),
 #: I = a module name an import looked for in a directory inside the repository (a top-level name in each sys.path
 #: entry, a submodule's in its package's `__path__`): the audit event `import` comes before the search, so a failed
 #: import is recorded too.
@@ -270,9 +284,46 @@ if _root and _out:
             out.append("".join(cur))
         return out
 
+    def _as_code():
+        # whether the open now auditing loads Python code: importlib's loader reading a module's source or bytecode
+        # (get_data called from get_code; pkgutil.get_data's call of get_data is data), the interpreter opening its
+        # main script itself (no Python frame at all), or zipimport probing that script for a zip archive
+        try:
+            f = sys._getframe(2)   # 0 is this function, 1 the hook, 2 the code that raised the event
+        except ValueError:
+            return True
+        c = f.f_code
+        if c.co_filename == "<frozen importlib._bootstrap_external>" and c.co_name == "get_data":
+            return f.f_back is not None and f.f_back.f_code.co_name == "get_code"
+        return c.co_filename == "<frozen zipimport>" and c.co_name == "_read_directory"
+
+    _PYTHON = ("python", "pythonw")
+
+    def _script(args):
+        # the script a Python interpreter's arguments run: the first one after its options; None for -c, -m and -
+        i = 0
+        while i < len(args):
+            a = args[i]
+            if a == "--":
+                return args[i + 1] if i + 1 < len(args) else None
+            if a == "-" or not a.startswith("-"):
+                return None if a == "-" else a
+            if a == "--check-hash-based-pycs":
+                i += 2
+                continue
+            if not a.startswith("--"):
+                for j, ch in enumerate(a[1:]):
+                    if ch in "cm":
+                        return None
+                    if ch in "WX":
+                        i += j == len(a) - 2   # its value is the next argument unless attached
+                        break
+            i += 1
+        return None
+
     def _hook(event, args):
         if event == "open":
-            _record("F", args[0])
+            _record("M" if _as_code() else "F", args[0])
         elif event == "import":
             # what an import can find: its name in each directory it searches (kb/Work PB5227, the import key)
             try:
@@ -306,8 +357,18 @@ if _root and _out:
             argv = [os.fsdecode(a) for a in (argv or ()) if isinstance(a, (str, bytes, os.PathLike))]
             if not argv:
                 return
-            git = os.path.basename(argv[0]).lower() in ("git", "git.exe")
+            exe = os.path.basename(argv[0]).lower()
+            git = exe in ("git", "git.exe")
             _record("X", argv[0], cwd)
+            if exe.rstrip("0123456789.").removesuffix(".exe").rstrip("0123456789.") in _PYTHON:
+                script = _script(argv[1:])
+                if script is not None:
+                    _record("S", script, cwd)
+                    rest = list(argv[1:])
+                    rest.remove(script)
+                    for a in rest:
+                        _record("X", a, cwd)
+                    return
             # a path argument is recorded from the directory its command resolves it in: the child's own, and for git
             # the one its leading -C pairs name, each -C directory given from the one before it
             where, rest = cwd, argv[1:]
@@ -361,6 +422,7 @@ class Tree:
     _entry_sets: dict[str, frozenset[str]] = field(init=False, default_factory=dict)
     _revisions: dict[str, str] = field(init=False, default_factory=dict)
     _index_paths: list[str] = field(init=False, default_factory=list)
+    _codes: dict[tuple[str, str], str] = field(init=False, default_factory=dict)
 
     def __post_init__(self) -> None:
         self.paths = sorted(self.blobs)
@@ -491,6 +553,31 @@ class Tree:
 
     def blob(self, path: str) -> str:
         return self.blobs.get(path, UNTRACKED)
+
+    def code(self, path: str) -> str:
+        """The CODE ID of a Python module (module docstring, CODE AND DATA): CODE_PREFIX and the digest of
+        `ast.dump(ast.parse(source))` without line and column attributes, so comments, blank lines and layout are not in
+        it and every token, docstrings included, is. A path that is no tracked `.py` file (a submodule's, an untracked
+        or deleted one) keys by `blob`, and so does a source that cannot be read or does not PARSE on this interpreter:
+        its bytes are all a key can hold of it, and a file that fails to import keys like any data."""
+        blob = self.blob(path)
+        if not path.endswith(".py") or blob in (UNTRACKED, "DELETED") or path in self.gitlinks:
+            return blob
+        held = self._codes.get((path, blob))
+        if held is None:
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")   # a SyntaxWarning (an invalid escape) is no failure to parse
+                    tree = ast.parse((self.repo / path).read_bytes(), filename=path)
+                held = CODE_PREFIX + hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
+            except (OSError, SyntaxError, ValueError):
+                held = blob
+            self._codes[(path, blob)] = held
+        return held
+
+    def file_id(self, path: str, as_code: bool) -> str:
+        """What a key holds of one file a run read: its code id when it was read only as code, else its blob id."""
+        return self.code(path) if as_code else self.blob(path)
 
     def owner(self, rel: str) -> str | None:
         """The tracked path a repository-relative path names: itself, the gitlink of the submodule it sits in, or —
@@ -1238,6 +1325,7 @@ class Trace:
     git_read: frozenset[tuple[str, str]] = frozenset()   # what those commands read (`git_reads`)
     imports: frozenset[tuple[str, str]] = frozenset()    # (directory, module name) an import looked for there
     unkeyed: frozenset[UnkeyedRead] = frozenset()        # what it read that no key can hold: the runner fails it
+    code: frozenset[str] = frozenset()   # tracked `files` read ONLY as Python code (M, S; module docstring CODE AND DATA)
 
     def saw(self, path: str) -> bool:
         return path in self.files
@@ -1249,7 +1337,8 @@ def _in_git_dir(rel: str) -> bool:
 
 #: The records TRACER writes, one JSON array per line: its kind, then each field's type. Anything else on a line (a
 #: record cut short by a killed process, another format) is not a record, and `read_trace` reads it as UNKEYED.
-TRACE_SHAPES = {"F": (str,), "D": (str,), "X": (str,), "I": (str, str), "G": (str, list), "O": (str, list)}
+TRACE_SHAPES = {"F": (str,), "M": (str,), "D": (str,), "X": (str,), "S": (str,), "I": (str, str), "G": (str, list),
+                "O": (str, list)}
 
 
 def trace_record(line: str) -> list | None:
@@ -1276,6 +1365,7 @@ def read_trace(trace_out: Path, tree: Tree) -> Trace:
     git command `git_reads` does not model, a git child outside the run's own directories (`O`), a line that is not
     one whole record (`trace_record`) — is an UnkeyedRead, never dropped."""
     files, dirs, git, git_read, imports, unkeyed = set(), set(), set(), set(), set(), set()
+    as_code, as_data = set(), set()   # tracked files read as code (M, S) and as anything else
     for f in sorted(trace_out.glob("*.trace")):
         for line in f.read_text(encoding="utf-8").split("\n"):
             if not line:
@@ -1307,12 +1397,13 @@ def read_trace(trace_out: Path, tree: Tree) -> Trace:
                 owner = tree.owner(rel) if rel else ""
                 if owner is not None and owner in tree.blobs:
                     files.add(owner)   # a tracked file, or anything inside a submodule (its gitlink)
+                    (as_code if kind in ("M", "S") else as_data).add(owner)
                 elif kind == "D":
                     dirs.add(owner if owner is not None else rel)   # a tracked file appearing there changes its names
                 elif "__pycache__" not in rel:
                     files.add(rel)  # looked for and not tracked: a tracked file appearing there must re-run it
     return Trace(frozenset(files), frozenset(dirs), frozenset(git), frozenset(git_read), frozenset(imports),
-                 frozenset(unkeyed))
+                 frozenset(unkeyed), frozenset(as_code - as_data))
 
 
 # ── the deps of one run ────────────────────────────────────────────────────────────────────────────────────────────
@@ -1320,7 +1411,8 @@ def read_trace(trace_out: Path, tree: Tree) -> Trace:
 
 @dataclass(frozen=True)
 class Deps:
-    """Everything one run read, with what it read: {path: blob id, or UNTRACKED where it found none} and
+    """Everything one run read, with what it read: {path: blob id, its code id (`Tree.code`, CODE_PREFIX) for a file
+    it read only as Python code, or UNTRACKED where it found none} and
     {`<kind>:<directory>`: Tree.digest} — `entries:d` for a directory it listed, `paths:d` for the names a git command
     listed, `content:d` for a STATIC directory input or a git command that read content (`content:` is the whole
     tree), `rev:<expression>` for a revision a history read named (its object id) — and {directory: {"names": the module names an import looked for there, "found": `Tree.importable`}}, the
@@ -1332,10 +1424,11 @@ class Deps:
 
     @classmethod
     def of(cls, tree: Tree, files: set[str], seen: set[tuple[str, str]] = frozenset(),
-           imported: set[tuple[str, str]] = frozenset()) -> "Deps":
+           imported: set[tuple[str, str]] = frozenset(), code: Iterable[str] = frozenset()) -> "Deps":
         """`files` read, directories `seen` as (kind, directory) pairs — a `content` read of a single tracked file
         is that file, and a `file` read (FILE_READ) is that path, present or not — and modules `imported` as
-        (directory, name) pairs."""
+        (directory, name) pairs. A file of `code` (read only as code: `Trace.code`, less what the caller knows was
+        read as data) is keyed by its code id, every other by its blob id."""
         files = set(files) | {d for kind, d in seen if (kind == "content" and d in tree.blobs) or kind == FILE_READ}
         tree.resolve(d for kind, d in seen if kind == "rev")
         trees = {f"{kind}:{d}": tree.digest(kind, d) for kind, d in seen
@@ -1344,12 +1437,13 @@ class Deps:
         for d, name in imported:
             names.setdefault(d, set()).add(name)
         imports = {d: {"names": sorted(n), "found": tree.importable(d, n)} for d, n in sorted(names.items())}
-        return cls({p: tree.blob(p) for p in sorted(files)}, dict(sorted(trees.items())), imports)
+        code = frozenset(code) - {d for kind, d in seen if kind in ("content", FILE_READ)}
+        return cls({p: tree.file_id(p, p in code) for p in sorted(files)}, dict(sorted(trees.items())), imports)
 
     def changed(self, tree: Tree) -> list[str]:
         """What differs on `tree` from what the run read (empty: the PASS still holds). An import key names each
         entry that appeared or went: `imports:<directory>/<entry>`."""
-        out = [p for p, blob in self.files.items() if tree.blob(p) != blob]
+        out = [p for p, held in self.files.items() if tree.file_id(p, held.startswith(CODE_PREFIX)) != held]
         tree.resolve(k[4:] for k in self.trees if k.startswith("rev:"))   # every revision in one git process
         for key, digest in self.trees.items():
             kind, _, d = key.partition(":")
@@ -1375,7 +1469,9 @@ def run_deps(test: str, tree: Tree, deriver: Deriver, trace: Trace) -> Deps:
     """The Deps of one PASSED run: its trace plus its static inputs (a static directory is read whole)."""
     files, dirs = deriver.static(test)
     seen = {("entries", d) for d in trace.dirs} | {("content", d) for d in dirs} | set(trace.git_read)
-    return Deps.of(tree, files | set(trace.files), seen, set(trace.imports))
+    # a static file is read as data (a declaration, a mention an untraced script follows, the runner), except the
+    # self-test's own file, which the trace says how it was read
+    return Deps.of(tree, files | set(trace.files), seen, set(trace.imports), trace.code - (files - {test}))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1840,6 +1936,54 @@ def self_test() -> int:
         check("arm: the import key survives its record (to_json → from_json), and a record without it is no PASS",
               (Deps.from_json(json.loads(json.dumps(keyed_deps.to_json()))) == keyed_deps,
                _raises(lambda: Deps.from_json({"files": {}, "trees": {}}))), (True, True))
+
+        # CODE AND DATA: a file read only as Python code is keyed by its syntax tree, every other read by its bytes
+        def write(rel: str, text: str) -> None:
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8", newline="\n")
+
+        code_src = '"""A module."""\nX = 1  # one\n\n\ndef f(a):\n    return a + X\n'
+        code_files = {"scripts/o/mod_code.py": code_src, "scripts/o/both.py": "Y = 2\n",
+                      "scripts/o/main_code.py": "import sys\n", "scripts/o/pk/res.py": "Z = 3\n",
+                      "scripts/o/arg.txt": "a\n"}
+        for rel, text in code_files.items():
+            write(rel, text)
+        code_tree = planted_tree(**{rel: f"code-{i}" for i, rel in enumerate(code_files)})
+        traced = root / "trace-code"
+        traced.mkdir()
+        subprocess.run([sys.executable, "-c", "import pkgutil, subprocess, sys\nsys.path.insert(0, 'scripts/o')\n"
+                        "import mod_code, both, pk\nopen('scripts/o/both.py').read()\npkgutil.get_data('pk', 'res.py')\n"
+                        "subprocess.run([sys.executable, '-X', 'utf8', 'scripts/o/main_code.py', 'scripts/o/arg.txt'])\n"],
+                       cwd=root, check=True, capture_output=True, env=traced_env(dict(os.environ), tracer, traced, root, ()))
+        seen = read_trace(traced, code_tree)
+        check("arm: CODE AND DATA - the tracer reads a module an import loaded and the script a Python child runs as "
+              "code; a module also opened as data, a file pkgutil.get_data reads and a child's other argument as data",
+              (sorted(p for p in seen.code if p in code_files),
+               all(seen.saw(p) for p in ("scripts/o/both.py", "scripts/o/pk/res.py", "scripts/o/arg.txt"))),
+              (["scripts/o/main_code.py", "scripts/o/mod_code.py"], True))
+        mod, data = "scripts/o/mod_code.py", "scripts/o/both.py"
+        code_deps = Deps.of(code_tree, {mod, data}, code=seen.code)
+
+        def edited(rel: str, text: str, blob: str) -> Tree:
+            write(rel, text)
+            return planted_tree(**{**{r: f"code-{i}" for i, r in enumerate(code_files)}, rel: blob})
+
+        comment_only = edited(mod, code_src.replace("# one", "# a comment, reworded").replace("\n\n\n", "\n\n"), "c1")
+        same_code = (code_deps.changed(comment_only), comment_only.code(mod) == code_tree.code(mod))
+        one_token = code_deps.changed(edited(mod, code_src.replace("a + X", "a - X"), "c2"))
+        docstring = code_deps.changed(edited(mod, code_src.replace("A module.", "A module, reworded."), "c3"))
+        broken = edited(mod, "def f(:\n", "c4").code(mod)
+        write(mod, code_src)
+        data_comment = code_deps.changed(edited(data, "Y = 2  # a comment\n", "c5"))
+        write(data, "Y = 2\n")
+        check("arm: CODE AND DATA - a comment or blank-line change to a module read as code keeps its key; one token or "
+              "its docstring moves it; a source that does not parse keys by its bytes; a comment change to a file read "
+              "as data moves its key",
+              (same_code, one_token, docstring, broken, code_deps.files[data], data_comment),
+              (([], True), [mod], [mod], "c4", "code-1", [data]))
+        check("arm: CODE AND DATA - a code id survives its record (to_json -> from_json) and is what Deps.changed reads",
+              (Deps.from_json(json.loads(json.dumps(code_deps.to_json()))) == code_deps,
+               code_deps.files[mod].startswith(CODE_PREFIX)), (True, True))
     print(f"self_test_inputs.py --self-test: {'ALL GREEN' if not fails else f'{len(fails)} FAILED'}")
     return 1 if fails else 0
 

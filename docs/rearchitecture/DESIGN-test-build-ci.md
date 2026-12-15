@@ -1549,7 +1549,11 @@ names it.
   every gate; and never as a path no tracked file can appear under, whose key would never change (`Tree.under` refuses
   such a path at the call).
 A record holds each file's git blob id (the working tree's content id for an edited or untracked file; `-` where the run looked
-and found nothing), a digest of what it saw of each directory (`Tree.digest`) and each searched directory's import key
+and found nothing), or for a file the run read ONLY as Python code (a module its imports loaded, the script a Python process
+ran as its main; the tracer's `M` and `S` records) its CODE ID, the digest of its syntax tree without positions
+(`self_test_inputs.Tree.code`, the module docstring's CODE AND DATA): a comment, blank-line or layout change keeps every
+key that read the module as code, a change of one token or of a docstring (a value the program can read) moves it, and a
+file also read as data, declared, or that does not parse is keyed by its bytes. It also holds a digest of what the run saw of each directory (`Tree.digest`) and each searched directory's import key
 (the names and the entries that answered them; a record without it is of another shape and no PASS). `--reuse` reports a self-test REUSED, unrun,
 while a record's inputs are ALL unchanged on the tree being gated. A self-test that RUNS says why on its console line: `first run: no PASS recorded for <platform>, Python <v>`, or `re-run: N input(s) changed since the newest PASS — a,
 b, c (+k more)`. **Every gate reuses** (`gate.py` adds `SELF_TESTS_REUSE` to its SELF-TESTS audit); **CI's `linux-self-tests` and
