@@ -1827,6 +1827,10 @@ public sealed class SpecTraceabilityInventoryDriftTests
             // ⚙ The first rows of an older edition (kb/Work PB5373 class 1): three 1985 rules whose own text declares the result undefined, each closed on
             // the mechanical arm `undefined-in-rule` (§8 DRV-1985-GR-XIV.2.2.4-7, -29, DRV-1985-GR-XIV.3.6.4-5).
             "1985-GR-XIV.2.2.4-7", "1985-GR-XIV.2.2.4-29", "1985-GR-XIV.3.6.4-5",
+            // ⚙ 1985-GR-XIV.2.2.4-18, the user's responsibility for a valid destination count: arm
+            // `indistinguishable-consequent` naming GR17, whose error the suite witnesses (§8 DRV-1985-GR-XIV.2.2.4-18),
+            // on the UPHELD record tests/version-matrix/derivation-refutations/pb7185-1985-xiv-2-2-4-18.jsonl.
+            "1985-GR-XIV.2.2.4-18",
             // ⚙ The first ARGUED 1985 rows (kb/Work PB5373 class 2):
             // `unpopulatable-antecedent` (no device superimposes), standing on the UPHELD record of the orchestrator's
             // cobol-refuter pass, tests/version-matrix/derivation-refutations/pb5373-class2.jsonl. (1985-GR-VI.3.4.4-1 is not here: its antecedent,
