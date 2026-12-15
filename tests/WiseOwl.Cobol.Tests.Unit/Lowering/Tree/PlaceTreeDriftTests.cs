@@ -313,7 +313,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
     private static int Casts(string text)
     {
         var root = CSharpSyntaxTree.ParseText("class C { void M() { " + (text.EndsWith(';') ? text : "_ = " + text + ";") + " } }").GetRoot();
-        return root.DescendantNodes().OfType<CastExpressionSyntax>().Count(c => c.Type.ToString() is "long" or "Occurrence");
+        return root.DescendantNodes().OfType<CastExpressionSyntax>().Count(c => LeftToCSharp(c.Type.ToString()));
     }
 
     /// <summary>The conversions of a tree's dump that the text writes no cast for: each <c>Conversion</c> of kind <c>NumericWiden</c> or <c>UserDefined</c>, less each <c>NumericWiden</c>
@@ -338,6 +338,10 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         return count;
     }
 
+    /// <summary>The casts a conversion C# applies itself is written as: to <c>long</c>, to <c>Occurrence</c>, and the <c>Int128</c> a native binary item's value widens to when a
+    /// call takes the wide overload (<c>CobolNum.FormatImage</c> of a <c>long</c> item's image, kb/Work PB6878).</summary>
+    private static bool LeftToCSharp(string type) => type is "long" or "Occurrence" or "Int128";
+
     private static string Shape(string text)
     {
         var root = CSharpSyntaxTree.ParseText("class C { void M() { " + (text.EndsWith(';') ? text : "_ = " + text + ";") + " } }").GetRoot();
@@ -350,7 +354,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
                 return;
             }
             if (n.AsNode() is ParenthesizedExpressionSyntax p) { Walk(p.Expression); return; }
-            if (n.AsNode() is CastExpressionSyntax { Type: PredefinedTypeSyntax or IdentifierNameSyntax } cast && cast.Type.ToString() is "long" or "Occurrence") { Walk(cast.Expression); return; }
+            if (n.AsNode() is CastExpressionSyntax { Type: PredefinedTypeSyntax or IdentifierNameSyntax } cast && LeftToCSharp(cast.Type.ToString())) { Walk(cast.Expression); return; }
             shape.Append('{').Append(n.Kind()).Append(' ');
             foreach (var child in n.ChildNodesAndTokens()) Walk(child);
             shape.Append('}');
