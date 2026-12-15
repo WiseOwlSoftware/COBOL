@@ -65,8 +65,8 @@ can hold the lock at the instant a writer there (the landing's merge, a commit, 
 the writer: `Unable to create '<worktree git dir>/index.lock': File exists`. git's own switch for this is the global
 `--no-optional-locks` (GIT_OPTIONAL_LOCKS=0): the refresh stays in memory and the answer is the same. So every `status`
 a live tool runs outside its self-tests passes it, before the subcommand; `locking_reads` holds every live Python, shell
-and PowerShell file to that (the self-test runs it over the real tree and over planted cases), and the self-test replays
-the survey's read against an index whose stat information is stale (its REPLAY arm).
+and PowerShell file to that (the self-test runs it over the real tree and over planted cases), and prune_worktrees.py's
+self-test replays the survey's read against an index whose stat information is stale (its REPLAY arm).
 Measured on git 2.56: `--no-optional-locks` keeps `status` off the index, but NOT a work-tree `git diff` (its refresh
 when an entry's stat information is stale) nor `describe --dirty`, which write the index with or without it.
 """
@@ -756,40 +756,6 @@ def self_test() -> int:
               pids[orig] == pids[replayed] and orig != replayed)
         check("patch_ids: no commits, no process", patch_ids(r, []) == {} and patch_ids(r, [""]) == {})
 
-        # REPLAY: a read of a worktree takes no index lock. A writer there (the landing's merge) was refused because
-        # a lane's `git status` held `index.lock`; status takes it to write back the index it refreshed. The index is
-        # made stale for one entry (its file's stat information changed, its content not), so a status that writes
-        # the index back is seen to: the control, the bare form, rewrites it; the survey's read leaves it as it is,
-        # and answers the same while a writer holds the lock.
-        import prune_worktrees  # noqa: PLC0415  (scripts/: the survey, whose read of every worktree is replayed)
-        lw = ScratchRepo.init(tmp / "lockfree")
-        lw.commit("base", {"f.txt": "same\n"})
-        index = pathlib.Path(lw.git("rev-parse", "--absolute-git-dir")) / "index"
-
-        stamps = iter(range(1_000_000_000, 1_000_000_100))
-
-        def stale() -> bytes:
-            """The index's bytes once f.txt's modification time differs from every time the index has recorded."""
-            t = next(stamps)
-            os.utime(lw.path / "f.txt", (t, t))
-            return index.read_bytes()
-
-        before = stale()
-        control = lw.run("status", "--porcelain")
-        check("REPLAY control: the bare `git status` writes back the index it refreshed (so it took index.lock)",
-              control.returncode == 0 and index.read_bytes() != before, control.stderr)
-        before = stale()
-        dirty = prune_worktrees.uncommitted(lw.path)
-        check("REPLAY: the survey's read of a worktree (prune_worktrees.uncommitted) leaves the index as it was",
-              dirty == 0 and index.read_bytes() == before, dirty)
-        lock = index.with_name("index.lock")
-        lock.write_bytes(b"a writer's")
-        try:
-            held = prune_worktrees.uncommitted(lw.path)
-            check("REPLAY: while a writer holds index.lock, the read answers the same and leaves the writer's lock",
-                  held == 0 and lock.read_bytes() == b"a writer's", held)
-        finally:
-            lock.unlink()
     finally:
         remove_tree(tmp)
     planted = ("def survey(b):\n    git('merge-base', '--is-ancestor', b, 'origin/main')\n\n"

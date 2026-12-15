@@ -35,7 +35,7 @@ workstream (W1 to W11, section 12).
 | A job's record holds its facts; the measurement prints the phases of a job's wall time, and the health line a finisher past its phase | 10.1 | | BUILT (`Job.facts`, `jobs.worktree_acts`, `lane_measure.phases`, `phase_table`, `window_jobs`, `lane_health.finisher_line`) |
 | A job the lanes read no more is retired past the measurement's window, with one door back | 8.4 | | BUILT (`jobs.retire_step`, `retirable`, `red_subjects`, `retire`, `revive`, `known`, `load_retired`; `jobs.py list --retired`) |
 | A job that waits is told as waiting, with what it waits for | 8.2 | | BUILT (`jobs.narration`, `review_lane.at_work`) |
-| A read of a worktree takes no index lock: every `status` passes `--no-optional-locks` | 9.6 | | BUILT (`git_batch.locking_reads`, its replay in `git_batch.py --self-test`) |
+| A read of a worktree takes no index lock: every `status` passes `--no-optional-locks` | 9.6 | | BUILT (`git_batch.locking_reads`; the replay in `prune_worktrees.py --self-test`) |
 
 ### 0.1 What is left
 
@@ -2158,12 +2158,12 @@ instant a writer there asked for it, and git refuses the writer: a landing's mer
 - **The rule is held, not remembered.** `git_batch.locking_reads` reads every live Python, shell and PowerShell file
   (`live_tools.tracked`) and names a `status` run by a git runner or a git argv without the flag before it, outside the
   file's self-test code (`scratch_repo.self_test_scopes`: a scratch repository has no concurrent writer).
-  `git_batch.py --self-test` runs it over the real tree and over planted cases, and replays the read: with one entry's
-  stat information stale, the bare `git status` (the control) rewrites the index, the survey's read leaves it as it was,
+  `git_batch.py --self-test` runs it over the real tree and over planted cases, and `prune_worktrees.py --self-test`
+  replays the read: with one entry's stat information stale, the bare `git status` (the control) rewrites the index, the survey's read leaves it as it was,
   and with a writer's `index.lock` in place the read answers the same and leaves the lock.
 - **What the flag does not cover** (measured on git 2.56): a work-tree `git diff` writes back the index when an entry's
   stat information is stale, and `describe --dirty` always, with or without the flag. No live tool runs `describe
-  --dirty`; the work-tree diffs are a note of their own (kb/Work PB7183).
+  --dirty`; the work-tree diffs are not yet held to a lock-free read (the register holds their defect).
 - **The landing names no lock outcome of its own.** A merge git refuses for a held `index.lock` is `MERGE NOT COMPLETED
   [merge-blocked]`, exit 2 (`gate_verdict.NOT_RUN_CAUSES`: git refused a write of the merge, an ENVIRONMENT cause), with
   git's own words on the line, which name the lock; the lane retries it once. With the reads lock-free, the lock's holder
