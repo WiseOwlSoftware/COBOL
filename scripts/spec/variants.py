@@ -44,6 +44,7 @@ class Item:
     klass: str | None
     rows_older: tuple[str, ...]
     rows_newer: tuple[str, ...]
+    rows_latest: tuple[str, ...]
     ev_older: tuple[tuple[str, str | None], ...]
     ev_newer: tuple[tuple[str, str | None], ...]
     why: str
@@ -61,12 +62,17 @@ class Register:
         return tuple(i for i in self.items if i.verdict == "variant")
 
     def by_rule(self) -> dict[str, tuple[Item, ...]]:
-        """Each older-edition rule id to the variants that name it, in the register's order."""
+        """Each rule id to the variants that name it (`rows-older`, and `rows-latest` for a rule of the newest text no older
+        rule carries into), in the register's order."""
         out: dict[str, list[Item]] = {}
         for item in self.variants():
-            for rule in item.rows_older:
+            for rule in (*item.rows_older, *item.rows_latest):
                 out.setdefault(rule, []).append(item)
         return {rule: tuple(items) for rule, items in out.items()}
+
+    def cleared(self) -> frozenset[str]:
+        """The rules a not-variant item judges unchanged across the edge (the `RULE-` items name the rules they judge)."""
+        return frozenset(rule for item in self.items if item.verdict == "not-variant" for rule in (*item.rows_older, *item.rows_latest))
 
 
 EMPTY = Register("", "", "", (), {})
@@ -84,6 +90,7 @@ def parse(doc: Mapping[str, Any]) -> Register:
     items = tuple(Item(
         id=e["id"], sources=tuple(e["sources"]), verdict=e["verdict"], title=e.get("title", ""), change=e.get("change"),
         klass=e.get("class"), rows_older=tuple(e.get("rows-older", ())), rows_newer=tuple(e.get("rows-newer", ())),
+        rows_latest=tuple(e.get("rows-latest", ())),
         ev_older=tuple(_pair(p) for p in e.get("quotes-older", ())), ev_newer=tuple(_pair(p) for p in e.get("quotes-newer", ())),
         why=e.get("why", "")) for e in doc["items"])
     return Register(edge, older, newer, items, dict(doc.get("flag-85", {})))

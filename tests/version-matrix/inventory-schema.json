@@ -1300,6 +1300,10 @@
       "relaxes": {
         "expression": "flagged-twin",
         "meaning": "the newer edition accepts what the older edition's text refused"
+      },
+      "removed": {
+        "expression": "not-placed",
+        "meaning": "the newer edition's text no longer describes the facility the older rule states and requires no diagnostic of its use: the test is accepted at the older edition only"
       }
     },
     "not-variant-classes": [
