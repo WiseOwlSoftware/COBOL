@@ -22,7 +22,6 @@ every case whose key the fix does not move keeps its result.
 from __future__ import annotations
 
 import dataclasses
-import subprocess
 import sys
 from collections.abc import Iterable, Mapping
 from pathlib import Path
@@ -33,6 +32,7 @@ for p in (str(REPO / "scripts"), str(HERE)):
     if p not in sys.path:
         sys.path.append(p)
 import buildgraph  # noqa: E402  (scripts/: the targets and their declared inputs)
+from pipeline import git  # noqa: E402  (scripts/pipeline/: the one door to git)
 import keys  # noqa: E402  (this directory's: the key code)
 
 #: What a target's carried cases need when a `program` or `case` path changed: the capture of their digests.
@@ -156,7 +156,7 @@ def plan(change: Impact, failed: Iterable[str]) -> Plan:
 
 
 def diff_paths(repo: Path, a: str, b: str) -> tuple[str, ...]:
-    """The paths that differ between two commits, both sides of a rename (git's own `--no-renames`)."""
-    out = subprocess.run(["git", "-C", str(repo), "--no-optional-locks", "diff", "--name-only", "--no-renames", "-z",
-                          a, b], capture_output=True, check=True).stdout
+    """The paths that differ between two commits, both sides of a rename (git's own `--no-renames`), through the door
+    (`pipeline.git.run`; git.GitError when git refuses either commit)."""
+    out = git.run("diff", "--name-only", "--no-renames", "-z", a, b, cwd=repo, text=False).stdout
     return tuple(p for p in out.decode("utf-8", "surrogateescape").split("\0") if p)
