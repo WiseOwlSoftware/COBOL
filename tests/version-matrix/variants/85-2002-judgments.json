@@ -75,8 +75,8 @@
   },
   "1985-GR-IX_1_1-p1": {
    "F.1-2": {
-    "reached": true,
-    "why": "The USE, AFTER-USE, IK-REWRITE, STILL-ABSENT, IK-DELETE, IK-START and DELETED lines DISPLAY FS expected 23, a status 2002 expands in meaning."
+    "reached": false,
+    "why": "The shown 23s are random accesses of absent keys, the 1985 meaning of 23 that 2002 keeps (9.1.12 23a); no new 23 cause, 42, 48 or 5x/6x arises, so the output is unchanged."
    }
   },
   "1985-GR-IX_1_3_4-L2_1": {
@@ -103,8 +103,8 @@
   },
   "1985-GR-IX_1_3_4-L2_5": {
    "F.1-2": {
-    "reached": true,
-    "why": "CLOSE A-FILE on a file never opened is shown by DISPLAY \"CLOSE NOT OPEN \" A-STAT with expected 42, a status 2002 expands in meaning."
+    "reached": false,
+    "why": "The 42 is a CLOSE of a file not open, defined identically in 1985 and 2002 (2002 adds only UNLOCK), so the shown status does not change."
    }
   },
   "1985-GR-IX_1_3_4-L2_6": {
@@ -133,20 +133,20 @@
   },
   "1985-GR-VIII_1_3_1-p1": {
    "F.1-2": {
-    "reached": true,
-    "why": "The program shows status 23 (R5 IK 23, RW5 IK 23, DEL5 IK 23, START99 IK 23) for absent relative records; 23 is among the statuses 2002 expands."
+    "reached": false,
+    "why": "Status 23 for an absent relative record keeps its 1985 meaning and value at 2002; no new status arises, so the output is unchanged."
    }
   },
   "1985-GR-VIII_1_3_1-p1-use-85": {
    "F.1-2": {
-    "reached": true,
-    "why": "The program shows status 23 for READ, REWRITE, DELETE and START of absent relative record numbers (R5 IK 23, RW5 IK 23, DEL5 IK 23, START99 IK 23); 23 is among the statuses 2002 expands."
+    "reached": false,
+    "why": "Status 23 for an absent relative record keeps its 1985 meaning and value at 2002; no new status arises."
    }
   },
   "1985-GR-VIII_1_3_4-L2_3": {
    "F.1-2": {
-    "reached": true,
-    "why": "R1 and R2 show status 23 (READ of absent relative record 5; READ of an absent optional file); 23 is among the statuses 2002 expands."
+    "reached": false,
+    "why": "Both 23s are causes 1985 already gives 23 (absent record; random READ of an absent OPTIONAL file); 2002 gives the same value."
    }
   },
   "1985-GR-VIII_1_3_4-L2_4": {
@@ -157,8 +157,8 @@
   },
   "1985-GR-VIII_1_3_4-L2_5": {
    "F.1-2": {
-    "reached": true,
-    "why": "The USE chain shows 42 (CLOSE FB of a closed file) and 48 (WRITE REC-G to a file open INPUT), both in the item's set."
+    "reached": false,
+    "why": "The 42 (CLOSE not open) and 48 (WRITE to a file open INPUT) have the same value at both editions; no WRITE in I-O mode on a sequential-access file occurs."
    }
   },
   "1985-GR-VIII_1_3_4-L2_6": {
@@ -203,8 +203,8 @@
   },
   "1985-GR-VII_1_3_5-L2_4": {
    "F.1-2": {
-    "reached": true,
-    "why": "The second 'CLOSE F' of a file not open shows 'USE 42' in the USE procedure; 42 is among the statuses 2002 expands."
+    "reached": false,
+    "why": "The 42 is a CLOSE of a file not open, the same at 1985 and 2002."
    }
   },
   "1985-GR-VII_1_3_5-p1-use-85": {
@@ -783,8 +783,8 @@
   },
   "g85_f16_04": {
    "F.1-2": {
-    "reached": true,
-    "why": "The D23R, O23R and O23S lines DISPLAY FS expected 23 (READ/START of an absent key, including on an OPTIONAL file not present), a status 2002 expands in meaning."
+    "reached": false,
+    "why": "The 23s are absent-key and absent-OPTIONAL-file accesses, causes 1985 already gives 23; the value at 2002 is the same."
    }
   },
   "g85_f18_01": {
@@ -1495,8 +1495,8 @@
   },
   "pb5176_move_figurative_binary_receiver": {
    "VCR-7.138": {
-    "reached": true,
-    "why": "MOVE LOW-VALUES/HIGH-VALUES/ALL \"AB\" TO C4 (S9(4) COMP, 2 bytes) and LOW-VALUES TO P3: 1985 extends the fill to the receiver's character positions, 2002 to its digit count (4, 5), and the shown values (e.g. AB +16706) rest on the fill length; doubtful since the fill holds no digits, included."
+    "reached": false,
+    "why": "No digit fill is moved (LOW-VALUES, HIGH-VALUES, ALL \"AB\"); the shown values are an implementor determination of an undefined 1985 result, not the fill-length rule VCR-7.138 changes."
    }
   },
   "pb5182-unsigned-quotient-remainder-1985": {
@@ -1548,7 +1548,7 @@
   "pb5210_close_lock_exception_paths_85": {
    "F.1-2": {
     "reached": true,
-    "why": "The program shows 42 for 'CLOSE N1 WITH LOCK' of an unopened file and for 'CLOSE S2'; 42 is among the statuses 2002 expands."
+    "why": "OPEN INPUT S2 while S1 holds pb5210x.dat open shows 41 (and CLOSE S2 42) at 1985; at 2002 41 belongs to the connector and the second connector's OPEN falls to the sharing rules (default sharing, else 61), so those lines differ."
    },
    "VCR-7.70": {
     "reached": true,
@@ -1649,8 +1649,8 @@
     "why": "The 48 (WRITE) and 42 (CLOSE) it shows are for a file not open, the meanings 1985 VII.1.3.5 already gives; the output difference at 2002 comes from VCR-7.84 (the file left open), not from a changed status meaning."
    },
    "VCR-7.145": {
-    "reached": true,
-    "why": "Doubtful, so included: after the bad OPEN the B-W1 WRITE meets the violating LINAGE values, and at 2002 GR6 makes that WRITE (and every later one until CLOSE) raise EC-I-O-LINAGE (90). At 1985 it gets 48. The violation is found at OPEN, not by a WRITE."
+    "reached": false,
+    "why": "No WRITE finds the violation at 1985 (the file is not open) and no later WRITE precedes CLOSE LPB, so the 'every later WRITE fails until CLOSE' effect is not shown; the B-W1/B-CLOSE differences belong to VCR-7.84."
    },
    "VCR-7.84": {
     "reached": true,
@@ -1705,8 +1705,8 @@
   },
   "pb5419-signed-literal-opposite-group": {
    "VCR-7.114": {
-    "reached": true,
-    "why": "Every leg compares a signed numeric literal with a group (IF G1 = -5, IF G2 = -5, IF -5 = G2, IF G3 > -11 ...), and the EQ/NE lines rest on the group-move image of the literal at 1985 versus the elementary alphanumeric rule at 2002."
+    "reached": false,
+    "why": "A signed numeric literal's image is its digits alone under both 1985 VI.6.3.1.1.2 GR2 and 2002 8.8.4.1.1.4, so every comparison with the groups gives the same result."
    }
   },
   "pb5423_reset_on_qualified_control": {
@@ -1821,8 +1821,8 @@
   },
   "pb578_advancing_page_overflow_85": {
    "F.1-30": {
-    "reached": true,
-    "why": "W2 and W3 (WRITE ... ADVANCING PAGE NOT AT END-OF-PAGE) cause a page overflow, and whether their NOT END-OF-PAGE DISPLAY runs is shown. 2002 settles that only END-OF-PAGE statements run, but the 1985 text implied the NOT arm also runs. The .85.out already omits it, so this is doubtful and included for the twin writer to check."
+    "reached": false,
+    "why": "Every WRITE has only a NOT END-OF-PAGE phrase, so the F.1-30 choice between the END-OF-PAGE and NOT END-OF-PAGE sequences of one WRITE never arises."
    }
   },
   "pb5790-report-sign-separate-blank-when-zero-85": {
@@ -1831,8 +1831,8 @@
     "why": "Report items PIC S9(3) SIGN LEADING/TRAILING SEPARATE BLANK WHEN ZERO: BLANK WHEN ZERO on a picture containing S, refused at 2002."
    },
    "VCR-7.102": {
-    "reached": true,
-    "why": "The entries combine SIGN and BLANK WHEN ZERO with SOURCE as Table 1's SOURCE row permits, a combination 2002's rules refuse (BLANK WHEN ZERO with S)."
+    "reached": false,
+    "why": "The entries satisfy the 2002 report-group entry rules (13.13.2 SR10, SR15); the refusal of BLANK WHEN ZERO with S is F.1-33's change, not a Table 1 versus entry-rule difference."
    }
   },
   "pb5790-sign-separate-blank-when-zero-85": {
@@ -1853,8 +1853,8 @@
     "why": "After the third GENERATE saves NEXT GROUP 8, TERMINATE prints CF-K (LINE PLUS 0). The final 'PC LC' line is 2 12 at 1985 (fit test from FOOTING) against 2 10 at 2002 (saved integer discarded, LINE-COUNTER restored)."
    },
    "VCR-7.82": {
-    "reached": true,
-    "why": "The saved 8 from GENERATE 2 meets the control break's CF-K. At 1985 a body group is already on the page, so CF-K fits on page 1, line 12. At 2002 the saved integer forces a page advance first, which changes the third 'PC LC' line."
+    "reached": false,
+    "why": "Where CF-K lands after the saved integer is not shown: the line after GENERATE 3 is 'PC 2 LC 12' under both rules (.85.out and .out agree); only the TERMINATE line differs, which is VCR-7.59."
    }
   },
   "pb5826_condition_without_variable_runs": {
@@ -1865,8 +1865,8 @@
   },
   "pb5845_linage_open_refused_85": {
    "F.1-2": {
-    "reached": true,
-    "why": "The program shows 48 (WRITE R1 / WRITE R2 on a file not open) and 42 (CLOSE of a file not open); both are in the item's set of statuses 2002 changes or expands."
+    "reached": false,
+    "why": "The 48 and 42 are the 1985 meanings for a file not open; the 2002 difference is VCR-7.84's (the refused OPEN leaves the file open), not a changed status value."
    }
   },
   "pb5850-report-element-blank-when-zero": {
@@ -2029,8 +2029,8 @@
   },
   "pb6778_next_page_detail_after_suppressed_85": {
    "VCR-7.140": {
-    "reached": true,
-    "why": "Body-group sibling of the item: D2 LINE 4 ON NEXT PAGE after the suppressed D1 presents on page 1 at 1985 (PC 1 LC 4), while 2002 13.16.33.3 GR4a declares the fit of a NEXT PAGE group (not the first body group since INITIATE) unsuccessful and advances the page; doubtful scope, included for the twin writer."
+    "reached": false,
+    "why": "No report footing exists (only details D1, D2); a detail group's NEXT PAGE placement is outside this report-footing item."
    }
   },
   "pb6778_report_footing_next_page_empty_page": {
