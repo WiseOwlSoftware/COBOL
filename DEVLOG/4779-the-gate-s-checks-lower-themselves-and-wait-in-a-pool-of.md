@@ -1,4 +1,4 @@
-## The gate's checks lower themselves and wait in a pool of their own
+## Entry 4779 — 2026-12-14 23:08 PST — The gate's checks lower themselves and wait in a pool of their own
 
 At 21:05 the owner reported the host pegged at 100 %. Among the processes was a train-lane READY stamp's
 `gate.py --audits-only`, at Normal priority, beside a gate that build-local had started BelowNormal. The stamp
@@ -27,3 +27,4 @@ A drift test (`scripts/selftests/_tree/check_pool/`) checks that every entry cal
 live script that runs the work without being an entry, and an in-process call to a check's body. On real
 processes it shows that a Normal-started holder and its child run BelowNormal, that the second check waits at
 cap 1, and that a nested check takes no slot. On main the test is RED on all three counts.
+
