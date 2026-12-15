@@ -50,7 +50,8 @@ READY report with no stamp at its HEAD, train_lane.ensure_stamps starts this scr
 `<answer>.pid`) with `--answer`, `--fallback` and `--controls`, and reads it back on a later tick (`answer`). That form
 (`lane_stamp`) takes the worktree's lease (worktree_lease, kind `train`: a starter of work, never nested over another
 holder) and a gate slot of the `landing` class (STAMP_CLASS) before it runs the checks, in this order (section 9.1,
-gate_slot's order). It runs in the report's own worktree, and in the lane's stamp worktree (`--fallback`, checked out at
+gate_slot's order). Each check, in either form, also runs BelowNormal and holds a check slot of its own
+(gate_slot.hold_check, from its own main), the lane's queued in the stamp's class. It runs in the report's own worktree, and in the lane's stamp worktree (`--fallback`, checked out at
 the report's HEAD) when the own one is gone, is no linked worktree, is held by a lock that is no lease (an agent's, an
 operator's hold) or cannot prove the HEAD (a dirty tree, another head, a tree that moved during the checks). A lease
 another holder keeps (an implementer at work) is waited for: it ends with its holder or goes stale. A report that is
@@ -66,6 +67,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -457,12 +459,17 @@ def real_host(say: Say, create_lock: pathlib.Path) -> Host:
     def slot(wt: pathlib.Path, label: str, abandon: Callable[[], bool]) -> Any:
         return gate_slot.GateSlots.for_repo(wt).acquire(label, say=say, gate_class=STAMP_CLASS, abandon=abandon)
 
+    def landing(held: Any) -> Callable[..., dict]:
+        """The slot's spawn arguments with the stamp's class in the child's environment: each check queues for its own
+        check slot (gate_slot.hold_check) in the class the stamp serves."""
+        return lambda **kw: held.spawn_kwargs(**{"env": {**os.environ, gate_slot.CLASS_ENV: STAMP_CLASS}, **kw})
+
     return Host(take=lambda wt, holder: worktree_lease.hold(wt, "train", holder, "ready.py stamp for the train lane"),
                 release=lambda held: held.release(),
                 lock_kind=lambda wt: worktree_lease.live_holder(worktree_lease.read_reason(wt)).kind,
                 create=create, checkout=lambda wt, commit: probe.checkout(wt, commit, [], say), slot=slot,
-                run=lambda held, wt, argv: run_check(wt, argv, **held.spawn_kwargs()),
-                control=lambda held, wt, checks: probe.observe(wt, checks, held.spawn_kwargs, say))
+                run=lambda held, wt, argv: run_check(wt, argv, **landing(held)()),
+                control=lambda held, wt, checks: probe.observe(wt, checks, landing(held), say))
 
 
 def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, controls: pathlib.Path,

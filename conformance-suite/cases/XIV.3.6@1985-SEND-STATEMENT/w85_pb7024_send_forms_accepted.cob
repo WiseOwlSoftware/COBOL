@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: w85_pb7024_send_forms_accepted
-      *> rules: [1985-FMT-XIV.3.6.2, 1985-SR-XIV.3.6.3-1]
+      *> rules: [1985-FMT-XIV.3.6.2, 1985-SR-XIV.3.6.3-1,
+      *>    1985-SR-XIV.3.6.3-2, 1985-SR-XIV.3.6.3-3,
+      *>    1985-SR-XIV.3.6.3-5, 1985-SR-XIV.2.2.3-13]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -12,7 +14,18 @@
       *> an identifier with LINE, LINES or neither, PAGE, and
       *> REPLACING with and without LINE; cd-name-1 an output CD and
       *> an input-output CD ("Cd-name-1 must reference an output CD
-      *> or input-output CD.", §1985:XIV.3.6.3 SR1). The
+      *> or input-output CD.", §1985:XIV.3.6.3 SR1). WITH identifier-2
+      *> is the one-digit unsigned item IND (SR2, "Identifier-2 must
+      *> reference a one-character integer without an operational
+      *> sign."); identifier-3 is the integer item N-LINES (SR3,
+      *> "Identifier-3 must reference an integer data item."); and
+      *> "Integer-1 or the value of the data item referenced by
+      *> identifier-3 may be zero." (SR5), so ADVANCING 0 LINES is
+      *> written. COUT has DESTINATION TABLE OCCURS 2 TIMES, the form
+      *> of "In level 2, there is no restriction on the value of the
+      *> data item referenced by data-name-1." (§1985:XIV.2.2.3
+      *> SR13), and the destination count OUT-CNT is given the value
+      *> 2 before the SENDs. The
       *> mnemonic-name alternative is
       *> not written: "the name is identified with a particular
       *> feature specified by the implementor" (§1985:XIV.3.6.3 SR4),
@@ -51,6 +64,7 @@
            DISPLAY "SEND FORMS ACCEPTED".
            STOP RUN.
        NEVER-REACHED.
+           MOVE 2 TO OUT-CNT.
            SEND COUT FROM T-A.
            SEND COUT FROM T-A WITH ESI.
            SEND COUT FROM T-A ESI.
@@ -62,6 +76,7 @@
            SEND COUT FROM T-A IND.
            SEND COUT WITH EMI.
            SEND COUT FROM T-A WITH EMI AFTER ADVANCING 1 LINE.
+           SEND COUT FROM T-A WITH EMI AFTER ADVANCING 0 LINES.
            SEND COUT FROM T-A WITH EMI BEFORE ADVANCING 2 LINES.
            SEND COUT FROM T-A WITH EMI AFTER 3.
            SEND COUT FROM T-A WITH EMI AFTER ADVANCING N-LINES LINES.

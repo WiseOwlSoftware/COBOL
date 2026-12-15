@@ -4,34 +4,30 @@
       *> accept: [85]
       *> source-format: fixed
       *> output-file: {name: G85Z07.DAT, expected: g85_z07.exp}
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: its expected lines come from a debugging section,
-      *>   which runs only while the object time switch is on, and "This switch
-      *>   cannot be addressed in the program; it is controlled outside the
-      *>   COBOL environment" (§1985:XV.1.3.4 p1).
-      *> §1985:VI.6.24.4 GR2 - STOP RUN executes an implicit CLOSE
-      *> for each file in the open mode, and runs no USE procedure
-      *> of those files. First sentence: KEPT-FILE gets three records
+      *> §1985:VI.6.24.4 GR2 - "During the execution of a STOP RUN
+      *> statement, an implicit CLOSE statement without any optional
+      *> phrases is executed for each file that is in the open mode in
+      *> the run unit. Any USE procedures associated with any of
+      *> these files are not executed." KEPT-FILE gets three records
       *> and is never closed; G85Z07.DAT must hold all three (24
       *> bytes: fixed-length record sequential, no control
       *> information, docs/conformance/7/DOC-A.1-146.md, one byte a
-      *> DISPLAY character, DOC-A.1-31.md). At 85 a lone connector
-      *> buffers its records until CLOSE, so no implicit CLOSE leaves
-      *> the file empty. Second sentence: one debugging section is a
-      *> USE procedure of both files; it runs after each OPEN and
-      *> after the explicit CLOSE of SHUT-FILE (§1985:XV.3.2.4 GR2 a;
-      *> DEBUG-NAME is the file-name, GR13), and NOT for STOP RUN's
-      *> implicit CLOSE of KEPT-FILE: nothing follows BEFORE STOP RUN.
-      *> WITH DEBUGGING MODE compiles the section (§1985:XV.2.1.3
-      *> GR1); the object time switch is ON by default in WiseOwl
-      *> COBOL (RunUnit.DebugMode), so the explicit CLOSE's line shows
-      *> the section is live.
+      *> DISPLAY character, DOC-A.1-31.md; the external form of a
+      *> sequential file is the implementor's, so the expected file
+      *> pins this implementor determination and the records are
+      *> compared as that file). At 85 a lone connector buffers its
+      *> records until CLOSE, so no implicit CLOSE leaves the file
+      *> empty. SHUT-FILE is closed explicitly. A USE AFTER STANDARD
+      *> EXCEPTION procedure for each file DISPLAYs a line that the
+      *> run must not show: the run provokes no exception, so the
+      *> second sentence of the rule shows only that STOP RUN's
+      *> implicit CLOSE runs no such procedure when it succeeds.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85Z07.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT KEPT-FILE ASSIGN TO "G85Z07.DAT".
@@ -46,10 +42,14 @@
        01  SHUT-REC  PIC X(8).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       DBG SECTION.
-           USE FOR DEBUGGING ON KEPT-FILE SHUT-FILE.
-       DBG-P.
-           DISPLAY "DEBUG " DEBUG-NAME.
+       USE-KEPT SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON KEPT-FILE.
+       USE-KEPT-P.
+           DISPLAY "USE PROCEDURE OF KEPT-FILE".
+       USE-SHUT SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON SHUT-FILE.
+       USE-SHUT-P.
+           DISPLAY "USE PROCEDURE OF SHUT-FILE".
        END DECLARATIVES.
        MAIN SECTION.
        P1.
