@@ -101,7 +101,7 @@ ends the tick; the landings go on. FAULT_MAX faults in a row in one phase PARK t
 report is shelved, the account told, and the next tick plans the next train. A member parked twice at the same phase with
 the same error type rides no train until a kb/Work note carrying that `lane_fault` key is closed.
 THE LEASE (DESIGN-landing-pipeline.md section 9.1). Every act of the lane in a worktree is done under the worktree's
-lease (scripts/worktree_lease.py), kind `train`: the build creates its worktree born leased to the subject it builds (the
+lease (scripts/pipeline/worktree_lease.py), kind `train`: the build creates its worktree born leased to the subject it builds (the
 train, a subset, the base's control) or takes the one standing (`fx.build` reports the lease, journaled before the step's
 other effects, and gives it back itself however a build ends unbuilt: a TrainError, or anything else it raises, which
 the guard below counts), and the gate and the probe take theirs first (`take_lease`): the subject's, and the lane's own

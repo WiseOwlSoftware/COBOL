@@ -249,7 +249,7 @@ import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of ma
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
 import landing_states  # noqa: E402  (the rule of evidence and the held loser: DESIGN-landing-pipeline.md section 7.5)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
-from pipeline.worktree_lease import HOLD_REASK_DAYS, LOCK_KINDS, Hold, Holder, HarnessLock, Lease, NotLinked, hold_of, layers, live_holder, lock_kind, read_lock  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
+from pipeline.worktree_lease import HOLD_REASK_DAYS, LOCK_KINDS, Hold, Holder, HarnessLock, Lease, NotLinked, hold_of, layers, live_holder, lock_kind, read_lock, unlock_for_removal  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
 import settle  # noqa: E402  (scripts/: THE settlers, and the proof that a commit is their own shrink)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
@@ -2248,8 +2248,9 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
             if uncommitted(r.worktree):
                 say(f'skipped (dirty worktree): {r.name}')
                 continue
-            if r.lock is not None:
-                git('worktree', 'unlock', r.worktree, cwd=repo)
+            if (kept := unlock_for_removal(r.worktree, hand=include_locked and hand_locked(r))) is not None:
+                say(f'skipped ({kept}): {r.name}')
+                continue
             res = git('worktree', 'remove', '--force', r.worktree, cwd=repo)
             if res.returncode != 0:
                 say(f'could not remove the worktree of {r.name}: {res.stderr.strip()[:120]} (stop csharp-ls and re-run)')

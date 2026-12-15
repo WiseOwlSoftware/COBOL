@@ -7,7 +7,7 @@
    returned SPLIT before any work. An attended session sharing the coordination directory is never refused, and neither
    is a read-only or mechanical role.
 2. A LEASED WORKTREE (DESIGN-landing-pipeline.md section 9.1). An Agent call of a write-capable role whose
-   prompt names a linked worktree whose live holder is a lease (scripts/worktree_lease.py `live_holder`, the lock read
+   prompt names a linked worktree whose live holder is a lease (scripts/pipeline/worktree_lease.py `live_holder`, the lock read
    through its stale layers) is refused unless the prompt carries that lease's id: the starter that took the lease
    writes its id into the brief, so an operator's hand dispatch into a
    worktree a lane's finisher or another agent works in is refused before the agent exists (a hand finisher and the
@@ -53,7 +53,7 @@ def leased_refusal(prompt: str) -> str | None:
         if lease is not None and lease.id not in prompt:
             return (f"DISPATCH GUARD: {path} is leased: {lease.describe()} (kb/Work PB7079). Two agents in one worktree "
                     f"race each other's commits and gates, so no second one starts there. Wait for the holder to end "
-                    f"(`python scripts/worktree_lease.py show {path}`), or dispatch into a worktree of its own; a "
+                    f"(`python scripts/pipeline/worktree_lease.py show {path}`), or dispatch into a worktree of its own; a "
                     f"dispatch the holder itself makes carries the lease's id in its prompt.")
     return None
 

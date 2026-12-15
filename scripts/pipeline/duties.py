@@ -91,7 +91,7 @@ STEPS: Mapping[str, Step] = {
     "finisher": Step("5.1", 8),
     "verbs": Step("5.1", 8),
     "nightly-read": Step("5.2", 6),
-    "lease": Step("5.5", 5),
+    "lease": Step("5.5", 5, "scripts/pipeline/worktree_lease.py"),
     "job": Step("5.8", 7),
     "owner": Step("5.9", 7),
     "quota": Step("5.9", 7),

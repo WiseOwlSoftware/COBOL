@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """worktree_lease.py — THE ONE LOCK ON A LINKED WORKTREE, THE PIPELINE'S LEASE: who works in it now
-(docs/rearchitecture/DESIGN-pipeline.md 5.5; DESIGN-landing-pipeline.md section 9.1).
+(docs/rearchitecture/DESIGN-pipeline.md 5.5; DESIGN-landing-pipeline.md section 9.1). The pipeline's `lease` step:
+it owns duty L36, one lease per worktree (scripts/pipeline/duties.json).
 
     python scripts/pipeline/worktree_lease.py show <worktree>                  # the lock, its kind and whether it is alive
     python scripts/pipeline/worktree_lease.py take <worktree> --why "<words>"  # a hand lease; prints its id (journaled as hand)
@@ -76,8 +77,8 @@ A SELF-TEST WRITES ONLY SCRATCH LOCKS (`SCRATCH_ONLY_ENV`). A self-test's fixtur
 recorded incident's path), and the lane code it drives would take, replace or release that worktree's real lock. The
 self-tests' runner sets SCRATCH_ONLY_ENV in every self-test it runs (self_tests.Runner.run_one), and a case file run by
 itself sets it too (selftest_cases.run); in a process that carries it each write of a lock (`_create`, `_replace`,
-`_set_aside`, `release`, `born`) outside the temporary directory, the self-test's scratch, raises ScratchOnly: the test
-is RED, the real lock untouched.
+`_set_aside`, `release`, `born`, `unlock_for_removal`) outside the temporary directory, the self-test's scratch,
+raises ScratchOnly: the test is RED, the real lock untouched.
 
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
 in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id; the
@@ -157,7 +158,8 @@ HOLD_SETTER = re.compile(r"^HELD by (.+?) \d{4}-\d{2}-\d{2}|,\s*([^,:]+?) \d{4}-
 HOLD_REASK_DAYS = 7
 #: THE HOLDERS OF A WORKTREE (module doc, THE HOLDERS): each kind, who writes its layer, and its reader here.
 HOLDER_KINDS = {
-    "stage": "a lease of KINDS, written and given back by this module (`take`, `own`, `born`, `release`, `surrender`)",
+    "stage": "a lease of KINDS, written and given back by this module (`take`, `own`, `born`, `release`, `surrender`, "
+             "`unlock_for_removal`)",
     "agent": "an agent harness's lock, written by the harness, read by its own record (`HarnessLock`)",
     "hold": "the operator's hold, written by the operator, read by `hold_of`",
     "hand": "any other reason, placed by hand: honoured, never taken over",
@@ -641,6 +643,28 @@ def own(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbea
         if (lease := mine()) is not None:
             return lease
         raise
+
+
+def unlock_for_removal(worktree: str | pathlib.Path, *, hand: bool = False,
+                       alive_pid: Callable[[int], str | None] = coord.process_name,
+                       lease_alive: Callable[[Lease], bool] = alive) -> str | None:
+    """Clear the lock of a worktree its remover is about to remove (the after-landing prune), re-read at that moment:
+    None once it holds no lock, else why it is kept, with the lock untouched. A lock whose every layer is stale holds
+    nothing and is cleared; a live holder is kept (a starter took the worktree since the survey read it), save a hand
+    lock when the remover was told to take one (`hand`: prune_worktrees.py --include-locked)."""
+    try:
+        reason, written = read_lock(worktree)
+    except NotLinked:
+        return None
+    if reason is None:
+        return None
+    held = live_holder(reason, alive_pid, lease_alive=lease_alive, written=written)
+    if held.kind is not None and not (hand and held.kind == "hand"):
+        return f"its lock has a live holder now: {held.lease.describe() if held.lease else held.reason or held.kind}"
+    path = lock_path(worktree)
+    _writable(path)
+    path.unlink(missing_ok=True)
+    return None
 
 
 def surrender(worktree: str | pathlib.Path, lease_id: str, *,

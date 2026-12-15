@@ -1714,7 +1714,8 @@ outcome.
 
 ### 9.1 The worktree lease (W10)
 
-`scripts/worktree_lease.py` is the one lock on a linked worktree. Its storage is git's own worktree lock
+`scripts/pipeline/worktree_lease.py` is the one lock on a linked worktree; its holder model and the identification
+of an agent's harness lock are `DESIGN-pipeline.md` 5.5. Its storage is git's own worktree lock
 (`<git dir>/worktrees/<name>/locked`), with one line as the reason: `lease ` and percent-encoded `key=value` fields (a
 reason holding a double quote or a backslash is C-quoted by `git worktree list --porcelain`, which every porcelain reader
 would then have to undo): the lease's id, the holder's kind (`job`, `implementer`, `train`, `gate`, `land`, `probe`,
@@ -1751,13 +1752,14 @@ environment: the implementers of one wave are subagents of one session and share
   writes it back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a
   lease, save its own harness lock (`worktree_lease.own_harness_lock`): an implementer the harness gave a worktree of its
   own (`isolation: worktree`, locked `claude agent <agent id> (pid N)`) nests its lease over that lock, which its release
-  writes back. The lock is the taker's own only when all three hold: its agent id is the worktree's git directory name
-  (the harness names the worktree after its agent), its pid is the taker's ancestor (the same session), and the taker
-  works inside the worktree (the harness starts each agent's shell there). Every subagent of one session carries the
-  session's pid, so the pid alone cannot tell a sibling's worktree from the taker's own; the working directory does, and
-  a sibling is refused. A self-test's process writes no lock outside the temporary directory
-  (`worktree_lease.SCRATCH_ONLY_ENV`, set by `selftest_cases.run`): a fixture naming a recorded worktree would otherwise
-  take that real worktree's lease on the host that recorded it. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
+  writes back. The lock is the taker's own only when it is live and all three hold: its agent id is the worktree's git
+  directory name (the harness names the worktree after its agent), its pid is the taker's session's (`CLAUDE_PID`, which
+  the harness sets in every process of its session; no process ancestry is read), and the taker works inside the
+  worktree (the harness starts each agent's shell there). Every subagent of one session carries the session's pid, so
+  the pid alone cannot tell a sibling's worktree from the taker's own; the working directory does, and a sibling is
+  refused. A self-test's process writes no lock outside the temporary directory (`worktree_lease.SCRATCH_ONLY_ENV`, set
+  by the self-tests' runner in every self-test and by `selftest_cases.run`): a fixture naming a recorded worktree would
+  otherwise take that real worktree's lease on the host that recorded it. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
   a take sets them aside and reads the live lock beneath; over nothing live, the whole stale stack is taken over at once.
   A holder creating its worktree creates it BORN LEASED (`worktree_lease.mint`, then `git worktree add --lock --reason`),
   with no moment unlocked.
@@ -1872,7 +1874,9 @@ environment: the implementers of one wave are subagents of one session and share
   once and waiting in its phase, while a stamp that died leaves a stale lease that the next taker takes over as
   `lease-stolen`, which the lease line prints as a `train` lease held by the branch.
 
-The gate lock and the land lock stay: they order gates and landings inside a lease.
+The gate lock stays as a gate run's lock: it names the run a live gate writes and orders the gates of the main
+checkout, which has no lease. A landing's one exclusion is its `land` lease, and a landing runs only in a linked
+worktree.
 
 ### 9.2 A lane observes while it cannot act (W11)
 

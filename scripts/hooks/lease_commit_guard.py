@@ -5,7 +5,7 @@ landing holds its lease.
 A gate measures the tree at its head; a commit made beside it by another agent moves that head mid-gate and the gate ends
 RED on a moved tree it never judged (TreeMoved, the review lane's conflict finisher and a hand merge). A landing merges
 main and stamps the DEVLOG in the worktree; a commit beside it races the merge. So while the worktree's live holder
-(scripts/worktree_lease.py `live_holder`: the lock read through its stale layers, so a gate killed over a landing's lease
+(scripts/pipeline/worktree_lease.py `live_holder`: the lock read through its stale layers, so a gate killed over a landing's lease
 leaves the landing holding it) is a `gate`'s, a `land`'s or a `probe`'s lease (NO_COMMIT), a commit is refused unless
 the committing process presents that lease's id (WISEOWL_COBOL_LEASE, which the holder sets for its own children: the
 landing's own merge and stamp commits).
@@ -37,7 +37,7 @@ def refusal(worktree: pathlib.Path, present: str | None) -> str | None:
     if lease is None or lease.kind not in worktree_lease.NO_COMMIT or present == lease.id:
         return None
     return (f"COMMIT REFUSED (kb/Work PB7079): {worktree} is under {lease.describe()}. A commit now moves the tree the "
-            f"{lease.kind} is judging. Wait for it to end (`python scripts/worktree_lease.py show {worktree}`), then commit.")
+            f"{lease.kind} is judging. Wait for it to end (`python scripts/pipeline/worktree_lease.py show {worktree}`), then commit.")
 
 
 def main(argv: list[str]) -> int:

@@ -8,9 +8,9 @@ a dead gate's layer over a live lock reverts to that lock; `surrender` gives a l
 is born leased from a minted lease, and a probe nests over the train's lease; a job's beat reaches its lease under its
 own gate; a lease is alive from its take beside older heartbeat files; a worktree's holder is the first live layer
 of its lock, read through the stale layers over it; an implementer nests over its own harness lock, known by its
-session's pid and never by process ancestry, and never over another's (PB7186); a harness lock whose pid a later process
+session's pid and never by process ancestry, and never over another's; a harness lock whose pid a later process
 reuses is a dead agent's, by the start time its own record bounds, and is taken over (and a lock written back keeps that
-bound); a self-test writes no lock outside its scratch (PB7190); the operator's hold is read by the model's own reader.
+bound); a self-test writes no lock outside its scratch; the operator's hold is read by the model's own reader.
 Run: python scripts/self_tests.py --only scripts/selftests/pipeline/worktree_lease/test_lease.py"""
 from __future__ import annotations
 
@@ -391,7 +391,7 @@ def case_m_an_implementer_nests_over_its_own_harness_lock(expect):
     """An implementer in a worktree its own harness made (`isolation: worktree`) takes its lease over the harness's live
     lock `claude agent <its id> (pid <its session>)`, and its release writes the lock back; the harness lock of a sibling
     subagent of the same session, or one naming another agent, or another session's, still refuses it. The session is
-    the taker's SESSION_PID_ENV, never its process ancestry (kb/Work PB7186's replay)."""
+    the taker's SESSION_PID_ENV, never its process ancestry."""
     isolate()
     os.environ.pop(wl.PRESENT_ENV, None)
     root = scratch_dir("lease-own-harness-")
@@ -499,7 +499,7 @@ def case_n_a_reused_pid_is_a_dead_agent_by_its_start_time(expect):
 
 
 def case_o_a_self_test_writes_no_lock_outside_its_scratch(expect):
-    """A SELF-TEST WRITES ONLY SCRATCH LOCKS (kb/Work PB7190's replay): a fixture that names a worktree outside the
+    """A SELF-TEST WRITES ONLY SCRATCH LOCKS: a fixture that names a worktree outside the
     temporary directory (the real worktree of a recorded incident) is refused at every write of its lock (a take, a
     release, a worktree born leased) with ScratchOnly, and the real lock is untouched; the same writes in scratch pass.
     The self-tests' runner sets the guard in every self-test it runs."""
