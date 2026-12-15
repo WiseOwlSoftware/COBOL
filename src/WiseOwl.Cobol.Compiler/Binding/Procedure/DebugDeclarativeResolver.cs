@@ -68,7 +68,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                             ctx.Edition.Error(DiagnosticCatalog.DebugAllOperandIsProcedure, $"declarative section "
                                 + $"'{section.Name}': USE FOR DEBUGGING ON ALL REFERENCES OF '{anm}' names a paragraph or "
                                 + "section, and identifier-1 of ALL [REFERENCES OF] identifier-1 is a data item ("
-                                + ctx.Edition.Edition.CiteRule("§1985:XV.3.2.2", "§2023:14.4.1") + ": a "
+                                + ctx.Edition.Edition.CiteRule("§1985:XV.3.2.2", "§2023:14.4.1", y2002: "§2002:14.3", y2014: "§2014:14.4") + ": a "
                                 + $"procedure-name refers to a paragraph or section); write ON {anm} for a procedure-name subject");
                             continue;
                         }

@@ -372,15 +372,19 @@ public sealed class ArithmeticOperandClassTests
             + "       01 TT TYPEDEF STRONG.\n          05 TT1 PIC 9(2).\n       01 SG TYPE TT.\n"
             + "       01 NN PIC N(2).\n       01 NE PIC ZZ9.\n"
             + "       01 T1.\n          05 TE PIC 9 OCCURS 5.\n       01 R PIC 9(4).";
+        // Each edition cites its own clause: the class rule is 2023's 8.5.2.1, the parent 8.5.2 of 2002 and 2014
+        // (whose 8.5.2.1 is "Alphabetic category"); the reference-modification rule is 2023's 8.4.3.3.4 GR6, 8.4.2.3.3 GR6 before.
+        string classRule = edition == 2023 ? "§2023:8.5.2.1" : $"§{edition}:8.5.2";
+        string refModRule = edition == 2023 ? "§2023:8.4.3.3.4 GR6" : $"§{edition}:8.4.2.3.3 GR6";
         (string Stmt, string Reason)[] cases =
         [
-            ("COMPUTE R = GB + 1.", "group item 'GB' of class boolean (ISO §2023:8.5.2.1)"),
-            ("COMPUTE R = GBS + 1.", "group item 'GBS' of class boolean (ISO §2023:8.5.2.1)"),
-            ("COMPUTE R = GN + 1.", "group item 'GN' of class national (ISO §2023:8.5.2.1)"),
-            ("COMPUTE R = GNS + 1.", "group item 'GNS' of class national (ISO §2023:8.5.2.1)"),
-            ("COMPUTE R = GA + 1.", "group item 'GA' of class alphanumeric (ISO §2023:8.5.2.1)"),
+            ("COMPUTE R = GB + 1.", $"group item 'GB' of class boolean (ISO {classRule})"),
+            ("COMPUTE R = GBS + 1.", $"group item 'GBS' of class boolean (ISO {classRule})"),
+            ("COMPUTE R = GN + 1.", $"group item 'GN' of class national (ISO {classRule})"),
+            ("COMPUTE R = GNS + 1.", $"group item 'GNS' of class national (ISO {classRule})"),
+            ("COMPUTE R = GA + 1.", $"group item 'GA' of class alphanumeric (ISO {classRule})"),
             ("COMPUTE R = SG + 1.", "group item 'SG' of class TT, the type-name of a strongly-typed group item"),
-            ("COMPUTE R = NN(1:1) + 1.", "a reference-modified operand of class national (ISO §2023:8.4.3.3.4 GR6)"),
+            ("COMPUTE R = NN(1:1) + 1.", $"a reference-modified operand of class national (ISO {refModRule})"),
             // The subscript route (ReferenceResolver) spells the class through the same Table-2 spelling.
             ("MOVE TE (NE) TO R.", "item 'NE' of class alphanumeric (numeric-edited) (ISO §2023:8.5.2.1 Table 2)"),
         ];

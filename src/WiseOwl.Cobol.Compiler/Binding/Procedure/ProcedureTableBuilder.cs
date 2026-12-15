@@ -251,11 +251,15 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
                 $"{kind}-name '{ProcedureNameShape.AsWritten(pn)}' is written qualified in its "
                 + $"{kind} header — a {kind}-name that is being defined is written alone ("
                 + ctx.Edition.Edition.CiteRule("§1985:IV.6.4.1.4.2: \"section-name SECTION.\", \"paragraph-name.\"",
-                    "§2023:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"")
+                    "§2023:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
+                    y2002: "§2002:14.1.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
+                    y2014: "§2014:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"")
                 + "); qualification ("
-                + ctx.Edition.Edition.Cite("§1985:IV.4.3.8.1", "§2023:8.4.2.2.2") + ") belongs to a "
+                + ctx.Edition.Edition.Cite("§1985:IV.4.3.8.1", "§2023:8.4.2.2.2", y2002: "§2002:8.4.1.1.1", y2014: "§2014:8.4.1.1.1") + ") belongs to a "
                 + "reference"
-                + ctx.Edition.Edition.Cite("", ", and §2023:14.4.1 gives it to the procedure-name that refers to a paragraph")
+                + ctx.Edition.Edition.Cite("", ", and §2023:14.4.1 gives it to the procedure-name that refers to a paragraph",
+                    y2002: ", and §2002:14.3 gives it to the procedure-name that refers to a paragraph",
+                    y2014: ", and §2014:14.4 gives it to the procedure-name that refers to a paragraph")
                 + ". Write "
                 + $"'{ProcedureNameShape.Head(pn)}' in the header and qualify the references.");
         return ProcedureNameShape.Head(pn);

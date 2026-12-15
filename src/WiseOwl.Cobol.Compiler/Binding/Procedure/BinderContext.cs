@@ -248,8 +248,8 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     public string UsePlacementRule(Frontend.Parsing.CobolParserCore.UseStatementContext use)
     {
         var edition = Edition.Edition;
-        if (use.BEFORE() is not null) return edition.Cite("§1985:XIII.4.9.3 SR1", "ISO §2023:14.9.49.3 SR1");
-        if (use.DEBUGGING() is not null) return edition.Cite("§1985:XV.3.2.3 SR1", "ISO §2023:14.9.49.3 SR1");
+        if (use.BEFORE() is not null) return edition.Cite("§1985:XIII.4.9.3 SR1", "ISO §2023:14.9.49.3 SR1", y2002: "ISO §2002:14.8.45.2 SR1", y2014: "ISO §2014:14.9.45.2 SR1");
+        if (use.DEBUGGING() is not null) return edition.Cite("§1985:XV.3.2.3 SR1", "ISO §2023:14.9.49.3 SR1", y2002: "ISO §2002:14.8.45.2 SR1", y2014: "ISO §2014:14.9.45.2 SR1");
         var rule = new EditionCite("ISO §2023:14.9.49.3 SR1", "§1985:VII.4.6.3 SR1", "§1985:VIII.4.8.3 SR1", "§1985:IX.4.8.3 SR1");
         return use.useOnTarget()?.fileName() is [var first, ..]
             && Symbols.IdentifyFile(first, report: false) is { } file
