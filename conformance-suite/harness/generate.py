@@ -893,7 +893,7 @@ class Reader:
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
     @staticmethod
-    def _names_text(declared: str, stmt: cobol.CopyStatement) -> bool:
+    def _names_text(declared: str, stmt: cobol_text.CopyStatement) -> bool:
         """Is the declared file `declared` (a file beside the test, or `<library>/<file>`) the text the COPY statement names: the
         text-name as the file's name or stem, in the library the statement's OF or IN phrase names, or in the default library
         (a file beside the test) when it has none (§1985:XII.2.3 SR1)?"""
