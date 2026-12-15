@@ -1,4 +1,4 @@
-## The program class's APPLY COMMIT and CD members as emit-tree nodes, and the instance method group
+## Entry 4785 — 2026-12-15 00:46 PST — The program class's APPLY COMMIT and CD members as emit-tree nodes, and the instance method group
 
 **PB6977.** `ProgramClassEmitter.EmitProgramClass` handed its `CodeWriter` to `TransactionEmitter.EmitMembers`, `EmitRetire` and
 `EmitActivation` and to `CommunicationEmitter.EmitMembers` and `EmitActivation`, five members on the hatch ratchet. The re-probe on
@@ -46,3 +46,4 @@ and `PlaceTree` builds neither, so each read and store needs a text fallback tha
 `kb/Work/PB6979/2026-12-14-w20262488c-boundary-primitives.md` states the prerequisite. The call boundary needs node primitives on
 the record-area pattern, with one expression door and one statement door. PB6979 and PB6978 both convert onto them, so they should
 be built in a group of their own.
+
