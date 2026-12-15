@@ -20,3 +20,9 @@ the audit refuses an adjudicated unit and site that name a row of the table. Wit
 goes RED.
 
 `suite_status.py --edition 85`: awaiting 190 to 1; rows 3, NIST 35 and points 326 unchanged.
+
+The design's sentence on that one unit said the determination of kb/Work PB191 departs "at +14:00 and -14:00". The row's range
+is 00 through 13 hours ahead and 00 through 12 behind (§1989:A.2.11.3 RV1), so the departure begins past +13 and past −12; the
+sentence now says so, and that IF107A's CON-OFFSET (00 through 13 for either sign) fails only at +14:00. An addendum to PB191
+records that 2002, 2014 and 2023 keep the same table, and that since 2014 the offset time formats admit offset hours 00 through 23
+(§2023:15.3.3.6.2), a rule the decision did not weigh.
