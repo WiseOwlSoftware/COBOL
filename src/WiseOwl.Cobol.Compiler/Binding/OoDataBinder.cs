@@ -227,7 +227,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             }
             var active = ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
             return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false,
-                DisplayName = OoClasses?.Names.DisplayNameOf(OwnerClassName!) };
+                DisplayName = OwnerClassName is null ? null : OoClasses?.Names.DisplayNameOf(OwnerClassName) };
         }
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
