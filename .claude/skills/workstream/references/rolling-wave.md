@@ -129,9 +129,10 @@ on the merged train, each member whose changed path a red audit names turned SPL
 explains left to the gate, design section 17.7; the report `.pending`);
 gates it ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`, a detached `landing`-class gate in a gate slot); on GREEN releases it (the DONE
 report the review lane reviews once, its HEAD the gated tip with the commits made on the train after its build listed; the landing lane lands it
-with ONE DEVLOG entry) and records it; on RED shelves it (`.red`) and bisects by halves,
-releasing each GREEN subset, until the red member, whose report turns SPLIT (its finisher), and records it red. No operator step:
-`python scripts/orchestrator/train_lane.py status` shows the train in flight, and `train.py plan|build|release|bisect|record` remain the same
+with ONE DEVLOG entry) and records it; on RED shelves it (`.red`) and attributes it by probe only (the base, each
+member, then the train's head: a named member's report turns SPLIT, its finisher; a flake is filed as a kb/Work defect; a
+combination's red splits the train into trains of one), and records it red. No operator step:
+`python scripts/orchestrator/train_lane.py status` shows the train in flight, and `train.py plan|build|release|record` remain the same
 functions by hand (a hand-built train is carried like the lane's). `enqueue.py land` refuses a branch that is no train
 while READY branches no live train carries wait (`--solo "<the owner's words>"` exempts one). Each returned group's tokens are recorded with
 `landing_measure.py group <slug> --notes N --files F --transcript <agent transcript> --cap C`, and the group cap follows the measured tokens per fix.

@@ -200,8 +200,8 @@ needs no capture.
 
 **After a red, the fix runs what failed plus what it touches.** The failed cases have no carryable key and run; every case
 whose key the fix does not change keeps its result. A re-validation after `main` moved runs only the cases whose keys the
-movement changed. Attribution probes the failing cases at the base, then with each member (rule 3); no whole-population
-subset runs.
+movement changed. Attribution probes the failing cases at the base, then with each member (rule 3), then, when no
+probe reproduces the red, once more at the train's head; it never re-runs the population (below).
 
 **Every validation the store holds is a reference, not only the run before.** A key is content, so a case carries from
 any observation at its key: the red run's finished cases, the subject's own validation at its head (a train whose tree is
@@ -260,6 +260,39 @@ assemblies other than Conformance's carried families still carry their earlier r
 red; the sampling in the gate; and the nightly's uncarried run and its KEY DEFECT step.
 Then the floors of Unit and RepoDrift, which declare `conformance-suite/` whole (RepoDrift every population input), so a
 points record or a suite case runs every Unit case.
+
+**Attribution never re-runs the population.** A red train names a member only against a control at the base (rule 3 of
+`DESIGN-landing-pipeline.md` section 2), by probe alone: the failing cases (F) at the base, then with each member
+merged on the base (a member whose probe fails a case the base passes, or does not have, is named), each probe in the
+governor's `probe` class (5.6). The retired bisection gated subsets of the train through the whole population: 51
+subset gates, 23.6 gate-hours, in the fortnight kb/Work PB7203's repeated-work addendum measured, with 43 members named
+and no control at the base; the keys-measured addendum's replay asks about 84 probes, 4.2 hours, for the same trains.
+**The operator's decision: a red no probe reproduces is UNJUDGED and is observed once more at the train's head.**
+
+- **Passing there, it is a flake.** The lane files a kb/Work defect for the case (never a retry that hides it), names
+  nobody, and the train proceeds by the flake rule: its members ride the next train, and a later train failing only
+  that case is searched again while an open defect names it.
+- **Red there again, with no member reproducing it, the red belongs to the combination.** The train is split by the
+  fold's rule (5.4): nobody is turned back, and each member lands individually through its own validated head, a train
+  of one in turn.
+
+A red naming no case (a host lost twice) has nothing a probe can ask: a train of one names its member, whose own
+validation its gate is, and a longer train is split.
+
+**As built (step 6, attribution).**
+
+| Part | Mechanism |
+|---|---|
+| the search | `train.locate`, pure: step 0 (a red's finding line naming a path a member changes names it at once), the base (`train.BASE`), each member (`train.MEMBER`), the train's head (`train.HEAD`: its built head, every member merged); `located` carries `named`, `main`, `flake`, `split` and `why`. Twice unobserved at the base is MAIN RED, at the head a red again (rule 2) |
+| the probe | `scripts/probe.py` under the governor's `probe` class; the lane launches it detached (`train_lane.launch_probe`) and journals each answer (`probe`) |
+| the flake | `train_lane.file_flake`: one kb/Work defect per case (`flake_note`, an id from `alloc.py`) on the lane's branch `flake-<train>` with its DEVLOG entry and a READY report, an ensure; the `flake` event names the notes (`filed`); `flake_filed` reads the register and the lane's own filings |
+| the split | `train_lane.split_next`: the next member alone on the current `origin/main`, the rest in the train's `split` (`train_state.State.split`), handed on by each train of the split, green or red |
+| the measure | `lane_replay.py recorded` and the replay incidents of `DESIGN-landing-pipeline.md` section 11: whole-population attribution gates after the change, 0 |
+
+What stays of the retired search: `lane_measure.py` and `flow_numbers.py` still read the retired `history.jsonl`'s
+`bisect` records and `-b<k>` gate logs, as the measured basis of this decision; no lane writes them. A red whose finding
+line names a member's path (step 0) names that member with no probe of the base: the line is itself the evidence, a
+path only that member changes.
 
 ### 5.3 One owner per duty (R3)
 

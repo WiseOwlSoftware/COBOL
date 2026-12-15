@@ -26,7 +26,7 @@ What it reads, and the events each becomes:
                                            graph): SUBMIT at its tip, CARRIED by it (`carried_by_ancestry`, the survey's
                                            prune_worktrees.contained and the planner's inflight.branch_carrier)
 
-A member carried by two live trains (a train and its bisected subset, both live) is refused by the fold: the first train
+A member carried by two live trains (two live train reports naming it) is refused by the fold: the first train
 by report order keeps it and `Import.refusals` names the second, so a reader sees the conflict instead of one train's
 answer silently replacing the other's.
 """

@@ -26,7 +26,7 @@ CLAUDE_CONFIG_DIR set to the account's `child_config_dir`, or unset for the defa
 and acts on its own branches (owner.mine) and every agent it starts spends that account's quota. Each step runs the code
 on disk now, and a step that fails is said and the cycle goes on:
   1. `land`    `land_lane.py tick`: reap, survey, the queue watch (the merge watch, bounces to the finisher), the train
-               lane's step (build, gate, release on GREEN, bisection on RED), the landings (`enqueue.py land` at once on a
+               lane's step (build, gate, release on GREEN, attribution by probe on RED), the landings (`enqueue.py land` at once on a
                clean review);
   2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS,
                CONFLICT, REFUSAL or BOUNCE stop (a finisher's new head is a new READY report, so the next cycle gates it:
@@ -250,9 +250,8 @@ def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
     st = train_lane.open_train(cdir, lane)
     if st is not None:
         members = [m[0] for m in st.members]
-        sub = f", bisecting ({st.subject})" if st.bisect is not None else ""
         add(PathStep(f"train {st.train}", "gate", str((st.gate or st.built or {}).get("head") or ""),
-                     f"the train lane's open train: {st.phase}, {len(members)} member(s){sub}"), f"train {st.train}", *members)
+                     f"the train lane's open train: {st.phase}, {len(members)} member(s)"), f"train {st.train}", *members)
     view = land_lane.view(cdir, lane)
     own = {str(r["name"]) for r in view.rows if not r.get("foreign")}
     latest = [(a, cls) for a, cls in view.latest if str(a.get("branch")) in own]

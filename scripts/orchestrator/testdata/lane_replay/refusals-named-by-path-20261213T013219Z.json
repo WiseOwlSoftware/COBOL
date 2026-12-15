@@ -45,9 +45,7 @@
       "finished"
     ],
     "not_events": [
-      "bisect",
       "probe-launched",
-      "control",
       "fault"
     ],
     "marked": [

@@ -1084,7 +1084,7 @@ def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print
     (its CLI holds a check slot and runs BelowNormal, `capacity.hold_check`):
     it proves nothing a gate proves but the audits. An implementer runs it GREEN before READY (cobol-implementer.md step
     8), and `train.py build` runs it on the merged train before the gate, so an audit red, which names its path, drops the
-    member that introduced the path instead of costing a gate and a bisection. Prints each red self-test's line the moment
+    member that introduced the path instead of costing a gate and its probes. Prints each red self-test's line the moment
     the runner says it (`Host.audits`' `at_once`), then each audit's block and the gate's `=== <AUDIT>: RED` lines, then
     one verdict line (AUDITS_VERDICT); exit 0 GREEN, 1 RED."""
     tree = host.measured_tree()

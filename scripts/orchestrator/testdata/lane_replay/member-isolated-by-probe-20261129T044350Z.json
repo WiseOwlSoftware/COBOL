@@ -27,7 +27,6 @@
       "finished"
     ],
     "not_events": [
-      "bisect",
       "fault"
     ],
     "marked": [

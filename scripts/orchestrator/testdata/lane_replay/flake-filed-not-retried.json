@@ -1,0 +1,65 @@
+{
+  "why": "A planted train of two members whose gate fails a check no probe reproduces: it passes at the base (the control), with each member alone, and when observed once more at the train's head. The verdict for it is UNJUDGED, then a FLAKE (DESIGN-pipeline.md 5.2, the operator's decision): the lane files a kb/Work defect for it, never a retry that hides it, names nobody, and the members ride the next train, which is GREEN.",
+  "train": "T-flake",
+  "account": "mythos",
+  "ready": [
+    "a",
+    "b"
+  ],
+  "flaky": {
+    "Unit::T.flaky": 1
+  },
+  "ticks": 12,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": [
+      "probe",
+      "located",
+      "flake",
+      "notified",
+      "finished"
+    ],
+    "not_events": [
+      "fault",
+      "marked"
+    ],
+    "probe_targets": [
+      [
+        "base"
+      ],
+      [
+        "member",
+        "a"
+      ],
+      [
+        "member",
+        "b"
+      ],
+      [
+        "head",
+        "a",
+        "b"
+      ]
+    ],
+    "located": {
+      "named": [],
+      "main_red": false,
+      "flake": [
+        "Unit::T.flaky"
+      ],
+      "split": []
+    },
+    "flakes_filed": [
+      "Unit::T.flaky"
+    ],
+    "marked": [],
+    "attribution_gates": 0,
+    "probes": 4,
+    "main_red": false,
+    "rides": {
+      "a": 2,
+      "b": 2
+    }
+  }
+}
