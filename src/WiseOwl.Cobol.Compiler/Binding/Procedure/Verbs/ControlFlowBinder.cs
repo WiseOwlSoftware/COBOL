@@ -710,7 +710,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         if (op is not BoundOperandError && !IntrinsicResultType.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
                 $"PERFORM TIMES count '{WrittenSource.Of(t.functionCall() ?? (Antlr4.Runtime.ParserRuleContext?)t.dataReference(), "")}' "
-                + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2")}) — an integer data item, an integer literal, or an "
+                + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2", y2002: "§2002:14.8.27.2 SR2", y2014: "§2014:14.9.27.2 SR2")}) — an integer data item, an integer literal, or an "
                 + "integer-type function-identifier (§2023:15.2 type 5)");
         return op;
     }

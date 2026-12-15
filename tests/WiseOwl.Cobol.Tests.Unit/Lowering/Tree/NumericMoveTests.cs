@@ -84,13 +84,13 @@ public sealed class NumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The thirty-one MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the one other stays a line of text.</summary>
+    /// <summary>The thirty-two MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(31, nodes.Count);
+        Assert.Equal(32, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -109,6 +109,7 @@ public sealed class NumericMoveTests
     /// (GR6d.4.a); a numeric-edited sender gives the value de-editing establishes (GR6d.1); an unsigned 16-byte binary item's <c>UInt128</c> is stored through
     /// <c>CobolNum.StoreU</c>, landed at an edited receiver's scale through <c>CobolNum.RescaleStoreCapU</c>, converted to binary64 by its explicit operator or to binary32
     /// through <c>CobolNum.Widen</c>, and a receiver of that kind takes the store's <c>Int128</c> through <c>Int128</c>'s explicit operator to <c>UInt128</c> (kb/Work PB6886);
+    /// a floating-point literal is its exact decimal value (§2023:8.3.3.3.3 GR5) stored through <c>CobolNum.Store</c>'s decimal overload;
     /// two run-time identifications keep GR1's order through a local.</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheReceiversStore()
@@ -147,6 +148,7 @@ public sealed class NumericMoveTests
             "E = CobolEdit.Format(CobolNum.RescaleStoreCapU(U16, 0, 2, CobolRounding.Truncation), 2, \"ZZ9.99\");",
             "F = (double)((double)(U16));",
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.Widen(U16), 0));",
+            "B = (long)(CobolNum.Store(CobolDec.FromParsed((Int128)(15L), 1, CobolRounding.NearestAwayFromZero), _P_",   // a floating-point literal's exact value
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -191,13 +193,60 @@ public sealed class NumericMoveTests
         Assert.Contains($"GN = (long)(CobolNum.Store((Int128)(LN), 0, global::{module.Declaration.Namespace}._PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
-    /// <summary>A floating-point literal sender is not the class: its exact value is the SDIDI's (<c>NumericRenderer.LiteralNum</c>), so the MOVE stays the text its emitter
-    /// writes (kb/Work PB6886 states why).</summary>
+    private const string DecimalSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMDEC.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   DECIMAL-POINT IS COMMA.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 FE PIC +9,99E+99 VALUE "+1,25E+02".
+               01 FZ PIC +9,99E+99 BLANK WHEN ZERO.
+               01 A PIC S9(4)V99.
+               01 W PIC S9(22)V9(4).
+               01 E PIC ZZZ9,99-.
+               01 F2 COMP-2.
+               01 F1 COMP-1.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE FE TO A.
+                   MOVE FZ TO E.
+                   MOVE FE TO F2.
+                   MOVE FE TO F1.
+                   MOVE -2,5E-1 TO E.
+                   MOVE 1234567890123456789012,5E0 TO W.
+                   MOVE 3,25E+3 TO F1.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A sender whose value is a standard decimal item is its exact value (kb/Work PB6886): a floating-point edited sender de-edited (§2023:14.9.25.4 GR6d.1,
+    /// <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA and BLANK WHEN ZERO as constants) and a floating-point literal (§2023:8.3.3.3.3 GR5,
+    /// <c>CobolDec.FromParsed</c> of its significand and power of ten, one past 18 digits parsed as an <c>Int128</c>). A fixed-point receiver stores it through
+    /// <c>CobolNum.Store</c>'s decimal overload, a mask-edited one edits it landed at its scale with truncation (§2023:14.6.8.2 GR4), and a floating-point one takes it
+    /// whole through <c>CobolFloat.StoreChecked</c> (§2023:14.9.25.4 GR6d.4.a). Each is a Move statement node with no hole.</summary>
     [Fact]
-    public void TheOtherMoves_KeepTheirText()
+    public void ADecimalSender_IsItsExactValue_AsMoveStatementNodes()
     {
-        var (recorded, _) = Lower();
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("B = ", StringComparison.Ordinal) && t.Contains("CobolDec", StringComparison.Ordinal));
+        var module = EmitTreeLoweringTests.Lowered(DecimalSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(7, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "A = (long)(CobolNum.Store(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), _P_",
+            "E = CobolEdit.Format(CobolEdit.DeEditFloat(FZ, \"+9,99E+99\", true, null, true).ToUnscaled(2, CobolRounding.Truncation), 2, \"ZZZ9,99-\", false, '$', true);",
+            "F2 = (double)(CobolFloat.StoreChecked(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), false));",
+            "F1 = (float)(CobolFloat.StoreChecked(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), true));",
+            "E = CobolEdit.Format(CobolDec.FromParsed((Int128)(-25L), -2, CobolRounding.NearestAwayFromZero).ToUnscaled(2, CobolRounding.Truncation), 2, \"ZZZ9,99-\", false, '$', true);",
+            "W = CobolNum.Store(CobolDec.FromParsed(Int128.Parse(\"12345678901234567890125\"), -1, CobolRounding.NearestAwayFromZero), _P_",
+            "F1 = (float)(CobolFloat.StoreChecked(CobolDec.FromParsed((Int128)(325L), 1, CobolRounding.NearestAwayFromZero), true));",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
     }
 
     private const string EditedSource = """

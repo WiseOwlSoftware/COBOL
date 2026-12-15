@@ -24,7 +24,13 @@ atomic step only one taker wins (the taker checks that what it moved is what it 
 journaled, naming every stale layer it took over. Stale layers nested over a live lock (a gate killed under a train's
 lease or an operator's hold) are no holder: they are set aside, the lock reverts to that live lock, and the take reads
 it. A starter of work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another
-agent or an operator's hold. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add
+agent or an operator's hold, with one exception, the taker's OWN harness lock (`own_harness_lock`): an agent the harness
+gave a worktree of its own (Claude Code's `isolation: worktree`, which locks it `claude agent <agent id> (pid N)`) takes
+its lease over that lock, nested in `under` so `release` writes it back. The lock is the taker's own only when it names
+the worktree it locks (the harness names the worktree after its agent), its pid is an ancestor of the taker (the same
+session) and the taker works inside that worktree (the harness starts each agent's shell in the agent's own worktree):
+every subagent of one session shares the session's pid, so a sibling subagent, working in its own worktree, is refused
+over a worktree it does not own. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add
 --lock --reason`), with no moment unlocked.
 
 THE LIVE HOLDER (`live_holder`). Who holds a worktree is its lock read down through the stale layers nested over it to the
@@ -48,6 +54,12 @@ rest: `pid` (a gate's, a landing's or a probe's own process, coord.lock_held: a 
 fresh within `quiet_s`, the take itself counting as their newest write, or `none` (a hand lease, and a train's: alive
 until released or the host restarts).
 
+A SELF-TEST WRITES ONLY SCRATCH LOCKS (`SCRATCH_ONLY_ENV`). A self-test's fixture may name a real worktree (a
+recorded incident's path), and the lane code it drives would take, replace or release that worktree's real lock. Every
+case file's run (selftest_cases.run) sets SCRATCH_ONLY_ENV, and in a process that carries it each write of a lock
+(`_create`, `_replace`, `_set_aside`, `release`) outside the temporary directory raises ScratchOnly: the case is RED,
+the real lock untouched.
+
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
 in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id; the
 dispatch guard (scripts/hooks/dispatch_guard.py) refuses an Agent call whose prompt names a worktree whose live holder is
@@ -64,6 +76,7 @@ import pathlib
 import re
 import secrets
 import sys
+import tempfile
 import time
 import urllib.parse
 from typing import Any, Callable
@@ -89,6 +102,9 @@ NO_COMMIT = ("gate", "land", "probe")
 #: The environment variable through which a holder's own process tree presents its lease's id (a gate under a job's
 #: lease, the landing's own merge commit under its land lease).
 PRESENT_ENV = "WISEOWL_COBOL_LEASE"
+#: Set in a self-test's process (selftest_cases.run): every lock this module writes must lie in the temporary directory,
+#: where a self-test's scratch repositories live (module doc, A SELF-TEST WRITES ONLY SCRATCH LOCKS).
+SCRATCH_ONLY_ENV = "WISEOWL_COBOL_SCRATCH_LOCKS_ONLY"
 #: Two readings of one boot time differ by the clock's drift and rounding; a gap past this is another boot.
 BOOT_SLACK_S = 120
 #: How long an implementer's worktree may sit with no index or HEAD write before its lease is stale. An implementer
@@ -102,6 +118,9 @@ LEASE_JOURNAL = ("landing", "leases.jsonl")
 HAND_JOURNAL = ("landing", "hand.jsonl")
 #: An agent harness's lock names its session's process (`claude agent <id> (pid N)`).
 LOCK_PID = re.compile(r"\(pid (\d+)\)")
+#: The whole of an agent harness's lock: the agent's id, which names the worktree the harness made for it, and its
+#: session's pid (`own_harness_lock`).
+HARNESS_LOCK = re.compile(r"^claude agent (\S+) \(pid (\d+)\)$")
 #: AN OPERATOR'S HOLD: a lock reason that begins `HELD` (prune_worktrees.hold_of reads its setter and dates).
 HOLD = re.compile(r"^HELD\b")
 #: The kinds of worktree lock (`lock_kind`): a hold, a live agent harness's lock (its pid a live claude process), a dead
@@ -114,6 +133,10 @@ TAKEN_OVER = ("dead agent", "stale lease")
 
 class LeaseHeld(Exception):
     """A live lock another holder owns: nothing may start in the worktree. Its text names the holder."""
+
+
+class ScratchOnly(Exception):
+    """A self-test's process would write a lock outside the temporary directory: a real worktree's (`SCRATCH_ONLY_ENV`)."""
 
 
 class NotLinked(Exception):
@@ -285,6 +308,26 @@ def live_holder(reason: str | None, alive_pid: Callable[[int], str | None] = coo
     return Holder(None, None, tuple(stale))
 
 
+def _inside(path: str | pathlib.Path, root: str | pathlib.Path) -> bool:
+    """Does `path` lie in `root` or under it, each read through its links (a temporary directory may be reached by an
+    alias) and case-folded where the file system folds case?"""
+    p, r = (os.path.normcase(os.path.realpath(x)) for x in (path, root))
+    return p == r or p.startswith(r.rstrip(os.sep) + os.sep)
+
+
+def own_harness_lock(worktree: str | pathlib.Path, reason: str | None, *,
+                     ancestry: Callable[[], list[int]] | None = None, cwd: str | pathlib.Path | None = None) -> bool:
+    """Is `reason` the harness lock of the agent this process works as (module doc, EXCLUSION IS AT THE TAKE)? All three:
+    the lock names the worktree it locks (its agent id is the worktree's git directory name), its pid is in this
+    process's chain (`ancestry`: this process and every process above it), and this process works inside the worktree
+    (`cwd`). The pid alone is not the agent's: every subagent of a session carries the session's pid."""
+    m = HARNESS_LOCK.match(reason or "")
+    if m is None or m.group(1) != git_dir(worktree).name:
+        return False
+    chain = ancestry() if ancestry is not None else coord.ancestors(coord.process_table(), os.getpid())
+    return int(m.group(2)) in chain and _inside(os.getcwd() if cwd is None else cwd, worktree)
+
+
 def presented(explicit: str | None = None) -> str | None:
     """The lease id this process presents: the one it was handed (`--lease`), else its environment's."""
     return explicit or os.environ.get(PRESENT_ENV) or None
@@ -307,8 +350,17 @@ def journal(event: str, worktree: str | pathlib.Path, *, coord_dir: pathlib.Path
         print(f"worktree_lease: the {event} event of {worktree} was not journaled ({e})", file=sys.stderr)
 
 
+def _writable(path: pathlib.Path) -> None:
+    """ScratchOnly when this process is a self-test's (`SCRATCH_ONLY_ENV`) and `path` lies outside the temporary
+    directory: the lock is a real worktree's."""
+    if os.environ.get(SCRATCH_ONLY_ENV) and not _inside(path, tempfile.gettempdir()):
+        raise ScratchOnly(f"a self-test would write the lock {path}, outside the temporary directory "
+                          f"{tempfile.gettempdir()}: a fixture names a real worktree; plant its own in scratch")
+
+
 def _create(path: pathlib.Path, text: str) -> bool:
     """Create the lock file only when it is absent (an atomic exclusive create); False when another holder has one."""
+    _writable(path)
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
     except FileExistsError:
@@ -319,6 +371,7 @@ def _create(path: pathlib.Path, text: str) -> bool:
 
 
 def _replace(path: pathlib.Path, text: str) -> None:
+    _writable(path)
     tmp = path.with_name(f"locked.{os.getpid()}.{secrets.token_hex(4)}.tmp")
     tmp.write_text(text + "\n", encoding="utf-8", newline="\n")
     os.replace(tmp, path)
@@ -327,6 +380,7 @@ def _replace(path: pathlib.Path, text: str) -> None:
 def _set_aside(path: pathlib.Path, expected: str) -> bool:
     """Move the lock whose reason was read as `expected` out of the way; only one of two takers racing for it wins the
     rename, and a lock that changed between the read and the rename (another taker's new lease) is put back: False."""
+    _writable(path)
     aside = path.with_name(f"locked.stale.{os.getpid()}.{secrets.token_hex(4)}")
     try:
         os.rename(path, aside)
@@ -351,9 +405,11 @@ def mint(kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = No
 def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
          present: str | None = None, coord_dir: pathlib.Path | None = None,
          alive_pid: Callable[[int], str | None] = coord.process_name,
-         lease_alive: Callable[[Lease], bool] = alive) -> Lease:
+         lease_alive: Callable[[Lease], bool] = alive, ancestry: Callable[[], list[int]] | None = None,
+         cwd: str | pathlib.Path | None = None) -> Lease:
     """Take the worktree's lease for `holder` (module doc, EXCLUSION IS AT THE TAKE): the new Lease, or LeaseHeld naming
-    the live holder, or NotLinked. `present` is the id of a lease the taker runs under (`presented`)."""
+    the live holder, or NotLinked. `present` is the id of a lease the taker runs under (`presented`); `ancestry` and
+    `cwd` are the taker's process chain and working directory, read for its own harness lock (`own_harness_lock`)."""
     minted = mint(kind, holder, why, heartbeat)
     path = lock_path(worktree)
     for _ in range(8):
@@ -377,7 +433,8 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
             return new
         old = held.lease
         mine = old is not None and present is not None and present == old.id
-        if mine or (kind in NESTING and held.kind != "lease"):
+        if (mine or (kind in NESTING and held.kind != "lease")
+                or (held.kind == "agent" and own_harness_lock(worktree, held.reason, ancestry=ancestry, cwd=cwd))):
             new = dataclasses.replace(new, under=reason)
             _replace(path, new.reason())
             return new
@@ -401,6 +458,7 @@ def release(worktree: str | pathlib.Path, lease_id: str) -> bool:
     if lease.under is not None:
         _replace(path, lease.under)
     else:
+        _writable(path)
         path.unlink(missing_ok=True)
     return True
 

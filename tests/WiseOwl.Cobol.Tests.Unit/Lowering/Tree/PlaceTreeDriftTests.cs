@@ -65,6 +65,10 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
     /// set must hold one of each.</summary>
     private const string ByteWindow = "ByteWindowView", ByteWindowSubscripted = "ByteWindowViewSubscripted";
 
+    /// <summary>The census's names for an elementary item viewed as the bytes it occupies (kb/Work PB6878): a numeric item's image (<see cref="NumericImagePlace"/>, the inner of a
+    /// reference modification over it and of a RENAMES span's leaf) and a national item's UTF-16BE pairs (<see cref="NationalBytesPlace"/>): the witness set must hold one of each.</summary>
+    private const string NumericImage = "NumericImageView", NationalBytes = "NationalBytesView";
+
     /// <summary>One place of the census and the verdict on it.</summary>
     private sealed record Compared(string Program, string Item, string Kind, string Text, string Tree, bool Exact);
 
@@ -96,7 +100,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.True(census.Mismatches.Count == 0, census.Mismatches.Count + " places print differently:\n" + string.Join("\n", census.Mismatches.Take(20)));
         Assert.True(census.TypesChecked >= 1000, $"only {census.TypesChecked} places had their segment types checked");
         Assert.True(census.Compared >= 3000, $"only {census.Compared} places compared; the witness set stopped witnessing");
-        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot", GroupValueStore, ByteWindow, ByteWindowSubscripted })
+        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot", GroupValueStore, ByteWindow, ByteWindowSubscripted,
+                     NumericImage, NationalBytes })
             Assert.True(census.SegmentKinds.Contains(kind), $"no place of the witness set has a {kind}");
     }
 
@@ -145,13 +150,20 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
                 catch (InvalidOperationException) { continue; }   // an item the place table never saw (a level-88, a renames): no place to compare
                 if (place is not (MemberPlace or DynTablePlace or RedefViewPlace { Coding: null })) continue;
                 CompareOne(census, program, unit, item, place);
+                // the views PlaceBuilder lays over an elementary leaf as its storage bytes (PlaceBuilder.SpanLeafPlace, RefModBinder): a numeric item's image, a national item's pairs
+                if (place is RedefViewPlace || item.IsGroup) continue;
+                Place bytes = item.Pic is { Category: PicCategory.Numeric } ? new NumericImagePlace(place) : place;
+                if (item.Pic is { Usage: Usage.National }) bytes = new NationalBytesPlace(bytes);
+                if (bytes != place) CompareOne(census, program, unit, item, bytes);
             }
         }
     }
 
     private static void CompareOne(Census census, string program, BoundUnit unit, DataItem item, Place place)
     {
-        var path = place switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => ((RedefViewPlace)place).Backing };
+        var elementary = place;
+        while (elementary is NumericImagePlace or NationalBytesPlace) elementary = ((PlaceDecorator)elementary).Inner;
+        var path = elementary switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => ((RedefViewPlace)elementary).Backing };
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
         var tree = new PlaceTree(b, Self.QualifiedName, unit.Data.StorageTier.StaticRootFields, unit.Data.StorageTier.StaticIndexCells,
@@ -174,7 +186,9 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             readTree = printer.Print(readNode);
             // A bit or national group receives its value, boolean or national positions (§2023:13.18.29.4 GR1b, GR2b), through FromBits / FromNat: not its record struct.
             // A REDEFINES view's byte window receives the characters of its window (§2023:13.18.44.4 GR1).
-            EmitType rhsType = item.IsAsIfElementary || place is RedefViewPlace ? new PrimitiveType(Primitive.String) : StorageTypes.Of(StorageType.OfElement(item));
+            // A byte view receives the bytes it views.
+            EmitType rhsType = item.IsAsIfElementary || place is RedefViewPlace or NumericImagePlace or NationalBytesPlace
+                ? new PrimitiveType(Primitive.String) : StorageTypes.Of(StorageType.OfElement(item));
             var rhsLocal = b.NewLocal("RHS", rhsType);
             writeNode = tree.Write(place, b.Load(b.LocalAt(rhsLocal)));
             writeTree = CSharpStmtPrinter.OneLine(writeNode, printer);
@@ -195,6 +209,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         }
         if (item.IsAsIfElementary) census.SegmentKinds.Add(GroupValueStore);
         if (place is RedefViewPlace view) census.SegmentKinds.Add(view.Offset is PositionOffset { Terms.Count: > 0 } ? ByteWindowSubscripted : ByteWindow);
+        else if (place is NationalBytesPlace) census.SegmentKinds.Add(NationalBytes);
+        else if (place is NumericImagePlace) census.SegmentKinds.Add(NumericImage);
         else CheckTypes(census, program, item, path);
         foreach (var (text, built, node, what) in new (string, string, EmitNode, string)[] { (readText, readTree, readNode, "read"), (writeText, writeTree, writeNode, "write") })
         {
@@ -297,7 +313,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
     private static int Casts(string text)
     {
         var root = CSharpSyntaxTree.ParseText("class C { void M() { " + (text.EndsWith(';') ? text : "_ = " + text + ";") + " } }").GetRoot();
-        return root.DescendantNodes().OfType<CastExpressionSyntax>().Count(c => c.Type.ToString() is "long" or "Occurrence");
+        return root.DescendantNodes().OfType<CastExpressionSyntax>().Count(c => LeftToCSharp(c.Type.ToString()));
     }
 
     /// <summary>The conversions of a tree's dump that the text writes no cast for: each <c>Conversion</c> of kind <c>NumericWiden</c> or <c>UserDefined</c>, less each <c>NumericWiden</c>
@@ -322,6 +338,10 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         return count;
     }
 
+    /// <summary>The casts a conversion C# applies itself is written as: to <c>long</c>, to <c>Occurrence</c>, and the <c>Int128</c> a native binary item's value widens to when a
+    /// call takes the wide overload (<c>CobolNum.FormatImage</c> of a <c>long</c> item's image, kb/Work PB6878).</summary>
+    private static bool LeftToCSharp(string type) => type is "long" or "Occurrence" or "Int128";
+
     private static string Shape(string text)
     {
         var root = CSharpSyntaxTree.ParseText("class C { void M() { " + (text.EndsWith(';') ? text : "_ = " + text + ";") + " } }").GetRoot();
@@ -334,7 +354,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
                 return;
             }
             if (n.AsNode() is ParenthesizedExpressionSyntax p) { Walk(p.Expression); return; }
-            if (n.AsNode() is CastExpressionSyntax { Type: PredefinedTypeSyntax or IdentifierNameSyntax } cast && cast.Type.ToString() is "long" or "Occurrence") { Walk(cast.Expression); return; }
+            if (n.AsNode() is CastExpressionSyntax { Type: PredefinedTypeSyntax or IdentifierNameSyntax } cast && LeftToCSharp(cast.Type.ToString())) { Walk(cast.Expression); return; }
             shape.Append('{').Append(n.Kind()).Append(' ');
             foreach (var child in n.ChildNodesAndTokens()) Walk(child);
             shape.Append('}');

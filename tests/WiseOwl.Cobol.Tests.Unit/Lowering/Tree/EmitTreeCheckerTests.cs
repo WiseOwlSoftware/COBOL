@@ -81,6 +81,21 @@ public sealed class EmitTreeCheckerTests
         Assert.Empty(Findings(module with { OoTypes = ["Account"] }));
     }
 
+    /// <summary>B5 (kb/Work PB6977): an instance method group binds by <c>ldftn</c>, so its method may not be one an object class the module writes as text declares
+    /// (<see cref="EmitModule.OoTypes"/>), which may be virtual and need <c>ldvirtftn</c>.</summary>
+    [Fact]
+    public void AnInstanceMethodGroupOfAnObjectType_IsRefused()
+    {
+        var account = new ModuleType("Account");
+        var action = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
+        var module = Wrap(b =>
+        {
+            var m = b.NewLocal("m", account);
+            return b.Block(b.LocalDecl(m, b.Constant(account, null)), Use(b, b.MethodGroup(new MethodRef(account, "Close", [], VoidT, false, 0), action, b.Load(b.LocalAt(m)))));
+        });
+        Assert.Contains(Findings(module with { OoTypes = ["Account"] }), f => f.Message.Contains("B5: the method group Close is an instance method of the object type", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void TwoTypesOfOneName_AreRefused()
     {

@@ -208,15 +208,13 @@ internal sealed class ProgramClassEmitter
             var end = ImmutableArray.CreateBuilder<EmitStmt>();
             foreach (string cell in instanceCells)
                 end.Add(b.Do(b.Call(RuntimeRefs.StorageCell.End, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, cell, RuntimeRefs.Types.StorageCell, false))), why)));
-            // a canceled or returned-INITIAL element's APPLY COMMIT clause: the transactions' text
-            var retire = w.OpenStatements();
-            _owner.Current.Transactions.EmitRetire(w);
-            if (retire.Close() is { Recording.IsEmpty: false } retired) end.Add(retired);
+            // a canceled or returned-INITIAL element's APPLY COMMIT clause is retired
+            if (_owner.Current.Transactions.EmitRetire() is { } retire) end.Add(retire);
             w.Member(b.Stamp(new MethodDecl("EndStorage", [b.Stamp(new ParameterDecl("__why", storageEnd, Nullability.Oblivious, null))], VoidType, Nullability.Oblivious,
                 false, Visibility.Public, b.Block(end.ToImmutable()), [])));
         }
-        _owner.Current.Transactions.EmitMembers(w);
-        _owner.Current.Communication.EmitMembers(w);
+        foreach (var member in _owner.Current.Transactions.EmitMembers()) w.Member(member);
+        foreach (var member in _owner.Current.Communication.EmitMembers()) w.Member(member);
         // The implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10), which an INITIAL program's return
         // also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3). It is THE ONE CLOSE an explicit CLOSE is, reached
         // through OpenCloseEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does.

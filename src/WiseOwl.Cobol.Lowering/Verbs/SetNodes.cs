@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE SET STATEMENT AS EMIT-TREE NODES (kb/Work PB6874; the plan's P1a-4; DESIGN-emit-tree.md section 4). The second family conversion of the PB6838 pilot, after
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
-/// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and native index-data-item receivers, and a Format 1 numeric receiver held in its native carrier (GR2c, the MOVE's store), with an amount that is an
+/// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and native index-data-item receivers, and a Format 1 fixed-point numeric receiver held in its native carrier or its storage image (GR2c, the MOVE's store), with an amount that is an
 /// integer literal, an index-name, an index data item or a fixed-point numeric data item, held in its native carrier or stored as its image; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the
 /// conditional variable); Format 10 (a pointer moved by the same amounts); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
 /// dynamic table's capacity) with the same amounts; Formats 7 (identifier receivers, no <c>ADDRESS OF</c> sender), 8, 9 and 17 (a handle copy); Formats 11 and 12 (the run unit's locale state);
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// checked (the numeric-content arm of Format 15 is the MOVE the binder built, <c>NumericMove</c>'s). The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
 /// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
 /// <para><b>What it refuses, and keeps as text.</b> An amount that is a floating-point numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
-/// to convert), a numeric receiver the MOVE's store refuses (<c>ArithmeticEmitter.StoreArith</c>: an image-stored or floating-point item), an index data item or a float stored through an image window, a receiver with object-property accessors
+/// to convert), a floating-point numeric receiver, an index data item or a float stored through an image window, a receiver with object-property accessors
 /// around its store, a place <see cref="PlaceTree"/> has no tree for (among them a receiver identified again at its store into a local its statement declared as text). A refusal builds nothing and allocates nothing, and the
 /// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, Format 5, ENTRY and ADDRESS OF FUNCTION with a checked
 /// not-found condition (its raise is <c>EcEmitter</c>'s text), and SIZE (Format 16) beyond <see cref="TrySize"/>'s scaled amounts.</para>
@@ -61,9 +61,9 @@ internal static class SetNodes
     /// literal <see cref="SetEmitter.ConditionLiteral"/> chooses (GR6 the first VALUE literal, GR7 the FALSE literal), "placed in the conditional variable according to the rules for
     /// the VALUE clause": the one §2023:13.18.63 VALUE recipe's node (<see cref="DataEmitter.ValueOf"/>), stored into an ordinary group through its image
     /// (<see cref="PlaceTree.WriteGroupImage"/>, §2023:14.9.25.4 GR4) and into any other variable through <see cref="PlaceTree.Write"/> (a bit or national group by its
-    /// value, §2023:13.18.29.4 GR1b and GR2b). False, and nothing is written, when any variable is stored as its image (a shape not converted yet, kb/Work PB6874) or is a place
-    /// <see cref="PlaceTree"/> builds no store for (a REDEFINES view, an
-    /// occurs-depending group, a group with no image): the statement keeps <see cref="SetEmitter.EmitSet"/>'s text.</summary>
+    /// value, §2023:13.18.29.4 GR1b and GR2b; a variable stored as its image takes the recipe's image, which its access path types as the string it is, kb/Work PB6890).
+    /// False, and nothing is written, when any variable is a place <see cref="PlaceTree"/> builds no store for (a coded REDEFINES view, an occurs-depending group, a group
+    /// with no image): the statement keeps <see cref="SetEmitter.EmitSet"/>'s text.</summary>
     public static bool TryConditions(EmitContext ctx, DataEmitter data, BoundSetConditions set, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
     {
         statements = default;
@@ -73,8 +73,6 @@ internal static class SetNodes
         var stores = ImmutableArray.CreateBuilder<EmitStmt>(set.Sets.Count);
         foreach (var (variable, condition, toTrue) in set.Sets)
         {
-            // An item stored as its image is a shape not converted yet (kb/Work PB6874): its store keeps the text.
-            if (variable.Item.StoreAsImage) return false;
             var value = data.ValueOf(variable.Item, SetEmitter.ConditionLiteral(condition, toTrue));
             bool image = SetEmitter.TakesGroupImage(variable.Item);
             if (!PlaceTree.TryBuild(() => image ? tree.Places.WriteGroupImage(variable, value) : tree.Places.Write(variable, value), out var store)) return false;
@@ -137,12 +135,15 @@ internal static class SetNodes
 
     /// <summary>The store of one receiver: an index-name's cell or an index data item takes the occurrence number unchanged (§2023:14.9.39.4 GR2a, GR2b); a numeric data
     /// item "is set to the occurrence number of the table element referenced by index-name-2" (GR2c), the integer stored through its PICTURE as the MOVE's store
-    /// (<see cref="NumericMove.Stored"/>, <c>ArithmeticEmitter.StoreArith</c>'s truncating store as nodes).</summary>
+    /// (<see cref="NumericMove.Stored"/>, <c>ArithmeticEmitter.StoreArith</c>'s truncating store as nodes), encoded as the item's image when the item holds one
+    /// (<see cref="NumericMove.StoredImage"/>, <c>PlaceRenderer.WriteCarrier</c>'s image arm).</summary>
     private static EmitStmt Store(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitPlace? cell, EmitExpr value)
     {
         if (cell is not null) return b.Do(b.Store(cell, value));
         var place = ((SetPlaceTarget)t).Place;
-        if (NumericReceiver(place.Item) is { } carrier)
+        if (IsImageReceiver(place))
+            value = NumericMove.StoredImage(b, new NumValue(value, 0), places.Profile(place.Item));
+        else if (NumericReceiver(place.Item) is { } carrier)
             value = NumericMove.Stored(b, new NumValue(value, 0), places.Profile(place.Item), carrier);
         return places.TryWrite(place, value, out var store) ? store
             : throw new InvalidOperationException("a place that built a read has no store (PlaceTree.Write)");
@@ -151,7 +152,8 @@ internal static class SetNodes
     /// <summary>A receiver this conversion stores (<paramref name="t"/> as written, <paramref name="receiver"/> as its store identifies it), whose store has no accessors
     /// around it: an index-name; a native index data item
     /// (§2023:14.9.39.4 GR2a and GR2b) whose read builds as a <c>long</c>; or, in Format 1 only (<paramref name="format1"/>, Format 2's receiving operand being index-name-3), a
-    /// numeric data item held in its native carrier (GR2c, <see cref="NumericReceiver"/>) whose profile the unit can name.</summary>
+    /// numeric data item held in its native carrier (GR2c, <see cref="NumericReceiver"/>) or in its storage image (<see cref="IsImageReceiver"/>) whose profile the unit
+    /// can name.</summary>
     private static bool IsTarget(BoundSetTarget t, BoundSetTarget receiver, bool format1, ReceiverBracketEmitter brackets, PlaceTree places) => receiver switch
     {
         SetIndexTarget => true,
@@ -160,8 +162,18 @@ internal static class SetNodes
             places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64),
         SetPlaceTarget { Place: var p } when format1 && p is MemberPlace or DynTablePlace && NumericReceiver(p.Item) is not null =>
             places.TryProfile(p.Item, out _) && places.TryRead(p, out _),
+        SetPlaceTarget { Place: var p } when format1 && IsImageReceiver(p) =>
+            places.TryProfile(p.Item, out _) && places.TryRead(p, out var image) && EmitTypeText.Is(image.Type, Primitive.String),
         _ => false,
     };
+
+    /// <summary>A fixed-point numeric data item a SET stores the occurrence number into (§2023:14.9.39.4 GR2c) as its storage image: an elementary item stored as its image
+    /// (<see cref="DataItem.StoreAsImage"/>) or the byte window of a REDEFINES view, the two places of <see cref="PlaceRenderer.HoldsNumericImage"/> a SET receiver names; an
+    /// index data item and a floating-point item are not.</summary>
+    private static bool IsImageReceiver(Place p) =>
+        p is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
+        && PlaceRenderer.HoldsNumericImage(p)
+        && p.Item is { IsGroup: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } };
 
     /// <summary>The native carrier of a numeric data item a SET stores the occurrence number into (§2023:14.9.39.4 GR2c), <see cref="NumericMove.NativeCarrier"/>'s rule;
     /// null for an index data item and for every item the MOVE's store refuses.</summary>
@@ -284,16 +296,24 @@ internal static class SetNodes
 
     /// <summary>The name an address-identifier locates a unit by (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1): the literal, or the content of identifier-1 formed in the
     /// compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>, <c>RuntimeApi.ExternalizedNameInEdition</c>'s rule; at 2023 the content as it is). The
-    /// content is the item's characters (<c>PtrEmitter.NameImage</c>): an elementary alphanumeric or national item held in its own string field
-    /// (<see cref="AlphanumericMove.HoldsItsCharacters"/>); a group, a reference-modified item and an item stored as its image keep the text.</summary>
+    /// content is the item's characters (<c>PtrEmitter.NameImage</c>, <c>OperandText.FieldImage</c>'s arms): an elementary alphanumeric or national item held in its own
+    /// string field (<see cref="AlphanumericMove.HoldsItsCharacters"/>), a reference-modified item's slice (its read, §2023:8.4.3.3.4 GR6), and an alphanumeric or national
+    /// group's value (<see cref="PlaceTree.SendingGroupValue"/>, §2023:13.18.29.4 GR2b and GR3); an item stored as its image keeps the text.</summary>
     private static EmitExpr? UnitName(EmitContext ctx, EmitBuilder b, PlaceTree places, string? literal, Place? place)
     {
         if (literal is not null) return b.Constant(Text, literal);
-        if (place is null || !AlphanumericMove.HoldsItsCharacters(place) || !places.TryRead(place, out var characters)
-            || characters.Type is not PrimitiveType { Kind: Primitive.String }) return null;
+        if (place is null || NameCharacters(places, place) is not { Type: PrimitiveType { Kind: Primitive.String } } characters) return null;
         int level = ctx.Data.DialectLevel;
         return CobolNames.HasEditionSpelling(level) ? b.Call(RuntimeRefs.ExternalizedNames.FormInEdition, null, characters, b.Constant(Int, level)) : characters;
     }
+
+    /// <summary>The characters of identifier-1 that name a unit (<see cref="UnitName"/>'s three places), or null for a place whose characters have no tree.</summary>
+    private static EmitExpr? NameCharacters(PlaceTree places, Place place) => place switch
+    {
+        RefModPlace slice => places.TryRead(slice, out var read) ? read : null,
+        { Item.IsGroup: true } group => PlaceTree.TryBuild(() => places.SendingGroupValue(group), out var value) ? value : null,
+        _ => AlphanumericMove.HoldsItsCharacters(place) && places.TryRead(place, out var read) ? read : null,
+    };
 
     // ── Format 10: a pointer moved by an amount ─────────────────────────────────────────────────
 

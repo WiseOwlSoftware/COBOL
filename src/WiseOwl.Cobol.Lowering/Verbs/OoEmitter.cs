@@ -1642,12 +1642,20 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             }
             if (m.Binding!.EntryPc <= m.Binding!.EndPc || mDecls.Count > 0)
             {
-                // The method's slice of the class's one pc space, as a LOCAL FUNCTION (captures the locals
+                // The method's slice of the class's one pc space, as the LOCAL FUNCTION __MDispatch (kb/Work PB6907; it captures the locals
                 // above by reference — zero allocation for direct calls). The slice opens at the method's
                 // declarative sections (DeclStartPc), entered only through the method's own __RunUse.
                 // The method's GR4 a) USE BEFORE REPORTING selectors — declared BEFORE the dispatch
                 // local function whose GENERATE/TERMINATE statements capture the cached-delegate slot.
+                // The selectors the report writer and the EC selectors still write are text; each node of the machinery stands among them where it is placed.
+                var mdispatch = b.NewLocalFunction("__MDispatch", Int);
                 var dispatcher = w.OpenStatements();
+                void PlaceStatement(EmitStmt statement)
+                {
+                    if (dispatcher.Close() is { Recording.IsEmpty: false } text) activation.Add(text);
+                    activation.Add(statement);
+                    dispatcher = w.OpenStatements();
+                }
                 U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, new ReportWriterEmitter.LocalSelectorText(
                     Slot: slot => { w.Line(); w.Node(slot); },
                     LocalFunction: (header, selector) => { w.Line(header); w.Node(selector); },
@@ -1668,15 +1676,18 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     U.Dispatch.EmitUseMachinery(mDecls,
                         methodF3 && bound.F3HandlerBasePc is int cb ? bound.Paragraphs.Count - cb : 0,
                         hasIoChecked: mDecls.Count > 0 && bound.Ec is { HasIoChecked: true },
-                        hasF3Perform: methodF3, w, asLocal: true);
-                if (methodF3)
-                    U.Dispatch.EmitDispatchMethod(bound, w, $"int __MDispatch(int __startPc, int __exitPc, bool {DispatchState.DirectParam} = false)",
-                        m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
-                        m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1);
-                else
-                    U.Dispatch.EmitDispatchMethod(bound, w, $"int __MDispatch(int __startPc, int __exitPc, bool {DispatchState.DirectParam} = false)",
-                        m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true);
-                activation.Add(dispatcher.Close());
+                        hasF3Perform: methodF3, w, new DispatchEmitter.LocalUse(b, mdispatch, PlaceStatement));
+                var dispatchBody = methodF3
+                    ? U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
+                        m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1)
+                    : U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true);
+                // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves the text that still calls it (the report writer's selectors)
+                PlaceStatement(b.LocalFunctionDecl(mdispatch,
+                    [
+                        b.Stamp(new ParameterDecl("__startPc", Int, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__exitPc", Int, Nullability.Oblivious, null)),
+                        b.Stamp(new ParameterDecl(DispatchState.DirectParam, Bool, Nullability.Oblivious, b.Constant(Bool, false))),
+                    ], dispatchBody));
+                if (dispatcher.Close() is { Recording.IsEmpty: false } after) activation.Add(after);
                 dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals — no other unit's statement may name them
                 // The ACTIVATION boundary's checking scope (the INVOKE twin of ProgramTable.CallProgram):
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
@@ -1697,8 +1708,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 }
                 // No frame-stack floor here: the method's ModuleStack push is the boundary the exception-checking
                 // PERFORM's WHEN frames stop at, for EVERY method (ExceptionEngine.RunTopFrame).
-                // The local function __MDispatch is the dispatcher's text, so its call is that text's expression.
-                EmitStmt Run() => b.Do(b.Text($"__MDispatch({m.Binding!.EntryPc}, {m.Binding!.EndPc}, {DispatchState.DirectParam}: true)", Int));
+                // the activation runs the method's statements through its local function __MDispatch, as a direct call (its __direct argument true)
+                EmitStmt Run() => b.Do(b.CallLocal(mdispatch, b.Constant(Int, m.Binding!.EntryPc), b.Constant(Int, m.Binding!.EndPc), b.Constant(Bool, true)));
                 const string returnsHere = "GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)";
                 if (copyOut.Count == 0)
                     activation.Add(b.Commented(b.Try(b.Block(Run()), [b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block())], b.Block(Restore())), returnsHere,

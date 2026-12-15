@@ -75,7 +75,7 @@ def worktrees(repo: pathlib.Path) -> list[dict]:
         path = pathlib.Path(w.get("worktree", ""))
         if str(path.resolve()).replace("\\", "/").lower() == main or "branch" not in w:
             continue
-        status_out = git(path, "status", "--porcelain")
+        status_out = git(path, "--no-optional-locks", "status", "--porcelain")
         if status_out is None and not path.is_dir():
             continue
         ahead = (git(path, "rev-list", "--count", "origin/main..HEAD") or "").strip()
