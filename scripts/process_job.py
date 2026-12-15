@@ -1353,13 +1353,16 @@ def _self_test() -> int:
                       kid in walker._jobs[late], True)
                 # ONE SNAPSHOT A SWEEP, however many jobs it watches (the runner watches one per running self-test)
                 more = [_k32.CreateJobObjectW(None, None) for _ in range(3)]
-                snapshots = []
+                # the count holds this thread's snapshots only: the module's own sweeper (`_UNTHROTTLER`, started
+                # by an earlier arm's watch) reads `_children` on its thread every SWEEP_S
+                snapshots, here = [], threading.get_ident()
                 real_children = globals()["_children"]
                 try:
                     for j in more:
                         _check(j)
                         walker._jobs[j] = set()
-                    globals()["_children"] = lambda: snapshots.append(1) or real_children()
+                    globals()["_children"] = (
+                        lambda: (threading.get_ident() == here and snapshots.append(1)) or real_children())
                     walker.sweep()
                 finally:
                     globals()["_children"] = real_children
