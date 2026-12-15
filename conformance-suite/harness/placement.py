@@ -80,6 +80,20 @@ def introduced(declared_constructs: Iterable[str], registry: facility.Registry) 
 #: rule of the test that no change record or register item shows unchanged), `unchanged`.
 CLASSES = ("not-placed", "flagged-twin", "per-edition-out", "unresolved", "unchanged")
 
+#: The expression each change asks (inventory-schema.json `variants.changes`) to the class it gives a test accepted at the older
+#: edition. `newer-form-twin` (a `relaxes` change) gives none: the restriction lifted only adds legality, so a source that obeys it
+#: is legal on both sides and the twin it asks is a test of the newly legal form, accepted at the newer edition only.
+EXPRESSION_CLASS = {"not-placed": "not-placed", "flagged-twin": "flagged-twin", "per-edition-out": "per-edition-out", "newer-form-twin": None}
+
+
+def expression_of(change: str, schema_changes: Mapping[str, Mapping[str, str]]) -> str:
+    """The expression the schema gives `change`, refused loudly when placement does not know it."""
+    expression = schema_changes[change]["expression"]
+    if expression not in EXPRESSION_CLASS:
+        raise ValueError(f"the change {change!r} asks the expression {expression!r}, which placement does not know "
+                         f"(it knows {', '.join(sorted(EXPRESSION_CLASS))})")
+    return expression
+
 
 def successors(rows: Mapping[str, Mapping[str, object]], older: Iterable[str]) -> dict[str, list[str]]:
     """Each newer-edition rule id to the older rules whose change record carries into it (`next.to`): the 1985 sources of a
@@ -104,7 +118,8 @@ class Standing:
 def standing(rules: Iterable[str], rows: Mapping[str, Mapping[str, object]], older: Mapping[str, object],
              next_of: Mapping[str, list[str]], register: variants.Register, schema_changes: Mapping[str, Mapping[str, str]]) -> Standing:
     """The class of a test that cites `rules`, across the edge `register` records. A rule of the older edition stands for itself;
-    a newer-edition rule, for the older rules that carry into it. A source with a variant is a hit; one with none stands
+    a newer-edition rule, for the older rules that carry into it. A source with a variant is a hit, classed by the expression its
+    change asks (a relaxation's hit is recorded and gives no class: the older source stays legal); one with none stands
     `unchanged` only when its change record is KEPT (the next edition states the same requirement); a rule with no older
     source, or a record that says CHANGED or REMOVED with no variant recorded, is `unresolved`: nothing shows the rule
     unchanged, so the test is not placed across the edge on that rule's account. A rule a not-variant item of the register judges
@@ -126,8 +141,8 @@ def standing(rules: Iterable[str], rows: Mapping[str, Mapping[str, object]], old
             kind = (rows.get(source, {}).get("next") or {}).get("kind")
             if kind != "KEPT" and source not in cleared:
                 unresolved.append((source, f"its change record is {kind or 'absent'} and no variant is recorded"))
-    expressions = {schema_changes[change]["expression"] for _, _, change in hits}
-    klass = next((k for k in CLASSES[:3] if k in expressions), "unresolved" if unresolved else "unchanged")
+    classes = {EXPRESSION_CLASS[expression_of(change, schema_changes)] for _, _, change in hits}
+    klass = next((k for k in CLASSES[:3] if k in classes), "unresolved" if unresolved else "unchanged")
     return Standing(klass, tuple(hits), tuple(unresolved))
 
 
@@ -135,13 +150,14 @@ def variant_refusals(accept: Iterable[str], has_newer_output: bool, found: Stand
                      schema_changes: Mapping[str, Mapping[str, str]], older: str = "85", newer: str = "2002") -> list[str]:
     """What stops a test accepted at both sides of the edge from standing on them: a variant whose change makes the source legal on
     one side only (the test is a flagged twin there, never accepted on both), or whose effect differs and no expected output is
-    the newer edition's own. A test accepted on one side only is never refused here."""
+    the newer edition's own. A relaxation is never a refusal: a source accepted at the older edition obeys the restriction the
+    newer one lifts, so it is legal on both sides. A test accepted on one side only is never refused here."""
     accepted = set(accept)
     if not {older, newer} <= accepted:
         return []
     out: list[str] = []
     for rule, item, change in found.hits:
-        expression = schema_changes[change]["expression"]
+        expression = expression_of(change, schema_changes)
         if expression == "not-placed":
             out.append(f"accepted at {older} and {newer}, across {item} ({rule}), which {change} the facility the rule states: the "
                        f"{newer} text no longer describes it, so the test is accepted at {older} only")
