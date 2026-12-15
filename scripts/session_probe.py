@@ -261,13 +261,13 @@ def holds() -> list[str]:
 # ── ⛔ A GATE SLOT HELD FAR PAST ITS KIND'S MEDIAN IS NAMED, NOT DISCOVERED ──────────────────────────────
 def slots() -> list[str]:
     """A hung gate can hold one of the three slots for hours with only a person noticing
-    it. `gate_slot.py status` flags a hold older than HOLD_LONG_FACTOR times the median of its kind's recorded
+    it. `capacity.py status` flags a hold older than HOLD_LONG_FACTOR times the median of its kind's recorded
     holds (the gates' own history); the probe only prints those lines. SURFACED, never a kill: verify the holder's pid
     first (feedback_verify_pid_before_kill)."""
-    r = py("scripts/gate_slot.py", "status")
+    r = py("scripts/pipeline/capacity.py", "status")
     if r.rc != 0:
         first = r.lines[0] if r.lines else ""
-        return [f"slots  : gate_slot.py status failed (exit {r.rc}) - long holds UNREAD: {first}"]
+        return [f"slots  : capacity.py status failed (exit {r.rc}) - long holds UNREAD: {first}"]
     return [f"slots  : ⛔ {l.strip()}" for l in r.lines if "LONG HOLD" in l or "NO LONG-HOLD FLAGS" in l]
 
 

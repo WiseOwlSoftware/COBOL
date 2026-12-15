@@ -370,7 +370,7 @@ def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Pat
                   now: dt.datetime | None = None) -> tuple[Triage | None, str]:
     """`triage` of the landing lane's current survey, or (None, why) when the lane has none younger than
     land_lane.SURVEY_MAX_AGE_MIN: rows read from an old survey would decide branches as they were, not as they are."""
-    import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset)
+    import land_lane  # noqa: PLC0415  (it imports enqueue.py, capacity and ruleset)
     import prune_worktrees  # noqa: PLC0415  (abandon_records: the one reader of an ABANDONED record)
     lane = land_lane.view(cdir)
     age = lane.survey_age_min(now)
@@ -433,7 +433,7 @@ def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
     its own work while it is not ticking, reach the unit). DONE branches in a handoff start one
     only while the lane has no survey younger than land_lane.SURVEY_MAX_AGE_MIN: the lane is not ticking, and the
     enqueue unit's step 3 ticks it."""
-    import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset: only rules 2 and 4 need them)
+    import land_lane  # noqa: PLC0415  (it imports enqueue.py, capacity and ruleset: only rules 2 and 4 need them)
     import review_lane  # noqa: PLC0415  (and the review lane's holds: what its agents could not do)
     work = land_lane.agent_work(cdir)
     reasons = [*work.reasons, *review_lane.agent_work(cdir)]

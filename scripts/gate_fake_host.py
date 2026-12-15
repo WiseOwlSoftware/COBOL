@@ -5,7 +5,7 @@ planting one defect into them. An ordinary module, no case and no expectation: t
 
 from collections import Counter
 import json
-from gate_slot import QueueAbandoned, Slot
+from pipeline.capacity import QueueAbandoned, Slot
 from pathlib import Path
 from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing, synthetic_trx
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
@@ -270,7 +270,7 @@ class FakeHost(Host):
                 self.ticket_live = False   # `acquire` drops the ticket on any exit
             raise QueueAbandoned("planted")
         self.slots_taken += 1
-        return Slot(0, 1, 1, 0.0, -1)  # a held slot's shape, no lock: the cap itself is gate_slot.py's self-test
+        return Slot(0, 1, 1, 0.0, -1)  # a held slot's shape, no lock: the cap itself is capacity.py's self-test
 
     def tracked_files(self, run):
         """The planted tracked-file list: two paths, NUL-separated, as `git ls-files -z` writes them."""
@@ -280,7 +280,7 @@ class FakeHost(Host):
         return path
 
     def widen_slot(self, slot, say):
-        """The exclusive stage's hold, planted: recorded in `events` (the cap and the queue are gate_slot.py's self-test)."""
+        """The exclusive stage's hold, planted: recorded in `events` (the cap and the queue are capacity.py's self-test)."""
         self.events.append("widen")
         self.widened = True
         say("gate-slot: planted: the exclusive stage holds every slot")

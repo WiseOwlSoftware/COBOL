@@ -236,7 +236,7 @@ import abi_pin  # noqa: E402  (scripts/: the ABI pin's Failure, the class a merg
 import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
-import gate_slot  # noqa: E402  (the OS lock: the land lock)
+from pipeline import capacity  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
 import linux_gate_record  # noqa: E402  (scripts/: the record of a Linux run, and the run a landing asks for)
 import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
@@ -266,7 +266,7 @@ EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes coul
 EXIT_REFUSED = 6
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
-#: THE LAND LOCK: `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
+#: THE LAND LOCK: `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (capacity.ExclusiveLock,
 #: freed when its holder dies, so a dead run never blocks a branch) that one `land` of a branch holds from before its first
 #: read to its outcome line. A branch is checked out in exactly one worktree, so the worktree's lock IS the branch's. Two
 #: runs on one branch race on the worktree (merge, DEVLOG stamp, push) and on everything the gates write: the second run's gate deletes the first's clone mid-test,
@@ -1128,7 +1128,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     merge that could not be completed) decides the exit, so the self-test plants each."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the gate's one NOT RUN classification)
 
-    land_lock: list[gate_slot.ExclusiveLock | worktree_lease.Held] = []   # the land lock and the lease once taken;
+    land_lock: list[capacity.ExclusiveLock | worktree_lease.Held] = []   # the land lock and the lease once taken;
     # every outcome releases them, the lease first
 
     def end(rc: int, outcome: str) -> int:
@@ -1194,13 +1194,13 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if not dry_run:
         try:
             lock_file = land_lock_path(wt)
-            lock = gate_slot.ExclusiveLock.try_take(
+            lock = capacity.ExclusiveLock.try_take(
                 lock_file, f"enqueue.py land {branch} (pid {os.getpid()}, started "
                            f"{dt.datetime.now().isoformat(timespec='seconds')})")
         except (OSError, subprocess.SubprocessError) as e:
             return end(2, f"REFUSED — the land lock of {wt} could not be taken ({e}): nothing ran")
         if lock is None:
-            holder = gate_slot.ExclusiveLock.holder(lock_file) or "its holder wrote no label"
+            holder = capacity.ExclusiveLock.holder(lock_file) or "its holder wrote no label"
             return end(EXIT_LAND_BUSY, f"REFUSED — another land of {branch} runs ({holder}): nothing ran and nothing is "
                                        "red; landed again once its lock is free")
         land_lock.append(lock)
@@ -2150,7 +2150,7 @@ def self_test() -> int:
         died_busy = gate_busy(lw)
         notes[:] = []
         gate_lock = gate_host.Host(lw).lock_path()
-        with gate_slot.ExclusiveLock.try_take(gate_lock, f"gate {lw} (pid 4243, since T{gate_runs.RUN_LABEL}{owed})"):
+        with capacity.ExclusiveLock.try_take(gate_lock, f"gate {lw} (pid 4243, since T{gate_runs.RUN_LABEL}{owed})"):
             running_now = gate_busy(lw)
             stamped = []
             rc_owed = run_land(tested=tested_locally, stamped=stamped)
@@ -2348,7 +2348,7 @@ def self_test() -> int:
         # a second `land` of a branch whose first still runs is REFUSED at the land lock (exit 13): it
         # touches nothing (no gate, no stamp, no report line), a dry run takes no lock, and every outcome releases it.
         stamped, notes[:] = [], []
-        first = gate_slot.ExclusiveLock.try_take(land_lock_path(lw), "enqueue.py land fix (pid 4242, started 2026-10-24T11:00:00)")
+        first = capacity.ExclusiveLock.try_take(land_lock_path(lw), "enqueue.py land fix (pid 4242, started 2026-10-24T11:00:00)")
         try:
             rc_second = run_land(stamped=stamped)
             second_line = lines[-1]
@@ -2358,7 +2358,7 @@ def self_test() -> int:
         (lw / "stray.txt").write_text("uncommitted", encoding="utf-8", newline="\n")
         rc_early = run_land()      # ends early, REFUSED (dirty): its lock must be released
         (lw / "stray.txt").unlink()
-        again = gate_slot.ExclusiveLock.try_take(land_lock_path(lw), "probe")
+        again = capacity.ExclusiveLock.try_take(land_lock_path(lw), "probe")
         free_after = again is not None
         if again is not None:
             again.release()
@@ -2844,7 +2844,7 @@ def self_test() -> int:
     expect("shape: land() asks for an ACTIVE queue before it reads the record, merges main in or stamps, and has no "
            "direct-push path onto main (kb/Work PB3023 review R1-1)",
            not early and "push-main" not in land_body, f"missing or before the guard: {early}")
-    early = after(land_body, "gate_slot.ExclusiveLock.try_take(",
+    early = after(land_body, "capacity.ExclusiveLock.try_take(",
                   ("worktree_state(wt)", "fetch_main(wt)", "busy(wt)", "merge(wt, branch, base)", "(stamp or _stamp)",
                    "queue(wt"))
     expect("shape: land() takes the worktree's land lock before it reads the worktree and before anything is merged, "

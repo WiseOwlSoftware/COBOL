@@ -20,7 +20,7 @@ import fixtures
 from scratch_repo import ScratchRepo
 import coord
 import detached
-import gate_slot
+from pipeline import capacity
 import linux_gate_record
 import verdict_line
 from enqueue import Tested
@@ -74,7 +74,7 @@ class _First:
         return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
 
     def run(self, wt: pathlib.Path, log, env) -> int:
-        self.ran.append((str(wt), env.get(gate_slot.CLASS_ENV)))
+        self.ran.append((str(wt), env.get(capacity.CLASS_ENV)))
         self.order.append("run")
         rc, line = self.runs.pop(0)
         if isinstance(rc, OSError):
@@ -107,7 +107,7 @@ def case_010_a_run_not_yet_made_is_made_then_the_landing_starts(expect):
     expect.equal("the question is asked first, in the branch's worktree; on READY the run is made once, in the landing "
                  "class of the gate slots, and the landing starts",
                  (green.ended, green.order, green.questions, green.ran, green.slept),
-                 (None, ["question", "run"], [str(repo.path)], [(str(repo.path), gate_slot.LANDING)], []))
+                 (None, ["question", "run"], [str(repo.path)], [(str(repo.path), capacity.LANDING)], []))
     expect.equal("the runner says why it runs and names the command",
                  [linux_gate_record.COMMAND in s and "wlin" in s and "scripts/x.py" in s for s in green.said], [True])
     red = _First("ran-red", [OWED, Tested(False, "its Linux run at this tip is no proof: it read RED", red=True)],
@@ -153,7 +153,7 @@ def case_022_a_question_answered_not_run_arguments_predicts_nothing_of_the_run_w
     expect.equal("the question's own argument is the one the run is not given, so its NOT RUN [arguments] predicts "
                  "nothing: the run is made in the landing class, its record read, and the landing starts, with no wait",
                  (made.ended, made.order, made.ran, made.slept),
-                 (None, ["question", "run"], [(str(repo.path), gate_slot.LANDING)], []))
+                 (None, ["question", "run"], [(str(repo.path), capacity.LANDING)], []))
     expect.equal("the runner says the answer predicts nothing of the run",
                  any("predicts nothing of the run" in s and "NOT RUN [arguments]" in s for s in made.said), True)
     refused = _First("run-arguments", [OWED], [(2, ARGUMENTS)], [(False, ARGUMENTS)])

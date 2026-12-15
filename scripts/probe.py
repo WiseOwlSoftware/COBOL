@@ -65,7 +65,7 @@ PASS, FAIL, UNOBSERVED, NOT_RUN, ABSENT = "PASS", "FAIL", "UNOBSERVED", "NOT RUN
 AUDIT, SELFTEST, STEP = "audit", "selftest", "step"
 HEADS = (AUDIT, SELFTEST, STEP)
 SEP = "::"
-#: The gate class a probe's slot is taken in (gate_slot.GATE_CLASSES): a probe serves a landing.
+#: The gate class a probe's slot is taken in (capacity.GATE_CLASSES): a probe serves a landing.
 PROBE_CLASS = "landing"
 #: Where a probe's test results go, inside the probe worktree.
 RESULTS = pathlib.Path("TestResults") / "probe"
@@ -294,12 +294,12 @@ def run(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: S
 
 def run_leased(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: Say = print) -> dict:
     """The probe's run under its lease (`run`): the checkout, then the observation (`observe`) inside a gate slot."""
-    from gate_slot import GateSlots  # noqa: PLC0415
-    import gate_slot  # noqa: PLC0415
+    from pipeline.capacity import GateSlots  # noqa: PLC0415
+    from pipeline import capacity  # noqa: PLC0415
     if why := checkout(wt, base, merge, say):
         return {"answers": {c: NOT_RUN for c in checks}, "detail": why, "head": None}
     _, head = git(wt, "rev-parse", "HEAD")
-    os.environ[gate_slot.CLASS_ENV] = PROBE_CLASS
+    os.environ[capacity.CLASS_ENV] = PROBE_CLASS
     slot = GateSlots.for_repo(wt).acquire(f"probe {head[:12]}", say=say, gate_class=PROBE_CLASS)
     try:
         answers, detail = observe(wt, checks, slot.spawn_kwargs, say)
@@ -355,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--answer", type=pathlib.Path, required=True)
     r.add_argument("--lease", default=None, help="the train lane's lease of the probe worktree, which the probe nests under")
     a = ap.parse_args(argv)
-    process_job.below_normal()   # whole-population work: BelowNormal, inherited by every process it starts
+    capacity.govern()   # governed work: BelowNormal under the host's CPU cap, inherited by every process it starts
     for c in a.check:
         split(c)
     got = run(a.worktree.resolve(), a.base, a.merge, a.check, lease=a.lease)

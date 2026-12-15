@@ -123,7 +123,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import lane_classification  # noqa: E402  — THE classification of a change no test reads
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
-from gate_slot import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env, hold_check  # noqa: E402
+from pipeline.capacity import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env, hold_check  # noqa: E402
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import ABSENT_AUDIT, AUDITS_VERDICT, audit_shape_main  # noqa: E402
@@ -1076,7 +1076,7 @@ def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print
     measured tree and lane (`Host.lane`: SELF-TESTS only when the change touches tooling), the same change scope
     (`audit_change`) and the same `Host.audits` (gate_audits.AUDITS through `Host.audit_commands`, its prerequisites, the
     first red stopping the rest) — with no lock, run directory, gate slot, build or test host, and no record a landing reads
-    (its CLI holds a check slot and runs BelowNormal, `gate_slot.hold_check`):
+    (its CLI holds a check slot and runs BelowNormal, `capacity.hold_check`):
     it proves nothing a gate proves but the audits. An implementer runs it GREEN before READY (cobol-implementer.md step
     8), and `train.py build` runs it on the merged train before the gate, so an audit red, which names its path, drops the
     member that introduced the path instead of costing a gate and a bisection. Prints each red self-test's line the moment
@@ -1245,10 +1245,10 @@ def main() -> int:
         print(line, flush=True)
         return code
     if args.run:
-        process_job.below_normal()
+        capacity.govern()
         unthrottled()
         return Gate(Host(), REPO / RUN_ROOT, base=args.base, run_dir=Path(args.run), lease=args.lease).run().exit_code
-    process_job.below_normal()
+    capacity.govern()
     gate = Gate(Host(), REPO / RUN_ROOT, base=args.base)
     lease = worktree_lease.presented(args.lease)
     return launch_and_follow(gate.new_run, lambda run: [sys.executable, str(Path(__file__).resolve()), "--run",

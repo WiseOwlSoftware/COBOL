@@ -39,7 +39,7 @@
 #     Windows build bakes in as `E:\…` paths, relative on Linux — 363 false reds.
 #  2. Running in the Windows tree with GIT_DIR/GIT_WORK_TREE exported so Linux git could read a Windows worktree
 #     (whose `.git` file names an `E:/` gitdir): the variables reached EVERY test process, and a test that builds its
-#     own scratch repository (gate_slot.py's self-test: git init, commit, worktree add) wrote into the REAL
+#     own scratch repository (capacity.py's self-test: git init, commit, worktree add) wrote into the REAL
 #     repository instead — `core.worktree` landed in the shared E:\COBOL\.git\config and broke git for every
 #     checkout. So NOTHING here is exported: the only git calls on
 #     the Windows repository are this script's own READS (`wgit`: HEAD, the git directory, the uncommitted-change
@@ -69,7 +69,7 @@
 # writes TestResults/linux-gate/record.json before its verdict line (end_gate): the head it cloned, the verdict line and
 # each leg's status. A run that stops before its legs (NOT RUN, BUSY) tested nothing and writes none.
 #
-# THE SLOT (scripts/gate_slot.py; DESIGN-test-build-ci.md §3.14.6). A run makes two clones, builds one or both, and runs
+# THE SLOT (scripts/pipeline/capacity.py; DESIGN-test-build-ci.md §3.14.6). A run makes two clones, builds one or both, and runs
 # its legs on every core, so it holds ONE gate slot of the host it was started on, from before its clone to its verdict: started on the
 # Windows host it takes the slot around its hand-off to WSL (run_on_linux), and started on a Linux host it runs itself
 # again inside one (hold_slot). The pool is a host's own: a run started INSIDE WSL on a tree of a Windows drive cannot
@@ -104,7 +104,7 @@ run_on_linux() {  # the script's own arguments
     exit $?
   fi
   echo "linux-gate: this host is $host, not Linux: running the gate under WSL (Ubuntu) in $here, inside a gate slot"
-  MSYS_NO_PATHCONV=1 "$PY" scripts/gate_slot.py run --label "linux-gate.sh $*" -- "${to_wsl[@]}" --slot-held "$@"
+  MSYS_NO_PATHCONV=1 "$PY" scripts/pipeline/capacity.py run --label "linux-gate.sh $*" -- "${to_wsl[@]}" --slot-held "$@"
   exit $?
 }
 
@@ -133,7 +133,7 @@ hold_slot() {
       echo "linux-gate: started inside WSL on a tree of a Windows drive: this run holds NO gate slot (the pool is the" \
            "Windows host's, and a lock taken here is not one it sees); start it from the Windows host to hold one" ;;
     *)
-      "$PY" scripts/gate_slot.py run --label "linux-gate.sh $*" -- bash scripts/linux-gate.sh --slot-held "$@"
+      "$PY" scripts/pipeline/capacity.py run --label "linux-gate.sh $*" -- bash scripts/linux-gate.sh --slot-held "$@"
       exit $? ;;
   esac
 }
@@ -531,7 +531,7 @@ if [ "${1:-}" = "--self-test" ]; then
   rc=$?
   check "a Windows host hands its arguments to WSL verbatim, in this tree, inside a gate slot, and tells the run so" \
         "$(echo "$got" | sed -n 2p)" \
-        "scripts/gate_slot.py|run|--label|linux-gate.sh --legs unit --nice|--|wsl.exe|-d|Ubuntu|--cd|E:\\tree|--exec|bash|-lc|bash scripts/linux-gate.sh \"\$@\"|linux-gate|--slot-held|--legs|unit|--nice|"
+        "scripts/pipeline/capacity.py|run|--label|linux-gate.sh --legs unit --nice|--|wsl.exe|-d|Ubuntu|--cd|E:\\tree|--exec|bash|-lc|bash scripts/linux-gate.sh \"\$@\"|linux-gate|--slot-held|--legs|unit|--nice|"
   check "the hand-off turns Git Bash's path rewriting off" "$(echo "$got" | sed -n 3p)" "MSYS_NO_PATHCONV=1"
   check "the hand-off's status is WSL's" "$rc" "7"
   got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }; wsl.exe() { echo "handed off"; }
@@ -545,7 +545,7 @@ if [ "${1:-}" = "--self-test" ]; then
           hold_slot --legs repo-drift; echo "went on" )"
   rc=$?
   check "a run started on a Linux host runs itself again inside a gate slot, and its status is that run's" "$got $rc" \
-        "scripts/gate_slot.py|run|--label|linux-gate.sh --legs repo-drift|--|bash|scripts/linux-gate.sh|--slot-held|--legs|repo-drift| 5"
+        "scripts/pipeline/capacity.py|run|--label|linux-gate.sh --legs repo-drift|--|bash|scripts/linux-gate.sh|--slot-held|--legs|repo-drift| 5"
   got="$( slot_held=''; winroot='E:\tree'; PY=slot_runner; slot_runner() { echo "took a slot"; }; hold_slot --nice; echo "went on" )"
   check "a run started inside WSL on a tree of a Windows drive holds no slot, says so and goes on" \
         "$(echo "$got" | sed -n '1s/:.*//p;2p' | tr '\n' '|')" "linux-gate|went on|"

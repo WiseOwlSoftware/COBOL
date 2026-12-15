@@ -180,7 +180,7 @@ PROBE_MAX_S = 90 * 60
 MAIN_RED = "main-red.json"
 CONTROLS = "controls"
 PROBES = "probes"
-#: The gate class of a train's gate (gate_slot.GATE_CLASSES): a train's gate is the landing of its members.
+#: The gate class of a train's gate (capacity.GATE_CLASSES): a train's gate is the landing of its members.
 GATE_CLASS = "landing"
 GATE_COMMAND = "pwsh scripts/build-local.ps1 -Priority BelowNormal"
 #: A round of the lane's stamp (section 5.2) starts this many stamps in all: one that died, or that ended with the report
@@ -1836,9 +1836,9 @@ def launch_detached_gate(worktree: str, log: pathlib.Path, lease: str | None) ->
     worktree_lease.PRESENT_ENV: the gate nests its own lease over it, section 9.1), started detached (scripts/detached.py:
     it outlives the tick)."""
     from detached import spawn_detached  # noqa: PLC0415
-    import gate_slot  # noqa: PLC0415  (scripts/: the class variable the gate's ticket is read from)
+    from pipeline import capacity  # noqa: PLC0415  (scripts/: the class variable the gate's ticket is read from)
     present = f"$env:{worktree_lease.PRESENT_ENV} = '{lease}'; " if lease else ""
-    command = (f"$env:{gate_slot.CLASS_ENV} = '{GATE_CLASS}'; {present}& ./scripts/build-local.ps1 -Priority BelowNormal; "
+    command = (f"$env:{capacity.CLASS_ENV} = '{GATE_CLASS}'; {present}& ./scripts/build-local.ps1 -Priority BelowNormal; "
                "exit $LASTEXITCODE")
     return spawn_detached(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command], log, cwd=worktree)
 

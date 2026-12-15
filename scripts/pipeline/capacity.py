@@ -1,15 +1,38 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — the long-hold arm compares a holder process's real start time with the clock
-"""gate_slot.py — THE CROSS-WORKTREE GATE CAP: one FIFO counting semaphore per repository (kb/Work PB1708),
-and THE SHARED GATE SETTING, the cap, that every gate reads from the same place.
+"""capacity.py — THE GOVERNOR: the one budget of the host (docs/rearchitecture/DESIGN-pipeline.md section 5.6).
 
-    python scripts/gate_slot.py run [--label TEXT] -- <command> [args…]   # take a slot, run it inside
-    python scripts/gate_slot.py status                                   # the setting, every slot, the queue
-    python scripts/gate_slot.py child-run [--label TEXT] -- <command>    # one slot of the host-wide child budget (below)
-    python scripts/gate_slot.py set-cap N [--until ISO] [--why TEXT]     # the cap, for every gate at once
-    python scripts/gate_slot.py set-check-cap N [--until ISO] [--why T]  # the check pool's cap (below)
-    python scripts/gate_slot.py clear [cap|check-cap]                    # back to the coded default
-    python scripts/gate_slot.py --self-test                              # the arms of DESIGN §3.14.6
+    python scripts/pipeline/capacity.py run [--label TEXT] -- <command> [args…]   # take a gate slot, run it inside
+    python scripts/pipeline/capacity.py status                                   # every pool: its cap, slots, queue
+    python scripts/pipeline/capacity.py child-run [--label TEXT] -- <command>    # one slot of the host-wide child budget
+    python scripts/pipeline/capacity.py set-cap N [--until ISO] [--why TEXT]     # the gate pool's cap
+    python scripts/pipeline/capacity.py set-<pool>-cap N [--until ISO] [--why T] # check, run or agent pool's cap
+    python scripts/pipeline/capacity.py clear [cap|check-cap|run-cap|agent-cap]  # back to the coded default
+    python scripts/pipeline/capacity.py --self-test                              # the arms of the slot pools
+    (the governed job, the classes and the host's budget: scripts/selftests/pipeline/capacity/)
+
+THE ONE BUDGET. Every process the pipeline or its agents start draws from one budget at a lowered priority:
+  govern   `govern()` is the first act of every entry point of governed work (a gate, a check, a probe, the self-tests'
+           runner, `pipeline run`, an agent's job). It puts the calling process into a Windows Job object whose every
+           process, every descendant at any depth included, runs at the BelowNormal priority class (the job's
+           PRIORITY_CLASS limit: a member that asks for Normal stays BelowNormal) under a CPU hard cap of the host's
+           budget (`budget_processors()` of `host_processors()`), and it writes the child budget's cap (`ensure_child_cap`).
+           POSIX: a niceness of at least process_job.BELOW_NORMAL_NICE, which every child inherits. Idempotent, and
+           a process already in a governed tree (GOVERNED_ENV) makes no second job.
+  budget   the host's logical processors less the owner's reserve (OWNER_RESERVE_PROCESSORS, measured: the design's
+           section 5.6). It sizes the CPU cap of every governed job and the host-wide child budget below.
+  classes  `CLASSES`: what each class of work holds. A class names its pool and how it holds it:
+             gate       one slot of the gate pool (a validation's population run)
+             check      one slot of the check pool (`hold_check`: audits and self-tests run standalone)
+             exclusive  EVERY slot of the gate pool (`GateSlots.widen`: build-spawning tests run alone)
+             probe      one slot of the gate pool, served first (attribution probes and sampling serve a landing)
+             agent      one slot of the agent pool (a dispatched agent's job: `hold("agent", …)` around its process)
+             run        one slot of the run pool (`pipeline run`: an agent's targeted cases, a reproduction, a stress run)
+           Under every class, each leaf child process (a compiler, a program) holds a slot of the child budget.
+  `hold(name, label)` is the one way to take a class's capacity: it governs the process, then waits in the class's pool.
+
+THE GATE POOL — THE CROSS-WORKTREE GATE CAP: one FIFO counting semaphore per repository, and THE SHARED GATE SETTING, the
+cap, that every gate reads from the same place.
 
 ⛔ WHY. Concurrent gates starve each other: train 48's lander leg took 30.6 min against 9.6 quiet. Every gate therefore
 takes a SLOT before it builds and holds it through its last leg, so at most N of them build
@@ -68,13 +91,13 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            gate runs the whole population, and the inert lane's Linux half uses no light pool.)
 
   child    THE HOST-WIDE CHILD BUDGET (`ChildSlots`): a second, finer pool in the same directory, one slot per
-           PROCESSOR, that every leaf child process the test assemblies and `conformance-suite/harness/run.py` start holds
+           processor of the host's BUDGET (its `cap` file, which `govern` writes), that every leaf child process the test assemblies and `conformance-suite/harness/run.py` start holds
            for its life, whatever gate, test host or partition starts it. The gate pool counts WHOLE GATES and orders them;
            this one counts compiler and program processes and orders nothing (a plain counting semaphore: no ticket, no
-           commit admission, no job binding). `gate_slot.py child-run -- <command>` holds one around a command.
+           commit admission, no job binding). `capacity.py child-run -- <command>` holds one around a command.
   check    THE CHECK POOL (`CHECK_POOL`, `hold_check`): its own slots, tickets and settings under `check-slots/`, held
            for its life by every standalone run of the gate's checks (`gate.py --audits-only`, `preflight.py`), which
-           runs BelowNormal by the same call. Those runs start outside any gate (the READY stamp, the train's pre-check,
+           is governed by the same call. Those runs start outside any gate (the READY stamp, the train's pre-check,
            an agent's own proof), so without it N of them ran N audit fan-outs and builds at once. Its admission is its
            cap alone. A check started inside a holder's tree (CHECK_HELD_ENV) takes none.
 
@@ -105,13 +128,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-import host_resources  # this directory's: the commit a gate needs and this host's reading of it
-import process_job  # this directory's: the one Job object a slot holder's process tree is bound into
-import sharedfile  # this directory's: the one Windows share-retry rule for the settings file
-from detached import kill_tree, open_shared_log, pid_alive  # this directory's: the one tree kill, the one opener of a file several processes append to, the one liveness probe
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for the modules below when run as a script
+import host_resources  # scripts/: the commit a gate needs and this host's reading of it
+import process_job  # scripts/: the one Job object a slot holder's process tree is bound into
+import sharedfile  # scripts/: the one Windows share-retry rule for the settings file
+from detached import kill_tree, open_shared_log, pid_alive  # scripts/: the one tree kill, the one opener of a file several processes append to, the one liveness probe
 from standard_streams import ensure_utf8
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 SLOT_DIR_NAME = "cobol-gate-slots"
 SETTINGS_FILE = "settings.json"
 SETTINGS_LOCK = "settings.lock"
@@ -171,7 +195,48 @@ GATE_POOL = Pool("gate", "", "cap", DEFAULT_SLOTS, ("cap",))
 #: `preflight.py`. The READY stamp, the train's pre-check, the probe's controls and every agent's own READY proof run
 #: them outside any gate, so nothing else bounds how many run at once. DEFAULT_CHECK_SLOTS is its coded default.
 CHECK_POOL = Pool("check", "check-slots", "check-cap", DEFAULT_CHECK_SLOTS, ("cap",), commit_admission=False)
-POOLS = (GATE_POOL, CHECK_POOL)
+#: THE RUN POOL'S CAP (DESIGN-pipeline.md section 5.6): at most two `pipeline run`s at once. A run is a build of what its
+#: cases need and their hosts, the shape the check pool's measured cap of 2 bounds.
+DEFAULT_RUN_SLOTS = 2
+#: ⛔ THE RUN POOL (`pipeline run`): the slots every targeted run of cases, reproduction and stress run holds for its life.
+RUN_POOL = Pool("run", "run-slots", "run-cap", DEFAULT_RUN_SLOTS, ("cap",), commit_admission=False)
+#: THE AGENT POOL'S CAP (DESIGN-pipeline.md section 5.6): at most four dispatched agents at once, two for each gate slot
+#: of DEFAULT_SLOTS, so one agent codes while another's work is validated. An agent's own process spends little of the
+#: host; what it starts to build and test holds the run pool besides.
+DEFAULT_AGENT_SLOTS = 4
+#: ⛔ THE AGENT POOL: one slot for each dispatched agent's job, held by the process that runs the agent for its life.
+AGENT_POOL = Pool("agent", "agent-slots", "agent-cap", DEFAULT_AGENT_SLOTS, ("cap",), commit_admission=False)
+POOLS = (GATE_POOL, CHECK_POOL, RUN_POOL, AGENT_POOL)
+
+
+@dataclass(frozen=True)
+class Class:
+    """ONE CLASS OF THE GOVERNOR (DESIGN-pipeline.md section 5.6): the pool its work holds, whether it holds the pool
+    WHOLE (every slot: the exclusive stage), the service class its ticket is queued in (None: the environment's,
+    `gate_class_from_env`), and what holds it."""
+    name: str
+    pool: Pool
+    whole: bool
+    service: str | None
+    holds: str
+
+
+#: ⛔ THE CLASSES, the one table of what each kind of work holds; `hold` reads it, and the drift test holds the design's
+#: table to it.
+CLASSES: dict[str, Class] = {c.name: c for c in (
+    Class("gate", GATE_POOL, False, None, "a validation's population run"),
+    Class("check", CHECK_POOL, False, None, "audits and self-tests run standalone"),
+    Class("exclusive", GATE_POOL, True, None, "build-spawning tests, alone, holding every gate slot"),
+    Class("probe", GATE_POOL, False, LANDING, "attribution probes and sampling"),
+    Class("agent", AGENT_POOL, False, IMPLEMENTER, "a dispatched agent's job"),
+    Class("run", RUN_POOL, False, IMPLEMENTER, "`pipeline run`: targeted cases, a reproduction or a stress run"),
+)}
+
+#: ⛔ THE OWNER'S RESERVE (DESIGN-pipeline.md section 5.6, measured there): the logical processors no governed work may
+#: take, so the owner's own work on this host keeps them. The rest is the host's budget (`budget_processors`).
+OWNER_RESERVE_PROCESSORS = 8
+#: The name of the governed job, in the environment of every process `govern` put in it and of each process it starts.
+GOVERNED_ENV = "WISEOWL_COBOL_GOVERNED"
 #: What a slot holder's children run without (Slot.spawn_kwargs): the persistent build servers that would outlive them.
 BUILD_SERVERS_OFF = {"MSBUILDDISABLENODEREUSE": "1", "UseSharedCompilation": "false"}
 
@@ -382,7 +447,7 @@ class GateSettings:
         try:
             raw = json.loads(text)
         except ValueError as e:
-            raise ValueError(f"{path}: not JSON ({e}); rewrite it with `gate_slot.py clear` (the coded defaults) "
+            raise ValueError(f"{path}: not JSON ({e}); rewrite it with `capacity.py clear` (the coded defaults) "
                              "or `set-cap`") from None
         if not isinstance(raw, dict) or raw.get("schema") != SETTINGS_SCHEMA or \
                 set(raw) - {"schema", *cls.KEYS}:
@@ -981,18 +1046,94 @@ def check_slots(root: Path | None = None) -> GateSlots:
 
 
 def hold_check(label: str, say: Callable[[str], None] = print, root: Path | None = None) -> Slot | None:
-    """⛔ THE ENTRY OF A STANDALONE WHOLE-POPULATION CHECK (CHECK_POOL; DESIGN-test-build-ci.md section 3.14.6): this
-    process and every process it starts run BelowNormal (`process_job.below_normal`), and it waits in service order for a
-    slot of the check pool, which it holds, its tree bound to it, until it exits. The class is the environment's
-    (`gate_class_from_env`: a stamp that serves a landing names `landing`). None, with no wait, when this process's tree
-    already holds a check slot (CHECK_HELD_ENV). The caller holds the returned slot for its life; the OS drops it when the
-    process dies."""
-    process_job.below_normal()
+    """⛔ THE ENTRY OF A STANDALONE WHOLE-POPULATION CHECK (the `check` class; DESIGN-pipeline.md section 5.6): this
+    process and every process it starts are governed (`govern`), and it waits in service order for a slot of the check
+    pool, which it holds, its tree bound to it, until it exits. The class is the environment's (`gate_class_from_env`: a
+    stamp that serves a landing names `landing`). None, with no wait, when this process's tree already holds a check slot
+    (CHECK_HELD_ENV). The caller holds the returned slot for its life; the OS drops it when the process dies."""
+    govern(root)
     if held := os.environ.get(CHECK_HELD_ENV, "").strip():
         say(f"gate-slot: inside a check that holds {held}: no check slot of its own")
         return None
     slot = check_slots(root).acquire(f"{label} (pid {os.getpid()}, since {time.strftime('%Y-%m-%d %H:%M:%S')})", say=say)
     os.environ[CHECK_HELD_ENV] = f"{slot.describe()} (pid {os.getpid()})"
+    return slot
+
+
+# ── the governed job and the classes ────────────────────────────────────────────────────────────────────────────
+
+def budget_processors(processors: int | None = None) -> int:
+    """THE HOST'S BUDGET: the logical processors governed work may use, the host's (`host_processors`, or `processors`)
+    less the owner's reserve, never fewer than one."""
+    return max(1, (processors if processors is not None else host_processors()) - OWNER_RESERVE_PROCESSORS)
+
+
+def cpu_rate_basis_points(processors: int | None = None) -> int:
+    """The CPU hard cap of a governed job, in hundredths of a percent of the whole host (the unit of a Job object's
+    CPU rate): the budget's share of the host's processors."""
+    total = processors if processors is not None else host_processors()
+    return max(1, budget_processors(total) * 10000 // total)
+
+
+def ensure_child_cap(directory: Path, processors: int | None = None) -> int:
+    """The child budget's cap in `directory`, written as the host's budget when the directory has no `cap` file: the
+    cap is the directory's, read by every holder in either language (`ChildSlots.cap`, tests/_shared/ChildSlotPool.cs),
+    never a value each process derives for itself. A `cap` file already there is kept (a person's setting, or this
+    write by another process). Returns the cap in force."""
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / CHILD_CAP_FILE
+    if sharedfile.read_text(path) is None:
+        tmp = directory / f"{CHILD_CAP_FILE}.{os.getpid()}.tmp"
+        tmp.write_text(f"{budget_processors(processors)}\n", encoding="ascii")
+        try:
+            os.replace(tmp, path)
+        except OSError:
+            tmp.unlink(missing_ok=True)
+            if sharedfile.read_text(path) is None:
+                raise
+    return ChildSlots(directory).cap()
+
+
+_GOVERNED = False   # this process made or joined its governed job
+
+
+def govern(root: Path | None = None) -> None:
+    """⛔ THE FIRST ACT OF EVERY ENTRY POINT OF GOVERNED WORK (the module docstring, THE ONE BUDGET): this process, and
+    every process it starts from now on at any depth, runs at BelowNormal under the CPU hard cap of the host's budget.
+    Windows: a Job object with the BELOW_NORMAL priority class limit and that hard cap (`process_job.bind_governed`);
+    POSIX: a niceness of at least BELOW_NORMAL_NICE. The child budget's cap is written, when it has none, into the
+    child budget under the slot directory `root`, or by default into the one this process draws from
+    (`ChildSlots.from_environment`). Idempotent; a process inside the governed job its environment
+    names (GOVERNED_ENV, inherited) makes no job of its own, and one started outside it (with breakaway: `detached.py`)
+    makes its own. OSError when the system refuses."""
+    global _GOVERNED
+    if _GOVERNED:
+        return
+    if not process_job.in_job_named(os.environ.get(GOVERNED_ENV, "").strip()):
+        os.environ[GOVERNED_ENV] = process_job.bind_governed(cpu_rate_basis_points())
+    ensure_child_cap(root / CHILD_SUBDIR if root is not None else ChildSlots.from_environment().directory)
+    _GOVERNED = True
+
+
+def hold(name: str, label: str, say: Callable[[str], None] = print, root: Path | None = None,
+         abandon: Callable[[], bool] | None = None) -> Slot:
+    """⛔ THE ONE WAY TO TAKE A CLASS'S CAPACITY (`CLASSES`): govern this process, then wait in the class's pool, in its
+    service class, for one slot, or for every slot when the class holds its pool whole. The caller holds the returned
+    slot for its life (its `with` block); the OS drops it when the process dies. ValueError for a class the table does
+    not name."""
+    if name not in CLASSES:
+        raise ValueError(f"{name!r} is not a class of the governor ({', '.join(CLASSES)})")
+    cls = CLASSES[name]
+    govern(root)
+    pool = GateSlots(root if root is not None else slot_dir(), pool=cls.pool)
+    slot = pool.acquire(f"{label} [{name}] (pid {os.getpid()}, since {time.strftime('%Y-%m-%d %H:%M:%S')})", say=say,
+                        gate_class=cls.service, abandon=abandon)
+    if cls.whole:
+        try:
+            pool.widen(slot, say=say, gate_class=cls.service)
+        except BaseException:
+            slot.release()
+            raise
     return slot
 
 
@@ -1063,7 +1204,7 @@ class ChildSlot:
 
 class ChildSlots:
     """⛔ THE HOST-WIDE CHILD BUDGET: ONE counting semaphore per machine over the child processes the test
-    assemblies and `conformance-suite/harness/run.py` start, sized to the processors. Unbounded, one Conformance
+    assemblies and `conformance-suite/harness/run.py` start, sized to the host's budget. Unbounded, one Conformance
     test host ran 31 run.py processes, each `--jobs 8`, which held 203 `cobol.exe` on 32 processors at 100% CPU, because every
     partition sized its own parallelism and nothing bounded the sum; a second gate doubled it.
 
@@ -1080,7 +1221,8 @@ class ChildSlots:
     ⛔ A CHILD'S CLOCK STARTS WHEN IT HOLDS ITS SLOT. `acquire` returns before the caller starts the process and its timeout, so
     a wait is never charged to the child; the supervisor's own budget is credited with the waits through `CHILD_LEDGER_ENV`.
 
-    The cap is the directory's: its `cap` file if it holds a positive integer, else the host's processors. Within one
+    The cap is the directory's: its `cap` file if it holds a positive integer (`ensure_child_cap` writes the host's budget
+    there), else the host's processors. Within one
     process the slots are claimed in memory first (POSIX locks do not exclude two threads of one process, and closing ANY
     descriptor of a file drops the process's lock on it)."""
 
@@ -1191,7 +1333,7 @@ class ChildSlots:
 def _cmd_run(args: argparse.Namespace) -> int:
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
-        print("gate_slot.py run: no command given (usage: run [--label TEXT] -- <command> [args…])", file=sys.stderr)
+        print("capacity.py run: no command given (usage: run [--label TEXT] -- <command> [args…])", file=sys.stderr)
         return 2
     slots = GateSlots.for_repo(args.repo, args.poll)
     label = f"{args.label or ' '.join(command)[:120]} (pid {os.getpid()}, {time.strftime('%Y-%m-%d %H:%M:%S')})"
@@ -1216,7 +1358,7 @@ def _cmd_child_run(args: argparse.Namespace) -> int:
     child outside run.py and the test harness."""
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
-        print("gate_slot.py child-run: no command given (usage: child-run -- <command> [args…])", file=sys.stderr)
+        print("capacity.py child-run: no command given (usage: child-run -- <command> [args…])", file=sys.stderr)
         return 2
     pool = ChildSlots.from_environment(args.repo)
     with pool.acquire(f"{args.label or ' '.join(command)[:120]} (pid {os.getpid()})"):
@@ -1285,7 +1427,7 @@ _GUARD_S = 90.0  # a HANG guard: an arm that has not seen its event by then has 
 
 
 class _Proc:
-    """A child `gate_slot.py run` whose stdout lines are read on a thread, so the test can wait for one. On Linux it
+    """A child `capacity.py run` whose stdout lines are read on a thread, so the test can wait for one. On Linux it
     leads its own session, so `kill()` can take its whole tree (on Windows the tree is the holder's job)."""
 
     def __init__(self, argv: list[str], cwd: Path, gate_class: str = IMPLEMENTER):
@@ -1375,7 +1517,7 @@ def self_test() -> int:
         return pr
 
     def cli(repo: Path, *argv: str) -> subprocess.CompletedProcess:
-        """A synchronous `gate_slot.py <argv> --repo <repo>` (set-cap, status)."""
+        """A synchronous `capacity.py <argv> --repo <repo>` (set-cap, status)."""
         return subprocess.run([py, me, *argv, "--repo", str(repo)], cwd=root.parent, capture_output=True, text=True,
                               encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"}, timeout=_GUARD_S)
 
@@ -1659,7 +1801,7 @@ def self_test() -> int:
             assert not bad, f"accepted: {bad}"
             plant_settings(repo, "{not json")
             bad_gate = gate(repo, "malformed", [py, "-c", "print('ran', flush=True)"])
-            bad_gate.expect(r"^gate_slot\.py: .*settings\.json: not JSON")
+            bad_gate.expect(r"^capacity\.py: .*settings\.json: not JSON")
             rc = bad_gate.finish()
             assert rc == 2, f"a malformed settings file let a gate start (rc {rc}); saw {bad_gate.seen}"
 
@@ -1944,7 +2086,7 @@ def self_test() -> int:
             else:
                 raise AssertionError("a malformed cap file was read as a cap")
 
-        print(f"gate_slot.py --self-test ({'Windows Job object' if IS_WINDOWS else 'Linux flock'} arm)")
+        print(f"capacity.py --self-test ({'Windows Job object' if IS_WINDOWS else 'Linux flock'} arm)")
         arm("FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last", fifo)
         arm("the exclusive stage's widen gives its slot back while it waits, holds every slot, then narrows to one",
             widen_all)
@@ -1977,9 +2119,9 @@ def self_test() -> int:
         remove_tree(root)
 
     if failures:
-        print(f"gate_slot.py --self-test: RED — {len(failures)} arm(s) failed")
+        print(f"capacity.py --self-test: RED — {len(failures)} arm(s) failed")
         return 1
-    print("gate_slot.py --self-test: ALL GREEN — 19 arms")
+    print("capacity.py --self-test: ALL GREEN — 19 arms")
     return 0
 
 
@@ -2001,7 +2143,7 @@ def main(argv: list[str]) -> int:
         elif name.startswith("set-"):
             pool = SETTING_NAMES[name.removeprefix("set-")][0]
             p.add_argument("value", type=int, metavar="N",
-                           help=f"at most N {'gates build or test' if pool is GATE_POOL else 'checks run'} at once "
+                           help=f"at most N slots of the {pool.name} pool held at once "
                                 f"(the default is {pool.default_cap})")
             p.add_argument("--until", help="an ISO time with its UTC offset, after which the coded default is in "
                                            "force again")
@@ -2022,7 +2164,7 @@ def main(argv: list[str]) -> int:
         if args.action == "clear":
             return _cmd_clear(args)
     except ValueError as e:  # malformed settings or a refused value: nothing starts or changes, and it says why
-        print(f"gate_slot.py: {e}", file=sys.stderr)
+        print(f"capacity.py: {e}", file=sys.stderr)
         return 2
     ap.print_help()
     return 2

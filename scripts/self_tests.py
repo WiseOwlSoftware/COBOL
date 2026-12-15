@@ -184,7 +184,7 @@ import selftest_layout  # this directory's: the case layout rule, called first b
 import lane_classification  # this directory's: the one classification of what a change touches, whose tooling flag `_record` proves
 import self_test_inputs as inputs  # this directory's: what a self-test read, and the tracer that records it
 import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against
-from gate_slot import ExclusiveLock, git_common_dir  # this directory's: the OS file lock every gate place is
+from pipeline.capacity import ExclusiveLock, git_common_dir  # this directory's: the OS file lock every gate place is
 # this directory's: the one scratch-repository fixture, whose identity, maintenance settings and scrubbed environment
 # the private global config and every self-test's environment share
 from scratch_repo import IDENTITY, NO_AUTO_MAINTENANCE, ScratchRepo, config_text, git_env
@@ -543,7 +543,7 @@ class HostCpu:
 
 class Budget:
     """THE MACHINE-WIDE SELF-TEST BUDGET (module docstring): `cap` places, each an OS lock file
-    `<directory>/<k>.lock` (gate_slot.ExclusiveLock — the OS drops a lock when its holder dies, so a crashed gate never
+    `<directory>/<k>.lock` (capacity.ExclusiveLock — the OS drops a lock when its holder dies, so a crashed gate never
     keeps a place). One thread per Budget polls for a place at a time; the others wait on it without spinning, so N
     gates poll the directory N times per BUDGET_POLL_S, never once per waiting self-test."""
 
@@ -1228,7 +1228,7 @@ def main(argv: list[str] | None = None) -> int:
                          "docstring, THE RED FILE): the gate reads it while the run goes on")
     ap.add_argument("--self-test", action="store_true", help="prove the discovery rule and the verdict")
     args = ap.parse_args(argv)
-    process_job.below_normal()   # whole-population work: BelowNormal, inherited by every process it starts
+    capacity.govern()   # governed work: BelowNormal under the host's CPU cap, inherited by every process it starts
     if args.self_test:
         return self_test()
     platform = this_platform()

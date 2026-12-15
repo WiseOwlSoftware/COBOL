@@ -148,16 +148,40 @@ CASES = [
     ("cat > x.txt <<'EOF'" + NL + "say " + BS + BS + '"hi' + NL + "EOF", False),   # a run before a quote is kept
     ("python - <<'EOF'\nprint('plain')\nEOF", False),
     ('dotnet test x.csproj --filter "~Drift|~EditionGate" > log.txt', True),
-    ('dotnet test x.csproj --filter "FullyQualifiedName~Drift|FullyQualifiedName~EditionGate" > log.txt', False),
-    ('dotnet test x.csproj --filter "FullyQualifiedName~Drift"', False),   # unredirected output is not refused (kb/Work PB5234)
-    ('dotnet test x.csproj --filter "FullyQualifiedName~Drift" 2>&1 | tail -5', False),
-    ("dotnet test x.csproj", False),
+    ('cobol x.cbl > log.txt', False),
+    ('cobol x.cbl', False),
+    ('cobol x.cbl 2>&1 | tail -5', False),
+    ("cobol x.cbl", False),
     # a command chained after a verdict command is not refused (the deleted rule had 1 true refusal in 127 cases, and
     # enqueue.py refuses a tip no GREEN gate record covers); each of these was refused by the deleted rule
-    ("dotnet test x.csproj > t.log 2>&1 && git commit -m x", False),
-    ("dotnet build WiseOwl.Cobol.sln -c Debug && dotnet test x.csproj > t.log", False),
+    ("cobol x.cbl > t.log 2>&1 && git commit -m x", False),
+    ("cobol y.cbl && cobol x.cbl > t.log", False),
     ("python scripts/orchestrator/enqueue.py land b > l.log 2>&1; git log -1", False),
-    ("pwsh -File scripts/build-local.ps1 -Priority BelowNormal *> b.log || true", False),
+    ("pwsh -File scripts/x.ps1 *> b.log || true", False),
+    # 4. a build, a test run or a suite runner outside `pipeline run` (DESIGN-pipeline.md section 5.6, the one budget)
+    ("dotnet test x.csproj", True),
+    ("dotnet build WiseOwl.Cobol.sln -c Debug", True),
+    ("dotnet msbuild x.proj -t:Build", True),
+    ("/c/Program\\ Files/dotnet/dotnet.exe test x.csproj", True),
+    ("msbuild.exe x.sln", True),
+    ("pwsh -NoProfile -File scripts/build-local.ps1 -Priority BelowNormal", True),
+    ("python scripts/self_tests.py --only scripts/selftests/x/test_y.py", True),
+    ("python conformance-suite/harness/run.py --jobs 4", True),
+    ("bash scripts/linux-gate.sh --legs unit", True),
+    ("python scripts/gate.py --audits-only", True),
+    ("nice -n 5 dotnet test x.csproj", True),
+    ("cd /e/x && dotnet build x.sln > b.log 2>&1", True),
+    ("bash -c 'dotnet test x.csproj'", True),
+    ("r=$(dotnet build x.sln)", True),
+    ("python scripts/pipeline/cli.py run --cases unit:FullyQualifiedName~Foo", False),
+    ("python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/x/test_y.py", False),
+    ("python scripts/pipeline/cli.py run --build -- cobol x.cbl", False),
+    ("python scripts/pipeline/cli.py run -- dotnet test x.csproj", False),   # an argument: the pipeline command judges it
+    ("dotnet --info", False),
+    ("dotnet E:/x/cobol.dll x.cbl", False),
+    ("git diff scripts/self_tests.py scripts/gate.py", False),
+    ("grep -n dotnet scripts/build-local.ps1", False),
+    ('git commit -m "dotnet test and build-local.ps1"', False),
     # 5. WSL lifecycle commands are the owner's to run
     ("wsl --terminate Ubuntu", True),
     ("wsl.exe --export Ubuntu E:/x.tar", True),
@@ -168,7 +192,7 @@ CASES = [
     ("wsl --install Ubuntu-26.04 --no-launch", True),
     ("wsl --terminate Ubuntu | Out-Null; wsl --export Ubuntu E:/x.tar", True),
     ("wsl -d Ubuntu -e bash -lc 'ls ~'", False),
-    ("wsl -d Ubuntu --cd /mnt/e/COBOL -- bash -lc 'bash scripts/linux-gate.sh'", False),
+    ("wsl -d Ubuntu --cd /mnt/e/COBOL -- bash -lc 'ls scripts'", False),
     ("wsl -l -v", False),
     ("git commit -q -m 'document wsl --terminate and wsl --export for the owner'", False),
     ("grep -n 'wsl --export' docs/x.md", False),
@@ -183,7 +207,7 @@ CASES = [
     ("cd /e/x && git log -1 &", False),                                  # backgrounded, nothing after the `&`
     ("cd /e/x; a & b", False),                                           # the cd is its own list: it moves the caller
     ("git -C /e/x log -1 > a.txt & git -C /e/y status > b.txt &", False),
-    ("cd /e/x && dotnet build x.sln > b.log 2>&1", False),               # `2>&1` is a redirection, not a background `&`
+    ("cd /e/x && cobol y.cbl > b.log 2>&1", False),               # `2>&1` is a redirection, not a background `&`
     ("cd /e/x && a &> l.log", False),                                    # `&>` too
     ("cd /e/x && a |& tee l.log", False),                                # and `|&`
     ("echo 'cd /e/x && a & b'", False),                                  # quoted text is text
@@ -214,11 +238,11 @@ CASES = [
     ("bash -c 'cat' <<'EOF'" + NL + "a" + BS + "nb" + NL + "EOF", False),
     (HD + 'dotnet test x.csproj --filter "~Foo" > log.txt', True),
     (QS + 'dotnet test x.csproj --filter "~Foo" > log.txt', True),
-    (HD + 'dotnet test x.csproj --filter "FullyQualifiedName~Foo"', False),   # unredirected output is not refused (kb/Work PB5234)
+    (HD + 'cobol x.cbl', False),
     ('dotnet test x.csproj --filter=~Foo > log.txt', True),
-    ('dotnet test x.csproj --filter "FullyQualifiedName~Foo" & echo x > y.txt', False),   # unredirected output is not refused (kb/Work PB5234)
+    ('cobol x.cbl & echo x > y.txt', False),
     ('git commit -m "dotnet test --filter ~X"', False),                  # quoted text is no test run
-    (QS + "dotnet build x.sln > b.log && git commit -m x", False),
+    (QS + "cobol y.cbl > b.log && git commit -m x", False),
     (HD + "wsl --shutdown", True),
     (QS + "wsl --shutdown", True),
     ("cat > m.txt <<'EOF'" + NL + "wsl --shutdown" + NL + "EOF", False),
@@ -244,14 +268,14 @@ CASES = [
     # a quote or a bracket in the body never ends the substitution, so the command after it is still read
     ("git commit -m \"$(cat <<'EOF'" + NL + 'say "hi" (and \') too' + NL + "EOF" + NL + ')" && git stash', True),
     ("git commit -m \"$(cat <<'EOF'" + NL + 'say "hi" (and \') too' + NL + "EOF" + NL + ')" && git status', False),
-    ("dotnet test x.csproj > t.log 2>&1; echo \"EXIT=$? $(date)\"", False),   # a substitution is its echo's own
-    ('dotnet test x.csproj --filter "FullyQualifiedName~X" | tail $(echo -5)', False),   # the reader is still tail
-    ('r=$(dotnet test x.csproj --filter "FullyQualifiedName~Foo" | tail -5)', False),
-    ("bash -c 'r=$(dotnet test x.csproj --filter FullyQualifiedName~Foo | tail -5)'", False),
-    ('r=$(dotnet test x.csproj --filter "FullyQualifiedName~Foo" | grep $(echo Passed))', False),
-    ('r=$(dotnet test x.csproj --filter "FullyQualifiedName~Foo" | sort)', False),   # unredirected output is not refused (kb/Work PB5234)
-    ('r=$(dotnet test x.csproj --filter "FullyQualifiedName~Foo" | sort $(echo x | tail -1))', False),   # unredirected output is not refused (kb/Work PB5234)
-    ('dotnet test x.csproj --filter "FullyQualifiedName~Foo" | ( tail -5 )', False),    # a grouped reader is a reader
+    ("cobol x.cbl > t.log 2>&1; echo \"EXIT=$? $(date)\"", False),   # a substitution is its echo's own
+    ('cobol x.cbl | tail $(echo -5)', False),   # the reader is still tail
+    ('r=$(cobol x.cbl | tail -5)', False),
+    ("bash -c 'r=$(cobol x.cbl | tail -5)'", False),
+    ('r=$(cobol x.cbl | grep $(echo Passed))', False),
+    ('r=$(cobol x.cbl | sort)', False),
+    ('r=$(cobol x.cbl | sort $(echo x | tail -1))', False),
+    ('cobol x.cbl | ( tail -5 )', False),    # a grouped reader is a reader
     # a group is a pipeline stage: it reads the stage before it, and the stage after it reads the group
     ("( echo 'git stash' ) | bash", True),
     ("echo 'git stash' | ( bash )", True),
@@ -369,9 +393,9 @@ PS_CASES = [
     ("'y' | & { Set-Location " + SKILLS + "; git push origin main }", False),
     ("$m = (git log -1 --format=%s)", False),
     ("Write-Output 'git stash'", False),
-    ('$r = (dotnet test x.csproj --filter "FullyQualifiedName~Foo" | Select-String Passed)', False),
-    ('$r = $(dotnet test x.csproj --filter "FullyQualifiedName~Foo" | Select-String Passed)', False),
-    ('$r = (dotnet test x.csproj --filter "FullyQualifiedName~Foo" | Sort-Object)', False),   # unredirected output is not refused (kb/Work PB5234)
+    ('$r = (cobol x.cbl | Select-String Passed)', False),
+    ('$r = $(cobol x.cbl | Select-String Passed)', False),
+    ('$r = (cobol x.cbl | Sort-Object)', False),
     # and every interpreter handed a string
     ('Invoke-Expression "git stash"', True),
     ("iex 'git stash'", True),

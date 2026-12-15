@@ -20,7 +20,7 @@ from typing import Any, Iterable, Iterator
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-# scripts/, for the one Windows share-retry rule (sharedfile.py), which gate_slot.py uses too. Appended,
+# scripts/, for the one Windows share-retry rule (sharedfile.py), which capacity.py uses too. Appended,
 # so a module of the importer's own directory is never shadowed.
 _SCRIPTS = str(pathlib.Path(__file__).resolve().parents[1])
 if _SCRIPTS not in sys.path:

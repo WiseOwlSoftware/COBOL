@@ -60,7 +60,7 @@ Verify on wave 67 with the same measurement (turns to first edit, read calls, pr
 30.6 min in train 48, because up to seventeen implementers were running the SAME whole assembly on the same 32 cores.
 (1) Every gate is `build-local.ps1`, the ORDERED gate (owner decision, kb/Work
 PB1708: "order, don't skip"), with ONE shape (owner decision, kb/Work PB3022): it holds a GATE SLOT
-(`scripts/gate_slot.py`) — at most N gates build or test at once, repository-wide (N is one shared
+(`scripts/pipeline/capacity.py`) — at most N gates build or test at once, repository-wide (N is one shared
 setting, 2 by default, kb/Work PB7002) — and runs the whole population; a landing gates nothing (it reads
 the branch's own gate record, kb/Work PB3612). The lander runs no local population: the merge group is the first run of the merged tree, measured per landing by `scripts/orchestrator/landing_measure.py`. (2) Every implementer gate runs at `-Priority BelowNormal`, which Windows passes down to the build, the test
 hosts and every compiled program, so an interactive session's own work wins the cores. (3) GITHUB'S MERGE QUEUE

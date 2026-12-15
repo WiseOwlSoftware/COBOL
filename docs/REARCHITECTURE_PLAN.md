@@ -94,7 +94,7 @@ cross-platform axis.
 population of every test target (`scripts/build_targets.json`), through `scripts/gate.py`: the classes red at its previous run or in the
 bouncing merge-group run first, then longest first by the committed weights. Each population is a TARGET keyed by its declared inputs, and
 one up to date at its key runs nothing. The repository drift tests are their own assembly and target (`repo-drift`), so Unit keys on the
-compiler, its own data and the generated suite's output digest only. xunit's default thread count and the cap of 2 (`gate_slot.py`'s coded
+compiler, its own data and the generated suite's output digest only. xunit's default thread count and the cap of 2 (`capacity.py`'s coded
 `DEFAULT_SLOTS`, kb/Work PB7002) were set from measurement: a gate's test legs cost about 5,000 CPU s, so N gates on the 32 processors take at least N x 156 s, and only 2 fit the 360 s test-phase limit. CI's merge group is the first
 run of the merged tree, Linux and Release; every merge-queue red is classified before anything changes, and every landing is recorded with
 `scripts/orchestrator/landing_measure.py`. Design: `docs/rearchitecture/DESIGN-test-build-ci.md` §3.17.
@@ -104,7 +104,7 @@ run of the merged tree, Linux and Release; every merge-queue red is classified b
 - **PER CHANGE — the one ordered gate (kb/Work PB3022; `DESIGN-test-build-ci.md` §3.14 and §3.17.3):**
   `pwsh scripts/build-local.ps1 -Priority BelowNormal` (bash: `scripts/build-local.sh`), the same for an implementer's commit, a re-gate and
   a landing (at Normal priority). ORDER, DON'T SKIP: its driver `scripts/gate.py` holds the worktree's gate lock, runs the audits (beside the
-  build and the legs, outside the slot), takes a gate slot (`scripts/gate_slot.py`, at most N gates at once), builds the SOLUTION and runs
+  build and the legs, outside the slot), takes a gate slot (`scripts/pipeline/capacity.py`, at most N gates at once), builds the SOLUTION and runs
   the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one host each at once (the classes red
   at its previous run first, then longest first by the committed weights), then checks each assembly's population by name against
   `--list-tests`; GREEN only when every host is green and every population exact. The gate has no filters: a filter chosen from where the
@@ -580,8 +580,8 @@ already-derivable coverage; none change the pipeline.
   gate's `first-classes.txt`: red at its previous run, the hand-run Linux gate's newest run or the bouncing merge-group
   run) first, then every collection longest first by `tests/_shared/test-weights.json`. Only the gate hands a host that
   variable; it orders and never selects. The gate cap has a CODED DEFAULT: cap 2 (kb/Work PB7002). ONE shared setting in the slot directory every worktree shares departs from it: `python
-  scripts/gate_slot.py set-cap N [--until ISO] [--why TEXT]` (an expired setting is its default again); `gate_slot.py
-  clear` returns to it; `gate_slot.py status` shows it, every held slot and the queue. `enqueue.py queue` records each
+  scripts/pipeline/capacity.py set-cap N [--until ISO] [--why TEXT]` (an expired setting is its default again); `capacity.py
+  clear` returns to it; `capacity.py status` shows it, every held slot and the queue. `enqueue.py queue` records each
   landing (`scripts/orchestrator/landing_measure.py`), and `landing_measure.py summary` reports the merge queue's landings.
 - Greenfield conformance: `dotnet test tests/WiseOwl.Cobol.Tests.Conformance` · unit: `tests/WiseOwl.Cobol.Tests.Unit` ·
   characterization: `tests/WiseOwl.Cobol.Tests.Characterization` ·
@@ -1349,7 +1349,7 @@ Run all of these from a clean checkout on BOTH Windows and Linux (WSL) — cross
 
 ```bash
 dotnet clean WiseOwl.Cobol.sln && dotnet build WiseOwl.Cobol.sln              # green, warnings-as-errors in Release
-python scripts/gate_slot.py set-implementer-scope whole --until <ISO>  # the battery's form: both legs (kb/Work PB3022)
+python scripts/pipeline/capacity.py set-implementer-scope whole --until <ISO>  # the battery's form: both legs (kb/Work PB3022)
 pwsh scripts/build-local.ps1                                          # GREEN verdict line: whole population, every leg
 bash scripts/guard-fast.sh                                            # CLI-level NIST leg through `cobol`: ALL GREEN
 bash scripts/version-continuity-sweep.sh | grep -q BREAKS && echo FAIL || echo "INV-1 OK"

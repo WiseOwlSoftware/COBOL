@@ -51,7 +51,7 @@ import probe as probe_mod  # noqa: E402  (scripts/: a planted probe's answers; `
 import reports  # noqa: E402
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
-from gate_slot import ExclusiveLock  # noqa: E402  (the lock a tick holds: a case plants its holder)
+from pipeline.capacity import ExclusiveLock  # noqa: E402  (the lock a tick holds: a case plants its holder)
 
 ORCH = Path(tl.__file__).resolve().parent
 

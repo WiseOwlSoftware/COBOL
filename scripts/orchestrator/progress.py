@@ -44,7 +44,7 @@ which made a scratch directory, reading `running` and STALLing for hours); a que
 `LAUNCH_WINDOW_MIN` after its dispatch, in a wave where nothing runs or moved for that long, is NOT STARTED. Neither is a
 stall: each is mailed ONCE to its dispatching lane with its release command (`post_unstarted`, with --post).
 A GATE IS NEVER SILENT. A gate in its test phase and a gate waiting in the slot queue write a line to their
-console log at least every `gate_slot.HEARTBEAT_S`; the gate's output is redirected into the group's scratch directory,
+console log at least every `capacity.HEARTBEAT_S`; the gate's output is redirected into the group's scratch directory,
 so the line is an act of the group (`group_activity`). The two heartbeats fit twice in `STALL_IDLE_MIN`.
 TWO SIGNALS, TWO WORDS. A STALL means a group stopped MOVING: a group RUNNING, or a DONE report awaiting
 its review, with no act in the coordination directory for `STALL_IDLE_MIN` minutes (`group_activity`: the group's scratch
@@ -91,7 +91,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 RUNNING_LIMIT_MIN = 60   # the owner's rule: no wave takes hours; one chain link per wave, handed off at ~60 min
 REVIEW_LIMIT_MIN = 15    # half the owner's 30-minute dispatch-to-queue bar (kb/Work PB3638, landing_measure.BUDGETS)
-STALL_IDLE_MIN = 20      # no act this long is a stall: at least two gate heartbeats (gate_slot.HEARTBEAT_S)
+STALL_IDLE_MIN = 20      # no act this long is a stall: at least two gate heartbeats (capacity.HEARTBEAT_S)
 ORPHAN_IDLE_MIN = 120    # a begun wave with no running group and no act this long has lost its runner (above the reviewer's 90-minute ceiling)
 LAUNCH_WINDOW_MIN = 30  # a group with no start evidence this long after its dispatch, in a wave with nothing running, is NOT STARTED
 QUEUE_OPEN_MAX_MIN = 60  # an unmerged landing record counts as in the merge queue this long (queue_empty_minutes)
@@ -136,7 +136,7 @@ def group_activity(cdir: pathlib.Path, g: dict) -> float:
     MANDATORY-PRACTICES P16); its branch review's findings file and scratch, which the rolling wave names
     `review-w<wave>-<letter>` (hyphenated, so the slug never matches them); and its reports (`scratch/reports/<slug>-*`).
     The loop reads no git, so a commit shows only as the STATUS.md and gate log the checkpoint rewrites, which land in
-    these places; a gate waiting for a slot or running its tests writes a heartbeat line to its log (gate_slot.HEARTBEAT_S),
+    these places; a gate waiting for a slot or running its tests writes a heartbeat line to its log (capacity.HEARTBEAT_S),
     so neither is silence. 0.0 also says the group has not STARTED: an implementer's first act is its scratch
     directory (P16), and a group the rolling wave has not begun has no file anywhere."""
     slug = reports.ledger_slug(g)
@@ -524,8 +524,8 @@ def self_test() -> int:
     nl = chr(10)
     for name, body in (("PB710", "cluster: [PB710]" + nl + "running_limit_min: 150"), ("PB711", "cluster: [PB710]")):
         (register / f"{name}.md").write_text(f"---{nl}id: {name}{nl}title: t{nl}{body}{nl}---{nl}", encoding="utf-8", newline=nl)
-    import gate_slot  # noqa: PLC0415  (scripts/, on the path through coord)
-    beat = gate_slot.HEARTBEAT_S   # a gate's heartbeat is a line in the log it redirects into its group's scratch
+    from pipeline import capacity  # noqa: PLC0415  (scripts/, on the path through coord)
+    beat = capacity.HEARTBEAT_S   # a gate's heartbeat is a line in the log it redirects into its group's scratch
     check(2 * beat <= STALL_IDLE_MIN * 60,
           f"two gate heartbeats ({beat:.0f} s each) fit in the stall window ({STALL_IDLE_MIN} min): a live gate is never idle that long")
     for slug, wave_scratch, last_line, written in (
@@ -577,8 +577,8 @@ def self_test() -> int:
         {"pr": 4, "branch": "b4", "enqueued": iso(now - 200 * 60).astimezone().isoformat()})),   # closed, never merged
         encoding="utf-8", newline="\n")
     import gate_host  # noqa: PLC0415
-    import gate_slot  # noqa: PLC0415
-    held = gate_slot.ExclusiveLock.try_take(wt_gating / ".git" / gate_host.LOCK_NAME, "gate (self-test)")
+    from pipeline import capacity  # noqa: PLC0415
+    held = capacity.ExclusiveLock.try_take(wt_gating / ".git" / gate_host.LOCK_NAME, "gate (self-test)")
     try:
         p = progress(cdir, since, now, register, [agents_dir])
     finally:

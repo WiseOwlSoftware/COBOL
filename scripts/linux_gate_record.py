@@ -191,7 +191,7 @@ def read(worktree: pathlib.Path) -> Record | None:
 def run(worktree: pathlib.Path, log: IO[bytes], env: Mapping[str, str] | None = None) -> int:
     """THE ONE START BY A SCRIPT of the run a landing asks for (module doc): COMMAND in `worktree`, its output to
     `log` -> the tool's exit code. The tool tests the committed head, takes its own gate slot (of the class `env`
-    names, gate_slot.CLASS_ENV) and writes the record, which says what the run found: the exit code alone proves
+    names, capacity.CLASS_ENV) and writes the record, which says what the run found: the exit code alone proves
     nothing. Raises OSError on a host with no bash to run it with (host_bash.bash).
     THE OUTPUT IS COPIED through a pipe, as it arrives, never handed over as the tool's own handle: a log several
     processes append to is opened for append alone (detached.open_shared_log), and Git for Windows' bash reads a

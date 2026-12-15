@@ -39,7 +39,7 @@ ARM_CALL = re.compile(r"""^\s*arm\((?:"(?P<d>[^"]+)"|'(?P<s>[^']+)')""", re.MULT
 ALL_GREEN = re.compile(r"ALL GREEN — (?P<n>\d+) arms")
 
 #: The scripts whose self-test must declare exactly their arms, in order (the gate cap's FIFO arms).
-EXACT = frozenset({"scripts/gate_slot.py"})
+EXACT = frozenset({"scripts/pipeline/capacity.py"})
 
 #: ⛔ THE ARMS each script's self-test must declare.
 DECLARED: dict[str, tuple[str, ...]] = {
@@ -50,7 +50,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'the store: a pass recorded at a key (worktree A) is up to date at that key for another reader (worktree B)',
         'a record that is not a pass is not up to date',
         'every worktree of a repository has the ONE store',
-        "the store's directory is gate_slot's git common dir, the one reader of it",
+        "the store's directory is capacity's git common dir, the one reader of it",
         'the BUILD TARGETS audit: sources whose reads lie in the declared inputs are clean',
         # kb/Work PB5235: the store's transport, the ref
         "the transport: a pass published from the host's store is read back from the remote ref by a partial clone",
@@ -313,7 +313,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'patch_ids: each commit as `git show | git patch-id --stable` gives it, a root commit included, merges absent',
         'patch_ids: a cherry-pick of a commit shares its id (the key `git cherry` matches on)',
     ),
-    'scripts/gate_slot.py': (
+    'scripts/pipeline/capacity.py': (
         'FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last',
         "the exclusive stage's widen gives its slot back while it waits, holds every slot, then narrows to one",
         'a killed holder releases its slot',

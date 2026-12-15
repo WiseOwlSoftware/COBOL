@@ -7,8 +7,9 @@
         job.kill()                      # the root AND every process it started, orphaned or in a job of its own
         job.alive()                     # the pids still in the tree once the root has exited
         job.cpu_seconds()               # the CPU seconds the whole tree has used (the gate's hang watchdog)
-    bind_current()                      # Windows: this process joins a kill-on-close job (gate_slot's tree)
+    bind_current()                      # Windows: this process joins a kill-on-close job (a capacity slot holder's tree)
     kill_group_tree(pid)                # POSIX: detached.kill_tree's tree, read as a job's is
+    bind_governed(cpu_rate)             # this process and its tree: BelowNormal under a CPU hard cap (capacity.govern)
     python scripts/process_job.py --self-test
 
 ⛔ WHY. On Windows a kill reaches one process: `subprocess.run(timeout=)` kills a self-test's `pwsh` and nothing it
@@ -21,7 +22,7 @@ THE MECHANISM.
     process it starts can escape the job (the job grants no breakaway: detached.py's CREATE_BREAKAWAY_FROM_JOB is refused
     inside it, and its target stays in the tree). `kill` is TerminateJobObject; closing the handle (the `with` block's
     end, or this process dying) kills whatever is still in it. Nested jobs are supported (Windows 8+), so a tree inside
-    gate_slot's own job works, and a job a member starts is in the tree.
+    a capacity slot holder's own job works, and a job a member starts is in the tree.
   * POSIX: the root leads a new session (`start_new_session`), and its environment carries the tree's MARK (JOBS_ENV):
     the ids of every job the starting process is in, with the new job's own id added, whatever environment the caller
     passes. Every process of the tree inherits the mark, and a job a member starts keeps it and adds its own id, so a
@@ -122,6 +123,9 @@ if IS_WINDOWS:
     _k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     _k32.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
     _k32.CreateJobObjectW.restype = wintypes.HANDLE
+    _k32.OpenJobObjectW.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.LPCWSTR]
+    _k32.OpenJobObjectW.restype = wintypes.HANDLE
+    _JOB_OBJECT_QUERY = 0x0004
     _k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
     _k32.SetInformationJobObject.restype = wintypes.BOOL
     _k32.QueryInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD,
@@ -155,6 +159,13 @@ if IS_WINDOWS:
     _THROTTLE_EXECUTION_SPEED = 0x1
     _PROCESS_SET_INFORMATION = 0x0200
     _JOB_OBJECT_LIMIT_BREAKAWAY_OK = 0x00000800
+    _JOB_OBJECT_LIMIT_PRIORITY_CLASS = 0x00000020
+    _JobObjectCpuRateControlInformation = 15
+    _CPU_RATE_CONTROL_ENABLE, _CPU_RATE_CONTROL_HARD_CAP = 0x1, 0x4
+    _NORMAL_PRIORITY_CLASS = 0x20
+
+    class _CPU_RATE_CONTROL(ctypes.Structure):
+        _fields_ = [("ControlFlags", wintypes.DWORD), ("CpuRate", wintypes.DWORD)]
     _ERROR_INVALID_PARAMETER = 87   # OpenProcess of a pid that names no process
     _k32.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
     _k32.SetProcessInformation.restype = wintypes.BOOL
@@ -197,7 +208,7 @@ _CURRENT_JOB = None  # kept for the life of the process: closing it would kill t
 
 def bind_current() -> None:
     """Windows: put THIS process in a kill-on-close Job object, so every process it starts from now on is in the job
-    and dies with it (gate_slot's slot holder). Idempotent. POSIX: nothing — the caller's own mechanism applies."""
+    and dies with it (a capacity slot holder). Idempotent. POSIX: nothing — the caller's own mechanism applies."""
     global _CURRENT_JOB
     if not IS_WINDOWS or _CURRENT_JOB is not None:
         return
@@ -430,27 +441,86 @@ _IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS = 0x40, 0x4000
 BELOW_NORMAL_NICE = 10
 
 
-def below_normal() -> None:
-    """⛔ WHOLE-POPULATION WORK RUNS BELOW NORMAL, BY CONSTRUCTION (DESIGN-test-build-ci.md section 3.14.6, THE CHECK
-    POOL): lower THIS process, and so every process it starts from now on, to BelowNormal. Windows: the
-    BELOW_NORMAL priority class, which a child created with no class of its own inherits; POSIX: a niceness of at least
-    BELOW_NORMAL_NICE, which every child inherits. A process already lower (Idle, a higher niceness) stays where it is,
-    and one is never raised. Called first by every entry point of whole-population work (the gate, the audits-only run,
-    the preflight, the self-tests' runner, the probe), so a lane, an agent or a hand that starts one at Normal cannot run
-    its build, its hosts or its audits beside a BelowNormal gate at Normal. OSError when the system refuses."""
+_GOVERNED_JOB = None  # the job `bind_governed` put this process in, kept for the life of the process
+_GOVERNED_NAME = ""   # its name
+
+
+def bind_governed(cpu_rate: int) -> str:
+    """THE GOVERNED JOB (scripts/pipeline/capacity.py `govern`, its one caller): put THIS process, and so every process
+    it starts from now on at any depth, under BelowNormal and a CPU hard cap. Windows: a NAMED Job object whose
+    PRIORITY_CLASS limit holds every member at the BELOW_NORMAL priority class (a member that sets Normal for itself
+    stays BelowNormal) and whose CPU rate control is a HARD CAP of `cpu_rate` hundredths of a percent of the whole host;
+    it kills nothing on close and grants breakaway, so `detached.py`'s CREATE_BREAKAWAY_FROM_JOB still starts a process
+    outside it, as that module states (such a process is no member, `in_job_named`, and governs itself again). POSIX: a
+    niceness of at least BELOW_NORMAL_NICE, which every child inherits (a process already lower stays where it is), and
+    no CPU cap. Returns the job's name (POSIX: ""). Idempotent. OSError when the system refuses."""
+    global _GOVERNED_JOB, _GOVERNED_NAME
+    if not 1 <= cpu_rate <= 10000:
+        raise ValueError(f"cpu_rate {cpu_rate} is not within 1..10000 hundredths of a percent")
+    if not IS_WINDOWS:
+        if os.getpriority(os.PRIO_PROCESS, 0) < BELOW_NORMAL_NICE:
+            os.setpriority(os.PRIO_PROCESS, 0, BELOW_NORMAL_NICE)
+        return ""
+    if _GOVERNED_JOB is not None:
+        return _GOVERNED_NAME
+    name = f"WiseOwlCobolGoverned-{os.getpid()}-{_created(os.getpid()) or 0}"
+    job = _k32.CreateJobObjectW(None, name)
+    _check(job)
+    try:
+        info = _EXTENDED_LIMIT()
+        info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_BREAKAWAY_OK | _JOB_OBJECT_LIMIT_PRIORITY_CLASS
+        info.BasicLimitInformation.PriorityClass = _BELOW_NORMAL_PRIORITY_CLASS
+        _check(_k32.SetInformationJobObject(job, _JobObjectExtendedLimitInformation, ctypes.byref(info),
+                                            ctypes.sizeof(info)))
+        rate = _CPU_RATE_CONTROL(_CPU_RATE_CONTROL_ENABLE | _CPU_RATE_CONTROL_HARD_CAP, cpu_rate)
+        _check(_k32.SetInformationJobObject(job, _JobObjectCpuRateControlInformation, ctypes.byref(rate),
+                                            ctypes.sizeof(rate)))
+        _check(_k32.AssignProcessToJobObject(job, _k32.GetCurrentProcess()))
+    except OSError:
+        _k32.CloseHandle(job)
+        raise
+    _GOVERNED_JOB, _GOVERNED_NAME = job, name
+    return name
+
+
+def in_job_named(name: str) -> bool:
+    """Windows: whether THIS process is in the job `name` names (the governed job its creator made, which a process
+    started with breakaway has left). False when no job has that name. POSIX: False."""
+    if not IS_WINDOWS or not name:
+        return False
+    job = _k32.OpenJobObjectW(_JOB_OBJECT_QUERY, False, name)
+    if not job:
+        return False
+    try:
+        inside = wintypes.BOOL()
+        _check(_k32.IsProcessInJob(_k32.GetCurrentProcess(), job, ctypes.byref(inside)))
+        return bool(inside.value)
+    finally:
+        _k32.CloseHandle(job)
+
+
+def governed_cpu_rate() -> int | None:
+    """Windows: the CPU hard cap, in hundredths of a percent, of the job `bind_governed` put this process in; None when
+    it made none (POSIX, or not governed)."""
+    if not IS_WINDOWS or _GOVERNED_JOB is None:
+        return None
+    rate = _CPU_RATE_CONTROL()
+    _check(_k32.QueryInformationJobObject(_GOVERNED_JOB, _JobObjectCpuRateControlInformation, ctypes.byref(rate),
+                                          ctypes.sizeof(rate), None))
+    return int(rate.CpuRate) if rate.ControlFlags & _CPU_RATE_CONTROL_HARD_CAP else None
+
+
+def set_priority_normal() -> None:
+    """Ask for the Normal priority class (Windows) or niceness 0 (POSIX) for THIS process: what a governed member must not
+    obtain (the governed job's self-test asks it of a grandchild). OSError when the system refuses outright."""
     if IS_WINDOWS:
-        me = _k32.GetCurrentProcess()
-        if _k32.GetPriorityClass(me) in (_IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS):
-            return
-        _check(_k32.SetPriorityClass(me, _BELOW_NORMAL_PRIORITY_CLASS))
+        _check(_k32.SetPriorityClass(_k32.GetCurrentProcess(), _NORMAL_PRIORITY_CLASS))
         return
-    now = os.getpriority(os.PRIO_PROCESS, 0)
-    if now < BELOW_NORMAL_NICE:
-        os.setpriority(os.PRIO_PROCESS, 0, BELOW_NORMAL_NICE)
+    os.setpriority(os.PRIO_PROCESS, 0, 0)
 
 
 def runs_below_normal(pid: int) -> bool:
-    """Whether process `pid` runs at BelowNormal or lower (`below_normal`'s reading). OSError when it cannot be read."""
+    """Whether process `pid` runs at BelowNormal or lower (`bind_governed`'s reading). OSError when it cannot be read."""
     if IS_WINDOWS:
         handle = _k32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
         _check(handle)

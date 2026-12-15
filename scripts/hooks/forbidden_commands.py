@@ -26,8 +26,10 @@ fires inside subagents and Workflow agents too. Each rule below was written in a
   Bash heredoc body         quote, after this hook and before bash runs (kb/Work PB5234; a single
                             backslash and the PowerShell tool are byte-exact), so a quoted heredoc body that holds one
                             arrives altered; write the file with the Write tool instead.
-  bare `~X` test filter     `--filter "~X|~Y"` matches NOTHING and exits 0 — a silent green; every term needs a
-                            property (FullyQualifiedName~X).
+  a build or test outside   `dotnet build|test|run|…`, MSBuild, the gate (`build-local.ps1`, `gate.py`, `linux-gate.sh`)
+  `pipeline run`            and the suite runners (`harness/run.py`, `self_tests.py`) spend the shared host, which only
+                            the governor bounds (DESIGN-pipeline.md section 5.6): they run through `python
+                            scripts/pipeline/cli.py run` (`scripts/pipeline/run_rule.py` states what is refused).
   `cd` in a backgrounded    a location change (`cd`, `pushd`, `Set-Location`, ...) inside an and-or list that a single
   list, then more           `&` sends to the background, with another command after that `&` (MANDATORY-PRACTICES
                             P14(b)): `cd X && a & b &` runs `a` in a background subshell under X and
@@ -67,6 +69,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import shell_location  # noqa: E402  (the one parser of a command's location changes)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import run_rule  # noqa: E402  (scripts/pipeline/: the run rule, standard library only)
 
 ensure_utf8()
 
@@ -554,23 +557,18 @@ if data.get("tool_name") != "PowerShell" and any(_HALVED_RUN.search(body) for st
           "double quote arrive intact). Write the file with the Write tool (into your own scratch directory, "
           "MANDATORY-PRACTICES P16) and run it, or use the PowerShell tool, which is byte-exact.")
 
-# 4. a property-less dotnet test filter term, per `dotnet test` command: its own `--filter` value
+# 4. a build, a test run or a suite runner outside `pipeline run` (DESIGN-pipeline.md section 5.6, the one budget): only
+# the governor's `run` class bounds them on the shared host, so a tool call starts none directly. `run_rule.refused` is the
+# one statement of what is refused; a command `pipeline run` runs after `--` is its argument, never a step, and the
+# pipeline command holds it to the same rule. A `dotnet test` with a property-less filter term is refused here as any
+# `dotnet test` is; `pipeline run --cases` refuses such a term itself (`run_rule.bare_filter_terms`).
 for st in STEPS:
-    w = st.words
-    at = next((k for k in range(len(w) - 1) if shell_location.program(w[k]) == "dotnet" and w[k + 1] == "test"), None)
-    if at is None:
-        continue
-    args = w[at + 2:]
-    value = next((a[9:] for a in args if a[:9] in ("--filter=", "--filter:")), None)
-    if value is None and "--filter" in args[:-1]:
-        value = args[args.index("--filter") + 1]
-    if value is None:
-        continue
-    bare = [t for t in re.split(r"[|&]", value) if t.strip().startswith(("~", "!~", "="))]
-    if bare:
-        block(f"filter term(s) {bare} have no property, so they match NOTHING and the run exits 0 — a silent "
-              "green. Write `FullyQualifiedName~X` for every term. (A GATE never filters: it is "
-              "`scripts/build-local.ps1`, the ordered gate.)")
+    if (_started := run_rule.refused(st.words)) is not None:
+        block(f"`{_started}` builds, tests or runs a suite, and on this shared host every such run goes through the "
+              f"governor (DESIGN-pipeline.md section 5.6): `python {run_rule.PIPELINE_CLI} run --cases <target>[:<filter>] "
+              f"…` for test cases (`--cases selftest:<path>` for a self-test), `python {run_rule.PIPELINE_CLI} run --build "
+              "-- <command>` for a reproduction on a built compiler, `--repeat N` for a stress run. It runs BelowNormal "
+              "in a job with the host's CPU cap, in the run pool's slot.")
 
 # 5. WSL lifecycle commands (owner rule): `wsl --terminate/--shutdown/--update/--export/--import/--unregister/--install`
 # can end the owner's open session, race a procedure they run by hand, or burn tens of GB of disk, so NO agent or unattended
