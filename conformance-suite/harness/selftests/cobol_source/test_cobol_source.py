@@ -7,13 +7,14 @@ import selftest_cases
 from standard_streams import ensure_utf8
 
 T = selftest_cases.subject(__file__)   # conformance-suite/harness/cobol_source.py
+import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
 
 HEAD = ["       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 N PIC 9.", "       PROCEDURE DIVISION.",
         "       P1."]
 
 
 def _toks(*lines):
-    return T.tokenize(T.read_lines("\n".join(lines), "fixed"))
+    return cobol_text.tokenize(cobol_text.read_lines("\n".join(lines), "fixed"))
 
 
 def _operands(tokens):
@@ -202,7 +203,7 @@ def case_collating_round_trips_hold_under_a_sequence_that_fixes_their_places(exp
 def case_comment_paragraph_line_counts_its_entry_lines(expect):
     # §1985:IV.6.1.3.1: the comment-entry of AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED and SECURITY is any text, on the
     # header line and on the lines that follow it; the reference-format conversion drops it from the tokens, the line keeps its count.
-    lines = T.read_lines("\n".join(["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       AUTHOR. ME",
+    lines = cobol_text.read_lines("\n".join(["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       AUTHOR. ME",
                                     "           AND YOU.", "       DATE-COMPILED.", "       PROCEDURE DIVISION."]), "fixed")
     expect.equal("the header carries its entry's lines (its own and the continuation); a header with none carries none",
                  [x.entry for x in lines], [0, 0, 2, 0, 0, 0])
@@ -240,15 +241,15 @@ def case_copy_replacing_period_in_pseudo_text(expect):
     cp = _toks(*HEAD, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==",
                "               ==Q== BY ==P2. CONTINUE==.",
                "           STOP RUN.")
-    expect.equal("the pair before the period-holding operand still replaces", _operands(T.expand_copies(cp, lambda n: lib)), ["N"])
-    expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
+    expect.equal("the pair before the period-holding operand still replaces", _operands(cobol_text.expand_copies(cp, lambda n: lib)), ["N"])
+    expect("the COPY is seen as REPLACING", cobol_text.copy_statements(cp)[0].replacing)
 
 
 def case_copy_replacing_reaches_a_word_inside_picture_parentheses(expect):
     # §1985:III.2 GRL4.1: parentheses are always text words, so LEN in X(LEN) is a text word
     lib = _toks("       01 A PIC X(LEN).", "       01 B PIC 9(LEN)V9(LEN).", "       01 C PIC X(2).")
     cp = _toks(*HEAD, "           COPY LIB REPLACING ==LEN== BY ==3==.", "           STOP RUN.")
-    got = [t.text for t in T.expand_copies(cp, lambda n: lib) if t.kind == T.PICTURE]
+    got = [t.text for t in cobol_text.expand_copies(cp, lambda n: lib) if t.kind == cobol_text.PICTURE]
     expect.equal("each picture holds the replacement, the untouched one stays", got[1:], ["X(3)", "9(3)V9(3)", "X(2)"])
 
 
@@ -504,7 +505,7 @@ def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fi
 def case_period_before_closing_pseudo_text_is_a_period(expect):
     toks = _toks(*HEAD, '       REPLACE ==XXX== BY ==DISPLAY "B".', '           DISPLAY "D".==.', "           XXX",
                  '           DISPLAY "C".', "           STOP RUN.")
-    expect.equal("the replaced DISPLAYs hold literals only", _operands(T.apply_replace_statements(toks)), [])
+    expect.equal("the replaced DISPLAYs hold literals only", _operands(cobol_text.apply_replace_statements(toks)), [])
 
 
 def case_picture_comma_is_a_symbol_unless_a_space_follows_it(expect):
@@ -535,18 +536,18 @@ def case_replace_period_in_pseudo_text(expect):
     plain = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==.", "           SHOW.", "           STOP RUN.")
     holds = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==", "           ==Q== BY ==P2. CONTINUE==.", "           SHOW.",
                   "           STOP RUN.")
-    expect.equal("no period inside the pseudo-text", _operands(T.apply_replace_statements(plain)), ["N"])
-    expect.equal("a period inside the second pair's pseudo-text", _operands(T.apply_replace_statements(holds)), ["N"])
+    expect.equal("no period inside the pseudo-text", _operands(cobol_text.apply_replace_statements(plain)), ["N"])
+    expect.equal("a period inside the second pair's pseudo-text", _operands(cobol_text.apply_replace_statements(holds)), ["N"])
 
 
 def case_replacing_operands_may_be_the_word_by_and_a_function_identifier(expect):
     lib = _toks('           DISPLAY "A" BY.', "           DISPLAY FUNCTION LENGTH (N).")
     by_word = _toks(*HEAD, '           COPY LIB REPLACING BY BY "B"', '               FUNCTION LENGTH (N) BY "7".',
                     "           STOP RUN.")
-    expand = T.expand_copies(by_word, lambda n: lib)
+    expand = cobol_text.expand_copies(by_word, lambda n: lib)
     expect.equal("BY is the first operand and the function-identifier the second: both replaced, nothing left refused",
                  _operands(expand), [])
-    expect.equal("the replaced text holds the literals", [t.text for t in expand if t.kind == T.ALPHANUMERIC],
+    expect.equal("the replaced text holds the literals", [t.text for t in expand if t.kind == cobol_text.ALPHANUMERIC],
                  ['"A"', '"B"', '"7"'])
 
 
