@@ -810,7 +810,7 @@ family and `--list <file>` writes every test with its hits.
 is `RULE-<rule id>`; the register holds one for every rule a test accepted at 85 cites whose change record is CHANGED, REMOVED or
 absent, so no test stands `unresolved`. The item is a not-variant of class `same-rule` (the two texts require the same, only the
 wording or the structure differs; or another class of the schema) that names the rule it clears (`Register.cleared`), or a variant
-of its change: `alters`, `restricts`, `relaxes`, or `removed` (the 2002 text no longer describes the facility and requires no
+of its change: `alters`, `restricts`, `relaxes`, or `removed` (the 2002 text does not describe the facility and requires no
 diagnostic of its use: expression `not-placed`, the test is accepted at 85 only; a 2002 text that requires the use diagnosed is a
 `restricts`). A 2023 rule a 1985 test cites that no 1985 rule carries into (`rows-latest`) is judged the same way against the 1985
 and 2002 texts it is read with. Each item quotes its 1985 rule and the 2002 text it was compared with (cite.py-checked) and passed
