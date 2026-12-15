@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -22,29 +23,46 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     /// CANCELled program and each CALL of an INITIAL program start with none of it (§1985:XIV.2.2.4 GR31).</summary>
     private string ActivationOf(CommunicationDescription cd) => $"__cdActivation{ctx.Data.Communication.Declared.ToList().IndexOf(cd)}";
 
-    /// <summary>The members of a program with a CD: each CD's activation, and for a CD of the INITIAL clause the once-per-instance flag.</summary>
-    public void EmitMembers(CodeWriter w)
+    /// <summary>The members of a program with a CD, as nodes of its program class: each CD's activation, and for a CD of the INITIAL clause the once-per-instance flag.</summary>
+    public IEnumerable<EmitMember> EmitMembers()
     {
-        foreach (var cd in ctx.Data.Communication.Declared)
-            w.Line($"private readonly {RuntimeApi.CdActivationType} {ActivationOf(cd)} = new();");
-        if (ctx.Data.Communication.Declared.Any(cd => cd.IsInitial))
-            w.Line("private bool __initialCdSet;   // the INITIAL CD's symbolic names are set before the first statement (ISO/IEC 1989:2002 A.1.2.3 GR6, GR28)");
+        var declared = ctx.Data.Communication.Declared;
+        if (declared.Count == 0) yield break;
+        var b = ctx.Tree!.Builder;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        foreach (var cd in declared)
+            yield return b.Stamp(new FieldDecl(ActivationOf(cd), RuntimeRefs.Types.CdActivation, Nullability.Oblivious, false, true, Visibility.Private, [],
+                b.New(RuntimeRefs.CdActivation.New)));
+        if (declared.Any(cd => cd.IsInitial))
+            yield return b.Stamp(new FieldDecl(InitialSetField, Flag, Nullability.Oblivious, false, false, Visibility.Private, []))
+                with { Comments = [b.Stamp(new Comment("the INITIAL CD's symbolic names are set before the first statement (ISO/IEC 1989:2002 A.1.2.3 GR6, GR28)", CommentPlacement.EndOfLine))] };
     }
 
     /// <summary>A.1.2.3 GR6, GR28: "The symbolic names are inserted or the initialization to spaces is completed prior to the execution of the first procedure division statement". Once per
-    /// instance, as the storage it writes is: a canceled or initial program's fresh instance is in its initial state again.</summary>
-    public void EmitActivation(CodeWriter w)
+    /// instance, as the storage it writes is: a canceled or initial program's fresh instance is in its initial state again. The statements of <c>__Activate</c>, none for a
+    /// program with no INITIAL CD.</summary>
+    public IEnumerable<EmitStmt> EmitActivation()
     {
         foreach (var cd in ctx.Data.Communication.Declared)
         {
             if (!cd.IsInitial || places.Of(cd.Area) is not { } area) continue;
-            using (w.Block("if (!__initialCdSet)"))
-            {
-                w.Line("__initialCdSet = true;");
-                w.Node(seqIo.EmitImageInto(area, RuntimeApi.McsInitialArea(ActivationOf(cd), FormatOf(cd), RecordAreaImage.Of(ctx.Tree, area)), storesIntoOwnItem: false));
-            }
+            var tree = ctx.Tree!;
+            var b = tree.Builder;
+            var self = tree.Self;
+            using var family = b.Family(EmitFamily.MessagingAndTransactions);
+            var set = b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, InitialSetField, Flag, false));
+            var initial = RuntimeRefs.MessageControl.InitialArea;
+            var image = b.Call(initial, null, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ActivationOf(cd), RuntimeRefs.Types.CdActivation, false))),
+                b.Constant(initial.ParameterTypes[1], (int)cd.Format), RecordAreaImage.Expr(tree, area));
+            // the area's image goes back through the record area's one receiving store, which takes the call's node where the place has a tree
+            yield return b.If(b.Unary(UnaryOp.Not, b.Load(set)), b.Block(
+                b.Do(b.Store(set, b.Constant(Flag, true))),
+                seqIo.EmitImageInto(area, EmitHole.Text(image), storesIntoOwnItem: false)));
         }
     }
+
+    private const string InitialSetField = "__initialCdSet";
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
     public void Emit(BoundCommunicationStatement n)
     {

@@ -182,19 +182,19 @@ def case_16_a_record_that_is_not_a_measure_of_the_tests_fails_loudly(expect):
 
 
 def case_17_the_reading_digest_moves_with_the_mapping_and_the_matcher(expect):
-    """kb/Work PB6050 review R1-1: a record measured under another row-to-frame mapping or matcher is stale."""
+    """A record measured under another row-to-frame mapping or matcher is stale: the mapping and the matcher's tables are
+    this module's source text, which the digest holds (`measure_sources`), so an edit to any keyed module moves it."""
     cat = T.Catalog(P.load())
     base = T.reading_digest(cat)
-    T.FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]
-    try:
-        expect("a row-to-frame mapping change moves the digest", T.reading_digest(cat) != base)
-    finally:
-        del T.FRAME_OVERRIDES["Z.9.9.2"]
-    T.FIGURATIVES.add("PLANTED")
-    try:
-        expect("a matcher table change moves the digest", T.reading_digest(cat) != base)
-    finally:
-        T.FIGURATIVES.discard("PLANTED")
+    real = T.measure_sources
+    for module, edit in (("conformance-suite/harness/coverage.py", 'FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]\n'),
+                         ("conformance-suite/harness/formats.py", "# a format reading changed\n"),
+                         ("conformance-suite/harness/cobol_text.py", "# the tokens changed\n")):
+        T.measure_sources = lambda m=module, e=edit: {k: v + (e if k == m else "") for k, v in real().items()}
+        try:
+            expect(f"an edit to {module} moves the digest", T.reading_digest(cat) != base)
+        finally:
+            T.measure_sources = real
     expect.equal("restored, the digest is the same", T.reading_digest(cat), base)
 
 
@@ -580,6 +580,52 @@ def case_34_an_owed_point_whose_witness_is_no_program_is_named_and_an_argued_row
     finally:
         R.coverage.parse_credit = saved
     expect("an argued row carries the rule that argues it", all("§1985:" in why for why in R.ARGUED.values()), str(R.ARGUED))
+
+
+def case_29_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_stales_the_record(expect):
+    """A record measured before a matcher or format change read CURRENT when the change lay outside a hand-picked list of
+    functions (the formats module, the crosswalk, the parse-dump reading). The key now holds the source of every module
+    the measure imports at module level, found from the import statements."""
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "start.py").write_text("import helper\nimport json\n\ndef audit():\n    import audited\n", encoding="utf-8", newline="\n")
+        (root / "helper.py").write_text("from deeper import X\nimport catalog_reader\n", encoding="utf-8", newline="\n")
+        (root / "deeper.py").write_text("X = 1\n", encoding="utf-8", newline="\n")
+        (root / "audited.py").write_text("Y = 2\n", encoding="utf-8", newline="\n")
+        outside = root / "outside"
+        outside.mkdir()
+        (outside / "catalog_reader.py").write_text("Z = 1\n", encoding="utf-8", newline="\n")
+        saved = T.REPO
+        T.REPO = root
+
+        def key() -> dict:
+            return T.measure_sources(root / "start.py", root, (outside,))
+        try:
+            before = key()
+            expect.equal("the harness's module-level closure: the standard library, a module outside the harness and "
+                         "function-level imports left out", sorted(before), ["deeper.py", "helper.py", "start.py"])
+            (root / "audited.py").write_text("Y = 3\n", encoding="utf-8", newline="\n")
+            expect.equal("a module imported inside a function does not move the key", key(), before)
+            (outside / "catalog_reader.py").write_text("Z = 2\n", encoding="utf-8", newline="\n")
+            expect.equal("a module outside the harness does not move the key", key(), before)
+            (root / "deeper.py").write_text("X = 2\n", encoding="utf-8", newline="\n")
+            expect("a change two imports deep moves the key", key() != before)
+            (root / "deeper.py").write_bytes(b"X = 2\r\n")
+            expect.equal("a CRLF checkout keys as LF", key()["deeper.py"], "X = 2\n")
+            (outside / "deeper.py").write_text("X = 9\n", encoding="utf-8", newline="\n")
+            try:
+                key()
+                expect("a harness module shadowed on the import path is refused", False)
+            except RuntimeError as e:
+                expect("a harness module shadowed on the import path is refused, naming both",
+                       "outside/deeper.py shadows deeper.py" in str(e), str(e))
+        finally:
+            T.REPO = saved
+    expect.equal("the measure's key is exactly the harness modules it is built from (no lint, no catalog builder outside "
+                 "the harness, no console helper)", sorted(T.measure_sources()),
+                 [f"conformance-suite/harness/{m}.py" for m in ("cobol_text", "coverage", "formats", "points", "text_frames")])
 
 
 if __name__ == "__main__":

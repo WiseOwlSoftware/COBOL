@@ -424,4 +424,68 @@ public sealed class SetNodesTests
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
     }
+
+    private const string ImageReceiverSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SIMAGE.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT F ASSIGN TO "simage.dat" ORGANIZATION SEQUENTIAL.
+               DATA DIVISION.
+               FILE SECTION.
+               FD F.
+               01 FR.
+                  05 PK PIC 9(4) COMP-3.
+                     88 PK-SEVEN VALUE 7.
+                  05 BN PIC S9(4) COMP.
+               WORKING-STORAGE SECTION.
+               01 G.
+                  05 ZD PIC S9(3).
+                     88 ZD-FIVE VALUE 5.
+               01 T.
+                  05 E PIC X OCCURS 10 INDEXED BY IX.
+               01 NMG.
+                  05 NM1 PIC X(4) VALUE "PROG".
+                  05 NM2 PIC X(4) VALUE "XXXX".
+               01 NM PIC X(12) VALUE "PROGRAMXYZ  ".
+               01 PP USAGE PROGRAM-POINTER.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE "1" TO ZD(1:1).
+                   SET IX TO 5.
+                   SET PK-SEVEN TO TRUE.
+                   SET ZD-FIVE TO TRUE.
+                   SET PK TO IX.
+                   SET ZD BN TO IX.
+                   SET PP TO ENTRY NMG.
+                   SET PP TO ENTRY NM(1:7).
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A numeric receiver held as its storage image (a file record's leaf, an item a reference modification stores into) is a SET node: a conditional variable takes the
+    /// VALUE recipe's image (§2023:14.9.39.4 GR6), a Format 1 receiver the occurrence number stored through its PICTURE and encoded by its own profile (GR2c), and ENTRY names a
+    /// program by a group's value or a slice's characters (§2023:8.4.3.13.4 GR1): Set and pointer statement nodes with no hole and no text (kb/Work PB6874).</summary>
+    [Fact]
+    public void AnImageHeldReceiver_AndAUnitNamedByAGroupOrASlice_AreSetStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ImageReceiverSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin is EmitFamily.Set or EmitFamily.PointersAndAllocation).ToList();
+        Assert.NotEmpty(sets);
+        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t
+            && (t.Contains("CobolIndex.TryAmount", StringComparison.Ordinal) || t.Contains("ProgramRegistry.EntryOf", StringComparison.Ordinal)));
+        string[] expected =
+        [
+            "FR.PK = CobolNum.FormatImage(CobolNum.Store((Int128)(__set1), 0, _P_",
+            "G.ZD = CobolNum.FormatImage(CobolNum.Store((Int128)(__set2), 0, _P_",
+            "FR.BN = CobolNum.FormatImage(CobolNum.Store((Int128)(__set2), 0, _P_",
+            "string __ppNm0 = NMG.AsImage();",
+            "string __ppNm1 = CobolString.RefMod(NM, (Occurrence)((long)(1)), (Occurrence)((long)(7)));",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
 }

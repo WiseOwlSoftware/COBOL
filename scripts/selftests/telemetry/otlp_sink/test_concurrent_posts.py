@@ -3,7 +3,9 @@
 listener, and the listener runs each request in a thread of its own that appends one JSON line to the day's file, so
 the lines of requests that overlap must not overwrite each other (scripts/detached.py `open_shared_text`, the one
 opener of a file several writers append to). The server here listens on a port the system picks and writes to a
-scratch directory, never to the port or the directory of the machine's own sink.
+scratch directory, never to the port or the directory of the machine's own sink. Each client keeps one connection
+open across its exports, as an OTLP exporter does, and the sink owes it that (HTTP/1.1 keep-alive): a sink that closed
+the connection after every answer would cost the host a connect and a TIME_WAIT entry per export.
 Run: python scripts/self_tests.py --only scripts/selftests/telemetry/otlp_sink/test_concurrent_posts.py"""
 from __future__ import annotations
 
@@ -37,18 +39,20 @@ def _exports_at_once(port: int) -> list[str]:
 
     def client(who: int) -> None:
         start.wait(timeout=60)
-        for k in range(EXPORTS):
-            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
-            try:
-                conn.request("POST", "/v1/metrics", _export(who, k), {"Content-Type": "application/json"})
-                answer = conn.getresponse()
-                answer.read()
-                if answer.status != 200:
-                    failures.append(f"client {who} export {k}: status {answer.status}")
-            except OSError as e:
-                failures.append(f"client {who} export {k}: {e!r}")
-            finally:
-                conn.close()
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
+        try:
+            for k in range(EXPORTS):
+                try:
+                    conn.request("POST", "/v1/metrics", _export(who, k), {"Content-Type": "application/json"})
+                    answer = conn.getresponse()
+                    answer.read()
+                    if answer.status != 200:
+                        failures.append(f"client {who} export {k}: status {answer.status}")
+                except OSError as e:
+                    failures.append(f"client {who} export {k}: {e!r}")
+                    conn.close()
+        finally:
+            conn.close()
 
     pool = [threading.Thread(target=client, args=(who,)) for who in range(CLIENTS)]
     for t in pool:
@@ -58,9 +62,19 @@ def _exports_at_once(port: int) -> list[str]:
     return failures
 
 
+class _CountingServer(http.server.ThreadingHTTPServer):
+    """The sink's server, counting the connections it accepts (its one serving thread accepts them all)."""
+    accepted = 0
+
+    def get_request(self):
+        request = super().get_request()
+        self.accepted += 1
+        return request
+
+
 def case_010_exports_that_overlap_are_recorded_whole(expect):
     out = scratch_dir("otlp-sink-")
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), sink.Handler)
+    server = _CountingServer(("127.0.0.1", 0), sink.Handler)
     serving = threading.Thread(target=server.serve_forever, daemon=True)
     was, sink.OUT_DIR = sink.OUT_DIR, out
     try:
@@ -82,6 +96,8 @@ def case_010_exports_that_overlap_are_recorded_whole(expect):
     got = sorted((b["who"], b["k"]) for b in bodies)
     want = [(who, k) for who in range(CLIENTS) for k in range(EXPORTS)]
     expect.equal("every export was answered", failures, [])
+    expect.equal(f"the sink kept each client's connection open: {CLIENTS} connections for {CLIENTS * EXPORTS} exports",
+                 server.accepted, CLIENTS)
     expect.equal("the day's file holds no line that is not a whole record", torn, 0)
     expect.equal(f"it holds each of the {CLIENTS * EXPORTS} exports of {CLIENTS} clients once", got, want)
     expect("each export's body is whole: the bytes it was sent with",

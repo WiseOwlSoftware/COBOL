@@ -261,7 +261,9 @@ internal static class OperandClassScreen
             ? "a numeric function-identifier, and " + edition.Cite(
                 "\"A function-identifier which references an integer or numeric function may be used only in an arithmetic "
                 + "expression\" (§1985:IV.4.3.8.3.3 SR4)",
-                "\"A numeric function shall not be specified where an integer operand is required\" (ISO §2023:8.4.3.2.3 SR11)")
+                "\"A numeric function shall not be specified where an integer operand is required\" (ISO §2023:8.4.3.2.3 SR11)",
+                y2002: "\"A numeric function shall not be specified where an integer operand is required\" (ISO §2002:8.4.2.2.2 SR9)",
+                y2014: "\"A numeric function shall not be specified where an integer operand is required\" (ISO §2014:8.4.2.2.2 SR11)")
             : $"a function-identifier of category {(IntrinsicResultType.OperandCategory(op) is { } category ? ItemCategory.CategoryName(category) : "unknown")}";
 
     private static void Report(EditionContext edition, OperandPosition pos, string text, string what) =>
@@ -275,8 +277,8 @@ internal static class OperandClassScreen
     private static string Describe(Place p, EditionInfo edition)
     {
         if (p.DenotedItem is null)
-            return $"reference-modified, which makes it {edition.Cite("alphanumeric", "alphanumeric or national")} "
-                + $"({edition.CiteRule("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6")})";
+            return $"reference-modified, which makes it {edition.Choose("alphanumeric", "alphanumeric or national")} "
+                + $"({edition.CiteRule("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", y2002: "§2002:8.4.2.3.3 GR6", y2014: "§2014:8.4.2.3.3 GR6")})";
         if (p.Item.IsGroup) return "a group item";
         return IntrinsicArgumentRules.ClassOfItem(p.Item) switch
         {

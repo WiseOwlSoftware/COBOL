@@ -135,6 +135,9 @@ class World:
     def prose(self, s):
         return "the finisher's prose"
 
+    def landed(self, wt, tip):
+        return None
+
 
 # ── replay 1: a tip past a finished report's head is the lane's, never the `decide` unit's ───────────────────────────
 def _dead_row(c: Path, worktree: str | None = "E:/wt/w1a") -> pw.Row:

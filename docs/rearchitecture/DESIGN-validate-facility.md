@@ -67,8 +67,12 @@ invalid on format if a subordinate is; invalid on content or relation if a subor
 `ind |= kind`): the occurrences of a table's loop share one, which then records the kinds ANY occurrence took, all stage five's "if any
 of these internal indicators" needs. An occurrence takes one kind at most: stage three checks an elementary occurrence only when its
 stage-one test holds ("an elementary item that is invalid on format does not undergo a content check"), asking that test again of the
-same content, which no stage changes (GR5; GR9 forbids stage two to write the operand), so no per-occurrence store is needed. Stage
-four's relation test reads the same shape; the per-occurrence indicator S4 holds is for an inner DEPENDING count changed by stage two
+same content, which no stage changes (GR5; GR9 forbids stage two to write the operand). Stage four asks whether the occurrence is
+still valid without asking stage three's check again, which may activate a function (§2023:8.4.3.2.4 GR1): an element outside every loop
+reads its own indicator (`ind == Valid`); for an element of a table with a content check and an INVALID clause, stage three appends each
+occurrence's answer to a per-statement `List<bool>` in walk order and stage four reads it back by a cursor in the same order (both stages
+walk the same loops over the same counts). Stage three runs whenever stage four reads its answer, EC-VALIDATE-CONTENT enabled or not, so it
+runs in full before stage four (GR4). The per-occurrence indicator still to build is for an inner DEPENDING count changed by stage two
 (GR7 c). The indicator is not part of the record (there is no byte substrate, CLAUDE.md "The project").
 
 ## 4. The five stages (§2002:14.8.46.3 GR6)
@@ -97,12 +101,12 @@ four's relation test reads the same shape; the per-occurrence indicator S4 holds
    `GroupOrder.AfterSubordinates` walk), through the ONE condition renderer. The data phase keeps every INVALID clause an entry writes
    (`ValidationClauses.Invalid`); `ValidateBinder.TryRelationOf` binds them per statement in the declaring element's scope, joined by OR
    (GR6d), into `ValidateElement.RelationInvalid`, with the functions they activate run once per check ahead of the test. The clause takes
-   effect only while the indicator is still valid (§2023:13.18.31.4 GR2), so stage four asks the element's format and content tests again,
-   as stage three asks the format test, and sets bit 4 (`InvalidOnRelation`). `INVALID WHEN` after the VALUE clause of an entry that is not
+   effect only while the indicator is still valid (§2023:13.18.31.4 GR2), so stage four reads the occurrence's indicator, or stage three's
+   recorded answer (section 3), asks only the format test of a table element with no content check again, and sets bit 4 (`InvalidOnRelation`). `INVALID WHEN` after the VALUE clause of an entry that is not
    level 88 is this clause, never the VALUE clause's format-5 phrase (§2023:13.18.63.3 SR33; the parser's `contentValidationPhraseHere`).
-   A reference either condition makes to an element of the operand reads the default value (section 4a). NOT YET, each COBOL7363: a container's
-   entry validated in a contained program, and an element whose content check's WHEN phrase activates a function (stage four would activate
-   it again to learn the indicator).
+   A reference either condition makes to an element of the operand reads the default value (section 4a). An element whose content check's
+   WHEN phrase activates a function is built: the function runs once per check, in stage three. NOT YET, COBOL7363: a container's entry
+   validated in a contained program.
 4a. **The default value a condition reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
    reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the actual content of
    the item". The WHEN phrase of a content-validation entry (stage three) and the INVALID clause (stage four) run after stage one, so
