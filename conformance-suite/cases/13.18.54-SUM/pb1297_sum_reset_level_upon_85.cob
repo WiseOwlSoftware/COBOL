@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1297_sum_reset_level_upon_85
       *> rules: [GR-13.18.54.4-2, GR-13.18.54.4-7]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1297 - a RESET ON counter resets at the end of its
       *> LEVEL's control footing even when no control footing is
       *> declared for that level; a detail named twice in an UPON

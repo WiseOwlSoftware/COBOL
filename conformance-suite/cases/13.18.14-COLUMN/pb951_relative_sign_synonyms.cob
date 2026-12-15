@@ -7,6 +7,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> PLUS AND + ARE ONE OPERATOR IN EVERY REPORT-WRITER RELATIVE OPERAND (kb/Work PB951). The grammar
       *> admitted only the WORD, so `LINE + 1` and `COLUMN + 2` were a bare COBOL0001 "unexpected '+'".
       *>

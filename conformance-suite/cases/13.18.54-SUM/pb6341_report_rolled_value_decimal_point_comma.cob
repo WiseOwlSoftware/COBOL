@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB6341 - ISO 13.18.54.4 GR6 with 12.3.7.4 GR14a: a rolled total of entries whose VALUE operand is a noninteger numeric
       *> literal written with the comma under DECIMAL-POINT IS COMMA.
       *> GR6: "If data-name-1 specifies an item whose entry has a SOURCE or VALUE clause, the value added is that of the operand of the

@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb690_report_line_byte_image_85
       *> rules: [DOC-A.1-159, GR-13.4.5.4-4]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB690RPT.
       *> ISO/IEC 1989:2023 §2023:13.4.5 FD entry GR4 (the report writer

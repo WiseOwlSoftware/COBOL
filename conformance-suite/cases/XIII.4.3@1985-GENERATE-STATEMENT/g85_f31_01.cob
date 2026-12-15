@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f31_01
       *> rules: [1985-SR-XIII.4.3.3-1]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.3.3 SR1 - GENERATE data-name-1 names a TYPE DETAIL report

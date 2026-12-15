@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb5047_report_sum_names_source_entry
       *> rules: [SR-13.18.54.3-4]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB5047 - the LEGAL side of a SUM data-name-1 naming a SOURCE entry. 1985:XIII.3.19.3 SR1 requires an identifier of the
       *> Report Section to reference a sum counter; 2023:13.18.54.4 GR6 adds, for an entry with a SOURCE clause, the operand of that clause.
       *> conformance:negative/pb5047-sum-addend-source-entry is the refused side at COBOL-85.

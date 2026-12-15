@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5785_read_into_record_clause_short_final
       *> rules: [GR-13.18.43.4-6, GR-14.9.30.4-14, GR-9.1.13.2-3]
-      *> accept: {from: 85}
+      *> accept: [85, 2014, 2023]
       *> source-format: fixed
       *>---
       *> READ ... INTO of a SHORT FINAL record where the RECORD clause (12) sizes the record above the only

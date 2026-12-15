@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> A REPORT-WRITER OCCURS ... DEPENDING ON OPERAND IS A QUALIFIED-DATA-NAME, AND IT IS BOUND AS WRITTEN
       *> (kb/Work PB885). ISO/IEC 1989:2023 §2023:13.18.38.2 Format 3 prints DEPENDING ON data-name-1, and
       *> §2023:13.18.38.3 SR2 (all formats): "Data-name-1 and data-name-2 shall not be subscripted." A data-name

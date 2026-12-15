@@ -22,7 +22,7 @@
       *>
       *> The expected values are COMPUTED FROM THE RULES, not measured:
       *>   A  13.18.63.3 SR2 - a numeric subject takes numeric literals "permissible values within the range
-      *>      indicated by the PICTURE clause", so 7 in PIC 9(4) COMP-3 is the value seven, shown through
+      *>      indicated by the PICTURE clause", so 7 in PIC 9(4) PACKED-DECIMAL is the value seven, shown through
       *>      A-PK-E PIC ZZZ9 as "   7".
       *>      A-PK is WHOLE-GROUP-ALIASED (WS-A is redefined), so the leaf is stored as its packed BYTE IMAGE
       *>      rather than as a native integer - the shape that used to fail the whole compilation, because the
@@ -39,7 +39,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A.
-          05 A-PK PIC 9(4) COMP-3.
+          05 A-PK PIC 9(4) PACKED-DECIMAL.
              88 A-SEVEN VALUE 7.
           05 A-TAIL PIC X(2).
        01 WS-A-VIEW REDEFINES WS-A PIC X(5).

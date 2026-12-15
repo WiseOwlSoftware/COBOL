@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1271 - a REPEATING report entry's sum counter is a TABLE: one counter per occurrence,
       *> referenced from the procedure division with one subscript per repetition level.
       *>

@@ -6,20 +6,22 @@
       *>---
       *> CALL identifier-1 where identifier-1 is a user-defined
       *> function-identifier whose RETURNING item is USAGE PROGRAM-
-      *> POINTER (kb/Work PB5240, review R1-1). The result temporary
-      *> has the returning item's category (8.4.3.2.4 GR1), so it is
-      *> the program-pointer data item 14.9.4.3 SR1 admits, and
-      *> 14.9.4.4 GR3 b) makes the program called the one whose
-      *> location it holds. GETP returns a pointer to PCFPB, never to
-      *> a program named by its image: the call reaches PCFPB once per
-      *> CALL, and its WORKING-STORAGE count shows 1 then 2.
+      *> POINTER. The result temporary has the returning item's
+      *> description and category (§2002:8.4.2.2.3 GR1), so it is the
+      *> program-pointer data item §2002:14.8.4.2 SR1 admits, and
+      *> §2002:14.8.4.3 GR3 makes the program called the one whose
+      *> location it holds. GETP sets its result from the
+      *> program-address-identifier ADDRESS OF PROGRAM "PCFPB"
+      *> (§2002:8.4.2.12.3 GR1), the location of PCFPB, never a program
+      *> named by its image: the call reaches PCFPB once per CALL, and
+      *> its WORKING-STORAGE count shows 1 then 2.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PCFPGETP.
        DATA DIVISION.
        LINKAGE SECTION.
        01  RP USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION RETURNING RP.
-           SET RP TO ENTRY "PCFPB".
+           SET RP TO ADDRESS OF PROGRAM "PCFPB".
            GOBACK.
        END FUNCTION PCFPGETP.
        IDENTIFICATION DIVISION.

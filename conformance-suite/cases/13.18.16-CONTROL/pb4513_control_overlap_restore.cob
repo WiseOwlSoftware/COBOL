@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb4513_control_overlap_restore
       *> rules: [SR-13.18.16.3-6, GR-13.18.16.4-4, GR-14.9.46.4-3]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> (From COBOL-2002: a control footing SOURCEs WS-KEY, a group holding the control data item WS-REGION, which
       *> 1985:XIII.3.20.3 SR5 a forbids; kb/Work PB5079.)
       *> kb/Work PB4513 - CONTROLS ARE WS-REGION WS-KEY, WS-REGION

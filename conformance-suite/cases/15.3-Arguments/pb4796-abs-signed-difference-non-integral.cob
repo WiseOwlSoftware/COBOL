@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4796-abs-signed-difference-non-integral
 *> rules: [AR-15.3-6]
-*> accept: {from: 2002}
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

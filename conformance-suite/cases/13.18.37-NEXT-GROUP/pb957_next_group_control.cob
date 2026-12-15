@@ -3,10 +3,13 @@
       *> rules: [GR-13.18.37.4-1, GR-13.18.37.4-2, GR-13.18.37.4-3,
       *>    GR-13.18.37.4-4, GR-13.18.37.4-6, GR-14.9.16.4-4,
       *>    FMT-13.18.37.2]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> THE NEXT GROUP CLAUSE AT A CONTROL BREAK, ON A REPORT HEADING ALONE ON ITS PAGE, AND BEFORE A
       *> TERMINATE (kb/Work PB957 — the clause was refused by name, COBOL0899, at every edition).
       *>

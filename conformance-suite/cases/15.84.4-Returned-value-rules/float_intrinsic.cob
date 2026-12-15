@@ -5,16 +5,20 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6842: NOT PORTABLE. COMP-2 is no usage of the 1985 USAGE format (§1985:VI.5.14.2); a float item has no
-      *> PICTURE, so no edited view of it exists.
+      *> NOT PORTABLE: the expected lines are the shortest round-trip text of an IEEE binary64
+      *>   value. FLOAT-LONG is no usage of the 1985 USAGE format (§1985:VI.5.14.2); in 2002
+      *>   "The size and permitted range of values for these fields is defined by the
+      *>   implementor" (§2002:13.16.58.3 GR12), and the conversion DISPLAY makes is the
+      *>   implementor's (§2002:14.8.10.3 GR1), so no digit string is fixed by the standard.
       *>
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLTINT.
-      *> a transcendental intrinsic into a FLOAT receiver keeps full
-      *> binary64 precision (not the scale-9 fixed quantize). D16 review.
+      *> a transcendental intrinsic and a division into a FLOAT-LONG
+      *> receiver keep the receiver's full precision, not a scale-9
+      *> fixed-point quantize.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-R USAGE COMP-2.
+       01 WS-R USAGE FLOAT-LONG.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = FUNCTION SQRT(2).

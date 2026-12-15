@@ -1,10 +1,22 @@
       *>--- conformance-case
       *> id: pb4031_report_overflow_checking
       *> rules: [GR-14.7.5-3, GR-7.3.25.4-6, GR-13.18.53.4-2, GR-13.18.41.4-2, GR-13.18.64.4-3, DOC-A.1-70]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: no expected line is fixed by the standard. An
+      *>   overflow of WS-D * WS-D (native floating-point arithmetic) is a
+      *>   size error only where "the implementor defines that the range
+      *>   of values allowed for the intermediate data item is to be
+      *>   checked" (§2002:14.6.4 GR4), so the RAISED lines and their
+      *>   count are the implementor's; [000] is the 9(3) receiver after
+      *>   an unchecked fatal EC-SIZE-TRUNCATION, where "the implementor
+      *>   defines ... how any receiving operands are affected"
+      *>   (§2002:14.5.12.1.2 GR5), read back through the report file
+      *>   whose "report writer logical record structure ... is defined by
+      *>   the implementor" (§2002:13.3.4.3 GR4), split at characters
+      *>   named by their native ordinals.
       *> PB4031 (review finding R1-1) - the report compose's arithmetic
       *> under EC-SIZE-OVERFLOW checking alone, enabled at the GENERATE
       *> that presents the group.
@@ -32,8 +44,8 @@
       *> raises while that statement's checking is off, or if it raises
       *> EC-SIZE-TRUNCATION, whose checking the line does not enable.
       *>
-      *> EVERY EXPECTED VALUE IS COMPUTED FROM THE RULE. WS-D = 1.0E200,
-      *> so WS-D x WS-D is past the binary64 intermediate.
+      *> WS-D = 1.0E200 (FLOAT-LONG), so WS-D x WS-D is past a binary64
+      *> intermediate.
       *>   STEP 1/2 checking off: GENERATE OV-F and OV-P raise nothing
       *>          (14.6.13.1.1: a condition whose checking is not
       *>          enabled is not raised)
@@ -74,7 +86,7 @@
        01  WS-A      PIC 999   VALUE 100.
        01  WS-B      PIC 999   VALUE 100.
        01  WS-K      PIC 9     VALUE 1.
-       01  WS-D      COMP-2    VALUE 1.0E200.
+       01  WS-D      FLOAT-LONG VALUE 1.0E200.
        01  WS-STEP   PIC 9     VALUE 0.
        01  WS-RAISED PIC 9     VALUE 0.
        01  WS-I      PIC 99    VALUE 0.

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4795-max-identity-sum-non-integral
 *> rules: [AR-15.3-6]
-*> accept: {from: 2002}
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

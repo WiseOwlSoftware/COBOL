@@ -5,29 +5,29 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> The §15 GENERAL FORMATS of ORD-MAX, ORD-MIN and PRESENT-VALUE, plus RANDOM's sequence rules.
-      *> These rows stood as CONFORMS-but-untested because the only tests touching them were NIST goldens,
-      *> which are REGRESSION NETS and cannot close a conformance row (CLAUDE.md rule 1). Every value below
-      *> is derived from the spec:
-      *>   15.71.2 FUNCTION ORD-MAX ( {argument-1} … )  variadic; 15.71.4 r3 leftmost wins on a tie
-      *>   15.72.2 FUNCTION ORD-MIN ( {argument-1} … )  variadic
-      *>   15.74.2 FUNCTION PRESENT-VALUE ( argument-1 {argument-2} … )
-      *>   15.74.4 r1: for one occurrence, argument-2 / (1 + argument-1); for two, that plus
+      *> The general formats of ORD-MAX, ORD-MIN and PRESENT-VALUE, plus RANDOM's sequence rules. Every
+      *> value below is derived from the spec (2002 numbering; the 2023 rows are in the rules list):
+      *>   §2002:15.58.1 FUNCTION ORD-MAX ( {argument-1} … )  variadic; §2002:15.58.3 RV3 leftmost wins on a tie
+      *>   §2002:15.59.1 FUNCTION ORD-MIN ( {argument-1} … )  variadic
+      *>   §2002:15.61.1 FUNCTION PRESENT-VALUE ( argument-1 {argument-2} … )
+      *>   §2002:15.61.3 RV1: for one occurrence, argument-2 / (1 + argument-1); for two, that plus
       *>               argument-2b / (1 + argument-1)**2.  With rate 1.0: 100/2 = 50; 100/2 + 100/4 = 75.
-      *>   15.75.3 r5 + 15.75.4 r2: a reference WITHOUT argument-1 returns the NEXT number in the current
-      *>               sequence, and a given seed always yields the same sequence. Both are asserted
-      *>               STRUCTURALLY (differs / reproduces), never as an implementation's own numbers.
-      *> R is UNSIGNED so DISPLAY renders plain digits: the golden is about the FORMATS, not about the
-      *> zoned sign overpunch a signed DISPLAY item would add (pinned by its own goldens elsewhere).
+      *>   §2002:15.62.2 AR5 + §2002:15.62.3 RV2: a reference WITHOUT argument-1 returns the NEXT number in
+      *>               the current sequence, and a given seed always yields the same sequence. Both are
+      *>               asserted STRUCTURALLY (differs / reproduces), never as an implementation's own numbers.
+      *> The PRESENT-VALUE result is moved to the unsigned numeric-edited RE before DISPLAY, so the printed
+      *> form is fixed by RE's picture and not by the implementor's DISPLAY conversion of a scaled item
+      *> (§2002:14.8.10.3 GR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1FORMATS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R    PIC 9(6)V99 VALUE 0.
+       01 RE   PIC 9(6).99.
        01 N    PIC 9(3).
-       01 A    USAGE COMP-2.
-       01 B    USAGE COMP-2.
-       01 C    USAGE COMP-2.
+       01 A    USAGE FLOAT-LONG.
+       01 B    USAGE FLOAT-LONG.
+       01 C    USAGE FLOAT-LONG.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION ORD-MAX(3 9 1)
            DISPLAY N
@@ -36,9 +36,11 @@
            COMPUTE N = FUNCTION ORD-MAX(7 7 2)
            DISPLAY N
            COMPUTE R = FUNCTION PRESENT-VALUE(1.0 100)
-           DISPLAY R
+           MOVE R TO RE
+           DISPLAY RE
            COMPUTE R = FUNCTION PRESENT-VALUE(1.0 100 100)
-           DISPLAY R
+           MOVE R TO RE
+           DISPLAY RE
            COMPUTE A = FUNCTION RANDOM(7)
            COMPUTE B = FUNCTION RANDOM
            COMPUTE C = FUNCTION RANDOM

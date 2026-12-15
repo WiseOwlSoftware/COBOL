@@ -6,34 +6,35 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB4568 (docs/CONFORMANCE.md DOC-A.1-123): under NATIVE
-      *> arithmetic a function argument that is an arithmetic
-      *> expression of 39 to 77 digits enters EXACTLY beside an
-      *> argument the SDIDI carries (a floating-point literal, a
-      *> power) or a binary64 one. It used to enter as its 34-digit
-      *> round-to-odd image there, so a selection could contradict
-      *> the compiler's own relation and MOD lost every digit.
-      *> ISO 15.71.4 2): "The comparisons used to determine the
-      *> greatest valued argument are made according to the rules
-      *> for simple conditions." 15.72.4 2) the same for the least
-      *> (cite.py: OK 15.71.4, OK 15.72.4). 8.8.4.2.4: "a comparison
-      *> is made with respect to the algebraic value of the
-      *> operands" (cite.py: OK 8.8.4.2.4). 15.64.4 1): MOD is
+      *> NOT PORTABLE: every line evaluates a 39-digit expression or a
+      *>   floating-point literal such as 1.0E40 under native arithmetic,
+      *>   "an implementor-defined method of evaluating an arithmetic
+      *>   expression" (§2002:8.8.1.2 p1); the exact values below are
+      *>   WiseOwl COBOL's documented precision (docs/CONFORMANCE.md
+      *>   DOC-A.1-123), and F2's representation is the implementor's
+      *>   (§2002:13.16.58.3 GR13).
+      *> Under NATIVE arithmetic a function argument that is an
+      *> arithmetic expression of 39 to 77 digits enters EXACTLY beside
+      *> an argument the SDIDI carries (a floating-point literal, a
+      *> power) or a FLOAT-LONG one, so a selection agrees with the
+      *> compiler's own relation and MOD keeps every digit.
+      *> §2002:15.58.3 RV2: "The comparisons used to determine the
+      *> greatest valued argument are made according to the rules for
+      *> simple conditions." §2002:15.59.3 RV2 the same for the least.
+      *> §2002:8.8.4.1.1.3 p1: "a comparison is made with respect to
+      *> the algebraic value of the operands". §2002:15.52.3 RV1: MOD is
       *> "((argument-1) - ((argument-2) * FUNCTION INTEGER
-      *> ((argument-1) / (argument-2))))" (cite.py: OK); 15.77.4 1)
-      *> REM the same over INTEGER-PART. Native evaluation is the
-      *> implementor's (8.8.1.3, cite.py: OK), and CLAUDE.md rule 1
-      *> makes GnuCOBOL 3.2.0 the answer: it is exact on every leg.
+      *> ((argument-1) / (argument-2))))"; §2002:15.64.3 RV1 REM the
+      *> same over INTEGER-PART.
       *>
       *> EXPECTED VALUES, DERIVED (Python integers): BIG = 10**18 - 1,
       *> K3 = 999, P = BIG * BIG * K3 =
       *> 998999999999999998002000000000000000999 (39 digits);
       *> Q = 9.98999999999999998002E38 = P - 999 exactly (an SDIDI).
       *>   REL   P - 1 < P is true.
-      *>   OMAX  ORD-MAX (P - 1, P, x) = 2 for x = 2.0E0, the COMP-2
-      *>         item F2 (2) and 2 ** 0.5: P is the greatest. The
-      *>         images of P - 1 and P are equal, so it answered 1.
-      *>   OMIN  ORD-MIN (P, P - 1, 1.0E50) = 2 (it answered 1).
+      *>   OMAX  ORD-MAX (P - 1, P, x) = 2 for x = 2.0E0, the FLOAT-LONG
+      *>         item F2 (2) and 2 ** 0.5: P is the greatest.
+      *>   OMIN  ORD-MIN (P, P - 1, 1.0E50) = 2.
       *>   MOD   P = 1024 * 975585937499999998048828125000000000 +
       *>         999: MOD and REM (P, 2 ** 10) are 999 (they answered
       *>         0); MOD (0 - P, 2 ** 10) is 1024 - 999 = 25 (floored:
@@ -60,7 +61,7 @@
        WORKING-STORAGE SECTION.
        01 BIG PIC 9(18) VALUE 999999999999999999.
        01 K3  PIC 999 VALUE 999.
-       01 F2  COMP-2 VALUE 2.
+       01 F2  USAGE FLOAT-LONG VALUE 2.
        01 R   PIC -(9)9.
        01 H   PIC -(9)9.9.
        PROCEDURE DIVISION.

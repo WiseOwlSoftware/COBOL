@@ -6,6 +6,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: each record is formatted by the FORMAT clause, and the RECORD lines rest on the implementor excluding none of
+*>   its items from restoration: "Data items selected for formatting are restored to the same internal representation when
+*>   read with the same FORMAT clause on the same implementation, except for exclusions specified by the implementor"
+*>   (§2002:13.16.22.3 GR11).
 *> ISO/IEC 1989:2023 13.18.51 (ISO/IEC 1989:2002 13.16.49) SELECT WHEN clause. "The condition-name condition specified in a SELECT WHEN clause is
 *> evaluated for each record description entry, in the order the record description entries are written, until the evaluation is true. When the
 *> evaluation is true, the associated record description entry is selected for use with the CODE-SET and FORMAT clauses. The evaluation is
@@ -25,7 +29,7 @@ FD F RECORD IS VARYING IN SIZE FROM 1 TO 100 CHARACTERS
 01 REC-A SELECT WHEN IS-A.
     05 A-KEY  PIC X.
         88 IS-A VALUE "A".
-    05 A-NUM  PIC S9(5) COMP-3.
+    05 A-NUM  PIC S9(5) PACKED-DECIMAL.
 01 REC-B SELECT WHEN IS-B.
     05 B-KEY  PIC X.
         88 IS-B VALUE "B".

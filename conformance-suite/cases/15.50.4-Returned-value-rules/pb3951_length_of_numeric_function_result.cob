@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: every line measures a numeric or integer function result, whose "characteristics and
+      *>   representation ... are defined by the implementor" under native arithmetic (§2002:15.3.1 p4).
       *> kb/Work PB3951 (DOC-A.1-92). ISO §2023:8.4.3.2.1 makes a function-identifier the data item the evaluation of the function
       *> produces, §2023:15.4 puts the returned value in a temporary elementary data item, and §2023:15.50.4 RV3 / §2023:15.14.4 RV1 measure a
       *> data item that is neither boolean nor national "in alphanumeric character positions" / "in number of bytes". §2023:15.4.1
@@ -14,7 +16,7 @@
       *> S9(30) item and answered 30 for every numeric function.
       *> (1) ABS, MAX, MIN, an odd count's MEDIAN and a single argument's MEAN return the CONTENT of an argument, so the temporary
       *>     is a COPY of that argument's item and has its bytes: 7 for S9(5)V99 DISPLAY, 8 with a SIGN SEPARATE, 2 for S9(4) COMP,
-      *>     5 for S9(7)V99 COMP-3, 4 and 8 for COMP-1 and COMP-2; a literal's field has a position for every digit written and one
+      *>     5 for S9(7)V99 PACKED-DECIMAL, 4 and 8 for FLOAT-SHORT and FLOAT-LONG; a literal's field has a position for every digit written and one
       *>     for a sign written (-12.50 is 5, 12.50 is 4); a nested function hands its caller the temporary it made.
       *> (2) DATE-OF-INTEGER is an unsigned DISPLAY integer of eight digits, DAY-OF-INTEGER of seven.
       *> (3) Every other exact function is the item its VALUE describes: a value under 2**31 (2**32 unsigned) with at most 9
@@ -34,10 +36,10 @@
        01 I2  PIC S9(3) VALUE -14.
        01 C4  PIC S9(4) COMP VALUE -3.
        01 C18 PIC S9(18) COMP VALUE -3.
-       01 PK  PIC S9(7)V99 COMP-3 VALUE 5.25.
-       01 PU  PIC 9(5) COMP-3 VALUE 5.
-       01 F1  COMP-1 VALUE -1.5.
-       01 F2  COMP-2 VALUE -1.5.
+       01 PK  PIC S9(7)V99 PACKED-DECIMAL VALUE 5.25.
+       01 PU  PIC 9(5) PACKED-DECIMAL VALUE 5.
+       01 F1  USAGE FLOAT-SHORT VALUE -1.5.
+       01 F2  USAGE FLOAT-LONG VALUE -1.5.
        01 BIG PIC 9(18) VALUE 123456789012345678.
        01 TB.
           05 TBE PIC S9(3)V9 OCCURS 3 VALUE 1.5.
