@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: line not terminated by a newline [-Wmissing-newline]", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.1.1.2"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' has invalid argument", "cause": "gnucobol-nonconformance", "citation": "§2002:15.33.3"}
