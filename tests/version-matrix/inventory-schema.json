@@ -1248,5 +1248,79 @@
         "meaning": "kb/Work PB6012: every sentence of the rule INFORMS the reader of the standard and requires nothing of a program or of an implementation: it describes the standard's own text (its notation, organization, figures, tables, kinds of rule, the scope of a section), or it explains a requirement that another rule states; no behaviour of any compiler, a defective one included, and no program makes it false. The Names cell is `describes the standard's <what>: \"<quotation>\"` (<what> at least ten characters) or `explains <rule-id>: \"<quotation>\"`; the quotation, in double quotes, of four or more words, must lie inside the row's own catalog text in its edition (each whitespace run compared as one space), and an `explains` rule-id must be a rule of the row's own edition's catalog and not the row's own. ARGUED, never mechanical: the refuter reads the whole row, sentence by sentence, and describes a behaviour of a compiler or a program that would violate a sentence; if one exists the derivation is overturned and the row takes a test. A sentence that restates a requirement is informative only because the requirement has its own row, which the argument names."
       }
     }
+  },
+  "variants": {
+    "$comment": [
+      "THE CONTENT VARIANTS OF AN EDITION EDGE (DESIGN-conformance-suite.md section 3.5 'A rule whose content changed says so', slice S12,",
+      "kb/Work PB7209): the rules whose content differs on the two sides of an edge between adjacent held editions, so a test of an older",
+      "edition is placed at the newer one only on evidence. A band models existence only; a rule that exists on both sides in other words is",
+      "a VARIANT of the edge. `scripts/spec/variants.py` is the one reader and `scripts/spec/audit_variants.py --check` the audit: each register is `edges.<edge>.register`,",
+      "a list of ITEMS, one per entry of every change list the held newer text prints (`seeds`: its Annex F.1 and F.2, the directive of its",
+      "`flag-heading`, and docs/VERSION_CHANGE_REFERENCE.md's Table 7 `vcr`), each a variant or a not-variant. A VARIANT names the older",
+      "edition's rule ids it changes (`rows-older`), the newer edition's when it has them (`rows-newer`), and quotes each edition",
+      "(`quotes-older`, `quotes-newer`: `[citation, quotation]` pairs, each checked by cite.py and of at least `evidence.min-words` real",
+      "words). A pair whose quotation is null names a printed FORMAT: its citation is the locator of a format row the item names, because a",
+      "diagram has no sentence to quote. A NOT-VARIANT names its `class` and says why. An independent refuter attacks every item once, its",
+      "verdict one record of `edges.<edge>.refutations` (`refutation.outcomes`): UPHELD (the item stands), AMENDED (the item is the refuter's",
+      "corrected one) or OVERTURNED (the item was reversed; the register holds the reversed verdict).",
+      "`changes` states what each kind of change asks of a test that stands on both sides of the edge: `alters` (the same legal source runs",
+      "differently) needs a per-edition expected output (`<id>.<edition>.out`, section 3.3); `restricts` (the newer edition refuses, or no longer",
+      "defines, what the older legal source did) and `relaxes` (the newer edition accepts what the older refused) change which side a source is",
+      "legal on, so the test is a FLAGGED TWIN on the side that refuses it (section 3.2)."
+    ],
+    "edges": {
+      "85|2002": {
+        "register": "tests/version-matrix/variants/85-2002.json",
+        "refutations": "tests/version-matrix/variants/85-2002-refutations.jsonl",
+        "seed-text": "specs/ISO_COBOL_2002.md",
+        "flag-heading": "The word or words following FLAG-85 indicate the syntax to be diagnosed:",
+        "vcr": "docs/VERSION_CHANGE_REFERENCE.md",
+        "vcr-heading": "## Table 7 "
+      }
+    },
+    "seeds": {
+      "F.1": {
+        "start": "#### F.1 Substantive changes potentially affecting existing programs",
+        "end": "#### F.2 "
+      },
+      "F.2": {
+        "start": "#### F.2 Substantive changes not affecting existing programs",
+        "end": "### Annex G"
+      }
+    },
+    "changes": {
+      "alters": {
+        "expression": "per-edition-out",
+        "meaning": "the same legal source has a different effect: one test, one expected output per edition"
+      },
+      "restricts": {
+        "expression": "flagged-twin",
+        "meaning": "the newer edition refuses, or no longer defines, what the older edition's text made legal"
+      },
+      "relaxes": {
+        "expression": "flagged-twin",
+        "meaning": "the newer edition accepts what the older edition's text refused"
+      }
+    },
+    "not-variant-classes": [
+      "new-facility",
+      "undefined-in-85",
+      "implementor-defined",
+      "same-rule",
+      "flag-only",
+      "facility-window",
+      "later-edge",
+      "not-an-edition-delta"
+    ],
+    "evidence": {
+      "min-words": 3
+    },
+    "refutation": {
+      "outcomes": [
+        "UPHELD",
+        "AMENDED",
+        "OVERTURNED"
+      ]
+    }
   }
 }
