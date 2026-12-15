@@ -13,7 +13,7 @@ scripts/pipeline/git.py, in any of the live tools' languages, outside ALLOWED (e
   shell       `git` or `git.exe` at a command position of a .sh file (or one whose first line names sh or bash).
   PowerShell  `git` or `git.exe` at a command position of a .ps1 or .psm1 file (`& git`, `$x = git …`, `(git …)`).
 A PowerShell or shell script reaches git through the door's command line, `python scripts/pipeline/git.py <args>`.
-An ALLOWED entry that no longer starts git is refused too: the list holds only what it must.
+An ALLOWED entry whose file starts no git process is refused too: the list holds only what it must.
 """
 import ast
 import re
