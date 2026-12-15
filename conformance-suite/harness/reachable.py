@@ -112,8 +112,14 @@ class Witness:
     """The shortest texts of one format's tree: `minimal` (possibly empty), `nonempty` (at least one token) and, for a point,
     the text carrying its event (`carrying`)."""
 
-    def __init__(self, root: formats.Node, fill: frozenset[int] = frozenset()) -> None:
+    def __init__(self, root: formats.Node, fill: frozenset[int] = frozenset(), lead: bool = False, solid: bool = False) -> None:
         self.root = root
+        #: a choice is written with its shortest alternative that holds a token, where the format has one: a choice whose shortest
+        #: alternative is empty leaves a clause no program is made of (`PAGE` alone, §2002:13.16.37 needs one of the three forms)
+        self.solid = solid
+        #: a repeated portion that holds the event is written one time before it as well, in its shortest form: a repeated choice
+        #: lets another of its alternatives stand first (§2002:5.2.7, the ellipsis: one or more times)
+        self.lead = lead
         self.nodes = points.number(root)
         #: the optional portions (by their number in `nodes`) a text writes, in their shortest form, wherever they are not on the
         #: way to the event: a point whose shortest text is no legal program is tried with portions written the format lets be
@@ -143,7 +149,8 @@ class Witness:
         if k == formats.SEQ:
             return [t for kid in n.kids for t in self.minimal(kid)]
         if k in (formats.ALT, formats.BAR):
-            return min((self.minimal(kid) for kid in n.kids), key=len)
+            options = [self.minimal(kid) for kid in n.kids]
+            return min([o for o in options if o] if self.solid and any(options) else options, key=len)
         if k == formats.REP:
             return self.minimal(n.kids[0])
         raise AssertionError(k)
@@ -208,6 +215,8 @@ class Witness:
             if not self._contains(kid, target):
                 continue
             inner = self._through(kid, target, event)
+            if self.lead and n.kind == formats.REP and inner is not None and (first := self.nonempty(kid)) is not None:
+                return first + inner
             if inner is None or n.kind != formats.SEQ:
                 return inner
             return [t for j, other in enumerate(n.kids) for t in (inner if j == i else self.minimal(other))]
@@ -557,8 +566,9 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str], retry: bool =
                 if retry:
                     # each frame that has a shell alone, with the shortest text and with each set of other portions written
                     sets = [frozenset(), *alternatives(w, w.nodes[p["node"]])]
-                    tries = [(f"{p['id']}{ALT}{n}", Witness(tree, fill), [frame]) for n, (fill, frame) in
-                             enumerate((fill, frame) for fill in sets for frame in frames)]
+                    tries = [(f"{p['id']}{ALT}{n}", Witness(tree, fill, lead, solid), [frame]) for n, (fill, lead, solid, frame) in
+                             enumerate((fill, lead, solid, frame) for fill in sets for lead in (False, True) for solid in (False, True)
+                                       for frame in frames)]
                 for name, wit, order in tries:
                     text = wit.carrying(wit.nodes[p["node"]], p["event"])
                     if text is None:

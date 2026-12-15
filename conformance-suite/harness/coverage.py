@@ -128,7 +128,7 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "12.2.1": ["configurationSection"], "12.3.1": ["inputOutputSection"], "12.1.1": ["environmentDivision"],
     "11.1.1": ["identificationDivisionText"], "13.1.1": ["dataDivision"], "14.1.1": ["procedureDivision", "factoryParagraph"],
     "14.8.46.1": ["validateFacilityStatement"], "8.8.3.1": ["concatenationExpression"], "8.4.2.8.1": ["selfAndSuper", "dataReference"],
-    "8.4.2.7.1": ["predefinedNull"],
+    "8.4.2.7.1": ["predefinedNull"], "13.9.1": ["constantEntry", "dataDescriptionEntry"],
     "8.4.1.1.1": ["dataReference"],
     "8.4.1.2.1": ["dataReference"],
     "8.4.2.1.1": ["dataReference", "functionCall", "objectView", "inlineMethodInvocation", "selfAndSuper", "predefinedNull", "dataAddressIdentifier", "programAddressIdentifier"],
@@ -197,7 +197,7 @@ WITHIN_ENTRY = {"VIII.2.4.2"}
 #: clause, and a name left out leaves no node of its own, so the format is matched against the entry's tokens from the format's
 #: first item on, as far as it derives (`Catalog.prefix`). Each row's value is the tokens the format leaves to the entry's level
 #: number before it begins: the `FILLER` clause's format begins after the level number, the REDEFINES clause's with it.
-ENTRY_PREFIX = {"VI.5.5.2": 1, "VI.5.10.2": 0}
+ENTRY_PREFIX = {"VI.5.5.2": 1, "VI.5.10.2": 0, "13.16.42.1": 0}
 #: The formats a row prints for a part of a statement, clause or entry (`tallying-phrase`, a `{identifier | literal}` that stands
 #: after `BY`): the row's section, then the format's number, to the words of a program before and after the part, which set it in
 #: a legal program (`reachable.py`). The format is matched against every run of its frame's tokens (`Catalog.runs`): a program
