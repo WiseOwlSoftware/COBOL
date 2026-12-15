@@ -1737,7 +1737,13 @@ environment: the implementers of one wave are subagents of one session and share
 - **Nesting.** A gate, a landing or a probe handed a lease's id, and one that finds a lock that is no lease (an agent
   harness's `(pid N)` lock, an operator's hold), nests: its lease records the old reason in `under`, and its release
   writes it back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a
-  lease. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
+  lease, save its own harness lock (`worktree_lease.own_harness_lock`): an implementer the harness gave a worktree of its
+  own (`isolation: worktree`, locked `claude agent <agent id> (pid N)`) nests its lease over that lock, which its release
+  writes back. The lock is the taker's own only when all three hold: its agent id is the worktree's git directory name
+  (the harness names the worktree after its agent), its pid is the taker's ancestor (the same session), and the taker
+  works inside the worktree (the harness starts each agent's shell there). Every subagent of one session carries the
+  session's pid, so the pid alone cannot tell a sibling's worktree from the taker's own; the working directory does, and
+  a sibling is refused. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
   a take sets them aside and reads the live lock beneath; over nothing live, the whole stale stack is taken over at once.
   A holder creating its worktree creates it BORN LEASED (`worktree_lease.mint`, then `git worktree add --lock --reason`),
   with no moment unlocked.

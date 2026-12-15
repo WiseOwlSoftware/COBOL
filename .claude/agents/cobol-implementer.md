@@ -26,7 +26,9 @@ rendered spec carries only what differs by group), and CLAUDE.md and the rows of
 - Your last action is the StructuredOutput call; a report file is not your result.
 - Your worktree is yours alone (DESIGN-landing-pipeline.md section 9.1): right after you create it (or, resuming, before your first edit), take its lease,
   `python scripts/worktree_lease.py take <worktree> --kind implementer --holder <branch> --why "<wave> <group>"`, which prints
-  its id (a refusal names the agent already working there: stop and report it, never work beside it). A gate you are told to run
+  its id. Run it from inside the worktree: in a worktree the harness made for you (`isolation: worktree`), the lease nests over
+  the harness's own lock on it, which only you, working there, can do. A refusal names the agent already working there:
+  stop and report it, never work beside it. A gate you are told to run
   presents it (`--lease <id>`, or `WISEOWL_COBOL_LEASE=<id>` for `build-local`); release it (`release <worktree> --id <id>`) just
   before you return.
 
