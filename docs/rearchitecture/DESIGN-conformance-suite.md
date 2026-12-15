@@ -710,7 +710,7 @@ rule of the next linked edition that the 2002 row's own chained record names (th
 1985 rule that accepts at 2002 names the row too (`obligations.classify` `continues`), unless the 85|2002 register records a
 variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row
 with no chained record continues nothing; its witness is a 2002 test. A test is placed at 2002 (`placement.py --place`:
-`accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged`; the harness
+`accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged` and only when every rule the test names has 2002 in its band (a 1985 rule whose change record is not chained KEPT has none, and the generator refuses the test at 2002; `--place` holds such a test back and prints how many); the harness
 run at 2002 then judges it, and a test the 2002 text refuses (a removed clause its program uses, a restriction the 2002
 rules add) is withdrawn from the placement, never recorded as a compiler failure.
 
