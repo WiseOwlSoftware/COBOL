@@ -174,6 +174,8 @@ public sealed class EmitDeclarationRulesTests
         { "B5", "does not fit its delegate's" },
         { "B5b", "is an instance method" },
         { "B5c", "is no runtime delegate" },
+        { "B5d", "is a static method bound to a receiver" },
+        { "B5e", "not of a module type" },
         { "B6", "the catch type string is no class derived from Exception" },
         { "B6b", "Prog is no class derived from Exception" },
         { "B6c", "is unreachable: an earlier catch of System.Exception with no filter catches it first" },
@@ -350,6 +352,9 @@ public sealed class EmitDeclarationRulesTests
         "B5" => Wrap(b => b.Block(Use(b, b.MethodGroup(Parse, ActionT))), isStatic: true),
         "B5b" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT))), isStatic: true),
         "B5c" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), Int))), isStatic: true),
+        // B5 (kb/Work PB6977): a static method binds no receiver, and an instance method group binds one of a module type, the method being that type's own
+        "B5d" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), ActionT, b.Load(b.ThisAt(Self)))))),
+        "B5e" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT, b.Load(b.ThisAt(Self)))))),
         // B6: an exception region C# compiles. A catch names an exception class (CS0155: a string, a module type, which has no base type); no catch
         // follows an unfiltered catch of a base of its type (CS0160); a rethrow stands in a catch body (CS0156) with no finally nearer (CS0724); a try has a handler (CS1524)
         "B6" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Str, null, null, b.Block())]))),
@@ -719,6 +724,7 @@ public sealed class EmitDeclarationRulesTests
                         b.Do(b.Call(new MethodRef(prog, "get_Ready", [], Bool, true, 0), null)),
                         b.Do(b.Call(new MethodRef(prog, "Make", [], rec, true, 0), null)),
                         Use(b, b.MethodGroup(new MethodRef(M("Program"), "Main", [], VoidT, true, 0), ActionT)),   // a static method as an Action (B5, kb/Work PB6902)
+                        Use(b, b.MethodGroup(new MethodRef(prog, "Dispose", [], VoidT, false, 0), ActionT, b.Load(b.ThisAt(prog)))),   // an instance method bound to this (B5, kb/Work PB6977)
                         b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
                     MethodOf(b, "Dispose"),
                     MethodOf(b, "Make", rec, isStatic: true, visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(rec, []))))),

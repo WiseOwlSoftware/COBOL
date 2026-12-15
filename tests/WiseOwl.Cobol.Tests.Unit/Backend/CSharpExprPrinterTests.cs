@@ -53,6 +53,20 @@ public sealed class CSharpExprPrinterTests
         Assert.Equal("Prog.M((double)(i))", Print(b.Call(m, null, b.Convert(i, DoubleT, ConversionKind.NumericWiden))));
     }
 
+    /// <summary>An instance method group (kb/Work PB6977) prints as C# names it: by its name alone when it binds <c>this</c>, which C# leaves implicit, and through its receiver
+    /// otherwise; a static one through its type.</summary>
+    [Fact]
+    public void AMethodGroup_PrintsItsReceiver_UnlessItIsThis()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var action = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
+        var save = new MethodRef(Self, "__CommitSave", [], VoidT, false, 0);
+        Assert.Equal("__CommitSave", Print(b.MethodGroup(save, action, b.Load(b.ThisAt(Self)))));
+        Assert.Equal("other.__CommitSave", Print(b.MethodGroup(save, action, b.Load(b.LocalAt(b.NewLocal("other", Self))))));
+        Assert.Equal("Prog.Run", Print(b.MethodGroup(new MethodRef(Self, "Run", [], VoidT, true, 0), action)));
+    }
+
     /// <summary>At a typed target C# applies the same conversion the tree states, so there an implicit conversion prints as its operand (B2).</summary>
     [Fact]
     public void AnImplicitConversion_AtATypedTarget_PrintsAsItsOperand()
