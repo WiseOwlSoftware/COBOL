@@ -293,10 +293,15 @@ def case_070_replay_another_holder_took_the_worktree_and_the_dead_job_waits_unpa
 
 
 # ── the runner ────────────────────────────────────────────────────────────────────────────────────────────────────
+#: The stub agent. `until-beaten` runs until the file named by its third argument (its lease's heartbeat) exists, so
+#: the runner beats while it runs however long the runner takes to reach its first poll; it gives up after the 600 s
+#: a `hang` lasts, which leaves the heartbeat absent and the case RED.
 STUB = ("import os, pathlib, sys, time\nmode = sys.argv[1]\nsys.stdin.read()\n"
         f"pathlib.Path(sys.argv[2]).write_text(os.environ.get({wl.PRESENT_ENV!r}, ''), encoding='utf-8')\n"
-        "if mode == 'hang':\n    time.sleep(600)\nif mode == 'nap':\n    time.sleep(0.5)\n"
-        "sys.exit(0 if mode in ('ok', 'nap') else 3)\n")
+        "if mode == 'hang':\n    time.sleep(600)\n"
+        "if mode == 'until-beaten':\n    beaten, end = pathlib.Path(sys.argv[3]), time.monotonic() + 600\n"
+        "    while not beaten.is_file() and time.monotonic() < end:\n        time.sleep(0.01)\n"
+        "sys.exit(0 if mode in ('ok', 'until-beaten') else 3)\n")
 
 
 def case_080_the_runner_presents_its_lease_beats_it_and_gives_it_back_whatever_the_end(expect):
@@ -322,8 +327,9 @@ def case_080_the_runner_presents_its_lease_beats_it_and_gives_it_back_whatever_t
     jobs.POLL_S = 0.05
     os.environ[wl.PRESENT_ENV] = "L-not-this-job-s"
     try:
-        j0, p0, seen0 = started(0, "nap")
-        hb = Path(wl.heartbeat_file(wts[0], j0.id)["files"][0])
+        hb = Path(wl.heartbeat_file(wts[0], "PB1-runner-0")["files"][0])
+        j0, p0, seen0 = started(0, "until-beaten",
+                                argv=[sys.executable, str(stub), "until-beaten", str(c.parent / "seen-0.txt"), str(hb)])
         before = time.time() - 1
         rc0 = jobs.run_job(c, j0.id, p0)
         expect.equal("its agent is handed the job's own lease, never the runner's; the lease is beaten while the "
