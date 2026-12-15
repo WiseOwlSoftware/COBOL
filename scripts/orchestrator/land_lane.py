@@ -238,8 +238,8 @@ from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
                      EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, linux_tested,
                      one_line)  # noqa: E402  (the landing's contract)
-from gate_slot import CLASS_ENV, ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
-from gate_slot import LANDING as LANDING_CLASS  # noqa: E402  (the gate class of the Linux run a landing asks for)
+from pipeline.capacity import CLASS_ENV, ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
+from pipeline.capacity import LANDING as LANDING_CLASS  # noqa: E402  (the gate class of the Linux run a landing asks for)
 from detached import open_shared_log, open_shared_text, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of a file several processes append to)
 import probe  # noqa: E402  (scripts/: THE one spelling of a check, `probe.check_of`)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
@@ -707,9 +707,9 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
     take that for one closed by hand)."""
     import prune_worktrees  # noqa: PLC0415  (scripts/: it imports coord and the report reader back)
     import queue_facts  # noqa: PLC0415
-    import gate_slot  # noqa: PLC0415  (scripts/, on the path above)
+    from pipeline import capacity  # noqa: PLC0415  (scripts/, on the path above)
     try:
-        gate_slot.git_common_dir(pathlib.Path(repo))  # the one reader of the git common dir
+        capacity.git_common_dir(pathlib.Path(repo))  # the one reader of the git common dir
     except (OSError, ValueError) as e:
         raise LaneError(f"{repo} is not a git repository ({str(e)[:120]})") from e
     prs = queue_facts.read()

@@ -18,7 +18,7 @@ from typing import Callable, NamedTuple
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
-from gate_slot import Heartbeat  # noqa: E402
+from pipeline.capacity import Heartbeat  # noqa: E402
 from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, failed_texts, failure_causes, not_passed, read_trx, red_classes  # noqa: E402
 from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT_PREFIX, HostRun, Outcome, classed  # noqa: E402
 from gate_host import CI_BOUNCE_RESULTS, Host, Spawn, host_env  # noqa: E402

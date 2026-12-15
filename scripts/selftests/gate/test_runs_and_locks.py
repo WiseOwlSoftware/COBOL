@@ -12,7 +12,7 @@ import subprocess
 import sys
 import threading
 import time
-from gate_slot import ExclusiveLock  # noqa: E402
+from pipeline.capacity import ExclusiveLock  # noqa: E402
 from pathlib import Path
 from test_population import red_classes  # noqa: E402
 import fixtures
@@ -63,7 +63,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     holder = subprocess.Popen([sys.executable, "-c", "\n".join([
         "import os, sys, time, pathlib",
         f"sys.path.insert(0, {str(REPO / 'scripts')!r})",
-        "from gate_slot import ExclusiveLock",
+        "from pipeline.capacity import ExclusiveLock",
         f"l = ExclusiveLock.try_take(pathlib.Path({str(lock)!r}), 'first gate (pid %d)' % os.getpid())",
         "print('held' if l else 'NOT HELD', flush=True)",
         f"g = pathlib.Path({str(go)!r})",

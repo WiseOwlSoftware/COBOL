@@ -216,7 +216,7 @@ props or targets file changes, and the test pays a nested Release build in the m
 - The gate runs the target in an **exclusive stage**: after the solution build and before the preflight, with no other
   host of this gate started and no other gate running. `build_targets.json` declares the stage (`"stage":
   "exclusive"`); `gate_legs` runs exclusive targets one at a time, and for the stage the gate takes every slot of
-  `gate_slot` (`GateSlots.widen`: it gives its own slot back and waits in the FIFO until no slot is held, so two gates that
+  `capacity` (`GateSlots.widen`: it gives its own slot back and waits in the FIFO until no slot is held, so two gates that
   both widen never each hold one slot and wait for the other's; then it holds every slot and gives the extras back with
   `Slot.narrow`). The wait is paid only by a change that touches a build file.
 - The new assembly is added where every test assembly is named: the solution, `build_targets.json`, the weights file and
@@ -595,7 +595,7 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 at a committed head clean of work (`ready.dirt`: every change but the NEVER_WORK paths', `coord.NEVER_WORK_PATHSPECS`,
 so the harness's own settings file, which it changes in every worktree it runs in, leaves the tree clean) and writes
 `**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report when both are GREEN. Each check
-runs BelowNormal in a slot of the CHECK POOL that its own `main` takes (`gate_slot.hold_check`,
+runs BelowNormal in a slot of the CHECK POOL that its own `main` takes (`capacity.hold_check`,
 DESIGN-test-build-ci.md §3.14.6), whoever starts it; the lane's stamp also holds its landing-class gate slot. Each
 check's verdict line is read by the gate's own reader (`ready.verdict`, over `gate_verdict.read_verdict`) as one of
 three readings: GREEN; UNJUDGED, a check that did not judge the head (it printed no verdict line, or its line reads NOT
@@ -732,7 +732,7 @@ first worktree that can:
   its own lease for a whole search (section 9.1), so a stamp there would wait out every search. It is created on first
   use under an OS lock beside the answer files, since two stamps can find it absent at once.
 - The tree is proved fit (`proved_head`) before the gate slot is taken, so an unfit tree costs no wait for a slot. The
-  slot is a gate slot of class `landing` (`gate_slot.GateSlots`), so the stamps in flight are bounded by the gate slots,
+  slot is a gate slot of class `landing` (`capacity.GateSlots`), so the stamps in flight are bounded by the gate slots,
   not by a count of the lane's own.
 
 The base control runs after the head's holds are given back, in the lane's stamp worktree (created at the base when
@@ -1922,7 +1922,7 @@ with the holder's label at its start. It keeps one cycle of a lane running at a 
 account lanes (section 9.4) and a hand tick or step share one coordination directory. A taker that finds it held waits for
 it up to `land_lane.TICK_LOCK_WAIT_S` (90 s), trying again each `TICK_LOCK_POLL_S` (1 s), and then runs, saying how long it
 waited and for whom. Only a wait that runs out ends `nothing done`, saying how long it waited and who held the lock.
-Every taker waits by the one mechanism, `land_lane.take_tick_lock` over `gate_slot.ExclusiveLock.take` (the bounded wait
+Every taker waits by the one mechanism, `land_lane.take_tick_lock` over `capacity.ExclusiveLock.take` (the bounded wait
 `gate.py` takes the run store's lock with): the landing lane's tick, acting or observing, the review lane's tick, and the
 verb `train_lane.py step` run by hand (`train_lane.hand_step`). The train lane's step runs inside the landing lane's lock,
 the landing tick's own, and the verb takes that same lock and runs `real_step` inside it, so a train journal has one
@@ -2376,7 +2376,7 @@ seven days after the landing.
 | W1 | Journal events of today's lane, `lane_measure.py`, `lane_health.py`, the probe line | `train_lane.py` (the events only), `lane_measure.py`, `lane_health.py`, `session_probe.py`, `model_rules.json` | planted journals and logs: both readings equal; each threshold prints ⛔ | the baseline tables of PB7073 reproduce from the command | Sonnet for `lane_measure.py` (a port); Opus for the rest |
 | W2 | UNJUDGED by evidence; UNJUDGED TWICE; the hold after an exhausted second run; the release waits for a `flaky_cases` defect | `gate_legs.py`, `gate.py` `_verdict`, `gate_verdict.py`, `gate_reuse.py`, `host_resources.py`, `train_lane.py`, `train.py` `release`, `work.py` | gate self-test arms: each evidence class; twice (case, hang, host death); twice under exhaustion; train-lane cases: the hold keeps the train, the release waits | gates RED whose every failed case is a non-observation: 31 (26.7 h) to the UNJUDGED TWICE ones; trains released over an unobserved case with no defect: 0 | Opus |
 | W3 | `probe.py`, `train.locate`, the whole-population control, MAIN RED | `probe.py`, `train.py`, `train_lane.py`, `gate_host.py` | `locate` cases: main, one member, a train of one, two members, the merge, red only in the population (main; a member; halves), flake, a different red in a probe | whole-population gates spent on attribution: 65 (25.4 h) to those of step 4 only, each counted; members named with no control observed the same way: 0 | Opus |
-| W4 | The `build-graph` target, the exclusive stage (every gate slot), the drift test | `build_targets.json`, `gate_legs.py`, `gate_slot.py`, `buildgraph.py`, `tests/WiseOwl.Cobol.Tests.BuildGraph/`, `NoBuildInThePopulationDriftTests`, the solution, the weights file, `.github/workflows/build-and-test.yml` | the drift test; a gate self-test arm for the stage and the key | gates naming `AnalyzerBuildsOnceDriftTests`: 14 (14.0 h) to 0 outside a build-file change | Opus |
+| W4 | The `build-graph` target, the exclusive stage (every gate slot), the drift test | `build_targets.json`, `gate_legs.py`, `capacity.py`, `buildgraph.py`, `tests/WiseOwl.Cobol.Tests.BuildGraph/`, `NoBuildInThePopulationDriftTests`, the solution, the weights file, `.github/workflows/build-and-test.yml` | the drift test; a gate self-test arm for the stage and the key | gates naming `AnalyzerBuildsOnceDriftTests`: 14 (14.0 h) to 0 outside a build-file change | Opus |
 | W5 | The drift stage by rule; `ready.py stamp`; the lane's detached stamp | `build_targets.json`, `buildgraph.py`, `preflight.py`, `gate_legs.py`, `gate.py`, `reports.py`, `train.py`, `train_lane.py`, `ready.py`, the implementer's prompt | gate self-test arms for the stage (red ends the gate; no case runs twice; an unmeasured class runs); `ready` cases (stamp, stale head, the lane's stamp read back, a dead stamp) | drift-class reds after the population: 23 (11.3 h) to 0; the stage's median wall time under 6 min | Opus |
 | W6 | The tree observer; the handed tracked-file list | `tests/_shared/ProcessObserver.cs`, `OemConsoleCli.cs`, `TrackedTree.cs`, `gate_host.py` | observer witnesses: a grandchild holding a file, a tree that survives | file-in-use and `git ls-files` gates: 6 (4.4 h) to 0; child non-observations named by tree | Opus |
 | W7 | The journal, the phases, membership by the merge, the `ensure` rewrite of `build`, `release`, `shelve`, `mark_red`, typed errors, the guard, the harness and its sweep | `train_lane.py`, `train_state.py`, `train.py`, `land_lane.py` `step_trains`, `landing_measure.py`, `lane_measure.py` and `lane_health.py` (they read the journals), `lane_replay/` | the sweep; the released-then-killed incident; `select` cases (stale, waits on a member, nobody chosen) | wedged time 9 h 16 min to 0; `fault` events never repeat past FAULT_MAX; trains with no outcome per 100 built: 22 to 0 | Opus |

@@ -272,8 +272,8 @@ def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(exp
     """One driver per coordination directory: a second waits HANDOVER_S for the lock and ends; a probe that holds the
     lock for an instant (an `ensure`) delays a fresh driver and never ends it (the replay); `wake` takes no lock at all
     and reads whether a driver runs from its run record; a dead driver is resumed by `ensure`."""
-    import gate_slot
-    from gate_slot import ExclusiveLock
+    from pipeline import capacity
+    from pipeline.capacity import ExclusiveLock
     c = _cdir()
     started: list[list[str]] = []
     held = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, "planted driver")
@@ -285,14 +285,14 @@ def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(exp
     expect("it names the holder", any("planted driver" in s for s in said), said)
     took: list[str] = []
     real = ExclusiveLock.try_take.__func__
-    gate_slot.ExclusiveLock.try_take = classmethod(lambda cls, path, label: took.append(label) or real(cls, path, label))
+    capacity.ExclusiveLock.try_take = classmethod(lambda cls, path, label: took.append(label) or real(cls, path, label))
     try:
         woke: list[str] = []
         ld.wake(c, "w9 D READY bD", woke.append)
         ld.write_run(c, _started(os.getpid()), {})   # this process as a driver that runs
         ld.wake(c, "w9 E READY bE", woke.append)
     finally:
-        gate_slot.ExclusiveLock.try_take = classmethod(real)
+        capacity.ExclusiveLock.try_take = classmethod(real)
         (ld.driver_dir(c) / ld.RUN).unlink(missing_ok=True)
     expect.equal("`wake` takes no lock: whether a driver runs is its run record's (`running`)", took, [])
     expect.equal("... with no live record none runs; with one, it names the driver's pid",
@@ -909,7 +909,7 @@ def case_235_a_running_driver_older_than_this_code_is_named_with_what_ends_it(ex
     """Section 9.4, at the cutover: a running driver older than this code (its run record names no lanes) holds the
     driver's lock, so `ensure` starts none of this code's; `ensure` and `status` name it and what ends it. The record of
     this code's driver, or of an older one that has ended, names nothing."""
-    from gate_slot import ExclusiveLock
+    from pipeline.capacity import ExclusiveLock
     me = _started(os.getpid())
     line = f"driver: ⛔ pid {os.getpid()} is a driver older than this code (its run record names no lanes)"
     for shape, run in (("one bound to its supervisor", {"pid": os.getpid(), "started": me, "step": None, "at": "t"}),
@@ -943,7 +943,7 @@ def case_235_a_running_driver_older_than_this_code_is_named_with_what_ends_it(ex
 CALLER_STUB = ("import os, pathlib, sys, time\n"
                "sys.path[:0] = [{scripts!r}, {orch!r}]\n"
                "import sharedfile\n"
-               "from gate_slot import ExclusiveLock\n"
+               "from pipeline.capacity import ExclusiveLock\n"
                "lock = ExclusiveLock.try_take(pathlib.Path({lock!r}), f'landing_driver.py drive (pid {{os.getpid()}})')\n"
                "assert lock is not None, 'the driver lock was taken'\n"
                "sharedfile.replace_text(pathlib.Path({mark!r}), str(os.getpid()))\n"
@@ -970,7 +970,7 @@ def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_nex
     ends; the driver it started does not, its lanes still ACT on the tick defaults, and a second `ensure` while it lives
     starts no other: one driver, the same pid."""
     import detached
-    from gate_slot import ExclusiveLock
+    from pipeline.capacity import ExclusiveLock
     c = _cdir()
     work = scratch_dir("landing-driver-caller-")
     mark, release, ensured = work / "driver.pid", work / "release", work / "ensured"
@@ -1084,7 +1084,7 @@ def case_260_the_driver_s_own_code_changed_exactly_one_successor_takes_over(expe
     finds the lock still taken after HANDOVER_S ends: never two drivers. The lock is the predecessor's liveness, never
     its pid: the replay is a predecessor whose pid a live process holds (the system handed it on)."""
     import adopt_main
-    from gate_slot import ExclusiveLock
+    from pipeline.capacity import ExclusiveLock
     c = _cdir()
     main, lander = _main_and_lander("handover")
     _land(lander, {"scripts/orchestrator/landing_driver.py": "# v2\n"})

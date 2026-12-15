@@ -67,7 +67,7 @@ function Test-Elevated {
 }
 
 function Get-DriverFacts([string]$Python) {
-    # The main checkout (account.main_checkout: THE rule; gate_slot.git_common_dir is the one reader of the git common
+    # The main checkout (account.main_checkout: THE rule; capacity.git_common_dir is the one reader of the git common
     # dir) and the task's name (landing_driver.TASK, the name the health line and `landing_driver.py status` ask about).
     $orchestrator = $PSScriptRoot
     $here = Split-Path (Split-Path $orchestrator -Parent) -Parent

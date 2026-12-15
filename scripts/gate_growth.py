@@ -62,7 +62,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import sharedfile
-from gate_slot import git_common_dir
+from pipeline.capacity import git_common_dir
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parent.parent

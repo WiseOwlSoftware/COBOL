@@ -248,7 +248,7 @@ check("... the adoption wrote neither the shared remote-tracking ref nor FETCH_H
 # TWO ADOPTIONS NEVER RUN AT ONCE: while another adopter holds the one adopter's lock (the supervisor's, autostart's or
 # the landing driver's adoption), a second keeps the checkout where it is, asks CI nothing and names the holder; once
 # the lock is free the same landing is adopted.
-from gate_slot import ExclusiveLock  # noqa: E402  (scripts/: the OS lock a dead holder releases)
+from pipeline.capacity import ExclusiveLock  # noqa: E402  (scripts/: the OS lock a dead holder releases)
 base = head()
 new = land("a landing while another adoption runs", {"kb/Work/PB9.md": "i\n"})
 asked = gh_says([{"status": "completed", "conclusion": "success"}])

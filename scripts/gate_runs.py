@@ -17,7 +17,7 @@ from typing import Callable
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from gate_slot import ExclusiveLock  # noqa: E402
+from pipeline.capacity import ExclusiveLock  # noqa: E402
 from detached import pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller, THE one tree kill, THE one liveness probe
 from gate_verdict import BUSY, EXIT_BUSY, GREEN_READING, NOT_RUN, NOT_RUN_CAUSES, VERDICT, read_verdict  # noqa: E402
 from gate_host import Host  # noqa: E402

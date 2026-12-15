@@ -35,7 +35,7 @@ import work  # noqa: E402
 import member_index  # noqa: E402
 import r2_collect  # noqa: E402
 import file_census_notes  # noqa: E402
-import gate_slot  # noqa: E402
+from pipeline import capacity  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 from reports import Report, Review, load_reports, parse_report, parse_review, report_index, same_commit, status_line  # noqa: E402
 from inflight import (Claim, InFlight, IndexPolicy, branch_replays, changed_files, classify_inflight,
@@ -4470,7 +4470,7 @@ def case_230_pb3652_only_prune_worktrees_calls_replay(expect):
 def case_231_pb5100_a_planted_cap_of_3_with_an_idle_p(expect):
     def pool_state(cap, held=0, waiting=0):
         d = pathlib.Path("slots")
-        return gate_slot.SlotState(d, gate_slot.GateSettings(d), cap, {k: f"gate {k}" for k in range(1, held + 1)},
+        return capacity.SlotState(d, capacity.GateSettings(d), cap, {k: f"gate {k}" for k in range(1, held + 1)},
                                    [(k, "implementer", f"w{k}") for k in range(1, waiting + 1)])
 
 

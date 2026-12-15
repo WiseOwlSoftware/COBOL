@@ -50,8 +50,8 @@ READY report with no stamp at its HEAD, train_lane.ensure_stamps starts this scr
 `<answer>.pid`) with `--answer`, `--fallback` and `--controls`, and reads it back on a later tick (`answer`). That form
 (`lane_stamp`) takes the worktree's lease (worktree_lease, kind `train`: a starter of work, never nested over another
 holder) and a gate slot of the `landing` class (STAMP_CLASS) before it runs the checks, in this order (section 9.1,
-gate_slot's order). Each check, in either form, also runs BelowNormal and holds a check slot of its own
-(gate_slot.hold_check, from its own main), the lane's queued in the stamp's class. It runs in the report's own worktree, and in the lane's stamp worktree (`--fallback`, checked out at
+capacity's order). Each check, in either form, also runs BelowNormal and holds a check slot of its own
+(capacity.hold_check, from its own main), the lane's queued in the stamp's class. It runs in the report's own worktree, and in the lane's stamp worktree (`--fallback`, checked out at
 the report's HEAD) when the own one is gone, is no linked worktree, is held by a lock that is no lease (an agent's, an
 operator's hold) or cannot prove the HEAD (a dirty tree, another head, a tree that moved during the checks). A lease
 another holder keeps (an implementer at work) is waited for: it ends with its holder or goes stale. A report that is
@@ -96,7 +96,7 @@ BASE_STAMP = ("**ready-check:** `{head}` · audits {audits} · preflight {prefli
               "{checks}")
 #: The most checks the base's stamp names; the rest are counted (the journal's `control` holds every one).
 BASE_STAMP_CHECKS = 5
-#: The gate class of the lane's stamp's slot (gate_slot.GATE_CLASSES): a stamp serves a landing, as a probe does.
+#: The gate class of the lane's stamp's slot (capacity.GATE_CLASSES): a stamp serves a landing, as a probe does.
 STAMP_CLASS = "landing"
 #: How long the lane's stamp waits between two takes of a worktree another holder leases.
 LEASE_POLL_S = 30
@@ -425,7 +425,7 @@ class Host:
     when the path is no linked worktree, or worktree_lease.LeaseHeld; `release`), the kind of the live holder a refused
     take met (`lock_kind`: the lock read through its stale layers, worktree_lease.live_holder), the lane's stamp
     worktree (`create` when it is absent, `checkout` at a commit under its lease; each -> None or why it is not there), a
-    gate slot (`slot` -> the held slot; its `abandon` predicate ends the wait with gate_slot.QueueAbandoned), the checks
+    gate slot (`slot` -> the held slot; its `abandon` predicate ends the wait with capacity.QueueAbandoned), the checks
     inside the slot (`run`), the base control's observation inside the slot (`control` -> ({check: its answer}, what
     was observed): probe.observe), and the wait between two takes."""
     take: Callable[[pathlib.Path, str], Any]
@@ -445,11 +445,11 @@ def real_host(say: Say, create_lock: pathlib.Path) -> Host:
     under `create_lock` (an OS lock its holder's death drops: two stamps may find the worktree absent at once, and a
     lease is taken only on a worktree that exists), checked out as the probe checks its own out (probe.checkout, which
     creates nothing), and observed at the base as the probe observes (probe.observe)."""
-    import gate_slot  # noqa: PLC0415  (scripts/)
+    from pipeline import capacity  # noqa: PLC0415  (scripts/)
     import worktree_lease  # noqa: PLC0415  (scripts/)
 
     def create(wt: pathlib.Path, commit: str) -> str | None:
-        while (lock := gate_slot.ExclusiveLock.try_take(create_lock, f"ready.py stamp creates {wt}")) is None:
+        while (lock := capacity.ExclusiveLock.try_take(create_lock, f"ready.py stamp creates {wt}")) is None:
             time.sleep(1)
         try:
             return probe.create(wt, commit)
@@ -457,12 +457,12 @@ def real_host(say: Say, create_lock: pathlib.Path) -> Host:
             lock.release()
 
     def slot(wt: pathlib.Path, label: str, abandon: Callable[[], bool]) -> Any:
-        return gate_slot.GateSlots.for_repo(wt).acquire(label, say=say, gate_class=STAMP_CLASS, abandon=abandon)
+        return capacity.GateSlots.for_repo(wt).acquire(label, say=say, gate_class=STAMP_CLASS, abandon=abandon)
 
     def landing(held: Any) -> Callable[..., dict]:
         """The slot's spawn arguments with the stamp's class in the child's environment: each check queues for its own
-        check slot (gate_slot.hold_check) in the class the stamp serves."""
-        return lambda **kw: held.spawn_kwargs(**{"env": {**os.environ, gate_slot.CLASS_ENV: STAMP_CLASS}, **kw})
+        check slot (capacity.hold_check) in the class the stamp serves."""
+        return lambda **kw: held.spawn_kwargs(**{"env": {**os.environ, capacity.CLASS_ENV: STAMP_CLASS}, **kw})
 
     return Host(take=lambda wt, holder: worktree_lease.hold(wt, "train", holder, "ready.py stamp for the train lane"),
                 release=lambda held: held.release(),
@@ -477,7 +477,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, control
     """THE TRAIN LANE'S STAMP (module doc) -> its answer: the head's checks in the report's own worktree first, then the
     lane's stamp worktree `fallback`, `fell` naming each worktree passed over and why it could not prove the HEAD; a red
     no path explains then goes to the base control in `fallback` (`control`), its answers kept in `controls`."""
-    import gate_slot  # noqa: PLC0415  (scripts/: QueueAbandoned)
+    from pipeline import capacity  # noqa: PLC0415  (scripts/: QueueAbandoned)
     import worktree_lease  # noqa: PLC0415  (scripts/: LeaseHeld)
     first = reports.parse_report(report)
     if first is None or first.status != "READY" or not first.head:
@@ -507,7 +507,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, control
             proved_head(report, wt)
             try:
                 slot = host.slot(wt, f"ready stamp {holder} {head[:12]}", lambda: settled() is not None)
-            except gate_slot.QueueAbandoned:
+            except capacity.QueueAbandoned:
                 return None              # stamped or moved while it waited: `settled` answers
             try:
                 line = stamp(report, wt, runner=lambda w, argv: host.run(slot, w, argv), say=say)
@@ -537,7 +537,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, control
                 unchanged(wt, base)
                 try:
                     slot = host.slot(wt, f"ready stamp control {holder} {base[:12]}", lambda: settled() is not None)
-                except gate_slot.QueueAbandoned:
+                except capacity.QueueAbandoned:
                     return None
                 try:
                     answers, detail = host.control(slot, wt, todo)

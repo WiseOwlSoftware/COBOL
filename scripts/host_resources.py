@@ -22,13 +22,13 @@ there. Two mechanisms answer it, and this module is the one home of the data bot
 
   THE ADMISSION (`admit`): a gate takes a slot only when the host's free commit, less what the gates already holding a
     slot are still expected to commit, covers one gate's measured peak plus a margin (`GATE_NEED_BYTES`). Otherwise it
-    WAITS in the FIFO at the head of the queue, as it does for a slot, and says why (scripts/gate_slot.py `acquire`,
+    WAITS in the FIFO at the head of the queue, as it does for a slot, and says why (scripts/pipeline/capacity.py `acquire`,
     `status`). This is not a second cap: the cap bounds how many gates run, the admission keeps the next one from
     starting into a host that cannot hold it, whatever else (a probe fleet) is using the host.
 
 THE COMMIT READING is Windows': the commit limit (RAM plus the paging files) and the commit charge, from
 GetPerformanceInfo. Linux does not refuse a commit by default (overcommit), and the repository's gates run on Windows
-(the slot cap does not span operating systems, gate_slot.py), so on Linux `read_commit` answers None, said as such:
+(the slot cap does not span operating systems, capacity.py), so on Linux `read_commit` answers None, said as such:
 the admission is open there by that policy, never by a default standing in for a reading."""
 from __future__ import annotations
 
@@ -124,7 +124,7 @@ SECONDARY = tuple(s for s in SIGNATURES if not s.primary)
 def wait_hint(resources: Iterable[str]) -> str:
     """What to watch while waiting for the host, by the kinds of resource that ran out (`gate.py` `_unjudged`)."""
     kinds = {RESOURCE_KIND[r] for r in resources}
-    said = (["`python scripts/gate_slot.py status` shows its free commit"] if "memory" in kinds else []) + \
+    said = (["`python scripts/pipeline/capacity.py status` shows its free commit"] if "memory" in kinds else []) + \
            (["the gates and fleets beside this one must finish before its processors are free"] if "cpu" in kinds else [])
     return "; ".join(said)
 
@@ -298,7 +298,7 @@ if IS_WINDOWS:
     _PROCESS_QUERY_LIMITED_INFORMATION, _PROCESS_VM_READ = 0x1000, 0x0010
 
 
-#: A PLANTED READING (`<limit bytes>:<charge bytes>`): what gate_slot.py's self-test hands each child process it starts, so
+#: A PLANTED READING (`<limit bytes>:<charge bytes>`): what capacity.py's self-test hands each child process it starts, so
 #: its queue arms never wait on this host's commit. Nothing else sets it, and a malformed one raises ValueError.
 PLANTED_READING = "WISEOWL_COBOL_GATE_COMMIT_READING"
 
@@ -391,7 +391,7 @@ _HOLDER_PID = re.compile(r"\(pid (\d+)\b")
 
 def holder_pid(label: str) -> int | None:
     """The pid a slot's label names (`gate <repo> (pid N, ...)`, `<command> (pid N, ...)`: every holder's label carries
-    it, gate.py's and gate_slot.py run's), or None."""
+    it, gate.py's and capacity.py run's), or None."""
     m = _HOLDER_PID.search(label or "")
     return int(m.group(1)) if m else None
 

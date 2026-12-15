@@ -79,7 +79,7 @@ def case_07_tooling_scripts_workflows_tools_agent_definitions_two(expect):
                  "TestRepo.cs, the grammar, the agent-fleet settings, the inventory) are tooling; code, tests, the documents (inert "
                  "since kb/Work PB4453, so no script self-test is bound to one) and a name that only starts like a tooling "
                  "directory or a read file are not",
-                 [real.is_tooling(p) for p in ("scripts/gate_slot.py", ".github/workflows/build-and-test.yml", "tools/claude-skills",
+                 [real.is_tooling(p) for p in ("scripts/pipeline/capacity.py", ".github/workflows/build-and-test.yml", "tools/claude-skills",
                                                ".claude/agents/x.md", ".gitattributes", "toolchain.env", "conformance-suite/harness/x.py",
                                                "tests/x/run.sh", "tests/_shared/TestRepo.cs",
                                                "src/WiseOwl.Cobol.Frontend/Grammar/Core/Data.g4", ".agent-fleet.json",

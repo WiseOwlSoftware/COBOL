@@ -176,7 +176,7 @@ sys.path.insert(0, str(HERE.parent / "spec"))
 import adopt_main  # noqa: E402  (the adopted commit: the floor this planner refuses to plan below)
 import alloc  # noqa: E402
 import coord  # noqa: E402
-import gate_slot  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders)
+from pipeline import capacity  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders)
 import group_sizes  # noqa: E402  (a campaign's measured group size)
 import landing_states  # noqa: E402  (the question every starter asks of the survey: a held branch, a carried one)
 import measured_params  # noqa: E402  (the measured pack cap of the fix lane's groups, kb/Work PB6357)
@@ -1251,7 +1251,7 @@ def main(argv: list[str] | None = None) -> int:
         return plan_main(argv, stack)
 
 
-def wave_concurrency(state: "gate_slot.SlotState") -> tuple[int, str]:
+def wave_concurrency(state: "capacity.SlotState") -> tuple[int, str]:
     """The implementers one wave may run at once: the gate pool's cap in force, never fewer than
     one. NOT the cap less the slots held and tickets waiting when the wave is planned: an implementer codes far longer than
     it gates, so the slots held at planning time say nothing about the slots free when its gates arrive (a wave planned at 1 from a busy
@@ -1552,7 +1552,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     # and holds no note in the ledger (a wave entry never expires: its notes waited for a hand `--release`).
     # The gate pool is read HERE, before anything is reserved or recorded: a malformed slot settings file raises, and a
     # raise after the reservations would strand the wave number, the codes and the held notes.
-    workers, why_workers = wave_concurrency(gate_slot.GateSlots.for_repo(REPO).state())
+    workers, why_workers = wave_concurrency(capacity.GateSlots.for_repo(REPO).state())
     if rc := render(gjson, "--no-record", "--no-orient"):   # the peek pass only checks; the recording render embeds the orientation
         print("make_dispatch_specs.py + check_practices.py: RED (no code reserved, nothing recorded in the dispatch "
               "ledger, no wf-args file; fix the cause and plan again)")

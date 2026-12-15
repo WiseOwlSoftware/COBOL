@@ -29,7 +29,7 @@ import printer_lanes  # noqa: E402  — THE printer lanes: which printer a chang
 import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971)
 from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, RED_FILE_OPTION, Red, RedFile, this_platform  # noqa: E402
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
-from gate_slot import GateSlots, Slot  # noqa: E402
+from pipeline.capacity import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one
 import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG

@@ -271,8 +271,35 @@ grants capacity by class:
 | run | `pipeline run --cases`, the one way an agent runs tests, a reproduction or a stress run |
 
 A PreToolUse rule refuses `dotnet build`, `dotnet test`, `build-local.ps1` and the suite runners outside `pipeline run`, in
-both accounts' sessions. The cap is the host's cores less the owner's reserve, measured (section 11); the health line prints
-its use.
+both accounts' sessions. The cap is the host's cores less the owner's reserve, measured (below); the health line prints its
+use.
+
+**As built.** `scripts/pipeline/capacity.py` is the governor; it replaced `scripts/gate_slot.py` (its gate and check pools
+and the host-wide child budget of `DESIGN-test-build-ci.md` 3.11.3 are the governor's pools now) and
+`process_job.below_normal`. Its parts:
+
+| Part | Mechanism |
+|---|---|
+| the governed job | `capacity.govern()`, the first act of every entry point of governed work (the gate, `hold_check`, the probe, the self-tests' runner, `pipeline run`, `hold`): a named Windows Job object (`process_job.bind_governed`) whose PRIORITY_CLASS limit holds every member at BelowNormal (a member that asks for Normal stays BelowNormal) under a CPU hard cap of the budget's share of the host; POSIX, niceness 10. The job grants breakaway, so `detached.py` still starts a process outside it; such a process is not in the job its environment names (`process_job.in_job_named`) and governs itself again |
+| the classes | `capacity.CLASSES`, one table: `gate`, `probe` and `exclusive` hold the gate pool (one slot; one slot served first; every slot), `check` the check pool, `run` the run pool, `agent` the agent pool. `capacity.hold(class, label)` governs the process and waits in the class's pool; under every class each leaf child holds a slot of the child budget |
+| the caps | gate 2 and check 2 (the recorded decisions of `DESIGN-test-build-ci.md` 3.14.6); run 2 (a targeted run is a build and its hosts, the check pool's measured shape); agent 4 (two for each gate slot, so one agent codes while another's work is validated); the child budget the host's budget. Each is a pool setting (`capacity.py set-<pool>-cap`, `clear`) with its coded default |
+| the child budget's cap | the slot directory's `cap` file, which `govern` writes as the host's budget when it has none, so the Python and C# holders read one cap (`capacity.ensure_child_cap`, `tests/_shared/ChildSlotPool.cs`) |
+| `pipeline run` | `python scripts/pipeline/cli.py run` with `--cases` (each `<target>[:<filter>]` or `selftest:<path>`), `--build`, `-- <command>` and `--repeat N`: governs, holds a run slot, runs each step in it, and prints `=== PIPELINE RUN: GREEN` or `RED` |
+| the PreToolUse rule | `scripts/hooks/forbidden_commands.py` rule 4 refuses what `scripts/pipeline/run_rule.py` `refused` names (`dotnet` with `build`, `test`, `msbuild`, `run`, `publish`, `pack`, `vstest` or `watch`, MSBuild, the VSTest console, `build-local.ps1`, `gate.py`, `linux-gate.sh`, `harness/run.py`, `self_tests.py`), at the command position only; `pipeline run` refuses the same after `--` and a property-less filter term in a case |
+
+**Measured: the host and the owner's reserve.** This host has 32 logical processors (an i9-13900K: 8 performance cores
+with two threads each and 16 efficiency cores, 24 cores) and 127.7 GB of RAM. Sampled over 2 s five times with two gates
+and their test hosts running, the host read 99.8 % busy on average; over 5 s the pipeline's own processes at BelowNormal
+(four test hosts 11.7 processors, eleven Python processes 5.9, ten `dotnet` 0.7) took about 18 processors, the processes
+at Normal about 2.2 (the owner's interactive programs about 1.2 of them). A gate alone saturates the host (3.11.3: 32
+processors at 100 %), so the reserve cannot come from what the pipeline leaves idle. The reserve is **8 logical
+processors** (`capacity.OWNER_RESERVE_PROCESSORS`): four times the owner's measured interactive use, a quarter of the
+host, which keeps the reserve's worth of processors out of every governed job (its hard cap is 24 of 32, 75 %) and of the
+child budget (24 slots), and sizes the self-tests' runner's places (`self_tests.BUDGET_CAP`). A CI runner keeps no
+reserve (`capacity.owner_reserve`: no owner works at a GitHub Actions runner, `GITHUB_ACTIONS=true`), so a 4-processor
+runner's budget is its 4. BelowNormal keeps the owner's Normal work ahead of the pipeline's within the budget besides. A
+CPU hard cap bounds each governed job, not their sum: two governed trees can together use the whole host, and the child
+budget and the class caps are what bound the sum.
 
 ### 5.7 One door to git
 
@@ -584,7 +611,8 @@ that cite a moved section as a current mechanism are updated; closed notes and t
 
 ## 11. What is measured before it is decided
 
-- The governor's cap and the owner's reserve: the host's cores against the gates' and agents' measured use.
+- The agent pool's cap against the agents' measured use, once the job step (5.8) dispatches agents through it; the
+  owner's reserve is measured in 5.6.
 - The carry rate each family's key reaches, the sampling rate that finds a seeded key defect within one day, and the keys the
   nightly finds wrong.
 - The per-case capture's cost on a GitHub runner and the Linux carry rate, before the merge group carries per case.

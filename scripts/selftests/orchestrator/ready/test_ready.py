@@ -26,7 +26,7 @@ import pathlib
 import subprocess
 import sys
 
-import gate_slot
+from pipeline import capacity
 import selftest_cases
 import worktree_lease
 from scratch_repo import ScratchRepo, isolate, scratch_dir
@@ -267,7 +267,7 @@ class _Host:
             self.on_slot()
             if abandon():
                 self.log.append(("abandoned", str(wt)))
-                raise gate_slot.QueueAbandoned(label)
+                raise capacity.QueueAbandoned(label)
         log = self.log
 
         class Slot:
