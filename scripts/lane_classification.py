@@ -420,6 +420,8 @@ CLASSIFICATION = Classification(inert={
                                       "scripts/orchestrator/run_probe.py (the WiseOwl adapter's environment)",
        "conformance-suite/argued-refutations/": "conformance-suite/harness/selftests/coverage/test_coverage.py (the points term "
                                                 "excludes an argued point a stored UPHELD ruling covers)",
+       "conformance-suite/measurements/wiseowl/": "conformance-suite/harness/selftests/coverage/test_coverage.py (a test WiseOwl "
+                                                  "cannot parse credits no points only beside its failure record)",
        "conformance-suite/fuzz-history.json": "scripts/test_fuzz_history.py (every record of the tracked history carries the "
                                               "night's date, kb/Work PB5371)",
        "conformance-suite/harness/": "scripts/line_endings.py, live_tools.py, temp_names.py, orchestrator/run_probe.py (it imports "
