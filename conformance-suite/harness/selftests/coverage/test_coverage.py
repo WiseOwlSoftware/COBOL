@@ -325,7 +325,13 @@ def case_22_an_alternative_written_empty_and_an_omitted_bracket_credit_their_omi
 def case_23_a_nonnumeric_literal_is_spelled_as_its_format_prints_it(expect):
     expect.equal("quotation marks around each character", T.literal_characters([('"AB"', "STRINGLIT")]),
                  [('"', "kw"), ("", "id"), ("", "id"), ('"', "kw")])
-    expect.equal("an apostrophe literal is no such format", T.literal_characters([("'AB'", "STRINGLIT")]), None)
+    expect.equal("an apostrophe literal is spelled with apostrophes", T.literal_characters([("'AB'", "STRINGLIT")]),
+                 [("'", "kw"), ("", "id"), ("", "id"), ("'", "kw")])
+    expect.equal("a Boolean literal opens with its prefix", T.literal_characters([('B"01"', "BOOLLIT")]),
+                 [('B"', "kw"), ("", "id"), ("", "id"), ('"', "kw")])
+    expect.equal("a hexadecimal literal is its prefix, one sequence and the closing word", T.literal_characters([('X"41"', "HEXLIT")]),
+                 [('X"', "kw"), ("", "id"), ("…\"", "kw")])
+    expect.equal("a token that is no literal is none", T.literal_characters([("AB", "WORD")]), None)
 
 
 def case_24_the_text_frames_read_copy_replace_and_comment_entries_from_the_source_text(expect):
