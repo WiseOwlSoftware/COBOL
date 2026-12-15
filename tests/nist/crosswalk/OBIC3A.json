@@ -6,7 +6,18 @@
   {
    "line": 333,
    "text": "MOVE PARAGRAPH-NAME TO PAR-NAME",
-   "reason": "a PAR-NAME move naming no literal: its units are owed"
+   "reason": "a PAR-NAME move naming no literal: its units are owed",
+   "basis": "adjudicated: OBIC3A's PROCESS-LINE prints, by `MOVE PARAGRAPH-NAME TO PAR-NAME` (line 333), the two results the callers OBIC1A and OBIC2A hand it through PARAGRAPH-NAME, which the PAR-NAME enumeration does not read: CALL-MAIN-IC (a CALL of a subprogram whose STOP RUN ends the run unit, so control is not returned: §1985:X.5.2.4 GR2, §1985:VI.6.24.4 GR1) and IC-SORT-TEST (a SORT in a segmented subprogram, its keys sequenced and its records returned in order to an output procedure: §1985:XI.4.4.4 GR2, GR3, GR6, GR8, GR11, GR14); the site carries the rows those two tests exercise",
+   "rows": [
+    "1985-GR-X.5.2.4-2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-11",
+    "1985-GR-XI.4.4.4-14",
+    "1985-GR-VI.6.24.4-1"
+   ]
   }
  ]
 }
