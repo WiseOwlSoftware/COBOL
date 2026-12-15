@@ -67,22 +67,23 @@ def _cleared(item_id, rows, latest=()):
 EDGE = V.Register("85|2002", "85", "2002", (_item("I-alters", "alters", ["R-a"]), _item("I-restricts", "restricts", ["R-r"]),
                                             _item("I-gone", "removed", ["R-gone"]), _item("I-latest", "alters", [], ["L-1"]),
                                             _item("I-relax", "relaxes", ["R-x"]), _item("I-pts", "restricts", ["R-p"]),
-                                            _item("I-new", "restricts", ["R-n"]), _cleared("I-same", ["R-changed"], ["L-2"])), {})
-OLDER = {"R-a": {}, "R-r": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}, "R-other": {}, "R-x": {}, "R-p": {}, "R-n": {}}
+                                            _item("I-new", "restricts", ["R-n"]), _item("I-rep", "restricts", ["R-rep"]), _cleared("I-same", ["R-changed"], ["L-2"])), {})
+OLDER = {"R-a": {}, "R-r": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}, "R-other": {}, "R-x": {}, "R-p": {}, "R-n": {}, "R-rep": {}}
 SPEC = R.Spec
 REACH = R.Reach("85|2002", {
-    "I-alters": SPEC((), (R._word("ALTERS-X"),), False, "does the output differ?", False, "w"),
-    "I-restricts": SPEC((), (R._word("FORM-R"),), False, None, False, "w"),
-    "I-gone": SPEC((), (R._word("GONE"),), False, None, False, "w"),
-    "I-latest": SPEC((), (), False, "does it?", False, "w"),
-    "I-pts": SPEC(("pt-1",), (), False, None, False, "w"),
-    "I-new": SPEC((), (), True, None, False, "w"),
+    "I-alters": SPEC((), (R.token_pattern("ALTERS-X"),), (), False, "does the output differ?", "w"),
+    "I-restricts": SPEC((), (R.token_pattern("FORM-R"),), (), False, None, "w"),
+    "I-gone": SPEC((), (R.token_pattern("GONE"),), (), False, None, "w"),
+    "I-latest": SPEC((), (), (), False, "does it?", "w"),
+    "I-pts": SPEC(("pt-1",), (), (), False, None, "w"),
+    "I-new": SPEC((), (), (), True, None, "w"),
+    "I-rep": SPEC((), (), (R.token_pattern("REPLACE"),), False, None, "w"),
 }, {"t-2": {"I-alters": R.Judgment(True, "w"), "I-latest": R.Judgment(False, "w")},
     "t-neg": {"I-relax": R.Judgment(True, "w")}}, frozenset({"NEWWORD"}))
 
 
-def _stand(rules, stream="", successors=None, test="t-1", points=frozenset()):
-    return T.standing(test, stream, points, rules, OLDER, successors or {}, EDGE, CHANGES, REACH)
+def _stand(rules, stream="", successors=None, test="t-1", points=frozenset(), written=""):
+    return T.standing(test, stream, written, points, rules, OLDER, successors or {}, EDGE, CHANGES, REACH)
 
 
 def case_04_a_test_is_classed_by_what_its_program_reaches(expect):
@@ -104,6 +105,10 @@ def case_05_a_point_a_judgment_and_a_reserved_word_reach_an_item(expect):
     expect.equal("a candidate of a rule-named item needs the rule", _stand([], "", test="t-2").klass, "unchanged")
     expect.equal("a judged candidate decided as not reached is unchanged", _stand(["L-1"], test="t-2").klass, "unchanged")
     expect.equal("a rule-named candidate with no judgment is unresolved", _stand(["L-1"]).klass, "unresolved")
+    expect.equal("a written token reads the program before its REPLACE statements act", _stand([], "A B", written="X REPLACE Y").klass, "flagged-twin")
+    expect.equal("a stream token is not read in the written text", _stand([], "A B", written="FORM-R").klass, "unchanged")
+    expect.equal("a stand-in closed by its token matches whole", R.token_pattern("ALL <A:[2-9]:[^>]*>").search("MOVE ALL <A:2:AB> TO X") is not None, True)
+    expect.equal("a token that ends inside a stand-in matches nothing", R.token_pattern("ALL <A:[2-9]:").search("MOVE ALL <A:2:AB> TO X"), None)
     expect.equal("a newer rule stands for the older rule that carries into it", _stand(["N-1"], "FORM-R", {"N-1": ["R-r"]}).klass, "flagged-twin")
 
 

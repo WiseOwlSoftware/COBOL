@@ -115,7 +115,7 @@ def named_items(rules: Iterable[str], older: Mapping[str, object], next_of: Mapp
     return out
 
 
-def standing(test_id: str, stream_text: str, points: frozenset[str], rules: Iterable[str], older: Mapping[str, object],
+def standing(test_id: str, stream_text: str, written_text: str, points: frozenset[str], rules: Iterable[str], older: Mapping[str, object],
              next_of: Mapping[str, list[str]], register: variants.Register, schema_changes: Mapping[str, Mapping[str, str]],
              rch: reach.Reach) -> Standing:
     """The class of a test accepted at the older edition, from what its PROGRAM writes: each variant item whose change is not a relaxation
@@ -132,7 +132,7 @@ def standing(test_id: str, stream_text: str, points: frozenset[str], rules: Iter
         if spec is None:
             unresolved.append((item.id, "no reach is recorded for the item"))
             continue
-        found = reach.verdict(item.id, test_id, spec, stream_text, points, rch.new_words, item.id in named, rch.judgments)
+        found = reach.verdict(item.id, test_id, spec, stream_text, written_text, points, rch.new_words, item.id in named, rch.judgments)
         if found is None:
             unresolved.append((item.id, "a candidate no judgment decides"))
         elif found:
@@ -184,6 +184,42 @@ def variant_refusals(accept: Iterable[str], has_newer_output: bool, found: Stand
     return out
 
 
+def twin_ids(test_id: str, newer: str = "2002") -> tuple[str, ...]:
+    """The ids a test's twin at the newer edition may have: the test's id without its trailing edition mark (`-85`, `_85`, `-1985`,
+    `_1985`) and with `-<newer>` or `_<newer>`."""
+    base = re.sub(r"[-_](?:85|1985)$", "", test_id)
+    return (f"{base}_{newer}", f"{base}-{newer}")
+
+
+def twin_misses(case: object, found: Standing, by_id: Mapping[str, object], root: Path, older: str = "85", newer: str = "2002") -> list[str]:
+    """What a test classed `unchanged` shows against its own twin at the newer edition: a test whose twin is flagged there, or whose
+    expected output at the newer edition differs, is reached by a variant `standing` did not find (the class is wrong, not the twin).
+    The twins are the tests of `twin_ids`; their outputs are compared as bytes, a twin accepted at the newer edition against this
+    test's output at the older, and this test's own newer output against its older."""
+    if found.klass != "unchanged" or older not in case.accept:
+        return []
+
+    def outputs(c: object, edition: str) -> dict[object, bytes]:
+        return {key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e == edition or e is None}
+
+    def own(c: object, edition: str) -> dict[object, bytes]:
+        explicit = {key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e == edition}
+        return {**outputs(c, older), **explicit} if explicit else {}
+
+    out: list[str] = []
+    if (mine := own(case, newer)) and mine != outputs(case, older):
+        out.append(f"classed unchanged, yet its own {newer} expected output differs from its {older} output: a variant reaches it")
+    for twin_id in twin_ids(case.test_id, newer):
+        twin = by_id.get(twin_id)
+        if twin is None:
+            continue
+        if twin.flag is not None and newer in twin.flag.at:
+            out.append(f"classed unchanged, yet its twin {twin_id} is flagged at {newer}: a variant it writes reaches it")
+        elif newer in twin.accept and outputs(twin, newer) != outputs(case, older):
+            out.append(f"classed unchanged, yet its twin {twin_id} expects another output at {newer}: a variant it observes reaches it")
+    return out
+
+
 # ── the baseline and the report ─────────────────────────────────────────────────────────────────────────────────────────
 
 #: The tests that stood on both sides of the 85|2002 edge across a variant when the register arrived. A test not listed is
@@ -200,7 +236,7 @@ def standing_of(case: object, inputs: object, edge: variants.Register) -> Standi
     """The standing of one test accepted at the edge's older edition, read from its program (`case.stream`, the points it credits)."""
     changes = inputs.schema.variants["changes"]
     known = [r for r in case.rules if r in inputs.rows]
-    return standing(case.test_id, case.stream, inputs.credited.get(case.test_id, frozenset()), known, inputs.older, inputs.successors,
+    return standing(case.test_id, case.stream, case.written, inputs.credited.get(case.test_id, frozenset()), known, inputs.older, inputs.successors,
                     edge, changes, inputs.reach)
 
 

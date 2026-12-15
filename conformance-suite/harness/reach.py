@@ -13,11 +13,12 @@ its PROGRAM writes the changed form or observes the changed effect, so each vari
   judged    a question only a reading of the program answers (a numeric-edited operand, the value of a LINAGE clause); the answer for each
             candidate test is a record of `<older>-<newer>-judgments.json`, with its reason, and ONE refuter attacks them together.
 
-`points`, `tokens` and `reserved` find the candidates, any one of them reaching the item; `judged` says each candidate is decided by a
-judgment, and an item with `judged` and none of the three has as candidates the tests whose rules name it; `named` narrows the candidates
-of any item to the tests whose rules also name it (a condition the program's words cannot show, such as an edge of the data, is a condition
-the test was written to witness). A candidate without a judgment is
-pending (the class `unresolved`). An item whose change `relaxes` is reached by no test accepted at the older edition: that test is legal
+`points`, `tokens`, `written` and `reserved` find the candidates, any one of them reaching the item; `judged` says each candidate is decided by a
+judgment, and an item with `judged` and none of the four has as candidates the tests whose rules name it. Every candidate a trigger finds is
+judged: a program that names a neighbouring rule can still write the changed form, so no rule narrows a trigger's candidates. A candidate
+without a judgment is pending (the class `unresolved`). `tokens` read the program after its REPLACE statements act (the text the compiler
+reads); `written` reads it before, the words of a REPLACE statement among them. A token is matched whole words at a time and a stand-in
+(`<A:n:text>`) is one word, so a token that reads into a stand-in closes it (`<A:3:[^>]*>`); `audit_variants.py` refuses a token no program of the suite matches. An item whose change `relaxes` is reached by no test accepted at the older edition: that test is legal
 there, and a relaxation is the newer edition accepting what the older refused (`reached_by_negative`).
 """
 from __future__ import annotations
@@ -36,8 +37,7 @@ import cobol_text  # noqa: E402
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
 #: The literal and picture tokens of a program stand in the stream as one word each, so a trigger never reads a character inside one.
-_STAND_IN = {cobol_text.NATIONAL: "<N>", cobol_text.BOOLEAN: "<B>",
-             cobol_text.PERIOD: ".", cobol_text.DIRECTIVE: "<D>"}
+_STAND_IN = {cobol_text.NATIONAL: "<N>", cobol_text.BOOLEAN: "<B>", cobol_text.PERIOD: "."}
 
 
 _QUOTED = re.compile(r"""^[A-Za-z]*(["'])(.*)\1$""", re.S)
@@ -57,7 +57,7 @@ def _alphanumeric(text: str) -> str:
 def stream(tokens: Iterable[cobol_text.Token]) -> str:
     """The program as one line of words, upper case, a space between tokens: a word is itself, a literal or a picture is its stand-in
     (`<A:n:text>` alphanumeric of n characters, `<N>` national, `<B>` boolean, `<#:v>` numeric literal v,
-    `<P:s>` picture string s), a period is `.`, a punctuation mark is itself."""
+    `<P:s>` picture string s, `<D:name>` a compiler directive), a period is `.`, a punctuation mark is itself."""
     out = []
     for t in tokens:
         if t.kind == cobol_text.WORD:
@@ -70,6 +70,8 @@ def stream(tokens: Iterable[cobol_text.Token]) -> str:
             out.append(f"<#:{t.text}>")
         elif t.kind == cobol_text.PICTURE:
             out.append(f"<P:{t.text.upper()}>")
+        elif t.kind == cobol_text.DIRECTIVE:
+            out.append(f"<D:{t.text.upper()}>")
         else:
             out.append(_STAND_IN.get(t.kind, "<?>"))
     return " ".join(out)
@@ -81,14 +83,14 @@ class Spec:
 
     points: tuple[str, ...]
     tokens: tuple[re.Pattern[str], ...]
+    written: tuple[re.Pattern[str], ...]
     reserved: bool
     judged: str | None
-    named: bool
     why: str
 
     @property
     def mechanical(self) -> bool:
-        return bool(self.points or self.tokens or self.reserved)
+        return bool(self.points or self.tokens or self.written or self.reserved)
 
 
 @dataclass(frozen=True)
@@ -109,7 +111,7 @@ class Reach:
 EMPTY = Reach("", {}, {})
 
 
-def _word(token: str) -> re.Pattern[str]:
+def token_pattern(token: str) -> re.Pattern[str]:
     """A token trigger: the regular expression, matched where a stream word can begin and where one ends; one that opens with `^` is
     matched against the whole stream as written, for words that need not be adjacent (a lookahead for each)."""
     if token.startswith("^"):
@@ -118,9 +120,9 @@ def _word(token: str) -> re.Pattern[str]:
 
 
 def parse(reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any], new_words: frozenset[str] = frozenset()) -> Reach:
-    specs = {item: Spec(points=tuple(e.get("points", ())), tokens=tuple(_word(t) for t in e.get("tokens", ())),
-                        reserved=bool(e.get("reserved", False)), judged=e.get("judged"), named=bool(e.get("named", False)),
-                        why=e.get("why", ""))
+    specs = {item: Spec(points=tuple(e.get("points", ())), tokens=tuple(token_pattern(t) for t in e.get("tokens", ())),
+                        written=tuple(token_pattern(t) for t in e.get("written", ())),
+                        reserved=bool(e.get("reserved", False)), judged=e.get("judged"), why=e.get("why", ""))
              for item, e in reach_doc["reach"].items()}
     judgments = {test: {item: Judgment(bool(j["reached"]), str(j["why"])) for item, j in by_item.items()}
                  for test, by_item in judgment_doc["judgments"].items()}
@@ -169,21 +171,21 @@ def credited(edition: str = "85") -> dict[str, frozenset[str]]:
     return out
 
 
-def reached(spec: Spec, stream_text: str, points: frozenset[str], new_words: frozenset[str]) -> bool:
-    """Does the program (its `stream` and the points it credits) write what `spec` names? False when `spec` names nothing mechanical."""
+def reached(spec: Spec, stream_text: str, written_text: str, points: frozenset[str], new_words: frozenset[str]) -> bool:
+    """Does the program (its `stream`, its `written` text and the points it credits) write what `spec` names? False when `spec` names
+    nothing mechanical."""
     return (bool(points.intersection(spec.points)) or any(p.search(stream_text) for p in spec.tokens)
+            or any(p.search(written_text) for p in spec.written)
             or (spec.reserved and any(w in new_words for w in stream_text.split(" "))))
 
 
-def verdict(item_id: str, test_id: str, spec: Spec, stream_text: str, points: frozenset[str], new_words: frozenset[str],
-            rule_hit: bool, judgments: Mapping[str, Mapping[str, Judgment]]) -> bool | None:
+def verdict(item_id: str, test_id: str, spec: Spec, stream_text: str, written_text: str, points: frozenset[str],
+            new_words: frozenset[str], rule_hit: bool, judgments: Mapping[str, Mapping[str, Judgment]]) -> bool | None:
     """Is item `item_id` reached by test `test_id`: True, False, or None when it is a candidate no judgment has decided."""
     if spec.mechanical:
-        if not reached(spec, stream_text, points, new_words):
+        if not reached(spec, stream_text, written_text, points, new_words):
             return False
     elif not rule_hit:
-        return False
-    if spec.named and not rule_hit:
         return False
     if spec.judged is None:
         return True

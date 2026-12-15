@@ -282,7 +282,7 @@ def _refutation_problems(ids: set[str], rules: Mapping[str, Any], ctx: Context) 
 
 # ── what reaches each variant in a program ────────────────────────────────────────────────────────────────────────────
 
-REACH_KEYS = frozenset({"points", "tokens", "reserved", "judged", "named", "why"})
+REACH_KEYS = frozenset({"points", "tokens", "written", "reserved", "judged", "why"})
 
 
 def reach_problems(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any],
@@ -314,8 +314,8 @@ def reach_problems(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgmen
             continue
         if not e.get("why"):
             out.append(f"reach {iid}: no why (the reason the trigger is the changed form)")
-        if not (e.get("points") or e.get("tokens") or e.get("reserved") or e.get("judged")):
-            out.append(f"reach {iid}: names no trigger (points, tokens, reserved or judged)")
+        if not (e.get("points") or e.get("tokens") or e.get("written") or e.get("reserved") or e.get("judged")):
+            out.append(f"reach {iid}: names no trigger (points, tokens, written, reserved or judged)")
         if e.get("judged") is not None and not (isinstance(e["judged"], str) and e["judged"]):
             out.append(f"reach {iid}: judged is the question a judgment answers")
         for t in e.get("tokens", ()):
@@ -355,6 +355,37 @@ def reach_problems(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgmen
 
 # ── the command line ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+def dead_token_problems(reach_doc: Mapping[str, Any], programs: Iterable[tuple[str, str]]) -> list[str]:
+    """Every token of the reach file that matches no program of the suite: `programs` are each program's `stream` and `written` text
+    (`reach.stream`). A `tokens` pattern is read against the first, a `written` pattern against the second. A token nothing
+    matches reaches nothing; the usual cause is one that ends inside a literal's stand-in (`<A:n:text>`), which the word
+    boundary never closes."""
+    sys.path.insert(0, str(REPO / "conformance-suite" / "harness"))
+    import reach  # noqa: PLC0415  (the one reader of a token)
+    streams = list(programs)
+    out: list[str] = []
+    for iid, e in reach_doc.get("reach", {}).items():
+        for key, column in (("tokens", 0), ("written", 1)):
+            for token in e.get(key, ()):
+                try:
+                    pattern = reach.token_pattern(token)
+                except re.error:
+                    continue  # reported by reach_problems
+                if not any(pattern.search(texts[column]) for texts in streams):
+                    out.append(f"reach {iid}: {key} pattern {token!r} matches no program of the suite (a dead token: it reaches nothing)")
+    return out
+
+
+def suite_programs() -> list[tuple[str, str]]:
+    """The `stream` and `written` text of every test of the suite, read as `generate.py` reads it."""
+    sys.path.insert(0, str(REPO / "conformance-suite" / "harness"))
+    import generate  # noqa: PLC0415
+    inputs, _ = generate.repository_inputs()
+    reader = generate.Reader(generate.SUITE, inputs)
+    reader.read_tree()
+    return [(c.stream, c.written) for c in reader.cases]
+
+
 def point_ids() -> frozenset[str]:
     """The ids of the 1985 format-point catalog (scripts/spec/data/format-points-1985.json)."""
     data = json.loads((HERE / "data" / "format-points-1985.json").read_text(encoding="utf-8"))
@@ -388,6 +419,7 @@ def main(argv: list[str]) -> int:
         doc, json.loads((REPO / spec["reach"]).read_text(encoding="utf-8")), json.loads((REPO / spec["judgments"]).read_text(encoding="utf-8")),
         [json.loads(line) for line in jr.read_text(encoding="utf-8").splitlines() if line.strip()] if jr.is_file() else [],
         schema.variants, point_ids(), args.edge)
+    found += dead_token_problems(json.loads((REPO / spec["reach"]).read_text(encoding="utf-8")), suite_programs())
     for p in found:
         print(f"  {p}")
     reg = variants.parse(doc)

@@ -217,6 +217,8 @@ class Case:
     defined: frozenset[str] = frozenset()
     #: The program the compiler reads as one line of words (`reach.stream`): what a variant's token trigger is matched against.
     stream: str = ""
+    #: The same program before its REPLACE statements act (`reach.stream`): the REPLACE statement itself is among its words.
+    written: str = ""
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
@@ -879,11 +881,13 @@ class Reader:
                 self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the text is not a declared file of {where} "
                                                            f"(`files` for the default library, `libraries` for a named one, §3.1)")
         # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
-        expanded = cobol_text.apply_replace_statements(cobol_text.expand_copies(tokens, lambda name: self._library(case, name)))
+        copied = cobol_text.expand_copies(tokens, lambda name: self._library(case, name))
+        expanded = cobol_text.apply_replace_statements(copied)
         case.words = frozenset(t.text.upper() for t in expanded
                                if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text))
         case.defined = frozenset(cobol.defined_names(expanded))
         case.stream = reach.stream(expanded)
+        case.written = reach.stream(copied)
         observed = cobol.observes_exception(expanded)
         case.observes_at = (observed.source or rel, observed.line) if observed is not None else None
         reading = cobol.device_accepts(expanded)
@@ -1123,6 +1127,9 @@ def check_cases(reader: Reader) -> None:
             if across and case.test_id in inputs.variant_baseline:
                 baseline_used.add(case.test_id)
             for problem in [] if case.test_id in inputs.variant_baseline else across:
+                reader.refuse(rel, 1, problem)
+        if edge.items and edge.older in case.accept:
+            for problem in placement.twin_misses(case, placement.standing_of(case, inputs, edge), by_id, SUITE, edge.older, edge.newer):
                 reader.refuse(rel, 1, problem)
         windows = {c: list(inputs.facilities.window(placement.declared(c)).editions)
                    for c in case.constructs if placement.declared(c) in inputs.facilities}
