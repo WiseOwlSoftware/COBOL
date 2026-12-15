@@ -418,6 +418,8 @@ CLASSIFICATION = Classification(inert={
        "WiseOwl.Cobol.sln": "scripts/arch/census.py, scripts/linux-gate.sh, scripts/orchestrator/test_orchestrate_account.ps1",
        "conformance-suite/adapters/": "scripts/differential_fuzz.py (the GnuCOBOL and WiseOwl adapter files), "
                                       "scripts/orchestrator/run_probe.py (the WiseOwl adapter's environment)",
+       "conformance-suite/argued-refutations/": "conformance-suite/harness/selftests/coverage/test_coverage.py (the points term "
+                                                "excludes an argued point a stored UPHELD ruling covers)",
        "conformance-suite/fuzz-history.json": "scripts/test_fuzz_history.py (every record of the tracked history carries the "
                                               "night's date, kb/Work PB5371)",
        "conformance-suite/harness/": "scripts/line_endings.py, live_tools.py, temp_names.py, orchestrator/run_probe.py (it imports "

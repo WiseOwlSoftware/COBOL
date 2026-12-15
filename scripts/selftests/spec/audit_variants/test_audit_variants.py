@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""The content-variant register of an edition edge on planted registers (DESIGN-conformance-suite.md section 3.5, slice S12):
+what a well-formed register is, and each way it is wrong."""
+import copy
+import sys
+
+import selftest_cases
+from standard_streams import ensure_utf8
+
+T = selftest_cases.subject(__file__)   # scripts/spec/audit_variants.py
+
+RULES = {
+    "changes": {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
+                "relaxes": {"expression": "newer-form-twin"}},
+    "not-variant-classes": ["new-facility", "same-rule"],
+    "evidence": {"min-words": 3},
+    "refutation": {"outcomes": ["UPHELD", "AMENDED", "OVERTURNED"]},
+}
+OLD = {"O-1": {"kind": "GR", "locator": "VI.1"}, "O-FMT": {"kind": "FMT", "locator": "VI.6.25.2"}}
+NEW = {"N-1": {"kind": "GR", "section": "14.1"}}
+
+
+def _check(cited, quote):
+    return None if "good" in quote else "the quotation is not in the text"
+
+
+def _context(**over):
+    base = dict(rules_older=OLD, rules_newer=NEW, check=_check, real_words=lambda q: len([w for w in q.split() if len(w) > 1]),
+                f1=2, f2=3, flag_options=frozenset({"MOVE"}), vcr_rows=frozenset({"7.1"}),
+                refutations=[{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "B", "C", "D")])
+    base.update(over)
+    return T.Context(**base)
+
+
+def _variant(item_id="A", **over):
+    item = {"id": item_id, "sources": ["F.1-1"], "verdict": "variant", "title": "t", "change": "alters", "rows-older": ["O-1"],
+            "rows-newer": ["N-1"], "quotes-older": [["§1985:VI.1", "good words here"]],
+            "quotes-newer": [["§2002:14.1", "good words there"]], "why": "w"}
+    item.update(over)
+    return item
+
+
+def _register(**over):
+    doc = {"edge": "85|2002", "items": [
+        _variant("A"),
+        {"id": "B", "sources": ["F.1-2", "F.2-1"], "verdict": "not-variant", "class": "same-rule", "title": "t", "why": "w"},
+        {"id": "C", "sources": ["F.2-2", "F.2-3", "VCR-7.1"], "verdict": "not-variant", "class": "new-facility", "title": "t",
+         "why": "w"},
+        {"id": "D", "sources": ["FLAG-85-MOVE"], "verdict": "not-variant", "class": "same-rule", "title": "t", "why": "w"}],
+        "flag-85": {"ALL": "all", "MOVE": "D"}}
+    doc.update(over)
+    return doc
+
+
+def _found(doc, ctx=None):
+    return T.problems(doc, RULES, ctx or _context())
+
+
+def _has(problems, text):
+    return any(text in p for p in problems)
+
+
+def case_00_a_well_formed_register_has_no_problem(expect):
+    expect.equal("the planted register", _found(_register()), [])
+
+
+def case_01_a_variant_names_its_change_rows_and_both_editions(expect):
+    for name, over, text in (
+            ("an unknown change", {"change": "moves"}, "change 'moves'"),
+            ("no older row", {"rows-older": []}, "names the older edition's rows"),
+            ("a row the older catalog lacks", {"rows-older": ["O-9"]}, "O-9"),
+            ("a row the newer catalog lacks", {"rows-newer": ["N-9"]}, "N-9"),
+            ("no newer quotation", {"quotes-newer": []}, "quotes both editions"),
+            ("a class on a variant", {"class": "same-rule"}, "has no class")):
+        doc = _register()
+        doc["items"][0] = _variant("A", **over)
+        expect(name, _has(_found(doc), text), str(_found(doc)))
+
+
+def case_02_every_quotation_checks_and_is_long_enough(expect):
+    doc = _register()
+    doc["items"][0] = _variant("A", **{"quotes-older": [["§1985:VI.1", "bad words here"]]})
+    expect("a quotation the checker refuses is named", _has(_found(doc), "the quotation is not in the text"), str(_found(doc)))
+    doc["items"][0] = _variant("A", **{"quotes-older": [["§1985:VI.1", "good a"]]})
+    expect("a quotation under the minimum", _has(_found(doc), "fewer than 3 real words"), str(_found(doc)))
+
+
+def case_03_a_diagram_has_no_quotation_only_where_the_item_holds_the_format(expect):
+    doc = _register()
+    doc["items"][0] = _variant("A", **{"rows-older": ["O-1", "O-FMT"], "quotes-older": [["§1985:VI.1", "good words here"],
+                                                                                      ["§1985:VI.6.25.2", None]]})
+    expect.equal("a format row the item names", _found(doc), [])
+    doc["items"][0] = _variant("A", **{"quotes-older": [["§1985:VI.6.25.2", None]]})
+    expect("a null quotation with no format row", _has(_found(doc), "names no printed format"), str(_found(doc)))
+
+
+def case_04_a_not_variant_names_its_class_and_no_rows(expect):
+    doc = _register()
+    doc["items"][1]["class"] = "bogus"
+    expect("an unknown class", _has(_found(doc), "class 'bogus'"), str(_found(doc)))
+    doc = _register()
+    doc["items"][1]["rows-older"] = ["O-1"]
+    expect("rows on a not-variant", _has(_found(doc), "names no rows"), str(_found(doc)))
+    doc = _register()
+    del doc["items"][1]["why"]
+    expect("no reason", _has(_found(doc), "says why"), str(_found(doc)))
+
+
+def case_05_every_seed_item_is_judged_exactly_once(expect):
+    doc = _register()
+    doc["items"][1]["sources"] = ["F.1-2"]
+    expect("F.2 item 1 judged by none", _has(_found(doc), "F.2 item 1 of the held 2002 text is judged by no register item"), str(_found(doc)))
+    doc = _register()
+    doc["items"][2]["sources"].append("F.1-1")
+    expect("a source claimed by two items", _has(_found(doc), "is also A's"), str(_found(doc)))
+    doc = _register()
+    doc["items"][2]["sources"].append("F.2-9")
+    expect("a source beyond the printed items", _has(_found(doc), "beyond the 3"), str(_found(doc)))
+    doc = _register()
+    doc["items"][2]["sources"].remove("VCR-7.1")
+    expect("a Table 7 row judged by none", _has(_found(doc), "Table 7 row 7.1"), str(_found(doc)))
+    doc = _register()
+    doc["items"][2]["sources"].append("VCR-7.9")
+    expect("a source that is no Table 7 row", _has(_found(doc), "no row of Table 7"), str(_found(doc)))
+    doc = _register()
+    doc["items"][2]["sources"].append("X-1")
+    expect("a source of no known form", _has(_found(doc), "is none of"), str(_found(doc)))
+
+
+def case_06_the_flag_85_options_resolve(expect):
+    doc = _register()
+    del doc["flag-85"]["MOVE"]
+    expect("an option the text lists and the map lacks", _has(_found(doc), "flag-85 names ['MOVE']"), str(_found(doc)))
+    doc = _register()
+    doc["flag-85"]["MOVE"] = "Z"
+    expect("an option mapped to no item", _has(_found(doc), "item 'Z' is not in the register"), str(_found(doc)))
+
+
+def case_07_each_item_has_one_refutation_record(expect):
+    refs = [{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "B", "C")]
+    expect("an item with no record", _has(_found(_register(), _context(refutations=refs)), "D: 0 refutation records"), "")
+    refs = [{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "A", "B", "C", "D")]
+    expect("an item with two", _has(_found(_register(), _context(refutations=refs)), "A: 2 refutation records"), "")
+    refs = [{"item": i, "outcome": "MAYBE", "reason": "x"} for i in ("A", "B", "C", "D")]
+    expect("an unknown outcome", _has(_found(_register(), _context(refutations=refs)), "outcome 'MAYBE'"), "")
+    refs = [{"item": i, "outcome": "UPHELD", "reason": ""} for i in ("A", "B", "C", "D")]
+    expect("no reason", _has(_found(_register(), _context(refutations=refs)), "no reason"), "")
+
+
+def case_08_the_register_reads_back_by_older_rule(expect):
+    reg = T.variants.parse(copy.deepcopy(_register()))
+    expect.equal("the variants", [i.id for i in reg.variants()], ["A"])
+    expect.equal("a rule carries its items", [i.id for i in reg.by_rule()["O-1"]], ["A"])
+    expect.equal("the editions of the edge", (reg.older, reg.newer), ("85", "2002"))
+    expect.equal("a wrong edge is refused", _found(_register(edge="2002|2014")), ["edge is '2002|2014', not '85|2002'"])
+
+
+def case_09_the_seed_texts_are_counted(expect):
+    text = "#### F.1 A\n1) one\n2) two\n#### F.2 B\n1) x\n2) y\n3) z\n### Annex G"
+    seeds = {"F.1": {"start": "#### F.1 A", "end": "#### F.2 "}, "F.2": {"start": "#### F.2 B", "end": "### Annex G"}}
+    expect.equal("items by list", T.seed_counts(text.replace(") ", "\\) "), seeds), {"F.1": 2, "F.2": 3})
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))
