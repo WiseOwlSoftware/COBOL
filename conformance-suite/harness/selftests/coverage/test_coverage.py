@@ -421,168 +421,7 @@ def case_28_two_branches_recording_different_tests_merge_clean(expect):
         T.POINTS_DIR, T.accepted, T.measure, T.inputs_of, T.unproven = saved
 
 
-
-class _Cat:
-    """A catalog stand-in for `measure`: one parse reading, no text frames, nothing credited."""
-    parse_frames = ["statement"]
-    frames: list = []
-    keywords: set = set()
-
-    @staticmethod
-    def credit(rule, toks):
-        return set()
-
-
-def _measured(refused, translation_failures):
-    """`measure` over tests t0..t2 where `refused` do not parse and WiseOwl's record names `translation_failures`; the error
-    it raises, or the ids it credited."""
-    tests = [_Case(n) for n in range(3)]
-    saved = (T.read_parses, T.translation_failures)
-    T.read_parses = lambda dll, ts, frames, operands, flat, edition: ((c, c.test_id not in refused, []) for c in ts)
-    T.translation_failures = lambda edition: set(translation_failures)
-    out = io.StringIO()
-    try:
-        with contextlib.redirect_stdout(out):
-            return sorted(T.measure(_Cat, tests, None, "85"))
-    except RuntimeError as e:
-        return str(e)
-    finally:
-        T.read_parses, T.translation_failures = saved
-
-
-def case_29_a_test_wiseowl_cannot_parse_credits_nothing_only_with_a_failure_record_saying_so(expect):
-    """kb/Work PB7195: an accepted test that does not parse is the failure `measure` names, unless WiseOwl's failure record
-    holds that test's failure in translation; then it credits no points and the others are measured."""
-    got = _measured({"t1"}, set())
-    expect("an unparsed test with no failure record raises, naming it and the command",
-           isinstance(got, str) and "'t1'" in got and "measurements.py record --compiler wiseowl" in got, str(got))
-    expect.equal("an unparsed test with a failure record credits nothing and the rest are measured",
-                 _measured({"t1"}, {"t1"}), ["t0", "t2"])
-    got = _measured({"t1", "t2"}, {"t1"})
-    expect("a record for one of two unparsed tests leaves the other named, and only it",
-           isinstance(got, str) and "'t2'" in got and "'t1'" not in got, str(got))
-    expect.equal("a failure record on a test that parses is no reason to skip it", _measured(set(), {"t1"}), ["t0", "t1", "t2"])
-
-
-def case_30_a_missing_points_record_is_allowed_only_for_a_translation_failure(expect):
-    """kb/Work PB7195: `unmet` and `check` accept an accepted test with no points record exactly when WiseOwl's failure record
-    says the test fails in translation."""
-    tests = [_Case(n) for n in range(3)]
-    planted = {"t0": {"points": "", "text": "new", "catalog": "c", "reading": "r"},
-               "t2": {"points": "", "text": "new", "catalog": "c", "reading": "r"}}
-    want = {c.test_id: {"text": "new", "catalog": "c", "reading": "r"} for c in tests}
-    saved = (T.accepted, T.read_entries, T.inputs_of, T.translation_failures)
-    T.accepted = lambda edition: tests
-    T.read_entries = lambda edition: planted
-    T.inputs_of = lambda cat, digest, ts: {c.test_id: want[c.test_id] for c in ts}
-    try:
-        def checked(failures):
-            T.translation_failures = lambda edition: set(failures)
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                rc = T.check("85")
-            return rc, out.getvalue()
-
-        rc, said = checked(set())
-        expect("a test with no points record and no failure record is exit 1, named", rc == 1 and "'t1'" in said, said)
-        rc, said = checked({"t0"})
-        expect("a failure record on another test does not excuse it", rc == 1 and "'t1'" in said, said)
-        rc, said = checked({"t1"})
-        expect("a test WiseOwl fails to translate needs no points record", rc == 0 and "CURRENT" in said, said)
-        planted["t2"] = {**planted["t2"], "text": "old"}
-        rc, said = checked({"t1"})
-        expect("a record of a changed test is still stale beside it", rc == 1 and "'t2'" in said and "'t1'" not in said, said)
-    finally:
-        T.accepted, T.read_entries, T.inputs_of, T.translation_failures = saved
-
-
-def case_30_a_reference_modifier_is_one_operand_whatever_its_expressions(expect):
-    """§1985:IV.4.3.8.4.2 prints `(leftmost-character-position:[length])`; a parse holds it as `( p : l )` with any expression."""
-    tree = [F.SEQ, [F.OPERAND, "data-name"], [F.OPT, [F.OPERAND, "reference-modifier"]]]
-    ref = [("", "id")]
-    plain = ref + _kw("(") + [("", "int")] + _kw(":") + [("", "int")] + _kw(")")
-    expect("written with both positions", "f1/written:opnd:reference-modifier" in _credit(tree, plain), str(_credit(tree, plain)))
-    long = ref + _kw("(") + [("", "id")] + _kw("+") + [("", "int")] + _kw(":") + _kw(")")
-    expect("an expression and no length", "f1/written:opnd:reference-modifier" in _credit(tree, long), str(_credit(tree, long)))
-    expect.equal("a subscript is no reference modifier", _credit(tree, ref + _kw("(") + [("", "int")] + _kw(")")), [])
-    expect.equal("nothing after the closing parenthesis", _credit(tree, plain + [("", "int")]), [])
-
-
-def case_31_a_contained_program_is_a_source_program_operand_of_the_program_unit(expect):
-    """§1985:X.2.3.1: `[source-program] ...` after the procedure division is a program the grammar holds as a `nestedProgram`."""
-    expect("nestedProgram is an operand context", "nestedProgram" in T.OPERAND_RULES, "")
-    tree = [F.SEQ, [F.OPERAND, "identification-division"], [F.REP, [F.OPT, [F.OPERAND, "source-program"]]]]
-    toks = [("identificationDivision", "ph"), ("nestedProgram", "ph"), ("nestedProgram", "ph")]
-    expect("two contained programs credit the repetition", "f1/rep:opnd:source-program" in _credit(tree, toks), str(_credit(tree, toks)))
-    expect.equal("a program unit is not a contained program", _credit(tree, [("identificationDivision", "ph"), ("programUnit", "ph")]), [])
-
-
-def case_32_a_format_that_begins_with_the_entrys_name_is_matched_against_the_entrys_head(expect):
-    """§1985:VI.5.5.2: `{data-name-1 | FILLER}` and §1985:VI.5.10.2: `level-number {data-name-1 | FILLER} REDEFINES data-name-2` are the
-    first words of the entry, which the grammar holds in the entry and not in a clause node."""
-    name = [F.OPT, [F.ALT, [F.OPERAND, "data-name"], [F.OPTIONAL, "FILLER"]]]
-    tree = F.from_json(name)
-    expect.equal("a named entry: the run after the level number", T.Catalog.prefix(tree, [("", "int"), ("", "id"), ("PIC", "kw")], 1), [[("", "id")]])
-    expect.equal("an unnamed entry: the empty run", T.Catalog.prefix(tree, [("", "int"), ("PIC", "kw")], 1), [[]])
-    expect.equal("a FILLER entry", T.Catalog.prefix(tree, [("", "int"), ("FILLER", "kw"), ("PIC", "kw")], 1), [[("FILLER", "kw")]])
-    redefines = F.from_json([F.SEQ, [F.OPERAND, "level-number"], name, [F.WORD, "REDEFINES"], [F.OPERAND, "data-name"]])
-    toks = [("", "int"), ("", "id"), ("REDEFINES", "kw"), ("", "id"), ("PIC", "kw")]
-    expect.equal("the head up to the clause's last operand", T.Catalog.prefix(redefines, toks, 0), [toks[:4]])
-    expect.equal("an entry with no such clause has no head", T.Catalog.prefix(redefines, [("", "int"), ("", "id"), ("PIC", "kw")], 0), [])
-    cat = T.Catalog(P.load())
-    got = cat.credit("dataDescriptionEntry", [("", "int"), ("", "id"), ("REDEFINES", "kw"), ("", "id"), ("PIC", "kw"), ("", "int")])
-    expect("a REDEFINES entry credits the clause's format", "1985-FMT-VI.5.10.2/f1" in got, str(sorted(got)[:3]))
-    omitted = cat.credit("dataDescriptionEntry", [("", "int"), ("PIC", "kw"), ("", "int")])
-    expect("an entry with no name credits the omission of FILLER", any(p.startswith("1985-FMT-VI.5.5.2/f1/omit:FILLER") for p in omitted), str(sorted(omitted)[:3]))
-
-
-def case_33_a_witness_is_source_text_set_in_the_shell_of_its_frame(expect):
-    import reachable as R
-    toks = [("MOVE", "kw"), ("dataReference", "ph"), ("TO", "kw"), ("", "id"), ("", "int"), ("", "str"), ("<statement>", "ph")]
-    expect.equal("the words", R.render(toks), 'MOVE Q1 TO Q1 1 "S" CONTINUE')
-    source = R.program(["searchStatement"], toks[:4])
-    expect("a statement sits in a paragraph of the Procedure Division", "PROCEDURE DIVISION.\nP1.\nMOVE Q1 TO Q1\n.\n" in source, source)
-    expect("an entry's head is set between its lead and its tail", "1 Q1 PIC X\n" in R.program(["dataDescriptionEntry"], [("", "id")], "1", "PIC X"), "")
-    try:
-        R.program(["fileDescriptionEntry"], toks)
-        expect("a frame with no shell is named", False, "no error")
-    except R.NoShell as e:
-        expect("a frame with no shell is named", "fileDescriptionEntry" in str(e), str(e))
-    try:
-        R.render([("mystery", "ph")])
-        expect("a placeholder with no source is named", False, "no error")
-    except R.NoShell as e:
-        expect("a placeholder with no source is named", "mystery" in str(e), str(e))
-
-
-def case_34_an_owed_point_whose_witness_is_no_program_is_named_and_an_argued_row_is_left_to_its_argument(expect):
-    """A text the matcher credits is not a program: `<int> OCCURS <int> OCCURS <int> TO <int> DEPENDING <id>` was reachable and no
-    COBOL. `prove` asks the compiler, and here a compiler that refuses the witness."""
-    import reachable as R
-    tree = [F.SEQ, [F.WORD, "SEND"], [F.OPERAND, "cd-name"], [F.OPT, [F.WORD, "FROM"]]]
-    pts = P.points_of("1985-FMT-XIV.3.6.2", 1, F.from_json(tree))
-    other = P.points_of("1985-FMT-VI.6.12.2", 1, F.from_json(tree))
-    data = {"rows": {"1985-FMT-XIV.3.6.2": [{"format": 1, "tree": tree, "points": pts}],
-                     "1985-FMT-VI.6.12.2": [{"format": 1, "tree": tree, "points": other}]}}
-    cat = type("Cat", (), {"by_rule": {"sendStatement": [0], "enterStatement": [1]},
-                           "formats": [("1985-FMT-XIV.3.6.2",), ("1985-FMT-VI.6.12.2",)]})()
-    saved = R.coverage.parse_credit
-    try:
-        R.coverage.parse_credit = lambda c, cases, dll, edition: ({}, [x.test_id for x in cases], 0)
-        got = R.prove(cat, data, {p["id"] for p in pts} | {p["id"] for p in other}, None, "85")
-        expect.equal("every owed point of the unargued row is named", sorted(g.split(": ")[0] for g in got), sorted(p["id"] for p in pts))
-        expect("each says the witness does not parse", all("does not parse" in g for g in got), str(got))
-        R.coverage.parse_credit = lambda c, cases, dll, edition: ({x.test_id: {x.test_id} for x in cases}, [], 0)
-        expect.equal("a witness that parses and credits its point is accepted", R.prove(cat, data, {pts[0]["id"]}, None, "85"), [])
-        R.coverage.parse_credit = lambda c, cases, dll, edition: ({x.test_id: set() for x in cases}, [], 0)
-        got = R.prove(cat, data, {pts[0]["id"]}, None, "85")
-        expect("a witness that parses and credits nothing is named", len(got) == 1 and "does not credit" in got[0], str(got))
-    finally:
-        R.coverage.parse_credit = saved
-    expect("an argued row carries the rule that argues it", all("§1985:" in why for why in R.ARGUED.values()), str(R.ARGUED))
-
-
-def case_35_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_stales_the_record(expect):
+def case_29_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_stales_the_record(expect):
     """A record measured before a matcher or format change read CURRENT when the change lay outside a hand-picked list of
     functions (the formats module, the crosswalk, the parse-dump reading). The key now holds the source of every module
     the measure imports at module level, found from the import statements."""
@@ -627,6 +466,166 @@ def case_35_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_s
                  "the harness, no console helper)", sorted(T.measure_sources()),
                  [f"conformance-suite/harness/{m}.py" for m in ("cobol_text", "coverage", "formats", "points", "text_frames")])
 
+
+
+class _Cat:
+    """A catalog stand-in for `measure`: one parse reading, no text frames, nothing credited."""
+    parse_frames = ["statement"]
+    frames: list = []
+    keywords: set = set()
+
+    @staticmethod
+    def credit(rule, toks):
+        return set()
+
+
+def _measured(refused, translation_failures):
+    """`measure` over tests t0..t2 where `refused` do not parse and WiseOwl's record names `translation_failures`; the error
+    it raises, or the ids it credited."""
+    tests = [_Case(n) for n in range(3)]
+    saved = (T.read_parses, T.translation_failures)
+    T.read_parses = lambda dll, ts, frames, operands, flat, edition: ((c, c.test_id not in refused, []) for c in ts)
+    T.translation_failures = lambda edition: set(translation_failures)
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            return sorted(T.measure(_Cat, tests, None, "85"))
+    except RuntimeError as e:
+        return str(e)
+    finally:
+        T.read_parses, T.translation_failures = saved
+
+
+def case_30_a_test_wiseowl_cannot_parse_credits_nothing_only_with_a_failure_record_saying_so(expect):
+    """kb/Work PB7195: an accepted test that does not parse is the failure `measure` names, unless WiseOwl's failure record
+    holds that test's failure in translation; then it credits no points and the others are measured."""
+    got = _measured({"t1"}, set())
+    expect("an unparsed test with no failure record raises, naming it and the command",
+           isinstance(got, str) and "'t1'" in got and "measurements.py record --compiler wiseowl" in got, str(got))
+    expect.equal("an unparsed test with a failure record credits nothing and the rest are measured",
+                 _measured({"t1"}, {"t1"}), ["t0", "t2"])
+    got = _measured({"t1", "t2"}, {"t1"})
+    expect("a record for one of two unparsed tests leaves the other named, and only it",
+           isinstance(got, str) and "'t2'" in got and "'t1'" not in got, str(got))
+    expect.equal("a failure record on a test that parses is no reason to skip it", _measured(set(), {"t1"}), ["t0", "t1", "t2"])
+
+
+def case_31_a_missing_points_record_is_allowed_only_for_a_translation_failure(expect):
+    """kb/Work PB7195: `unmet` and `check` accept an accepted test with no points record exactly when WiseOwl's failure record
+    says the test fails in translation."""
+    tests = [_Case(n) for n in range(3)]
+    planted = {"t0": {"points": "", "text": "new", "catalog": "c", "reading": "r"},
+               "t2": {"points": "", "text": "new", "catalog": "c", "reading": "r"}}
+    want = {c.test_id: {"text": "new", "catalog": "c", "reading": "r"} for c in tests}
+    saved = (T.accepted, T.read_entries, T.inputs_of, T.translation_failures)
+    T.accepted = lambda edition: tests
+    T.read_entries = lambda edition: planted
+    T.inputs_of = lambda cat, digest, ts: {c.test_id: want[c.test_id] for c in ts}
+    try:
+        def checked(failures):
+            T.translation_failures = lambda edition: set(failures)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = T.check("85")
+            return rc, out.getvalue()
+
+        rc, said = checked(set())
+        expect("a test with no points record and no failure record is exit 1, named", rc == 1 and "'t1'" in said, said)
+        rc, said = checked({"t0"})
+        expect("a failure record on another test does not excuse it", rc == 1 and "'t1'" in said, said)
+        rc, said = checked({"t1"})
+        expect("a test WiseOwl fails to translate needs no points record", rc == 0 and "CURRENT" in said, said)
+        planted["t2"] = {**planted["t2"], "text": "old"}
+        rc, said = checked({"t1"})
+        expect("a record of a changed test is still stale beside it", rc == 1 and "'t2'" in said and "'t1'" not in said, said)
+    finally:
+        T.accepted, T.read_entries, T.inputs_of, T.translation_failures = saved
+
+
+def case_32_a_reference_modifier_is_one_operand_whatever_its_expressions(expect):
+    """§1985:IV.4.3.8.4.2 prints `(leftmost-character-position:[length])`; a parse holds it as `( p : l )` with any expression."""
+    tree = [F.SEQ, [F.OPERAND, "data-name"], [F.OPT, [F.OPERAND, "reference-modifier"]]]
+    ref = [("", "id")]
+    plain = ref + _kw("(") + [("", "int")] + _kw(":") + [("", "int")] + _kw(")")
+    expect("written with both positions", "f1/written:opnd:reference-modifier" in _credit(tree, plain), str(_credit(tree, plain)))
+    long = ref + _kw("(") + [("", "id")] + _kw("+") + [("", "int")] + _kw(":") + _kw(")")
+    expect("an expression and no length", "f1/written:opnd:reference-modifier" in _credit(tree, long), str(_credit(tree, long)))
+    expect.equal("a subscript is no reference modifier", _credit(tree, ref + _kw("(") + [("", "int")] + _kw(")")), [])
+    expect.equal("nothing after the closing parenthesis", _credit(tree, plain + [("", "int")]), [])
+
+
+def case_33_a_contained_program_is_a_source_program_operand_of_the_program_unit(expect):
+    """§1985:X.2.3.1: `[source-program] ...` after the procedure division is a program the grammar holds as a `nestedProgram`."""
+    expect("nestedProgram is an operand context", "nestedProgram" in T.OPERAND_RULES, "")
+    tree = [F.SEQ, [F.OPERAND, "identification-division"], [F.REP, [F.OPT, [F.OPERAND, "source-program"]]]]
+    toks = [("identificationDivision", "ph"), ("nestedProgram", "ph"), ("nestedProgram", "ph")]
+    expect("two contained programs credit the repetition", "f1/rep:opnd:source-program" in _credit(tree, toks), str(_credit(tree, toks)))
+    expect.equal("a program unit is not a contained program", _credit(tree, [("identificationDivision", "ph"), ("programUnit", "ph")]), [])
+
+
+def case_34_a_format_that_begins_with_the_entrys_name_is_matched_against_the_entrys_head(expect):
+    """§1985:VI.5.5.2: `{data-name-1 | FILLER}` and §1985:VI.5.10.2: `level-number {data-name-1 | FILLER} REDEFINES data-name-2` are the
+    first words of the entry, which the grammar holds in the entry and not in a clause node."""
+    name = [F.OPT, [F.ALT, [F.OPERAND, "data-name"], [F.OPTIONAL, "FILLER"]]]
+    tree = F.from_json(name)
+    expect.equal("a named entry: the run after the level number", T.Catalog.prefix(tree, [("", "int"), ("", "id"), ("PIC", "kw")], 1), [[("", "id")]])
+    expect.equal("an unnamed entry: the empty run", T.Catalog.prefix(tree, [("", "int"), ("PIC", "kw")], 1), [[]])
+    expect.equal("a FILLER entry", T.Catalog.prefix(tree, [("", "int"), ("FILLER", "kw"), ("PIC", "kw")], 1), [[("FILLER", "kw")]])
+    redefines = F.from_json([F.SEQ, [F.OPERAND, "level-number"], name, [F.WORD, "REDEFINES"], [F.OPERAND, "data-name"]])
+    toks = [("", "int"), ("", "id"), ("REDEFINES", "kw"), ("", "id"), ("PIC", "kw")]
+    expect.equal("the head up to the clause's last operand", T.Catalog.prefix(redefines, toks, 0), [toks[:4]])
+    expect.equal("an entry with no such clause has no head", T.Catalog.prefix(redefines, [("", "int"), ("", "id"), ("PIC", "kw")], 0), [])
+    cat = T.Catalog(P.load())
+    got = cat.credit("dataDescriptionEntry", [("", "int"), ("", "id"), ("REDEFINES", "kw"), ("", "id"), ("PIC", "kw"), ("", "int")])
+    expect("a REDEFINES entry credits the clause's format", "1985-FMT-VI.5.10.2/f1" in got, str(sorted(got)[:3]))
+    omitted = cat.credit("dataDescriptionEntry", [("", "int"), ("PIC", "kw"), ("", "int")])
+    expect("an entry with no name credits the omission of FILLER", any(p.startswith("1985-FMT-VI.5.5.2/f1/omit:FILLER") for p in omitted), str(sorted(omitted)[:3]))
+
+
+def case_35_a_witness_is_source_text_set_in_the_shell_of_its_frame(expect):
+    import reachable as R
+    toks = [("MOVE", "kw"), ("dataReference", "ph"), ("TO", "kw"), ("", "id"), ("", "int"), ("", "str"), ("<statement>", "ph")]
+    expect.equal("the words", R.render(toks), 'MOVE Q1 TO Q1 1 "S" CONTINUE')
+    source = R.program(["searchStatement"], toks[:4])
+    expect("a statement sits in a paragraph of the Procedure Division", "PROCEDURE DIVISION.\nP1.\nMOVE Q1 TO Q1\n.\n" in source, source)
+    expect("an entry's head is set between its lead and its tail", "1 Q1 PIC X\n" in R.program(["dataDescriptionEntry"], [("", "id")], "1", "PIC X"), "")
+    try:
+        R.program(["fileDescriptionEntry"], toks)
+        expect("a frame with no shell is named", False, "no error")
+    except R.NoShell as e:
+        expect("a frame with no shell is named", "fileDescriptionEntry" in str(e), str(e))
+    try:
+        R.render([("mystery", "ph")])
+        expect("a placeholder with no source is named", False, "no error")
+    except R.NoShell as e:
+        expect("a placeholder with no source is named", "mystery" in str(e), str(e))
+
+
+def case_36_an_owed_point_whose_witness_is_no_program_is_named_and_an_argued_row_is_left_to_its_argument(expect):
+    """A text the matcher credits is not a program: `<int> OCCURS <int> OCCURS <int> TO <int> DEPENDING <id>` was reachable and no
+    COBOL. `prove` asks the compiler, and here a compiler that refuses the witness."""
+    import reachable as R
+    tree = [F.SEQ, [F.WORD, "SEND"], [F.OPERAND, "cd-name"], [F.OPT, [F.WORD, "FROM"]]]
+    pts = P.points_of("1985-FMT-XIV.3.6.2", 1, F.from_json(tree))
+    other = P.points_of("1985-FMT-VI.6.12.2", 1, F.from_json(tree))
+    data = {"rows": {"1985-FMT-XIV.3.6.2": [{"format": 1, "tree": tree, "points": pts}],
+                     "1985-FMT-VI.6.12.2": [{"format": 1, "tree": tree, "points": other}]}}
+    cat = type("Cat", (), {"by_rule": {"sendStatement": [0], "enterStatement": [1]},
+                           "formats": [("1985-FMT-XIV.3.6.2",), ("1985-FMT-VI.6.12.2",)]})()
+    saved = R.coverage.parse_credit
+    try:
+        R.coverage.parse_credit = lambda c, cases, dll, edition: ({}, [x.test_id for x in cases], 0)
+        got = R.prove(cat, data, {p["id"] for p in pts} | {p["id"] for p in other}, None, "85")
+        expect.equal("every owed point of the unargued row is named", sorted(g.split(": ")[0] for g in got), sorted(p["id"] for p in pts))
+        expect("each says the witness does not parse", all("does not parse" in g for g in got), str(got))
+        R.coverage.parse_credit = lambda c, cases, dll, edition: ({x.test_id: {x.test_id} for x in cases}, [], 0)
+        expect.equal("a witness that parses and credits its point is accepted", R.prove(cat, data, {pts[0]["id"]}, None, "85"), [])
+        R.coverage.parse_credit = lambda c, cases, dll, edition: ({x.test_id: set() for x in cases}, [], 0)
+        got = R.prove(cat, data, {pts[0]["id"]}, None, "85")
+        expect("a witness that parses and credits nothing is named", len(got) == 1 and "does not credit" in got[0], str(got))
+    finally:
+        R.coverage.parse_credit = saved
+    expect("an argued row carries the rule that argues it", all("§1985:" in why for why in R.ARGUED.values()), str(R.ARGUED))
 
 if __name__ == "__main__":
     ensure_utf8()
