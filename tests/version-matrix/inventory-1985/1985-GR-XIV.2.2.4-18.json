@@ -3,8 +3,8 @@
  "rule-digest": "29844e6c780e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#ValidCount; src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#DestinationCount",
- "test-ref": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-18",
- "notes": "§1985:XIV.2.2.4 GR18 puts the destination count's validity on the user (\"It is the responsibility of the user to insure that the value ... is valid\"); it asks nothing of the implementation beyond GR17, and an invalid value is detected, not undefined: ValidCount answers status 30 for a value outside 1..integer-1 or not an unsigned integer (CommunicationArea.DestinationCount is null then). Probes at 85: non-numeric \"AB12\", spaces, 0, 9999 gave 30 on SEND, PURGE, ENABLE and DISABLE OUTPUT; the witness's valid count 1 delivers one message with status 00.",
+ "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-XIV.2.2.4-18",
+ "notes": "§1985:XIV.2.2.4 GR18 puts the destination count's validity on the user (\"It is the responsibility of the user to insure that the value ... is valid\"); it asks nothing of the implementation beyond GR17. Closed on the argued arm indistinguishable-consequent naming 1985-GR-XIV.2.2.4-17 (docs/CONFORMANCE.md section 8, DRV-1985-GR-XIV.2.2.4-18, signed claude: 2026-12-14, kb/Work PB7188) on the UPHELD record of an independent cobol-refuter pass (tests/version-matrix/derivation-refutations/pb7185-1985-xiv-2-2-4-18.jsonl): a violation is undefined unless otherwise specified (§1985:I.1.6) and GR17 specifies it, an error condition (ValidCount answers status 30 for a value outside 1..integer-1 or not an unsigned integer; CommunicationArea.DestinationCount is null then), witnessed under 1985-GR-XIV.2.2.4-17. retired-witness: conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-18 (the rule requires nothing of the implementation, so no test observes it apart from GR17: the closing witness is the derivation, and the test is not portable (it needs queues and destinations the implementor defines))",
  "next": {
   "kind": "REMOVED",
   "edition": 2023,

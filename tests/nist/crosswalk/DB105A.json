@@ -795,12 +795,50 @@
   {
    "line": 1255,
    "text": "MOVE EXPECTED-NAME (STATIC-INDEX) TO PAR-NAME",
-   "reason": "a PAR-NAME move naming no literal: its units are owed"
+   "reason": "a PAR-NAME move naming no literal: its units are owed",
+   "basis": "adjudicated: DB105A's name lister (lines 1255 and 1275) reports each of its 227 table-driven cases by one move of EXPECTED-NAME (STATIC-INDEX) to PAR-NAME: each case compares a name the single USE FOR DEBUGGING ALL PROCEDURES declarative stacked (§1985:XV.3.2.4 GR4, GR10, GR18, GR20) with the static table, so the site carries the rows every other unit of the program carries, the DEBUG module's rules the program's whole test exercises",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-4",
+    "1985-SR-XV.3.2.3-7",
+    "1985-SR-XV.3.2.3-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-18",
+    "1985-GR-XV.3.2.4-20"
+   ]
   },
   {
    "line": 1275,
    "text": "MOVE EXPECTED-NAME (STATIC-INDEX) TO PAR-NAME",
-   "reason": "a PAR-NAME move naming no literal: its units are owed"
+   "reason": "a PAR-NAME move naming no literal: its units are owed",
+   "basis": "adjudicated: DB105A's name lister (lines 1255 and 1275) reports each of its 227 table-driven cases by one move of EXPECTED-NAME (STATIC-INDEX) to PAR-NAME: each case compares a name the single USE FOR DEBUGGING ALL PROCEDURES declarative stacked (§1985:XV.3.2.4 GR4, GR10, GR18, GR20) with the static table, so the site carries the rows every other unit of the program carries, the DEBUG module's rules the program's whole test exercises",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-4",
+    "1985-SR-XV.3.2.3-7",
+    "1985-SR-XV.3.2.3-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-18",
+    "1985-GR-XV.3.2.4-20"
+   ]
   }
  ]
 }
