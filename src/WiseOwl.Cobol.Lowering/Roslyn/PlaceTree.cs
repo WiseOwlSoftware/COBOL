@@ -579,6 +579,7 @@ internal sealed class PlaceTree
             PrimitiveType { Kind: Primitive.Int128 } => _b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, value, profile),
             PrimitiveType { Kind: Primitive.UInt64 } => _b.Call(RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile, null, value, profile),
             PrimitiveType { Kind: Primitive.UInt128 } => _b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, value, profile),
+            // a partial function over the open EmitType: a numeric read of any other type (a decimal, a cell) has no image overload
             _ => throw Unbuilt($"the image of a numeric item read as a {EmitTypeText.Format(value.Type)}"),
         };
     }
@@ -597,6 +598,7 @@ internal sealed class PlaceTree
             PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int128,
             PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt64,
             PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt128,
+            // a partial function over the open EmitType: a numeric read of any other type (a decimal, a cell) has no image overload
             _ => throw Unbuilt($"the store of an image into a numeric item read as a {EmitTypeText.Format(current.Type)}"),
         };
         return _b.Call(store, null, image, Profile(item.Item), current);
