@@ -1440,9 +1440,10 @@ The plannable notes are exactly those `fix_clusters.py --json` lists over `clust
    covers was never started there, so no awaiting, wait or finisher of that report holds it and the cluster arms plan it, as for a landed
    branch. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
    branch's class (cherry-pick if unlanded, orient from the report if landed). **A carried branch** is the exception:
-   when another `DONE` report's branch, not on main, contains it (`branch_carrier`, `git merge-base --is-ancestor`: a
-   same-file successor merged its predecessor), its finisher merges that carrier instead of cherry-picking, because the
-   commits would otherwise land twice. A carried `FINDINGS` branch still gets its finisher, seen lead or not, unless its carrier's own `CLEAN` review answers
+   when another `DONE` report's branch, not on main, contains it (`branch_carrier`: the fold's carriage over the local
+   branches' one ancestry graph, `lane_import.carried_by_ancestry`, DESIGN-pipeline.md 5.4; a same-file successor merged
+   its predecessor; two names for one commit carry nothing), its finisher merges that carrier instead of cherry-picking,
+   because the commits would otherwise land twice. A carried `FINDINGS` branch still gets its finisher, seen lead or not, unless its carrier's own `CLEAN` review answers
    the findings (the uncapped case, whose findings the successor's review took over: `prune_worktrees.answered_by_carrier`,
    kb/Work the survey's `review_answers` rule): then it waits, naming the carrier, and no second finisher fixes
    them. Otherwise only a

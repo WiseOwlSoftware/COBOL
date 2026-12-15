@@ -39,3 +39,12 @@ ancestry (`subject.contains`, `landed_at`, `shares_unlanded`), and the survey's 
 The drift table holds 53 entries; four, the survey's own lifecycle rule and its carriage by the ancestry graph, are the
 rest of the step. The measurements read a head on main by the commit itself while the survey reads the one rule of nothing
 to land; their docs now say so, and the LANDED event will carry the time for both.
+
+Step 4, last part, and step 4 is done: the fold offers its ancestry in a batched form, `subject.held` and the carriage rule
+`subject.carries`, over one ancestry graph for every pair (one resolve and one `git log`, never a git process per pair),
+and `lane_import.carried_by_ancestry` folds each carriage as CARRIED. The survey's carriage (`prune_worktrees.contained`),
+the findings rule (`answered_by_carrier`) and the planner's carrier (`inflight.branch_carrier`, which takes the graph
+now) ask it, and the survey's state rule (`prune_worktrees.lifecycle`) reads a row's subject folded from what it measured
+(`lane_import.survey_subject`: on main, queued, bounced). The drift table holds 49 entries and none "moves at step 4".
+The planner had read a commit as its own ancestor, so two finished branches at one commit each carried the other while the
+survey said neither did; one rule now, replayed in `test_import.py` case_g (kb/Work PB7203's carriage addendum).
