@@ -1,8 +1,8 @@
 """THE FLEET-REPORT READER (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): a report
 file's name (coord.REPORT_NAME), its header (the lines above the first `## ` heading), its STATUS LINE, its header
 fields (branch, worktree, HEAD, base, gate run, the owning account), a train report's
-members, its branch-review STAMP, the one "finished report"
-predicate (Report.finished), the one order of reports (report_order), and the notes a
+members, its branch-review STAMP and READY STAMP (what a report says; whether it is READY or finished is the subject
+fold's, scripts/pipeline/lane_import.py), the one order of reports (report_order), and the notes a
 report answers (answered_notes, through the dispatch-ledger groups coord.ledger_groups reads).
 
 Every reader of a report reads it here: the wave planner (plan_wave.py), the branch survey (prune_worktrees.py, through
@@ -85,7 +85,7 @@ def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
 
 #: The header's HEAD (the branch tip the report describes: the branch survey admits a report only when this head, or a
 #: head followed only by mechanical commits, is the branch's tip) and its BASE (the commit the branch was cut from: a
-#: DISCHARGED report whose HEAD is its base produced no branch work, Report.finished).
+#: DISCHARGED report whose HEAD is its base produced no branch work, lane_import.finished).
 HEAD, BASE = sha_field("head"), sha_field("base")
 
 
@@ -247,39 +247,6 @@ class Report:
     turned_back: str | None = None  # a SPLIT report's newest turn-back heading (TURN_BACKS): a lane turned it back
     turn_backs: int = 0            # the turn-back headings the report carries: the lane's finisher job is one per turn-back
     parked_by: str | None = None   # a SPLIT report turned back under TRAIN_PARKED: the train branch whose commits it takes
-
-    @property
-    def stamped(self) -> bool:
-        """The READY STAMP is about exactly this report's HEAD (ready.py stamp): a commit after the stamp is unproved."""
-        return same_commit(self.ready_check, self.head)
-
-    @property
-    def ready(self) -> bool:
-        """THE ONE "READY FOR A TRAIN" PREDICATE: the report says READY and its READY STAMP is at its HEAD (`stamped`):
-        the implementer's branch is complete, its goldens and targeted tests pass, the gate's audits and the preflight
-        are GREEN at the committed head, and the WHOLE-population gate has NOT run: the branch waits for a train
-        (train.py), which gates it once with its siblings. Never `finished`: no review, landing or finisher reads it as
-        DONE, and the branch survey names it READY."""
-        return self.status == "READY" and self.stamped
-
-    @property
-    def unstamped(self) -> bool:
-        """The report says READY and no READY STAMP is at its HEAD (written before the stamp existed, by an implementer
-        that did not stamp it, or stamped at an older head): no train carries it until the train lane has stamped it
-        (train_lane.ensure_stamps)."""
-        return self.status == "READY" and not self.stamped
-
-    @property
-    def finished(self) -> bool:
-        """THE ONE "FINISHED REPORT" PREDICATE: DONE, or DISCHARGED with branch work (a HEAD past its
-        base: the note's retirement and its DEVLOG entry), or GATE-PENDING whose handed gate is GREEN at its HEAD
-        (`gate_state`). The rolling wave asks it through `--finished` before it reviews a return, and
-        the branch survey (prune_worktrees.lifecycle) admits only such a report to the landing states. A SPLIT, BLOCKED
-        or NOT STARTED report, a GATE-PENDING one whose gate is not GREEN, or a header with no status line, is
-        unfinished."""
-        return (self.status == "DONE"
-                or (self.status == "DISCHARGED" and bool(self.head) and not same_commit(self.head, self.base))
-                or (self.status == "GATE-PENDING" and self.gate_state == "GREEN"))
 
     @functools.cached_property
     def gate_state(self) -> str:
@@ -524,29 +491,21 @@ class IndexedReport:
     header: str = dataclasses.field(default='', repr=False)
     review: Review | None = None    # the header's branch-review stamp (parse_review, kb/Work PB3027)
     head: str | None = None         # the header's HEAD: the branch tip the report describes (HEAD)
-    finished: bool = False          # Report.finished: DONE, or DISCHARGED with a HEAD past its base
-    unfinished: bool = False        # unfinished(Report): its work stopped short, so the planner continues the branch
+    finished: bool = False          # lane_import.finished: DONE, DISCHARGED with branch work, GATE-PENDING GREEN
+    unfinished: bool = False        # lane_import.unfinished: its work stopped short, so the planner continues the branch
     wave: int = 0                   # Report.wave: the wave its name carries
     account: str | None = None      # Report.account: the header's ACCOUNT field
     members: tuple[str, ...] = ()   # Report.members: a train report's member branches
     turned_back: str | None = None  # Report.turned_back: the newest turn-back heading of a SPLIT report a lane turned back
     turn_backs: int = 0             # Report.turn_backs: how many turn-back headings it carries
     parked_by: str | None = None    # Report.parked_by: the parked train whose commits it takes
-    ready: bool = False             # Report.ready: READY with its stamp at its HEAD, a branch waiting for a train
-    unstamped: bool = False         # Report.unstamped: READY with no stamp at its HEAD, a branch the train lane stamps
+    ready: bool = False             # lane_import.ready: READY with its stamp at its HEAD, a branch waiting for a train
+    unstamped: bool = False         # lane_import.unstamped: READY with no stamp at its HEAD, which the train lane stamps
 
     @property
     def name(self) -> str:
         """The file name, w<wave><letter>-PB<lead>-report.md: what the survey's evidence prints."""
         return self.path.name
-
-
-def unfinished(r: Report) -> bool:
-    """A report whose work stopped short: SPLIT or NOT STARTED, or a GATE-PENDING one whose gate is running or ended
-    other than GREEN. The planner continues its branch (plan_wave's finisher arm); the branch survey reads the same
-    answer through IndexedReport.unfinished (planner_continues). A report a lane turned back (`turned_back`) did not stop
-    short: the lane's own finisher job continues it (DESIGN-landing-pipeline.md section 7.4), never the planner."""
-    return (r.status in FINISH_STATUSES and not r.turned_back) or r.gate_state in ("RUNNING", "ENDED")
 
 
 def planner_continues(report: IndexedReport | None, open_named: tuple[str, ...]) -> bool:
@@ -588,12 +547,14 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
     worktree."""
     if not reports_dir or not reports_dir.is_dir():
         return []
+    from pipeline import lane_import  # noqa: PLC0415  (scripts/pipeline/: the fold's reading of a report; it imports this module)
     out = []
     for r in load_reports(reports_dir):
         header = header_lines(read_text(r.path).splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
-                                 r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members,
-                                 r.turned_back, r.turn_backs, r.parked_by, r.ready, r.unstamped))
+                                 r.review, r.head, lane_import.finished(r), lane_import.unfinished(r), r.wave,
+                                 r.account, r.members, r.turned_back, r.turn_backs, r.parked_by, lane_import.ready(r),
+                                 lane_import.unstamped(r)))
     return out
 
 

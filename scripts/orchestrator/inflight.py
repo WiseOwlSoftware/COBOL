@@ -35,6 +35,7 @@ import git_batch  # noqa: E402  (scripts/: the batched git reads, one process fo
 import source_units  # noqa: E402  (scripts/arch/: the units of a file, the units a diff touches, the name match)
 import work  # noqa: E402  (scripts/spec/: note_text, THE reader of a note's whole body, its addenda included, kb/Work PB5110)
 from reports import Report, answers, ledger_slug  # noqa: E402  (the report reader: "a dispatch returned")
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report)
 if TYPE_CHECKING:
     from prune_worktrees import Replay  # noqa: E402  (imported lazily at run time: it imports this module back)
 
@@ -75,7 +76,7 @@ def git_branch_classifier(local: set[str], graph: "git_batch.Ancestry") -> Calla
 
 def branch_carrier(reports: list[Report], classify: Callable[[str], str],
                    is_ancestor: Callable[[str, str], bool]) -> Callable[[str], str | None]:
-    """branch -> the branch of a FINISHED report (Report.finished), not on main, that contains it (`is_ancestor`: the
+    """branch -> the branch of a FINISHED report (lane_import.finished), not on main, that contains it (`is_ancestor`: the
     local branches' graph, git_batch.Ancestry.is_ancestor, never a `merge-base` per pair), or None.
     Unfinished work that a finished branch merged lands WITH that branch: a SPLIT predecessor's branch carries no clean
     stamp at its tip, so it never lands alone (prune_worktrees.contained: an unreviewed checkpoint lands through the
@@ -86,7 +87,7 @@ def branch_carrier(reports: list[Report], classify: Callable[[str], str],
     first commit) carries no work to anyone, so it has no carrier: asked of git, an on-base tip is an ancestor of EVERY
     finished branch that merged main, and the partition would read the live agent's files as the work of whichever of them was
     newest, then exempt that branch's finisher from them."""
-    done = list(dict.fromkeys(r.branch for r in reversed(reports) if r.branch and r.finished))
+    done = list(dict.fromkeys(r.branch for r in reversed(reports) if r.branch and lane_import.finished(r)))
     cache: dict[str, str | None] = {}
 
     def carried(branch: str) -> str | None:
@@ -483,7 +484,7 @@ def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports:
             continue
         rep = by_branch.get(branch or "")
         notes = set(rep.notes if rep else []) | set((branch_notes or {}).get(branch or "", []))
-        done = rep if state in CONTINUED_STATES and rep and rep.finished else None
+        done = rep if state in CONTINUED_STATES and rep and lane_import.finished(rep) else None
         out[owner] = InFlight(set(files), branch, notes, done, state)
     return out
 

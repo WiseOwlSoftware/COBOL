@@ -170,20 +170,27 @@ def case_070_the_planner_continues_rule_has_one_home(expect):
     import plan_wave
     import prune_worktrees as pw
     import reports
-    expect.equal("plan_wave's unfinished IS reports.unfinished (one rule, no copy)", plan_wave.unfinished is reports.unfinished, True)
+    from pipeline import lane_import
+    expect.equal("plan_wave reads the fold's unfinished (lane_import.unfinished) and defines none: one rule, no copy",
+                 (hasattr(plan_wave, "unfinished"), hasattr(reports, "unfinished"), plan_wave.lane_import is lane_import),
+                 (False, False, True))
 
-    class _R:   # what unfinished reads of a Report: its status, its handed gate's state and a lane's turn-back
+    class _R:   # what the fold reads of a Report: its status, head, handed gate's state, a lane's turn-back
         def __init__(self, status, gate_state="NONE", turned_back=None):
             self.status, self.gate_state, self.turned_back = status, gate_state, turned_back
+            self.head, self.base, self.branch = "1" * 9, "2" * 9, "b"
+            self.account, self.ready_check, self.review = None, None, None
 
-    got = {(st, g): reports.unfinished(_R(st, g)) for st in ("DONE", "SPLIT", "NOT STARTED", "GATE-PENDING", "BLOCKED")
-           for g in ("NONE", "RUNNING", "ENDED", "GREEN")}
-    want = {k: k[0] in ("SPLIT", "NOT STARTED") or k[1] in ("RUNNING", "ENDED") for k in got}
+    # a handed gate is a GATE-PENDING report's alone (Report.gate_state is NONE for every other status)
+    got = {(st, g): lane_import.unfinished(_R(st, g if st == "GATE-PENDING" else "NONE"))
+           for st in ("DONE", "SPLIT", "NOT STARTED", "GATE-PENDING", "BLOCKED") for g in ("NONE", "RUNNING", "ENDED", "GREEN")}
+    want = {k: k[0] in ("SPLIT", "NOT STARTED") or (k[0] == "GATE-PENDING" and k[1] in ("RUNNING", "ENDED")) for k in got}
     expect.equal("unfinished: SPLIT or NOT STARTED, or a handed gate RUNNING or ENDED (a GATE-PENDING one gone red)",
                  got, want)
     expect.equal("... but a SPLIT a lane turned back (any heading of reports.TURN_BACKS) is the lane's finisher job's, "
                  "never the planner's to continue",
-                 [reports.unfinished(_R("SPLIT", "NONE", h)) for h in reports.TURN_BACKS], [False] * len(reports.TURN_BACKS))
+                 [lane_import.unfinished(_R("SPLIT", "NONE", h)) for h in reports.TURN_BACKS],
+                 [False] * len(reports.TURN_BACKS))
 
     def _row(rep=None, named=(), state="DECISION"):
         return pw.Row("w1", "UNLANDED", [], [], 2, "wt", None, 0, 600.0, "x", report=rep, state=state, tip="t1",

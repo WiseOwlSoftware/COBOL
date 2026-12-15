@@ -3,7 +3,9 @@
 pending train carries its members, a released one too (VALIDATED); a landed train lands its members at the heads it
 merged and carries none at the branch tip; a train whose branch is gone carries nothing; a member whose agent went on is a
 new submission at its new tip, which no train carries (H1); and a member two live train reports carry is refused the
-second time and named, where the old reader answered with the later train alone and said nothing.
+second time and named, where the old reader answered with the later train alone and said nothing. A fix-lane report
+is its branch's submission folded (READY, finished, findings, unfinished are readings of its state), and the train lane's
+input folds each READY branch with its tip, its train and the rule of nothing to land.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/lane_import/test_import.py"""
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ from standard_streams import ensure_utf8
 
 li = selftest_cases.subject(__file__)   # scripts/pipeline/lane_import.py
 import reports  # noqa: E402  (scripts/orchestrator/, on the path lane_import set)
+import owner  # noqa: E402
 import train  # noqa: E402
 from pipeline import subject as sj  # noqa: E402
 
@@ -102,6 +105,78 @@ def case_d_a_member_two_live_trains_carry_is_refused_the_second_time(expect):
                  (got.subjects[sj.submission_id(one, A)].carrier, len(got.refusals),
                   "carried by 20261212T074209Z-b1 while 20261212T074209Z carries it" in got.refusals[0]),
                  ("20261212T074209Z", 1, True))
+
+
+def _fix_report(d: Path, letter: str, status: str, *, head: str = A, base: str = B, stamp: str | None = None,
+                review: str = "", extra: str = "") -> reports.Report:
+    p = d / f"w2{letter}-PB{ord(letter)}-report.md"
+    p.write_text(f"{status}\n# PB{ord(letter)}\n**Status:** {status} · **branch:** `b-{letter}` · **HEAD:** `{head}` · "
+                 f"**base:** `{base}` · **account:** `operator`\n"
+                 + (f"**ready-check:** `{stamp}` · audits GREEN · preflight GREEN (9 classes)\n" if stamp else "")
+                 + (f"**Review:** {review}\n" if review else "") + f"\n## Rule\nx\n{extra}", encoding="utf-8", newline="\n")
+    rep = reports.parse_report(p)
+    assert rep is not None
+    return rep
+
+
+def case_e_a_fix_lane_report_is_its_submission_folded(expect):
+    """Each status of a fix-lane report as the facts it states and the state the fold reads (lane_import.report_events);
+    READY, finished, findings and unfinished are each a reading of that state, never of the status line."""
+    d = scratch_dir("lane-import-reports-")
+    rep = {
+        "ready": _fix_report(d, "a", "READY", stamp=A),
+        "unstamped": _fix_report(d, "b", "READY"),
+        "stamped-older": _fix_report(d, "c", "READY", stamp=B),
+        "done": _fix_report(d, "d", "DONE"),
+        "clean": _fix_report(d, "e", "DONE", review=f"CLEAN rv {A}"),
+        "findings": _fix_report(d, "f", "DONE", review=f"FINDINGS 2 rv {B} review-w2f.jsonl"),
+        "discharged": _fix_report(d, "g", "DISCHARGED"),
+        "discharged-empty": _fix_report(d, "h", "DISCHARGED", base=A),
+        "split": _fix_report(d, "i", "SPLIT"),
+        "turned-back": _fix_report(d, "j", "SPLIT", extra=f"\n{reports.TURN_BACKS[0]}\nwhy\n"),
+        "blocked": _fix_report(d, "k", "BLOCKED"),
+        "gate-running": _fix_report(d, "l", "GATE-PENDING"),
+        "gate-ended": _fix_report(d, "m", "GATE-PENDING"),
+        "gate-green": _fix_report(d, "n", "GATE-PENDING"),
+    }
+    for k, g in (("gate-running", "RUNNING"), ("gate-ended", "ENDED"), ("gate-green", "GREEN")):
+        rep[k].__dict__["gate_state"] = g          # the handed gate's reading (Report.gate_state, a cached property)
+    S = sj.State
+    got = {k: (s.lane, s.progress) if (s := li.submission(r)) else None for k, r in rep.items()}
+    expect.equal("the fold's state of each report's submission",
+                 got,
+                 {"ready": (li.READY_LANE, S.VALIDATED), "unstamped": (li.READY_LANE, S.SUBMITTED),
+                  "stamped-older": (li.READY_LANE, S.SUBMITTED), "done": (li.OWN_LANE, S.VALIDATED),
+                  "clean": (li.OWN_LANE, S.REVIEWED), "findings": (li.OWN_LANE, S.TURNED_BACK),
+                  "discharged": (li.OWN_LANE, S.VALIDATED), "discharged-empty": None,
+                  "split": (li.STOPPED_LANE, S.SUBMITTED), "turned-back": (li.STOPPED_LANE, S.TURNED_BACK),
+                  "blocked": None, "gate-running": (li.OWN_LANE, S.VALIDATING), "gate-ended": (li.OWN_LANE, S.RED),
+                  "gate-green": (li.OWN_LANE, S.VALIDATED)})
+    reading = {k: "".join(n[0] for n, f in (("ready", li.ready), ("unstamped", li.unstamped), ("finished", li.finished),
+                                            ("Findings", li.findings), ("Xunfinished", li.unfinished)) if f(r))
+               for k, r in rep.items()}
+    expect.equal("the readings: r ready, u unstamped, f finished, F findings, X unfinished",
+                 reading,
+                 {"ready": "r", "unstamped": "u", "stamped-older": "u", "done": "f", "clean": "f", "findings": "fF",
+                  "discharged": "f", "discharged-empty": "", "split": "X", "turned-back": "", "blocked": "",
+                  "gate-running": "X", "gate-ended": "X", "gate-green": "f"})
+
+
+def case_f_readiness_folds_the_branch_with_its_report(expect):
+    """The train lane's input: each branch's newest READY report folded with its tip, its train and the rule of nothing to
+    land. Every READY report that is not READY says why."""
+    d = scratch_dir("lane-import-readiness-")
+    for letter in "abcdef":
+        _fix_report(d, letter, "READY", stamp=None if letter == "b" else A)
+    tips = {"b-a": A, "b-b": A, "b-c": A, "b-e": B, "b-f": A}
+    accounts = owner.Accounts("operator", (), {}.get)
+    got = li.readiness(reports.load_reports(d), tips.get, lambda b: b == "b-f", {"b-c": "T9"}, accounts=accounts)
+    expect.equal("a: VALIDATED at the tip is READY; b: SUBMITTED is UNSTAMPED; c: IN TRAIN; d: its branch gone; e: the "
+                 "tip past the HEAD; f: nothing to land, not waiting",
+                 ([r.branch for r in got.ready], [r.branch for r in got.unstamped], sorted(got.refused),
+                  got.refused["b-b"], "carried by train T9" in got.refused["b-c"], got.refused["b-d"],
+                  "is not the branch tip" in got.refused["b-e"]),
+                 (["b-a"], ["b-b"], ["b-b", "b-c", "b-d", "b-e"], li.UNSTAMPED, True, "the branch does not exist", True))
 
 
 if __name__ == "__main__":

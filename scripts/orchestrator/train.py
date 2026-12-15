@@ -17,10 +17,10 @@ functions by hand (a train the operator builds is carried like the lane's: `lane
 WHY. An implementer's whole-population gate (~12 minutes, ~29.5 k Conformance and ~43 k Unit cases), its review, its
 merge-queue run, its DEVLOG entry and its ledger publish are PER-LANDING costs that do not scale with the size of the fix
 (sixteen single-mechanism groups would each pay all of them). So an implementer runs only its targeted
-tests and the cheap audits and reports `READY` (reports.Report.ready: its branch is complete, its goldens pass, its
+tests and the cheap audits and reports `READY` (lane_import.ready: its branch is complete, its goldens pass, its
 READY stamp, `ready.py stamp`, proves the gate's audits and the preflight GREEN at its HEAD, and the whole population
 has NOT run). This script collects the READY branches into a train; a READY report with no stamp at its HEAD waits for
-the train lane to stamp it (`unstamped_branches`, train_lane.ensure_stamps).
+the train lane to stamp it (`lane_import.readiness`' unstamped, train_lane.ensure_stamps).
 
 THE TRAIN. `plan` reads every fix-lane report; the newest of each branch that is READY, whose HEAD is the branch tip
 (an agent resumed after its report describes no commit), whose tip is not yet on main and which no live train carries
@@ -176,61 +176,6 @@ def newest_by_branch(reports: Sequence[Report]) -> dict[str, Report]:
     return out
 
 
-#: Why a READY report with no stamp at its HEAD is no READY branch yet (`ready_branches`' second value).
-UNSTAMPED = "READY with no ready-check at its HEAD: the train lane stamps it (ready.py stamp), then a train carries it"
-
-
-def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-                   carried: Mapping[str, str] | None = None, *,
-                   accounts: owner_mod.Accounts) -> tuple[list[Ready], dict[str, str]]:
-    """-> (the READY branches, oldest report first; {branch: why a READY report is no READY branch}). A branch is READY
-    when its newest report is (`Report.ready`: it says READY and its READY stamp is at its HEAD), this account owns it
-    (`accounts`, owner.Accounts: never another account's branch, and never one whose owner cannot be read), the branch
-    exists, its tip is the report's HEAD and is not on main, and no live train carries it (`carried`: {member: train id},
-    `lane_import.carried_by_trains`). A READY report of another account, with no readable owner, whose branch moved on (a resumed agent),
-    that a train carries or that has no stamp at its HEAD (UNSTAMPED, `unstamped_branches`) is listed in the second value
-    with its reason, never silently dropped; one whose work landed is not waiting."""
-    ready, unstamped, refused = _readiness(reports, tip_of, landed, carried, accounts)
-    return ready, {**refused, **{u.branch: UNSTAMPED for u in unstamped}}
-
-
-def unstamped_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-                       carried: Mapping[str, str] | None = None, *, accounts: owner_mod.Accounts) -> list[Ready]:
-    """The branches READY in all but the stamp, oldest report first: every rule of `ready_branches` holds, and the newest
-    report says READY with no READY stamp at its HEAD (`Report.unstamped`). The train lane stamps each one
-    (train_lane.ensure_stamps); a GREEN stamp makes it a READY branch, a red one turns its report SPLIT."""
-    return _readiness(reports, tip_of, landed, carried, accounts)[1]
-
-
-def _readiness(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-               carried: Mapping[str, str] | None,
-               accounts: owner_mod.Accounts) -> tuple[list[Ready], list[Ready], dict[str, str]]:
-    """The one reading of `ready_branches` and `unstamped_branches`: (stamped, unstamped, refused)."""
-    ready: list[Ready] = []
-    unstamped: list[Ready] = []
-    refused: dict[str, str] = {}
-    for branch, rep in newest_by_branch(reports).items():
-        if not (rep.ready or rep.unstamped):
-            continue
-        if foreign := accounts.foreign(rep):
-            refused[branch] = f"{foreign[0]}: {foreign[1]}"
-            continue
-        if carried and branch in carried:
-            refused[branch] = f"carried by train {carried[branch]}: it lands with that train"
-            continue
-        tip = tip_of(branch)
-        if tip is None:
-            refused[branch] = "the branch does not exist"
-        elif landed(branch):
-            continue    # on main already: the train that carried it landed
-        elif not rep.head or not same_commit(rep.head, tip):
-            refused[branch] = f"the report's HEAD {(rep.head or 'none')[:12]} is not the branch tip {tip[:12]}: it describes no commit of it"
-        else:
-            (ready if rep.ready else unstamped).append(Ready(branch, rep, tip, accounts.mine))
-    return (sorted(ready, key=lambda r: report_order(r.report)), sorted(unstamped, key=lambda r: report_order(r.report)),
-            refused)
-
-
 @dataclasses.dataclass(frozen=True)
 class Selection:
     """What `select` decided for each READY branch (DESIGN-landing-pipeline.md section 7.2, membership by the merge): the
@@ -308,7 +253,8 @@ def resolve_members(branches: Sequence[tuple[str, str]], reports: Sequence[Repor
     bad: list[str] = []
     for branch, tip in branches:
         rep, now = newest.get(branch), tip_of_(branch)
-        if rep is None or not rep.ready or now is None or not same_commit(now, tip) or not same_commit(rep.head or "", tip):
+        if (rep is None or not lane_import.ready(rep) or now is None or not same_commit(now, tip)
+                or not same_commit(rep.head or "", tip)):
             bad.append(f"{branch} (planned at {tip[:12]}, now {(now or 'gone')[:12]}, its report "
                        f"{rep.status if rep else 'missing'})")
         else:
@@ -567,14 +513,14 @@ def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None]
                   inside: Callable[[str], bool] = lambda b: False,
                   excluding: Iterable[str] = (), carried: Mapping[str, str] | None = None, *,
                   accounts: owner_mod.Accounts) -> list[str]:
-    """This account's READY branches waiting for a train (`ready_branches`: another account's wait for that account's
+    """This account's READY branches waiting for a train (`lane_import.readiness`: another account's wait for that account's
     train, which a landing of this one can never ride), the ones the train lane stamps first among them
-    (`unstamped_branches`: a train carries each once its stamp is GREEN), not counting `excluding` (the branch being
+    (its `unstamped`: a train carries each once its stamp is GREEN), not counting `excluding` (the branch being
     landed), any `inside(branch)` (a member the branch being landed already contains: it lands with that branch) or any a
     live train carries (`carried`, `lane_import.carried_by_trains`): a branch inside a train being gated or landed waits for no train."""
-    ready, unstamped, _ = _readiness(reports, tip_of, landed, carried, accounts)
+    got = lane_import.readiness(reports, tip_of, landed, carried, accounts=accounts)
     skip = set(excluding)
-    return [r.branch for r in sorted([*ready, *unstamped], key=lambda r: report_order(r.report))
+    return [r.branch for r in sorted([*got.ready, *got.unstamped], key=lambda r: report_order(r.report))
             if r.branch not in skip and not inside(r.branch)]
 
 
@@ -640,11 +586,6 @@ def tip_of(branch: str) -> str | None:
     return out if rc == 0 else None
 
 
-def contained_in(branch: str, carrier: str) -> bool:
-    rc, _ = git("merge-base", "--is-ancestor", f"refs/heads/{branch}", carrier)
-    return rc == 0
-
-
 def real_waiting(excluding: Iterable[str] = (), carrier: str | None = None, reports_dir: pathlib.Path | None = None,
                  coord_dir: pathlib.Path | None = None) -> list[str]:
     """waiting_ready over the real reports and repository, for the account this process runs as (owner.mine);
@@ -652,7 +593,9 @@ def real_waiting(excluding: Iterable[str] = (), carrier: str | None = None, repo
     rdir = reports_dir or coord.reports_dir()
     reps = reports_mod.load_reports(rdir, coord_dir)
     landed = functools.partial(subject.landed, repo=REPO)   # the repository tip_of reads
-    return waiting_ready(reps, tip_of, landed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
+    def inside(branch: str) -> bool:
+        return bool(carrier) and subject.contains(str(carrier), f"refs/heads/{branch}", lambda args: git(*args))
+    return waiting_ready(reps, tip_of, landed, inside,
                          excluding, lane_import.carried_by_trains(rdir, tip_of, landed),
                          accounts=owner_mod.Accounts.read(coord.coord_dir(str(coord_dir) if coord_dir else None), reps))
 
@@ -1401,7 +1344,8 @@ def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
     landed = functools.partial(subject.landed, repo=REPO)   # the repository tip_of reads
     carried = lane_import.carried_by_trains(coord.reports_dir(), tip_of, landed)
     accounts = owner_mod.Accounts.read(cdir, reps)
-    ready, refused = ready_branches(reps, tip_of, landed, carried, accounts=accounts)
+    readiness = lane_import.readiness(reps, tip_of, landed, carried, accounts=accounts)
+    ready, refused = readiness.ready, readiness.refused
     if a.action == "waiting":
         for br in waiting_ready(reps, tip_of, landed, excluding=a.skip, carried=carried, accounts=accounts):
             print(br)

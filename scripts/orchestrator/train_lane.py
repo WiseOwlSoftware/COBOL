@@ -80,7 +80,7 @@ fix is on main: a record born while another standing record names a job whose fi
 record clears when each one passes there or is ABSENT there; while main is still red there, it moves there with only
 the checks still main's, those failing there and those no probe observed (DESIGN-landing-pipeline.md section 4.1).
 THE STAMP (DESIGN-landing-pipeline.md section 5.2). A train carries only a READY report stamped at its HEAD
-(reports.Report.ready); the lane stamps every other READY report itself, so none is stranded. Every tick first reads the
+(lane_import.ready); the lane stamps every other READY report itself, so none is stranded. Every tick first reads the
 stamps in flight back (`read_stamps`: by the answer file and the process, as a gate is read back; an observing tick
 reads them too, `observe_stamps`), then an acting tick ensures one for each unstamped READY report (`ensure_stamps`):
 `ready.py stamp` started DETACHED, in a
@@ -218,7 +218,7 @@ class LeaseWait(Exception):
 
 def lane_dir(cdir: pathlib.Path, account: str) -> pathlib.Path:
     """The train lane's state of ONE account lane (`owner.mine`): its journals and its hold. A train carries only its own
-    account's branches (`train.ready_branches`), so only that account's driver steps, bisects or records it."""
+    account's branches (`lane_import.readiness`), so only that account's driver steps, bisects or records it."""
     return cdir / ts.LANES / account
 
 
@@ -277,11 +277,11 @@ class Effects:
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
     survey: Callable[[], tuple[list[dict[str, Any]] | None, str]]  # this tick's survey rows (`tick_survey`), or (None, why they were not read)
-    shares: Callable[[str, str, str], bool]                       # (base, tip, tip) -> the two tips share a commit the base lacks (`shares_unlanded`)
+    shares: Callable[[str, str, str], bool]                       # (base, tip, tip) -> the two tips share a commit the base lacks (subject.shares_unlanded: a question git cannot answer is False, so the row stays a possible partner and an unknown never shortens the wait)
     lease: Callable[[str, str, str], str | None]                  # (worktree, holder, why) -> its lease id, taken or resumed (section 7.3); None: no worktree there; worktree_lease.LeaseHeld: another holder's
     unlease: Callable[[str, str], bool]                           # (worktree, lease id) -> given back, or in the lock no more (False: under a gate or probe still running)
     probe_worktree: str                                           # the account's probe worktree, where scripts/probe.py runs
-    unstamped: Callable[[], list[train.Ready]]                    # the branches READY but for the stamp (train.unstamped_branches), `offered`
+    unstamped: Callable[[], list[train.Ready]]                    # the branches READY but for the stamp (lane_import.readiness), `offered`
     stamp: Callable[[dict[str, Any], pathlib.Path], int]          # (request {branch, report, head, try}, answer file) -> pid (ensure)
     stamp_answer: Callable[[dict[str, Any]], tuple[str, dict[str, Any]]]   # the started stamp -> (RUNNING|DONE|DIED, its answer)
     account: str                                                  # the account lane whose train this is (`lane_dir`)
@@ -1535,7 +1535,7 @@ def read_stamp(lane: pathlib.Path, st: ts.Stamp, fx: Effects, say: Say) -> None:
 
 def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """THE TRAIN LANE STAMPS (section 5.2), so no READY report is stranded: every READY report with no stamp at its HEAD
-    (`fx.unstamped`, train.unstamped_branches, `offered`: only a branch the landing lane's survey reads READY) gets a
+    (`fx.unstamped`, lane_import.readiness, `offered`: only a branch the landing lane's survey reads READY) gets a
     stamp, `ensure_stamp` for each in its own guard. A round is acted on only while its branch is listed at the round's
     head, so a RED round whose branch is not listed is left as it is: a report moved on or stamped is never listed at
     that head again, a SPLIT one only once it is READY there again (`stamp_next`), and the red of a branch the survey
@@ -1592,7 +1592,7 @@ def stamp_next(st: ts.Stamp | None) -> str:
 
 def stamps_owed(lane: pathlib.Path, unstamped: list[train.Ready]) -> set[str]:
     """THE READY BRANCHES WHOSE STAMP THE LANE STILL OWES OR IS RUNNING (DESIGN-landing-pipeline.md section 6.1, rule 2):
-    each READY branch with no stamp at its HEAD (`unstamped`, train.unstamped_branches) whose round at its tip is absent,
+    each READY branch with no stamp at its HEAD (`unstamped`, lane_import.readiness) whose round at its tip is absent,
     in flight or to be started again (`stamp_next` in STAMP_OWED). A GREEN stamp makes it a READY branch that can ride the
     lone branch's train; a round that is RED, PARKED or parked next owes nothing."""
     rounds = ts.stamps(lane)
@@ -1614,7 +1614,7 @@ def ensure_stamp(lane: pathlib.Path, r: train.Ready, st: ts.Stamp | None, fx: Ef
     stamped (a REFUSED answer, or a WRITTEN one whose stamp the report does not carry), or whose marked red finds the
     report READY again at this head, is started again up to STAMP_TRIES in all, and then, or after FAULT_MAX faults in
     a row, the branch is PARKED and its account told once (`park_stamp`). The round's head is the branch tip's whole
-    sha (`r.tip`), which train._readiness proved the report's HEAD names: the lane's own journal never carries a
+    sha (`r.tip`), which lane_import.readiness proved the report's HEAD names: the lane's own journal never carries a
     spelling an agent wrote into a report."""
     head = r.tip
     act = stamp_next(st)
@@ -1846,7 +1846,7 @@ def launch_detached_gate(worktree: str, log: pathlib.Path, lease: str | None) ->
 
 
 def foreign_skips(refused: dict[str, str]) -> list[str]:
-    """One line for each READY report `train.ready_branches` refused because another account owns its branch or its
+    """One line for each READY report `lane_import.readiness` refused because another account owns its branch or its
     owner cannot be read (owner.py): said once per step, so no READY branch is passed over unsaid."""
     return [f"train lane: {branch}: passed over, {why}" for branch, why in sorted(refused.items())
             if why.startswith(owner.FOREIGN_STATES)]
@@ -1899,17 +1899,6 @@ def tick_survey(cdir: pathlib.Path) -> tuple[list[dict[str, Any]] | None, str]:
     return lane.rows, ""
 
 
-def shares_unlanded(base: str, a: str, b: str, repo: pathlib.Path) -> bool:
-    """Whether the commits `a` and `b` share a commit `base` lacks (`train.possible_partners`, rule 4): a merge base of the
-    two that is no ancestor of the base. Two commits with no common ancestor share nothing. A question git cannot answer
-    (a commit it does not know) is False: the row stays a possible partner and the lone branch's bound applies, so an
-    unknown never shortens the wait."""
-    rc, out = train.git("merge-base", "--all", a, b, cwd=repo)
-    if rc != 0:
-        return False
-    return any(train.git("merge-base", "--is-ancestor", m, base, cwd=repo)[0] == 1 for m in out.split())
-
-
 def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     import measured_params  # noqa: PLC0415
     import probe as probe_mod  # noqa: PLC0415  (scripts/: the probe, started detached)
@@ -1955,18 +1944,18 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
             said.add(line)
             say(line)
 
-    def readiness() -> tuple[list[train.Ready], dict[str, str]]:
-        """`train.ready_branches` over the reports now: the READY branches and the reports it refused, before the survey's
-        test (`offered`) weighs any of them."""
+    def readiness() -> lane_import.Readiness:
+        """The fold's readiness of the reports now (`lane_import.readiness`): the READY branches, the ones READY but for
+        the stamp and the reports it refused, before the survey's test (`offered`) weighs any of them."""
         rs = reps()
-        return train.ready_branches(rs, train.tip_of, landed, lane_import.carried_by_trains(rdir, train.tip_of, landed),
-                                    accounts=owner.Accounts.read(cdir, rs, account))
+        return lane_import.readiness(rs, train.tip_of, landed, lane_import.carried_by_trains(rdir, train.tip_of, landed),
+                                     accounts=owner.Accounts.read(cdir, rs, account))
 
     def ready() -> list[train.Ready]:
-        got, refused = readiness()
-        for line in foreign_skips(refused):
+        got = readiness()
+        for line in foreign_skips(got.refused):
             say(line)
-        return offered(got, cdir, say_once)
+        return offered(got.ready, cdir, say_once)
 
     def markable(branch: str, tip: str) -> bool:
         """Whether a red train that merged `tip` may turn `branch` back: it is a READY branch at that tip, and no hand
@@ -1976,13 +1965,10 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         import landing_states  # noqa: PLC0415
         if branch in landing_states.integration_carried(land_lane.view(cdir).rows):
             return False
-        return any(r.branch == branch and same_commit(r.tip, tip) for r in readiness()[0])
+        return any(r.branch == branch and same_commit(r.tip, tip) for r in readiness().ready)
 
     def unstamped() -> list[train.Ready]:
-        rs = reps()
-        return offered(train.unstamped_branches(rs, train.tip_of, landed,
-                                                lane_import.carried_by_trains(rdir, train.tip_of, landed),
-                                                accounts=owner.Accounts.read(cdir, rs, account)), cdir, say_once)
+        return offered(readiness().unstamped, cdir, say_once)
 
     def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:
         """The lane's stamp of one report (ready.py's lane form, detached): in the report's own worktree, else in the
@@ -2080,7 +2066,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         probe=lambda req, answer: probe_mod.launch(probe_wt, req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
         on_main=on_main, flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since,
-        survey=lambda: tick_survey(cdir), shares=lambda base, a, b: shares_unlanded(base, a, b, repo), lease=lease,
+        survey=lambda: tick_survey(cdir), shares=lambda base, a, b: subject.shares_unlanded(base, a, b, lambda args: train.git(*args, cwd=repo)), lease=lease,
         unlease=lambda wt, lease_id: worktree_lease.surrender(wt, lease_id), probe_worktree=str(probe_wt),
         unstamped=unstamped, stamp=stamp, stamp_answer=ready_mod.answer, account=account)
 

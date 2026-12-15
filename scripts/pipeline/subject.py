@@ -13,7 +13,7 @@ QUEUED, LANDED at H, NOTHING TO LAND, HELD, ABANDONED, CARRIED by another subjec
 ABANDONED and BYPASS are terminal: no fact changes them, and a fact after one is refused (`Refused`).
 
 THE FACTS (`Fact`), each an `Event` with the head it is about:
-    SUBMIT       a submission at H (branch, account, kind); a train's build at T with its members ({branch: head})
+    SUBMIT       a submission at H (branch, account, lane); a train's build at T with its members ({branch: head})
     VALIDATING   validation started at H              VALIDATED / RED   its verdict at H
     REVIEWING    review started at H                  REVIEWED / TURNED_BACK   its outcome at H
     CARRIED      another subject (`by`, a train or a submission) carries this one at H
@@ -58,7 +58,7 @@ import pathlib
 import re
 import subprocess
 import sys
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -170,7 +170,9 @@ class Subject:
     """The fold's answer about one subject. `state`: what it is now (HELD while a hold stands; `progress` is the state
     under the hold). `head`: the head `state` is about. `carrier`: the subject that carries it (a train when IN TRAIN).
     `landed_head`: the head that reached main (LANDED, NOTHING TO LAND, BYPASS), else None. `held`: the hold's reason.
-    `evidence`: the words of the fact that set the state (the nothing-to-land rule's, an abandon's, a bounce's class)."""
+    `evidence`: the words of the fact that set the state (the nothing-to-land rule's, an abandon's, a bounce's class).
+    `lane`: the kind of submission an old lane's report made (its SUBMIT's `lane`: lane_import's READY_LANE, OWN_LANE,
+    STOPPED_LANE), '' for any other subject."""
     id: str
     kind: Kind
     state: State
@@ -182,6 +184,7 @@ class Subject:
     held: str | None = None
     evidence: str = ""
     members: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    lane: str = ""
 
     @property
     def terminal(self) -> bool:
@@ -230,6 +233,7 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
     held: str | None = None
     evidence = ""
     members: dict[str, str] = {}
+    lane = ""
     before_carried: tuple[State, str | None] | None = None
 
     def refuse(why: str) -> None:
@@ -271,6 +275,7 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
             kind = Kind(e.data.get("subject_kind", Kind.SUBMISSION.value))
             branch = e.data.get("branch")
             members = dict(e.data.get("members") or {})
+            lane = str(e.data.get("lane") or "")
             progress, head = State.SUBMITTED, e.head
         elif f == Fact.HELD:
             held = str(e.data.get("why") or "held")
@@ -306,7 +311,7 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
     if progress is None:
         progress = State.SUBMITTED
     state = State.HELD if held is not None and progress not in TERMINAL else progress
-    return Subject(subject_id, kind, state, progress, head, branch, carrier, landed, held, evidence, members)
+    return Subject(subject_id, kind, state, progress, head, branch, carrier, landed, held, evidence, members, lane)
 
 
 def fold_all(journals: Mapping[str, Sequence[Event]]) -> dict[str, Subject]:
@@ -435,6 +440,41 @@ def landed(branch: str, repo: pathlib.Path | str | None = None) -> bool:
     on main, or merging it into main lands nothing. Such a branch is no READY branch, is never stamped and rides no
     train, whatever its report says."""
     return nothing_to_land(f"refs/heads/{branch}", repo) is not None
+
+
+# ── THE ANCESTRY OF THE OLD LANES' CARRIAGE ─────────────────────────────────────────────────────────────────────────────
+#: A git runner: the arguments after `git` -> (exit code, standard output). Each reader passes its own (its repository,
+#: its test's planted one), so these rules read the world the reader reads.
+Git = Callable[[Sequence[str]], tuple[int, str]]
+
+
+def contains(carrier: str, rev: str, git: Git) -> bool:
+    """Whether `carrier` (main, a train's branch, a successor that merged `rev`, a later head of one line) holds the commit
+    `rev` itself: the same commit, or an ancestor of it. THE one ancestry test of the old lanes' carriage, which a CARRIED
+    fact records once the lanes journal it. It says nothing of work main received as other commits (that is
+    `nothing_to_land`'s); a question git cannot answer is False."""
+    return carrier == rev or git(["merge-base", "--is-ancestor", rev, carrier])[0] == 0
+
+
+def landed_at(head: str, git: Git, main: str = MAIN) -> str | None:
+    """When `head` reached `main`: the commit time (ISO 8601) of the first first-parent commit of main that holds it
+    (`contains`), the merge that landed it; None when main does not hold it (its LANDED event carries the time once the
+    landing journals it)."""
+    if not contains(main, head, git):
+        return None
+    rc, out = git(["log", "--first-parent", "--ancestry-path", "--reverse", "--format=%cI", f"{head}..{main}"])
+    first = out.strip().splitlines()[0] if rc == 0 and out.strip() else ""
+    return first or None
+
+
+def shares_unlanded(base: str, a: str, b: str, git: Git) -> bool:
+    """Whether the commits `a` and `b` share a commit `base` lacks: a merge base of the two that `base` does not hold
+    (`contains`), so the two are one line of work no train has landed. Two commits with no common ancestor share nothing;
+    a question git cannot answer is False."""
+    rc, out = git(["merge-base", "--all", a, b])
+    if rc != 0:
+        return False
+    return any(git(["merge-base", "--is-ancestor", m, base])[0] == 1 for m in out.split())
 
 
 def self_check() -> list[str]:

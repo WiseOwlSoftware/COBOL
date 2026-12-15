@@ -51,6 +51,7 @@ import probe as probe_mod  # noqa: E402  (scripts/: a planted probe's answers; `
 import reports  # noqa: E402
 import train  # noqa: E402
 from pipeline import lane_import  # noqa: E402
+from pipeline import subject  # noqa: E402
 import train_state as ts  # noqa: E402
 from pipeline.capacity import ExclusiveLock  # noqa: E402  (the lock a tick holds: a case plants its holder)
 
@@ -589,7 +590,7 @@ def case_0451_two_tips_share_an_unlanded_commit_when_a_merge_base_is_off_main(ex
     tip = {b: repo.git("rev-parse", b) for b in ("lone", "stacked", "beside")}
 
     def shares(base: str, a: str, b: str) -> bool:
-        return tl.shares_unlanded(base, a, b, repo.path)
+        return subject.shares_unlanded(base, a, b, lambda args: train.git(*args, cwd=repo.path))
     expect.equal("a branch built on the lone one shares its unlanded commit; one cut from main beside it shares none; a "
                  "commit git does not know answers nothing, so the row stays a possible partner",
                  (shares(main, tip["lone"], tip["stacked"]), shares(main, tip["lone"], tip["beside"]),
@@ -2040,7 +2041,9 @@ def case_100_a_live_train_carries_its_members_until_shelved_and_a_red_member_tur
     expect.equal("a landed train branch, or a gone one, carries nothing",
                  (lane_import.carried_by_trains(rdir, tips.get, lambda br: True), lane_import.carried_by_trains(rdir, {}.get, lambda br: False)), ({}, {}))
     reps = reports.load_reports(rdir)
-    ready, refused = train.ready_branches(reps, tips.get, lambda br: False, lane_import.carried_by_trains(rdir, tips.get, lambda br: False), accounts=ACCOUNTS)
+    got = lane_import.readiness(reps, tips.get, lambda br: False, lane_import.carried_by_trains(rdir, tips.get, lambda br: False),
+                                accounts=ACCOUNTS)
+    ready, refused = got.ready, got.refused
     expect.equal("a carried branch is no READY branch, named with its train",
                  ([r.branch for r in ready], refused.get("b-a", "")[:22]), ([], "carried by train T1: i"))
     expect.equal("the solo refusal does not count a carried branch as waiting",
@@ -2052,7 +2055,8 @@ def case_100_a_live_train_carries_its_members_until_shelved_and_a_red_member_tur
     train.mark_red(a, "the bisection ended here")
     again = reports.parse_report(a.path)
     expect.equal("the red member's report is SPLIT (the wave planner's finisher), with the evidence, and no longer READY",
-                 (again.status, again.ready, again.branch, "## Train gate RED\nthe bisection ended here" in a.path.read_text(encoding="utf-8")),
+                 (again.status, lane_import.ready(again), again.branch,
+                  "## Train gate RED\nthe bisection ended here" in a.path.read_text(encoding="utf-8")),
                  ("SPLIT", False, "b-a", True))
     train.mark_red(again, "twice")
     expect.equal("marking it again under the same section is an ensure: the report is left as it was",
@@ -2487,7 +2491,7 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
     train_src = (ORCH / "train.py").read_text(encoding="utf-8")
     texts = [train.solo_refusal("worktree-x", ["worktree-y"], False, None, False), train.GATE_PLACEHOLDER,
              *land_lane.WAITS.values(), *[ln for ln in train_src.splitlines() if "gate it ONCE" in ln or "train.py release" in ln],
-             train.UNSTAMPED]
+             lane_import.UNSTAMPED]
     named = {m.group(0) for t in texts for m in re.finditer(r"train\.py [a-z]+|build-local\.ps1|ready\.py stamp", t)}
     expect("the messages name the commands the old loop never ran (the gate, the release, the READY stamp)",
            {"build-local.ps1", "train.py release", "ready.py stamp"} <= named, sorted(named))
@@ -3214,7 +3218,7 @@ def case_241_a_round_parked_on_a_retired_answer_is_reopened_and_decided_by_one_s
 
 def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelling(expect):
     """DESIGN-landing-pipeline.md section 5.2: a READY report may spell its HEAD in 9 characters; the round's head is
-    the branch tip's whole sha, which train._readiness proved the report's HEAD names. Every event of the stamp journal
+    the branch tip's whole sha, which lane_import.readiness proved the report's HEAD names. Every event of the stamp journal
     and the stamp's request carry the tip; its answer file and the RED heading carry the tip's first 12 characters."""
     w = World([], stamps={"b": ["RED"]})
     tip = "9f3c2a71b" * 4 + "abcd"                                         # a whole sha; the report writes its first 9
@@ -3222,7 +3226,7 @@ def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelli
     os.utime(rep.path, (w.t - 30 * 86400, w.t - 30 * 86400))
     w.unstamped.append(train.Ready("b", rep, tip, "operator"))
     expect.equal("the report spells its HEAD in 9 characters and is READY with no stamp at it",
-                 (len(tip), rep.head, rep.unstamped), (40, tip[:9], True))
+                 (len(tip), rep.head, lane_import.unstamped(rep)), (40, tip[:9], True))
     w.step(3)
     lane = tl.lane_dir(w.cdir, w.account)
     events = ts.read(ts.stamp_path(lane, "b"))

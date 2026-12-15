@@ -806,9 +806,12 @@ def done_times(branch: str, reports_dir: pathlib.Path, not_after: str, git: Git,
     a chain. The merge queue merges with method MERGE (ruleset-main.json),
     so every landed branch head is an ancestor of main and of every branch cut after it; without this a later landing
     under a reused lead note (a lead note that lands in several records or phases) would take the FIRST
-    landing's finish as its DONE. plan_wave's branch survey applies the same rule: an ancestor of origin/main landed."""
+    landing's finish as its DONE. It reads the commit itself on `upstream` (subject.contains), never the one rule of
+    nothing to land the branch survey reads (subject.nothing_to_land, which reads a head whose work main received as
+    other commits as landed too): such a head stays in its chain here until its LANDED event carries the landing."""
     import reports  # noqa: PLC0415  (THE report reader: status, lead and HEAD are parsed in one place)
-    reps = [r for r in reports.load_reports(reports_dir) if r.finished and r.head]
+    from pipeline import lane_import, subject  # noqa: PLC0415  (scripts/pipeline/: the fold's reading of a report, ancestry)
+    reps = [r for r in reports.load_reports(reports_dir) if lane_import.finished(r) and r.head]
     if not reps:
         return []
     rc, log = git(["log", "--format=%B", f"{upstream}..HEAD"])
@@ -824,19 +827,17 @@ def done_times(branch: str, reports_dir: pathlib.Path, not_after: str, git: Git,
             times[sha] = t if t and iso_time(t) <= limit else None
         return times[sha]
 
-    def is_ancestor(a: str, b: str) -> bool:
-        return a == b or git(["merge-base", "--is-ancestor", a, b])[0] == 0
-
     landed: dict[str, bool] = {}
 
     def unlanded(r: reports.Report) -> bool:
         if r.head not in landed:
-            landed[r.head] = is_ancestor(r.head, upstream)
+            landed[r.head] = subject.contains(upstream, r.head, git)
         return not landed[r.head]
 
     per_lead: dict[str, dt.datetime] = {}
     for s in filter(unlanded, seeds):
-        chain = [r for r in reps if r.lead == s.lead and (r is s or is_ancestor(r.head, s.head)) and unlanded(r)]
+        chain = [r for r in reps
+                 if r.lead == s.lead and (r is s or subject.contains(s.head, r.head, git)) and unlanded(r)]
         found = [iso_time(t) for r in chain if (t := finished(r.head))]
         if found:
             per_lead[s.lead] = min([*found, *([per_lead[s.lead]] if s.lead in per_lead else [])])
@@ -880,7 +881,8 @@ def stage_times(branch: str, reports_dir: pathlib.Path, coord_dir: pathlib.Path,
     done = min((x for x in (done, old.get("done")) if x), key=iso_time, default=None)
     import review_findings  # noqa: PLC0415  (THE findings-file reader)
     reps = reports.load_reports(reports_dir)
-    mine = [r for r in reps if r.branch == branch and r.finished]
+    from pipeline import lane_import  # noqa: PLC0415  (scripts/pipeline/: the fold's reading of a report)
+    mine = [r for r in reps if r.branch == branch and lane_import.finished(r)]
     leads = {r.lead for r in mine}
     slugs = {r.slug.lower() for r in reps if r.lead in leads}
     ats = [g["at"] for g in coord.ledger_groups(coord_dir)

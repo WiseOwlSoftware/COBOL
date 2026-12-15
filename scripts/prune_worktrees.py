@@ -56,8 +56,8 @@ who acts next:
                    rule, so the survey and the planner never disagree on WHO carries whom).
   A FINISHED BRANCH is decided by ONE rule of three coverages, never by a report's age:
     1. its newest fix-lane report (`w<wave><letter>-PB<lead>-report.md`, coord.py REPORT_NAME, under
-       coord.reports_dir()) is FINISHED (reports.Report.finished: `Status: DONE`, or DISCHARGED with a HEAD past its
-       base) and COVERS the tip: its HEAD is the tip, or every commit after it is mechanical (main merged in cleanly,
+       coord.reports_dir()) is FINISHED (lane_import.finished: `Status: DONE`, DISCHARGED with a HEAD past its base,
+       GATE-PENDING GREEN) and COVERS the tip: its HEAD is the tip, or every commit after it is mechanical (main merged in cleanly,
        the DEVLOG stamp, a notes-only commit: `unreviewed_since`, the one coverage rule the review stamp and `enqueue.py land` read). The
        report's HEAD is its header's HEAD field, else the head its review stamp names (reports.parse_report: the
        reviewer stamps the head it reviewed). A report naming neither, or followed by a commit no
@@ -132,12 +132,12 @@ who acts next:
                    alone is not "its work landed": a MERGED branch whose tip is a commit of origin/main's own first-parent
                    line (cut from main a moment ago, or fast-forwarded to it: no commit of its own, `Row.on_main_line`)
                    carries no work, and stays IN FLIGHT while fresh (touched in the last --min-age minutes).
-  READY            its newest fix-lane report says READY and its HEAD is the tip (reports.Report.ready; kb/Work PB6357): the
+  READY            its newest fix-lane report says READY and its HEAD is the tip (lane_import.ready; kb/Work PB6357): the
                    implementer's targeted tests and cheap audits passed, the whole-population gate has not run, and
                    the branch waits for a TRAIN (scripts/orchestrator/train.py), which merges N such branches, gates them
                    once, has them reviewed once and lands them once. A READY branch a train branch or a hand integration
                    contains is IN FLIGHT, carried by it, and reads LANDED once that branch has. A READY report with no
-                   READY stamp at its HEAD (reports.Report.unstamped) is READY too, and its evidence says the train lane
+                   READY stamp at its HEAD (lane_import.unstamped) is READY too, and its evidence says the train lane
                    stamps it before a train carries it, or is stamping it now (its round, train_lane.stamp_rounds): the
                    lane's work, never a decision, until the lane PARKS its stamp, which reads DECISION with the park's
                    reason.
@@ -1192,7 +1192,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                                         + (f' once it is idle {min_age} min; it {touched}' if fresh else ''))
     rep = row.report
     if row.content not in LANDED_CONTENT and rep and rep.finished:
-        # A FINISHED report (reports.Report.finished) decides the branch only where it COVERS the tip: its HEAD is the
+        # A FINISHED report (lane_import.finished) decides the branch only where it COVERS the tip: its HEAD is the
         # tip, or every commit after it is mechanical (unreviewed_since, the coverage rule of the review stamp and of
         # `enqueue.py land`). Never the report's age (enqueue.py's merge and DEVLOG stamp postdate it).
         if rep.lead_terminal:
@@ -1232,7 +1232,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     if (row.content not in LANDED_CONTENT and rep and (rep.ready or rep.unstamped) and same_commit(rep.head, row.tip)
             and not rep.lead_terminal):
         # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report whose HEAD is the tip, the one head
-        # the train lane takes it at (train.ready_branches, or train.unstamped_branches to stamp it, by the same
+        # the train lane takes it at (lane_import.readiness: ready, or unstamped to stamp it, by the same
         # reports.same_commit). It runs no whole-population gate and takes no review of its own; train.py gates it once
         # with its siblings
         if rep.unstamped:
@@ -1279,7 +1279,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                 f'the tip is past its HEAD {rep.head[:12]} by mechanical commits only (a clean merge of main, a '
                 'register-only commit)')
         return 'DECISION', (f'{rep.name}: READY, but {past}, and the train lane takes a READY branch only at its '
-                            'report\'s HEAD (train.ready_branches); ' + evidence(row))
+                            'report\'s HEAD (lane_import.readiness); ' + evidence(row))
     return 'DECISION', evidence(row)
 
 
@@ -1620,7 +1620,7 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
 
     A TRAIN CARRIES ITS READY MEMBERS WHATEVER ITS OWN STATE, as the train lane reads them (lane_import.carried_by_trains: each member
     at the tip the train merged, while the train's report is not shelved and its branch is not on main), and
-    train.ready_branches takes no member a live train carries. So a READY member of a released train that reads DECISION
+    lane_import.readiness takes no member a live train carries. So a READY member of a released train that reads DECISION
     is carried by that train, whose decision decides both, and never reads READY with no lane to take it. The survey
     indexes a released train's report alone: the members of the train the train lane is gating read READY, and the
     landing driver names them once, as that train's path (landing_driver.paths).
@@ -3725,7 +3725,7 @@ def self_test() -> int:
         check(ready['ready-moved'].state == 'DECISION'
               and ready['ready-moved'].report_since == [rscratch.git('rev-parse', 'ready-moved')]
               and f'1 commit since its HEAD {rheads["ready-moved"][:12]}' in ready['ready-moved'].why
-              and 'train.ready_branches' in ready['ready-moved'].why,
+              and 'lane_import.readiness' in ready['ready-moved'].why,
               f'a tip one commit past its READY report\'s HEAD is a DECISION naming that commit: '
               f'{ready["ready-moved"].state}: {ready["ready-moved"].why}')
         check(ready['ready-noted'].state == 'DECISION' and ready['ready-noted'].report_since == []
@@ -3749,13 +3749,13 @@ def self_test() -> int:
             return rscratch.run('merge-base', '--is-ancestor', f'refs/heads/{b}', 'origin/main').returncode == 0
         rcarried = lane_import.carried_by_trains(rrdir, rtip, rlanded)
         raccounts = owner_mod.Accounts('operator', (), {}.get)
-        taken, refused = train.ready_branches(load_reports(rrdir), rtip, rlanded, rcarried, accounts=raccounts)
-        to_stamp = train.unstamped_branches(load_reports(rrdir), rtip, rlanded, rcarried, accounts=raccounts)
+        got = lane_import.readiness(load_reports(rrdir), rtip, rlanded, rcarried, accounts=raccounts)
+        taken, refused, to_stamp = got.ready, got.refused, got.unstamped
         check(sorted(r.name for r in rrows if r.state == 'READY') == [r.branch for r in to_stamp] == ['ready-tip']
-              and taken == [] and refused.get('ready-tip') == train.UNSTAMPED
+              and taken == [] and refused.get('ready-tip') == lane_import.UNSTAMPED
               and set(refused) == {'ready-tip', 'ready-moved', 'ready-noted', 'ready-carried'},
               f'the survey reads READY exactly where the train lane takes the branch, here to stamp it '
-              f'(train.unstamped_branches; train.ready_branches takes no report with no stamp at its HEAD): '
+              f'(lane_import.readiness: unstamped, never ready with no stamp at its HEAD): '
               f'{[r.name for r in rrows if r.state == "READY"]} against {[r.branch for r in to_stamp]}, taken '
               f'{[r.branch for r in taken]}, refused {refused}')
         land_lane.lane_dir(rcoord).mkdir(parents=True, exist_ok=True)
@@ -3868,16 +3868,16 @@ def self_test() -> int:
 
         def isurvey() -> tuple[dict[str, Row], list[str], list[str]]:
             """The survey's rows; then the READY branches the train lane offers a train from them, read as
-            train_lane.real_effects' `ready` reads them (train.ready_branches, then train_lane.offered over the survey
+            train_lane.real_effects' `ready` reads them (lane_import.readiness, then train_lane.offered over the survey
             file the landing tick writes), and what it says."""
             rows_now = survey(irepo, reports=report_index(irdir, lambda n: False), slugs=set(), min_age=180,
                               stale_hours=24, live=live, coord_dir=icoord, prs=None, account=None)
             coord.write_json(land_lane.survey_path(icoord), {
                 'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
                 'rows': land_lane.row_dicts(rows_now, None, icoord)})
-            taken_now, _ = train.ready_branches(load_reports(irdir), itip, ilanded,
-                                                lane_import.carried_by_trains(irdir, itip, ilanded),
-                                                accounts=owner_mod.Accounts('operator', (), {}.get))
+            taken_now = lane_import.readiness(load_reports(irdir), itip, ilanded,
+                                              lane_import.carried_by_trains(irdir, itip, ilanded),
+                                              accounts=owner_mod.Accounts('operator', (), {}.get)).ready
             said: list[str] = []
             offered = [r.branch for r in train_lane.offered(taken_now, icoord, said.append)]
             return {r.name: r for r in rows_now}, offered, said

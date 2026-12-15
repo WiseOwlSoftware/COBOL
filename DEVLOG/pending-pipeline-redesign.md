@@ -27,5 +27,15 @@ the one rule of nothing to land. `scripts/pipeline/lane_import.py` is the one ad
 the fold. `prune_worktrees.nothing_to_land`, `train.landed` and `train.live_trains` are deleted; the landing, the MAIN RED
 fix check, the train readiness, the close and the survey read the fold. Two of those readers had tested ancestry alone,
 so a branch whose merge leaves main's tree as it is read as work to land. The drift test refuses any other function that
-derives a subject state and names the 73 that remain, each with its reason; the READY and finished families are the rest
-of the step.
+derives a subject state and names the 73 that remained, each with its reason.
+
+Step 4, second part: the adapter reads the fix-lane reports into facts, so a report is its branch's submission at its HEAD
+in one of three lanes (READY, its own gate, stopped short), and READY, unstamped, finished, findings and unfinished are
+readings of the fold's state. `Report.ready`, `stamped`, `unstamped` and `finished`, `reports.unfinished`,
+`train.ready_branches`, `unstamped_branches`, `_readiness`, `train.contained_in` and `train_lane.shares_unlanded` are
+deleted; the train lane, `train.py plan`, the solo refusal's count, the planner, the review stamp and the measurements read
+`lane_import` (`readiness` folds each branch's newest READY report with its train, its branch and its tip) or the fold's
+ancestry (`subject.contains`, `landed_at`, `shares_unlanded`), and the survey's carriage reader folds the survey's rows.
+The drift table holds 53 entries; four, the survey's own lifecycle rule and its carriage by the ancestry graph, are the
+rest of the step. The measurements read a head on main by the commit itself while the survey reads the one rule of nothing
+to land; their docs now say so, and the LANDED event will carry the time for both.

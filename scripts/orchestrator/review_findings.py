@@ -470,7 +470,7 @@ def stamp(report: pathlib.Path, findings_file: pathlib.Path) -> str:
     """Write the newest verdict of `findings_file` into the report's header: replace its Review line, else insert one
     right under the status line (reports.header_lines and reports.status_line: the planner's own reading).
 
-    A report that is not FINISHED (reports.Report.finished: DONE, or DISCHARGED with branch work) is REFUSED, a
+    A report that is not FINISHED (lane_import.finished: DONE, DISCHARGED with branch work, GATE-PENDING GREEN) is REFUSED, a
     header with no status line among them: the branch survey never admits such a report, so a stamp on it would read as
     a reviewed branch that nobody lands (a header that begins with an empty line and has no
     `Status:` would take the stamp under line 0, and the reviewed, gate-GREEN branch would sit in the DECISION rows)."""
@@ -480,7 +480,8 @@ def stamp(report: pathlib.Path, findings_file: pathlib.Path) -> str:
     if " " in str(findings_file):
         raise RecordError(f"the findings file path must have no space (the stamp reads it as one word): {findings_file}")
     rep = reports.parse_report(report)
-    if rep is None or not rep.finished:
+    from pipeline import lane_import  # noqa: PLC0415  (scripts/pipeline/: the fold's reading of a report)
+    if rep is None or not lane_import.finished(rep):
         raise RecordError(f"{report} is not a finished fix-lane report ("
                           + ("not a w<wave><letter>-PB<lead>-report.md name" if rep is None else
                              f"status {rep.status or 'missing: no status line in the first six header lines'}"

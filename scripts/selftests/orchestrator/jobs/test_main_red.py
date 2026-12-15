@@ -35,6 +35,7 @@ import train  # noqa: E402
 import train_lane  # noqa: E402
 import train_state as ts  # noqa: E402
 import worktree_lease as wl  # noqa: E402  (scripts/: the lease the fix's worktree is born with)
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's readiness of the reports)
 
 #: The clock of every tick: the survey is read at it, and the jobs are registered at it.
 T0 = dt.datetime(2026, 12, 13, 9, 30, 43, tzinfo=dt.timezone.utc)
@@ -400,13 +401,12 @@ def case_040_its_done_is_closed_ready_at_the_pushed_tip_in_the_report_the_lane_w
                   ("READY", tip, p.branch, p.base, owner.mine(p.c), "PB2")))
     reps = reports.load_reports(p.c / "scratch" / "reports")
     accounts = owner.Accounts.of(owner.mine(p.c), reps)
-    ready, refused = train.ready_branches(reps, {p.branch: tip}.get, lambda b: False, accounts=accounts)
-    to_stamp = train.unstamped_branches(reps, {p.branch: tip}.get, lambda b: False, accounts=accounts)
-    expect.equal("... and the train lane takes it at the tip to stamp it (train.unstamped_branches): READY with no stamp "
-                 "there, so no train carries it until the lane's stamp is GREEN (train.ready_branches, the train's "
+    got = lane_import.readiness(reps, {p.branch: tip}.get, lambda b: False, accounts=accounts)
+    expect.equal("... and the train lane takes it at the tip to stamp it (lane_import.readiness' unstamped): READY with "
+                 "no stamp there, so no train carries it until the lane's stamp is GREEN (its ready, the train's "
                  "input, refuses it UNSTAMPED)",
-                 ([(r.branch, r.tip) for r in to_stamp], [(r.branch, r.tip) for r in ready], refused),
-                 ([(p.branch, tip)], [], {p.branch: train.UNSTAMPED}))
+                 ([(r.branch, r.tip) for r in got.unstamped], [(r.branch, r.tip) for r in got.ready], got.refused),
+                 ([(p.branch, tip)], [], {p.branch: lane_import.UNSTAMPED}))
     expect.equal("the job is closed once: the rule reads RIDES, and the step finds no subject in it again",
                  (_rule(p).step, jobs.main_subjects(p.c, jobs.load(p.c), owner.mine(p.c), lambda wt: tip,
                                                     jobs.added_paths, said.append)), ("RIDES", []))
