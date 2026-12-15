@@ -100,7 +100,10 @@ import pathlib
 import re
 import subprocess
 import sys
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, Sequence
+
+if TYPE_CHECKING:
+    from pipeline import worktree_lease  # the annotation of a worktree born leased
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -1159,7 +1162,7 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
-def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lease: "worktree_lease.Lease | None" = None) -> None:
+def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lease: worktree_lease.Lease | None = None) -> None:
     """THE LANES' ONE CREATOR OF A BRANCH IN A WORKTREE OF ITS OWN: `branch` made at `base` and checked out in `worktree`
     (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main), or with no `base` the branch that stands,
     checked out where it stands (a parked branch's `decide` job, jobs.start_decided). `lease` is the lease its holder
@@ -1192,7 +1195,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
           mark: Callable[[Ready, str], None] | None = None,
           base: str | None = None,
           settle: Callable[[pathlib.Path], object] | None = None,
-          lease: "worktree_lease.Lease | None" = None) -> tuple[str, list[Ready], dict[str, str]]:
+          lease: worktree_lease.Lease | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """ENSURE the train branch `train-<id>` is built (DESIGN-landing-pipeline.md section 7.3): a train already built is
     adopted (`adopt`); otherwise make it in `worktree` from `base` (the base `select` merged onto; default origin/main),
     merge `ready` into it in order (a merge `select` proved clean that conflicts here is TrainError CONFLICT: the base

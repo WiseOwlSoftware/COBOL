@@ -2888,7 +2888,7 @@ def case_168_a_build_that_raises_anything_else_gives_its_lease_back_and_the_trai
         return [types.SimpleNamespace(report=types.SimpleNamespace(wave=1))]
 
     def built_then_raised(members, sid, wt, wave, k, rdir, base=None, lease=None, **_):
-        repo.git("worktree", "add", "-q", "--lock", "--reason", lock, "-b", f"{train.TRAIN_PREFIX}{sid}", str(wt), start)
+        repo.git("worktree", "add", "-q", "--lock", "--reason", lease.reason(), "-b", f"{train.TRAIN_PREFIX}{sid}", str(wt), start)
         raised.append(sid)
         raise OSError("planted: the settle could not write its file")
 
