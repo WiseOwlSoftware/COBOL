@@ -816,10 +816,10 @@ def case_108_replay_a_shelved_train_s_branch_is_shelved_never_a_decision(expect)
 
 
 def case_109_replay_a_bisected_red_train_a_finisher_reported_whole_stays_over(expect):
-    """Train 20261212T074209Z (members PB6874's and PB6176's branches) gated RED and was bisected; its subset -b1, PB6874
-    alone, gated GREEN and was released. An account's finisher then took the RED train's branch whole, fixed PB6176's red
-    on it and wrote a live train report naming that branch, which revived it: both landed, PB6874 twice. A train whose
-    own gate read RED is over whatever report names it later: its branch reads SHELVED and its pull request is closed."""
+    """A train of two members gated RED and was bisected; its subset -b1, the first member alone, gated GREEN and was
+    released. An account's finisher then took the RED train's branch whole, fixed the second member's red on it and wrote
+    a live train report naming that branch, which revived it: both landed, the first member twice. A train whose own gate
+    read RED is over whatever report names it later: its branch reads SHELVED and its pull request is closed."""
     import prune_worktrees as pw  # noqa: PLC0415  (scripts/)
     import train_state as ts  # noqa: PLC0415
     root = scratch_dir("train-red-revived-")
