@@ -19,3 +19,7 @@ witness program earns; after this change the owed points no legal program earns 
 
 Remaining (PB7227, open): the 8.4.x identifier rows, the end markers, the report/file description entries and the declaratives
 structure of 14.1.1, the COPY and REPLACE library witnesses, argued records for the points no program can earn, the nightly step.
+
+### Second sitting (resume)
+
+The 2002 owed-and-unearnable points fell 384 -> 98. The identifier rows of 8.4 are framed (dataReference, functionCall, objectView, inlineMethodInvocation, selfAndSuper, predefinedNull, the address forms) with their qualifier, object-view and `::` readings; a unit of a compilation group and the Procedure Division read their identification division, end marker and paragraphs token by token at 2002 only (`own_operands`); declaratives, the factory/object/interface Procedure Division, PROCEDURE DIVISION header, empty runs of an all-optional format, a lead repetition and a solid alternative as witness retries. The 85 and 2002 points records were re-measured (reading digest changed). Remaining: the RD and FD figures (tree reads stacked rows as alternatives), 8.4.2.4.1 argument list, COPY and REPLACE library witnesses, 10.6.1 end markers, 13.16.18.1, SD record, NUMVAL-C locale, hex literal, 11.1.1, GREATERTHAN.
