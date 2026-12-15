@@ -7,7 +7,7 @@ adopt_main, enqueue's state read, the session probe, lineage_reads, and the arch
 now passes git's global `--no-optional-locks`, which keeps the refresh in memory and gives the same answer. The new
 check `git_batch.locking_reads` reads every live Python, shell and PowerShell file and refuses a `status` without the
 flag before the subcommand, outside self-test code (`scratch_repo.self_test_scopes`, now public). `git_batch.py
---self-test` runs that check over the tree and over planted cases, and replays the race: with one entry stat-stale,
+--self-test` runs that check over the tree and over planted cases; the survey's own self-test replays the race: with one entry stat-stale,
 the bare status rewrites the index (the control) and the survey's read leaves it byte-identical; with a writer's
 `index.lock` in place, the read answers the same and leaves that lock. With the survey's flag taken out, the replay and
 the check both went RED. Measured on git 2.56: the flag does not stop a work-tree `git diff` or `describe --dirty` from

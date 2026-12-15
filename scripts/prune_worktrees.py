@@ -3973,6 +3973,41 @@ def self_test() -> int:
         check(reading(got, hand, pins, itrain, member) == [('LANDED', '')] * 4 and offered == [],
               f'(d) THE RELEASE, landed: once the integration\'s content is on main, everything it carried reads '
               f'LANDED by content: {reading(got, hand, pins, itrain, member)}, offered {offered}')
+
+        # REPLAY: a read of a worktree takes no index lock (git_batch.py, A READ TAKES NO LOCK). A writer there (the
+        # landing's merge) was refused because a lane's `git status` held `index.lock`; status takes it to write back
+        # the index it refreshed. One entry is made stale (its file's stat information changed, its content not), so
+        # a status that writes the index back is seen to: the control, the bare form, rewrites it; `uncommitted`
+        # leaves it as it is, and answers the same while a writer holds the lock.
+        lscratch = ScratchRepo.init(tmp / 'lock-free')
+        lscratch.commit('base', {'f.txt': 'same\n'})
+        index = pathlib.Path(lscratch.git('rev-parse', '--absolute-git-dir')) / 'index'
+        stamps = iter(range(1_000_000_000, 1_000_000_100))
+
+        def stale() -> bytes:
+            """The index's bytes once f.txt's modification time differs from every time the index has recorded."""
+            t = next(stamps)
+            os.utime(lscratch.path / 'f.txt', (t, t))
+            return index.read_bytes()
+
+        before = stale()
+        control = lscratch.run('status', '--porcelain')
+        check(control.returncode == 0 and index.read_bytes() != before,
+              f'REPLAY control: the bare `git status` writes back the index it refreshed (so it took index.lock): '
+              f'{control.stderr}')
+        before = stale()
+        dirty = uncommitted(lscratch.path)
+        check(dirty == 0 and index.read_bytes() == before,
+              f'REPLAY: the survey\'s read of a worktree (uncommitted) leaves the index as it was: {dirty}')
+        lock = index.with_name('index.lock')
+        lock.write_bytes(b"a writer's")
+        try:
+            held = uncommitted(lscratch.path)
+            check(held == 0 and lock.read_bytes() == b"a writer's",
+                  f'REPLAY: while a writer holds index.lock, the read answers the same and leaves the writer\'s lock: '
+                  f'{held}')
+        finally:
+            lock.unlink()
     except ScratchRepoError as e:
         fails.append(f'the fixture could not be built, so nothing above it was measured: {e}')
     finally:
