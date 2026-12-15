@@ -62,6 +62,7 @@ import inventory_schema  # noqa: E402  (the held editions' stores and the view's
 import spec_pdf  # noqa: E402  (the 1985 transcription: an input of edition_status's part 4)
 import work  # noqa: E402  (THE reader of the register)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 COORD_DIR = coord.coord_path()
 DEFAULT_OUT = COORD_DIR / "ledger.html"
@@ -132,13 +133,10 @@ class Ledger:
 
 # ── measurement ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
-
-
 def measure_head() -> dict:
     """The tree this page describes: the last commit that touched a measured input (`STAMP_PATHS`)."""
-    line = git("log", "-1", "--format=%h|%cI", "--abbrev=8", "--", *STAMP_PATHS).stdout.strip()
+    line = git.run("log", "-1", "--format=%h|%cI", "--abbrev=8", "--", *STAMP_PATHS, cwd=REPO,
+                   check=False).stdout.strip()
     if not line:
         raise SystemExit("⛔ no commit touches any measured input — is this a git checkout of the repo?")
     sha, _, iso = line.partition("|")
@@ -238,9 +236,9 @@ def measure_landings(editions_of: dict[str, frozenset[int] | None], days: int = 
     """The landings on origin/main's first-parent line over the last `days` days (each a merge of the merge queue), and
     the notes of each edition they filed and closed."""
     since = f"--since={days}.days.ago"
-    count = git("rev-list", "--count", "--first-parent", "--merges", since, "origin/main")
-    log = git("log", "origin/main", "--first-parent", "-m", "--merges", since, "-p", "-U0", f"--format={LANDING}%h",
-              "--", "kb/Work")
+    count = git.run("rev-list", "--count", "--first-parent", "--merges", since, "origin/main", cwd=REPO, check=False)
+    log = git.run("log", "origin/main", "--first-parent", "-m", "--merges", since, "-p", "-U0",
+                  f"--format={LANDING}%h", "--", "kb/Work", cwd=REPO, check=False)
     if count.returncode != 0 or log.returncode != 0:
         return Unmeasured(f"git log origin/main failed: {(count.stderr or log.stderr).strip()[:200]}")
     return {**landings(log.stdout, editions_of), "total": int(count.stdout.strip()), "days": days}

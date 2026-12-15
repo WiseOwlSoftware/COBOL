@@ -65,6 +65,7 @@ from typing import NamedTuple
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 import toolchain  # noqa: E402  (THE target framework, read from Directory.Build.props: kb/Work PB5971)
 import gate  # noqa: E402  (scripts/gate.py: RECORD_SCHEMA, the record gate_rows reads)
 import gate_runs
@@ -272,14 +273,13 @@ def _powershell(expr: str) -> str:
 
 
 def conditions() -> dict:
-    git = lambda *a: run_cmd(["git", "-C", ROOT, *a], check=False).stdout.strip()
     runtimes = run_cmd(["dotnet", "--list-runtimes"], check=False).stdout
     netcore = re.findall(r"Microsoft\.NETCore\.App (\S+)", runtimes)
     c = {
-        "head": git("rev-parse", "HEAD"),
-        "product_commit": git("log", "-1", "--format=%H", "--", "src"),
-        "src_tree": git("rev-parse", "HEAD:src"),
-        "dirty_src": bool(git("--no-optional-locks", "status", "--porcelain", "--", "src")),
+        "head": git.run("rev-parse", "HEAD", cwd=ROOT, check=False).stdout.strip(),
+        "product_commit": git.run("log", "-1", "--format=%H", "--", "src", cwd=ROOT, check=False).stdout.strip(),
+        "src_tree": git.run("rev-parse", "HEAD:src", cwd=ROOT, check=False).stdout.strip(),
+        "dirty_src": bool(git.run("status", "--porcelain", "--", "src", cwd=ROOT, check=False).stdout.strip()),
         "taken_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "host": platform.node(),
         "os": platform.platform(),

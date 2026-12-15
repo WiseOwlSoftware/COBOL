@@ -59,6 +59,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from pipeline import capacity  # noqa: E402  (the governor: the probe and its whole tree are governed)
 from gate_audits import ABSENT_AUDIT  # noqa: E402  (the named audits' line for a name its tree's gate has not)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 PASS, FAIL, UNOBSERVED, NOT_RUN, ABSENT = "PASS", "FAIL", "UNOBSERVED", "NOT RUN", "ABSENT"
 #: The heads of a check that name no assembly: a gate audit, a script self-test, a step only CI runs.
@@ -242,30 +243,26 @@ def _observe_self_tests(wt: pathlib.Path, named: list[str], spawn: Callable[...,
             | {check_of(SELFTEST, p): SELF_TEST_ANSWERS.get(states.get(p, ""), UNOBSERVED) for p in present})
 
 
-def git(wt: pathlib.Path, *args: str) -> tuple[int, str]:
-    p = subprocess.run(["git", *args], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return p.returncode, (p.stdout + p.stderr).strip()
-
-
 def create(wt: pathlib.Path, base: str) -> str | None:
     """The probe worktree, created detached at `base` when absent; -> None, or why it is not there."""
     if not (wt / ".git").exists():
-        rc, out = git(REPO, "worktree", "add", "--detach", str(wt), base)
-        if rc:
-            return f"git worktree add failed: {out}"
+        r = git.run("worktree", "add", "--detach", str(wt), base, cwd=REPO, check=False)
+        if r.returncode:
+            return f"git worktree add failed: {(r.stdout + r.stderr).strip()}"
     return None
 
 
 def checkout(wt: pathlib.Path, base: str, merge: list[str], say: Say) -> str | None:
     """The probe worktree at `base` with `merge` merged in order; -> None, or why it is not there."""
     for args in (("merge", "--abort"), ("reset", "-q", "--hard"), ("clean", "-fdq"), ("checkout", "-q", "--detach", base)):
-        rc, out = git(wt, *args)
-        if rc and args[0] == "checkout":
-            return f"git checkout {base[:12]} failed: {out}"
+        r = git.run(*args, cwd=wt, check=False)
+        if r.returncode and args[0] == "checkout":
+            return f"git checkout {base[:12]} failed: {(r.stdout + r.stderr).strip()}"
     for tip in merge:
-        rc, out = git(wt, "merge", "--no-ff", "--no-edit", "-m", f"probe: merge {tip[:12]}", tip)
-        if rc:
-            git(wt, "merge", "--abort")
+        r = git.run("merge", "--no-ff", "--no-edit", "-m", f"probe: merge {tip[:12]}", tip, cwd=wt, check=False)
+        out = (r.stdout + r.stderr).strip()
+        if r.returncode:
+            git.run("merge", "--abort", cwd=wt, check=False)
             return f"the merge of {tip[:12]} conflicts: {out.splitlines()[0] if out else 'no detail'}"
     say(f"probe: {wt} at {base[:12]} + {len(merge)} merge(s)")
     return None
@@ -294,7 +291,7 @@ def run_leased(wt: pathlib.Path, base: str, merge: list[str], checks: list[str],
     """The probe's run under its lease (`run`): the checkout, then the observation (`observe`) inside a gate slot."""
     if why := checkout(wt, base, merge, say):
         return {"answers": {c: NOT_RUN for c in checks}, "detail": why, "head": None}
-    _, head = git(wt, "rev-parse", "HEAD")
+    head = git.run("rev-parse", "HEAD", cwd=wt, check=False).stdout.strip()
     os.environ[capacity.CLASS_ENV] = capacity.CLASSES["probe"].service   # the checks it starts serve a landing too
     slot = capacity.hold("probe", f"probe {head[:12]}", say=say, root=capacity.slot_dir(wt))
     try:

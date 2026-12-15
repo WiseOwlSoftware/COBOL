@@ -65,6 +65,7 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 import work  # noqa: E402 — the register's one frontmatter reader and DONE vocabulary (note_is_open)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 SCHEMA = 1
 RECORD_DIR = Path("docs/rearchitecture/evidence/arch-census")
@@ -222,7 +223,7 @@ def walk_scope(root: Path) -> dict[str, list[str]]:
     """THE scope of a walk of the tree at `root`: the solution's projects by THE SCOPE RULE, refused when the tree
     compiles C# outside them (THE WALK BOUNDARY). The census and the member index both call it."""
     projects = solution_projects((root / "WiseOwl.Cobol.sln").read_text(encoding="utf-8-sig"))
-    tracked = [f for f in git("ls-files", cwd=root).splitlines() if f]
+    tracked = [f for f in git.run("ls-files", cwd=root).stdout.strip().splitlines() if f]
     outside = unwalked_compilations(tracked, [p for _, p in projects],
                                     lambda rel: (root / rel).read_text(encoding="utf-8-sig"))
     if outside:
@@ -777,11 +778,6 @@ def duplicated_lines(clones: list[dict]) -> int:
 
 # ── running it ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-def git(*args: str, cwd: Path = REPO) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True,
-                          encoding="utf-8").stdout.strip()
-
-
 def low_priority() -> dict:
     return {"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS} if os.name == "nt" else {}
 
@@ -833,13 +829,13 @@ def build_solution(tree: Path, logs: Path) -> None:
 
 
 def measure(commit: str, work: Path, out_dir: Path) -> Path:
-    sha = git("rev-parse", commit)
-    date = git("show", "-s", "--format=%cI", sha)
+    sha = git.run("rev-parse", commit, cwd=REPO).stdout.strip()
+    date = git.run("show", "-s", "--format=%cI", sha, cwd=REPO).stdout.strip()
     wt = work / "tree"
     logs = work / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     print(f"census: {sha[:12]} ({date}) in {wt}", flush=True)
-    git("worktree", "add", "--detach", str(wt), sha)
+    git.run("worktree", "add", "--detach", str(wt), sha, cwd=REPO)
     try:
         scope = walk_scope(wt)
         print(f"census: scope census={scope['census']} readers={scope['readers']}",
@@ -862,11 +858,10 @@ def measure(commit: str, work: Path, out_dir: Path) -> Path:
         print(f"census: measured in {time.time() - t1:.0f}s", flush=True)
         raw = json.loads(raw_file.read_text(encoding="utf-8"))
         population = population_check(raw["projects"])
-        tracked = [f for f in git("ls-files", cwd=wt).splitlines() if f]
+        tracked = [f for f in git.run("ls-files", cwd=wt).stdout.strip().splitlines() if f]
         dead = dead_artifacts(wt, tracked, files_on_disk(wt), raw)
     finally:
-        removed = subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=REPO, capture_output=True,
-                                 text=True)
+        removed = git.run("worktree", "remove", "--force", str(wt), cwd=REPO, check=False)
         if removed.returncode != 0:
             print(f"census: ⚠ the measured worktree {wt} was not removed ({removed.stderr.strip()}); "
                   "remove it with `git worktree remove --force`", flush=True)
@@ -1145,7 +1140,7 @@ def main(argv: list[str]) -> int:
     work = Path(args.work) if args.work else Path(tempfile.mkdtemp(prefix="arch-census-"))
     try:
         path = measure(args.commit, work, Path(args.out_dir))
-    except (CensusFailure, subprocess.CalledProcessError) as e:
+    except (CensusFailure, git.GitError) as e:
         print(f"=== ARCH CENSUS: FAILED — {e} ===")
         return 1
     finally:

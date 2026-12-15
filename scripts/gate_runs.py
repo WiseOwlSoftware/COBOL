@@ -8,7 +8,6 @@ import datetime as dt
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -18,6 +17,7 @@ from typing import Callable
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from pipeline.capacity import ExclusiveLock  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 from detached import pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller, THE one tree kill, THE one liveness probe
 from gate_verdict import BUSY, EXIT_BUSY, GREEN_READING, NOT_RUN, NOT_RUN_CAUSES, VERDICT, read_verdict  # noqa: E402
 from gate_host import Host  # noqa: E402
@@ -233,7 +233,7 @@ def lock_of_run(run: Path) -> Path | None:
         return None
     try:
         return Host(wt).lock_path()
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, git.GitError):
         return None
 
 

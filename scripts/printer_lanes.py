@@ -35,11 +35,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from pipeline import git
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -177,10 +177,9 @@ def base_statuses_at(repo: Path, base: str | None) -> dict[str, str] | None:
     if not base:
         return None
     try:
-        text = subprocess.run(["git", "-C", str(repo), "show", f"{base}:{FACTS}"], capture_output=True,
-                              check=True).stdout.decode("utf-8")
+        text = git.run("show", f"{base}:{FACTS}", cwd=repo, text=False).stdout.decode("utf-8")
         facts = json.loads(text)
-    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
+    except (git.GitError, OSError, json.JSONDecodeError):
         return None
     return statuses_of(facts) if FACTS_KEY in facts else {}
 
@@ -200,8 +199,7 @@ def decide_at(repo: Path, changed: list[str] | None, base: str | None) -> Decisi
 
 
 def changed_paths(repo: Path, base: str) -> list[str]:
-    out = subprocess.run(["git", "-C", str(repo), "diff", "--name-only", "--no-renames", "-z", base],
-                         capture_output=True, check=True).stdout
+    out = git.run("diff", "--name-only", "--no-renames", "-z", base, cwd=repo, text=False).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
 
 
@@ -209,8 +207,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base", default=None)
     args = ap.parse_args(argv)
-    base = args.base or subprocess.run(["git", "-C", str(REPO), "merge-base", "HEAD", "origin/main"],
-                                       capture_output=True, text=True, check=True).stdout.strip()
+    base = args.base or git.run("merge-base", "HEAD", "origin/main", cwd=REPO).stdout.strip()
     d = decide_at(REPO, changed_paths(REPO, base), base)
     print(d.line)
     if d.red:

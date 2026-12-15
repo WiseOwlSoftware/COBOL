@@ -139,6 +139,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import json
 import os
 import pathlib
@@ -158,6 +159,7 @@ import train_state as ts  # noqa: E402
 from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading, write_lane_head  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the old lanes' trains, folded)
 
@@ -1856,19 +1858,13 @@ def file_flake(cdir: pathlib.Path, repo: pathlib.Path, account: str, train_id: s
             entry.write_text(f"## {', '.join(notes)}: the flake(s) of train {train_id}, filed by the train lane\n\n"
                              f"{', '.join(todo)} failed train {train_id}'s gate and passed when observed again at its "
                              f"head: {why}. Each is a kb/Work defect to fix at its root.\n", encoding="utf-8", newline="\n")
-        rc, dirty = train.git("status", "--porcelain", "--", "kb/Work", "DEVLOG", cwd=wt)
-        if rc == 0 and dirty.strip():
-            for args in (("add", "--", "kb/Work", "DEVLOG"),
-                         ("commit", "-q", "-m", f"{', '.join(notes)}: file the flake(s) of train {train_id}\n\n"
-                                                f"The train lane's attribution found {', '.join(todo)} red in the "
-                                                f"train's gate and passing when observed again at its head: {why}")):
-                rc, said = train.git(*args, cwd=wt)
-                if rc:
-                    raise train.TrainError(train.TrainError.GIT, f"git {args[0]} in {wt} failed: {said}")
-        rc, said = train.git("push", "-q", "-u", "origin", branch, cwd=wt)
-        if rc:
-            raise train.TrainError(train.TrainError.GIT, f"git push {branch} failed: {said}")
-        _, tip = train.git("rev-parse", "HEAD", cwd=wt)
+        if git.run("status", "--porcelain", "--", "kb/Work", "DEVLOG", cwd=wt).stdout.strip():
+            git.run("add", "--", "kb/Work", "DEVLOG", cwd=wt)
+            git.run("commit", "-q", "-m", f"{', '.join(notes)}: file the flake(s) of train {train_id}\n\n"
+                                          f"The train lane's attribution found {', '.join(todo)} red in the train's "
+                                          f"gate and passing when observed again at its head: {why}", cwd=wt)
+        git.run("push", "-q", "-u", "origin", branch, cwd=wt)
+        tip = git.run("rev-parse", "HEAD", cwd=wt).stdout.strip()
         report = coord.reports_dir(str(cdir)) / f"w0flake{train_id}-{notes[0]}-report.md"
         if not report.is_file():
             report.write_text(f"READY\n# {notes[0]}: the flake(s) of train {train_id}\n"
@@ -1981,7 +1977,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                                 lane_dir(cdir, account) / CONTROLS)
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
-        _, base = train.git("rev-parse", "origin/main")
+        _, base = train.said(git.run("rev-parse", "origin/main", cwd=train.REPO, check=False))
         return train.select(chosen, n, base, train.merge_in_memory)
 
     def members_of(branches: list[list[str]]) -> list[train.Ready]:
@@ -2004,7 +2000,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 wave = max(m.report.wave for m in members)
                 k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
                 branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lease=held)
-            _, head = train.git("rev-parse", "HEAD", cwd=wt)
+            _, head = train.said(git.run("rev-parse", "HEAD", cwd=wt, check=False))
             built = {"branch": branch, "worktree": str(wt), "head": head, "base": base,
                      "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
         finally:
@@ -2024,7 +2020,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                                 owner_lane=account)
 
     def main_head() -> str:
-        _, head = train.git("rev-parse", "origin/main")
+        _, head = train.said(git.run("rev-parse", "origin/main", cwd=train.REPO, check=False))
         return head
 
     def on_main(commit: str) -> bool:
@@ -2050,7 +2046,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         on_main=on_main, flake_filed=lambda check: flake_filed(check, repo, lane_dir(cdir, account)),
         file_flake=lambda tid, base, checks, why: file_flake(cdir, repo, account, tid, base, checks, why),
         changed=train._changed_since,
-        survey=lambda: tick_survey(cdir), shares=lambda base, a, b: subject.shares_unlanded(base, a, b, lambda args: train.git(*args, cwd=repo)), lease=lease,
+        survey=lambda: tick_survey(cdir), shares=lambda base, a, b: subject.shares_unlanded(base, a, b, functools.partial(git.run, cwd=repo, check=False)), lease=lease,
         unlease=lambda wt, lease_id: worktree_lease.surrender(wt, lease_id), probe_worktree=str(probe_wt),
         unstamped=unstamped, stamp=stamp, stamp_answer=ready_mod.answer, account=account)
 

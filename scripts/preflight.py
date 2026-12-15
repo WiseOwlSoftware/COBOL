@@ -50,7 +50,6 @@ GREEN. To re-record what the change legitimately moved, follow the table in DESI
 from __future__ import annotations
 
 import concurrent.futures
-import subprocess
 import sys
 import tempfile
 import time
@@ -68,6 +67,7 @@ from probe import check_of  # noqa: E402  (THE one spelling of a check: a red ca
 from test_population import PopulationError  # noqa: E402
 from pipeline.capacity import hold_check  # noqa: E402  (THE entry of a standalone whole-population check: BelowNormal, a check slot)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 #: A target's host: (assembly, its environment, the directory its trx and log go to) -> the host's exit code. The default is
 #: the gate's own `Host.run_host`; the self-test plants one.
@@ -81,8 +81,8 @@ RED_CASE, RED_CASELESS = "preflight: red case ", "preflight: red, no case: "
 
 def diff_paths(base: str = "origin/main") -> list[str]:
     """The repo-relative paths the committed head changes against its merge base with `base`."""
-    merge_base = subprocess.run(["git", "merge-base", "HEAD", base], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
-    out = subprocess.run(["git", "diff", "--name-only", merge_base, "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+    merge_base = git.run("merge-base", "HEAD", base, cwd=REPO).stdout.strip()
+    out = git.run("diff", "--name-only", merge_base, "HEAD", cwd=REPO).stdout
     return [line for line in out.splitlines() if line]
 
 

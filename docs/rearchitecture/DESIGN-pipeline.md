@@ -281,7 +281,7 @@ subject is landed at the head its train carried (5.1).
 | the fold | `fold(id, events, carriers)`: a subject a train carries is IN TRAIN (another subject: CARRIED) and follows its carrier, QUEUED while it is queued and LANDED at the head the carrier carried once it lands (H1; a commit past that head is a new submission, `submission_id(branch, head)`); a carrier that ends without landing (RED, BOUNCED, ABANDONED, TURNED BACK) gives the subject back in the state it had; a second live carrier, a fact after a terminal state and a carried subject's own progress are refused; a hold overlays any non-terminal state; `fold_all` folds every carrier before what it carries |
 | the journal | `Journal`: one JSON line per fact under `<coord>/pipeline/subjects/`, appended through `detached.open_shared_text`; `record` folds strictly and writes nothing the fold refuses |
 | the one rule | `nothing_to_land(rev, repo, main_tree, main)`, git's own merge (`git_merge.merged_tree`) and the DEVLOG rule (`devlog.carrier_of`); `landed(branch)` asks it of a local branch |
-| the old lanes' carriage | `contains(carrier, rev, git)`, the one ancestry test (a carrier holds the commit itself); `landed_at(head, git)`, when main took a head; `shares_unlanded(base, a, b, git)`, two tips on one line main lacks; each reads through the reader's own git runner |
+| the old lanes' carriage | `contains(carrier, rev, git)`, the one ancestry test (a carrier holds the commit itself); `landed_at(head, git)`, when main took a head; `shares_unlanded(base, a, b, git)`, two tips on one line main lacks; each reads through the reader's own git runner in the door's shape (`functools.partial(git.run, cwd=<repo>, check=False)`, 5.7), and `nothing_to_land` runs its git through the door |
 | its batched form | `held(carrier, rev, graph)`: `contains` for many pairs over ONE ancestry graph (`git_batch.Ancestry.read`: one resolve and one `git log` of every tip beyond main, each pair then read from memory); a commit main holds is held by nothing. `carries((tip, kind), (tip, kind), graph)`, the carriage rule: a carrier carries what it holds, but two names for one commit carry nothing, save that a carrier by construction (a train, a hand integration, `Kind.INTEGRATION`) carries a subject of another kind at its very commit |
 
 **The old lanes' state, through one adapter.** Until section 9 the old lanes keep a subject's state in their own files.
@@ -297,7 +297,7 @@ import` writes the same facts into the journals once and the adapter is deleted 
 | the carriage by ancestry | `carried_by_ancestry(questions, graph)`: each question (a branch, its tip, its kind, its possible carriers in order) whose first carrier `subject.carries` answers is CARRIED by it (IN TRAIN by a train). The survey's `prune_worktrees.contained` asks it with its three arms in order (a reported carrier, a train for a READY member, a hand integration), the planner's `inflight.branch_carrier` with the finished branches over the local branches' graph, and the findings rule (`prune_worktrees.findings_answered_by`, through it `answered_by_carrier`) asks `subject.held` whether a carrier's CLEAN review holds the findings' head |
 
 **The drift test** (`scripts/selftests/pipeline/subject/test_drift.py`) reads every tracked Python file under `scripts/`
-that is no self-test. A function derives a state when its own body holds the git argument `--is-ancestor` or `cherry`, or
+that is no self-test. A function derives a state when its own body (a lambda in it included) holds the git argument `--is-ancestor` or `cherry`, or
 `rev-list` beside a name of `main`, or when its name says it decides one (a word of landed, carried, carrier, contained,
 ready, stamped, unstamped, finished, unfinished, lifecycle; `nothing_to_land`, `on_main`) and it reads no fold: it calls
 neither `subject` nor `lane_import`, no function of its own file that does, and defines none (a factory of a reader reads
@@ -407,12 +407,40 @@ budget and the class caps are what bound the sum.
 
 ### 5.7 One door to git
 
-Every git command of the live tools goes through `scripts/pipeline/git.py`: one runner, its flags, its timeout, its typed
-error. A read runs with `--no-optional-locks` (`GIT_OPTIONAL_LOCKS=0`), so `status` and a work-tree `diff` never take
-`index.lock`; a self-test runs every read verb against a worktree whose `index.lock` is held and requires each to succeed and
-leave no lock. The drift test covers every live-tool language: Python under `scripts/`, the shell scripts (`linux-gate.sh`'s
-runner), PowerShell (`build-local.ps1`, `autostart.ps1`) and the C# test helpers (`tests/_shared/`), each of which calls git
-only through its language's one named runner.
+Every git command of the live tools goes through `scripts/pipeline/git.py`: one runner (`git.run`, with `git.answer` for a
+question whose "no" is git's non-zero exit and `git.popen` for a long-lived batch process), its flags, its timeout
+(`TIMEOUT_S` unless the caller bounds the command; past it git and every process it started are killed), its typed error
+(`GitError`: the argv, the directory, the exit code, both streams, `timed_out`) and its lock rule. A PowerShell or shell
+script reaches it as `python scripts/pipeline/git.py <git arguments>`, which keeps git's streams and exit code. A writer
+that may meet another process's `index.lock` names its `lock_waits`, and the door re-runs it after each. The directory a
+caller names (`cwd`) reaches git as `-C <cwd>`, never as the child's working directory: a worktree removed under a
+reader is git's own exit 128 in the answer, never a process that could not start, so a reader of a vanishing worktree
+needs no runner of its own. `git.popen`'s stderr is this process's: a batch reader's git errors reach its console.
+A seam a self-test replaces is the door with its arguments bound (`functools.partial(git.run, cwd=..., check=False)`),
+and a module that reads git's answer in its own shape reads the finished process (`train.said`), never forwards its
+arguments.
+
+**A read takes no lock.** Every command runs with `--no-optional-locks` (`GIT_OPTIONAL_LOCKS=0`), which keeps `status` off
+the index. The flag is not enough for a diff (measured on git 2.56.1): a work-tree `git diff` with stale stat information,
+and `describe --dirty` on every run, rewrite the index with or without it, and `-c diff.autoRefreshIndex=false` keeps diff
+off the index only by answering wrong (`--name-only` then lists every stat-stale file). So the door runs a work-tree diff
+and `describe --dirty` against a private copy of the index (`GIT_INDEX_FILE`; the copy keeps the index's own time, git's
+racy-git reference): git's refresh writes only the copy, the answer is git's own, and the repository's `index.lock` is
+neither created nor waited on. A diff that reads no work tree (two revisions, `--cached`, `--no-index`) runs with
+`diff.autoRefreshIndex=false`. `scripts/selftests/pipeline/git/test_lock_rule.py` holds it against a real repository:
+with another process's `index.lock` held every read verb succeeds, answers as git does and leaves the lock; with every
+entry's stat information stale every read leaves the index file as it was; a control shows git itself writing the index
+in those states.
+
+**The door is held.** `scripts/selftests/pipeline/git/test_door.py` reads every live tool (`live_tools.tracked`) and refuses
+a git process started outside the door in Python (a git argv or command string handed to a spawn call, `which("git")`, a
+function forwarding its arguments to the door as a private runner), shell (git at a command position) and PowerShell,
+outside its allow-list, each entry with its reason; an entry whose file starts no git process is refused too. The C# test
+helpers (`tests/_shared/`) call git only through their language's one named runner, held the same way. Not yet built:
+the seven test files that start git directly (`TrackedTree.cs`, `StagedRepository.cs`,
+`ChildSlotCrossLanguageTests.cs`, `RotatingRealRuns.cs`, `StreamPumpDriftTests.cs`, `TrackedTreeHandedListDriftTests.cs`,
+`LiveProcessTests.cs`) still construct `ProcessStartInfo("git")`; the runner and its RepoDrift test are the remaining
+item of this section.
 
 ### 5.8 Agents
 

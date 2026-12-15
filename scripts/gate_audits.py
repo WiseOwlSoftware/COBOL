@@ -5,8 +5,9 @@
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
+
+from pipeline import git
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -227,12 +228,13 @@ BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED", "P
 TEST_RUNS = ("SELF-TESTS",)
 
 
-#: ⛔ WHAT AN AUDIT NEEDS IN THE TREE, made ready before any audit runs, exactly as CI's `audits` job makes it ready:
+#: ⛔ WHAT AN AUDIT NEEDS IN THE TREE, made ready before any audit runs, exactly as CI's `audits` job makes it ready
+#: (each a git command, its arguments here, run through the git door):
 #: FLEET PRACTICES reads the pinned public skills submodule, which a fresh worktree does not have. A prerequisite that
 #: fails is a RED and no audit runs. The self-test maps every command of CI's `audits` job to an AUDITS entry, to one of
 #: these, or to its recorded reason for running elsewhere (`ci_audits_not_in_gate`), so the next audit CI gains reaches the gate.
 AUDIT_PREREQUISITES = (
-    ("PUBLIC SKILLS SUBMODULE", ["git", "submodule", "update", "--init", "tools/claude-skills"]),
+    ("PUBLIC SKILLS SUBMODULE", ["submodule", "update", "--init", "tools/claude-skills"]),
 )
 
 
@@ -268,7 +270,7 @@ def ci_audits_not_in_gate(workflow: str, audits=AUDITS, prerequisites=AUDIT_PRER
     scripts = list(dict.fromkeys(m.group(1) for x in lines for m in CI_PYTHON_RE.finditer(x)))
     submodules = list(dict.fromkeys(m.group(1) for x in lines for m in CI_SUBMODULE_RE.finditer(x)))
     gated = {c for _, cmd in audits for c in cmd[:1]}
-    prepared = {cmd[-1] for _, cmd in prerequisites if cmd[:4] == ["git", "submodule", "update", "--init"]}
+    prepared = {cmd[-1] for _, cmd in prerequisites if cmd[:3] == ["submodule", "update", "--init"]}
     bad = [f"CI's audits job runs only {len(scripts)} `python3 <script>` commands: the reading is broken"] \
         if len(scripts) < floor else []
     if submodule and submodule not in submodules:
@@ -393,7 +395,7 @@ def audit_shape(root: Path, paths: list[str]) -> list[str]:
 
 
 def audit_shape_main(root: Path = REPO) -> int:
-    paths = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
+    paths = git.run("ls-files", "-z", cwd=root, text=False).stdout
     tracked = [p for p in paths.decode("utf-8").split("\0") if p]
     if ".claude/skills/workstream/templates/MANDATORY-PRACTICES.md" not in tracked:
         print("=== ONE SHAPE: NOT RUN — the tracked tree has no MANDATORY-PRACTICES.md: the walk is broken ===")

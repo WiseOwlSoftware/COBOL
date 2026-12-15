@@ -27,7 +27,6 @@ import argparse
 import fnmatch
 import pathlib
 import re
-import subprocess
 import sys
 from typing import Any, Iterable
 
@@ -37,6 +36,7 @@ from inventory_schema import REPO, Tree  # noqa: E402
 from inventory_view import inventory, inventory_at  # noqa: E402  (the one view of the inventory, in the tree and at a ref)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 WORKTREE = "WORKTREE"
 CLOSED = "OK"
@@ -72,18 +72,13 @@ def unexcused(ids: Iterable[str], marks: list[tuple[str, str]]) -> list[str]:
     return [rid for rid in ids if not any(fnmatch.fnmatchcase(rid, pat) for pat, _ in marks)]
 
 
-def _git(repo: pathlib.Path, *args: str) -> str:
-    return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace").stdout
-
-
 def added_lines(base: str, head: str, repo: pathlib.Path = REPO) -> list[str]:
     """Every line added between base and head in `repo`'s DEVLOG/ and kb/Work (head WORKTREE adds untracked files whole)."""
     rng = [base] if head == WORKTREE else [base, head]
-    diff = _git(repo, "diff", "--unified=0", "--no-color", *rng, "--", *EXCUSE_PATHS)
+    diff = git.run("diff", "--unified=0", "--no-color", *rng, "--", *EXCUSE_PATHS, cwd=repo).stdout
     lines = [l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
     if head == WORKTREE:
-        for rel in _git(repo, "ls-files", "--others", "--exclude-standard", "--", *EXCUSE_PATHS).split():
+        for rel in git.run("ls-files", "--others", "--exclude-standard", "--", *EXCUSE_PATHS, cwd=repo).stdout.split():
             lines += (repo / rel).read_text(encoding="utf-8", errors="replace").splitlines()
     return lines
 

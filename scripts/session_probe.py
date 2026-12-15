@@ -29,6 +29,7 @@ from typing import Callable
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
@@ -65,8 +66,9 @@ def py(*args: str) -> Cmd:
     return run_cmd([sys.executable, *args])
 
 
-def git(*args: str) -> Cmd:
-    return run_cmd(["git", *args])
+def answered(p: subprocess.CompletedProcess) -> Cmd:
+    """A git command the door ran (git.run, unchecked) as a Cmd: its output, stdout then stderr."""
+    return Cmd(p.returncode, p.stdout + p.stderr)
 
 
 def gh(*args: str) -> Cmd:
@@ -119,13 +121,14 @@ def gh_time(stamp: str | None) -> str:
 
 # ── 1. Branch + HEAD + cleanliness, the mailbox and the memory index ────────────────────────────────────────────────────
 def tree_state() -> list[str]:
-    branch = git("rev-parse", "--abbrev-ref", "HEAD").text
-    head = git("rev-parse", "--short", "HEAD").text
-    dirty = git("--no-optional-locks", "status", "--porcelain").lines
+    branch = answered(git.run("rev-parse", "--abbrev-ref", "HEAD", cwd=REPO, check=False,
+                              timeout=SECTION_TIMEOUT_S)).text
+    head = answered(git.run("rev-parse", "--short", "HEAD", cwd=REPO, check=False, timeout=SECTION_TIMEOUT_S)).text
+    dirty = answered(git.run("status", "--porcelain", cwd=REPO, check=False, timeout=SECTION_TIMEOUT_S)).lines
     unexpected = "⚠ UNEXPECTED BRANCH" if branch not in ("phase-14", "main") else ""
     out = [f"branch : {branch} @ {head} {unexpected}"]
     out.append(f"⚠ DIRTY TREE ({len(dirty)} paths) — commit or explain before proceeding" if dirty else "tree   : clean")
-    unpushed = git("log", "--oneline", "@{u}..HEAD")
+    unpushed = answered(git.run("log", "--oneline", "@{u}..HEAD", cwd=REPO, check=False, timeout=SECTION_TIMEOUT_S))
     pushed = unpushed.rc == 0 and unpushed.out.strip()
     out.append(f"⚠ UNPUSHED commits: {len(unpushed.lines)}" if pushed else "push   : up to date")
     return out

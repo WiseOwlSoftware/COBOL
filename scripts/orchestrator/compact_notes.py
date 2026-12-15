@@ -44,7 +44,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 REPO = coord.REPO
 PULL_REF = "refs/compact/pr-{}"
 
-Git = Callable[..., Any]   # prune_worktrees.git's shape: (*args, cwd=) -> CompletedProcess
+Git = Callable[..., Any]   # prune_worktrees.REPO_GIT's shape: (*args, cwd=) -> CompletedProcess
 
 
 class Unreadable(Exception):
@@ -177,7 +177,7 @@ def self_test() -> int:
         repo.commit("base", files)
         repo.git("push", "-q", "origin", "main")
         repo.git("fetch", "-q", "origin")
-        git = lambda *a, cwd=None, stdin=None: repo.run(*a, cwd=cwd, input=stdin)   # noqa: E731
+        git = lambda *a, cwd=None, input=None: repo.run(*a, cwd=cwd, input=input)   # noqa: E731
         work_dir = repo.path / "kb" / "Work"
         before = {it["id"]: it["_body"] for it in work.read_notes(work_dir)[0]}
 
@@ -235,7 +235,7 @@ def main() -> int:
     if a.self_test:
         return self_test()
     import prune_worktrees  # noqa: PLC0415  (its git runner: the one the survey and the planner read with)
-    return run(pathlib.Path(a.repo), a.apply, prune_worktrees.git)
+    return run(pathlib.Path(a.repo), a.apply, prune_worktrees.REPO_GIT)
 
 
 if __name__ == "__main__":

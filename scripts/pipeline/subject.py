@@ -67,6 +67,7 @@ for _p in (REPO / "scripts", REPO / "scripts" / "orchestrator"):
     if str(_p) not in sys.path:
         sys.path.append(str(_p))
 
+from pipeline import git as door  # noqa: E402  (scripts/pipeline/: the one door to git)
 from reports import same_commit  # noqa: E402  (scripts/orchestrator/: THE rule of two names of one commit)
 
 MAIN = "origin/main"
@@ -385,11 +386,6 @@ def submission_id(branch: str, head: str) -> str:
 
 
 # ── THE ONE RULE OF NOTHING TO LAND ─────────────────────────────────────────────────────────────────────────────────────
-def _git(repo: pathlib.Path | str, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], input=stdin, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
-
-
 #: The DEVLOG/ files of main's tree, keyed by that tree's id: read once per tree.
 _MAIN_LOG: dict[str, dict[str, str]] = {}
 
@@ -408,12 +404,13 @@ def nothing_to_land(rev: str, repo: pathlib.Path | str | None = None, main_tree:
     import git_merge  # noqa: PLC0415  (scripts/: THE merge the landing makes)
     repo = repo or REPO
     tree = git_merge.merged_tree(repo, [main, rev])
-    base = main_tree or _git(repo, "rev-parse", "--verify", "--quiet", f"{main}^{{tree}}").stdout.strip()
+    base = main_tree or door.run("rev-parse", "--verify", "--quiet", f"{main}^{{tree}}", cwd=repo,
+                                 check=False).stdout.strip()
     if not tree or not base:
         return None
     if tree == base:
         return ""
-    diff = _git(repo, "diff", "--name-status", "--no-renames", base, tree)
+    diff = door.run("diff", "--name-status", "--no-renames", base, tree, cwd=repo, check=False)
     changes = [line.split("\t", 1) for line in diff.stdout.splitlines() if line.strip()]
     if diff.returncode or not changes or any(len(c) != 2 or not c[1].startswith(f"{devlog.DIR}/") for c in changes):
         return None
@@ -429,7 +426,7 @@ def nothing_to_land(rev: str, repo: pathlib.Path | str | None = None, main_tree:
             continue
         if status != "A" or not (devlog.key_of(name) or devlog.PENDING_NAME.match(name)):
             return None
-        shown = _git(repo, "show", f"{tree}:{path}")
+        shown = door.run("show", f"{tree}:{path}", cwd=repo, check=False)
         if shown.returncode or (old := devlog.carrier_of(shown.stdout, log)) is None:
             return None
         said.append(f"it adds {path}, whose work main carries as {devlog.DIR}/{old}")
@@ -444,9 +441,10 @@ def landed(branch: str, repo: pathlib.Path | str | None = None) -> bool:
 
 
 # ── THE ANCESTRY OF THE OLD LANES' CARRIAGE ─────────────────────────────────────────────────────────────────────────────
-#: A git runner: the arguments after `git` -> (exit code, standard output). Each reader passes its own (its repository,
-#: its test's planted one), so these rules read the world the reader reads.
-Git = Callable[[Sequence[str]], tuple[int, str]]
+#: A git runner in the door's shape: the arguments after `git` -> the finished process, unchecked. Each reader passes the
+#: door bound to its repository (`functools.partial(git.run, cwd=<repo>, check=False)`, DESIGN-pipeline.md 5.7) or its
+#: test's planted one, so these rules read the world the reader reads.
+Git = Callable[..., subprocess.CompletedProcess]
 
 
 def contains(carrier: str, rev: str, git: Git) -> bool:
@@ -454,7 +452,7 @@ def contains(carrier: str, rev: str, git: Git) -> bool:
     `rev` itself: the same commit, or an ancestor of it. THE one ancestry test of the old lanes' carriage, which a CARRIED
     fact records once the lanes journal it. It says nothing of work main received as other commits (that is
     `nothing_to_land`'s); a question git cannot answer is False."""
-    return carrier == rev or git(["merge-base", "--is-ancestor", rev, carrier])[0] == 0
+    return carrier == rev or git("merge-base", "--is-ancestor", rev, carrier).returncode == 0
 
 
 def landed_at(head: str, git: Git, main: str = MAIN) -> str | None:
@@ -463,8 +461,8 @@ def landed_at(head: str, git: Git, main: str = MAIN) -> str | None:
     landing journals it)."""
     if not contains(main, head, git):
         return None
-    rc, out = git(["log", "--first-parent", "--ancestry-path", "--reverse", "--format=%cI", f"{head}..{main}"])
-    first = out.strip().splitlines()[0] if rc == 0 and out.strip() else ""
+    p = git("log", "--first-parent", "--ancestry-path", "--reverse", "--format=%cI", f"{head}..{main}")
+    first = p.stdout.strip().splitlines()[0] if p.returncode == 0 and p.stdout.strip() else ""
     return first or None
 
 
@@ -472,10 +470,10 @@ def shares_unlanded(base: str, a: str, b: str, git: Git) -> bool:
     """Whether the commits `a` and `b` share a commit `base` lacks: a merge base of the two that `base` does not hold
     (`contains`), so the two are one line of work no train has landed. Two commits with no common ancestor share nothing;
     a question git cannot answer is False."""
-    rc, out = git(["merge-base", "--all", a, b])
-    if rc != 0:
+    p = git("merge-base", "--all", a, b)
+    if p.returncode != 0:
         return False
-    return any(git(["merge-base", "--is-ancestor", m, base])[0] == 1 for m in out.split())
+    return any(git("merge-base", "--is-ancestor", m, base).returncode == 1 for m in p.stdout.split())
 
 
 #: A commit id, full or abbreviated, as `held` tells one from a name.

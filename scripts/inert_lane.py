@@ -15,11 +15,11 @@ from __future__ import annotations
 
 import argparse
 import posixpath
-import subprocess
 import sys
 from pathlib import Path
 
 from inert_watch import watch
+from pipeline import git  # the one door to git
 from lane_classification import CLASSIFICATION, MARKDOWN_ENTRY, REPO, Classification, Lane, changed, tracked, under
 from source_reads import code_readers, markdown_readers, TESTS_MAY_NAME_MARKDOWN
 from standard_streams import ensure_utf8
@@ -79,7 +79,7 @@ def main(argv: list[str]) -> int:
     if args.cmd == "classify":
         try:
             lane = CLASSIFICATION.classify(changed(args.root, args.base, args.head))
-        except (subprocess.CalledProcessError, OSError) as e:
+        except (git.GitError, OSError) as e:
             lane = Lane("full", f"the change could not be listed ({e}): the full lane", tooling=True, reads_tooling=True)
         print(f"lane={lane.name}")
         print(f"tooling={'true' if lane.tooling else 'false'}")

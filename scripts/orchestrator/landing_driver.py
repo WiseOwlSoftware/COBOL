@@ -126,6 +126,7 @@ import landing_measure  # noqa: E402  (the step records' one writer and reader)
 import mailbox  # noqa: E402  (PARTIES: the account lanes)
 import owner  # noqa: E402  (mine: THE lane of an environment)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 DRIVER_DIR = landing_measure.DRIVER_DIR   # the step records sit beside the run record
 LOCK = "driver.lock"
@@ -526,8 +527,9 @@ def quota_decision(cdir: pathlib.Path, account_name: str, telemetry_dir: str | N
 def can_act(repo: pathlib.Path, acct: account.Account, env: Mapping[str, str]) -> str:
     """Why the driver cannot act as `acct` now, "" when it can: the account's config directory exists and its global
     config names a signed-in account, `gh auth status` succeeds and `git ls-remote origin` answers, both run in the
-    account's environment `env` UNATTENDED and bounded (detached.run_bounded: every prompt off, a stalled transfer ended
-    by git itself, the whole tree killed at CHECK_TIMEOUT_S): an unattended check fails, never waits."""
+    account's environment `env` UNATTENDED and bounded (detached.run_bounded for gh, the door for git, each with
+    detached.UNATTENDED over the environment: every prompt off, a stalled transfer ended by git itself, the whole tree
+    killed at CHECK_TIMEOUT_S): an unattended check fails, never waits."""
     if not acct.config_dir.is_dir():
         return f"its config directory {acct.config_dir} does not exist"
     if not acct.uuid:
@@ -535,11 +537,14 @@ def can_act(repo: pathlib.Path, acct: account.Account, env: Mapping[str, str]) -
     gh = shutil.which("gh", path=env.get("PATH"))
     if gh is None:
         return "the GitHub CLI (gh) is not on its PATH"
-    for argv, what in (([gh, "auth", "status", "--hostname", "github.com"], "`gh auth status`"),
-                       (["git", "-C", str(repo), "ls-remote", "--exit-code", "origin", "HEAD"], "`git ls-remote origin HEAD`")):
+    for ask, what in ((lambda: detached.run_bounded([gh, "auth", "status", "--hostname", "github.com"], CHECK_TIMEOUT_S,
+                                                    env=env), "`gh auth status`"),
+                      (lambda: git.run("ls-remote", "--exit-code", "origin", "HEAD", cwd=repo, check=False,
+                                       env={**env, **detached.UNATTENDED}, timeout=CHECK_TIMEOUT_S),
+                       "`git ls-remote origin HEAD`")):
         try:
-            p = detached.run_bounded(argv, CHECK_TIMEOUT_S, env=env)
-        except (OSError, subprocess.SubprocessError) as exc:
+            p = ask()
+        except (OSError, subprocess.SubprocessError, git.GitError) as exc:
             return f"{what} could not run ({type(exc).__name__}: {exc})"
         if p.returncode != 0:
             said = " ".join(((p.stderr or "") + (p.stdout or "")).split())[:200]
@@ -589,8 +594,9 @@ def _adopt(repo: pathlib.Path, cdir: pathlib.Path) -> Any:
 def _head(repo: pathlib.Path) -> str:
     """The checkout's HEAD commit, "" when it cannot be read."""
     try:
-        p = detached.run_bounded(["git", "-C", str(repo), "rev-parse", "HEAD"], CHECK_TIMEOUT_S)
-    except (OSError, subprocess.SubprocessError):
+        p = git.run("rev-parse", "HEAD", cwd=repo, check=False, env={**os.environ, **detached.UNATTENDED},
+                    timeout=CHECK_TIMEOUT_S)
+    except git.GitError:
         return ""
     return p.stdout.strip() if p.returncode == 0 else ""
 

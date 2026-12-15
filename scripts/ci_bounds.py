@@ -41,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/, for the sh
 import ci_workflow  # noqa: E402
 from ci_workflow import Step  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = Path(__file__).resolve().parents[1]
 #: The tracked trees the audits read: every workflow, and every composite action.
@@ -223,8 +224,7 @@ def design_section(document: str, number: str) -> str:
 def tracked(repo: Path, under: str, kinds: tuple[str, ...]) -> list[str]:
     """The tracked files under `under` ending in one of `kinds` (`git ls-files`: an untracked scratch file is never
     audited)."""
-    out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z", "--", under], cwd=repo,
-                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    out = git.run("-c", "core.quotePath=false", "ls-files", "-z", "--", under, cwd=repo).stdout
     return sorted(p for p in out.split("\0") if p.endswith(kinds))
 
 

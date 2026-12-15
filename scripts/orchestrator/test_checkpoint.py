@@ -81,26 +81,25 @@ import checkpoint  # noqa: E402
 
 vanishing = TMP / "wt-vanishing"
 scratch.worktree(vanishing, branch="vanishing")
-real_git = checkpoint.git
+real_listing = checkpoint.listed_worktrees
 
 
-def git_then_vanish(cwd, *args):
-    """The real git; right after the worktree listing the worktree it names is deleted (prune_worktrees.py --apply, an
-    agent's cleanup), the race the note measured: the next call's directory is gone."""
-    out = real_git(cwd, *args)
-    if args[:2] == ("worktree", "list"):
-        remove_tree(vanishing)
+def listing_then_vanish(repo):
+    """The real listing; right after it the worktree it names is deleted (prune_worktrees.py --apply, an agent's
+    cleanup), the race the note measured: the next git call's directory is gone."""
+    out = real_listing(repo)
+    remove_tree(vanishing)
     return out
 
 
-checkpoint.git = git_then_vanish
+checkpoint.listed_worktrees = listing_then_vanish
 try:
     survivors = checkpoint.worktrees(REPO)
-except OSError as e:     # NotADirectoryError (WinError 267) on Windows, FileNotFoundError elsewhere
+except (OSError, checkpoint.git.GitError) as e:   # a git started in a directory that is gone
     fails.append(f"a worktree removed after the listing aborted the survey with {type(e).__name__}: {e}")
     survivors = []
 finally:
-    checkpoint.git = real_git
+    checkpoint.listed_worktrees = real_listing
 check("a worktree gone after the listing is left out, the others measured",
       sorted(t["branch"] for t in survivors), ["clean", "committed", "dirty"])
 check("the survivors are still measured", {t["branch"]: t["ahead_of_main"] for t in survivors}.get("committed"), 1)

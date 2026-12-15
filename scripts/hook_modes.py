@@ -18,10 +18,10 @@ observation is not a negative one.
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 from pathlib import Path
 
+from pipeline import git
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -37,8 +37,7 @@ def non_executable(entries: list[tuple[str, str]]) -> list[tuple[str, str]]:
 
 def tracked_hooks(root: Path) -> list[tuple[str, str]]:
     """(path, index mode) of every tracked file under HOOKS_DIR at `root`."""
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-s", "-z", "--", HOOKS_DIR],
-                         capture_output=True, check=True).stdout.decode("utf-8")
+    out = git.run("ls-files", "-s", "-z", "--", HOOKS_DIR, cwd=root, text=False).stdout.decode("utf-8")
     entries = []
     for record in filter(None, out.split("\0")):
         meta, _, path = record.partition("\t")
@@ -50,7 +49,7 @@ def check(root: Path = REPO) -> tuple[int, str]:
     """(exit code, report) of `--check` over the index at `root`."""
     try:
         hooks = tracked_hooks(root)
-    except (subprocess.CalledProcessError, OSError) as e:
+    except git.GitError as e:
         return 1, f"{VERDICT}RED — `git ls-files` failed ({e}), so nothing was compared ==="
     if not hooks:
         return 1, f"{VERDICT}RED — no tracked file under {HOOKS_DIR}/ at {root}: the enumeration is broken, so the audit would compare nothing ==="

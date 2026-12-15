@@ -206,7 +206,7 @@ def case_h_the_one_rule_of_nothing_to_land_against_the_ancestry_test(expect):
 
 def case_i_the_ancestry_of_the_old_lanes_carriage(expect):
     """subject.contains, landed_at and shares_unlanded: the ancestry the train's solo refusal, the train lane's lone wait
-    and the measurements read, through the reader's own git runner. A head whose work main received as other commits is
+    and the measurements read, through the reader's own git runner, in the door's shape. A head whose work main received as other commits is
     NOTHING TO LAND by the one rule and has no landing time of its own (the measurements' disagreement with the survey:
     kb/Work PB7203's readers addendum)."""
     repo = _scratch("subject-carriage-")
@@ -224,9 +224,7 @@ def case_i_the_ancestry_of_the_old_lanes_carriage(expect):
     repo.git("push", "-q", "origin", "main")
     repo.git("fetch", "-q", "origin")
 
-    def git(args):
-        p = repo.run(*args)
-        return p.returncode, p.stdout
+    git = repo.run   # the fixture's door, unchecked: the runner shape subject's readers take
 
     tip = {b: repo.git("rev-parse", b) for b in ("lone", "stacked", "beside", "picked", "main")}
     expect.equal("contains: a carrier holds the commit itself; a branch cut beside it, an unknown commit and a successor "
@@ -274,9 +272,7 @@ def case_j_the_batched_carriage_over_one_ancestry_graph(expect):
     tip = {b: repo.git("rev-parse", b) for b in (*names, "merged")}
     graph.repo = None   # every answer below is read from memory, or it fails to resolve and reads False
 
-    def git(args):
-        p = repo.run(*args)
-        return p.returncode, p.stdout
+    git = repo.run   # the fixture's door, unchecked: the runner shape subject's readers take
 
     pairs = [(c, r) for c in names for r in names]
     expect.equal("held answers every pair of tips beyond main as contains does through git",

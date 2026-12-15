@@ -23,11 +23,11 @@ Not live: `docs/**/evidence/**` and `adjudication/**` hold frozen records that n
 from __future__ import annotations
 
 import re
-import subprocess
 import sys
 from collections.abc import Mapping
 from pathlib import Path
 
+from pipeline import git
 from standard_streams import ensure_utf8
 
 #: Each root ends in `/`, so it is both a git pathspec and a `str.startswith` prefix of a repository path.
@@ -41,8 +41,7 @@ def tracked(repo: Path | str, suffixes: tuple[str, ...] | None = None, env: Mapp
     none other spells the `git ls-files` listing (`copies`). `env` is the child's environment, `None`
     for this process's; a reader that may run under a git hook passes `scratch_repo.git_env()`, which drops git's
     repository-selection variables (this module cannot import that one, which imports this)."""
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--", *ROOTS], capture_output=True, check=True,
-                         env=env).stdout.decode("utf-8")
+    out = git.run("ls-files", "-z", "--", *ROOTS, cwd=repo, env=env, text=False).stdout.decode("utf-8")
     root = Path(repo)
     return sorted(p for p in out.split(chr(0)) if p and (suffixes is None or p.endswith(suffixes)) and (root / p).is_file())
 

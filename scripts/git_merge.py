@@ -36,13 +36,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import abi_pin  # noqa: E402  (the Failure a refused merge is classified by, gate_verdict.NOT_RUN_CAUSES)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 NL = chr(10)
-
-
-def git(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    """`git <args>` in `repo`, output captured."""
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 class Merged(NamedTuple):
@@ -71,20 +67,20 @@ def merge(repo: pathlib.Path, ref: str, message: str, keep: bool = False) -> Mer
     made); else the files left in conflict (`conflicts`) or why git refused (`incomplete`), with the merge aborted and the
     branch unchanged. A branch that only needs `ref` fast-forwards. `keep` (a finisher): a conflicting merge is left in
     progress instead of aborted, with its conflict markers."""
-    if git(repo, "merge-base", "--is-ancestor", ref, "HEAD").returncode == 0:
+    if git.run("merge-base", "--is-ancestor", ref, "HEAD", cwd=repo, check=False).returncode == 0:
         return Merged()                                  # the branch already contains `ref`: nothing to merge
-    if git(repo, "merge-base", "--is-ancestor", "HEAD", ref).returncode == 0:
-        ff = git(repo, "merge", "--ff-only", ref)
+    if git.run("merge-base", "--is-ancestor", "HEAD", ref, cwd=repo, check=False).returncode == 0:
+        ff = git.run("merge", "--ff-only", ref, cwd=repo, check=False)
         return Merged() if ff.returncode == 0 else _refused(f"git merge --ff-only {ref}", ff)
-    started = git(repo, "merge", "--no-commit", "--no-ff", ref)
+    started = git.run("merge", "--no-commit", "--no-ff", ref, cwd=repo, check=False)
     if started.returncode != 0:
-        files = git(repo, "diff", "--name-only", "--diff-filter=U").stdout.split()
+        files = git.run("diff", "--name-only", "--diff-filter=U", cwd=repo, check=False).stdout.split()
         if not keep:
-            git(repo, "merge", "--abort")
+            git.run("merge", "--abort", cwd=repo, check=False)
         return Merged(tuple(files), in_progress=keep) if files else _refused(f"git merge {ref}", started)   # none: git refused
-    done = git(repo, "commit", "--no-edit", "-m", message)
+    done = git.run("commit", "--no-edit", "-m", message, cwd=repo, check=False)
     if done.returncode != 0:
-        git(repo, "merge", "--abort")
+        git.run("merge", "--abort", cwd=repo, check=False)
         return _refused("git commit of the merge", done)
     return Merged()
 
@@ -100,7 +96,8 @@ def probe(repo: pathlib.Path | str, parents: list[str]) -> tuple[str | None, lis
     """THE ONE `git merge-tree --write-tree`: (the merged tree, []) when `parents` merge clean; (None, the
     conflicted files) when they do not; (None, None) when git cannot say (a missing ref, unrelated histories: merge-tree
     exits 1 for that too, with no tree on stdout, so the tree line decides). The worktree and the index are not touched."""
-    r = git(pathlib.Path(repo), "merge-tree", "--write-tree", "--name-only", "--no-messages", *parents)
+    r = git.run("merge-tree", "--write-tree", "--name-only", "--no-messages", *parents, cwd=pathlib.Path(repo),
+                check=False)
     lines = r.stdout.splitlines()
     if r.returncode not in (0, 1) or not lines or not re.fullmatch(r"[0-9a-f]{40,64}", lines[0].strip()):
         return None, None
@@ -137,8 +134,8 @@ def foresee_queue(repo: pathlib.Path | str, base: str, entries: list[tuple[str, 
             with_head = [lab for lab, h in ahead if probe(repo, [h, head])[1]]
             out[label] = Foreseen(tuple(files), tuple(with_head or [lab for lab, _ in ahead]))
             continue
-        made = git(pathlib.Path(repo), "-c", "user.name=git_merge", "-c", "user.email=git_merge@localhost",
-                   "commit-tree", tree, "-p", result, "-p", head, "-m", f"queue simulation: {label}")
+        made = git.run("-c", "user.name=git_merge", "-c", "user.email=git_merge@localhost", "commit-tree", tree, "-p",
+                       result, "-p", head, "-m", f"queue simulation: {label}", cwd=pathlib.Path(repo), check=False)
         if made.returncode != 0:   # the entries after this one are unknown, never clean: said, and left out
             print(f"git_merge: the queue simulation stopped at {label}: git commit-tree failed "
                   f"({made.stderr.strip()[:160]})", file=sys.stderr)

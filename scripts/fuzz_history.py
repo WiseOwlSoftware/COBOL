@@ -40,6 +40,7 @@ import tempfile
 from collections.abc import Callable
 
 from standard_streams import ensure_utf8
+from pipeline import git  # (the one door to git)
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -682,17 +683,15 @@ def resolve_main(repo: pathlib.Path = REPO) -> str | None:
     """The ONE commit id origin/main names right now, or None when there is no origin/main. Every read of main in one
     `status` (the key, the archive, the ledger text) goes by this id, never by the name: a fetch that lands between two
     reads by name would pair one main's key with another main's content."""
-    out = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "-q", f"{MAIN_REF}^{{commit}}"],
-                         capture_output=True, text=True, encoding="utf-8")
+    out = git.run("-C", repo, "rev-parse", "--verify", "-q", f"{MAIN_REF}^{{commit}}", check=False)
     return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
 
 
 def main_ledger(repo: pathlib.Path = REPO, fetch: bool = False, commit: str | None = None) -> str:
     """FUZZ-LEDGER.md as origin/main (or `commit`, an id resolved from it) carries it."""
     if fetch:
-        subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin", "main"], check=True)
-    out = subprocess.run(["git", "-C", str(repo), "show", f"{commit or MAIN_REF}:{LEDGER_MD.relative_to(REPO).as_posix()}"],
-                         capture_output=True, text=True, encoding="utf-8")
+        git.run("-C", repo, "fetch", "-q", "origin", "main", capture=False)
+    out = git.run("-C", repo, "show", f"{commit or MAIN_REF}:{LEDGER_MD.relative_to(REPO).as_posix()}", check=False)
     if out.returncode:
         raise SystemExit(f"⛔ cannot read FUZZ-LEDGER.md on {MAIN_REF}: {out.stderr.strip()}")
     return out.stdout
@@ -763,8 +762,7 @@ def extract_main(dest: pathlib.Path, paths: tuple[str, ...] = MAIN_EXTRACT, repo
                  commit: str | None = None) -> None:
     """`paths` as origin/main (or `commit`, an id resolved from it) commits them, written under `dest` (git archive: never
     the working tree)."""
-    tar = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", commit or MAIN_REF, "--", *paths],
-                         capture_output=True)
+    tar = git.run("-C", repo, "archive", "--format=tar", commit or MAIN_REF, "--", *paths, text=False, check=False)
     if tar.returncode:
         raise SystemExit(f"⛔ git archive {MAIN_REF}: {tar.stderr.decode('utf-8', 'replace').strip()}")
     with tarfile.open(fileobj=io.BytesIO(tar.stdout)) as archive:
@@ -779,8 +777,7 @@ VERDICT_CACHE = "fuzz-ledger-verdict.json"
 def main_state(repo: pathlib.Path, commit: str) -> tuple[str, pathlib.Path] | None:
     """(the key, the file) the verdict is kept under: the object ids of everything MAIN_EXTRACT holds at `commit` (the one
     id main resolved to), and the interpreter that runs the verify. None when git cannot name them: then nothing is kept."""
-    ids = subprocess.run(["git", "-C", str(repo), "rev-parse", "--git-common-dir", *(f"{commit}:{p}" for p in MAIN_EXTRACT)],
-                         capture_output=True, text=True, encoding="utf-8")
+    ids = git.run("-C", repo, "rev-parse", "--git-common-dir", *(f"{commit}:{p}" for p in MAIN_EXTRACT), check=False)
     lines = ids.stdout.split()
     if ids.returncode or len(lines) != len(MAIN_EXTRACT) + 1:
         return None

@@ -87,6 +87,7 @@ import rule_moves  # noqa: E402  (the tracked moves a read record follows)
 from inventory_schema import Edition, edition  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 TOOL = "lineage_reads"
 REPO = inventory_schema.REPO
@@ -788,8 +789,8 @@ def licence_problem(ed: Edition, licence: str | None) -> str | None:
 def uncommitted(repo: pathlib.Path = REPO) -> set[str]:
     """The suite's files the working tree changes or adds against HEAD (repository-relative POSIX paths): bands no gate
     has proven. git's own status, read once."""
-    r = subprocess.run(["git", "-C", str(repo), "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--",
-                        "conformance-suite"], capture_output=True, text=True, encoding="utf-8")
+    r = git.run("-C", repo, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", "conformance-suite",
+                check=False)
     if r.returncode != 0:
         raise SystemExit(f"{TOOL}: git status failed, so no band can be told committed: {r.stderr.strip()}")
     out = set()

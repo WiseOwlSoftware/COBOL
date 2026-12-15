@@ -40,20 +40,15 @@ THE AUDIT (`--audit`; the self-test runs it over the real tree): in SELF-TEST CO
 `self_test` or `selftest` and everything nested in it, and the whole of a standalone `test_*.py` or any file under a
 `<root>/selftests/` tree — of every tracked
 Python file under live_tools.ROOTS but this one,
-  SPAWN   a `subprocess.<anything>(…)` call whose argv holds a GIT ARGV (a list or tuple literal whose first element is
-          the string "git") or a name the module binds to one (`git = ["git", "-c", …]`, then `git + argv`) is a
-          finding: the self-test starts git around the fixture (a git argv that is only data, an expected tuple, is
-          not);
+  SPAWN   a call of the door itself (`git.run`, `git.popen`: scripts/pipeline/git.py) is a finding: the self-test
+          starts git around the fixture (any other git process is the door's drift test's,
+          scripts/selftests/pipeline/git/test_door.py);
   INIT    a git argv holding the string "init", a list or tuple literal whose first element is "init"
-          (`for argv in (["init", "-q"], …)`), or a call whose first or second argument is "init" (`sh(root, "init")`)
+          (`for argv in (["init", "-q"], …)`), a call whose first or second argument is "init" (`sh(root, "init")`),
+          or a call of the door with "init" among its arguments (`git.run("-C", d, "init")`)
           is a finding: a self-test creating a repository itself. This arm also reads every top-level function that
           ONLY self-test code refers to (file_census_notes.py's `stage`), which the other arms do not: such a function
           may be the subject itself (sharedfile.py's `second_copies`, which only its self-test runs);
-  HELPER  a function or lambda defined there whose body calls a GIT RUNNER of the same module (a top-level function
-          whose git argv passes its arguments through, `["git", "-C", repo, *args]`) is a finding: a local git helper
-          over the code under test's own (prune_worktrees.py's `g` over `git`); so is a standalone self-test's own
-          top-level git runner. A function there that calls a subject with a fixed git command
-          (devlog.py's `landing` over `commit_files`) is a case, no finding.
   EMPTY   an audit that read no self-test code at all is a finding: a net over nothing is no net.
 Calling the code under test's own git functions from a self-test's body is no finding: that is the subject under test.
 
@@ -80,6 +75,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_tools  # noqa: E402  (this directory's: the one list of the live tools' trees, which the audit reads)
+from pipeline import git  # noqa: E402  (the one door to git)
 import selftest_layout  # noqa: E402  (this directory's: which files are self-test code by their place)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -124,9 +120,7 @@ def local_env_vars() -> list[str]:
     global _LOCAL_ENV_VARS
     if _LOCAL_ENV_VARS is None:
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        _LOCAL_ENV_VARS = subprocess.run(["git", "rev-parse", "--local-env-vars"], check=True, capture_output=True,
-                                         text=True, encoding="utf-8", env=env,
-                                         cwd=tempfile.gettempdir()).stdout.split()
+        _LOCAL_ENV_VARS = git.run("rev-parse", "--local-env-vars", env=env, cwd=tempfile.gettempdir()).stdout.split()
     return _LOCAL_ENV_VARS
 
 
@@ -236,7 +230,8 @@ class ScratchRepo:
     def run(self, *args: str, cwd: Path | str | None = None, input: str | bytes | None = None,
             env: Mapping[str, str] | None = None, when: int | None = None,
             binary: bool = False) -> subprocess.CompletedProcess:
-        """THE ONE PLACE A SELF-TEST'S GIT PROCESS STARTS, unchecked: `git -C <cwd or path> <options> <args>` under the
+        """THE ONE PLACE A SELF-TEST'S GIT PROCESS STARTS, unchecked, through the door (git.run): `git -C <cwd or path>
+        <options> <args>` under the
         scrubbed environment plus `env`, output captured. `when` (seconds since the epoch) dates a commit or a merge
         the command makes, as its author and its committer, for a self-test that orders commits by time."""
         where = Path(cwd) if cwd is not None else self.path
@@ -245,12 +240,8 @@ class ScratchRepo:
             environment.update(env)
         if when is not None:
             environment.update(GIT_AUTHOR_DATE=f"@{when} +0000", GIT_COMMITTER_DATE=f"@{when} +0000")
-        argv = ["git", "-C", str(where), *self.options, *map(str, args)]
-        stdin = None if input is not None else subprocess.DEVNULL
-        if binary:
-            return subprocess.run(argv, input=input, stdin=stdin, capture_output=True, env=environment)
-        return subprocess.run(argv, input=input, stdin=stdin, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", env=environment)
+        return git.run("-C", str(where), *self.options, *map(str, args), input=input, env=environment,
+                       text=not binary, check=False)
 
     def git(self, *args: str, cwd: Path | str | None = None, input: str | None = None,
             env: Mapping[str, str] | None = None, when: int | None = None) -> str:
@@ -299,21 +290,15 @@ def _is_git_argv(node: ast.AST) -> bool:
     return isinstance(node, (ast.List, ast.Tuple)) and bool(node.elts) and _is_str(node.elts[0], "git")
 
 
-def _is_spawn(node: ast.AST) -> bool:
-    """A call that starts a process: `subprocess.<anything>(…)`."""
-    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-            and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess")
+def _is_door(node: ast.AST) -> bool:
+    """A call of the door itself: `git.run(…)` or `git.popen(…)`."""
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("run", "popen")
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "git")
 
 
 def _is_self_test_name(name: str) -> bool:
     low = name.lower()
     return "self_test" in low or "selftest" in low
-
-
-def _runs_any_git(node: ast.AST) -> bool:
-    """A GIT RUNNER: a function whose git argv passes its caller's arguments through (`["git", "-C", repo, *args]`),
-    so it runs whatever git command it is handed; one with a fixed command (`devlog.commit_files`) is a subject."""
-    return any(_is_git_argv(n) and any(isinstance(e, ast.Starred) for e in n.elts) for n in ast.walk(node))
 
 
 def standalone_test(rel: str) -> bool:
@@ -360,6 +345,8 @@ def _inits(node: ast.AST) -> bool:
         return any(_is_str(e, "init") for e in node.elts)
     if isinstance(node, (ast.List, ast.Tuple)):
         return bool(node.elts) and _is_str(node.elts[0], "init")
+    if _is_door(node):
+        return any(_is_str(a, "init") for a in node.args)
     return isinstance(node, ast.Call) and any(_is_str(a, "init") for a in node.args[:2])
 
 
@@ -387,11 +374,6 @@ def audit_source(rel: str, source: str) -> list[str]:
 def _audit_tree(rel: str, tree: ast.Module) -> tuple[list[str], int]:
     """(the findings, the number of self-test scopes read) for one parsed file."""
     standalone = standalone_test(rel)
-    runners = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-               and _runs_any_git(n)}
-    # a name the module binds to a git argv (`git = ["git", "-c", …]`), so `subprocess.run(git + argv)` spawns git
-    git_names = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(_is_git_argv(v)
-                 for v in ast.walk(n.value)) for t in n.targets if isinstance(t, ast.Name)}
     named, reached = self_test_scopes(tree, standalone)
     found: set[tuple[int, str]] = set()
     for scope in reached:
@@ -405,23 +387,8 @@ def _audit_tree(rel: str, tree: ast.Module) -> tuple[list[str], int]:
             leak = _scratch_leak(node)
             if leak:
                 found.add((node.lineno, leak))
-            if _is_spawn(node):
-                argv = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "args"), None)
-                if argv is not None and any(_is_git_argv(n) or (isinstance(n, ast.Name) and n.id in git_names)
-                                            for n in ast.walk(argv)):
-                    found.add((node.lineno, "SPAWN: self-test code starts git itself; drive git through ScratchRepo"))
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)) and node is not scope:
-                own = node.name if not isinstance(node, ast.Lambda) else "a lambda"
-                body = node.body if isinstance(node.body, list) else [node.body]
-                for call in (c for b in body for c in ast.walk(b) if isinstance(c, ast.Call)):
-                    if isinstance(call.func, ast.Name) and call.func.id in runners and call.func.id != own:
-                        found.add((node.lineno, f"HELPER: {own} wraps the module's own git runner "
-                                                f"{call.func.id}(); drive git through ScratchRepo"))
-                        break
-            if standalone and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node in tree.body \
-                    and node.name in runners:
-                found.add((node.lineno, f"HELPER: {node.name} runs git in a standalone self-test; drive git "
-                                        f"through ScratchRepo"))
+            if _is_door(node):
+                found.add((node.lineno, "SPAWN: self-test code starts git itself; drive git through ScratchRepo"))
     return [f"{rel}:{line}: {what}" for line, what in sorted(found)], len(named)
 
 
@@ -556,22 +523,17 @@ def self_test() -> int:
         # The audit's arms, on planted self-test code.
         def arms(rel: str, src: str) -> list[str]:
             return [f.split(": ")[1] for f in audit_source(rel, src)]
-        check("audit SPAWN: a git argv in a self-test function",
-              arms("scripts/x.py", "def self_test():\n    subprocess.run(['git', 'status'])\n") == ["SPAWN"])
+        check("audit SPAWN: the door called from a self-test function",
+              arms("scripts/x.py", "def self_test():\n    git.run('status', cwd=p)\n") == ["SPAWN"])
         check("audit INIT: an `init` argv list and an `init` helper call in a self-test",
               set(arms("scripts/x.py", "def self_test():\n    for a in (['init', '-q'],): sh(*a)\n"
                                        "    sh(root, 'init')\n")) == {"INIT"})
-        check("audit HELPER: a self-test's nested helper over the module's own git function",
-              arms("scripts/x.py", "import subprocess\ndef git(*a):\n    return subprocess.run(['git', *a])\n"
-                                   "def self_test():\n    def g(*a):\n        return git(*a)\n") == ["HELPER"])
-        check("audit HELPER: a standalone test_*.py's own top-level git function",
-              set(arms("scripts/test_x.py", "def git(*a):\n    subprocess.run(['git', *a])\n")) == {"SPAWN", "HELPER"})
         check("audit (kb/Work PB5428): a fixtures.py under a selftests/ tree is whole self-test scope: its function that "
               "runs `git init` itself is RED (SPAWN and INIT), as the same function in a self-test is; outside a "
               "selftests/ tree the same file is no self-test code and no finding",
               {a for a in arms("scripts/selftests/x/fixtures.py",
-                               "def world(p):\n    subprocess.run(['git', 'init', p])\n")} == {"SPAWN", "INIT"}
-              and arms("scripts/x/fixtures.py", "def world(p):\n    subprocess.run(['git', 'init', p])\n") == [])
+                               "def world(p):\n    git.run('-C', p, 'init')\n")} == {"SPAWN", "INIT"}
+              and arms("scripts/x/fixtures.py", "def world(p):\n    git.run('-C', p, 'init')\n") == [])
         check("audit INIT: a top-level function only self-test code reaches is read by the INIT arm; one the "
               "module's own code also calls, and the subject's own git, are not",
               arms("scripts/x.py", "def stage(r):\n    subprocess.run(['git', '-C', r, 'init', '-q'])\n"

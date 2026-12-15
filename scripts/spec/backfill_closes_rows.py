@@ -49,7 +49,6 @@ import collections
 import json
 import pathlib
 import re
-import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -60,6 +59,7 @@ import work  # noqa: E402  (same directory; this is the register's ONE reader)
 import work_inventory  # noqa: E402  (the rows the register is checked against: every held edition's)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 PB = re.compile(r"\b(PB\d+[a-z]?)\b")
@@ -67,11 +67,6 @@ PB = re.compile(r"\b(PB\d+[a-z]?)\b")
 #: then tell a DERIVED "nothing" from an implementer's stated one, and re-derive it rather than believe it.
 DERIVED_REASON = ("no inventory row is attributable to this landing — derived by "
                   "scripts/spec/backfill_closes_rows.py from the inventory's own commit history, re-derivable")
-
-
-def git(*args: str, repo: pathlib.Path = REPO) -> str:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=True).stdout
 
 
 def pb_ids(text: str) -> set[str]:
@@ -110,13 +105,13 @@ Landed = tuple[list[tuple[str, frozenset[str]]], str]
 def brought_in(sha: str, repo: pathlib.Path = REPO) -> Landed:
     """What the merge `sha` landed, over the commits its first parent lacks. The paths are those under the store's
     pathspecs, so a commit that did not touch the inventory is absent from the first part (but not from the second)."""
-    out = git("log", "--format=%x1e%B%x1f", "--name-only", f"{sha}^1..{sha}", "--",
-              *inventory_store.history_pathspecs(inventory_schema.NEWEST), repo=repo)
+    out = git.run("log", "--format=%x1e%B%x1f", "--name-only", f"{sha}^1..{sha}", "--",
+                  *inventory_store.history_pathspecs(inventory_schema.NEWEST), cwd=repo).stdout
     commits = []
     for chunk in out.split("\x1e")[1:]:
         message, _, names = chunk.partition("\x1f")
         commits.append((message, frozenset(n.strip() for n in names.splitlines() if n.strip())))
-    return commits, git("log", "--format=%B", f"{sha}^1..{sha}", repo=repo)
+    return commits, git.run("log", "--format=%B", f"{sha}^1..{sha}", cwd=repo).stdout
 
 
 def message_for_row(landed: Landed, rule_id: str) -> str:
@@ -141,8 +136,8 @@ def closures_from_history(resolving: set[str], progress=None,
     touched THAT ROW's store file (:func:`brought_in`, :func:`message_for_row`), so the note named by the branch's commit
     that changed the row is the one it attributes to, and a second note named by another brought-in commit does not
     defeat arm 3."""
-    log = git("log", "--reverse", "--first-parent", "--format=%H%x1f%P%x1f%B%x1e", inventory_store.landed_head(repo), "--",
-              *inventory_store.history_pathspecs(inventory_schema.NEWEST), repo=repo)
+    log = git.run("log", "--reverse", "--first-parent", "--format=%H%x1f%P%x1f%B%x1e",
+                  inventory_store.landed_head(repo), "--", *inventory_store.history_pathspecs(inventory_schema.NEWEST), cwd=repo).stdout
     commits = [c.strip() for c in log.split("\x1e") if c.strip()]
     closed: dict[str, set[str]] = collections.defaultdict(set)
     stats = {"commits": len(commits), "transitions": 0, "unattributed": 0, "by-arm": collections.Counter()}

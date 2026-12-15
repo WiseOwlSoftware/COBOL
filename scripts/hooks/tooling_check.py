@@ -26,6 +26,7 @@ import account  # noqa: E402  (the one resolver of Claude's config dir)
 import coord  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 HOME = pathlib.Path.home()
 CONFIG = account.config_dir()   # THIS session's account: its user settings, skills and plugins live here
@@ -212,15 +213,12 @@ def hooks_path_line(repo: pathlib.Path = REPO) -> tuple[str, str, str]:
     REPAIRED after setting it (no permission is needed: it is this repository's own config), ASK-OWNER when git
     cannot set it."""
     what = f"git hooks (core.hooksPath {HOOKS_PATH}, the pre-push stamp scan)"
-
-    def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=60)
     try:
-        now = git("config", "--local", "--get", "core.hooksPath").stdout.strip()
+        now = git.run("config", "--local", "--get", "core.hooksPath", cwd=repo, timeout=60, check=False).stdout.strip()
         if now == HOOKS_PATH:
             return "OK", what, "git runs .githooks/pre-push on every push from this repository (kb/Work PB6136)"
-        r = git("config", "--local", "core.hooksPath", HOOKS_PATH)
-    except (OSError, subprocess.SubprocessError) as exc:
+        r = git.run("config", "--local", "core.hooksPath", HOOKS_PATH, cwd=repo, timeout=60, check=False)
+    except git.GitError as exc:
         return "ASK-OWNER", what, f"git could not be run: {exc}"
     if r.returncode != 0:
         return "ASK-OWNER", what, f"`git config --local core.hooksPath {HOOKS_PATH}` failed: {r.stderr.strip()}"

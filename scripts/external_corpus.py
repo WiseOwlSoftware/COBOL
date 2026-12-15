@@ -30,6 +30,7 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Callable
+from pipeline import git
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -116,8 +117,7 @@ def fetch_self_test(repo: Path = REPO) -> tuple[str, int | str]:
 
 def tracked_scripts(repo: Path = REPO) -> list[str]:
     """The tracked script files under scripts/ (`git ls-files`: an untracked scratch file is never judged)."""
-    out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z", "--", "scripts/"], cwd=repo,
-                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    out = git.run("-c", "core.quotePath=false", "ls-files", "-z", "--", "scripts/", cwd=repo).stdout
     return sorted(p for p in out.split("\0") if p.endswith(SCRIPT_KINDS))
 
 
