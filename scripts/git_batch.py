@@ -57,9 +57,22 @@ Every reader raises GitError when git fails: an unmeasured answer is never read 
 was split into) spawn no `merge-base --is-ancestor`, `rev-list --count` or `log -1` outside their self-tests;
 prune_worktrees.py's `drop_remote` (one question per branch an `--apply` deletes) is the one named exception. This
 self-test holds it (`per_object_questions`, over the real files and a planted one).
+
+⛔ A READ TAKES NO LOCK. `git status` refreshes the index and, when it can, writes the refreshed index back: it takes
+`index.lock` for that while it runs, even with nothing to write. The lanes read every worktree (the survey's
+`uncommitted`, the checkpoint, the readiness and settle reads, the landing's own state read), so a read of a worktree
+can hold the lock at the instant a writer there (the landing's merge, a commit, a checkout) asks for it, and git refuses
+the writer: `Unable to create '<worktree git dir>/index.lock': File exists`. git's own switch for this is the global
+`--no-optional-locks` (GIT_OPTIONAL_LOCKS=0): the refresh stays in memory and the answer is the same. So every `status`
+a live tool runs outside its self-tests passes it, before the subcommand; `locking_reads` holds every live Python, shell
+and PowerShell file to that (the self-test runs it over the real tree and over planted cases), and the self-test replays
+the survey's read against an index whose stat information is stale (its REPLAY arm).
+Measured on git 2.56: `--no-optional-locks` keeps `status` off the index, but NOT a work-tree `git diff` (its refresh
+when an entry's stat information is stale) nor `describe --dirty`, which write the index with or without it.
 """
 from __future__ import annotations
 
+import ast
 import os
 import pathlib
 import re
@@ -510,6 +523,97 @@ def per_object_questions(rel: str, source: str) -> list[str]:
     return hits
 
 
+#: The git subcommands whose read takes the index lock unless the global NO_OPTIONAL_LOCKS precedes them.
+OPTIONAL_LOCK_READS = frozenset({"status"})
+NO_OPTIONAL_LOCKS = "--no-optional-locks"
+#: git's global options that take a value as the next argument.
+_GLOBAL_VALUED = frozenset({"-C", "-c"})
+#: A shell or PowerShell `git … <OPTIONAL_LOCK_READS>` whose global options (before the subcommand) are group 1.
+_SHELL_READ = re.compile(r"""(?<![\w.$-])git(?:\.exe)?((?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*)"""
+                         r"\s+(" + "|".join(sorted(OPTIONAL_LOCK_READS)) + r")\b")
+
+
+def _argv_tokens(call: ast.Call) -> list[str | None]:
+    """The call's positional arguments flattened through list and tuple literals, starred lists and `+`: each string
+    constant, and None for anything else (a path held in a name, an expression)."""
+    out: list[str | None] = []
+
+    def add(n: ast.AST) -> None:
+        if isinstance(n, (ast.List, ast.Tuple)):
+            for e in n.elts:
+                add(e)
+        elif isinstance(n, ast.Starred):
+            add(n.value)
+        elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            add(n.left)
+            add(n.right)
+        else:
+            out.append(n.value if isinstance(n, ast.Constant) and isinstance(n.value, str) else None)
+    for a in call.args:
+        add(a)
+    return out
+
+
+def _callee(call: ast.Call) -> str:
+    """The callee's dotted name (`git`, `RealClose._git`, `git_batch.run`); '' for any other callee."""
+    parts, f = [], call.func
+    while isinstance(f, ast.Attribute):
+        parts.append(f.attr)
+        f = f.value
+    if isinstance(f, ast.Name):
+        parts.append(f.id)
+    return ".".join(reversed(parts))
+
+
+def _locking_read(tokens: list[str | None], runs_git: bool) -> str | None:
+    """The subcommand of a git call that takes the index lock (OPTIONAL_LOCK_READS) with no NO_OPTIONAL_LOCKS before it;
+    None for any other call. `runs_git`: the callee is a git runner, so its argv may leave out the leading `git`."""
+    if tokens and tokens[0] in ("git", "git.exe"):
+        tokens = tokens[1:]
+    elif not runs_git:
+        return None
+    seen: list[str] = []
+    i = 0
+    while i < len(tokens):
+        t = tokens[i]
+        if t is None:
+            i += 1
+        elif t.startswith("-"):
+            seen.append(t)
+            i += 2 if t in _GLOBAL_VALUED else 1
+        else:
+            return t if t in OPTIONAL_LOCK_READS and NO_OPTIONAL_LOCKS not in seen else None
+    return None
+
+
+def locking_reads(rel: str, source: str) -> list[str]:
+    """`<rel>:<line>: git <subcommand> without --no-optional-locks` for each git read in `source` that takes the index
+    lock (module docstring, A READ TAKES NO LOCK). In a Python file: a call outside its self-test code
+    (scratch_repo.self_test_scopes) whose argv is a git argv (a literal list beginning with "git") or whose callee is a
+    git runner (a dotted name holding `git`). In a shell or PowerShell file: a `git … status` that is no comment."""
+    if rel.endswith(".py"):
+        import scratch_repo  # noqa: PLC0415  (scripts/: the one reading of what is self-test code)
+        tree = ast.parse(source, filename=rel)
+        named, reached = scratch_repo.self_test_scopes(tree, scratch_repo.standalone_test(rel))
+        tests = {id(n) for s in (*named, *reached) for n in ast.walk(s)}
+        found = {(node.lineno, sub) for node in ast.walk(tree)
+                 if isinstance(node, ast.Call) and id(node) not in tests
+                 and (sub := _locking_read(_argv_tokens(node), "git" in _callee(node).lower()))}
+        return [f"{rel}:{line}: git {sub} without {NO_OPTIONAL_LOCKS}" for line, sub in sorted(found)]
+    return [f"{rel}:{n}: git {m.group(2)} without {NO_OPTIONAL_LOCKS}"
+            for n, line in enumerate(source.splitlines(), 1)
+            for m in _SHELL_READ.finditer(line.split("#", 1)[0])
+            if NO_OPTIONAL_LOCKS not in m.group(1).split()]
+
+
+def locking_reads_in(root: pathlib.Path) -> list[str]:
+    """`locking_reads` over every live tool (live_tools.tracked) that is Python, shell or PowerShell."""
+    import live_tools  # noqa: PLC0415  (scripts/: the one listing of the live tools)
+    import scratch_repo  # noqa: PLC0415
+    return [h for rel in live_tools.tracked(root, (".py", ".sh", ".ps1", ".psm1"), scratch_repo.git_env())
+            for h in locking_reads(rel, (root / rel).read_text(encoding="utf-8"))]
+
+
 # ── self-test: each reader against the one-process-per-object form it replaces ──────────────────────────────────────
 def self_test() -> int:
     from scratch_repo import ScratchRepo, isolate, remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one fixture)
@@ -651,6 +755,41 @@ def self_test() -> int:
         check("patch_ids: a cherry-pick of a commit shares its id (the key `git cherry` matches on)",
               pids[orig] == pids[replayed] and orig != replayed)
         check("patch_ids: no commits, no process", patch_ids(r, []) == {} and patch_ids(r, [""]) == {})
+
+        # REPLAY: a read of a worktree takes no index lock. A writer there (the landing's merge) was refused because
+        # a lane's `git status` held `index.lock`; status takes it to write back the index it refreshed. The index is
+        # made stale for one entry (its file's stat information changed, its content not), so a status that writes
+        # the index back is seen to: the control, the bare form, rewrites it; the survey's read leaves it as it is,
+        # and answers the same while a writer holds the lock.
+        import prune_worktrees  # noqa: PLC0415  (scripts/: the survey, whose read of every worktree is replayed)
+        lw = ScratchRepo.init(tmp / "lockfree")
+        lw.commit("base", {"f.txt": "same\n"})
+        index = pathlib.Path(lw.git("rev-parse", "--absolute-git-dir")) / "index"
+
+        stamps = iter(range(1_000_000_000, 1_000_000_100))
+
+        def stale() -> bytes:
+            """The index's bytes once f.txt's modification time differs from every time the index has recorded."""
+            t = next(stamps)
+            os.utime(lw.path / "f.txt", (t, t))
+            return index.read_bytes()
+
+        before = stale()
+        control = lw.run("status", "--porcelain")
+        check("REPLAY control: the bare `git status` writes back the index it refreshed (so it took index.lock)",
+              control.returncode == 0 and index.read_bytes() != before, control.stderr)
+        before = stale()
+        dirty = prune_worktrees.uncommitted(lw.path)
+        check("REPLAY: the survey's read of a worktree (prune_worktrees.uncommitted) leaves the index as it was",
+              dirty == 0 and index.read_bytes() == before, dirty)
+        lock = index.with_name("index.lock")
+        lock.write_bytes(b"a writer's")
+        try:
+            held = prune_worktrees.uncommitted(lw.path)
+            check("REPLAY: while a writer holds index.lock, the read answers the same and leaves the writer's lock",
+                  held == 0 and lock.read_bytes() == b"a writer's", held)
+        finally:
+            lock.unlink()
     finally:
         remove_tree(tmp)
     planted = ("def survey(b):\n    git('merge-base', '--is-ancestor', b, 'origin/main')\n\n"
@@ -665,6 +804,38 @@ def self_test() -> int:
     hits = {rel: h for rel in READERS if (h := per_object_questions(rel, (root / rel).read_text(encoding="utf-8")))}
     check("callers: the survey, the landing check and the planner's readers ask git no per-object ancestry or "
           "last-commit question: they read it from Ancestry, diff_names/diff_patches and object_ids", not hits, hits)
+    planted_reads = {
+        "scripts/a.py": ("import subprocess\n"
+                         "def dirty(wt):\n"
+                         "    return git(wt, 'status', '--porcelain')\n"
+                         "def flagged(wt):\n"
+                         "    return _git(wt, '--no-optional-locks', 'status')\n"
+                         "def argv(wt):\n"
+                         "    return subprocess.run(['git', '-C', str(wt), 'status', '-z'])\n"
+                         "def late(wt):\n"
+                         "    return subprocess.run(['git', 'status', '--no-optional-locks'])\n"
+                         "def other(wt):\n"
+                         "    return git(wt, '-c', 'status.short=true', 'log', '-1')\n"
+                         "def tool(p):\n"
+                         "    return p.add_parser('status')\n"
+                         "def self_test():\n"
+                         "    return git('.', 'status')\n"),
+        "scripts/b.sh": ("git status --porcelain\n"
+                         "git -C \"$wt\" --no-optional-locks status\n"
+                         "wgit status\n"
+                         "# git status in a comment\n"
+                         "git.exe -C x status -s\n"),
+    }
+    found = [h for rel, src in planted_reads.items() for h in locking_reads(rel, src)]
+    check("locking_reads: a status by a git runner, by a git argv and in a shell line is a hit (the flag after the "
+          "subcommand too); the flag before it, another subcommand, a parser and a self-test are not",
+          found == ["scripts/a.py:3: git status without --no-optional-locks",
+                    "scripts/a.py:7: git status without --no-optional-locks",
+                    "scripts/a.py:9: git status without --no-optional-locks",
+                    "scripts/b.sh:1: git status without --no-optional-locks",
+                    "scripts/b.sh:5: git status without --no-optional-locks"], found)
+    real = locking_reads_in(root)
+    check("locking_reads: no live tool runs a status that takes the index lock", not real, real)
     print(f"=== git_batch self-test: {'GREEN' if not fails else 'RED'} ({len(fails)} failure(s)) ===")
     return 1 if fails else 0
 

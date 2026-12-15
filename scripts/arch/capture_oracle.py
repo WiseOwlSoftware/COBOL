@@ -84,7 +84,7 @@ def commit_state() -> tuple[str, bool]:
     """HEAD's sha and whether the work tree differs from it (tracked changes or untracked files) anywhere but
     `.claude/`, the agent harness's own settings, which no compile reads."""
     return (git("rev-parse", "HEAD").strip(),
-            git("status", "--porcelain", "--", ".", ":(exclude).claude").strip() != "")
+            git("--no-optional-locks", "status", "--porcelain", "--", ".", ":(exclude).claude").strip() != "")
 
 
 def host_dll(configuration: str) -> Path:
