@@ -15,5 +15,8 @@ data associated with a basic or extended offset time format shall contain a valu
 and outside the range of CURRENT-DATE: the standard's newer facility supports the true-offset reading, and CURRENT-DATE's
 table is carried unchanged from 1989, before the Line Islands moved to UTC+14:00 in 1995.
 
+**GnuCOBOL agrees.** GnuCOBOL 3.2.0 under WSL, `DISPLAY FUNCTION CURRENT-DATE` with `TZ=Pacific/Kiritimati` printed
+`2026121515131730+1400` (and `+1345` for Pacific/Chatham, `-1200` for Etc/GMT+12): the true offset, as WiseOwl reports it.
+
 **Reading:** the addendum supports the determination; it does not reverse it. Whether to report this inconsistency
 between §2023:15.21.3 RV1 and §2023:15.3.3.6.2 to the standards committee is the owner's (an outside communication).
