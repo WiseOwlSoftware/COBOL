@@ -226,7 +226,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 return ObjectRefDescriptor.Universal;
             }
             var active = ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
-            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false };
+            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false,
+                DisplayName = OoClasses?.Names.DisplayNameOf(OwnerClassName!) };
         }
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
@@ -281,15 +282,16 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 + (factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase")
                 + " — those phrases belong to the object-class-name-1 alternative of the general format; the "
                 + $"interface-name-1 alternative carries neither ({interfaceRule})");
-        if (resolved.IsFormal) return ObjectRefDescriptor.FormalParameter(name, isInterface, factory, only);
+        if (resolved.IsFormal) return ObjectRefDescriptor.FormalParameter(name, isInterface, factory, only) with { DisplayName = nameWritten };
         if (!resolved.Ok)
             // The funnel has already reported WHICH of the two failures this is (defined in the group but out
             // of scope vs. defined nowhere). Keep the name so every later diagnostic about this item still
             // says what the programmer wrote.
-            return ObjectRefDescriptor.ObjectClass(name, factory, only);
+            return ObjectRefDescriptor.ObjectClass(name, factory, only) with { DisplayName = nameWritten };
         if (isInterface)
             return ObjectRefDescriptor.Interface(resolved.Interface!.Name).Resolved(resolved.Interface.ExternalizedName,
-                resolved.Interface.Origin is OoSymbolOrigin.Imported ? resolved.Interface.ClrName : null);
+                resolved.Interface.Origin is OoSymbolOrigin.Imported ? resolved.Interface.ClrName : null)
+                with { DisplayName = resolved.Interface.DisplayName };
         // ⛔ The descriptor carries the RESOLVED definition's name, not the word written: a REPOSITORY specifier's
         // `AS literal-1` makes the local word (BOXY) name the class whose externalized name is the literal
         // (§2023:12.3.8.4 GR2), and every downstream reader of the descriptor looks the class up by
@@ -297,7 +299,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // class imported from another assembly, its full CLR name (DESIGN-external-repository §6.4, §10.1).
         var cls = resolved.Class!;
         return ObjectRefDescriptor.ObjectClass(cls.Name, factory, only)
-            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) with { Carried = cls.IsCarried, Standard = cls.Origin is OoSymbolOrigin.Standard };
+            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) with { Carried = cls.IsCarried, Standard = cls.Origin is OoSymbolOrigin.Standard, DisplayName = cls.DisplayName };
     }
 
     /// <summary>
