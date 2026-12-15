@@ -54,7 +54,6 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts
 from standard_streams import ensure_utf8  # noqa: E402
 import inventory_view  # noqa: E402  (scripts/spec: the one view of a held edition's rows)
 import lineage  # noqa: E402  (scripts/spec: the continuation of an older edition's rule)
-import lineage_reads  # noqa: E402  (scripts/spec: the reads a row's continuation may rest on)
 
 #: The witness kinds in the order a row is counted under the first that holds.
 WITNESS = ("non-support", "suite", "determination", "derivation", "implementor-only", "accepted-uncleared",
@@ -292,7 +291,7 @@ def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Calla
     older = inventory_view.inventory(int(edge.older) + 1900, inputs.schema)
     altered = edge.by_rule()
     carried = lineage.continued_by(older, rows, inputs.schema)
-    upheld = lineage_reads.upheld_same(lineage_reads.load(int(edition)))
+    upheld = lineage.upheld_reads(int(edition))
     read = lineage.read_continued_by(older, upheld, inputs.schema)
     return lambda row: sorted({x for x in carried.get(row["rule-id"], []) + read.get(row["rule-id"], []) if x not in altered})
 

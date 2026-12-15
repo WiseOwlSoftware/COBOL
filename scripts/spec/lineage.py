@@ -305,6 +305,27 @@ def continued_by(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]
     return out
 
 
+def upheld_reads(year: int, directory: pathlib.Path | None = None) -> dict[str, list[str]]:
+    """Each rule of edition `year` whose newest read record is SAME and whose refuter record is UPHELD, with the rules the read
+    points at (`to`): the reads `read_continued_by` credits (kb/Work PB7218). A read a later read names in its `supersedes` is
+    replaced by it, as `lineage_reads.supersede` replaces it. The records are read as written here, for the suite's test credit
+    alone: `lineage_reads.py --check` is what verifies their digests and normalizes them, and no decision rests on this reading."""
+    d = directory or (inventory_schema.REPO / "tests" / "version-matrix" / f"lineage-reads-{year}")
+    reads: dict[tuple[str, str], dict[str, Any]] = {}
+    refuted: dict[tuple[str, str], str] = {}
+    replaced: set[tuple[str, str]] = set()
+    for path in sorted(d.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for c in doc["read"]["cases"]:
+            reads[doc["slice"], c["rule-id"]] = c
+            if c.get("supersedes"):
+                replaced.add((c["supersedes"], c["rule-id"]))
+        for c in (doc.get("refute") or {}).get("cases") or []:
+            refuted[doc["slice"], c["rule-id"]] = c["verdict"]
+    return {rid: list(c["to"]) for (s, rid), c in reads.items()
+            if (s, rid) not in replaced and c["verdict"] == "SAME" and refuted.get((s, rid)) == "UPHELD"}
+
+
 def read_continued_by(older: Iterable[dict[str, Any]], pointers: dict[str, list[str]], schema: Schema) -> dict[str, list[str]]:
     """THE READ CREDIT (kb/Work PB7218): each rule of an unlinked held edition to the rules of the older edition whose chained
     (KEPT) record reaches a rule of the newer rule's read `pointers` (its SAME read the refuter upheld, with the rules it
@@ -589,6 +610,20 @@ def self_test() -> int:
                          {"2002-a": ["SR-13.18.38.3-1"], "2002-b": ["GR-14.9.21.4-2"], "2002-c": []}, schema)
        == {"2002-a": ["1985-SR-VI.5.8.3-1"]},
        "the read credit: a rule continues the older rule whose KEPT record reaches a rule its read points at; a CHANGED record, an unreached pointer and an empty pointer credit nothing")
+    import tempfile  # noqa: PLC0415
+    planted = pathlib.Path(tempfile.mkdtemp(prefix="upheld-reads-"))
+    rec = {"slice": "r-02", "read": {"cases": [
+        {"rule-id": "a", "verdict": "SAME", "to": ["T"]}, {"rule-id": "b", "verdict": "SAME", "to": ["T"]},
+        {"rule-id": "c", "verdict": "DIFFERENT", "to": []}, {"rule-id": "d", "verdict": "SAME", "to": ["T"]},
+        {"rule-id": "e", "verdict": "SAME", "to": ["T"], "supersedes": "r-01"}]},
+        "refute": {"cases": [{"rule-id": "a", "verdict": "UPHELD"}, {"rule-id": "b", "verdict": "OVERTURNED"},
+                             {"rule-id": "e", "verdict": "UPHELD"}]}}
+    old = {"slice": "r-01", "read": {"cases": [{"rule-id": "e", "verdict": "SAME", "to": ["U"]}]},
+           "refute": {"cases": [{"rule-id": "e", "verdict": "UPHELD"}]}}
+    for name, doc in (("r-01", old), ("r-02", rec)):
+        (planted / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
+    ok(upheld_reads(2002, planted) == {"a": ["T"], "e": ["T"]},
+       "the upheld reads: only a SAME its refuter UPHELD, the newest read of a rule (a superseded read is replaced); an OVERTURNED, a DIFFERENT and an unrefuted SAME credit nothing")
     ok(chain_bands(ed, [row(), row(kind="CHANGED", to=["SR-13.18.38.3-2"], reason="x"), dict(row(), next={})], schema)
        == {"SR-13.18.38.3-1": ("85", "2002", "2014")},
        "the band rule: a KEPT chain places its rule at 85 and through the bridge; a CHANGED or unclassified record places "
