@@ -64,7 +64,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// </para>
 /// <para>
 /// ⛔ THE CHILD IS ITS TREE, AND A KILLED PROCESS HAS NOT NECESSARILY EXITED. The child starts as the root of a tree
-/// of its own (<see cref="ChildTree"/>: a job object on Windows, a process group on Linux), and the observation ends only
+/// of its own (<see cref="ChildTree"/>: a job object on Windows, what /proc reads on Linux), and the observation ends only
 /// when the tree is empty: the root has exited and every process it started is gone with its handles closed, so a file the
 /// tree wrote is free when the caller reads it. A timeout kills the whole tree. A process killed inside a blocking system
 /// call (a <c>MoveFileEx</c> on a loaded ReFS volume) can outlive the wait after its kill, and until it exits it holds the
@@ -76,9 +76,9 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <para>
 /// ⛔ THE OUTPUT IS READ TO ITS END, BOUNDED. Once the tree has ended no process of it can write the child's pipes, so
 /// their end comes as soon as the pumps run; a process outside the tree that still holds one (on Linux, a descendant that
-/// left the group with <c>setsid</c>, keeping the stdout it inherited) would keep the read waiting for ever. The read waits
-/// <see cref="ProcessObserver.DrainWaitMs"/>, and an output still open then is <see cref="ProcessOutcome.OutputHeld"/>,
-/// naming the processes that hold it.
+/// left the tree, THE RESIDUE <see cref="ChildTree"/> states, keeping the stdout it inherited) would keep the read waiting
+/// for ever. The read waits <see cref="ProcessObserver.DrainWaitMs"/>, and an output still open then is
+/// <see cref="ProcessOutcome.OutputHeld"/>, naming the processes that hold it.
 /// </para>
 /// </remarks>
 internal enum ProcessOutcome
@@ -227,7 +227,7 @@ internal static class ProcessObserver
                 return ReportKilled(survivors, allowedMs, $"{used}; {host}; {flush}");
             }
             // ⛔ The output is read to its end, bounded: no process of the tree is left to write it, so it ends as soon as
-            // the pumps run, unless a process outside the tree holds a pipe (on Linux, a descendant that left the group).
+            // the pumps run, unless a process outside the tree holds a pipe (on Linux, a descendant that left the tree).
             if (!Task.WaitAll([outTask, errTask], DrainWaitMs))
                 return new ProcessObservation(ProcessOutcome.OutputHeld, proc.ExitCode, "", "",
                     $"its tree ended (exit {proc.ExitCode}) and its output was still open {DrainWaitMs} ms later: "
