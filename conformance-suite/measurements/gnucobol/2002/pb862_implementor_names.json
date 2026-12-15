@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid system-name 'N'", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid system-name 'N'", "cause": "non-portable-test"}

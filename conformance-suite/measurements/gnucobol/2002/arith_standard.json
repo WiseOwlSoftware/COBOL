@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.60.4-Returned-value-rule", "cause": "wiseowl-expectation-defect"}

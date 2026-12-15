@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: a subscripted data-item cannot be used here", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: a subscripted data-item cannot be used here", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.36.2 SR2"}

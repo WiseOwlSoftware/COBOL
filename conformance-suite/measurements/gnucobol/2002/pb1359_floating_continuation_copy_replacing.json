@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "gnucobol-nonconformance", "citation": "§2002:6.4 GR9"}

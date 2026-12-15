@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER", "cause": "gnucobol-nonconformance", "citation": "§2002:13.3.4.3 GR3"}

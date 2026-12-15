@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.45-RENAMES", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.18.45-RENAMES", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.43.3 GR2"}

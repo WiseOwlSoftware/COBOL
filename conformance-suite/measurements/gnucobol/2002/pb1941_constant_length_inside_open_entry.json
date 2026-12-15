@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting UNBOUNDED", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting UNBOUNDED", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.2 SR2"}

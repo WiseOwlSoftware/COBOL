@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: duplicate LOCK clause", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: duplicate LOCK clause", "cause": "non-portable-test"}

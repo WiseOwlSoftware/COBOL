@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid symbolic integer", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid symbolic integer", "cause": "non-portable-test"}

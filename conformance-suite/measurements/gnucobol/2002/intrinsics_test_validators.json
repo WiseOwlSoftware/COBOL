@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected comma delimiter, expecting )", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected comma delimiter, expecting )", "cause": "gnucobol-nonconformance", "citation": "§2002:15.76.2 AR4"}

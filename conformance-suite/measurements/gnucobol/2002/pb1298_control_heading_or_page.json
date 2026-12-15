@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.57-TYPE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.18.57-TYPE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.55.3 GR6"}

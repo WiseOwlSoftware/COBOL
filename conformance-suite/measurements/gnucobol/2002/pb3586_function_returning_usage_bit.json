@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.3.2-Function-identifier", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.4.3.2-Function-identifier", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.1.7 p1"}

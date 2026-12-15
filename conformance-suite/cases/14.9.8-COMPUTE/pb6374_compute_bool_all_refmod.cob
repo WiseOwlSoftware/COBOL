@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.8.4-3, GR-8.3.3.6.4-2]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6374 - the boolean value B-NOT ZERO stored by a boolean
       *> COMPUTE into a whole item and into reference-modified slices.

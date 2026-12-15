@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid SET statement", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid SET statement", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.35.2 SR17"}

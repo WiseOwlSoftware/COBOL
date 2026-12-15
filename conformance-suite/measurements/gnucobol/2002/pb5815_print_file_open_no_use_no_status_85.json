@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VII.4.3@1985-OPEN-STATEMENT", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: VII.4.3@1985-OPEN-STATEMENT", "cause": "non-portable-test"}

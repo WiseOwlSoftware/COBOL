@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting Literal", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting Literal", "cause": "non-portable-test"}

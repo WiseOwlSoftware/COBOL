@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected =, expecting end of line or Variable or Literal", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected =, expecting end of line or Variable or Literal", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.6.2 GR1"}

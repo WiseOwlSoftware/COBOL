@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: RETURNING/GIVING not allowed for non-returning runtime elements", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: RETURNING/GIVING not allowed for non-returning runtime elements", "cause": "wiseowl-expectation-defect"}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Variable, expecting OFF or PARAMETER or Literal", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Variable, expecting OFF or PARAMETER or Literal", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.9.3 GR7"}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.5.8@1985-OCCURS-CLAUSE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: VI.5.8@1985-OCCURS-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.36.3 GR8b"}

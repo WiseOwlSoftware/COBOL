@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VIII.4.6@1985-REWRITE-STATEMENT", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: VIII.4.6@1985-REWRITE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.41.3 GR13a"}

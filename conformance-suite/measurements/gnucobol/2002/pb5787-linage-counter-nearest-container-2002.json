@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: line not terminated by a newline [-Wmissing-newline]", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "compile: invalid LINAGE-COUNTER usage", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.1 GR3b"}

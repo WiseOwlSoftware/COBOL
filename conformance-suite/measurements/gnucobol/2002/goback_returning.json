@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: program RETURNING is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: program RETURNING is not implemented [-Wpending]", "cause": "wiseowl-expectation-defect"}

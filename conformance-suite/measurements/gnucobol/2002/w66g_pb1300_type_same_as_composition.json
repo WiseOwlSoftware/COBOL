@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: duplicate VALUE clause", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: PICTURE clause required for 'N'", "cause": "wiseowl-expectation-defect"}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: START not allowed on SEQUENTIAL files", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: START not allowed on SEQUENTIAL files", "cause": "non-portable-test"}

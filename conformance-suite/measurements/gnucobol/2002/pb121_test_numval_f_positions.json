@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.95.4-Returned-value-rule", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.95.4-Returned-value-rule", "cause": "gnucobol-nonconformance", "citation": "§2002:15.77.3 RV1b"}

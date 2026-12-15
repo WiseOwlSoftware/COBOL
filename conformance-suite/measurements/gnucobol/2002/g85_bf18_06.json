@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: IX.1.3@1985-LANGUAGE-CONCEPTS", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: IX.1.3@1985-LANGUAGE-CONCEPTS", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.1 GR2c"}

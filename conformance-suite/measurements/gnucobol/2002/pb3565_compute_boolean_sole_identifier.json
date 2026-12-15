@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.8-COMPUTE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.9.8-COMPUTE", "cause": "gnucobol-nonconformance", "citation": "§2002:15.11"}

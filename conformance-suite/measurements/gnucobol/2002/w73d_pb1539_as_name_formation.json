@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' literal includes leading spaces which are omitted [-Wothers]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' literal includes leading spaces which are omitted [-Wothers]", "cause": "non-portable-test"}

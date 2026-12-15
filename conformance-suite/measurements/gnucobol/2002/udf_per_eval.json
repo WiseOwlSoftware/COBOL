@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.8.4.13-Order-of-evaluation-of-conditions", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.8.4.13-Order-of-evaluation-of-conditions", "cause": "wiseowl-expectation-defect"}

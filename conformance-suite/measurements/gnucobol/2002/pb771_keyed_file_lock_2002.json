@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.15-Sharing-mode", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 9.1.15-Sharing-mode", "cause": "non-portable-test"}

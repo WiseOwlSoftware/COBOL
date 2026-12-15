@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: duplicate CURRENCY clause", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: duplicate CURRENCY clause", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.6.2 SR19"}
