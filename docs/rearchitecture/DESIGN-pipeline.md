@@ -187,9 +187,16 @@ a target classes its inputs (`program`, `case`, `uncarried`, `everything`), a ca
 refuses a class for code the test host compiles in. The same shape extends family by family: a unit-test class, a self-test
 (its import closure and the files it opens, 3.14.10), an audit (its declared inputs plus its git inputs). A traced case keys
 what it read by HOW it read it: a Python module it read only as code (imported, or run as a script) by its syntax tree
-without positions (`self_test_inputs.Tree.code`; docstrings stay in, a program can read them), so a comment or layout change
-to an imported module moves no key; a file it opened as data, a declared read, and a module that does not parse by its
-bytes. The key code (`KEY_CODE`) stays keyed by bytes: a change to it runs uncarried and is compared (5.11). Until a family has
+without positions or docstrings (`self_test_inputs.Tree.code`), so a comment, docstring or layout change to an imported
+module moves no key; a file it opened as data, a declared read, and a module that does not parse by its bytes. This is the
+owner's rule "a comment-only change need not run any tests" (kb/Work/PB7203/2026-12-15-comment-only-runs-nothing.md) as ONE
+rule of the key, never a special case for a comment-only diff: a code input's key is its comment- and whitespace-free form,
+and a file a case reads as DATA (every COBOL source a test compiles is data: its comments are listing text) keys by its
+bytes. Its C# half is not built: every test target reads all of `src/` as data by the BUILD TARGETS audit's own scan (each
+of the five spells a read of `src/` or a directory under it that covers every `.cs` there), so a C# source's
+comment change still moves every test target's floor; it carries only once a target's source-reading tests are a family of
+their own with a declared key, and the compile-only rest keys a `.cs` by its token stream. The key code (`KEY_CODE`)
+stays keyed by bytes: a change to it runs uncarried and is compared (5.11). Until a family has
 its declaration and drift test, its cases are keyed at the floor, so any change to the target's inputs runs the whole family.
 
 **Carry.** The store keeps every observation at a key, not only the last. A key carries only when it holds a pass and no red

@@ -2317,8 +2317,11 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
               (both.state, both_shifts, "clock proof run: 1 clock input(s) changed since the newest proof — "
                                         "scripts/helper_window.py" in both.note), (GREEN, ["0", "400"], True))
         edit("test_keyed.py", (root / "scripts" / "test_keyed.py").read_text(encoding="utf-8") + "# edited\n")
+        check("arm: a comment-only edit to the self-test's own file (read only as code) reuses its PASS "
+              "(self_test_inputs.py CODE AND DATA)", keyed_gate(True)[0].state, REUSED)
+        edit("test_keyed.py", (root / "scripts" / "test_keyed.py").read_text(encoding="utf-8") + "EDITED = 1\n")
         own, own_shifts, _ = keyed_gate(True)
-        check("arm: an edit to the self-test's own file re-runs both runs",
+        check("arm: a code edit to the self-test's own file re-runs both runs",
               (own.state, own_shifts, "scripts/test_keyed.py" in own.note), (GREEN, ["0", "400"], True))
         edit("helper_plain.py", "import time\nLIMIT = 3\n")
         became, became_shifts, _ = keyed_gate(True)

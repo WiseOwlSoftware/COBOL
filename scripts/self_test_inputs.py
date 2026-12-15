@@ -77,9 +77,10 @@ CODE AND DATA. A file a run read only as PYTHON CODE — a module's source or ca
 (importlib's `get_data` called from `get_code`), the script a Python process runs as its main (the interpreter's own open,
 with no Python frame, and zipimport's probe of it), the script a traced process hands a Python child to run (`S`, the
 first argument after the interpreter's options) — is keyed by its CODE ID (`Tree.code`): the digest of its syntax tree
-without positions, so a comment, blank-line or formatting change keeps every key that read it and a change of one token
-moves them. Docstrings stay in the code id: a docstring is a value the program can read (`__doc__`, an argparse
-description, a `--help` text). A file the run ALSO read as data (an `open` of it by any other caller, a path handed to a
+without positions and without docstrings, so a comment, docstring, blank-line or formatting change keeps every key that
+read it and a change of one token moves them (owner decision, kb/Work/PB7203/2026-12-15-comment-only-runs-nothing.md: "a
+comment-only change need not run any tests"; a docstring counts as a comment, and a test that reads one through `__doc__`
+is not provided for). A file the run ALSO read as data (an `open` of it by any other caller, a path handed to a
 non-Python child, a SELF-TEST-READS declaration, the runner) is keyed by its bytes, as is a module that does not parse.
 A run's Deps hold, per input file, its git blob id or its code id (`-` when the run looked for an untracked path), per directory it
 saw a digest of what it saw (`Tree.digest`: the names in a listed directory, the paths or the content under a git
@@ -405,6 +406,26 @@ if _root and _out:
 '''
 
 
+def git_blob_id(data: bytes, width: int = 40) -> str:
+    """The git object id of a blob holding `data`: SHA-1 for a 40-digit id, SHA-256 for a 64-digit one (the repository's
+    object format, read from the width of an id it gave)."""
+    h = hashlib.sha256() if width == 64 else hashlib.sha1()
+    h.update(b"blob %d\0" % len(data) + data)
+    return h.hexdigest()
+
+
+def _without_docstrings(tree: ast.Module) -> ast.Module:
+    """`tree` with the docstring of the module and of every class and function removed (an empty body keeps a `pass`):
+    for a key a docstring is a comment (owner decision, kb/Work/PB7203/2026-12-15-comment-only-runs-nothing.md)."""
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = node.body
+            if (body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
+                    and isinstance(body[0].value.value, str)):
+                node.body = body[1:] or [ast.Pass()]
+    return tree
+
+
 # ── the tracked tree ───────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -555,23 +576,28 @@ class Tree:
         return self.blobs.get(path, UNTRACKED)
 
     def code(self, path: str) -> str:
-        """The CODE ID of a Python module (module docstring, CODE AND DATA): CODE_PREFIX and the digest of
-        `ast.dump(ast.parse(source))` without line and column attributes, so comments, blank lines and layout are not in
-        it and every token, docstrings included, is. A path that is no tracked `.py` file (a submodule's, an untracked
-        or deleted one) keys by `blob`, and so does a source that cannot be read or does not PARSE on this interpreter:
-        its bytes are all a key can hold of it, and a file that fails to import keys like any data."""
+        """The CODE ID of a Python module (module docstring, CODE AND DATA): CODE_PREFIX and the digest of its syntax
+        tree (`ast.parse`) with its docstrings removed (`_without_docstrings`), dumped without line and column
+        attributes, so comments, docstrings, blank lines and layout are not in it and every other token is. The source is
+        the working tree's file, read once and checked against the tree's blob id (`git_blob_id`), so the id is of the
+        content the tree was loaded with. A path that is no tracked `.py` file (a submodule's, an untracked or deleted
+        one) keys by `blob`, and so does a source that cannot be read, no longer has the tree's blob id, or does not PARSE
+        on this interpreter: its bytes are all a key can hold of it, and a file that fails to import keys like any data."""
         blob = self.blob(path)
         if not path.endswith(".py") or blob in (UNTRACKED, "DELETED") or path in self.gitlinks:
             return blob
         held = self._codes.get((path, blob))
         if held is None:
+            held = blob
             try:
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")   # a SyntaxWarning (an invalid escape) is no failure to parse
-                    tree = ast.parse((self.repo / path).read_bytes(), filename=path)
-                held = CODE_PREFIX + hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
+                source = (self.repo / path).read_bytes()
+                if git_blob_id(source, len(blob)) == blob:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore")   # a SyntaxWarning (an invalid escape) is no failure to parse
+                        tree = _without_docstrings(ast.parse(source, filename=path))
+                    held = CODE_PREFIX + hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
             except (OSError, SyntaxError, ValueError):
-                held = blob
+                pass
             self._codes[(path, blob)] = held
         return held
 
@@ -1948,7 +1974,8 @@ def self_test() -> int:
                       "scripts/o/arg.txt": "a\n"}
         for rel, text in code_files.items():
             write(rel, text)
-        code_tree = planted_tree(**{rel: f"code-{i}" for i, rel in enumerate(code_files)})
+        bid = lambda text: git_blob_id(text.encode("utf-8"))  # noqa: E731 — the id git gives the file's bytes
+        code_tree = planted_tree(**{rel: bid(text) for rel, text in code_files.items()})
         traced = root / "trace-code"
         traced.mkdir()
         subprocess.run([sys.executable, "-c", "import pkgutil, subprocess, sys\nsys.path.insert(0, 'scripts/o')\n"
@@ -1964,23 +1991,25 @@ def self_test() -> int:
         mod, data = "scripts/o/mod_code.py", "scripts/o/both.py"
         code_deps = Deps.of(code_tree, {mod, data}, code=seen.code)
 
-        def edited(rel: str, text: str, blob: str) -> Tree:
+        def edited(rel: str, text: str) -> Tree:
             write(rel, text)
-            return planted_tree(**{**{r: f"code-{i}" for i, r in enumerate(code_files)}, rel: blob})
+            return planted_tree(**{**{r: bid(t) for r, t in code_files.items()}, rel: bid(text)})
 
-        comment_only = edited(mod, code_src.replace("# one", "# a comment, reworded").replace("\n\n\n", "\n\n"), "c1")
+        comment_only = edited(mod, code_src.replace("# one", "# a comment, reworded").replace("\n\n\n", "\n\n"))
         same_code = (code_deps.changed(comment_only), comment_only.code(mod) == code_tree.code(mod))
-        one_token = code_deps.changed(edited(mod, code_src.replace("a + X", "a - X"), "c2"))
-        docstring = code_deps.changed(edited(mod, code_src.replace("A module.", "A module, reworded."), "c3"))
-        broken = edited(mod, "def f(:\n", "c4").code(mod)
+        docstring = code_deps.changed(edited(mod, code_src.replace("A module.", "A module, reworded.")))
+        one_token = code_deps.changed(edited(mod, code_src.replace("a + X", "a - X")))
+        broken = edited(mod, "def f(:\n").code(mod)
+        stale = planted_tree(**{r: bid(t) for r, t in code_files.items()}).code(mod)   # the file no longer has that id
         write(mod, code_src)
-        data_comment = code_deps.changed(edited(data, "Y = 2  # a comment\n", "c5"))
+        data_comment = code_deps.changed(edited(data, "Y = 2  # a comment\n"))
         write(data, "Y = 2\n")
-        check("arm: CODE AND DATA - a comment or blank-line change to a module read as code keeps its key; one token or "
-              "its docstring moves it; a source that does not parse keys by its bytes; a comment change to a file read "
-              "as data moves its key",
-              (same_code, one_token, docstring, broken, code_deps.files[data], data_comment),
-              (([], True), [mod], [mod], "c4", "code-1", [data]))
+        check("arm: CODE AND DATA - a comment, blank-line or docstring change to a module read as code keeps its key "
+              "(owner decision: a comment-only change runs no test); one token moves it; a source that does not parse, "
+              "or whose file no longer has the tree's blob id, keys by its bytes; a comment change to a file read as "
+              "data moves its key",
+              (same_code, docstring, one_token, broken, stale, code_deps.files[data], data_comment),
+              (([], True), [], [mod], bid("def f(:\n"), bid(code_src), bid("Y = 2\n"), [data]))
         check("arm: CODE AND DATA - a code id survives its record (to_json -> from_json) and is what Deps.changed reads",
               (Deps.from_json(json.loads(json.dumps(code_deps.to_json()))) == code_deps,
                code_deps.files[mod].startswith(CODE_PREFIX)), (True, True))
