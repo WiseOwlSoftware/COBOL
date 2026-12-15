@@ -209,7 +209,7 @@ SUBFORMATS: dict[str, dict[int, tuple[str, str]]] = {
     "14.8.12.1": {2: ("EVALUATE", "WHEN OTHER CONTINUE END-EVALUATE"), 3: ("EVALUATE Q9 WHEN", "CONTINUE END-EVALUATE"),
                   4: ("EVALUATE Q9 WHEN", "CONTINUE END-EVALUATE")},
     "14.8.19.1": {2: ("INITIALIZE Q9 REPLACING", "")},
-    "14.8.26.1": {2: ("OPEN INPUT Q1", "")},
+    "14.8.26.1": {2: ("OPEN INPUT", "Q1")},
     "14.1.1": {3: ("FACTORY.", "END FACTORY"), 5: ("PROCEDURE DIVISION", "")},
     "12.2.5.1": {2: ("CHARACTER CLASSIFICATION IS", ""), 3: ("CHARACTER CLASSIFICATION IS", "")},
     "12.2.6.1": {2: ("", ""), 3: ("ALPHABET Q1 IS", ""), 4: ("", "")},
@@ -217,6 +217,7 @@ SUBFORMATS: dict[str, dict[int, tuple[str, str]]] = {
     "13.14.1": {2: ("1 Q1 PIC X", "")},
     "13.15.1": {3: ("1 Q1", ""), 4: ("1 Q1", "")},
     "8.4.1.1.1": {9: ("Q1 ", ""), 10: ("Q1 ", "")}, "8.4.1.2.1": {3: ("Q1 (", ")")},
+    "11.3.1": {1: ("", ". END FACTORY")}, "11.7.1": {1: ("", ". END OBJECT")},
     "11.5.1": {1: ("", ". END INTERFACE Q2")}, "11.6.1": {1: ("", ". END METHOD Q2")},
 }
 #: Frames no grammar rule names: what the compiler reads from the text before the parse, the COPY and REPLACE statements a test
@@ -761,7 +762,10 @@ class Catalog:
     @staticmethod
     def runs(tree: formats.Node, tokens: list[Token]) -> list[list[Token]]:
         """Every run of `tokens` the format derives whole (`SUBFORMATS`): a part of a statement as the statement writes it."""
-        return [tokens[a:b] for a in range(len(tokens)) for b in range(a + 1, len(tokens) + 1) if Matcher(tree, tokens[a:b]).credit()]
+        found = [tokens[a:b] for a in range(len(tokens)) for b in range(a + 1, len(tokens) + 1) if Matcher(tree, tokens[a:b]).credit()]
+        # a format whose every portion is optional is also written by writing none of them: the empty run (§2002:5.2.6.2, a bracketed
+        # portion may be left out)
+        return ([[]] if Matcher(tree, []).credit() else []) + found
 
     @staticmethod
     def windows(tree: formats.Node, tokens: list[Token]) -> list[list[Token]]:

@@ -47,10 +47,10 @@ CANDIDATES: tuple[Token, ...] = (("", "id"), ("", "int"), ("", "str"), ("", "num
 
 #: Operands that are a run of tokens in a program (a reference modifier is `( p : l )`, §1985:IV.4.3.8.4.2).
 OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
-    "object-view": (("AS", "kw"), ("", "id")),
+    "object-view": (("AS", "kw"), ("", "id")), "relational-operator": (("=", "kw"),),
     # the Procedure Division's header, its declaratives' USE sentence, a sentence and a paragraph header (§2002:14.1.1)
     "procedure-division-header": (("PROCEDURE", "kw"), ("DIVISION", "kw")), "use-statement": (("useSentence", "ph"),),
-    "sentence": (("sentence", "ph"),), "paragraph-name": (("", "id"), (".", "kw")),
+    "sentence": (("sentence", "ph"),),
     "data-qualifier": (("IN", "kw"), ("", "id")), "file-cd-report-qualifier": (("IN", "kw"), ("", "id")),
     "reference-modifier": (("(", "kw"), ("", "int"), (":", "kw"), ("", "int"), (")", "kw")),
     "simple-relational-operator": ((">", "kw"),), "extended-relational-operator": ((">=", "kw"),),
@@ -413,6 +413,8 @@ class NoShell(Exception):
 
 #: The words a structure witness ends with a separator period: the header of a division or section, and the first word of a
 #: paragraph or entry whose header ends with one.
+#: The words after `END` that make it an end marker, which the paragraph or entry before it ends with its period beforehand.
+END_MARKERS = frozenset({"PROGRAM", "FUNCTION", "CLASS", "INTERFACE", "FACTORY", "OBJECT", "METHOD", "DECLARATIVES"})
 SEPARATED_WORDS = frozenset({"DIVISION", "SECTION", "DECLARATIVES"})
 HEADER_WORDS = frozenset({"SPECIAL-NAMES", "OBJECT-COMPUTER", "SOURCE-COMPUTER", "REPOSITORY", "PROGRAM-ID", "CLASS-ID", "FUNCTION-ID",
                           "INTERFACE-ID", "METHOD-ID", "FILE-CONTROL", "I-O-CONTROL", "OPTIONS", "FACTORY", "OBJECT"})
@@ -443,7 +445,7 @@ def render(tokens: list[Token], structure: bool = False) -> str:
     separator period a header and an entry end with (`SEPARATED_WORDS`, `HEADER_WORDS`, `ENTRY_SOURCE`)."""
     out = []
     for at, (text, kind) in enumerate(tokens):
-        if structure and out and not out[-1].endswith(".") and ((kind == "kw" and text == "END" and at) or (kind == "ph" and text in ENTRY_SOURCE and not text.endswith("Phrase"))):
+        if structure and out and not out[-1].endswith(".") and ((kind == "kw" and text == "END" and at and tokens[at + 1:at + 2] and tokens[at + 1][0] in END_MARKERS) or (kind == "ph" and text in ENTRY_SOURCE and not text.endswith("Phrase"))):
             out.append(".")                              # the paragraph or entry before an end marker or a unit ends with its period
         if kind == "kw" and text == ":" and at and tokens[at - 1] == (":", "kw") and out and out[-1] == ":":
             out[-1] = "::"                               # the invocation operator is two contiguous colons (§2002:8.4.2.4)
@@ -453,6 +455,9 @@ def render(tokens: list[Token], structure: bool = False) -> str:
                 out.append(".")
         elif kind == "id":
             out.append(text or "Q1")
+            if structure and out[-2:-1] and out[-2].endswith(".") and at + 1 < len(tokens) and (
+                    tokens[at + 1] in (("sentence", "ph"), ("END", "kw")) or tokens[at + 1] == ("", "id")):
+                out.append(".")                          # a paragraph name, which a section's sentences or its end follow
         elif kind == "int":
             out.append("1")
         elif kind == "num":
@@ -504,7 +509,7 @@ def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = 
         if shell is not None:
             body = (render_literal(tokens) if frame in coverage.LITERAL_FRAMES else
                     render_directive(tokens) if frame == text_frames.COMPILER_DIRECTIVE else render(tokens, frame in STRUCTURE_SHELLS))
-            text = " ".join(part for part in (lead, body, tail) if part).rstrip(".").rstrip()
+            text = " ".join(part for part in (lead, body.rstrip(" .") if tail.startswith(".") else body, tail) if part).rstrip(".").rstrip()
             head = HEADS.get(frame, "")
             if head and text.split(" ", 1)[0] == head.split()[0].rstrip("."):
                 head = ""
