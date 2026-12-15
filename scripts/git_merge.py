@@ -152,7 +152,7 @@ def merged_tree(repo: pathlib.Path | str, parents: list[str]) -> str | None:
     """The tree of git's own merge of `parents` (`git merge-tree --write-tree`), computed without touching the worktree or
     the index; None when it does not merge clean or git cannot say. THE ONE DEFINITION OF A CLEAN MERGE'S TREE : the
     review's coverage rule (`is_clean_merge`) and the branch survey's LANDED proof
-    (prune_worktrees.nothing_to_land) both read it, so the survey and the landing agree on what merges clean."""
+    (scripts/pipeline/subject.nothing_to_land) both read it, so the survey and the landing agree on what merges clean."""
     return probe(repo, parents)[0]
 
 

@@ -237,6 +237,7 @@ import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 from pipeline import capacity  # noqa: E402  (the OS lock: the land lock)
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 import landing_measure  # noqa: E402
 import linux_gate_record  # noqa: E402  (scripts/: the record of a Linux run, and the run a landing asks for)
 import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
@@ -1228,14 +1229,12 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if failed := fetch_main(wt):
         return end(2, f"REFUSED — {failed}")
     base = "refs/remotes/origin/main"
-    if here.head == _git(wt, "rev-parse", base).stdout.strip():
-        return end(0, "NOTHING TO LAND — the branch is origin/main")
-    # A branch the queue already merged has its tip INSIDE main (the merge commit has it as a parent): a second run of the
-    # landing has nothing to merge, gate, stamp or queue, and would fall through to exit 6 NO ENTRY, which the lane reads
-    # as a stop. The run that merged it holds the land lock while it queues, so a run that gets here
-    # either follows it or is a re-run after the merge.
-    if _git(wt, "merge-base", "--is-ancestor", here.head, base).returncode == 0:
-        return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
+    # THE ONE RULE OF NOTHING TO LAND (subject.nothing_to_land): a tip on main (the queue already merged its pull request,
+    # so the merge commit has it as a parent), or one whose merge into main changes nothing but DEVLOG entries main
+    # carries (its work reached main through another branch), has nothing to merge, gate, stamp or queue, and would
+    # fall through to exit 6 NO ENTRY, which the lane reads as a stop.
+    if (nothing := subject.nothing_to_land(here.head, wt, main=base)) is not None:
+        return end(0, f"NOTHING TO LAND — {nothing or 'merging the branch into origin/main changes nothing'}")
     # 0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): refused before anything is merged or queued
     ready, is_train = (waiting or train.waiting_for)(branch, wt)
     refusable = bool(ready) and not (is_train or solo or lane or first)   # the inert and retry reads only when they decide
@@ -2768,6 +2767,24 @@ def self_test() -> int:
                "LAND, exit 0: nothing gated, stamped or queued, never exit 6 NO ENTRY (kb/Work PB3157)",
                rc_merged == 0 and lines[-1].startswith(verdict_line.PREFIX + "NOTHING TO LAND")
                and not stamped_merged and not log_merged, f"{rc_merged} {lines[-1:]} {stamped_merged} {log_merged}")
+        # ── a branch whose work main received by other commits (kb/Work PB7184's shape) ──────────────────
+        # Its finisher merged main and found main's tree: no ancestor of main, so the ancestry test this landing once
+        # read called it work to land, and a train gated its empty diff. The one rule (subject.nothing_to_land) reads it.
+        carried_wt = scratch.worktree(root / "carried-wt", branch="carried", start="main")
+        carried_wt.commit("the fix", {"carried.txt": "the fix\n"})
+        scratch.commit("a successor lands the same fix", {"carried.txt": "the fix\n"})
+        scratch.git("push", "--quiet", "origin", "main")
+        carried_wt.git("fetch", "--quiet", "origin")
+        carried_wt.git("merge", "--quiet", "--no-edit", "origin/main")
+        ancestry = _git(carried_wt.path, "merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/main").returncode
+        stamped_carried, log_carried = [], []
+        rc_carried = run_land(branch="carried", wtree=carried_wt.path, stamped=stamped_carried, gh=fake_gh([], log_carried))
+        expect("land: a branch whose merge into main leaves main's tree as it is (its work came by other commits; no "
+               "ancestor of main, the control) is NOTHING TO LAND, exit 0: nothing gated, stamped or queued (kb/Work "
+               "PB7184)",
+               ancestry != 0 and rc_carried == 0 and lines[-1].startswith(verdict_line.PREFIX + "NOTHING TO LAND")
+               and not stamped_carried and not log_carried,
+               f"{ancestry} {rc_carried} {lines[-1:]} {stamped_carried} {log_carried}")
         # ── a shared file never holds a branch (owner) ─────────────────────────────────────────────────
         # A branch that changes the files two landings most often both edit (a work note, a public-API baseline, the
         # runtime ABI pin), while another open pull request IN the queue changes the same files, is stamped and queued like

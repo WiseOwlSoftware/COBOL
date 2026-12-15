@@ -112,6 +112,7 @@ import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import reports as reports_mod  # noqa: E402
 from reports import TRAIN_FIELD, Report, report_order, same_commit, train_members  # noqa: E402  (a train report's fields)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 from gate_audits import AUDITS_VERDICT, TEST_RUNS  # noqa: E402  (scripts/: the audits-only run's verdict line and the audits whose red names no cause)
 from probe import ABSENT, FAIL, PASS, UNOBSERVED  # noqa: E402,F401  (scripts/: a probe's answers, the lane's too)
 
@@ -637,17 +638,6 @@ def tip_of(branch: str) -> str | None:
     return out if rc == 0 else None
 
 
-def landed(branch: str) -> bool:
-    """Whether `branch` has nothing to land: its tip is on main, or merging it into main lands nothing
-    (prune_worktrees.nothing_to_land, the survey's LANDED rule: its work reached main through another branch). Such a
-    branch is no READY branch, is never stamped and rides no train, whatever its report says."""
-    rc, _ = git("merge-base", "--is-ancestor", f"refs/heads/{branch}", "origin/main")
-    if rc == 0:
-        return True
-    import prune_worktrees  # noqa: PLC0415  (scripts/: it imports this module back, through enqueue)
-    return prune_worktrees.nothing_to_land(f"refs/heads/{branch}", REPO) is not None
-
-
 def contained_in(branch: str, carrier: str) -> bool:
     rc, _ = git("merge-base", "--is-ancestor", f"refs/heads/{branch}", carrier)
     return rc == 0
@@ -659,8 +649,8 @@ def real_waiting(excluding: Iterable[str] = (), carrier: str | None = None, repo
     `carrier` is the branch being landed (a member it contains is not waiting)."""
     rdir = reports_dir or coord.reports_dir()
     reps = reports_mod.load_reports(rdir, coord_dir)
-    return waiting_ready(reps, tip_of, landed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
-                         excluding, live_trains(rdir, tip_of, landed),
+    return waiting_ready(reps, tip_of, subject.landed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
+                         excluding, live_trains(rdir, tip_of, subject.landed),
                          accounts=owner_mod.Accounts.read(coord.coord_dir(str(coord_dir) if coord_dir else None), reps))
 
 
@@ -1426,11 +1416,11 @@ def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
         print(f"train {rec['train']}: {rec['outcome']}, {rec['gates']} gate(s) for {rec['fixes']} fix(es)")
         return 0
     reps = reports_mod.load_reports(coord.reports_dir(), cdir)
-    carried = live_trains(coord.reports_dir(), tip_of, landed)
+    carried = live_trains(coord.reports_dir(), tip_of, subject.landed)
     accounts = owner_mod.Accounts.read(cdir, reps)
-    ready, refused = ready_branches(reps, tip_of, landed, carried, accounts=accounts)
+    ready, refused = ready_branches(reps, tip_of, subject.landed, carried, accounts=accounts)
     if a.action == "waiting":
-        for br in waiting_ready(reps, tip_of, landed, excluding=a.skip, carried=carried, accounts=accounts):
+        for br in waiting_ready(reps, tip_of, subject.landed, excluding=a.skip, carried=carried, accounts=accounts):
             print(br)
         return 0
     trains = measured_params.read(cdir / measured_params.TRAIN_FILE)

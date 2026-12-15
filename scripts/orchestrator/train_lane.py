@@ -155,6 +155,7 @@ import train_state as ts  # noqa: E402
 import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 
 HOLD = "hold.json"
 #: The file the lane kept its cycle in before the journal; `adopt_cycle` turns one into a journal once.
@@ -271,7 +272,7 @@ class Effects:
     probe_answer: Callable[[dict[str, Any], float], tuple[str, dict[str, str], str]]   # the launched probe -> (RUNNING|DONE, answers, detail)
     build_control: Callable[[str, str], dict[str, Any]]           # (subject, base) -> the base's own worktree, as `build` answers
     main_head: Callable[[], str]                                  # origin/main's head now
-    on_main: Callable[[str], bool]                                # origin/main holds the commit (False: unknown)
+    on_main: Callable[[str], bool]                                # the commit has nothing to land (subject.nothing_to_land; False: unknown)
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
     survey: Callable[[], tuple[list[dict[str, Any]] | None, str]]  # this tick's survey rows (`tick_survey`), or (None, why they were not read)
@@ -803,11 +804,11 @@ def main_red_evidence(rec: dict[str, Any]) -> str:
 
 
 def fix_landed(red: jobs.MainRed, fx: Effects) -> bool:
-    """The fix of MAIN RED went to main (DESIGN-landing-pipeline.md section 4.1): origin/main holds the commit at which
-    the lane closed the newest finisher job of its branch (`Job.closed`, the tip its READY report names and a train
-    carries), whichever account's train carried it. A fix still on its way (READY, in a train, in the merge queue),
-    turned back, or never closed has not, and neither has one git cannot tell. A base that moves after that is a new
-    red, a new job's."""
+    """The fix of MAIN RED went to main (DESIGN-landing-pipeline.md section 4.1): the commit at which the lane closed the
+    newest finisher job of its branch (`Job.closed`, the tip its READY report names and a train carries) has nothing to
+    land (subject.nothing_to_land: it is on main, or main carries its work), whichever account's train carried it. A
+    fix still on its way (READY, in a train, in the merge queue), turned back, or never closed has not, and neither has
+    one git cannot tell. A base that moves after that is a new red, a new job's."""
     return red.job is not None and bool(red.job.closed) and fx.on_main(str(red.job.closed))
 
 
@@ -1939,7 +1940,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         return reports_mod.load_reports(rdir, cdir)
 
     def carried() -> set[str]:
-        return set(train.live_trains(rdir, train.tip_of, train.landed))
+        return set(train.live_trains(rdir, train.tip_of, subject.landed))
 
     said: set[str] = set()
 
@@ -1953,7 +1954,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         """`train.ready_branches` over the reports now: the READY branches and the reports it refused, before the survey's
         test (`offered`) weighs any of them."""
         rs = reps()
-        return train.ready_branches(rs, train.tip_of, train.landed, train.live_trains(rdir, train.tip_of, train.landed),
+        return train.ready_branches(rs, train.tip_of, subject.landed, train.live_trains(rdir, train.tip_of, subject.landed),
                                     accounts=owner.Accounts.read(cdir, rs, account))
 
     def ready() -> list[train.Ready]:
@@ -1974,8 +1975,8 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def unstamped() -> list[train.Ready]:
         rs = reps()
-        return offered(train.unstamped_branches(rs, train.tip_of, train.landed,
-                                                train.live_trains(rdir, train.tip_of, train.landed),
+        return offered(train.unstamped_branches(rs, train.tip_of, subject.landed,
+                                                train.live_trains(rdir, train.tip_of, subject.landed),
                                                 accounts=owner.Accounts.read(cdir, rs, account)), cdir, say_once)
 
     def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:
@@ -2054,7 +2055,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         return head
 
     def on_main(commit: str) -> bool:
-        return train.git("merge-base", "--is-ancestor", commit, "origin/main")[0] == 0
+        return subject.nothing_to_land(commit, repo) is not None
 
     def record_built(tid: str, n: int, built: dict[str, Any]) -> None:
         merged = [m for m in members_of([[b, ""] for b in built["merged"]])]

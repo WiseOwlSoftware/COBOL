@@ -178,7 +178,7 @@ re-applying their commits):
   LANDED   not an ancestor, but MERGING it into origin/main would change nothing: `git merge-tree --write-tree
            origin/main <branch>`, the merge the landing makes (git_merge.merged_tree, PB5110), merges
            cleanly to origin/main's own tree, or changes it only by DEVLOG entries main already carries or may never
-           lose (`nothing_to_land`: a pending or stamped entry whose work main's log carries, devlog.carrier_of, and a
+           lose (subject.nothing_to_land: a pending or stamped entry whose work main's log carries, devlog.carrier_of, and a
            stamped entry the merge would delete, which devlog.py check refuses). That is the one proof (train 1039b review):
            the earlier test (every added file and every declared C# name on main) called a branch that only MODIFIED
            existing files LANDED, so an unlanded method-body fix would have been deleted.
@@ -242,6 +242,7 @@ sys.path.insert(0, str(REPO / 'scripts' / 'orchestrator'))
 import coord  # noqa: E402  (the coordination directory, the live-process probe)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 from pipeline import capacity  # noqa: E402  (scripts/: THE reader of the git common dir)
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
@@ -319,50 +320,6 @@ def absent_from(ref: str, paths: list[str], repo=REPO) -> list[str]:
 def main_names(repo=REPO):
     out = git('grep', '-h', '-I', '-E', '-o', r'[A-Za-z_][A-Za-z0-9_]{3,}', 'origin/main', '--', 'src', 'tests', 'scripts', cwd=repo).stdout
     return set(out.split())
-
-
-#: The DEVLOG/ files of main's tree, keyed by that tree's id: read once a pass (`nothing_to_land`).
-_MAIN_LOG: dict[str, dict[str, str]] = {}
-
-
-def nothing_to_land(branch: str, repo=REPO, main_tree: str | None = None, main: str = 'origin/main') -> str | None:
-    """THE ONE RULE OF A BRANCH WITH NOTHING TO LAND: None when merging `branch` (a branch or a commit) into `main` would
-    land work, else the evidence that it would not ('' when the merge leaves main's tree exactly as it is). THE MERGE IS
-    THE LANDING'S OWN, git's own (git_merge.merged_tree). A merge that changes main's tree lands nothing when every
-    change is a DEVLOG entry: an entry it adds that main's log already carries (devlog.carrier_of: the same work stamped
-    by the landing that carried it, a pending entry whose landing main stamped), or a stamped entry it deletes, which no
-    landing may do (devlog.py check). A branch whose work main received through another branch (a successor that
-    cherry-picked it, a train that carried it, a merge of main that dropped its duplicate entry) is such a branch. Any
-    git failure (unrelated histories, a conflict, a missing ref) is None: an unproven landing never reads landed.
-    `main_tree`: main's tree id when the caller has read it (the survey's graph, once a pass)."""
-    import devlog  # noqa: PLC0415  (scripts/: THE rule of an entry already carried)
-    tree = git_merge.merged_tree(repo, [main, branch])
-    base = main_tree or git('rev-parse', '--verify', '--quiet', f'{main}^{{tree}}', cwd=repo).stdout.strip()
-    if not tree or not base:
-        return None
-    if tree == base:
-        return ''
-    diff = git('diff', '--name-status', '--no-renames', base, tree, cwd=repo)
-    changes = [line.split('\t', 1) for line in diff.stdout.splitlines() if line.strip()]
-    if diff.returncode or not changes or any(len(c) != 2 or not c[1].startswith(f'{devlog.DIR}/') for c in changes):
-        return None
-    if base not in _MAIN_LOG:
-        _MAIN_LOG.clear()
-        _MAIN_LOG[base] = {n: t for n, t in devlog.commit_files(pathlib.Path(repo), main)[0].items() if devlog.key_of(n)}
-    log = _MAIN_LOG[base]
-    said = []
-    for status, path in changes:
-        name = path[len(devlog.DIR) + 1:]
-        if status == 'D' and devlog.key_of(name):
-            said.append(f'it deletes {path}, a stamped entry no landing may delete')
-            continue
-        if status != 'A' or not (devlog.key_of(name) or devlog.PENDING_NAME.match(name)):
-            return None
-        shown = git('show', f'{tree}:{path}', cwd=repo)
-        if shown.returncode or (old := devlog.carrier_of(shown.stdout, log)) is None:
-            return None
-        said.append(f'it adds {path}, whose work main carries as {devlog.DIR}/{old}')
-    return 'merging it into main changes only DEVLOG entries: ' + '; '.join(said)
 
 
 def uncommitted(path) -> int:
@@ -622,12 +579,12 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
         # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing,
         # as `devlog.py stamp` renames every DEVLOG/pending-<slug>.md. carried() is asked first, or such a branch could
         # never read LANDED (worktree-wf_31376f43-8da-8, landed by #2263 and read UNLANDED). Else a branch whose
-        # only absent file is a DEVLOG entry main's log already carries has nothing to land (`nothing_to_land`).
+        # only absent file is a DEVLOG entry main's log already carries has nothing to land (subject.nothing_to_land).
         how = carried(branch, lost, graph, repo, coord_dir)
-        if not how and (nothing := nothing_to_land(branch, repo, graph.base_tree())) is not None:
+        if not how and (nothing := subject.nothing_to_land(branch, repo, graph.base_tree())) is not None:
             how = nothing or 'merging it into main changes nothing'
         return ('LANDED', absent, lost, how) if how else ('UNLANDED', absent, lost, '')
-    if (nothing := nothing_to_land(branch, repo, graph.base_tree())) is not None:
+    if (nothing := subject.nothing_to_land(branch, repo, graph.base_tree())) is not None:
         return 'LANDED', absent, lost, nothing
     how = carried(branch, lost, graph, repo, coord_dir)
     return ('LANDED' if how else 'CHECK'), absent, lost, how
@@ -4050,7 +4007,7 @@ def self_test() -> int:
         nscratch.git('switch', '-q', '-c', 'new-entry-only', 'origin/main')
         nscratch.commit('a note', {'DEVLOG/pending-note.md': '## PB3: a note\n\nA note main lacks.\n'})
         nscratch.git('switch', '-q', 'main')
-        got = {b: nothing_to_land(b, nrepo) for b in ('merged-main', 'pending-only', 'drops-entry', 'real-work',
+        got = {b: subject.nothing_to_land(b, nrepo) for b in ('merged-main', 'pending-only', 'drops-entry', 'real-work',
                                                       'new-entry-only')}
         check(got['merged-main'] == '' and 'DEVLOG/pending-the-fix.md, whose work main carries as DEVLOG/0002-pb1-the-fix.md'
               in (got['pending-only'] or '') and 'deletes DEVLOG/0002-pb1-the-fix.md' in (got['drops-entry'] or '')

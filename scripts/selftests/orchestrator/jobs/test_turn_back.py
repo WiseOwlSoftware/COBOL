@@ -112,7 +112,7 @@ class CloseWorld:
 
     def __init__(self, origin: dict[str, str]):
         self.origin, self.gated, self.finishers, self.written = origin, [], [], []
-        self.nothing: dict[str, str] = {}   # tip -> why it has nothing to land (prune_worktrees.nothing_to_land)
+        self.nothing: dict[str, str] = {}   # tip -> why it has nothing to land (subject.nothing_to_land)
 
     def live(self, s):
         return None
@@ -246,7 +246,7 @@ def case_025_replay_the_member_the_train_lane_s_ready_stamp_found_red(expect):
 
 def case_027_replay_a_turn_back_whose_branch_landed_through_its_successor_closes_as_landed(expect):
     """The turn-back finisher of a branch whose work main already carries merged main and returned DONE: the close reads
-    the tip it finds (prune_worktrees.nothing_to_land) and closes the job's DONE as landed, never writing READY for a
+    the tip it finds (subject.nothing_to_land) and closes the job's DONE as landed, never writing READY for a
     train to gate a branch that adds nothing to main."""
     name = "landed-through-successor-20261213"
     for planted, want in ((True, ("CLOSED", [], [], "SPLIT")), (False, ("CLOSED", "READY", [], "READY"))):

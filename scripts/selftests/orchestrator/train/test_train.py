@@ -20,6 +20,7 @@ import landing_states  # noqa: E402
 import measured_params as mp  # noqa: E402
 import owner  # noqa: E402
 import reports  # noqa: E402
+from pipeline import subject  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parents[3]
 GREEN_AUDITS = tr.AuditRun(tr.AUDITS_VERDICT + "GREEN — planted ===", (), {})
@@ -856,20 +857,15 @@ def case_109_replay_a_bisected_red_train_a_finisher_reported_whole_stays_over(ex
 
 def case_109b_a_ready_branch_whose_work_main_carries_rides_no_train(expect):
     """A READY branch whose work reached main through another branch (main received the same change; its finisher merged
-    main) has nothing to land (prune_worktrees.nothing_to_land): `landed` reads it so, and the train lane neither stamps
+    main) has nothing to land (subject.nothing_to_land): `subject.landed` reads it so, and the train lane neither stamps
     it nor offers it to a train, which would gate an empty diff."""
     d = scratch_dir("train-nothing-")
     repo, _, _ = _scratch_train(d, {"b-same": {"src/C.cs": "c\n"}, "b-work": {"src/D.cs": "d\n"}})
     repo.commit("the successor lands the same change", {"src/C.cs": "c\n"})
     repo.git("push", "-q", "origin", "main")
     repo.git("fetch", "-q", "origin")
-    saved = tr.REPO
-    tr.REPO = repo.path
-    try:
-        expect.equal("the branch main carries reads landed; the branch with work of its own does not",
-                     (tr.landed("b-same"), tr.landed("b-work")), (True, False))
-    finally:
-        tr.REPO = saved
+    expect.equal("the branch main carries reads landed; the branch with work of its own does not",
+                 (subject.landed("b-same", repo.path), subject.landed("b-work", repo.path)), (True, False))
 
 
 def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):

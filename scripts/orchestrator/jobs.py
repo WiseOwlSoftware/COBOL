@@ -1264,7 +1264,7 @@ class CloseEffects(Protocol):
     def finisher(self, s: Subject, tip: str, gate_line: str) -> str: ...  # what became of the reds, the close's words
     def prose(self, s: Subject) -> str: ...                        # the prose of the job the close answers (`Subject.job`)
     def landed(self, worktree: str, tip: str) -> str | None: ...   # None, or why the tip has nothing to land
-                                                                  # (prune_worktrees.nothing_to_land)
+                                                                  # (subject.nothing_to_land)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1465,8 +1465,8 @@ class RealClose:
         return None if rc == 0 else (out or f"git merge exit {rc}")
 
     def landed(self, worktree: str, tip: str) -> str | None:
-        import prune_worktrees  # noqa: PLC0415  (scripts/: THE rule of a branch with nothing to land; it imports this module)
-        return prune_worktrees.nothing_to_land(tip, self.repo)
+        from pipeline import subject  # noqa: PLC0415  (scripts/pipeline/: THE rule of a subject with nothing to land)
+        return subject.nothing_to_land(tip, self.repo)
 
     def publish(self, worktree: str, branch: str, tip: str) -> str | None:
         import review_lane  # noqa: PLC0415  (the one push rule: a fast-forward, never forced)
