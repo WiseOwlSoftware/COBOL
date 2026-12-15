@@ -34,6 +34,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 HOST, PORT = "127.0.0.1", 4318
 OUT_DIR = pathlib.Path.home() / ".claude" / "telemetry"
+ANSWER = b"{}"   # an empty OTLP export response: every record accepted
 
 
 def listening() -> bool:
@@ -43,6 +44,12 @@ def listening() -> bool:
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    # HTTP/1.1 keeps an exporter's connection open between exports (every answer carries its Content-Length), so the
+    # sink holds one connection per exporting process instead of one per export. Under HTTP/1.0 the sink closes each
+    # connection first and the host keeps a TIME_WAIT entry for every export for minutes; a loaded host churning such
+    # connections runs short of loopback TCP resources and refuses or drops a connect (WinError 10055, 10060).
+    protocol_version = "HTTP/1.1"
+
     def do_POST(self):  # noqa: N802 (http.server naming)
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         try:
@@ -56,8 +63,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             f.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(ANSWER)))
         self.end_headers()
-        self.wfile.write(b"{}")
+        self.wfile.write(ANSWER)
 
     def log_message(self, *args):  # silence per-request stderr lines
         pass
