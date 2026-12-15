@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
+from pathlib import PurePosixPath
 from typing import Callable, Iterable
 
 #: The last column of the fixed-form program-text area this reader uses (the 85 margin R; §2023:6.3.1 makes it the
@@ -321,6 +322,13 @@ class CopyStatement:
     #: The library-name of an OF or IN phrase as written, None for a COPY of the default library.
     library: str | None = None
 
+    def names(self, declared: str) -> bool:
+        """Is the declared file `declared` (a file beside the test, or `<library>/<file>`) the text this statement names: the
+        text-name as the file's name or stem, in the library its OF or IN phrase names, or in the default library (a file
+        beside the test) when it has none (§1985:XII.2.3 SR1)?"""
+        library, _, base = declared.rpartition("/")
+        return (library or None) == self.library and (base == self.name or PurePosixPath(base).stem == self.name)
+
 
 def copy_statements(tokens: list[Token]) -> list[CopyStatement]:
     """Every COPY statement in `tokens` (ISO 7.2.3: COPY {text-name-1 | literal-1} [{OF|IN} ...] ...). A COPY after a
@@ -331,40 +339,38 @@ def copy_statements(tokens: list[Token]) -> list[CopyStatement]:
     for i, tok in enumerate(tokens):
         if tok.kind != WORD or tok.upper != "COPY" or i + 1 >= len(tokens):
             continue
-        if (tok.source, tok.line) in directive_lines:
+        if (tok.source, tok.line) in directive_lines or tokens[i + 1].kind not in (ALPHANUMERIC, WORD, NUMBER):
             continue
-        target = tokens[i + 1]
-        if target.kind == ALPHANUMERIC:
-            name = target.text[1:-1]
-        elif target.kind in (WORD, NUMBER):
-            name = target.text
-        else:
-            continue
-        end = statement_end(tokens, i + 2)
-        replacing = any(t.kind == WORD and t.upper == "REPLACING" for t in tokens[i + 2:end])
-        qualifier = tokens[i + 2:i + 4]
-        library = qualifier[1].text if (len(qualifier) == 2 and qualifier[0].kind == WORD and qualifier[0].upper in ("OF", "IN")
-                                        and qualifier[1].kind in (WORD, NUMBER)) else None
-        found.append(CopyStatement(name, tok.line, replacing, tok.source, library))
+        found.append(_copy_at(tokens, i, statement_end(tokens, i + 2)))
     return found
 
 
-def expand_copies(tokens: list[Token], library: Callable[[str], list[Token] | None], depth: int = 0) -> list[Token]:
+def _copy_at(tokens: list[Token], i: int, end: int) -> CopyStatement:
+    """The COPY statement whose COPY is `tokens[i]` and whose separator period is at `end`: its text-name (a literal's
+    content), the library-name of its OF or IN phrase and whether it has a REPLACING phrase."""
+    tok, target = tokens[i], tokens[i + 1]
+    name = target.text[1:-1] if target.kind == ALPHANUMERIC else target.text
+    replacing = any(t.kind == WORD and t.upper == "REPLACING" for t in tokens[i + 2:end])
+    qualifier = tokens[i + 2:i + 4]
+    library = qualifier[1].text if (len(qualifier) == 2 and qualifier[0].kind == WORD and qualifier[0].upper in ("OF", "IN")
+                                    and qualifier[1].kind in (WORD, NUMBER)) else None
+    return CopyStatement(name, tok.line, replacing, tok.source, library)
+
+
+def expand_copies(tokens: list[Token], library: Callable[[CopyStatement], list[Token] | None], depth: int = 0) -> list[Token]:
     """`tokens` with each COPY statement replaced by its library text's tokens, recursively, the REPLACING phrase
     applied to the text it copies (ISO 7.2.3.4 GR 3 onward; §1985:XII.2.4 GR3-GR5): the lint judges the program text
     the compiler reads, so a name or a statement the phrase introduces is classified, never guessed.
 
-    `library(name)` returns the library text's tokens or None when the text is not available (the refusal of an
-    undeclared COPY is the caller's)."""
+    `library(statement)` returns the tokens of the library text the COPY statement names (its text-name in the library its
+    OF or IN phrase names) or None when the text is not available (the refusal of an undeclared COPY is the caller's)."""
     out: list[Token] = []
     i = 0
     while i < len(tokens):
         tok = tokens[i]
         if tok.kind == WORD and tok.upper == "COPY" and i + 1 < len(tokens) and depth < 16:
-            target = tokens[i + 1]
-            name = target.text[1:-1] if target.kind == ALPHANUMERIC else target.text
             j = statement_end(tokens, i + 2)
-            included = library(name)
+            included = library(_copy_at(tokens, i, j))
             if included is not None:
                 copied = expand_copies(included, library, depth + 1)
                 phrase = next((k for k in range(i + 2, j) if tokens[k].kind == WORD and tokens[k].upper == "REPLACING"), None)

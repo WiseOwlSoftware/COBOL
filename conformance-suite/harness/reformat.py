@@ -369,10 +369,10 @@ def plan_case(cob: Path, suite: Path = generate.SUITE, reserved: dict[str, froze
     editions = _editions_written_for(h.fields, entry, schema, order)
     case = convert_text(text, rel, reserved, editions)
     files = {cob: case.text}
-    for name, division in _libraries(text, rel, h.fields.get("files") or [], cob.parent).items():
+    for name, division in _libraries(text, rel, _declared(h.fields, rel), cob.parent).items():
         lib = cob.parent / name
-        others = [p for p in cob.parent.glob("*.cob") if p != cob and name in (generate.read_header(
-            p.read_bytes().decode("utf-8"))[0] or generate.Header({}, {}, "", 0)).fields.get("files", [])]
+        others = [p for p in cob.parent.glob("*.cob") if p != cob and name in _declared((generate.read_header(
+            p.read_bytes().decode("utf-8"))[0] or generate.Header({}, {}, "", 0)).fields, p.relative_to(suite).as_posix())]
         if others:
             raise Refused(LIBRARY, rel, 1, f"the library text {name} is also declared by {others[0].name}")
         files[lib] = convert_text(cobol_text.decode(lib.read_bytes()), f"{rel}:{name}", reserved, editions, division,
@@ -392,6 +392,15 @@ def plan_case(cob: Path, suite: Path = generate.SUITE, reserved: dict[str, froze
     return Plan(files, new_entry)
 
 
+def _declared(fields: dict, rel: str) -> list[str]:
+    """The files a case declares beside it: its `files` and, for each library its `libraries` names, that library's texts
+    in the folder of its name, `<library-name>/<text>` (DESIGN-conformance-suite.md section 3.1), as the generator reads them."""
+    libraries = fields.get("libraries") or {}
+    if not isinstance(libraries, dict) or not all(isinstance(texts, list) for texts in libraries.values()):
+        raise Refused(UNREADABLE, rel, 1, f"libraries is no map from a library-name to the list of its texts: {libraries!r}")
+    return [*(fields.get("files") or []), *(f"{name}/{text}" for name, texts in libraries.items() for text in texts)]
+
+
 def _libraries(text: str, rel: str, declared: list[str], folder: Path) -> dict[str, str]:
     """The declared library texts the case copies, each with the division it is copied into (a refusal when one is
     copied into two, or is declared and missing). A COPY of a text the case does not declare has none to convert: the
@@ -399,7 +408,7 @@ def _libraries(text: str, rel: str, declared: list[str], folder: Path) -> dict[s
     toks = cobol_text.tokenize(cobol_text.read_lines(text, "free"))
     found: dict[str, str | None] = {}
     for stmt in cobol_text.copy_statements(toks):
-        name = next((f for f in declared if f == stmt.name or Path(f).stem == stmt.name), None)
+        name = next((f for f in declared if stmt.names(f)), None)
         if name is None:
             continue        # no library text the case declares: nothing to convert (a refusal test may copy none)
         if not (folder / name).is_file():

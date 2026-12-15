@@ -859,12 +859,12 @@ class Reader:
         declared = set(case.files)
         copies = self._all_copies(case, tokens)
         for stmt in copies if case.accept or case.flag is not None else ():
-            if not any(self._names_text(f, stmt) for f in declared):
+            if not any(stmt.names(f) for f in declared):
                 where = f"library {stmt.library}" if stmt.library else "the default library"
                 self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the text is not a declared file of {where} "
                                                            f"(`files` for the default library, `libraries` for a named one, §3.1)")
         # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
-        expanded = cobol_text.apply_replace_statements(cobol_text.expand_copies(tokens, lambda name: self._library(case, name)))
+        expanded = cobol_text.apply_replace_statements(cobol_text.expand_copies(tokens, lambda stmt: self._library(case, stmt)))
         case.words = frozenset(t.text.upper() for t in expanded
                                if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text))
         case.defined = frozenset(cobol.defined_names(expanded))
@@ -877,8 +877,8 @@ class Reader:
         # test's own and every library text it copies.
         if case.in_suite:
             if case.source_format == "fixed":
-                texts = [(rel, text)] + [t for t in (self._library_text(case, n) for n in
-                                                     dict.fromkeys(s.name for s in copies)) if t is not None]
+                texts = [(rel, text)] + list(dict.fromkeys(t for t in (self._library_text(case, s) for s in copies)
+                                                           if t is not None))
                 for path, program_text in texts:
                     for number in cobol_text.program_text_past_margin(program_text):
                         self.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
@@ -892,26 +892,18 @@ class Reader:
                           + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
-    @staticmethod
-    def _names_text(declared: str, stmt: cobol_text.CopyStatement) -> bool:
-        """Is the declared file `declared` (a file beside the test, or `<library>/<file>`) the text the COPY statement names: the
-        text-name as the file's name or stem, in the library the statement's OF or IN phrase names, or in the default library
-        (a file beside the test) when it has none (§1985:XII.2.3 SR1)?"""
-        library, _, base = declared.rpartition("/")
-        return (library or None) == stmt.library and (base == stmt.name or Path(base).stem == stmt.name)
-
-    def _library_text(self, case: Case, name: str) -> tuple[Path, str] | None:
-        """The declared library text `name` names (a file of `files`, by its name or its stem): its path relative to
-        the tree and its text, or None when no declared file is there."""
+    def _library_text(self, case: Case, stmt: cobol_text.CopyStatement) -> tuple[Path, str] | None:
+        """The declared library text the COPY statement names (its text-name in the library its OF or IN phrase names,
+        `CopyStatement.names`): its path relative to the tree and its text, or None when no declared file is there."""
         for f in case.files:
-            if f == name or Path(f).stem == name:
+            if stmt.names(f):
                 rel = case.path.parent / f
                 path = self.root / rel
                 return (rel, cobol_text.decode(path.read_bytes())) if path.is_file() else None
         return None
 
-    def _library(self, case: Case, name: str) -> list[cobol_text.Token] | None:
-        found = self._library_text(case, name)
+    def _library(self, case: Case, stmt: cobol_text.CopyStatement) -> list[cobol_text.Token] | None:
+        found = self._library_text(case, stmt)
         if found is None:
             return None
         rel, text = found
@@ -920,18 +912,18 @@ class Reader:
     def _all_copies(self, case: Case, tokens: list[cobol_text.Token]) -> list[cobol_text.CopyStatement]:
         """The COPY statements of the program and, recursively, of the declared library texts it copies."""
         found = list(cobol_text.copy_statements(tokens))
-        seen: set[str] = set()
-        queue = [s.name for s in found]
+        seen: set[tuple[str | None, str]] = set()
+        queue = list(found)
         while queue:
-            name = queue.pop()
-            if name in seen:
+            stmt = queue.pop()
+            if (stmt.library, stmt.name) in seen:
                 continue
-            seen.add(name)
-            included = self._library(case, name)
+            seen.add((stmt.library, stmt.name))
+            included = self._library(case, stmt)
             if included is not None:
                 nested = cobol_text.copy_statements(included)
                 found.extend(nested)
-                queue.extend(s.name for s in nested)
+                queue.extend(nested)
         return found
 
     # ── a folder ──
@@ -968,8 +960,9 @@ class Reader:
             claimed.update(self._run_file_names(case))
             self._outputs(case, folder)
             claimed.update(p.name for p in case.outputs.values())
-        # A WiseOwl test may declare library text in a LIBRARY folder beside it (`<library>/<file>`): where a
-        # library-name's text is found is the implementor's (ISO 7.2.3.4 GR 2-3), so no suite test can depend on it.
+        # A named library's texts lie in the folder of its name beside the test (`<library>/<file>`): a suite test declares
+        # it in `libraries`, which makes the library available to the compilation as an external specification
+        # (§1985:I.1.5.2.4; §1985:XII.2.3 SR1 lets a COPY name a text of it); a WiseOwl test may also name one in `files`.
         declared_libraries = {name for case in cases for name in case.library_files}
         libraries = {name.split("/")[0] for name in claimed
                      if name.count("/") == 1 and (tree == "wiseowl" or name in declared_libraries)}
@@ -1978,6 +1971,9 @@ def self_test() -> int:
             check("arm: a test's named libraries reach its entry as the files of a folder of each name, each library holding "
                   "its own text of one name",
                   libd["files"] == ["cases/1.1.1-Rule/LIB1/LT1.cpy", "cases/1.1.1-Rule/LIB2/LT1.cpy"], libd)
+            check("arm: a COPY of a text of one name reads the text of the library its OF or IN phrase names (§1985:XII.2.3 "
+                  "SR1): the words of both libraries' texts are the test's",
+                  {"W-L", "W-M"} <= set(libd["words"]), libd["words"])
             check("arm: an entry names its clause folder, and its words without the edition's reserved ones (a "
                   "copied library text's words included)",
                   m85["tests"][1]["clause"] == "1.1.1-Rule"
@@ -2381,6 +2377,11 @@ def self_test() -> int:
         "lint margin in a copybook": ("cases/1.1.1-Rule/MRGCPY.cpy",
                                       "       01 W-C PIC X." + " " * 52 + "PIC 9(3)\n",
                                       "program text past column 72"),
+        "lint display in the second library's text of one name": ("cases/1.1.1-Rule/LIBB/DSPLT.cpy", "           DISPLAY W-N\n",
+                                                                   "DISPLAY W-N: a data item of class numeric"),
+        "undeclared nested COPY in the second library's text of one name": ("cases/1.1.1-Rule/LIBB/NSTLT.cpy",
+                                                                            "           COPY NOPE.\n",
+                                                                            "COPY NOPE: the text is not a declared file"),
         "lint display in a copybook": ("cases/1.1.1-Rule/DSPCPY.cpy", "           DISPLAY W-N\n",
                                        "DISPLAY W-N: a data item of class numeric"),
         "a profile claiming no module of the standard": (
@@ -2589,7 +2590,7 @@ def self_test() -> int:
     base["wiseowl/cases/1.1.1-Rule/fed.out"] = "x\n"
     base["wiseowl/cases/1.1.1-Rule/U1.cbl"] = "       IDENTIFICATION DIVISION.\n"
     base["wiseowl/cases/1.1.1-Rule/U2.cbl"] = "       IDENTIFICATION DIVISION.\n"
-    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display"):
+    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display", "lib-second"):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
     base["cases/1.1.1-Rule/ec-copy.cob"] = _fixed(["id: ec-copy", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                    "files: [ECCPY.cpy]", "source-format: fixed"],
@@ -2600,6 +2601,14 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/copy-display.cob"] = _fixed(["id: copy-display", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                         "files: [DSPCPY.cpy]", "source-format: fixed"],
                                                        _PROGRAM[:9] + ["           COPY DSPCPY."] + _PROGRAM[9:])
+    # Two libraries hold a text of each name; the first's are clean, so only reading the second's finds its refusals.
+    base["cases/1.1.1-Rule/lib-second.cob"] = _fixed(
+        ["id: lib-second", "rules: [GR-1.1.1-1]", "accept: [85]", "libraries: {LIBA: [DSPLT.cpy, NSTLT.cpy], "
+         "LIBB: [DSPLT.cpy, NSTLT.cpy]}", "source-format: fixed"],
+        _PROGRAM[:9] + ["           COPY DSPLT OF LIBA.", "           COPY DSPLT IN LIBB.", "           COPY NSTLT OF LIBA.",
+                        "           COPY NSTLT OF LIBB."] + _PROGRAM[9:])
+    base["cases/1.1.1-Rule/LIBA/DSPLT.cpy"] = "           CONTINUE\n"
+    base["cases/1.1.1-Rule/LIBA/NSTLT.cpy"] = "           CONTINUE\n"
     base["cases/1.1.1-Rule/rough.cob"] = _fixed(["id: rough", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                  "portable: unverified", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1-Rule/rough.out"] = "x\n"
@@ -2770,7 +2779,7 @@ def self_test() -> int:
           "leaves the text",
           replaced("       REPLACE ==NOPE== BY ==DISPLAY N== ==show== BY ==DISPLAY W==.", "           SHOW.") == [])
     copy_tokens = cobol_text.expand_copies(fixed_tokens(*replace_head, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==."),
-                                      lambda name: fixed_tokens("           SHOW.") if name == "LIB" else None)
+                                      lambda stmt: fixed_tokens("           SHOW.") if stmt.name == "LIB" else None)
     check("arm: COPY REPLACING is applied to the library text it copies",
           [i.operand for i in cobol.display_issues(copy_tokens)] == ["N"])
 

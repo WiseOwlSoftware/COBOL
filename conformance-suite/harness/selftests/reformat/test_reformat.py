@@ -218,6 +218,21 @@ def case_04_a_case_with_its_library_text_and_its_refusal_entry(expect):
         expect.equal("a library text another case declares is refused", r.kind, T.LIBRARY)
 
 
+
+def case_05_a_named_librarys_text_is_the_one_its_copy_names(expect):
+    """Two libraries hold a text of one name (§1985:XII.2.3 SR1): each COPY converts the text of the library its OF or IN
+    phrase names, in the division it is copied into, and a text of the default library of that name is not touched."""
+    prog = ("IDENTIFICATION DIVISION.\nPROGRAM-ID. P8.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nCOPY T OF LIBA.\n"
+            "PROCEDURE DIVISION.\nCOPY T IN LIBB.\n    STOP RUN.\n")
+    head = HEAD.format(id="c8").replace("*> source-format", "*> libraries: {LIBA: [T.cpy], LIBB: [T.cpy]}\n*> source-format")
+    root = _suite({"cases/1.1-X/c8.cob": head + prog, "cases/1.1-X/LIBA/T.cpy": "01 X PIC 9.\n",
+                   "cases/1.1-X/LIBB/T.cpy": "DISPLAY \"B\"\n"})
+    plan = T.plan_case(root / "cases/1.1-X/c8.cob", suite=root)
+    expect.equal("each library's text of one name is converted, in the division its COPY is in",
+                 {p.relative_to(root).as_posix(): v for p, v in plan.files.items() if p.suffix == ".cpy"},
+                 {"cases/1.1-X/LIBA/T.cpy": "       01 X PIC 9.\n", "cases/1.1-X/LIBB/T.cpy": "           DISPLAY \"B\"\n"})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

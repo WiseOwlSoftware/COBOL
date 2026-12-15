@@ -6,7 +6,10 @@ library is an external specification (§1985:I.1.5.2.4) on the footing of the de
 `libraries: {ALTLIB: [MSGTXT.cpy]}`; each text lies in a folder of the library's name beside the test and is also a `files` entry, so the manifest,
 `run.py` and the in-process runner stage it as before, and both WiseOwl (`COPY t OF lib` resolves in the folder `lib`) and GnuCOBOL 3.2.0
 (`cobc -I .`, measured under WSL) map a library to that folder. The generator refuses a COPY whose OF or IN names a library the test does not
-declare, whose text the library does not hold, and an unqualified COPY of a text only a library holds. The portable test
+declare, whose text the library does not hold, and an unqualified COPY of a text only a library holds. Every reader of a copied text (the
+declared-file refusal, the expansion behind `words`, the run-time expectation check and the portability lint, the nested-COPY walk, and
+`reformat.py`) finds it through one predicate, `CopyStatement.names`, so a COPY of the second library's text of a shared name is linted as
+that library's text, not the first's. The portable test
 `1985-FMT-XII_2_2-named-libraries` holds two libraries each with a text named ALTMSG, each copied with OF and with IN; it passes on WiseOwl
 (run.py and the in-process runner) and GnuCOBOL, and credits the three points. XII.2.2 left `reachable.ARGUED`, and the README and design rule that
 confined library folders to `wiseowl/` is corrected.
