@@ -75,14 +75,16 @@ def introduced(declared_constructs: Iterable[str], registry: facility.Registry) 
 
 # ── the older edition's rules across an edge: may a test of them stand on both sides? (section 3.5, slice S12) ─────────
 
-#: What a 1985 test needs at 2002, strongest first: `flagged-twin` (the source is legal on one side only), `per-edition-out` (the
-#: same source has another effect), `unresolved` (a rule of the test that no change record shows unchanged), `unchanged`.
-CLASSES = ("flagged-twin", "per-edition-out", "unresolved", "unchanged")
+#: What a 1985 test needs at 2002, strongest first: `not-placed` (the newer text no longer describes what a rule of it states),
+#: `flagged-twin` (the source is legal on one side only), `per-edition-out` (the same source has another effect), `unresolved` (a
+#: rule of the test that no change record or register item shows unchanged), `unchanged`.
+CLASSES = ("not-placed", "flagged-twin", "per-edition-out", "unresolved", "unchanged")
 
 #: The expression each change asks (inventory-schema.json `variants.changes`) to the class it gives a test accepted at the older
 #: edition. `newer-form-twin` (a `relaxes` change) gives none: the restriction lifted only adds legality, so a source that obeys it
 #: is legal on both sides and the twin it asks is a test of the newly legal form, accepted at the newer edition only.
-EXPRESSION_CLASS = {"flagged-twin": "flagged-twin", "per-edition-out": "per-edition-out", "newer-form-twin": None}
+EXPRESSION_CLASS = {"not-placed": "not-placed", "flagged-twin": "flagged-twin", "per-edition-out": "per-edition-out",
+                    "newer-form-twin": None}
 
 
 def expression_of(change: str, schema_changes: Mapping[str, Mapping[str, str]]) -> str:
@@ -121,24 +123,27 @@ def standing(rules: Iterable[str], rows: Mapping[str, Mapping[str, object]], old
     change asks (a relaxation's hit is recorded and gives no class: the older source stays legal); one with none stands
     `unchanged` only when its change record is KEPT (the next edition states the same requirement); a rule with no older
     source, or a record that says CHANGED or REMOVED with no variant recorded, is `unresolved`: nothing shows the rule
-    unchanged, so the test is not placed across the edge on that rule's account."""
+    unchanged, so the test is not placed across the edge on that rule's account. A rule a not-variant item of the register judges
+    (`Register.cleared`) is unchanged whatever its change record says."""
     by_rule = register.by_rule()
+    cleared = register.cleared()
     hits: list[tuple[str, str, str]] = []
     unresolved: list[tuple[str, str]] = []
     for rule in rules:
         sources = [rule] if rule in older else next_of.get(rule, [])
-        if not sources:
+        if rule in by_rule and rule not in older:
+            hits += [(rule, item.id, str(item.change)) for item in by_rule[rule]]
+        elif not sources and rule not in cleared:
             unresolved.append((rule, "no rule of the older edition carries into it"))
         for source in sources:
             if source in by_rule:
                 hits += [(source, item.id, str(item.change)) for item in by_rule[source]]
                 continue
             kind = (rows.get(source, {}).get("next") or {}).get("kind")
-            if kind != "KEPT":
+            if kind != "KEPT" and source not in cleared:
                 unresolved.append((source, f"its change record is {kind or 'absent'} and no variant is recorded"))
     classes = {EXPRESSION_CLASS[expression_of(change, schema_changes)] for _, _, change in hits}
-    klass = ("flagged-twin" if "flagged-twin" in classes else "per-edition-out" if "per-edition-out" in classes
-             else "unresolved" if unresolved else "unchanged")
+    klass = next((k for k in CLASSES[:3] if k in classes), "unresolved" if unresolved else "unchanged")
     return Standing(klass, tuple(hits), tuple(unresolved))
 
 
@@ -154,7 +159,10 @@ def variant_refusals(accept: Iterable[str], has_newer_output: bool, found: Stand
     out: list[str] = []
     for rule, item, change in found.hits:
         expression = expression_of(change, schema_changes)
-        if expression == "flagged-twin":
+        if expression == "not-placed":
+            out.append(f"accepted at {older} and {newer}, across {item} ({rule}), which {change} the facility the rule states: the "
+                       f"{newer} text no longer describes it, so the test is accepted at {older} only")
+        elif expression == "flagged-twin":
             out.append(f"accepted at {older} and {newer}, across {item} ({rule}), which {change} what the rule makes legal: the "
                        f"source is legal on one side only, so it is accepted at one and flagged at the other (a flagged twin, §3.2)")
         elif expression == "per-edition-out" and not has_newer_output:
