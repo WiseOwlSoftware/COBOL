@@ -12,3 +12,8 @@ Code's does. The test keeps one connection per client and asserts the sink accep
 exports; over the old sink that assertion is RED (got 1200). The same stress after the fix: 0 RED of 960, in 95 s
 instead of 562 s. The plugin's copy of the sink in `tools/claude-skills` answers HTTP/1.0 the same way and is left to
 that repository (kb/Work PB7191's built note).
+
+The first gate of this branch went RED on another self-test, `test_job_lease.py` case_080 (kb/Work PB7193): its stub
+agent lived a fixed 0.5 s, and when the job runner's setup before its first poll outlasted that, the runner never beat
+the lease and the case read no heartbeat. A replay that slows the runner's setup by 2 s reproduces the gate's tuple.
+The stub now runs until its lease's heartbeat file exists, and the replay passes at 0, 2 and 5 s.
