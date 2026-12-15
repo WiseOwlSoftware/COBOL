@@ -279,7 +279,7 @@ def conditions() -> dict:
         "head": git("rev-parse", "HEAD"),
         "product_commit": git("log", "-1", "--format=%H", "--", "src"),
         "src_tree": git("rev-parse", "HEAD:src"),
-        "dirty_src": bool(git("status", "--porcelain", "--", "src")),
+        "dirty_src": bool(git("--no-optional-locks", "status", "--porcelain", "--", "src")),
         "taken_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "host": platform.node(),
         "os": platform.platform(),
