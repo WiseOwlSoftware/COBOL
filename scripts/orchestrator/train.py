@@ -100,7 +100,10 @@ import pathlib
 import re
 import subprocess
 import sys
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, Sequence
+
+if TYPE_CHECKING:
+    from pipeline import worktree_lease  # the annotation of a worktree born leased
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -1159,14 +1162,15 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
-def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lock: str | None = None) -> None:
+def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lease: worktree_lease.Lease | None = None) -> None:
     """THE LANES' ONE CREATOR OF A BRANCH IN A WORKTREE OF ITS OWN: `branch` made at `base` and checked out in `worktree`
     (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main), or with no `base` the branch that stands,
-    checked out where it stands (a parked branch's `decide` job, jobs.start_decided). `lock` is the reason of the lease
-    its holder mints (worktree_lease.mint): the worktree is born leased to that holder, with no moment unlocked
-    (DESIGN-landing-pipeline.md section 9.1; a job's, jobs.born_leased). TrainError GIT when git refuses."""
+    checked out where it stands (a parked branch's `decide` job, jobs.start_decided). `lease` is the lease its holder
+    mints (worktree_lease.mint): the worktree is born leased to that holder (worktree_lease.born), with no moment
+    unlocked (DESIGN-pipeline.md 5.5; a job's, jobs.born_leased). TrainError GIT when git refuses."""
+    from pipeline import worktree_lease  # noqa: PLC0415  (THE lease model: a worktree born leased)
     made = ("-b", branch, str(worktree), base) if base is not None else (str(worktree), branch)
-    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), *made)
+    rc, out = git("worktree", "add", *(worktree_lease.born(lease, worktree) if lease else ()), *made)
     if rc:
         raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
 
@@ -1176,7 +1180,7 @@ def unlease_own(worktree: pathlib.Path, train_id: str) -> None:
     a worktree the lane built is born with (DESIGN-landing-pipeline.md section 9.1): git removes no locked worktree. The
     lease is the train's wherever it stands in the lock's stack (worktree_lease.leases), live or stale: on top, or
     under the layers a killed gate or probe left over it, which `surrender` sets aside."""
-    import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease)
+    from pipeline import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease)
     try:
         own = [le for le in worktree_lease.leases(worktree_lease.read_reason(worktree))
                if (le.kind, le.holder) == ("train", train_id)]
@@ -1191,7 +1195,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
           mark: Callable[[Ready, str], None] | None = None,
           base: str | None = None,
           settle: Callable[[pathlib.Path], object] | None = None,
-          lock: str | None = None) -> tuple[str, list[Ready], dict[str, str]]:
+          lease: worktree_lease.Lease | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """ENSURE the train branch `train-<id>` is built (DESIGN-landing-pipeline.md section 7.3): a train already built is
     adopted (`adopt`); otherwise make it in `worktree` from `base` (the base `select` merged onto; default origin/main),
     merge `ready` into it in order (a merge `select` proved clean that conflicts here is TrainError CONFLICT: the base
@@ -1203,8 +1207,8 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     base without it
     and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
     A red no member explains is left to the gate. The train lane's build (train_lane.real_effects) and the `build` verb
-    both come here; the lane passes `lock`, its lease's reason (worktree_lease.mint), so the worktree is born leased to
-    the train (DESIGN-landing-pipeline.md section 9.1)."""
+    both come here; the lane passes `lease`, the lease it minted (worktree_lease.mint), so the worktree is born leased
+    to the train (DESIGN-pipeline.md 5.5)."""
     mark = mark or (lambda m, why: mark_red(m.report, why, reports_mod.AUDIT_RED))
     train_owner(ready)   # one account's branches, or nothing is built
     if (done := adopt(train_id, worktree, reports_dir, ready)) is not None:
@@ -1212,7 +1216,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     branch = f"{TRAIN_PREFIX}{train_id}"
     if base is None:
         _, base = git("rev-parse", "origin/main")
-    add_worktree(branch, worktree, base, lock)
+    add_worktree(branch, worktree, base, lease)
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:

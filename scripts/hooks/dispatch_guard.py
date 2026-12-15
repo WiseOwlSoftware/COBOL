@@ -7,7 +7,7 @@
    returned SPLIT before any work. An attended session sharing the coordination directory is never refused, and neither
    is a read-only or mechanical role.
 2. A LEASED WORKTREE (DESIGN-landing-pipeline.md section 9.1). An Agent call of a write-capable role whose
-   prompt names a linked worktree whose live holder is a lease (scripts/worktree_lease.py `live_holder`, the lock read
+   prompt names a linked worktree whose live holder is a lease (scripts/pipeline/worktree_lease.py `live_holder`, the lock read
    through its stale layers) is refused unless the prompt carries that lease's id: the starter that took the lease
    writes its id into the brief, so an operator's hand dispatch into a
    worktree a lane's finisher or another agent works in is refused before the agent exists (a hand finisher and the
@@ -30,7 +30,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "orchestrat
 import coord  # noqa: E402  (the one definition of STOP-UNIT and the loop-unit marker)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and worktree_lease
 from standard_streams import ensure_utf8  # noqa: E402
-import worktree_lease  # noqa: E402  (THE worktree lease: its reader and its liveness)
+from pipeline import worktree_lease  # noqa: E402  (THE worktree lease: its reader and its liveness)
 
 #: The roles that start write-capable work: with a Workflow, the calls a winding-down unit may not make.
 FLEET_ROLES = {"cobol-implementer", "cobol-finisher"}
@@ -47,13 +47,13 @@ def leased_refusal(prompt: str) -> str | None:
     lease leaves the implementer holding the worktree."""
     for path in dict.fromkeys(m.group(0) for m in WORKTREE_PATH.finditer(prompt)):
         try:
-            lease = worktree_lease.live_holder(worktree_lease.read_reason(path)).lease
+            lease = worktree_lease.worktree_holder(path).lease
         except (worktree_lease.NotLinked, OSError):
             continue
         if lease is not None and lease.id not in prompt:
             return (f"DISPATCH GUARD: {path} is leased: {lease.describe()} (kb/Work PB7079). Two agents in one worktree "
                     f"race each other's commits and gates, so no second one starts there. Wait for the holder to end "
-                    f"(`python scripts/worktree_lease.py show {path}`), or dispatch into a worktree of its own; a "
+                    f"(`python scripts/pipeline/worktree_lease.py show {path}`), or dispatch into a worktree of its own; a "
                     f"dispatch the holder itself makes carries the lease's id in its prompt.")
     return None
 

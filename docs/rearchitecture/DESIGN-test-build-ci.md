@@ -3135,7 +3135,7 @@ one-file-per-entry DEVLOG stand.
    **FIX FIRST (kb/Work PB5483; the owner decision: "we should immediately get the issue fix in the build rather than
    waiting for all preceeding jobs to encounter the same problem").** `enqueue.py land <branch> --fix-first "<cause>"`
    lands a root fix main is waiting on at the FRONT of the queue. The cause is required and names the red (a kb/Work note
-   the worktree carries and/or a failed run id, `fix_first_cause`); an unstated one is exit 2 before the land lock, and
+   the worktree carries and/or a failed run id, `fix_first_cause`); an unstated one is exit 2 before the landing's lease, and
    every guard above is unchanged. In place of `gh pr merge --auto`, `jump_to_front` reads the pull request's merge-queue
    entry, dequeues one already queued (an enqueue of a queued pull request does not move it; one already first at the
    pushed head is left), and calls GraphQL `enqueuePullRequest(jump: true, expectedHeadOid: <the pushed head>)`, so a

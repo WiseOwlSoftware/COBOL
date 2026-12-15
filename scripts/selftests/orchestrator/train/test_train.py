@@ -161,7 +161,7 @@ def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_b
     worktree is created locked to the train with no moment unlocked; a half-built worktree locked to the train is
     removed (git removes no locked worktree: `adopt` gives the train's own lease back first, from under a killed gate's
     layer too), and one another holder holds is never removed."""
-    import worktree_lease as wl
+    from pipeline import worktree_lease as wl
     d = scratch_dir("train-born-leased-")
     repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}})
     base = repo.git("rev-parse", "origin/main")
@@ -169,13 +169,13 @@ def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_b
     tr.REPO = repo.path
     try:
         born = wl.mint("train", "T1", "the train lane's build of T1")
-        tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=born.reason())
+        tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lease=born)
         expect.equal("the built worktree is born leased: its lock is the lease the lane minted",
                      wl.Lease.parse(wl.read_reason(d / "wt")), born)
         half = wl.mint("train", "T2", "the train lane's build of T2")
         repo.git("worktree", "add", "-q", "--lock", "--reason", half.reason(), "-b", "train-T2", str(d / "wt2"), base)
         again = wl.mint("train", "T2", "the train lane's build of T2, again")
-        tr.build(ms, "T2", d / "wt2", 1, 2, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=again.reason())
+        tr.build(ms, "T2", d / "wt2", 1, 2, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lease=again)
         expect.equal("a half-built worktree locked to its own train is given back, removed and built again, born leased",
                      ((d / "wt2/src/A.cs").read_text(), tr.pending_report("T2", rdir).is_file(),
                       wl.Lease.parse(wl.read_reason(d / "wt2"))), ("a1\n", True, again))
@@ -195,7 +195,7 @@ def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_b
                           {"pid": 2 ** 31 - 3, "started_at": under.taken}, under.reason())
         wl._replace(wl.lock_path(d / "wt4"), killed.reason())
         fourth = wl.mint("train", "T4", "the train lane's build of T4, again")
-        tr.build(ms, "T4", d / "wt4", 1, 4, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=fourth.reason())
+        tr.build(ms, "T4", d / "wt4", 1, 4, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lease=fourth)
         expect.equal("a half-built worktree whose own lease lies under a killed gate's layer is given back from under it, "
                      "removed and built again, born leased",
                      ((d / "wt4/src/A.cs").read_text(), wl.Lease.parse(wl.read_reason(d / "wt4"))), ("a1\n", fourth))
@@ -482,7 +482,7 @@ def case_070_the_train_and_group_records_feed_the_measured_parameters(expect):
 def case_080_enqueue_refuses_a_solo_landing_before_it_merges_or_queues(expect):
     src = (SCRIPTS / "orchestrator" / "enqueue.py").read_text(encoding="utf-8")
     land = src[src.index("\ndef land("):src.index("\ndef _stamp(")]
-    expect.equal("land asks train.solo_refusal after the land lock and before the queue guard, the review, the merge and the stamp",
+    expect.equal("land asks train.solo_refusal after the land lease and before the queue guard, the review, the merge and the stamp",
                  [land.index(k) for k in ("train.solo_refusal", "st, detail = state()", "review(branch, wt, base)", "merge(wt, branch, base)")]
                  == sorted(land.index(k) for k in ("train.solo_refusal", "st, detail = state()", "review(branch, wt, base)", "merge(wt, branch, base)")),
                  True)
@@ -695,7 +695,7 @@ def _shelved_rows(repo: ScratchRepo, rdir: Path, branch: str, members: list[str]
                    report=reports.newest_report(index, b, None)) for b in [branch, *members]]
     pw.shelved_rows(rows, tr.shelved_branches(rdir, rdir))
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock, written=None: pw.Holder(None, None))
     return rows
 
 
@@ -819,7 +819,7 @@ def case_108_replay_a_shelved_train_s_branch_is_shelved_never_a_decision(expect)
     def state(table: dict[str, str] | None) -> str:
         row = pw.Row(over, "UNLANDED", [], [], 3, "E:/wt/train", None, 0, 600.0, "x", tip="a" * 40)
         pw.shelved_rows([row], table)
-        return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))[0]
+        return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock, written=None: pw.Holder(None, None))[0]
     expect.equal("its branch reads SHELVED, the lane's to delete, never a DECISION", state(shelved), landing_states.SHELVED)
     expect.equal("CONTROL: the same branch with its train report unread (the survey before) is a DECISION nobody owns",
                  state(None), "DECISION")
@@ -860,7 +860,7 @@ def case_109_replay_a_bisected_red_train_a_finisher_reported_whole_stays_over(ex
     row = pw.Row(parent, "UNLANDED", [], [], 3, "E:/wt/train", None, 0, 600.0, "x", tip="d" * 40)
     pw.shelved_rows([row], shelved)
     expect.equal("its branch reads SHELVED: no finisher, gate, review or landing takes it again",
-                 pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None))[0],
+                 pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock, written=None: pw.Holder(None, None))[0],
                  landing_states.SHELVED)
 
 
@@ -1047,7 +1047,7 @@ def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
     expect("ONE build path: the train lane's real build is `train.build` with its defaults, so the loop's trains run the real "
            "pre-check (`gate_audits`) and the real drop (`mark_red`), never a planted or skipped one",
            params["audits"].default is tr.gate_audits and params["mark"].default is None
-           and "train.build(members, sid, wt, wave, k, rdir, base=base, lock=held.reason())" in lane_src
+           and "train.build(members, sid, wt, wave, k, rdir, base=base, lease=held)" in lane_src
            and "audits=" not in lane_src)
     (d / "two").mkdir()
     repo2, rdir2, ms2 = _scratch_train(d / "two", {"b-x": {"src/A.cs": "a1\n"}})

@@ -68,7 +68,7 @@ starter makes one before it registers the job, born leased to it (`born_leased`:
 `jobs.py register --agent` refuses a writing role that names no worktree.
 
 AN OPERATOR'S HOLD (DESIGN-landing-pipeline.md sections 8.2 and 9.1). A worktree an operator holds (a `HELD` lock, read
-by the survey's one reader of a hold, prune_worktrees.hold_of, on top of the lock or under the leases nested over it:
+by the one reader of a hold, worktree_lease.hold_of, on top of the lock or under the leases nested over it:
 `operator_hold`) starts no job of any role, a reviewer's included: neither a first start nor a resume. Every start reads
 it first (`launch`), so a held worktree's lease is never taken, and the jobs step reads it before its resume rule
 (`recover`): the job stays as it stands, registered and not started or dead with no result, no resume is counted and
@@ -169,7 +169,7 @@ from landing_states import STATES, TURNED_BACK, carried, held  # noqa: E402  (th
 # module's; the questions every starter asks: a branch the rule of evidence holds gets no agent and no gate, section 7.5,
 # and a branch a carrier carries is the carrier's, section 7.4)
 from standard_streams import ensure_utf8  # noqa: E402
-import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, which a writing job's every start takes)
+from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, which a writing job's every start takes)
 
 JOBS = "jobs"
 #: A job whose last act is older than this is not alive: an agent acts at least once per foreground wait (580 s,
@@ -1034,7 +1034,7 @@ class HeldByOperator(Exception):
 
 def operator_hold(worktree: str | None) -> str | None:
     """AN OPERATOR'S HOLD ON A JOB'S WORKTREE (module doc): the hold's own words (the lock's whole reason), or None. The
-    hold is read by the survey's one reader of it (prune_worktrees.hold_of) on the bottom of the worktree lock's stack
+    hold is read by its one reader (worktree_lease.hold_of) on the bottom of the worktree lock's stack
     (worktree_lease.layers): a hold is no lease and nests over nothing, so it is the bottom, on top of the lock or under
     the leases nested over it (a gate run over a hold), live or stale. No lock, no hold, and a path that is no linked
     worktree hold nothing."""
@@ -1046,8 +1046,7 @@ def operator_hold(worktree: str | None) -> str | None:
         return None
     if not stack:
         return None
-    import prune_worktrees  # noqa: PLC0415  (scripts/: THE reader of an operator's hold; it imports this module back)
-    hold = prune_worktrees.hold_of(stack[-1])
+    hold = worktree_lease.hold_of(stack[-1])
     return hold.reason if hold is not None else None
 
 
@@ -1086,7 +1085,7 @@ def born_leased(cdir: pathlib.Path, job_id: str, role: str, branch: str, worktre
     9.1). A job whose role writes its worktree (WRITES) never starts without one, so where none stands its starter makes
     it before it registers the job: the job's `job` lease minted (worktree_lease.mint, held by the job's id, its
     heartbeat a file beside the job's record, which stands before the worktree's git directory does) and given to git as
-    the lock's reason (train.add_worktree, the lanes' one creator of a worktree), so no take but the job's own succeeds
+    its lock (train.add_worktree, the lanes' one creator of a worktree, through worktree_lease.born), so no take but the job's own succeeds
     between the worktree's creation and the job's start. `branch` is made at `base` (`main`'s fix,
     review_lane.start_main), or with no `base` checked out where it stands (a parked branch's `decide` job,
     `start_decided`). Every start's take (`take_lease`: the resume rule, by kind and holder) goes on under that lease,
@@ -1100,7 +1099,7 @@ def born_leased(cdir: pathlib.Path, job_id: str, role: str, branch: str, worktre
     import train  # noqa: PLC0415  (the lanes' one creator of a branch in a worktree)
     lease = worktree_lease.mint("job", job_id, f"the {role} job of {branch}",
                                 worktree_lease.heartbeat_in(jobs_dir(cdir), job_id))
-    train.add_worktree(branch, worktree, base, lock=lease.reason())
+    train.add_worktree(branch, worktree, base, lease=lease)
     return lease
 
 
@@ -1399,7 +1398,7 @@ def lock_holder(worktree: str) -> str | None:
     if (hold := operator_hold(worktree)) is not None:
         return f"the worktree is held by the operator ({hold})"
     try:
-        held = worktree_lease.live_holder(worktree_lease.read_reason(worktree))
+        held = worktree_lease.worktree_holder(worktree)
     except worktree_lease.NotLinked:
         return None
     if held.kind is None:

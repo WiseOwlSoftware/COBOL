@@ -70,7 +70,7 @@ THE DRIFT STAGE (sections 5.1 and 10). The gate records the drift stage's wall t
 THE HAND EVENT. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py build`,
 `release` or `record`, `land_lane.py rearm` or `clear-halt`) appends one line to `<coord>/landing/hand.jsonl`
 (`hand_event`): the lanes count what an operator did for them. A hand take of a worktree's lease is one too
-(scripts/worktree_lease.py writes it there, its time in `at`).
+(scripts/pipeline/worktree_lease.py writes it there, its time in `at`).
 
 THE PULL REQUEST OF A TRAIN THAT IS OVER. Each one the landing lane's last tick to act could not close
 (land_lane.close_shelved_trains, DESIGN-landing-pipeline.md section 7.4) is read from that lane's record

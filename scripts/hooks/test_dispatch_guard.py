@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from scratch_repo import ScratchRepo, scratch_dir  # noqa: E402  (scripts/: the one scratch fixture)
-import worktree_lease  # noqa: E402
+from pipeline import worktree_lease  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 ensure_utf8()

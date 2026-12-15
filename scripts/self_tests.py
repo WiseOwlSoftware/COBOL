@@ -184,6 +184,7 @@ import selftest_layout  # this directory's: the case layout rule, called first b
 import lane_classification  # this directory's: the one classification of what a change touches, whose tooling flag `_record` proves
 import self_test_inputs as inputs  # this directory's: what a self-test read, and the tracer that records it
 import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against
+from pipeline import worktree_lease  # THE lease model: a self-test writes no worktree lock outside its scratch
 from pipeline import capacity  # scripts/pipeline/: the governor, which every self-test run is under
 from pipeline.capacity import ExclusiveLock, git_common_dir  # scripts/pipeline/: the OS file lock every gate place is
 # this directory's: the one scratch-repository fixture, whose identity, maintenance settings and scrubbed environment
@@ -820,6 +821,7 @@ class Runner:
         env.pop(clocks.SHIFT_ENV, None)  # the first run is at the REAL clock, whatever process this runner itself runs in
         env.update(COBOL_COORD_DIR=str(coord), GIT_CONFIG_GLOBAL=str(git_config), PYTHONIOENCODING="utf-8",
                    PYTHONUTF8="1")
+        env[worktree_lease.SCRATCH_ONLY_ENV] = "1"   # every self-test, a case file or a script's own: scratch locks only
         if temp is not None:  # CI's Windows runner's TEMP is an alias of its directory; so is this one (aliased_temp)
             env.update({name: str(temp) for name in TEMP_VARS})
         if selftest_layout.in_tree(test.path):  # a case file's `import selftest_cases` resolves against scripts/ (DESIGN-orchestrator-loop.md section 16.2)

@@ -670,8 +670,9 @@ def announce_release(cdir: pathlib.Path, gone: list[dict], selector: str) -> lis
 
 def lock_wait(unit: str, nid: str, reason: str) -> str:
     """Why a note of a branch unit whose worktree is LOCKED waits, naming who holds the lock: an operator's hold is a freeze, never "a live agent", and it is released by its setter or the owner."""
-    import prune_worktrees  # noqa: PLC0415  (THE lock classification; heavy, so only when a lock holds a unit)
-    if prune_worktrees.hold_of(reason):
+    import prune_worktrees  # noqa: PLC0415  (the survey's words for a lock's holder; heavy, so only when a lock holds a unit)
+    from pipeline import worktree_lease  # noqa: PLC0415  (THE lease model: the reader of an operator's hold)
+    if worktree_lease.hold_of(reason):
         return (f"the worktree of {unit} is frozen by {prune_worktrees.lock_owner(reason)}: no finisher for {nid} is planned "
                 f"while it holds; `git worktree unlock <its path>` releases it once its setter or the owner says so "
                 f"(session_probe.py asks the owner at its re-ask date)")
