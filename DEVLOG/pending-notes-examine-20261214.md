@@ -2,7 +2,7 @@
 
 The dry plan of 2026-12-14 held thirteen notes for a written diagnosis (kb/Work PB6983). Each one now has `kb/Work/<id>/2026-12-14-examined.md`, written at the attempt count the planner prints:
 
-- PARTIAL, landed with work left: PB6874 (11), PB6878 (4), PB6894 (10), PB5577 (13), PB6488 (13). Each addendum names what remains and the next slice.
+- PARTIAL, landed with work left: PB6874 (12), PB6878 (4), PB6894 (10), PB5577 (13), PB6488 (13). Each addendum names what remains and the next slice.
 - PARTIAL and now BLOCKED: PB6978 (2). Its construction half needs the node twin of the CALL boundary's string-carrier pair, which PB6979 builds, so the note gets `blocked_by: [PB6979]`.
 - TOO BIG group, nothing started: PB6977 and PB6979 (2 each), and PB3289, PB6273, PB6289, PB6319 and PB6466 (1 each). Each rode as an unstarted rider of an overloaded group, and each retry is its own group's lead.
 
