@@ -97,3 +97,5 @@ own validated head (`train_lane.split_next`). A red naming no check names the me
 longer one. Replayed: the recorded bisection of 20261204T045640Z (two subset gates, 79 minutes, a member named with no
 control) is five probes and no gate; a red already on the base is MAIN RED from one probe, naming nobody; a flake is
 filed and its members land on the next train; a combination's red splits its train with nobody turned back.
+
+The duty registry gains S22, keeping the test shard weights current: the nightly of 2026-12-15 went red on a weights file 30 classes stale (1.73x spread), a duty nobody owned. The lane-health self-test compares the not-terminal subject list whole, since a substring check against the line also matched the random scratch directory name (x1llo19q).

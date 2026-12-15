@@ -468,9 +468,10 @@ def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobod
     expect.equal("a lane with a survey and no train journal has a line; with no run record both lanes read NOT RUNNING",
                  [(x.startswith("⛔ "), x.lstrip("⛔ ").split(" 7d:")[0], "driver NOT RUNNING (no run record)" in x)
                   for x in lh.lines(cdir, NOW, RULES)], [(False, "mythos", True), (True, "operator", True)])
-    expect("the lane with a waiting row of its own stops on it; the other account's row and a landed one are no subjects",
-           "while 1 subject(s) of this lane are not terminal: o1 WAITING FOR REVIEW" in _line(cdir, "operator")
-           and "x1" not in _line(cdir, "operator"), _line(cdir, "operator"))
+    expect.equal("the lane with a waiting row of its own stops on it; the other account's row and a landed one are no "
+                 "subjects (the subject list is compared whole: the line also names the scratch directory, whose random "
+                 "name can hold any branch's letters)",
+                 _line(cdir, "operator").split("are not terminal: ", 1)[-1], "o1 WAITING FOR REVIEW")
     quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA,
              "why": f"account2's quota is above the line (hold-day; {ld.NO_GRANT})"}
     _run(cdir, lanes={"operator": quota, "mythos": {"mode": ld.ACT}})

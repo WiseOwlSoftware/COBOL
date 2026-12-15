@@ -197,6 +197,16 @@
   "overdue": "the planner's own starvation measure"
  },
  {
+  "id": "S22",
+  "duty": "keep the test shard weights current",
+  "trigger": "a merge-group or nightly run whose shard report reads STALE",
+  "kind": "step",
+  "step": "after-landing",
+  "effect": "the weights file is regenerated from that run's per-class timings and submitted as a pipeline-kind subject",
+  "deadline": "before the next nightly",
+  "overdue": "a shard report reading STALE on two runs with no weights subject in flight"
+ },
+ {
   "id": "W01",
   "duty": "plan the next wave",
   "trigger": "the session has quota and no wave live",

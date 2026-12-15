@@ -557,6 +557,7 @@ past its deadline (S06), and L18's commits past a landed head are the survey's (
 | S19 | publish the ledger artifact | person | the operator, `pipeline ledger publish`; overdue on the health line |
 | S20 | reap a dry run, synthesize a leftover checkpoint | retired | no units |
 | S21 | campaign alternation | outside | the wave planner (`DESIGN-orchestrator-loop.md` 9.1) |
+| S22 | keep the test shard weights current | step | `after-landing`: a shard report reading STALE regenerates the weights from that run's timings and submits them as a pipeline-kind subject |
 | W01 | plan the next wave | outside | the wave planner (`DESIGN-orchestrator-loop.md` 9), run by the session |
 | W02 | dispatch the wave and its stall watch | outside | the session's workflow; its branches reach the survey (5.1) |
 | W03 | record each non-DONE reason | outside | the session (`DESIGN-orchestrator-loop.md` 9); a pipeline job's end is journaled by the job step |
@@ -609,7 +610,7 @@ past its deadline (S06), and L18's commits past a landed head are the survey's (
 | E08 | allocate ids from `alloc.py` | outside | `alloc.py` (`DESIGN-orchestrator-loop.md` 6), its drift test |
 | E09 | number the DEVLOG entry at landing | step | `land`: one stamped entry per landing (5.1) |
 
-Counts: 43 step, 9 person, 11 outside, 9 retired. `scripts/pipeline/duties.json` is this table in data, with each duty's
+Counts: 44 step, 9 person, 11 outside, 9 retired. `scripts/pipeline/duties.json` is this table in data, with each duty's
 trigger, effect, deadline and overdue check. `duties-before.json` stays: it is the measured inventory section 3 cites, and
 the registry's rules refuse any id of it the registry neither maps nor retires. `python scripts/pipeline/duties.py check`
 holds the data to this table (every id, kind, step identifier and the counts) and to each outside owner's section; the
