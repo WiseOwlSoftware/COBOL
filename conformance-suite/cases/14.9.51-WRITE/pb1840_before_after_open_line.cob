@@ -78,6 +78,11 @@
       *>      first line of the next logical page, line 6: four line
       *>      ends, and the counter is 1 there (13.18.34.4 GR7 c) 1)
       *>      => /AAA<BBB//// and G1 = 1
+      *> THE 2002 OUTPUT. §2002:14.8.47.3 GR21 gives the same BEFORE
+      *> and AFTER presentation rules, and no END-OF-PAGE phrase is
+      *> written, so the 2002 change to the end-of-page phrases (F.1
+      *> item 30) does not reach this program. The 2002 expected
+      *> output is therefore the 1985 one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1840OL.
        ENVIRONMENT DIVISION.
