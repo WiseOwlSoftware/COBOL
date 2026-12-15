@@ -142,7 +142,7 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.11.1": ["validateClassClause"],
     "13.16.16.1": ["validateDefaultClause"],
     "13.16.39.1": ["reportPresentWhenClause", "validatePresentWhenClause"],
-    "14.6.8.1": ["retryPhrase"],
+    "14.6.8.1": ["retryPhrase"], "14.8.34.1": ["searchStatement", "searchAllStatement"],
     "7.2.7.3.1": ["definedConditionText"],
     "7.2.1": ["compilerDirective"],
     "7.2.10.1": ["compilerDirective"],
@@ -184,6 +184,25 @@ WITHIN_ENTRY = {"VIII.2.4.2"}
 #: first item on, as far as it derives (`Catalog.prefix`). Each row's value is the tokens the format leaves to the entry's level
 #: number before it begins: the `FILLER` clause's format begins after the level number, the REDEFINES clause's with it.
 ENTRY_PREFIX = {"VI.5.5.2": 1, "VI.5.10.2": 0}
+#: The formats a row prints for a part of a statement, clause or entry (`tallying-phrase`, a `{identifier | literal}` that stands
+#: after `BY`): the row's section, then the format's number, to the words of a program before and after the part, which set it in
+#: a legal program (`reachable.py`). The format is matched against every run of its frame's tokens (`Catalog.runs`): a program
+#: shows the part when some run of its tokens is one the format derives.
+SUBFORMATS: dict[str, dict[int, tuple[str, str]]] = {
+    "14.8.21.1": {5: ("INSPECT Q9 TALLYING", ""), 6: ("INSPECT Q9 TALLYING Q8 FOR CHARACTERS", ""),
+                  7: ("INSPECT Q9 REPLACING", ""), 8: ("INSPECT Q9 REPLACING CHARACTERS BY", "")},
+    "14.8.27.1": dict.fromkeys((3, 4, 5), ("PERFORM", "CONTINUE END-PERFORM")),
+    "14.8.12.1": {2: ("EVALUATE", "WHEN OTHER CONTINUE END-EVALUATE"), 3: ("EVALUATE Q9 WHEN", "CONTINUE END-EVALUATE"),
+                  4: ("EVALUATE Q9 WHEN", "CONTINUE END-EVALUATE")},
+    "14.8.19.1": {2: ("INITIALIZE Q9 REPLACING", "")},
+    "14.8.26.1": {2: ("OPEN INPUT Q1", "")},
+    "14.1.1": {5: ("PROCEDURE DIVISION", "")},
+    "12.2.5.1": {2: ("CHARACTER CLASSIFICATION IS", ""), 3: ("CHARACTER CLASSIFICATION IS", "")},
+    "12.2.6.1": {2: ("", ""), 3: ("ALPHABET Q1 IS", ""), 4: ("", "")},
+    "12.2.7.1": dict.fromkeys(range(2, 8), ("", "")),
+    "13.14.1": {2: ("1 Q1 PIC X", "")},
+    "13.15.1": {3: ("1 Q1", ""), 4: ("1 Q1", "")},
+}
 #: Frames no grammar rule names: what the compiler reads from the text before the parse, the COPY and REPLACE statements a test
 #: writes and its Identification Divisions with their comment-entries (`text_frames.py`).
 TEXT_FRAMES = text_frames.FRAMES
@@ -297,6 +316,11 @@ ANY_RUN = {"comment-entry", "special-names-entry", "source-computer-entry",
            "program-identification-entry", "==pseudo-text-1==", "==pseudo-text-2==", "character-string"}
 
 
+#: A format that prints a whole phrase or clause of another format as one metavariable (`tallying-phrase-1`, `usage-clause-1`): its
+#: operand is the run of tokens the phrase or clause is written in, a run of one token or more.
+PHRASE_SUFFIXES = ("-phrase", "-clause")
+
+
 def operand_ok(stem: str, tok: Token) -> bool:
     """Whether one token can be an operand named `stem` (a format's metavariable less its number)."""
     text, kind = tok
@@ -393,11 +417,11 @@ class Matcher:
                 j += 1
                 out.add(j)
             return frozenset(out)
-        if stem in ANY_RUN:                                # up to the next word the format itself prints
+        if stem in ANY_RUN or stem.endswith(PHRASE_SUFFIXES):     # up to the next word the format itself prints
             end = i
             while end < self.n and not (self.t[end][1] == "kw" and self.t[end][0] in self.stop):
                 end += 1
-            return frozenset(range(i, end + 1))
+            return frozenset(range(i if stem in ANY_RUN else i + 1, end + 1))
         if stem == "reference-modifier":
             return self._reference_modifier(i)
         return frozenset({i + 1}) if i < self.n and operand_ok(stem, self.t[i]) else frozenset()
@@ -589,12 +613,16 @@ class Catalog:
         self.within_entry: set[int] = set()
         #: the formats matched against the entry's leading tokens (`ENTRY_PREFIX`), by the tokens each leaves out first
         self.entry_prefix: dict[int, int] = {}
+        #: the formats matched against every run of their frame's tokens (`SUBFORMATS`)
+        self.subformats: set[int] = set()
         for row, fmts in data["rows"].items():
             frames = frames_of(row, subjects[row], rules)
             for f in fmts:
                 self.formats.append((row, f["format"], formats.from_json(f["tree"]), f["points"]))
                 if row.split("-FMT-", 1)[1] in WITHIN_ENTRY:
                     self.within_entry.add(len(self.formats) - 1)
+                if f["format"] in SUBFORMATS.get(row.split("-FMT-", 1)[1], {}):
+                    self.subformats.add(len(self.formats) - 1)
                 if row.split("-FMT-", 1)[1] in ENTRY_PREFIX:
                     self.entry_prefix[len(self.formats) - 1] = ENTRY_PREFIX[row.split("-FMT-", 1)[1]]
                 for r in frames:
@@ -634,6 +662,7 @@ class Catalog:
             ids = {id(n): idx for idx, n in enumerate(self.nodes_of[k])}
             for toks in variants:
                 for text in (self.windows(tree, toks) if k in self.within_entry
+                             else self.runs(tree, toks) if k in self.subformats
                              else self.prefix(tree, toks, self.entry_prefix[k]) if k in self.entry_prefix else [toks]):
                     for root in (tree, self.without_context(tree)):
                         if root is None:
@@ -656,6 +685,11 @@ class Catalog:
             if Matcher(tree, tokens[skip:b]).credit():
                 return [tokens[skip:b]]
         return []
+
+    @staticmethod
+    def runs(tree: formats.Node, tokens: list[Token]) -> list[list[Token]]:
+        """Every run of `tokens` the format derives whole (`SUBFORMATS`): a part of a statement as the statement writes it."""
+        return [tokens[a:b] for a in range(len(tokens)) for b in range(a + 1, len(tokens) + 1) if Matcher(tree, tokens[a:b]).credit()]
 
     @staticmethod
     def windows(tree: formats.Node, tokens: list[Token]) -> list[list[Token]]:

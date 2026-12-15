@@ -509,7 +509,9 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str]) -> tuple[list
                     continue
                 # a row matched against the head of an entry (`coverage.ENTRY_PREFIX`) is set after the level number it leaves out,
                 # and before the clause that makes an elementary item whole
-                lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(row.split("-FMT-", 1)[1]) == 1 else ("", "")
+                section = row.split("-FMT-", 1)[1]
+                lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(section) == 1 else ("", "")
+                lead, tail = coverage.SUBFORMATS.get(section, {}).get(int(p["id"].split("/f")[1].split("/")[0]), (lead, tail))
                 if row not in frames_of_row:
                     problems.append(f"{p['id']}: the row has no frame yet (coverage.UNFRAMED)")
                     continue
