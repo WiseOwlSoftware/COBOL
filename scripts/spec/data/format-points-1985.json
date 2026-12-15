@@ -55,82 +55,82 @@
       ]
      ],
      [
-      "seq",
-      [
-       "word",
-       "("
-      ],
-      [
-       "seq",
-       [
-        "operand",
-        "data-name"
-       ],
-       [
-        "rep",
-        [
-         "operand",
-         "integer"
-        ]
-       ]
-      ],
-      [
-       "word",
-       ")"
-      ]
+      "word",
+      "("
      ],
      [
-      "alt",
+      "rep",
       [
-       "word",
-       "ALL"
-      ],
-      [
-       "operand",
-       "integer"
-      ],
-      [
-       "opt",
+       "alt",
        [
-        "alt",
-        [
-         "word",
-         "+"
-        ],
-        [
-         "word",
-         "-"
-        ]
-       ]
-      ],
-      [
-       "seq",
-       [
-        "operand",
-        "index-name"
+        "word",
+        "ALL"
        ],
        [
-        "opt",
+        "operand",
+        "integer"
+       ],
+       [
+        "seq",
         [
-         "seq",
+         "operand",
+         "data-name"
+        ],
+        [
+         "opt",
          [
-          "alt",
+          "seq",
           [
-           "word",
-           "+"
+           "alt",
+           [
+            "word",
+            "+"
+           ],
+           [
+            "word",
+            "-"
+           ]
           ],
           [
-           "word",
-           "-"
+           "operand",
+           "integer"
           ]
-         ],
+         ]
+        ]
+       ],
+       [
+        "seq",
+        [
+         "operand",
+         "index-name"
+        ],
+        [
+         "opt",
          [
-          "operand",
-          "integer"
+          "seq",
+          [
+           "alt",
+           [
+            "word",
+            "+"
+           ],
+           [
+            "word",
+            "-"
+           ]
+          ],
+          [
+           "operand",
+           "integer"
+          ]
          ]
         ]
        ]
       ]
+     ],
+     [
+      "word",
+      ")"
      ]
     ],
     "points": [
@@ -150,64 +150,69 @@
       "node": 3
      },
      {
-      "id": "1985-FMT-IV.4.3.8.2.2/f1/rep:opnd:integer",
+      "id": "1985-FMT-IV.4.3.8.2.2/f1/rep:ALL+++-",
       "event": "rep",
-      "node": 8
+      "node": 5
      },
      {
       "id": "1985-FMT-IV.4.3.8.2.2/f1/written:ALL",
       "event": "written",
-      "node": 12
+      "node": 7
      },
      {
       "id": "1985-FMT-IV.4.3.8.2.2/f1/written:opnd:integer",
       "event": "written",
-      "node": 13
+      "node": 8
      },
      {
       "id": "1985-FMT-IV.4.3.8.2.2/f1/written:++-#1",
       "event": "written",
-      "node": 14
-     },
-     {
-      "id": "1985-FMT-IV.4.3.8.2.2/f1/omit:++-#1",
-      "event": "omit",
-      "node": 14
+      "node": 9
      },
      {
       "id": "1985-FMT-IV.4.3.8.2.2/f1/written:++-#2",
       "event": "written",
-      "node": 18
-     },
-     {
-      "id": "1985-FMT-IV.4.3.8.2.2/f1/written:+#1",
-      "event": "written",
-      "node": 16
-     },
-     {
-      "id": "1985-FMT-IV.4.3.8.2.2/f1/written:-#1",
-      "event": "written",
       "node": 17
      },
      {
-      "id": "1985-FMT-IV.4.3.8.2.2/f1/omit:++-#2",
+      "id": "1985-FMT-IV.4.3.8.2.2/f1/omit:++-#1",
       "event": "omit",
-      "node": 20
+      "node": 11
      },
      {
       "id": "1985-FMT-IV.4.3.8.2.2/f1/written:++-#3",
       "event": "written",
-      "node": 20
+      "node": 11
+     },
+     {
+      "id": "1985-FMT-IV.4.3.8.2.2/f1/written:+#1",
+      "event": "written",
+      "node": 14
+     },
+     {
+      "id": "1985-FMT-IV.4.3.8.2.2/f1/written:-#1",
+      "event": "written",
+      "node": 15
+     },
+     {
+      "id": "1985-FMT-IV.4.3.8.2.2/f1/omit:++-#2",
+      "event": "omit",
+      "node": 19
+     },
+     {
+      "id": "1985-FMT-IV.4.3.8.2.2/f1/written:++-#4",
+      "event": "written",
+      "node": 19
      },
      {
       "id": "1985-FMT-IV.4.3.8.2.2/f1/written:+#2",
       "event": "written",
-      "node": 23
+      "node": 22
      },
      {
       "id": "1985-FMT-IV.4.3.8.2.2/f1/written:-#2",
       "event": "written",
-      "node": 24
+      "node": 23
      }
     ]
    }
@@ -5579,188 +5584,182 @@
       [
        "seq",
        [
-        "seq",
+        "rep",
         [
-         "alt",
+         "opt",
          [
           "seq",
-          [
-           "optional",
-           "IS"
-          ],
           [
            "operand",
-           "mnemonic-name"
-          ]
-         ],
-         [
-          "seq",
-          [
-           "optional",
-           "IS"
+           "implementor-name"
           ],
           [
-           "operand",
-           "mnemonic-name"
-          ]
-         ],
-         [
-          "seq",
-          [
-           "word",
-           "ON"
-          ],
-          [
-           "optional",
-           "STATUS"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "condition-name"
-          ]
-         ],
-         [
-          "seq",
-          [
-           "word",
-           "OFF"
-          ],
-          [
-           "optional",
-           "STATUS"
-          ],
-          [
-           "optional",
-           "IS"
-          ]
-         ]
-        ],
-        [
-         "rep",
-         [
-          "opt",
-          [
-           "seq",
+           "alt",
            [
-            "operand",
-            "implementor-name"
-           ],
-           [
-            "opt",
+            "seq",
             [
-             "seq",
+             "optional",
+             "IS"
+            ],
+            [
+             "operand",
+             "mnemonic-name"
+            ],
+            [
+             "opt",
              [
-              "word",
-              "ON"
-             ],
-             [
-              "optional",
-              "STATUS"
-             ],
-             [
-              "optional",
-              "IS"
-             ],
-             [
-              "operand",
-              "condition-name"
-             ],
-             [
-              "opt",
+              "seq",
               [
-               "seq",
+               "word",
+               "ON"
+              ],
+              [
+               "optional",
+               "STATUS"
+              ],
+              [
+               "optional",
+               "IS"
+              ],
+              [
+               "operand",
+               "condition-name"
+              ],
+              [
+               "opt",
                [
-                "word",
-                "OFF"
-               ],
-               [
-                "optional",
-                "STATUS"
-               ],
-               [
-                "optional",
-                "IS"
-               ],
-               [
-                "operand",
-                "condition-name"
+                "seq",
+                [
+                 "word",
+                 "OFF"
+                ],
+                [
+                 "optional",
+                 "STATUS"
+                ],
+                [
+                 "optional",
+                 "IS"
+                ],
+                [
+                 "operand",
+                 "condition-name"
+                ]
                ]
               ]
-             ]
-            ]
-           ],
-           [
-            "opt",
-            [
-             "seq",
-             [
-              "word",
-              "OFF"
-             ],
-             [
-              "optional",
-              "STATUS"
-             ],
-             [
-              "optional",
-              "IS"
-             ],
-             [
-              "operand",
-              "condition-name"
-             ],
-             [
-              "opt",
-              [
-               "seq",
-               [
-                "word",
-                "ON"
-               ],
-               [
-                "optional",
-                "STATUS"
-               ],
-               [
-                "optional",
-                "IS"
-               ],
-               [
-                "operand",
-                "condition-name"
-               ]
-              ]
-             ]
-            ]
-           ],
-           [
-            "opt",
-            [
-             "seq",
-             [
-              "word",
-              "OFF"
-             ],
-             [
-              "optional",
-              "STATUS"
-             ],
-             [
-              "optional",
-              "IS"
-             ],
-             [
-              "operand",
-              "condition-name"
              ]
             ]
            ],
            [
             "seq",
+            [
+             "optional",
+             "IS"
+            ],
+            [
+             "operand",
+             "mnemonic-name"
+            ],
+            [
+             "opt",
+             [
+              "seq",
+              [
+               "word",
+               "OFF"
+              ],
+              [
+               "optional",
+               "STATUS"
+              ],
+              [
+               "optional",
+               "IS"
+              ],
+              [
+               "operand",
+               "condition-name"
+              ],
+              [
+               "opt",
+               [
+                "seq",
+                [
+                 "word",
+                 "ON"
+                ],
+                [
+                 "optional",
+                 "STATUS"
+                ],
+                [
+                 "optional",
+                 "IS"
+                ],
+                [
+                 "operand",
+                 "condition-name"
+                ]
+               ]
+              ]
+             ]
+            ]
+           ],
+           [
+            "seq",
+            [
+             "word",
+             "ON"
+            ],
+            [
+             "optional",
+             "STATUS"
+            ],
+            [
+             "optional",
+             "IS"
+            ],
+            [
+             "operand",
+             "condition-name"
+            ],
+            [
+             "opt",
+             [
+              "seq",
+              [
+               "word",
+               "OFF"
+              ],
+              [
+               "optional",
+               "STATUS"
+              ],
+              [
+               "optional",
+               "IS"
+              ],
+              [
+               "operand",
+               "condition-name"
+              ]
+             ]
+            ]
+           ],
+           [
+            "seq",
+            [
+             "word",
+             "OFF"
+            ],
+            [
+             "optional",
+             "STATUS"
+            ],
+            [
+             "optional",
+             "IS"
+            ],
             [
              "operand",
              "condition-name"
@@ -5793,89 +5792,83 @@
         ]
        ],
        [
-        "seq",
+        "rep",
         [
          "opt",
          [
           "seq",
           [
-           "seq",
-           [
-            "word",
-            "ALPHABET"
-           ],
-           [
-            "operand",
-            "alphabet-name"
-           ],
-           [
-            "optional",
-            "IS"
-           ]
-          ],
-          [
            "word",
-           "STANDARD-1"
-          ]
-         ]
-        ],
-        [
-         "rep",
-         [
-          "alt",
-          [
-           "word",
-           "STANDARD-2"
-          ],
-          [
-           "word",
-           "NATIVE"
+           "ALPHABET"
           ],
           [
            "operand",
-           "implementor-name"
+           "alphabet-name"
           ],
           [
-           "rep",
+           "optional",
+           "IS"
+          ],
+          [
+           "alt",
            [
-            "seq",
+            "word",
+            "STANDARD-1"
+           ],
+           [
+            "word",
+            "STANDARD-2"
+           ],
+           [
+            "word",
+            "NATIVE"
+           ],
+           [
+            "operand",
+            "implementor-name"
+           ],
+           [
+            "rep",
             [
-             "operand",
-             "literal"
-            ],
-            [
-             "opt",
+             "seq",
              [
-              "alt",
+              "operand",
+              "literal"
+             ],
+             [
+              "opt",
               [
-               "seq",
-               [
-                "alt",
-                [
-                 "word",
-                 "THROUGH"
-                ],
-                [
-                 "word",
-                 "THRU"
-                ]
-               ],
-               [
-                "operand",
-                "literal"
-               ]
-              ],
-              [
-               "rep",
+               "alt",
                [
                 "seq",
                 [
-                 "word",
-                 "ALSO"
+                 "alt",
+                 [
+                  "word",
+                  "THROUGH"
+                 ],
+                 [
+                  "word",
+                  "THRU"
+                 ]
                 ],
                 [
                  "operand",
                  "literal"
+                ]
+               ],
+               [
+                "rep",
+                [
+                 "seq",
+                 [
+                  "word",
+                  "ALSO"
+                 ],
+                 [
+                  "operand",
+                  "literal"
+                 ]
                 ]
                ]
               ]
@@ -5893,43 +5886,40 @@
          [
           "seq",
           [
-           "seq",
+           "word",
+           "SYMBOLIC"
+          ],
+          [
+           "optional",
+           "CHARACTERS"
+          ],
+          [
+           "rep",
            [
-            "word",
-            "SYMBOLIC"
-           ],
-           [
-            "optional",
-            "CHARACTERS"
-           ],
-           [
-            "rep",
+            "seq",
             [
-             "seq",
+             "rep",
              [
-              "rep",
-              [
-               "operand",
-               "symbolic-character"
-              ]
+              "operand",
+              "symbolic-character"
+             ]
+            ],
+            [
+             "alt",
+             [
+              "optional",
+              "IS"
              ],
              [
-              "alt",
-              [
-               "optional",
-               "IS"
-              ],
-              [
-               "optional",
-               "ARE"
-              ]
-             ],
+              "optional",
+              "ARE"
+             ]
+            ],
+            [
+             "rep",
              [
-              "rep",
-              [
-               "operand",
-               "integer"
-              ]
+              "operand",
+              "integer"
              ]
             ]
            ]
@@ -6053,239 +6043,239 @@
       "node": 0
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:IS+IS+ON",
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS+ON+STATUS#1",
       "event": "omit",
       "node": 2
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS+IS+ON",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS+ON+STATUS#1",
       "event": "written",
       "node": 2
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#1",
-      "event": "written",
-      "node": 6
+      "id": "1985-FMT-VI.4.5.2/f1/rep:IS+ON+STATUS",
+      "event": "rep",
+      "node": 4
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#2",
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS+ON+STATUS#2",
+      "event": "omit",
+      "node": 5
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS+ON+STATUS#2",
+      "event": "written",
+      "node": 5
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS+ON+STATUS#3",
       "event": "written",
       "node": 9
      },
      {
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS+OFF+STATUS",
+      "event": "written",
+      "node": 24
+     },
+     {
       "id": "1985-FMT-VI.4.5.2/f1/written:ON+STATUS+IS#1",
       "event": "written",
-      "node": 12
+      "node": 39
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:OFF+STATUS+IS#1",
       "event": "written",
-      "node": 17
+      "node": 50
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#3",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#1",
       "event": "written",
-      "node": 7
+      "node": 10
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#1",
       "event": "omit",
-      "node": 7
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#4",
-      "event": "written",
       "node": 10
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#2",
-      "event": "omit",
-      "node": 10
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#1",
-      "event": "written",
-      "node": 14
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#1",
-      "event": "omit",
-      "node": 14
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#5",
-      "event": "written",
-      "node": 15
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#3",
-      "event": "omit",
-      "node": 15
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#2",
-      "event": "written",
-      "node": 19
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#2",
-      "event": "omit",
-      "node": 19
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#6",
-      "event": "written",
-      "node": 20
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#4",
-      "event": "omit",
-      "node": 20
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/rep:ON+STATUS+IS",
-      "event": "rep",
-      "node": 21
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:ON+STATUS+IS#1",
       "event": "omit",
-      "node": 22
+      "node": 12
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:ON+STATUS+IS#2",
       "event": "written",
-      "node": 22
+      "node": 12
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:ON+STATUS+IS#2",
-      "event": "omit",
-      "node": 25
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:ON+STATUS+IS#3",
+      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#1",
       "event": "written",
-      "node": 25
+      "node": 15
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#3",
-      "event": "written",
-      "node": 28
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#3",
+      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#1",
       "event": "omit",
-      "node": 28
+      "node": 15
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#7",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#2",
       "event": "written",
-      "node": 29
+      "node": 16
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#5",
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#2",
       "event": "omit",
-      "node": 29
+      "node": 16
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:OFF+STATUS+IS#1",
       "event": "omit",
-      "node": 31
+      "node": 18
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:OFF+STATUS+IS#2",
       "event": "written",
-      "node": 31
+      "node": 18
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#4",
+      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#2",
       "event": "written",
-      "node": 34
+      "node": 21
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#4",
+      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#2",
       "event": "omit",
-      "node": 34
+      "node": 21
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#8",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#3",
       "event": "written",
-      "node": 35
+      "node": 22
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#6",
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#3",
       "event": "omit",
-      "node": 35
+      "node": 22
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#4",
+      "event": "written",
+      "node": 25
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#4",
+      "event": "omit",
+      "node": 25
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:OFF+STATUS+IS#2",
       "event": "omit",
-      "node": 37
+      "node": 27
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:OFF+STATUS+IS#3",
       "event": "written",
+      "node": 27
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#3",
+      "event": "written",
+      "node": 30
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#3",
+      "event": "omit",
+      "node": 30
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#5",
+      "event": "written",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#5",
+      "event": "omit",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:ON+STATUS+IS#2",
+      "event": "omit",
+      "node": 33
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:ON+STATUS+IS#3",
+      "event": "written",
+      "node": 33
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#4",
+      "event": "written",
+      "node": 36
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#4",
+      "event": "omit",
+      "node": 36
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#6",
+      "event": "written",
+      "node": 37
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#6",
+      "event": "omit",
       "node": 37
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#5",
       "event": "written",
-      "node": 40
+      "node": 41
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#5",
       "event": "omit",
-      "node": 40
+      "node": 41
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#9",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#7",
       "event": "written",
-      "node": 41
+      "node": 42
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#7",
       "event": "omit",
-      "node": 41
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:ON+STATUS+IS#3",
-      "event": "omit",
-      "node": 43
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:ON+STATUS+IS#4",
-      "event": "written",
-      "node": 43
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#6",
-      "event": "written",
-      "node": 46
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#6",
-      "event": "omit",
-      "node": 46
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#10",
-      "event": "written",
-      "node": 47
-     },
-     {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#8",
-      "event": "omit",
-      "node": 47
+      "node": 42
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:OFF+STATUS+IS#3",
       "event": "omit",
-      "node": 49
+      "node": 44
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:OFF+STATUS+IS#4",
       "event": "written",
-      "node": 49
+      "node": 44
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#6",
+      "event": "written",
+      "node": 47
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#6",
+      "event": "omit",
+      "node": 47
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#8",
+      "event": "written",
+      "node": 48
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/omit:IS#8",
+      "event": "omit",
+      "node": 48
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#7",
@@ -6298,7 +6288,7 @@
       "node": 52
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#11",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#9",
       "event": "written",
       "node": 53
      },
@@ -6308,284 +6298,289 @@
       "node": 53
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/omit:ON+STATUS+IS#4",
+      "id": "1985-FMT-VI.4.5.2/f1/omit:ON+STATUS+IS#3",
       "event": "omit",
-      "node": 57
+      "node": 55
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:ON+STATUS+IS#5",
+      "id": "1985-FMT-VI.4.5.2/f1/written:ON+STATUS+IS#4",
       "event": "written",
-      "node": 57
+      "node": 55
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:STATUS#8",
       "event": "written",
-      "node": 60
+      "node": 58
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:STATUS#8",
       "event": "omit",
-      "node": 60
+      "node": 58
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#12",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#10",
       "event": "written",
-      "node": 61
+      "node": 59
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#10",
       "event": "omit",
+      "node": 59
+     },
+     {
+      "id": "1985-FMT-VI.4.5.2/f1/rep:ALPHABET+IS+STANDARD-1",
+      "event": "rep",
       "node": 61
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:ALPHABET+IS+STANDARD-1",
       "event": "omit",
-      "node": 64
+      "node": 62
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:ALPHABET+IS+STANDARD-1",
       "event": "written",
-      "node": 64
+      "node": 62
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#13",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#11",
       "event": "written",
-      "node": 69
+      "node": 66
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#11",
       "event": "omit",
-      "node": 69
+      "node": 66
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/rep:STANDARD-2+NATIVE+THROUGH",
-      "event": "rep",
-      "node": 71
+      "id": "1985-FMT-VI.4.5.2/f1/written:STANDARD-1",
+      "event": "written",
+      "node": 68
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:STANDARD-2",
       "event": "written",
-      "node": 73
+      "node": 69
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:NATIVE",
       "event": "written",
-      "node": 74
+      "node": 70
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:opnd:implementor-name",
       "event": "written",
-      "node": 75
+      "node": 71
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:THROUGH+THRU+ALSO",
       "event": "written",
-      "node": 76
+      "node": 72
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:THROUGH+THRU+ALSO",
       "event": "rep",
-      "node": 76
+      "node": 72
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:THROUGH+THRU+ALSO",
       "event": "omit",
-      "node": 79
+      "node": 75
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:THROUGH+THRU#1",
       "event": "written",
-      "node": 81
+      "node": 77
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:ALSO",
       "event": "written",
-      "node": 86
+      "node": 82
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:THROUGH#1",
       "event": "written",
-      "node": 83
+      "node": 79
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:THRU#1",
       "event": "written",
-      "node": 84
+      "node": 80
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:ALSO",
       "event": "rep",
-      "node": 86
+      "node": 82
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:SYMBOLIC+CHARACTERS+IS",
       "event": "rep",
-      "node": 90
+      "node": 86
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:SYMBOLIC+CHARACTERS+IS",
       "event": "omit",
-      "node": 91
+      "node": 87
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:SYMBOLIC+CHARACTERS+IS",
       "event": "written",
-      "node": 91
+      "node": 87
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:CHARACTERS",
       "event": "written",
-      "node": 95
+      "node": 90
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:CHARACTERS",
       "event": "omit",
-      "node": 95
+      "node": 90
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:IS+ARE",
       "event": "rep",
-      "node": 96
+      "node": 91
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:opnd:symbolic-character",
       "event": "rep",
-      "node": 98
+      "node": 93
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#14",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#12",
       "event": "written",
-      "node": 101
+      "node": 96
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#12",
       "event": "omit",
-      "node": 101
+      "node": 96
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:ARE",
       "event": "written",
-      "node": 102
+      "node": 97
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:ARE",
       "event": "omit",
-      "node": 102
+      "node": 97
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:opnd:integer",
       "event": "rep",
-      "node": 103
+      "node": 98
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IN",
       "event": "omit",
-      "node": 105
+      "node": 100
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:IN",
       "event": "written",
-      "node": 105
+      "node": 100
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:CLASS+IS+THROUGH",
       "event": "rep",
-      "node": 109
+      "node": 104
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:CLASS+IS+THROUGH",
       "event": "omit",
-      "node": 110
+      "node": 105
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:CLASS+IS+THROUGH",
       "event": "written",
-      "node": 110
+      "node": 105
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#15",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#13",
       "event": "written",
-      "node": 114
+      "node": 109
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#13",
       "event": "omit",
-      "node": 114
+      "node": 109
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/rep:THROUGH+THRU",
       "event": "rep",
-      "node": 115
+      "node": 110
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:THROUGH+THRU",
       "event": "omit",
-      "node": 118
+      "node": 113
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:THROUGH+THRU#2",
       "event": "written",
-      "node": 118
+      "node": 113
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:THROUGH#2",
       "event": "written",
-      "node": 121
+      "node": 116
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:THRU#2",
       "event": "written",
-      "node": 122
+      "node": 117
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:CURRENCY+SIGN+IS",
       "event": "omit",
-      "node": 124
+      "node": 119
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:CURRENCY+SIGN+IS",
       "event": "written",
-      "node": 124
+      "node": 119
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:SIGN",
       "event": "written",
-      "node": 127
+      "node": 122
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:SIGN",
       "event": "omit",
-      "node": 127
+      "node": 122
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#16",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#14",
       "event": "written",
-      "node": 128
+      "node": 123
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#14",
       "event": "omit",
-      "node": 128
+      "node": 123
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:DECIMAL-POINT+IS+COMMA",
       "event": "omit",
-      "node": 130
+      "node": 125
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/written:DECIMAL-POINT+IS+COMMA",
       "event": "written",
-      "node": 130
+      "node": 125
      },
      {
-      "id": "1985-FMT-VI.4.5.2/f1/written:IS#17",
+      "id": "1985-FMT-VI.4.5.2/f1/written:IS#15",
       "event": "written",
-      "node": 133
+      "node": 128
      },
      {
       "id": "1985-FMT-VI.4.5.2/f1/omit:IS#15",
       "event": "omit",
-      "node": 133
+      "node": 128
      }
     ]
    }
@@ -7327,74 +7322,77 @@
      [
       "opt",
       [
-       "seq",
+       "alt",
        [
         "seq",
         [
-         "word",
-         "OCCURS"
+         "seq",
+         [
+          "word",
+          "OCCURS"
+         ],
+         [
+          "operand",
+          "integer"
+         ],
+         [
+          "optional",
+          "TIMES"
+         ]
         ],
         [
-         "operand",
-         "integer"
+         "rep",
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "alt",
+            [
+             "word",
+             "ASCENDING"
+            ],
+            [
+             "word",
+             "DESCENDING"
+            ]
+           ],
+           [
+            "optional",
+            "KEY"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "rep",
+            [
+             "operand",
+             "data-name"
+            ]
+           ]
+          ]
+         ]
         ],
-        [
-         "optional",
-         "TIMES"
-        ]
-       ],
-       [
-        "rep",
         [
          "opt",
          [
           "seq",
           [
-           "alt",
-           [
-            "word",
-            "ASCENDING"
-           ],
-           [
-            "word",
-            "DESCENDING"
-           ]
+           "word",
+           "INDEXED"
           ],
           [
            "optional",
-           "KEY"
-          ],
-          [
-           "optional",
-           "IS"
+           "BY"
           ],
           [
            "rep",
            [
             "operand",
-            "data-name"
+            "index-name"
            ]
-          ]
-         ]
-        ]
-       ],
-       [
-        "opt",
-        [
-         "seq",
-         [
-          "word",
-          "INDEXED"
-         ],
-         [
-          "optional",
-          "BY"
-         ],
-         [
-          "rep",
-          [
-           "operand",
-           "index-name"
           ]
          ]
         ]
@@ -7778,292 +7776,297 @@
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:OCCURS+TIMES+ASCENDING",
       "event": "written",
-      "node": 44
+      "node": 46
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f1/written:OCCURS+TO+TIMES",
+      "event": "written",
+      "node": 67
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:TIMES#1",
       "event": "written",
-      "node": 49
+      "node": 50
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:TIMES#1",
       "event": "omit",
-      "node": 49
+      "node": 50
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/rep:ASCENDING+DESCENDING+KEY#1",
       "event": "rep",
-      "node": 50
+      "node": 51
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:ASCENDING+DESCENDING+KEY#1",
       "event": "omit",
-      "node": 51
+      "node": 52
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:ASCENDING+DESCENDING+KEY#1",
       "event": "written",
-      "node": 51
+      "node": 52
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:ASCENDING#1",
       "event": "written",
-      "node": 54
+      "node": 55
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:DESCENDING#1",
       "event": "written",
-      "node": 55
+      "node": 56
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:KEY#1",
       "event": "written",
-      "node": 56
+      "node": 57
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:KEY#1",
       "event": "omit",
-      "node": 56
+      "node": 57
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:IS#4",
       "event": "written",
-      "node": 57
+      "node": 58
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:IS#4",
       "event": "omit",
-      "node": 57
+      "node": 58
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/rep:opnd:data-name#1",
       "event": "rep",
-      "node": 58
+      "node": 59
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:INDEXED+BY#1",
       "event": "omit",
-      "node": 60
+      "node": 61
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:INDEXED+BY#1",
       "event": "written",
-      "node": 60
+      "node": 61
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:BY#1",
       "event": "written",
-      "node": 63
+      "node": 64
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:BY#1",
       "event": "omit",
-      "node": 63
+      "node": 64
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/rep:opnd:index-name#1",
       "event": "rep",
-      "node": 64
+      "node": 65
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:TIMES#2",
       "event": "written",
-      "node": 72
+      "node": 73
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:TIMES#2",
       "event": "omit",
-      "node": 72
+      "node": 73
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:ON",
       "event": "written",
-      "node": 74
+      "node": 75
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:ON",
       "event": "omit",
-      "node": 74
+      "node": 75
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/rep:ASCENDING+DESCENDING+KEY#2",
       "event": "rep",
-      "node": 76
+      "node": 77
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:ASCENDING+DESCENDING+KEY#2",
       "event": "omit",
-      "node": 77
+      "node": 78
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:ASCENDING+DESCENDING+KEY#2",
       "event": "written",
-      "node": 77
+      "node": 78
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:ASCENDING#2",
       "event": "written",
-      "node": 80
+      "node": 81
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:DESCENDING#2",
       "event": "written",
-      "node": 81
+      "node": 82
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:KEY#2",
       "event": "written",
-      "node": 82
+      "node": 83
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:KEY#2",
       "event": "omit",
-      "node": 82
+      "node": 83
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:IS#5",
       "event": "written",
-      "node": 83
+      "node": 84
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:IS#5",
       "event": "omit",
-      "node": 83
+      "node": 84
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/rep:opnd:data-name#2",
       "event": "rep",
-      "node": 84
+      "node": 85
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:INDEXED+BY#2",
       "event": "omit",
-      "node": 86
+      "node": 87
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:INDEXED+BY#2",
       "event": "written",
-      "node": 86
+      "node": 87
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:BY#2",
       "event": "written",
-      "node": 89
+      "node": 90
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:BY#2",
       "event": "omit",
-      "node": 89
+      "node": 90
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/rep:opnd:index-name#2",
       "event": "rep",
-      "node": 90
+      "node": 91
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:SYNCHRONIZED+SYNC+LEFT",
       "event": "omit",
-      "node": 92
+      "node": 93
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:SYNCHRONIZED+SYNC+LEFT",
       "event": "written",
-      "node": 92
+      "node": 93
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:SYNCHRONIZED",
       "event": "written",
-      "node": 95
+      "node": 96
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:SYNC",
       "event": "written",
-      "node": 96
+      "node": 97
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:LEFT+RIGHT",
       "event": "omit",
-      "node": 97
+      "node": 98
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:LEFT",
       "event": "written",
-      "node": 99
+      "node": 100
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:RIGHT#1",
       "event": "written",
-      "node": 100
+      "node": 101
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:JUSTIFIED+JUST+RIGHT",
       "event": "omit",
-      "node": 101
+      "node": 102
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:JUSTIFIED+JUST+RIGHT",
       "event": "written",
-      "node": 101
+      "node": 102
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:JUSTIFIED",
       "event": "written",
-      "node": 104
+      "node": 105
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:JUST",
       "event": "written",
-      "node": 105
+      "node": 106
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:RIGHT#2",
       "event": "written",
-      "node": 106
+      "node": 107
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:RIGHT",
       "event": "omit",
-      "node": 106
+      "node": 107
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:BLANK+WHEN+ZERO",
       "event": "omit",
-      "node": 107
+      "node": 108
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:BLANK+WHEN+ZERO",
       "event": "written",
-      "node": 107
+      "node": 108
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:WHEN",
       "event": "written",
-      "node": 110
+      "node": 111
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:WHEN",
       "event": "omit",
-      "node": 110
+      "node": 111
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:VALUE+IS",
       "event": "omit",
-      "node": 112
+      "node": 113
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:VALUE+IS",
       "event": "written",
-      "node": 112
+      "node": 113
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/written:IS#6",
       "event": "written",
-      "node": 115
+      "node": 116
      },
      {
       "id": "1985-FMT-VI.5.3.2/f1/omit:IS#6",
       "event": "omit",
-      "node": 115
+      "node": 116
      }
     ]
    },
@@ -8073,109 +8076,39 @@
     "tree": [
      "seq",
      [
-      "seq",
-      [
-       "word",
-       "66"
-      ],
-      [
-       "operand",
-       "data-name"
-      ],
-      [
-       "word",
-       "RENAMES"
-      ],
-      [
-       "operand",
-       "data-name"
-      ],
-      [
-       "opt",
-       [
-        "seq",
-        [
-         "alt",
-         [
-          "word",
-          "THROUGH"
-         ],
-         [
-          "word",
-          "THRU"
-         ]
-        ],
-        [
-         "operand",
-         "data-name"
-        ]
-       ]
-      ]
+      "word",
+      "66"
      ],
      [
-      "seq",
+      "operand",
+      "data-name"
+     ],
+     [
+      "word",
+      "RENAMES"
+     ],
+     [
+      "operand",
+      "data-name"
+     ],
+     [
+      "opt",
       [
-       "word",
-       "88"
-      ],
-      [
-       "operand",
-       "condition-name"
-      ],
-      [
-       "alt",
+       "seq",
        [
-        "seq",
+        "alt",
         [
          "word",
-         "VALUE"
+         "THROUGH"
         ],
         [
-         "optional",
-         "IS"
+         "word",
+         "THRU"
         ]
        ],
        [
-        "seq",
-        [
-         "word",
-         "VALUES"
-        ],
-        [
-         "optional",
-         "ARE"
-        ]
-       ]
-      ],
-      [
-       "rep",
-       [
-        "seq",
-        [
-         "operand",
-         "literal"
-        ],
-        [
-         "opt",
-         [
-          "seq",
-          [
-           "alt",
-           [
-            "word",
-            "THROUGH"
-           ],
-           [
-            "word",
-            "THRU"
-           ]
-          ],
-          [
-           "operand",
-           "literal"
-          ]
-         ]
-        ]
+        "operand",
+        "data-name"
        ]
       ]
      ]
@@ -8187,79 +8120,157 @@
       "node": 0
      },
      {
-      "id": "1985-FMT-VI.5.3.2/f2/omit:THROUGH+THRU#1",
+      "id": "1985-FMT-VI.5.3.2/f2/omit:THROUGH+THRU",
       "event": "omit",
-      "node": 6
+      "node": 5
      },
      {
-      "id": "1985-FMT-VI.5.3.2/f2/written:THROUGH+THRU#1",
+      "id": "1985-FMT-VI.5.3.2/f2/written:THROUGH+THRU",
+      "event": "written",
+      "node": 5
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f2/written:THROUGH",
+      "event": "written",
+      "node": 8
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f2/written:THRU",
+      "event": "written",
+      "node": 9
+     }
+    ]
+   },
+   {
+    "format": 3,
+    "page": 253,
+    "tree": [
+     "seq",
+     [
+      "word",
+      "88"
+     ],
+     [
+      "operand",
+      "condition-name"
+     ],
+     [
+      "alt",
+      [
+       "seq",
+       [
+        "word",
+        "VALUE"
+       ],
+       [
+        "optional",
+        "IS"
+       ]
+      ],
+      [
+       "seq",
+       [
+        "word",
+        "VALUES"
+       ],
+       [
+        "optional",
+        "ARE"
+       ]
+      ]
+     ],
+     [
+      "rep",
+      [
+       "seq",
+       [
+        "operand",
+        "literal"
+       ],
+       [
+        "opt",
+        [
+         "seq",
+         [
+          "alt",
+          [
+           "word",
+           "THROUGH"
+          ],
+          [
+           "word",
+           "THRU"
+          ]
+         ],
+         [
+          "operand",
+          "literal"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "points": [
+     {
+      "id": "1985-FMT-VI.5.3.2/f3",
+      "event": "format",
+      "node": 0
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f3/written:VALUE+IS",
+      "event": "written",
+      "node": 4
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f3/written:VALUES+ARE",
+      "event": "written",
+      "node": 7
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f3/written:IS",
       "event": "written",
       "node": 6
      },
      {
-      "id": "1985-FMT-VI.5.3.2/f2/written:THROUGH#1",
+      "id": "1985-FMT-VI.5.3.2/f3/omit:IS",
+      "event": "omit",
+      "node": 6
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f3/written:ARE",
       "event": "written",
       "node": 9
      },
      {
-      "id": "1985-FMT-VI.5.3.2/f2/written:THRU#1",
-      "event": "written",
+      "id": "1985-FMT-VI.5.3.2/f3/omit:ARE",
+      "event": "omit",
+      "node": 9
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f3/rep:THROUGH+THRU",
+      "event": "rep",
       "node": 10
      },
      {
-      "id": "1985-FMT-VI.5.3.2/f2/written:VALUE+IS",
+      "id": "1985-FMT-VI.5.3.2/f3/omit:THROUGH+THRU",
+      "event": "omit",
+      "node": 13
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f3/written:THROUGH+THRU",
+      "event": "written",
+      "node": 13
+     },
+     {
+      "id": "1985-FMT-VI.5.3.2/f3/written:THROUGH",
       "event": "written",
       "node": 16
      },
      {
-      "id": "1985-FMT-VI.5.3.2/f2/written:VALUES+ARE",
+      "id": "1985-FMT-VI.5.3.2/f3/written:THRU",
       "event": "written",
-      "node": 19
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/written:IS",
-      "event": "written",
-      "node": 18
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/omit:IS",
-      "event": "omit",
-      "node": 18
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/written:ARE",
-      "event": "written",
-      "node": 21
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/omit:ARE",
-      "event": "omit",
-      "node": 21
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/rep:THROUGH+THRU",
-      "event": "rep",
-      "node": 22
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/omit:THROUGH+THRU#2",
-      "event": "omit",
-      "node": 25
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/written:THROUGH+THRU#2",
-      "event": "written",
-      "node": 25
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/written:THROUGH#2",
-      "event": "written",
-      "node": 28
-     },
-     {
-      "id": "1985-FMT-VI.5.3.2/f2/written:THRU#2",
-      "event": "written",
-      "node": 29
+      "node": 17
      }
     ]
    }
@@ -18350,48 +18361,26 @@
     "tree": [
      "seq",
      [
-      "seq",
-      [
-       "word",
-       "("
-      ],
+      "word",
+      "RECORD"
+     ],
+     [
+      "word",
+      "DELIMITER"
+     ],
+     [
+      "optional",
+      "IS"
+     ],
+     [
+      "alt",
       [
        "word",
        "STANDARD-1"
       ],
       [
-       "word",
-       ")"
-      ]
-     ],
-     [
-      "seq",
-      [
-       "word",
-       "RECORD"
-      ],
-      [
-       "word",
-       "DELIMITER"
-      ],
-      [
-       "optional",
-       "IS"
-      ]
-     ],
-     [
-      "seq",
-      [
-       "word",
-       "("
-      ],
-      [
        "operand",
        "implementor-name"
-      ],
-      [
-       "word",
-       ")"
       ]
      ]
     ],
@@ -18404,12 +18393,22 @@
      {
       "id": "1985-FMT-VII.2.8.2/f1/written:IS",
       "event": "written",
-      "node": 8
+      "node": 3
      },
      {
       "id": "1985-FMT-VII.2.8.2/f1/omit:IS",
       "event": "omit",
-      "node": 8
+      "node": 3
+     },
+     {
+      "id": "1985-FMT-VII.2.8.2/f1/written:STANDARD-1",
+      "event": "written",
+      "node": 5
+     },
+     {
+      "id": "1985-FMT-VII.2.8.2/f1/written:opnd:implementor-name",
+      "event": "written",
+      "node": 6
      }
     ]
    }
@@ -27627,74 +27626,77 @@
      [
       "opt",
       [
-       "seq",
+       "alt",
        [
         "seq",
         [
-         "word",
-         "OCCURS"
+         "seq",
+         [
+          "word",
+          "OCCURS"
+         ],
+         [
+          "operand",
+          "integer"
+         ],
+         [
+          "optional",
+          "TIMES"
+         ]
         ],
         [
-         "operand",
-         "integer"
+         "rep",
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "alt",
+            [
+             "word",
+             "ASCENDING"
+            ],
+            [
+             "word",
+             "DESCENDING"
+            ]
+           ],
+           [
+            "optional",
+            "KEY"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "rep",
+            [
+             "operand",
+             "data-name"
+            ]
+           ]
+          ]
+         ]
         ],
-        [
-         "optional",
-         "TIMES"
-        ]
-       ],
-       [
-        "rep",
         [
          "opt",
          [
           "seq",
           [
-           "alt",
-           [
-            "word",
-            "ASCENDING"
-           ],
-           [
-            "word",
-            "DESCENDING"
-           ]
+           "word",
+           "INDEXED"
           ],
           [
            "optional",
-           "KEY"
-          ],
-          [
-           "optional",
-           "IS"
+           "BY"
           ],
           [
            "rep",
            [
             "operand",
-            "data-name"
+            "index-name"
            ]
-          ]
-         ]
-        ]
-       ],
-       [
-        "opt",
-        [
-         "seq",
-         [
-          "word",
-          "INDEXED"
-         ],
-         [
-          "optional",
-          "BY"
-         ],
-         [
-          "rep",
-          [
-           "operand",
-           "index-name"
           ]
          ]
         ]
@@ -27702,90 +27704,93 @@
        [
         "seq",
         [
-         "word",
-         "OCCURS"
+         "seq",
+         [
+          "word",
+          "OCCURS"
+         ],
+         [
+          "operand",
+          "integer"
+         ],
+         [
+          "word",
+          "TO"
+         ],
+         [
+          "operand",
+          "integer"
+         ],
+         [
+          "optional",
+          "TIMES"
+         ],
+         [
+          "word",
+          "DEPENDING"
+         ],
+         [
+          "optional",
+          "ON"
+         ],
+         [
+          "operand",
+          "data-name"
+         ]
         ],
         [
-         "operand",
-         "integer"
+         "rep",
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "alt",
+            [
+             "word",
+             "ASCENDING"
+            ],
+            [
+             "word",
+             "DESCENDING"
+            ]
+           ],
+           [
+            "optional",
+            "KEY"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "rep",
+            [
+             "operand",
+             "data-name"
+            ]
+           ]
+          ]
+         ]
         ],
-        [
-         "word",
-         "TO"
-        ],
-        [
-         "operand",
-         "integer"
-        ],
-        [
-         "optional",
-         "TIMES"
-        ],
-        [
-         "word",
-         "DEPENDING"
-        ],
-        [
-         "optional",
-         "ON"
-        ],
-        [
-         "operand",
-         "data-name"
-        ]
-       ],
-       [
-        "rep",
         [
          "opt",
          [
           "seq",
           [
-           "alt",
-           [
-            "word",
-            "ASCENDING"
-           ],
-           [
-            "word",
-            "DESCENDING"
-           ]
+           "word",
+           "INDEXED"
           ],
           [
            "optional",
-           "KEY"
-          ],
-          [
-           "optional",
-           "IS"
+           "BY"
           ],
           [
            "rep",
            [
             "operand",
-            "data-name"
+            "index-name"
            ]
-          ]
-         ]
-        ]
-       ],
-       [
-        "opt",
-        [
-         "seq",
-         [
-          "word",
-          "INDEXED"
-         ],
-         [
-          "optional",
-          "BY"
-         ],
-         [
-          "rep",
-          [
-           "operand",
-           "index-name"
           ]
          ]
         ]
@@ -28115,292 +28120,297 @@
      {
       "id": "1985-FMT-X.4.3.2/f1/written:OCCURS+TIMES+ASCENDING",
       "event": "written",
-      "node": 53
+      "node": 55
+     },
+     {
+      "id": "1985-FMT-X.4.3.2/f1/written:OCCURS+TO+TIMES",
+      "event": "written",
+      "node": 76
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:TIMES#1",
       "event": "written",
-      "node": 58
+      "node": 59
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:TIMES#1",
       "event": "omit",
-      "node": 58
+      "node": 59
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/rep:ASCENDING+DESCENDING+KEY#1",
       "event": "rep",
-      "node": 59
+      "node": 60
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:ASCENDING+DESCENDING+KEY#1",
       "event": "omit",
-      "node": 60
+      "node": 61
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:ASCENDING+DESCENDING+KEY#1",
       "event": "written",
-      "node": 60
+      "node": 61
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:ASCENDING#1",
       "event": "written",
-      "node": 63
+      "node": 64
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:DESCENDING#1",
       "event": "written",
-      "node": 64
+      "node": 65
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:KEY#1",
       "event": "written",
-      "node": 65
+      "node": 66
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:KEY#1",
       "event": "omit",
-      "node": 65
+      "node": 66
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:IS#6",
       "event": "written",
-      "node": 66
+      "node": 67
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:IS#6",
       "event": "omit",
-      "node": 66
+      "node": 67
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/rep:opnd:data-name#1",
       "event": "rep",
-      "node": 67
+      "node": 68
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:INDEXED+BY#1",
       "event": "omit",
-      "node": 69
+      "node": 70
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:INDEXED+BY#1",
       "event": "written",
-      "node": 69
+      "node": 70
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:BY#1",
       "event": "written",
-      "node": 72
+      "node": 73
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:BY#1",
       "event": "omit",
-      "node": 72
+      "node": 73
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/rep:opnd:index-name#1",
       "event": "rep",
-      "node": 73
+      "node": 74
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:TIMES#2",
       "event": "written",
-      "node": 80
+      "node": 82
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:TIMES#2",
       "event": "omit",
-      "node": 80
+      "node": 82
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:ON",
       "event": "written",
-      "node": 82
+      "node": 84
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:ON",
       "event": "omit",
-      "node": 82
+      "node": 84
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/rep:ASCENDING+DESCENDING+KEY#2",
       "event": "rep",
-      "node": 84
+      "node": 86
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:ASCENDING+DESCENDING+KEY#2",
       "event": "omit",
-      "node": 85
+      "node": 87
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:ASCENDING+DESCENDING+KEY#2",
       "event": "written",
-      "node": 85
+      "node": 87
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:ASCENDING#2",
       "event": "written",
-      "node": 88
+      "node": 90
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:DESCENDING#2",
       "event": "written",
-      "node": 89
+      "node": 91
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:KEY#2",
       "event": "written",
-      "node": 90
+      "node": 92
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:KEY#2",
       "event": "omit",
-      "node": 90
+      "node": 92
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:IS#7",
       "event": "written",
-      "node": 91
+      "node": 93
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:IS#7",
       "event": "omit",
-      "node": 91
+      "node": 93
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/rep:opnd:data-name#2",
       "event": "rep",
-      "node": 92
+      "node": 94
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:INDEXED+BY#2",
       "event": "omit",
-      "node": 94
+      "node": 96
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:INDEXED+BY#2",
       "event": "written",
-      "node": 94
+      "node": 96
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:BY#2",
       "event": "written",
-      "node": 97
+      "node": 99
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:BY#2",
       "event": "omit",
-      "node": 97
+      "node": 99
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/rep:opnd:index-name#2",
       "event": "rep",
-      "node": 98
+      "node": 100
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:SYNCHRONIZED+SYNC+LEFT",
       "event": "omit",
-      "node": 100
+      "node": 102
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:SYNCHRONIZED+SYNC+LEFT",
       "event": "written",
-      "node": 100
+      "node": 102
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:SYNCHRONIZED",
       "event": "written",
-      "node": 103
+      "node": 105
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:SYNC",
       "event": "written",
-      "node": 104
+      "node": 106
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:LEFT+RIGHT",
       "event": "omit",
-      "node": 105
+      "node": 107
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:LEFT",
       "event": "written",
-      "node": 107
+      "node": 109
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:RIGHT#1",
       "event": "written",
-      "node": 108
+      "node": 110
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:JUSTIFIED+JUST+RIGHT",
       "event": "omit",
-      "node": 109
+      "node": 111
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:JUSTIFIED+JUST+RIGHT",
       "event": "written",
-      "node": 109
+      "node": 111
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:JUSTIFIED",
       "event": "written",
-      "node": 112
+      "node": 114
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:JUST",
       "event": "written",
-      "node": 113
+      "node": 115
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:RIGHT#2",
       "event": "written",
-      "node": 114
+      "node": 116
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:RIGHT",
       "event": "omit",
-      "node": 114
+      "node": 116
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:BLANK+WHEN+ZERO",
       "event": "omit",
-      "node": 115
+      "node": 117
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:BLANK+WHEN+ZERO",
       "event": "written",
-      "node": 115
+      "node": 117
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:WHEN",
       "event": "written",
-      "node": 118
+      "node": 120
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:WHEN",
       "event": "omit",
-      "node": 118
+      "node": 120
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:VALUE+IS",
       "event": "omit",
-      "node": 120
+      "node": 122
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:VALUE+IS",
       "event": "written",
-      "node": 120
+      "node": 122
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/written:IS#8",
       "event": "written",
-      "node": 123
+      "node": 125
      },
      {
       "id": "1985-FMT-X.4.3.2/f1/omit:IS#8",
       "event": "omit",
-      "node": 123
+      "node": 125
      }
     ]
    }
@@ -36715,58 +36725,51 @@
      [
       "seq",
       [
+       "optional",
+       "FOR"
+      ],
+      [
        "opt",
+       [
+        "word",
+        "INITIAL"
+       ]
+      ],
+      [
+       "word",
+       "INPUT"
+      ]
+     ],
+     [
+      "opt",
+      [
+       "alt",
        [
         "opt",
         [
          "seq",
          [
-          "word",
-          "END"
-         ],
-         [
-          "word",
-          "KEY"
-         ],
-         [
-          "optional",
-          "IS"
-         ],
-         [
-          "operand",
-          "data-name"
-         ]
-        ]
-       ]
-      ],
-      [
-       "opt",
-       [
-        "seq",
-        [
-         "opt",
-         [
-          "seq",
+          "opt",
           [
-           "optional",
-           "SYMBOLIC"
-          ],
-          [
-           "word",
-           "QUEUE"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
+           "seq",
+           [
+            "optional",
+            "SYMBOLIC"
+           ],
+           [
+            "word",
+            "QUEUE"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
           ]
-         ]
-        ],
-        [
-         "seq",
+         ],
          [
           "opt",
           [
@@ -36832,90 +36835,72 @@
             "data-name"
            ]
           ]
-         ]
-        ],
-        [
-         "opt",
-         [
-          "seq",
-          [
-           "word",
-           "MESSAGE"
-          ],
-          [
-           "word",
-           "DATE"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ],
-        [
-         "opt",
-         [
-          "seq",
-          [
-           "word",
-           "MESSAGE"
-          ],
-          [
-           "word",
-           "TIME"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ],
-        [
-         "opt",
-         [
-          "seq",
-          [
-           "optional",
-           "SYMBOLIC"
-          ],
-          [
-           "word",
-           "SOURCE"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ],
-        [
-         "seq",
-         [
-          "optional",
-          "FOR"
          ],
          [
           "opt",
           [
-           "word",
-           "INITIAL"
+           "seq",
+           [
+            "word",
+            "MESSAGE"
+           ],
+           [
+            "word",
+            "DATE"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
           ]
          ],
          [
-          "word",
-          "INPUT"
+          "opt",
+          [
+           "seq",
+           [
+            "word",
+            "MESSAGE"
+           ],
+           [
+            "word",
+            "TIME"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "optional",
+            "SYMBOLIC"
+           ],
+           [
+            "word",
+            "SOURCE"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
          ],
          [
           "opt",
@@ -36938,110 +36923,123 @@
             "data-name"
            ]
           ]
-         ]
-        ],
-        [
-         "opt",
+         ],
          [
-          "seq",
+          "opt",
           [
-           "word",
-           "STATUS"
-          ],
+           "seq",
+           [
+            "word",
+            "END"
+           ],
+           [
+            "word",
+            "KEY"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
           [
-           "word",
-           "KEY"
-          ],
+           "seq",
+           [
+            "word",
+            "STATUS"
+           ],
+           [
+            "word",
+            "KEY"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
           [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
+           "seq",
+           [
+            "optional",
+            "MESSAGE"
+           ],
+           [
+            "word",
+            "COUNT"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
           ]
          ]
-        ],
+        ]
+       ],
+       [
+        "opt",
         [
-         "opt",
+         "seq",
          [
-          "seq",
-          [
-           "optional",
-           "MESSAGE"
-          ],
-          [
-           "word",
-           "COUNT"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
          ]
-        ]
-       ]
-      ],
-      [
-       "seq",
-       [
-        "seq",
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ]
-       ],
-       [
-        "seq",
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ]
-       ],
-       [
-        "seq",
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ]
-       ],
-       [
-        "seq",
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
         ]
        ]
       ]
@@ -37054,324 +37052,329 @@
       "node": 0
      },
      {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:END+KEY+IS#1",
-      "event": "omit",
-      "node": 5
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:END+KEY+IS#1",
-      "event": "written",
-      "node": 5
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:END+KEY+IS#2",
-      "event": "omit",
-      "node": 6
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:END+KEY+IS#2",
-      "event": "written",
-      "node": 6
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#1",
-      "event": "written",
-      "node": 10
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#1",
-      "event": "omit",
-      "node": 10
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+QUEUE+IS#1",
-      "event": "omit",
-      "node": 12
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+QUEUE+IS#1",
-      "event": "written",
-      "node": 12
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+QUEUE+IS#2",
-      "event": "omit",
-      "node": 14
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+QUEUE+IS#2",
-      "event": "written",
-      "node": 14
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#1",
-      "event": "written",
-      "node": 16
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#1",
-      "event": "omit",
-      "node": 16
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#2",
-      "event": "written",
-      "node": 18
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#2",
-      "event": "omit",
-      "node": 18
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SUB-QUEUE-1+IS",
-      "event": "omit",
-      "node": 21
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SUB-QUEUE-1+IS",
-      "event": "written",
-      "node": 21
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#2",
-      "event": "written",
-      "node": 23
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#2",
-      "event": "omit",
-      "node": 23
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#3",
-      "event": "written",
-      "node": 25
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#3",
-      "event": "omit",
-      "node": 25
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SUB-QUEUE-2+IS",
-      "event": "omit",
-      "node": 27
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SUB-QUEUE-2+IS",
-      "event": "written",
-      "node": 27
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#3",
-      "event": "written",
-      "node": 29
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#3",
-      "event": "omit",
-      "node": 29
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#4",
-      "event": "written",
-      "node": 31
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#4",
-      "event": "omit",
-      "node": 31
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SUB-QUEUE-3+IS",
-      "event": "omit",
-      "node": 33
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SUB-QUEUE-3+IS",
-      "event": "written",
-      "node": 33
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#4",
-      "event": "written",
-      "node": 35
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#4",
-      "event": "omit",
-      "node": 35
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#5",
-      "event": "written",
-      "node": 37
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#5",
-      "event": "omit",
-      "node": 37
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:MESSAGE+DATE+IS",
-      "event": "omit",
-      "node": 39
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:MESSAGE+DATE+IS",
-      "event": "written",
-      "node": 39
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#6",
-      "event": "written",
-      "node": 43
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#6",
-      "event": "omit",
-      "node": 43
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:MESSAGE+TIME+IS",
-      "event": "omit",
-      "node": 45
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:MESSAGE+TIME+IS",
-      "event": "written",
-      "node": 45
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#7",
-      "event": "written",
-      "node": 49
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#7",
-      "event": "omit",
-      "node": 49
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SOURCE+IS",
-      "event": "omit",
-      "node": 51
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SOURCE+IS",
-      "event": "written",
-      "node": 51
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#5",
-      "event": "written",
-      "node": 53
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#5",
-      "event": "omit",
-      "node": 53
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#8",
-      "event": "written",
-      "node": 55
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#8",
-      "event": "omit",
-      "node": 55
-     },
-     {
       "id": "1985-FMT-XIV.2.2.2/f1/written:FOR",
       "event": "written",
-      "node": 58
+      "node": 5
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:FOR",
       "event": "omit",
-      "node": 58
+      "node": 5
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:INITIAL",
       "event": "omit",
-      "node": 59
+      "node": 6
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:INITIAL",
       "event": "written",
-      "node": 59
+      "node": 6
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+QUEUE+IS#1",
+      "event": "omit",
+      "node": 9
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+QUEUE+IS#1",
+      "event": "written",
+      "node": 11
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+QUEUE+IS#2",
+      "event": "omit",
+      "node": 11
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:opnd:data-name+data-name+data-name",
+      "event": "written",
+      "node": 79
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:opnd:data-name+data-name+data-name",
+      "event": "omit",
+      "node": 79
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+QUEUE+IS#3",
+      "event": "omit",
+      "node": 13
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+QUEUE+IS#2",
+      "event": "written",
+      "node": 13
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#1",
+      "event": "written",
+      "node": 15
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#1",
+      "event": "omit",
+      "node": 15
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#1",
+      "event": "written",
+      "node": 17
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#1",
+      "event": "omit",
+      "node": 17
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SUB-QUEUE-1+IS",
+      "event": "omit",
+      "node": 19
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SUB-QUEUE-1+IS",
+      "event": "written",
+      "node": 19
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#2",
+      "event": "written",
+      "node": 21
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#2",
+      "event": "omit",
+      "node": 21
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#2",
+      "event": "written",
+      "node": 23
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#2",
+      "event": "omit",
+      "node": 23
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SUB-QUEUE-2+IS",
+      "event": "omit",
+      "node": 25
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SUB-QUEUE-2+IS",
+      "event": "written",
+      "node": 25
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#3",
+      "event": "written",
+      "node": 27
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#3",
+      "event": "omit",
+      "node": 27
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#3",
+      "event": "written",
+      "node": 29
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#3",
+      "event": "omit",
+      "node": 29
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SUB-QUEUE-3+IS",
+      "event": "omit",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SUB-QUEUE-3+IS",
+      "event": "written",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#4",
+      "event": "written",
+      "node": 33
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#4",
+      "event": "omit",
+      "node": 33
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#4",
+      "event": "written",
+      "node": 35
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#4",
+      "event": "omit",
+      "node": 35
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:MESSAGE+DATE+IS",
+      "event": "omit",
+      "node": 37
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:MESSAGE+DATE+IS",
+      "event": "written",
+      "node": 37
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#5",
+      "event": "written",
+      "node": 41
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#5",
+      "event": "omit",
+      "node": 41
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:MESSAGE+TIME+IS",
+      "event": "omit",
+      "node": 43
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:MESSAGE+TIME+IS",
+      "event": "written",
+      "node": 43
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#6",
+      "event": "written",
+      "node": 47
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#6",
+      "event": "omit",
+      "node": 47
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC+SOURCE+IS",
+      "event": "omit",
+      "node": 49
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC+SOURCE+IS",
+      "event": "written",
+      "node": 49
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:SYMBOLIC#5",
+      "event": "written",
+      "node": 51
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:SYMBOLIC#5",
+      "event": "omit",
+      "node": 51
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#7",
+      "event": "written",
+      "node": 53
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#7",
+      "event": "omit",
+      "node": 53
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:TEXT+LENGTH+IS",
       "event": "omit",
-      "node": 62
+      "node": 55
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:TEXT+LENGTH+IS",
       "event": "written",
-      "node": 62
+      "node": 55
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:IS#8",
+      "event": "written",
+      "node": 59
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#8",
+      "event": "omit",
+      "node": 59
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/omit:END+KEY+IS",
+      "event": "omit",
+      "node": 61
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f1/written:END+KEY+IS",
+      "event": "written",
+      "node": 61
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:IS#9",
       "event": "written",
-      "node": 66
+      "node": 65
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#9",
       "event": "omit",
-      "node": 66
+      "node": 65
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:STATUS+KEY+IS",
       "event": "omit",
-      "node": 68
+      "node": 67
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:STATUS+KEY+IS",
       "event": "written",
-      "node": 68
+      "node": 67
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:IS#10",
       "event": "written",
-      "node": 72
+      "node": 71
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#10",
       "event": "omit",
-      "node": 72
+      "node": 71
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:MESSAGE+COUNT+IS",
       "event": "omit",
-      "node": 74
+      "node": 73
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:MESSAGE+COUNT+IS",
       "event": "written",
-      "node": 74
+      "node": 73
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:MESSAGE",
       "event": "written",
-      "node": 76
+      "node": 75
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:MESSAGE",
       "event": "omit",
-      "node": 76
+      "node": 75
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/written:IS#11",
       "event": "written",
-      "node": 78
+      "node": 77
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f1/omit:IS#11",
       "event": "omit",
-      "node": 78
+      "node": 77
      }
     ]
    },
@@ -37466,47 +37469,50 @@
       ]
      ],
      [
-      "seq",
+      "opt",
       [
-       "word",
-       "DESTINATION"
-      ],
-      [
-       "opt",
+       "seq",
        [
-        "seq",
+        "word",
+        "DESTINATION"
+       ],
+       [
+        "word",
+        "TABLE"
+       ],
+       [
+        "word",
+        "OCCURS"
+       ],
+       [
+        "operand",
+        "integer"
+       ],
+       [
+        "optional",
+        "TIMES"
+       ],
+       [
+        "opt",
         [
-         "word",
-         "INDEXED"
-        ],
-        [
-         "optional",
-         "BY"
-        ],
-        [
-         "rep",
+         "seq",
          [
-          "operand",
-          "index-name"
+          "word",
+          "INDEXED"
+         ],
+         [
+          "optional",
+          "BY"
+         ],
+         [
+          "rep",
+          [
+           "operand",
+           "index-name"
+          ]
          ]
         ]
        ]
-      ],
-      [
-       "word",
-       "TABLE"
-      ],
-      [
-       "word",
-       "OCCURS"
-      ],
-      [
-       "operand",
-       "integer"
-      ],
-      [
-       "optional",
-       "TIMES"
       ]
      ],
      [
@@ -37631,89 +37637,99 @@
       "node": 22
      },
      {
-      "id": "1985-FMT-XIV.2.2.2/f2/omit:INDEXED+BY",
+      "id": "1985-FMT-XIV.2.2.2/f2/omit:DESTINATION+TABLE+OCCURS",
       "event": "omit",
-      "node": 26
+      "node": 24
      },
      {
-      "id": "1985-FMT-XIV.2.2.2/f2/written:INDEXED+BY",
+      "id": "1985-FMT-XIV.2.2.2/f2/written:DESTINATION+TABLE+OCCURS",
       "event": "written",
-      "node": 26
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f2/written:BY",
-      "event": "written",
-      "node": 29
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f2/omit:BY",
-      "event": "omit",
-      "node": 29
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f2/rep:opnd:index-name",
-      "event": "rep",
-      "node": 30
+      "node": 24
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/written:TIMES",
       "event": "written",
-      "node": 35
+      "node": 30
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/omit:TIMES",
       "event": "omit",
+      "node": 30
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f2/omit:INDEXED+BY",
+      "event": "omit",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f2/written:INDEXED+BY",
+      "event": "written",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f2/written:BY",
+      "event": "written",
+      "node": 34
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f2/omit:BY",
+      "event": "omit",
+      "node": 34
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f2/rep:opnd:index-name",
+      "event": "rep",
       "node": 35
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/omit:ERROR+KEY+IS",
       "event": "omit",
-      "node": 36
+      "node": 37
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/written:ERROR+KEY+IS",
       "event": "written",
-      "node": 36
+      "node": 37
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/written:IS#4",
       "event": "written",
-      "node": 40
+      "node": 41
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/omit:IS#4",
       "event": "omit",
-      "node": 40
+      "node": 41
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/omit:SYMBOLIC+DESTINATION+IS",
       "event": "omit",
-      "node": 42
+      "node": 43
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/written:SYMBOLIC+DESTINATION+IS",
       "event": "written",
-      "node": 42
+      "node": 43
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/written:SYMBOLIC",
       "event": "written",
-      "node": 44
+      "node": 45
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/omit:SYMBOLIC",
       "event": "omit",
-      "node": 44
+      "node": 45
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/written:IS#5",
       "event": "written",
-      "node": 46
+      "node": 47
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f2/omit:IS#5",
       "event": "omit",
-      "node": 46
+      "node": 47
      }
     ]
    },
@@ -37736,199 +37752,190 @@
      [
       "seq",
       [
-       "opt",
-       [
-        "seq",
-        [
-         "opt",
-         [
-          "seq",
-          [
-           "word",
-           "MESSAGE"
-          ],
-          [
-           "word",
-           "DATE"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ],
-        [
-         "opt",
-         [
-          "seq",
-          [
-           "word",
-           "END"
-          ],
-          [
-           "word",
-           "KEY"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ],
-        [
-         "opt",
-         [
-          "seq",
-          [
-           "word",
-           "STATUS"
-          ],
-          [
-           "word",
-           "KEY"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ]
-       ]
+       "optional",
+       "FOR"
       ],
       [
        "opt",
        [
-        "seq",
-        [
-         "optional",
-         "FOR"
-        ],
-        [
-         "opt",
-         [
-          "word",
-          "INITIAL"
-         ]
-        ],
-        [
-         "word",
-         "I-O"
-        ]
+        "word",
+        "INITIAL"
        ]
       ],
       [
-       "seq",
+       "word",
+       "I-O"
+      ]
+     ],
+     [
+      "opt",
+      [
+       "alt",
        [
-        "seq",
+        "opt",
         [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
+         "seq",
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "word",
+            "MESSAGE"
+           ],
+           [
+            "word",
+            "DATE"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "word",
+            "MESSAGE"
+           ],
+           [
+            "word",
+            "TIME"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "optional",
+            "SYMBOLIC"
+           ],
+           [
+            "word",
+            "TERMINAL"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "word",
+            "TEXT"
+           ],
+           [
+            "word",
+            "LENGTH"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "word",
+            "END"
+           ],
+           [
+            "word",
+            "KEY"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ],
+         [
+          "opt",
+          [
+           "seq",
+           [
+            "word",
+            "STATUS"
+           ],
+           [
+            "word",
+            "KEY"
+           ],
+           [
+            "optional",
+            "IS"
+           ],
+           [
+            "operand",
+            "data-name"
+           ]
+          ]
+         ]
         ]
        ],
        [
-        "seq",
+        "opt",
         [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ],
-        [
-         "operand",
-         "data-name"
-        ]
-       ]
-      ],
-      [
-       "opt",
-       [
-        "alt",
-        [
-         "opt",
+         "seq",
          [
-          "seq",
-          [
-           "word",
-           "MESSAGE"
-          ],
-          [
-           "word",
-           "TIME"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ],
-        [
-         "opt",
+          "operand",
+          "data-name"
+         ],
          [
-          "seq",
-          [
-           "optional",
-           "SYMBOLIC"
-          ],
-          [
-           "word",
-           "TERMINAL"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
-         ]
-        ],
-        [
-         "opt",
+          "operand",
+          "data-name"
+         ],
          [
-          "seq",
-          [
-           "word",
-           "TEXT"
-          ],
-          [
-           "word",
-           "LENGTH"
-          ],
-          [
-           "optional",
-           "IS"
-          ],
-          [
-           "operand",
-           "data-name"
-          ]
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
+         ],
+         [
+          "operand",
+          "data-name"
          ]
         ]
        ]
@@ -37942,179 +37949,179 @@
       "node": 0
      },
      {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+DATE+IS#1",
-      "event": "omit",
-      "node": 5
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:MESSAGE+DATE+IS#1",
-      "event": "written",
-      "node": 5
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+DATE+IS#2",
-      "event": "omit",
-      "node": 7
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:MESSAGE+DATE+IS#2",
-      "event": "written",
-      "node": 7
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#1",
-      "event": "written",
-      "node": 11
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#1",
-      "event": "omit",
-      "node": 11
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:END+KEY+IS",
-      "event": "omit",
-      "node": 13
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:END+KEY+IS",
-      "event": "written",
-      "node": 13
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#2",
-      "event": "written",
-      "node": 17
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#2",
-      "event": "omit",
-      "node": 17
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:STATUS+KEY+IS",
-      "event": "omit",
-      "node": 19
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:STATUS+KEY+IS",
-      "event": "written",
-      "node": 19
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#3",
-      "event": "written",
-      "node": 23
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#3",
-      "event": "omit",
-      "node": 23
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:FOR+INITIAL+I-O",
-      "event": "omit",
-      "node": 25
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:FOR+INITIAL+I-O",
-      "event": "written",
-      "node": 25
-     },
-     {
       "id": "1985-FMT-XIV.2.2.2/f3/written:FOR",
       "event": "written",
-      "node": 27
+      "node": 5
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/omit:FOR",
       "event": "omit",
-      "node": 27
+      "node": 5
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/omit:INITIAL",
       "event": "omit",
-      "node": 28
+      "node": 6
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/written:INITIAL",
       "event": "written",
-      "node": 28
+      "node": 6
      },
      {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+TIME+IS#1",
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+DATE+IS#1",
       "event": "omit",
-      "node": 40
+      "node": 9
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:MESSAGE+DATE+IS#1",
+      "event": "written",
+      "node": 11
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+DATE+IS#2",
+      "event": "omit",
+      "node": 11
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:opnd:data-name+data-name+data-name",
+      "event": "written",
+      "node": 49
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:opnd:data-name+data-name+data-name",
+      "event": "omit",
+      "node": 49
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+DATE+IS#3",
+      "event": "omit",
+      "node": 13
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:MESSAGE+DATE+IS#2",
+      "event": "written",
+      "node": 13
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#1",
+      "event": "written",
+      "node": 17
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#1",
+      "event": "omit",
+      "node": 17
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+TIME+IS",
+      "event": "omit",
+      "node": 19
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/written:MESSAGE+TIME+IS",
       "event": "written",
-      "node": 42
+      "node": 19
      },
      {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:MESSAGE+TIME+IS#2",
-      "event": "omit",
-      "node": 42
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:SYMBOLIC+TERMINAL+IS",
+      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#2",
       "event": "written",
-      "node": 48
+      "node": 23
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#2",
+      "event": "omit",
+      "node": 23
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/omit:SYMBOLIC+TERMINAL+IS",
       "event": "omit",
-      "node": 48
+      "node": 25
      },
      {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:TEXT+LENGTH+IS",
+      "id": "1985-FMT-XIV.2.2.2/f3/written:SYMBOLIC+TERMINAL+IS",
       "event": "written",
-      "node": 54
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:TEXT+LENGTH+IS",
-      "event": "omit",
-      "node": 54
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#4",
-      "event": "written",
-      "node": 46
-     },
-     {
-      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#4",
-      "event": "omit",
-      "node": 46
+      "node": 25
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/written:SYMBOLIC",
       "event": "written",
-      "node": 50
+      "node": 27
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/omit:SYMBOLIC",
       "event": "omit",
-      "node": 50
+      "node": 27
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#3",
+      "event": "written",
+      "node": 29
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#3",
+      "event": "omit",
+      "node": 29
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:TEXT+LENGTH+IS",
+      "event": "omit",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:TEXT+LENGTH+IS",
+      "event": "written",
+      "node": 31
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:IS#4",
+      "event": "written",
+      "node": 35
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#4",
+      "event": "omit",
+      "node": 35
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:END+KEY+IS",
+      "event": "omit",
+      "node": 37
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:END+KEY+IS",
+      "event": "written",
+      "node": 37
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/written:IS#5",
       "event": "written",
-      "node": 52
+      "node": 41
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#5",
       "event": "omit",
-      "node": 52
+      "node": 41
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/omit:STATUS+KEY+IS",
+      "event": "omit",
+      "node": 43
+     },
+     {
+      "id": "1985-FMT-XIV.2.2.2/f3/written:STATUS+KEY+IS",
+      "event": "written",
+      "node": 43
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/written:IS#6",
       "event": "written",
-      "node": 58
+      "node": 47
      },
      {
       "id": "1985-FMT-XIV.2.2.2/f3/omit:IS#6",
       "event": "omit",
-      "node": 58
+      "node": 47
      }
     ]
    }
@@ -38633,142 +38640,12 @@
     "tree": [
      "seq",
      [
-      "seq",
-      [
-       "word",
-       "SEND"
-      ],
-      [
-       "operand",
-       "cd-name"
-      ],
-      [
-       "opt",
-       [
-        "seq",
-        [
-         "word",
-         "FROM"
-        ],
-        [
-         "operand",
-         "identifier"
-        ]
-       ]
-      ],
-      [
-       "alt",
-       [
-        "seq",
-        [
-         "seq",
-         [
-          "optional",
-          "WITH"
-         ],
-         [
-          "operand",
-          "identifier"
-         ]
-        ],
-        [
-         "seq",
-         [
-          "optional",
-          "WITH"
-         ],
-         [
-          "word",
-          "ESI"
-         ]
-        ]
-       ],
-       [
-        "seq",
-        [
-         "optional",
-         "WITH"
-        ],
-        [
-         "word",
-         "EMI"
-        ]
-       ],
-       [
-        "seq",
-        [
-         "optional",
-         "WITH"
-        ],
-        [
-         "word",
-         "EGI"
-        ]
-       ]
-      ]
+      "word",
+      "SEND"
      ],
      [
-      "opt",
-      [
-       "seq",
-       [
-        "alt",
-        [
-         "word",
-         "BEFORE"
-        ],
-        [
-         "word",
-         "AFTER"
-        ]
-       ],
-       [
-        "optional",
-        "ADVANCING"
-       ],
-       [
-        "alt",
-        [
-         "seq",
-         [
-          "alt",
-          [
-           "operand",
-           "identifier"
-          ],
-          [
-           "operand",
-           "integer"
-          ]
-         ],
-         [
-          "opt",
-          [
-           "alt",
-           [
-            "optional",
-            "LINE"
-           ],
-           [
-            "optional",
-            "LINES"
-           ]
-          ]
-         ]
-        ],
-        [
-         "alt",
-         [
-          "operand",
-          "mnemonic-name"
-         ],
-         [
-          "word",
-          "PAGE"
-         ]
-        ]
-       ]
-      ]
+      "operand",
+      "cd-name"
      ],
      [
       "opt",
@@ -38776,11 +38653,138 @@
        "seq",
        [
         "word",
-        "REPLACING"
+        "FROM"
        ],
        [
+        "operand",
+        "identifier"
+       ]
+      ]
+     ],
+     [
+      "alt",
+      [
+       "seq",
+       [
         "optional",
-        "LINE"
+        "WITH"
+       ],
+       [
+        "operand",
+        "identifier"
+       ]
+      ],
+      [
+       "seq",
+       [
+        "optional",
+        "WITH"
+       ],
+       [
+        "word",
+        "ESI"
+       ]
+      ],
+      [
+       "seq",
+       [
+        "optional",
+        "WITH"
+       ],
+       [
+        "word",
+        "EMI"
+       ]
+      ],
+      [
+       "seq",
+       [
+        "optional",
+        "WITH"
+       ],
+       [
+        "word",
+        "EGI"
+       ]
+      ]
+     ],
+     [
+      "seq",
+      [
+       "opt",
+       [
+        "seq",
+        [
+         "alt",
+         [
+          "word",
+          "BEFORE"
+         ],
+         [
+          "word",
+          "AFTER"
+         ]
+        ],
+        [
+         "optional",
+         "ADVANCING"
+        ],
+        [
+         "alt",
+         [
+          "seq",
+          [
+           "alt",
+           [
+            "operand",
+            "identifier"
+           ],
+           [
+            "operand",
+            "integer"
+           ]
+          ],
+          [
+           "opt",
+           [
+            "alt",
+            [
+             "optional",
+             "LINE"
+            ],
+            [
+             "optional",
+             "LINES"
+            ]
+           ]
+          ]
+         ],
+         [
+          "alt",
+          [
+           "operand",
+           "mnemonic-name"
+          ],
+          [
+           "word",
+           "PAGE"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "opt",
+       [
+        "seq",
+        [
+         "word",
+         "REPLACING"
+        ],
+        [
+         "optional",
+         "LINE"
+        ]
        ]
       ]
      ]
@@ -38794,172 +38798,177 @@
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:FROM",
       "event": "omit",
-      "node": 4
+      "node": 3
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:FROM",
       "event": "written",
-      "node": 4
-     },
-     {
-      "id": "1985-FMT-XIV.3.6.2/f2/written:WITH+WITH+ESI",
-      "event": "written",
-      "node": 9
-     },
-     {
-      "id": "1985-FMT-XIV.3.6.2/f2/written:WITH+EMI",
-      "event": "written",
-      "node": 16
-     },
-     {
-      "id": "1985-FMT-XIV.3.6.2/f2/written:WITH+EGI",
-      "event": "written",
-      "node": 19
+      "node": 3
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:WITH#1",
       "event": "written",
+      "node": 8
+     },
+     {
+      "id": "1985-FMT-XIV.3.6.2/f2/written:WITH+ESI",
+      "event": "written",
       "node": 11
      },
      {
-      "id": "1985-FMT-XIV.3.6.2/f2/omit:WITH#1",
-      "event": "omit",
-      "node": 11
+      "id": "1985-FMT-XIV.3.6.2/f2/written:WITH+EMI",
+      "event": "written",
+      "node": 14
+     },
+     {
+      "id": "1985-FMT-XIV.3.6.2/f2/written:WITH+EGI",
+      "event": "written",
+      "node": 17
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:WITH#2",
       "event": "written",
-      "node": 14
+      "node": 9
      },
      {
-      "id": "1985-FMT-XIV.3.6.2/f2/omit:WITH#2",
+      "id": "1985-FMT-XIV.3.6.2/f2/omit:WITH#1",
       "event": "omit",
-      "node": 14
+      "node": 9
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:WITH#3",
       "event": "written",
-      "node": 17
+      "node": 12
      },
      {
-      "id": "1985-FMT-XIV.3.6.2/f2/omit:WITH#3",
+      "id": "1985-FMT-XIV.3.6.2/f2/omit:WITH#2",
       "event": "omit",
-      "node": 17
+      "node": 12
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:WITH#4",
       "event": "written",
-      "node": 20
+      "node": 15
+     },
+     {
+      "id": "1985-FMT-XIV.3.6.2/f2/omit:WITH#3",
+      "event": "omit",
+      "node": 15
+     },
+     {
+      "id": "1985-FMT-XIV.3.6.2/f2/written:WITH#5",
+      "event": "written",
+      "node": 18
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:WITH#4",
       "event": "omit",
-      "node": 20
+      "node": 18
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:BEFORE+AFTER+ADVANCING",
       "event": "omit",
-      "node": 22
+      "node": 21
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:BEFORE+AFTER+ADVANCING",
       "event": "written",
-      "node": 22
+      "node": 21
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:BEFORE",
       "event": "written",
-      "node": 25
+      "node": 24
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:AFTER",
       "event": "written",
-      "node": 26
+      "node": 25
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:ADVANCING",
       "event": "written",
-      "node": 27
+      "node": 26
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:ADVANCING",
       "event": "omit",
-      "node": 27
+      "node": 26
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:LINE+LINES",
       "event": "written",
-      "node": 29
+      "node": 28
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:PAGE#1",
       "event": "written",
-      "node": 37
+      "node": 36
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:opnd:identifier",
       "event": "written",
-      "node": 31
+      "node": 30
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:opnd:integer",
       "event": "written",
-      "node": 32
+      "node": 31
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:LINE+LINES",
       "event": "omit",
-      "node": 33
+      "node": 32
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:LINE#1",
       "event": "written",
-      "node": 35
+      "node": 34
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:LINE#1",
       "event": "omit",
-      "node": 35
+      "node": 34
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:LINES",
       "event": "written",
-      "node": 36
+      "node": 35
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:LINES",
       "event": "omit",
-      "node": 36
+      "node": 35
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:opnd:mnemonic-name",
       "event": "written",
-      "node": 38
+      "node": 37
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:PAGE#2",
       "event": "written",
-      "node": 39
+      "node": 38
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:REPLACING+LINE",
       "event": "omit",
-      "node": 40
+      "node": 39
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:REPLACING+LINE",
       "event": "written",
-      "node": 40
+      "node": 39
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/written:LINE#2",
       "event": "written",
-      "node": 43
+      "node": 42
      },
      {
       "id": "1985-FMT-XIV.3.6.2/f2/omit:LINE#2",
       "event": "omit",
-      "node": 43
+      "node": 42
      }
     ]
    }
@@ -41258,5 +41267,5 @@
    }
   ]
  },
- "digest": "5bc21a0ff16a"
+ "digest": "7bd1f7b7c1de"
 }
