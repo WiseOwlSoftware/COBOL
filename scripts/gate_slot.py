@@ -126,7 +126,9 @@ _SLOT_FILE = re.compile(r"(\d+)\.lock")
 # (evidence impact-map-pb1708/m13: a whole-Conformance leg at 1.24x and 1.30x of quiet with one other gate, 1.58x with
 # two, 1.56x with three).
 DEFAULT_SLOTS = 2
-#: THE CHECK POOL'S CAP (CHECK_POOL): MEASURE-PENDING
+#: THE CHECK POOL'S CAP (CHECK_POOL), A RECORDED DECISION (DESIGN-test-build-ci.md section 3.14.6): at
+#: most two standalone checks at once. Four concurrent audits-only runs took 314.5 s at a peak of 18.7 cores unbounded and
+#: 617.8 s at 9.4 at 2; the pool also holds the preflight, a build and its hosts, the shape the gate cap of 2 bounds.
 DEFAULT_CHECK_SLOTS = 2
 DEFAULT_POLL_S = 1.0
 #: THE GATE'S HEARTBEAT: while a gate waits for a slot or runs its tests, its console log gets a line at
