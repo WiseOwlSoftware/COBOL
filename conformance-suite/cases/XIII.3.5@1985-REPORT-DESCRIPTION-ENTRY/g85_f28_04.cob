@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f28_04
       *> rules: [1985-SR-XIII.3.5.6-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.5.6 SR2 - LINE-COUNTER in a SOURCE clause of the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1_subtract_corr_word_equivalence
       *> rules: [1985-SR-VI.6.26.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f31_02
       *> rules: [1985-SR-XIII.4.4.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.4.3 SR1 - INITIATE names report-names each defined by a

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5857-external-relative-key-same-positions-85
       *> rules: [1985-GR-VIII.2.4.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5857, the control. REL-KEY is positions 1-4 of the

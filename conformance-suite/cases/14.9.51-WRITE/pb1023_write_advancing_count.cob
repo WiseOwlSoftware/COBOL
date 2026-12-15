@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1023_write_advancing_count
       *> rules: [SR-14.9.51.3-14, SR-14.9.51.3-15, 1985-SR-VII.4.7.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904: portable. N-PACK was USAGE COMP-3, which the

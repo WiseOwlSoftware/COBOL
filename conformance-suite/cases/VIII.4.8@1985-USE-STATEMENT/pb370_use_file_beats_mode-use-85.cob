@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_use_file_beats_mode-use-85
       *> rules: [1985-GR-VIII.4.8.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of pb370_use_file_beats_mode, the F1 leg. §1985:VIII.4.8.4 GR5: the procedures of a USE statement

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf29_05
       *> rules: [1985-GR-IX.4.5.4-13, 1985-GR-IX.4.5.4-15, 1985-GR-IX.4.5.4-16]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * §1985:IX.4.5.4 GR13 - READ ... NEXT on a DYNAMIC indexed file

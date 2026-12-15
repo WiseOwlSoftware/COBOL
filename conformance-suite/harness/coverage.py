@@ -109,7 +109,42 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     # text the lexer or the preprocessor reads before the parse (`TEXT_FRAMES`, `LITERAL_FRAMES`)
     "IV.4.2.2.2.1.1": ["nonNumericLiteral"], "XII.2.2": ["copyStatement"], "XII.3.2": ["replaceStatement"],
     "VIII.2.4.2": ["fileControlClauseGroup"], "VI.5.10.2": ["dataDescriptionEntry"],
+    # the 2002 rows (`2002-FMT-<clause>`) whose grammar rule is not their subject's name in camel case: the file-control and
+    # I-O-CONTROL clauses, the screen, report and validate clauses of 13.16 (a clause both a report group and a screen item
+    # take names each rule), and the statements the text names by a heading
+    "12.3.4.14.1": ["fileReserveClause"], "12.3.4.5.1": ["alternateKeyClause"], "12.3.4.6.1": ["fileCollatingSequenceClause"],
+    "12.3.5.1": ["ioControlParagraph"], "13.16.3.1": ["screenAutoClause"], "13.16.4.1": ["screenBackgroundColorClause"],
+    "13.16.6.1": ["screenBellClause"], "13.16.7.1": ["screenBlankClause"], "13.16.9.1": ["screenBlinkClause"],
+    "13.16.12.1": ["reportCodeClause"], "13.16.14.1": ["reportColumnClause", "screenColumnClause"],
+    "13.16.15.1": ["reportControlClause"], "13.16.17.1": ["validateDestinationClause"], "13.16.19.1": ["screenEraseClause"],
+    "13.16.21.1": ["screenForegroundColorClause"], "13.16.23.1": ["screenFromClause"], "13.16.24.1": ["screenFullClause"],
+    "13.16.26.1": ["reportGroupIndicateClause"], "13.16.28.1": ["screenHighlightClause"], "13.16.29.1": ["validateInvalidClause"],
+    "13.16.33.1": ["reportLineClause", "screenLineClause"], "13.16.34.1": ["screenLowlightClause"],
+    "13.16.35.1": ["reportNextGroupClause"], "13.16.37.1": ["reportPageClause"], "13.16.45.1": ["screenRequiredClause"],
+    "13.16.46.1": ["screenReverseVideoClause"], "13.16.48.1": ["screenSecureClause"], "13.16.51.1": ["reportSourceClause"],
+    "13.16.52.1": ["reportSumClause"], "13.16.53.1": ["syncClause"], "13.16.54.1": ["screenToClause"],
+    "13.16.57.1": ["screenUnderlineClause"], "13.16.62.1": ["reportVaryingClause"], "13.16.31.1": ["levelNumber"],
+    "13.4.1": ["workingStorageSection"], "13.5.1": ["localStorageSection"], "13.6.1": ["linkageSection"],
+    "12.2.1": ["configurationSection"], "12.3.1": ["inputOutputSection"], "12.1.1": ["environmentDivision"],
+    "11.1.1": ["identificationDivisionText"], "13.1.1": ["dataDivision"], "14.1.1": ["procedureDivision"],
+    "14.8.46.1": ["validateFacilityStatement"], "8.8.3.1": ["concatenationExpression"], "8.4.2.8.1": ["selfAndSuper"],
+    "8.4.2.7.1": ["predefinedNull"],
 }
+#: The 2002 rows (by section) whose frame is not written yet: the compilation group and the directives the preprocessor reads, the
+#: structure and entry rows that name no one grammar rule, the identifier, literal and condition forms whose operands the matcher's
+#: reading of a parse node (`operand_ok`, `OPERAND_RULES`) does not yet take. Each is a row of the catalog that no test can credit
+#: until its frame is written, so every point of it is owed and `unframed` counts them: the status line prints that count beside
+#: the owed points. A row listed here that `frames_of` resolves otherwise is refused (the entry is to be deleted), and the 1985
+#: catalog lists none: a 1985 row no frame carries is an error.
+UNFRAMED = frozenset({
+    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "12.3.4.1", "13.13.1", "13.16.11.1", "13.16.16.1", "13.16.18.1", "13.16.39.1",
+    "13.3.1", "13.3.5.1", "13.7.1", "13.8.1", "14.6.8.1", "7.1.2.1", "7.1.3.1", "7.2.1", "7.2.10.1", "7.2.11.1", "7.2.12.1",
+    "7.2.13.1", "7.2.14.1", "7.2.15.1", "7.2.16.1", "7.2.17.1", "7.2.18.1", "7.2.19.1", "7.2.7.3.1", "7.2.8.1", "7.2.9.1",
+    "8.3.1.2.1.1", "8.3.1.2.3.1", "8.3.1.2.4.1", "8.3.1.2.5.1", "8.4.1.1.1", "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1",
+    "8.4.2.11.1", "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1", "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1",
+    "8.4.2.9.1", "8.4.3.1", "8.7.5.1", "8.8.4.1.1.1", "8.8.4.1.2.1", "8.8.4.1.3.1", "8.8.4.1.4.1", "8.8.4.1.5.1",
+    "8.8.4.1.6.1", "8.8.4.1.7.1", "8.8.4.2.1.1", "8.8.4.2.2.1", "8.8.4.2.4.1", "A.2.5.1", "A.2.6.1"
+})
 #: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
 #: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
 #: entry's tokens, from the format's first word on, as far as it derives (`Catalog.credit`).
@@ -126,9 +161,11 @@ TEXT_FRAMES = text_frames.FRAMES
 #: Frames whose node is one lexer token the reader spells out: the characters between a nonnumeric literal's quotation marks.
 LITERAL_FRAMES = ("nonNumericLiteral",)
 #: A clause or entry row's frames by the module that holds it, for rows that name no rule of their own.
-SUBJECT = re.compile(r"^THE (.*?) (STATEMENT|CLAUSE|PARAGRAPH|ENTRY)$")
-#: Sections of the 1989 amendment's intrinsic functions (`1989-FMT-A.2.<n>.2`): every one is a function call.
-FUNCTION_ROW = re.compile(r"^A\.2\.\d+\.2$")
+#: (the 1985 inventory names a subject `THE READ STATEMENT`, the 2002 one `READ statement`)
+SUBJECT = re.compile(r"^(?:THE )?(.*?) (STATEMENT|CLAUSE|PARAGRAPH|ENTRY)$", re.IGNORECASE)
+#: Rows of the intrinsic functions, each one a function call: the 1989 amendment's `1989-FMT-A.2.<n>.2` and the 2002 text's
+#: `2002-FMT-15.<n>.1` (one `<NAME> function` clause each).
+FUNCTION_ROW = re.compile(r"^(?:198[59]-FMT-A\.2\.\d+\.2|2002-FMT-15\.\d+\.1)$")
 #: A row whose name is a rule's name in another spelling or a word the grammar splits.
 WORD_FIXUPS = {"I-O-CONTROL": "ioControl", "FILE CONTROL": "fileControl"}
 
@@ -151,9 +188,14 @@ def frames_of(row_id: str, subject: str, rules: set[str]) -> list[str]:
     """The frames whose nodes carry the row's formats: grammar rules, and the text frames of `TEXT_FRAMES`; raises for a row it
     cannot place, so a row added to the catalog is never silently owed."""
     section = row_id.split("-FMT-", 1)[1]
+    if row_id.startswith("2002-") and section in UNFRAMED:
+        if section in FRAME_OVERRIDES or FUNCTION_ROW.match(row_id) or ((m := SUBJECT.match(subject)) and
+                                                                        camel(m.group(1)) + m.group(2).capitalize() in rules):
+            raise points.CatalogError(f"{row_id} is listed in coverage.UNFRAMED and has a frame: delete the entry")
+        return []
     if section in FRAME_OVERRIDES:
         out = FRAME_OVERRIDES[section]
-    elif FUNCTION_ROW.match(section):
+    elif FUNCTION_ROW.match(row_id):
         out = ["functionCall"]
     elif (m := SUBJECT.match(subject)) and (cand := camel(m.group(1)) + m.group(2).capitalize()) in rules:
         out = [cand]
@@ -494,7 +536,7 @@ class Catalog:
     def __init__(self, data: dict) -> None:
         import inventory_view
         rules = grammar_rules()
-        subjects = {r["rule-id"]: r["subject"] for r in inventory_view.inventory(points.EDITION) if r["kind"] == "FMT"}
+        subjects = {r["rule-id"]: r["subject"] for r in inventory_view.inventory(data["edition"]) if r["kind"] == "FMT"}
         self.formats: list[tuple[str, int, formats.Node, list[dict]]] = []
         self.by_rule: dict[str, list[int]] = collections.defaultdict(list)
         #: the formats matched against a window of their frame's tokens (`WITHIN_ENTRY`)
@@ -638,7 +680,7 @@ def read_record(edition: str = "85", directory: Path = POINTS_DIR, ids: list[str
                 entries: dict[str, dict[str, str]] | None = None) -> dict[str, set[str]]:
     """test id -> the points its record credits at `edition` (`read_entries`, or the `entries` already read). `ids` is
     `numbered(catalog)`; a number past its end is a record of another catalog, and every test holding one is named."""
-    ids = numbered(points.load()) if ids is None else ids
+    ids = numbered(points.load(edition)) if ids is None else ids
     out: dict[str, set[str]] = {}
     lacking: list[str] = []
     for test, entry in (read_entries(edition, directory) if entries is None else entries).items():
@@ -735,7 +777,7 @@ def unmet(edition: str) -> int:
     its test, the catalog and the reading as they stand (`inputs_of`): a test accepted at `edition` with no record, a record
     of an older catalog or reading, of a test that changed, or naming a point number the catalog lacks; each refusal names
     every test it holds."""
-    data = points.load()
+    data = points.load(edition)
     tests = accepted(edition)
     entries = read_entries(edition)
     if (missing := sorted({c.test_id for c in tests} - set(entries) - translation_failures(edition))):
@@ -753,11 +795,19 @@ def unmet(edition: str) -> int:
     return len(points.point_ids(data) - {p for c in tests for p in record[c.test_id]} - reachable.upheld(data))
 
 
+def unframed(edition: str) -> int:
+    """The points of the rows no frame carries yet (`UNFRAMED`): owed until a test can credit them, and counted apart so the
+    status line shows how much of the owed count is the reading's and not the tests'."""
+    data = points.load(edition)
+    return sum(len(f["points"]) for row, fmts in data["rows"].items() if row.startswith("2002-")
+               and row.split("-FMT-", 1)[1] in UNFRAMED for f in fmts)
+
+
 def argued_upheld(edition: str) -> int:
     """The points that no test credits and that leave the owed count because a refuter upheld the argument that no portable program
     earns them (`reachable.upheld`): the status line prints them beside the owed ones, so the exclusion is never silent."""
     import reachable
-    data = points.load()
+    data = points.load(edition)
     record = read_record(edition)
     credited = {p for c in accepted(edition) for p in record.get(c.test_id, ())}
     return len(reachable.upheld(data) - credited)
@@ -831,14 +881,19 @@ def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, s
     return credited
 
 
-def record_text(edition: str, numbers: list[int], inputs: dict[str, str]) -> str:
+def record_text(edition: str, numbers: list[int], inputs: dict[str, str], held: dict | None = None) -> str:
     """The one spelling of a test's record file (RECORD_FIELDS, in order), so a test whose credit and inputs did not move is
-    rewritten byte for byte."""
-    return json.dumps({edition: {"points": encode(numbers), **{k: inputs[k] for k in RECORD_FIELDS[1:]}}}) + "\n"
+    rewritten byte for byte. `held` is the file's other editions' records, which stay as they are: a test accepted at two
+    editions has one file holding both."""
+    return json.dumps({**(held or {}), edition: {"points": encode(numbers), **{k: inputs[k] for k in RECORD_FIELDS[1:]}}}) + "\n"
+
+
+def held_records(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
 def record(edition: str, dll: Path) -> int:
-    data = points.load()
+    data = points.load(edition)
     cat = Catalog(data)
     tests = accepted(edition)
     credited = measure(cat, tests, dll, edition)
@@ -846,11 +901,17 @@ def record(edition: str, dll: Path) -> int:
     POINTS_DIR.mkdir(parents=True, exist_ok=True)
     index = {pid: n for n, pid in enumerate(numbered(data))}
     for test, ids in credited.items():
-        (POINTS_DIR / f"{test}.json").write_text(record_text(edition, [index[i] for i in ids], inputs[test]),
-                                                 encoding="utf-8", newline="\n")
+        path = POINTS_DIR / f"{test}.json"
+        path.write_text(record_text(edition, [index[i] for i in ids], inputs[test], held_records(path)), encoding="utf-8", newline="\n")
     for old in sorted(POINTS_DIR.glob("*.json")):
-        if old.stem not in credited:
-            old.unlink()                                   # a test that no longer accepts the edition keeps no record
+        if old.stem not in credited:                       # a test that no longer accepts the edition keeps no record of it
+            held = held_records(old)
+            if held.pop(edition, None) is None:
+                continue
+            if held:
+                old.write_text(json.dumps(held) + "\n", encoding="utf-8", newline="\n")
+            else:
+                old.unlink()
     print(f"recorded {len(credited)} test(s)")
     return unproven(cat, data, credited, dll, edition)
 
@@ -873,7 +934,7 @@ def verify(edition: str, dll: Path) -> int:
     whose credit differs."""
     if (rc := check(edition)) != 0:
         return rc
-    cat = Catalog(points.load())
+    cat = Catalog(points.load(edition))
     tests = accepted(edition)
     rec = read_record(edition)
     got = measure(cat, tests, dll, edition)
@@ -881,7 +942,7 @@ def verify(edition: str, dll: Path) -> int:
         print(f"=== POINTS {edition}: STALE — {len(differ)} test(s) credit other points under this build's parse than the "
               f"record says (coverage.py --record): {differ} ===")
         return 1
-    if (rc := unproven(cat, points.load(), got, dll, edition)) != 0:
+    if (rc := unproven(cat, points.load(edition), got, dll, edition)) != 0:
         return rc
     print(f"=== POINTS {edition}: CURRENT — the record is this build's parse of {len(got)} test(s) ===")
     return 0
@@ -898,7 +959,7 @@ def check(edition: str) -> int:
         print(f"=== POINTS {edition}: STALE — {e} ===")
         return 1
     import reachable
-    if (unearnable := reachable.unearnable(points.load())):
+    if (unearnable := reachable.unearnable(points.load(edition))):
         print(*unearnable[:20], sep=chr(10))
         print(f"=== POINTS {edition}: CATALOG ERROR — {len(unearnable)} point(s) the matcher credits on no text of their format (reachable.py) ===")
         return 1
@@ -908,7 +969,7 @@ def check(edition: str) -> int:
 
 def report(edition: str) -> int:
     unmet(edition)                                         # a missing or stale record fails here, as the status line's does
-    data = points.load()
+    data = points.load(edition)
     ids = points.point_ids(data)
     tests = {c.test_id for c in accepted(edition)}
     rec = read_record(edition)
@@ -925,7 +986,7 @@ def report(edition: str) -> int:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--edition", required=True, choices=["85"])
+    ap.add_argument("--edition", required=True, choices=points.EDITIONS)
     ap.add_argument("--record", action="store_true", help="parse every test accepted at the edition and write wiseowl/points/")
     ap.add_argument("--check", action="store_true",
                     help="exit 1 when the record is not a measure of the tests' text, the catalog and the reading as they stand "

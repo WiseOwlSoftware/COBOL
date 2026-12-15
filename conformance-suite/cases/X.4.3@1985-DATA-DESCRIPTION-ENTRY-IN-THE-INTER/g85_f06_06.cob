@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f06_06
       *> rules: [1985-SR-X.4.3.3-4, 1985-GR-X.4.3.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.4.3.3 SR4 - the GLOBAL clause stands in a data

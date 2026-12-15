@@ -304,9 +304,11 @@ class Inputs:
 
     def band(self, rule_id: str) -> list[str]:
         """The editions at which the rule exists: the newest edition's row states its band; an older edition's rule is
-        a rule of its own text, at that edition alone (its successor at a later one is another rule, §10.2)."""
+        at its own edition, and, where its change record is chained (KEPT), at every edition that record bridges
+        (`lineage.spanned`, the band rule of §10.2): its successor at a later edition states the same requirement."""
         if rule_id in self.older:
-            return [self.older[rule_id].spelling]
+            ed = self.older[rule_id]
+            return lineage.spanned(ed, self.schema) if lineage.chained(self.rows[rule_id], self.schema) else [ed.spelling]
         return self.schema.split(self.rows[rule_id].get("editions", ""), self.schema.editions_sep)
 
     def year_of(self, rule_id: str) -> int | None:

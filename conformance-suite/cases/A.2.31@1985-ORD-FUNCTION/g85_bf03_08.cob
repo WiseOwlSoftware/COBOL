@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf03_08
       *> rules: [1989-FMT-A.2.31.2, 1989-RV-A.2.31.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

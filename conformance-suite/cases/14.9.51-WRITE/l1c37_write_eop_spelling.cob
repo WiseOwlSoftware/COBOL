@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c37_write_eop_spelling
       *> rules: [SR-14.9.51.3-20, 1985-SR-VII.4.7.3-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.51.3 SR20 — EOP and END-OF-PAGE are equivalent

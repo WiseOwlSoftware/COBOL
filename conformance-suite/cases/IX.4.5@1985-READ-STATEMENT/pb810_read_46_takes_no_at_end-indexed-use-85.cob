@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb810_read_46_takes_no_at_end-indexed-use-85
       *> rules: [1985-GR-IX.4.5.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.5.4 GR4: "If the file position indicator indicates

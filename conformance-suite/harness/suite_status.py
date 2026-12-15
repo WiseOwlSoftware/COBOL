@@ -3,7 +3,8 @@
 
     python conformance-suite/harness/suite_status.py --edition 85
 
-Seven terms, each read from its own tool and each a count of what is still owed:
+Seven terms, each read from its own tool and each a count of what is still owed (the NIST and awaiting terms are `n/a` at an edition
+CCVS85 does not test, `crosswalk.applies`):
 
     rows            observable catalog rows no cleared test witnesses              obligations.py (PB6048)
     points          coverage points no test credits                                coverage.py `unmet(edition)` (PB6050)
@@ -42,8 +43,10 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts
 from standard_streams import ensure_utf8  # noqa: E402
 
 UNMEASURED = "UNMEASURED"
+#: A term that is no term of the edition (NIST at an edition CCVS85 does not test): neither owed nor unmeasured, so it neither fails the line nor reads 0.
+NOT_APPLICABLE = "n/a"
 #: edition -> the edition its transcription's text-layer diff measures (a key of text_layer_diff.RUNS)
-TRANSCRIPTIONS = {"85": 1985}
+TRANSCRIPTIONS = {"85": 1985, "2002": 2002}
 #: the second-compiler measurement's compiler (adapters/<compiler>.json), read for every edition it records
 SECOND_COMPILER = "gnucobol"
 #: the compiler whose own failures are recorded (measurements.py, kb/Work PB7195)
@@ -63,6 +66,8 @@ def module_term(module: str, edition: str, root: Path, function: str = "unmet") 
     if not (root / "harness" / f"{module}.py").is_file():
         return UNMEASURED
     mod = importlib.import_module(module)
+    if (applies := getattr(mod, "applies", None)) is not None and not applies(edition):
+        return NOT_APPLICABLE
     count = getattr(mod, function, None)
     if not callable(count):
         raise StatusError(f"harness/{module}.py exists but defines no {function}(edition): the status line cannot read its term")
@@ -109,7 +114,7 @@ def own_failures(root: Path, edition: str) -> dict[str, Any]:
 
 
 def verdict_line(edition: str, terms: dict[str, int | str]) -> str:
-    if all(isinstance(v, int) and v == 0 for v in terms.values()):
+    if all(v == NOT_APPLICABLE or (isinstance(v, int) and v == 0) for v in terms.values()):
         return f"=== SUITE {edition}: COMPLETE ==="
     parts = " · ".join(f"{name} {terms[name]}" + (f" (unclassified {terms[UNCLASSIFIED]})" if name == FAILURES and UNCLASSIFIED in terms else "")
                        for name in TERMS)
@@ -143,9 +148,12 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
            "awaiting": "crosswalk.py (PB6049) does not exist yet",
            "transcription": "the text-layer diff does not measure this edition (PB6135)"}
     for name in why:
-        detail[name] = f"{UNMEASURED}: {why[name]}" if terms[name] == UNMEASURED else f"{terms[name]} owed"
+        detail[name] = (f"{UNMEASURED}: {why[name]}" if terms[name] == UNMEASURED else
+                        f"{NOT_APPLICABLE}: NIST CCVS85 tests the 1985 standard alone" if terms[name] == NOT_APPLICABLE else f"{terms[name]} owed")
     if terms["points"] != UNMEASURED and (argued := module_term("coverage", edition, root, "argued_upheld")):
         detail["points"] += f" ({argued} argued, upheld)"
+    if terms["points"] != UNMEASURED and (unframed := module_term("coverage", edition, root, "unframed")):
+        detail["points"] += f" ({unframed} of them in rows no frame carries yet, coverage.UNFRAMED)"
     return terms, detail
 
 

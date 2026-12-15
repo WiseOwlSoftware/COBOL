@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f17_04
       *> rules: [1985-GR-VIII.2.3.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.2.3.4 GR6 - the FILE STATUS clause of a relative file

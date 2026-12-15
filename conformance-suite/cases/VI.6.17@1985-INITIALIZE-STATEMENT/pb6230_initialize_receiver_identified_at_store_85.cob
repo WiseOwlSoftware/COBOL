@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6230_initialize_receiver_identified_at_store_85
       *> rules: [1985-GR-VI.6.17.4-2, 1985-GR-VI.6.17.4-6, 1985-GR-IV.4.3.8.4.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

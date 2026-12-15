@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf25_08
       *> rules: [1985-GR-VIII.4.5.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.5.4 GR8 - READ ... INTO on a relative file is the

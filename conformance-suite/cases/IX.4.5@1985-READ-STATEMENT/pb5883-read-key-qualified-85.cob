@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5883-read-key-qualified-85
       *> rules: [1985-SR-IX.4.5.3-2, 1985-SR-IX.4.5.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5883, the control. "Data-name-1 may be qualified"

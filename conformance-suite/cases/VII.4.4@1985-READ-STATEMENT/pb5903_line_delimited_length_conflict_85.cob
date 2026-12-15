@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5903_line_delimited_length_conflict_85
       *> rules: [1985-GR-VII.4.4.4-13, 1985-GR-VII.2.8.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

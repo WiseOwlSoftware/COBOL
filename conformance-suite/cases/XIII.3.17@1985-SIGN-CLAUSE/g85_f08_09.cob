@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f08_09
       *> rules: [1985-GR-XIII.3.17.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.17.4 GR3 - a SIGN clause in a report group

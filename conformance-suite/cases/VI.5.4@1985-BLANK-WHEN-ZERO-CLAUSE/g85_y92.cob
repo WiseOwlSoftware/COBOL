@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_y92
       *> rules: [1985-GR-VI.5.4.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.4.4 GR2 (cite.py --check OK): "When the BLANK WHEN ZERO

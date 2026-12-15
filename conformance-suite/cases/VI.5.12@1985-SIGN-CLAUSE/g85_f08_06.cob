@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f08_06
       *> rules: [1985-GR-VI.5.12.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904: portable. L and T carry SIGN LEADING and SIGN

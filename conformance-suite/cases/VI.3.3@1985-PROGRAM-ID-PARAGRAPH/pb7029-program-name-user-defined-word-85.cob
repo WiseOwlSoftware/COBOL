@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-program-name-user-defined-word-85
       *> rules: [1985-SR-VI.3.3.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.3.3.3 SR1, "The program-name must conform to the rules for formation of a user-defined

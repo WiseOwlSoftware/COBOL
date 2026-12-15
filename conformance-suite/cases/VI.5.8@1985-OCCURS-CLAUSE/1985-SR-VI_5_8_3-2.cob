@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_5_8_3-2
       *> rules: [1985-SR-VI.5.8.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.3 SR2 (THE OCCURS CLAUSE). An output test: the

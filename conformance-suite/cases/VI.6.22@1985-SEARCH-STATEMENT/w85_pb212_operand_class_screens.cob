@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb212_operand_class_screens
       *> rules: [1985-SR-VI.6.22.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

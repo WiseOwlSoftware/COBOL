@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf27_02
       *> rules: [1985-GR-VIII.4.6.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.6.4 GR9 - "The execution of the REWRITE statement

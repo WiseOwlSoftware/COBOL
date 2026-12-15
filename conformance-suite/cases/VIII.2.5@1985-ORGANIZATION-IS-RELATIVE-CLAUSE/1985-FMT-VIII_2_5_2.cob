@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-VIII_2_5_2
       *> rules: [1985-FMT-VIII.2.5.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.2.5.2 (THE ORGANIZATION IS RELATIVE CLAUSE), the

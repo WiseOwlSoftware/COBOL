@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f04_06
       *> rules: [1985-SR-IV.4.3.8.1-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.1 SR2 - a user-defined name is uniquely referenced

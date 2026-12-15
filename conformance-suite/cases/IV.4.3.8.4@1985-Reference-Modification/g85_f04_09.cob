@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f04_09
       *> rules: [1985-SR-IV.4.3.8.4.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.4.3 SR4 - "Data-name-1 may be qualified or

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb363_before_reporting_legal_store
       *> rules: [SR-14.9.49.3-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.49.3 SR10/SR11 (kb/Work PB363) restrict a USE BEFORE

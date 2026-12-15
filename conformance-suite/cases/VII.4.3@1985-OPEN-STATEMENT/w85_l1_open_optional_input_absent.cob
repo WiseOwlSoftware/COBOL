@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1_open_optional_input_absent
       *> rules: [1985-GR-VII.4.3.4-13, 1985-GR-VIII.4.4.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

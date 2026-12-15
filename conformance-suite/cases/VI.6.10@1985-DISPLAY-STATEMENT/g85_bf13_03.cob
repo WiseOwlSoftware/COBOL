@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf13_03
       *> rules: [1985-GR-VI.6.10.4-1, 1985-GR-VI.6.10.4-4, 1985-GR-VI.6.10.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.10.4 GR1 - the operands are transferred in the order

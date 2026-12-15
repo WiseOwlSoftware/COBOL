@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb524_linage_operand_shapes
       *> rules: [SR-13.18.34.3-2, SR-13.18.34.3-3, 1985-SR-VII.3.7.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB524 - ISO 13.18.34.3, the LINAGE clause syntax rules,

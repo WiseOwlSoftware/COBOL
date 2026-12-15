@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7030_index_data_item_compare_85
       *> rules: [1985-GR-VI.6.3.1.1.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.3.1.1.3 GR3 - a relation test may be made between an

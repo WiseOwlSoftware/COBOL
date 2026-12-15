@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_5_15_6-3
       *> rules: [1985-GR-VI.5.15.6-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 1985:VI.5.15.6 GR3 (THE VALUE CLAUSE): "the group area is

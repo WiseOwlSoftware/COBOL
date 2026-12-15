@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5890_corresponding_initialize_keep_control_85
       *> rules: [1985-SR-XIII.4.9.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.9.3 SR4: "A USE BEFORE REPORTING procedure must

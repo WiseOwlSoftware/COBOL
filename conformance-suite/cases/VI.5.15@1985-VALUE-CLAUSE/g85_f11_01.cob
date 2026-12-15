@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f11_01
       *> rules: [1985-GR-VI.5.15.6-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.15.6 GR4 - group VALUE beside USAGE IS DISPLAY.

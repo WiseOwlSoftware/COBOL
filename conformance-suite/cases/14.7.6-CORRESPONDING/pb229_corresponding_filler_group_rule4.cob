@@ -2,7 +2,7 @@
       *> id: pb229_corresponding_filler_group_rule4
       *> rules: [GR-14.7.6-1, GR-14.7.6-4, GR-14.7.6-5, GR-14.9.2.4-5,
       *>    1985-GR-VI.6.4.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB229 - ISO 14.7.6 rules 1, 4 and 5 for ADD, SUBTRACT

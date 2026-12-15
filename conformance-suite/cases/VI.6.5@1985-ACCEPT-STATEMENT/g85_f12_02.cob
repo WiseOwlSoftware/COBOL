@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f12_02
       *> rules: [1985-GR-VI.6.5.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904: portable (review round 2, R2-1). The test uses

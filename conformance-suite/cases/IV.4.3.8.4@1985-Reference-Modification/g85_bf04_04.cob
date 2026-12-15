@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf04_04
       *> rules: [1985-GR-IV.4.3.8.4.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.4.4 GR2 - numeric, numeric edited, alphabetic

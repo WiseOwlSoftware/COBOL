@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6842_synchronized_items_keep_their_values_85
       *> rules: [1985-FMT-VI.5.13.2, 1985-GR-VI.5.13.4-1, 1985-GR-VI.5.13.4-2, 1985-GR-VI.5.13.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6842, the portable witness of g85_f09_02. §1985:VI.5.13.2: the format {SYNCHRONIZED | SYNC}

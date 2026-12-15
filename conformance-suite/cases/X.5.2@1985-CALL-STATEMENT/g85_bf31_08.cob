@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf31_08
       *> rules: [1985-GR-X.5.2.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR11 - "The values of the parameters referenced

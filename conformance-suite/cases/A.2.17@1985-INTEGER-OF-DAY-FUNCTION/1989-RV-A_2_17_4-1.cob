@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-RV-A_2_17_4-1
       *> rules: [1989-RV-A.2.17.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.17.4 RV1 (THE INTEGER-OF-DAY FUNCTION). An output

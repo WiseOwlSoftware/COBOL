@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-X_2_4_2-1
       *> rules: [1985-GR-X.2.4.2-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.2.4.2 GR1 (INITIAL STATE OF A PROGRAM). An output test:

@@ -128,6 +128,18 @@ def case_09_an_expression_placement_does_not_know_is_refused_loudly(expect):
         expect("an unknown expression raises", False, "no error")
 
 
+def case_10_an_unchanged_test_is_placed_by_its_accept_field_alone(expect):
+    order = ["85", "2002", "2014", "2023"]
+    expect.equal("the newer edition joins in the order of the editions", T.placed(["85", "2014"], "2002", order), ["85", "2002", "2014"])
+    src = ("      *>--- conformance-case\n      *> id: t\n      *> accept: [85]\n      *> source-format: fixed\n"
+           "      *>---\n       IDENTIFICATION DIVISION.\n")
+    expect.equal("only the header's accept line changes", T.with_accept(src, "[85, 2002]"), src.replace("accept: [85]", "accept: [85, 2002]"))
+    crlf = src.replace("\n", "\r\n")
+    expect.equal("a CRLF file keeps its line ends", T.with_accept(crlf, "{from: 85}"), crlf.replace("accept: [85]", "accept: {from: 85}"))
+    expect.equal("a header with no accept line is refused", T.with_accept(src.replace("      *> accept: [85]\n", ""), "[85, 2002]"), None)
+    expect.equal("a wrapped accept is refused", T.with_accept(src.replace("[85]\n", "[85,\n      *>     2002]\n"), "[85]"), None)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

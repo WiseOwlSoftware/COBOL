@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f14_04
       *> rules: [1985-SR-VI.6.27.3-6, 1985-GR-VI.6.27.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.27.3 SR6 - DELIMITER IN and COUNT IN 'may be

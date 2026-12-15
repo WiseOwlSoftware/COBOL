@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_26_4-4
       *> rules: [1985-GR-VI.6.26.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.26.4 GR4 (THE SUBTRACT STATEMENT). An output test:

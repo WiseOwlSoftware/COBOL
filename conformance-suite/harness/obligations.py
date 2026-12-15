@@ -1,36 +1,36 @@
 #!/usr/bin/env python3
-"""The 1985 catalog's row obligations and what witnesses each row (DESIGN-conformance-suite.md §6.1, §8 Stage 0, kb/Work PB6048).
+"""One edition's catalog: its row obligations and what witnesses each row (DESIGN-conformance-suite.md §6.1, §8 Stage 0, kb/Work PB6048).
 
-    python conformance-suite/harness/obligations.py                    # the 85 rows by witness, one verdict line
+    python conformance-suite/harness/obligations.py                    [--edition 2002]  # one edition's rows by witness (default 85), one verdict line
     python conformance-suite/harness/obligations.py --repair-headers   # add each omitted row to the header of its test
 
-§6.1 cut to a 1985 row: a GR, RV or AR row owes an accepted test whose output shows the rule's effect; an SR row owes an
+§6.1 cut to a row of the edition's catalog (the examples read 1985; at 2002 the same cuts apply, the 2002 rows' ids `2002-<kind>-<clause>`): a GR, RV or AR row owes an accepted test whose output shows the rule's effect; an SR row owes an
 accepted test of the legal form (a violation test at 85 is a diagnosis-layer test, §8, and never meets the obligation);
 an FMT row owes an accepted test and every coverage point (the points are PB6050's, so this module reports the
 accepted-test half and `suite_status.py` reads the points term from its own tool). Each row is counted ONCE, under the
 first witness kind that holds:
 
     non-support          the row's verdict is DOCUMENTED-NON-SUPPORT: nothing to observe until implemented
-    suite                a test of the suite (a cleared test) that accepts at 85 names the row in its header `rules`
+    suite                a test of the suite (a cleared test) that accepts at the edition names the row in its header `rules`
     determination        a DOC row docs/CONFORMANCE.md §7 determines
     derivation           a standing derivation settles the row (no test owed)
     implementor-only     every effect a program can show of the row is the implementor's choice, so no portable test can
                          witness it: the row is ruled so in `implementor-only.json` (the 1985 citation that leaves the effect
                          to the implementor, the argument, and an UPHELD refuter record), and a test of either tree that
-                         accepts it at 85, or that WiseOwl refuses there, pins WiseOwl's own choice (a ruled row with no
+                         accepts it at the edition, or that WiseOwl refuses there, pins WiseOwl's own choice (a ruled row with no
                          such test is refused: nothing would pin it)
-    accepted-uncleared   a `cases/` test that accepts at 85 names it, none of them cleared yet (Stage 2 clears them)
-    wiseowl-tree-only    only accepted-at-85 tests of the `wiseowl/` tree name it: that tree joins no suite
+    accepted-uncleared   a `cases/` test that accepts at the edition names it, none of them cleared yet (Stage 2 clears them)
+    wiseowl-tree-only    only accepted-at-the-edition tests of the `wiseowl/` tree name it: that tree joins no suite
                          (`generate.Case.in_suite`), so no clearing pass can witness the row; it needs a `cases/` test
                          (an authoring obligation, Stage 3, kb/Work PB6104)
-    refusal-only         only tests WiseOwl refuses or the suite flags at 85 name it: no accepted test yet
-    other-edition-only   only tests with no behaviour at 85 name it
-    header-omits         no header names it, and its inventory `test-ref` names a `cases/` test that accepts at 85 ALONE
+    refusal-only         only tests WiseOwl refuses or the suite flags at the edition name it: no accepted test yet
+    other-edition-only   only tests with no behaviour at the edition name it
+    header-omits         no header names it, and its inventory `test-ref` names a `cases/` test that accepts at the edition ALONE
                          whose header omits it: a header to repair (`--repair-headers`), never an authoring task
-    shared-test          no header names it, and the `test-ref` `cases/` tests that accept at 85 accept another edition too: a 1985
-                         row's test runs at 85 alone (§12.1, and the generator refuses a test accepted outside its rules'
-                         bands), so the row needs an 85-only test, an authoring obligation (Stage 3)
-    no-test           no header names it and no `test-ref` `cases/` test accepts at 85 (a `wiseowl/` test does not count,
+    shared-test          no header names it, and the `test-ref` `cases/` tests that accept at the edition accept another edition too: a 1985
+                         row's test runs at the edition alone (§12.1, and the generator refuses a test accepted outside its rules'
+                         bands), so the row needs a test of that edition alone, an authoring obligation (Stage 3)
+    no-test           no header names it and no `test-ref` `cases/` test accepts at the edition (a `wiseowl/` test does not count,
                          it can never join a suite): an authoring obligation (Stage 3)
 
 The module takes the parsed tests and the inventory's rows and returns facts; `generate.py` stays the one reader of
@@ -52,8 +52,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(SUITE.parent / "scripts" / "spec"))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-
-VERDICT = "=== OBLIGATIONS 85: "
+import inventory_view  # noqa: E402  (scripts/spec: the one view of a held edition's rows)
+import lineage  # noqa: E402  (scripts/spec: the continuation of an older edition's rule)
 
 #: The witness kinds in the order a row is counted under the first that holds.
 WITNESS = ("non-support", "suite", "determination", "derivation", "implementor-only", "accepted-uncleared",
@@ -121,7 +121,7 @@ class RowFacts:
     witness: str
     #: the tests whose header names the row
     tests: tuple[str, ...]
-    #: for `header-omits`: the accepted-at-85 tests of the row's `test-ref` whose header must name it
+    #: for `header-omits`: the accepted-at-the-edition tests of the row's `test-ref` whose header must name it
     repair: tuple[str, ...] = ()
     #: what the row owes (`owed`)
     owes: tuple[str, ...] = ()
@@ -141,13 +141,18 @@ def refused_at(case: Any, diagnostics: dict[str, dict[str, Any]], edition: str) 
 def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostics: dict[str, dict[str, Any]],
              determined: Callable[[dict[str, Any]], bool], derived: Callable[[dict[str, Any]], bool],
              test_refs: Callable[[dict[str, Any]], list[str]], edition: str = "85",
-             implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False) -> list[RowFacts]:
+             implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False,
+             continues: Callable[[dict[str, Any]], Iterable[str]] = lambda row: ()) -> list[RowFacts]:
     """Every row of one edition's catalog with its obligation and its witness kind (the module docstring). A row ruled
     `implementor-only` that no test names at the edition is refused (ValueError): the ruling stands in for the portable
     test only beside the test that pins WiseOwl's choice, and a count that hid the missing pin is no measure. The pin is a
     test of either tree that accepts the row at the edition or that WiseOwl refuses there: a choice of the implementor's
     is WiseOwl's own, so its test belongs to the `wiseowl/` tree as readily as to `cases/`, and refusing a form the
-    implementor may decline (ENTER) is a choice a refusal test pins."""
+    implementor may decline (ENTER) is a choice a refusal test pins.
+
+    `continues` names, for a row, the rules of an older edition the row continues (the rule lineage, DESIGN-conformance-suite.md
+    §3.5: `lineage.continued_by`, less each rule with a recorded variant). A test of such a rule that accepts at the edition
+    names the row as well: the test is the older rule's, placed at the edition because the rule stands there unchanged."""
     cases = list(cases)
     by_id = {c.test_id: c for c in cases}
     named: dict[str, list[Any]] = {}
@@ -157,7 +162,9 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
     out: list[RowFacts] = []
     for row in rows:
         rule_id, kind, owes = row["rule-id"], row["kind"], owed(row, edition)   # owed refuses a kind §6.1 gives no obligation
-        tests = named.get(rule_id, [])
+        tests = list(named.get(rule_id, []))
+        for older_rule in continues(row):
+            tests += [c for c in named.get(older_rule, []) if accepts(c, edition) and c not in tests]
         accepted = [c for c in tests if accepts(c, edition)]
         repair: tuple[str, ...] = ()
         if row.get("verdict") == NON_SUPPORT:
@@ -183,10 +190,10 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
             witness = "other-edition-only"
         else:
             # a `wiseowl/` test is no witness and no header to repair: that tree joins no suite (PB6104)
-            at_85 = {tid for tid in map(_test_id_of, test_refs(row))
+            at_edition = {tid for tid in map(_test_id_of, test_refs(row))
                      if tid in by_id and by_id[tid].tree == SUITE_TREE and accepts(by_id[tid], edition)}
-            repair = tuple(sorted(tid for tid in at_85 if tuple(by_id[tid].accept) == (edition,)))
-            witness = "header-omits" if repair else "shared-test" if at_85 else "no-test"
+            repair = tuple(sorted(tid for tid in at_edition if tuple(by_id[tid].accept) == (edition,)))
+            witness = "header-omits" if repair else "shared-test" if at_edition else "no-test"
         out.append(RowFacts(rule_id, kind, OBLIGATION[kind], witness, tuple(sorted(c.test_id for c in tests)), repair,
                             owes))
     return out
@@ -273,6 +280,19 @@ def repair_headers(root: Path, cases: Iterable[Any], todo: dict[str, list[str]])
 
 # ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Callable[[dict[str, Any]], Iterable[str]]:
+    """Each row of `edition`'s catalog to the rules of the older edition it continues and no variant alters: the register of
+    the edge (`inputs.edge_register`) names the older rules whose content differs at the newer edition, and those credit nothing.
+    An edition that is not the edge's newer one continues nothing."""
+    edge = inputs.edge_register
+    if edition != edge.newer:
+        return lambda row: ()
+    older = inventory_view.inventory(int(edge.older) + 1900, inputs.schema)
+    altered = edge.by_rule()
+    carried = lineage.continued_by(older, rows, inputs.schema)
+    return lambda row: [x for x in carried.get(row["rule-id"], ()) if x not in altered]
+
+
 @functools.cache
 def facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any], Any]:
     """The facts of the repository's `edition` catalog, with the parsed tests and the generator's inputs; refuses (raises)
@@ -280,7 +300,6 @@ def facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any],
     line's rows term and the crosswalk's NIST term (crosswalk.py `unmet`) share the one generator run, and no caller edits
     the tree between its reads."""
     import generate as g
-    import inventory_view
     inputs, problems = g.repository_inputs()
     _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
     if reader.refusals:   # a stale record (reader.stale) leaves every count true
@@ -290,27 +309,29 @@ def facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any],
     rows = inventory_view.inventory(year, schema)
     facts = classify(rows, reader.cases, diagnostics=inputs.diagnostics, determined=inputs.determined,
                      derived=inputs.derived, implementor_only=inputs.implementor_only,
+                     continues=continuation(edition, rows, inputs),
                      test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
     return facts, reader.cases, inputs
 
 
-def verdict_line(c: dict[str, int]) -> str:
+def verdict_line(c: dict[str, int], edition: str) -> str:
     kinds = ", ".join(f"{k} {c[k]}" for k in WITNESS)
-    return (f"{VERDICT}{c['unmet']} of {c['observable']} observable rows lack a cleared test ({c['rows']} rows: {kinds}) ===")
+    return (f"=== OBLIGATIONS {edition}: {c['unmet']} of {c['observable']} observable rows lack a cleared test ({c['rows']} rows: {kinds}) ===")
 
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--edition", default="85", help="the edition's spelling, as 85 or 2002")
     ap.add_argument("--repair-headers", action="store_true",
-                    help="add every `header-omits` row to the header of each accepted-at-85 test its test-ref names")
+                    help="add every `header-omits` row to the header of each accepted-at-the-edition test its test-ref names")
     args = ap.parse_args(argv)
-    facts, cases, _ = facts_of_repository()
+    facts, cases, _ = facts_of_repository(args.edition)
     if args.repair_headers:
         todo = repairs(facts)
         changed = repair_headers(SUITE, cases, todo)
         print(f"  repaired {sum(len(v) for v in todo.values())} row name(s) in {changed} header(s)")
         return 0
-    print(verdict_line(counts(facts)))
+    print(verdict_line(counts(facts), args.edition))
     return 0
 
 

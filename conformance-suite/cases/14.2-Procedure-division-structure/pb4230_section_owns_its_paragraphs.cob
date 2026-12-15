@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4230_section_owns_its_paragraphs
       *> rules: [FMT-14.2.1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4230. Every paragraph after a section header is that

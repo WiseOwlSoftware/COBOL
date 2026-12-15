@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf01_02
       *> rules: [1985-SR-IV.4.2.2.2.2-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.2.2 SR3 - one decimal point, an assumed decimal

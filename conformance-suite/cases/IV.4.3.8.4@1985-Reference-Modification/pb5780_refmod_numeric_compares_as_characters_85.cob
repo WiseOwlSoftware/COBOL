@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5780_refmod_numeric_compares_as_characters_85
       *> rules: [1985-GR-IV.4.3.8.4.4-5, 1985-GR-IV.4.3.8.4.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5780 - a reference-modified numeric item is class

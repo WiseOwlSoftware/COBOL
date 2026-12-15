@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5796_range_figurative_class_accepted
       *> rules: [1985-SR-VI.6.13.3-4, SR-14.9.13.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.13.3 SR4 - "Two operands connected by a THROUGH

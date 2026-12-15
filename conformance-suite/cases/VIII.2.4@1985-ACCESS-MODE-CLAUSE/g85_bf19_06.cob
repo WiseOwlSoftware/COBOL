@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf19_06
       *> rules: [1985-GR-VIII.2.4.4-1, 1985-GR-VIII.2.4.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.2.4.4 GR1 - no ACCESS MODE clause: sequential access.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf18_02-first-use-85
       *> rules: [1985-GR-VII.4.2.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is

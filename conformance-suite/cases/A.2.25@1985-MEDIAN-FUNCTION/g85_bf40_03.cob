@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf40_03
       *> rules: [1989-RV-A.2.25.4-1, 1989-RV-A.2.25.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.25.4 RV1 - the content of the argument-1 with the

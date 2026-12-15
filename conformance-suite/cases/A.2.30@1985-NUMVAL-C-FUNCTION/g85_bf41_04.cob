@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf41_04
       *> rules: [1989-AR-A.2.30.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.30.3 AR2 - with DECIMAL-POINT IS COMMA "the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf21_01
       *> rules: [1985-GR-VII.2.6.3-2, 1985-GR-VII.2.6.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.6.3 GR2 - a sequential record is identified by the

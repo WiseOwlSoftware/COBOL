@@ -2,7 +2,7 @@
       *> id: pb7029-redefines-working-storage-85
       *> rules: [1985-SR-VI.5.10.3-1, 1985-SR-VI.5.10.3-2, 1985-SR-VI.5.10.3-6,
       *>    1985-SR-VI.5.10.3-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.10.3 SR1, the REDEFINES clause "must immediately follow the subject of the entry"; SR2,

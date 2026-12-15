@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf03_09
       *> rules: [1985-GR-IV.4.2.2.2.3-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.2.3 GR6 - ALL literal represents all or part of

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf15_07
       *> rules: [1985-GR-VI.6.22.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.22.4 GR8 - format 1 VARYING. E1 = 1 2 3 4 5,

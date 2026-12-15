@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf24_04
       *> rules: [1985-GR-X.1.3.7-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.1.3.7 GR1 - "An external file connector may be

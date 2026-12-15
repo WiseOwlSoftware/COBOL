@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f37_05
       *> rules: [1989-RV-A.2.32.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

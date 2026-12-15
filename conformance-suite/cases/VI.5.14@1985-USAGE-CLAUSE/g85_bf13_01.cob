@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf13_01
       *> rules: [1985-GR-VI.5.14.4-5, 1985-GR-VI.5.14.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.4 GR5 - USAGE IS DISPLAY, explicit at the

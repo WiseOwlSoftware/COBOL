@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f37_09
       *> rules: [1989-FMT-A.2.45.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.45.2 - FUNCTION VARIANCE ( { argument-1 } ... ): one

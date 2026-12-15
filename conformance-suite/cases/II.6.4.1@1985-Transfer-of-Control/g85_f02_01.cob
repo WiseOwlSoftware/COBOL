@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_01
       *> rules: [1985-SR-II.6.4.1.2-1, 1985-SR-II.6.4.1.2-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:II.6.4.1.2 SR1 - G85F0201 and its contained G85F02IN

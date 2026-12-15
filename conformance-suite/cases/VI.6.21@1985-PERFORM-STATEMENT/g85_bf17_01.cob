@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf17_01
       *> rules: [1985-SR-VI.6.21.3-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.21.3 SR10 - condition-1 and condition-2 of a

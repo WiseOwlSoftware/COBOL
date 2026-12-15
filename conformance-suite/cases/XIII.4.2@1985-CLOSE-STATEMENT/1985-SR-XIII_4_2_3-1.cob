@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_4_2_3-1
       *> rules: [1985-SR-XIII.4.2.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.2.3 SR1 (THE CLOSE STATEMENT). An output test: the

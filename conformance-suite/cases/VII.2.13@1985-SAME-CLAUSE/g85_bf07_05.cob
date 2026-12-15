@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf07_05
       *> rules: [1985-SR-VII.2.13.3-3, 1985-GR-VII.2.13.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.13.3 SR3 - "More than one SAME clause may be

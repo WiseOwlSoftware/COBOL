@@ -2,7 +2,7 @@
       *> id: pb444_search_next_sentence
       *> rules: [SR-14.9.37.3-4, FMT-14.9.37.2, 1985-FMT-VI.6.22.2,
       *>    1985-SR-VI.6.22.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB444 / PB446 - the NEXT SENTENCE alternative of a SEARCH WHEN phrase, in BOTH formats, written

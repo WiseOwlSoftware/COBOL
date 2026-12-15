@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5800_line_counter_own_report_over_global_85
       *> rules: [1985-SR-IV.4.3.8.1-L2.9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5800. §1985:IV.4.3.8.1 SRL2.9 asks for qualification

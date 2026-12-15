@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-X_4_3_4-1
       *> rules: [1985-GR-X.4.3.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.4.3.4 GR1 (THE DATA DESCRIPTION ENTRY IN THE

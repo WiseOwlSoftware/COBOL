@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb489_linage_qualified_operands
       *> rules: [1985-FMT-VII.3.7.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

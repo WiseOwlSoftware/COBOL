@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb370_read_relative_invalid_key
       *> rules: [1985-GR-VIII.4.5.4-15]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

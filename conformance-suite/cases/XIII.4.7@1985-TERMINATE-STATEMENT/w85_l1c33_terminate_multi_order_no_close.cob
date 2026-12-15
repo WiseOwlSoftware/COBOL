@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1c33_terminate_multi_order_no_close
       *> rules: [1985-FMT-XIII.4.7.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

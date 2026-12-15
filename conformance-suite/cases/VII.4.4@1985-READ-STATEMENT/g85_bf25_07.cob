@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf25_07
       *> rules: [1985-GR-VII.4.4.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.4.4 GR8 - READ ... INTO on a sequential file is

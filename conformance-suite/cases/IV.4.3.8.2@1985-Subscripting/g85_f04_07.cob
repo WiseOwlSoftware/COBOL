@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f04_07
       *> rules: [1985-GR-IV.4.3.8.2.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.2.4 GR3 - "The value of the index referenced by

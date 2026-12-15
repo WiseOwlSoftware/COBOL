@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf05_06
       *> rules: [1989-FMT-A.2.25.2, 1989-RV-A.2.25.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * §1989:A.2.25.2 - FUNCTION MEDIAN ( { argument-1 } ... ) accepted

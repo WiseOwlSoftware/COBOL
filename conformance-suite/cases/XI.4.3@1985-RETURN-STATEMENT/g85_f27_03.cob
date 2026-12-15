@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f27_03
       *> rules: [1985-GR-XI.4.3.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.3.4 GR1 - the two record descriptions of the sort

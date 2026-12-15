@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf23_03
       *> rules: [1985-SR-VIII.4.4.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.4.3 SR2 - "The files referenced in the OPEN statement need not
