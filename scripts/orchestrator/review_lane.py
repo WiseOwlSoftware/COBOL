@@ -1547,7 +1547,7 @@ def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None, publication
 # ── the self-test ──────────────────────────────────────────────────────────────────────────────────────────────────
 def self_test() -> int:
     from scratch_repo import ScratchRepo, isolate, remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
-    import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease, which a finisher's job takes)
+    from pipeline import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease, which a finisher's job takes)
     import verdict_line  # noqa: PLC0415  (scripts/: the one home of the landing's verdict line)
     fails: list[str] = []
 

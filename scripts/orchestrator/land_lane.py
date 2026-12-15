@@ -102,8 +102,8 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
        exit 3 — the landing check's STOP: a never-carried path   STOPPED: the enqueue unit's finisher (only a new
                 or a duplicate public-API symbol (an edit meeting  commit clears it); never retried as is
                 another branch's only warns)
-       exit 13 — another `land` of the branch runs (            retried at this head once the worktree's land lock
-                nothing ran, nothing red)                  is free (`wait_free`); never the enqueue unit's
+       exit 13 — another `land` of the branch runs (            retried at this head once no landing's lease
+                nothing ran, nothing red)                  holds the worktree (`wait_free`); never the enqueue unit's
        exit 15 — PREDECESSOR QUEUED: the branch carries the stamped DEVLOG entry of a branch it merged, whose pull
                 request is still open(nothing queued, nothing red)  retried at this head once no open
                                                                    pull request into main owns an entry the branch
@@ -236,7 +236,7 @@ import owner  # noqa: E402  (THE owning account of a branch: the lane lands only
 import sharedfile  # noqa: E402  (scripts/: a text file written whole or not at all)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, linux_tested,
+                     EXIT_TRAIN_WAITING, QUEUED_LINE, linux_tested,
                      one_line)  # noqa: E402  (the landing's contract)
 from pipeline.capacity import CLASS_ENV, ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
 from pipeline.capacity import LANDING as LANDING_CLASS  # noqa: E402  (the gate class of the Linux run a landing asks for)
@@ -270,7 +270,7 @@ EXIT_LINUX_WAIT = 19
 #: The exits the lane retries at the same head once what they wait on is free (wait_free asks): nothing is wrong with
 #: the branch, so neither is ever the enqueue unit's(a held gate lock was read as a red).
 WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it until its verdict is written)",
-         EXIT_LAND_BUSY: "the worktree's land lock",
+         EXIT_LAND_BUSY: "the worktree's lease, while a landing holds it",
          EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries",
          EXIT_TRAIN_WAITING: "the READY branches waiting for a train (enqueue step 0b: none may wait, or the branch is a train)",
          EXIT_LINUX_WAIT: "the Linux host the landing's Linux run needs"}
@@ -790,10 +790,17 @@ def gate_lock_free(worktree: str) -> tuple[bool, str]:
     return lock_free(lambda: gate_host.Host(pathlib.Path(worktree)).lock_path(), f"the gate lock of {worktree}")
 
 
-def land_lock_free(worktree: str) -> tuple[bool, str]:
-    """Whether the worktree's land lock (enqueue.py's own: land_lock_path) is free now: no other `land`
-    of its branch runs."""
-    return lock_free(lambda: land_lock_path(pathlib.Path(worktree)), f"the land lock of {worktree}")
+def land_lease_free(worktree: str) -> tuple[bool, str]:
+    """Whether no landing holds the worktree now: no live `land` lease stands anywhere in its lock's stack
+    (scripts/pipeline/worktree_lease.py, the lock read through its stale layers): no other `land` of its branch runs.
+    A path that is no linked worktree has no lease and holds no landing."""
+    from pipeline import worktree_lease  # noqa: PLC0415  (THE lease model)
+    try:
+        reason = worktree_lease.read_reason(worktree)
+    except worktree_lease.NotLinked:
+        return True, ""
+    landing = next((le for le in worktree_lease.leases(reason) if le.kind == "land" and worktree_lease.alive(le)), None)
+    return (True, "") if landing is None else (False, f"held by {landing.describe()}")
 
 
 def lock_free(locate: Callable[[], pathlib.Path], what: str) -> tuple[bool, str]:
@@ -857,8 +864,8 @@ def linux_ready(worktree: str) -> tuple[bool, str]:
 
 def wait_free(rc: int | None, worktree: str, *,
               gh: Callable[[list[str]], tuple[int, str, str]] | None = None) -> tuple[bool, str]:
-    """Whether what a retry-when-free exit (WAITS) waits on is free now: exit 12, the worktree's gate lock is free; exit 13, the worktree's land lock
-    is free; exit 18, no READY branch waits for a train (or the branch is one); exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
+    """Whether what a retry-when-free exit (WAITS) waits on is free now: exit 12, the worktree's gate lock is free; exit 13, no landing's
+    lease holds the worktree; exit 18, no READY branch waits for a train (or the branch is one); exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
     unless a self-test plants it); exit 19, the Linux tool's question answers READY in the worktree (`linux_ready`)."""
     if rc == EXIT_PREDECESSOR_QUEUED:
         import ruleset  # noqa: PLC0415
@@ -866,7 +873,7 @@ def wait_free(rc: int | None, worktree: str, *,
     if rc == EXIT_GATE_BUSY:
         return gate_lock_free(worktree)
     if rc == EXIT_LAND_BUSY:
-        return land_lock_free(worktree)
+        return land_lease_free(worktree)
     if rc == EXIT_TRAIN_WAITING:
         return train_wait_free(worktree)
     if rc == EXIT_LINUX_WAIT:
@@ -2743,7 +2750,7 @@ ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT or REFUSAL o
           DONE: "the lane's queue watch follows its pull request into the merge queue; the enqueue unit's: file its "
                 "leads (step 5), complete its landing record (step 6b), then collect it",
           FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free; "
-                "exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch "
+                "exit 13: no landing's lease holds the worktree; exit 15: no open pull request owns a DEVLOG entry the branch "
                 "carries; exit 18: no READY branch waits for a train; exit 19, THE LINUX WAIT: the Linux tool's question "
                 "answers READY, asked at most once a tick for every landing that waits on it)",
           ONCE: "the lane retries it once at this head",

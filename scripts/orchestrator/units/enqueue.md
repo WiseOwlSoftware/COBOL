@@ -96,12 +96,12 @@ leads, the records and the ledger.
    - `RETRY-WHEN-FREE` (exit 12, `GATE BUSY`:
      another gate held the worktree's gate lock, the branch's own gate has not written its verdict yet, nothing ran and
      nothing is red; or exit 13: another
-     `land` of the branch holds the worktree's land lock, nothing ran and nothing is red; or exit 15,
+     `land` of the branch holds the worktree's `land` lease, nothing ran and nothing is red; or exit 15,
      `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
      entry beside its own, nothing queued and nothing red; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
      kb/Work PB6357; or exit 19, `LINUX WAIT`, the lane's runner's own: the Linux host cannot make the run a landing of
      a script change asks for, in the Linux tool's own words, nothing ran and nothing is red) and
-     `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
+     `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once no landing's lease holds the worktree, exit 15 once no
      open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits, exit 19 once the Linux
      tool's question answers READY: the lane told the account once, `lane_health.py` names the cause, and no re-arm is
      needed). Nothing to do here.

@@ -71,7 +71,7 @@ def run(module: ModuleType) -> int:
         shown = file.relative_to(REPO).as_posix()
     except ValueError:
         shown = file.as_posix()
-    from worktree_lease import SCRATCH_ONLY_ENV  # noqa: PLC0415  (scripts/: a case writes only scratch worktree locks)
+    from pipeline.worktree_lease import SCRATCH_ONLY_ENV  # noqa: PLC0415  (scripts/: a case writes only scratch worktree locks)
     os.environ[SCRATCH_ONLY_ENV] = "1"
     cases = case_functions(module)
     if not cases:

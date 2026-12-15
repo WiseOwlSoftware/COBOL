@@ -2782,7 +2782,7 @@ def case_165_a_lease_under_a_gate_still_running_is_given_back_once_it_ends(expec
 
 
 def case_166_the_real_effects_take_present_and_give_back_the_lease(expect):
-    import worktree_lease as wl
+    from pipeline import worktree_lease as wl
     import detached
     d = scratch_dir("train-lane-lease-")
     repo = ScratchRepo.init(d / "repo")
@@ -2874,7 +2874,7 @@ def case_168_a_build_that_raises_anything_else_gives_its_lease_back_and_the_trai
     the build's answer, so a build that gives it back on a TrainError alone leaves `train-<id>` locked until a host
     restart."""
     import types
-    import worktree_lease as wl
+    from pipeline import worktree_lease as wl
     d = scratch_dir("train-lane-build-raises-")
     repo = ScratchRepo.init(d / "repo")
     repo.commit("base", {"src/A.cs": "a\n"})
@@ -2887,8 +2887,8 @@ def case_168_a_build_that_raises_anything_else_gives_its_lease_back_and_the_trai
     def resolve(branches, reps, account, tip_of):
         return [types.SimpleNamespace(report=types.SimpleNamespace(wave=1))]
 
-    def built_then_raised(members, sid, wt, wave, k, rdir, base=None, lock=None, **_):
-        repo.git("worktree", "add", "-q", "--lock", "--reason", lock, "-b", f"{train.TRAIN_PREFIX}{sid}", str(wt), start)
+    def built_then_raised(members, sid, wt, wave, k, rdir, base=None, lease=None, **_):
+        repo.git("worktree", "add", "-q", "--lock", "--reason", lease.reason(), "-b", f"{train.TRAIN_PREFIX}{sid}", str(wt), start)
         raised.append(sid)
         raise OSError("planted: the settle could not write its file")
 

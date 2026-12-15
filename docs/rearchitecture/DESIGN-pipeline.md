@@ -301,9 +301,39 @@ are kb/Work PB7203's fold inventory, its readers addendum and its carriage adden
 
 A worktree has one lock, the pipeline's lease (`DESIGN-landing-pipeline.md` 9.1, moved here at the switch-over), and the lease
 model names every holder kind: the pipeline's own stages, an agent working there, and the operator's hold. An agent harness's
-lock is read as that agent's by the lock's own record (its session id and the holder process's start time): a process id whose
-start time differs from the record's is a dead holder, never a live one, since Windows reuses process ids. A self-test writes
-locks only under its scratch directory. A read takes no lock (5.7).
+lock is read as that agent's by the lock's own record. That record is the agent's id and its session's process id, and
+nothing else (measured: kb/Work PB7203's leases addendum), so the holder's start is bounded by when the lock was written: a
+process on that id that started after the lock was written holds a reused id, and the lock is a dead holder's, never a live
+one, since Windows reuses process ids. A taker knows its own harness lock by its session's process id, which the harness
+sets in every process of the session, never by process ancestry. A self-test writes locks only under its scratch
+directory. A read takes no lock (5.7).
+
+**As built.** `scripts/pipeline/worktree_lease.py` is the lease (moved from `scripts/`; every importer moved):
+
+| Part | Mechanism |
+|---|---|
+| the holder kinds | `HOLDER_KINDS`: a **stage**'s lease (`KINDS`: `job`, `implementer`, `train`, `gate`, `land`, `probe`, and `hand`, the operator's take by the command), written and given back here (`take`, `own`, `born`, `release`, `surrender`, `unlock_for_removal`); an **agent**'s harness lock (`HarnessLock`), written by the harness and read here; the operator's **hold** (`Hold`, `hold_of`, moved here from `prune_worktrees`), written by the operator and read here; a **hand** lock, any other reason, honoured and never taken over. Every layer of a worktree's lock is one of the four (`lock_kind`), the stack is `layers`, and the live holder is `live_holder` (`worktree_holder` reads it from the lock file) |
+| an agent's harness lock | Claude Code locks a worktree it makes for an agent `claude agent <agent id> (pid N)`: the agent's id, which names the worktree, and the session's pid. `HarnessLock.alive`: the pid is a running claude process that started no later than the lock's write bound (`coord.lock_held`'s rule): the lock file's modification time while it is the top layer (`read_lock`), the `taken` of the lease nested over it below one. A release, a stale layer set aside and a lock put back each write the harness lock back with that bound as its file time (`_write_back`), never their own |
+| the taker's own harness lock | `own_harness_lock`: the lock is live, its agent id is the worktree's git directory name, its pid is the taker's `CLAUDE_PID` (`SESSION_PID_ENV`), and the taker works inside the worktree; the working directory tells a sibling subagent of the same session from the agent |
+| born leased | `born(lease, worktree)`: the `git worktree add` arguments that create a worktree locked with a minted lease; `train.add_worktree` (a train's, a job's) and the train lane's control worktree call it |
+| the after-landing prune | `unlock_for_removal`: the lock re-read at removal, cleared only when no layer is live (a hand lock too under `--include-locked`); `prune_worktrees.apply` calls it in place of `git worktree unlock` |
+| scratch only | `SCRATCH_ONLY_ENV`, set by the self-tests' runner in every self-test it runs (`self_tests.Runner.run_one`) and by `selftest_cases.run`: every lock write (`_create`, `_replace`, `_set_aside`, `release`, `born`, `unlock_for_removal`) outside the temporary directory raises `ScratchOnly` |
+
+**The other locks of a worktree are no owner of it.** Measured (kb/Work PB7203's leases addendum): `cobol-gate.lock` in a
+worktree's git directory is a gate run's lock: it names the run a live gate writes (`gate_runs.live_gate`) and orders
+the gates of the main checkout, which has no lease; a gate's ownership of a linked worktree is its `gate` lease. The
+land lock (`cobol-land.lock`) duplicated the `land` lease's exclusion and is deleted: `enqueue.py land` holds the lease
+alone, refuses a path that is no linked worktree, and the landing lane's exit-13 wait reads the lease
+(`land_lane.land_lease_free`). Every other lock file of the tools is a coordination file's mutex, a process's singleton,
+the governor's slots or git's own `index.lock`.
+
+**The drift test** (`scripts/selftests/pipeline/worktree_lease/test_drift.py`) reads every tracked live tool under
+`scripts/` that is no self-test (Python by function, PowerShell and shell by line) and refuses a write of a worktree lock
+outside the lease: git's `worktree lock`, `unlock` or `add --lock`, a write of a worktree's `locked` file, or a lock file
+named beside a worktree's own git directory. Its `OTHER_LOCKS` table names the one exception, the gate run's lock, with
+its reason. The replays are `test_lease.py`: case_m, an agent nesting over its own harness lock by its session's pid;
+case_n, a reused pid read as a dead agent by its start time, taken over, and a written-back lock
+keeping its bound; case_o, a fixture naming a worktree outside the scratch refused at every write.
 
 ### 5.6 One budget for the host (R5)
 

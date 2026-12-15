@@ -444,7 +444,7 @@ def real_host(say: Say, create_lock: pathlib.Path) -> Host:
     lease is taken only on a worktree that exists), checked out as the probe checks its own out (probe.checkout, which
     creates nothing), and observed at the base as the probe observes (probe.observe)."""
     from pipeline import capacity  # noqa: PLC0415  (scripts/)
-    import worktree_lease  # noqa: PLC0415  (scripts/)
+    from pipeline import worktree_lease  # noqa: PLC0415  (scripts/)
 
     def create(wt: pathlib.Path, commit: str) -> str | None:
         while (lock := capacity.ExclusiveLock.try_take(create_lock, f"ready.py stamp creates {wt}")) is None:
@@ -464,7 +464,7 @@ def real_host(say: Say, create_lock: pathlib.Path) -> Host:
 
     return Host(take=lambda wt, holder: worktree_lease.hold(wt, "train", holder, "ready.py stamp for the train lane"),
                 release=lambda held: held.release(),
-                lock_kind=lambda wt: worktree_lease.live_holder(worktree_lease.read_reason(wt)).kind,
+                lock_kind=lambda wt: worktree_lease.worktree_holder(wt).kind,
                 create=create, checkout=lambda wt, commit: probe.checkout(wt, commit, [], say), slot=slot,
                 run=lambda held, wt, argv: run_check(wt, argv, **landing(held)()),
                 control=lambda held, wt, checks: probe.observe(wt, checks, landing(held), say))
@@ -476,7 +476,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, control
     lane's stamp worktree `fallback`, `fell` naming each worktree passed over and why it could not prove the HEAD; a red
     no path explains then goes to the base control in `fallback` (`control`), its answers kept in `controls`."""
     from pipeline import capacity  # noqa: PLC0415  (scripts/: QueueAbandoned)
-    import worktree_lease  # noqa: PLC0415  (scripts/: LeaseHeld)
+    from pipeline import worktree_lease  # noqa: PLC0415  (scripts/: LeaseHeld)
     first = reports.parse_report(report)
     if first is None or first.status != "READY" or not first.head:
         return {"verdict": REFUSED, "head": first.head if first else None, "fell": [],

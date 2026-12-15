@@ -101,7 +101,7 @@ ends the tick; the landings go on. FAULT_MAX faults in a row in one phase PARK t
 report is shelved, the account told, and the next tick plans the next train. A member parked twice at the same phase with
 the same error type rides no train until a kb/Work note carrying that `lane_fault` key is closed.
 THE LEASE (DESIGN-landing-pipeline.md section 9.1). Every act of the lane in a worktree is done under the worktree's
-lease (scripts/worktree_lease.py), kind `train`: the build creates its worktree born leased to the subject it builds (the
+lease (scripts/pipeline/worktree_lease.py), kind `train`: the build creates its worktree born leased to the subject it builds (the
 train, a subset, the base's control) or takes the one standing (`fx.build` reports the lease, journaled before the step's
 other effects, and gives it back itself however a build ends unbuilt: a TrainError, or anything else it raises, which
 the guard below counts), and the gate and the probe take theirs first (`take_lease`): the subject's, and the lane's own
@@ -153,7 +153,7 @@ import mailbox  # noqa: E402  (PARTIES: the account lanes)
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
-import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
+from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import git  # noqa: E402  (the one door to git)
@@ -2001,7 +2001,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 members = train.resolve_members([(b, tip) for b, tip in branches], reps(), account, train.tip_of)
                 wave = max(m.report.wave for m in members)
                 k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
-                branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lock=held.reason())
+                branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lease=held)
             _, head = train.said(git.run("rev-parse", "HEAD", cwd=wt, check=False))
             built = {"branch": branch, "worktree": str(wt), "head": head, "base": base,
                      "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
@@ -2030,8 +2030,8 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         built: dict[str, Any] | None = None
         try:
             if not (wt / ".git").exists():
-                rc, out = train.said(git.run("worktree", "add", "--detach", "--lock", "--reason", held.reason(),
-                                             str(wt), base, cwd=train.REPO, check=False))
+                rc, out = train.said(git.run("worktree", "add", "--detach", *worktree_lease.born(held, wt), str(wt),
+                                             base, cwd=train.REPO, check=False))
                 if rc:
                     raise train.TrainError(train.TrainError.GIT, f"git worktree add {wt} at {base[:12]} failed: {out}")
             _, head = train.said(git.run("rev-parse", "HEAD", cwd=wt, check=False))

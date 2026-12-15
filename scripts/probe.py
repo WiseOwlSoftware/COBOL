@@ -36,7 +36,7 @@ THE OBSERVATION (`observe`) is one function for both of its callers: the probe's
 and the READY stamp's base control (ready.py, DESIGN-landing-pipeline.md section 5.2), which asks each red of a branch's
 head at the branch's merge base in the lane's stamp worktree, where ABSENT is the branch's own check.
 
-THE LEASE (DESIGN-landing-pipeline.md section 9.1). A probe runs under the probe worktree's lease (scripts/worktree_lease.py,
+THE LEASE (DESIGN-landing-pipeline.md section 9.1). A probe runs under the probe worktree's lease (scripts/pipeline/worktree_lease.py,
 kind `probe`, its own process the heartbeat), nested over the lease the train lane holds the worktree under and hands
 it (`--lease`; MAIN RED's probe, started by the planner, takes its own alone): nothing else starts or commits in the
 worktree while it runs, and a worktree another holder works in answers NOT RUN, naming it.
@@ -272,7 +272,7 @@ def run(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: S
         lease: str | None = None) -> dict:
     """THE PROBE (module doc) -> {"answers": {check: answer}, "detail", "head"}, under the probe worktree's lease (module
     doc, THE LEASE), nested over `lease`, the train lane's."""
-    import worktree_lease  # noqa: PLC0415  (THE worktree lease)
+    from pipeline import worktree_lease  # noqa: PLC0415  (THE worktree lease)
     if why := create(wt, base):
         return {"answers": {c: NOT_RUN for c in checks}, "detail": why, "head": None}
     try:

@@ -17,7 +17,7 @@ from enqueue import EXIT_GATE_BUSY
 from enqueue import EXIT_LAND_BUSY
 from enqueue import EXIT_PREDECESSOR_QUEUED
 from enqueue import PR_LIST_FIELDS
-from enqueue import land_lock_path
+from pipeline import worktree_lease
 from pipeline.capacity import ExclusiveLock
 from scratch_repo import ScratchRepo
 import coord
@@ -310,19 +310,30 @@ def case_015_exit_12_for_a_gate_that_is_still_running_the_lan(expect):
            and not (lane_dir(c3c) / REARM).exists(), f"{waiting} {waiting_said} {owed_now} {relaunched}")
 
 
-def case_016_wait_free_for_exit_13_reads_enqueue_py_s_own_lan(expect):
-    # exit 13: another `land` of the branch runs; the lane waits on the worktree's land lock, which
-    # is enqueue.py's own (land_lock_path), exactly as it waits on the gate driver's for exit 12.
-    land_held = ExclusiveLock.try_take(land_lock_path(lock_wt), "enqueue.py land x (pid 356317)")
+def case_016_wait_free_for_exit_13_reads_the_worktree_s_land_lease(expect):
+    # exit 13: another `land` of the branch runs; the lane waits until no `land` lease holds the worktree (the lease
+    # enqueue.py's run holds, scripts/pipeline/worktree_lease.py), read through the stale layers: a landing whose
+    # process is gone holds nothing.
+    repo = ScratchRepo.init(root / "repo-land")
+    repo.commit("base", {"a.txt": "a"})
+    land_wt = root / "wt-land"
+    repo.worktree(land_wt, branch="x")
+    landing = worktree_lease.take(land_wt, "land", "enqueue.py land x (pid 356317)", "a landing",
+                                  worktree_lease.process_heartbeat(), coord_dir=root / "lease-coord")
     try:
-        land_while_held = wait_free(EXIT_LAND_BUSY, str(lock_wt))
+        land_while_held = wait_free(EXIT_LAND_BUSY, str(land_wt))
     finally:
-        land_held.release()
-    land_after = wait_free(EXIT_LAND_BUSY, str(lock_wt))
-    expect("wait_free for exit 13 reads enqueue.py's own land lock of the worktree: held names its holder, then free; "
-           "the exit is a retry-when-free class, never the enqueue unit's",
+        worktree_lease.release(land_wt, landing.id)
+    land_after = wait_free(EXIT_LAND_BUSY, str(land_wt))
+    gone = worktree_lease.take(land_wt, "land", "enqueue.py land x (pid 356319)", "a landing that died",
+                               {"pid": 2 ** 31 - 3, "started_at": landing.taken}, coord_dir=root / "lease-coord")
+    land_dead = wait_free(EXIT_LAND_BUSY, str(land_wt))
+    worktree_lease.release(land_wt, gone.id)
+    expect("wait_free for exit 13 reads the worktree's land lease: held names its holder, then free; a dead landing's "
+           "lease holds nothing; the exit is a retry-when-free class, never the enqueue unit's",
            land_while_held[0] is False and "pid 356317" in land_while_held[1] and land_after == (True, "")
-           and classify({"rc": EXIT_LAND_BUSY}) == FREE, f"{land_while_held} {land_after}")
+           and land_dead == (True, "") and classify({"rc": EXIT_LAND_BUSY}) == FREE,
+           f"{land_while_held} {land_after} {land_dead}")
 
 
 def case_017_exit_15_a_merged_predecessor_s_pull_request_is_s(expect):

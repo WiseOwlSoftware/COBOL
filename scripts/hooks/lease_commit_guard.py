@@ -5,7 +5,7 @@ landing holds its lease.
 A gate measures the tree at its head; a commit made beside it by another agent moves that head mid-gate and the gate ends
 RED on a moved tree it never judged (TreeMoved, the review lane's conflict finisher and a hand merge). A landing merges
 main and stamps the DEVLOG in the worktree; a commit beside it races the merge. So while the worktree's live holder
-(scripts/worktree_lease.py `live_holder`: the lock read through its stale layers, so a gate killed over a landing's lease
+(scripts/pipeline/worktree_lease.py `live_holder`: the lock read through its stale layers, so a gate killed over a landing's lease
 leaves the landing holding it) is a `gate`'s, a `land`'s or a `probe`'s lease (NO_COMMIT), a commit is refused unless
 the committing process presents that lease's id (WISEOWL_COBOL_LEASE, which the holder sets for its own children: the
 landing's own merge and stamp commits).
@@ -23,7 +23,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import worktree_lease  # noqa: E402  (THE worktree lease)
+from pipeline import worktree_lease  # noqa: E402  (THE worktree lease)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import git  # noqa: E402  (the one door to git)
 
@@ -31,13 +31,13 @@ from pipeline import git  # noqa: E402  (the one door to git)
 def refusal(worktree: pathlib.Path, present: str | None) -> str | None:
     """Why a commit in `worktree` is refused now, or None."""
     try:
-        lease = worktree_lease.live_holder(worktree_lease.read_reason(worktree)).lease
+        lease = worktree_lease.worktree_holder(worktree).lease
     except worktree_lease.NotLinked:
         return None
     if lease is None or lease.kind not in worktree_lease.NO_COMMIT or present == lease.id:
         return None
     return (f"COMMIT REFUSED (kb/Work PB7079): {worktree} is under {lease.describe()}. A commit now moves the tree the "
-            f"{lease.kind} is judging. Wait for it to end (`python scripts/worktree_lease.py show {worktree}`), then commit.")
+            f"{lease.kind} is judging. Wait for it to end (`python scripts/pipeline/worktree_lease.py show {worktree}`), then commit.")
 
 
 def main(argv: list[str]) -> int:

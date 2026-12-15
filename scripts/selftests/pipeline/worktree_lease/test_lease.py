@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — a heartbeat is a file's modification time, which the case compares with the Python clock
-"""Cases of worktree_lease.py (DESIGN-landing-pipeline.md section 9.1): the two-takers incident is refused at the take; a gate nests over the lease
+"""Cases of scripts/pipeline/worktree_lease.py (DESIGN-pipeline.md 5.5; DESIGN-landing-pipeline.md section 9.1): the two-takers incident is refused at the take; a gate nests over the lease
 it is handed and over a lock that is no lease, and writes it back; a stale lease and a dead agent's lock are taken over
 and journaled; an operator's hold and a live agent's lock refuse a starter; the command's hand take is journaled; a
 holder that outlives its processes resumes its own lease by kind and holder (section 7.3), a host restart frees it;
 a dead gate's layer over a live lock reverts to that lock; `surrender` gives a lease back wherever it stands; a worktree
 is born leased from a minted lease, and a probe nests over the train's lease; a job's beat reaches its lease under its
 own gate; a lease is alive from its take beside older heartbeat files; a worktree's holder is the first live layer
-of its lock, read through the stale layers over it; and an implementer nests over its own harness lock, never another's.
-Run: python scripts/self_tests.py --only scripts/selftests/worktree_lease/test_lease.py"""
+of its lock, read through the stale layers over it; an implementer nests over its own harness lock, known by its
+session's pid and never by process ancestry, and never over another's; a harness lock whose pid a later process
+reuses is a dead agent's, by the start time its own record bounds, and is taken over (and a lock written back keeps that
+bound); a self-test writes no lock outside its scratch; the operator's hold is read by the model's own reader.
+Run: python scripts/self_tests.py --only scripts/selftests/pipeline/worktree_lease/test_lease.py"""
 from __future__ import annotations
 
 import contextlib
@@ -25,7 +28,7 @@ import selftest_cases
 from scratch_repo import ScratchRepo, isolate, scratch_dir
 from standard_streams import ensure_utf8
 
-wl = selftest_cases.subject(__file__)   # scripts/worktree_lease.py
+wl = selftest_cases.subject(__file__)   # scripts/pipeline/worktree_lease.py
 
 
 def _world(name: str):
@@ -387,7 +390,8 @@ def case_l_the_live_holder_is_read_through_stale_layers(expect):
 def case_m_an_implementer_nests_over_its_own_harness_lock(expect):
     """An implementer in a worktree its own harness made (`isolation: worktree`) takes its lease over the harness's live
     lock `claude agent <its id> (pid <its session>)`, and its release writes the lock back; the harness lock of a sibling
-    subagent of the same session, or one naming another agent, or another session's, still refuses it."""
+    subagent of the same session, or one naming another agent, or another session's, still refuses it. The session is
+    the taker's SESSION_PID_ENV, never its process ancestry."""
     isolate()
     os.environ.pop(wl.PRESENT_ENV, None)
     root = scratch_dir("lease-own-harness-")
@@ -399,20 +403,20 @@ def case_m_an_implementer_nests_over_its_own_harness_lock(expect):
     cdir = root / "coord"
     session, other = 4242, 5151
     live = lambda pid: "claude.exe" if pid in (session, other) else None  # noqa: E731
-    chain = lambda: [os.getpid(), 77, session]  # noqa: E731
     own_lock = f"claude agent agent-mine (pid {session})"
     repo.git("worktree", "lock", "--reason", own_lock, str(mine))
     imp = wl.take(mine, "implementer", "mine", "w1 A", wl.implementer_heartbeat(mine), coord_dir=cdir,
-                  alive_pid=live, ancestry=chain, cwd=mine / "src")
+                  alive_pid=live, session_pid=session, cwd=mine / "src")
     expect("an implementer inside its own harness worktree takes its lease over the harness lock, nested",
            imp.under == own_lock and wl.Lease.parse(wl.read_reason(mine)) == imp)
     expect("its release writes the harness lock back", wl.release(mine, imp.id) and wl.read_reason(mine) == own_lock)
 
-    def refused(label: str, worktree, lock: str, *, at, ancestry=chain) -> None:
+    def refused(label: str, worktree, lock: str, *, at, session_pid=session) -> None:
         repo.git("worktree", "unlock", str(worktree))
         repo.git("worktree", "lock", "--reason", lock, str(worktree))
         try:
-            wl.take(worktree, "implementer", "x", "w1 B", {}, coord_dir=cdir, alive_pid=live, ancestry=ancestry, cwd=at)
+            wl.take(worktree, "implementer", "x", "w1 B", {}, coord_dir=cdir, alive_pid=live, session_pid=session_pid,
+                    cwd=at)
             expect(label, False)
         except wl.LeaseHeld as e:
             expect(label, "agent" in str(e) and wl.read_reason(worktree) == lock, str(e))
@@ -427,7 +431,135 @@ def case_m_an_implementer_nests_over_its_own_harness_lock(expect):
     refused("a taker of its own session's lock from outside the worktree (the parent session) is refused", mine,
             own_lock, at=root / "repo")
     expect("own_harness_lock reads the lock text exactly: a hand lock that merely names a pid is not a harness lock",
-           not wl.own_harness_lock(mine, f"by hand for agent-mine (pid {session})", ancestry=chain, cwd=mine))
+           not wl.own_harness_lock(mine, f"by hand for agent-mine (pid {session})", session_pid=session, cwd=mine))
+    saved = os.environ.get(wl.SESSION_PID_ENV)
+    try:
+        os.environ[wl.SESSION_PID_ENV] = str(session)
+        by_env = wl.own_harness_lock(mine, own_lock, cwd=mine)
+        os.environ.pop(wl.SESSION_PID_ENV)
+        no_env = wl.own_harness_lock(mine, own_lock, cwd=mine)
+    finally:
+        os.environ.pop(wl.SESSION_PID_ENV, None) if saved is None else os.environ.__setitem__(wl.SESSION_PID_ENV, saved)
+    expect("the taker's session is the harness's own variable in its environment; with none it owns no harness lock",
+           by_env and not no_env, f"{by_env} {no_env}")
+
+
+
+def case_n_a_reused_pid_is_a_dead_agent_by_its_start_time(expect):
+    """A DEAD HOLDER IS READ BY ITS OWN RECORD (module doc): the harness records only the agent's id and its session's
+    pid. A live claude process on that pid that started after the lock was written holds a REUSED pid: the lock is a
+    dead agent's, read so through every reader and taken over (journaled lease-stolen); one that started before is the
+    agent, and refuses a starter. Under a lease the bound is that lease's `taken`, and a release writes the harness
+    lock back with that bound, never the release's time."""
+    repo, wt, cdir = _world("reused")
+    agent = f"claude agent {wl.git_dir(wt).name} (pid 4242)"
+    repo.git("worktree", "lock", "--reason", agent, str(wt))
+    reason, written = wl.read_lock(wt)
+    live = lambda pid: "claude.exe" if pid == 4242 else None  # noqa: E731
+    before = lambda pid: written - dt.timedelta(hours=1)  # noqa: E731  (the session started before it locked)
+    after = lambda pid: written + dt.timedelta(hours=1)  # noqa: E731  (a later claude process reuses the pid)
+    expect.equal("the lock's record: the agent's id and its session's pid, and when its file was written",
+                 (reason, wl.HarnessLock.parse(reason), written is not None),
+                 (agent, wl.HarnessLock(wl.git_dir(wt).name, 4242), True))
+    expect.equal("a live claude pid that started before the lock was written is the agent; one that started after is a "
+                 "reused pid, a dead agent",
+                 (wl.lock_kind(reason, live, written=written, started=before),
+                  wl.lock_kind(reason, live, written=written, started=after),
+                  wl.worktree_holder(wt, live, started=after).kind),
+                 ("agent", "dead agent", None))
+    try:
+        wl.take(wt, "job", "review-lane F1", "finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir, alive_pid=live,
+                started=before)
+        expect("the agent itself refuses a starter", False)
+    except wl.LeaseHeld as e:
+        expect("the agent itself refuses a starter", "agent" in str(e), str(e))
+    job = wl.take(wt, "job", "review-lane F1", "finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir, alive_pid=live,
+                  started=after)
+    ev = _events(cdir)
+    expect("the dead agent's lock is taken over, never nested over, and journaled lease-stolen naming it",
+           wl.Lease.parse(wl.read_reason(wt)) == job and job.under is None and ev[-1]["event"] == "lease-stolen"
+           and agent in ev[-1]["stale"], str(ev))
+    wl.release(wt, job.id)
+    repo.git("worktree", "lock", "--reason", agent, str(wt))
+    gate = wl.take(wt, "gate", "gate", "a gate over the agent", wl.process_heartbeat(), coord_dir=cdir, alive_pid=live,
+                   started=before)
+    taken = gate.taken_at()
+    reused_after_take = lambda pid: taken + dt.timedelta(minutes=5)  # noqa: E731
+    expect.equal("under a lease the harness lock's bound is the lease's take: a pid started after it is reused",
+                 (wl.live_holder(wl.read_reason(wt), live, lease_alive=lambda le: False, started=reused_after_take).kind,
+                  wl.live_holder(wl.read_reason(wt), live, lease_alive=lambda le: False, started=before).kind),
+                 (None, "agent"))
+    time.sleep(1.1)
+    wl.release(wt, gate.id)
+    back, back_written = wl.read_lock(wt)
+    expect("the release writes the harness lock back with the bound it had (the gate's take), not the release's time",
+           back == agent and back_written is not None and abs((back_written - taken).total_seconds()) < 1,
+           f"{back} {back_written} {taken}")
+    repo.git("worktree", "unlock", str(wt))
+
+
+def case_o_a_self_test_writes_no_lock_outside_its_scratch(expect):
+    """A SELF-TEST WRITES ONLY SCRATCH LOCKS: a fixture that names a worktree outside the
+    temporary directory (the real worktree of a recorded incident) is refused at every write of its lock (a take, a
+    release, a worktree born leased) with ScratchOnly, and the real lock is untouched; the same writes in scratch pass.
+    The self-tests' runner sets the guard in every self-test it runs."""
+    repo, wt, cdir = _world("scratch-only")
+    expect("this case runs as a self-test: the guard is set in its process", bool(os.environ.get(wl.SCRATCH_ONLY_ENV)))
+    fake = scratch_dir("lease-real-")   # a "real" worktree is one outside the temporary directory: plant its lock there
+    gd = fake / "repo" / ".git" / "worktrees" / "wf_real"
+    gd.mkdir(parents=True)
+    real = fake / "wf_real"
+    real.mkdir()
+    (real / ".git").write_text(f"gitdir: {gd}\n", encoding="utf-8", newline="\n")
+    planted = wl.mint("job", "tb-real", "the turn-back job of a real worktree")
+    (gd / "locked").write_text(planted.reason() + "\n", encoding="utf-8", newline="\n")
+    saved = wl.tempfile.tempdir
+    wl.tempfile.tempdir = str(_root_of(wt))   # the scratch of this case; `fake` lies outside it
+    refused = []
+    try:
+        for label, act in (("take", lambda: wl.take(real, "job", "tb-real", "x", {}, coord_dir=cdir,
+                                                    lease_alive=lambda le: False)),
+                           ("release", lambda: wl.release(real, planted.id)),
+                           ("born", lambda: wl.born(planted, real))):
+            try:
+                act()
+                refused.append((label, False))
+            except wl.ScratchOnly:
+                refused.append((label, True))
+        in_scratch = wl.take(wt, "hand", "op", "a scratch lock", {}, coord_dir=cdir)
+        scratch_ok = wl.release(wt, in_scratch.id)
+    finally:
+        wl.tempfile.tempdir = saved
+    expect.equal("every lock write of a worktree outside the scratch is ScratchOnly, the real lock untouched; the "
+                 "scratch worktree's take and release pass",
+                 (refused, (gd / "locked").read_text(encoding="utf-8").strip() == planted.reason(), scratch_ok),
+                 ([("take", True), ("release", True), ("born", True)], True, True))
+    runner = (wl.REPO / "scripts" / "self_tests.py").read_text(encoding="utf-8")
+    expect("the self-tests' runner sets the guard in the environment of every self-test it runs",
+           "worktree_lease.SCRATCH_ONLY_ENV" in runner[runner.index("def run_one("):])
+
+
+def _root_of(wt) -> pathlib.Path:
+    """The scratch directory a case's world lives in (`_world`: `<root>/wt`)."""
+    return pathlib.Path(wt).parent
+
+
+def case_p_the_operator_s_hold_is_read_by_the_model(expect):
+    """THE HOLDERS: every layer is a stage's lease, an agent's harness lock, the operator's hold or a hand lock, and
+    the operator's hold is read by the model's one reader (`hold_of`: its setter, the day it was set, its re-ask)."""
+    h = wl.hold_of("HELD by the operator 2026-12-05: pinned tree; re-ask 2026-12-20")
+    old = wl.hold_of("HELD: pinned tree of wave 4, Mythos session 2026-11-12")
+    expect.equal("a hold names its setter, its day and its re-ask date (its own, else HOLD_REASK_DAYS after it was set)",
+                 (h.setter, h.set_on, h.reask_on, old.setter, old.reask_on),
+                 ("the operator", dt.date(2026, 12, 5), dt.date(2026, 12, 20), "Mythos session",
+                  dt.date(2026, 11, 12) + dt.timedelta(days=wl.HOLD_REASK_DAYS)))
+    lease = wl.mint("hand", "op", "x")
+    expect.equal("each layer's holder kind: a lease, an agent's lock, a hold, a hand lock",
+                 [wl.hold_of(r) is not None or (wl.HarnessLock.parse(r) is not None and "agent")
+                  or (wl.Lease.parse(r) is not None and "lease") or "hand"
+                  for r in (lease.reason(), "claude agent agent-x (pid 7)", "HELD by op 2026-12-01: x", "by hand")],
+                 ["lease", "agent", True, "hand"])
+    expect.equal("the model names exactly four holder kinds", sorted(wl.HOLDER_KINDS), ["agent", "hand", "hold", "stage"])
 
 
 if __name__ == "__main__":

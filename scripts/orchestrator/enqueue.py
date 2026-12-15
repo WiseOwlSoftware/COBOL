@@ -13,13 +13,14 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
     python scripts/orchestrator/enqueue.py --self-test
 
 `land <branch>`, from any checkout (the branch's worktree is found by `git worktree list`, or named by --worktree):
-  0. THE LAND LOCK, before the worktree is read: one `land` of a branch at a time. The worktree's git
-     directory holds `cobol-land.lock`, an exclusive OS lock (freed when its holder dies, so a dead run never blocks
-     the branch) that a run holds until its outcome line. A second run, a hand-run `land` beside the landing lane's
-     (the loop's lane records only its own attempts) or two by hand, ends `=== ENQUEUE: REFUSED — another land of
-     <branch> runs (<holder>) ===` with exit 13 and nothing touched: it raced the first on the merge, the DEVLOG stamp,
-     the push and the gates' files, and the loser's gate would delete the winner's clone mid-test. It is
-     no red and no stop (no report line, no finisher): the lane retries it once the lock is free. A dry run takes none.
+  0. THE WORKTREE LEASE, before the worktree is read: one `land` of a branch at a time. The run holds the worktree's
+     lease, kind `land` (scripts/pipeline/worktree_lease.py; DESIGN-pipeline.md 5.5), until its outcome line; its
+     process is the lease's heartbeat, so a dead run never blocks the branch. A second run, a hand-run `land` beside the
+     landing lane's (the loop's lane records only its own attempts) or two by hand, ends `=== ENQUEUE: REFUSED — the
+     worktree is leased to another holder (<holder>) ===` with exit 13 and nothing touched: it raced the first on the
+     merge, the DEVLOG stamp, the push and the gates' files, and the loser's gate would delete the winner's clone
+     mid-test. It is no red and no stop (no report line, no finisher): the lane retries it once no landing holds the
+     worktree. A path that is no linked worktree has no lease and is refused (exit 2). A dry run takes none.
   0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): a branch that is no TRAIN (train.py: a
      `train-<id>` branch, or one whose report carries a `Train:` header) is refused, exit 18 (a wait the lane retries once none waits), nothing touched, while READY
      branches that it does not contain wait for a train (`train.solo_refusal`): a fix landing alone pays a whole gate,
@@ -139,7 +140,7 @@ Every outcome ends on ONE line `=== ENQUEUE: <OUTCOME> … ===` for a caller to 
      <the pushed head>)` (`jump_to_front`), after an entry of the pull request already in the queue is dequeued (an
      enqueue of a queued pull request does not move it; one already first at the head is left). The cause is required
      and names the red (a kb/Work note the worktree carries and/or a failed run id: `fix_first_cause`); `land` refuses
-     an unstated one with exit 2 before it takes the land lock, and every other guard and step is unchanged. When
+     an unstated one with exit 2 before it takes the worktree's lease, and every other guard and step is unchanged. When
      GitHub refuses the jump (its pull-request check has not passed yet, the head moved) the pull request is queued at
      the back with `gh pr merge --auto` like any landing, and the exit is 17, ENQUEUED, NOT JUMPED.
   5. Print `ENQUEUED pr=<n> sha=<sha> branch=<branch> url=<url>`, write the landing's measurement record (kb/Work
@@ -200,7 +201,7 @@ not be completed because of the merged tree itself (step 2) · 8 the merge queue
 opened) · 9 GitHub refused the push, the pull request or the queue (main untouched; re-run after the cause is fixed —
 every step is idempotent) · 11 the branch is not reviewed at its tip (`land` only; above) · 12 GATE BUSY: a gate of the
 worktree is running or starting (`land` only; nothing written, nothing is red, no report line; step 3)
-· 13 another `land` of the branch is running: its land lock
+· 13 another `land` of the branch is running: its land lease
 is held (`land` only; nothing ran, nothing is red, no report line; step 0) · 14 the branch is not TESTED at its tip: no
 recorded GREEN local gate covers it (`land` only; nothing merged; step 3) · 15 the branch carries a stamped entry of a
 predecessor's still-open pull request (`land` only; nothing queued, no report line; step 4) · 16 the passes could not
@@ -236,7 +237,7 @@ import abi_pin  # noqa: E402  (scripts/: the ABI pin's Failure, the class a merg
 import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
-from pipeline import capacity  # noqa: E402  (the OS lock: the land lock)
+from pipeline import capacity  # noqa: E402  (the governor)
 from pipeline import git  # noqa: E402  (the one door to git)
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 import landing_measure  # noqa: E402
@@ -247,7 +248,7 @@ import train  # noqa: E402  (the READY branches waiting for a train: the solo la
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 import ruleset  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
-import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
+from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
 import settle as settlers  # noqa: E402  (scripts/: THE settlers after a clean merge)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -257,7 +258,7 @@ EXIT_QUEUE_NOT_ACTIVE = 8
 EXIT_GITHUB = 9
 EXIT_UNREVIEWED = 11
 EXIT_GATE_BUSY = 12   # a gate of the worktree is running (it holds its gate lock, or its verdict is not in yet): nothing ran, nothing is red
-EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land lock: nothing ran, nothing is red
+EXIT_LAND_BUSY = 13   # another holder's live lease holds the worktree (another `land` of this branch): nothing ran, nothing is red
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
 EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
@@ -268,12 +269,6 @@ EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes coul
 EXIT_REFUSED = 6
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
-#: THE LAND LOCK: `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (capacity.ExclusiveLock,
-#: freed when its holder dies, so a dead run never blocks a branch) that one `land` of a branch holds from before its first
-#: read to its outcome line. A branch is checked out in exactly one worktree, so the worktree's lock IS the branch's. Two
-#: runs on one branch race on the worktree (merge, DEVLOG stamp, push) and on everything the gates write: the second run's gate deletes the first's clone mid-test,
-#: and the first holds a gate slot while its test hangs.
-LAND_LOCK_NAME = "cobol-land.lock"
 # How many times `land` brings a moved main in before it gives up (exit 2): main moves about once per landing the queue
 # merges, and between `land`'s fetch and `queue`'s only by seconds.
 CATCH_UP = 3
@@ -699,15 +694,6 @@ def worktree_of(repo: pathlib.Path, branch: str) -> pathlib.Path | None:
     return None
 
 
-def land_lock_path(wt: pathlib.Path) -> pathlib.Path:
-    """The worktree's land lock (LAND_LOCK_NAME): in its own git directory, like the gate driver's gate lock. OSError
-    when git cannot name that directory."""
-    gd = git.run("rev-parse", "--absolute-git-dir", cwd=wt, check=False)
-    if gd.returncode != 0 or not gd.stdout.strip():
-        raise OSError(f"git cannot name the git directory of {wt}: {gd.stderr.strip()}")
-    return pathlib.Path(gd.stdout.strip()) / LAND_LOCK_NAME
-
-
 @dataclasses.dataclass(frozen=True)
 class WorktreeState:
     branch: str        # the checked-out branch, '' when HEAD is detached
@@ -1130,8 +1116,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     merge that could not be completed) decides the exit, so the self-test plants each."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the gate's one NOT RUN classification)
 
-    land_lock: list[capacity.ExclusiveLock | worktree_lease.Held] = []   # the land lock and the lease once taken;
-    # every outcome releases them, the lease first
+    land_lock: list[worktree_lease.Held] = []   # the landing's lease once taken; every outcome releases it
 
     def end(rc: int, outcome: str) -> int:
         for held in reversed(land_lock):
@@ -1189,35 +1174,24 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         first, why = fix_first_cause(fix_first, wt)
         if first is None:
             return end(2, f"REFUSED — {why}: nothing ran")
-    # 0. THE LAND LOCK, before the first read of the worktree: a second run on the branch would find the
-    # first one's merge half done ("dirty") and race it on the stamp, the push and the gates. It is its own outcome, exit
-    # 13: nothing ran, nothing is red, so no report line and no finisher; the landing lane retries it once the lock is
-    # free. A dry run changes nothing and takes none.
+    # 0. THE WORKTREE LEASE (DESIGN-pipeline.md 5.5), before the first read of the worktree: the landing holds it while
+    # it merges, stamps and pushes, so a second land of the branch (which would find the first one's merge half done and
+    # race it on the stamp, the push and the gates), another agent's commit (the commit guard refuses one) and any
+    # starter are refused under it. Its own merge and stamp commits present it (worktree_lease.Held sets
+    # WISEOWL_COBOL_LEASE). Another holder's live lease is its own outcome, exit 13: nothing ran, nothing is red, so no
+    # report line and no finisher; the landing lane retries it once no landing holds the worktree. A landing runs only
+    # in a linked worktree, the one kind that has a lease. A dry run changes nothing and takes none.
     if not dry_run:
-        try:
-            lock_file = land_lock_path(wt)
-            lock = capacity.ExclusiveLock.try_take(
-                lock_file, f"enqueue.py land {branch} (pid {os.getpid()}, started "
-                           f"{dt.datetime.now().isoformat(timespec='seconds')})")
-        except (OSError, subprocess.SubprocessError) as e:
-            return end(2, f"REFUSED — the land lock of {wt} could not be taken ({e}): nothing ran")
-        if lock is None:
-            holder = capacity.ExclusiveLock.holder(lock_file) or "its holder wrote no label"
-            return end(EXIT_LAND_BUSY, f"REFUSED — another land of {branch} runs ({holder}): nothing ran and nothing is "
-                                       "red; landed again once its lock is free")
-        land_lock.append(lock)
-        # 0a. THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): the landing holds it while it merges, stamps and pushes, so no other
-        # agent's commit races its merge (the commit guard refuses one) and no starter takes the worktree under it. Its
-        # own merge and stamp commits present it (worktree_lease.Held sets WISEOWL_COBOL_LEASE). Another holder's live
-        # lease is exit 13 like the land lock: nothing ran and nothing is red.
         try:
             leased = worktree_lease.hold(wt, "land", f"enqueue.py land {branch} (pid {os.getpid()})", "a landing",
                                          present=lease)
         except worktree_lease.LeaseHeld as e:
             return end(EXIT_LAND_BUSY, f"REFUSED — the worktree is leased to another holder ({e}): nothing ran and "
                                        "nothing is red; landed again once it ends")
-        if leased is not None:
-            land_lock.append(leased)
+        if leased is None:
+            return end(2, f"REFUSED — {wt} is no linked worktree, so it has no lease to land under: land {branch} "
+                          "from a worktree of its own")
+        land_lock.append(leased)
     here = worktree_state(wt)
     if here is None or here.branch != branch:
         return end(2, f"REFUSED — no worktree has {branch} checked out (pass --worktree)")
@@ -2346,28 +2320,27 @@ def self_test() -> int:
                rc_planted == 0, f"{rc_planted} {lines[-1:]}")
         notes[:] = []
 
-        # a second `land` of a branch whose first still runs is REFUSED at the land lock (exit 13): it
-        # touches nothing (no gate, no stamp, no report line), a dry run takes no lock, and every outcome releases it.
+        # a second `land` of a branch whose first still runs is REFUSED by the first's `land` lease (exit 13): it
+        # touches nothing (no gate, no stamp, no report line), a dry run takes no lease, and every outcome releases it.
         stamped, notes[:] = [], []
-        first = capacity.ExclusiveLock.try_take(land_lock_path(lw), "enqueue.py land fix (pid 4242, started 2026-10-24T11:00:00)")
+        first = worktree_lease.take(lw, "land", "enqueue.py land fix (pid 4242)", "a landing",
+                                    worktree_lease.process_heartbeat(), coord_dir=root / "lease-coord")
         try:
             rc_second = run_land(stamped=stamped)
             second_line = lines[-1]
             rc_dry_beside = run_land(dry_run=True)
         finally:
-            first.release()
+            worktree_lease.release(lw, first.id)
         (lw / "stray.txt").write_text("uncommitted", encoding="utf-8", newline="\n")
-        rc_early = run_land()      # ends early, REFUSED (dirty): its lock must be released
+        rc_early = run_land()      # ends early, REFUSED (dirty): its lease must be released
         (lw / "stray.txt").unlink()
-        again = capacity.ExclusiveLock.try_take(land_lock_path(lw), "probe")
-        free_after = again is not None
-        if again is not None:
-            again.release()
-        expect("land: a second land of a branch whose first still runs is REFUSED at the land lock, exit 13, naming the "
-               "holder: nothing gated, stamped or reported (kb/Work PB3310); a dry run takes no lock; an early outcome "
-               "releases it",
+        free_after = worktree_lease.read_reason(lw) is None
+        expect("land: a second land of a branch whose first still runs is REFUSED by the first's land lease, exit 13, "
+               "naming the holder: nothing gated, stamped or reported (kb/Work PB3310); a dry run takes no lease; an "
+               "early outcome releases it",
                rc_second == EXIT_LAND_BUSY and not stamped and not notes
-               and second_line.startswith(verdict_line.PREFIX + "REFUSED — another land of fix runs (enqueue.py land fix (pid 4242")
+               and second_line.startswith(verdict_line.PREFIX + "REFUSED — the worktree is leased to another holder")
+               and "enqueue.py land fix (pid 4242)" in second_line
                and rc_dry_beside == 0 and rc_early == 2 and free_after,
                f"{rc_second} {second_line} {rc_dry_beside} {rc_early} {free_after} {notes}")
 
@@ -2402,7 +2375,7 @@ def self_test() -> int:
         expect("land: the queued pull request is measured once, in the branch's worktree (kb/Work PB3028)",
                len(measured) == 1 and measured[0][0] == lw and measured[0][1] == "fix",
                str(measured))
-        # FIX FIRST through `land` (kb/Work PB5483): an unstated cause is refused before the land lock, the merge or the
+        # FIX FIRST through `land` (kb/Work PB5483): an unstated cause is refused before the lease, the merge or the
         # stamp; a non-ACTIVE queue still refuses (exit 8); a stated one keeps every guard and jumps.
         stamped, notes[:] = [], []
         tip_before_first = fix.git("rev-parse", "HEAD")
@@ -2862,12 +2835,12 @@ def self_test() -> int:
     expect("shape: land() asks for an ACTIVE queue before it reads the record, merges main in or stamps, and has no "
            "direct-push path onto main (kb/Work PB3023 review R1-1)",
            not early and "push-main" not in land_body, f"missing or before the guard: {early}")
-    early = after(land_body, "capacity.ExclusiveLock.try_take(",
+    early = after(land_body, "worktree_lease.hold(wt, \"land\"",
                   ("worktree_state(wt)", "fetch_main(wt)", "busy(wt)", "merge(wt, branch, base)", "(stamp or _stamp)",
                    "queue(wt"))
-    expect("shape: land() takes the worktree's land lock before it reads the worktree and before anything is merged, "
+    expect("shape: land() takes the worktree's land lease before it reads the worktree and before anything is merged, "
            "gated, stamped or pushed, and a second land is EXIT_LAND_BUSY (kb/Work PB3310)",
-           not early and "EXIT_LAND_BUSY" in land_body, f"missing or before the lock: {early}")
+           not early and "EXIT_LAND_BUSY" in land_body, f"missing or before the lease: {early}")
     expect("shape: the queue step writes the landing record itself, on both entry points, so no brief has to remember "
            "to (kb/Work PB3028)",
            "measure=lambda branch, pr, f: measure_landing(cwd, branch, pr, a.changes, None, f)" in code

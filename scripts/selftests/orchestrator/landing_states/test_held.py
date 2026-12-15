@@ -92,7 +92,7 @@ def _rows(c: Path, *, landed: bool = False, past: list[str] | None = None, kept_
                    tip=own.head if own else TAKEN_TIP, report=own, named=() if landed or own else (NOTE,))
     rows = [kept, taken, *extra]
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None), now=T0)
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock, written=None: pw.Holder(None, None), now=T0)
     return rows
 
 
@@ -507,7 +507,7 @@ def _winner_landed(c: Path, *, taken_report: bool) -> list[pw.Row]:
                    report_since=[] if own else None, named=() if own else (NOTE,))
     rows = [kept, taken]
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None), now=T0)
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock, written=None: pw.Holder(None, None), now=T0)
     return rows
 
 

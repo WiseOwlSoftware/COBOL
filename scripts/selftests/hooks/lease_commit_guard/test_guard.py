@@ -11,7 +11,7 @@ import sys
 import selftest_cases
 from scratch_repo import ScratchRepo, isolate, scratch_dir
 from standard_streams import ensure_utf8
-import worktree_lease as wl
+from pipeline import worktree_lease as wl
 
 guard = selftest_cases.subject(__file__)   # scripts/hooks/lease_commit_guard.py
 HOOKS = pathlib.Path(__file__).resolve().parents[4] / ".githooks"

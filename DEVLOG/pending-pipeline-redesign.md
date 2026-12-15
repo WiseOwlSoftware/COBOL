@@ -63,3 +63,12 @@ now) ask it, and the survey's state rule (`prune_worktrees.lifecycle`) reads a r
 (`lane_import.survey_subject`: on main, queued, bounced). The drift table holds 49 entries and none "moves at step 4".
 The planner had read a commit as its own ancestor, so two finished branches at one commit each carried the other while the
 survey said neither did; one rule now, replayed in `test_import.py` case_g (kb/Work PB7203's carriage addendum).
+
+Step 5, the lease model: the worktree lease moves to `scripts/pipeline/worktree_lease.py`, and its model names the four
+holders of a worktree's lock: a stage's lease, an agent's harness lock, the operator's hold (its reader moves there from
+`prune_worktrees`) and a hand lock. The harness lock records only the agent's id and its session's pid, so the lease
+reads it by when it was written: a pid whose process started later is a reused pid and the lock a dead agent's, taken
+over. A taker knows its own harness lock by `CLAUDE_PID`, never by process ancestry. The land lock duplicated the
+landing's lease and is deleted; the gate run's lock stays as a run's. Worktrees born leased and the prune's unlock go
+through the lease, the self-tests' runner sets the scratch-only guard in every self-test, and a drift test refuses a
+worktree lock written anywhere else (kb/Work PB7203's leases addendum).
