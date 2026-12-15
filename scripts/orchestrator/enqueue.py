@@ -721,7 +721,7 @@ def worktree_state(wt: pathlib.Path) -> WorktreeState:
     """The worktree's branch, HEAD and uncommitted work from ONE `git status --porcelain=v2 --branch -z` (kb/Work
     it was a `branch --show-current`, a `status --porcelain` and a `rev-parse HEAD`). Each entry is given back
     in the v1 line form (`XY path`, `?? path`) the dirty readers print and coord.porcelain_work reads."""
-    out = _git(wt, "status", "--porcelain=v2", "--branch", "--no-renames", "-z").stdout
+    out = _git(wt, "--no-optional-locks", "status", "--porcelain=v2", "--branch", "--no-renames", "-z").stdout
     branch = head = ""
     lines = []
     for e in out.split(chr(0)):
