@@ -59,7 +59,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from typing import Any
+from typing import Any, Protocol
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -101,6 +101,7 @@ ON_MAIN = frozenset({State.LANDED, State.NOTHING_TO_LAND, State.BYPASS})
 class Kind(str, enum.Enum):
     SUBMISSION = "submission"
     TRAIN = "train"
+    INTEGRATION = "integration"   # a hand integration's branch (DESIGN-landing-pipeline.md 6.2): a carrier by its name
 
 
 class Fact(str, enum.Enum):
@@ -475,6 +476,49 @@ def shares_unlanded(base: str, a: str, b: str, git: Git) -> bool:
     if rc != 0:
         return False
     return any(git(["merge-base", "--is-ancestor", m, base])[0] == 1 for m in out.split())
+
+
+#: A commit id, full or abbreviated, as `held` tells one from a name.
+_HEX = re.compile(r"[0-9a-f]{4,40}")
+
+
+class Graph(Protocol):
+    """The batched ancestry graph `held` reads (git_batch.Ancestry): every commit beyond main that a set of tips reach,
+    read once for all of them."""
+    def beyond(self, commit: str) -> frozenset[str]: ...
+    def sha(self, name: str) -> str | None: ...
+
+
+def held(carrier: str, rev: str, graph: Graph) -> bool:
+    """THE BATCHED FORM OF `contains`, for many pairs over ONE ancestry graph (`git_batch.Ancestry.read`: one resolve and
+    one `git log` of every tip beyond main; each pair is then read from memory, never one git process per pair): `rev`
+    (a commit id, full or abbreviated, or a name the graph resolved) is one of the commits `carrier` reaches beyond main,
+    the same commit included. A commit main holds is held by nothing here: whether main has a head's work is
+    `nothing_to_land`'s question, never a carriage."""
+    if not rev:
+        return False
+    beyond = graph.beyond(carrier)
+    if rev in beyond:
+        return True
+    if _HEX.fullmatch(rev):
+        return len(rev) < 40 and any(c.startswith(rev) for c in beyond)
+    full = graph.sha(rev)
+    return bool(full) and full in beyond
+
+
+
+def carries(carrier: tuple[str, Kind], subject_: tuple[str, Kind], graph: Graph) -> bool:
+    """THE CARRIAGE RULE of the old lanes' ancestry, as the survey and the planner read it: the carrier at the tip
+    `carrier[0]` carries the subject at `subject_[0]` when it holds that commit (`held`) and is not the same commit, so
+    two names for one commit carry nothing (two finished branches at one commit would each carry the other, and neither
+    would land). A carrier by construction (a train, a hand integration: it exists to carry) carries a subject of another
+    kind at its very commit (an integration cut at that commit); two of one kind there carry nothing."""
+    (ctip, ckind), (tip, kind) = carrier, subject_
+    if not ctip or not tip or not held(ctip, tip, graph):
+        return False
+    if not same_commit(ctip, tip):
+        return True
+    return ckind in (Kind.TRAIN, Kind.INTEGRATION) and kind != ckind
 
 
 def self_check() -> list[str]:

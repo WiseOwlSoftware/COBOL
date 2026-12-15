@@ -6,7 +6,8 @@ carriers (a train and its bisected subset); a terminal state takes no fact; a ho
 release restores it; the journal writes only what the fold admits. The one rule of nothing to land is replayed on the
 recorded shapes against the ancestry test the landing, the train readiness and the MAIN RED fix check read before it
 (a branch whose merge leaves main's tree as it is; a branch that only deletes a stamped DEVLOG entry), and the ancestry of
-the old lanes' carriage (contains, landed_at, shares_unlanded) beside it. Each replayed
+the old lanes' carriage (contains, landed_at, shares_unlanded) beside it, and its batched form over one ancestry graph
+(held, carries) against contains. Each replayed
 record and its source are listed in the fold inventory of the pipeline redesign's work note.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/subject/test_fold.py"""
 from __future__ import annotations
@@ -245,6 +246,56 @@ def case_i_the_ancestry_of_the_old_lanes_carriage(expect):
                   sj.shares_unlanded(tip["main"], tip["lone"], tip["beside"], git),
                   sj.shares_unlanded(tip["main"], tip["lone"], "0" * 40, git)),
                  (True, False, False))
+
+
+def case_j_the_batched_carriage_over_one_ancestry_graph(expect):
+    """subject.held and subject.carries: the survey's and the planner's carriage over ONE batched ancestry graph
+    (git_batch.Ancestry.read, one resolve and one `git log` of every tip). With the graph's repository taken away after
+    that read, every pair is still answered (no git process per pair), and `held` answers each pair of tips beyond main
+    as `contains` does through git; a commit main holds is held by nothing. Two names for one commit carry nothing, but a
+    carrier by construction (a train, a hand integration) carries a subject of another kind at its very commit."""
+    import git_batch  # noqa: PLC0415  (scripts/: the batched ancestry graph)
+    repo = _scratch("subject-batched-")
+    repo.git("switch", "-q", "-c", "lone", "main")
+    repo.commit("lone", {"src/L.cs": "class L {}\n"})
+    repo.git("switch", "-q", "-c", "stacked", "lone")
+    repo.commit("stacked", {"src/S.cs": "class S {}\n"})
+    repo.git("switch", "-q", "-c", "twin", "lone")
+    repo.git("switch", "-q", "-c", "beside", "main")
+    repo.commit("beside", {"src/B.cs": "class B {}\n"})
+    repo.git("switch", "-q", "-c", "merged", "main")
+    repo.commit("merged", {"src/M.cs": "class M {}\n"})
+    repo.git("switch", "-q", "main")
+    repo.git("merge", "-q", "--no-ff", "-m", "Merge pull request #3 from merged", "merged")
+    repo.git("push", "-q", "origin", "main")
+    repo.git("fetch", "-q", "origin")
+    names = ("lone", "stacked", "twin", "beside")
+    graph = git_batch.Ancestry.read(repo.path, [*names, "merged"])
+    tip = {b: repo.git("rev-parse", b) for b in (*names, "merged")}
+    graph.repo = None   # every answer below is read from memory, or it fails to resolve and reads False
+
+    def git(args):
+        p = repo.run(*args)
+        return p.returncode, p.stdout
+
+    pairs = [(c, r) for c in names for r in names]
+    expect.equal("held answers every pair of tips beyond main as contains does through git",
+                 [sj.held(tip[c], tip[r], graph) for c, r in pairs], [sj.contains(tip[c], tip[r], git) for c, r in pairs])
+    expect.equal("held by a branch name and by an abbreviation; a commit main holds is held by nothing",
+                 (sj.held("stacked", tip["lone"][:9], graph), sj.held(tip["stacked"], "lone", graph),
+                  sj.held(tip["stacked"], tip["merged"], graph), sj.contains("origin/main", tip["merged"], git)),
+                 (True, True, False, True))
+    K = sj.Kind
+    expect.equal("carries: a descendant carries; two names for one commit carry nothing; a train or an integration "
+                 "carries a submission at its very commit; two integrations there carry nothing; a branch cut beside "
+                 "carries nothing",
+                 (sj.carries((tip["stacked"], K.SUBMISSION), (tip["lone"], K.SUBMISSION), graph),
+                  sj.carries((tip["twin"], K.SUBMISSION), (tip["lone"], K.SUBMISSION), graph),
+                  sj.carries((tip["twin"], K.TRAIN), (tip["lone"], K.SUBMISSION), graph),
+                  sj.carries((tip["twin"], K.INTEGRATION), (tip["lone"], K.SUBMISSION), graph),
+                  sj.carries((tip["twin"], K.INTEGRATION), (tip["lone"], K.INTEGRATION), graph),
+                  sj.carries((tip["beside"], K.SUBMISSION), (tip["lone"], K.SUBMISSION), graph)),
+                 (True, False, True, True, False, False))
 
 
 if __name__ == "__main__":

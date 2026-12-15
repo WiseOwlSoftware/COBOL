@@ -30,7 +30,7 @@ from __future__ import annotations
 import dataclasses
 import pathlib
 import sys
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
 HERE = pathlib.Path(__file__).resolve().parent
 for _p in (HERE.parent, HERE.parent / "orchestrator"):
@@ -226,6 +226,47 @@ def carried_by_survey(rows: Iterable[SurveyRow]) -> dict[str, str]:
             Event(Fact.CARRIED, tip, data={"by": carrier, "carrier_kind": kind.value})])
         if s.progress in (State.IN_TRAIN, State.CARRIED):
             out[branch] = str(s.carrier)
+    return out
+
+
+def survey_subject(branch: str, tip: str | None, *, on_main: str = "", pr_head: str | None = None,
+                   queued: bool = False, bounced: str = "") -> Subject:
+    """A survey row's measured facts (`prune_worktrees.lifecycle`) as the fold reads them: the branch's submission at the
+    head its pull request carries (its tip when it has none) is SUBMITTED; BOUNCED when the survey measured a bounce at
+    that head (`bounced`, its class: a foreseen conflict in the queue, a failed required check, a conflict with main,
+    the queue's removal), else QUEUED while the pull request is in the merge queue (`queued`); then NOTHING TO LAND at
+    its tip when its content is on main (`on_main`, the survey's content class: MERGED, an ancestor of main, or LANDED,
+    the one rule through `prune_worktrees.classify`), which no pull request state outlasts."""
+    head = pr_head or tip
+    events = [Event(Fact.SUBMIT, head, data={"branch": branch})]
+    if bounced:
+        events.append(Event(Fact.BOUNCED, head, data={"class": bounced}))
+    elif queued:
+        events.append(Event(Fact.QUEUED, head))
+    if on_main:
+        events.append(Event(Fact.NOTHING, tip, data={"evidence": on_main}))
+    return subject.fold(subject.submission_id(branch, head or ""), events)
+
+
+#: One carriage question: (branch, its tip, its kind, the subjects that may carry it in order, each (name, tip, kind)).
+Question = tuple[str, "str | None", Kind, Sequence[tuple[str, "str | None", Kind]]]
+
+
+def carried_by_ancestry(questions: Iterable[Question], graph: subject.Graph) -> dict[str, tuple[str, Kind]]:
+    """{branch: (its carrier, the carrier's kind)} of every question whose branch a carrier carries by the old lanes'
+    ancestry (the survey's `prune_worktrees.contained`, the planner's `inflight.branch_carrier`): the first carrier in
+    order that carries its tip (`subject.carries`, over ONE batched ancestry graph for every pair) is CARRIED's `by`,
+    and the fold answers who carries the branch's submission at its tip (IN TRAIN when the carrier is a train)."""
+    out: dict[str, tuple[str, Kind]] = {}
+    for branch, tip, kind, carriers in questions:
+        c = next((c for c in carriers if subject.carries((c[1] or "", c[2]), (tip or "", kind), graph)), None)
+        if c is None:
+            continue
+        s = subject.fold(subject.submission_id(branch, tip or ""), [
+            Event(Fact.SUBMIT, tip, data={"branch": branch}),
+            Event(Fact.CARRIED, tip, data={"by": c[0], "carrier_kind": c[2].value})])
+        if s.progress in (State.IN_TRAIN, State.CARRIED):
+            out[branch] = (str(s.carrier), c[2])
     return out
 
 

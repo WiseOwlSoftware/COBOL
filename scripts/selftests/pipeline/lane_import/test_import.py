@@ -5,7 +5,9 @@ merged and carries none at the branch tip; a train whose branch is gone carries 
 new submission at its new tip, which no train carries (H1); and a member two live train reports carry is refused the
 second time and named, where the old reader answered with the later train alone and said nothing. A fix-lane report
 is its branch's submission folded (READY, finished, findings, unfinished are readings of its state), and the train lane's
-input folds each READY branch with its tip, its train and the rule of nothing to land.
+input folds each READY branch with its tip, its train and the rule of nothing to land. The survey's and the planner's
+carriage by ancestry is folded as CARRIED (two names for one commit carry nothing, where the planner read each as the
+other's carrier), and a survey row's measured facts (on main, queued, bounced) are its subject folded.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/lane_import/test_import.py"""
 from __future__ import annotations
 
@@ -177,6 +179,51 @@ def case_f_readiness_folds_the_branch_with_its_report(expect):
                   got.refused["b-b"], "carried by train T9" in got.refused["b-c"], got.refused["b-d"],
                   "is not the branch tip" in got.refused["b-e"]),
                  (["b-a"], ["b-b"], ["b-b", "b-c", "b-d", "b-e"], li.UNSTAMPED, True, "the branch does not exist", True))
+
+
+def case_g_the_carriage_by_ancestry_is_folded(expect):
+    """carried_by_ancestry: the survey's and the planner's carriage over one ancestry graph, each question's first
+    carrier in order that carries its tip folded as CARRIED (IN TRAIN by a train). THE DISAGREEMENT IT SETTLES (kb/Work
+    PB7203's fold addendum, 6): the planner's carrier (inflight.branch_carrier) asked `Ancestry.is_ancestor`, which reads
+    a commit as its own ancestor, so two finished branches at one commit each carried the other and neither landed through
+    anyone; the survey (prune_worktrees.contained) read two names for one commit as carrying nothing. One rule now: the
+    two twins carry nothing, and the planner's replay arm (replay_view) still reads the later report's branch as holding
+    the other's commits."""
+    import git_batch  # noqa: PLC0415  (scripts/: the batched ancestry graph)
+    K = sj.Kind
+    # p1 <- p2 (a successor's commit), q1 (a branch cut beside), and twin-a / twin-b both at p1
+    graph = git_batch.Ancestry.of({"p1": (), "p2": ("p1",), "q1": ()},
+                                  names={"pred": "p1", "succ": "p2", "beside": "q1", "twin-a": "p1", "twin-b": "p1"})
+    got = li.carried_by_ancestry([
+        ("pred", "p1", K.SUBMISSION, [("beside", "q1", K.SUBMISSION), ("succ", "p2", K.SUBMISSION)]),
+        ("member", "p1", K.SUBMISSION, [("train-T1", "p2", K.TRAIN)]),
+        ("beside", "q1", K.SUBMISSION, [("succ", "p2", K.SUBMISSION)]),
+        ("twin-a", "p1", K.SUBMISSION, [("twin-b", "p1", K.SUBMISSION)]),
+        ("twin-b", "p1", K.SUBMISSION, [("twin-a", "p1", K.SUBMISSION)]),
+        ("cut", "p1", K.SUBMISSION, [("integration-x", "p1", K.INTEGRATION)])], graph)
+    expect.equal("the first carrier that holds the tip carries it (a train: its kind kept); a branch cut beside is "
+                 "carried by nothing; two names for one commit carry nothing; an integration cut at the commit carries it",
+                 got, {"pred": ("succ", K.SUBMISSION), "member": ("train-T1", K.TRAIN),
+                       "cut": ("integration-x", K.INTEGRATION)})
+    expect.equal("the replayed disagreement: the planner's old ancestry read each twin as the other's carrier",
+                 (graph.is_ancestor("twin-a", "twin-b"), graph.is_ancestor("twin-b", "twin-a")), (True, True))
+
+
+def case_h_a_survey_row_is_its_subject_folded(expect):
+    """survey_subject: the facts the survey measured for a branch (its content on main, its pull request queued or
+    bounced at a head) folded, as prune_worktrees.lifecycle reads them: on main outlasts any pull request state, and a
+    bounce measured at the queued head outranks the queue."""
+    def state(**facts):
+        s = li.survey_subject("b", A, **facts)
+        return s.progress, s.on_main
+
+    expect.equal("no pull request: SUBMITTED; queued: QUEUED; bounced in the queue: BOUNCED; on main whatever the "
+                 "pull request: NOTHING TO LAND",
+                 [state(), state(pr_head=A, queued=True), state(pr_head=A, queued=True, bounced="foreseen"),
+                  state(pr_head=A, bounced="red"), state(on_main="MERGED", pr_head=A, queued=True),
+                  state(on_main="LANDED", pr_head=B, bounced="dirty")],
+                 [(sj.State.SUBMITTED, False), (sj.State.QUEUED, False), (sj.State.BOUNCED, False),
+                  (sj.State.BOUNCED, False), (sj.State.NOTHING_TO_LAND, True), (sj.State.NOTHING_TO_LAND, True)])
 
 
 if __name__ == "__main__":

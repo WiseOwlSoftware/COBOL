@@ -75,9 +75,11 @@ def git_branch_classifier(local: set[str], graph: "git_batch.Ancestry") -> Calla
 
 
 def branch_carrier(reports: list[Report], classify: Callable[[str], str],
-                   is_ancestor: Callable[[str, str], bool]) -> Callable[[str], str | None]:
-    """branch -> the branch of a FINISHED report (lane_import.finished), not on main, that contains it (`is_ancestor`: the
-    local branches' graph, git_batch.Ancestry.is_ancestor, never a `merge-base` per pair), or None.
+                   graph: "git_batch.Ancestry") -> Callable[[str], str | None]:
+    """branch -> the branch of a FINISHED report (lane_import.finished), not on main, that carries it, or None: the
+    fold's carriage (lane_import.carried_by_ancestry, subject.carries) over the local branches' graph (local_branches), one
+    batched ancestry graph, never a `merge-base` per pair. Two names for one commit carry nothing, as the survey reads
+    them (prune_worktrees.contained): two finished branches at one commit would each carry the other.
     Unfinished work that a finished branch merged lands WITH that branch: a SPLIT predecessor's branch carries no clean
     stamp at its tip, so it never lands alone (prune_worktrees.contained: an unreviewed checkpoint lands through the
     branch that carries it). Only a finished predecessor reviewed CLEAN lands on its own, and this reads
@@ -89,13 +91,18 @@ def branch_carrier(reports: list[Report], classify: Callable[[str], str],
     newest, then exempt that branch's finisher from them."""
     done = list(dict.fromkeys(r.branch for r in reversed(reports) if r.branch and lane_import.finished(r)))
     cache: dict[str, str | None] = {}
+    submission = lane_import.Kind.SUBMISSION
 
-    def carried(branch: str) -> str | None:
+    def carrier_of(branch: str) -> str | None:
         if branch not in cache:
-            cache[branch] = None if classify(branch) in LANDED_CLASSES else next(
-                (c for c in done if c != branch and classify(c) not in LANDED_CLASSES and is_ancestor(branch, c)), None)
+            cache[branch] = None
+            if classify(branch) not in LANDED_CLASSES:
+                carriers = [(c, graph.sha(c), submission) for c in done
+                            if c != branch and classify(c) not in LANDED_CLASSES]
+                got = lane_import.carried_by_ancestry([(branch, graph.sha(branch), submission, carriers)], graph)
+                cache[branch] = got[branch][0] if branch in got else None
         return cache[branch]
-    return carried
+    return carrier_of
 
 
 def branch_replays(reports: list[Report], classify: Callable[[str], str], unlanded: Mapping[str, Any],

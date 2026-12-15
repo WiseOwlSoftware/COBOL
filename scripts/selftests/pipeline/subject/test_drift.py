@@ -19,8 +19,8 @@ THE DECLARATIONS (`DERIVED`): (file, function) -> the reason, which begins with 
   "other question: "     the function answers a question that is no subject's state (a tip against its own remote, an
                          adoption's fast-forward, a gate's carried result, a note's status in the work register); it stays;
   "moves at step N: "    a subject state still derived beside the fold, owed to the build step N of DESIGN-pipeline.md
-                         section 8, which moves its readers to the fold and deletes it (step 4: the rest of this step,
-                         whose fold reads the old lanes' reports through the one adapter, lane_import.py).
+                         section 8, which moves its readers to the fold and deletes it (N is 5 to 10: step 4 built the
+                         fold and moved every reader it owed, so it owes none).
 A derivation `DERIVED` does not name is a finding; so is an entry that names no derivation, and a reason of neither form.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/subject/test_drift.py"""
 from __future__ import annotations
@@ -44,9 +44,8 @@ STATE_WORDS = frozenset({"landed", "carried", "carrier", "contained", "ready", "
 STATE_NAMES = frozenset({"nothing_to_land", "on_main"})
 GIT_TESTS = frozenset({"--is-ancestor", "cherry"})
 FOLD_MODULES = frozenset({"subject", "lane_import"})
-REASON = re.compile(r"^(other question: |moves at step (?:[4-9]|10): )\S")
+REASON = re.compile(r"^(other question: |moves at step (?:[5-9]|10): )\S")
 
-_REST = "moves at step 4: "
 _LATER = "moves at step 8: "
 _REPLAY = "moves at step 9: "
 _IMPORT = "moves at step 10: "
@@ -85,8 +84,6 @@ DERIVED: dict[tuple[str, str], str] = {
         "other question: a worktree's tip against its own pushed branch, before a fast-forward",
     ("scripts/prune_worktrees.py", "drop_remote"):
         "other question: whether origin's copy of a removed branch holds commits the local one did not",
-    ("scripts/prune_worktrees.py", "lifecycle"):
-        _REST + "the survey's lifecycle rule over its measured row; the survey step folds it",
     ("scripts/orchestrator/checkpoint.py", "worktrees"):
         "other question: the count of a worktree's commits past main the operator's checkpoint shows; it decides no "
         "state (the survey's own reading of a branch is prune_worktrees.lifecycle)",
@@ -102,14 +99,8 @@ DERIVED: dict[tuple[str, str], str] = {
     ("scripts/prune_worktrees.py", "carried"):
         _IMPORT + "work main received as other commits (a retired applier's manifest, a clean merge, git cherry); "
         "section 9's import reads it once into LANDED events",
-    ("scripts/prune_worktrees.py", "contained"):
-        _REST + "a branch a reported carrier contains; the survey submits it CARRIED by its carrier",
-    ("scripts/prune_worktrees.py", "answered_by_carrier"):
-        _REST + "a carried branch's findings answered by its carrier's review; the review stage's",
     ("scripts/prune_worktrees.py", "notes_carried"):
         "other question: the notes a branch carries, for the rule of evidence",
-    ("scripts/orchestrator/inflight.py", "branch_carrier.carried"):
-        _REST + "the planner's carrier of one branch; the CARRIED fact answers it",
     ("scripts/orchestrator/landing_states.py", "carried_why"):
         _LATER + "the planner's words for a hand integration's part",
     ("scripts/orchestrator/landing_check.py", "check.contained"):

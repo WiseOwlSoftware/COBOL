@@ -4008,15 +4008,12 @@ def case_203_pb4352_r1_1_a_branch_on_main_has_no_carr(expect):
     FR_ON_MAIN = {"worktree-fresh"}                                       # tip == origin/main: classify says MERGED
     fr_classify = lambda b: "MERGED" if b in FR_ON_MAIN else "UNLANDED"   # noqa: E731
     fr_asked = []
-
-
-    def fr_is_ancestor(a: str, c: str) -> bool:
-        """git merge-base --is-ancestor answers yes for an on-main tip against any branch that merged main."""
-        fr_asked.append((a, c))
-        return a in FR_ON_MAIN
-
-
-    fr_carrier = inb.branch_carrier(load_reports(FR_REPORTS), fr_classify, fr_is_ancestor)
+    # the local branches' graph: worktree-fd-1 beyond main; worktree-fresh is main's tip, which git would read as an
+    # ancestor of every branch that merged main. Each question the fold asks of the graph is recorded
+    fr_graph = git_batch.Ancestry.of({"6666666ff": ()}, names={"worktree-fd-1": "6666666ff"})
+    fr_beyond = fr_graph.beyond
+    fr_graph.beyond = lambda c: (fr_asked.append(c), fr_beyond(c))[1]
+    fr_carrier = inb.branch_carrier(load_reports(FR_REPORTS), fr_classify, fr_graph)
     expect.equal("PB4352 R1-1: a branch on main has no carrier, and git is not asked", (fr_carrier("worktree-fresh"), fr_asked),
           (None, []))
 
