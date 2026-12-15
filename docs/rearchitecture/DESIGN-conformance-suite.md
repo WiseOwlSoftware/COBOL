@@ -798,13 +798,23 @@ source has another effect) a per-edition expected output `<id>.2002.out`; `restr
 is legal on one side only) a flagged twin. One independent refuter attacks the whole register once; its verdicts are
 `<older>-<newer>-refutations.jsonl` beside it, one record per item.
 `placement.py` classes every test accepted at 85 across the edge from its rules (a 2023 rule through the `next.to` carry
-of the 1985 rows that map to it): `flagged-twin`, `per-edition-out`, `unresolved` (a rule whose change record is CHANGED or
-REMOVED and has no variant, or has no 1985 source: nothing shows it unchanged) and `unchanged`. `generate.py` refuses a test
-accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output. The tests that
+of the 1985 rows that map to it): `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a rule whose change record is CHANGED or
+REMOVED, or absent, and that no item of the register judges: nothing shows it unchanged) and `unchanged`. `generate.py` refuses a test
+accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, or across a removal. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`, a
 ratchet the 2002 writing wave empties: a test not on it is refused, one on it that stands across no variant is
 refused until it leaves it. `python conformance-suite/harness/placement.py --report` prints the counts by class and by clause
 family and `--list <file>` writes every test with its hits.
+
+**Rules judged one by one (`RULE-` items).** A 1985 rule a change list does not name has its own item, `R:<rule id>`, whose one source
+is `RULE-<rule id>`; the register holds one for every rule a test accepted at 85 cites whose change record is CHANGED, REMOVED or
+absent, so no test stands `unresolved`. The item is a not-variant of class `same-rule` (the two texts require the same, only the
+wording or the structure differs; or another class of the schema) that names the rule it clears (`Register.cleared`), or a variant
+of its change: `alters`, `restricts`, `relaxes`, or `removed` (the 2002 text no longer describes the facility and requires no
+diagnostic of its use: expression `not-placed`, the test is accepted at 85 only; a 2002 text that requires the use diagnosed is a
+`restricts`). A 2023 rule a 1985 test cites that no 1985 rule carries into (`rows-latest`) is judged the same way against the 1985
+and 2002 texts it is read with. Each item quotes its 1985 rule and the 2002 text it was compared with (cite.py-checked) and passed
+the independent refuter's one attack on the whole register.
 
 **The rules of facilities 2023 removed become rows** (§10), catalogued from a held text that prints them, with digest
 and line locators:
