@@ -79,6 +79,23 @@ def case_10_every_fmt_row_of_the_1985_catalog_has_a_format_and_every_point_a_uni
     expect.equal("no id twice", len(ids), len(set(ids)))
 
 
+def case_11_a_figure_that_holds_two_formats_is_cut_at_its_labels_and_each_part_boxed(expect):
+    rows = ["╔ <u>Format</u> <u>2</u>:     ╗", "║                  ║", "║ 66 a <u>RENAMES</u> b ║", "║                  ║",
+            "║ <u>Format</u> <u>3:</u>     ║", "║ 88 c <u>VALUE</u> d ║", "╚                  ╝"]
+    first, second = T.split_formats(rows)
+    expect.equal("the first part is closed", [first[0][0], first[-1][0], first[-1][-1]], ["╔", "╚", "╝"])
+    expect.equal("the first part ends before the label", [r for r in first if "Format" in r], [rows[0]])
+    expect.equal("the second part opens on its label", [second[0][0], second[0][-1], "Format" in second[0]], ["╔", "╗", True])
+    expect.equal("the second part keeps its rows", second[1:], rows[5:])
+    expect.equal("a figure with one label is whole", T.split_formats(rows[:4] + rows[-1:]), [rows[:4] + rows[-1:]])
+
+
+def case_12_the_data_description_entry_prints_66_and_88_as_formats_of_their_own(expect):
+    data = T.load()["rows"]["1985-FMT-VI.5.3.2"]
+    firsts = [F.from_json(f["tree"]).kids[0].text for f in data]
+    expect.equal("one format each: level numbers 66 and 88 after the data entry's", firsts[1:], ["66", "88"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

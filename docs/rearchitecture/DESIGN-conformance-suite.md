@@ -583,7 +583,15 @@ denominator is fixed first.
   clause, and the figures the reading misreads: SELECT's ACCESS MODE brace, the report group SUM format 3, and the RECORD clause of the
   three Inter-Program Communication FD formats and the SD format, whose DEPENDING row is printed indented under its VARYING row) are hand-read from the
   page in `formats.DECIDED_READINGS` and held to the words of their drawing; a word the scan prints wrongly (`1S` for `IS`, page
-  VI-122) is read as the word the standard means, by `formats.PRINTED_MISPRINTS`.
+  VI-122) is read as the word the standard means, by `formats.PRINTED_MISPRINTS`. The figures read by hand also include the
+  communication description entry's three formats (a bracket of two stacked rows, the clauses or the series of data-names that
+  replaces them, §1985:XIV.2.2.4 GR2), SEND format 2's brace, the SPECIAL-NAMES paragraph (each `implementor-name-1` is followed by one
+  row of its brace), subscripting's `( {ALL | integer | ...} ... )` and RECORD DELIMITER's brace, whose drawing the reading takes for
+  parentheses or places out of order. Two rules of the reading are general: in a bracket or between choice indicators a row that begins
+  at the margin of the leftmost row starts an alternative and a row set in from it continues the alternative above (the OCCURS bracket's
+  two clauses, §1985:VI.5.3.2, each with its KEY and INDEXED phrases set in under it), and a figure that holds several formats in one
+  box (`Format 2:` and `Format 3:` of the data description entry, page VI-21) is cut at its labels (`points.split_formats`), one
+  format each.
 - **A point** is one thing a format lets a program do: each alternative of a brace or of a bracket of stacked rows written, a
   bracket and an optional word written and omitted, a repeated portion written twice, one choice-indicator alternative alone and
   two out of order, and the format itself. Ids are the row, the format and the point's words (`1985-FMT-VI.6.19.2/f2/written:CORR`),
@@ -601,7 +609,12 @@ denominator is fixed first.
   `rep`. A row whose format prints its context before a clause (`level-number data-name-1 REDEFINES`) is also matched without it, and a
   file or report description entry is also matched without the entries after its period; the rows named in `WITHIN_ENTRY` (the
   `RELATIVE KEY` phrase of ACCESS MODE inside the SELECT entry) are matched on each window of the node that starts at the format's
-  first word and runs as far as it derives, so the clause the grammar parses beside the format is credited. A frame that needs
+  first word and runs as far as it derives, so the clause the grammar parses beside the format is credited; the rows named in
+  `ENTRY_PREFIX` (`{data-name-1 | FILLER}`, `level-number {data-name-1 | FILLER} REDEFINES data-name-2`) print the first words of a
+  data description entry, which the grammar holds in the entry and not in a clause node, so they are matched against the entry's
+  head after the level number they leave out. A reference modifier is one operand whatever its expressions (the parenthesized run
+  that holds a colon), a contained program is a `nestedProgram` and a `source-program` operand, and the FUNCTION arm of reference
+  modification arrives as a `functionCall` node (`FRAME_OVERRIDES`). A frame that needs
   operands the others collapse is read a second time with its own operand set (`OWN_OPERANDS`: the divisions, whose
   file and report entries stand as their headers and clauses; SEARCH ALL, whose WHEN condition the format prints word by word).
   Alternatives whose operands have one token class (`identifier-1` against `index-name-1`) are credited
@@ -613,9 +626,16 @@ denominator is fixed first.
   counts it). A nonnumeric literal is one lexer token; the frame `nonNumericLiteral` spells it as the format prints it, a quotation
   mark, each character, a quotation mark (§1985:IV.4.2.2.2.1). The four division rows and the section header are the nodes of
   their grammar rules (`environmentDivision`, `dataDivision`, `sectionDefinition`).
-- **Every point is reachable** (`harness/reachable.py`): `coverage.py --check` builds, from each format's tree alone, a text on
-  which each point's event happens and runs the matcher on it; a point no text can earn is a catalog error, so the catalog never
-  holds a point no legal program can credit.
+- **Every point is earnable by a legal program** (`harness/reachable.py`). Two checks. `coverage.py --check` builds, from each
+  format's tree alone, a text on which each point's event happens and runs the matcher on it: a point the matcher cannot credit is a
+  catalog error. That text is a string of tokens and not COBOL (a tree that read two OCCURS clauses as a sequence passed it), so it is
+  necessary and not enough. The sufficient check has the build: `coverage.py --record` and `--verify` take each point no test
+  credits, write its witness text as a program (`reachable.render`, set in the shell its row's frame needs, `reachable.SHELLS`),
+  parse it with the built `cobol` and credit it with the matcher; a point whose program does not parse, or parses and does not credit
+  it, or whose frame has no shell, is a catalog error naming the point (exit 1). A point a test credits is earned by that test's
+  program. `reachable.ARGUED` lists the rows whose points no portable program can earn, each with the rule that says so: they stay owed
+  and the status line counts them, so an argument is a claim for a refuter and never lowers the count. `reachable.py --prove` runs the
+  second check over the whole catalog to find the frames that need a shell.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
   the catalog's point numbers as ranges (a test credits hundreds of points; ids would weigh megabytes) and what they were
   measured from, each a digest: the test's text, the catalog, and the reading (the rules the parse is read through, the
@@ -628,8 +648,8 @@ denominator is fixed first.
   that moves an unchanged test's credit. No digest of the compiler's source is recorded for it: the grammar and the diagnostic
   catalog are edited by most landings, so such a digest would re-record on nearly every compiler change and conflict in every
   train merging two of them. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
-  whose credit differs from the record, writing nothing; the nightly runs it after its solution build, so a stale record is
-  red within a day.
+  whose credit differs from the record, writing nothing, and then proves each owed point a witness program (`reachable.prove`); the
+  nightly runs it after its solution build, so a stale record is red within a day.
 - **A test WiseOwl cannot parse credits no points**. The credit is WiseOwl's parse, so a test whose
   source WiseOwl refuses or crashes on has none to credit. `coverage.measure` raises on an accepted test that did not parse
   UNLESS WiseOwl's own failure record (§5) holds that test with a failure in translation (a bucket `refused-legal:`, `abend:` or
@@ -1092,7 +1112,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   a file on a test no `cases/` test of the edition has as stale. What no file of the tree can show is a failing test with no file (nothing
   but a run knows a test fails): `measurements.py verify --compiler wiseowl --edition 85 results.json` compares a run with the files and
   names each test they disagree on, a failure with no file, a file on a passing test and a bucket that moved; it is exit 1, and the
-  nightly's run of the whole suite is its caller. A test accepted at 85 that WiseOwl cannot parse credits no coverage points (§3.4). The
+  nightly's step "WiseOwl's 85 failures against their record" (`run.py --compiler wiseowl --editions 85`, then `verify`) is its caller. A test accepted at 85 that WiseOwl cannot parse credits no coverage points (§3.4). The
   status line's `wiseowl failures N (unclassified M)` term counts the files and the unclassified among them: all N are owed, so the line
   is INCOMPLETE while any exists. A run of every test of `cases/` accepted or flagged at 85 (2,894 of them) is how the record starts;
   refusal-only tests (`wiseowl/diagnostics/`, no `accept`) are judged by the gate's WiseOwlRefusal test, not by `run.py`, and have no
