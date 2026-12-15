@@ -1,0 +1,269 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-63 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-63",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-D.2.1-4",
+   "2002-GR-D.2.1-p1",
+   "2002-GR-D.2.2-p1",
+   "2002-SR-C-p1",
+   "2002-SR-C-p2",
+   "2002-SR-C-p3"
+  ]
+ },
+ "read": {
+  "slice": "x-63",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-D.2.1-4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "D.2.1",
+    "clause-2023": "none (2023 Annex C, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Armenian uppercase-to-lowercase pairs of D.2.1 item 4, applied as the fold of user-defined words (§2002:8.1.2.1 GR3, GR4c)"
+    ],
+    "evidence-2002": {
+     "a pair applied at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001 (XԱY referenced as XաY: 4)",
+     "every pair of the item": "covered by unit:AnnexBCDriftTests.D2002Mappings_EqualAnnexD_LessTheCrossingPairs (CobolNames.D2002Mappings against the whole annex, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:D.2.1 GR4",
+      "quote": "(&lt;U0531&gt;,&lt;U0561&gt;);(&lt;U0532&gt;,&lt;U0562&gt;);(&lt;U0533&gt;,&lt;U0563&gt;);(&lt;U0534&gt;,&lt;U0564&gt;);",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter in accordance with the case mapping described in Annex D, if any.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A list of 2002 case mappings for extended letters; 1985 has no extended letters, so the list is new in 2002. 2023's case-mapping annex differs (2014/2023 Annex E records added and deleted pairs) and is not catalogued, so no pointer; the compiler keeps the 2002 table separately (CobolNames.D2002Mappings). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS by the probe and the D2002Mappings drift test"
+   },
+   {
+    "rule-id": "2002-GR-D.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "D.2.1",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the source of the D.2.1 mappings (DTR 14652 'tolower') and its notes (length unchanged by folding; advice for implementor-added extended letters)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: the source and notes of the list; the items carry the mappings"
+    },
+    "compiler-at-2002": "not probed: an introduction",
+    "citations": [
+     {
+      "cite": "§2002:D.2.1 p1",
+      "quote": "The following mappings are those specified by the keyword 'tolower' in the category LC_CTYPE in ISO/IEC DTR 14652",
+      "check": "OK"
+     }
+    ],
+    "reason": "Names where the mappings come from and gives notes; the testable content is the four items and D.2.2.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it introduces a list and names its source"
+   },
+   {
+    "rule-id": "2002-GR-D.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "D.2.2",
+    "clause-2023": "none (2014 Annex E.2 item 14 records both pairs deleted at 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "(0131,0069): dotless i to the basic i",
+     "(03C2,03C3): final sigma to sigma"
+    ],
+    "evidence-2002": {
+     "(03C2,03C3) applied": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001 (XςY resolves to the item declared XΣY: 2)",
+     "(0131,0069) not applied": "shown by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcross-001 (XıZ and XIZ are two items: A and B) and by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold-001 (XıZ is not defined when only XIZ is declared)"
+    },
+    "compiler-at-2002": "correct under the documented determination: (03C2,03C3) is applied; (0131,0069) is not, on §2002:8.1.2.1 GR4c's words (the fold reaches 'its corresponding lowercase extended letter', and 0069 is a basic letter), recorded in docs/conformance/7/DOC-A.1-20 (owner decision kb/Work PB4420)",
+    "citations": [
+     {
+      "cite": "§2002:D.2.2 p1",
+      "quote": "(&lt;U0131&gt;,&lt;U0069&gt;);(&lt;U03C2&gt;,&lt;U03C3&gt;)",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter in accordance with the case mapping described in Annex D, if any.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Two additional 2002 mappings, new in 2002 (1985 has no extended letters). Neither source letter is an uppercase letter, so GR4c's 'uppercase extended letter' reaches them only through the annex's own title; the compiler applies the extended-to-extended pair and declines the extended-to-basic one, a determination documented for every edition (DOC-A.1-20). A refuter should test that reading: if GR4c is read as applying every Annex D pair, the (0131,0069) half is a defect at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcross-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS for (03C2,03C3) by the probe; the (0131,0069) half rests on the DOC-A.1-20 determination, which must be confirmed as a 2002 reading"
+   },
+   {
+    "rule-id": "2002-SR-C-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "C",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description of the Annex C repertoire and its source (TR 10176:2001 Annex A)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description; the rows of C.2 are the content"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:C p1",
+      "quote": "This annex presents the repertoire of characters permitted in user-defined words.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Describes the annex. The requirement that words use these characters is §2002:8.1.2.1 GR4 with the C.2 rows, each its own case.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the annex"
+   },
+   {
+    "rule-id": "2002-SR-C-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "MIDDLE DOT 00B7 as a character of user-defined words (beyond TR 10176:2001)"
+    ],
+    "evidence-2002": {
+     "inside a word": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (X·Y declared and displayed, line 27)",
+     "not last (it is listed among C.2.2's special characters, GR4b)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg2-001 (XY·: COBOL2773)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C p2",
+      "quote": "This International Standard adds one character beyond those specified in ISO/IEC TR 10176:2001, Middle Dot (00B7), which is used in writing Catalan.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:C.2.2 p1",
+      "quote": "Special characters: 002D (hyphen-minus)\\ 003F (underscore, low line)\\ 00B7 (middle dot)",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 words admit letters, digits and the hyphen only). The 2023 annex is not catalogued, so no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS by the probes"
+   },
+   {
+    "rule-id": "2002-SR-C-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "C",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "which characters of the repertoire are basic and which are extended letters"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed here: it names the classes; their rules are §2002:8.1.2.1 GR4 (covered by the C.2 row cases and inventory-2002/2002-GR-8.1.2.1-4)"
+    },
+    "compiler-at-2002": "not probed: a classification",
+    "citations": [
+     {
+      "cite": "§2002:C p3",
+      "quote": "The remaining characters of the repertoire are referred to as extended letters, which are permitted in user-defined words as specified in the detailed rules of COBOL.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Classifies the repertoire and defers to the detailed rules ('as specified in the detailed rules of COBOL'), i.e. §2002:8.1.2.1 GR4, which carries the requirement and has its own CONFORMS row. 1985 has no extended letters.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it names the classes the detailed rules use"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-63",
+  "cases": [],
+  "disputed-different": [],
+  "note": "No SAME. new-in-2002 rows (D.2.1-4, D.2.2-p1, SR-C-p2) rest on extended letters, absent from 1985 (0 hits). Nothing disputed."
+ },
+ "imported": {
+  "asked": "47f1289f2305ab2c6304132c8c9c08040623d4880eeb2cfd7fcca0cce761b0ad",
+  "read": "b069e100defa026db9ba0e3aef6f14a18fc2b167a01e2e6c045afedb385821b9",
+  "refute": "9fe5153a402bde67049373228da630a69f00ed33631c2d110fd4eb28f96ff123"
+ }
+}
