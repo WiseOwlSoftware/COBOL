@@ -573,6 +573,56 @@ def case_121_replay_a_decide_job_on_a_branch_no_worktree_holds_starts_born_lease
                  (cli, jobs.for_subject(c, "pb4-branch")), (2, None))
 
 
+def case_130_replay_the_close_starts_its_gate_through_the_one_launcher_under_no_lease_of_its_own(expect):
+    """Replays the recorded jobs step: the close of a branch at its tip found no GREEN gate and called
+    `RealClose.launch_gate`, which called `train_lane.launch_detached_gate(worktree, log)` after the launcher had gained
+    its `lease` parameter, so every jobs step failed with a TypeError and no tip past its report's head was gated. The
+    close starts its gate only when nothing holds the worktree (`live` read no live lease or lock, 8.3 step 1), so the
+    gate presents no lease: it takes its own `gate` lease (section 9.1). Driven here through the real launcher, its
+    detached spawn the one thing planted. And the call shape is held: every call of `launch_detached_gate` under
+    scripts/ binds to the launcher's signature, read from the source, so a launcher that changes its parameters
+    without its callers fails here. On the code before, the launch raised TypeError."""
+    import ast  # noqa: PLC0415
+    import inspect  # noqa: PLC0415
+    import detached  # noqa: PLC0415  (scripts/: the detached spawn the launcher calls)
+    import train_lane  # noqa: PLC0415  (the one detached gate launcher)
+    c, repo, (wt,) = _world("close-launch")
+    seen: list[tuple[list[str], Path, str | None]] = []
+    spawn = detached.spawn_detached
+    detached.spawn_detached = lambda argv, log, cwd=None: seen.append((argv, log, cwd)) or 4747
+    try:
+        try:
+            pid = jobs.RealClose(c, repo.path, lambda x: None).launch_gate(str(wt))
+        except TypeError as exc:
+            pid = f"TypeError: {exc}"
+    finally:
+        detached.spawn_detached = spawn
+    command = seen[0][0][-1] if seen else ""
+    expect.equal("the close's gate starts through the real launcher: build-local in the worktree, detached, its log "
+                 "under the coordination directory's logs, no lease presented",
+                 (pid, len(seen), seen and seen[0][2], "& ./scripts/build-local.ps1 -Priority BelowNormal" in command,
+                  wl.PRESENT_ENV in command, seen and seen[0][1].parent == c / "logs"),
+                 (4747, 1, str(wt), True, False, True))
+    sig = inspect.signature(train_lane.launch_detached_gate)
+    scripts = Path(train_lane.__file__).resolve().parents[1]
+    calls, unbound = 0, []
+    for path in sorted(scripts.rglob("*.py")):
+        if "selftests" in path.parts:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "launch_detached_gate(" not in text:
+            continue
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.Call) and (getattr(node.func, "attr", None) == "launch_detached_gate"
+                                               or getattr(node.func, "id", None) == "launch_detached_gate"):
+                calls += 1
+                try:
+                    sig.bind(*(None for _ in node.args), **{k.arg: None for k in node.keywords if k.arg})
+                except TypeError as exc:
+                    unbound.append(f"{path.relative_to(scripts).as_posix()}:{node.lineno}: {exc}")
+    expect.equal("every call of the launcher under scripts/ binds to its signature", (calls > 0, unbound), (True, []))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

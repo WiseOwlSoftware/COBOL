@@ -102,7 +102,7 @@ def _survey(c: Path, rows: list[pw.Row], *, landed: bool = False, graph: Graph |
     the lanes read them, written where they read them."""
     pw.hold_rows(rows, land_lane.held_records(c), pw.abandon_records([r.name for r in rows], None, c),
                  lambda r: GREEN.get(r.name, False), (lambda n: n == NOTE) if landed else (lambda n: False),
-                 graph or Graph())
+                 graph or Graph(), lambda b: land_lane.hold_abandon_note(c, b))
     dicts = land_lane.row_dicts(rows, None, c)
     land_lane.lane_dir(c).mkdir(parents=True, exist_ok=True)
     coord.write_json(land_lane.survey_path(c), {"at": at.isoformat(timespec="seconds"), "rows": dicts,
@@ -481,6 +481,110 @@ def case_080_replay_a_hold_recorded_while_its_branch_was_unheld_never_lets_it_ho
     _survey(c, rows)
     expect.equal("survey 3: the recorded hold stands and the kept branch goes on: never two branches held by each other",
                  [(r.name, r.state, r.hold.winner, r.hold.step) for r in rows if r.hold], [(TAKEN, ls.HELD, KEPT, ls.HOLD)])
+
+
+#: The note the held branch's own report leads, once it has one: another note than the hold's.
+OWN_NOTE = "PB7151"
+#: The held branch's tip once it was rebuilt on the winner's landing, which its own report names.
+OWN_TIP = "d00d7151b1b1"
+
+
+def _own_report(c: Path) -> None:
+    """The held branch's own finished report, its lead OWN_NOTE and its head the branch's tip."""
+    report = c / "scratch" / "reports" / f"w1b-{OWN_NOTE}-report.md"
+    report.write_text(f"Status: DONE\nBranch: {TAKEN}\nHEAD: {OWN_TIP}\n", encoding="utf-8", newline="\n")
+    os.utime(report, (time.time(), time.time()))
+
+
+def _winner_landed(c: Path, *, taken_report: bool) -> list[pw.Row]:
+    """The rows once the winner LANDED with the hold's note still OPEN: the held branch with its own report (`taken_report`) or, with none, its own commits naming the note."""
+    index = reports.report_index(c / "scratch" / "reports", lambda n: False)
+    kept = pw.Row(KEPT, "LANDED", [], [], 2, f"E:/wt/{KEPT}", None, 0, 600.0, "x",
+                  report=reports.newest_report(index, KEPT, None), tip=KEPT_TIP, report_since=[])
+    own = reports.newest_report(index, TAKEN, None) if taken_report else None
+    taken = pw.Row(TAKEN, "UNLANDED", [], [], 1, f"E:/wt/{TAKEN}", None, 0, 600.0, "x", tip=OWN_TIP if own else TAKEN_TIP,
+                   report=own,
+                   report_since=[] if own else None, named=() if own else (NOTE,))
+    rows = [kept, taken]
+    for r in rows:
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: pw.Holder(None, None), now=T0)
+    return rows
+
+
+def case_090_replay_a_branch_whose_own_report_leads_another_note_is_neither_held_nor_abandoned_when_its_winner_lands(
+        expect):
+    # The recorded incident: a branch was HELD for a note while neither it nor its winner had a report (`notes_carried`
+    # read the notes their commits name, and the held branch had merged the winner, whose commits name the note). Then
+    # the held branch was rebuilt on main after the winner landed and got its own report, leading another note; the
+    # winner landed with the hold's note still open. The recorded hold stood "whatever the order says now", its step
+    # ABANDON (the winner LANDED), and the lane abandoned the held branch with the evidence rows the hold had recorded
+    # when it began: `report none` for both. Now the hold stands only while the held branch carries its note (`prune_worktrees.carries_note`): its own
+    # report leads another note, so the hold is released, nothing is abandoned, and an abandon record the lane wrote
+    # for that hold is withdrawn by the lane on its next acting tick, said. CONTROL: a held branch with no report whose
+    # own commits name the note is still abandoned when its winner lands, its record carrying the rows read now.
+    c = _plant("own-report")
+    said: list[str] = []
+    _tick(c, _survey(c, _rows(c)), said)
+    expect.equal("the hold is recorded while the held branch has no report", TAKEN in land_lane.held_records(c), True)
+    _own_report(c)
+    rows = _winner_landed(c, taken_report=True)
+    dicts = _survey(c, rows)
+    taken = rows[1]
+    expect.equal("its own report leads another note: the hold is released, the branch reads its own state",
+                 (taken.report.lead if taken.report else None, taken.state, taken.hold), (OWN_NOTE, "WAITING FOR REVIEW", None))
+    _tick(c, dicts, said)
+    expect.equal("the lane drops the hold's record and writes no abandon record",
+                 (TAKEN in land_lane.held_records(c), land_lane.abandon_record_of(c, TAKEN)), (False, None))
+    # the record the lane wrote on the code before, as it wrote it: the hold's rows, `report none` for both
+    wrong = land_lane.lane_dir(c) / land_lane.ABANDONED / f"{land_lane.slug(TAKEN)}.md"
+    wrong.parent.mkdir(parents=True, exist_ok=True)
+    wrong.write_text(ls.abandon_text(TAKEN, "the landing lane", f"`{KEPT}` carried {NOTE} with better evidence, and "
+                                     "landed", [f"{TAKEN}: report none", f"{KEPT}: report none"]),
+                     encoding="utf-8", newline="\n")
+    rows = _winner_landed(c, taken_report=True)
+    dicts = _survey(c, rows)
+    expect.equal("the survey reads the branch as its own report says, never ABANDONED by that record",
+                 (rows[1].state, rows[1].abandoned), ("WAITING FOR REVIEW", ""))
+    _tick(c, dicts, said, observe="the quota is above the line")
+    expect.equal("an observing tick withdraws nothing", land_lane.abandon_record_of(c, TAKEN) is not None, True)
+    _tick(c, dicts, said)
+    expect.equal("the next acting tick withdraws the record the corrected rule no longer supports",
+                 (land_lane.abandon_record_of(c, TAKEN), wrong.exists()), (None, False))
+    expect("and says so, naming the record, the note and the note the branch's report leads",
+           any(s.startswith(f"land lane: {TAKEN}: the abandon record ") and NOTE in s and OWN_NOTE in s
+               and "withdrawn" in s for s in said), str(said))
+
+    c2 = _plant("own-commits")
+    said2: list[str] = []
+    _tick(c2, _survey(c2, _rows(c2)), said2)
+    rows = _winner_landed(c2, taken_report=False)
+    dicts = _survey(c2, rows)
+    expect.equal("CONTROL: with no report, its own commits naming the open note, the hold stands at ABANDON",
+                 (rows[1].state, rows[1].hold and rows[1].hold.step), (ls.HELD, ls.ABANDON))
+    _tick(c2, dicts, said2)
+    record = land_lane.abandon_record_of(c2, TAKEN)
+    text = record.read_text(encoding="utf-8") if record else ""
+    expect("CONTROL: the lane abandons it, its record carrying the hold's rows and the held branch's evidence read at "
+           "the abandon", text.startswith(f"`{TAKEN}` ABANDONED by the landing lane: `{KEPT}` carried {NOTE}")
+           and f"- at the abandon: {TAKEN}: review CLEAN at the tip no" in text, text)
+    rows = _winner_landed(c2, taken_report=False)
+    dicts = _survey(c2, rows)
+    _tick(c2, dicts, said2)
+    expect.equal("CONTROL: a supported record stands, the branch read ABANDONED",
+                 (land_lane.abandon_record_of(c2, TAKEN) is not None, bool(rows[1].abandoned)), (True, True))
+
+    # the notes a branch's own commits name: never those of a branch merged into it
+    from git_batch import Ancestry  # noqa: PLC0415  (scripts/: the survey's graph)
+    graph = Ancestry.of({"a1": [], "b1": [], "m": ["b1", "a1"], "b2": ["m"]},
+                        subjects={"a1": f"kb/Work {NOTE}: the merged branch's work", "b1": f"kb/Work {OWN_NOTE}: mine",
+                                  "m": f"Merge the {NOTE} branch into mine", "b2": f"kb/Work {OWN_NOTE}: more of mine"})
+    try:
+        own = pw.own_named(graph, "b2", lambda n: False)
+    except AttributeError:   # the code before: every commit beyond the base
+        from inflight import PB  # noqa: PLC0415  (the survey's reader of a subject's note ids)
+        own = tuple(sorted({n for x in graph.beyond("b2") for n in PB.findall(graph.subject(x))}))
+    expect.equal("a branch that merged another names only the notes of its own commits (its first-parent line beyond "
+                 "the base, merges aside)", own, (OWN_NOTE,))
 
 
 if __name__ == "__main__":

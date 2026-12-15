@@ -272,24 +272,37 @@ holds. The unit of observation is the child's tree.
   holds a pipe the observer reads to its end. A `CreateProcessW` of the harness's runs outside that lock, and the one
   public way into it (`WindowsProcessStartArguments.Start`) hands its arguments as pointers, unsafe code no test project
   builds. Started suspended, assigned, resumed is the same birth in the job, and the shape `scripts/process_job.py` uses.
-- **Linux: a process group.** `StartDetached` makes the child call `setsid` between its fork and its exec, the one way
-  .NET starts a child in a group of its own, so it leads a session and a group, and every descendant is in the group
-  unless it makes one of its own (a daemon's `setsid`). The members are read from `/proc/<id>/stat`; a zombie holds nothing
-  and is not one. Two consequences, by decision. A dead host does not take the group with it: `PR_SET_PDEATHSIG` fires when
-  the forking thread ends, which would kill a healthy child when a pool thread retires, and the Linux runs are CI's merge
-  group and WSL legs, whose runner ends every process it started. And a .NET named synchronization object a test shares
-  with its child is named `Global\…`, because .NET scopes any other name to the session on Linux
-  (`HungChildStacksTests.LockName`).
+- **Linux: what `/proc` reads, by the scripts' membership.** `StartDetached` makes the child call `setsid` between its
+  fork and its exec, the one way .NET starts a child in a group of its own, so it leads a session and a group, and its
+  environment carries the tree's mark (`JobMark`, the variable `WISEOWL_PROCESS_JOBS`): the ids of the jobs the host is
+  in, with the tree's own id added, as `scripts/process_job.py`'s process job writes it. A process is a member when it is
+  in the child's group while that group stands, or its `/proc/<id>/environ` names one of the tree's jobs (its own, and
+  every job a member started: an id, `<pid>.<start>.<n>`, names the process that started the job), or its parent is a
+  member. So a member that starts a session of its own (a process job's root, a daemon) stays in the tree at any depth,
+  and a process job inside a test's tree and a test's tree inside a process job are each in the other's. The variable
+  and the id's format are one contract across the two languages, one function on each side for each part, which
+  RepoDrift's `ProcessObservationDriftTests.TheTreesMark_IsTheProcessJobsMark` holds equal. The members are read from
+  `/proc/<id>/stat` and `/proc/<id>/environ`; a zombie holds nothing and runs no more. THE RESIDUE, a stated limit: a
+  process outside the group whose environment names no job of the tree (replaced at an exec, as `env -i` and `sudo` do,
+  or not the host's to read) and whose parent is no member (it exited) is outside the tree. Two consequences, by
+  decision. A dead host does not take the tree with it: `PR_SET_PDEATHSIG` fires when the forking thread ends, which
+  would kill a healthy child when a pool thread retires, and the Linux runs are CI's merge group and WSL legs, whose
+  runner ends every process it started. And a .NET named synchronization object a test shares with its child is named
+  `Global\…`, because .NET scopes any other name to the session on Linux (`HungChildStacksTests.LockName`).
 - **Measured, killed and waited for whole.** The tree's processor time is the job's accounting (every process that ran
-  in it, ended or not) on Windows and the group's `utime + stime + cutime + cstime` on Linux (a process reaped outside the
-  group takes its time with it). The kill is `TerminateJobObject`, or `kill(-group, SIGKILL)`. The tree has ended when no
-  process of it runs: on Windows the wait holds a `SYNCHRONIZE` handle to every process the job lists, opened before a
-  kill, and the tree has ended when the list holds no process it has not seen signaled, because Windows drops a process
-  from the list before it closes that process's handles (`scripts/process_job.py` measured it, 18 kills of 50); on Linux
-  when the group holds no live process, which `kill(-group, 0)` answering `ESRCH` says with no read of `/proc` (the common
-  end), and a group seen empty is never read or signaled again, because its id may then lead another process's group.
-  The Linux kill makes the same probe immediately before its signal, since a kill on a timeout follows seconds of
-  diagnostics.
+  in it, ended or not) on Windows and the members' `utime + stime + cutime + cstime` on Linux, a zombie's included (a
+  member reaped by a process outside the tree takes its time with it). The kill is `TerminateJobObject`, or on Linux a
+  freeze and then a kill: every running member is stopped (`SIGSTOP`) and the tree read again until no running member is
+  left unstopped, so no child a member starts as the kill runs is lost with its parent, and then each is killed
+  (`SIGKILL`). Every Linux signal goes through a pidfd opened before the process is read again (glibc's `pidfd_open` and
+  `pidfd_send_signal`: .NET signals a process by its id), so it reaches the process the read found or none, never one
+  given its id after the read. The tree has ended when no process of it runs: on Windows the wait holds a `SYNCHRONIZE`
+  handle to every process the job lists, opened before a kill, and the tree has ended when the list holds no process it
+  has not seen signaled, because Windows drops a process from the list before it closes that process's handles
+  (`scripts/process_job.py` measured it, 18 kills of 50); on Linux when a read of `/proc` finds no member running, which
+  takes a read at every end, since an empty group says nothing of a member in a session of its own. A group the read
+  finds empty (`kill(-group, 0)` answers `ESRCH`), or whose id a process other than the root holds, is never read or
+  signaled again, because its id may then lead another process's group.
   A listed process the Windows wait cannot open has ended only when `OpenProcess` answers `ERROR_INVALID_PARAMETER` (no
   process has the id); any other refusal (access denied, a resource the host has run out of) leaves a live process
   unopened, and the wait looks again until its deadline and names it (`ChildTree.OpenRefusalIsAnEnd`). What the Windows
@@ -315,9 +328,10 @@ holds. The unit of observation is the child's tree.
   process holding a file of it.
 - **The output is read to its end, bounded.** Once the tree has ended no process of it can write the child's pipes, so
   their end comes as soon as the pumps run, and the observer reads them `DrainWaitMs` (5 s) more. A process outside the
-  tree that still holds one (on Linux, a descendant that left the group with `setsid`, keeping the stdout it inherited:
-  Python's `start_new_session`, node's `detached`, a daemon) makes the attempt `OutputHeld`, a non-observation whose
-  detail names the processes whose `/proc/<id>/fd` link to the pipe, and its output is not returned. `LiveProcess`'s
+  tree that still holds one (on Linux THE RESIDUE above: a descendant in a session of its own whose environment has lost
+  the tree's mark and whose parent has exited, keeping the stdout it inherited) makes the attempt `OutputHeld`, a
+  non-observation whose detail names the processes whose `/proc/<id>/fd` link to the pipe, and its output is not
+  returned. `LiveProcess`'s
   kill reads its stderr the same way and raises the same non-observation. Its dispose kills as its kill does and records
   what did not end in the observation log instead of raising it: a dispose runs while the test's own failure may be on
   its way out, and a test disposes its live processes in a loop before its directory. `LiveProcess.WaitForExit` waits
@@ -340,8 +354,10 @@ holds. The unit of observation is the child's tree.
   misses it, and a shell whose child burns processor time reads the tree's (child-no-output); a child that makes a job
   of its own at its start is in the tree with what it starts, every thread of it read suspended when it is put in the
   job (`ChildTree.AtBirth`), which a child started running fails whether or not it wins the race (the five
-  `ArchReviewFleetDriftTests` reds); a tree released without a kill dies, as with its host. The mechanisms the tree's
-  wait rests on have theirs: a held process is seen alive while it runs and ended after the kill; a wait that runs out
+  `ArchReviewFleetDriftTests` reds); a tree released without a kill dies, as with its host; a process in a session of its
+  own is listed, keeps the tree's end waiting while it runs and dies with the tree's kill (on Linux by the mark it
+  inherited; a tree of the process group alone misses it all three ways). The mechanisms the tree's wait rests on have
+  theirs: a held process is seen alive while it runs and ended after the kill; a wait that runs out
   names the processes alive then and not a child that ended before it; only `ERROR_INVALID_PARAMETER` reads as an end; a
   birth that fails kills its root and raises its own error, and its undoing records a kill that fails and releases the
   root and the job; a file held through a linked directory names its holder, and a holders report that could not read
@@ -979,6 +995,11 @@ same graph under another name; and the release, abandoned and landed. The lanes'
 carried READY branch only once its integration is abandoned, and `test_planner.py` plans from a carried part (FINDINGS
 at its tip, a SPLIT report, a commit past its report's head naming a note) only then.
 
+A hand integration has no report, so no `**account:**` field: it belongs to the one account that owns every part it
+carries (`prune_worktrees.assign_integration_owners`, after the carriers are set). Seen from the other account it reads
+OTHER ACCOUNT like any foreign branch, and its alerts (below, section 9.4) go to its owner. An integration whose parts
+are two accounts', or carry no readable owner, has no owner: the alert goes to the running account and says so.
+
 ## 7. The train lane's state machine (W7)
 
 ### 7.1 The journal
@@ -1310,7 +1331,8 @@ branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the firs
 
 **The hold.** The survey's last rule before the owners (`prune_worktrees.hold_rows`) reads, for each note, the live
 branches that carry it (`notes_carried`: the report's lead while that note is open, or with no report the open notes
-the branch's commits name; a train carries none, its members having been weighed before they rode; a LANDED or
+the branch's own commits name, `own_named` over `Ancestry.own`: its first-parent line beyond main, merges aside, so a
+branch merged into it lends it none of its notes; a train carries none, its members having been weighed before they rode; a LANDED or
 abandoned branch is not live). Where two carry one note, `landing_states.holds` ranks them by `prefer`: the first that
 is not parked goes on (a parked branch goes nowhere, so it holds nothing), and it holds every carrier it outranks but a
 branch an agent, a job or the queue has (IN FLIGHT, ENQUEUED: `UNHELD`; a branch whose job is alive, `Row.job`, whatever
@@ -1331,11 +1353,19 @@ For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody wo
 
 **The record and the end.** The landing lane's `step_held` (every tick, every mode, never fatal) records each hold of
 its own account under `<coord>/land-lane/held/<branch>.json`, so a hold stands whatever the order says later: the
-survey keeps a recorded hold while `landing_states.hold_step`, over its winner's reading, says HOLD (the winner goes
-on) or ABANDON (the winner LANDED, or the note it carries did). RELEASE (the winner parked, abandoned, or gone with the
-note open) ends it: the lane drops the record and the branch reads its own state again. In ACT (no stop, not OBSERVE)
-each branch whose step is ABANDON is abandoned through the one writer, its record carrying the hold's two evidence
-rows; the branches one winner held are abandoned together, so the refusal does not weigh them against each other. The
+survey keeps a recorded hold while `landing_states.hold_step`, over its winner's reading and whether the held branch
+still carries the hold's note, says HOLD (the winner goes on) or ABANDON (the winner LANDED, or the note it carries
+did). RELEASE (the held branch carries the note no more, `prune_worktrees.carries_note`: its own report leads another
+note, or with no report its own commits name it no more and it did not land; or the winner parked, abandoned, or gone
+with the note open) ends it: the lane drops the record and the branch reads its own state again. In ACT (no stop, not
+OBSERVE) each branch whose step is ABANDON is abandoned through the one writer, its record carrying the hold's two
+evidence rows as the hold recorded them and the held branch's evidence read at the abandon (`at the abandon:`); the
+branches one winner held are abandoned together, so the refusal does not weigh them against each other. An abandon
+record the lane wrote for a hold (`landing_states.hold_abandon_why`, read back by `hold_abandon_note`) whose note its
+branch carries no more ended nothing: the survey reads the branch's own state and names the record `unsupported`, and
+the next acting tick withdraws the record and says so. A record the `decide` unit or the operator wrote is theirs, and
+stands. The replay (`test_held.py`): a branch held for a note while it had no report, whose own report leads another
+note by the time its winner lands, is released and not abandoned, and an abandon record of that hold is withdrawn. The
 lane keeps the record of a branch a job has, and an abandon record does not end such a branch under its agent.
 
 **The one writer.** `land_lane.abandon` writes `<coord>/land-lane/abandoned/<branch>.md`
@@ -1587,7 +1617,10 @@ read is said, never closed in silence. For each, `close_tip` runs:
 3. A GREEN gate record covers the tip (`enqueue.tested_locally` against origin/main, its default base, as the rule of
    evidence reads it: a record of an earlier commit covers the tip only when every commit since is main's or
    register-only, and where origin/main cannot be read none does). If none does, the lane gates the worktree itself,
-   the way it gates a train (a detached gate, read back). A gate that ended BUSY, another holder's lease standing at its
+   the way it gates a train (a detached gate, read back, started by the train lane's one launcher
+   `train_lane.launch_detached_gate`). It presents no lease: step 1 read nothing holding the worktree, so the close
+   holds none to hand over, and the gate takes its own `gate` lease (section 9.1). Every call of the launcher binds to
+   its signature (the drift case of `scripts/selftests/orchestrator/jobs/test_job_lease.py`). A gate that ended BUSY, another holder's lease standing at its
    take, ran nothing and is no verdict: the close reads it as none and gates again once step 1 reads the worktree free,
    never RED and never a finisher (`RealClose.gate`). A RED gate registers a finisher job
    (`jobs.RealClose.finisher`, role `red-gate`, one per tip: `red-<branch>-<tip12>`) with the finisher's command and,
@@ -1916,6 +1949,14 @@ The driver therefore serves every account, acts on its own, and is started by th
   (`steps.jsonl`) and the run record name the lane; `landing_measure.step_gaps` measures the wait between two steps of
   one lane in one cycle. A lane's paths in flight (`paths`) are its open train and the branches its own survey reads
   as its own, the attempts and review runs among them.
+- **An alert about a branch is mailed to the account that owns the branch**, never to "the account the loop runs under":
+  one driver process ticks both accounts' lanes, so the process's own account names nobody's branch. The one function that
+  decides it is `owner.alert_lane`, and `land_lane.notify_account` (every lane alert's one writer) requires the owning lane
+  (`owner_lane`): a survey row's `owner` (the review lane's stall and hold), a job's `account` (a parked job), the train's
+  account (the train lane's notices), and the running lane (`owner.mine`) for an alert that is about the lane itself (the
+  queue watch, a halted landing lane, the Linux wait). An owner that cannot be read falls back to the running account's lane
+  and the tick says so, with the remedy (`owner.REMEDY`). `mailbox.TO_ACCOUNT` is the command line's `--to account`
+  (a session writing to its own lane) and addresses no alert.
 - **A lane acts unless something says it cannot**, read each cycle in this order (`plan_lane`); an OBSERVE names its
   cause (`stop`, `quota`, `account`) and why:
   1. *A stop addressed to it* (`land_lane.loop_stop(cdir, lane)`, which the landing tick and the review lane read for

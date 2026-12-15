@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// sighting at "re-gate" with no sign of what it waited on. <see cref="Capture"/> is called BEFORE the kill and writes
 /// the stack of every managed thread of every process of the child's tree to a file beside the observation log.
 /// <para>WHICH PROCESSES. The caller hands the processes to read: the observer hands its tree's members
-/// (<see cref="ChildTree.Live"/>, the job's on Windows and the group's on Linux), so a grandchild whose parent has exited is
+/// (<see cref="ChildTree.Live"/>, the job's on Windows and what /proc reads on Linux), so a grandchild whose parent has exited is
 /// read as the root is. A walk of parent ids from the root misses it: its parent is gone, and on Linux the kernel has given it
 /// to another. On Linux, Yama's ptrace scope 1 (Ubuntu's default, CI's and WSL's) lets a process read only its own
 /// descendants, and such an orphan is not among this host's: its block names it with the reason it was not read.</para>
