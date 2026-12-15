@@ -166,6 +166,17 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: python conformance-suite/harness/coverage.py --edition 85 --verify
+      # WiseOwl's own failures are recorded per test (kb/Work PB7195: `measurements.py record --compiler wiseowl`), and a test that
+      # fails with no record, or a record on a test that passes, is a state no file of the tree can show: only a run sees it. The
+      # run's own exit status is the baseline comparison's (WiseOwl keeps no baseline), so `verify` is the judge.
+      - name: WiseOwl's 85 failures against their record (measurements.py verify)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          python conformance-suite/harness/generate.py
+          cobol=$(ls "$PWD"/src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol.exe "$PWD"/src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol 2>/dev/null | head -1)
+          python conformance-suite/harness/run.py --compiler wiseowl --editions 85 --set cobol="$cobol" --out "$RUNNER_TEMP/wiseowl-85" || true
+          python conformance-suite/harness/measurements.py verify --compiler wiseowl --edition 85 "$RUNNER_TEMP/wiseowl-85/results.json"
 
   # ── The GnuCOBOL differential (kb/Work PB2611, PB1355): the extracted GnuCOBOL corpus through the built `cobol`, every
   # accept/reject verdict compared per case with the committed baseline. It is scripts/battery.sh's phase 3 and the phases

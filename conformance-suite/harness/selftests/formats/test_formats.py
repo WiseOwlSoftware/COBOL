@@ -75,6 +75,53 @@ def case_12_a_decided_reading_must_carry_the_words_of_its_figure(expect):
     expect("a figure with another word is refused", not T.agrees([figure[0].replace("LEADING", "HEADING"), figure[1]], reading))
 
 
+def _bracket(*rows):
+    """The rows between a drawn bracket's corners, padded to one width."""
+    width = max(len(r.replace("<u>", "").replace("</u>", "")) for r in rows)
+    pad = [r + " " * (width - len(r.replace("<u>", "").replace("</u>", ""))) for r in rows]
+    return [("┌" if i == 0 else "└" if i == len(pad) - 1 else "│") + r + ("┐" if i == 0 else "┘" if i == len(pad) - 1 else "│")
+            for i, r in enumerate(pad)]
+
+
+def case_13_a_bracket_whose_rows_begin_at_the_margin_twice_is_two_alternatives(expect):
+    """The OCCURS bracket (page 252, page 536): each clause begins at the margin and its KEY and INDEXED phrases are set in under it."""
+    got = _tree(*_bracket("<u>OCCURS</u> integer-2 TIMES", "      [<u>INDEXED</u> BY index-name-1]",
+                          "<u>OCCURS</u> integer-1 <u>TO</u> integer-3", "      [<u>BLANK</u> BY index-name-2]"))
+    expect("an optional choice of two", got[0] == T.OPT and got[1][0] == T.ALT and len(got[1]) == 3, str(got))
+    expect("each alternative holds its indented phrase", all(a[0] == T.SEQ for a in got[1][1:]), str(got))
+
+
+def case_14_a_row_set_in_from_the_margin_continues_the_row_above(expect):
+    got = _tree(*_bracket("<u>PAGE</u> integer-1", "      [<u>HEADING</u> integer-2]", "      [<u>FOOTING</u> integer-3]"))
+    expect("one wrapped phrase, no alternation", got[0] == T.OPT and got[1][0] == T.SEQ, str(got))
+
+
+def case_15_the_decided_communication_entry_is_the_clauses_or_the_series(expect):
+    """§1985:XIV.2.2.4 GR2 (folio XIV-6): the series of data-names replaces the clauses, so the bracket holds two alternatives."""
+    for number, names, last in ((1, 11, "INPUT"), (3, 6, "I-O")):
+        tree = T.from_json(T.DECIDED_READINGS[("1985-FMT-XIV.2.2.2", number)])
+        bracket = tree.kids[2]
+        expect(f"format {number}: an optional choice", bracket.kind == T.OPT and bracket.kids[0].kind == T.ALT, bracket.as_json().__repr__()[:80])
+        clauses, series = bracket.kids[0].kids
+        expect.equal(f"format {number}: the series is one data-name per clause", len(series.kids[0].kids), names)
+        expect.equal(f"format {number}: the clauses", len(clauses.kids[0].kids), names)
+        expect.equal(f"format {number}: the word before the bracket", tree.kids[1].kids[-1].text, last)
+
+
+def case_16_the_decided_special_names_reading_puts_implementor_name_before_each_row(expect):
+    """§1985:VI.4.5.2 (folio VI-13): every row of the brace follows an implementor-name-1, and the ellipsis repeats that pair."""
+    tree = T.from_json(T.DECIDED_READINGS[("1985-FMT-VI.4.5.2", 1)])
+    portion = tree.kids[1].kids[0].kids[0].kids[0].kids[0]            # opt(seq(rep(opt(seq(implementor-name, alt)))...))
+    expect.equal("the first portion's first word", [portion.kids[0].kind, portion.kids[0].text], [T.OPERAND, "implementor-name"])
+    expect.equal("the brace's rows", [portion.kids[1].kind, len(portion.kids[1].kids)], [T.ALT, 4])
+
+
+def case_17_the_decided_subscript_reading_holds_the_brace_between_its_parentheses(expect):
+    """§1985:IV.4.3.8.2.2: `( {ALL | integer-1 | ...} ... )`, the two parentheses the format's only words."""
+    tree = T.from_json(T.DECIDED_READINGS[("1985-FMT-IV.4.3.8.2.2", 1)])
+    expect.equal("the words in order", [w for w in tree.words()], ["(", "ALL", "+", "-", "+", "-", ")"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

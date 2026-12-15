@@ -206,6 +206,34 @@ def _record_clause() -> list:
         _seq(_o("CONTAINS"), _x("integer"), _w("TO"), _x("integer"), _o("CHARACTERS"))))
 
 
+def _cd_series(count: int) -> list:
+    """The series of data-names that replaces a communication description entry's clauses (§1985:XIV.2.2.4 GR2): one per clause,
+    set in a box of its own as the second row of the bracket round the clauses."""
+    return _opt(*(_x("data-name") for _ in range(count)))
+
+
+def _cd_input_or_io(final: str, clauses: list[list]) -> list:
+    """Formats 1 and 3 of the communication description entry (folios XIV-3 and XIV-4, PDF pages 661 and 662): `CD cd-name-1 FOR
+    [INITIAL] INPUT|I-O`, then a bracket of two stacked rows, the clauses (each in its own bracket, the group in one more) or, as
+    the page's second row, the series of data-names that replaces them. The two rows are alternatives (section 5.2.6.2)."""
+    return _seq(_seq(_w("CD"), _x("cd-name")),
+                _seq(_o("FOR"), _opt(_w("INITIAL")), _w(final)),
+                _opt(_alt(_opt(*clauses), _cd_series(len(clauses)))))
+
+
+def _cd_clause(*items: list) -> list:
+    return _opt(*items)
+
+
+def _advancing_phrase() -> list:
+    """The ADVANCING bracket of the SEND statement, folio XIV-26 (PDF page 684), and the REPLACING LINE phrase after it."""
+    return _seq(
+        _opt(_alt(_w("BEFORE"), _w("AFTER")), _o("ADVANCING"),
+             _alt(_seq(_alt(_x("identifier"), _x("integer")), _opt(_alt(_o("LINE"), _o("LINES")))),
+                  _alt(_x("mnemonic-name"), _w("PAGE")))),
+        _opt(_w("REPLACING"), _o("LINE")))
+
+
 def _fd_head() -> list:
     """`FD file-name-1 [IS EXTERNAL] [IS GLOBAL] [BLOCK CONTAINS ...]`, the start of each Inter-Program Communication FD format."""
     return [_seq(_w("FD"), _x("file-name")),
@@ -280,6 +308,82 @@ DECIDED_READINGS: dict[tuple[str, int], list] = {
     ("1985-FMT-XI.3.2.2", 1): _seq(
         _seq(_w("SD"), _x("file-name")), _record_clause(),
         _opt(_w("DATA"), _alt(_seq(_w("RECORD"), _o("IS")), _seq(_w("RECORDS"), _o("ARE"))), _rep(_x("data-name")))),
+    # The communication description entry, folios XIV-3 and XIV-4 (PDF pages 661 and 662): formats 1 and 3 are drawn with typed
+    # brackets opened and closed many rows apart round a column of clauses, beside the `FOR [INITIAL] INPUT` words and over the box of
+    # the series of data-names, a figure the reading cannot take; format 2's INDEXED BY phrase is printed under its TABLE OCCURS clause.
+    ("1985-FMT-XIV.2.2.2", 1): _cd_input_or_io("INPUT", [
+        _cd_clause(_o("SYMBOLIC"), _w("QUEUE"), _o("IS"), _x("data-name")),
+        _cd_clause(_o("SYMBOLIC"), _w("SUB-QUEUE-1"), _o("IS"), _x("data-name")),
+        _cd_clause(_o("SYMBOLIC"), _w("SUB-QUEUE-2"), _o("IS"), _x("data-name")),
+        _cd_clause(_o("SYMBOLIC"), _w("SUB-QUEUE-3"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("MESSAGE"), _w("DATE"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("MESSAGE"), _w("TIME"), _o("IS"), _x("data-name")),
+        _cd_clause(_o("SYMBOLIC"), _w("SOURCE"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("TEXT"), _w("LENGTH"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("END"), _w("KEY"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("STATUS"), _w("KEY"), _o("IS"), _x("data-name")),
+        _cd_clause(_o("MESSAGE"), _w("COUNT"), _o("IS"), _x("data-name"))]),
+    ("1985-FMT-XIV.2.2.2", 2): _seq(
+        _seq(_w("CD"), _x("cd-name"), _o("FOR"), _w("OUTPUT")),
+        _cd_clause(_w("DESTINATION"), _w("COUNT"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("TEXT"), _w("LENGTH"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("STATUS"), _w("KEY"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("DESTINATION"), _w("TABLE"), _w("OCCURS"), _x("integer"), _o("TIMES"),
+                   _opt(_w("INDEXED"), _o("BY"), _rep(_x("index-name")))),
+        _cd_clause(_w("ERROR"), _w("KEY"), _o("IS"), _x("data-name")),
+        _cd_clause(_o("SYMBOLIC"), _w("DESTINATION"), _o("IS"), _x("data-name"))),
+    ("1985-FMT-XIV.2.2.2", 3): _cd_input_or_io("I-O", [
+        _cd_clause(_w("MESSAGE"), _w("DATE"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("MESSAGE"), _w("TIME"), _o("IS"), _x("data-name")),
+        _cd_clause(_o("SYMBOLIC"), _w("TERMINAL"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("TEXT"), _w("LENGTH"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("END"), _w("KEY"), _o("IS"), _x("data-name")),
+        _cd_clause(_w("STATUS"), _w("KEY"), _o("IS"), _x("data-name"))]),
+    # SEND format 2, folio XIV-26 (PDF page 684): the brace holds four rows, the first two boxed as one in the drawing; the
+    # ADVANCING bracket and the REPLACING LINE phrase follow it.
+    ("1985-FMT-XIV.3.6.2", 2): _seq(
+        _w("SEND"), _x("cd-name"), _opt(_w("FROM"), _x("identifier")),
+        _alt(_seq(_o("WITH"), _x("identifier")), _seq(_o("WITH"), _w("ESI")), _seq(_o("WITH"), _w("EMI")), _seq(_o("WITH"), _w("EGI"))),
+        _advancing_phrase()),
+    # The SPECIAL-NAMES paragraph, folio VI-13 (PDF page 245): each implementor-name-1 is followed by one of the brace's four rows
+    # (the brace is inside the bracket that the ellipsis repeats), the ALPHABET clause's brace holds its four words and the literal
+    # phrase (a brace of one row, repeated), and the SYMBOLIC CHARACTERS and CLASS clauses are brackets repeated.
+    ("1985-FMT-VI.4.5.2", 1): _seq(
+        _w("SPECIAL-NAMES"),
+        _opt(
+            _rep(_opt(_x("implementor-name"), _alt(
+                _seq(_o("IS"), _x("mnemonic-name"),
+                     _opt(_w("ON"), _o("STATUS"), _o("IS"), _x("condition-name"),
+                          _opt(_w("OFF"), _o("STATUS"), _o("IS"), _x("condition-name")))),
+                _seq(_o("IS"), _x("mnemonic-name"),
+                     _opt(_w("OFF"), _o("STATUS"), _o("IS"), _x("condition-name"),
+                          _opt(_w("ON"), _o("STATUS"), _o("IS"), _x("condition-name")))),
+                _seq(_w("ON"), _o("STATUS"), _o("IS"), _x("condition-name"),
+                     _opt(_w("OFF"), _o("STATUS"), _o("IS"), _x("condition-name"))),
+                _seq(_w("OFF"), _o("STATUS"), _o("IS"), _x("condition-name"),
+                     _opt(_w("ON"), _o("STATUS"), _o("IS"), _x("condition-name")))))),
+            _rep(_opt(_w("ALPHABET"), _x("alphabet-name"), _o("IS"), _alt(
+                _w("STANDARD-1"), _w("STANDARD-2"), _w("NATIVE"), _x("implementor-name"),
+                _rep(_seq(_x("literal"),
+                          _opt(_alt(_seq(_alt(_w("THROUGH"), _w("THRU")), _x("literal")),
+                                    _rep(_seq(_w("ALSO"), _x("literal")))))))))),
+            _rep(_opt(_w("SYMBOLIC"), _o("CHARACTERS"),
+                      _rep(_seq(_rep(_x("symbolic-character")), _alt(_o("IS"), _o("ARE")), _rep(_x("integer")))),
+                      _opt(_w("IN"), _x("alphabet-name")))),
+            _rep(_opt(_w("CLASS"), _x("class-name"), _o("IS"),
+                      _rep(_seq(_x("literal"), _opt(_alt(_w("THROUGH"), _w("THRU")), _x("literal")))))),
+            _opt(_w("CURRENCY"), _o("SIGN"), _o("IS"), _x("literal")),
+            _opt(_w("DECIMAL-POINT"), _o("IS"), _w("COMMA")))),
+    # Subscripting, folio IV-33 (PDF page 167): the parentheses are drawn as the pair round the brace, which the brace's own
+    # point (`(┤`) fuses with the word `(`; the brace holds ALL, an integer, a data-name or index-name with its bracketed offset.
+    ("1985-FMT-IV.4.3.8.2.2", 1): _seq(
+        _alt(_x("condition-name"), _x("data-name")), _w("("),
+        _rep(_alt(_w("ALL"), _x("integer"),
+                  _seq(_x("data-name"), _opt(_alt(_w("+"), _w("-")), _x("integer"))),
+                  _seq(_x("index-name"), _opt(_alt(_w("+"), _w("-")), _x("integer"))))),
+        _w(")")),
+    # RECORD DELIMITER, folio VII-17 (PDF page 387): the brace's point is drawn one column right of its corners.
+    ("1985-FMT-VII.2.8.2", 1): _seq(_w("RECORD"), _w("DELIMITER"), _o("IS"), _alt(_w("STANDARD-1"), _x("implementor-name"))),
 }
 
 
@@ -449,10 +553,20 @@ def _sequence_of_clusters(items: list[Item], toks, lines) -> Node:
     return kids[0] if len(kids) == 1 else Node(SEQ, kids=kids)
 
 
+def _text_left(it: Item, toks) -> int:
+    """The column an item's text begins at: a word's own, and for a drawn pair the first word inside it (the glyph column is the
+    pair's edge, which a box and a bracket set one column apart over the same text)."""
+    if it.region is not None and it.region.words:
+        return min(toks[k][2] for k in it.region.words)
+    return it.left
+
+
 def _alternatives(items: list[Item], toks, lines, stacked_only: bool) -> Node:
     """Clusters as alternatives (section 5.2.6.1: vertically stacked). A brace's rows are alternatives whatever their columns (section
-    5.2.6.3: exactly one of them); the rows of a bracket or of choice indicators that do not begin in one column are one phrase
-    wrapped over several lines, a sequence. A cluster of only ellipses repeats the one before."""
+    5.2.6.3: exactly one of them). In a bracket or between choice indicators a row that begins where the leftmost row begins starts
+    an alternative, and a row set in from it continues the alternative above (a phrase wrapped over lines): the OCCURS bracket's two
+    clauses each begin at the margin with their KEY and INDEXED phrases set in under them (page 252). A cluster of only ellipses
+    repeats the one before."""
     alts: list[Node] = []
     starts: list[int] = []
     for cl in _clusters(items):
@@ -462,9 +576,16 @@ def _alternatives(items: list[Item], toks, lines, stacked_only: bool) -> Node:
             alts[-1] = Node(REP, kids=[alts[-1]])
             continue
         alts.append(_cluster_seq(cl, toks, lines))
-        starts.append(cl[0].left)
+        starts.append(_text_left(cl[0], toks))
     if stacked_only and len(set(starts)) > 1:
-        return Node(SEQ, kids=alts)          # rows that do not begin in one column are one phrase wrapped, not a stack
+        margin = min(starts)
+        groups: list[list[Node]] = []
+        for alt, start in zip(alts, starts):
+            if start == margin or not groups:
+                groups.append([alt])
+            else:
+                groups[-1].append(alt)
+        alts = [g[0] if len(g) == 1 else Node(SEQ, kids=g) for g in groups]
     return alts[0] if len(alts) == 1 else Node(ALT, kids=alts)
 
 

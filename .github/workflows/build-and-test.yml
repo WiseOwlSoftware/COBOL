@@ -559,6 +559,9 @@ jobs:
       - name: Row fields — the 2023 store holds the seed with the reviewers' decisions over it (row_fields.py --check)
         if: ${{ !cancelled() && matrix.group == 'tree' }}
         run: python3 scripts/spec/row_fields.py --check
+      - name: Variants 85-2002 — every change item is judged once, each variant quotes both editions (audit_variants.py --check)
+        if: ${{ !cancelled() && matrix.group == 'tree' }}
+        run: python3 scripts/spec/audit_variants.py --check
       - name: Figure verdicts 1985 — every verdict names its block of the transcription (sweep_figures.py --edition 1985 --identity)
         if: ${{ !cancelled() && matrix.group == 'tree' }}
         run: python3 scripts/spec/sweep_figures.py --edition 1985 --identity
