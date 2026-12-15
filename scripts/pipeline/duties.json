@@ -1,0 +1,738 @@
+[
+ {
+  "id": "S01",
+  "duty": "one process per coordination directory",
+  "trigger": "the pipeline process starts",
+  "kind": "step",
+  "step": "process-lock",
+  "effect": "at most one pipeline process holds a coordination directory; a second refuses to start and names the holder",
+  "deadline": "at the start: a second process runs no cycle",
+  "overdue": "the lock's holder record names no live pipeline process while the lock is held"
+ },
+ {
+  "id": "S02",
+  "duty": "honour the stop record",
+  "trigger": "every cycle",
+  "kind": "step",
+  "step": "stop",
+  "effect": "a scope named by a stop record observes and acts on nothing",
+  "deadline": "the cycle after the stop record is written",
+  "overdue": "an action journaled in a stopped scope after its stop record"
+ },
+ {
+  "id": "S03",
+  "duty": "the breaker: a lane failure stops the line",
+  "trigger": "a step raises the same typed error on three cycles, or a BYPASS under a server check",
+  "kind": "step",
+  "step": "breaker",
+  "effect": "the failing step is stopped, a FAULT journaled, the operator's account alerted and the process put in safe mode",
+  "deadline": "the third failing cycle",
+  "overdue": "a typed error journaled on three cycles of one step with no FAULT after it"
+ },
+ {
+  "id": "S04",
+  "duty": "quota hold: no worker, fleet or landing above the borrow-0 line",
+  "trigger": "before every dispatch and every land step",
+  "kind": "step",
+  "step": "quota",
+  "effect": "an account above the borrow-0 line, with no grant in force, has its subjects held as QUOTA",
+  "deadline": "before the dispatch or land step it gates",
+  "overdue": "a dispatch or land journaled for an account the quota decision put above the line"
+ },
+ {
+  "id": "S05",
+  "duty": "checkpoint the running unit",
+  "kind": "retired",
+  "reason": "no units; a job's state is its commits and its journal (5.8)"
+ },
+ {
+  "id": "S06",
+  "duty": "the job's deadline and context cap",
+  "trigger": "a job runs",
+  "kind": "step",
+  "step": "job",
+  "effect": "a job past its deadline or its context cap is ended, its worktree and commits kept",
+  "deadline": "the job's deadline",
+  "overdue": "a live job past its deadline"
+ },
+ {
+  "id": "S07",
+  "duty": "the unit handoff",
+  "kind": "retired",
+  "reason": "no units; a job's output is its commit and its report (5.8)"
+ },
+ {
+  "id": "S08",
+  "duty": "record each step",
+  "trigger": "a step starts, ends or has an effect",
+  "kind": "step",
+  "step": "journal",
+  "effect": "every step's start, end and effect is a journal event",
+  "deadline": "as the step runs",
+  "overdue": "a step start with no end event past the step's own bound"
+ },
+ {
+  "id": "S09",
+  "duty": "follow main, adopt the merged pipeline code",
+  "trigger": "a landing changes pipeline code",
+  "kind": "step",
+  "step": "adoption",
+  "effect": "the process runs from a checked, adopted copy of the landed main and keeps the previous copy as last-good",
+  "deadline": "the cycle after the landing",
+  "overdue": "main's pipeline code differs from the running copy's for more than one cycle"
+ },
+ {
+  "id": "S10",
+  "duty": "keep the process running",
+  "trigger": "session start, logon, the host's scheduled task",
+  "kind": "step",
+  "step": "ensure",
+  "effect": "a pipeline process holds the coordination directory's lock unless a stop record names it",
+  "deadline": "at each trigger",
+  "overdue": "no live holder of the process lock and no stop record"
+ },
+ {
+  "id": "S11",
+  "duty": "apply the operator steer",
+  "kind": "retired",
+  "reason": "the hand verbs replace the steer file (5.1)"
+ },
+ {
+  "id": "S12",
+  "duty": "publish an owner question",
+  "trigger": "a step or job raises a question the owner reserves",
+  "kind": "outside",
+  "system": "the mailbox, written by the alert step",
+  "document": "docs/rearchitecture/DESIGN-orchestrator-loop.md",
+  "section": "15",
+  "effect": "an owner question reaches the operator's mailbox",
+  "deadline": "the cycle it is raised",
+  "overdue": "the mailbox's own unread check"
+ },
+ {
+  "id": "S13",
+  "duty": "ask about held subjects",
+  "trigger": "a hold reaches its deadline",
+  "kind": "step",
+  "step": "alert",
+  "effect": "an overdue hold alerts its subject's owning account",
+  "deadline": "the hold's deadline",
+  "overdue": "a hold past its deadline with no alert journaled"
+ },
+ {
+  "id": "S14",
+  "duty": "the progress line and the per-validation record",
+  "trigger": "every cycle and every validation",
+  "kind": "step",
+  "step": "health",
+  "effect": "the health line prints faults, holds, overdue duties, BYPASS events, the governor's use and each validation's record (cases run, carried and sampled, minutes)",
+  "deadline": "every cycle",
+  "overdue": "the health line's last print is older than one cycle"
+ },
+ {
+  "id": "S15",
+  "duty": "detect a stalled fleet",
+  "kind": "retired",
+  "reason": "a stalled pipeline job is a job past its deadline, ended by S06; a session's fleet is not the pipeline's, and its branches reach the survey (L01)"
+ },
+ {
+  "id": "S16",
+  "duty": "remove landed and abandoned worktrees and branches",
+  "trigger": "LANDED, or an abandon record",
+  "kind": "step",
+  "step": "after-landing",
+  "effect": "a branch or worktree whose tip main contains, or an abandon record names, is removed",
+  "deadline": "the after-landing stage of the landing",
+  "overdue": "a branch or worktree whose tip main contains, or an abandon record names, past its after-landing stage"
+ },
+ {
+  "id": "S17",
+  "duty": "announce LEDGER PUBLISH OWED",
+  "trigger": "a rendered ledger newer than its last publish record",
+  "kind": "step",
+  "step": "health",
+  "effect": "the health line shows LEDGER PUBLISH OWED",
+  "deadline": "the cycle after the render",
+  "overdue": "a rendered ledger newer than its last publish record while the health line shows no owed line"
+ },
+ {
+  "id": "S18",
+  "duty": "render the ledger",
+  "trigger": "LANDED",
+  "kind": "step",
+  "step": "after-landing",
+  "effect": "the ledger is rendered from the journal",
+  "deadline": "the after-landing stage of the landing",
+  "overdue": "a landing newer than the ledger's last render"
+ },
+ {
+  "id": "S19",
+  "duty": "publish the ledger artifact",
+  "trigger": "LEDGER PUBLISH OWED",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline ledger publish"
+  ],
+  "effect": "the rendered ledger is published as its artifact and the publish recorded",
+  "deadline": "one day after the render",
+  "overdue": "the health line: a render older than one day with no publish record"
+ },
+ {
+  "id": "S20",
+  "duty": "reap a dry run, synthesize a leftover checkpoint",
+  "kind": "retired",
+  "reason": "no units"
+ },
+ {
+  "id": "S21",
+  "duty": "campaign alternation",
+  "trigger": "the planner chooses the next wave",
+  "kind": "outside",
+  "system": "the wave planner",
+  "document": "docs/rearchitecture/DESIGN-orchestrator-loop.md",
+  "section": "9.1",
+  "effect": "campaign and fix waves alternate by the planner's starvation measure",
+  "deadline": "each plan",
+  "overdue": "the planner's own starvation measure"
+ },
+ {
+  "id": "W01",
+  "duty": "plan the next wave",
+  "trigger": "the session has quota and no wave live",
+  "kind": "outside",
+  "system": "the wave planner, run by the session",
+  "document": "docs/rearchitecture/DESIGN-orchestrator-loop.md",
+  "section": "9",
+  "effect": "a wave plan from the budget",
+  "deadline": "the session's own",
+  "overdue": "the planner's own check"
+ },
+ {
+  "id": "W02",
+  "duty": "dispatch the wave and its stall watch",
+  "trigger": "a planned wave",
+  "kind": "outside",
+  "system": "the session's workflow",
+  "document": "docs/rearchitecture/DESIGN-orchestrator-loop.md",
+  "section": "13",
+  "effect": "a wave's agents run and are watched; their branches reach the survey (L01)",
+  "deadline": "the session's own",
+  "overdue": "the watching view; the survey sees each branch the wave leaves"
+ },
+ {
+  "id": "W03",
+  "duty": "record each non-DONE reason",
+  "trigger": "a wave's agent ends without DONE",
+  "kind": "outside",
+  "system": "the session",
+  "document": "docs/rearchitecture/DESIGN-orchestrator-loop.md",
+  "section": "9",
+  "effect": "the agent's reason is written in its kb/Work note; a pipeline job's end is journaled by the job step",
+  "deadline": "the session's own",
+  "overdue": "work.py check over the note"
+ },
+ {
+  "id": "W04",
+  "duty": "hand finished work on",
+  "trigger": "an agent or a person ends work on a branch",
+  "kind": "step",
+  "step": "submit",
+  "effect": "a finished branch becomes a SUBMITTED subject at its head, with its report",
+  "deadline": "at once",
+  "overdue": "the survey: a branch with commits not on main and no subject is overdue at once"
+ },
+ {
+  "id": "W05",
+  "duty": "decide a subject held for a decision",
+  "trigger": "a subject held for a decision",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline hold",
+   "pipeline release",
+   "pipeline abandon"
+  ],
+  "effect": "a subject held for a decision is released or abandoned",
+  "deadline": "the hold's deadline",
+  "overdue": "the health line: a decision hold past its deadline"
+ },
+ {
+  "id": "W06",
+  "duty": "the inventory ratchet",
+  "trigger": "a subject's diff changes an input of the inventory",
+  "kind": "step",
+  "step": "validate",
+  "effect": "inventory_ratchet.py runs as an audit case keyed on the inventory",
+  "deadline": "the validation",
+  "overdue": "a verdict at a head that changes the ratchet's key with no ratchet result"
+ },
+ {
+  "id": "L01",
+  "duty": "survey every branch",
+  "trigger": "every cycle",
+  "kind": "step",
+  "step": "survey",
+  "effect": "every branch and worktree with commits not on main is a subject, held by a live job, or named by an abandon record",
+  "deadline": "the cycle",
+  "overdue": "any other branch or worktree is overdue at once"
+ },
+ {
+  "id": "L02",
+  "duty": "record the verdict at the head",
+  "trigger": "SUBMITTED, or a commit past the validated head",
+  "kind": "step",
+  "step": "validate",
+  "effect": "VALIDATED or RED at H, with the per-case results at their keys",
+  "deadline": "the validation's bound",
+  "overdue": "a submission with no verdict past the validation's bound"
+ },
+ {
+  "id": "L03",
+  "duty": "plan and build trains",
+  "trigger": "REVIEWED subjects of one account",
+  "kind": "step",
+  "step": "integrate",
+  "effect": "a train of one account's ready subjects, by priority, built",
+  "deadline": "the cycle after a subject is REVIEWED, or the lone wait bound",
+  "overdue": "a REVIEWED subject in no train past the lone wait bound"
+ },
+ {
+  "id": "L04",
+  "duty": "validate a train and read its verdict",
+  "trigger": "a train is built",
+  "kind": "step",
+  "step": "integrate",
+  "effect": "TRAIN GREEN at T, or RED, from the train's impact against the base",
+  "deadline": "the validation's bound",
+  "overdue": "a built train with no verdict past the validation's bound"
+ },
+ {
+  "id": "L05",
+  "duty": "attribute a red train",
+  "trigger": "a RED train",
+  "kind": "step",
+  "step": "integrate",
+  "effect": "the failing cases, probed at the base and then with each member, name the member",
+  "deadline": "one probe round",
+  "overdue": "a RED train unattributed past one probe round"
+ },
+ {
+  "id": "L06",
+  "duty": "re-observe a validation with no verdict",
+  "trigger": "a validation with no verdict within its bound",
+  "kind": "step",
+  "step": "validate",
+  "effect": "an UNJUDGED validation is observed once more; twice unjudged is a red",
+  "deadline": "the next cycle",
+  "overdue": "an UNJUDGED validation with no second observation"
+ },
+ {
+  "id": "L07",
+  "duty": "release a hand hold",
+  "trigger": "the cause of a hand hold is gone",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline release"
+  ],
+  "effect": "a subject held by the hold verb is released",
+  "deadline": "the hold's deadline",
+  "overdue": "the health line: a hand hold past its deadline"
+ },
+ {
+  "id": "L08",
+  "duty": "MAIN RED",
+  "trigger": "a case red at the base",
+  "kind": "step",
+  "step": "integrate",
+  "effect": "the subject the probe names gets main-fix priority, and every other train is held until it lands",
+  "deadline": "the cycle the red is attributed",
+  "overdue": "MAIN RED standing with no main-fix subject"
+ },
+ {
+  "id": "L09",
+  "duty": "land a green train",
+  "trigger": "TRAIN GREEN at T",
+  "kind": "step",
+  "step": "land",
+  "effect": "main merged in, the settlers and the stamp run, T..T' re-keyed, the store published and the pull request queued by the one enqueue module",
+  "deadline": "the cycle after TRAIN GREEN",
+  "overdue": "a TRAIN GREEN train not QUEUED past one cycle"
+ },
+ {
+  "id": "L10",
+  "duty": "watch the merge group",
+  "trigger": "QUEUED",
+  "kind": "step",
+  "step": "land",
+  "effect": "a queued pull request is followed to LANDED or BOUNCED",
+  "deadline": "the merge group's bound",
+  "overdue": "QUEUED past the merge group's bound"
+ },
+ {
+  "id": "L11",
+  "duty": "journal a bounce and close its train",
+  "trigger": "BOUNCED",
+  "kind": "step",
+  "step": "land",
+  "effect": "a bounce is journaled with its class and its train closed, the members back at integrate",
+  "deadline": "one cycle",
+  "overdue": "a BOUNCED train still open after one cycle"
+ },
+ {
+  "id": "L12",
+  "duty": "close an interrupted land attempt",
+  "trigger": "a land attempt journaled as started with no end",
+  "kind": "step",
+  "step": "land",
+  "effect": "the land step resumes or closes the attempt from the journal; no process is reaped",
+  "deadline": "the next cycle",
+  "overdue": "a land attempt started and not ended past the land step's bound"
+ },
+ {
+  "id": "L13",
+  "duty": "review a validated subject",
+  "trigger": "VALIDATED at H",
+  "kind": "step",
+  "step": "review",
+  "effect": "REVIEWED at H, findings, or TURNED BACK, by the review class of the subject's kind",
+  "deadline": "the review job's deadline",
+  "overdue": "a VALIDATED subject with no review past the review job's deadline"
+ },
+ {
+  "id": "L14",
+  "duty": "conflict and refusal finishers",
+  "trigger": "a conflict at integrate or land, or a landing check's refusal",
+  "kind": "step",
+  "step": "finisher",
+  "effect": "one finisher job for a conflict or refusal, on the subject's account",
+  "deadline": "the cycle of the trigger",
+  "overdue": "a conflict or refusal with no finisher job and no hold"
+ },
+ {
+  "id": "L15",
+  "duty": "findings finisher",
+  "trigger": "review findings",
+  "kind": "step",
+  "step": "finisher",
+  "effect": "one finisher job for a review's findings, on the subject's account",
+  "deadline": "the cycle of the trigger",
+  "overdue": "findings with no finisher job and no hold"
+ },
+ {
+  "id": "L16",
+  "duty": "bounce finisher",
+  "trigger": "a merge-group red classified as the change's",
+  "kind": "step",
+  "step": "finisher",
+  "effect": "one finisher job for a merge-group red of the change, on the subject's account",
+  "deadline": "the cycle of the classification",
+  "overdue": "a merge-group red of the change with no finisher job and no hold"
+ },
+ {
+  "id": "L17",
+  "duty": "turned-back finisher",
+  "trigger": "TURNED BACK",
+  "kind": "step",
+  "step": "finisher",
+  "effect": "one finisher job for a turned-back review, on the subject's account",
+  "deadline": "the cycle of the trigger",
+  "overdue": "a TURNED BACK subject with no finisher job and no hold"
+ },
+ {
+  "id": "L18",
+  "duty": "resume a dead job",
+  "trigger": "a job ends or dies without its result",
+  "kind": "step",
+  "step": "job",
+  "effect": "the subject re-enters the stage that dispatched the job, resumed from the job's last commit by a fresh agent; commits past a landed head are a branch the survey submits (L01)",
+  "deadline": "the cycle after the job's end",
+  "overdue": "a dead job's subject in no stage"
+ },
+ {
+  "id": "L19",
+  "duty": "release or abandon a subject held by an unjudged case",
+  "trigger": "a subject held because a case was judged only the second time",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline release",
+   "pipeline abandon"
+  ],
+  "effect": "a subject held by a twice-observed case is released once a kb/Work defect names the case, or abandoned",
+  "deadline": "the hold's deadline",
+  "overdue": "the health line: an unjudged-case hold past its deadline"
+ },
+ {
+  "id": "L20",
+  "duty": "finishers for STOPPED exits 3, 5, 11, 14",
+  "kind": "retired",
+  "reason": "those exits exist only for a hand enqueue.py land; each land failure is a typed error with its finisher or hold (5.1)"
+ },
+ {
+  "id": "L21",
+  "duty": "hand-dispatch a reviewer",
+  "kind": "retired",
+  "reason": "review is a stage (5.1)"
+ },
+ {
+  "id": "L22",
+  "duty": "collect review-lane holds",
+  "kind": "retired",
+  "reason": "review is a stage; a hold is a fold state (5.4)"
+ },
+ {
+  "id": "L23",
+  "duty": "collect attempts",
+  "trigger": "LANDED",
+  "kind": "step",
+  "step": "after-landing",
+  "effect": "the landing's attempts are collected into its landing record",
+  "deadline": "the after-landing stage of the landing",
+  "overdue": "a LANDED train whose landing record holds no attempts"
+ },
+ {
+  "id": "L24",
+  "duty": "file the leads of landed reports",
+  "trigger": "LANDED with leads",
+  "kind": "step",
+  "step": "after-landing",
+  "effect": "one examiner per landed train with leads files them as kb/Work notes, deduplicated against kb/Work",
+  "deadline": "the after-landing stage of the landing",
+  "overdue": "a LANDED train with leads and no examiner result"
+ },
+ {
+  "id": "L25",
+  "duty": "re-arm a subject",
+  "trigger": "the cause of a no-commit finisher or a bounce hold is gone",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline re-arm"
+  ],
+  "effect": "a subject stopped by a no-commit finisher or a bounce hold re-enters its stage",
+  "deadline": "the hold's deadline",
+  "overdue": "the health line: a finisher or bounce hold past its deadline"
+ },
+ {
+  "id": "L26",
+  "duty": "clear a fault",
+  "trigger": "a FAULT the breaker journaled",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline release"
+  ],
+  "effect": "a breaker FAULT is released after its root-cause fix, ending safe mode",
+  "deadline": "the fault's deadline",
+  "overdue": "the health line: a standing FAULT"
+ },
+ {
+  "id": "L27",
+  "duty": "abandon with a record",
+  "trigger": "a decision to abandon a branch",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline abandon"
+  ],
+  "effect": "an abandon record names the subject's tip and why",
+  "deadline": "the decision's cycle",
+  "overdue": "the survey: a branch neither a subject, in work, nor abandoned is overdue at once"
+ },
+ {
+  "id": "L28",
+  "duty": "classify a bounce with no red",
+  "trigger": "BOUNCED with no case named in the failed job's log",
+  "kind": "step",
+  "step": "land",
+  "effect": "a bounce naming no case is classified: INFRA is queued again once, anything else is held and alerted",
+  "deadline": "one cycle",
+  "overdue": "a BOUNCED train with no class past one cycle"
+ },
+ {
+  "id": "L29",
+  "duty": "complete the landing measurement",
+  "trigger": "LANDED",
+  "kind": "step",
+  "step": "after-landing",
+  "effect": "the landing's merge time, bounces and CI wall time are recorded",
+  "deadline": "the after-landing stage of the landing",
+  "overdue": "a LANDED train with no landing measurement"
+ },
+ {
+  "id": "L30",
+  "duty": "record every hand command",
+  "trigger": "a hand verb",
+  "kind": "step",
+  "step": "verbs",
+  "effect": "every hand verb is a journal event naming its why",
+  "deadline": "as the verb runs",
+  "overdue": "a subject state change with no step or verb event behind it"
+ },
+ {
+  "id": "L31",
+  "duty": "the lone wait",
+  "trigger": "one REVIEWED subject and no train-mate",
+  "kind": "step",
+  "step": "integrate",
+  "effect": "a lone subject waits at most the lone wait bound, then trains alone",
+  "deadline": "the lone wait bound",
+  "overdue": "a lone REVIEWED subject in no train past the bound"
+ },
+ {
+  "id": "L32",
+  "duty": "read a subject's account",
+  "trigger": "a subject is submitted or imported",
+  "kind": "step",
+  "step": "owner",
+  "effect": "every subject has one owning account, or is held as OWNER UNKNOWN",
+  "deadline": "at submission",
+  "overdue": "a subject with no account and no OWNER UNKNOWN hold"
+ },
+ {
+  "id": "L33",
+  "duty": "claim a subject for an account",
+  "trigger": "OWNER UNKNOWN",
+  "kind": "person",
+  "person": "the operator",
+  "via": [
+   "pipeline claim"
+  ],
+  "effect": "an OWNER UNKNOWN subject is claimed for one account, never 1985 work for account 1",
+  "deadline": "the hold's deadline",
+  "overdue": "the health line: an OWNER UNKNOWN hold past its deadline"
+ },
+ {
+  "id": "L34",
+  "duty": "alert the owning account",
+  "trigger": "a fact about another account's subject",
+  "kind": "step",
+  "step": "alert",
+  "effect": "the alert reaches the subject's owning account through the one alert writer",
+  "deadline": "the cycle of the fact",
+  "overdue": "a journaled fact for an account with no alert"
+ },
+ {
+  "id": "L35",
+  "duty": "grant quota",
+  "trigger": "the owner grants quota",
+  "kind": "person",
+  "person": "the owner",
+  "via": [
+   "scripts/orchestrator/budget.py#record_grant"
+  ],
+  "effect": "the owner's grant is recorded with the owner's words and its expiry",
+  "deadline": "when the owner grants it",
+  "overdue": "the health line: a grant past its expiry while the account is held as QUOTA"
+ },
+ {
+  "id": "L36",
+  "duty": "one lease per worktree",
+  "trigger": "any writer of a worktree",
+  "kind": "step",
+  "step": "lease",
+  "effect": "a worktree has one holder, of a kind the lease model names",
+  "deadline": "at the take",
+  "overdue": "a worktree whose lock names a dead holder"
+ },
+ {
+  "id": "E01",
+  "duty": "run the session probe at start",
+  "trigger": "a session starts",
+  "kind": "outside",
+  "system": "the SessionStart hook and the session-start skill",
+  "document": ".claude/skills/session-start/SKILL.md",
+  "section": "3",
+  "effect": "the session probe runs at every session start",
+  "deadline": "session start",
+  "overdue": "the hook runs it at every start"
+ },
+ {
+  "id": "E02",
+  "duty": "read work.py next and pick the work",
+  "trigger": "a session starts",
+  "kind": "outside",
+  "system": "the session",
+  "document": "CLAUDE.md",
+  "section": "Start here",
+  "effect": "the session's work is chosen from work.py next",
+  "deadline": "session start",
+  "overdue": "the session's own"
+ },
+ {
+  "id": "E03",
+  "duty": "before a session ends, update notes, plan section 0, DEVLOG",
+  "trigger": "a session ends",
+  "kind": "outside",
+  "system": "the session",
+  "document": "CLAUDE.md",
+  "section": "Start here",
+  "effect": "the notes the session touched, plan section 0 and the DEVLOG are current at its end",
+  "deadline": "session end",
+  "overdue": "work.py check over the touched notes"
+ },
+ {
+  "id": "E04",
+  "duty": "read each unit's handoff",
+  "kind": "retired",
+  "reason": "no units"
+ },
+ {
+  "id": "E05",
+  "duty": "the comprehensive battery",
+  "trigger": "each morning",
+  "kind": "step",
+  "step": "nightly-read",
+  "effect": "the nightly's battery and uncarried results are read; a carried result that differs at its key is a KEY DEFECT",
+  "deadline": "each morning",
+  "overdue": "a nightly run with no read after it"
+ },
+ {
+  "id": "E06",
+  "duty": "act on the probe's remedies",
+  "trigger": "a probe line names a remedy",
+  "kind": "outside",
+  "system": "the session",
+  "document": ".claude/skills/session-start/SKILL.md",
+  "section": "3",
+  "effect": "the remedies the probe names are acted on",
+  "deadline": "the session's own",
+  "overdue": "the probe names them again at the next start"
+ },
+ {
+  "id": "E07",
+  "duty": "arm the mailbox watcher, read the inbox",
+  "trigger": "a session starts",
+  "kind": "outside",
+  "system": "the session",
+  "document": "docs/rearchitecture/DESIGN-orchestrator-loop.md",
+  "section": "15",
+  "effect": "the mailbox watcher is armed and the whole inbox read",
+  "deadline": "session start",
+  "overdue": "the mailbox's own unread check"
+ },
+ {
+  "id": "E08",
+  "duty": "allocate ids from alloc.py",
+  "trigger": "filing a note",
+  "kind": "outside",
+  "system": "alloc.py",
+  "document": "docs/rearchitecture/DESIGN-orchestrator-loop.md",
+  "section": "6",
+  "effect": "every kb/Work id is allocated by alloc.py",
+  "deadline": "at filing",
+  "overdue": "alloc.py's drift test"
+ },
+ {
+  "id": "E09",
+  "duty": "number the DEVLOG entry at landing",
+  "trigger": "a landing",
+  "kind": "step",
+  "step": "land",
+  "effect": "the members' pending DEVLOG entries fold into one stamped entry per landing",
+  "deadline": "before the pull request is queued",
+  "overdue": "a queued train with an unstamped pending DEVLOG entry"
+ }
+]
