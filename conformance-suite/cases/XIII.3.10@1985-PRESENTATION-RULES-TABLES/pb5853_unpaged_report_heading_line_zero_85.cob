@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5853_unpaged_report_heading_line_zero_85
       *> rules: [1985-GR-XIII.3.10.6-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> output-file: {name: pb5853b.txt,
       *>    expected: pb5853_unpaged_report_heading_line_zero_85.exp}

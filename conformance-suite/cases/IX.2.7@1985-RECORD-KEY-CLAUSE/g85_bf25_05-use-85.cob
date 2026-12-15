@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf25_05-use-85
       *> rules: [1985-GR-IX.2.7.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.7.4 GR2: "The data description of data-name-1 as

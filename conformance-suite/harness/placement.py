@@ -181,6 +181,47 @@ def across(case: object, found: Standing, edge: variants.Register, changes: Mapp
     return variant_refusals(case.accept, any(k[0] == edge.newer for k in case.outputs), found, changes, edge.older, edge.newer)
 
 
+def placed(accept: Iterable[str], edition: str, order: list[str]) -> list[str]:
+    """`accept` with `edition` added, in the order of the editions."""
+    return [e for e in order if e in set(accept) | {edition}]
+
+
+def with_accept(text: str, spelling: str) -> str | None:
+    """`text` (a test's source) with the `accept` field of its header set to `spelling`; None when the header holds no one-line
+    `accept:` field (a wrapped one is refused, never half-rewritten). The header lies between the line opening with
+    `*>--- conformance-case` and the next line that is `*>---` (generate.OPEN_MARK, CLOSE_MARK)."""
+    lines = text.split("\n")
+    opened = next((i for i, ln in enumerate(lines) if ln.strip().startswith("*>--- conformance-case")), None)
+    if opened is None:
+        return None
+    closed = next((i for i in range(opened + 1, len(lines)) if lines[i].strip() == "*>---"), len(lines))
+    fields = [i for i in range(opened + 1, closed) if re.match(r"\s*\*> accept:", lines[i])]
+    if len(fields) != 1 or (fields[0] + 1 < closed and re.match(r"\s*\*> {4,}\S", lines[fields[0] + 1])):
+        return None
+    i = fields[0]
+    lines[i] = re.sub(r"accept:.*$", lambda _: f"accept: {spelling}", lines[i].rstrip("\r")) + ("\r" if lines[i].endswith("\r") else "")
+    return "\n".join(lines)
+
+
+def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, order: list[str], root: Path) -> int:
+    """THE WRITER of the older edition's tests at the newer one: each test classed `unchanged` across the edge, accepted at the
+    older edition and not yet at the newer, gets the newer edition added to its `accept` field, spelled by
+    `inventory_schema.spell_placement`. Returns the tests written; a header it cannot rewrite stops it (SystemExit)."""
+    import inventory_schema  # noqa: PLC0415
+    written = 0
+    for case, found in cases:
+        if found.klass != "unchanged" or edge.newer in case.accept:
+            continue
+        path = root / case.path
+        new = with_accept(path.read_bytes().decode("utf-8"),
+                          inventory_schema.spell_placement(placed(case.accept, edge.newer, order), order))
+        if new is None:
+            raise SystemExit(f"{case.path}: no one-line `accept:` field in its header; place it by hand")
+        path.write_bytes(new.encode("utf-8"))
+        written += 1
+    return written
+
+
 def main(argv: list[str]) -> int:
     import argparse
     import json
@@ -188,6 +229,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Where each test accepted at the older edition may also be placed (the 85|2002 edge).")
     ap.add_argument("--report", action="store_true", help="counts by class and by clause family")
     ap.add_argument("--list", metavar="FILE", help="write every test with its class, hits and unresolved rules to FILE (json)")
+    ap.add_argument("--place", action="store_true", help="add the newer edition to the `accept` of every test classed unchanged")
     ap.add_argument("--write-baseline", action="store_true", help="write the tests accepted on both sides across a variant to the baseline")
     args = ap.parse_args(argv)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -213,6 +255,8 @@ def main(argv: list[str]) -> int:
         rows = [{"test": c.test_id, "folder": c.folder, "family": family(c), "accept": list(c.accept), "class": s.klass,
                  "hits": [list(h) for h in s.hits], "unresolved": [list(u) for u in s.unresolved]} for c, s in result]
         Path(args.list).write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if args.place:
+        print(f"placed at {edge.newer}: {place(result, edge, inputs.schema.editions, generate.SUITE)} test(s)")
     if args.write_baseline:
         BASELINE.write_text(json.dumps({"edge": f"{edge.older}|{edge.newer}", "tests": both}, indent=1) + "\n",
                             encoding="utf-8", newline="\n")

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_4_2_1-2
       *> rules: [1985-SR-IV.4.2.1-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.1 SR2 (LANGUAGE STRUCTURE). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_2_3_2-1
       *> rules: [1985-SR-VI.2.3.2-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.2.3.2 SR1 (STRUCTURE). An output test: the program

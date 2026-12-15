@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_20_4-9
       *> rules: [1985-GR-XIII.3.20.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.4 GR9 (THE TYPE CLAUSE). An output test: the

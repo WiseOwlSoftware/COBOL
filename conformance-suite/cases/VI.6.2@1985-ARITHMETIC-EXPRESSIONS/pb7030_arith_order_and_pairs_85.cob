@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7030_arith_order_and_pairs_85
       *> rules: [1985-GR-VI.6.2.3-2, 1985-SR-VI.6.2.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.2.3 GR2 - with no parentheses, consecutive operations

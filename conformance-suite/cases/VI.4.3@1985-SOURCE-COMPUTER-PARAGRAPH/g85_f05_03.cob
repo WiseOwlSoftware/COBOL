@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f05_03
       *> rules: [1985-GR-VI.4.3.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.4.3.4 GR2 - no SOURCE-COMPUTER paragraph anywhere: the

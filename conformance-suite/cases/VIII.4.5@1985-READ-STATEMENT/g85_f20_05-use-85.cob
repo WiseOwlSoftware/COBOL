@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f20_05-use-85
       *> rules: [1985-GR-VIII.4.5.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_f20_05. §1985:VIII.4.5.4 GR1: "The file referenced by file-name-1 must be open in

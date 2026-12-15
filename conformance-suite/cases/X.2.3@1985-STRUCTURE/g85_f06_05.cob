@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f06_05
       *> rules: [1985-GR-X.2.3.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.2.3.3 GR2 - the contained program G85F0605I is a

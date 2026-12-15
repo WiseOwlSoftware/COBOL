@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-redefines-named-filler-and-unnamed-85
       *> rules: [1985-FMT-VI.5.10.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.10.2 (THE REDEFINES CLAUSE), level-number { data-name-1 | FILLER } REDEFINES

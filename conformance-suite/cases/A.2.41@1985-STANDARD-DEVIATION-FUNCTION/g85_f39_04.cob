@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f39_04
       *> rules: [1989-AR-A.2.41.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.41.3 AR1 - "Argument-1 must be class numeric": the

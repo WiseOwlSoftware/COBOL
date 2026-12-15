@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5638-external-linage-agree
       *> rules: [1985-GR-VII.3.7.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5638, the control of its two refusals. §1985:VII.3.7.4

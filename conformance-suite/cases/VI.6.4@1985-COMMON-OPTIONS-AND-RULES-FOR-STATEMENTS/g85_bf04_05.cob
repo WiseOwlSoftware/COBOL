@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf04_05
       *> rules: [1985-GR-VI.6.4.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.4.3 GR4 - ADD and SUBTRACT CORRESPONDING ignore

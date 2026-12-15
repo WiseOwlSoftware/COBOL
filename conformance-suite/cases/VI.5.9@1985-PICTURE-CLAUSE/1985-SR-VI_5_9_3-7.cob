@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_5_9_3-7
       *> rules: [1985-SR-VI.5.9.3-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.9.3 SR7: "The asterisk when used as the zero

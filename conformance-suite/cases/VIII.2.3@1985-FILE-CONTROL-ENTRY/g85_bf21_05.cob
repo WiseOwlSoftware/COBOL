@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf21_05
       *> rules: [1985-GR-VIII.2.3.4-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.2.3.4 GR7 - the ACCESS MODE clause and the

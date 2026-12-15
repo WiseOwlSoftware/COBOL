@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5729_fd_later_record_redefines_85
       *> rules: [1985-GR-VII.4.4.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.4.4 GR6: the records of one FD "share the same record

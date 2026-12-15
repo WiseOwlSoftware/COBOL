@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_display_figurative_once
       *> rules: [1985-GR-VI.6.10.4-3, 1985-GR-VI.6.10.4-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024: the portable witness of DISPLAY's figurative

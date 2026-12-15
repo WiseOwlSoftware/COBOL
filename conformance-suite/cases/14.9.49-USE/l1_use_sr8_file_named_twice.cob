@@ -2,7 +2,7 @@
       *> id: l1_use_sr8_file_named_twice
       *> rules: [SR-14.9.49.3-8, 1985-SR-VII.4.6.3-3,
       *>    1985-SR-VIII.4.8.3-3, 1985-SR-XIII.4.8.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.49.3 SR8 - "The same file-name shall not appear in more than one USE AFTER

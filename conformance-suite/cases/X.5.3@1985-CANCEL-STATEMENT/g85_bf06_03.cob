@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf06_03
       *> rules: [1985-GR-X.5.3.4-2, 1985-GR-X.5.3.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * §1985:X.5.3.4 GR2 - "If the program referenced by a successfully

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5777_unstring_odo_group_receiver_current_extent
       *> rules: [GR-14.9.48.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.27.4 GR13b: with no DELIMITED BY the number of

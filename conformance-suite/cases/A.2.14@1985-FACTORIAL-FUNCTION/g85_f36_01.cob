@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f36_01
       *> rules: [1989-AR-A.2.14.3-1, 1989-FMT-A.2.14.2, 1989-RV-A.2.14.4-1, 1989-RV-A.2.14.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.14.3 AR1 - argument-1 an integer >= 0: zero, a

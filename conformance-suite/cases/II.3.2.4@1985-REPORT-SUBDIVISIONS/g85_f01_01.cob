@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f01_01
       *> rules: [1985-GR-II.3.2.4.2-1, 1985-GR-II.3.2.4.2-2, 1985-GR-II.3.2.4.2-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:II.3.2.4.2 GR1 - on a control break the control footings

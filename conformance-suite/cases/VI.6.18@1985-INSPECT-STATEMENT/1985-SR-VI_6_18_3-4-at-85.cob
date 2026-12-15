@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_18_3-4-at-85
       *> rules: [1985-SR-VI.6.18.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.18.3 SR4: "No more than one BEFORE phrase and one

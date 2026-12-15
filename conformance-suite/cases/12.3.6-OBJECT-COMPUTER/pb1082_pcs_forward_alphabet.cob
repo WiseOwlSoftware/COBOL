@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1082_pcs_forward_alphabet
       *> rules: [SR-12.3.6.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

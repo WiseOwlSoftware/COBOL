@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_21_4-11
       *> rules: [1985-GR-VI.6.21.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.21.4 GR11 (THE PERFORM STATEMENT). An output test:

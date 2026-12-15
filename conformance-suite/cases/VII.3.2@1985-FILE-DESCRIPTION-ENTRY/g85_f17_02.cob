@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f17_02
       *> rules: [1985-GR-VII.3.2.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.2.4 GR1 - a file description entry associates

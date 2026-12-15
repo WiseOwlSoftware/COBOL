@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf07_10
       *> rules: [1985-GR-XI.2.4.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.2.4.4 GR1 - "The SAME RECORD/SORT/SORT-MERGE AREA clause

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf26_03-use-85
       *> rules: [1985-GR-VIII.4.6.4-13, 1985-GR-VIII.4.6.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_bf26_03: its one critical status (49, the last I-O statement, a REWRITE with the

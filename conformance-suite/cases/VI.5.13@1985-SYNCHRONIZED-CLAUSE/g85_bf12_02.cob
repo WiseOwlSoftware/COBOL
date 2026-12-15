@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf12_02
       *> rules: [1985-GR-VI.5.13.4-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.13.4 GR10 - "Any rules for synchronization of the

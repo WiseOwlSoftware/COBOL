@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf32_04
       *> rules: [1985-GR-X.5.3.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.3.4 GR3 - a program named in a CANCEL statement in

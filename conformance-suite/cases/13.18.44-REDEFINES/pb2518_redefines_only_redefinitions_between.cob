@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2518_redefines_only_redefinitions_between
       *> rules: [SR-13.18.44.3-10, 1985-SR-VI.5.10.3-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB2518 - ISO/IEC 1989:2023 section 13.18.44.3 SR10: "The entries giving the new descriptions of the

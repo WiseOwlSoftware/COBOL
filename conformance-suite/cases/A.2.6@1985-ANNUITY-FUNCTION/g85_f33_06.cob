@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f33_06
       *> rules: [1989-AR-A.2.6.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.6.3 AR3 - argument-2 a positive integer, given as a

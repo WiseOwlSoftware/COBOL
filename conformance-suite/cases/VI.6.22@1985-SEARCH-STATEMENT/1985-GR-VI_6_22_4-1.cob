@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_22_4-1
       *> rules: [1985-GR-VI.6.22.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.22.4 GR1 (THE SEARCH STATEMENT). An output test: the

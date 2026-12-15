@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f05_02
       *> rules: [1985-GR-X.2.5.4-1, 1985-FMT-X.2.5.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> Also the accepted witness of §1985:X.2.5.2, the general format

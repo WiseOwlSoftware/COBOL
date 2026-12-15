@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5870_renames_same_word_two_items_85
       *> rules: [1985-SR-VI.5.11.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5870, item 2. §1985:VI.5.11.3 SR4: data-name-2 and

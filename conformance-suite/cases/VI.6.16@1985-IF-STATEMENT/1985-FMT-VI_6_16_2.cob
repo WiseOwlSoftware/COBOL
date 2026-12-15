@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-VI_6_16_2
       *> rules: [1985-FMT-VI.6.16.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.16.2 (THE IF STATEMENT). An output test: the program

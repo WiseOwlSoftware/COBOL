@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5847_cancel_implicit_close_status_85
       *> rules: [1985-GR-X.5.3.4-10, 1985-GR-X.5.3.4-4, 1985-GR-VII.4.2.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf32_01
       *> rules: [1985-GR-X.1.3.6-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.1.3.6 GR3 - a parameter passed by reference

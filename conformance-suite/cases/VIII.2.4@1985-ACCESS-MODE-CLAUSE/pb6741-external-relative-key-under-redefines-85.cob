@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6741-external-relative-key-under-redefines-85
       *> rules: [1985-GR-VIII.2.4.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6741. REL-KEY is described under EXT-R, a level-01

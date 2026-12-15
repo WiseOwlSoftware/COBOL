@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f04_01
       *> rules: [1985-GR-IV.4.3.6-1, 1985-GR-IV.4.3.6-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.6 GR1 - a numeric receiver: "The data is aligned by

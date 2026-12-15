@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf28_03
       *> rules: [1985-SR-IX.4.8.3-5, 1985-SR-IX.4.8.3-6, 1985-GR-IX.4.8.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.8.3 SR5 - mixed organization in one USE

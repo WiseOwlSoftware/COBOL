@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_05
       *> rules: [1985-GR-X.5.2.4-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR7 - G85F02FW leaves its file open across calls:

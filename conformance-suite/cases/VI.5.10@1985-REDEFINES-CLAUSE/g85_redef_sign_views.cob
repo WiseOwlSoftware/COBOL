@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_redef_sign_views
       *> rules: [1985-GR-VI.5.10.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,7 +2,7 @@
       *> id: pb7031_open_write_status_and_extend_85
       *> rules: [1985-GR-VII.4.3.4-23, 1985-GR-VII.4.7.4-6,
       *>     1985-SR-VII.4.3.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.4 GR23 and §1985:VII.4.7.4 GR6: "The execution

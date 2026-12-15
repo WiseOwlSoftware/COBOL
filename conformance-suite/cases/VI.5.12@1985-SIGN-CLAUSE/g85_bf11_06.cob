@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf11_06
       *> rules: [1985-GR-VI.5.12.4-2, 1985-GR-VI.5.12.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.12.4 GR2 - "If a SIGN clause is specified in a group

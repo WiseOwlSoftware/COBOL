@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-occurs-depending-group-operations-85
       *> rules: [1985-GR-VI.5.8.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.4 GR3, "When a group data item, having subordinate to it an entry that specifies

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f08_08
       *> rules: [1985-GR-VI.6.27.4-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.27.4 GR10 - "Literal-1 or the content of the data

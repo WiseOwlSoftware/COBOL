@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_2_4-4
       *> rules: [1985-GR-XIII.3.2.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.2.4 GR4 (THE FILE DESCRIPTION ENTRY). An output

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf09_03
       *> rules: [1985-FMT-VI.5.10.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.10.2 - the format "level-number [data-name-1 |

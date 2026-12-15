@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f08_05
       *> rules: [1985-GR-VI.5.12.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.12.4 GR1 - the SIGN clause specifies the position

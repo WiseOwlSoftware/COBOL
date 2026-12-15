@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf11_01
       *> rules: [1985-SR-VI.5.8.3-13]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.3 SR13 - "An INDEXED BY phrase is required if the

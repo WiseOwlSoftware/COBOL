@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5814_add_corresponding_subscript_once_85
       *> rules: [1985-GR-VI.6.6.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5814 - §1985:VI.6.6.4 GR3 (THE ADD STATEMENT, format 3):

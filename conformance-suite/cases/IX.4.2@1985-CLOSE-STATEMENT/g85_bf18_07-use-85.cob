@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf18_07-use-85
       *> rules: [1985-GR-IX.4.2.4-7, 1985-SR-IX.4.2.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.2.4 GR7: "If more than one file-name-1 is specified

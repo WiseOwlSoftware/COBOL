@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf01_01
       *> rules: [1985-GR-IV.4.2.2.2.1.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.2.1.3 GR3 - a nonnumeric literal is of category

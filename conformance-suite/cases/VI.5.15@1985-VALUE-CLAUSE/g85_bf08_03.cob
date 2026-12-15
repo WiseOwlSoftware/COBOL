@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf08_03
       *> rules: [1985-GR-VI.5.15.5-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.15.5 GR1 - "In a condition-name entry, the VALUE

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f39_03
       *> rules: [1989-FMT-A.2.38.2, 1989-RV-A.2.38.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.38.2 - the general format FUNCTION REVERSE

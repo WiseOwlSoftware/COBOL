@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-XII_2_3-9
       *> rules: [1985-SR-XII.2.3-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> files: [SR2339.cpy]
       *> source-format: fixed
       *>---

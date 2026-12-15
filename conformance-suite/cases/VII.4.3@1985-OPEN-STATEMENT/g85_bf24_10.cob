@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf24_10
       *> rules: [1985-GR-VII.4.3.4-14]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.4 GR14 - "When files are opened with the INPUT

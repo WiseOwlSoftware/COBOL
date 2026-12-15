@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7198_search_all_conditions_85
       *> rules: [1985-FMT-VI.6.22.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7198: format 2 of the SEARCH statement

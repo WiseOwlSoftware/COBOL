@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f29_05
       *> rules: [1985-GR-XIII.4.3.4-2, 1985-GR-XIII.4.3.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.3.4 GR5 - the chronologically first GENERATE

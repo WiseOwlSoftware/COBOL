@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_02
       *> rules: [1985-GR-X.2.4.2-1, 1985-GR-X.2.4.2-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.2.4.2 GR1 - first call of G85F02NI shows its VALUEs

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VIII_4_4_4-18
       *> rules: [1985-GR-VIII.4.4.4-18]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.4.4 GR18 (THE OPEN STATEMENT). An output test: the

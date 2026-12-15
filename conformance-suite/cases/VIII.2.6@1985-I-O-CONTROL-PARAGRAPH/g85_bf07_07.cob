@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf07_07
       *> rules: [1985-GR-VIII.2.6.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.2.6.3 GR2 - "The SAME clause for the Relative I-O

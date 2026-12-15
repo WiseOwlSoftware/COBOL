@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_5_5-6
       *> rules: [1985-SR-XIII.3.5.5-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.5.5 SR6 (THE REPORT DESCRIPTION ENTRY). An output

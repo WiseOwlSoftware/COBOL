@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb566_blank_when_zero_stored_value
       *> rules: [GR-13.18.8.4-1, 1985-GR-VI.5.4.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB566 - BLANK WHEN ZERO blanks on THE VALUE BEING STORED, not on the sending value.

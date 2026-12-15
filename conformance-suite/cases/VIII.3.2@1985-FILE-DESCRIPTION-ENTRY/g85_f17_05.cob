@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f17_05
       *> rules: [1985-GR-VIII.3.2.4-1, 1985-GR-VIII.3.2.4-2, 1985-GR-VIII.3.2.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> Two relative files. §1985:VIII.3.2.4 GR1 - each FD associates its

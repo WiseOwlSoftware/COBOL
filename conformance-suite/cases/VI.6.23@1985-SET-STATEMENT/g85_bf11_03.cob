@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf11_03
       *> rules: [1985-GR-VI.6.23.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.23.4 GR1 - "Index-names are associated with a given

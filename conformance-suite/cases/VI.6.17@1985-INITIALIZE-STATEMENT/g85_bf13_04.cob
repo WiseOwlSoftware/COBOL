@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf13_04
       *> rules: [1985-GR-VI.6.17.4-5, 1985-GR-VI.6.17.4-4, 1985-GR-VI.6.17.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.17.4 GR5 - without REPLACING, alphabetic,

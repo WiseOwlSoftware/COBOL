@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5973-global-sum-counter-qualified-85
       *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2, 1985-GR-X.1.3.8.2-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5973. §1985:X.1.3.8.2 GR1 (cite.py: OK): over the set

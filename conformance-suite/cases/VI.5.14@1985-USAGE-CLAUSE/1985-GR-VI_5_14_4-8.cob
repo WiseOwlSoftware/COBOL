@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_5_14_4-8
       *> rules: [1985-GR-VI.5.14.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.4 GR8 (THE USAGE CLAUSE). An output test: the

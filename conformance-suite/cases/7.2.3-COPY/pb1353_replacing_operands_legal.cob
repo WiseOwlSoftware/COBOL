@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1353_replacing_operands_legal
       *> rules: [SR-7.2.3.3-7, SR-7.2.4.3-4, 1985-SR-XII.2.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1353 - the operand rules REJECT only what they name;

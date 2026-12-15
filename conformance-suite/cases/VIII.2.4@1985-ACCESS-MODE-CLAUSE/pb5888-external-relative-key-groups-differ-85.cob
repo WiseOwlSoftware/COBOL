@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5888-external-relative-key-groups-differ-85
       *> rules: [1985-GR-VIII.2.4.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5888. Both programs name RELATIVE KEY IS REL-KEY, at
