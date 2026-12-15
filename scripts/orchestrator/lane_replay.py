@@ -509,10 +509,11 @@ class World:
 
     def phase(self) -> str:
         """The PHASE_EFFECTS row of the call being made: OBSERVE while the driver does not act (`observe_tick`),
-        else a stamp step's (STAMP_STEPS) when one is on the stack, else the open train's phase, else PLAN."""
+        else the row of the innermost step on the stack (STAMP_STEPS, or a phase's STEPS: a step's effects stay its
+        row's after it finishes the train, as the drift case reads them), else the open train's phase, else PLAN."""
         if self.observing:
             return ts.OBSERVE
-        rows = {fn.__code__: row for row, fn in tl.STAMP_STEPS.items()}
+        rows = {fn.__code__: row for row, fn in [*tl.STAMP_STEPS.items(), *tl.STEPS.items()]}
         frame = sys._getframe(1)
         while frame is not None:
             if frame.f_code in rows:

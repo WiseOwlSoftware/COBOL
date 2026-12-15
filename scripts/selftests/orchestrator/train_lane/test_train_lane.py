@@ -1752,7 +1752,7 @@ def case_090_a_named_member_that_moved_on_is_not_marked(expect):
 
 
 def case_0910_a_member_probe_red_only_on_another_check_does_not_reproduce_the_red(expect):
-    """A probe's red on a check outside the red gate's (F) is no answer (kb/Work PB6643): only F is asked and read, so a
+    """A probe's red on a check outside the red gate's (F) is no answer: only F is asked and read, so a
     member whose probe fails another check is not named for it; the probe event keeps it as `other`, the evidence."""
     w = World(["b-a", "b-b"])
     w.verdicts, w.verdict_checks = ["RED"], [["Unit::X"]]

@@ -85,3 +85,15 @@ every case of its target reads); it carries everything in two train re-gates who
 (35 gate-minutes) and two branches' untouched targets from main (32 host-minutes), and replaces the 23.6 gate-hours of
 bisection subsets by about 4.2 hours of probes. It leaves the audits, which have no key yet (9,020 of 9,288
 audit-seconds in the sample), and the coarse floors of Unit and RepoDrift, which read the suite tree whole.
+
+Step 6, attribution by probe only: the train lane no longer gates subsets of a red train through the whole population.
+The bisection is gone (`train.bisect_next`, the `bisect` verb, `record --bisect-gates`, the base's whole-population
+control `<id>-c` and its cache, the subset phases and events, `build_control`). `train.locate` probes the failing
+checks at the base, then with each member; a check no probe reproduces is UNJUDGED and observed once more at the train's
+own head (the operator's decision, DESIGN-pipeline.md 5.2). Passing there it is a flake: the lane files a kb/Work
+defect per case on its own branch `flake-<train>` (`train_lane.file_flake`), never a retry, and the members ride the
+next train. Red there again it belongs to the combination: the train is split, and each member lands alone through its
+own validated head (`train_lane.split_next`). A red naming no check names the member of a train of one and splits a
+longer one. Replayed: the recorded bisection of 20261204T045640Z (two subset gates, 79 minutes, a member named with no
+control) is five probes and no gate; a red already on the base is MAIN RED from one probe, naming nobody; a flake is
+filed and its members land on the next train; a combination's red splits its train with nobody turned back.
