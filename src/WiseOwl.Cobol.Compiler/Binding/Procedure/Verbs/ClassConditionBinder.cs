@@ -61,7 +61,9 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             ctx.Edition.Error(DiagnosticCatalog.ClassConditionSubjectNotIdentifier,
                 "a class condition's subject " + ctx.Edition.Edition.Cite(
                     "must be identifier-1, not an expression or a literal (§1985:VI.6.3.1.2)",
-                    "shall be identifier-1, not an expression or a literal (ISO §2023:8.8.4.4.2)"));
+                    "shall be identifier-1, not an expression or a literal (ISO §2023:8.8.4.4.2)",
+                y2002: "shall be identifier-1, not an expression or a literal (ISO §2002:8.8.4.1.3.1)",
+                y2014: "shall be identifier-1, not an expression or a literal (ISO §2014:8.8.4.1.3.1)"));
             return;
         }
         if (ClassConditionModel.Sr1Refusal(op) is { } why)
@@ -69,7 +71,8 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             ctx.Edition.Error(DiagnosticCatalog.ClassConditionOperandClass,
                 "a class condition's identifier-1 " + ctx.Edition.Edition.Cite(
                     $"must reference a data item whose usage is explicitly or implicitly DISPLAY, and shall not reference {why} (§1985:VI.6.3.1.2)",
-                    $"shall not reference {why} (ISO §2023:8.8.4.4.3 SR1)"));
+                    $"shall not reference {why} (ISO §2023:8.8.4.4.3 SR1)",
+                y2002: $"shall not reference {why} (ISO §2002:8.8.4.1.3.2 SR1)", y2014: $"shall not reference {why} (ISO §2014:8.8.4.1.3.2 SR1)"));
             return;
         }
         if (ClassConditionModel.For(kind) is not { } alt) return;

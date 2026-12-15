@@ -49,8 +49,10 @@ order: 3
      VALIDATE statement uses the default value rather than the actual content of the item"), the content otherwise:
      `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default`. Refused by name as staged work (**COBOL7363**): such a
      reference in a subscript, a reference modifier's position or a function argument, or when identifier-1 is a table element
-     (`conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-other-occurrence`); a container's entry validated in a contained
-     program; and an element whose content check's WHEN phrase activates a function. Pinned by
+     (`conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-other-occurrence`); and a container's entry validated in a contained
+     program. An element whose content check's WHEN phrase activates a function is checked on relation from stage three's answer for each
+     occurrence (§2023:14.9.50.4 GR5: indicators "are assigned independently to each occurrence"), so the function runs once per check:
+     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-after-content-function`. Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage` and its refusals.
    * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `PRESENT WHEN` **format 2** (§2023:13.18.41),
      `VARYING`'s validation leg (§2023:13.18.64), `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name,

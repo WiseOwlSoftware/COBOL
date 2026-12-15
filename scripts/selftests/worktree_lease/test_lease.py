@@ -6,8 +6,8 @@ and journaled; an operator's hold and a live agent's lock refuse a starter; the 
 holder that outlives its processes resumes its own lease by kind and holder (section 7.3), a host restart frees it;
 a dead gate's layer over a live lock reverts to that lock; `surrender` gives a lease back wherever it stands; a worktree
 is born leased from a minted lease, and a probe nests over the train's lease; a job's beat reaches its lease under its
-own gate; a lease is alive from its take beside older heartbeat files; and a worktree's holder is the first live layer
-of its lock, read through the stale layers over it.
+own gate; a lease is alive from its take beside older heartbeat files; a worktree's holder is the first live layer
+of its lock, read through the stale layers over it; and an implementer nests over its own harness lock, never another's.
 Run: python scripts/self_tests.py --only scripts/selftests/worktree_lease/test_lease.py"""
 from __future__ import annotations
 
@@ -382,6 +382,52 @@ def case_l_the_live_holder_is_read_through_stale_layers(expect):
                  "gate's", (wl.live_holder(over_hold).kind, wl.layers(over_hold), [le.id for le in wl.leases(over_hold)]),
                  ("hold", [over_hold, hold], [gate.id]))
     wl.release(wt, imp.id)
+
+
+def case_m_an_implementer_nests_over_its_own_harness_lock(expect):
+    """An implementer in a worktree its own harness made (`isolation: worktree`) takes its lease over the harness's live
+    lock `claude agent <its id> (pid <its session>)`, and its release writes the lock back; the harness lock of a sibling
+    subagent of the same session, or one naming another agent, or another session's, still refuses it."""
+    isolate()
+    os.environ.pop(wl.PRESENT_ENV, None)
+    root = scratch_dir("lease-own-harness-")
+    repo = ScratchRepo.init(root / "repo")
+    repo.commit("base", {"a.txt": "a"})
+    mine, sib = root / "agent-mine", root / "agent-sib"
+    repo.worktree(mine, branch="mine")
+    repo.worktree(sib, branch="sib")
+    cdir = root / "coord"
+    session, other = 4242, 5151
+    live = lambda pid: "claude.exe" if pid in (session, other) else None  # noqa: E731
+    chain = lambda: [os.getpid(), 77, session]  # noqa: E731
+    own_lock = f"claude agent agent-mine (pid {session})"
+    repo.git("worktree", "lock", "--reason", own_lock, str(mine))
+    imp = wl.take(mine, "implementer", "mine", "w1 A", wl.implementer_heartbeat(mine), coord_dir=cdir,
+                  alive_pid=live, ancestry=chain, cwd=mine / "src")
+    expect("an implementer inside its own harness worktree takes its lease over the harness lock, nested",
+           imp.under == own_lock and wl.Lease.parse(wl.read_reason(mine)) == imp)
+    expect("its release writes the harness lock back", wl.release(mine, imp.id) and wl.read_reason(mine) == own_lock)
+
+    def refused(label: str, worktree, lock: str, *, at, ancestry=chain) -> None:
+        repo.git("worktree", "unlock", str(worktree))
+        repo.git("worktree", "lock", "--reason", lock, str(worktree))
+        try:
+            wl.take(worktree, "implementer", "x", "w1 B", {}, coord_dir=cdir, alive_pid=live, ancestry=ancestry, cwd=at)
+            expect(label, False)
+        except wl.LeaseHeld as e:
+            expect(label, "agent" in str(e) and wl.read_reason(worktree) == lock, str(e))
+
+    repo.git("worktree", "lock", "--reason", f"claude agent agent-sib (pid {session})", str(sib))
+    refused("a sibling subagent of the same session, working in its own worktree, is refused over another's",
+            sib, f"claude agent agent-sib (pid {session})", at=mine)
+    refused("a harness lock naming another agent than the worktree's refuses", mine,
+            f"claude agent agent-sib (pid {session})", at=mine)
+    refused("another session's harness lock refuses, though it names the worktree", mine,
+            f"claude agent agent-mine (pid {other})", at=mine)
+    refused("a taker of its own session's lock from outside the worktree (the parent session) is refused", mine,
+            own_lock, at=root / "repo")
+    expect("own_harness_lock reads the lock text exactly: a hand lock that merely names a pid is not a harness lock",
+           not wl.own_harness_lock(mine, f"by hand for agent-mine (pid {session})", ancestry=chain, cwd=mine))
 
 
 if __name__ == "__main__":

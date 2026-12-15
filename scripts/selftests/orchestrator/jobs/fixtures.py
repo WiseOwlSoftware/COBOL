@@ -213,6 +213,31 @@ TURN_BACKS: dict[str, dict] = {
         'conflicted': ['src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs'],
         'idle_h': 16.1,
         'control': 'DECISION'},
+    'landed-through-successor-20261213': {
+        'why': "A train's build dropped this member for its merge conflict and turned its READY report SPLIT. Its DRAIN "
+               "finish had already cherry-picked the branch's commits onto a successor branch, which landed (PR #2755). "
+               "The turn-back finisher found main carrying every commit, merged main (641ff86e51: the merged tree is "
+               "origin/main's) and returned DONE; the lane wrote READY at that head, and train 20261214T001951Z spent "
+               "a 32.8-minute GREEN gate on a train that added nothing to main.",
+        'recorded': '<coord>/jobs/tb-worktree-wf_62226f5a-960-1-c574af07be-1.json (outcome DONE, closed '
+                    '641ff86e518f53930466c67bb87b5b991f758c67); <coord>/scratch/reports/w20262475a-PB5577-report.md; '
+                    '<coord>/train-lane/mythos/trains/20261214T001951Z.jsonl',
+        'report': 'w20262475a-PB5577-report.md',
+        'branch': 'worktree-wf_62226f5a-960-1',
+        'worktree': r'E:\COBOL\.claude\worktrees\wf_62226f5a-960-1',
+        'base': '6a105bdb6c',
+        'head': 'c574af07be1b1866b9ace99a5ac7ce4cc54a39f3',
+        'merged': '641ff86e518f53930466c67bb87b5b991f758c67',
+        'first_line': 'SPLIT\n# PB5577 + PB6488: implementer report (wave 20262475, group A)',
+        'status_line': '**Status:** SPLIT · **account:** `mythos` · **worktree:** '
+                       r'`E:\COBOL\.claude\worktrees\wf_62226f5a-960-1` · **branch:** `worktree-wf_62226f5a-960-1` · '
+                       '**base:** `6a105bdb6c` · **HEAD:** `c574af07be1b1866b9ace99a5ac7ce4cc54a39f3`',
+        'heading': '## Train merge CONFLICT',
+        'section': 'its merge conflicts (Auto-merging src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs): a '
+                   'finisher merges main and resolves it, then the next train',
+        'conflicted': ['src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs'],
+        'idle_h': 2.0,
+        'control': 'DECISION'},
     'named-red-20261213T013219Z': {
         'why': "A train's gate was RED and its bisection (3 subset gates) named this member, and the lane turned its "
                'READY report SPLIT; the survey read the branch idle 12.4 h (IN FLIGHT there only as the content of a '

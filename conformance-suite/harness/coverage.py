@@ -27,7 +27,10 @@ tests write different files, and a test recorded under an older catalog or readi
 merged.
 
 WHAT EACH CHECK SEES (kb/Work PB6565). `--check` (`unmet`; a gate audit and a landing check, so it needs no build) compares
-each record's inputs with its test's text, the catalog and the reading: it cannot see the parse, so a compiler change that
+each record's inputs with its test's text, the catalog and the reading. The reading holds the source of every harness
+module the measure is built from (`measure_sources`, from the import statements, stopping at the harness: the catalog's
+builders outside it are keyed by the catalog's digest), so a change to the matcher, the formats, the text frames or the
+source reader stales every record measured before it. It cannot see the parse, so a compiler change that
 alters which points an unchanged test credits (the grammar, the preprocessor, the reserved-word tables) leaves it CURRENT.
 No digest of the compiler's source is recorded instead: its hot files (the grammar, the diagnostic catalog) are edited by
 most landings, so such a digest would make nearly every compiler change re-record and would conflict in every train that
@@ -44,10 +47,10 @@ every point of every format and refuses a point the matcher cannot credit from i
 from __future__ import annotations
 
 import argparse
+import ast
 import collections
 import glob
 import hashlib
-import inspect
 import json
 import re
 import subprocess
@@ -628,14 +631,54 @@ def reading_digest(cat: "Catalog") -> str:
     return hashlib.sha256(json.dumps(reading_of(cat)).encode()).hexdigest()[:12]
 
 
+#: The directory whose modules the key follows (this one), and the directories this module puts AHEAD of it on its import
+#: path (scripts/spec, inserted at the front after this directory): a name found there is imported from there instead.
+MEASURE_DIR = HERE
+SHADOWING_DIRS = (REPO / "scripts" / "spec",)
+
+
+def measure_sources(start: Path = HERE / "coverage.py", here: Path = MEASURE_DIR,
+                    shadowing: tuple[Path, ...] = SHADOWING_DIRS) -> dict[str, str]:
+    """Repository path -> source text of every module the measure is built from: `start` and, transitively, each module
+    of `here` (the harness) it imports at module level. The set is read from the import statements, never listed by
+    hand, so a harness helper a later change adds to the measure is in the key the moment it is imported.
+
+    Left out, so editing them does not stale every record:
+    - an import inside a function (`accepted`'s obligations, `check`'s reachable), which chooses which tests are measured
+      or audits the record, never what a test credits;
+    - a module outside the harness (`scripts/spec`'s figure and page readers, `scripts/standard_streams`), which either
+      builds the catalog from the transcription, whose digest the record holds beside this one, or sets up the console.
+
+    A harness module whose name a module in `shadowing` also has would be imported from there, not from the harness, so the
+    key would hold the wrong text: that raises, naming both."""
+    def located(name: str) -> Path | None:
+        if not (here / f"{name}.py").is_file():
+            return None
+        if (shadow := next((d / f"{name}.py" for d in shadowing if (d / f"{name}.py").is_file()), None)) is not None:
+            raise RuntimeError(f"{shadow.relative_to(REPO).as_posix()} shadows {(here / f'{name}.py').relative_to(REPO).as_posix()} "
+                               f"on the measure's import path: rename one, so the key holds the module the measure imports")
+        return here / f"{name}.py"
+
+    found: dict[Path, str] = {}
+    todo = [start]
+    while todo:
+        path = todo.pop()
+        if path in found:
+            continue
+        found[path] = path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")   # one key on every checkout
+        for node in ast.parse(found[path]).body:
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+                [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
+            todo += [p for p in (located(n.split(".")[0]) for n in names) if p is not None]
+    return {p.relative_to(REPO).as_posix(): text for p, text in sorted(found.items())}
+
+
 def reading_of(cat: "Catalog") -> list:
-    """Everything that decides which points a parse node credits: the rules the parse is read through, the row-to-frame mapping
-    (`FRAME_OVERRIDES`, `WITHIN_ENTRY`, `SUBJECT`, `frames_of`), the reading of a node's tokens (`literal_characters`,
-    `text_frames`) and the matcher (`operand_ok`, `token_of`, `Matcher`, `Catalog.credit` and their tables). A change to any of them makes a record measured before it stale (kb/Work PB6050 review R1-1)."""
-    code = [inspect.getsource(f) for f in (frames_of, operand_ok, token_of, literal_characters, Catalog.credit, Catalog.windows, Matcher)]
-    code += [inspect.getsource(text_frames)]
-    return [OPERAND_RULES, sorted((k, v) for k, v in OWN_OPERANDS.items()), FLAT_FRAMES, cat.frames, sorted(TRAILING_ENTRIES.items()), FRAME_OVERRIDES, sorted(WITHIN_ENTRY),
-            TEXT_FRAMES, LITERAL_FRAMES, SUBJECT.pattern, sorted(FIGURATIVES), sorted(ANY_RUN), sorted(STATEMENT_RUN), code]
+    """Everything that decides which points a parse node credits, other than the parse itself (WHAT EACH CHECK SEES): the
+    catalog's frames and the source of every module the measure is built from (`measure_sources`: this module's tables,
+    frames and matcher, the formats, the text frames and the source text they read, cobol_text). A change to any of them makes a
+    record measured before it stale."""
+    return [cat.frames, sorted(measure_sources().items())]
 
 
 def unmet(edition: str) -> int:

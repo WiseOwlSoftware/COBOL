@@ -56,6 +56,7 @@ from typing import Any, Callable, Iterable
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
+import process_job  # noqa: E402  (BelowNormal for the probe's whole tree)
 from gate_audits import ABSENT_AUDIT  # noqa: E402  (the named audits' line for a name its tree's gate has not)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -354,6 +355,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--answer", type=pathlib.Path, required=True)
     r.add_argument("--lease", default=None, help="the train lane's lease of the probe worktree, which the probe nests under")
     a = ap.parse_args(argv)
+    process_job.below_normal()   # whole-population work: BelowNormal, inherited by every process it starts
     for c in a.check:
         split(c)
     got = run(a.worktree.resolve(), a.base, a.merge, a.check, lease=a.lease)
