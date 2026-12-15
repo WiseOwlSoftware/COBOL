@@ -717,7 +717,7 @@ rules add) is withdrawn from the placement, never recorded as a compiler failure
 **A rule of an older held edition is witnessed in its own text's clause**. The 1985 rules are a
 catalog of their own (DESIGN-spec-conformance-review.md §10.2), so a test of one names its catalog id in `rules`: its
 band is 1985 and, where its change record is chained (KEPT), every edition that record bridges (the generator's `Inputs.band`
-reads `lineage.spanned`, the band rule of §10.2: 85 and 2002 and 2014), and it is filed in the folder of the clause that holds its rule
+reads `lineage.spanned`, the band rule of DESIGN-spec-conformance-review.md section 10.2: 85 and 2002 and 2014), and it is filed in the folder of the clause that holds its rule
 block, qualified by the year, `cases/<clause>@1985-<Name>/` (`VI.6.18@1985-INSPECT-STATEMENT`), so the 1985 numbering
 is never read as 2023's. The completeness report counts the newest edition's rows; an older edition's rules and GAP are
 its own view's (`inventory_view.py --summary`). The 1985 audit's checked drafts are placed by one script,

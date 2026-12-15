@@ -6,11 +6,11 @@ across the 85|2002 edge; none was accepted at 2002.
 
 Three pieces, one mechanism each. `lineage.continued_by` is the one continuation rule: a 2002 row continues the 1985 rules
 whose chained (KEPT) record names the same rule of the next linked edition as the row's own chained record (the records
-bridge over 2002, DESIGN-spec-conformance-review.md §10.2). Of the 4872 2002 rows, 706 carry a chained record and 245 of
+bridge over 2002, DESIGN-spec-conformance-review.md section 10.2). Of the 4872 2002 rows, 706 carry a chained record and 245 of
 those meet a chained 1985 rule; the other 4166 have no change record yet, so they continue nothing and wait for the 1985 to
 2002 adjudication. `obligations.classify` takes that map (`continues`): a test of such a 1985 rule that accepts at 2002 names
 the row too, less each 1985 rule the 85|2002 register records a variant of (`obligations.continuation`). `Inputs.band` reads
-`lineage.spanned` for a chained 1985 rule, so a test of it may accept at 2002 (the band rule of §10.2: "a bridged one through
+`lineage.spanned` for a chained 1985 rule, so a test of it may accept at 2002 (the band rule of DESIGN-spec-conformance-review.md section 10.2: "a bridged one through
 2002 and 2014 as well"). `placement.py --place` writes `accept: [85, 2002]` for each `unchanged` test, through
 `inventory_schema.spell_placement`.
 
