@@ -137,8 +137,13 @@ def case_020_each_threshold_prints_its_stop_and_subject(expect):
     jp = ts.journal_path(lane, "S1")                                     # an open train sitting in GREEN for 90 min
     ts.append(jp, NOW - 100 * 60, "planned", train="S1", members=[["b", "1" * 12]], base="b")
     ts.append(jp, NOW - 90 * 60, "gate-read", subject="S1", **{"class": "GREEN"}, detail="d", minutes=0, members=["b"])
-    for _ in range(3):
-        lh.hand_event(cdir, "train.py release T", NOW - 60)
+    saved = os.environ.pop(lh.ACTOR_ENV, None)      # the loop's own sessions run with the driver's mark: a hand event is one without it
+    try:
+        for _ in range(3):
+            lh.hand_event(cdir, "train.py release T", NOW - 60)
+    finally:
+        if saved is not None:
+            os.environ[lh.ACTOR_ENV] = saved
     line = lh.lines(cdir, NOW, RULES)[0]
     for label, part in (("red rate", "red rate 22 % > 15 %"), ("wasted share", "gate-hours not green"), ("faults", "3 fault(s) in 24 h"),
                         ("a parked train", "parked: P1"), ("a train held twice", "held twice: H1"),

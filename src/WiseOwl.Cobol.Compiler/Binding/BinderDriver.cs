@@ -482,7 +482,8 @@ internal sealed class BinderDriver
                     edition.Error(DiagnosticCatalog.ProgramAttributeContainment,
                         $"program '{written}' is INITIAL but is contained in the recursive program '{anc.WrittenName}': the "
                         + "INITIAL clause shall not be specified if any program that directly or indirectly "
-                        + "contains this program is a recursive program (ISO §2023:11.10.3 SR5)");
+                        + "contains this program is a recursive program ("
+                        + edition.Edition.CiteRuleFrom2002("§2002:11.9.2 SR5", "§2023:11.10.3 SR5", "§2014:11.10.2 SR5") + ")");
                     break;
                 }
         if (recursiveAttr is not null)
@@ -493,7 +494,8 @@ internal sealed class BinderDriver
                     edition.Error(DiagnosticCatalog.ProgramAttributeContainment,
                         $"program '{written}' is RECURSIVE but is contained in the initial program '{anc.WrittenName}': the "
                         + "RECURSIVE clause shall not be specified if any program that directly or indirectly "
-                        + "contains this program is an initial program (ISO §2023:11.10.3 SR6)");
+                        + "contains this program is an initial program ("
+                        + edition.Edition.CiteRuleFrom2002("§2002:11.9.2 SR6", "§2023:11.10.3 SR6", "§2014:11.10.2 SR6") + ")");
                     break;
                 }
 
@@ -512,7 +514,8 @@ internal sealed class BinderDriver
             if (parent is not null)
                 edition.Error(DiagnosticCatalog.ExternalizedNameContained,
                     $"{kind} '{written}' AS {ExternalizedName.Written(asPhrase)}: literal-1 shall not be specified in a "
-                    + "program that is contained within another program (ISO §2023:11.10.3 SR2)");
+                    + "program that is contained within another program ("
+                    + edition.Edition.CiteRuleFrom2002("§2002:11.9.2 SR2", "§2023:11.10.3 SR2", "§2014:11.10.2 SR2") + ")");
             // The unit's DATA DIVISION is not bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the
             // parse tree.
             else if (ExternalizedName.Screen(asPhrase, k => PreBindConstants.Identify(k, variables), edition,
@@ -531,7 +534,7 @@ internal sealed class BinderDriver
         if (common && parent is null)
             edition.Error(DiagnosticCatalog.CommonProgramNotContained,
                 $"program '{written}': COMMON may be specified only in a CONTAINED program ("
-                + edition.Edition.CiteRuleByChain("§2023:11.10.3 SR4") + ")");
+                + edition.Edition.CiteRuleByChain("§2023:11.10.3 SR4", y2002: "§2002:11.9.2 SR4", y2014: "§2014:11.10.2 SR4") + ")");
 
         // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
         // function always possesses the recursive attribute and may call itself" — implicit, never the
