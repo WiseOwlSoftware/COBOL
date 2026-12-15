@@ -1,0 +1,1 @@
+{"refuse-at": ["2014"], "expect": "COBOL0887: program 'PB7022C': COMMON may be specified only in a CONTAINED program (ISO §2014:11.10.2 SR4)"}

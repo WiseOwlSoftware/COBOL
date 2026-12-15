@@ -782,7 +782,9 @@ WiseOwl.Cobol.Runtime.NationalImage
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Classes.get -> System.Collections.Generic.IReadOnlyList<string!>?
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Classes.init -> void
-WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Deconstruct(out WiseOwl.Cobol.Runtime.ObjectReferenceKind Kind, out string? Name, out bool Factory, out bool Only, out System.Collections.Generic.IReadOnlyList<string!>? Classes, out System.Collections.Generic.IReadOnlyList<string!>? Interfaces) -> void
+WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Deconstruct(out WiseOwl.Cobol.Runtime.ObjectReferenceKind Kind, out string? Name, out bool Factory, out bool Only, out System.Collections.Generic.IReadOnlyList<string!>? Classes, out System.Collections.Generic.IReadOnlyList<string!>? Interfaces, out string? DisplayName) -> void
+WiseOwl.Cobol.Runtime.ObjectReferenceOperand.DisplayName.get -> string?
+WiseOwl.Cobol.Runtime.ObjectReferenceOperand.DisplayName.init -> void
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Equals(WiseOwl.Cobol.Runtime.ObjectReferenceOperand other) -> bool
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Factory.get -> bool
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Factory.init -> void
@@ -793,10 +795,11 @@ WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Kind.init -> void
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Name.get -> string?
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Name.init -> void
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.ObjectReferenceOperand() -> void
-WiseOwl.Cobol.Runtime.ObjectReferenceOperand.ObjectReferenceOperand(WiseOwl.Cobol.Runtime.ObjectReferenceKind Kind, string? Name, bool Factory, bool Only, System.Collections.Generic.IReadOnlyList<string!>? Classes, System.Collections.Generic.IReadOnlyList<string!>? Interfaces) -> void
+WiseOwl.Cobol.Runtime.ObjectReferenceOperand.ObjectReferenceOperand(WiseOwl.Cobol.Runtime.ObjectReferenceKind Kind, string? Name, bool Factory, bool Only, System.Collections.Generic.IReadOnlyList<string!>? Classes, System.Collections.Generic.IReadOnlyList<string!>? Interfaces, string? DisplayName = null) -> void
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Only.get -> bool
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Only.init -> void
 WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Spelled.get -> string!
+WiseOwl.Cobol.Runtime.ObjectReferenceOperand.Written.get -> string?
 WiseOwl.Cobol.Runtime.ObjectReferenceSet
 WiseOwl.Cobol.Runtime.Occurrence
 WiseOwl.Cobol.Runtime.Occurrence.Occurrence() -> void
