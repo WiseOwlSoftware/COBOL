@@ -1,0 +1,1027 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-40 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-40",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-14.5.12.1.5-T14.43",
+   "2002-GR-14.5.12.1.5-T14.44",
+   "2002-GR-14.5.12.1.5-T14.45",
+   "2002-GR-14.5.12.1.5-T14.46",
+   "2002-GR-14.5.12.1.5-T14.47",
+   "2002-GR-14.5.12.1.5-T14.48",
+   "2002-GR-14.5.12.1.5-T14.49",
+   "2002-GR-14.5.12.1.5-T14.5",
+   "2002-GR-14.5.12.1.5-T14.50",
+   "2002-GR-14.5.12.1.5-T14.51",
+   "2002-GR-14.5.12.1.5-T14.52",
+   "2002-GR-14.5.12.1.5-T14.53",
+   "2002-GR-14.5.12.1.5-T14.54",
+   "2002-GR-14.5.12.1.5-T14.55",
+   "2002-GR-14.5.12.1.5-T14.56",
+   "2002-GR-14.5.12.1.5-T14.57",
+   "2002-GR-14.5.12.1.5-T14.58",
+   "2002-GR-14.5.12.1.5-T14.59",
+   "2002-GR-14.5.12.1.5-T14.6",
+   "2002-GR-14.5.12.1.5-T14.60",
+   "2002-GR-14.5.12.1.5-T14.61",
+   "2002-GR-14.5.12.1.5-T14.62",
+   "2002-GR-14.5.12.1.5-T14.63",
+   "2002-GR-14.5.12.1.5-T14.64",
+   "2002-GR-14.5.12.1.5-T14.65"
+  ]
+ },
+ "read": {
+  "slice": "x-40",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.43",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 43",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-LOCALE-SIZE (fatal), meaning 'Digits were truncated in locale editing': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-LOCALE-SIZE is set to exist when digits were truncated in locale editing, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown (locale exceptions not probed in this slice)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: locale exceptions not probed in this slice",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 43",
+      "quote": "EC-LOCALE-SIZE | Fatal | Digits were truncated in locale editing",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. Locale exceptions not probed in this slice.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-LOCALE-SIZE (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.44",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 44",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO (level-1/level-2 (category of the level-3 raised)), meaning 'Any predefined OO related exception': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "a USE naming EC-OO selects each of its level-3 conditions"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "level name in USE selects its level-3": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/oonull-001 (INVOKE on a NULL object reference ran the EC-OO declarative with EC-OO-NULL, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/oonull-001 (INVOKE on a NULL object reference ran the EC-OO declarative with EC-OO-NULL, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 44",
+      "quote": "EC-OO | | Any predefined OO related exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/oonull.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002, the name accepted and a USE naming it selects its level-3 conditions (oonull-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.45",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 45",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO-CONFORMANCE (fatal), meaning 'Failure for an object-view': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OO-CONFORMANCE is set to exist when failure for an object-view, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 45",
+      "quote": "EC-OO-CONFORMANCE | Fatal | Failure for an object-view",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-OO-CONFORMANCE (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.46",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 46",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO-EXCEPTION (fatal), meaning 'An exception object was not handled': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OO-EXCEPTION is set to exist when an exception object was not handled, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 46",
+      "quote": "EC-OO-EXCEPTION | Fatal | An exception object was not handled",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-OO-EXCEPTION (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.47",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 47",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO-IMP (implementor-defined category), meaning 'Implementor-defined OO exception': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised": "not shown (an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 47",
+      "quote": "EC-OO-IMP | Imp | Implementor-defined OO exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. An implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: the name is accepted at --std 2002 (names5-001); the implementation defines no condition of its own under it, which the Imp category leaves to the implementor",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.48",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 48",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO-METHOD (fatal), meaning 'Requested method is not available': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OO-METHOD is set to exist when requested method is not available, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 48",
+      "quote": "EC-OO-METHOD | Fatal | Requested method is not available",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-OO-METHOD (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.49",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 49",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO-NULL (fatal), meaning 'Method invocation was attempted with a null object reference': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OO-NULL is set to exist when method invocation was attempted with a null object reference, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/oonull-001 (INVOKE on a NULL object reference ran the EC-OO declarative with EC-OO-NULL, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/oonull-001 (INVOKE on a NULL object reference ran the EC-OO declarative with EC-OO-NULL, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 49",
+      "quote": "EC-OO-NULL | Fatal | Method invocation was attempted with a null object reference",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/oonull.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002; oonull-001 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 5",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-BOUND (level-1/level-2 (category of the level-3 raised)), meaning 'Boundary violation': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "a USE naming EC-BOUND selects each of its level-3 conditions"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "level name in USE selects its level-3": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/odo-001 (ODO object 7 of 1 TO 3 under >>TURN EC-BOUND-ODO ran the EC-BOUND declarative with EC-BOUND-ODO, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/odo-001 (ODO object 7 of 1 TO 3 under >>TURN EC-BOUND-ODO ran the EC-BOUND declarative with EC-BOUND-ODO, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 5",
+      "quote": "EC-BOUND | | Boundary violation",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/odo.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002, the name accepted and a USE naming it selects its level-3 conditions (odo-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.50",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 50",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO-RESOURCE (fatal), meaning 'Insufficient system resources to create the object or expand the object': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OO-RESOURCE is set to exist when insufficient system resources to create the object or expand the object, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown (storage or resource exhaustion: not probed (HOST SAFETY))"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: storage or resource exhaustion: not probed (HOST SAFETY)",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 50",
+      "quote": "EC-OO-RESOURCE | Fatal | Insufficient system resources to create the object or expand the object",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. Storage or resource exhaustion: not probed (HOST SAFETY).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-OO-RESOURCE (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.51",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 51",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OO-UNIVERSAL (fatal), meaning 'A runtime type check failed': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OO-UNIVERSAL is set to exist when A runtime type check failed, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 51",
+      "quote": "EC-OO-UNIVERSAL | Fatal | A runtime type check failed",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-OO-UNIVERSAL (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.52",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 52",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-ORDER (level-1/level-2 (category of the level-3 raised)), meaning 'Ordering exception': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "level name in USE accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: ordering exceptions not probed in this slice",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 52",
+      "quote": "EC-ORDER | | Ordering exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. Ordering exceptions not probed in this slice.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness for a EC-ORDER condition selecting a EC-ORDER declarative; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.53",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 53",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-ORDER-IMP (implementor-defined category), meaning 'Implementor-defined ordering exception': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised": "not shown (an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 53",
+      "quote": "EC-ORDER-IMP | Imp | Implementor-defined ordering exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. An implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: the name is accepted at --std 2002 (names5-001); the implementation defines no condition of its own under it, which the Imp category leaves to the implementor",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.54",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 54",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-ORDER-NOT-SUPPORTED (fatal), meaning 'ISO/IEC 14651:2001 ordering table or ordering level not supported': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-ORDER-NOT-SUPPORTED is set to exist when ISO/IEC 14651:2001 ordering table or ordering level not supported, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown (ordering exceptions not probed in this slice)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: ordering exceptions not probed in this slice",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 54",
+      "quote": "EC-ORDER-NOT-SUPPORTED | Fatal | ISO/IEC 14651:2001 ordering table or ordering level not supported",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. Ordering exceptions not probed in this slice.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-ORDER-NOT-SUPPORTED (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.55",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 55",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OVERFLOW (level-1/level-2 (category of the level-3 raised)), meaning 'Overflow condition': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "a USE naming EC-OVERFLOW selects each of its level-3 conditions"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "level name in USE selects its level-3": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (STRING overflow under >>TURN EC-ALL ran the EC-OVERFLOW declarative with EC-OVERFLOW-STRING; NOT ON OVERFLOW not executed; execution continued)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (STRING overflow under >>TURN EC-ALL ran the EC-OVERFLOW declarative with EC-OVERFLOW-STRING; NOT ON OVERFLOW not executed; execution continued))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 55",
+      "quote": "EC-OVERFLOW | | Overflow condition",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002, the name accepted and a USE naming it selects its level-3 conditions (names5-001, ecnf-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.56",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 56",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OVERFLOW-IMP (implementor-defined category), meaning 'Implementor-defined overflow condition': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised": "not shown (an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 56",
+      "quote": "EC-OVERFLOW-IMP | Imp | Implementor-defined overflow condition",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. An implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: the name is accepted at --std 2002 (names5-001); the implementation defines no condition of its own under it, which the Imp category leaves to the implementor",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.57",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 57",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OVERFLOW-STRING (non-fatal), meaning 'STRING overflow condition': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OVERFLOW-STRING is set to exist when STRING overflow condition, and is non-fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, non-fatal": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (STRING overflow under >>TURN EC-ALL ran the EC-OVERFLOW declarative with EC-OVERFLOW-STRING; NOT ON OVERFLOW not executed; execution continued)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (STRING overflow under >>TURN EC-ALL ran the EC-OVERFLOW declarative with EC-OVERFLOW-STRING; NOT ON OVERFLOW not executed; execution continued))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 57",
+      "quote": "EC-OVERFLOW-STRING | NF | STRING overflow condition",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/../work-x-36/probes/ecnf.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002; ecnf-001 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.58",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 58",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-OVERFLOW-UNSTRING (non-fatal), meaning 'UNSTRING overflow condition': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-OVERFLOW-UNSTRING is set to exist when UNSTRING overflow condition, and is non-fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, non-fatal": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 58",
+      "quote": "EC-OVERFLOW-UNSTRING | NF | UNSTRING overflow condition",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002; names5-001 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.59",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 59",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-PROGRAM (level-1/level-2 (category of the level-3 raised)), meaning 'Inter-program communication exception': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "a USE naming EC-PROGRAM selects each of its level-3 conditions"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "level name in USE selects its level-3": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/recur-001 (a non-RECURSIVE program CALLing itself ran the EC-PROGRAM declarative with EC-PROGRAM-RECURSIVE-CALL, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/pptr-001 (CALL through a program-pointer set to NULL ran the EC-PROGRAM declarative with EC-PROGRAM-PTR-NULL, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/recur-001 (a non-RECURSIVE program CALLing itself ran the EC-PROGRAM declarative with EC-PROGRAM-RECURSIVE-CALL, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/pptr-001 (CALL through a program-pointer set to NULL ran the EC-PROGRAM declarative with EC-PROGRAM-PTR-NULL, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 59",
+      "quote": "EC-PROGRAM | | Inter-program communication exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002, the name accepted and a USE naming it selects its level-3 conditions (names5-001, recur-001, pptr-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 6",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-BOUND-IMP (implementor-defined category), meaning 'Implementor-defined boundary violation': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised": "not shown (an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 6",
+      "quote": "EC-BOUND-IMP | Imp | Implementor-defined boundary violation",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. An implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: the name is accepted at --std 2002 (names5-001); the implementation defines no condition of its own under it, which the Imp category leaves to the implementor",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.60",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 60",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-PROGRAM-ARG-MISMATCH (fatal), meaning 'Parameter mismatch': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-PROGRAM-ARG-MISMATCH is set to exist when parameter mismatch, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 60",
+      "quote": "EC-PROGRAM-ARG-MISMATCH | Fatal | Parameter mismatch",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-PROGRAM-ARG-MISMATCH (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.61",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 61",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-PROGRAM-ARG-OMITTED (fatal), meaning 'A reference to an omitted argument': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-PROGRAM-ARG-OMITTED is set to exist when A reference to an omitted argument, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown (the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/omit.cob shows OMITTED needs the program-prototype CALL format (as the 2002 CALL format has it); a prototype run was not built)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/omit.cob shows OMITTED needs the program-prototype CALL format (as the 2002 CALL format has it); a prototype run was not built",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 61",
+      "quote": "EC-PROGRAM-ARG-OMITTED | Fatal | A reference to an omitted argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.4.3 GR12",
+      "quote": "the EC-PROGRAM-ARG-OMITTED exception condition is set to exist",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. The probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/omit.cob shows OMITTED needs the program-prototype CALL format (as the 2002 CALL format has it); a prototype run was not built.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-PROGRAM-ARG-OMITTED (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.62",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 62",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-PROGRAM-CANCEL-ACTIVE (fatal), meaning 'Canceled program active': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-PROGRAM-CANCEL-ACTIVE is set to exist when canceled program active, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 62",
+      "quote": "EC-PROGRAM-CANCEL-ACTIVE | Fatal | Canceled program active",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "a 2002 witness that raises EC-PROGRAM-CANCEL-ACTIVE (fatal) and shows its category; the name is accepted (names5-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.63",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 63",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-PROGRAM-IMP (implementor-defined category), meaning 'Implementor-defined inter-program communication exception': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised": "not shown (an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')); raising not probed: an implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 63",
+      "quote": "EC-PROGRAM-IMP | Imp | Implementor-defined inter-program communication exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer. An implementor-defined (Imp) level-3 name: this implementation raises none of its own, so only the name is shown.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: the name is accepted at --std 2002 (names5-001); the implementation defines no condition of its own under it, which the Imp category leaves to the implementor",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.64",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 64",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-PROGRAM-NOT-FOUND (fatal), meaning 'Called program not found': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-PROGRAM-NOT-FOUND is set to exist when called program not found, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 64",
+      "quote": "EC-PROGRAM-NOT-FOUND | Fatal | Called program not found",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/names5.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002; names5-001 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.65",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 65",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-PROGRAM-PTR-NULL (fatal), meaning 'Program-pointer used in CALL is set to NULL': accepted wherever an exception-name is (>>TURN, USE AFTER EXCEPTION CONDITION, RAISE for EC-USER only)",
+     "EC-PROGRAM-PTR-NULL is set to exist when program-pointer used in CALL is set to NULL, and is fatal"
+    ],
+    "evidence-2002": {
+     "name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/names5-001 (every exception-name of Table 14 rows 3-8 and 20-88 accepted in >>TURN ... CHECKING ON at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-BOUND EC-I-O EC-IMP EC-LOCALE EC-OO EC-ORDER EC-OVERFLOW EC-PROGRAM EC-RAISING EC-RANGE EC-REPORT; UNSTRING overflow ran the declarative with EC-OVERFLOW-UNSTRING and continued; SEARCH with no match and no AT END ran it with EC-RANGE-SEARCH-NO-MATCH and continued; SEARCH started with the index at occurrence 4 of 3 ran it with EC-RANGE-SEARCH-INDEX and continued; CALL \"NOSUCHPG\" ran it with EC-PROGRAM-NOT-FOUND, then exit 1, '(fatal)')",
+     "raised, fatal": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/pptr-001 (CALL through a program-pointer set to NULL ran the EC-PROGRAM declarative with EC-PROGRAM-PTR-NULL, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/runs/pptr-001 (CALL through a program-pointer set to NULL ran the EC-PROGRAM declarative with EC-PROGRAM-PTR-NULL, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 65",
+      "quote": "EC-PROGRAM-PTR-NULL | Fatal | Program-pointer used in CALL is set to NULL",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names: specs/ANSI_COBOL_1985.md has no 'EC-' name, no TURN directive, no USE AFTER EXCEPTION CONDITION and no EXCEPTION-STATUS (grep 'EC-[A-Z]' counts 0); the row belongs to the 2002 exception-condition facility of 14.5.12.1. The 2023 Table 13 carries the name but its rows are not catalog rules, so there is no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-39/probes/pptr.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002; pptr-001 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-40",
+  "note": "No SAME. All rows are Table 14 (exception-names and exception conditions) rows; the 1985 text has no exception-names (grep 'EC-' in ANSI_COBOL_1985.md: 0 hits).",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "158d1598901edb9f84785bc956d774fbeff5e1f80b2b0ae481e8fb04be3b8d45",
+  "read": "b35c5a882e3bbfdba12b2f792cdee591b24c029ac7dd44f583e41d1317e321b0",
+  "refute": "8c645ca9d54ba7ad556ca6c349f60daf94c50eee469b79b7e92438bf5c24773d"
+ }
+}

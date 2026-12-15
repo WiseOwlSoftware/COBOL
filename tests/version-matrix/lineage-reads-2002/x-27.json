@@ -1,0 +1,1311 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-27 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-27",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-9.1.12.6-9",
+   "2002-GR-9.1.12.9-1",
+   "2002-GR-9.1.13-1",
+   "2002-GR-9.1.13-2",
+   "2002-GR-9.1.13-3",
+   "2002-GR-9.1.13-4",
+   "2002-GR-9.1.13-L2.1",
+   "2002-GR-9.1.13-L2.2",
+   "2002-GR-9.1.13-p1",
+   "2002-GR-9.1.13-p3",
+   "2002-GR-9.1.14-3",
+   "2002-GR-9.1.14-p1",
+   "2002-GR-9.1.14-p2",
+   "2002-GR-9.1.14-p3",
+   "2002-GR-9.1.14-p4",
+   "2002-GR-9.1.14-p5",
+   "2002-GR-9.1.14-p7",
+   "2002-GR-9.1.14-p8",
+   "2002-GR-9.1.16-p1",
+   "2002-SR-9.1.16-p2",
+   "2002-GR-9.1.17-p1",
+   "2002-SR-9.1.17-p2",
+   "2002-GR-9.1.19-p1",
+   "2002-GR-9.2.1-p1",
+   "2002-GR-9.2.1-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-27",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's COMPILER section: a build of the worktree, read only)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-9.1.12.6-9",
+    "to": [
+     "GR-9.1.13.7-9"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.5",
+     "1985-GR-IX.1.3.4-L2.5",
+     "1985-GR-VII.1.3.5-L2.4"
+    ],
+    "clause-2002": "9.1.12.6 GR9",
+    "clause-2023": "9.1.13.7 GR9",
+    "scope-2002": [
+     "DELETE (relative, indexed: 2002 has no DELETE for sequential files, §2002:14.8.9.2 SR1) or REWRITE (all organizations) through a file connector not open in I-O mode gives I-O status 49"
+    ],
+    "evidence-2002": {
+     "DELETE / REWRITE not in I-O mode": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_table20_seq_relative-001 (2023 row GR-9.1.13.7-9's test; EXPECT: MATCH at --std 2002: QS-I-RW=49, RS-I-D=49, RR-E-RW=49, RV-O-D=49 ... and 00 in I-O mode))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_table20_seq_relative-001 (2023 row GR-9.1.13.7-9's test; EXPECT: MATCH at --std 2002: QS-I-RW=49, RS-I-D=49, RR-E-RW=49, RV-O-D=49 ... and 00 in I-O mode))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.6 GR9",
+      "quote": "The execution of a DELETE or REWRITE statement is attempted referencing a file connector that is not open in the I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.5",
+      "quote": "I-O Status = 49. The execution of a DELETE or REWRITE statement is attempted on a file not open in the I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GRL2.4",
+      "quote": "I-O Status = 49. The execution of a REWRITE statement is attempted on a file not open in the I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.7 GR9",
+      "quote": "The execution of a DELETE RECORD or REWRITE statement is attempted referencing a file connector that is not open in the I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.9.2 SR1",
+      "quote": "The DELETE statement shall not be specified for a file with sequential organization.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Item h of the 1985 logic-error lists restated ('on a file' becomes 'referencing a file connector'); 1985's sequential module has no DELETE and neither does 2002, so the sequential case is REWRITE in both. 2023 renames the statement DELETE RECORD (2023 adds DELETE FILE) and is otherwise the same. The 1985 records are CHANGED for other items of their lists (44, 48), not for 49, whose case the reasons say carries over. The 2023 row's test gives 49 for every organization at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_table20_seq_relative-001 (2023 row GR-9.1.13.7-9's test; EXPECT: MATCH at --std 2002: QS-I-RW=49, RS-I-D=49, RR-E-RW=49, RV-O-D=49 ... and 00 in I-O mode)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.9-1",
+    "to": [
+     "GR-9.1.13.11-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-L2.5",
+     "1985-GR-VIII.1.3.4-L2.6",
+     "1985-GR-IX.1.3.4-L2.6"
+    ],
+    "clause-2002": "9.1.12.9 GR1",
+    "clause-2023": "9.1.13.11 GR1",
+    "scope-2002": [
+     "9x is an implementor-defined unsuccessful condition, x implementor-defined",
+     "a 9x condition shall not duplicate a condition of 00 through 61: in 2002 that bar includes the record-operation conflicts 51-54 and the file sharing conflict 61"
+    ],
+    "evidence-2002": {
+     "9x implementor-defined": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb526_linage_ec_condition-001 (2023 row GR-9.1.13.11-1's test; EXPECT: MATCH at --std 2002))",
+     "lock and sharing conflicts are not reported as 9x": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61') (sharing conflict = 61) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_read_only-001 (EXPECT: MATCH at --std 2002, free-format copy) (record lock conflict = 51)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb526_linage_ec_condition-001 (2023 row GR-9.1.13.11-1's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_read_only-001 (EXPECT: MATCH at --std 2002, free-format copy))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.9 GR1",
+      "quote": "This condition shall not duplicate any condition specified by the I-O status values 00 through 61.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GRL2.5",
+      "quote": "This condition must not duplicate any condition specified by the I-O status values 00 through 49.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.11 GR1",
+      "quote": "This condition shall not duplicate any other condition specified by another I-O status value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The bar moves from 49 to 61: 2002 forbids an implementor 9x for the record-lock (51-54) and file-sharing (61) conditions it adds, which 1985's bar did not cover. The 1985 records disagree on whether that matters (VII L2.5 and VIII L2.6 KEPT, IX L2.6 CHANGED); in 2002's own terms the requirement is larger than 1985's. Within 2002 '00 through 61' is every other value 2002 defines, so it states what the 2023 pointer states. The compiler at --std 2002 reports the sharing conflict as 61 and the lock conflict as 51, not as 9x.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61')",
+    "widening": null,
+    "needs": "its own verdict: KEPT to GR-9.1.13.11-1 at 2002 with pb526_linage_ec_condition, plus shov2.cob / pb683_open_sharing_read_only showing 61 and 51 are not reported as 9x",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-1",
+    "to": [
+     "GR-9.1.14-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-1",
+     "1985-GR-IX.1.3.5-1"
+    ],
+    "clause-2002": "9.1.13 GR1",
+    "clause-2023": "9.1.14 GR1",
+    "scope-2002": [
+     "after an invalid key condition the I-O status is set to a value indicating it (the 2x values of 9.1.12.4)"
+    ],
+    "evidence-2002": {
+     "I-O status set to an invalid key value": "covered at --std 2002 by the 2023 row's tests (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_ec_set-001 (EXPECT: MATCH at --std 2002)) and the 1985 KEPT twins' tests (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/g85_bf26_02-001 (1985 KEPT twin's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/g85_bf26_06-001 (1985 KEPT twin's test; EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/g85_bf26_06-001 (1985 KEPT twin's test; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GR1",
+      "quote": "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GR1",
+      "quote": "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 GR1",
+      "quote": "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition as described in 9.1.13.5",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence word for word (without the page pointer). Both 1985 records are KEPT to GR-9.1.14-1. 2023 adds 'if enabled, the EC-I-O-INVALID-KEY exception condition is set to exist'; in 2002 the statements' own rules raise EC-I-O-INVALID-KEY (GR2 of this clause names it), so that sentence widens nothing a 2002 program can show. The tests run clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002)",
+    "widening": "2023 also states the EC-I-O-INVALID-KEY setting in this rule; 2002 states it in the statements' rules",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-2",
+    "to": [
+     "GR-9.1.14-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-2",
+     "1985-GR-IX.1.3.5-2"
+    ],
+    "clause-2002": "9.1.13 GR2",
+    "clause-2023": "9.1.14 GR2",
+    "scope-2002": [
+     "INVALID KEY specified: no USE EXCEPTION file procedure (format 1) runs",
+     "INVALID KEY specified: no USE EXCEPTION EC-I-O-INVALID-KEY procedure (format 3 exception-name USE, a 2002 form) runs, though the exception condition was raised",
+     "control goes to the INVALID KEY imperative-statement, then to the end of the statement; NOT INVALID KEY ignored"
+    ],
+    "evidence-2002": {
+     "file USE skipped": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikuse-001 (probe ikuse.cob, USE AFTER STANDARD EXCEPTION PROCEDURE ON F: READ of absent key 7 with only NOT INVALID KEY printed 'DECL-FILE 23' then 'D-END 23' (NOT INVALID KEY ignored); READ of absent key 9 WITH INVALID KEY printed 'F-IK-PHRASE 23' and no declarative line) (case F) and the 2023 row's test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_delete_invalid_key_transfer-001 (EXPECT: MATCH at --std 2002)",
+     "EC-I-O-INVALID-KEY USE skipped": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)') (case A; the control case G shows the same declarative does run when the phrase is absent)",
+     "transfer and NOT INVALID KEY ignored": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)') (case A prints only the INVALID KEY line)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikuse-001 (probe ikuse.cob, USE AFTER STANDARD EXCEPTION PROCEDURE ON F: READ of absent key 7 with only NOT INVALID KEY printed 'DECL-FILE 23' then 'D-END 23' (NOT INVALID KEY ignored); READ of absent key 9 WITH INVALID KEY printed 'F-IK-PHRASE 23' and no declarative line))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GR2",
+      "quote": "any USE EXCEPTION file procedure associated with the file connector or any USE EXCEPTION EC-I-O-INVALID-KEY procedure, if that exception condition was raised, is not executed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GR2",
+      "quote": "If the INVALID KEY phrase is specified in the input-output statement, any USE AFTER EXCEPTION procedure associated with the file connector is not executed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.45 p1",
+      "quote": "Procedures that are executed after the detection of exception conditions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 GR2",
+      "quote": "If the INVALID KEY phrase is specified in the input-output statement, any applicable exception processing statements are not executed",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds the exception-name USE (USE statement format 3, new in 2002) to the procedures the INVALID KEY phrase suppresses; 1985 has only the file USE. The 2023 pointer's 'any applicable exception processing statements' covers both, but its tests exercise the file arm; the probe shows the EC arm at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/ikec2.cob",
+    "widening": null,
+    "needs": "its own verdict: probes ikec2.cob (EC-I-O-INVALID-KEY declarative suppressed by the phrase, run without it) and ikuse.cob (file USE suppressed) as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-3",
+    "to": [
+     "GR-9.1.14-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-3",
+     "1985-GR-IX.1.3.5-3"
+    ],
+    "clause-2002": "9.1.13 GR3",
+    "clause-2023": "9.1.14 GR3",
+    "scope-2002": [
+     "no INVALID KEY phrase and a USE AFTER EXCEPTION procedure applies: the procedure runs, control per the USE rules, NOT INVALID KEY ignored",
+     "the rule is conditional in 2002: the procedure is no longer required"
+    ],
+    "evidence-2002": {
+     "USE procedure runs and NOT INVALID KEY ignored": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikuse-001 (probe ikuse.cob, USE AFTER STANDARD EXCEPTION PROCEDURE ON F: READ of absent key 7 with only NOT INVALID KEY printed 'DECL-FILE 23' then 'D-END 23' (NOT INVALID KEY ignored); READ of absent key 9 WITH INVALID KEY printed 'F-IK-PHRASE 23' and no declarative line) (case D) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)') (case G, exception-name USE)",
+     "no procedure required": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002) (neither phrase nor USE, accepted and runs at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikuse-001 (probe ikuse.cob, USE AFTER STANDARD EXCEPTION PROCEDURE ON F: READ of absent key 7 with only NOT INVALID KEY printed 'DECL-FILE 23' then 'D-END 23' (NOT INVALID KEY ignored); READ of absent key 9 WITH INVALID KEY printed 'F-IK-PHRASE 23' and no declarative line); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GR3",
+      "quote": "If the INVALID KEY phrase is not specified in the input-output statement and a USE AFTER EXCEPTION procedure is associated with the file connector associated with the input-output statement, that USE AFTER EXCEPTION procedure is executed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GR3",
+      "quote": "If the INVALID KEY phrase is not specified in the input-output statement, a USE AFTER EXCEPTION procedure must be associated with the file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 GR3",
+      "quote": "If the INVALID KEY phrase is not specified in the input-output statement, any applicable exception processing statements are executed",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires a USE procedure when the phrase is absent ('must be associated'); 2002 makes it a condition ('and a USE AFTER EXCEPTION procedure is associated'), so 2002 permits a program 1985 forbids, and GR4 gives that program its meaning. The 1985 IX record is CHANGED to GR-9.1.14-3/4 for the same reason. The probes show the procedure arm at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/ikuse.cob",
+    "widening": null,
+    "needs": "its own verdict: probe ikuse.cob (case D) as the 2002 witness for the USE arm, with l1c11_invalid_key_no_phrase_no_use for the no-procedure program",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-4",
+    "to": [
+     "GR-9.1.14-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-3",
+     "1985-GR-IX.1.3.5-3"
+    ],
+    "clause-2002": "9.1.13 GR4",
+    "clause-2023": "9.1.14 GR4",
+    "scope-2002": [
+     "no INVALID KEY phrase and no USE AFTER EXCEPTION procedure: control goes to the end of the statement; NOT INVALID KEY ignored"
+    ],
+    "evidence-2002": {
+     "control to the end of the statement": "covered at --std 2002 by the 2023 row's tests (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb870_start_first_last_relative_nofs_nouse-001 (EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb870_start_first_last_relative_nofs_nouse-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GR4",
+      "quote": "If the INVALID KEY phrase is not specified in the input-output statement and there is no USE AFTER EXCEPTION procedure associated with the file connector associated with the input-output statement, control is transferred to the end of the input-output statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.1.3.5 GR3",
+      "quote": "If the INVALID KEY phrase is not specified in the input-output statement, a USE AFTER EXCEPTION procedure must be associated with the file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 GR4",
+      "quote": "If the INVALID KEY phrase is not specified in the input-output statement and there are no applicable exception processing statements, control is transferred to the end of the input-output statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "This case has no 1985 counterpart because 1985 forbids it: without the phrase 'a USE AFTER EXCEPTION procedure must be associated'. 2002 permits the program and gives it a meaning. The 2023 pointer states the same meaning, and its tests run clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-9.1.14-4 at 2002 with l1c11_invalid_key_no_phrase_no_use and pb870_start_first_last_relative_nofs_nouse (both match at --std 2002); the 1985 change is that 1985 forbade this program",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-L2.1",
+    "to": [
+     "GR-9.1.14-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-L2.1",
+     "1985-GR-IX.1.3.5-L2.1"
+    ],
+    "clause-2002": "9.1.13 GRL2.1",
+    "clause-2023": "9.1.14 GRL2.1",
+    "scope-2002": [
+     "no invalid key condition, unsuccessful completion: control per any USE EXCEPTION file procedure",
+     "or per a USE EXCEPTION exception-name procedure for the EC-I-O condition raised (a 2002 form)"
+    ],
+    "evidence-2002": {
+     "file USE": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_delete_invalid_key_transfer-001 (EXPECT: MATCH at --std 2002))",
+     "exception-name USE for EC-I-O": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)') (case C: READ with INVALID KEY on a closed file, status 47, ran the EC-I-O-LOGIC-ERROR declarative; 47 is a fatal EC-I-O condition, after which 'the implementor determines what action is taken' (§2002:14.8.45.3 GR7): the run ended)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_delete_invalid_key_transfer-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GRL2.1",
+      "quote": "control is transferred according to the rules of any USE EXCEPTION file procedure associated with the file connector or USE EXCEPTION exception-name procedure associated with an EC-I-O exception condition that was raised.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GRL2.1",
+      "quote": "If an exception condition which is not an invalid key condition exists, control is transferred according to the rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure associated with the file connector.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.45.3 GR7",
+      "quote": "If the I-O status value does indicate a fatal EC-I-O exception condition, the implementor determines what action is taken",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 GRL2.1",
+      "quote": "If the I-O status indicates an unsuccessful completion that is not an invalid key condition, control is transferred according to the rules of any applicable exception processing statements associated with an EC-I-O exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds the exception-name USE procedure to the 1985 file USE. The 2023 pointer covers both under 'applicable exception processing statements'; its test exercises the file arm, and the probe shows the exception-name arm at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/ikec2.cob",
+    "widening": null,
+    "needs": "its own verdict: probe ikec2.cob (case C) as the 2002 witness for the exception-name arm, l1_delete_invalid_key_transfer for the file arm",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-L2.2",
+    "to": [
+     "GR-9.1.14-L2.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-L2.2",
+     "1985-GR-IX.1.3.5-L2.2"
+    ],
+    "clause-2002": "9.1.13 GRL2.2",
+    "clause-2023": "9.1.14 GRL2.2",
+    "scope-2002": [
+     "successful completion: control to the end of the statement, or to the NOT INVALID KEY imperative-statement and then to the end"
+    ],
+    "evidence-2002": {
+     "NOT INVALID KEY path": "covered at --std 2002 by the 2023 row's test (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_delete_invalid_key_transfer-001 (EXPECT: MATCH at --std 2002)) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)') (case B prints 'B-NIK ONE  00')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_delete_invalid_key_transfer-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GRL2.2",
+      "quote": "If the I-O status indicates a successful completion, control is transferred to the end of the input-output statement or to the imperative-statement specified in the NOT INVALID KEY phrase if it is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GRL2.2",
+      "quote": "If no exception condition exists, control is transferred to the end of the input-output statement or to the imperative-statement specified in the NOT INVALID KEY phrase if it is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 GRL2.2",
+      "quote": "If the I-O status indicates a successful completion, control is transferred to the end of the input-output statement or to the imperative-statement specified in the NOT INVALID KEY phrase if it is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated: 'no exception condition exists' becomes 'the I-O status indicates a successful completion'; in both, the 0x statuses are successful and are not exception conditions, and 2002 has no EC-I-O-WARNING (2023's, which the compiler refuses below 2023). Both 1985 records are KEPT to GR-9.1.14-L2.2, and its test runs clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/l1_delete_invalid_key_transfer-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-p1",
+     "1985-GR-IX.1.3.5-p1"
+    ],
+    "clause-2002": "9.1.13 p1",
+    "clause-2023": "9.1.14 p1 (no catalog row)",
+    "scope-2002": [
+     "the invalid key condition can arise from DELETE, READ, REWRITE, START and WRITE",
+     "when it occurs the statement is unsuccessful and the file is not affected"
+    ],
+    "evidence-2002": {
+     "each statement and file unaffected": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikp1-001 (probe ikp1.cob, relative dynamic file holding record 1 'ONE ': WRITE of key 1 'W-DUP-IK 22', REWRITE key 5 'RW-IK 23', DELETE key 6 'DEL-IK 23', START key 9 'ST-IK 23', READ key 9 'RD-IK 23'; then record 1 still 'ONE ' and key 5 still absent (23))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikp1-001 (probe ikp1.cob, relative dynamic file holding record 1 'ONE ': WRITE of key 1 'W-DUP-IK 22', REWRITE key 5 'RW-IK 23', DELETE key 6 'DEL-IK 23', START key 9 'ST-IK 23', READ key 9 'RD-IK 23'; then record 1 still 'ONE ' and key 5 still absent (23)))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 p1",
+      "quote": "When the invalid key condition occurs, execution of the input-output statement that recognized the condition is unsuccessful and the file is not affected.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 p1",
+      "quote": "When the invalid key condition occurs, execution of the input-output statement which recognized the condition is unsuccessful and the file is not affected.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 p1",
+      "quote": "When the invalid key condition occurs, execution of the input-output statement that recognized the condition is unsuccessful and the file is not affected.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('can' becomes 'may', 'which' becomes 'that'). The 2023 paragraph (DELETE RECORD for DELETE) has no catalog row, so there is no pointer, and both 1985 records are CONFORMS on their own tests, which use LABEL RECORDS/RERUN/DATA RECORDS and so cannot run at --std 2002 (refused COBOL0902/COBOL0873). The probe shows every statement of the list at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/ikp1.cob",
+    "widening": null,
+    "needs": "settled by a 2023 catalog row for §2023:9.1.14 p1, or by a decision that probe ikp1.cob (all five statements, file unaffected, at --std 2002) witnesses the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-p3",
+    "to": [
+     "GR-9.1.14-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.5-p3",
+     "1985-GR-IX.1.3.5-p3"
+    ],
+    "clause-2002": "9.1.13 p3",
+    "clause-2023": "9.1.14 GR4 (trailing text)",
+    "scope-2002": [
+     "no invalid key condition: INVALID KEY ignored, I-O status updated, then L2.1/L2.2"
+    ],
+    "evidence-2002": {
+     "INVALID KEY ignored and status updated": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)') (case B) and the pointer's test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb870_start_first_last_relative_nofs_nouse-001 (EXPECT: MATCH at --std 2002) at --std 2002"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb870_start_first_last_relative_nofs_nouse-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 p3",
+      "quote": "If the invalid key condition does not exist after the execution of the input-output operation specified by an input-output statement, the INVALID KEY phrase is ignored, if specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 p3",
+      "quote": "If the invalid key condition does not exist after the execution of the input-output operation specified by an input-output statement, the INVALID KEY phrase is ignored, if specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.14 GR4",
+      "quote": "If the invalid key condition does not exist after the execution of the input-output operation specified by an input-output statement, the INVALID KEY phrase is ignored, if specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same words in all three editions; 2023 carries the paragraph as the trailing text of GR-9.1.14-4 (the 1985 IX-3 record says so). The list it introduces is L2.1/L2.2, read above.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/ikec2-001 (probe ikec2.cob, relative random file, >>TURN EC-I-O CHECKING ON, USE AFTER EXCEPTION CONDITION EC-I-O-INVALID-KEY and ... EC-I-O-LOGIC-ERROR declaratives: READ of absent key 5 WITH INVALID KEY printed only 'A-IK-PHRASE 23' (declarative not run); control READ of absent key 6 WITHOUT the phrase printed 'DECL-IK 23' then 'G-END 23'; READ of key 1 printed 'B-NIK ONE  00'; READ after CLOSE printed 'DECL-LOGIC 47' then the run ended 'abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal)')",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-3",
+    "to": [
+     "GR-9.1.15-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 GR3",
+    "clause-2023": "9.1.15 GR3",
+    "scope-2002": [
+     "SHARING WITH ALL OTHER: other connectors may open the physical file input, I-O or extend; record locks in effect"
+    ],
+    "evidence-2002": {
+     "concurrent opens admitted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb740_clauseless_share_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, run through probes/pb740_clauseless_share_2002.cob = the case with a >>SOURCE FORMAT IS FREE first line), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb771_keyed_file_lock_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, free-format copy as above) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb321_default_sharing_arbitration-001 (EXPECT: MATCH at --std 2002, free-format copy)",
+     "record locks in effect": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb771_keyed_file_lock_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, free-format copy as above) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_read_only-001 (EXPECT: MATCH at --std 2002, free-format copy) (lock conflict 51)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb740_clauseless_share_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, run through probes/pb740_clauseless_share_2002.cob = the case with a >>SOURCE FORMAT IS FREE first line); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb771_keyed_file_lock_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, free-format copy as above))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 GR3",
+      "quote": "The sharing with all other mode allows concurrent access to a physical file through other file connectors specifying input, I-O, or extend mode, subject to any further restrictions that apply.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.15 GR3",
+      "quote": "The sharing with all other mode allows concurrent access to a physical file through other file connectors specifying input, I-O, or extend mode, subject to any further restrictions that apply.",
+      "check": "OK"
+     }
+    ],
+    "reason": "File sharing is new in 2002: 'SHARING' has 0 occurrences in specs/ANSI_COBOL_1985.md (its 5 'sharing' are 'sharing data'). The 2023 sentence is the same; its accept-[2002] tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb771_keyed_file_lock_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, free-format copy as above)",
+    "widening": null,
+    "needs": "its own verdict: KEPT to GR-9.1.15-3 at 2002 with pb740_clauseless_share_2002 and pb771_keyed_file_lock_2002 (accept [2002], both match)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 p1",
+    "clause-2023": "9.1.15 p1 (no catalog row)",
+    "scope-2002": [
+     "the sharing mode decides participation in file sharing and record locking and what other connectors may do for the duration of this OPEN"
+    ],
+    "evidence-2002": {
+     "sharing mode governs other connectors": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_no_other-001 (EXPECT: MATCH at --std 2002, free-format copy), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb321_default_sharing_arbitration-001 (EXPECT: MATCH at --std 2002, free-format copy) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_no_other-001 (EXPECT: MATCH at --std 2002, free-format copy); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61'))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 p1",
+      "quote": "The sharing mode specifies the types of operations that may be performed on the shared physical file through other file connectors throughout the duration of this OPEN.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (no file sharing in 1985). The identical 2023 paragraph has no catalog row; the 2023 sharing tests and the probe show the governed behaviour at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61')",
+    "widening": null,
+    "needs": "its own verdict: pb683_open_sharing_no_other and shov2.cob as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 p2",
+    "clause-2023": "9.1.15 p2 (no catalog row)",
+    "scope-2002": [
+     "an OPEN SHARING phrase overrides the file control SHARING clause",
+     "without a phrase the clause decides",
+     "with neither, the implementor's default sharing mode",
+     "the rules of a standard mode are the same wherever it was specified"
+    ],
+    "evidence-2002": {
+     "phrase overrides clause": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61') (OVERRIDE line)",
+     "clause decides": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61') (CLAUSE line: 61)",
+     "implementor default": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb740_clauseless_share_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, run through probes/pb740_clauseless_share_2002.cob = the case with a >>SOURCE FORMAT IS FREE first line) (clause-less connectors, accept [2002])",
+     "phrase without clause": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_no_other-001 (EXPECT: MATCH at --std 2002, free-format copy)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb740_clauseless_share_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, run through probes/pb740_clauseless_share_2002.cob = the case with a >>SOURCE FORMAT IS FREE first line))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 p2",
+      "quote": "The SHARING phrase on an OPEN statement overrides the SHARING clause in the file control entry for establishing the sharing mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.14 p2",
+      "quote": "If no specification is made in either location, the implementor defines the sharing mode in which the file is opened",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. The 2023 paragraph has no catalog row. The probe shows the override and the clause arms; pb740 shows the default.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/shov2.cob",
+    "widening": null,
+    "needs": "its own verdict: shov2.cob (override and clause) and pb740_clauseless_share_2002 (default) as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 p3",
+    "clause-2023": "9.1.15 (no catalog row)",
+    "scope-2002": [
+     "the interaction of COBOL file sharing with other facilities (job control, other languages) is implementor-defined; a NOTE encourages honouring locks"
+    ],
+    "evidence-2002": {
+     "(implementor-defined interaction)": "not probed: the interaction with non-COBOL facilities is implementor-defined and no COBOL program shows it"
+    },
+    "compiler-at-2002": "not probed: implementor-defined interaction with facilities outside COBOL",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 p3",
+      "quote": "Other facilities may specify some degree of file sharing, however, their interaction with COBOL file sharing is defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (no file sharing in 1985). An implementor-defined item plus a NOTE: nothing a conforming program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is an implementor-defined interaction with facilities outside COBOL",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 p4",
+    "clause-2023": "9.1.15 (no catalog row)",
+    "scope-2002": [
+     "a shared physical file resides on a device allowing concurrent access; the implementor specifies which devices do"
+    ],
+    "evidence-2002": {
+     "(device and documentation)": "not probed: a requirement on the device and on the implementor's documentation"
+    },
+    "compiler-at-2002": "not probed: a device and documentation requirement",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 p4",
+      "quote": "A shared physical file shall reside on a device that allows concurrent access to the file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. A requirement on the device and on the implementor's documentation, with no program-visible behaviour.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a device and documentation requirement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 p5",
+    "clause-2023": "9.1.15 (no catalog row)",
+    "scope-2002": [
+     "an OPEN of a shared physical file is admitted only if every other connector's sharing and open modes allow it and its own sharing mode permits theirs (table 20); otherwise 61"
+    ],
+    "evidence-2002": {
+     "admitted / refused by table 20": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_no_other-001 (EXPECT: MATCH at --std 2002, free-format copy) (I-N2=61), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb321_default_sharing_arbitration-001 (EXPECT: MATCH at --std 2002, free-format copy) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61') (61 against an exclusive connector)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb683_open_sharing_no_other-001 (EXPECT: MATCH at --std 2002, free-format copy); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61'))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 p5",
+      "quote": "Before access to a shared physical file is allowed through an OPEN statement, the sharing mode and the open mode shall be allowed by all other file connectors that are currently associated with the physical file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. The 2023 sentence (with its table 19) has no catalog row of its own; the sharing tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/shov2-001 (probe shov2.cob: FA's SELECT says SHARING WITH NO OTHER, FB's SHARING WITH ALL OTHER, both LOCK MODE AUTOMATIC; OPEN INPUT SHARING WITH ALL OTHER FA then OPEN INPUT FB printed 'OVERRIDE FA=00 FB=00'; after CLOSE, OPEN INPUT FA (clause governs) then OPEN INPUT FB printed 'CLAUSE FA=00 FB=61')",
+    "widening": null,
+    "needs": "its own verdict: pb683_open_sharing_no_other and pb321_default_sharing_arbitration (match at --std 2002) as witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-p7",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 p7",
+    "clause-2023": "9.1.15 GR3 (trailing text)",
+    "scope-2002": [
+     "paths of access may be in one runtime element, contained elements, separate runtime elements of a run unit, or different run units"
+    ],
+    "evidence-2002": {
+     "within one run unit": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb740_clauseless_share_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, run through probes/pb740_clauseless_share_2002.cob = the case with a >>SOURCE FORMAT IS FREE first line) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb771_keyed_file_lock_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, free-format copy as above)",
+     "different run units": "not shown at --std 2002 by a program; the 2023 row cites unit tests (RunUnitFileLockDriftTests) that take no edition"
+    },
+    "compiler-at-2002": "correct within a run unit (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb740_clauseless_share_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, run through probes/pb740_clauseless_share_2002.cob = the case with a >>SOURCE FORMAT IS FREE first line))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 p7",
+      "quote": "Multiple paths of access may exist in the same runtime element, contained elements, separate runtime elements within the same run unit, or runtime elements in different run units.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. 2023 appends the sentence to GR-9.1.15-3; it states where the sharing rules apply rather than a separate behaviour.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/pb740_clauseless_share_2002-001 (accept [2002]; EXPECT: MATCH at --std 2002, run through probes/pb740_clauseless_share_2002.cob = the case with a >>SOURCE FORMAT IS FREE first line)",
+    "widening": null,
+    "needs": "a 2002 witness for two run units (the 2023 row's RunUnitFileLockDriftTests take no --std), or KEPT with GR-9.1.15-3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.14-p8",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.14 p8",
+    "clause-2023": "9.1.15 (no catalog row)",
+    "scope-2002": [
+     "setting the file lock is part of the I-O statement's atomic operation"
+    ],
+    "evidence-2002": {
+     "atomicity": "not probed: atomicity is not observable from one program; the host-safety rule rules out a race harness"
+    },
+    "compiler-at-2002": "not probed: atomicity is not observable from a single program",
+    "citations": [
+     {
+      "cite": "§2002:9.1.14 p8",
+      "quote": "The setting of a file lock is part of the atomic operation of an I-O statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. The 2023 nearest is GR-12.4.5.9.4-8 (record locks), a different subject.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because atomicity is not observable from one program",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.16-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XI.1.2.1-p1"
+    ],
+    "clause-2002": "9.1.16 p1",
+    "clause-2023": "9.1.19 p1 (no catalog row)",
+    "scope-2002": [
+     "a sort file: records sorted by SORT, created by RELEASE, returned by RETURN; blocking and storage peculiar to SORT"
+    ],
+    "evidence-2002": {
+     "RELEASE / SORT / RETURN": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/sdok-001 (probe sdok.cob: SORT SF with INPUT PROCEDURE (RELEASE x3) and OUTPUT PROCEDURE (RETURN) printed OUT CCCC / OUT BBBB / OUT AAAA)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/sdok-001 (probe sdok.cob: SORT SF with INPUT PROCEDURE (RELEASE x3) and OUTPUT PROCEDURE (RETURN) printed OUT CCCC / OUT BBBB / OUT AAAA))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.16 p1",
+      "quote": "The rules for blocking and for allocation of internal storage are peculiar to the SORT statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.1.2.1 p1",
+      "quote": "The sort file has no label procedures which the programmer can control and the rules for blocking and for allocation of internal storage are peculiar to the SORT statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph without 'The sort file has no label procedures which the programmer can control'. The 1985 record is CONFORMS on a refusal of LABEL RECORDS in an SD, which tests exactly that dropped clause. What 2002 keeps is description; the probe shows the RELEASE/SORT/RETURN cycle at --std 2002. The identical 2023 paragraph has no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/sdok.cob",
+    "widening": null,
+    "needs": "its own verdict: a signed derivation for the descriptive text, with sdok.cob for the RELEASE/SORT/RETURN cycle; the 1985 witness (label refusal) does not apply to the 2002 text",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-9.1.16-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.16 p2",
+    "clause-2023": "9.1.19 p2 (no catalog row)",
+    "scope-2002": [
+     "a sort file is named by a file control entry and described by an SD",
+     "only RELEASE, RETURN and SORT may reference it: OPEN, READ, WRITE, CLOSE and the rest shall not"
+    ],
+    "evidence-2002": {
+     "other statements refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/sdref-001 (probe sdref.cob: OPEN INPUT SF, READ SF, CLOSE SF on a sort file and WRITE MR on a merge file's record refused, COBOL1692 'an SD file-name may appear only in SORT/MERGE/RELEASE/RETURN', exit 65)",
+     "RELEASE / RETURN / SORT accepted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/sdok-001 (probe sdok.cob: SORT SF with INPUT PROCEDURE (RELEASE x3) and OUTPUT PROCEDURE (RETURN) printed OUT CCCC / OUT BBBB / OUT AAAA)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/sdref-001 (probe sdref.cob: OPEN INPUT SF, READ SF, CLOSE SF on a sort file and WRITE MR on a merge file's record refused, COBOL1692 'an SD file-name may appear only in SORT/MERGE/RELEASE/RETURN', exit 65); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/sdok-001 (probe sdok.cob: SORT SF with INPUT PROCEDURE (RELEASE x3) and OUTPUT PROCEDURE (RETURN) printed OUT CCCC / OUT BBBB / OUT AAAA))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.16 p2",
+      "quote": "The only statements that may reference a sort file are the RELEASE, RETURN, and SORT statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.1.2.1 p2",
+      "quote": "A sort file is referred to by the RELEASE, RETURN, and SORT statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.19 p2",
+      "quote": "The only statements that may reference a sort file are the RELEASE, RETURN, and SORT statements.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 says descriptively that a sort file 'is referred to by' RELEASE, RETURN and SORT (§1985:XI.1.2.1 p2, a paragraph the 1985 catalog does not carry, so counterpart-1985 is empty); 2002 makes it a syntax rule ('The only statements that may reference'). The identical 2023 paragraph has no catalog row. The probe shows the refusal of every other statement at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/sdref.cob",
+    "widening": null,
+    "needs": "its own verdict: sdref.cob (refusals) and sdok.cob (accepted cycle) as 2002 witnesses",
+    "counterpart-1985-uncatalogued": "§1985:XI.1.2.1 p2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.17-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XI.1.2.2-p1"
+    ],
+    "clause-2002": "9.1.17 p1",
+    "clause-2023": "9.1.20 p1 (no catalog row)",
+    "scope-2002": [
+     "a merge file: records combined by MERGE and returned by RETURN; blocking and storage peculiar to MERGE"
+    ],
+    "evidence-2002": {
+     "MERGE / RETURN": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/mrgok-001 (probe mrgok.cob: MERGE MF USING A B OUTPUT PROCEDURE (RETURN) printed OUT AAAA / BBBB / CCCC / DDDD)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/mrgok-001 (probe mrgok.cob: MERGE MF USING A B OUTPUT PROCEDURE (RETURN) printed OUT AAAA / BBBB / CCCC / DDDD))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.17 p1",
+      "quote": "The rules for blocking and for allocation of internal storage are peculiar to the MERGE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.1.2.2 p1",
+      "quote": "The merge file has no label procedures which the programmer can control and the rules for blocking and for allocation of internal storage are peculiar to the MERGE statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "As for the sort file: 2002 drops the 1985 sentence about label procedures, and what remains is description. The 1985 record's test (1985-GR-XI_1_1-p1) uses DATA RECORDS in an SD and is refused at --std 2002 (COBOL0873), so the probe stands in for it. No 2023 catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/mrgok.cob",
+    "widening": null,
+    "needs": "its own verdict: a signed derivation for the descriptive text, with mrgok.cob for the MERGE/RETURN cycle",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-9.1.17-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.17 p2",
+    "clause-2023": "9.1.20 p2 (no catalog row)",
+    "scope-2002": [
+     "a merge file is named by a file control entry and described by an SD",
+     "only RETURN and MERGE may reference it"
+    ],
+    "evidence-2002": {
+     "OPEN/READ/WRITE/CLOSE refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/sdref-001 (probe sdref.cob: OPEN INPUT SF, READ SF, CLOSE SF on a sort file and WRITE MR on a merge file's record refused, COBOL1692 'an SD file-name may appear only in SORT/MERGE/RELEASE/RETURN', exit 65) (WRITE of the merge file's record refused)",
+     "RELEASE of a merge file's record": "not settled: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/mfrel-001 (probe mfrel.cob: SD MF named only in MERGE MF ... USING A B GIVING C; a paragraph with RELEASE MR translated without a diagnostic (the run then stopped at the MERGE USING OPEN of the absent file A, status 35))"
+    },
+    "compiler-at-2002": "correct for every statement but RELEASE; RELEASE of the record of an SD named only in a MERGE statement is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/mfrel-001 (probe mfrel.cob: SD MF named only in MERGE MF ... USING A B GIVING C; a paragraph with RELEASE MR translated without a diagnostic (the run then stopped at the MERGE USING OPEN of the absent file A, status 35)))",
+    "citations": [
+     {
+      "cite": "§2002:9.1.17 p2",
+      "quote": "The only statements that may reference a merge file are the RETURN and MERGE statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.1.2.2 p2",
+      "quote": "A merge file is referred to by the RETURN and MERGE statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.30.2 SR1",
+      "quote": "Record-name-1 shall be the name of a logical record in a sort-merge file description entry and it may be qualified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.30.3 GR1",
+      "quote": "If it is executed at any other time, the EC-FLOW-RELEASE exception condition is set to exist.",
+      "check": "OK"
+     }
+    ],
+    "reason": "As for the sort file, 1985 says 'is referred to by' and 2002 makes it a syntax rule. The open question is RELEASE: the compiler accepts RELEASE MR where MR's SD is used only by MERGE. Read strictly, RELEASE record-name-1 references the merge file, and this rule forbids it. But RELEASE SR1 admits a record of any sort-merge file description entry, and RELEASE GR1 gives a RELEASE outside a SORT input procedure a runtime EC-FLOW-RELEASE, which suggests 2002 expects such a RELEASE to translate. An SD named by both a SORT and a MERGE statement would also be both kinds of file.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/mfrel.cob",
+    "widening": null,
+    "needs": "settled by a reading of whether 'RELEASE record-name-1' references the file of record-name-1 for this rule: if it does, the compiler's acceptance of mfrel.cob at --std 2002 is a defect (expected a syntax diagnostic per §2002:9.1.17 p2); if not, sdref.cob witnesses the row",
+    "counterpart-1985-uncatalogued": "§1985:XI.1.2.2 p2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.19-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-III.2-p258"
+    ],
+    "clause-2002": "9.1.19 p1",
+    "clause-2023": "9.1.22 p1 (no catalog row)",
+    "scope-2002": [
+     "definition: a report file is a sequential output file whose FD has a REPORT clause"
+    ],
+    "evidence-2002": {
+     "(definition)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.1.19 p1",
+      "quote": "A report file is an output file having sequential organization whose file description entry contains a REPORT clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p258",
+      "quote": "An output file whose file description entry contains a REPORT clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.22 p1",
+      "quote": "A report file is an output file having sequential organization whose file description entry contains a REPORT clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition. 1985 states the same in the glossary (III.2 p258, CONFORMS) and in the Report Writer module ('A report file is an output file having sequential organization', not catalogued). The requirements it implies (sequential organization, OPEN modes of a report file) are rules of the REPORT clause and OPEN statement, not of this sentence. The 2023 sentence has no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.2.1 p1",
+    "clause-2023": "9.2.1 (no catalog row)",
+    "scope-2002": [
+     "a terminal screen is a grid of rows and columns, one column per alphanumeric character; implementor-specified correspondence for national characters"
+    ],
+    "evidence-2002": {
+     "screen geometry": "not shown: the screen facility is declined at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/scr-001 (SCREEN SECTION, screen-item LINE/COLUMN/VALUE/FOREGROUND-COLOR/PICTURE/USING, SPECIAL-NAMES CURSOR and CRT STATUS, DISPLAY/ACCEPT screen-name: every construct refused at --std 2002 with COBOL1560/COBOL1707 naming the screen handling facility as unsupported; exit 65))"
+    },
+    "compiler-at-2002": "correct: declined under the 2002 licence, with a compile-time diagnostic as §2002:3.1.5 requires (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/scr-001 (SCREEN SECTION, screen-item LINE/COLUMN/VALUE/FOREGROUND-COLOR/PICTURE/USING, SPECIAL-NAMES CURSOR and CRT STATUS, DISPLAY/ACCEPT screen-name: every construct refused at --std 2002 with COBOL1560/COBOL1707 naming the screen handling facility as unsupported; exit 65)). The diagnostic text cites the 2023 optional-module clauses (§2023:4.2.7, A.4.2) rather than §2002:B.3 item 1; the refusal itself is what 2002 permits",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.2.1 p1",
+      "quote": "A screen is considered a grid of rows and columns, where the size of a column is one fixed-size alphanumeric character position.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The screen facility is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'SCREEN', 'CRT', 'function key' and 'color', and its single 'screen' and 'cursor' are unrelated prose. 2002 makes the screen section, the CURSOR and CRT STATUS clauses and the screen ACCEPT/DISPLAY processor-dependent (B.3 item 1), so an implementation that claims no support need not implement them; the compiler refuses every screen construct at --std 2002 by name.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: DOCUMENTED-NON-SUPPORT at 2002 under §2002:B.3 item 1 and §2002:3.1.5, witnessed by the refusal probe scr.cob",
+    "licence-2002": "§2002:B.3 item 1 ('The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.') with §2002:3.1.5 ('Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.')",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.2.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.2.1 p2",
+    "clause-2023": "9.2.1 (no catalog row)",
+    "scope-2002": [
+     "screen fields are elementary screen items, grouped into group screen items; field order for next/previous field is the declaration order"
+    ],
+    "evidence-2002": {
+     "field ordering": "not shown: the screen facility is declined at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/scr-001 (SCREEN SECTION, screen-item LINE/COLUMN/VALUE/FOREGROUND-COLOR/PICTURE/USING, SPECIAL-NAMES CURSOR and CRT STATUS, DISPLAY/ACCEPT screen-name: every construct refused at --std 2002 with COBOL1560/COBOL1707 naming the screen handling facility as unsupported; exit 65))"
+    },
+    "compiler-at-2002": "correct: declined under the 2002 licence, with a compile-time diagnostic as §2002:3.1.5 requires (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/runs/scr-001 (SCREEN SECTION, screen-item LINE/COLUMN/VALUE/FOREGROUND-COLOR/PICTURE/USING, SPECIAL-NAMES CURSOR and CRT STATUS, DISPLAY/ACCEPT screen-name: every construct refused at --std 2002 with COBOL1560/COBOL1707 naming the screen handling facility as unsupported; exit 65)). The diagnostic text cites the 2023 optional-module clauses (§2023:4.2.7, A.4.2) rather than §2002:B.3 item 1; the refusal itself is what 2002 permits",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.2.1 p2",
+      "quote": "The order of fields is determined by the order of declaration of screen items in a screen description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The screen facility is new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'SCREEN', 'CRT', 'function key' and 'color', and its single 'screen' and 'cursor' are unrelated prose. 2002 makes the screen section, the CURSOR and CRT STATUS clauses and the screen ACCEPT/DISPLAY processor-dependent (B.3 item 1), so an implementation that claims no support need not implement them; the compiler refuses every screen construct at --std 2002 by name.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-27/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: DOCUMENTED-NON-SUPPORT at 2002 under §2002:B.3 item 1 and §2002:3.1.5, witnessed by the refusal probe scr.cob",
+    "licence-2002": "§2002:B.3 item 1 ('The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.') with §2002:3.1.5 ('Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.')",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-27",
+  "note": "citations re-checked with cite.py. new-in-2002 DIFFERENT rows (file sharing 9.1.14, screen facility 9.2.1) checked against the 1985 text: 'SHARING' and 'SCREEN' have no rule hits; none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-9.1.12.6-9",
+    "verdict": "UPHELD",
+    "reason": "Status 49: 1985 item h ('on a file' becomes 'referencing a file connector'). Unlike 43 and 21 the condition names only the connector's own open mode, which is per connector in 1985 too, so file sharing does not split the readings. Sequential files have no DELETE in either edition (2002 14.8.9.2 SR1).",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.6 GR9",
+      "quote": "The execution of a DELETE or REWRITE statement is attempted referencing a file connector that is not open in the I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.5",
+      "quote": "I-O Status = 49. The execution of a DELETE or REWRITE statement is attempted on a file not open in the I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GRL2.4",
+      "quote": "I-O Status = 49. The execution of a REWRITE statement is attempted on a file not open in the I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.9.2 SR1",
+      "quote": "The DELETE statement shall not be specified for a file with sequential organization.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-1",
+    "verdict": "UPHELD",
+    "reason": "Action 1 word for word with 1985 VIII/IX.1.3.5 (1). The 2002 changes to this clause are in actions 2 to 4 (USE EXCEPTION EC-I-O-INVALID-KEY procedures, and action 4, no USE procedure required), which are other rows; setting the I-O status is unchanged.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GR1",
+      "quote": "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GR1",
+      "quote": "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-L2.2",
+    "verdict": "UPHELD",
+    "reason": "1985 'If no exception condition exists' and 2002 'If the I-O status indicates a successful completion' select the same statuses: in 1985 the exception conditions of this clause are the unsuccessful I-O statuses, and 2002 has no exception condition for a successful status (EC-I-O-WARNING is 2023's). The rest of the action is word for word.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GRL2.2",
+      "quote": "If the I-O status indicates a successful completion, control is transferred to the end of the input-output statement or to the imperative-statement specified in the NOT INVALID KEY phrase if it is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GRL2.2",
+      "quote": "If no exception condition exists, control is transferred to the end of the input-output statement or to the imperative-statement specified in the NOT INVALID KEY phrase if it is specified.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.13-p3",
+    "verdict": "UPHELD",
+    "reason": "Word for word in 1985 VIII/IX.1.3.5 and 2023.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 p3",
+      "quote": "If the invalid key condition does not exist after the execution of the input-output operation specified by an input-output statement, the INVALID KEY phrase is ignored, if specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 p3",
+      "quote": "If the invalid key condition does not exist after the execution of the input-output operation specified by an input-output statement, the INVALID KEY phrase is ignored, if specified.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "1f2c528e70e2bbc6bb9c64a0b80e2582e74c7d2aca2ebb43917e8e8eb45c8825",
+  "read": "1ecca5ac208968699e011d305363542ede80b99bd6375898bf37b47061064799",
+  "refute": "21bd80f6488f1dd8929dd2dba4311955f1d9544bf76561492c2d9c9b5a052fba"
+ }
+}

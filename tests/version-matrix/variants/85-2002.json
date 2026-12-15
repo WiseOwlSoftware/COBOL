@@ -13120,7 +13120,9 @@
     ]
    ],
    "title": "§1985:IV.4.2.2.1.1 GR17 (COBOL Words)",
-   "rows-newer": [],
+   "rows-newer": [
+    "2002-GR-8.3.1.1.1-p2"
+   ],
    "quotes-newer": [
     [
      "§2002:F.1",
@@ -13129,6 +13131,10 @@
     [
      "§2002:3.1.1",
      "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
+    ],
+    [
+     "§2002:8.3.1.1.1 p2",
+     "The types of user-defined words are: — alphabet-name\\ — cd-name (obsolete element)\\ — class-name (for object orientation)\\ — class-name (for truth value proposition)\\ — compilation-variable-name\\ — condition-name\\ — constant-name\\ — data-name\\ — file-name\\ — function-prototype-name\\ — index-name\\ — "
     ]
    ],
    "verdict": "variant",
@@ -13179,7 +13185,8 @@
    ],
    "title": "§1985:IV.4.2.2.1.1 GR19 (COBOL Words)",
    "rows-newer": [
-    "2002-GR-8.3.1.1.2-p2"
+    "2002-GR-8.3.1.1.2-p2",
+    "2002-GR-8.3.1.1.1-p2"
    ],
    "quotes-newer": [
     [
@@ -13189,6 +13196,10 @@
     [
      "§2002:8.3.1.1.2 p2",
      "The types of system-names are"
+    ],
+    [
+     "§2002:8.3.1.1.1 p2",
+     "The types of user-defined words are: — alphabet-name\\ — cd-name (obsolete element)\\ — class-name (for object orientation)\\ — class-name (for truth value proposition)\\ — compilation-variable-name\\ — condition-name\\ — constant-name\\ — data-name\\ — file-name\\ — function-prototype-name\\ — index-name\\ — "
     ]
    ],
    "verdict": "variant",
@@ -13407,7 +13418,8 @@
    ],
    "title": "§1985:IV.4.2.2.1.1 GR9 (COBOL Words)",
    "rows-newer": [
-    "2002-GR-8.3.1.1.2-p2"
+    "2002-GR-8.3.1.1.2-p2",
+    "2002-GR-8.3.1.1.1-p2"
    ],
    "quotes-newer": [
     [
@@ -13417,6 +13429,10 @@
     [
      "§2002:8.3.1.1.2 p2",
      "The types of system-names are"
+    ],
+    [
+     "§2002:8.3.1.1.1 p2",
+     "The types of user-defined words are: — alphabet-name\\ — cd-name (obsolete element)\\ — class-name (for object orientation)\\ — class-name (for truth value proposition)\\ — compilation-variable-name\\ — condition-name\\ — constant-name\\ — data-name\\ — file-name\\ — function-prototype-name\\ — index-name\\ — "
     ]
    ],
    "verdict": "variant",
@@ -18444,7 +18460,8 @@
    ],
    "title": "§1985:IV.7.2 p10 (REFERENCE FORMAT)",
    "rows-newer": [
-    "2002-SR-6.2-p8"
+    "2002-SR-6.2-p8",
+    "2002-SR-6.2-p5"
    ],
    "quotes-newer": [
     [
@@ -18454,6 +18471,10 @@
     [
      "§2002:6.2 p8",
      "The program-text area begins in character position 8"
+    ],
+    [
+     "§2002:6.2 p5",
+     "Margin R is immediately to the right of the rightmost character position of the program-text area. The rightmost character position of the program-text area is a fixed position defined by the implementor."
     ]
    ],
    "verdict": "not-variant",
@@ -18537,7 +18558,8 @@
    ],
    "title": "§1985:IV.7.2.2 p2 (REFERENCE FORMAT REPRESENTATION)",
    "rows-newer": [
-    "2002-GR-6.2.4-p5"
+    "2002-GR-6.2.4-p5",
+    "2002-SR-6.2.4-1"
    ],
    "quotes-newer": [
     [
@@ -18547,6 +18569,10 @@
     [
      "§2002:F.2",
      "Restrictions of area A and area B have been removed"
+    ],
+    [
+     "§2002:6.2.4 SR1",
+     "A line terminates within an alphanumeric or boolean literal without a closing delimiter and the next line that is not a comment line or a blank line contains a fixed continuation indicator; or"
     ]
    ],
    "verdict": "variant",
@@ -21356,12 +21382,17 @@
    "title": "§1985:VI.2.4.4 GR2 (END PROGRAM HEADER)",
    "rows-newer": [
     "2002-GR-10.2-p3",
-    "2002-FMT-10.5.1"
+    "2002-FMT-10.5.1",
+    "2002-GR-10.1-p4"
    ],
    "quotes-newer": [
     [
      "§2002:10.2 p3",
      "in the case of the identification division when its header is omitted, by one of the paragraph headers permitted in the identification division"
+    ],
+    [
+     "§2002:10.1 p4",
+     "The compilation units in a compilation group may be all or part of a run unit or may be unrelated compilation units."
     ]
    ],
    "verdict": "variant",
@@ -28228,7 +28259,8 @@
    "title": "§1985:VII.4.3.4 GR5 (THE OPEN STATEMENT)",
    "rows-newer": [
     "2002-GR-14.8.26.3-1",
-    "2002-GR-14.8.26.3-22"
+    "2002-GR-14.8.26.3-22",
+    "2002-GR-14.8.26.3-24"
    ],
    "quotes-newer": [
     [
@@ -28238,6 +28270,10 @@
     [
      "§2002:14.8.26.3 GR22",
      "the implementor shall define the sharing mode that is established for each file connector"
+    ],
+    [
+     "§2002:14.8.26.3 GR24",
+     "If the file connector referenced by file-name-1 is locked by a previously-executed CLOSE statement with the LOCK phrase, the execution of the OPEN statement is unsuccessful and the I-O status associated with that file connector is set to '38'."
     ]
    ],
    "verdict": "variant",
@@ -29524,7 +29560,8 @@
    "title": "§1985:VIII.4.4.4 GR5 (THE OPEN STATEMENT)",
    "rows-newer": [
     "2002-GR-14.8.26.3-1",
-    "2002-GR-14.8.26.3-22"
+    "2002-GR-14.8.26.3-22",
+    "2002-GR-14.8.26.3-24"
    ],
    "quotes-newer": [
     [
@@ -29534,6 +29571,10 @@
     [
      "§2002:14.8.26.3 GR22",
      "the implementor shall define the sharing mode that is established for each file connector"
+    ],
+    [
+     "§2002:14.8.26.3 GR24",
+     "If the file connector referenced by file-name-1 is locked by a previously-executed CLOSE statement with the LOCK phrase, the execution of the OPEN statement is unsuccessful and the I-O status associated with that file connector is set to '38'."
     ]
    ],
    "verdict": "variant",
@@ -32082,7 +32123,8 @@
    "title": "§1985:X.2.5.4 GR4 (END PROGRAM HEADER)",
    "rows-newer": [
     "2002-GR-10.1-p1",
-    "2002-GR-10.2-p3"
+    "2002-GR-10.2-p3",
+    "2002-GR-10.1-p4"
    ],
    "quotes-newer": [
     [
@@ -32092,6 +32134,10 @@
     [
      "§2002:10.2 p3",
      "in the case of the identification division when its header is omitted, by one of the paragraph headers permitted in the identification division"
+    ],
+    [
+     "§2002:10.1 p4",
+     "The compilation units in a compilation group may be all or part of a run unit or may be unrelated compilation units."
     ]
    ],
    "verdict": "variant",
@@ -37224,7 +37270,8 @@
    "title": "§1985:XIII.3.9.2 (THE REPORT GROUP DESCRIPTION ENTRY)",
    "rows-newer": [
     "2002-FMT-13.16.55.1",
-    "2002-SR-13.13.2-2"
+    "2002-SR-13.13.2-2",
+    "2002-FMT-13.13.1"
    ],
    "quotes-newer": [
     [
@@ -37234,6 +37281,10 @@
     [
      "§2002:F.2 item 123",
      "The SEPARATE phrase is no longer required in a report description entry"
+    ],
+    [
+     "§2002:13.13.1",
+     "<pre style=\"line-height:1\"> level-number [ entry-name-clause ] [ type-clause ] [ next-group-clause ] [ line-clause ] [ picture-clause ] ┌ ╭ <u>DISPLAY</u> ╮ ┐ │ [ <u>USAGE</u> IS ] ┤ ├ │ └ ╰ <u>NATIONAL</u> ╯ ┘ [ sign-clause ] [ justified-clause ] [ column-clause ] [ <u>BLANK</u> WHEN <u>ZERO</u> ] "
     ]
    ],
    "verdict": "variant",
@@ -39537,7 +39588,8 @@
    ],
    "title": "§1985:XIV.2.2.5 Table 1 (THE COMMUNICATION DESCRIPTION ENTRY)",
    "rows-newer": [
-    "2002-GR-A.1.2.4-TA.1"
+    "2002-GR-A.1.2.4-TA.1",
+    "2002-DOC-B.1-27"
    ],
    "quotes-newer": [
     [
@@ -39547,6 +39599,10 @@
     [
      "§2002:F.1",
      "KEY phrase of the DISABLE statement"
+    ],
+    [
+     "§2002:B.1",
+     "Communication status key 9x. This item is optional. This item, if provided by the implementor, shall be documented in the implementor's user documentation. (A.1.2.4, Communication status key conditions, Table A.1 —, Communication status key conditions)"
     ]
    ],
    "verdict": "variant",
@@ -41707,6 +41763,834 @@
     ]
    ],
    "why": "1985 converts only the numeric, numeric-edited and alphanumeric-edited categories, so a slice of a PIC A item stays alphabetic; 2002 converts every category other than alphanumeric, alphabetic included, so an ALPHABETIC class test or INITIALIZE category replacement on the slice differs."
+  },
+  {
+   "id": "R:1985-GR-VI.6.2.3-5",
+   "sources": [
+    "RULE-1985-GR-VI.6.2.3-5"
+   ],
+   "rows-older": [
+    "1985-GR-VI.6.2.3-5"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.2.3 GR5",
+     "║The following rules apply to evaluation of exponentiation in an arithmetic expression:║\n║a. If the value of an expression to be raised to a power is zero, the exponent must have a value greater than zero. Otherwise, the size error condition exists. (See page VI-67, The ON SIZE ERROR Phrase.)║\n║b. I"
+    ]
+   ],
+   "title": "§1985:VI.6.2.3 GR5 (ARITHMETIC EXPRESSIONS)",
+   "rows-newer": [
+    "2002-GR-8.8.1.1-6"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.1.1 GR6",
+     "The following rules apply to evaluation of exponentiation in an arithmetic expression: a) If the value of an expression to be raised to a power is zero, the exponent shall have a value greater than zero. Otherwise, the EC-SIZE-EXPONENTIATION exception condition is set to exist and the size error con"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "(-8) ** (1/3) has a real result and is legal in 1985; 2002 requires an integer exponent for a negative base, so it is a size error with EC-SIZE-EXPONENTIATION."
+  },
+  {
+   "id": "R:1985-GR-VI.6.3.3-L2.1",
+   "sources": [
+    "RULE-1985-GR-VI.6.3.3-L2.1"
+   ],
+   "rows-older": [
+    "1985-GR-VI.6.3.3-L2.1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.3 GRL2.1",
+     "║If the word immediately following NOT is GREATER, &gt;, LESS, &lt;, EQUAL, =, then the NOT participates as part of the relational operator; otherwise,║"
+    ]
+   ],
+   "title": "§1985:VI.6.3.3 GRL2.1 (CONDITIONAL EXPRESSIONS)",
+   "rows-newer": [
+    "2002-FMT-8.8.4.2.4.1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.2.4.1",
+     "<pre style=\"line-height:1\"> ╭ ╭ <u>NOT</u> ╮ ╮ │ ╭ <u>AND</u> ╮ │ │ │ relation-condition-1 ┤ ┤ ├ ┤ [ <u>NOT</u> ] simple-relational-operator ├ object-1 ├ … │ ╰ <u>OR</u> ╯ │ │ │ ╰ ╰ extended-relational-operator ╯ ╯ </pre> where simple-relational-operator and extended-relational-operator are describe"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "1985 allowed a NOT before a relational operator already containing NOT (AND NOT IS NOT EQUAL c); 2002 SR3 forbids NOT followed by NOT or IS NOT."
+  },
+  {
+   "id": "R:1985-GR-VIII.1.3.4-L2.5",
+   "sources": [
+    "RULE-1985-GR-VIII.1.3.4-L2.5"
+   ],
+   "rows-older": [
+    "1985-GR-VIII.1.3.4-L2.5"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VIII.1.3.4 GRL2.5",
+     "Logic Error Condition With Unsuccessful Completion\na. I-O Status = 41. An OPEN statement is attempted for a file in the open mode.\nb. I-O Status = 42. A CLOSE statement is attempted for a file not in the open mode.\nc. I-O Status = 43. In the sequential access mode, the last input-output statement ex"
+    ]
+   ],
+   "title": "§1985:VIII.1.3.4 GRL2.5 (LANGUAGE CONCEPTS.)",
+   "rows-newer": [
+    "2002-GR-9.1.12.6-1",
+    "2002-GR-9.1.12.6-2",
+    "2002-GR-9.1.12.6-6",
+    "2002-GR-9.1.12.6-7",
+    "2002-GR-9.1.12.6-8"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:9.1.12.6 GR1",
+     "I-O status = 41. An OPEN statement is attempted for a file connector in an open mode."
+    ],
+    [
+     "§2002:9.1.12.6 GR2",
+     "I-O status = 42. A CLOSE or UNLOCK statement is attempted for a file connector that is not in an open mode."
+    ],
+    [
+     "§2002:9.1.12.6 GR6",
+     "I-O status = 46. A sequential READ statement is attempted referencing a file connector open in the input or I-O mode and no valid next record has been established because: a) The preceding START statement referencing that file connector was unsuccessful, or b) The preceding READ statement referencin"
+    ],
+    [
+     "§2002:9.1.12.6 GR7",
+     "I-O status = 47. The execution of a READ or START statement is attempted referencing a file connector that is not open in the input or I-O mode."
+    ],
+    [
+     "§2002:9.1.12.6 GR8",
+     "I-O status = 48. The execution of a WRITE statement is attempted referencing a file connector that is not open in the correct open mode as follows: a) If the access mode is sequential, the file connector is not open in the extend or output mode. b) If the access mode is dynamic or random, the file c"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "Same legal source gives different statuses: OPEN of an already-open file by a second connector is 41 in 1985 but 00 or 61 in 2002, and WRITE status 48 is decided by access mode. Other items add UNLOCK/START."
+  },
+  {
+   "id": "R:1985-GR-IX.1.3.4-L2.5",
+   "sources": [
+    "RULE-1985-GR-IX.1.3.4-L2.5"
+   ],
+   "rows-older": [
+    "1985-GR-IX.1.3.4-L2.5"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IX.1.3.4 GRL2.5",
+     "Logic Error Condition With Unsuccessful Completion\na. I-O Status = 41. An OPEN statement is attempted for a file in the open mode.\nb. I-O Status = 42. A CLOSE statement is attempted for a file not in the open mode.\nc. I-O Status = 43. In the sequential access mode, the last input-output statement ex"
+    ]
+   ],
+   "title": "§1985:IX.1.3.4 GRL2.5 (LANGUAGE CONCEPTS)",
+   "rows-newer": [
+    "2002-GR-9.1.12.6-1",
+    "2002-GR-9.1.12.6-4",
+    "2002-GR-9.1.12.6-6",
+    "2002-GR-9.1.12.6-7",
+    "2002-GR-9.1.12.6-8"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:9.1.12.6 GR1",
+     "I-O status = 41. An OPEN statement is attempted for a file connector in an open mode."
+    ],
+    [
+     "§2002:9.1.12.6 GR4",
+     "I-O status = 44. A boundary violation exists because: a) an attempt is made to write or rewrite a record that is larger than the largest or smaller than the smallest record allowed by the RECORD IS VARYING clause of the associated file-name, or b) an attempt is made to rewrite a record to a sequenti"
+    ],
+    [
+     "§2002:9.1.12.6 GR6",
+     "I-O status = 46. A sequential READ statement is attempted referencing a file connector open in the input or I-O mode and no valid next record has been established because: a) The preceding START statement referencing that file connector was unsuccessful, or b) The preceding READ statement referencin"
+    ],
+    [
+     "§2002:9.1.12.6 GR7",
+     "I-O status = 47. The execution of a READ or START statement is attempted referencing a file connector that is not open in the input or I-O mode."
+    ],
+    [
+     "§2002:9.1.12.6 GR8",
+     "I-O status = 48. The execution of a WRITE statement is attempted referencing a file connector that is not open in the correct open mode as follows: a) If the access mode is sequential, the file connector is not open in the extend or output mode. b) If the access mode is dynamic or random, the file c"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "Same legal source gives different statuses: OPEN via a second connector is 41 in 1985 but 00 or 61 in 2002, and WRITE status 48 is decided by access mode; 44 adds item c)."
+  },
+  {
+   "id": "R:1985-GR-VII.1.3.5-L2.4",
+   "sources": [
+    "RULE-1985-GR-VII.1.3.5-L2.4"
+   ],
+   "rows-older": [
+    "1985-GR-VII.1.3.5-L2.4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.1.3.5 GRL2.4",
+     "Logic Error Condition With Unsuccessful Completion\na. I-O Status = 41. An OPEN statement is attempted for a file in the open mode.\nb. I-O Status = 42. A CLOSE statement is attempted for a file not in the open mode.\nc. I-O Status = 43. For a mass storage file in the sequential access mode, the last i"
+    ]
+   ],
+   "title": "§1985:VII.1.3.5 GRL2.4 (LANGUAGE CONCEPTS)",
+   "rows-newer": [
+    "2002-GR-9.1.12.6-1",
+    "2002-GR-9.1.12.6-4",
+    "2002-GR-9.1.12.6-6",
+    "2002-GR-9.1.12.6-7",
+    "2002-GR-9.1.12.6-8"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:9.1.12.6 GR1",
+     "I-O status = 41. An OPEN statement is attempted for a file connector in an open mode."
+    ],
+    [
+     "§2002:9.1.12.6 GR4",
+     "I-O status = 44. A boundary violation exists because: a) an attempt is made to write or rewrite a record that is larger than the largest or smaller than the smallest record allowed by the RECORD IS VARYING clause of the associated file-name, or b) an attempt is made to rewrite a record to a sequenti"
+    ],
+    [
+     "§2002:9.1.12.6 GR6",
+     "I-O status = 46. A sequential READ statement is attempted referencing a file connector open in the input or I-O mode and no valid next record has been established because: a) The preceding START statement referencing that file connector was unsuccessful, or b) The preceding READ statement referencin"
+    ],
+    [
+     "§2002:9.1.12.6 GR7",
+     "I-O status = 47. The execution of a READ or START statement is attempted referencing a file connector that is not open in the input or I-O mode."
+    ],
+    [
+     "§2002:9.1.12.6 GR8",
+     "I-O status = 48. The execution of a WRITE statement is attempted referencing a file connector that is not open in the correct open mode as follows: a) If the access mode is sequential, the file connector is not open in the extend or output mode. b) If the access mode is dynamic or random, the file c"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "Same legal source gives different statuses: OPEN via a second connector is 41 in 1985 but 00 or 61 in 2002, and 48 now applies by access mode; 46/47 add START."
+  },
+  {
+   "id": "R:1985-GR-VII.4.5.4-4",
+   "sources": [
+    "RULE-1985-GR-VII.4.5.4-4"
+   ],
+   "rows-older": [
+    "1985-GR-VII.4.5.4-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.4.5.4 GR4",
+     "The result of the execution of a REWRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified:\na. The statement:\nMOVE identifier-1 TO record-name-1\naccording to the rules specified for the MOVE statement.\nb. The same REWRITE statement witho"
+    ]
+   ],
+   "title": "§1985:VII.4.5.4 GR4 (THE REWRITE STATEMENT)",
+   "rows-newer": [
+    "2002-GR-14.8.33.3-6"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.33.3 GR6",
+     "The result of the execution of a REWRITE statement specifying record-name-1 and the FROM phrase is equivalent to the execution of the following statements in the order specified: a) The statement: <pre style=\"line-height:1\"> MOVE identifier-1 TO record-name-1 </pre> or <pre style=\"line-height:1\"> MO"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 REWRITE FROM accepts only an identifier; 2002 also accepts FROM literal-1 and function senders, so source refused at 1985 is legal at 2002."
+  },
+  {
+   "id": "R:1985-SR-IV.7.2-p9",
+   "sources": [
+    "RULE-1985-SR-IV.7.2-p9"
+   ],
+   "rows-older": [
+    "1985-SR-IV.7.2-p9"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.7.2 p9",
+     "Area A occupies character positions 8, 9, 10, and 11, and is between margin A and margin B."
+    ]
+   ],
+   "title": "§1985:IV.7.2 p9 (REFERENCE FORMAT)",
+   "rows-newer": [
+    "2002-SR-6.2-p8"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:6.2 p8",
+     "The program-text area begins in character position 8 and terminates with the character position immediately to the left of margin R."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "removed",
+   "why": "1985 confines certain items to area A (positions 8-11); 2002 has one program-text area from position 8 and drops the area A and B restrictions, so source 1985 refused is accepted."
+  },
+  {
+   "id": "R:1985-GR-IV.7.2.4-p1",
+   "sources": [
+    "RULE-1985-GR-IV.7.2.4-p1"
+   ],
+   "rows-older": [
+    "1985-GR-IV.7.2.4-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.7.2.4 p1",
+     "A comment line is any line with an asterisk or slant in the indicator area of the line. A comment line can appear as any line in a source program after the Identification Division header and as any line in library text of a COBOL library. Any combination of the characters from the computer's charact"
+    ]
+   ],
+   "title": "§1985:IV.7.2.4 p1 (REFERENCE FORMAT REPRESENTATION)",
+   "rows-newer": [
+    "2002-GR-6.2.6-p2",
+    "2002-SR-6.2.6-p1",
+    "2002-SR-6.2.6-p3",
+    "2002-SR-6.2.6.1-p1",
+    "2002-SR-8.1.1-p3"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:6.2.6 p2",
+     "Comments serve only as documentation and have no effect on the meaning of the compilation group."
+    ],
+    [
+     "§2002:6.2.6 p1",
+     "A comment consists of a comment indicator followed by comment-text. Any combination of characters from the compile-time computer's coded character set may be included in comment-text."
+    ],
+    [
+     "§2002:6.2.6 p3",
+     "A comment may be a comment line or an inline comment."
+    ],
+    [
+     "§2002:6.2.6.1 p1",
+     "A comment line is identified by either a fixed comment indicator or a floating comment indicator. All characters following the comment indicator up to margin R are comment-text. A comment line may be written as any line of a compilation group."
+    ],
+    [
+     "§2002:8.1.1 p3",
+     "In source code, comments may contain any characters in the coded character set that is used for writing source code, subject to the rules in 6, Reference format."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 allows only * and / comment lines after the Identification Division header; 2002 also accepts floating *> comment lines anywhere and inline comments, which 1985 refuses."
+  },
+  {
+   "id": "R:1985-SR-IV.4.2.2.1-p1",
+   "sources": [
+    "RULE-1985-SR-IV.4.2.2.1-p1"
+   ],
+   "rows-older": [
+    "1985-SR-IV.4.2.2.1-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.1 p1",
+     "A COBOL word is a character-string of not more than 30 characters which forms a user-defined word, a system-name, a reserved word, or a function-name. Each character of a COBOL word that is not a special character word is selected from the set of letters, digits, and the hyphen; the hyphen may not a"
+    ]
+   ],
+   "title": "§1985:IV.4.2.2.1 p1 (CHARACTER-STRINGS)",
+   "rows-newer": [
+    "2002-SR-8.3.1.1-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.3.1.1 p1",
+     "A COBOL word is a character-string of not more than 31 characters that forms a compiler-directive word, a context-sensitive word, an intrinsic-function-name, a reserved word, a system-name, or a user-defined word. Each character of a COBOL word that is not a special character word shall be selected "
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 allows 31-character words, underscores and extended letters, which 1985 refuses (30 characters, letters, digits and hyphen)."
+  },
+  {
+   "id": "R:1985-GR-IV.4.2.2.1.1-15",
+   "sources": [
+    "RULE-1985-GR-IV.4.2.2.1.1-15"
+   ],
+   "rows-older": [
+    "1985-GR-IV.4.2.2.1.1-15"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.1.1 GR15",
+     "15. routine-name"
+    ]
+   ],
+   "title": "§1985:IV.4.2.2.1.1 GR15 (COBOL WORDS)",
+   "rows-newer": [
+    "2002-GR-8.3.1.1.1-p2"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.3.1.1.1 p2",
+     "The types of user-defined words are: — alphabet-name\\ — cd-name (obsolete element)\\ — class-name (for object orientation)\\ — class-name (for truth value proposition)\\ — compilation-variable-name\\ — condition-name\\ — constant-name\\ — data-name\\ — file-name\\ — function-prototype-name\\ — index-name\\ — "
+    ]
+   ],
+   "verdict": "variant",
+   "change": "removed",
+   "why": "2002 drops routine-name from the user-defined word types (ENTER deleted) and requires no diagnostic of its use."
+  },
+  {
+   "id": "R:1985-GR-IV.4.2.2.1.2-3",
+   "sources": [
+    "RULE-1985-GR-IV.4.2.2.1.2-3"
+   ],
+   "rows-older": [
+    "1985-GR-IV.4.2.2.1.2-3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.1.2 GR3",
+     "3. language-name"
+    ]
+   ],
+   "title": "§1985:IV.4.2.2.1.2 GR3 (COBOL WORDS)",
+   "rows-newer": [
+    "2002-GR-8.3.1.1.2-p2"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.3.1.1.2 p2",
+     "The types of system-names are: — call-convention-name\\ — code-name\\ — computer-name\\ — device-name\\ — entry-convention-name\\ — external-locale-name\\ — feature-name\\ — library-name\\ — switch-name\\ — text-name"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "removed",
+   "why": "2002 drops language-name from the system-name types (ENTER deleted) and requires no diagnostic of its use."
+  },
+  {
+   "id": "R:1985-SR-IV.4.2.2.2.2-p1",
+   "sources": [
+    "RULE-1985-SR-IV.4.2.2.2.2-p1"
+   ],
+   "rows-older": [
+    "1985-SR-IV.4.2.2.2.2-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.2.2 p1",
+     "A numeric literal is a character-string whose characters are selected from the digits '0' through '9', the plus sign, the minus sign, and the decimal point. The implementor must allow for numeric literals of 1 through 18 digits in length. The rules for the formation of numeric literals are as follow"
+    ]
+   ],
+   "title": "§1985:IV.4.2.2.2.2 p1 (LITERALS)",
+   "rows-newer": [
+    "2002-SR-8.3.1.2.2.1-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.3.1.2.2.1 p1",
+     "A fixed-point numeric literal is a character-string whose characters are selected from the digits '0' through '9', the plus sign, the minus sign, and the decimal point. The implementor shall allow for fixed-point numeric literals of 1 through 31 digits in length. The rules for the formation and valu"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 requires numeric literals of 1 through 18 digits; 2002 requires 1 through 31, so 19 to 31 digit literals are guaranteed legal."
+  },
+  {
+   "id": "R:1985-SR-VI.6.2.2-p1",
+   "sources": [
+    "RULE-1985-SR-VI.6.2.2-p1"
+   ],
+   "rows-older": [
+    "1985-SR-VI.6.2.2-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.2.2 p1",
+     "There are five binary arithmetic operators and two unary arithmetic operators that may be used in arithmetic expressions. They are represented by specific characters that must be preceded by a space and followed by a space."
+    ]
+   ],
+   "title": "§1985:VI.6.2.2 p1 (ARITHMETIC EXPRESSIONS)",
+   "rows-newer": [
+    "2002-SR-8.7.1-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.7.1 p1",
+     "There are five binary arithmetic operators and two unary arithmetic operators that may be used in arithmetic expressions. They are represented by specific COBOL characters that shall be preceded by a space and followed by a space except that no space is required between a left parenthesis and a unar"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 adds an exception for a space next to a left parenthesis and a unary operator, so -(M) is legal at 2002 and refused at 1985."
+  },
+  {
+   "id": "R:1985-GR-VI.6.3.1.1.2-1",
+   "sources": [
+    "RULE-1985-GR-VI.6.3.1.1.2-1"
+   ],
+   "rows-older": [
+    "1985-GR-VI.6.3.1.1.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.1.1.2 GR1",
+     "If the nonnumeric operand is an elementary data item or a nonnumeric literal, the numeric operand is treated as though it were moved to an elementary alphanumeric data item of the same size as the numeric data item (in terms of standard data format characters), and the content of this alphanumeric d"
+    ]
+   ],
+   "title": "§1985:VI.6.3.1.1.2 GR1 (RELATION CONDITION)",
+   "rows-newer": [
+    "2002-GR-8.8.4.1.1.4-p2",
+    "2002-SR-8.8.4.1.1-6"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.1.1.4 p2",
+     "The integer is treated as though it were moved to an elementary data item of a length the same as the number of digits in the integer and of the same class and usage as the comparand, according to the rules of the MOVE statement. Comparison then proceeds by the rules for comparison of two operands o"
+    ],
+    [
+     "§2002:8.8.4.1.1 SR6",
+     "Two operands where one is a numeric integer and the other is class alphanumeric or national."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "The temporary for the numeric operand is sized by the item's standard-data-format size at 1985 and by the digit count of the integer at 2002, so PIC 99PP and SIGN SEPARATE comparisons give different results."
+  },
+  {
+   "id": "R:1985-SR-VI.6.3.1.1-p3",
+   "sources": [
+    "RULE-1985-SR-VI.6.3.1.1-p3"
+   ],
+   "rows-older": [
+    "1985-SR-VI.6.3.1.1-p3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.1.1 p3",
+     "The first operand (identifier-1, literal-1, arithmetic-expression-1, or index-name-1) is called the subject of the condition; the second operand (identifier-2, literal-2, arithmetic-expression-2, or index-name-2) is called the object of the condition. The relation condition must contain at least one"
+    ]
+   ],
+   "title": "§1985:VI.6.3.1.1 p3 (SIMPLE CONDITIONS)",
+   "rows-newer": [
+    "2002-SR-8.8.4.1.1-p5"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.1.1 p5",
+     "The first operand is called the subject of the condition; the second operand is called the object of the condition. A relation condition shall contain at least one reference to an operand that is not a literal."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 requires a reference to a variable in a relation condition, so IF 2 * 2 = 4 is illegal; 2002 requires only a non-literal operand, which accepts it."
+  },
+  {
+   "id": "R:1985-GR-VI.6.3.1.1.2-2",
+   "sources": [
+    "RULE-1985-GR-VI.6.3.1.1.2-2"
+   ],
+   "rows-older": [
+    "1985-GR-VI.6.3.1.1.2-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.1.1.2 GR2",
+     "If the nonnumeric operand is a group item, the numeric operand is treated as though it were moved to a group item of the same size as the numeric data item (in terms of standard data format characters), and the content of this group item were then compared to the nonnumeric operand. See page VI-103,"
+    ]
+   ],
+   "title": "§1985:VI.6.3.1.1.2 GR2 (RELATION CONDITION)",
+   "rows-newer": [
+    "2002-GR-8.8.4.1.1.4-p2"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.1.1.4 p2",
+     "The integer is treated as though it were moved to an elementary data item of a length the same as the number of digits in the integer and of the same class and usage as the comparand, according to the rules of the MOVE statement. Comparison then proceeds by the rules for comparison of two operands o"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "A numeric operand compared with a group item is moved to a group of the item's size in 1985, but to an alphanumeric item sized by the integer's digits in 2002, so results differ for PIC 99PP or SIGN SEPARATE."
+  },
+  {
+   "id": "R:1985-GR-IV.8-p1",
+   "sources": [
+    "RULE-1985-GR-IV.8-p1"
+   ],
+   "rows-older": [
+    "1985-GR-IV.8-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.8 p1",
+     "The following is a list of COBOL reserved words for the seven required modules and the five optional modules."
+    ]
+   ],
+   "title": "§1985:IV.8 p1 ((SECTION PREAMBLE))",
+   "rows-newer": [
+    "2002-SR-8.10-T1.34",
+    "2002-SR-8.9-T1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.10 Table 1 row 34",
+     "MULTIPLE | LOCK ON phrase"
+    ],
+    [
+     "§2002:8.9 Table 1",
+     "ACCEPT CLASS DIVISION ACCESS CLASS-ID DOWN ACTIVE-CLASS CLOSE DUPLICATES ADD CODE DYNAMIC ADDRESS CODE-SET ADVANCING COL EC AFTER COLLATING EGI ALIGNED COLS ELSE ALL COLUMN EMI ALLOCATE COLUMNS ENABLE ALPHABET COMMA END ALPHABETIC COMMON END-ACCEPT ALPHABETIC-LOWER COMMUNICATION END-ADD ALPHABETIC-U"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "2002 reserves 83 words 1985 does not, so a 1985 program using one as a user word is refused; 2002 also unreserves about 30 words (a relaxing side)."
+  },
+  {
+   "id": "R:1985-GR-VII.1.3.5-L2.3",
+   "sources": [
+    "RULE-1985-GR-VII.1.3.5-L2.3"
+   ],
+   "rows-older": [
+    "1985-GR-VII.1.3.5-L2.3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.1.3.5 GRL2.3",
+     "Permanent Error Condition With Unsuccessful Completion\na. I-O Status = 30. A permanent error exists and no further information is available concerning the input-output operation.\nb. I-O Status = 34. A permanent error exists because of a boundary violation; an attempt is made to write beyond the exte"
+    ]
+   ],
+   "title": "§1985:VII.1.3.5 GRL2.3 (LANGUAGE CONCEPTS)",
+   "rows-newer": [
+    "2002-GR-14.8.26.3-24",
+    "2002-GR-9.1.12.5-6"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.26.3 GR24",
+     "If the file connector referenced by file-name-1 is locked by a previously-executed CLOSE statement with the LOCK phrase, the execution of the OPEN statement is unsuccessful and the I-O status associated with that file connector is set to '38'."
+    ],
+    [
+     "§2002:9.1.12.5 GR6",
+     "I-O status = 38. A permanent error exists because an OPEN statement is attempted on a file connector previously closed with lock."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "1985 status 38 follows the file closed with lock; 2002 locks the file connector, so a second connector to the same file now opens with 00."
+  },
+  {
+   "id": "R:1985-GR-VIII.1.3.4-L2.4",
+   "sources": [
+    "RULE-1985-GR-VIII.1.3.4-L2.4"
+   ],
+   "rows-older": [
+    "1985-GR-VIII.1.3.4-L2.4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VIII.1.3.4 GRL2.4",
+     "Permanent Error Condition With Unsuccessful Completion\na. I-O Status = 30. A permanent error exists and no further information is available concerning the input-output operation.\nb. I-O Status = 35. A permanent error exists because an OPEN statement with the INPUT, I-O, ║or EXTEND║ phrase is attempt"
+    ]
+   ],
+   "title": "§1985:VIII.1.3.4 GRL2.4 (LANGUAGE CONCEPTS.)",
+   "rows-newer": [
+    "2002-GR-9.1.12.5-6"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:9.1.12.5 GR6",
+     "I-O status = 38. A permanent error exists because an OPEN statement is attempted on a file connector previously closed with lock."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "1985 status 38 follows the file closed with lock; 2002 locks the file connector, so a second connector to the same file now opens with 00."
+  },
+  {
+   "id": "R:1985-GR-IX.1.3.4-L2.4",
+   "sources": [
+    "RULE-1985-GR-IX.1.3.4-L2.4"
+   ],
+   "rows-older": [
+    "1985-GR-IX.1.3.4-L2.4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IX.1.3.4 GRL2.4",
+     "Permanent Error Condition With Unsuccessful Completion\na. I-O Status = 30. A permanent error exists and no further information is available concerning the input-output operation.\nb. I-O Status = 35. A permanent error exists because an OPEN statement with the INPUT, I-O, ║or EXTEND║ phrase is attempt"
+    ]
+   ],
+   "title": "§1985:IX.1.3.4 GRL2.4 (LANGUAGE CONCEPTS)",
+   "rows-newer": [
+    "2002-GR-9.1.12.5-6"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:9.1.12.5 GR6",
+     "I-O status = 38. A permanent error exists because an OPEN statement is attempted on a file connector previously closed with lock."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "why": "1985 status 38 follows the file closed with lock; 2002 locks the file connector, so a second connector to the same file now opens with 00."
+  },
+  {
+   "id": "R:1985-GR-VI.3.1-p1",
+   "sources": [
+    "RULE-1985-GR-VI.3.1-p1"
+   ],
+   "rows-older": [
+    "1985-GR-VI.3.1-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.3.1 p1",
+     "The Identification Division identifies the program. The Identification Division is required in a COBOL source program. In addition, the user may include the date the program is written and such other information as desired under the paragraphs in the general format shown below."
+    ]
+   ],
+   "title": "§1985:VI.3.1 p1 (IDENTIFICATION DIVISION IN THE NUCLEUS MODULE)",
+   "rows-newer": [
+    "2002-GR-10.2-p3"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:10.2 p3",
+     "The beginning of a division is indicated by its division header or, in the case of the identification division when its header is omitted, by one of the paragraph headers permitted in the identification division."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 requires the Identification Division header; 2002 lets the header be omitted when a paragraph header begins the division."
+  },
+  {
+   "id": "R:1985-GR-VI.4.4.1-p1",
+   "sources": [
+    "RULE-1985-GR-VI.4.4.1-p1"
+   ],
+   "rows-older": [
+    "1985-GR-VI.4.4.1-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.4.4.1 p1",
+     "The OBJECT-COMPUTER paragraph provides a means of describing the computer on which the program is to be executed. The MEMORY SIZE clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL."
+    ]
+   ],
+   "title": "§1985:VI.4.4.1 p1 (THE OBJECT-COMPUTER PARAGRAPH)",
+   "rows-newer": [
+    "2002-GR-12.2.5-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:12.2.5 p1",
+     "The OBJECT-COMPUTER paragraph provides a means of describing the computer on which the runtime module created by the compiler is to be executed."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "1985 allows the MEMORY SIZE clause (marked obsolete); 2002 deleted it, so a 1985 program using it is refused."
+  },
+  {
+   "id": "R:1985-SR-XI.3.1.1-p1",
+   "sources": [
+    "RULE-1985-SR-XI.3.1.1-p1"
+   ],
+   "rows-older": [
+    "1985-SR-XI.3.1.1-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XI.3.1.1 p1",
+     "In a COBOL program, the sort-merge file description entry (SD entry) represents the highest level of organization in the File Section. The File Section header is followed by a sort-merge file description entry consisting of a level indicator (SD), a file-name, and a series of independent clauses. Th"
+    ]
+   ],
+   "title": "§1985:XI.3.1.1 p1 (FILE SECTION)",
+   "rows-newer": [
+    "2002-GR-13.3.5-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.3.5 p1",
+     "The sort-merge file description entry (SD entry) represents the highest level of organization in the file section. The sort-merge file description entry furnishes information concerning the physical structure pertaining to a sort or merge file. The clauses of a sort-merge file description entry (SD "
+    ]
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "1985 SD entries carry the DATA RECORDS clause (record-names); 2002 deleted that clause, so a 1985 SD using it is refused."
+  },
+  {
+   "id": "R:1985-GR-VI.5.9.5-6",
+   "sources": [
+    "RULE-1985-GR-VI.5.9.5-6"
+   ],
+   "rows-older": [
+    "1985-GR-VI.5.9.5-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.5.9.5 GR6",
+     "Fixed insertion editing. The currency symbol and the editing sign control symbols '+', '-', 'CR', 'DB' are the insertion characters. Only one currency symbol and only one of the editing sign control symbols can be used in a given PICTURE character-string. When the symbols 'CR' or 'DB' are used they "
+    ]
+   ],
+   "title": "§1985:VI.5.9.5 GR6 (THE PICTURE CLAUSE)",
+   "rows-newer": [
+    "2002-SR-13.16.38.5-p3"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.38.5 p3",
+     "The currency symbol when used as a fixed insertion symbol appears in two columns and two rows. The leftmost column and the uppermost row for this symbol represent its use as the first or second symbol in character-string-1. The rightmost column and the lowermost row for this symbol represent its use"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 allows the fixed currency symbol only at the left of the PICTURE string; 2002 also accepts it in a trailing position (e.g. 999.99$), which 1985 refused."
+  },
+  {
+   "id": "R:1985-GR-VI.6.4.5-p1",
+   "sources": [
+    "RULE-1985-GR-VI.6.4.5-p1"
+   ],
+   "rows-older": [
+    "1985-GR-VI.6.4.5-p1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.4.5 p1",
+     "When a sending and a receiving item in any statement share a part or all of their storage areas, yet are not defined by the same data description entry, the result of the execution of such a statement is undefined. In addition, the results are undefined for some statements in which sending and recei"
+    ]
+   ],
+   "title": "§1985:VI.6.4.5 p1 (COMMON OPTIONS AND RULES FOR STATEMENTS)",
+   "rows-newer": [
+    "2002-GR-14.5.9-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.5.9 p1",
+     "When a sending and a receiving data item in any statement share a part or all of their storage areas, yet are not defined by the same data description entry, the result of the execution of such a statement is undefined. For statements in which the sending and receiving data items are defined by the "
+    ]
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "1985 defined the result of same-entry overlap unless a statement's rules said otherwise; 2002 makes it undefined unless a statement's rules define it, so no longer defines what 1985 made defined."
+  },
+  {
+   "id": "R:1985-GR-X.5.2.4-14",
+   "sources": [
+    "RULE-1985-GR-X.5.2.4-14"
+   ],
+   "rows-older": [
+    "1985-GR-X.5.2.4-14"
+   ],
+   "quotes-older": [
+    [
+     "§1985:X.5.2.4 GR14",
+     "║If the BY CONTENT phrase is specified or implied for a parameter, the called program cannot change the value of this parameter as referenced in the CALL statement's USING phrase, though the called program may change the value of the data item referenced by the corresponding data-name in the called "
+    ]
+   ],
+   "title": "§1985:X.5.2.4 GR14 (THE CALL STATEMENT)",
+   "rows-newer": [
+    "2002-SR-14.7.1.1-2",
+    "2002-SR-14.7.1.2.2-L2.1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.7.1.1 SR2",
+     "If the argument is passed by content, the conformance rules are the same as for a MOVE statement with the argument as the sending operand and the corresponding formal parameter as the receiving operand. NOTE If an argument is a group with a level number other than 1 and its subordinate items are des"
+    ],
+    [
+     "§2002:14.7.1.2.2 SRL2.1",
+     "If the activated element is a program for which there is no program-specifier in the REPOSITORY paragraph of the activating element and there is no NESTED phrase specified on the CALL statement, the formal parameter shall be of the same length as the corresponding argument."
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 required a BY CONTENT parameter to have the same data description as the formal parameter (no conversion, extension or truncation); 2002 requires only MOVE-conformance or the same length, so a 9(4) argument to an X(4) formal is accepted."
   }
  ],
  "flag-85": {
