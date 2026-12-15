@@ -977,13 +977,6 @@ class Witnesses:
         return out
 
 
-def upheld_same(slices: Iterable[Slice]) -> dict[str, list[str]]:
-    """Each rule whose read is SAME and whose refuter record is UPHELD, with the rules the read points at (the suite's read
-    credit, kb/Work PB7218: `lineage.read_continued_by`)."""
-    return {rid: list(r.to) for s in slices for rid, r in s.reads.items()
-            if r.verdict == "SAME" and s.refutes.get(rid) is not None and s.refutes[rid].verdict == "UPHELD"}
-
-
 def pairing_problems(rid: str, to: Iterable[str], lin: Lineage) -> list[tuple[str, str]]:
     """Why a NEW KEPT record's targets are not the candidate pairing's for the rule; empty when they are. The
     writer asks it of a new record, never the audit of a stored one (kb/Work PB5675): the pairing is word-identical
