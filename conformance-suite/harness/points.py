@@ -64,6 +64,33 @@ def _sweep():
     return sweep_figures
 
 
+FORMAT_LABEL = re.compile(r"^[║\s]*Format\s*\d+\s*:")
+
+
+def split_formats(rows: list[str]) -> list[list[str]]:
+    """The formats one drawn figure holds: a printed page that sets several formats in one box (`Format 2:` and `Format 3:` of the
+    data description entry, page 253) is one figure to the scan and one format to the reading, whose tree then holds both. The
+    figure is cut at each label row after the first, and each part is boxed again: the part before the cut closed with a blank
+    bottom row, the part after it opened with its label row as the top."""
+    plain = [re.sub(r"</?u>", "", r) for r in rows]
+    cuts = [i for i, r in enumerate(plain) if i > 0 and FORMAT_LABEL.match(r)]
+    if not cuts or not (plain[0].startswith("╔") and plain[-1].startswith("╚")):
+        return [rows]
+    bounds = [0, *cuts, len(rows)]
+    out = []
+    for k, (a, b) in enumerate(zip(bounds, bounds[1:])):
+        part = list(rows[a:b])
+        if k > 0:
+            part[0] = "╔" + part[0][1:-1] + "╗"
+        if k < len(cuts):
+            while len(part) > 1 and not re.sub(r"[║\s]", "", part[-1]):
+                part.pop()
+            width = len(plain[0])
+            part.append("╚" + " " * (width - 2) + "╝")
+        out.append(part)
+    return out
+
+
 def figures(edition: int = EDITION) -> tuple[list[Figure], list[str]]:
     """Every general-format figure of the transcription that belongs to an FMT row, in document order, and the rows no figure
     reached. A figure a refuter decided is no format (`not-a-format`) is none; a figure under no FMT row's heading (the
@@ -93,8 +120,9 @@ def figures(edition: int = EDITION) -> tuple[list[Figure], list[str]]:
         at = bisect.bisect_left(starts, d.start) - 1
         if at < 0 or (row := rows.get((headings[at][1], headings[at][2]))) is None:
             continue
-        seen[row] += 1
-        out.append(Figure(row, seen[row], d.page, k, tuple(d.rows)))
+        for part in split_formats(list(d.rows)):
+            seen[row] += 1
+            out.append(Figure(row, seen[row], d.page, k, tuple(part)))
     return out, sorted(set(rows.values()) - set(seen))
 
 

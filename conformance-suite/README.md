@@ -28,6 +28,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
 | `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket and cause; `measurements/<compiler>/record.json` holds the compiler's version line and the editions whose record is complete |
+| `measurements/wiseowl/<edition>/<test id>.json` | A test WiseOwl FAILs or has NO VERDICT on (a passing test has no file), with its bucket (`refused-legal:`, `output-differs:`, `accepted-must-reject:`, `abend:`, `hang:`) and cause (`unclassified`, `test-defect`, `wiseowl-defect` with its kb/Work `note`); written by `measurements.py record --compiler wiseowl --edition 85 results.json`, checked against a run by `measurements.py verify` (kb/Work PB7195) |
 | `wiseowl/status-reads/<edition>/<test id>.json` | Whether a portable test that declares a file goes on past a critical I-O status (design §3.3), as WiseOwl's run of it read it |
 | `suites/` | Build output, never committed: `suites/<edition>/manifest.json`, `suites/wiseowl/manifest.json`, `completeness.json` |
 | `results/` | Build output, never committed: `results/<compiler>/results.json` and `junit.xml` |
@@ -70,8 +71,9 @@ the tests pin.
   the year (`cases/VI.6.18@1985-INSPECT-STATEMENT/`; design §3.5). A test of WiseOwl COBOL's own behaviour goes in
   `wiseowl/cases/<clause>-<Name>/`: documented non-support, an implementor-defined value the standard does not
   enumerate, a WiseOwl compile option, free form at 85 (WiseOwl's `--source-format free` extension), a library
-  folder (`COPY X OF LIB`, whose location is the implementor's). The generator refuses a file under the removed
-  `tests/conformance/`.
+  folder `files` names directly (`<library>/<file>`). A test of `COPY X OF LIB` is portable: it declares the library
+  and its texts in `libraries: {LIB: [X.cpy]}`, and each adapter maps the library to a folder of that name. The
+  generator refuses a file under the removed `tests/conformance/`.
 - **The program.** `<id>.cob`, opening with its metadata block (above; a long list continues on lines indented four
   spaces past `*>`, so a fixed-form block stays inside margin R and a free-form line inside its 255 positions), then a
   comment block naming the ISO clause, quoting the rule (each citation through `scripts/spec/cite.py --check`) and

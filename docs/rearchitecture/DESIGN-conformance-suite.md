@@ -208,6 +208,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `requires` | Optional or processor-dependent elements needed, by stable `constructs/` module id (`module-report-writer`), never by A.4 number, which differs between editions. The module row records the element's status per edition; a profile not claiming it where it is optional or processor-dependent gets NOT APPLICABLE |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
 | `files` | Copybooks, data files and other units the test needs, beside the case file |
+| `libraries` | `{<library-name>: [<text>, ...], ...}`: the named COBOL libraries a COPY statement's OF or IN phrase names (§1985:XII.2.2), each with the library texts it holds. Which libraries are available during a compilation is a specification outside the source program (§1985:I.1.5.2.4), the way the default library is the harness's, so a portable test declares them: the standard gives a library-name no implementor-defined meaning (§1985:XII.2.3 SR1 says when a text-name is qualified; the Implementor-Defined Language Element List, §1985:p.XVII-87, holds no COPY item). Each text lies in a folder of the library's name beside the test (`<library-name>/<text>`) and is a `files` entry of the test; every adapter maps a library to that folder of its working directory (the WiseOwl `COPY ... OF library` finds the library in the folder, and `cobc -I .` does likewise, measured on 3.2.0). A library-name is a word of letters, digits and hyphens, at most 30 characters; a text is a file name; a COPY whose OF or IN names a library the test does not declare, or whose text the named library does not hold, is refused, as is an unqualified COPY of a text only a named library holds |
 | `stdin` | A file beside the test, LF line ends only, that is the program's standard input. Without it the input is closed (end of file), and what an ACCEPT then stores is the implementor's (DOC-A.1-5), which no rule states. The generator refuses a test that names a rule of the transfer of data from the input device (an ACCEPT statement's general rule whose catalog text speaks of its device and not of a screen: §1985:VI.6.5.4 GR1-GR5, §2023:14.9.1.4 GR1-GR5), executes an ACCEPT reading standard input (no FROM, or FROM CONSOLE, SYSIN or a mnemonic-name SPECIAL-NAMES binds to one) and declares none. The test runs solo |
 | `output-file` | `{name: <file the program leaves in its run directory>, expected: <file beside the test holding its content>}`: compared once the process has ended, on the normalization of the standard output, in addition to it, so a rule whose effect shows only after the run unit ends (STOP RUN's implicit CLOSE, §1985:VI.6.24.4 GR2) has an observable. A missing file, a file that differs and an absent expected file are three distinct FAILs, each naming the file. `expected` never ends in `.out`; the files of one test (`files`, `stdin`, `expected`) are distinct. Only an accepted test declares it; it runs solo |
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
@@ -583,7 +584,15 @@ denominator is fixed first.
   clause, and the figures the reading misreads: SELECT's ACCESS MODE brace, the report group SUM format 3, and the RECORD clause of the
   three Inter-Program Communication FD formats and the SD format, whose DEPENDING row is printed indented under its VARYING row) are hand-read from the
   page in `formats.DECIDED_READINGS` and held to the words of their drawing; a word the scan prints wrongly (`1S` for `IS`, page
-  VI-122) is read as the word the standard means, by `formats.PRINTED_MISPRINTS`.
+  VI-122) is read as the word the standard means, by `formats.PRINTED_MISPRINTS`. The figures read by hand also include the
+  communication description entry's three formats (a bracket of two stacked rows, the clauses or the series of data-names that
+  replaces them, §1985:XIV.2.2.4 GR2), SEND format 2's brace, the SPECIAL-NAMES paragraph (each `implementor-name-1` is followed by one
+  row of its brace), subscripting's `( {ALL | integer | ...} ... )` and RECORD DELIMITER's brace, whose drawing the reading takes for
+  parentheses or places out of order. Two rules of the reading are general: in a bracket or between choice indicators a row that begins
+  at the margin of the leftmost row starts an alternative and a row set in from it continues the alternative above (the OCCURS bracket's
+  two clauses, §1985:VI.5.3.2, each with its KEY and INDEXED phrases set in under it), and a figure that holds several formats in one
+  box (`Format 2:` and `Format 3:` of the data description entry, page VI-21) is cut at its labels (`points.split_formats`), one
+  format each.
 - **A point** is one thing a format lets a program do: each alternative of a brace or of a bracket of stacked rows written, a
   bracket and an optional word written and omitted, a repeated portion written twice, one choice-indicator alternative alone and
   two out of order, and the format itself. Ids are the row, the format and the point's words (`1985-FMT-VI.6.19.2/f2/written:CORR`),
@@ -601,7 +610,12 @@ denominator is fixed first.
   `rep`. A row whose format prints its context before a clause (`level-number data-name-1 REDEFINES`) is also matched without it, and a
   file or report description entry is also matched without the entries after its period; the rows named in `WITHIN_ENTRY` (the
   `RELATIVE KEY` phrase of ACCESS MODE inside the SELECT entry) are matched on each window of the node that starts at the format's
-  first word and runs as far as it derives, so the clause the grammar parses beside the format is credited. A frame that needs
+  first word and runs as far as it derives, so the clause the grammar parses beside the format is credited; the rows named in
+  `ENTRY_PREFIX` (`{data-name-1 | FILLER}`, `level-number {data-name-1 | FILLER} REDEFINES data-name-2`) print the first words of a
+  data description entry, which the grammar holds in the entry and not in a clause node, so they are matched against the entry's
+  head after the level number they leave out. A reference modifier is one operand whatever its expressions (the parenthesized run
+  that holds a colon), a contained program is a `nestedProgram` and a `source-program` operand, and the FUNCTION arm of reference
+  modification arrives as a `functionCall` node (`FRAME_OVERRIDES`). A frame that needs
   operands the others collapse is read a second time with its own operand set (`OWN_OPERANDS`: the divisions, whose
   file and report entries stand as their headers and clauses; SEARCH ALL, whose WHEN condition the format prints word by word).
   Alternatives whose operands have one token class (`identifier-1` against `index-name-1`) are credited
@@ -613,9 +627,22 @@ denominator is fixed first.
   counts it). A nonnumeric literal is one lexer token; the frame `nonNumericLiteral` spells it as the format prints it, a quotation
   mark, each character, a quotation mark (§1985:IV.4.2.2.2.1). The four division rows and the section header are the nodes of
   their grammar rules (`environmentDivision`, `dataDivision`, `sectionDefinition`).
-- **Every point is reachable** (`harness/reachable.py`): `coverage.py --check` builds, from each format's tree alone, a text on
-  which each point's event happens and runs the matcher on it; a point no text can earn is a catalog error, so the catalog never
-  holds a point no legal program can credit.
+- **Every point is earnable by a legal program** (`harness/reachable.py`). Two checks. `coverage.py --check` builds, from each
+  format's tree alone, a text on which each point's event happens and runs the matcher on it: a point the matcher cannot credit is a
+  catalog error. That text is a string of tokens and not COBOL (a tree that read two OCCURS clauses as a sequence passed it), so it is
+  necessary and not enough. The sufficient check has the build: `coverage.py --record` and `--verify` take each point no test
+  credits, write its witness text as a program (`reachable.render`, set in the shell its row's frame needs, `reachable.SHELLS`),
+  parse it with the built `cobol` and credit it with the matcher; a point whose program does not parse, or parses and does not credit
+  it, or whose frame has no shell, is a catalog error naming the point (exit 1). A point a test credits is earned by that test's
+  program. `reachable.ARGUED` lists the rows whose points no portable program can earn, each with the rule that says so. A point of
+  such a row stays owed until a refuter has ruled UPHELD on it and the ruling is stored in `argued-refutations/*.jsonl` (one record per
+  point: `{row, point-id, verdict, citations, reason}`, as `implementor-only-refutations/` holds the rulings on implementor-only rows):
+  `reachable.upheld` leaves the owed count only a point whose record is UPHELD and whose citations open with the rule `ARGUED` names for
+  its row, and it raises on a record that names a row `ARGUED` lacks, a point the row lacks or a line that is no record. The status line
+  prints the excluded points beside the owed ones (`points 0 owed (3 argued, upheld)`), so an argument alone never lowers the count and
+  an upheld one is never silent. An OVERTURNED ruling removes the row from `ARGUED` and the points are written: the named libraries of
+  §3.1 made `COPY ... OF library-name` portable. `reachable.py --prove` runs the second check over the whole catalog to find the frames
+  that need a shell.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
   the catalog's point numbers as ranges (a test credits hundreds of points; ids would weigh megabytes) and what they were
   measured from, each a digest: the test's text, the catalog, and the reading (the catalog's frames and the source of every
@@ -632,8 +659,15 @@ denominator is fixed first.
   that moves an unchanged test's credit. No digest of the compiler's source is recorded for it: the grammar and the diagnostic
   catalog are edited by most landings, so such a digest would re-record on nearly every compiler change and conflict in every
   train merging two of them. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
-  whose credit differs from the record, writing nothing; the nightly runs it after its solution build, so a stale record is
-  red within a day.
+  whose credit differs from the record, writing nothing, and then proves each owed point a witness program (`reachable.prove`); the
+  nightly runs it after its solution build, so a stale record is red within a day.
+- **A test WiseOwl cannot parse credits no points**. The credit is WiseOwl's parse, so a test whose
+  source WiseOwl refuses or crashes on has none to credit. `coverage.measure` raises on an accepted test that did not parse
+  UNLESS WiseOwl's own failure record (§5) holds that test with a failure in translation (a bucket `refused-legal:`, `abend:` or
+  `hang:`, `measurements.UNPARSED_BUCKETS`); then the test credits nothing, `--record` writes no points file for it, and
+  `coverage.unmet` accepts its missing file. Any other unparsed test, and any unparsed test whose record says its failure is in
+  the output or a must-reject the compiler accepted, still raises naming it. A test that parses has its points whatever its
+  failure record says, so a fixed parser needs no edit here: the test is re-recorded and the failure file removed (§5).
 
 ### 3.5 Placing a test at each edition
 
@@ -660,6 +694,16 @@ the quoted words where the texts are held. For example, 2023 E.2 item 22 ("The p
 conflicted with a rule") proves only READ PREVIOUS's 2014|2023 change; its 2014 side is `two-texts`, from the rule
 printed in both drafts (`t2002.txt:26766-26767`, `t2014.txt:32274-32275`).
 
+**A test is written once and placed at every edition where it holds unchanged** (owner decision, kb/Work PB7194), through the
+mechanisms above, never copied: its `accept` names the editions that accept it (`{from: <edition>}` for a facility an edition
+adds); syntax a later edition adds is accepted from that edition and is a FLAGGED TWIN at the earlier ones (`flag: {kind: syntax,
+at: [...]}` beside its control, §3.2: the diagnostic is the correct result there), and a facility a later edition removes is the
+mirror, flagged from the edition that removes it; the same source whose EFFECT changes between editions is one test with a
+per-edition expected output (`<file>.<edition>.out`, §3.3), the `variants` entry below where the source itself differs. Every
+difference is cited from each edition's own text (`cite.py --edition`), so no edition's expectation rests on another's. A feature
+identical across editions has one test, never one per edition. A WiseOwl failure is judged against the expectation at THAT
+edition (§5): a flagged twin fails only when WiseOwl accepts the source at an edition that must diagnose it.
+
 **A rule of an older held edition is witnessed in its own text's clause**. The 1985 rules are a
 catalog of their own (DESIGN-spec-conformance-review.md §10.2), so a test of one names its catalog id in `rules`: its
 band is 1985 alone (the generator's `Inputs.band`: an older rule exists at its own edition; its successor at a later one
@@ -674,8 +718,8 @@ for the clause pass), each `portable: unverified` until that pass clears it. A d
 placed beside its test and declared in its header (`files`, §3.1), the same texts the harness staged when it judged the
 draft; a clause folder holds one file of a name, so a draft needing a name another test of the folder holds with other
 text refuses the placement until the draft is given its own text-name, and a draft whose text lies in a library folder
-is placed as a WiseOwl test of the same clause folder under `wiseowl/cases/` (only a WiseOwl test may declare one: where
-a library-name's text is found is the implementor's; kb/Work PB5453). A draft whose expected outcome rests on
+is placed as a WiseOwl test of the same clause folder under `wiseowl/cases/` (only a WiseOwl test names a library folder
+in `files`; a portable test declares its named libraries in `libraries`, §3.1, which the placement script does not write). A draft whose expected outcome rests on
 an implementor's determination (a native ordinal, where margin R stands) carries it (`determination`), and the placed
 test's comment names it, so the header never says the rule alone requires that outcome (kb/Work PB5453). Its witness is recorded on the rule's store
 row as a witness-only `test-ref` where the rule's verdict is its own (CHANGED or REMOVED); a KEPT rule's test is its
@@ -1062,6 +1106,28 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   to the population; a changed test's record is stale until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
   rewrote a test re-measures it with a run of that test alone.
+- **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`
+  holds `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}` for each test of `cases/` accepted or flagged at the edition that
+  WiseOwl fails, and no file for a test it passes; there is no `record.json`. WiseOwl is judged against EACH TEST'S OWN
+  expectation, so a compile failure is a failure only of a positive test: the bucket says which. A positive test (accepted at the
+  edition) fails as `refused-legal: <first diagnostic>` (WiseOwl refused or could not parse legal source), `output-differs: <clause
+  folder>` (it printed other output), `abend:` or `hang:` (it crashed or hung, also a `NO VERDICT`) or `runaway:`; a negative test
+  (flagged at the edition, §3.2; its correct result is the diagnostic) fails only as `accepted-must-reject: <clause folder>`, when WiseOwl
+  reports no diagnostic at the marked line that its control did not. The cause is `unclassified` (what `record` writes), `test-defect`
+  (the test is wrong: it is corrected until it passes, or withdrawn) or `wiseowl-defect` (a compiler fault; its `note` is the kb/Work
+  defect that holds it, `PB<number>`). `measurements.py record --compiler wiseowl --edition 85 results.json`
+  writes a failing test's file from a real run (a whole run is fine, as for GnuCOBOL; it keeps a cause already adjudicated for the same
+  bucket), removes the file of a test the run shows passing, and leaves the files of tests the run did not cover; no file is written by hand.
+  **Clearing is unchanged: a test WiseOwl fails does not clear** (it stays `portable: unverified` or in no suite), so the check refuses
+  a file on a CLEARED test (`measurements.failure_records`: WiseOwl passes every cleared test, so the file is out of date) and reports
+  a file on a test no `cases/` test of the edition has as stale. What no file of the tree can show is a failing test with no file (nothing
+  but a run knows a test fails): `measurements.py verify --compiler wiseowl --edition 85 results.json` compares a run with the files and
+  names each test they disagree on, a failure with no file, a file on a passing test and a bucket that moved; it is exit 1, and the
+  nightly's step "WiseOwl's 85 failures against their record" (`run.py --compiler wiseowl --editions 85`, then `verify`) is its caller. A test accepted at 85 that WiseOwl cannot parse credits no coverage points (§3.4). The
+  status line's `wiseowl failures N (unclassified M)` term counts the files and the unclassified among them: all N are owed, so the line
+  is INCOMPLETE while any exists. A run of every test of `cases/` accepted or flagged at 85 (2,894 of them) is how the record starts;
+  refusal-only tests (`wiseowl/diagnostics/`, no `accept`) are judged by the gate's WiseOwlRefusal test, not by `run.py`, and have no
+  file here.
 - **Results** are JUnit XML and JSON, one result per test naming its file, totalled per edition, clause and placement
   class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
   a permanently red leg. A run is RED when a verdict differs from its record and is FAIL or NO VERDICT or was a recorded
@@ -1730,7 +1796,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)`, awaiting from its `awaiting(edition)` and the
    transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
-   on). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
+   on); and the tests WiseOwl fails, `wiseowl failures N (unclassified M)`, from `measurements.py` (§5). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
    tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
    inputs. The line's figures at a tree are what `python conformance-suite/harness/suite_status.py --edition 85` prints there; this document keeps none.
 1. **The pilot** (re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
@@ -1788,6 +1854,20 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    leaves the gate and the nightly guard.
 5. **The shipped shape**: case files (decision 17, S5b) over the 85 folders, held neutral by both compilers'
    verdicts; results; the archive (S4, held for the license, kb/Work PB3159).
+
+**The owner's order of work** (kb/Work PB7194):
+1. **Write every 1985 test**, each expected result derived from the rule's text and never from a compiler's output. A test WiseOwl fails
+   (it refuses legal source, cannot parse it, prints other output, or accepts a program it must diagnose) lands as written, uncleared,
+   with its failure recorded (§5, `measurements/wiseowl/`); no compiler change rides with a test.
+2. **Triage every failure and rewrite each incorrect test**, until the 1985 suite is 100% correct as intended: passes over the
+   recorded failures decide test by test, against the 1985 text with an independent refuter on each verdict, whether the test or
+   the compiler is wrong. A wrong test is corrected (`test-defect`); a compiler fault becomes a kb/Work defect carrying its harm flag
+   (`wiseowl-defect`, its note named in the file). The status line counts the unclassified failures while this phase runs.
+3. **Only then fix the compiler bugs**, grouped by feature area, each group fixed at its root in one change with its siblings swept.
+   The number of compiler bugs is known only when every test is correct and every failure classified.
+4. **The 2002 suite is written concurrently with (3)**, each later edition reusing a prior edition's test wherever it applies unchanged
+   (§3.5's placement: `accept {from:}`, flagged twins, a per-edition `.out`), never duplicating a test for a feature identical across
+   editions; each edition's differences are cited from its own text.
 
 **The 85 content's notes** (kb/Work PB7023, the partition and its measurement). For one row Stages 2, 3 and 4 are one piece of
 work (the test written for a row credits its format's points and subsumes the NIST units mapped to it), so what the status line
