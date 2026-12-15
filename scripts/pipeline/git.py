@@ -267,8 +267,9 @@ def answer(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: 
 def popen(*args: str | os.PathLike, cwd: str | os.PathLike | None = None,
           env: Mapping[str, str] | None = None) -> subprocess.Popen:
     """A long-lived `git --no-optional-locks <args>` with its standard input and output as binary pipes and its errors
-    discarded: a batch process (`cat-file --batch`) the caller feeds question by question and closes. The caller bounds
-    each read; no work-tree diff runs this way (`run` owns the private index)."""
+    on this process's standard error: a batch process (`cat-file --batch`) the caller feeds question by question and
+    closes, whose own message says why it ended early (a partial clone's failed fetch of an absent blob). The caller
+    bounds each read; no work-tree diff runs this way (`run` owns the private index)."""
     user = [os.fspath(a) for a in args]
     argv = _argv(user)
     if reads_work_tree_index(user):
@@ -276,8 +277,7 @@ def popen(*args: str | os.PathLike, cwd: str | os.PathLike | None = None,
                        argv=argv)
     try:
         return subprocess.Popen(argv, cwd=None if cwd is None else os.fspath(cwd),
-                                env=None if env is None else dict(env), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL)
+                                env=None if env is None else dict(env), stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     except OSError as e:
         raise GitError(f"{' '.join(argv)} could not start: {e}", argv=argv) from e
 

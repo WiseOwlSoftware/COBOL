@@ -63,11 +63,11 @@ three citation shapes a register uses: a path, a path and member, a dotted name)
 import json
 import pathlib
 import re
-import subprocess
 import sys
 from dataclasses import dataclass
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -980,9 +980,7 @@ def qualifies(segs, i):
 def tracked_tree(under=None):
     """The committed tree's paths (`git ls-files`; those under the repository-relative directory `under`, when given):
     `citing`'s default tree, with the deleted paths added back, and the files `data_files` finds in a register directory."""
-    out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z", *(["--", under] if under else [])],
-                         cwd=ROOT, check=True,
-                         capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    out = git.run("-c", "core.quotePath=false", "ls-files", "-z", *(["--", under] if under else []), cwd=ROOT).stdout
     return [p for p in out.split("\0") if p]
 
 

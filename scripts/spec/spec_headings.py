@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 import spec_pdf  # noqa: E402  (the one edition table)
 
 #: The noun phrase, both nouns, singular and plural. Compose it; never re-type it.
@@ -67,10 +68,7 @@ def spells_the_heading(line: str) -> bool:
 def private_copies(repo: Path) -> tuple[int, list[str]]:
     """(scripts scanned, `path:line: text` of each private copy) over every tracked Python script under scripts/ but
     this module, the heading's one owner."""
-    import subprocess  # noqa: PLC0415
-
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--", "scripts/"],
-                         capture_output=True, check=True).stdout.decode("utf-8")
+    out = git.run("-C", repo, "ls-files", "-z", "--", "scripts/", text=False).stdout.decode("utf-8")
     own = Path(__file__).resolve().relative_to(repo.resolve()).as_posix()
     scanned, offenders = 0, []
     for rel in sorted(p for p in out.split(chr(0)) if p.endswith(".py") and p != own):

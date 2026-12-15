@@ -34,6 +34,7 @@ from typing import TypeVar
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 PRIVATE = REPO / "specs-private"
@@ -240,9 +241,7 @@ def markdown_copies_in(files: dict[str, str]) -> list[str]:
 
 def _tracked_sources(repo: pathlib.Path, suffixes: tuple[str, ...]) -> dict[str, str]:
     """Every tracked file under scripts/ and .claude/ with one of `suffixes`, but this module."""
-    import subprocess
-    listed = subprocess.run(["git", "-C", str(repo), "ls-files", "scripts", ".claude"], capture_output=True, text=True,
-                            check=True)
+    listed = git.run("-C", repo, "ls-files", "scripts", ".claude")
     here = pathlib.Path(__file__).resolve().relative_to(repo).as_posix()
     return {p: (repo / p).read_text(encoding="utf-8", errors="replace") for p in listed.stdout.splitlines()
             if p.endswith(suffixes) and p != here and (repo / p).is_file()}

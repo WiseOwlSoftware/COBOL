@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import functools
 import pathlib
-import subprocess
+import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.append(str(REPO / "scripts"))  # scripts/, for the door to git
+from pipeline import git  # noqa: E402  (the one door to git)
 
 #: Directories that hold FROZEN evidence — an agent's raw output, recorded as it was said. Repairing a citation
 #: inside one would rewrite the record of what was found, which is the opposite of what these files are for.
@@ -38,9 +40,8 @@ def repository_files() -> frozenset[pathlib.Path]:
     directory-name set would have needed a third entry; the ignore rules already knew all three. One mechanism,
     and the next generated tree is excluded the day its `.gitignore` line is written."""
     try:
-        out = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                             check=True, capture_output=True).stdout
-    except (OSError, subprocess.CalledProcessError) as e:  # no git, or not a checkout
+        out = git.run("-C", REPO, "ls-files", "-z", "--cached", "--others", "--exclude-standard", text=False).stdout
+    except git.GitError as e:  # no git, or not a checkout
         raise SystemExit("⛔ citation_corpus: cannot enumerate the repository with git; the audits refuse to "
                          f"guess a population from the disk ({e})") from e
     return frozenset(REPO / p.decode("utf-8") for p in out.split(b"\0") if p)

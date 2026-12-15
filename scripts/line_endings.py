@@ -69,7 +69,6 @@ import io
 import os
 import posixpath
 import re
-import subprocess
 import sys
 import tempfile
 import tokenize
@@ -79,6 +78,7 @@ from pathlib import Path
 import lane_classification  # this directory's: `changed`, THE listing of what a change changes (the gate's lane reads it too)
 import live_tools  # this directory's: the one list of the live tools' trees, where the WRITERS arm looks
 from standard_streams import ensure_utf8
+from pipeline import git  # (the one door to git)
 
 REPO = Path(__file__).resolve().parents[1]
 CR, LF, NUL = b"\r", b"\n", b"\0"
@@ -99,12 +99,8 @@ class Entry:
     path: str
 
 
-def git(root: Path, *args: str, binary: bool = False) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True, text=not binary)
-
-
 def entries(root: Path) -> list[Entry]:
-    out = git(root, "ls-files", "--eol", "-z", binary=True).stdout.decode("utf-8")
+    out = git.run("ls-files", "--eol", "-z", cwd=root, text=False).stdout.decode("utf-8")
     result = []
     for record in out.split("\0"):
         if not record:
@@ -141,7 +137,7 @@ def scan_tree(root: Path) -> tuple[int, list[str], list[str], list[str]]:
         if attrs[e.path].byte_exact:
             continue
         checked += 1
-        if holds_cr(e.index, lambda: git(root, "cat-file", "blob", f":{e.path}", binary=True).stdout):
+        if holds_cr(e.index, lambda: git.run("cat-file", "blob", f":{e.path}", cwd=root, text=False).stdout):
             in_index.append(e.path)
         if e.worktree and holds_cr(e.worktree, lambda: (root / e.path).read_bytes()):
             in_tree.append(e.path)
@@ -172,8 +168,8 @@ def attributes(root: Path, paths: list[str]) -> dict[str, Attributes]:
     resolution of every `.gitattributes` level, macro and precedence, never a parse of the file here."""
     if not paths:
         return {}
-    out = subprocess.run(["git", "-C", str(root), "check-attr", "--stdin", "-z", "text", "eol"], capture_output=True,
-                         check=True, input="".join(p + chr(0) for p in paths).encode("utf-8")).stdout
+    out = git.run("check-attr", "--stdin", "-z", "text", "eol", cwd=root, text=False,
+                  input="".join(p + chr(0) for p in paths).encode("utf-8")).stdout
     fields = out.decode("utf-8").split(chr(0))
     said: dict[str, dict[str, str]] = {}
     for path, attr, value in zip(fields[0::3], fields[1::3], fields[2::3]):
@@ -234,19 +230,19 @@ def _nul_split(data: bytes) -> list[str]:
 def changed_paths(root: Path, base: str, tree: str) -> list[str]:
     """THE CHANGE'S POPULATION, sorted: what `tree` (the gate's measured tree) changes against `base`
     (`lane_classification.changed`, the one listing the gate's lane is classified from), with every tracked file the checkout has
-    modified and every untracked file git does not ignore. Raises CalledProcessError when git cannot list it.
+    modified and every untracked file git does not ignore. Raises git.GitError when git cannot list it.
 
     The second listing is not a second diff: under `eol=lf` a checkout that a Windows tool rewrote CRLF cleans to the
     blob it had, so the measured tree equals the base's at that path and no tree diff names it. Its SIZE differs from
     the index's record, and `git ls-files -m` trusts a size mismatch as modified without comparing content."""
-    local = _nul_split(git(root, "ls-files", "-z", "-m", "-o", "--exclude-standard", binary=True).stdout)
+    local = _nul_split(git.run("ls-files", "-z", "-m", "-o", "--exclude-standard", cwd=root, text=False).stdout)
     return sorted(set(lane_classification.changed(root, base, tree)) | set(local))
 
 
 def _index_blobs(root: Path, paths: list[str]) -> dict[str, tuple[str, str]]:
     """{path: (mode, blob id)}: the index's entry for each of `paths` it holds (mid-merge, the first stage listed)."""
     wanted, found = set(paths), {}
-    for record in _nul_split(git(root, "ls-files", "-s", "-z", binary=True).stdout):
+    for record in _nul_split(git.run("ls-files", "-s", "-z", cwd=root, text=False).stdout):
         info, _, path = record.partition("\t")
         if path in wanted and path not in found:
             mode, sha, _stage = info.split()
@@ -258,8 +254,8 @@ def _blobs(root: Path, shas: list[str]) -> dict[str, bytes]:
     """{blob id: its bytes}, read in one `git cat-file --batch` (`<id> blob <size>` LF, the bytes, LF)."""
     if not shas:
         return {}
-    out = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], capture_output=True, check=True,
-                         input="".join(s + chr(10) for s in shas).encode("ascii")).stdout
+    out = git.run("cat-file", "--batch", cwd=root, text=False,
+                  input="".join(s + chr(10) for s in shas).encode("ascii")).stdout
     blobs, at = {}, 0
     for sha in shas:
         end = out.index(LF, at)
@@ -458,7 +454,7 @@ def refresh_index(root: Path) -> int:
     +x` under `core.filemode`), stays modified and is never staged. Both sides come from ONE
     `git diff-files --raw`: its source side is the index entry, its destination mode is the working tree's as git
     itself reads it (so `core.filemode false` reports the index mode, and no mode is ever compared there)."""
-    raw = git(root, "diff-files", "--raw", "--no-abbrev", "-z", binary=True).stdout.decode("utf-8").split("\0")
+    raw = git.run("diff-files", "--raw", "--no-abbrev", "-z", cwd=root, text=False).stdout.decode("utf-8").split("\0")
     records = [(info.lstrip(":").split(), path) for info, path in zip(raw[0::2], raw[1::2])]
     # mid-merge a conflicted path has a `U` record AND an `M` record against ours: re-stating it would put ours at
     # stage 0 and silently resolve the conflict, so every path with a `U` record is skipped
@@ -472,12 +468,11 @@ def refresh_index(root: Path) -> int:
     candidates = [p for p in staged if "\n" not in p and (root / p).is_file()]
     if not candidates:
         return 0
-    hashed = subprocess.run(["git", "-C", str(root), "hash-object", "--stdin-paths"], check=True, capture_output=True,
-                            input="".join(p + "\n" for p in candidates).encode("utf-8")).stdout.decode("ascii").split()
+    hashed = git.run("hash-object", "--stdin-paths", cwd=root, text=False,
+                     input="".join(p + "\n" for p in candidates).encode("utf-8")).stdout.decode("ascii").split()
     same = [p for p, sha in zip(candidates, hashed, strict=True) if staged[p] == sha]
     if same:
-        subprocess.run(["git", "-C", str(root), "update-index", "-z", "--stdin"], check=True, capture_output=True,
-                       input="".join(p + "\0" for p in same).encode("utf-8"))
+        git.run("update-index", "-z", "--stdin", cwd=root, text=False, input="".join(p + "\0" for p in same).encode("utf-8"))
     return len(same)
 
 
@@ -523,7 +518,7 @@ def check(root: Path, change: tuple[str, str] | None = None) -> int:
     if change is not None:
         try:
             paths = changed_paths(root, *change)
-        except subprocess.CalledProcessError as e:
+        except git.GitError as e:
             print(f"=== LINE ENDINGS: RED — the change {change[0][:12]}..{change[1][:12]} could not be listed: "
                   f"{((e.stderr or b'').decode('utf-8', 'replace').strip().splitlines() or [str(e)])[0]} ===")
             return 1
@@ -622,7 +617,7 @@ def self_test() -> int:
         # kb/Work PB3029 finisher: the rewrite changed crlf.txt's SIZE, and git trusts a size mismatch on a nonzero
         # recorded size without comparing content, so without the re-stat `git status` listed it ` M` over an empty
         # `git diff`, and enqueue.py's dirty-tree check refused the landing.
-        status = git(root, "status", "--porcelain", binary=True).stdout.decode("utf-8")
+        status = git.run("status", "--porcelain", cwd=root, text=False).stdout.decode("utf-8")
         expect("after --fix git status lists only the real edit, unstaged", status, " M lf.txt\n")
         scratch.git("checkout", "--", "lf.txt")
         # Branch `git update-index` records the working tree's MODE too, so re-stating an entry whose
@@ -634,9 +629,9 @@ def self_test() -> int:
         scratch.git("add", "mode.sh")
         scratch.git("commit", "-q", "-m", "a script")
         scratch.git("update-index", "--chmod=+x", "mode.sh")
-        before = git(root, "ls-files", "-s", "mode.sh").stdout
+        before = git.run("ls-files", "-s", "mode.sh", cwd=root).stdout
         expect("--fix never re-states an entry whose working-tree mode differs from the index's (no mode is staged)",
-               (refresh_index(root), git(root, "ls-files", "-s", "mode.sh").stdout), (0, before))
+               (refresh_index(root), git.run("ls-files", "-s", "mode.sh", cwd=root).stdout), (0, before))
         scratch.git("reset", "-q", "--", "mode.sh")
         # Branch mid-merge, `git diff-files --raw` gives a conflicted path a `U` record AND an `M` record
         # against ours, so re-stating it would put ours at stage 0 and silently resolve the conflict. Planted as a
@@ -652,7 +647,7 @@ def self_test() -> int:
         scratch.git("commit", "-q", "-am", "ours modifies")
         scratch.run("merge", "-q", "side")  # unchecked: it conflicts, which is the case
         expect("--fix never re-states a conflicted path (a modify/delete conflict keeps its two stages)",
-               (refresh_index(root), len(git(root, "ls-files", "-u", "--", "conflict.txt").stdout.splitlines())), (0, 2))
+               (refresh_index(root), len(git.run("ls-files", "-u", "--", "conflict.txt", cwd=root).stdout.splitlines())), (0, 2))
         scratch.git("merge", "--abort")
 
         accident = b"one" + CRLF + b"two" + CR + CRLF

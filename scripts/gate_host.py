@@ -838,7 +838,7 @@ class Host:
         the gate's own process before any test host starts, its bytes written to `<run>/tracked-files.z`; every host is
         handed the path (TRACKED_FILES). Raises OSError when git fails: a gate that cannot list its tree has a broken
         checkout to report, never a partial list to hand down."""
-        listed = subprocess.run(["git", "ls-files", "-z"], cwd=self.repo, capture_output=True, check=False)
+        listed = git.run("ls-files", "-z", cwd=self.repo, text=False, check=False)
         if listed.returncode != 0:
             raise OSError(f"`git ls-files -z` in {self.repo} exited {listed.returncode}: "
                           f"{listed.stderr.decode('utf-8', 'replace').strip()}")

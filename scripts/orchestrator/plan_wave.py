@@ -177,6 +177,7 @@ import adopt_main  # noqa: E402  (the adopted commit: the floor this planner ref
 import alloc  # noqa: E402
 import coord  # noqa: E402
 from pipeline import capacity  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders)
+from pipeline import git  # noqa: E402  (the one door to git)
 import group_sizes  # noqa: E402  (a campaign's measured group size)
 import landing_states  # noqa: E402  (the question every starter asks of the survey: a held branch, a carried one)
 import measured_params  # noqa: E402  (the measured pack cap of the fix lane's groups, kb/Work PB6357)
@@ -1528,8 +1529,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
 
     scratch = pathlib.Path(a.scratch)
     scratch.mkdir(parents=True, exist_ok=True)
-    head = subprocess.run(["git", "rev-parse", "--short", "origin/main"], cwd=REPO, capture_output=True,
-                          text=True).stdout.strip()
+    head = git.run("rev-parse", "--short", "origin/main", cwd=REPO, check=False).stdout.strip()
     gfile = scratch / "groups.json"
     stop_file = pathlib.Path(a.stop_file) if a.stop_file else coord.fleet_stop(scratch, f"w{wave}")
 

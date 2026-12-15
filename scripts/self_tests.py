@@ -185,6 +185,7 @@ import lane_classification  # this directory's: the one classification of what a
 import self_test_inputs as inputs  # this directory's: what a self-test read, and the tracer that records it
 import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against
 from pipeline import capacity  # scripts/pipeline/: the governor, which every self-test run is under
+from pipeline import git  # scripts/pipeline/: the one door to git
 from pipeline.capacity import ExclusiveLock, git_common_dir  # scripts/pipeline/: the OS file lock every gate place is
 # this directory's: the one scratch-repository fixture, whose identity, maintenance settings and scrubbed environment
 # the private global config and every self-test's environment share
@@ -334,8 +335,7 @@ def ensure_submodule(repo: Path, say) -> str | None:
     if (repo / SUBMODULE / "skills").is_dir():
         return None
     say(f"self-tests: fetching the {SUBMODULE} submodule (absent in this checkout)")
-    r = subprocess.run(["git", "submodule", "update", "--init", SUBMODULE], cwd=repo, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env=git_env())
+    r = git.run("submodule", "update", "--init", SUBMODULE, cwd=repo, check=False, env=git_env())
     if r.returncode != 0 or not (repo / SUBMODULE / "skills").is_dir():
         return f"`git submodule update --init {SUBMODULE}` failed (exit {r.returncode}): {r.stderr.strip()}"
     return None

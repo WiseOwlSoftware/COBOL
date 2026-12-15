@@ -85,12 +85,12 @@ import functools
 import json
 import pathlib
 import re
-import subprocess
 import sys
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citation  # noqa: E402  (the one citation format and its parser)
 
@@ -617,13 +617,11 @@ def close_commit(repo: pathlib.Path, rel: str) -> str | None:
     """The commit of `repo`'s HEAD history that closed the note at `rel` (a path from the repository's root): the newest
     that changed its `status:` line, when HEAD holds the note in a TERMINAL_STATUSES status. None when HEAD holds it
     open or not at all: a close that is not committed is carried by no train."""
-    shown = subprocess.run(["git", "-C", str(repo), "show", f"HEAD:{rel}"], capture_output=True, text=True,
-                           encoding="utf-8")
+    shown = git.run("-C", repo, "show", f"HEAD:{rel}", check=False)
     fm = parse_frontmatter(shown.stdout) if shown.returncode == 0 else None
     if not fm or fm.get("status") not in TERMINAL_STATUSES:
         return None
-    log = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%H", "-G", "^status:", "HEAD", "--", rel],
-                         capture_output=True, text=True, encoding="utf-8", check=True)
+    log = git.run("-C", repo, "log", "-1", "--format=%H", "-G", "^status:", "HEAD", "--", rel)
     return log.stdout.strip() or None
 
 
@@ -657,8 +655,8 @@ def unobserved_since_fix(items: list[dict], work_dir: pathlib.Path, repo: pathli
             if (commit := closes[f]) is None:
                 continue
             base = str(planned.get("base") or "")
-            rc = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", commit, base],
-                                capture_output=True).returncode if base else 128
+            rc = git.run("-C", repo, "merge-base", "--is-ancestor", commit, base, check=False,
+                         text=False).returncode if base else 128
             where = f"train {planned.get('train') or path.stem} ({path})"
             if rc == 0:
                 bad.append(f"{f}: {it.get('status')} while the journal shows its case unobserved since its fix landed: "
@@ -1628,8 +1626,7 @@ def expand_globs(globs: tuple[str, ...], repo: pathlib.Path) -> tuple[str, ...]:
     pattern, never through a hand list of the files it rewrites, which would drift."""
     if not globs:
         return ()
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--", *(f":(glob){g}" for g in globs)],
-                         capture_output=True, check=True).stdout
+    out = git.run("-C", repo, "ls-files", "-z", "--", *(f":(glob){g}" for g in globs), text=False).stdout
     return tuple(sorted({f for f in out.decode("utf-8").split("\0") if f and not is_build_output(f)}))
 
 
@@ -1890,7 +1887,7 @@ def tracked_paths(repo: pathlib.Path) -> frozenset[str]:
     the filesystem: a build output (the ANTLR parser under `Generated/`) exists in a built checkout and not in CI's,
     so a filesystem test would pass locally and fail CI (CLAUDE.md, the CI invariant). The index is the
     git index of `repo`: a caller that checks many notes reads it once and passes it on."""
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"], capture_output=True, check=True).stdout
+    out = git.run("-C", repo, "ls-files", "-z", text=False).stdout
     files = [f for f in out.decode("utf-8").split("\0") if f]
     dirs = {"/".join(parts[:k]) for f in files for parts in [f.split("/")] for k in range(1, len(parts))}
     return frozenset(files) | frozenset(dirs)

@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import ast
 import os
-import subprocess
 import sys
 import tempfile
 import threading
@@ -33,6 +32,7 @@ import time
 from pathlib import Path
 from typing import Callable, TypeVar
 from standard_streams import ensure_utf8
+from pipeline import git  # (the one door to git)
 
 T = TypeVar("T")
 
@@ -205,7 +205,7 @@ def plain_reads_of_awaited_files(source: str) -> list[int]:
 
 def _tracked_sources(repo: Path) -> list[tuple[str, Path, str | None, str]]:
     """(relative path, path, source or None, why unreadable) of every tracked Python file under scripts/."""
-    out = subprocess.run(["git", "ls-files", "-z", "--", "scripts"], cwd=repo, check=True, capture_output=True).stdout
+    out = git.run("ls-files", "-z", "--", "scripts", cwd=repo, text=False).stdout
     rows = []
     for rel in sorted(p for p in out.decode("utf-8").split("\0") if p.endswith(".py")):
         try:

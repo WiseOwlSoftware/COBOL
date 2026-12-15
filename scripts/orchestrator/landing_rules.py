@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import pathlib
 import re
-import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
@@ -49,6 +48,7 @@ sys.path.insert(0, str(HERE.parent))
 import ci_workflow  # noqa: E402  (scripts/: the one reader of a CI workflow's shape)
 import self_test_arms  # noqa: E402  (scripts/: the one checker of the arms a self-test declares)
 from scratch_repo import git_env  # noqa: E402  (git's repository-selection variables dropped)
+from pipeline import git  # noqa: E402  (the one door to git)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: This file: it spells every pattern it forbids, so every sweep sets it aside.
@@ -114,8 +114,7 @@ LAND_COMMAND = re.compile(r"enqueue\.py\s+land\b")
 
 def tracked(repo: pathlib.Path) -> list[str]:
     """The repository paths `git ls-files` tracks in `repo`, sorted (`tree_files` sets aside what is no file to read)."""
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"], capture_output=True, check=True,
-                         env=git_env()).stdout.decode("utf-8")
+    out = git.run("-C", repo, "ls-files", "-z", text=False, env=git_env()).stdout.decode("utf-8")
     return sorted(p for p in out.split(chr(0)) if p)
 
 
