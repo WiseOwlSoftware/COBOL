@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using System.Text.Json;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -11,7 +12,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// DESIGN-test-build-ci.md §3.10; DESIGN-landing-pipeline.md §3.3): every child a test starts is started by the one
 /// launcher, <see cref="ChildTree"/>, through the two instruments (or adopted by it, a pseudoconsole's child), and every run
 /// of a compiled program names its run directory. These sweeps read every C# source under <c>tests/</c>, so they run here (kb/Work PB5230); the observer's own
-/// behaviour and the launcher's witnesses, proven rather than assumed, are Unit's <c>ProcessObservationDriftTests</c>.
+/// behaviour and the launcher's witnesses, proven rather than assumed, are Unit's <c>ProcessObservationDriftTests</c>. The
+/// launcher's tree shares its Linux mark with the scripts' process job, and that contract, which reads
+/// <c>scripts/process_job.py</c>, is held here too (<see cref="TheTreesMark_IsTheProcessJobsMark"/>).
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ProcessObservationDriftTests
@@ -129,6 +132,81 @@ public sealed class ProcessObservationDriftTests
         Assert.Matches(TreeStart, "using var tree = ChildTree.Start(psi);");
         Assert.Matches(TreeStart, "tree = ChildTree.Adopt(process.dwProcessId, resume);");
     }
+
+    /// <summary>
+    /// ⛔ THE TREE'S MARK IS THE PROCESS JOB'S MARK (<see cref="JobMark"/>; DESIGN-landing-pipeline.md §3.3). On Linux a test
+    /// host's child tree and the scripts' process job (<c>scripts/process_job.py</c>) each hold every process whose environment
+    /// names one of their jobs, so a process job inside a test's tree and a test's tree inside a process job are each in the
+    /// other's only while both write and read one variable, with one shape of id and of value. Each part of that contract is
+    /// one function on each side, and this holds each pair equal on the same inputs: the variable's name; the id each formats
+    /// for an owner and a count; the owner each reads from an id of that format and from ids of other shapes (a sign, a space,
+    /// a digit that is not ASCII); the ids each parses from a value; and the value each makes for a job started under a mark
+    /// and under none.
+    /// </summary>
+    [Fact]
+    public void TheTreesMark_IsTheProcessJobsMark()
+    {
+        Assert.Equal("4242.987654321.7", JobMark.Id(4242, 987654321, 7));   // <pid>.<start>.<n>, as both sides state it
+        long[][] owners = [[4242, 987654321, 7], [1, 0, 1]];
+        string[] ids = [JobMark.Id(4242, 987654321, 7), "1.2", "1.2.3.4", "a.2.3", "1.b.3", "", ".2.3", "1..3", "-1.2.3",
+            " 1.2.3", "0042.0099.x", "١.2.3", "².2.3"];
+        string[] values = ["11.22.1:33.44.2", "a::b:", "", ":", "x"];
+        string?[][] marks = [["11.22.1:33.44.2", JobMark.Id(4242, 987654321, 7)], [null, "5.6.7"], ["", "5.6.7"], ["a::b", "c"]];
+        string asked = JsonSerializer.Serialize(new { owners, ids, values, marks });
+        ProcessObservation python = PythonInstrument.Run(ObservationBudget.OneProcess, "-c", MarkProbe,
+            TestRepo.Scripts("process_job.py"), asked);
+        Assert.True(python.ExitCode == 0, $"scripts/process_job.py's mark could not be read:\n{python.Stdout}\n{python.Stderr}");
+        using var said = JsonDocument.Parse(python.Stdout);
+        JsonElement theirs = said.RootElement;
+
+        var differences = new List<string>();
+        void Compare(string what, string ours, string scripts)
+        {
+            if (ours != scripts) differences.Add($"  {what}: ChildTree's {ours}, process_job.py's {scripts}");
+        }
+        static string Shown(IEnumerable<string?> items) => "[" + string.Join(", ", items.Select(i => $"'{i}'")) + "]";
+        static string Owned((int Pid, long Start)? owner) => owner is { } o ? $"({o.Pid}, {o.Start})" : "none";
+
+        Compare("the variable", JobMark.Variable, theirs.GetProperty("variable").GetString()!);
+        string[] formatted = [.. theirs.GetProperty("ids").EnumerateArray().Select(e => e.GetString()!)];
+        string[] read = [.. theirs.GetProperty("owners").EnumerateArray()
+            .Select(e => e.ValueKind == JsonValueKind.Null ? "none" : $"({e[0].GetInt32()}, {e[1].GetInt64()})")];
+        string[][] parsed = [.. theirs.GetProperty("parsed").EnumerateArray()
+            .Select(e => e.EnumerateArray().Select(j => j.GetString()!).ToArray())];
+        string[] made = [.. theirs.GetProperty("marks").EnumerateArray().Select(e => e.GetString()!)];
+        Assert.Equal((owners.Length, ids.Length, values.Length, marks.Length),
+            (formatted.Length, read.Length, parsed.Length, made.Length));
+        for (int i = 0; i < owners.Length; i++)
+            Compare($"the id of job {owners[i][2]} of process {owners[i][0]} started at {owners[i][1]}",
+                JobMark.Id((int)owners[i][0], owners[i][1], owners[i][2]), formatted[i]);
+        for (int i = 0; i < ids.Length; i++) Compare($"the owner of '{ids[i]}'", Owned(JobMark.Owner(ids[i])), read[i]);
+        for (int i = 0; i < values.Length; i++)
+            Compare($"the ids of '{values[i]}'", Shown(JobMark.Parse(values[i])), Shown(parsed[i]));
+        for (int i = 0; i < marks.Length; i++)
+            Compare($"the mark of job '{marks[i][1]}' started under {(marks[i][0] is null ? "no mark" : $"'{marks[i][0]}'")}",
+                JobMark.Value(marks[i][0], marks[i][1]!), made[i]);
+        Assert.True(differences.Count == 0,
+            "the test hosts' tree (tests/_shared/ChildTree.cs, JobMark) and the scripts' process job (scripts/process_job.py) "
+            + $"disagree on the mark they share, so on Linux neither holds the other's jobs:\n{string.Join("\n", differences)}");
+    }
+
+    /// <summary>The process job's side of <see cref="TheTreesMark_IsTheProcessJobsMark"/>: its first argument is
+    /// <c>scripts/process_job.py</c>, its second the inputs as JSON, and it prints what each of the mark's functions makes of
+    /// them, as JSON.</summary>
+    private const string MarkProbe = """
+        import json, os, sys
+        sys.path.insert(0, os.path.dirname(sys.argv[1]))
+        import process_job as p
+        asked = json.loads(sys.argv[2])
+        print(json.dumps({
+            "variable": p.JOBS_ENV,
+            "ids": [p.format_job_id(*owner) for owner in asked["owners"]],
+            "owners": [p.job_owner(job) for job in asked["ids"]],
+            "parsed": [p.parse_jobs(value) for value in asked["values"]],
+            "marks": [p.mark_value({} if inherited is None else {p.JOBS_ENV: inherited}, own)
+                      for inherited, own in asked["marks"]],
+        }))
+        """;
 
     /// <summary>
     /// ⛔ THE ARM THAT KEEPS THE FIX TOTAL (CLAUDE.md rule 4's two-arm dispatch). The retry restores a directory only
