@@ -19,7 +19,8 @@ REPO = Path(__file__).resolve().parents[1]
 #: one before the slot, the build or a leg has started never starts it (an audit-only red found after a whole ~6-min
 #: population is the waste this avoids). They run OUTSIDE the gate slot: the slot rations builds and test hosts, not
 #: reading the tree. They run CONCURRENTLY, each its own process with its output captured and printed whole, so the
-#: phase costs its slowest audit, not their sum.
+#: phase costs its slowest audit, not their sum. An audit that is a tracked Python script is the `audit` family of the one
+#: store (gate_host.AuditCarry, DESIGN-pipeline.md 5.2): it runs traced, and while what it read is unchanged it carries.
 #: ⛔ AND THE FIRST RED STOPS THE REST: the moment one audit exits non-zero, every audit still running
 #: is stopped — its whole process tree, so the self-test runner's children go with it — and reported STOPPED, never
 #: RED, so a red found in seconds is the verdict in seconds, not after the self-tests. A stopped self-test run loses

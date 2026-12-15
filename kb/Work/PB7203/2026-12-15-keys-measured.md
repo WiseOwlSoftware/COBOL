@@ -30,8 +30,8 @@ incidents, whose paths still classify (`src/` is `@build` for every test target,
 
 | Incident | Pull request | Branch diff (merge base with its PR base .. head) | Red | Its target under the rule |
 |---|---|---|---|---|
-| I14 | #548 | 26 paths: `src/Cobol.Net.Compiler`, `src/Cobol.Net.Runtime`, suite cases | pb53/pb72 goldens (Conformance) | conformance **whole** (the runtime is `everything`) |
-| I17 | #602 | 37 paths: `src/Cobol.Net.Compiler`, suite cases | DiagnosticPositionTests (Unit) | unit **whole** |
+| I14 | #548 | 26 paths: `src/WiseOwl.Cobol.Compiler`, `src/WiseOwl.Cobol.Runtime`, suite cases | pb53/pb72 goldens (Conformance) | conformance **whole** (the runtime is `everything`) |
+| I17 | #602 | 37 paths: `src/WiseOwl.Cobol.Compiler`, suite cases | DiagnosticPositionTests (Unit) | unit **whole** |
 | I25 | #716 | 13 paths: suite cases, `tests/WiseOwl.Cobol.Tests.Conformance`, `scripts/spec` | the CCVS85 NOT-only SIZE ERROR programs (NIST, the floor family) | conformance **whole** (the harness is `everything`) |
 | I29 | #880 | 50 paths: `src/WiseOwl.Cobol.Compiler`, `tests/WiseOwl.Cobol.Tests.Conformance`, suite cases | 11 Conformance cases | conformance **whole** |
 | I31 | #894 (and #896 queued behind it) | 30 paths: `src/WiseOwl.Cobol.Runtime`, `tests/WiseOwl.Cobol.Tests.Unit` | RunUnitStateDriftTests (Unit, reflection over the runtime) | unit **whole** |
