@@ -1,0 +1,1366 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-04 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-04",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-12.3.6.2-1",
+   "2002-SR-12.3.6.2-3",
+   "2002-SR-12.3.6.2-4",
+   "2002-SR-12.3.6.2-8",
+   "2002-SR-12.3.6.2-9",
+   "2002-GR-12.3.6.3-1",
+   "2002-SR-13.3.4.2-1",
+   "2002-SR-13.3.4.2-4",
+   "2002-GR-13.3.4.3-1",
+   "2002-SR-13.3.5.2-1",
+   "2002-GR-13.4.3-1",
+   "2002-SR-13.7.5.1.3-1",
+   "2002-FMT-13.12.1",
+   "2002-FMT-13.13.1",
+   "2002-GR-13.13.3-2",
+   "2002-SR-13.14.2-20",
+   "2002-SR-13.14.2-7",
+   "2002-GR-13.16.10.3-2",
+   "2002-GR-13.16.10.3-3",
+   "2002-GR-13.16.10.3-4",
+   "2002-GR-13.16.13.3-1",
+   "2002-GR-13.16.13.3-2",
+   "2002-GR-13.16.13.3-7",
+   "2002-SR-13.16.14.2-9",
+   "2002-SR-13.16.15.2-6"
+  ]
+ },
+ "read": {
+  "slice": "w-04",
+  "seed": null,
+  "compiler": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (main ancestor 77832be5ac; the pinned coderead85-tree-d build does not exist on disk)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-12.3.6.2-1",
+    "verdict": "SAME",
+    "to": [
+     "SR-12.4.6.4.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XI.2.5.3-3"
+    ],
+    "clause-2002": "12.3.6 SAME clause",
+    "scope-2002": [
+     "format 3 (sort-merge-area) of the SAME clause in I-O-CONTROL: the SORT and SORT-MERGE spellings"
+    ],
+    "evidence-2002": [
+     "covered by l1c28_same_sort_merge_area run at --std 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c28_same_sort_merge_area-001)",
+     "covered by pb1087_same_clauses_legal at --std 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1087_same_clauses_legal-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR1",
+      "quote": "SORT and SORT-MERGE are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.3 SR3",
+      "quote": "SORT and SORT-MERGE are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.6.4.3 SR1",
+      "quote": "SORT and SORT-MERGE are equivalent",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same statement in all three editions. The 2002 format 3 (SORT | SORT-MERGE AREA FOR file-name-1 {file-name-2}...) is the 1985 XI.2.5 form less the RECORD spelling, which 2002 puts in its own format 2; the equivalence is unchanged.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-3",
+    "verdict": "SAME",
+    "to": [
+     "SR-12.4.6.4.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VII.2.13.3-2",
+     "1985-SR-XI.2.5.3-2"
+    ],
+    "clause-2002": "12.3.6 SAME clause",
+    "scope-2002": [
+     "all three SAME formats: file-name operands that reference an external file connector (FD ... IS EXTERNAL)"
+    ],
+    "evidence-2002": [
+     "covered by pb1087-same-external-file at --std 2002: refused COBOL2738 citing SR3 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1087-same-external-file-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR3",
+      "quote": "File-name-1 and file-name-2 shall not reference an external file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.3 SR2",
+      "quote": "File-name-1 and file-name-2 may not reference an external file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.3 SR2",
+      "quote": "File-name-1 and file-name-2 may not reference an external file connector",
+      "check": "OK"
+     }
+    ],
+    "reason": "\"may not\" (1985) and \"shall not\" (2002) state one prohibition; the two 1985 rules (Sequential I-O SAME AREA/RECORD AREA, Sort-Merge SAME RECORD/SORT/SORT-MERGE) together cover the three 2002 formats.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-4",
+    "verdict": "SAME",
+    "to": [
+     "SR-12.4.6.4.3-4"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VII.2.13.3-4",
+     "1985-SR-XI.2.5.3-6"
+    ],
+    "clause-2002": "12.3.6 SAME clause",
+    "scope-2002": [
+     "any SAME clause: files of differing organization or access mode named together"
+    ],
+    "evidence-2002": [
+     "covered by l1c28_same_area_mixed_org at --std 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c28_same_area_mixed_org-002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR4",
+      "quote": "need not all have the same organization or access",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.3 SR4",
+      "quote": "need not all have the same organization or access",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.3 SR6",
+      "quote": "need not all have the same organization or access",
+      "check": "OK"
+     }
+    ],
+    "reason": "A permission with the same content; 1985 states it per module and per spelling, 2002 once for \"a given SAME clause\". Restructuring only.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-8",
+    "verdict": "SAME",
+    "to": [
+     "SR-12.4.6.4.3-8"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XI.2.5.4-2"
+    ],
+    "clause-2002": "12.3.6 SAME clause",
+    "scope-2002": [
+     "format 3 (SAME SORT / SORT-MERGE AREA): at least one operand is a sort or merge file"
+    ],
+    "evidence-2002": [
+     "covered by pb1087-same-sort-area-without-sort-file at --std 2002: refused COBOL2738 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1087-same-sort-area-without-sort-file-002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR8",
+      "quote": "At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.4 GR2",
+      "quote": "at least one of the file-names must represent a sort or merge file",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the requirement as the first sentence of a general rule; 2002 moves it to a syntax rule with the same content.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-9",
+    "verdict": "SAME",
+    "to": [
+     "SR-12.4.6.4.3-9"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VII.2.13.3-3"
+    ],
+    "clause-2002": "12.3.6 SAME clause",
+    "scope-2002": [
+     "a file-area SAME clause whose files also appear in a record-area SAME clause"
+    ],
+    "evidence-2002": [
+     "covered by pb1087-same-file-area-partly-in-record-area at --std 2002: refused COBOL2738 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1087-same-file-area-partly-in-record-area-002)",
+     "positive case covered by pb1087_same_clauses_legal (OUT-MATCH at 2002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR9",
+      "quote": "all of the file-names specified in the file-area format SAME clause shall also be specified in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.3 SR3",
+      "quote": "all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "Item c of the 1985 rule, with its \"additional file-names ... may also appear\" sentence, is the 2002 rule word for word in substance.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-12.3.6.3-1",
+    "verdict": "SAME",
+    "to": [
+     "GR-12.4.6.4.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.2.13.4-1"
+    ],
+    "clause-2002": "12.3.6 SAME clause",
+    "scope-2002": [
+     "format 1 (file-area) SAME clause: shared memory area; at most one of the files open at a time"
+    ],
+    "evidence-2002": [
+     "covered by l1c28_same_area_mixed_org at --std 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c28_same_area_mixed_org-002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.3 GR1",
+      "quote": "No more than one of these files may be in the open mode at a given time",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.4 GR1",
+      "quote": "it is not valid to have more than one of these files in the open mode at the same time",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.6.2 SR6",
+      "quote": "shall not be specified in a file-area format SAME clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 limits SAME AREA to files \"that do not represent sort or merge files\"; 2002 drops those words from GR1 but its SR6 forbids a sort or merge file in a file-area clause, so the two rules govern the same files with the same sharing and open-mode limit.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.3.4.2-1",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.4.5.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VIII.2.3.3-2",
+     "1985-SR-IX.2.3.3-2",
+     "1985-SR-XIII.2.3.3-2"
+    ],
+    "clause-2002": "13.3.4 File description entry",
+    "scope-2002": [
+     "every FD (formats 1 sequential, 2 relative-or-indexed, 3 report): its file-name has a file control entry"
+    ],
+    "evidence-2002": [
+     "covered by w73b-pb1237-fd-sd-without-select at --std 2002: refused COBOL2636 citing 13.4.5.3 SR1 for the FD (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/w73b-pb1237-fd-sd-without-select-002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4.2 SR1",
+      "quote": "File-name-1 shall be specified in a file control entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.3.3 SR2",
+      "quote": "Each file-name in the Data Division must be specified only once in the FILE-CONTROL paragraph",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the requirement per I-O module in its FILE-CONTROL rules (a file-name in the Data Division is specified in FILE-CONTROL); 2002 states it once on the FD. Same requirement for every FD kind.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.3.4.2-4",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.4.5.3-5"
+    ],
+    "counterpart-1985": [
+     "1985-SR-X.4.2.3-1"
+    ],
+    "clause-2002": "13.3.4 File description entry",
+    "scope-2002": [
+     "FD format 1 is used only for a sequential file (LINAGE and the other format-1-only clauses are not available to relative/indexed FDs)"
+    ],
+    "evidence-2002": [
+     "covered by pb1238-fd-linage-relative at --std 2002: refused COBOL2604 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1238-fd-linage-relative-002)",
+     "covered by pb1238-report-fd-linage at --std 2002: refused COBOL2604 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1238-report-fd-linage-002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4.2 SR4",
+      "quote": "Format 1 is the file description entry for a sequential file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.2.3 SR1",
+      "quote": "Format 1 is the file description entry for a sequential file",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same sentence. The CONTENT of format 1 differs (2002 adds FORMAT, EXTERNAL AS, CODE-SET FOR NATIONAL and drops LABEL, VALUE OF, DATA RECORDS), but that is the format row; this rule only assigns format 1 to sequential files, unchanged.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.3.4.3-1",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.4.5.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.2.4-1",
+     "1985-GR-VIII.3.2.4-1",
+     "1985-GR-IX.3.2.4-1",
+     "1985-GR-XIII.3.2.4-1"
+    ],
+    "clause-2002": "13.3.4 File description entry",
+    "scope-2002": [
+     "every FD: file-name-1 names a file connector"
+    ],
+    "evidence-2002": [
+     "covered by pb345_record_less_fd_area_2023 at --std 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb345_record_less_fd_area_2023-002); every file test at 2002 rests on it"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4.3 GR1",
+      "quote": "A file description entry associates file-name-1 with a file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.2.4 GR1",
+      "quote": "A file description entry associates file-name-1 with a file connector",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical sentence in each 1985 I-O module and in 2002.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.3.5.2-1",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.4.6.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XI.2.3.3-1"
+    ],
+    "clause-2002": "13.3.5 Sort-merge file description entry",
+    "scope-2002": [
+     "every SD: its file-name has a file control entry"
+    ],
+    "evidence-2002": [
+     "covered by w73b-pb1237-fd-sd-without-select at --std 2002: refused COBOL2636 for the SD citing 13.4.6.3 SR1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/w73b-pb1237-fd-sd-without-select-002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.3.5.2 SR1",
+      "quote": "File-name-1 shall be specified in a file control entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.3.3 SR1",
+      "quote": "Each sort or merge file described in the Data Division must be specified only once in the FILE-CONTROL paragraph",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same requirement, stated in 1985 from the FILE-CONTROL side.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.4.3-1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.5.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-5"
+    ],
+    "clause-2002": "13.4 Working-storage section",
+    "scope-2002": [
+     "working-storage of a program without the initial attribute (static: keeps its state between calls)",
+     "working-storage of a user-defined function (FUNCTION-ID): static",
+     "working-storage of a factory and of an object (class definitions): static"
+    ],
+    "evidence-2002": [
+     "program: covered by recursive_ws, pb1133_recursive_container_static_ws, pb1133_recursive_attribute_scope at --std 2002, all OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/recursive_ws-001)",
+     "function: covered by probe fnstatic.cob at --std 2002: FUNCTION FNCOUNT called three times prints 1, 2, 3 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/fnstatic-001)",
+     "factory / object: not shown"
+    ],
+    "compiler-at-2002": "correct (program and function cases probed; factory and object not probed)",
+    "citations": [
+     {
+      "cite": "§2002:13.4.3 GR1",
+      "quote": "a program that does not have the initial attribute, a function, a factory, or an object are static data",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR5",
+      "quote": "On all other entries into the called program, the state of the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.4.2 SR1",
+      "quote": "The working-storage section may be specified in a function definition or a program definition",
+      "check": "OK"
+     }
+    ],
+    "reason": "The only 1985 counterpart is the CALL rule that a non-initial program keeps its state between calls. The 2002 rule also makes the working-storage of a function, a factory and an object static data; 1985 has none of the three, so a 1985 test cannot show those parts.",
+    "needs": "a 2002 witness for function, factory and object working-storage persistence (fnstatic.cob is the candidate for the function case)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/fnstatic.cob"
+   },
+   {
+    "rule-id": "2002-SR-13.7.5.1.3-1",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.8.6.2.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.19.4-6",
+     "1985-GR-XIII.3.12.4-1"
+    ],
+    "clause-2002": "13.7.5.1.3 Physical subdivisions of a report (report items)",
+    "scope-2002": [
+     "procedure division references to a sum counter: reading it and altering it"
+    ],
+    "evidence-2002": [
+     "covered by pb882_report_sum_counter_identity and pb1271_report_sum_counter_occurrences at --std 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb882_report_sum_counter_identity-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5.1.3 SR1",
+      "quote": "Sum counters may be inspected or altered in the procedure division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.19.4 GR6",
+      "quote": "It is permissible for Procedure Division statements to alter the contents of sum counters",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.12.4 GR1",
+      "quote": "When reference is to be made to the sum counter in the Procedure Division or Report Section",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 permits altering (SUM GR6) and referencing (data-name GR1 b) sum counters from the Procedure Division; 2002 states both in one sentence. A 2002 sum counter may be a table (OCCURS on a SUM entry, new in 2002), which pb1271 covers at 2002, but the permission itself is unchanged.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-13.12.1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "FMT-13.14.2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-XIII.3.5.2",
+     "1985-FMT-X.4.4.2"
+    ],
+    "clause-2002": "13.12 Report description entry",
+    "scope-2002": [
+     "RD report-name-1 [IS GLOBAL]",
+     "CODE IS literal-1 | identifier-1",
+     "CONTROL(S) data-name-1 / FINAL",
+     "PAGE ... integer-1 LINES integer-2 COLUMNS/COLS, HEADING, FIRST DETAIL/DE, LAST CONTROL HEADING/CH, LAST DETAIL/DE, FOOTING"
+    ],
+    "evidence-2002": [
+     "CODE literal / identifier: covered by pb1129_rd_code_literal and pb1129_rd_code_identifier (2023 row tests)",
+     "COLUMNS, LAST CONTROL HEADING, DE/CH abbreviations: not shown through the 1985 records"
+    ],
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:13.16.12.3 GR1",
+      "quote": "literal-1 or identifier-1 is automatically placed in the first characters of each logical record",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.6.4 GR1",
+      "quote": "literal-1 is automatically placed in the first two character positions of each report writer logical record",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.37.3 GR5",
+      "quote": "If integer-2 is omitted, a value of 999 is assumed for the page width",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.37.2 SR1",
+      "quote": "LAST CH is synonymous with LAST CONTROL HEADING",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 RD format admits forms the 1985 RD format lacks: CODE IS identifier-1 (1985: CODE literal-1 only), a page width integer-2 COLUMNS/COLS, LAST CONTROL HEADING, and the DE/CH abbreviations. Both 1985 format rows are themselves CHANGED to 2023. An earlier 2002-vs-2023 read was overturned too (a subscripted CONTROL operand is legal in 2002).",
+    "needs": "its own 2002 verdict for the forms 1985 lacks (CODE identifier, PAGE ... COLUMNS, LAST CONTROL HEADING, DE/CH)",
+    "probe": null,
+    "supersedes": "u-50"
+   },
+   {
+    "rule-id": "2002-FMT-13.13.1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "FMT-13.15.2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-XIII.3.9.2"
+    ],
+    "clause-2002": "13.13 Report group description entry",
+    "scope-2002": [
+     "one report group entry format at any level-number",
+     "USAGE DISPLAY | NATIONAL",
+     "PRESENT WHEN, GROUP INDICATE, OCCURS ... STEP, VARYING, SIGN, JUSTIFIED, BLANK WHEN ZERO, SOURCE | SUM | VALUE"
+    ],
+    "evidence-2002": [
+     "not shown through the 1985 records for PRESENT WHEN, OCCURS/STEP, VARYING, USAGE NATIONAL"
+    ],
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:13.13.2 SR17",
+      "quote": "The GROUP INDICATE clause shall not be specified in an entry in which the PRESENT WHEN clause is specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.9.3 SR3",
+      "quote": "In format 2 the level-number may be any integer from 02 to 48 inclusive",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR22",
+      "quote": "The STEP phrase shall be specified if the entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has three report group formats (01, 02-48, 02-49) without PRESENT WHEN, OCCURS/STEP, VARYING or USAGE NATIONAL; 2002 has one format with those clauses. The 1985 format row is CHANGED to 2023.",
+    "needs": "its own 2002 verdict for the clauses 1985 lacks (PRESENT WHEN, OCCURS ... STEP, VARYING, USAGE NATIONAL)",
+    "probe": null,
+    "supersedes": "u-50"
+   },
+   {
+    "rule-id": "2002-GR-13.13.3-2",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.15.4-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.9.4-2"
+    ],
+    "clause-2002": "13.13 Report group description entry",
+    "scope-2002": [
+     "report group entries obey the 13.16 rules of USAGE, PICTURE, BLANK WHEN ZERO and JUSTIFIED, including the 50-character limit on character-string-1"
+    ],
+    "evidence-2002": [
+     "a 40-character report PICTURE: probe rppic40.cob at --std 2002 compiles and prints HELLO into the report (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/rppic40-005); at --std 85 it is refused COBOL2146 \"maximum is 30 at COBOL-85\" (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/rppic40-006)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.13.3 GR2",
+      "quote": "shall obey the syntax rules and general rules defined for each clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.38.2 SR4",
+      "quote": "The maximum number of characters allowed in character-string-1 is 50",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.9.3 SR4",
+      "quote": "The maximum number of characters allowed in the character-string is 30",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.9.4 GR2",
+      "quote": "are the same as the BLANK WHEN ZERO clause, the JUSTIFIED clause, and the PICTURE clause in the Nucleus module",
+      "check": "OK"
+     }
+    ],
+    "reason": "A deferral: the 2002 rule imports the 2002 PICTURE rules into report items, and those changed from 1985 (character-string-1 up to 50 characters, not 30; national picture symbols). So a report item with a 31-50 character picture is legal in 2002 and not in 1985. 1985 also kept USAGE out of this rule (its own report USAGE clause).",
+    "needs": "its own 2002 verdict: the compiler accepts a 40-character report picture at --std 2002 and refuses it at --std 85 (rppic40.cob)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/rppic40.cob",
+    "supersedes": "u-12"
+   },
+   {
+    "rule-id": "2002-SR-13.14.2-20",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.16.3-22"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.3.3-4"
+    ],
+    "clause-2002": "13.14 Data description entry",
+    "scope-2002": [
+     "THROUGH / THRU in the data description entry formats (RENAMES; level-88 VALUE ranges)"
+    ],
+    "evidence-2002": [
+     "covered by l1_renames_through_thru at --std 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1_renames_through_thru-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.14.2 SR20",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.3.3 SR4",
+      "quote": "The words THRU and THROUGH are equivalent",
+      "check": "OK"
+     }
+    ],
+    "reason": "A spelling equivalence; the same in both.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.14.2-7",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.16.3-7"
+    ],
+    "counterpart-1985": [
+     "1985-SR-X.4.3.3-5"
+    ],
+    "clause-2002": "13.14 Data description entry",
+    "scope-2002": [
+     "FD EXTERNAL / GLOBAL record descriptions",
+     "working-storage entries with EXTERNAL or GLOBAL",
+     "level-1 local-storage and linkage entries with GLOBAL (GLOBAL is admitted there in 2002)",
+     "constant entries with GLOBAL"
+    ],
+    "evidence-2002": [
+     "FD case: covered by pb518-external-fd-filler-record at --std 2002, refused COBOL2404 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb518-external-fd-filler-record-001)",
+     "local-storage and linkage FILLER GLOBAL: probe lkfillerglobal.cob at --std 2002 refused COBOL2404 on both entries (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/lkfillerglobal-001); named LOCAL-STORAGE GLOBAL item accepted and visible to a contained program (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/lkglobalok-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.14.2 SR7",
+      "quote": "shall be specified for any entry containing the GLOBAL or EXTERNAL clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.25.2 SR1",
+      "quote": "that is specified in the file, working-storage, local-storage, or linkage section",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.6.3 SR1",
+      "quote": "The GLOBAL clause may be specified only in data description entries whose level-number is 01 in the File Section or the Working-Storage Section",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same words, but \"any entry containing the GLOBAL ... clause\" reaches more entries in 2002: GLOBAL is admitted on level-1 local-storage and linkage entries and on constant entries, where 1985 admits it only in the File and Working-Storage Sections. A 1985 test cannot show the requirement on those entries. (An earlier 2002-vs-2023 read was overturned for the subordinate EXTERNAL working-storage entry.)",
+    "needs": "a 2002 witness for FILLER GLOBAL in local-storage and linkage (lkfillerglobal.cob is the candidate)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/lkfillerglobal.cob",
+    "supersedes": "p-10"
+   },
+   {
+    "rule-id": "2002-GR-13.16.10.3-2",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.10.4-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.3.3-2"
+    ],
+    "clause-2002": "13.16.10 BLOCK CONTAINS clause",
+    "scope-2002": [
+     "FD formats 1-3: when the RECORDS phrase may be used (three situations a-c)"
+    ],
+    "evidence-2002": [
+     "covered by l1c02_block_contains_forms at --std 2002 (OUT-MATCH, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c02_block_contains_forms-001) and the 1985 record's g85_f17_03 at --std 2002 (OUT-MATCH, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_f17_03-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.10.3 GR2",
+      "quote": "in which case the RECORDS phrase shall not be used",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.3.3 GR2",
+      "quote": "in which case the RECORDS phrase must not be used",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same rule and the same enumeration a)-c). The situations describe the implementation's physical layout; with no blocking none arises, so accepting RECORDS is correct under either edition without any implementor licence.",
+    "probe": null,
+    "supersedes": "p-02"
+   },
+   {
+    "rule-id": "2002-GR-13.16.10.3-3",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.10.4-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.3.3-3"
+    ],
+    "clause-2002": "13.16.10 BLOCK CONTAINS clause",
+    "scope-2002": [
+     "BLOCK CONTAINS ... CHARACTERS: the physical record size counted in bytes, whatever the character types (alphanumeric or national)"
+    ],
+    "evidence-2002": [
+     "not shown: the 2023 row has no test (test-ref None) and rests on §2023 A.3 item 5 (BLOCK CONTAINS inert)"
+    ],
+    "compiler-at-2002": "not probed (no observable effect: BLOCK CONTAINS is inert in this implementation)",
+    "citations": [
+     {
+      "cite": "§2002:13.16.10.3 GR3",
+      "quote": "the physical record size is specified in terms of the number of bytes required to store the physical record",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.3.3 GR3",
+      "quote": "the physical record size is specified in terms of the number of character positions required to store the physical record",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:4",
+      "quote": "a single character -- either an alphanumeric character or a national character",
+      "check": "OK"
+     }
+    ],
+    "reason": "The unit changed: 1985 counts character positions, 2002 counts bytes. In 2002 a character position may hold a national character, which is not one byte, so the two units differ for a record with national data.",
+    "needs": "its own 2002 verdict: a decision whether 2002 permits BLOCK CONTAINS to have no effect (no 2002 counterpart of §2023 A.3 item 5), then a witness for the byte unit",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.10.3-4",
+    "verdict": "DOUBTFUL",
+    "to": [
+     "GR-13.18.10.4-4"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.3.3-4"
+    ],
+    "clause-2002": "13.16.10 BLOCK CONTAINS clause",
+    "scope-2002": [
+     "BLOCK CONTAINS integer-2 (exact physical record size) and integer-1 TO integer-2 (minimum and maximum)"
+    ],
+    "evidence-2002": [
+     "the 1985 record's g85_f18_01 runs clean at --std 2002 (OUT-MATCH, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_f18_01-001), but it cannot observe a physical record size; the 2023 row has no test and rests on §2023 A.3 item 5"
+    ],
+    "compiler-at-2002": "not probed (the compiler ignores both integers)",
+    "citations": [
+     {
+      "cite": "§2002:13.16.10.3 GR4",
+      "quote": "integer-2 represents the exact size of the physical record",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.3.3 GR4",
+      "quote": "integer-2 represents the exact size of the physical record",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.1",
+      "quote": "The size of a physical record is hardware dependent",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words match 1985 exactly, but the requirement is met only if the clause may be inert, and the 2023 verdict draws that licence from §2023 A.3 item 5, which 2002 lacks. An earlier 2002-vs-2023 read on this rule was overturned for the same reason.",
+    "needs": "settled by a recorded decision that 2002 permits BLOCK CONTAINS to have no effect (§2002:9.1.1 \"hardware dependent\" is the only candidate text); then SAME",
+    "probe": null,
+    "supersedes": "p-02"
+   },
+   {
+    "rule-id": "2002-GR-13.16.13.3-1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.13.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.4.4-1"
+    ],
+    "clause-2002": "13.16.13 CODE-SET clause",
+    "scope-2002": [
+     "CODE-SET alphabet-name-1 (alphanumeric conversion)",
+     "CODE-SET FOR NATIONAL alphabet-name-2 (national conversion)"
+    ],
+    "evidence-2002": [
+     "alphanumeric: covered by pb793_code_set_ebcdic (OUT-MATCH at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb793_code_set_ebcdic-001) and pb110_code_set_identity with ORGANIZATION SEQUENTIAL in place of LINE SEQUENTIAL (OUT-MATCH at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb110_code_set_identity-005)",
+     "national: select_when_code_set_both_alphabets (FOR ALPHANUMERIC ... FOR NATIONAL) OUT-MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/select_when_code_set_both_alphabets-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.13.3 GR1",
+      "quote": "The CODE-SET clause identifies alphabets to be used for converting data",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.4.4 GR1",
+      "quote": "the character set used to represent the data on the external media is the one referenced by alphabet-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.13.2 SR2",
+      "quote": "Alphabet-name-2 shall reference an alphabet that defines a national coded character set",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 names one alphabet for all data; 2002 identifies alphabets, one for alphanumeric and one for national data (FOR NATIONAL alphabet-name-2). The national conversion is new in 2002 and a 1985 test cannot show it.",
+    "needs": "a 2002 witness for the national alphabet (select_when_code_set_both_alphabets runs at 2002 and is the candidate)",
+    "probe": null,
+    "supersedes": "q-12"
+   },
+   {
+    "rule-id": "2002-GR-13.16.13.3-2",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.13.4-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.4.4-1"
+    ],
+    "clause-2002": "13.16.13 CODE-SET clause",
+    "scope-2002": [
+     "after OPEN: alphanumeric data on the medium in alphabet-name-1",
+     "after OPEN: national data on the medium in alphabet-name-2"
+    ],
+    "evidence-2002": [
+     "alphanumeric: pb793_code_set_ebcdic OUT-MATCH at 2002",
+     "national: select_when_code_set_both_alphabets OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/select_when_code_set_both_alphabets-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.13.3 GR2",
+      "quote": "the coded character set used to represent national data on the storage medium is the one referenced by alphabet-name-2",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.4.4 GR1",
+      "quote": "the character set used to represent the data on the external media is the one referenced by alphabet-name-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The second half of the 2002 rule (national data in alphabet-name-2) has no 1985 counterpart.",
+    "needs": "a 2002 witness for the national half (select_when_code_set_both_alphabets is the candidate)",
+    "probe": null,
+    "supersedes": "q-12"
+   },
+   {
+    "rule-id": "2002-GR-13.16.13.3-7",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.13.4-7"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.4.4-2"
+    ],
+    "clause-2002": "13.16.13 CODE-SET clause",
+    "scope-2002": [
+     "every file without a CODE-SET clause: native character set on the medium"
+    ],
+    "evidence-2002": [
+     "covered by pb793_code_set_ebcdic at 2002 (the same file read back through a description with no CODE-SET yields the medium code units) and by every file test at 2002"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.13.3 GR7",
+      "quote": "If the CODE-SET clause is not specified, the native character set is assumed for data on the external media",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.4.4 GR2",
+      "quote": "If the CODE-SET clause is not specified, the native character set is assumed for data on the external media",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical sentence. In 2002 the default also covers national data (native national set); the rule states the same default.",
+    "probe": null,
+    "widening": "national data on the medium also takes the native (national) set in 2002"
+   },
+   {
+    "rule-id": "2002-SR-13.16.14.2-9",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.14.3-9"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.11.4-2"
+    ],
+    "clause-2002": "13.16.14 COLUMN clause",
+    "scope-2002": [
+     "COLUMN LEFT / CENTER / RIGHT: operands absolute",
+     "an absolute column with no alignment word: LEFT assumed"
+    ],
+    "evidence-2002": [
+     "covered by pb1220_column_alignment (OUT-MATCH at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1220_column_alignment-001) and pb1220-column-alignment-relative (refused COBOL2711 at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1220-column-alignment-relative-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.14.2 SR9",
+      "quote": "If LEFT, CENTER, or RIGHT is specified, all the operands shall be absolute",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.11.4 GR2",
+      "quote": "Integer-1 specifies the column number of the leftmost character position of the printable item",
+      "check": "OK"
+     }
+    ],
+    "reason": "The LEFT, CENTER and RIGHT phrases are new in 2002 (1985 COLUMN NUMBER IS integer-1 only); 1985 states only the default (the column is the leftmost position). The first sentence has no 1985 counterpart.",
+    "needs": "a 2002 witness for the alignment words (pb1220_column_alignment and pb1220-column-alignment-relative run at 2002 and are the candidates)",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.15.2-6",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.16.3-6"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XIII.3.7.3-2"
+    ],
+    "clause-2002": "13.16.15 CONTROL clause",
+    "scope-2002": [
+     "each operand of one CONTROL clause written once; distinct operands may name the same or overlapping storage",
+     "reference-modified operands (2002 SR4) and subscripted operands (2002 5.1.3: a data-name operand includes subscription if needed)"
+    ],
+    "evidence-2002": [
+     "covered by pb205-control-operand-not-unique at --std 2002: refused COBOL1699 citing SR6 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb205-control-operand-not-unique-001)",
+     "covered by pb5801_control_level66 at 2002: OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb5801_control_level66-001)",
+     "pb205_control_ref_mod (CONTROLS CX(1:3) CX(4:)) uses LINE SEQUENTIAL, refused at 2002; with ORGANIZATION SEQUENTIAL it compiles at 2002 and the report shows the minor and major breaks (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb205_control_ref_mod-003)",
+     "subscripted: probe ctlsubdup.cob (CONTROLS K (1) K (1)) refused COBOL1699 at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/ctlsubdup-001); ctlsubok.cob (K (1) K (2)) compiles (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/ctlsubok-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.15.2 SR6",
+      "quote": "Data-name-1 shall be unique in any given CONTROL clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.7.3 SR2",
+      "quote": "Each recurrence of data-name-1 must identify a different data item",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.15.2 SR4",
+      "quote": "Data-name-1 may be reference modified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     }
+    ],
+    "reason": "For a 1985-shaped program both rules forbid the same operand twice and allow distinct items over the same storage. But in 2002 the operand may be reference-modified (SR4) or subscripted (5.1.3 grants subscription to a data-name operand; 1985 forbids it unless the format permits), and the 2002 rule decides uniqueness for those operands (the second sentence exists for them). The 1985 rule and its test cannot show K (1) K (1) refused or CX(1:3) CX(4:) accepted.",
+    "needs": "a 2002 witness for reference-modified and subscripted CONTROL operands (ctlsubdup.cob / ctlsubok.cob, and pb205_control_ref_mod without LINE SEQUENTIAL, are the candidates)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/ctlsubdup.cob"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-04",
+  "compiler": "E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (the brief's pinned coderead85-tree-d compiler is gone; probes ran with this one at --std 2002 and --std 85)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-12.3.6.2-1",
+    "verdict": "UPHELD",
+    "reason": "The same sentence in 1985 XI.2.5.3 SR3 and 2023. Attacked: 2002 format 3 is SORT | SORT-MERGE only (RECORD moved to format 2); the equivalence of the two spellings is unchanged and no CD/communication operand can be a SAME file-name.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR1",
+      "quote": "SORT and SORT-MERGE are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.3 SR3",
+      "quote": "SORT and SORT-MERGE are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.6.4.3 SR1",
+      "quote": "SORT and SORT-MERGE are equivalent",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-3",
+    "verdict": "UPHELD",
+    "reason": "'may not' (1985, both modules) and 'shall not' state one prohibition; EXTERNAL files exist in 1985 (Inter-program module), so the reach is not grown by a new facility. 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR3",
+      "quote": "shall not reference an external file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.3 SR2",
+      "quote": "may not reference an external file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.3 SR2",
+      "quote": "may not reference an external file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.6.4.3 SR3",
+      "quote": "shall not reference an external file connector",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-4",
+    "verdict": "UPHELD",
+    "reason": "A permission with the same content. Attacked the one reach difference: 2002 SR5 admits a report file in a file-area SAME, but 1985 XIII.2.4 I-O-CONTROL also has SAME AREA for report files, so no 1985 facility gained a case.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR4",
+      "quote": "need not all have the same organization or access",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.3 SR4",
+      "quote": "need not all have the same organization or access",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.3 SR6",
+      "quote": "need not all have the same organization or access",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.6.4.3 SR4",
+      "quote": "need not all have the same organization or access",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-8",
+    "verdict": "UPHELD",
+    "reason": "The first sentence of 1985 XI.2.5.4 GR2 moved to a syntax rule; same requirement; 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR8",
+      "quote": "At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.5.4 GR2",
+      "quote": "at least one of the file-names must represent a sort or merge file",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.6.4.3 SR8",
+      "quote": "At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.6.2-9",
+    "verdict": "UPHELD",
+    "reason": "1985 VII.2.13.3 SR3 item c, both sentences, in substance. The 1985 precedence sentence that follows in item c is restated by 2002 GR2 (a separate row), not dropped.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.2 SR9",
+      "quote": "all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.3 SR3c",
+      "quote": "all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.6.4.3 SR9",
+      "quote": "all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-12.3.6.3-1",
+    "verdict": "UPHELD",
+    "reason": "1985 limits SAME AREA to files 'that do not represent sort or merge files'; 2002 drops the words but its SR6 forbids a sort or merge file in a file-area clause, so the governed files are the same. 'Not valid to have more than one ... open' and 'No more than one ... may be in the open mode' are one requirement; 2002 adds no exception condition or I-O status for it (searched the 2002 SAME and OPEN text).",
+    "citations": [
+     {
+      "cite": "§2002:12.3.6.3 GR1",
+      "quote": "No more than one of these files may be in the open mode at a given time",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.6.2 SR6",
+      "quote": "shall not be specified in a file-area format SAME clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.13.4 GR1",
+      "quote": "it is not valid to have more than one of these files in the open mode at the same time",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.6.4.4 GR1",
+      "quote": "No more than one of these files may be in the open mode at a given time",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.3.4.2-1",
+    "verdict": "UPHELD",
+    "reason": "The FILE-CONTROL-side 1985 rules state the same pairing. Note: the sequential-module twin 1985-SR-VII.2.3.3-2 (same words as VIII/IX SR2) is missing from counterpart-1985 and should be added; the requirement does not change.",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4.2 SR1",
+      "quote": "File-name-1 shall be specified in a file control entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.3.3 SR2",
+      "quote": "Each file-name specified in the SELECT clause must have a file description entry in the Data Division of the same program",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.2.3.3 SR2",
+      "quote": "Each file-name in the Data Division must be specified only once in the FILE-CONTROL paragraph",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.4.5.3 SR1",
+      "quote": "File-name-1 shall be specified in a file control entry",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.3.4.2-4",
+    "verdict": "UPHELD",
+    "reason": "The same sentence. The content of format 1 changed (that is the FMT row), but this rule only assigns format 1 to sequential files.",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4.2 SR4",
+      "quote": "Format 1 is the file description entry for a sequential file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.2.3 SR1",
+      "quote": "Format 1 is the file description entry for a sequential file",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.4.5.3 SR5",
+      "quote": "Format 1 is the file description entry for a sequential file",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.3.4.3-1",
+    "verdict": "UPHELD",
+    "reason": "Identical sentence in every 1985 I-O module, 2002 and 2023.",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4.3 GR1",
+      "quote": "A file description entry associates file-name-1 with a file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.2.4 GR1",
+      "quote": "A file description entry associates file-name-1 with a file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.4.5.4 GR1",
+      "quote": "A file description entry associates file-name-1 with a file connector",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.3.5.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same pairing for SD entries, stated in 1985 from the FILE-CONTROL side.",
+    "citations": [
+     {
+      "cite": "§2002:13.3.5.2 SR1",
+      "quote": "File-name-1 shall be specified in a file control entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.3.3 SR1",
+      "quote": "Each sort or merge file specified in the SELECT clause must have a sort-merge file description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.4.6.3 SR1",
+      "quote": "File-name-1 shall be specified in a file control entry",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.7.5.1.3-1",
+    "verdict": "UPHELD",
+    "reason": "1985 permits altering (SUM GR6) and referencing (data-name GR1 b) sum counters from the Procedure Division. A 2002 sum counter can be a table (OCCURS on SUM entries, new), a new facility, not a change to this permission.",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5.1.3 SR1",
+      "quote": "Sum counters may be inspected or altered in the procedure division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.19.4 GR6",
+      "quote": "It is permissible for Procedure Division statements to alter the contents of sum counters",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.8.6.2.3 SR1",
+      "quote": "Sum counters may be inspected or altered in the procedure division",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.14.2-20",
+    "verdict": "UPHELD",
+    "reason": "A spelling equivalence; identical.",
+    "citations": [
+     {
+      "cite": "§2002:13.14.2 SR20",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.3.3 SR4",
+      "quote": "The words THRU and THROUGH are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.16.3 SR22",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.10.3-2",
+    "verdict": "UPHELD",
+    "reason": "Same rule and the same enumeration a)-c); no unit (character position vs byte) appears in it, unlike GR3, which the reader found DIFFERENT for that reason.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.10.3 GR2",
+      "quote": "The size of a physical record may be stated in terms of records unless one or more of the following situations exists",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.3.3 GR2",
+      "quote": "The size of a physical record may be stated in terms of records unless one or more of the following situations exists",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.10.4 GR2",
+      "quote": "The size of a physical record may be stated in terms of records unless one or more of the following situations exists",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.13.3-7",
+    "verdict": "UPHELD",
+    "reason": "Identical sentence. The clause changed (FOR ALPHANUMERIC / FOR NATIONAL), but this rule governs only its absence, where the default is the same.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.13.3 GR7",
+      "quote": "If the CODE-SET clause is not specified, the native character set is assumed for data on the external media",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.4.4 GR2",
+      "quote": "If the CODE-SET clause is not specified, the native character set is assumed for data on the external media",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.13.4 GR7",
+      "quote": "If the CODE-SET clause is not specified, the native character set is assumed for data on the external media",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "24764cfe1bb8c4544d69e6cff1176b439f7e9c47a02421aa47b252b6ef326943",
+  "read": "a3964c806d3ee100bf0ecb4e6bb5d1dbfaece234d055cbd7b39a744e9fa60f8e",
+  "refute": "110700d60fb52c68570d7b141fd56c8ff9aed38b001171afeb616fda30bd260c"
+ }
+}

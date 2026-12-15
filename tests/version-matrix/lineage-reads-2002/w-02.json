@@ -1,0 +1,1271 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-02 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-02",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.4.5.2-3",
+   "2002-GR-8.5.1.5.4-1",
+   "2002-GR-8.6.6-1",
+   "2002-GR-8.6.6-2",
+   "2002-GR-8.6.6-3",
+   "2002-GR-8.8.1.1-1",
+   "2002-GR-8.8.1.1-2",
+   "2002-GR-8.8.1.1-6",
+   "2002-FMT-8.8.4.2.4.1",
+   "2002-GR-8.8.4.3-1",
+   "2002-GR-9.1.5-1",
+   "2002-GR-9.1.5-2",
+   "2002-GR-9.1.12.1-1",
+   "2002-GR-9.1.12.1-2",
+   "2002-GR-9.1.12.3-1",
+   "2002-GR-9.1.12.3-2",
+   "2002-GR-9.1.12.4-2",
+   "2002-GR-9.1.12.4-3",
+   "2002-GR-9.1.12.5-1",
+   "2002-GR-9.1.12.5-4",
+   "2002-GR-9.1.12.6-2",
+   "2002-GR-9.1.12.6-6",
+   "2002-GR-9.1.12.6-7",
+   "2002-GR-9.1.12.6-8",
+   "2002-FMT-10.5.1"
+  ]
+ },
+ "read": {
+  "slice": "w-02",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.4.5.2-3",
+    "to": [
+     "SR-8.4.6.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.4.5.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "CALL / CANCEL / program-address-identifier naming an outermost program from any source element of the run unit (programs, and in 2002 also methods, functions and classes)",
+     "including programs the outermost program itself contains"
+    ],
+    "evidence-2002": "reference from another separately compiled program: as for 1985; reference from a program it contains, from methods/functions, and by program-address-identifier: not shown by a 1985 test",
+    "reason": "The real 1985 twin is X.1.3.8.1 SR3 (its record is CHANGED, not KEPT; the pointed II.6.4.1.2 SR1 is a CALL rule). 1985 allows reference 'by statements included in any other program in the run unit, except programs it directly or indirectly contains'; 2002 drops that exception (a contained program may call its outermost program, recursion being a 2002 attribute) and widens 'program' to any source element and the program-address-identifier.",
+    "needs": "a 2002 witness for a contained program calling its own outermost program (recursive), e.g. pb133_recursive_containee at --std 2002",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.2 SR3",
+      "quote": "that program-name may be referenced by statements included in any source element in the run unit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.1 SR3",
+      "quote": "except programs it directly or indirectly contains",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-1",
+    "to": [
+     "GR-8.5.1.6.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.7-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.5.1.5.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the first of the two ways synchronization is accomplished: the SYNCHRONIZED clause"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 IV.4.3.7 item 1, in the same two-item enumeration (the second item, organizing data without the clause, is also unchanged). Strongly-typed group alignment is a separate 2002 clause (8.5.1.5.5), not an item of this list.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 GR1",
+      "quote": "By use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 GR1",
+      "quote": "By use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.6.6-1",
+    "to": [
+     "GR-8.6.7-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.1.3.6-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.6.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an EXTERNAL record shared by programs that describe it",
+     "shared by methods, functions and class/factory/object data of 2002 source elements that describe it (new in 2002)"
+    ],
+    "evidence-2002": "between programs: as for 1985; from methods/functions/objects: not shown by a 1985 test (the 2023 row's oo/external tests would be the 2002 witness)",
+    "reason": "1985: 'may be referenced from any program provided that program has described that data record'. 2002: 'from any runtime element', which in 2002 includes methods, functions and object definitions; a method sharing an EXTERNAL record with a program is governed by the 2002 rule and by no 1985 rule.",
+    "needs": "a 2002 witness for an EXTERNAL record shared between a program and a method or user-defined function",
+    "citations": [
+     {
+      "cite": "§2002:8.6.6 GR1",
+      "quote": "The data content of an external data record may be referenced from any runtime element provided that the runtime element has described that record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.6 GR1",
+      "quote": "The data content of an external data record may be referenced from any program provided that program has described that data record.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.6.6-2",
+    "to": [
+     "GR-8.6.7-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.1.3.6-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.6.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "global data items of working-storage, file and report entries referenced from contained programs",
+     "global screen items and global constant-names / type-names (screen section, constant entries and TYPEDEF new in 2002)"
+    ],
+    "evidence-2002": "1985 data kinds: as for 1985; screen-names, constant-names and type-names: not shown by a 1985 test",
+    "reason": "The sentence is 1985's word for word, but 'data possessing the global attribute' reaches more in 2002: the GLOBAL clause there makes a screen-name, a constant-name or a type-name a global name, kinds of data 1985 lacks. A contained program using its container's GLOBAL screen item is governed by this 2002 rule and by no 1985 rule.",
+    "needs": "a 2002 witness for a contained program referencing a GLOBAL screen item or GLOBAL constant of its container",
+    "citations": [
+     {
+      "cite": "§2002:8.6.6 GR2",
+      "quote": "both programs may refer to data possessing the global attribute either in the containing program or in any program that directly or indirectly contains the containing program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.25.3 GR1",
+      "quote": "A constant-name, data-name, file-name, report-name, or screen-name described using a GLOBAL clause is a global name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.6 GR2",
+      "quote": "both programs may refer to data possessing the global attribute either in the containing program or in any program which directly or indirectly contains the containing program.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.6.6-3",
+    "to": [
+     "GR-8.6.7-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.1.3.6-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.6.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "BY REFERENCE arguments of CALL establishing a common data item",
+     "BY REFERENCE arguments of INVOKE / inline method invocation and of user-defined function activation (new in 2002)"
+    ],
+    "evidence-2002": "CALL by reference: as for 1985; INVOKE and function activation by reference: not shown by a 1985 test",
+    "reason": "1985: 'passed by reference from a calling program to a called program'. 2002: 'from an activating runtime element to an activated runtime element', which in 2002 includes method invocation and function activation; their by-reference arguments are governed by this 2002 rule and by no 1985 rule.",
+    "needs": "a 2002 witness that a BY REFERENCE argument of INVOKE (or of a user-defined function) is the caller's data item",
+    "citations": [
+     {
+      "cite": "§2002:8.6.6 GR3",
+      "quote": "The mechanism whereby an argument value is passed by reference from an activating runtime element to an activated runtime element establishes a common data item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.6 GR3",
+      "quote": "The mechanism whereby a parameter value is passed by reference from a calling program to a called program establishes a common data item",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.1.1-1",
+    "to": [
+     "GR-8.8.1.2-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.8.1.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "parentheses in arithmetic expressions: innermost first, the parenthesized result a single operand"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Same requirement as the first sentences of 1985 VI.6.2.3 GR1 ('Expressions within parentheses are evaluated first, and, within nested parentheses, evaluation proceeds from the least inclusive set to the most inclusive set'). 2002 splits the 1985 rule into GR1 (parentheses) and GR2 (hierarchy): restructuring only. The arithmetic (native/standard) the operations use is other rules.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 GR1",
+      "quote": "When nested parentheses are specified, operations are executed from within the least inclusive set of parentheses to the most inclusive set.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR1",
+      "quote": "within nested parentheses, evaluation proceeds from the least inclusive set to the most inclusive set.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.1.1-2",
+    "to": [
+     "GR-8.8.1.2-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.8.1.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the implied order: unary plus/minus, exponentiation, multiplication/division, addition/subtraction"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "The same four-level hierarchy as 1985 VI.6.2.3 GR1's second part, the same order and the same operators.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 GR2",
+      "quote": "When operands are at the same level of inclusiveness, the following hierarchical order of execution is implied:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR1",
+      "quote": "When parentheses are not used, or parenthesized expressions are at the same level of inclusiveness, the following hierarchical order of execution is implied:",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.1.1-6",
+    "to": [
+     "GR-8.8.1.2-6"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.8.1.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "zero base with a non-positive exponent",
+     "the positive root when both roots are real",
+     "negative base with a non-integer exponent: EC-SIZE-EXPONENTIATION and the size error condition"
+    ],
+    "evidence-2002": "zero-base and positive-root parts: as for 1985; the negative-base rule and the EC-SIZE-EXPONENTIATION exception: not shown by a 1985 test",
+    "reason": "The real 1985 twin is VI.6.2.3 GR5 (the pointed VI.6.4.2 GR1 is the size-error consequence). 1985 c) raises size error only 'If no real number exists as the result'; 2002 c) requires an integer exponent for any negative base, so (-8) ** (1/3) (real result -2) is a size error in 2002 and not by 1985's words. 2002 also sets the EC-SIZE-EXPONENTIATION exception condition, which 1985 does not have.",
+    "needs": "a 2002 witness for a negative base with a non-integer exponent taking ON SIZE ERROR, and for EC-SIZE-EXPONENTIATION being set",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 GR6c",
+      "quote": "If the value of an expression to be raised to a power is less than zero, the evaluation of the exponent shall result in an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR5",
+      "quote": "If no real number exists as the result of the evaluation, the size error condition exists.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-8.8.4.2.4.1",
+    "to": [
+     "FMT-8.8.4.12.2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.3-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.8.4.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "abbreviated tails: AND/OR, then NOT, [NOT] simple-relational-operator, or extended-relational-operator, then object-1",
+     "relation-condition-1 of every 2002 relation kind but boolean (SR1)",
+     "NOT followed by NOT or IS NOT: prohibited (SR3)"
+    ],
+    "evidence-2002": "the 1985 tails: as for 1985; the extended-relational-operator alternative, the SR3 prohibition and 2002 relation kinds: not shown by a 1985 test",
+    "reason": "1985's format is '{AND|OR} [NOT] [relational-operator] object' with relational-operator including 'IS NOT EQUAL TO', so 'a = b AND NOT IS NOT EQUAL c' fits the 1985 format; 2002 restructures the tail into NOT | [NOT] simple-relational-operator | extended-relational-operator and its SR3 forbids NOT followed by NOT or IS NOT. The 2002 format also admits relation conditions of kinds 1985 lacks (national, pointer, object-reference) and excludes boolean ones by SR1.",
+    "needs": "a 2002 witness for the SR3 refusal of 'AND NOT IS NOT ...' and for an abbreviated tail with an extended relational operator",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.4.2 SR3",
+      "quote": "The word NOT shall not be followed immediately by the word NOT or the words IS NOT.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.4.2.4.2 SR1",
+      "quote": "Relation-condition-1 shall not be a boolean relation condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.3",
+      "quote": "The format for an abbreviated combined relation condition is:",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-48"
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.3-1",
+    "to": [
+     "GR-8.8.4.13-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.4-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.8.4.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "left-to-right evaluation of connected conditions within a hierarchical level, stopping once the truth value is known"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 VI.6.3.4 GR1.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.3 GR1",
+      "quote": "evaluation of that hierarchical level terminates as soon as a truth value for it is determined",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.4 GR1",
+      "quote": "evaluation of that hierarchical level terminates as soon as a truth value for it is determined",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.5-1",
+    "to": [
+     "GR-9.1.5-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.1.3.7-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an EXTERNAL file connector shared by programs that describe it",
+     "shared by methods, functions and object definitions that describe it (new in 2002)"
+    ],
+    "evidence-2002": "between programs: as for 1985; methods/functions: not shown by a 1985 test (the 2023 row's oo_external_file_shared would be its 2002 witness)",
+    "reason": "1985: 'from any program which describes that file connector'; 2002: 'from any runtime element', which includes methods, functions and objects. Same widening as 8.6.6 GR1.",
+    "needs": "a 2002 witness for an EXTERNAL file shared between a program and a method (oo_external_file_shared at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.5 GR1",
+      "quote": "An external file connector may be referenced from any runtime element that describes that file connector.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.7 GR1",
+      "quote": "An external file connector may be referenced from any program which describes that file connector.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.5-2",
+    "to": [
+     "GR-9.1.5-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.1.3.7-2"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "9.1.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a GLOBAL file-name of a containing program used by its contained programs to reach the common file connector"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 X.1.3.7 GR2 ('which' -> 'that'). A file-name is the same kind of name in both, and only programs contain programs in 2002.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:9.1.5 GR2",
+      "quote": "both programs may refer to a common file connector by referring to an associated global file-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.7 GR2",
+      "quote": "both programs may refer to a common file connector by referring to an associated global file-name",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.1-1",
+    "to": [
+     "GR-9.1.13.2-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "9.1.12.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "I-O status 00 after a successful input-output statement with no further information"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word the 1985 level-2 'a. I-O Status = 00' sentence. That sentence appears identically in the sequential, relative and indexed modules; the relative one (1985-GR-VIII.1.3.4-L2.1) is KEPT, the sequential and indexed bundles (VII.1.3.5-L2.1, IX.1.3.4-L2.1) are CHANGED for their other items (07, 02). Status 00 states one requirement for every organization, so the KEPT twin carries it. That 2002 has more input-output statements (UNLOCK) that can end with 00 is those statements' rules.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.1 GR1",
+      "quote": "The input-output statement is successfully executed and no further information is available concerning the input-output operation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.1",
+      "quote": "The input-output statement is successfully executed and no further information is available concerning the input-output operation.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.1-2",
+    "to": [
+     "GR-9.1.13.2-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IX.1.3.4-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.12.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "02 for READ NEXT finding the next record's key equal",
+     "02 for READ PREVIOUS finding the prior record's key equal (READ PREVIOUS new in 2002)",
+     "02 for WRITE/REWRITE creating an allowed duplicate alternate key"
+    ],
+    "evidence-2002": "READ NEXT and WRITE/REWRITE: as for 1985 (whose twin record is CHANGED); READ PREVIOUS: not shown by a 1985 test",
+    "reason": "The 1985 twin is IX.1.3.4 level 2 item b (record CHANGED). 2002 adds item b) for 'a READ statement with the PREVIOUS phrase', a phrase 1985's READ does not have.",
+    "needs": "a 2002 witness for status 02 on READ PREVIOUS over duplicate alternate keys",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.1 GR2",
+      "quote": "For a READ statement with the PREVIOUS phrase specified, the key value for the current key of reference is equal to the value of the same key in the prior record in the physical file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.1.3.4 GRL2.1",
+      "quote": "For a READ statement, the key value for the current key of reference is equal to the value of the same key in the next record within the current key of reference.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.3-1",
+    "to": [
+     "GR-9.1.13.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.2",
+     "1985-GR-IX.1.3.4-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.12.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "10 at end of file on READ NEXT",
+     "10 at the beginning of the file on READ PREVIOUS (new in 2002)",
+     "10 on the first sequential READ of an absent optional file"
+    ],
+    "evidence-2002": "end-of-file and absent optional file: as for 1985; READ PREVIOUS reaching the beginning: not shown by a 1985 test",
+    "reason": "1985's status 10 is 'no next logical record exists' because the end of the file has been reached or an optional input file is absent. 2002 adds b) 'PREVIOUS was specified and the beginning of the physical file has been reached'.",
+    "needs": "a 2002 witness for status 10 when READ PREVIOUS passes the first record",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.3 GR1",
+      "quote": "PREVIOUS was specified and the beginning of the physical file has been reached",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.2",
+      "quote": "A sequential READ statement is attempted and no next logical record exists in the file because:",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.3-2",
+    "to": [
+     "GR-9.1.13.4-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.2"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "9.1.12.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "14 when a sequential READ of a relative file yields a relative record number too large for the RELATIVE KEY item"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 VIII.1.3.4 level 2 item b of the at-end class; that record is KEPT.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.3 GR2",
+      "quote": "the number of significant digits in the relative record number is larger than the size of the relative key data item described for the file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.2",
+      "quote": "the number of significant digits in the relative record number is larger than the size of the relative key data item described for the file.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.4-2",
+    "to": [
+     "GR-9.1.13.5-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IX.1.3.4-L2.3",
+     "1985-GR-VIII.1.3.4-L2.3"
+    ],
+    "verdict": "DOUBTFUL",
+    "clause-2002": "9.1.12.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a) 22 for a duplicate key written to a relative file",
+     "b) 22 for a duplicate prime key written to an indexed file",
+     "c) 22 for a duplicate alternate key without DUPLICATES"
+    ],
+    "evidence-2002": "b and c: the indexed twin 1985-GR-IX.1.3.4-L2.3 (KEPT); a: its twin 1985-GR-VIII.1.3.4-L2.3 is a CHANGED record",
+    "reason": "Textually a restructuring: 2002 joins the relative module's 'I-O Status = 22 ... duplicate key in a relative file' and the indexed module's prime/alternate items into one rule, with the same three cases. But the relative case's 1985 twin record is CHANGED (its bundle carries 23 and 24, which changed), and a test credited through the indexed twin does not exercise case a).",
+    "settled-by": "a KEPT (item-level) record for 1985's relative 'I-O Status = 22' sentence, or a decision that a word-identical item of a CHANGED bundle record may continue; with that, SAME to both twins",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.4 GR2",
+      "quote": "to write a record that would create a duplicate key in a physical relative file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.3",
+      "quote": "An attempt is made to write a record that would create a duplicate key in a relative file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.1.3.4 GRL2.3",
+      "quote": "to write a record that would create a duplicate prime record key",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.4-3",
+    "to": [
+     "GR-9.1.13.5-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.3",
+     "1985-GR-IX.1.3.4-L2.3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.12.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a) random access to a record that does not exist",
+     "b) START or random READ on an absent optional file",
+     "c) START with an invalid key length specification (new in 2002)",
+     "d) START on a sequential file with no records or no positioning ability (new in 2002)"
+    ],
+    "evidence-2002": "a and b: as for 1985; c and d: not shown by a 1985 test",
+    "reason": "1985's status 23 has only a) and b). 2002 adds c) a START with an invalid key length (START's KEY ... LENGTH form) and d) START on a sequential file; 2002 lets START reference a sequential file (9.1.12.4 GR3 d names 'a START statement ... on a sequential file'); 1985's START is in the relative and indexed modules only.",
+    "needs": "a 2002 witness for status 23 on START of an empty sequential file and on START with an invalid key length",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.4 GR3",
+      "quote": "a START statement is attempted on a sequential file that has no records or that does not support the ability to position at the specified record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.12.4 GR3",
+      "quote": "a START statement is attempted with an invalid key length specification",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.1.3.4 GRL2.3",
+      "quote": "An attempt is made to randomly access a record that does not exist in the file",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.5-1",
+    "to": [
+     "GR-9.1.13.6-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-L2.3",
+     "1985-GR-VIII.1.3.4-L2.4",
+     "1985-GR-IX.1.3.4-L2.4"
+    ],
+    "verdict": "DOUBTFUL",
+    "clause-2002": "9.1.12.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "30: a permanent error with no further information"
+    ],
+    "evidence-2002": "the sentence is word for word in all three 1985 level-2 permanent-error bundles, each recorded CHANGED; the KEPT 1985 rules that reach the 2023 target (VII/VIII/IX level-1 'Permanent Error') are the class rule, not this sentence",
+    "reason": "The requirement is 1985's (identical words in each module). But every 1985 record holding this exact sentence is CHANGED (the bundles also carry 34/37/38/39), and the KEPT rules the dossier names are the level-1 class description, which is not the statement of status 30.",
+    "settled-by": "a KEPT item-level record for 1985's 'I-O Status = 30' sentence (or a decision that the level-1 class rule's KEPT record carries it); with that, SAME",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.5 GR1",
+      "quote": "A permanent error exists and no further information is available concerning the input-output operation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.4",
+      "quote": "A permanent error exists and no further information is available concerning the input-output operation.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.5-4",
+    "to": [
+     "GR-9.1.13.6-5"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-L2.3",
+     "1985-GR-VIII.1.3.4-L2.4",
+     "1985-GR-IX.1.3.4-L2.4"
+    ],
+    "verdict": "DOUBTFUL",
+    "clause-2002": "9.1.12.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "35: OPEN INPUT, I-O or EXTEND of a non-optional file that is not present"
+    ],
+    "evidence-2002": "the requirement is in all three 1985 level-2 permanent-error bundles, each recorded CHANGED; the KEPT level-1 class rules are not this statement",
+    "reason": "Same requirement as 1985's 'I-O Status = 35 ... OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a non-optional file that is not present' ('not described as optional' for 'non-optional'). The obstacle is the record kind of the 1985 twins, as for status 30.",
+    "settled-by": "a KEPT item-level record for 1985's 'I-O Status = 35' sentence; with that, SAME",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.5 GR4",
+      "quote": "an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a file that is not described as optional and the physical file is not present.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.4",
+      "quote": "A permanent error exists because an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a non-optional file that is not present.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.6-2",
+    "to": [
+     "GR-9.1.13.7-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.12.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "42 for CLOSE of a file connector not in an open mode",
+     "42 for UNLOCK of a file connector not in an open mode (UNLOCK new in 2002)"
+    ],
+    "evidence-2002": "CLOSE: as for 1985; UNLOCK: not shown by a 1985 test",
+    "reason": "1985: 'I-O Status = 42. A CLOSE statement is attempted for a file not in the open mode.' 2002 adds the UNLOCK statement, a 2002 statement (record locking).",
+    "needs": "a 2002 witness for status 42 on UNLOCK of a closed file",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.6 GR2",
+      "quote": "A CLOSE or UNLOCK statement is attempted for a file connector that is not in an open mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.5",
+      "quote": "A CLOSE statement is attempted for a file not in the open mode.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.6-6",
+    "to": [
+     "GR-9.1.13.7-6"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.5",
+     "1985-GR-IX.1.3.4-L2.5",
+     "1985-GR-VII.1.3.5-L2.4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.12.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "46 after an unsuccessful START (relative, indexed, and in 2002 sequential files)",
+     "46 after an unsuccessful READ (including one that met the at end condition)"
+    ],
+    "evidence-2002": "relative/indexed and sequential-after-READ: as for 1985; 46 after an unsuccessful START on a sequential file: not shown by a 1985 test",
+    "reason": "1985's sequential status 46 lists only the preceding READ cases; the START case is in the relative/indexed modules. 2002 lets START reference a sequential file (9.1.12.4 GR3 d names 'a START statement ... on a sequential file'); 1985's START is in the relative and indexed modules only, so 2002's a) reaches sequential files. (1985's separate 'caused an at end condition' item is inside 2002's 'was unsuccessful', status 10 being unsuccessful completion: not a change.)",
+    "needs": "a 2002 witness for status 46 on READ NEXT after an unsuccessful START of a sequential file",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.6 GR6",
+      "quote": "The preceding START statement referencing that file connector was unsuccessful",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GRL2.4",
+      "quote": "The preceding READ statement was unsuccessful but did not cause an at end condition",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.6-7",
+    "to": [
+     "GR-9.1.13.7-7"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.5",
+     "1985-GR-IX.1.3.4-L2.5",
+     "1985-GR-VII.1.3.5-L2.4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.12.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "47 for READ of a file connector not open input or I-O",
+     "47 for START not open input or I-O, including START of a sequential file (new in 2002)"
+    ],
+    "evidence-2002": "READ, and START on relative/indexed: as for 1985; START on a sequential file: not shown by a 1985 test",
+    "reason": "1985's sequential status 47 names only READ; START appears only in the relative and indexed modules. 2002 lets START reference a sequential file (9.1.12.4 GR3 d names 'a START statement ... on a sequential file'); 1985's START is in the relative and indexed modules only.",
+    "needs": "a 2002 witness for status 47 on START of a sequential file open OUTPUT",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.6 GR7",
+      "quote": "The execution of a READ or START statement is attempted referencing a file connector that is not open in the input or I-O mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GRL2.4",
+      "quote": "The execution of a READ statement is attempted on a file not open in the input or I-O mode.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.6-8",
+    "to": [
+     "GR-9.1.13.7-8"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-L2.5",
+     "1985-GR-IX.1.3.4-L2.5",
+     "1985-GR-VII.1.3.5-L2.4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "9.1.12.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "48 for WRITE in sequential access when not open extend or output",
+     "48 for WRITE in dynamic or random access when not open I-O or output"
+    ],
+    "evidence-2002": "sequential files: as for 1985; relative/indexed files by access mode: not shown by a 1985 test",
+    "reason": "1985's relative and indexed status 48 is 'not open in the I-O, output, or extend mode', regardless of access mode. 2002 decides by access mode: a relative or indexed file in sequential access open I-O gets 48 on WRITE (2002 a), which the 1985 sentence does not say; a random-access file open EXTEND gets 48 (2002 b), which the 1985 sentence excludes from 48.",
+    "needs": "a 2002 witness for status 48 on WRITE to a sequential-access relative or indexed file open I-O",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.6 GR8",
+      "quote": "If the access mode is sequential, the file connector is not open in the extend or output mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GRL2.5",
+      "quote": "The execution of a WRITE statement is attempted on a file not open in the I-O, output, or extend mode.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-10.5.1",
+    "to": [
+     "FMT-10.6.1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.2.3.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "10.5.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a compilation group of one or more program-definitions (as 1985's sequence of separately compiled programs)",
+     "program-prototype, function-prototype, function-definition, class-definition and interface-definition source units (new in 2002)",
+     "options-paragraph in a program-definition (new in 2002)"
+    ],
+    "evidence-2002": "program definitions: as for 1985; the other five source-unit kinds and the options paragraph: not shown by a 1985 test",
+    "reason": "1985's source program is identification/environment/data/procedure divisions and an end program header; 2002's compilation group admits five kinds of source unit 1985 has no counterpart for. The earlier refuter's communication-section point is shared with 1985 (1985 has a communication section) and is not the change.",
+    "needs": "2002 witnesses for each source-unit kind: function-definition, prototypes, class- and interface-definitions in one compilation group",
+    "citations": [
+     {
+      "cite": "§2002:10.5.1",
+      "quote": "where function-definition is:",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:10.5.1",
+      "quote": "where class-definition is:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.2.3.2 SR1",
+      "quote": "The generic terms identification-division, environment-division, data-division, procedure-division, and end-program-header represent",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-47"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-02",
+  "compiler": "E:\\COBOL-wt\\pipeline-redesign-s6-keys\\src\\WiseOwl.Cobol.Cli\\bin\\Debug\\net11.0\\cobol.exe --std 2002 (the brief's pinned compiler is gone; this one was named by the dispatcher)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-1",
+    "verdict": "UPHELD",
+    "reason": "Item 1 of the same two-item list ('Synchronization can be accomplished in two ways') as 1985 IV.4.3.7, and item 2 is unchanged. I checked the 2002 clause for a new item: 2002 adds strongly-typed group alignment as its own clause (8.5.1.5.5), outside this list. The list did not change, so the item did not either. There is nothing to probe: the rule only names the clause.",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 GR1",
+      "quote": "By use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 GR1",
+      "quote": "By use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.1.5.5 p1",
+      "quote": "Alignment of strongly-typed group items is at a natural alphanumeric character boundary",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.1.1-1",
+    "verdict": "UPHELD",
+    "reason": "2002 puts this rule under 'Native and standard arithmetic' and says it applies whatever arithmetic mode is in effect, so standard arithmetic (new in 2002) does not change it. It states 1985's parentheses requirement (parenthesized expressions first, innermost first). 2002 splits 1985 GR1 into GR1, GR2 and GR3, a restructuring only. A 2002 probe gave 2*(3+4*(5-1))-1 = 37.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 GR1",
+      "quote": "When nested parentheses are specified, operations are executed from within the least inclusive set of parentheses to the most inclusive set.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR1",
+      "quote": "Expressions within parentheses are evaluated first, and, within nested parentheses, evaluation proceeds from the least inclusive set to the most inclusive set.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/ar.cob"
+   },
+   {
+    "rule-id": "2002-GR-8.8.1.1-2",
+    "verdict": "UPHELD",
+    "reason": "The same four levels in the same order as 1985 GR1. 2002's arithmetic operators are 1985's (boolean operators belong to boolean expressions, 8.8.2), and the mode independence is the same as for GR1. 2002 probe: -2**2 = 4 (unary binds first), 2**3**2 = 64 (left to right, GR3), 10-4-3 = 3.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 GR2",
+      "quote": "When operands are at the same level of inclusiveness, the following hierarchical order of execution is implied",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR1",
+      "quote": "When parentheses are not used, or parenthesized expressions are at the same level of inclusiveness, the following hierarchical order of execution is implied",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/ar.cob"
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.3-1",
+    "verdict": "UPHELD",
+    "reason": "Word for word 1985 VI.6.3.4 GR1. I checked whether 2002's conditions add a connective or a hierarchy level that would change 'hierarchical level'; I found none in this rule's terms. Boolean operators are expression operators, not logical connectives of conditions. Short-circuit evaluation is the same requirement. Not probed: a COBOL condition has no side effect a short program can observe without enabled exception checking.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.3 GR1",
+      "quote": "evaluation of that hierarchical level terminates as soon as a truth value for it is determined",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.4 GR1",
+      "quote": "evaluation of that hierarchical level terminates as soon as a truth value for it is determined",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.5-2",
+    "verdict": "UPHELD",
+    "reason": "Word for word 1985 X.1.3.7 GR2 ('which' becomes 'that'). The 2002 lead-in speaks of 'runtime elements' (methods included) only for item 1 (external connectors). Item 2 is still limited to programs contained in programs, as in 1985. The list has the same two items.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.5 GR2",
+      "quote": "both programs may refer to a common file connector by referring to an associated global file-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.7 GR2",
+      "quote": "both programs may refer to a common file connector by referring to an associated global file-name",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.1-1",
+    "verdict": "UPHELD",
+    "reason": "I tried the hardest attack: '00 = no further information' means 'successful and none of the other successful codes applies', so it changes if 2002 changed the other codes. 2002 adds status 02 for READ PREVIOUS (PREVIOUS is new in 2002, indexed only) and implementor-defined 0x successes (9.1.12.2, new in 2002). Neither moves an outcome of a 1985-form statement on a relative file (the KEPT 1985 twin's module) away from 00. The 0x latitude is implementor permission, not a requirement this rule loses. The KEPT counterpart is the relative module's sentence, and the sentence is the same in every organization. The sequential and indexed bundles are CHANGED for their 07 and 02 items, not for 00. Not decisive enough to overturn.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.1 GR1",
+      "quote": "I-O status = 00. The input-output statement is successfully executed and no further information is available concerning the input-output operation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.12.2 GR1",
+      "quote": "I-O status = 0x. An implementor-defined condition exists.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.12.1 GR2",
+      "quote": "For a READ statement with the PREVIOUS phrase specified",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12.3-2",
+    "verdict": "UPHELD",
+    "reason": "Word for word 1985 VIII.1.3.4 level-2 item b (relative module, KEPT). The relative key data item and sequential READ of a relative file are the same in 2002. The 2002 change to status 10 (PREVIOUS, beginning of file) is a sibling item and does not touch 14.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12.3 GR2",
+      "quote": "the number of significant digits in the relative record number is larger than the size of the relative key data item described for the file",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "bb170749bcd3a2e06c589e06c06c548188e6ac7932bf6f3a6dc1a086d5608b50",
+  "read": "24ba43b89e9f288f06d8f84ce59792114f63a3370b0b6e5d4586aeab8c6274bb",
+  "refute": "c020422b2797252b1e61d24e231cef25103bbf6d41bfd7827135804d00add21d"
+ }
+}
