@@ -3,86 +3,56 @@
       *> rules: [1985-GR-IV.6.4.3-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: it executes a message control statement against
-      *>   queues, destinations or terminals that "must have been previously
-      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
-      *>   the implementor defines, so a run unit elsewhere finds none of them.
-      *> §1985:IV.6.4.3 p5 (PROCEDURE DIVISION). An output test: the
-      *> program must translate and run at 85 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the PB5453 reader of
-      *> lineage-reads-1985/s-99.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
-      * Refuter probe s-07: 1985 IV.6.4.3 p4 (END-RECEIVE ends the most
-      * recent unterminated RECEIVE) and p5 (WITH DATA binds to the
-      * nearest RECEIVE that has none) in the Communication module.
+      *> §1985:IV.6.4.3 p5: "When statements are nested within other
+      *> statements which allow optional conditional phrases, any
+      *> optional conditional phrase encountered is considered to be
+      *> the next phrase of the nearest preceding unterminated
+      *> statement with which that phrase is permitted to be
+      *> associated according to the general format and the syntax
+      *> rules for that statement, but with which no such phrase has
+      *> already been associated."
+      *> An ADD with an ON SIZE ERROR phrase is nested in an IF,
+      *> which is nested in an IF, none closed by a scope terminator:
+      *>     IF C1 IF C2 ADD 1 TO A
+      *>         ON SIZE ERROR DISPLAY "E"
+      *>         NOT ON SIZE ERROR DISPLAY "N"
+      *>       ELSE DISPLAY "INNER-ELSE"
+      *>     ELSE DISPLAY "OUTER-ELSE".
+      *> The NOT ON SIZE ERROR phrase is the ADD's, the first ELSE is
+      *> the inner IF's (the nearest unterminated statement it may be
+      *> associated with: an ADD has no ELSE) and the second ELSE is
+      *> the outer IF's (the inner IF already has an ELSE). The four
+      *> runs below bind each phrase once:
+      *>   C1 true, C2 true, A = 9 (adding 1 overflows PIC 9): E
+      *>   C1 true, C2 true, A = 0 (no overflow): N
+      *>   C1 true, C2 false: INNER-ELSE
+      *>   C1 false: OUTER-ELSE
+      *> A binding of the ELSE to the outer IF in the third run, or of
+      *> either ELSE to the ADD, changes a line.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. R02NRCV.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT MCS-DEFS ASSIGN TO "mcs.json".
+       PROGRAM-ID. G85P5NEST.
        DATA DIVISION.
-       FILE SECTION.
-       FD  MCS-DEFS.
-       01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
-       01  BUF PIC X(10).
-       COMMUNICATION SECTION.
-       CD  CIN FOR INPUT
-           SYMBOLIC QUEUE IS IN-Q
-           SYMBOLIC SUB-QUEUE-1 IS IN-S1
-           SYMBOLIC SUB-QUEUE-2 IS IN-S2
-           SYMBOLIC SUB-QUEUE-3 IS IN-S3
-           MESSAGE DATE IS IN-DATE
-           MESSAGE TIME IS IN-TIME
-           SYMBOLIC SOURCE IS IN-SRC
-           TEXT LENGTH IS IN-LEN
-           END KEY IS IN-END
-           STATUS KEY IS IN-STAT
-           MESSAGE COUNT IS IN-CNT.
+       01  A  PIC 9.
+       01  C1 PIC X.
+       01  C2 PIC X.
        PROCEDURE DIVISION.
-       SEED-MCS.
-           OPEN OUTPUT MCS-DEFS.
-           MOVE "{""queues"":[{""name"":""Q1"",""messages"":["
-               TO DEFS-REC.
-           WRITE DEFS-REC.
-           MOVE """ONE""]}]}"
-               TO DEFS-REC.
-           WRITE DEFS-REC.
-           CLOSE MCS-DEFS.
        MAIN-PARA.
-           MOVE "Q1" TO IN-Q.
-           MOVE SPACES TO IN-S1 IN-S2 IN-S3.
-      * L1: outer gets ONE; inner finds the queue empty.
-           RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "L1-O-ND"
-               WITH DATA DISPLAY "L1-O-WD"
-                   RECEIVE CIN MESSAGE INTO BUF
-                       NO DATA DISPLAY "L1-I-ND"
-                       WITH DATA DISPLAY "L1-I-WD"
-                   END-RECEIVE
-                   DISPLAY "L1-O-TAIL"
-           END-RECEIVE.
-      * L2: inner END-RECEIVE ends the inner; WITH DATA is the outer's.
-           RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "L2-O-ND"
-                   RECEIVE CIN MESSAGE INTO BUF
-                       NO DATA DISPLAY "L2-I-ND"
-                   END-RECEIVE
-                   DISPLAY "L2-O-TAIL"
-               WITH DATA DISPLAY "L2-O-WD"
-           END-RECEIVE.
-      * L3: WITH DATA is the inner's (it has none yet).
-           RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "L3-O-ND"
-                   RECEIVE CIN MESSAGE INTO BUF
-                       NO DATA DISPLAY "L3-I-ND"
-                       WITH DATA DISPLAY "L3-I-WD"
-                   END-RECEIVE
-                   DISPLAY "L3-O-TAIL"
-           END-RECEIVE.
-           DISPLAY "DONE".
+           MOVE "Y" TO C1.
+           MOVE "Y" TO C2.
+           MOVE 9 TO A.
+           PERFORM TRY-IT.
+           MOVE 0 TO A.
+           PERFORM TRY-IT.
+           MOVE "N" TO C2.
+           PERFORM TRY-IT.
+           MOVE "N" TO C1.
+           PERFORM TRY-IT.
            STOP RUN.
+       TRY-IT.
+           IF C1 = "Y" IF C2 = "Y" ADD 1 TO A
+               ON SIZE ERROR DISPLAY "E"
+               NOT ON SIZE ERROR DISPLAY "N"
+               ELSE DISPLAY "INNER-ELSE"
+           ELSE DISPLAY "OUTER-ELSE".
