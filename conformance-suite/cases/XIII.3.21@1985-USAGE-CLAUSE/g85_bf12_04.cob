@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf12_04
       *> rules: [1985-GR-XIII.3.21.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.21.4 GR2 - in the Report Writer module the USAGE

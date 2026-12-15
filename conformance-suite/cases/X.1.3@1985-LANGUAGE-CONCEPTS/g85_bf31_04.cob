@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf31_04
       *> rules: [1985-GR-X.1.3.6-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.1.3.6 GR1 - "The data content of an external data

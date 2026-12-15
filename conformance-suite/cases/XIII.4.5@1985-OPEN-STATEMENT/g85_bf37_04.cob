@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf37_04
       *> rules: [1985-GR-XIII.4.5.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.5.4 GR3 - the report file is opened before each

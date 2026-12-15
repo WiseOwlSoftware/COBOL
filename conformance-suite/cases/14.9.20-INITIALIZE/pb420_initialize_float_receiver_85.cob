@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb420_initialize_float_receiver_85
       *> rules: [GR-14.9.20.4-4, GR-14.9.20.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

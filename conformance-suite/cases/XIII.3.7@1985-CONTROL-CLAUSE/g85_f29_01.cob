@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f29_01
       *> rules: [1985-SR-XIII.3.7.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.7.3 SR1 - "Data-name-1 must not be defined in

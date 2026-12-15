@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf30_02
       *> rules: [1985-GR-VIII.4.5.4-14]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.5.4 GR14 - for a relative file with the RELATIVE

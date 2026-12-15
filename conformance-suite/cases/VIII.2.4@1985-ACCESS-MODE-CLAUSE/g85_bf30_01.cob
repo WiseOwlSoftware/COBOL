@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf30_01
       *> rules: [1985-GR-VIII.2.4.4-6, 1985-GR-VIII.2.4.4-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.2.4.4 GR6 - data-name-1 "is used to communicate a

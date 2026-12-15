@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf09_01
       *> rules: [1985-SR-VI.5.3.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.3.3 SR2 - the data-name-1 or FILLER clause first,

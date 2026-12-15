@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f01_02
       *> rules: [1985-GR-XIII.3.20.4-4, 1985-GR-XIII.3.20.4-6, 1985-GR-XIII.3.20.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.4 GR4 - CONTROL HEADING FINAL is processed during

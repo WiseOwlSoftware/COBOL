@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f17_03
       *> rules: [1985-GR-VII.3.3.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.3.3 GR2 - the size of a physical record may be

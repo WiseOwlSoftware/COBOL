@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf27_04
       *> rules: [1985-SR-VII.4.6.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.6.3 SR4 - "The words ERROR and EXCEPTION are

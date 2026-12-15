@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_06
       *> rules: [1985-GR-X.5.2.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR8 - G85F0206 opens the EXTERNAL file and reads

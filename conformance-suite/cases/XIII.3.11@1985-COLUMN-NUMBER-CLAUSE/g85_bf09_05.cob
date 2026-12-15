@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf09_05
       *> rules: [1985-GR-XIII.3.11.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.11.4 GR1 - an entry with a COLUMN NUMBER clause is

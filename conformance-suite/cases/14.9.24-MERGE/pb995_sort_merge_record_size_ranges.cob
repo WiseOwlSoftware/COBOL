@@ -3,7 +3,7 @@
       *> rules: [SR-14.9.24.3-3, SR-14.9.24.3-12, SR-14.9.40.3-5,
       *>    SR-14.9.40.3-11, 1985-SR-XI.4.1.3-3, 1985-SR-XI.4.1.3-11,
       *>    1985-SR-XI.4.4.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

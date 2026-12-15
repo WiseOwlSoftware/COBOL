@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf15_04
       *> rules: [1985-GR-VI.6.9.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.9.4 GR1 - "The CONTINUE statement has no effect on

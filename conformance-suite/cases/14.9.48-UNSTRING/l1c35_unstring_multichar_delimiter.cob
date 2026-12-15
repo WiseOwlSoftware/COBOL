@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c35_unstring_multichar_delimiter
       *> rules: [GR-14.9.48.4-9, 1985-GR-VI.6.27.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.48.4 GR9 — a multi-character delimiter is contiguous,

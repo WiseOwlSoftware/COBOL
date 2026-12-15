@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf21_08
       *> rules: [1985-SR-IX.2.5.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.5.3 SR1 - data-name-1 of the ALTERNATE RECORD KEY

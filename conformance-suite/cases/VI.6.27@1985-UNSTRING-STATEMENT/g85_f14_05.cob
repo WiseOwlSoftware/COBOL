@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f14_05
       *> rules: [1985-GR-VI.6.27.4-17]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.27.4 GR17 - an overflow condition arises when (a)

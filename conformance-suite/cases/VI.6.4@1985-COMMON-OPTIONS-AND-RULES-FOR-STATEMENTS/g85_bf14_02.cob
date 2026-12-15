@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf14_02
       *> rules: [1985-GR-VI.6.4.2-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.4.2 GR2 - division by zero terminates the arithmetic

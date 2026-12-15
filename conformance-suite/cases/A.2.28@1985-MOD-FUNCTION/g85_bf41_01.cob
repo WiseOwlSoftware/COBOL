@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf41_01
       *> rules: [1989-AR-A.2.28.3-2, 1989-RV-A.2.28.4-1, 1989-RV-A.2.28.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.28.4 RV1 - MOD returns argument-1 - (argument-2 *

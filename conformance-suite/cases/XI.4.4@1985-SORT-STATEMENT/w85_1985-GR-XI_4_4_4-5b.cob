@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_1985-GR-XI_4_4_4-5b
       *> rules: [1985-GR-XI.4.4.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.4.4 GR5 (THE SORT STATEMENT): "The

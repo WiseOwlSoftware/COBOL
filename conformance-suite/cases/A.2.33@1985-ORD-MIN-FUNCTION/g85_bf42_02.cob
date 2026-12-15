@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf42_02
       *> rules: [1989-FMT-A.2.33.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.33.2 - FUNCTION ORD-MIN ( { argument-1 } ... ): the

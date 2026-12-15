@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf24_03
       *> rules: [1985-GR-IX.4.4.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.4 GR2 - "If the file connector associated with

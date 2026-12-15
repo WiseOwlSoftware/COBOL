@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5683_assign_symbolic_character_word_85
       *> rules: [1985-SR-VII.2.3.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5683, the rulings of read pass 17, mechanism 5

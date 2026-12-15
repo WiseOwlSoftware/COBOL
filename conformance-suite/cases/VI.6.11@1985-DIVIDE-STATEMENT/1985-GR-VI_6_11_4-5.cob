@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_11_4-5
       *> rules: [1985-GR-VI.6.11.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.11.4 GR5 (THE DIVIDE STATEMENT). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f08_01
       *> rules: [1985-SR-VI.5.8.3-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.3 SR10 - "A data description entry that contains

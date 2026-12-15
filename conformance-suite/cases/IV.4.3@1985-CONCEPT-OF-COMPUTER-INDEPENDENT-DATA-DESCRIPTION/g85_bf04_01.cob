@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf04_01
       *> rules: [1985-GR-IV.4.3.7-1, 1985-GR-IV.4.3.7-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.7 GR1 - synchronization by the SYNCHRONIZED clause

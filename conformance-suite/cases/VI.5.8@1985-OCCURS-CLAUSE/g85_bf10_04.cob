@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf10_04
       *> rules: [1985-SR-VI.5.8.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.3 SR2 - "Data-name-1 and data-name-2 may be qualified."

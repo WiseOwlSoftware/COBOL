@@ -2,7 +2,7 @@
       *> id: w85_pb7175_sort_merge_record_ranges
       *> rules: [1985-SR-XI.4.1.3-3, 1985-SR-XI.4.1.3-11,
       *>    1985-SR-XI.4.4.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7175): the legal form of

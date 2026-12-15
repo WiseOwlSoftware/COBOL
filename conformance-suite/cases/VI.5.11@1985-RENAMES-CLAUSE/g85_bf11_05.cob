@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf11_05
       *> rules: [1985-GR-VI.5.11.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.11.4 GR2 - "When data-name-3 is not specified, all of

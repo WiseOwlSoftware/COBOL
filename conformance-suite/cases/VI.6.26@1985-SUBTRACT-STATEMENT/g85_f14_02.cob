@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f14_02
       *> rules: [1985-GR-VI.6.26.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.26.4 GR3 - 'data items in identifier-1 are

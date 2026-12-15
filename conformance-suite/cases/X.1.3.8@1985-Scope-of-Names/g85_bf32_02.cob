@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf32_02
       *> rules: [1985-GR-X.1.3.8.2-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.1.3.8.2 GR2 - when the set of names (GR1: the names

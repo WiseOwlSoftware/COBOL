@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-XII_3_3-7
       *> rules: [1985-SR-XII.3.3-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XII.3.3 SR7: "Pseudo-text-1 must not consist entirely of

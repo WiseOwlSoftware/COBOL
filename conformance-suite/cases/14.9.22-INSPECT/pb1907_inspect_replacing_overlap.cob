@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1907_inspect_replacing_overlap
       *> rules: [GR-14.9.22.4-18, 1985-GR-VI.6.18.4-16]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS3. ISO 14.9.22.4 GR18

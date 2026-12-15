@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_3_1_1_3-2
       *> rules: [1985-GR-VI.6.3.1.1.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.3.1.1.3 GR2 (Relation Condition). An output test:

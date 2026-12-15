@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1_tan_format
       *> rules: [1989-AR-A.2.43.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

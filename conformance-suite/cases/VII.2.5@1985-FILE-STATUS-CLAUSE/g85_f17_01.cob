@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f17_01
       *> rules: [1985-FMT-VII.2.5.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.5.2 - FILE STATUS IS data-name-1, in which only

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf21_04
       *> rules: [1985-GR-VIII.4.4.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.4.4 GR11 - OPEN EXTEND positions a relative file

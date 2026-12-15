@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf22_06
       *> rules: [1985-GR-XIII.3.3.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.3.4 GR3 - an external report file connector, every

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5867_picture_separator_85
       *> rules: [1985-SR-IV.4.2.1-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5867 - §1985:IV.4.2.1 SR2: "the punctuation

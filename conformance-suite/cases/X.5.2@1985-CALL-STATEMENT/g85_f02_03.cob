@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_03
       *> rules: [1985-GR-X.5.2.4-5, 1985-GR-X.5.2.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR5 - G85F02SB (not initial) and its contained

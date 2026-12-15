@@ -208,6 +208,18 @@ def case_13_the_verdict_line_names_its_edition(expect):
     expect("2002", T.verdict_line(c, "2002").startswith("=== OBLIGATIONS 2002: 2 of 3"))
 
 
+def case_14_a_test_of_the_older_rule_a_row_continues_credits_the_row_where_it_accepts(expect):
+    rows = [_row("2002-GR-1"), _row("2002-GR-2"), _row("2002-GR-3")]
+    cases = [Case("t85", ("1985-GR-1",), ("85", "2002"), in_suite=True), Case("t85only", ("1985-GR-2",), ("85",), in_suite=True)]
+    continues = {"2002-GR-1": ["1985-GR-1"], "2002-GR-2": ["1985-GR-2"]}
+    got = {f.rule_id: f for f in T.classify(rows, cases, diagnostics={}, determined=lambda r: False, derived=lambda r: False,
+                                           test_refs=lambda r: [], edition="2002", continues=lambda r: continues.get(r["rule-id"], ()))}
+    expect.equal("a test accepted at 2002 that names the continued 1985 rule is a suite witness",
+                 (got["2002-GR-1"].witness, got["2002-GR-1"].tests), ("suite", ("t85",)))
+    expect.equal("a test accepted at 85 alone credits nothing", got["2002-GR-2"].witness, "no-test")
+    expect.equal("a row that continues nothing is not credited", got["2002-GR-3"].witness, "no-test")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

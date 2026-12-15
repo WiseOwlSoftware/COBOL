@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-VI_5_12_2
       *> rules: [1985-FMT-VI.5.12.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.12.2 (THE SIGN CLAUSE), the general format

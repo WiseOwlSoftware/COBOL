@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf14_03
       *> rules: [1985-GR-VI.6.6.4-1, 1985-GR-VI.6.6.4-2, 1985-GR-VI.6.6.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.6.4 GR1 - format 1: the operands before TO are summed

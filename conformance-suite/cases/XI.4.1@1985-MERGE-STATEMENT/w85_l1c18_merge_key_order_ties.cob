@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1c18_merge_key_order_ties
       *> rules: [1985-GR-XI.4.1.4-3, 1985-GR-XI.4.1.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

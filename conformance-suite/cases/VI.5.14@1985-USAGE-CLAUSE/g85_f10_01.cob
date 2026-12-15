@@ -2,7 +2,7 @@
       *> id: g85_f10_01
       *> rules: [1985-SR-VI.5.14.3-1, 1985-SR-VI.5.14.3-2,
       *>    1985-SR-VI.5.14.3-4, 1985-GR-VI.5.14.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.3 SR1 - USAGE written in a level 77, a level 01

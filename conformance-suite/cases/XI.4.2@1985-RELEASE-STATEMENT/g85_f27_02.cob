@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f27_02
       *> rules: [1985-GR-XI.4.2.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.2.4 GR1 - each RELEASE releases the record named by

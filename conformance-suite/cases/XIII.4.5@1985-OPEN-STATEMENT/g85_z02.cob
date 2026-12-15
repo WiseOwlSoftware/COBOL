@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_z02
       *> rules: [1985-GR-XIII.4.5.4-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.5.4 GR10 - OPEN EXTEND positions the report file

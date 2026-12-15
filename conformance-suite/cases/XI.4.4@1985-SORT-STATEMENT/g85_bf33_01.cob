@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf33_01
       *> rules: [1985-GR-XI.4.4.4-1, 1985-GR-XI.4.4.4-13]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.4.4 GR1 - a short USING record is space filled on

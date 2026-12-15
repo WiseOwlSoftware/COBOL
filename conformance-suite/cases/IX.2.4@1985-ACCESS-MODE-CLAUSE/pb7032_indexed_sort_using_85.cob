@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7032_indexed_sort_using_85
       *> rules: [1985-SR-IX.2.4.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.4.3 SR1: "The ACCESS MODE IS RANDOM clause must not be

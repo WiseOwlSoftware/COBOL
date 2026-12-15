@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-IX_4_7_3-2
       *> rules: [1985-SR-IX.4.7.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.7.3 SR2 (THE START STATEMENT). An output test: the

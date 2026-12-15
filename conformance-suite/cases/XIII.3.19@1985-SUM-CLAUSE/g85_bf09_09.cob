@@ -2,7 +2,7 @@
       *> id: g85_bf09_09
       *> rules: [1985-GR-XIII.3.19.4-3, 1985-GR-XIII.3.19.4-8,
       *>    1985-GR-XIII.3.19.4-10, 1985-GR-XIII.3.19.4-12]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.19.4 GR3 - one sum counter per entry however many

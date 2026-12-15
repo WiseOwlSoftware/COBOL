@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf31_03
       *> rules: [1985-GR-VIII.4.7.4-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.7.4 GR10 - "The comparison described in general

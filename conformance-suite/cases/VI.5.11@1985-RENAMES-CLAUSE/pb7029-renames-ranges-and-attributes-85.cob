@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-renames-ranges-and-attributes-85
       *> rules: [1985-GR-VI.5.11.4-1, 1985-GR-VI.5.11.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.11.4 GR1, "When data-name-3 is specified, data-name-1 is a group item which includes

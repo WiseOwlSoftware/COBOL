@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb344_use_mode_read_exception-use-85
       *> rules: [1985-GR-VII.4.6.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is

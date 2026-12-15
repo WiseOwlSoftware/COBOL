@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf20_01
       *> rules: [1985-GR-VII.2.5.4-1, 1985-GR-VII.2.5.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.5.4 GR1 - "the data item referenced by data-name-1

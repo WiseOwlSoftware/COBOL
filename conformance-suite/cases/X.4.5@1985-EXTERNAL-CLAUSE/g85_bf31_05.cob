@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf31_05
       *> rules: [1985-GR-X.4.5.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.4.5.4 GR1 - the external record "may be accessed and

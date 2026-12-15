@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf26_02
       *> rules: [1985-GR-VIII.1.3.4-3, 1985-GR-VIII.1.3.5-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.1.3.4 GR3 - a relative-file statement that meets

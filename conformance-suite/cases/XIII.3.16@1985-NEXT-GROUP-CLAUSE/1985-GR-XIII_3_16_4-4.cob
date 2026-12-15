@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_16_4-4
       *> rules: [1985-GR-XIII.3.16.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.16.4 GR4 (THE NEXT GROUP CLAUSE). An output test:

@@ -4,7 +4,7 @@
       *>    1985-GR-VI.6.18.4-6, 1985-GR-VI.6.18.4-10,
       *>    1985-GR-VI.6.18.4-11, 1985-GR-VI.6.18.4-14,
       *>    1985-GR-VI.6.18.4-18]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.18.4 GR1 GR4 GR6 GR10 GR11 GR14 GR18 - INSPECT

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c21_initial_program_state
       *> rules: [GR-11.10.4-3, 1985-GR-X.2.4.2-4, 1985-GR-X.3.1.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:11.10.4 GR3 — INITIAL program and its containees restart

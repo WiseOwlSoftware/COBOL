@@ -3,7 +3,7 @@
       *> rules: [1989-RV-A.2.10.4-1, 1989-RV-A.2.21.4-1,
       *>    1989-RV-A.2.39.4-1, 1989-RV-A.2.43.4-1, 1989-RV-A.2.5.4-1,
       *>    1989-RV-A.2.6.4-1, 1989-RV-A.2.6.4-2, 1989-RV-A.2.7.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

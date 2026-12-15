@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-VII_2_13_2
       *> rules: [1985-FMT-VII.2.13.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.13.2 (THE SAME CLAUSE), the general format

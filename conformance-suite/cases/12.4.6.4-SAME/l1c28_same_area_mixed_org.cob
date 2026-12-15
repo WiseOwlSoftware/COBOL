@@ -3,7 +3,7 @@
       *> rules: [SR-12.4.6.4.3-4, GR-12.4.6.4.4-1, 1985-SR-VII.2.13.3-4,
       *>    1985-GR-VII.2.13.4-1, 1985-GR-IX.2.8.3-2,
       *>    1985-SR-XI.2.5.3-6, 1985-GR-XIII.2.4.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.6.4.3 SR4 / §2023:12.4.6.4.4 GR1 — one file-area SAME

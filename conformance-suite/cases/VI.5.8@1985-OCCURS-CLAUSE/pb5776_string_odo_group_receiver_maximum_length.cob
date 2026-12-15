@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5776_string_odo_group_receiver_maximum_length
       *> rules: [1985-GR-VI.5.8.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5776 - §1985:VI.5.8.4 GR3b: when a group holding an OCCURS DEPENDING ON table whose object (data-name-1)

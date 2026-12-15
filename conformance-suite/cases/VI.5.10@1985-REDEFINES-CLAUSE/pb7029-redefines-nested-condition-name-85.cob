@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-redefines-nested-condition-name-85
       *> rules: [1985-GR-VI.5.10.4-1, 1985-GR-VI.5.10.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.10.4 GR1, "Storage allocation starts at data-name-2 and continues over a storage area

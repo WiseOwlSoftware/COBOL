@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f03_03
       *> rules: [1985-SR-IV.4.2.2.2.1.2-2, 1985-GR-IV.4.2.2.2.1.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.2.1.2 SR2 - two contiguous quotation marks in a

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f17_07
       *> rules: [1985-GR-IX.2.5.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.5.4 GR4 - data-name-1 need be described in only one

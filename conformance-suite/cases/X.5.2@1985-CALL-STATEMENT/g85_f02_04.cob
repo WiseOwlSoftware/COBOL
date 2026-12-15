@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_04
       *> rules: [1985-GR-X.5.2.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR4 - two programs named G85F02DP and two named

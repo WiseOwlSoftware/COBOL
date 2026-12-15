@@ -2,7 +2,7 @@
       *> id: g85_f18_03
       *> rules: [1985-GR-VII.3.8.4-8, 1985-GR-VII.3.8.4-9,
       *>    1985-GR-VII.3.8.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

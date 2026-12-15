@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf22_07
       *> rules: [1985-SR-VII.3.8.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.8.3 SR1 - Format 1: no record description larger

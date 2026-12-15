@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1190_varying_advancing_bounds-max-indexed-use-85
       *> rules: [1985-GR-IX.4.9.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The larger-than-the-largest half of

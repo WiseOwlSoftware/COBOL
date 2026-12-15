@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf32_03
       *> rules: [1985-FMT-X.4.6.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:X.4.6.2 - the GLOBAL clause general format, IS GLOBAL,
