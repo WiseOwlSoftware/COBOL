@@ -2395,8 +2395,8 @@
     "why": "No control footing defined, so TERMINATE produces none."
    },
    "VCR-7.82": {
-    "reached": true,
-    "why": "D3 NEXT GROUP 8 ends on line 9 (not below 8), so the integer is saved and the next body group D1 forces a page advance (P2 to P3 in the expected output)."
+    "reached": false,
+    "why": "D3 NEXT GROUP 8 printed on line 9 saves 8 and forces the page advance before D1 (relative lines only, line 86); 1985 then presents D1 'on the line immediately following the line indicated by the value contained in LINE-COUNTER' (§1985:XIII.3.10.8 GR4b, LINE-COUNTER = the saved 8) and 2002 prints it 'on the next line following the line number in the save location' (§2002:13.16.35.3 GR4a): line 9 at both, so the P3 lines and LC values are the same."
    },
    "VCR-7.90": {
     "reached": false,
@@ -2443,8 +2443,8 @@
     "why": "No control footing defined, so TERMINATE produces none after the saved integer."
    },
    "VCR-7.82": {
-    "reached": true,
-    "why": "Second DL (NEXT GROUP 6) prints on line 7, not below 6, so 6 is saved and LC set to 18; DX then forces a page advance (PAGE 2 LC 7)."
+    "reached": false,
+    "why": "The second DL (NEXT GROUP IS 6, printed on line 7) saves 6 and forces a page advance before DX (LINE PLUS 1, line 54); 1985 puts DX on the line after the saved integer moved into LINE-COUNTER (§1985:XIII.3.10.8 GR4b) and 2002 'on the next line following the line number in the save location' (§2002:13.16.35.3 GR4a), line 7 of page 2 at both, so PAGE 2 LC 7 does not change."
    },
    "VCR-7.90": {
     "reached": false,
@@ -2465,8 +2465,8 @@
     "why": "The report has no COLUMN beyond about 20 and no line near 999 columns; with the PAGE clause carrying no width, the default page width of 999 never limits what prints."
    },
    "VCR-7.99": {
-    "reached": true,
-    "why": "The report footing RF-T (LINE PLUS 2) follows a defined page footing PF-T that has no printable item, so no page footing is presented; the 1985 rule (presented page footing, else FOOTING 20 + 2 = line 22) sets its position, where 2002 GR7g/8g key on a page footing being specified."
+    "reached": false,
+    "why": "The only heading/footing placement shown is RF-T LINE PLUS 2 after a page footing with no printable line: 1985 places it by 'adding one and the value of integer-5' (§1985:XIII.3.10.10 GR1a/GR3b, FOOTING 20 + 2 = 22) and 2002 'if no page footing has been printed on the same page, the line number is given by (FOOTING integer + integer-2)' (§2002:13.16.33.3 GR5b.5), line 22 at both; DET at absolute LINE 5 is inside both limits, so VCR-7.99 changes nothing."
    }
   },
   "1985-GR-XIII_3_10_8-1": {
@@ -4563,8 +4563,8 @@
   },
   "g85_bf03_02": {
    "VCR-7.109": {
-    "reached": true,
-    "why": "IF HIGH-VALUE > \"M\" (and \"N\", \"B\", \"A\") compares a figurative constant with a literal: no variable in the condition."
+    "reached": false,
+    "why": "IF HIGH-VALUE > \"M\" (lines 44-47) compares a figurative constant with a literal, which lacks a variable under §1985:VI.6.3.1.1 and lacks a non-literal operand under §2002:8.8.4.1.1 alike (a figurative constant is a literal at 2002), so both editions treat it the same and VCR-7.109 changes no output."
    },
    "VCR-7.138": {
     "reached": false,
@@ -4625,8 +4625,8 @@
   },
   "g85_bf05_01": {
    "R:1985-GR-IV.4.3.8.4.4-3": {
-    "reached": true,
-    "why": "writes a reference modifier after an ALL subscript in a function argument (S (ALL) (2:1)), which 1985 defines (§1985:IV.4.3.8.4.4 GR3a) and the 2002 argument form (§2002:15.2 p4) does not admit."
+    "reached": false,
+    "why": "S (ALL) (2:1) and S (ALL) (3:1) as MAX/ORD-MIN arguments (lines 62, 64) fit the 2002 identifier format (§2002:8.4.2.1.2 SR1, recursive identifiers) with ALL allowed 'when the subscripted identifier is used as an intrinsic function argument' (§2002:8.4.1.2.2 SR6); no 2002 syntax rule demands a diagnostic, and the test's accept [85, 2002] already treats it as 2002 source."
    },
    "VCR-7.138": {
     "reached": false,
@@ -5023,8 +5023,8 @@
   },
   "g85_bf15_02": {
    "VCR-7.109": {
-    "reached": true,
-    "why": "L4 `FUNCTION RANDOM (7) < 2 AND FUNCTION RANDOM (5) < 2` and L2/L5 relations such as `FUNCTION RANDOM (7) < 2` hold no data-item variable, the form 1985 requires and 2002 relaxes to a non-literal operand."
+    "reached": false,
+    "why": "FUNCTION RANDOM (7) < 2 (lines 61, 69, 77, 85, 93, 101) has no variable, flagged by §1985:VI.6.3.1.1 but not by §2002:8.8.4.1.1 ('an operand that is not a literal'); the 85 side is only a warning and every condition is evaluated as written, so the seven displayed lines are identical at 2002."
    }
   },
   "g85_bf15_04": {
@@ -6015,8 +6015,8 @@
     "why": "No control footing follows an absolute NEXT GROUP integer saved on a body group, so TERMINATE produces no footings affected by a saved integer."
    },
    "VCR-7.82": {
-    "reached": true,
-    "why": "DE-AS (NEXT GROUP 6) prints on lines 9 and 10, so its last line is not below 6 and the integer is saved (LINE-COUNTER set to FOOTING); the next body group DE-R (G09) is then preceded by the page advance and positioned from the saved 6."
+    "reached": false,
+    "why": "The only saved integer is DE-AS NEXT GROUP 6 (printed on 9-10, line 153); the next body group DE-R (LINE PLUS 1, line 156) follows a page advance and lands on line 7 both by §1985:XIII.3.10.8 GR4b (the line after LINE-COUNTER, which holds the saved 6) and by §2002:13.16.35.3 GR4a ('on the next line following the line number in the save location'); every other NEXT GROUP is satisfied or relative/NEXT PAGE, so the R-1 and R-2 lines print alike."
    },
    "VCR-7.90": {
     "reached": false,
@@ -7749,8 +7749,8 @@
   },
   "l1_random_unseeded_first_reference": {
    "VCR-7.115": {
-    "reached": true,
-    "why": "The program compares COMP-2 operands: IF V1 < 0 OR V1 NOT < 1, IF V1 = V2 and IF W1 = W2."
+    "reached": false,
+    "why": "The COMP-2 comparisons (lines 74, 81, 86, 95) test a stored double against 0 and 1 or against another stored double; algebraic comparison (§1985:VI.6.3.1.1.1) and native comparison (§2002:8.8.4.1.1.3) agree exactly on such values, so VCR-7.115 changes nothing printed."
    }
   },
   "l1_release_from_sender_available": {
@@ -8477,8 +8477,8 @@
   },
   "l1c37_write_eop_spelling": {
    "F.1-30": {
-    "reached": true,
-    "why": "LINAGE 5 FOOTING AT 3: the second and third WRITE PREC (counter 3, 4) reach end-of-page and each carries both AT EOP and NOT AT END-OF-PAGE/NOT EOP."
+    "reached": false,
+    "why": "LINAGE 5 FOOTING 3 (line 54) never overflows (the counter peaks at 4 < 5, as the header states), so W2/W3 are footing end-of-page conditions where §1985:VII.4.7.4 GR9 withholds NOT EOP and GR18 runs EOP; §2002:F.1 item 30 only settles the page-overflow case, so the output W1 NOT 2 / W2 AT 3 / W3 AT 4 is the same at both editions."
    },
    "VCR-7.145": {
     "reached": false,
@@ -8519,8 +8519,8 @@
     "why": "The RD has no CONTROL clause and no control footing, so TERMINATE produces no control footing after a saved NEXT GROUP integer."
    },
    "VCR-7.82": {
-    "reached": true,
-    "why": "DET-S has NEXT GROUP PLUS 1 and DET-N NEXT GROUP PLUS 9 under LAST DETAIL 7, and later body groups follow, with PAGE-COUNTER and LINE-COUNTER displayed after each."
+    "reached": false,
+    "why": "VCR-7.82 is the saved NEXT GROUP integer of an ABSOLUTE NEXT GROUP (§2002:13.16.35.3 GR4a 'integer-1 is placed in a save location'); lines 89 and 91 write only relative NEXT GROUP PLUS 1/PLUS 9, governed identically by §1985:XIII.3.10.8 GR6b (trial sum, else FOOTING) and §2002:13.16.35.3 GR4b, so no saved integer exists and the counters print alike."
    },
    "VCR-7.90": {
     "reached": false,
@@ -9227,8 +9227,8 @@
   },
   "pb1470_relation_of_two_literals_runs": {
    "VCR-7.109": {
-    "reached": true,
-    "why": "Conditions such as IF 1 = 1, IF 1 < 2 and IF ZERO = ZERO contain no variable operand, only literals and figurative constants."
+    "reached": false,
+    "why": "Every relation (lines 54-64: 1 = 1, ZERO = ZERO, \"A\" = SPACE, SB = \"B\", UNTIL 1 = 1) is literal/figurative only, which violates §1985:VI.6.3.1.1 ('at least one reference to a variable') and §2002:8.8.4.1.1 ('an operand that is not a literal') identically, a warning at each edition; the register itself rules this form not reached for pb7197-alphabet-is-standard-1-twice-85, so VCR-7.109 changes nothing here."
    },
    "VCR-7.114": {
     "reached": false,
@@ -9697,8 +9697,8 @@
     "why": "ALL \"ab\" is compared with alphanumeric A(1:n) and with other ALL literals; no numeric item is involved."
    },
    "VCR-7.109": {
-    "reached": true,
-    "why": "IF LOW-VALUE = LOW-VALUE, IF ALL \"ab\" = ALL \"aba\" and IF SPACE = ALL \"  \" contain no variable operand."
+    "reached": false,
+    "why": "Class stands on VCR-7.144 alone (line 154 IF ALL \"ab\" = ALL \"aba\": §2002:8.3.1.2.5.3 GR2b sizes a figurative 'in association with a data item, literal, or intermediate result'); VCR-7.109 is not reached, because LOW-VALUE = LOW-VALUE and the other figurative-only relations violate §1985:VI.6.3.1.1 ('at least one reference to a variable') and §2002:8.8.4.1.1 ('an operand that is not a literal') alike."
    },
    "VCR-7.138": {
     "reached": false,
@@ -10077,8 +10077,8 @@
     "why": "The NUMVAL arguments '0.000000000000001' and '2' hold no CR or DB."
    },
    "VCR-7.109": {
-    "reached": true,
-    "why": "IF 10 ** -15 / 2 > 0 is built only from literals, with no variable operand."
+    "reached": false,
+    "why": "Line 54 IF 10 ** -15 / 2 > 0 (and the FUNCTION NUMVAL relations) lack a variable, which §1985:VI.6.3.1.1 flags and §2002:8.8.4.1.1 does not; the 85 side is a warning and the condition is evaluated as written at both (D-RELLITERAL), so the printed lines are identical; the test's own accept {from: 85} with one golden says the same."
    }
   },
   "pb3563_renames_thru_numeric_leaf_characters": {
@@ -10337,8 +10337,8 @@
   },
   "pb420_initialize_float_receiver_85": {
    "VCR-7.115": {
-    "reached": true,
-    "why": "The program compares a floating-point operand: IF DW >= 1 AND DW <= 7 with DW USAGE COMP-2."
+    "reached": false,
+    "why": "The only float comparison is line 92, IF DW >= 1 AND DW <= 7 with DW an integer day number 1..7; comparing an exactly representable integer by algebraic value (§1985:VI.6.3.1.1.1 'with respect to the algebraic value of the operands') and by native arithmetic (§2002:8.8.4.1.1.3) gives the same truth value, so VCR-7.115 changes no printed line."
    }
   },
   "pb422_all_multichar_numeric_85": {
@@ -10449,8 +10449,8 @@
   },
   "pb4432_qualified_condition_name_beside_own_index_name": {
    "F.2-108": {
-    "reached": true,
-    "why": "RELF is declared as an index-name in INDEXED BY RELF and the word is written again as the qualified condition-name RELF OF X, naming a different entity in the container."
+    "reached": false,
+    "why": "F.2-108 is listed under §2002:F.2 'Substantive changes not affecting existing programs' (item 108 'Index-names may be qualified in the same manner as data and condition-names'); the program (accept from 85) writes RELF OF X (lines 32-34), which identifies the container's level-88 at both editions, so it prints NOT/COND alike, the same reasoning the register applied to pb5975-qualified-global-data-beside-own-index-85."
    },
    "R:1985-GR-X.5.4.4-4": {
     "reached": false,
@@ -11329,8 +11329,8 @@
   },
   "pb5209_all_subscript_reference_modified_85": {
    "R:1985-GR-IV.4.3.8.4.4-3": {
-    "reached": true,
-    "why": "writes a reference modifier after an ALL subscript as a function argument, which 1985 defines (§1985:IV.4.3.8.4.4 GR3a) and 2002 does not admit."
+    "reached": false,
+    "why": "TE (ALL) (2:1), C2 (ALL ALL) (2:1) and the other forms (lines 54-64) are function arguments that 2002 admits syntactically (§2002:8.4.1.2.2 SR6 'used as an intrinsic function argument'; §2002:8.4.2.1.2 SR1 recursive identifier formats); no explicit 2002 syntax rule forbids the reference modifier after ALL, so §2002:3.1.1 requires no diagnostic and the class is not flagged-twin."
    }
   },
   "pb5210_close_lock_exception_paths-use-85": {
@@ -11633,8 +11633,8 @@
   },
   "pb524_linage_operand_shapes": {
    "F.1-30": {
-    "reached": true,
-    "why": "PAGE-A has LINAGE 7 FOOTING AT 3; its second WRITE A-REC (counter 3) reaches end-of-page and the WRITE carries both AT END-OF-PAGE and NOT AT END-OF-PAGE."
+    "reached": false,
+    "why": "F.1-30 is not reached: the only end-of-page (line 76, PAGE-A counter 3 of page 7) is a footing-area end-of-page with no page overflow, where §1985:VII.4.7.4 GR9 already withholds imperative-statement-2 ('the end-of-page condition does not occur') and GR18 runs END-OF-PAGE; the 2002 change is confined to the overflow case (§2002:F.1 item 30: 'what happened when there was a page overflow condition and an end-of-page condition'), so both editions print A EOP 3."
    },
    "VCR-7.145": {
     "reached": false,
@@ -12411,8 +12411,8 @@
   },
   "pb5677_figurative_digit_to_noninteger_85": {
    "VCR-7.138": {
-    "reached": true,
-    "why": "PROGRAM COLLATING SEQUENCE ALF5 is ALPHABET ALF5 IS \"5\", so LOW-VALUE is the character \"5\" (§1985:IV.4.2.2.2.3 GR4: the lowest-ordinal character of the program collating sequence); MOVE LOW-VALUE TO NV NE NEB NS NI NP NB is a nonzero digit fill sent to numeric/numeric-edited/packed/binary receivers, which is exactly the changed form (1985 positions vs 2002 digit count). Judge missed that LOW-VALUE is a digit here."
+    "reached": false,
+    "why": "Line 69 MOVE LOW-VALUE (the digit 5) gives every receiver the same value at both editions: the 1985 fill (receiver's character positions) and the 2002 fill (§2002:14.8.24.3 GR4b 'the number of digits is the same as the number of digits in the receiving operand') are unsigned integers of 5s at least as long as each receiver's integer part, so NV 555.00, NE 555.00, NEB $55.00, NS 55500+, NI 555 do not change and the variant's changed effect never arises (as the register rules for MOVE ALL \"12\" to PIC 9(4) in 1985-SR-IV_4_2_2_2_3-L3_2)."
    }
   },
   "pb571_class_condition_one_table": {
@@ -13029,8 +13029,8 @@
     "why": "No serial SEARCH starts with an index below 1 or past the last occurrence; the starting index is set within the table (or the statement is SEARCH ALL, which ignores the incoming index)."
    },
    "VCR-7.109": {
-    "reached": true,
-    "why": "WHEN 1 + 1 = 2, WHEN 3 IS POSITIVE, IF 2 * 2 = 4, IF 1 = 2, IF 0 IS NEGATIVE are conditions made only of literals."
+    "reached": false,
+    "why": "Lines 35-42 (WHEN 1 + 1 = 2, IF 2 * 2 = 4, IF 1 = 2, 3 IS POSITIVE) hold no variable, flagged at 85 under §1985:VI.6.3.1.1 and partly not at 2002 (§2002:8.8.4.1.1 asks only for 'an operand that is not a literal', and an arithmetic expression is one); the 85 flag is a warning and every condition is evaluated as written at both editions, so T1-T6 print identically."
    },
    "VCR-7.114": {
     "reached": false,
@@ -13049,8 +13049,8 @@
   },
   "pb5833-all-refmod-alphanumeric-max-min-85": {
    "R:1985-GR-IV.4.3.8.4.4-3": {
-    "reached": true,
-    "why": "writes a reference modifier after an ALL subscript in a function argument (S (ALL) (2:1)), which 1985 defines (§1985:IV.4.3.8.4.4 GR3a) and the 2002 argument form (§2002:15.2 p4) does not admit."
+    "reached": false,
+    "why": "N-EL (ALL) (2:1) (line 34) is inside the 2002 general format: identifier Format 3 takes any identifier recursively (§2002:8.4.2.1.2 SR1 'that other identifier may be any of the formats for an identifier'), and §2002:8.4.1.2.2 SR6 allows ALL 'when the subscripted identifier is used as an intrinsic function argument'; no 2002 syntax rule is violated, so no diagnostic is required (the test's own accept [85, 2002] agrees)."
    }
   },
   "pb5844_rd_implementor_names": {
@@ -13987,8 +13987,8 @@
     "why": "RECORD CONTAINS 57 TO 60; bounds unequal."
    },
    "VCR-7.111": {
-    "reached": true,
-    "why": "Reached is right but the reason is not: at 1985 the ODO record SR1 is sized at 57 by VII.3.8.4 GR15 (the program header relies on it) so the RELEASE is in range, while at 2002 the released size follows the current N (12 bytes) against SD RECORD CONTAINS 57 TO 60 and sets EC-SORT-MERGE-RELEASE (13.16.41.3 GR19b)."
+    "reached": false,
+    "why": "SD SW is Format 3 (RECORD CONTAINS 57 TO 60); §2002:13.16.41.3 GR18 'the size of each record is completely defined in the record description entry' and GR3 (maximum occurrences counted) size SR1 at 57 exactly as 1985 VII.3.8.4 GR15 does; GR13c's current-occurrence sizing is a Format 2 rule, so the RELEASE at N = 1 is in range at 2002 and EC-SORT-MERGE-RELEASE (GR19b) is never set."
    },
    "VCR-7.138": {
     "reached": false,
@@ -14051,8 +14051,8 @@
   },
   "pb6854-seq-linage-footing-operands-85": {
    "F.1-30": {
-    "reached": true,
-    "why": "The WRITE PREC in PB6854LW has both AT END-OF-PAGE and NOT AT END-OF-PAGE on a LINAGE 4 FOOTING AT 3 file; by the second or third of three one-line WRITEs the counter is in the footing area, so a page overflow occurs on that WRITE."
+    "reached": false,
+    "why": "LINAGE 4 FOOTING 3 with three single-line WRITEs (line 67): counters 2, 3, 4 never exceed the body of 4, so LINE-TWO/LINE-THR are footing end-of-page conditions where §1985:VII.4.7.4 GR9 already withholds NOT END-OF-PAGE ('the end-of-page condition does not occur'); §2002:F.1 item 30 concerns only a page overflow condition, so the output is the same."
    },
    "R:1985-GR-X.5.4.4-4": {
     "reached": false,
@@ -14767,8 +14767,8 @@
   },
   "pb7031_write_advancing_forms_85": {
    "F.1-30": {
-    "reached": true,
-    "why": "P is LINAGE 6 FOOTING AT 5; WRITE BBBB AFTER ADVANCING 2 LINES (counter 3 to 5) with both AT END-OF-PAGE and NOT AT END-OF-PAGE reaches the footing start, so page overflow occurs on a WRITE with both phrases."
+    "reached": false,
+    "why": "LINAGE 6 FOOTING 5: WRITE BBBB AFTER ADVANCING 2 LINES (line 58) takes the counter from 3 to 5, inside the body, so it is a plain footing end-of-page where §1985:VII.4.7.4 GR18 runs END-OF-PAGE and GR9 withholds NOT END-OF-PAGE; no WRITE overflows, so the §2002:F.1 item 30 change ('when there was a page overflow condition and an end-of-page condition') is never reached."
    },
    "VCR-7.145": {
     "reached": false,
@@ -16225,8 +16225,8 @@
     "why": "STD1 collates operands made of letters and digits; the \"[\" and \"]\" appear only in DISPLAY literals, not in any compared or collated operand."
    },
    "R:1985-GR-IV.4.3.8.4.4-3": {
-    "reached": true,
-    "why": "writes a reference modifier after an ALL subscript in a function argument (S (ALL) (2:1)), which 1985 defines (§1985:IV.4.3.8.4.4 GR3a) and the 2002 argument form (§2002:15.2 p4) does not admit."
+    "reached": false,
+    "why": "S (ALL) (2:1) in FUNCTION MAX/ORD-MAX (lines 121, 123) violates no 2002 syntax rule: §2002:8.4.2.1.2 SR1 lets a reference-modified identifier be built on any identifier format, and §2002:8.4.1.2.2 SR6 permits ALL 'when the subscripted identifier is used as an intrinsic function argument'; R:1985-GR-IV.4.3.8.4.4-3 rests on descriptive 15.2 text, not a syntax rule, so no diagnostic is required."
    },
    "VCR-7.138": {
     "reached": false,
