@@ -1101,6 +1101,18 @@ def case_17_a_read_record_follows_a_recorded_move_of_its_rule(expect):
            sorted(s.name for s in R.load(2002, d, [], superseded=True) if p4 in s.reads) == ["r-01", "r-02", "r-03"])
 
 
+def case_17b_the_suite_credit_takes_only_a_same_read_its_refuter_upheld(expect):
+    """kb/Work PB7218: `upheld_same` names the rules a test credit may rest on: SAME and UPHELD, with the rules the read
+    points at; a SAME no refuter upheld, an OVERTURNED one, a DIFFERENT read and a SAME with no refuter record credit nothing."""
+    d = scratch_dir("lineage-reads-upheld")
+    ids = [f"2002-GR-1.1.3-{n}" for n in range(1, 6)]
+    reads = [F.read(ids[0]), F.read(ids[1]), F.read(ids[2]), {**F.read(ids[3], "DIFFERENT"), "to": []}, F.read(ids[4])]
+    refutes = [F.refute(ids[0]), {**F.refute(ids[1]), "verdict": "OVERTURNED"}, {**F.refute(ids[2]), "verdict": "DOUBTFUL"}]
+    (d / "r-01.json").write_text(json.dumps(F.record("r-01", reads, refutes)), encoding="utf-8", newline="\n")
+    got = R.upheld_same(R.load(2002, d, []))
+    expect.equal("only the SAME its refuter UPHELD, with its pointer", got, {ids[0]: list(F.read(ids[0])["to"])})
+
+
 def case_18_a_read_of_a_rule_no_catalog_holds_and_no_move_maps_is_refused(expect):
     """A relabel (p5 to p4) leaves a sealed read record naming the old id. With the move recorded the
     read follows it and nothing is refused; with no move, the gate's audit (`unknown_rule_errors`, run by `check` and by

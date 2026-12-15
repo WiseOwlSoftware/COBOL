@@ -54,6 +54,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts
 from standard_streams import ensure_utf8  # noqa: E402
 import inventory_view  # noqa: E402  (scripts/spec: the one view of a held edition's rows)
 import lineage  # noqa: E402  (scripts/spec: the continuation of an older edition's rule)
+import lineage_reads  # noqa: E402  (scripts/spec: the reads a row's continuation may rest on)
 
 #: The witness kinds in the order a row is counted under the first that holds.
 WITNESS = ("non-support", "suite", "determination", "derivation", "implementor-only", "accepted-uncleared",
@@ -151,7 +152,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
     implementor may decline (ENTER) is a choice a refusal test pins.
 
     `continues` names, for a row, the rules of an older edition the row continues (the rule lineage, DESIGN-conformance-suite.md
-    §3.5: `lineage.continued_by`, less each rule with a recorded variant). A test of such a rule that accepts at the edition
+    §3.5: `lineage.continued_by` and `lineage.read_continued_by`, less each rule with a recorded variant). A test of such a rule that accepts at the edition
     names the row as well: the test is the older rule's, placed at the edition because the rule stands there unchanged."""
     cases = list(cases)
     by_id = {c.test_id: c for c in cases}
@@ -281,8 +282,9 @@ def repair_headers(root: Path, cases: Iterable[Any], todo: dict[str, list[str]])
 # ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Callable[[dict[str, Any]], Iterable[str]]:
-    """Each row of `edition`'s catalog to the rules of the older edition it continues and no variant alters: the register of
-    the edge (`inputs.edge_register`) names the older rules whose content differs at the newer edition, and those credit nothing.
+    """Each row of `edition`'s catalog to the rules of the older edition it continues (a KEPT chain through the same rule, or
+    its upheld SAME read, kb/Work PB7218) and no variant alters: the register of the edge (`inputs.edge_register`) names
+    the older rules whose content differs at the newer edition, and those credit nothing.
     An edition that is not the edge's newer one continues nothing."""
     edge = inputs.edge_register
     if edition != edge.newer:
@@ -290,7 +292,9 @@ def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Calla
     older = inventory_view.inventory(int(edge.older) + 1900, inputs.schema)
     altered = edge.by_rule()
     carried = lineage.continued_by(older, rows, inputs.schema)
-    return lambda row: [x for x in carried.get(row["rule-id"], ()) if x not in altered]
+    upheld = lineage_reads.upheld_same(lineage_reads.load(int(edition)))
+    read = lineage.read_continued_by(older, upheld, inputs.schema)
+    return lambda row: sorted({x for x in carried.get(row["rule-id"], []) + read.get(row["rule-id"], []) if x not in altered})
 
 
 @functools.cache
