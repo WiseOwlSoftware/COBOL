@@ -143,6 +143,20 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.16.1": ["validateDefaultClause"],
     "13.16.39.1": ["reportPresentWhenClause", "validatePresentWhenClause"],
     "14.6.8.1": ["retryPhrase"],
+    "7.2.7.3.1": ["definedConditionText"],
+    "7.2.1": ["compilerDirective"],
+    "7.2.10.1": ["compilerDirective"],
+    "7.2.11.1": ["compilerDirective"],
+    "7.2.12.1": ["compilerDirective"],
+    "7.2.13.1": ["compilerDirective"],
+    "7.2.14.1": ["compilerDirective"],
+    "7.2.15.1": ["compilerDirective"],
+    "7.2.16.1": ["compilerDirective"],
+    "7.2.17.1": ["compilerDirective"],
+    "7.2.18.1": ["compilerDirective"],
+    "7.2.19.1": ["compilerDirective"],
+    "7.2.8.1": ["compilerDirective"],
+    "7.2.9.1": ["compilerDirective"],
     "8.8.4.1.1.1": ["primaryCondition"], "8.8.4.1.3.1": ["primaryCondition"], "8.8.4.1.4.1": ["primaryCondition"],
     "8.8.4.1.5.1": ["primaryCondition"], "8.8.4.1.6.1": ["primaryCondition"], "8.8.4.1.7.1": ["primaryCondition"],
     "8.8.4.1.2.1": ["unaryLogicalExpression"], "8.7.5.1": ["comparisonOperator"], "8.8.4.2.1.1": ["unaryLogicalExpression"],
@@ -156,10 +170,9 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
 #: the owed points. A row listed here that `frames_of` resolves otherwise is refused (the entry is to be deleted), and the 1985
 #: catalog lists none: a 1985 row no frame carries is an error.
 UNFRAMED = frozenset({
-    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "13.16.18.1", "7.2.1", "7.2.10.1", "7.2.11.1", "7.2.12.1", "7.2.13.1",
-    "7.2.14.1", "7.2.15.1", "7.2.16.1", "7.2.17.1", "7.2.18.1", "7.2.19.1", "7.2.7.3.1", "7.2.8.1", "7.2.9.1", "8.4.1.1.1",
-    "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1", "8.4.2.11.1", "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1",
-    "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1", "8.4.2.9.1", "8.4.3.1"
+    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "13.16.18.1", "8.4.1.1.1", "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1", "8.4.2.11.1",
+    "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1", "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1", "8.4.2.9.1",
+    "8.4.3.1"
 })
 #: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
 #: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
@@ -339,6 +352,9 @@ class Matcher:
         if k == formats.WORD:
             if node.text.isdigit():                        # a level number: any integer, its spelling is no part of a format
                 return frozenset({i + 1}) if i < self.n and t[i][1] == "int" else frozenset()
+            if node.text.startswith(">>") and node.text != ">>":     # a directive's `>>NAME`: one word or `>>` and the name, as a program spells it
+                return frozenset(j for j in ({i + 1} if i < self.n and t[i] == (node.text, "kw") else set()) |
+                                 ({i + 2} if i + 1 < self.n and t[i] == (">>", "kw") and t[i + 1] == (node.text[2:], "kw") else set()))
             return frozenset({i + 1}) if i < self.n and t[i][1] in ("kw", "id") and t[i][0] == node.text else frozenset()
         if k == formats.OPTIONAL:
             out = {i}

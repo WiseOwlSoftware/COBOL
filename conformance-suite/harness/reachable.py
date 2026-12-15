@@ -35,6 +35,7 @@ sys.path.insert(0, str(HERE))
 import coverage  # noqa: E402
 import formats  # noqa: E402
 import points  # noqa: E402
+import text_frames  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402  (coverage put scripts/ on the path)
 
 Token = coverage.Token
@@ -48,6 +49,10 @@ CANDIDATES: tuple[Token, ...] = (("", "id"), ("", "int"), ("", "str"), ("", "num
 OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
     "reference-modifier": (("(", "kw"), ("", "int"), (":", "kw"), ("", "int"), (")", "kw")),
     "simple-relational-operator": ((">", "kw"),), "extended-relational-operator": ((">=", "kw"),),
+    # the operands of a compiler directive that are text, an expression or a name no user word can be (§2002:7.2)
+    ">>compiler-instruction": (("compilerDirective", "ph"),), "exception-name": (("EC-ALL", "kw"),),
+    "text": (("text", "ph"),), "comment-text": (("commentText", "ph"),),
+    "constant-conditional-expression": (("constantConditionalExpression", "ph"),),
 }
 
 
@@ -272,12 +277,20 @@ def upheld(data: dict, directory: Path = REFUTATIONS) -> set[str]:
 #: Source for a placeholder token (`coverage.Token` of kind `ph`): the shortest text the grammar reads as that rule.
 PLACEHOLDERS = {"dataReference": "Q1", "literal": "1", "arithmeticExpression": "1", "condition": "Q1 = 1", "integerLiteral": "1",
                 "integerOperand": "1", "signedIntegerLiteral": "1", "figurativeConstant": "ZERO",
-                "functionCall": "FUNCTION CURRENT-DATE", coverage.STATEMENT: "CONTINUE"}
+                "functionCall": "FUNCTION CURRENT-DATE", "constantConditionalExpression": "1 = 1", "commentText": "T",
+                "text": "CONTINUE", text_frames.COMPILER_DIRECTIVE: ">> PAGE", coverage.STATEMENT: "CONTINUE"}
 
 PROCEDURE_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nPROCEDURE DIVISION.\nP1.\n{W}\n.\n"
 DATA_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{W}\n.\n"
 EXPRESSION_SHELL = PROCEDURE_SHELL.replace("{W}", "MOVE {W} TO Q1")
 DISPLAY_SHELL = PROCEDURE_SHELL.replace("{W}", "DISPLAY {W}")
+#: A compiler directive's program: a file for a TURN directive to name, and the statement and the period after the directive set
+#: in the columns of both reference formats, for the directive that switches to fixed form (§2002:7.2.18).
+DIRECTIVE_SHELL = ("IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n"
+                   "SELECT Q1 ASSIGN TO Q2.\nDATA DIVISION.\nFILE SECTION.\nFD Q1.\n01 Q3 PIC X.\nPROCEDURE DIVISION.\nP1.\n{W}\n"
+                   "       CONTINUE\n       .\n")
+#: The exception names a TURN witness takes in turn, so a name written twice is two names.
+EXCEPTION_NAMES = ("EC-I-O", "EC-I-O-AT-END", "EC-I-O-EOP", "EC-I-O-INVALID-KEY", "EC-I-O-LINAGE")
 CONDITION_SHELL = PROCEDURE_SHELL.replace("{W}", "IF {W} CONTINUE END-IF")
 #: The program around a witness, by the grammar rule that carries its row (`coverage.frames_of`); a rule named `...Statement`
 #: sits in a paragraph of the Procedure Division. A frame with no shell is named by `prove`: the shell is the next thing to write.
@@ -366,7 +379,8 @@ HEADS: dict[str, str] = {
     "sourceComputerParagraph": "SOURCE-COMPUTER. ", "repositoryParagraph": "REPOSITORY. ",
     "procedureDivision": "PROCEDURE DIVISION ", "arithmeticClause": "OPTIONS.\n", "entryConventionClause": "OPTIONS.\n",
 }
-SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "primaryCondition": CONDITION_SHELL,
+SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, text_frames.COMPILER_DIRECTIVE: DIRECTIVE_SHELL,
+                          text_frames.DEFINED_CONDITION: PROCEDURE_SHELL.replace("{W}", ">> IF {W}\nCONTINUE\n>> END-IF\nCONTINUE"), "primaryCondition": CONDITION_SHELL,
                           "nonNumericLiteral": DISPLAY_SHELL,
                           "figurativeConstant": _CONFIG + "SPECIAL-NAMES.\nSYMBOLIC CHARACTERS Q1 IS 1.\nPROCEDURE DIVISION.\nP1.\nDISPLAY {W}\n.\n",
                           "unaryLogicalExpression": CONDITION_SHELL, "logicalOrExpression": CONDITION_SHELL,
@@ -437,12 +451,31 @@ def render_literal(tokens: list[Token]) -> str:
     return "".join(out)
 
 
+def render_directive(tokens: list[Token]) -> str:
+    """The source of a compiler directive's witness: each directive on a line of its own, the program text between the
+    directives of a block on lines of their own (§2002:7.2: a directive begins its line)."""
+    lines: list[str] = []
+    for at, tok in enumerate(tokens):
+        before = tokens[at - 1] if at else ("", "")
+        value = tok == ("", "id") and not (before[0] in ("DEFINE", "EC-ALL", ">>CALL-CONVENTION") or
+                                           (before == ("", "id") and at > 1 and tokens[at - 2][0] == "EC-ALL"))
+        piece = "1" if value else render([tok])
+        if tok == ("EC-ALL", "kw"):
+            piece = EXCEPTION_NAMES[min(sum(t == ("EC-ALL", "kw") for t in tokens[:at]), len(EXCEPTION_NAMES) - 1)]
+        if (tok[1] == "kw" and tok[0].startswith(">>")) or tok == ("text", "ph") or not lines:
+            lines.append(piece)
+        else:
+            lines[-1] += " " + piece
+    return "\n".join(lines)
+
+
 def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = "") -> str:
     """The witness `tokens`, between `lead` and `tail`, set in the shell of the first of `frames` that has one."""
     for frame in frames:
         shell = SHELLS.get(frame) or (PROCEDURE_SHELL if frame.endswith("Statement") else None)
         if shell is not None:
-            body = render_literal(tokens) if frame in coverage.LITERAL_FRAMES else render(tokens, frame in STRUCTURE_SHELLS)
+            body = (render_literal(tokens) if frame in coverage.LITERAL_FRAMES else
+                    render_directive(tokens) if frame == text_frames.COMPILER_DIRECTIVE else render(tokens, frame in STRUCTURE_SHELLS))
             text = " ".join(part for part in (lead, body, tail) if part).rstrip(".").rstrip()
             head = HEADS.get(frame, "")
             if head and text.split(" ", 1)[0] == head.split()[0].rstrip("."):
