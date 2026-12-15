@@ -290,6 +290,13 @@ class Inputs:
     #: Is the row ruled implementor-only (implementor-only.json, `load_implementor_only`): every effect a program can show
     #: of it is the implementor's choice, so no portable test can witness it (obligations.py)?
     implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False
+    #: The content variants of the 85|2002 edge (scripts/spec/variants.py) and, for each newer rule, the older rules that carry into it:
+    #: what `placement.standing` reads to class a test of the older edition's rules across the edge (section 3.5, slice S12).
+    edge_register: Any = placement.variants.EMPTY
+    successors: dict[str, list[str]] = field(default_factory=dict)
+    #: The tests already accepted on both sides across a variant when the register arrived (placement.BASELINE): a ratchet the
+    #: 2002 writing wave empties, never one a new test joins.
+    variant_baseline: frozenset[str] = frozenset()
 
     @property
     def editions(self) -> list[str]:
@@ -1050,6 +1057,7 @@ def check_cases(reader: Reader) -> None:
                                         f"across both trees)")
         else:
             by_id[case.test_id] = case
+    baseline_used: set[str] = set()
     for case in reader.cases:
         rel = case.path
         has_diagnostic = case.test_id in inputs.diagnostics
@@ -1096,6 +1104,17 @@ def check_cases(reader: Reader) -> None:
         # The facilities it stands on (§3.5): the construct rows it declares and the facility of each rule it witnesses.
         for problem in placement.refusals(case.accept, case.constructs, known, inputs.rows, inputs.facilities):
             reader.refuse(rel, 1, problem)
+        # The edge between the older edition and the next: a test accepted on both sides stands on rules whose content is the same
+        # there, or carries the per-edition output the variant needs (section 3.5).
+        edge = inputs.edge_register
+        if edge.items and {edge.older, edge.newer} <= set(case.accept):
+            changes = inputs.schema.variants["changes"]
+            found = placement.standing(known, inputs.rows, inputs.older, inputs.successors, edge, changes)
+            across = placement.across(case, found, edge, changes)
+            if across and case.test_id in inputs.variant_baseline:
+                baseline_used.add(case.test_id)
+            for problem in [] if case.test_id in inputs.variant_baseline else across:
+                reader.refuse(rel, 1, problem)
         windows = {c: list(inputs.facilities.window(placement.declared(c)).editions)
                    for c in case.constructs if placement.declared(c) in inputs.facilities}
         _check_band_against_constructs(reader, case, known, windows)
@@ -1110,6 +1129,11 @@ def check_cases(reader: Reader) -> None:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
                                       f"element `A.3-<n>` of the standard")
         _check_outputs(reader, case)
+    for test_id in sorted(inputs.variant_baseline - baseline_used):
+        reader.refuse(placement.BASELINE.relative_to(SUITE).as_posix(), 1,
+                      f"{test_id!r} is in the baseline of tests placed across a variant but no longer is one (it is not "
+                      f"accepted on both sides of the edge, no variant reaches its rules, or it holds the per-edition output): "
+                      f"remove it")
     _check_store_witnesses(reader)
     # wiseowl/diagnostics/ (§9): one file per refused test.
     for test_id, entry in inputs.diagnostics.items():
@@ -1651,7 +1675,9 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
-        implementor_only=lambda row: row.get("rule-id") in implementor_only)
+        implementor_only=lambda row: row.get("rule-id") in implementor_only,
+        edge_register=placement.variants.load("85|2002", schema), successors=placement.successors(rows, older),
+        variant_baseline=placement.load_baseline())
     return inputs, problems
 
 
