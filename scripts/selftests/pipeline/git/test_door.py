@@ -7,7 +7,9 @@ scripts/pipeline/git.py, in any of the live tools' languages, outside ALLOWED (e
               processes (it imports subprocess, asyncio, process_job or detached, or calls os.system, os.popen,
               os.exec* or os.spawn*); a command string beginning `git ` handed to a process start (`os.system`,
               `shell=True`, `bash -c`); a lookup of the git executable (`shutil.which("git")`); and a FORWARDER, a
-              function that hands its own `*args` to git.run or git.popen: a private runner over the door.
+              function that hands its own `*args` to git.run or git.popen: a private runner over the door. A
+              function with a `runner` parameter is a seam, no forwarder: it runs the fake a self-test hands in, and
+              the door otherwise.
   shell       `git` or `git.exe` at a command position of a .sh file (or one whose first line names sh or bash).
   PowerShell  `git` or `git.exe` at a command position of a .ps1 or .psm1 file (`& git`, `$x = git …`, `(git …)`).
 A PowerShell or shell script reaches git through the door's command line, `python scripts/pipeline/git.py <args>`.
@@ -30,6 +32,10 @@ ALLOWED = {
     THE_DOOR: "the door itself",
     "scripts/selftests/pipeline/git/test_lock_rule.py":
         "its control arm runs git without the door, to show that git itself rewrites a stale index",
+    "scripts/scratch_repo.py":
+        "the self-test fixture: ScratchRepo.run hands a self-test's git command to the door in its scratch repository, "
+        "with the fixture's -C, options, scrubbed environment and commit dates (scratch_repo's SPAWN arm holds every "
+        "self-test to it)",
     "scripts/linux-gate.sh":
         "the Linux gate runs in WSL: its `wgit` reads the Windows worktree with the Windows git.exe through interop "
         "(Linux git would re-hash the tree across /mnt and write back its index) and passes --no-optional-locks "
@@ -97,18 +103,21 @@ def _is_spawn_call(call: ast.Call) -> bool:
 
 
 def _forwarded(fn: ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda) -> bool:
-    """A function that hands its own `*args` (directly, or through a list it builds from them) to git.run/git.popen."""
+    """A function that hands its own `*args` (directly, or through a list it builds from them) to git.run/git.popen. A
+    function with a `runner` parameter is a self-test's seam (it runs a fake when one is handed in, the door else)."""
     var = fn.args.vararg.arg if fn.args.vararg else None
-    if var is None:
+    if var is None or any(a.arg == "runner" for a in (*fn.args.args, *fn.args.kwonlyargs)):
         return False
     carriers = {var}
+
+    def carries(star: ast.AST) -> bool:
+        return isinstance(star, ast.Starred) and any(isinstance(x, ast.Name) and x.id in carriers
+                                                     for x in ast.walk(star.value))
     for n in ast.walk(fn):
-        if isinstance(n, ast.Assign) and any(isinstance(s, ast.Starred) and isinstance(s.value, ast.Name)
-                                             and s.value.id in carriers for s in ast.walk(n.value)):
+        if isinstance(n, ast.Assign) and any(carries(s) for s in ast.walk(n.value)):
             carriers |= {t.id for t in n.targets if isinstance(t, ast.Name)}
-    return any(isinstance(n, ast.Call) and _callee(n) in ("git.run", "git.popen")
-               and any(isinstance(a, ast.Starred) and isinstance(a.value, ast.Name) and a.value.id in carriers
-                       for a in n.args) for n in ast.walk(fn))
+    return any(isinstance(n, ast.Call) and _callee(n) in ("git.run", "git.popen") and any(carries(a) for a in n.args)
+               for n in ast.walk(fn))
 
 
 def _python(rel: str, source: str) -> list[str]:
@@ -189,6 +198,10 @@ def case_00_python_arms_on_planted_sources(expect):
         ("a forwarder", "from pipeline import git\ndef _git(repo, *args):\n    return git.run(*args, cwd=repo)\n", 1),
         ("a forwarder through a list", "from pipeline import git\ndef sh(*a):\n    argv = ['-C', d, *a]\n"
                                        "    return git.run(*argv)\n", 1),
+        ("a forwarder through map()", "from pipeline import git\nclass R:\n    def run(self, *args):\n"
+                                      "        return git.run('-C', d, *map(str, args))\n", 1),
+        ("a seam for a fake runner is no forwarder", "from pipeline import git\ndef ask(r, *args, runner=None):\n"
+                                                     "    return (runner or git.run)(*args, cwd=r)\n", 0),
         ("a fixed command is no forwarder", "from pipeline import git\ndef head(r):\n"
                                             "    return git.run('rev-parse', 'HEAD', cwd=r)\n", 0),
     ):

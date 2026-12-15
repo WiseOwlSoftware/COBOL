@@ -10,7 +10,7 @@
     python scripts/pipeline/git.py -C <dir> <git arguments>   # the door for a PowerShell or shell script: git's own
                                                               # streams and exit code, under the same rules
 
-THE RUNNER. Every command runs as `git --no-optional-locks <args>`, its standard input closed unless the caller gives
+THE RUNNER. Every command runs as `git --no-optional-locks <args>` (the flag after the caller's leading `-C` pairs), its standard input closed unless the caller gives
 one, its output captured, with TIMEOUT_S unless the caller names another bound (no command runs unbounded). Text is
 UTF-8 both ways: an `input` string is encoded to bytes here, never through a text-mode pipe (which on Windows writes
 CRLF, and git then reads the CR as part of an object id or a path), and the output is decoded with errors replaced and
@@ -170,6 +170,16 @@ def _spawn(argv: list[str], cwd: str | None, env: Mapping[str, str] | None, stdi
     return subprocess.CompletedProcess(argv, p.returncode, out, err)
 
 
+def _argv(user: list[str], *door: str) -> list[str]:
+    """`git <leading -C pairs> --no-optional-locks <door> <the rest>`: the door's options after the caller's leading
+    `-C` pairs, so a reader of the argv (the self-test tracer, scripts/self_test_inputs.py) still finds the directory
+    first."""
+    lead = 0
+    while lead + 1 < len(user) and user[lead] == "-C":
+        lead += 2
+    return ["git", *user[:lead], NO_OPTIONAL_LOCKS, *door, *user[lead:]]
+
+
 def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Mapping[str, str] | None = None,
         input: str | bytes | None = None, text: bool = True, check: bool = True, timeout: float = TIMEOUT_S,
         capture: bool = True, stdout: IO | None = None) -> subprocess.CompletedProcess:
@@ -178,18 +188,17 @@ def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Map
     None); `text` decodes the output as UTF-8 (False: bytes); `check` raises GitError on a non-zero exit; `timeout`
     bounds the command; `capture` False leaves both streams on this process's (a hand-run tool showing git's progress);
     `stdout`, a binary file, receives the output instead of memory (a batch read of many objects)."""
-    argv = ["git", NO_OPTIONAL_LOCKS, *map(os.fspath, args)]
+    user = [os.fspath(a) for a in args]
     where = None if cwd is None else os.fspath(cwd)
     data = input.encode("utf-8") if isinstance(input, str) else input
-    work_tree = reads_work_tree_index(argv[2:])
+    work_tree = reads_work_tree_index(user)
+    argv = _argv(user, *(["-c", "diff.autoRefreshIndex=false"] if work_tree is False else []))
     scratch: str | None = None
     try:
-        if work_tree is False:
-            argv[2:2] = ["-c", "diff.autoRefreshIndex=false"]
-        elif work_tree:
-            at, _ = _subcommand(argv[2:])
-            where_index = _spawn([*argv[:2 + at], "rev-parse", "--path-format=absolute", "--git-path", "index"], where,
-                                 env, None, timeout, None, True)
+        if work_tree:
+            at, _ = _subcommand(user)
+            where_index = _spawn(_argv([*user[:at], "rev-parse", "--path-format=absolute", "--git-path", "index"]),
+                                 where, env, None, timeout, None, True)
             if where_index.returncode != 0:
                 raise GitError(f"git rev-parse --git-path index (in {where or os.getcwd()}) failed "
                                f"({where_index.returncode}): {_decode(where_index.stderr).strip()[:300]}",
@@ -212,7 +221,7 @@ def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Map
                                        _decode(err) if text and err is not None else (err if err is not None else ""))
     if check and done.returncode != 0:
         message = (done.stderr if text else _decode(done.stderr or b"")).strip() if capture or stdout else ""
-        raise GitError(f"git {' '.join(argv[2:])} (in {where or os.getcwd()}) failed ({done.returncode})"
+        raise GitError(f"git {' '.join(user)} (in {where or os.getcwd()}) failed ({done.returncode})"
                        + (f": {message[:600]}" if message else ""),
                        argv=argv, cwd=where, returncode=done.returncode, stdout=done.stdout, stderr=done.stderr)
     return done
@@ -223,9 +232,10 @@ def popen(*args: str | os.PathLike, cwd: str | os.PathLike | None = None,
     """A long-lived `git --no-optional-locks <args>` with its standard input and output as binary pipes and its errors
     discarded: a batch process (`cat-file --batch`) the caller feeds question by question and closes. The caller bounds
     each read; no work-tree diff runs this way (`run` owns the private index)."""
-    argv = ["git", NO_OPTIONAL_LOCKS, *map(os.fspath, args)]
-    if reads_work_tree_index(argv[2:]):
-        raise GitError(f"git {' '.join(argv[2:])}: a work-tree read runs through git.run, which keeps it off the index",
+    user = [os.fspath(a) for a in args]
+    argv = _argv(user)
+    if reads_work_tree_index(user):
+        raise GitError(f"git {' '.join(user)}: a work-tree read runs through git.run, which keeps it off the index",
                        argv=argv)
     try:
         return subprocess.Popen(argv, cwd=None if cwd is None else os.fspath(cwd),
