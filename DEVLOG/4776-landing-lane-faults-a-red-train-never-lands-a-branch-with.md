@@ -1,4 +1,4 @@
-## Landing-lane faults: a red train never lands, a branch with nothing to land reads LANDED, an implementer leases its own harness worktree
+## Entry 4776 — 2026-12-14 20:04 PST — Landing-lane faults: a red train never lands, a branch with nothing to land reads LANDED, an implementer leases its own harness worktree
 
 **PB7181.** Train 20261212T074209Z went RED and was bisected; its subset `-b1` (PB6874) gated GREEN and landed, and a
 finisher's live report on the parent train's branch revived the parent, which landed too: PB6874 twice, DEVLOG 4708 and
@@ -25,3 +25,4 @@ directory raises `ScratchOnly`, which turned four replay cases RED until they pl
 on that worktree. `worktree_lease.own_harness_lock` recognizes the taker's own (the lock's agent id is the worktree's git
 directory name, its pid is in the taker's process chain, `coord.ancestors`, and the taker works inside the worktree), and
 the take nests over it; a sibling subagent of the same session, working in its own worktree, is still refused.
+
