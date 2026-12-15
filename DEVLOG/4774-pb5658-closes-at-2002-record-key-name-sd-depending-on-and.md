@@ -1,4 +1,4 @@
-## PB5658 closes at 2002 (record-key-name, SD DEPENDING ON) and PB6907's local function becomes a node
+## Entry 4774 — 2026-12-14 19:32 PST — PB5658 closes at 2002 (record-key-name, SD DEPENDING ON) and PB6907's local function becomes a node
 
 **PB5658 (binder, data-name-n subscripts at 2002).** The note's last two cells were the SEND/RECEIVE operands and the record-key-name at 2002. Re-probed on this branch:
 a subscripted record-key-name (`READ IXF KEY IS RKN (1)` over `RECORD KEY IS RKN SOURCE IS K1 K2`) is refused COBOL2024 at 2002, 2014 and 2023, which is right (the
@@ -28,3 +28,4 @@ call closure is per body, not per statement. Duplication: `RunUseNode` has one o
 
 **Tests.** Unit (Lowering.Tree, dispatch, OO, the unconverted ratchet): `Passed! - Failed: 0, Passed: 515`. Conformance (the suite and the keyed-I/O and SEND classes):
 `Passed! - Failed: 0, Passed: 21361`. RepoDrift inventory: `Passed! - Failed: 0, Passed: 24`.
+
