@@ -47,6 +47,8 @@ CANDIDATES: tuple[Token, ...] = (("", "id"), ("", "int"), ("", "str"), ("", "num
 
 #: Operands that are a run of tokens in a program (a reference modifier is `( p : l )`, §1985:IV.4.3.8.4.2).
 OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
+    "object-view": (("AS", "kw"), ("", "id")),
+    "data-qualifier": (("IN", "kw"), ("", "id")), "file-cd-report-qualifier": (("IN", "kw"), ("", "id")),
     "reference-modifier": (("(", "kw"), ("", "int"), (":", "kw"), ("", "int"), (")", "kw")),
     "simple-relational-operator": ((">", "kw"),), "extended-relational-operator": ((">=", "kw"),),
     # the operands of a compiler directive that are text, an expression or a name no user word can be (§2002:7.2)
@@ -98,7 +100,7 @@ def legalize(text: list[Token]) -> list[Token]:
     constant `ALL literal`, §2002:8.8.3 a concatenation's operands), where the matcher takes any literal."""
     out = list(text)
     for at, tok in enumerate(out):
-        if tok == ("", "int") and ((at and out[at - 1] in (("ALL", "kw"), ("&", "kw"))) or (at + 1 < len(out) and out[at + 1] == ("&", "kw"))):
+        if tok == ("", "int") and ((at and out[at - 1] in (("ALL", "kw"), ("&", "kw"), ("PROGRAM", "kw"))) or (at + 1 < len(out) and out[at + 1] == ("&", "kw"))):
             out[at] = ("", "str")
     return out
 
@@ -289,6 +291,7 @@ PLACEHOLDERS = {"dataReference": "Q1", "literal": "1", "arithmeticExpression": "
 PROCEDURE_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nPROCEDURE DIVISION.\nP1.\n{W}\n.\n"
 DATA_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{W}\n.\n"
 EXPRESSION_SHELL = PROCEDURE_SHELL.replace("{W}", "MOVE {W} TO Q1")
+SET_SHELL = PROCEDURE_SHELL.replace("{W}", "SET Q1 TO {W}")
 DISPLAY_SHELL = PROCEDURE_SHELL.replace("{W}", "DISPLAY {W}")
 #: A compiler directive's program: a file for a TURN directive to name, and the statement and the period after the directive set
 #: in the columns of both reference formats, for the directive that switches to fixed form (§2002:7.2.18).
@@ -381,7 +384,8 @@ STRUCTURE_SHELLS: dict[str, str] = {
     "classDefinition": "{W}\n.\n",
     "interfaceDefinition": "{W}\n.\n",
     "methodDefinition": _CLASS + "FACTORY.\nPROCEDURE DIVISION.\n{W}\n.\nEND FACTORY.\nEND CLASS Q1.\n",
-    "selfAndSuper": EXPRESSION_SHELL,
+    "selfAndSuper": SET_SHELL, "objectView": SET_SHELL, "dataAddressIdentifier": SET_SHELL,
+    "programAddressIdentifier": SET_SHELL, "inlineMethodInvocation": EXPRESSION_SHELL,
     "concatenationExpression": EXPRESSION_SHELL,
 }
 #: The header a `{HEAD}` shell writes before a witness that does not begin with the header's first word.
@@ -437,7 +441,9 @@ def render(tokens: list[Token], structure: bool = False) -> str:
     for at, (text, kind) in enumerate(tokens):
         if structure and out and out[-1] != "." and ((kind == "kw" and text == "END" and at) or (kind == "ph" and text in ENTRY_SOURCE and not text.endswith("Phrase"))):
             out.append(".")                              # the paragraph or entry before an end marker or a unit ends with its period
-        if kind == "kw":
+        if kind == "kw" and text == ":" and at and tokens[at - 1] == (":", "kw") and out and out[-1] == ":":
+            out[-1] = "::"                               # the invocation operator is two contiguous colons (§2002:8.4.2.4)
+        elif kind == "kw":
             out.append(text)
             if structure and (text in SEPARATED_WORDS or (at == 0 and text in HEADER_WORDS)):
                 out.append(".")

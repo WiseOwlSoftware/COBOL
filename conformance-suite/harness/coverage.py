@@ -127,8 +127,23 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.4.1": ["workingStorageSection"], "13.5.1": ["localStorageSection"], "13.6.1": ["linkageSection"],
     "12.2.1": ["configurationSection"], "12.3.1": ["inputOutputSection"], "12.1.1": ["environmentDivision"],
     "11.1.1": ["identificationDivisionText"], "13.1.1": ["dataDivision"], "14.1.1": ["procedureDivision"],
-    "14.8.46.1": ["validateFacilityStatement"], "8.8.3.1": ["concatenationExpression"], "8.4.2.8.1": ["selfAndSuper"],
+    "14.8.46.1": ["validateFacilityStatement"], "8.8.3.1": ["concatenationExpression"], "8.4.2.8.1": ["selfAndSuper", "dataReference"],
     "8.4.2.7.1": ["predefinedNull"],
+    "8.4.1.1.1": ["dataReference"],
+    "8.4.1.2.1": ["dataReference"],
+    "8.4.2.1.1": ["dataReference", "functionCall", "objectView", "inlineMethodInvocation", "selfAndSuper", "predefinedNull", "dataAddressIdentifier", "programAddressIdentifier"],
+    "8.4.2.10.1": ["predefinedNull"],
+    "8.4.2.11.1": ["dataAddressIdentifier"],
+    "8.4.2.12.1": ["programAddressIdentifier"],
+    "8.4.2.13.1": ["dataReference"],
+    "8.4.2.14.1": ["dataReference"],
+    "8.4.2.2.1": ["functionCall", "dataReference"],
+    "8.4.2.3.1": ["dataReference"],
+    "8.4.2.4.1": ["inlineMethodInvocation"],
+    "8.4.2.5.1": ["objectView"],
+    "8.4.2.6.1": ["dataReference"],
+    "8.4.2.9.1": ["dataReference"],
+    "8.4.3.1": ["dataReference"],
     "A.2.5.1": ["communicationReceiveStatement"],
     "A.2.6.1": ["communicationSendStatement"],
     "7.1.2.1": ["copyStatement"],
@@ -172,11 +187,7 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
 #: until its frame is written, so every point of it is owed and `unframed` counts them: the status line prints that count beside
 #: the owed points. A row listed here that `frames_of` resolves otherwise is refused (the entry is to be deleted), and the 1985
 #: catalog lists none: a 1985 row no frame carries is an error.
-UNFRAMED = frozenset({
-    "10.6.1", "13.16.18.1", "8.4.1.1.1", "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1", "8.4.2.11.1",
-    "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1", "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1", "8.4.2.9.1",
-    "8.4.3.1"
-})
+UNFRAMED = frozenset({"10.6.1", "13.16.18.1"})
 #: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
 #: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
 #: entry's tokens, from the format's first word on, as far as it derives (`Catalog.credit`).
@@ -205,6 +216,7 @@ SUBFORMATS: dict[str, dict[int, tuple[str, str]]] = {
     "12.2.7.1": dict.fromkeys(range(2, 8), ("", "")),
     "13.14.1": {2: ("1 Q1 PIC X", "")},
     "13.15.1": {3: ("1 Q1", ""), 4: ("1 Q1", "")},
+    "8.4.1.1.1": {9: ("Q1 ", ""), 10: ("Q1 ", "")}, "8.4.1.2.1": {3: ("Q1 (", ")")},
     "11.5.1": {1: ("", ". END INTERFACE Q2")}, "11.6.1": {1: ("", ". END METHOD Q2")},
 }
 #: Frames no grammar rule names: what the compiler reads from the text before the parse, the COPY and REPLACE statements a test
@@ -284,9 +296,21 @@ SEARCH_ALL_OPERANDS = tuple(r for r in OPERAND_RULES if r != "condition")
 #: token, so a connective's operands are the conditions the combined-condition formats print, and an abbreviated relation's
 #: operator and object stay words (§2002:8.8.4.2.4 prints them).
 CONDITION_OPERANDS = SEARCH_ALL_OPERANDS + ("primaryCondition",)
+#: What a unit of a compilation group holds as one token each at 2002: the divisions and what follows them, while its identification
+#: division and its end marker stand token by token, since the format of the unit prints their words (§2002:10.5.1: `PROGRAM-ID`,
+#: `END PROGRAM`). The 1985 formats of a program print `identification-division` and the end header as one metavariable each.
+UNIT_OPERANDS = tuple(r for r in OPERAND_RULES if r not in ("identificationDivision", "endProgramHeader"))
+UNITS = ("programUnit", "classDefinition", "interfaceDefinition", "methodDefinition", "factoryParagraph", "objectParagraph")
 OWN_OPERANDS: dict[str, tuple[str, ...]] = {"environmentDivision": DIVISION_OPERANDS, "dataDivision": DIVISION_OPERANDS,
                                            "searchAllStatement": SEARCH_ALL_OPERANDS,
                                            "logicalOrExpression": CONDITION_OPERANDS, "unaryLogicalExpression": CONDITION_OPERANDS}
+
+
+def own_operands(edition: str) -> dict[str, tuple[str, ...]]:
+    """`OWN_OPERANDS` as `edition` reads its frames."""
+    return {**OWN_OPERANDS, **dict.fromkeys(UNITS, UNIT_OPERANDS)} if edition == "2002" else OWN_OPERANDS
+
+
 DIVISIONS = {"program-prototype": "programUnit", "function-prototype": "programUnit", "program-definition": "programUnit",
              "function-definition": "programUnit", "class-definition": "classDefinition",
              "interface-definition": "interfaceDefinition", "method-definition": "methodDefinition",
@@ -329,6 +353,10 @@ ANY_RUN = {"comment-entry", "special-names-entry", "source-computer-entry",
 #: A format that prints a whole phrase or clause of another format as one metavariable (`tallying-phrase-1`, `usage-clause-1`): its
 #: operand is the run of tokens the phrase or clause is written in, a run of one token or more.
 PHRASE_SUFFIXES = ("-phrase", "-clause")
+
+
+#: The operands that are a qualifier: the word `IN` or `OF` and the name it qualifies by (§2002:8.4.1.1 formats 9 and 10).
+QUALIFIERS = ("data-qualifier", "file-cd-report-qualifier")
 
 
 def operand_ok(stem: str, tok: Token) -> bool:
@@ -436,6 +464,16 @@ class Matcher:
             return frozenset(range(i if stem in ANY_RUN else i + 1, end + 1))
         if stem == "reference-modifier":
             return self._reference_modifier(i)
+        if stem == "object-view":                       # `AS [FACTORY [OF]] class-name [ONLY]` or `AS UNIVERSAL`, §2002:8.4.2.5.1
+            if not (i + 1 < self.n and self.t[i] == ("AS", "kw")):
+                return frozenset()
+            end = i + 1
+            while end < self.n and not (self.t[end][1] == "kw" and self.t[end][0] in self.stop):
+                end += 1
+            return frozenset(range(i + 2, end + 1))
+        if stem in QUALIFIERS:                          # `{IN | OF} name`: the row's formats 9 and 10 print it, §2002:8.4.1.1
+            return frozenset({i + 2}) if (i + 1 < self.n and self.t[i][0] in ("IN", "OF") and self.t[i][1] == "kw"
+                                          and operand_ok("data-name", self.t[i + 1])) else frozenset()
         return frozenset({i + 1}) if i < self.n and operand_ok(stem, self.t[i]) else frozenset()
 
     def _reference_modifier(self, i: int) -> frozenset[int]:
@@ -609,7 +647,12 @@ def tokens_of(raw: list, keywords: "set[str] | frozenset[str]", rule: str = "") 
     its one token spelled out (`literal_characters`)."""
     if rule in LITERAL_FRAMES and (spelled := literal_characters(raw)) is not None:
         return spelled
-    return [t for t in (token_of(x, y, keywords) for x, y in raw) if t is not None]
+    out: list[Token] = []
+    for x, y in raw:
+        if (tok := token_of(x, y, keywords)) is not None:
+            # the invocation operator is two contiguous colons (§2002:8.4.2.4.1), and a format prints each as a word of its own
+            out.extend([(":", "kw")] * 2 if tok == ("::", "kw") else [tok])
+    return out
 
 
 class Catalog:
@@ -939,10 +982,11 @@ def parse_credit(cat: "Catalog", tests: list, dll: Path, edition: str) -> tuple[
     cache: dict[tuple, set[str]] = {}
     refused = []
     text_rules = {r for r in cat.frames if r in TEXT_FRAMES}
+    own = own_operands(edition)
     readings = [(frames, operands, flat) for frames, operands, flat in
-                [([r for r in cat.parse_frames if r not in OWN_OPERANDS], OPERAND_RULES, FLAT_FRAMES),
-                 *(([r for r in cat.parse_frames if OWN_OPERANDS.get(r) is operands], operands, ())
-                   for operands in dict.fromkeys(OWN_OPERANDS.values()))] if frames]
+                [([r for r in cat.parse_frames if r not in own], OPERAND_RULES, FLAT_FRAMES),
+                 *(([r for r in cat.parse_frames if own.get(r) is operands], operands, ())
+                   for operands in dict.fromkeys(own.values()))] if frames]
     parses = zip(*(read_parses(dll, tests, frames, operands, flat, edition) for frames, operands, flat in readings))
     for per_reading in parses:
         c, parsed = per_reading[0][0], all(p[1] for p in per_reading)
