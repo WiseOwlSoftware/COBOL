@@ -1940,8 +1940,12 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     def reps() -> list:
         return reports_mod.load_reports(rdir, cdir)
 
+    def landed(branch: str) -> bool:
+        """The one rule of nothing to land, in the repository `train.tip_of` reads."""
+        return subject.landed(branch, train.REPO)
+
     def carried() -> set[str]:
-        return set(lane_import.carried_by_trains(rdir, train.tip_of, subject.landed))
+        return set(lane_import.carried_by_trains(rdir, train.tip_of, landed))
 
     said: set[str] = set()
 
@@ -1955,7 +1959,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         """`train.ready_branches` over the reports now: the READY branches and the reports it refused, before the survey's
         test (`offered`) weighs any of them."""
         rs = reps()
-        return train.ready_branches(rs, train.tip_of, subject.landed, lane_import.carried_by_trains(rdir, train.tip_of, subject.landed),
+        return train.ready_branches(rs, train.tip_of, landed, lane_import.carried_by_trains(rdir, train.tip_of, landed),
                                     accounts=owner.Accounts.read(cdir, rs, account))
 
     def ready() -> list[train.Ready]:
@@ -1976,8 +1980,8 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def unstamped() -> list[train.Ready]:
         rs = reps()
-        return offered(train.unstamped_branches(rs, train.tip_of, subject.landed,
-                                                lane_import.carried_by_trains(rdir, train.tip_of, subject.landed),
+        return offered(train.unstamped_branches(rs, train.tip_of, landed,
+                                                lane_import.carried_by_trains(rdir, train.tip_of, landed),
                                                 accounts=owner.Accounts.read(cdir, rs, account)), cdir, say_once)
 
     def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:

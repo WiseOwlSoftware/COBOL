@@ -567,7 +567,7 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
     body = src[src.index("\ndef main("):]
     expect("`train.py plan`, `build` and `waiting` read the live trains",
            "carried = lane_import.carried_by_trains(coord.reports_dir()" in body
-           and "ready_branches(reps, tip_of, subject.landed, carried, accounts=accounts)" in body)
+           and "ready_branches(reps, tip_of, landed, carried, accounts=accounts)" in body)
 
 
 def case_105_a_member_at_a_new_tip_rides_the_next_train_and_a_parked_train_carries_nothing(expect):

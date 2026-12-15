@@ -94,6 +94,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import json
 import pathlib
 import re
@@ -650,8 +651,9 @@ def real_waiting(excluding: Iterable[str] = (), carrier: str | None = None, repo
     `carrier` is the branch being landed (a member it contains is not waiting)."""
     rdir = reports_dir or coord.reports_dir()
     reps = reports_mod.load_reports(rdir, coord_dir)
-    return waiting_ready(reps, tip_of, subject.landed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
-                         excluding, lane_import.carried_by_trains(rdir, tip_of, subject.landed),
+    landed = functools.partial(subject.landed, repo=REPO)   # the repository tip_of reads
+    return waiting_ready(reps, tip_of, landed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
+                         excluding, lane_import.carried_by_trains(rdir, tip_of, landed),
                          accounts=owner_mod.Accounts.read(coord.coord_dir(str(coord_dir) if coord_dir else None), reps))
 
 
@@ -1396,11 +1398,12 @@ def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
         print(f"train {rec['train']}: {rec['outcome']}, {rec['gates']} gate(s) for {rec['fixes']} fix(es)")
         return 0
     reps = reports_mod.load_reports(coord.reports_dir(), cdir)
-    carried = lane_import.carried_by_trains(coord.reports_dir(), tip_of, subject.landed)
+    landed = functools.partial(subject.landed, repo=REPO)   # the repository tip_of reads
+    carried = lane_import.carried_by_trains(coord.reports_dir(), tip_of, landed)
     accounts = owner_mod.Accounts.read(cdir, reps)
-    ready, refused = ready_branches(reps, tip_of, subject.landed, carried, accounts=accounts)
+    ready, refused = ready_branches(reps, tip_of, landed, carried, accounts=accounts)
     if a.action == "waiting":
-        for br in waiting_ready(reps, tip_of, subject.landed, excluding=a.skip, carried=carried, accounts=accounts):
+        for br in waiting_ready(reps, tip_of, landed, excluding=a.skip, carried=carried, accounts=accounts):
             print(br)
         return 0
     trains = measured_params.read(cdir / measured_params.TRAIN_FILE)
