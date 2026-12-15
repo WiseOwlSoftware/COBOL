@@ -1120,7 +1120,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         return OperandTargetRefusal(name) is { } face
             ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallTargetCategory,
                 $"CALL target '{written}' is {face}; "
-                + ctx.Edition.Edition.Cite("§1985:X.5.2.3 SR2 admits an alphanumeric data item whose value can be a program-name",
+                + ctx.Edition.Edition.Choose("§1985:X.5.2.3 SR2 admits an alphanumeric data item whose value can be a program-name",
                     $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 1)} admits an alphanumeric, national, or program-pointer data item"))
             : null;
     }
@@ -1181,7 +1181,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         else if (fault == ProgramNameFault.NotAlphanumericOrNational)
             ctx.Edition.Error(DiagnosticCatalog.CallProgramNameLiteral,
                 $"{verb} '{literal1.Spelling}': the literal program name "
-                + ctx.Edition.Edition.Cite("must be a nonnumeric literal", "shall be an alphanumeric or national literal")
+                + ctx.Edition.Edition.Choose("must be a nonnumeric literal", "shall be an alphanumeric or national literal")
                 + $" ({EditionInfo.Designated(rule)})");
         return name;
     }
@@ -1323,8 +1323,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     {
                         ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
                             $"CANCEL target '{WrittenSource.Of(dref)}' is {targetFace}; "
-                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1")
-                            + ctx.Edition.Edition.Cite(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
+                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1", y2002: "§2002:14.8.5.2 SR1", y2014: "§2014:14.9.5.2 SR1")
+                            + ctx.Edition.Edition.Choose(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                         continue;
                     }
                     targets.Add((null, new BoundFieldOperand(p)));
@@ -1341,8 +1341,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     using (ctx.Edition.At(t))
                         ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
                             $"CANCEL target '{WrittenSource.Of(t)}' is {computedFace}; "
-                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1")
-                            + ctx.Edition.Edition.Cite(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
+                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1", y2002: "§2002:14.8.5.2 SR1", y2014: "§2014:14.9.5.2 SR1")
+                            + ctx.Edition.Edition.Choose(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                     continue;
                 }
                 if (computed is not BoundOperandError) targets.Add((null, computed));

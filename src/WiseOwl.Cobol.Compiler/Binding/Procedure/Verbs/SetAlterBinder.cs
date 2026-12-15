@@ -252,7 +252,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
                             ? $"'{name}' is the mnemonic-name of the {ImplementorNames.KindWord(row.Kind)} '{row.Name}'"
                             : ImplementorNames.Lookup(name) is { } named
                                 ? $"'{name}' is itself a {ImplementorNames.KindWord(named.Kind)}, an implementor-name "
-                                  + $"({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.2", "§2023:8.3.2.3.11")}), not a mnemonic-name — the SPECIAL-NAMES entry "
+                                  + $"({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.2", "§2023:8.3.2.3.11", y2002: "§2002:8.3.1.1.2.9", y2014: "§2014:8.3.1.1.2.10")}), not a mnemonic-name — the SPECIAL-NAMES entry "
                                   + $"'{named.Name} IS mnemonic-name' declares the name SET takes"
                                 : $"no SPECIAL-NAMES paragraph in this source element associates '{name}' with a switch-name"));
                     bad = true;
