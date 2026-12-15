@@ -58,11 +58,13 @@ internal static class ObjectReferenceFacts
     {
         IReadOnlyList<string>? classes = null, interfaces = null;
         string? name = d.Name;
+        // The word as written, for a message; a run-time description (identities) names its class by identity alone.
+        string? display = identities ? null : d.DisplayName ?? (d.Name is null ? null : table.Names.DisplayNameOf(d.Name));
         if (d.Formal)
         {
             string[] self = [d.Name!];
             return new ObjectReferenceOperand(d.RuntimeKind, d.Name, d.Factory, d.Only,
-                d.Kind is ObjectRefKind.Interface ? null : self, d.Kind is ObjectRefKind.Interface ? self : []);
+                d.Kind is ObjectRefKind.Interface ? null : self, d.Kind is ObjectRefKind.Interface ? self : [], display);
         }
         if (d.Kind is ObjectRefKind.Interface && table.Names.InterfaceOf(d) is { } i)
         {
@@ -76,7 +78,7 @@ internal static class ObjectReferenceFacts
             interfaces = ImplementsClosure(c, d.Factory).Select(x => Spell(x)).ToArray();
             if (identities) name = c.ExternalizedName;
         }
-        return new ObjectReferenceOperand(d.RuntimeKind, name, d.Factory, d.Only, classes, interfaces);
+        return new ObjectReferenceOperand(d.RuntimeKind, name, d.Factory, d.Only, classes, interfaces, display);
 
         string Spell(OoInterfaceSymbol x) => identities ? x.ExternalizedName : x.Name;
     }

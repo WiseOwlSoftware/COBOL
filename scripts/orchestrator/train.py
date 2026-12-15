@@ -638,8 +638,14 @@ def tip_of(branch: str) -> str | None:
 
 
 def landed(branch: str) -> bool:
+    """Whether `branch` has nothing to land: its tip is on main, or merging it into main lands nothing
+    (prune_worktrees.nothing_to_land, the survey's LANDED rule: its work reached main through another branch). Such a
+    branch is no READY branch, is never stamped and rides no train, whatever its report says."""
     rc, _ = git("merge-base", "--is-ancestor", f"refs/heads/{branch}", "origin/main")
-    return rc == 0
+    if rc == 0:
+        return True
+    import prune_worktrees  # noqa: PLC0415  (scripts/: it imports this module back, through enqueue)
+    return prune_worktrees.nothing_to_land(f"refs/heads/{branch}", REPO) is not None
 
 
 def contained_in(branch: str, carrier: str) -> bool:
@@ -912,12 +918,30 @@ def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:
     return out
 
 
-def shelved_branches(reports_dir: pathlib.Path) -> dict[str, str]:
+def red_trains(cdir: pathlib.Path) -> set[str]:
+    """The branches of every train whose own gate read RED, by any account lane's journal under the coordination
+    directory `cdir` (train_state.State.red_read: a subset's red is its own subject's, never the train's). A red train
+    never lands: its members went to its bisection subsets, to the remainder train or back to their own branches
+    (`mark_red`), so its branch carries what those land on their own."""
+    import train_state as ts  # noqa: PLC0415  (the journal's one fold)
+    out = set()
+    for lane in sorted((cdir / ts.LANES).glob("*")):
+        for path in ts.journals(lane):
+            st = ts.fold(ts.read(path))
+            if st is not None and st.red_read is not None:
+                out.add(TRAIN_PREFIX + st.train)
+    return out
+
+
+def shelved_branches(reports_dir: pathlib.Path, cdir: pathlib.Path) -> dict[str, str]:
     """{train branch: its shelved report's file name} of every train whose report is shelved (`.red`: a RED train or
     bisection subset, or a released train parked: `shelve`) and that no live train report (pending or released,
-    `train_reports`) names: the train is over and its members ride later trains on their own branches. It has two
-    readers: the survey reads its branch SHELVED and `prune_worktrees.py --apply` removes it once no member's report
-    takes its own commits (`park_released`; the survey's `takers`), and the landing tick closes its pull request
+    `train_reports`) names, or whose own gate read RED (`red_trains`, the journal under the coordination directory
+    `cdir`): the train is over and its members ride later trains on their own branches. A live report naming a red
+    train's branch (a finisher that took the branch whole and reported it) does not revive it: its members went to its
+    bisection subsets, and landing it too would land each released subset's member twice. It has two readers: the
+    survey reads its branch SHELVED and `prune_worktrees.py --apply` removes it once no member's report takes its own
+    commits (`park_released`; the survey's `takers`), and the landing tick closes its pull request
     (`land_lane.close_shelved_trains`); DESIGN-landing-pipeline.md section 7.4."""
     def branches(paths: Iterable[pathlib.Path]) -> dict[str, str]:
         out = {}
@@ -931,8 +955,9 @@ def shelved_branches(reports_dir: pathlib.Path) -> dict[str, str]:
         return out
     if not reports_dir.is_dir():
         return {}
-    live = branches(train_reports(reports_dir))
-    return {b: name for b, name in branches(sorted(reports_dir.glob(f"w*-report.md{SHELVED}"))).items() if b not in live}
+    live, red = branches(train_reports(reports_dir)), red_trains(cdir)
+    return {b: name for b, name in branches(sorted(reports_dir.glob(f"w*-report.md{SHELVED}"))).items()
+            if b not in live or b in red}
 
 
 def live_trains(reports_dir: pathlib.Path, tip_of: Callable[[str], str | None],
