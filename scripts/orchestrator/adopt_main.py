@@ -105,7 +105,7 @@ def _git(repo: pathlib.Path, *args: str) -> tuple[int, str]:
     try:
         p = run_bounded(["git", *args], TIMEOUT_S, cwd=repo)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return 128, f"git {args[0]}: {e}"
+        return 128, f"git {next((a for a in args if not a.startswith('-')), '')}: {e}"
     return p.returncode, (p.stdout if p.returncode == 0 else p.stdout + p.stderr).strip()
 
 
@@ -144,7 +144,7 @@ def ci_state(repo: pathlib.Path, sha: str, gh: Gh) -> tuple[str, str]:
 
 def tracked_changes(repo: pathlib.Path) -> list[str]:
     """The tracked files modified in the checkout, but the per-machine settings file."""
-    rc, out = _git(repo, "status", "--porcelain", "--untracked-files=no")
+    rc, out = _git(repo, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no")
     if rc != 0:
         return [out]
     return [l for l in out.splitlines() if l.strip() and SETTINGS not in l]

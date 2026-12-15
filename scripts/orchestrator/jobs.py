@@ -1448,7 +1448,7 @@ class RealClose:
             or (j.worktree and os.path.normcase(os.path.abspath(j.worktree)) == here))), None)
 
     def clean(self, worktree: str) -> bool:
-        rc, out = self._git(worktree, "status", "--porcelain", "--untracked-files=no")
+        rc, out = self._git(worktree, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no")
         return rc == 0 and not out
 
     def pushed(self, branch: str) -> str | None:
@@ -2049,7 +2049,7 @@ class RealRecover:
         return out.splitlines() if rc == 0 else []
 
     def clean(self, worktree: str) -> bool:
-        rc, out = RealClose._git(worktree, "status", "--porcelain", "--untracked-files=no")
+        rc, out = RealClose._git(worktree, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no")
         return rc == 0 and not out
 
     def start(self, job: Job, preamble_text: str) -> int:
