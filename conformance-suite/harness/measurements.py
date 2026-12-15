@@ -110,9 +110,18 @@ def judged_at(case: Any, edition: str) -> bool:
     return edition in case.accept or (case.flag is not None and edition in case.flag.at)
 
 
+#: The editions whose population is every test judged there (`judged_at`), a catalog row or not: a test the 85 suite wrote and
+#: placed at the edition (`accept: [85, 2002]`) names the 85 rows only, and a second compiler's verdict at the edition is as owed
+#: for it as for a test that names an edition row. An edition not named keeps the tests that name a row of its catalog.
+WHOLE_POPULATION = frozenset({"2002"})
+
+
 def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
-    """The ids of the tests of `cases/` that accept `edition` and whose header names a row of that edition's catalog
-    (`rows`, its rule ids: at 85 the 1985 text's `1985-...` rows and its 1989 amendment's `1989-...` rows), sorted."""
+    """The ids of the tests of `cases/` the second compiler is measured on at `edition`, sorted: every test judged there at an
+    edition of `WHOLE_POPULATION`, and else the tests that accept it and whose header names a row of the edition's catalog
+    (`rows`, its rule ids: at 85 the 1985 text's `1985-...` rows and its 1989 amendment's `1989-...` rows)."""
+    if edition in WHOLE_POPULATION:
+        return sorted(failure_population(cases, edition))
     return sorted(c.test_id for c in cases
                   if c.tree == "cases" and edition in c.accept and any(r in rows for r in c.rules))
 

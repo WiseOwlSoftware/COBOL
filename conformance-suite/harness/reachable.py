@@ -273,21 +273,79 @@ CLAUSE_FRAMES: dict[str, str] = {
                      "accessModeClause", "organizationClause", "paddingCharacterClause", "fileReserveClause",
                      "recordDelimiterClause", "relativeKeyClause", "fileStatusClause"), "select"),
 }
+_PROG = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\n"
+_CONFIG = _ENV + "CONFIGURATION SECTION.\n"
+_CLASS = "IDENTIFICATION DIVISION.\nCLASS-ID. Q1.\n"
+#: The frames whose node is a whole division, section, paragraph or entry: the shell holds the structure around the node, and a
+#: `{HEAD}` that names the paragraph's own header, written unless the witness already begins with that header's first word.
+STRUCTURE_SHELLS: dict[str, str] = {
+    "screenDescriptionEntry": _DATA + "SCREEN SECTION.\n{W}\n.\n",
+    "fileDescriptionEntry": _DATA + "FILE SECTION.\n{W}\n.\n",
+    "communicationDescriptionEntry": _DATA + "COMMUNICATION SECTION.\n{W}\n.\n",
+    "reportDescriptionEntry": _DATA + "REPORT SECTION.\n{W}\n.\n",
+    "specialNamesParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "objectComputerParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "sourceComputerParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "repositoryParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "procedureDivision": _PROG + "{HEAD}{W}\n.\n",
+    "dataDivision": _PROG + "{W}\n.\n",
+    "environmentDivision": _PROG + "{W}\n.\n",
+    "configurationSection": _ENV + "{W}\n.\n",
+    "inputOutputSection": _ENV + "{W}\n.\n",
+    "fileControlParagraph": _ENV + "INPUT-OUTPUT SECTION.\n{W}\n.\n",
+    "ioControlParagraph": _ENV + "INPUT-OUTPUT SECTION.\n{W}\n.\n",
+    "sameClause": _ENV + "INPUT-OUTPUT SECTION.\nI-O-CONTROL.\n{W}\n.\n",
+    "workingStorageSection": _DATA + "{W}\n.\n",
+    "localStorageSection": _DATA + "{W}\n.\n",
+    "linkageSection": _DATA + "{W}\n.\n",
+    "programIdParagraph": "IDENTIFICATION DIVISION.\n{W}\n.\n",
+    "classIdParagraph": "IDENTIFICATION DIVISION.\n{W}\n.\nEND CLASS Q1.\n",
+    "functionIdParagraph": "IDENTIFICATION DIVISION.\n{W}\n.\nEND FUNCTION Q1.\n",
+    "factoryParagraph": _CLASS + "{W}\n.\nEND CLASS Q1.\n",
+    "objectParagraph": _CLASS + "{W}\n.\nEND CLASS Q1.\n",
+    "optionsParagraph": _PROG + "{W}\n.\n",
+    "arithmeticClause": _PROG + "{HEAD}{W}\n.\n",
+    "entryConventionClause": _PROG + "{HEAD}{W}\n.\n",
+    "identificationDivisionText": _PROG + "{W}\n",
+    "selfAndSuper": EXPRESSION_SHELL,
+    "concatenationExpression": EXPRESSION_SHELL,
+}
+#: The header a `{HEAD}` shell writes before a witness that does not begin with the header's first word.
+HEADS: dict[str, str] = {
+    "specialNamesParagraph": "SPECIAL-NAMES. ", "objectComputerParagraph": "OBJECT-COMPUTER. ",
+    "sourceComputerParagraph": "SOURCE-COMPUTER. ", "repositoryParagraph": "REPOSITORY. ",
+    "procedureDivision": "PROCEDURE DIVISION ", "arithmeticClause": "OPTIONS.\n", "entryConventionClause": "OPTIONS.\n",
+}
 SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "dataReference": EXPRESSION_SHELL, "functionCall": EXPRESSION_SHELL,
-                          "constantEntry": DATA_SHELL, **{f: CLAUSE_SHELLS[k] for f, k in CLAUSE_FRAMES.items()}}
+                          "constantEntry": DATA_SHELL, **{f: CLAUSE_SHELLS[k] for f, k in CLAUSE_FRAMES.items()},
+                          **STRUCTURE_SHELLS}
 
 
 class NoShell(Exception):
     """A witness that cannot be set in a program: a frame with no shell, a placeholder with no source."""
 
 
-def render(tokens: list[Token]) -> str:
+#: The words a structure witness ends with a separator period: the header of a division or section, and the first word of a
+#: paragraph or entry whose header ends with one.
+SEPARATED_WORDS = frozenset({"DIVISION", "SECTION"})
+HEADER_WORDS = frozenset({"SPECIAL-NAMES", "OBJECT-COMPUTER", "SOURCE-COMPUTER", "REPOSITORY", "PROGRAM-ID", "CLASS-ID", "FUNCTION-ID",
+                          "INTERFACE-ID", "METHOD-ID", "FILE-CONTROL", "I-O-CONTROL", "OPTIONS", "FACTORY", "OBJECT"})
+#: The source of an entry a division's or paragraph's format names, each a whole sentence.
+ENTRY_SOURCE = {"dataDescriptionEntry": "01 Q3 PIC X.", "fileControlClauseGroup": "SELECT Q3 ASSIGN TO Q4.",
+                "reportGroupEntry": "01 Q3 TYPE DETAIL.", "fileDescriptionClauses": "FD Q3.",
+                "sortMergeDescriptionClauses": "SD Q3.", "reportDescriptionClause": "RD Q3.", "cdClause": "CD Q3 INPUT."}
+
+
+def render(tokens: list[Token], structure: bool = False) -> str:
     """The source text of a witness: a reserved word as itself, a user word `Q1`, an integer `1`, a literal `"S"`, a placeholder
-    its shortest source (`PLACEHOLDERS`)."""
+    its shortest source (`PLACEHOLDERS`). A `structure` witness (a division, section, paragraph or entry) also writes the
+    separator period a header and an entry end with (`SEPARATED_WORDS`, `HEADER_WORDS`, `ENTRY_SOURCE`)."""
     out = []
-    for text, kind in tokens:
+    for at, (text, kind) in enumerate(tokens):
         if kind == "kw":
             out.append(text)
+            if structure and (text in SEPARATED_WORDS or (at == 0 and text in HEADER_WORDS)):
+                out.append(".")
         elif kind == "id":
             out.append(text or "Q1")
         elif kind == "int":
@@ -296,6 +354,8 @@ def render(tokens: list[Token]) -> str:
             out.append("1.5")
         elif kind == "str":
             out.append('"S"')
+        elif structure and text in ENTRY_SOURCE:
+            out.append(ENTRY_SOURCE[text])
         elif text in PLACEHOLDERS:
             out.append(PLACEHOLDERS[text])
         else:
@@ -308,7 +368,11 @@ def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = 
     for frame in frames:
         shell = SHELLS.get(frame) or (PROCEDURE_SHELL if frame.endswith("Statement") else None)
         if shell is not None:
-            return shell.replace("{W}", " ".join(part for part in (lead, render(tokens), tail) if part))
+            text = " ".join(part for part in (lead, render(tokens, frame in STRUCTURE_SHELLS), tail) if part).rstrip(".").rstrip()
+            head = HEADS.get(frame, "")
+            if head and text.split(" ", 1)[0] == head.split()[0].rstrip("."):
+                head = ""
+            return shell.replace("{HEAD}", head).replace("{W}", text)
     raise NoShell(f"no shell for the frame(s) {', '.join(frames)}: add one to reachable.SHELLS")
 
 
