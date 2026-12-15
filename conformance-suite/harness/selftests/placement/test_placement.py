@@ -173,8 +173,8 @@ def case_11_an_unchanged_test_whose_twin_differs_is_a_miss(expect):
         (root / "a.out").write_bytes(b"X\n")
         (root / "b.out").write_bytes(b"Y\n")
 
-        def case(test_id, accept, outputs=None, flag_at=None):
-            return NS(test_id=test_id, accept=accept, outputs=outputs or {}, flag=NS(at=flag_at) if flag_at else None)
+        def case(test_id, accept, outputs=None, flag_at=None, stream="PROGRAM-ID . P WORKING-STORAGE ."):
+            return NS(test_id=test_id, accept=accept, outputs=outputs or {}, flag=NS(at=flag_at) if flag_at else None, stream=stream)
 
         mine = case("t-a_85", ["85"], {(None, ()): Path("a.out")})
         same = case("t-a_2002", ["2002"], {(None, ()): Path("a.out")})
@@ -187,6 +187,8 @@ def case_11_an_unchanged_test_whose_twin_differs_is_a_miss(expect):
         expect("a twin that expects another output is named", len(got) == 1 and "expects another output" in got[0], str(got))
         got = T.twin_misses(mine, unchanged, {"t-a_2002": flagged}, root)
         expect("a twin flagged at the newer edition is named", len(got) == 1 and "is flagged at 2002" in got[0], str(got))
+        rewritten = case("t-a-2002", ["2002"], {(None, ()): Path("b.out")}, stream="PROGRAM-ID . Q DISPLAY .")
+        expect.equal("a twin that is another program proves nothing", T.twin_misses(mine, unchanged, {"t-a-2002": rewritten}, root), [])
         own = case("t-b", ["85", "2002"], {(None, ()): Path("a.out"), ("2002", ()): Path("b.out")})
         got = T.twin_misses(own, unchanged, {}, root)
         expect("its own newer output that differs is named", len(got) == 1 and "its own 2002 expected output differs" in got[0], str(got))

@@ -191,27 +191,34 @@ def twin_ids(test_id: str, newer: str = "2002") -> tuple[str, ...]:
     return (f"{base}_{newer}", f"{base}-{newer}")
 
 
+_PROGRAM_ID = re.compile(r"PROGRAM-ID \. [^ ]+")
+
+
+def same_program(a: object, b: object) -> bool:
+    """Whether two tests are one program under two names: their word streams agree once the PROGRAM-ID names are set aside."""
+    return _PROGRAM_ID.sub("PROGRAM-ID . #", a.stream) == _PROGRAM_ID.sub("PROGRAM-ID . #", b.stream)
+
+
 def twin_misses(case: object, found: Standing, by_id: Mapping[str, object], root: Path, older: str = "85", newer: str = "2002") -> list[str]:
     """What a test classed `unchanged` shows against its own twin at the newer edition: a test whose twin is flagged there, or whose
     expected output at the newer edition differs, is reached by a variant `standing` did not find (the class is wrong, not the twin).
-    The twins are the tests of `twin_ids`; their outputs are compared as bytes, a twin accepted at the newer edition against this
-    test's output at the older, and this test's own newer output against its older."""
+    The twins are the tests of `twin_ids` that are the same program (`same_program`): another program at the newer edition proves
+    nothing about this one. Their outputs are compared as bytes, a twin accepted at the newer edition against this test's output at
+    the older, and this test's own newer output against its older."""
     if found.klass != "unchanged" or older not in case.accept:
         return []
 
     def outputs(c: object, edition: str) -> dict[object, bytes]:
-        return {key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e == edition or e is None}
-
-    def own(c: object, edition: str) -> dict[object, bytes]:
-        explicit = {key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e == edition}
-        return {**outputs(c, older), **explicit} if explicit else {}
+        """The expected output at an edition: its own file where the test has one, else the unmarked file."""
+        base = {key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e is None}
+        return {**base, **{key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e == edition}}
 
     out: list[str] = []
-    if (mine := own(case, newer)) and mine != outputs(case, older):
+    if newer in case.accept and outputs(case, newer) != outputs(case, older):
         out.append(f"classed unchanged, yet its own {newer} expected output differs from its {older} output: a variant reaches it")
     for twin_id in twin_ids(case.test_id, newer):
         twin = by_id.get(twin_id)
-        if twin is None:
+        if twin is None or not same_program(case, twin):
             continue
         if twin.flag is not None and newer in twin.flag.at:
             out.append(f"classed unchanged, yet its twin {twin_id} is flagged at {newer}: a variant it writes reaches it")

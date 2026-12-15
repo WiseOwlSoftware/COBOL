@@ -1,16 +1,31 @@
 {
  "edge": "85|2002",
  "tests": [
+  "g85_bf03_02",
+  "g85_bf05_01",
   "g85_bf17_01",
+  "g85_bf23_01",
+  "g85_bf23_01-use-85",
+  "l1_random_unseeded_first_reference",
+  "l1c37_write_eop_spelling",
+  "l1m8_counters_dummy_suppressed",
   "pb1168_rs_rewrite_size_gr16",
   "pb1907_keyed_rewrite_past_record",
   "pb1907_write_past_record",
   "pb322_release_short_record_fixed_sd",
+  "pb3538_runtime_precision_quotients",
+  "pb420_initialize_float_receiver_85",
+  "pb4432_qualified_condition_name_beside_own_index_name",
   "pb5106-numeric-with-group-1985",
   "pb5132-numeric-embedded-sign-with-group-1985",
   "pb5245_terminate_saved_next_group",
   "pb5248_sum_size_error_presentation",
+  "pb524_linage_operand_shapes",
   "pb5823_saved_next_group_fit_test",
-  "pb6778_report_footing_next_page_empty_page"
+  "pb5833-all-refmod-alphanumeric-max-min-85",
+  "pb6778_report_footing_next_page_empty_page",
+  "pb7031_write_advancing_forms_85",
+  "w85_pb489_linage_qualified_operands",
+  "w85_pb7024_function_reference"
  ]
 }

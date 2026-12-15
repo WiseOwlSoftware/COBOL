@@ -2554,10 +2554,9 @@
    ],
    "verdict": "variant",
    "change": "alters",
-   "title": "UNSTRING from a zero-length sending item: terminates immediately from 2002, an overflow in 1985",
+   "title": "UNSTRING from a zero-length sending item: terminates immediately from 2002; 1985 tests the POINTER against the size of the empty item",
    "rows-older": [
-    "1985-GR-VI.6.27.4-17",
-    "1985-GR-VI.6.25.4-6"
+    "1985-GR-VI.6.27.4-17"
    ],
    "rows-newer": [
     "2002-GR-14.8.44.3-2"
@@ -2566,10 +2565,6 @@
     [
      "§1985:VI.6.27.4",
      "An UNSTRING is initiated, and the value in the data item referenced by identifier-7 is less than 1 or greater than the size of the data item referenced by identifier-1"
-    ],
-    [
-     "§1985:VI.6.25.4 GR6",
-     "as if the user had specified identifier-4 referencing a data item with an initial value of 1"
     ]
    ],
    "quotes-newer": [
@@ -41625,6 +41620,93 @@
    "verdict": "variant",
    "change": "removed",
    "why": "A RELEASE whose data-name-1 size exceeds record-name-1 releases the record-area bytes at 1985 (GR10a with implicit redefinition); at 2002 those bytes are undefined. (PB7215 P2: 2002 states no effect a test can expect, so the test is accepted at 1985 only.)"
+  },
+  {
+   "id": "R:GR-12.4.5.3-3",
+   "sources": [
+    "RULE-GR-12.4.5.3-3"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "ASSIGN literal: any literal at 1985, an alphanumeric literal and no figurative constant from 2002",
+   "rows-older": [
+    "1985-GR-VII.2.3.4-3"
+   ],
+   "rows-newer": [
+    "2002-SR-12.3.4.2-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.2.3.4 GR3",
+     "to a storage medium referenced by implementor-name-1 or literal-1"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:12.3.4.2 SR4",
+     "Literal-1 shall be an alphanumeric literal and shall not be a figurative constant."
+    ]
+   ],
+   "why": "1985 names literal-1 without restricting its kind, so a figurative constant or a numeric literal is legal; 2002 requires an alphanumeric literal that is not a figurative constant.",
+   "rows-latest": [
+    "GR-12.4.5.3-3"
+   ]
+  },
+  {
+   "id": "R:1985-GR-IV.4.3.8.4.4-3",
+   "sources": [
+    "RULE-1985-GR-IV.4.3.8.4.4-3"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "A reference modifier after an ALL subscript of a function argument: applied to each element at 1985, not in the 2002 syntax",
+   "rows-older": [
+    "1985-GR-IV.4.3.8.4.4-3"
+   ],
+   "rows-newer": [
+    "2002-AR-15.2-p4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.3.8.4.4 GR3",
+     "If an ALL subscript is specified for an operand, the reference-modifier is applied to each of the implicitly specified elements of the table."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:15.2 p4",
+     "a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL"
+    ]
+   ],
+   "why": "1985 defines the reference modifier applied to each element an ALL subscript implies; the 2002 argument form is the table followed immediately by the subscripting, with no reference modifier after it."
+  },
+  {
+   "id": "R:1985-GR-IV.4.3.8.4.4-5",
+   "sources": [
+    "RULE-1985-GR-IV.4.3.8.4.4-5"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "The class of a reference-modified alphabetic item: alphabetic at 1985, alphanumeric from 2002",
+   "rows-older": [
+    "1985-GR-IV.4.3.8.4.4-5"
+   ],
+   "rows-newer": [
+    "2002-GR-8.4.2.3.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.3.8.4.4 GR5",
+     "except that the categories numeric, numeric edited, and alphanumeric edited are considered class and category alphanumeric"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.4.2.3.3 GR2",
+     "its category is other than alphanumeric, identifier-1 is operated upon for purposes of reference modification as if it were redefined as a data item of class and category alphanumeric"
+    ]
+   ],
+   "why": "1985 converts only the numeric, numeric-edited and alphanumeric-edited categories, so a slice of a PIC A item stays alphabetic; 2002 converts every category other than alphanumeric, alphabetic included, so an ALPHABETIC class test or INITIALIZE category replacement on the slice differs."
   }
  ],
  "flag-85": {
