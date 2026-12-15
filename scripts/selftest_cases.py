@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import importlib
 import inspect
+import os
 import sys
 import traceback
 from collections.abc import Callable
@@ -70,6 +71,8 @@ def run(module: ModuleType) -> int:
         shown = file.relative_to(REPO).as_posix()
     except ValueError:
         shown = file.as_posix()
+    from worktree_lease import SCRATCH_ONLY_ENV  # noqa: PLC0415  (scripts/: a case writes only scratch worktree locks)
+    os.environ[SCRATCH_ONLY_ENV] = "1"
     cases = case_functions(module)
     if not cases:
         print(f"=== {shown}: FAIL (no case_ function: an empty file is not a pass) ===")

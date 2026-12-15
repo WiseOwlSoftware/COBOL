@@ -2047,7 +2047,7 @@ def close_shelved_trains(cdir: pathlib.Path, prs: dict[str, Any] | None, effects
     if prs is None:
         return
     import train  # noqa: PLC0415  (it imports the report reader: only the tick needs it)
-    shelved = train.shelved_branches(coord.reports_dir(str(cdir))) if prs else {}
+    shelved = train.shelved_branches(coord.reports_dir(str(cdir)), cdir) if prs else {}
     due = [(branch, pr, shelved[branch]) for branch, pr in sorted(prs.items()) if branch in shelved]
     if held:
         for branch, pr, report in due:
