@@ -4,7 +4,6 @@
       *>    1985-GR-VI.4.5.4-4, 1985-SR-VI.4.5.3-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7024: the portable witness of what the program
       *> collating sequence DECIDES: relation conditions, condition-
@@ -33,21 +32,23 @@
       *> §1985:VI.4.4.4 GR8 - SORT with no COLLATING SEQUENCE phrase
       *>   orders the keys M A Z B by REV: ZBAM. With the phrase the
       *>   phrase's alphabet wins: FWD IS "A" "B" "Z" gives ABZ and M
-      *>   (the one unlisted key) last: ABZM.
+      *>   (the one unlisted key) last: ABZM. SFILE holds only those
+      *>   four keys, so each of its sorts has at most one unlisted
+      *>   key.
       *> §1985:VI.4.5.3 SR6, §1985:VI.4.5.4 GR4d 5 - T1 IS "D" THRU "B"
       *>   and T2 IS "D" THROUGH "B" each put D first and B last of the
-      *>   range (a descending range allowed); the keys B D sort DB
-      *>   under both. Only the range's ends are read, and each
-      *>   alphabet lists nothing else, so no native character between
-      *>   D and B can repeat a listed one.
+      *>   range (a descending range allowed); the keys B D of TFILE
+      *>   sort DB under both. Only the range's ends are read, and
+      *>   each alphabet lists nothing else, so no native character
+      *>   between D and B can repeat a listed one.
       *> §1985:VI.4.4.4 GR2 - the contained program W85CRSI has no
       *>   OBJECT-COMPUTER paragraph; REV decides its comparisons too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85CRS.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. XX.
-       OBJECT-COMPUTER. XX
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS REV.
        SPECIAL-NAMES.
            ALPHABET REV IS "Z" "B" "A" "K" ALSO "Q" "M"
@@ -57,12 +58,16 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SFILE ASSIGN TO "W85CRSWK".
+           SELECT TFILE ASSIGN TO "W85CRSWT".
            SELECT C-RPT-FILE ASSIGN TO "W85CRSRP".
        DATA DIVISION.
        FILE SECTION.
        SD  SFILE.
        01  SREC.
            05  SKEY PIC X.
+       SD  TFILE.
+       01  TREC.
+           05  TKEY PIC X.
        FD  C-RPT-FILE
            REPORT IS C-RPT.
        WORKING-STORAGE SECTION.
@@ -73,13 +78,12 @@
        01  WS-M PIC X VALUE "M".
        01  WS-Q PIC X VALUE "Q".
        01  WS-Z PIC X VALUE "Z".
-       01  WS-L PIC X VALUE SPACE.
+       01  WS-L PIC X VALUE "Z".
            88  AC-RANGE VALUE "A" THRU "C".
        01  WS-CTL PIC X VALUE SPACE.
        01  RESULT-LINE PIC X(4) VALUE SPACES.
        01  IX PIC 9 VALUE 0.
        01  EOF-FLAG PIC X VALUE "N".
-       01  IN-SET PIC X VALUE "1".
        REPORT SECTION.
        RD  C-RPT
            CONTROL IS WS-CTL
@@ -133,7 +137,6 @@
            PERFORM P-RANGE.
            MOVE "C" TO WS-L.
            PERFORM P-RANGE.
-           MOVE "1" TO IN-SET.
            SORT SFILE ON ASCENDING KEY SKEY
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC.
@@ -143,16 +146,15 @@
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC.
            DISPLAY "SORT FWD=" RESULT-LINE.
-           MOVE "2" TO IN-SET.
-           SORT SFILE ON ASCENDING KEY SKEY
+           SORT TFILE ON ASCENDING KEY TKEY
                COLLATING SEQUENCE IS T1
-               INPUT PROCEDURE IS IN-PROC
-               OUTPUT PROCEDURE IS OUT-PROC.
+               INPUT PROCEDURE IS IN-PROC-T
+               OUTPUT PROCEDURE IS OUT-PROC-T.
            DISPLAY "SORT THRU=" RESULT-LINE.
-           SORT SFILE ON ASCENDING KEY SKEY
+           SORT TFILE ON ASCENDING KEY TKEY
                COLLATING SEQUENCE IS T2
-               INPUT PROCEDURE IS IN-PROC
-               OUTPUT PROCEDURE IS OUT-PROC.
+               INPUT PROCEDURE IS IN-PROC-T
+               OUTPUT PROCEDURE IS OUT-PROC-T.
            DISPLAY "SORT THROUGH=" RESULT-LINE.
            OPEN OUTPUT C-RPT-FILE.
            INITIATE C-RPT.
@@ -177,20 +179,14 @@
                DISPLAY "COND " WS-L " IN A-C NO".
        IN-PROC SECTION.
        IN-PARA.
-           IF IN-SET = "1"
-               MOVE "M" TO SKEY
-               RELEASE SREC
-               MOVE "A" TO SKEY
-               RELEASE SREC
-               MOVE "Z" TO SKEY
-               RELEASE SREC
-               MOVE "B" TO SKEY
-               RELEASE SREC
-           ELSE
-               MOVE "B" TO SKEY
-               RELEASE SREC
-               MOVE "D" TO SKEY
-               RELEASE SREC.
+           MOVE "M" TO SKEY.
+           RELEASE SREC.
+           MOVE "A" TO SKEY.
+           RELEASE SREC.
+           MOVE "Z" TO SKEY.
+           RELEASE SREC.
+           MOVE "B" TO SKEY.
+           RELEASE SREC.
        OUT-PROC SECTION.
        OUT-PARA.
            MOVE SPACES TO RESULT-LINE.
@@ -205,6 +201,26 @@
                MOVE SKEY TO RESULT-LINE (IX:1).
        OUT-EXIT.
            EXIT.
+       IN-PROC-T SECTION.
+       IN-PARA-T.
+           MOVE "B" TO TKEY.
+           RELEASE TREC.
+           MOVE "D" TO TKEY.
+           RELEASE TREC.
+       OUT-PROC-T SECTION.
+       OUT-PARA-T.
+           MOVE SPACES TO RESULT-LINE.
+           MOVE 0 TO IX.
+           MOVE "N" TO EOF-FLAG.
+           PERFORM RET-PARA-T UNTIL EOF-FLAG = "Y".
+           GO TO OUT-EXIT-T.
+       RET-PARA-T.
+           RETURN TFILE AT END MOVE "Y" TO EOF-FLAG.
+           IF EOF-FLAG = "N"
+               ADD 1 TO IX
+               MOVE TKEY TO RESULT-LINE (IX:1).
+       OUT-EXIT-T.
+           EXIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85CRSI.
        DATA DIVISION.
@@ -213,7 +229,7 @@
        01  WS-IB PIC X VALUE "B".
        01  WS-IK PIC X VALUE "K".
        01  WS-IQ PIC X VALUE "Q".
-       01  WS-M PIC X VALUE SPACE.
+       01  WS-M PIC X VALUE "Z".
            88  AC-RANGE-I VALUE "A" THRU "C".
        PROCEDURE DIVISION.
        P-INNER.
