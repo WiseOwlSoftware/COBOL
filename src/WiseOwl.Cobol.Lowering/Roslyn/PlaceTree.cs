@@ -112,6 +112,10 @@ internal sealed class PlaceTree
         // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8): PlaceRenderer.Read's three arms
         GroupImagePlace g => SendingGroupImage(g.Inner, transfer: false),
         BitImagePlace or NatImagePlace => SendingGroupValue(((PlaceDecorator)p).Inner),
+        // a numeric item viewed as the bytes it occupies (§2023:8.4.3.3.4 GR6's unique data item over it; a RENAMES span's leaf), and a national item viewed as its
+        // UTF-16BE pairs (docs/CONFORMANCE.md D-N1): PlaceRenderer.Read's two arms
+        NumericImagePlace n => NumericImage(n.Inner),
+        NationalBytesPlace n => _b.Call(RuntimeRefs.NationalImage.Bytes, null, Read(n.Inner)),
         PlaceDecorator d => throw Unbuilt($"a read of a {d.GetType().Name} over a place (a slice, an image or a depending-count view)"),
         _ => throw Unbuilt($"a read of a {p.GetType().Name}"),
     };
@@ -126,6 +130,10 @@ internal sealed class PlaceTree
         // occurs-depending group's store of its current extent (§2023:13.18.38.4 GR8a) is a splice of its own and refuses
         if (p is GroupImagePlace { Inner: not PlaceDecorator } image) return WriteGroupImage(image.Inner, rhs);
         if (p is BitImagePlace { Inner: not PlaceDecorator } or NatImagePlace { Inner: not PlaceDecorator }) return WriteGroupValue(((PlaceDecorator)p).Inner, rhs);
+        // the spliced bytes decoded back into the item they view, so a splice round-trips whatever the item's byte form (PlaceRenderer.Write's two arms)
+        if (p is NumericImagePlace n) return Write(n.Inner, CarrierOfNumericImage(n.Inner, rhs));
+        if (p is NationalBytesPlace nb)
+            return Write(nb.Inner, _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, rhs, _b.Constant(Int, 0), _b.Constant(Int, nb.Inner.Item.ImageWidth)));
         if (p.Item.IsAsIfElementary) return WriteGroupValue(p, rhs);
         return p switch
         {
@@ -549,6 +557,57 @@ internal sealed class PlaceTree
         };
         return p.Item.Pic is { Usage: Usage.National } ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, characters) : characters;
     }
+
+    /// <summary>The bytes the elementary numeric item <paramref name="item"/> occupies, encoded from its read through its own profile: <c>PlaceRenderer.Read</c>'s
+    /// <see cref="NumericImagePlace"/> arm (<c>RuntimeApi.NumFormatImage</c>, <c>NumericRenderer.ImageOfCarrier</c>). A native floating-point carrier takes its IEEE lane
+    /// (<c>CobolNum.FormatImageSingle</c> of the value cast to <c>float</c>, <c>CobolNum.FormatImageFloat</c>); every other read takes the <c>CobolNum.FormatImage</c>
+    /// overload C# binds for its type, a <c>long</c> through <c>Int128</c>'s implicit widening (B2: an argument is no typed target) and an image-stored item's string as
+    /// it is.</summary>
+    private EmitExpr NumericImage(Place item)
+    {
+        var value = Read(item);
+        var profile = Profile(item.Item);
+        if (item.Item is { Pic.IsFloat: true, StoreAsImage: false } floating)
+            return floating.Pic!.IsSingle
+                ? _b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, _b.Convert(value, new PrimitiveType(Primitive.Single), ConversionKind.Identity), profile)
+                : _b.Call(RuntimeRefs.CobolNum.FormatImageFloat, null, value, profile);
+        return value.Type switch
+        {
+            PrimitiveType { Kind: Primitive.String } => _b.Call(RuntimeRefs.CobolNum.FormatImage_String_RefNumProfile, null, value, profile),
+            PrimitiveType { Kind: Primitive.Int64 } => _b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null,
+                _b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64), profile),
+            PrimitiveType { Kind: Primitive.Int128 } => _b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, value, profile),
+            PrimitiveType { Kind: Primitive.UInt64 } => _b.Call(RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile, null, value, profile),
+            PrimitiveType { Kind: Primitive.UInt128 } => _b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, value, profile),
+            _ => throw Unbuilt($"the image of a numeric item read as a {EmitTypeText.Format(value.Type)}"),
+        };
+    }
+
+    /// <summary>The value the elementary numeric item <paramref name="item"/> takes from the bytes <paramref name="image"/>: <c>PlaceRenderer.Write</c>'s
+    /// <see cref="NumericImagePlace"/> arm. A native floating-point carrier is <see cref="FloatOfImage"/>'s IEEE decode; every other item is
+    /// <c>CobolNum.StoreImage(image, profile, current)</c>, the overload of its read's own type, its current value being the overload's witness.</summary>
+    private EmitExpr CarrierOfNumericImage(Place item, EmitExpr image)
+    {
+        if (item.Item is { Pic.IsFloat: true, StoreAsImage: false }) return FloatOfImage(image, item.Item);
+        var current = Read(item);
+        var store = current.Type switch
+        {
+            PrimitiveType { Kind: Primitive.String } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_String,
+            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int64,
+            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int128,
+            PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt64,
+            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt128,
+            _ => throw Unbuilt($"the store of an image into a numeric item read as a {EmitTypeText.Format(current.Type)}"),
+        };
+        return _b.Call(store, null, image, Profile(item.Item), current);
+    }
+
+    /// <summary>⛔ THE ONE IEEE DECODE OF A FLOATING-POINT ITEM'S NATIVE CARRIER FROM ITS STORAGE IMAGE (<c>NumericRenderer.CarrierOfImage</c>'s float arm): <c>CobolNum.ParseImageSingle</c>
+    /// or <c>ParseImageFloat</c> through the item's own profile on its binary32 or binary64 lane, cast to the carrier (conv.r4 or conv.r8, as C# emits for the text's identity
+    /// cast). <c>NumValue.CarrierOfImage</c> and <see cref="CarrierOfNumericImage"/> ask it.</summary>
+    internal EmitExpr FloatOfImage(EmitExpr image, DataItem item) =>
+        _b.Convert(_b.Call(item.Pic!.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, Profile(item)),
+            CarrierTypes.Of(item.Carrier), ConversionKind.Identity);
 
     /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>:<c>PlaceRenderer.GroupLeaves</c>' record-struct arm, the struct's <c>AsLeaves()</c>. A group in a
     /// storage cell composes its vector member by member through windows (<c>PlaceRenderer.CellLeaves</c>), which has no tree.</summary>
