@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.5.1"}

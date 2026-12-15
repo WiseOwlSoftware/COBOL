@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected (, expecting SEQUENTIAL", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected (, expecting SEQUENTIAL", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.6.2"}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.76@2002-TEST-NUMVAL-C-FUNCTION", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.76@2002-TEST-NUMVAL-C-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.76.2"}

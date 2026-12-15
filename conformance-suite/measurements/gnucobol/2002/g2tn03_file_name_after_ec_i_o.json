@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid exception-name: F#", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid exception-name: F#", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.19.2"}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:13.13.2"}

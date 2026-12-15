@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 11.8.5@2002-ENTRY-CONVENTION-CLAUSE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 11.8.5@2002-ENTRY-CONVENTION-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.5.3"}
