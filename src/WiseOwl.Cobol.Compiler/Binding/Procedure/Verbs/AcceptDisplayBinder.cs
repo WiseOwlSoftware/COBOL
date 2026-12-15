@@ -53,7 +53,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext, $"ACCEPT receiver '{WrittenSource.Of(dref)}' is an index-name — an "
                 + $"index-name is not an identifier ({EditionInfo.Designated(ctx.Edition.Edition.NotAnIdentifier())}) and ACCEPT is not among the contexts that "
-                + $"may reference one ({ctx.Edition.Edition.Contexts()}); SET a data item to it first ({ctx.Edition.Edition.Cite("§1985:VI.6.23.1", "§2023:14.9.39")})");
+                + $"may reference one ({ctx.Edition.Edition.Contexts()}); SET a data item to it first ({ctx.Edition.Edition.Cite("§1985:VI.6.23.1", "§2023:14.9.39", y2002: "§2002:14.8.35", y2014: "§2014:14.9.35")})");
         }
 
         // ⛔ THE RECEIVING CHOKEPOINT, NOT THE SENDING RESOLVER. ACCEPT's operand is the
@@ -195,8 +195,16 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private static readonly CobolClass[] DisplayExcludedClasses =
         [CobolClass.Pointer, CobolClass.MessageTag, CobolClass.Object, CobolClass.Index];
 
-    private const string DisplayClassCite2002 =
+    private const string DisplayClassCite2023 =
         "ISO §2023:14.9.11.3 SR1 (class message-tag/object/pointer); §2023:13.18.60.3 SR10 (an index data item may be referenced "
+        + "only in SEARCH/SET, a relation condition, an intrinsic/method argument, or a USING phrase)";
+
+    private const string DisplayClassCite2014 =
+        "ISO §2014:14.9.10.2 SR1 (class object/pointer); §2014:13.18.60.2 SR10 (an index data item may be referenced "
+        + "only in SEARCH/SET, a relation condition, an intrinsic/method argument, or a USING phrase)";
+
+    private const string DisplayClassCite2002 =
+        "ISO §2002:14.8.10.2 SR1 (class object/pointer); §2002:13.16.58.2 SR9 (an index data item may be referenced "
         + "only in SEARCH/SET, a relation condition, an intrinsic/method argument, or a USING phrase)";
 
     /// <summary>The rule DISPLAY's operand-class screen cites: COBOL-85's index data item rule is the USAGE clause's, which has
@@ -204,7 +212,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private string DisplayClassCite() => ctx.Edition.Edition.Cite(
         "§1985:VI.5.14.3 SR5 (an index data item can be referenced explicitly only in a SEARCH or SET statement, a relation "
         + "condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement)",
-        DisplayClassCite2002);
+        DisplayClassCite2023, DisplayClassCite2002, DisplayClassCite2014);
 
     /// <summary>Is this ACCEPT / DISPLAY the SCREEN format (ISO §2023:14.9.1.2 format 3 / §2023:14.9.11.2 format 2 —
     /// Annex A.4.2 items 1 and 9)? Returns the REASON it was recognized, or null for the device/temporal formats.

@@ -69,8 +69,8 @@ public closed record ValidateStep
 /// <para><see cref="RelationInvalid"/> is stage four's test (§2002:14.8.46.3 GR6d), true when the element is invalid on relation: the conditions of
 /// its entry's INVALID clauses joined by OR (GR6d: "as though a single INVALID clause had been specified using a condition made by writing each of
 /// the original conditions in parentheses joined by the logical connector OR"). It takes effect only when the element's indicator is still valid
-/// (§2002:13.16.29.3 GR2), so the emitter asks <see cref="FormatValid"/> and <see cref="ContentValid"/> first. Null for an element with no INVALID
-/// clause.</para>
+/// (§2002:13.16.29.3 GR2): the emitter reads the occurrence's indicator, or the answer stage three recorded for it, before the test, and asks
+/// <see cref="FormatValid"/> and <see cref="ContentValid"/> only where no stage before it did. Null for an element with no INVALID clause.</para>
 /// <para>A WHEN phrase's condition in <see cref="ContentValid"/> and each condition in <see cref="RelationInvalid"/> read, for a reference to an element
 /// of the operand, the default value of <see cref="BoundValidate.Defaults"/> where §2002:13.16.16.3 GR1's circumstance holds for the occurrence the
 /// reference names (<c>ValidateDefaultReads</c>).</para></summary>
