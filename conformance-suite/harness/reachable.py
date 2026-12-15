@@ -107,9 +107,13 @@ class Witness:
     """The shortest texts of one format's tree: `minimal` (possibly empty), `nonempty` (at least one token) and, for a point,
     the text carrying its event (`carrying`)."""
 
-    def __init__(self, root: formats.Node) -> None:
+    def __init__(self, root: formats.Node, fill: frozenset[int] = frozenset()) -> None:
         self.root = root
         self.nodes = points.number(root)
+        #: the optional portions (by their number in `nodes`) a text writes, in their shortest form, wherever they are not on the
+        #: way to the event: a point whose shortest text is no legal program is tried with portions written the format lets be
+        #: left out and a rule of the clause asks for (§2002:5.2.6.4 the notation's brackets only say a portion may be left out)
+        self.fill = frozenset(id(self.nodes[i]) for i in fill)
         self._minimal: dict[int, list[Token]] = {}
         self._nonempty: dict[int, list[Token] | None] = {}
 
@@ -123,6 +127,8 @@ class Witness:
         k = n.kind
         if k == formats.OPTIONAL and n.text[-1] in QUOTES:
             return [(n.text, "kw")]                  # the prefix of a literal is its opening delimiter: no literal is written without it
+        if k in (formats.OPTIONAL, formats.OPT) and id(n) in self.fill:
+            return self.nonempty(n) or []
         if k in (formats.OPTIONAL, formats.OPT):
             return []
         if k == formats.WORD:
@@ -486,9 +492,23 @@ def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = 
     raise NoShell(f"no shell for the frame(s) {', '.join(frames)}: add one to reachable.SHELLS")
 
 
-def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str]) -> tuple[list[tuple[str, list[Token], str]], list[str]]:
+#: What separates a point's id from the number of an alternative witness in its name.
+ALT = " alternative "
+
+
+def alternatives(w: Witness, target: formats.Node) -> list[frozenset[int]]:
+    """The sets of optional portions a retry writes beside the point's event: each portion off the way to the event alone, then
+    all of them (`Witness.fill`)."""
+    optional = [i for i, n in enumerate(w.nodes) if n.kind in (formats.OPT, formats.OPTIONAL)
+                and not Witness._contains(n, target) and not Witness._contains(target, n)]
+    return [frozenset({i}) for i in optional] + ([frozenset(optional)] if len(optional) > 1 else [])
+
+
+def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str], retry: bool = False
+              ) -> tuple[list[tuple[str, list[Token], str]], list[str]]:
     """For each point of `owed` outside the rows of `ARGUED`: `(point id, witness text, program)`; and the points that have no
-    program, as `<point id>: <why>`."""
+    program, as `<point id>: <why>`. With `retry`, the points are tried again with other portions of the format written
+    (`alternatives`): each alternative is an entry named `<point id> alternative <n>`."""
     frames_of_row: dict[str, list[str]] = {}
     for frame, indexes in cat.by_rule.items():
         for k in indexes:
@@ -499,50 +519,71 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str]) -> tuple[list
         if row in ARGUED:
             continue
         for f in fmts:
-            w = Witness(formats.from_json(f["tree"]))
+            tree = formats.from_json(f["tree"])
+            w = Witness(tree)
             for p in f["points"]:
                 if p["id"] not in owed:
                     continue
-                text = w.carrying(w.nodes[p["node"]], p["event"])
-                if text is None:
-                    problems.append(f"{p['id']}: the format's tree has no text on which the event happens")
-                    continue
-                # a row matched against the head of an entry (`coverage.ENTRY_PREFIX`) is set after the level number it leaves out,
-                # and before the clause that makes an elementary item whole
-                section = row.split("-FMT-", 1)[1]
-                lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(section) == 1 else ("", "")
-                lead, tail = coverage.SUBFORMATS.get(section, {}).get(int(p["id"].split("/f")[1].split("/")[0]), (lead, tail))
                 if row not in frames_of_row:
                     problems.append(f"{p['id']}: the row has no frame yet (coverage.UNFRAMED)")
                     continue
-                try:
-                    made.append((p["id"], text, program(sorted(frames_of_row[row]), legalize(text), lead, tail)))
-                except NoShell as e:
-                    problems.append(f"{p['id']}: {e}")
+                tries = [(p["id"], w)]
+                if retry:
+                    tries = [(f"{p['id']}{ALT}{n}", Witness(tree, fill)) for n, fill in enumerate(alternatives(w, w.nodes[p["node"]]))]
+                for name, wit in tries:
+                    text = wit.carrying(wit.nodes[p["node"]], p["event"])
+                    if text is None:
+                        problems.append(f"{p['id']}: the format's tree has no text on which the event happens")
+                        break
+                    # a row matched against the head of an entry (`coverage.ENTRY_PREFIX`) is set after the level number it leaves
+                    # out, and before the clause that makes an elementary item whole
+                    section = row.split("-FMT-", 1)[1]
+                    lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(section) == 1 else ("", "")
+                    lead, tail = coverage.SUBFORMATS.get(section, {}).get(f["format"], (lead, tail))
+                    try:
+                        made.append((name, text, program(sorted(frames_of_row[row]), legalize(text), lead, tail)))
+                    except NoShell as e:
+                        problems.append(f"{p['id']}: {e}")
+                        break
     return made, problems
+
+
+def _parse_and_credit(cat: "coverage.Catalog", made: list[tuple[str, list[Token], str]], dll: Path, edition: str) -> dict[str, str]:
+    """The witnesses of `made` the compiler does not parse, or parses and the matcher does not credit at their point, by name, with
+    the reason; a witness named `<point id> alternative <n>` is an alternative of that point."""
+    import tempfile
+    from types import SimpleNamespace
+    why: dict[str, str] = {}
+    with tempfile.TemporaryDirectory(prefix="witness-") as tmp:
+        cases = []
+        for n, (name, text, source) in enumerate(made):
+            path = Path(tmp) / f"w{n}.cob"
+            path.write_text(source, encoding="utf-8", newline="\n")
+            cases.append(SimpleNamespace(test_id=name, path=str(path), source_format="free"))
+        credited, refused, _ = coverage.parse_credit(cat, cases, dll, edition)
+    for name, text, _source in made:
+        shown = " ".join(t[0] or t[1] for t in text)
+        if name in refused:
+            why[name] = f"the witness program ({shown!r}) does not parse"
+        elif name.split(ALT)[0] not in credited[name]:
+            why[name] = f"the witness program ({shown!r}) parses and does not credit the point"
+    return why
 
 
 def prove(cat: "coverage.Catalog", data: dict, owed: set[str], dll: Path, edition: str) -> list[str]:
     """The points of `owed` (no test credits them) whose witness program the built `dll` does not parse, or parses and the matcher
-    does not credit at that point, as `<point id>: <why>`; a point with no program is named too (`witnesses`)."""
-    import tempfile
-    from types import SimpleNamespace
+    does not credit at that point, as `<point id>: <why>`; a point with no program is named too (`witnesses`). A point whose
+    shortest text is no program is tried again with other optional portions written (`alternatives`) and is earned when one of
+    those programs earns it."""
     made, problems = witnesses(cat, data, owed)
     if not made:
         return problems
-    with tempfile.TemporaryDirectory(prefix="witness-") as tmp:
-        cases = []
-        for n, (pid, text, source) in enumerate(made):
-            path = Path(tmp) / f"w{n}.cob"
-            path.write_text(source, encoding="utf-8", newline="\n")
-            cases.append(SimpleNamespace(test_id=pid, path=str(path), source_format="free"))
-        credited, refused, _ = coverage.parse_credit(cat, cases, dll, edition)
-    for pid, text, _source in made:
-        shown = " ".join(t[0] or t[1] for t in text)
-        if pid in refused:
-            problems.append(f"{pid}: the witness program ({shown!r}) does not parse")
-        elif pid not in credited[pid]:
-            problems.append(f"{pid}: the witness program ({shown!r}) parses and does not credit the point")
+    why = _parse_and_credit(cat, made, dll, edition)
+    if why:
+        retried, _ = witnesses(cat, data, set(why), retry=True)
+        again = _parse_and_credit(cat, retried, dll, edition) if retried else {}
+        earned = {name.split(ALT)[0] for name, _t, _s in retried if name not in again}
+        problems += [f"{name}: {reason}" for name, reason in why.items() if name not in earned]
     return problems
 
 
