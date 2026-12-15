@@ -158,8 +158,8 @@ public sealed class EmitBuilder
         new(environment, parameters, body, delegateType, isStatic) { Origin = Current };
     /// <summary>A call of a local function (<see cref="LocalFunctionCall"/>), every argument written.</summary>
     public LocalFunctionCall CallLocal(LocalFunction function, params ImmutableArray<EmitExpr> args) => new(function, args) { Origin = Current };
-    /// <summary>A static method as a delegate (<see cref="Tree.MethodGroup"/>).</summary>
-    public MethodGroup MethodGroup(MethodRef method, EmitType delegateType) => new(method, delegateType) { Origin = Current };
+    /// <summary>A method as a delegate (<see cref="Tree.MethodGroup"/>): a static one with no <paramref name="receiver"/>, an instance one bound to the object it evaluates to.</summary>
+    public MethodGroup MethodGroup(MethodRef method, EmitType delegateType, EmitExpr? receiver = null) => new(method, delegateType, receiver) { Origin = Current };
     /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
 

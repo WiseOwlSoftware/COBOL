@@ -1183,12 +1183,20 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>B5 (kb/Work PB6902): a method group is a static method whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module
-    /// method is held to its declaration (B1).</summary>
+    /// <summary>B5 (kb/Work PB6902, PB6977): a method group is a static method with no receiver, or an instance method of a module type with a receiver of that type (the
+    /// object the delegate binds; a module type declares no virtual method, so <c>ldftn</c> binds it, and an object type the module does not declare is refused), whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module method is held to its declaration (B1).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(MethodGroup n)
     {
         ModuleMethod(n, n.Method);
-        if (!n.Method.IsStatic) Report(n, $"B5: the method group {n.Method.Name} is an instance method (the node binds a static method)");
+        if (n.Method.IsStatic && n.Receiver is not null) Report(n, $"B5: the method group {n.Method.Name} is a static method bound to a receiver");
+        if (!n.Method.IsStatic)
+        {
+            if (n.Receiver is not { } receiver) Report(n, $"B5: the method group {n.Method.Name} is an instance method with no receiver to bind");
+            else if (n.Method.DeclaringType is not ModuleType declaring) Report(n, $"B5: the method group {n.Method.Name} is an instance method of {T(n.Method.DeclaringType)}, not of a module type");
+            // an object class the OO emitter writes as text may declare the method virtual, which a delegate binds by ldvirtftn: the node binds by ldftn
+            else if (_ooTypes.Contains(declaring.QualifiedName)) Report(n, $"B5: the method group {n.Method.Name} is an instance method of the object type {T(declaring)}, which may be virtual");
+            else Instance(n, Value(receiver), n.Method.DeclaringType, $"the receiver of the method group {n.Method.Name}");
+        }
         if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
         var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
         if (signature is null) Report(n, $"B5: the method group's delegate type {T(n.DelegateType)} is no runtime delegate");

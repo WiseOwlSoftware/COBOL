@@ -1002,10 +1002,14 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
+    /// <summary>A method as a delegate (ECMA-335 II.14.6, III.4.21): the object it binds (null for a static method), <c>ldftn</c> of the method, and the delegate's constructor.
+    /// An instance method is a non-virtual method of a module type (rule B5), so <c>ldftn</c> names it directly, as C# does for a method group of its own class.</summary>
     public Unit Visit(MethodGroup n)
     {
-        if (!n.Method.IsStatic) throw new IlModelException($"a method group of the instance method {n.Method.Name}");
-        _il.Emit(IlOp.Ldnull);
+        if (n.Method.IsStatic != (n.Receiver is null))
+            throw new IlModelException(n.Method.IsStatic ? $"a receiver for the static method group {n.Method.Name}" : $"no receiver for the instance method group {n.Method.Name}");
+        if (n.Receiver is { } receiver) Emit(receiver);
+        else _il.Emit(IlOp.Ldnull);
         _il.Emit(IlOp.Ldftn, _refs.Method(n.Method));
         _il.Emit(IlOp.Newobj, _refs.DelegateConstructor(n.DelegateType));
         return default;
