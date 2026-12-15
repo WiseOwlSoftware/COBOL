@@ -110,4 +110,54 @@ public sealed class EditionPinnedCitationTests
         Assert.Contains("§1985:VI.6.21.3 SR8c", message);
         Assert.DoesNotContain("§2023:", message);
     }
+
+    /// <summary>kb/Work PB7022: the PROGRAM-ID clause's syntax rules are numbered alike in every edition (§2002:11.9.2, §2014:11.10.2,
+    /// §2023:11.10.3); each message cites the clause of the edition compiled at.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:11.9.2")]
+    [InlineData(2014, "§2014:11.10.2")]
+    [InlineData(2023, "§2023:11.10.3")]
+    public void ProgramIdClauseRules_CiteTheirEditionsClause(int edition, string clause)
+    {
+        const string source = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7022R RECURSIVE.\n       PROCEDURE DIVISION.\n"
+            + "           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7022I AS \"X\" INITIAL.\n"
+            + "       PROCEDURE DIVISION.\n           GOBACK.\n       END PROGRAM PB7022I.\n       END PROGRAM PB7022R.\n";
+        var errors = EditionHarness.CompileFull(source, edition).Errors;
+        Assert.Contains(errors, e => e.Contains("COBOL2755", StringComparison.Ordinal) && e.Contains($"(ISO {clause} SR5)", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("COBOL1795", StringComparison.Ordinal) && e.Contains($"(ISO {clause} SR2)", StringComparison.Ordinal));
+    }
+
+    /// <summary>kb/Work PB7022: the end-marker rules are numbered alike in every edition (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3),
+    /// the function-name rule included (SR7); each message cites its edition's clause.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:10.6.2")]
+    [InlineData(2014, "§2014:10.7.2")]
+    [InlineData(2023, "§2023:10.7.3")]
+    public void EndMarkerRules_CiteTheirEditionsClause(int edition, string clause)
+    {
+        const string source = "       IDENTIFICATION DIVISION.\n       FUNCTION-ID. PB7022F.\n       PROCEDURE DIVISION.\n"
+            + "           GOBACK.\n       END FUNCTION PB7022G.\n";
+        Assert.Contains($"(ISO {clause} SR7)", Rendered(source, edition, "COBOL2793"));
+    }
+
+    /// <summary>kb/Work PB7022: OCCURS DYNAMIC is COBOL-2014's, so below it the edition gate (COBOL0900) refuses the phrase and the
+    /// phrase's own rules (§2014:13.18.38.2 SR30) are not asked; at 2014 and 2023 COBOL1523 cites its edition's rule.</summary>
+    [Theory]
+    [InlineData(2002, null)]
+    [InlineData(2014, "§2014:13.18.38.2 SR30")]
+    [InlineData(2023, "§2023:13.18.38.3 SR30")]
+    public void OccursDynamicRules_BelowCobol2014_TheEditionGateAloneSpeaks(int edition, string? citation)
+    {
+        const string source = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7022D.\n       DATA DIVISION.\n"
+            + "       WORKING-STORAGE SECTION.\n       01 CAP1 PIC 9.\n       01 T.\n"
+            + "          05 E PIC X OCCURS DYNAMIC CAPACITY IN CAP1.\n       PROCEDURE DIVISION.\n           STOP RUN.\n";
+        var errors = EditionHarness.CompileFull(source, edition).Errors;
+        if (citation is null)
+        {
+            Assert.Contains(errors, e => e.Contains("COBOL0900", StringComparison.Ordinal));
+            Assert.DoesNotContain(errors, e => e.Contains("COBOL1523", StringComparison.Ordinal));
+        }
+        else
+            Assert.Contains(errors, e => e.Contains("COBOL1523", StringComparison.Ordinal) && e.Contains($"(ISO {citation})", StringComparison.Ordinal));
+    }
 }
