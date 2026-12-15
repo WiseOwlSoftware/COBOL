@@ -1,4 +1,4 @@
-## A points record's freshness key now holds every module the measure is built from, so a matcher change stales the records
+## Entry 4770 — 2026-12-14 16:03 PST — A points record's freshness key now holds every module the measure is built from, so a matcher change stales the records
 
 kb/Work PB7148. Account 2, for the 1985 suite, at mythos's request.
 
@@ -22,3 +22,4 @@ The parse itself stays out of the key, as PB6565 decided. The nightly `--verify`
 
 The 2875 records were re-measured under the new key. Each one's reading moved, and no record's points, text or catalog
 changed, so the split changes no credit. A new coverage self-test case replays the defect.
+
