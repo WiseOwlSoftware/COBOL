@@ -145,3 +145,5 @@ cases as command judges, as they treat the hooks: they quote commands as data. T
 by the path's index entry and `diff -M` by the two sides it compares. The train lane's flake note cites no note id.
 
 The duty registry gains S22, keeping the test shard weights current: the nightly of 2026-12-15 went red on a weights file 30 classes stale (1.73x spread), a duty nobody owned. The lane-health self-test compares the not-terminal subject list whole, since a substring check against the line also matched the random scratch directory name (x1llo19q).
+
+The owner chose the server check: a required status `pipeline/admitted` that only the pipeline's own GitHub App can post, added to the ruleset at cutover step 7.

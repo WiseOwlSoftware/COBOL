@@ -146,22 +146,23 @@ the merge queue and its CI. Which client may enqueue is enforced as follows:
 | `scripts/hooks/forbidden_commands.py` refuses `gh pr merge`, `gh pr create` for a pipeline branch, the GraphQL `enqueuePullRequest`, and any call of the land module outside the pipeline process | a Claude tool call of this repository's sessions and agents | sessions that load this repository's hooks |
 | **Detection**: the after-landing stage reads every merge to `main` (the merge queue's merged pull requests and the first-parent commits of `main`) and records each one whose head is not a journaled train as a BYPASS event, with the pull request, head, author and account; the health line shows every BYPASS, and the merge is imported as a subject so its after-landing duties still run | every door the layers above do not close | every merge, from anywhere |
 
-**The doors that remain, by the owner's decision.** The GitHub web UI, a cloud session that does not load this repository's
-hooks, the other account's `gh` outside this repository's sessions, and a person's shell can still enqueue. The owner's
-current answer is "No server check"; the client-side layers bind this repository's sessions and agents, and detection makes
-every other merge seen, never silent.
+**The server check (owner decision).** GitHub enforces the one path. The ruleset on `main` requires the status
+`pipeline/admitted`, with its source pinned to the pipeline's own GitHub App, so no other credential can satisfy it. The
+pipeline process alone holds the App's private key, in the coordination directory, readable only by the account that runs
+the process. The App needs only the commit-statuses permission (read and write) on this repository.
 
-**OPEN, the owner's decision: a server-side required check.** The ruleset could require a status `pipeline/admitted` on the
-queued head, posted only by the pipeline with its own credential (a GitHub App's, or a token), naming the train's journal id.
-What each answer changes:
+| Who | Does |
+|---|---|
+| the enqueue module | posts `pipeline/admitted` on T' before it queues, naming the train's journal id in the status's description |
+| the merge-queue watcher | posts `pipeline/admitted` on each merge-group commit whose pull requests are all admitted trains, so the queue's run of the required check passes; a group holding any other pull request gets none and fails |
+| the ruleset | names the check with the App as its source (`DESIGN-test-build-ci.md` 3.17.6); `ruleset.py check` refuses a ruleset that lacks it or names another source |
+| the detection above | stays: a merge to `main` without an admitted head then means the key was misused or the ruleset was changed, and it is a BYPASS that stops the line (5.10) |
 
-| Answer | Changes | Stays the same |
-|---|---|---|
-| No server check | nothing beyond the table above; a BYPASS is a seen event that the owner reads on the health line | the stages, the enqueue module, the hook, the detection |
-| Server check | the enqueue module posts `pipeline/admitted` on T' before it queues; the ruleset names the check (`DESIGN-test-build-ci.md` 3.17.6); a BYPASS then means the credential was misused or the ruleset changed, and it stops the line (5.10) | the same, with the hook and the drift test kept as early warnings |
-
-The credential is the owner's (CLAUDE.md Ownership); a token of the owner's own account posts as the owner and is weaker than
-an App's, since anything holding that token can post the status.
+The GitHub web UI, a cloud session, the other account's `gh` and a person's shell can still open and queue a pull request,
+but GitHub refuses to merge it. The hook and the drift test stay as early warnings, so an agent learns before GitHub refuses.
+Creating the App and installing it on the repository is the owner's act (CLAUDE.md Ownership, credentials), done once before
+the switch-over (section 9); the pipeline reads the App's id and key path from its configuration and refuses to start the
+land step without them.
 
 ### 5.2 Validation proportional to the change (R2, R4)
 
@@ -530,7 +531,7 @@ The pipeline's own subjects (a key-defect note, a bypass import) are owned by th
 | one process per coordination directory | the process lock in the coordination directory; a second process refuses to start and names the holder; a process on another host or a cloud session has no coordination directory and runs none |
 | start and restart | ONE starter, `pipeline ensure`, called by the session-start hook, the logon task and the host's scheduled task (`DESIGN-orchestrator-loop.md` 10a, moved here); it starts the process when none holds the lock |
 | stop | `pipeline stop [--account A] --why` writes the stop record; the process then observes and acts on nothing in that scope, and the health line shows it |
-| a lane failure stops the line | the breaker: a step that raises the same typed error on three cycles, or any BYPASS under a server check, stops the step, journals FAULT and alerts the operator's account; compiler subjects wait, pipeline-kind subjects continue in safe mode (5.11) |
+| a lane failure stops the line | the breaker: a step that raises the same typed error on three cycles, or any BYPASS, stops the step, journals FAULT and alerts the operator's account; compiler subjects wait, pipeline-kind subjects continue in safe mode (5.11) |
 | the journal | every step's start, end and effect is a journal event; the health line prints faults, holds, overdue duties, BYPASS events, the governor's use and the per-validation record (cases run, carried and sampled, minutes), kept in the coordination directory without a retention limit |
 
 ### 5.11 Changes to the pipeline itself
@@ -710,7 +711,8 @@ It runs at least one full day and at least 10 trains and 20 submissions. **Go** 
    `pipeline ensure`).
 2. Drain: the old pipeline plans no new train; trains in flight finish (land or go red); jobs in flight finish or reach
    their deadline; their worktrees and commits stay.
-3. The owner is told, and `main` is tagged `pipeline-cutover-base`.
+3. The owner is told, and `main` is tagged `pipeline-cutover-base`. The pipeline's GitHub App (5.1) is installed on the
+   repository, and its id and key are in the new process's configuration; the cutover does not start without them.
 4. The old land lane queues the cutover pull request. Once it is in the merge queue, the operator writes the old pipeline's
    STOP and stops `landing_driver.py`, so it never adopts the new `main`.
 5. The merge group lands it. A bounce leaves `main` unchanged: the operator restarts the old driver, which handles it as any
@@ -721,8 +723,12 @@ It runs at least one full day and at least 10 trains and 20 submissions. **Go** 
    the coordination directory. Once the import has run, it deletes the old stores the one store replaced
    (`<git common dir>/cobol-build-store/`, with its `conformance-cases/` and `conformance-captures/`), which only the old
    pipeline wrote; the store ref stays, written now from the one store (5.2).
+7. Once the new process has posted `pipeline/admitted` on one queued head, `ruleset.py apply --owner-go`, quoting the
+   owner's decision, adds the check to the ruleset with the App as its source, and `ruleset.py check` confirms it. Before this step the old lanes' pull requests
+   would have no way to pass it.
 
-**Rollback.** The revert of the cutover merge is a pipeline-kind subject; the new pipeline lands it in safe mode. When it
+**Rollback.** The revert of the cutover merge is a pipeline-kind subject, and the ruleset's check is removed first when
+the old driver must land it; the new pipeline lands it in safe mode. When it
 cannot, a recorded decision runs the old driver from an adopted copy at `pipeline-cutover-base`, which lands the revert as its
 first act; the merges in between stay on `main`, and the old survey reads them from git.
 
@@ -811,4 +817,3 @@ that cite a moved section as a current mechanism are updated; closed notes and t
   nightly finds wrong.
 - The per-case capture's cost on a GitHub runner and the Linux carry rate, before the merge group carries per case.
 - Whether a notes kind needs a reviewer beyond the mechanical check: from the review record of findings on notes changes.
-- The owner's answer on the server-side required check (5.1).
