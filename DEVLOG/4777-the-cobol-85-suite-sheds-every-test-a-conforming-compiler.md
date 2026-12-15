@@ -1,4 +1,4 @@
-## The COBOL-85 suite sheds every test a conforming compiler need not pass: system-names become a placeholder, and no cleared test is non-portable by its own record
+## Entry 4777 — 2026-12-14 21:50 PST — The COBOL-85 suite sheds every test a conforming compiler need not pass: system-names become a placeholder, and no cleared test is non-portable by its own record
 
 ### The suite's computer-name becomes a per-compiler placeholder, and the COBOL-85 suite sheds every system-name a conforming compiler need not define
 
@@ -81,3 +81,4 @@ Self-review: architecture (one refusal in `measurements.py`, called once from `g
 reading of a withdrawal), full code (the refusal reads the cleared set the generator itself defines, `in_suite` and
 `accept`), performance (one pass over the cases), duplication (no second copy of the cause vocabulary: the refusal uses the
 module's own `NON_PORTABLE`).
+
