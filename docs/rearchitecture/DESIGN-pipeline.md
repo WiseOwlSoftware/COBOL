@@ -167,7 +167,7 @@ of everything it reads. A case's result is stored at its key; a carryable result
 |---|---|---|
 | the floor | the case's target key as declared today: the target's declared inputs (`@build`, `@population-inputs`, every path pattern), the output digests of its dependencies, less its stated exclusions | `scripts/build_targets.json`, `buildgraph.keys` |
 | facets | platform, configuration, toolchain (`toolchain.env`) | `build_targets.json` `facets` |
-| environment | OS build, .NET runtime and SDK build, culture, working directory, every `WISEOWL_COBOL_*` variable | `CompiledProgramCache.ToolFiles` (`DESIGN-test-build-ci.md` 3.12) |
+| environment | OS build, .NET runtime and SDK build, culture, every `WISEOWL_COBOL_*` variable; never the working directory (a train carries its member's validation from another worktree, and every checkout runs one tracked content) | `keys.environment` |
 | harness and runner | the test host project, `tests/_shared/`, the runner and adapter versions | the `everything` class of 3.14.13 |
 | expected outputs | the case's expected-output, data and manifest-entry files | the case digest of 3.14.13 |
 | git inputs | for an audit that reads git state (the comment-history diff, the DEVLOG numbering): the base commit and the refs it reads | the audit's declaration |
@@ -238,11 +238,14 @@ bought.
 | the store | `keys.Store`: every observation at a key (`PASS`, `RED`, `UNJUDGED`, and `NAMED`, a kb/Work defect naming the red and UNJUDGED observations before it), one JSON line each, appended under `<git common dir>/cobol-pipeline-keys/` through the one opener of a shared file |
 | the carry rule | `keys.carry`: a PASS and every RED or UNJUDGED observation named; `keys.decide` runs a case with no key and every case whose key does not carry, carries the rest, and runs a seeded `SAMPLE_RATE` (2 %) of the carried uncarried (`sample`, seeded by the validation's head) |
 | a key defect | `keys.key_defects`: an uncarried RED where the store carries the key; `keys.Suspensions` journals a family's suspension by its defect and its resumption when that defect's fix lands |
+| traced families | a family that knows its key only after a run: `Store.record(..., index=True)` indexes the key by case and `Store.history` lists a case's newest `HISTORY_KEEP` keys; `self_tests.Passes` reads them for the `selftest` family (each PASS, RED and HANG at the key of what its run read, the reads and clock proof its detail) and for the `audit` family (`gate_host.AuditCarry`: every gate audit that is a tracked Python script runs traced, its command in its case, and carries while its reads are unchanged; an audit that can read the clock carries only the day it ran; an UNKEYED read records nothing). The self-tests' old store (`cobol-self-test-passes`) is deleted and not migrated: its PASSes were observed under no key code or environment |
 | impact | `scripts/pipeline/impact.py` `impact`: a key-code path moves every key; a path a target's inputs match moves its floor; a generated dependency moves its dependents when its output digest moves (the generation's record decides; with none, its changed inputs count as moved); a target with a differential runs `whole` on an `everything` path, through the `capture` on a `program` or `case` path, its `floor-family` on an `uncarried` path. `selftests` moves a self-test whose PASS read a changed path; `plan` is the rule after a red |
 
-**What the measurement leaves** (kb/Work PB7203's keys-measured addendum, ranked by measured cost): the audits have no key
-yet, so every audit runs whenever the tree changes (9,020 of the sample's 9,288 audit-seconds stay); their family is the
-next declaration, each audit's reads traced as a self-test's are (`DESIGN-test-build-ci.md` 3.14.10) plus its git inputs.
+**What the measurement leaves** (kb/Work PB7203's keys-measured addendum, ranked by measured cost): the audits, the largest
+residue (9,020 of the sample's 9,288 audit-seconds), now carry by the `audit` family above. Still owed by step 6: the
+program differential's case and capture stores and buildgraph's target store and its transport (3.14.13, 3.14.14) into
+`keys.Store`, with the gate recording each test case it ran from its trx, so a stopped run's finished cases carry; the
+gate running `impact.plan` after a red; the sampling in the gate; and the nightly's uncarried run and its KEY DEFECT step.
 Then the floors of Unit and RepoDrift, which declare `conformance-suite/` whole (RepoDrift every population input), so a
 points record or a suite case runs every Unit case.
 

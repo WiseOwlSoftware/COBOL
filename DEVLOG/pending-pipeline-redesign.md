@@ -70,3 +70,12 @@ every case of its target reads); it carries everything in two train re-gates who
 (35 gate-minutes) and two branches' untouched targets from main (32 host-minutes), and replaces the 23.6 gate-hours of
 bisection subsets by about 4.2 hours of probes. It leaves the audits, which have no key yet (9,020 of 9,288
 audit-seconds in the sample), and the coarse floors of Unit and RepoDrift, which read the suite tree whole.
+
+Step 6, second part: the self-tests' results and the audits move into the one store. `keys.Store` keeps a family's
+detail with each observation and indexes a traced case's keys by case, so a family that knows its key only after a run
+(its reads) finds the recorded reads unchanged on the tree and asks the carry rule there. The self-tests' own pass store
+is deleted: each run is an observation of the `selftest` family at its key, a RED or HANG included, so a flake at a key
+stops that key carrying until a defect names it. Every gate audit that is a tracked Python script now runs traced, as a
+self-test runs, and is the `audit` family: its command (a scoped audit's base included) and its reads key it, and an audit
+whose reads did not change carries (the measured residue: 9,020 of 9,288 audit-seconds re-ran in the sample). The working
+directory left the environment part of every key, since a train carries its member's validation from another worktree.

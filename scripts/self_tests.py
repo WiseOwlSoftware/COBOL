@@ -582,20 +582,21 @@ class Budget:
 
 
 class Passes:
-    """THE SELF-TESTS' RESULTS IN THE ONE STORE (module docstring, REUSE): each run of a self-test is an observation of the
-    `selftest` family (keys.DECLARATIONS) at its key, FACETS the platform and Python and OWN the digest of what the run
-    read (`self_test_inputs.Deps`), indexed by the self-test (`keys.Store.history`). A PASS's detail holds what it read,
+    """A TRACED FAMILY'S RESULTS IN THE ONE STORE (module docstring, REUSE): each run of a case — a self-test, or an audit
+    (gate_host.AuditCarry) — is an observation of its family (`family`, keys.DECLARATIONS: `selftest` or `audit`) at its
+    key, FACETS the platform and Python (and the case's name, which holds an audit's command) and OWN the digest of what
+    the run read (`self_test_inputs.Deps`), indexed by the case (`keys.Store.history`). A PASS's detail holds what it read,
     its clock proof, its seconds and who ran it. A PASS is reused while what it read is unchanged on the tree, its clock
     proof covers today, and the carry rule carries its key at this tree's key code and this host's environment."""
 
-    def __init__(self, store: keys.Store, environment: str | None = None):
-        self.store = store
+    def __init__(self, store: keys.Store, environment: str | None = None, family: str = FAMILY):
+        self.store, self.family = store, family
         self.environment = environment if environment is not None else _host_environment()
         self._keyers: dict[int, tuple[inputs.Tree, keys.Keyer]] = {}
 
     @classmethod
-    def for_repo(cls, repo: Path) -> "Passes":
-        return cls(keys.Store.for_repo(repo))
+    def for_repo(cls, repo: Path, family: str = FAMILY) -> "Passes":
+        return cls(keys.Store.for_repo(repo), family=family)
 
     def keyer(self, tree: "inputs.Tree") -> keys.Keyer:
         """The keys of `tree`: its key code, this host's environment and the families suspended now."""
@@ -610,12 +611,12 @@ class Passes:
         """The key of a run of `test` on `platform` that read `deps`, on `tree` (at the tree's whole content while the
         family is suspended)."""
         own = hashlib.sha256(keys.canonical(deps.to_json())).hexdigest()
-        return self.keyer(tree).narrowed(test, FAMILY, tree.digest("content", ""),
+        return self.keyer(tree).narrowed(test, self.family, tree.digest("content", ""),
                                          {keys.Part.FACETS: f"{platform} python {_python()}", keys.Part.OWN: own})
 
     def _passes(self, test: str) -> Iterator[tuple[str, dict]]:
         """Each recorded PASS of `test` as (its key digest, its detail), newest key first and newest PASS first."""
-        for digest in self.store.history(FAMILY, test):
+        for digest in self.store.history(self.family, test):
             for o in reversed(self.store.at(digest, test)):
                 if o.outcome is keys.Outcome.PASS:
                     yield digest, dict(o.detail)

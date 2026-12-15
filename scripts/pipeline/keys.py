@@ -133,6 +133,10 @@ DECLARATIONS: dict[str, Declaration] = {
         Declaration("selftest", frozenset({Part.FACETS, Part.OWN}),
                     "self_tests.py's self-test (fleet_arms) and self_test_inputs.py's",
                     "DESIGN-test-build-ci.md 3.14.10"),
+        Declaration("audit", frozenset({Part.FACETS, Part.OWN}),
+                    "self_test_inputs.py's self-test (the tracer) and the gate's audit-carry arms "
+                    "(scripts/selftests/gate/test_audit_carry.py)",
+                    "DESIGN-pipeline.md 5.2"),
     )
 }
 

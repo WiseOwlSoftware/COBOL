@@ -79,7 +79,7 @@ def case_a_every_key_holds_the_key_code_and_the_environment(expect):
 def case_b_a_key_narrows_only_by_a_declaration(expect):
     kr = _keyer()
     expect("a family with no declaration cannot narrow (it is keyed at its floor)",
-           _raised(k.KeyRefused, lambda: kr.narrowed("c1", "audit", "floor1", {P.FACETS: "f", P.OWN: "o"})))
+           _raised(k.KeyRefused, lambda: kr.narrowed("c1", "unit", "floor1", {P.FACETS: "f", P.OWN: "o"})))
     expect("a declared family given other parts than its declaration's is refused",
            _raised(k.KeyRefused,
                    lambda: kr.narrowed("c1", "conformance-carried", "floor1", {P.FACETS: "f", P.OWN: "o"})))

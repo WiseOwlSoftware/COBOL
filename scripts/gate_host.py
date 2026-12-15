@@ -27,7 +27,10 @@ import gate_growth  # noqa: E402  — THE growth trigger's sample: one per GREEN
 import lane_classification  # noqa: E402  — THE classification of a change no test reads
 import printer_lanes  # noqa: E402  — THE printer lanes: which printer a change's own code runs, over which programs (kb/Work PB6855)
 import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971)
-from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, RED_FILE_OPTION, Red, RedFile, this_platform  # noqa: E402
+from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, HEADER_LINES, RED_FILE_OPTION, Passes, Red, RedFile, this_platform  # noqa: E402
+import self_test_inputs as inputs  # noqa: E402  — THE tracer: what an audit's run read, as a self-test's
+import self_test_clock as clocks  # noqa: E402  — THE rule of what reads the wall clock
+from pipeline import keys  # noqa: E402  — THE one store and its carry rule (DESIGN-pipeline.md 5.2)
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from pipeline.capacity import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
@@ -165,6 +168,77 @@ def killed_line(what: str, rc: int, secs: float) -> str:
     here says who is not to blame (the step did not fail), where `RED (exit 143)` read as the step's own failure."""
     return (f"=== {what}: KILLED by signal {killed_by_signal(rc)} after {secs:.1f} s (exit {rc}) — terminated from outside, "
             f"not failed; the step's own checks did not finish (kb/Work PB6833) ===")
+
+
+#: The audits' family in the one store (keys.DECLARATIONS; DESIGN-pipeline.md 5.2).
+AUDIT_FAMILY = "audit"
+#: The clock rule of an audit's PASS: an audit is never run at a moved clock, so the PASS of one whose run read code that
+#: can read the wall clock (self_test_clock.Clock.of) holds only the day it ran.
+AUDIT_CLOCK = "an audit runs at today's clock only, so a PASS of one that reads the clock holds the day it ran"
+
+
+class AuditCarry:
+    """THE AUDIT FAMILY (DESIGN-pipeline.md 5.2): an audit that is a tracked Python script runs TRACED, as a self-test runs
+    (self_test_inputs.py: the files and directory listings its processes read, the modules its imports looked for, the
+    revisions a git child read, by the declared grammar), and each run is an observation of the `audit` family at its key
+    in the one store (`self_tests.Passes` over `keys.Store`): FACETS the platform, the Python and the audit's command as the
+    gate runs it (its name, its script, its arguments: a base or a measured tree a scoped audit is handed is in it, so a
+    BASE_SCOPED audit's git inputs are its base and the revisions it read), OWN the digest of what the run read, and the
+    key code and host environment every key holds. The gate reuses an audit's PASS while what it read is unchanged, its
+    clock rule holds (AUDIT_CLOCK) and its key carries; a RED is recorded at its key, so the key does not carry until a
+    kb/Work defect names it. An audit that is no tracked Python script, a run whose trace does not show its own script, and
+    a run that read what no key can hold (an UNKEYED read) record nothing, so they run in every gate. SELF-TESTS is no audit
+    of this family: each self-test is its own case of the `selftest` family."""
+
+    def __init__(self, passes: Passes, tree: "inputs.Tree", platform: str, by: str, scratch: Path):
+        self.passes, self.tree, self.platform, self.by, self.scratch = passes, tree, platform, by, scratch
+        self.tracer = inputs.install_tracer(scratch / "tracer")
+
+    @staticmethod
+    def case(name: str, cmd: list[str]) -> str:
+        return f"{name}: {' '.join(cmd)}"
+
+    def keyed(self, name: str, cmd: list[str]) -> bool:
+        """Whether the audit is of the family: a tracked Python script (not SELF-TESTS, whose self-tests are cases)."""
+        return name != "SELF-TESTS" and bool(cmd) and cmd[0].endswith(".py") and cmd[0] in self.tree.blobs
+
+    def lookup(self, name: str, cmd: list[str]) -> tuple[dict | None, str]:
+        """The PASS the gate reuses for the audit, or None and why it runs."""
+        return self.passes.lookup(self.case(name, cmd), self.platform, self.tree)
+
+    def env(self, name: str) -> tuple[dict[str, str], Path]:
+        """The traced environment of the audit's run, and where its trace is written."""
+        trace = Path(tempfile.mkdtemp(prefix="audit-trace-", dir=self.scratch))
+        return inputs.traced_env(dict(os.environ), self.tracer, trace, self.tree.repo, (self.scratch,)), trace
+
+    def record(self, name: str, cmd: list[str], rc: int, trace: Path, secs: float) -> str:
+        """Record the run at its key: a PASS (rc 0) or a RED. Returns the line that says why nothing was recorded, or ""."""
+        try:
+            seen = inputs.read_trace(trace, self.tree)
+        except OSError as e:
+            return f"its trace could not be read ({e}): nothing is recorded, so it runs in the next gate"
+        if seen.unkeyed:
+            first = sorted(str(u) for u in seen.unkeyed)[0]
+            return f"it read what no key can hold ({first}): nothing is recorded, so it runs in every gate"
+        script = cmd[0]
+        if not seen.saw(script):
+            return "its trace does not show its own script (the tracer did not run): nothing is recorded"
+        deps = inputs.Deps.of(self.tree, set(seen.files) | {script},
+                              {("entries", d) for d in seen.dirs} | set(seen.git_read), set(seen.imports))
+        case = self.case(name, cmd)
+        if rc != 0:
+            self.passes.record_unjudged(case, self.platform, deps, self.tree, keys.Outcome.RED, self.by)
+            return ""
+        texts = {}
+        for path in {script, *(f for f in seen.files if f.endswith(".py"))}:
+            try:
+                texts[path] = (self.tree.repo / path).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue   # looked for and absent, or not text: no source
+        reads = clocks.Clock.of(script, texts, HEADER_LINES, inputs.RUNNER)
+        self.passes.record(case, self.platform, deps, self.tree, secs, self.by,
+                           clocks.Clock(real=AUDIT_CLOCK) if reads.bounded else None)
+        return ""
 
 
 class _Live:
@@ -591,17 +665,19 @@ class Host:
         except (subprocess.CalledProcessError, OSError):
             return None
 
-    def _captured(self, cmd: list[str], spawn: Spawn, live: "_Live | None" = None) -> tuple[int | None, str, float]:
+    def _captured(self, cmd: list[str], spawn: Spawn, live: "_Live | None" = None,
+                  env: dict[str, str] | None = None) -> tuple[int | None, str, float]:
         """Run `cmd` under this interpreter to its end: (exit code, its output, seconds). With `live` — one `audits()`
         call's registry — the process is registered while it runs so the first RED can stop it; an
-        exit code of None means STOPPED: it was stopped, or never started because the stop came first."""
+        exit code of None means STOPPED: it was stopped, or never started because the stop came first. `env`: the
+        process's environment (an audit's traced one, `AuditCarry.env`), else this process's."""
         t = time.monotonic()
         if live is not None and live.stopping.is_set():
             return None, "", 0.0
         # ⛔ A FILE, NEVER A PIPE: a pipe an orphaned grandchild still holds blocks its reader forever
         with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
             with process_job.ProcessJob.start([sys.executable, *cmd], cwd=self.repo, stdout=fh, stderr=subprocess.STDOUT,
-                                              **spawn()) as p:
+                                              **spawn(**({"env": env} if env is not None else {}))) as p:
                 if live is not None:
                     live.add(p)
                 try:
@@ -619,6 +695,20 @@ class Host:
         """The audits this gate runs: AUDITS, less the TOOLING_ONLY ones unless the change touches tooling (the first-red
         arm of the self-test plants its own)."""
         return tuple((name, cmd) for name, cmd in AUDITS if tooling or name not in TOOLING_ONLY)
+
+    def audit_passes(self) -> Passes:
+        """The audit family's results in the one store of this repository (`AuditCarry`)."""
+        return Passes.for_repo(self.repo, family=AUDIT_FAMILY)
+
+    def _audit_carry(self, scratch: Path, say: Callable[[str], None]) -> AuditCarry | None:
+        """The audit family over this tree (`AuditCarry`), or None, said, when the tree or the store cannot be read:
+        every audit then runs and records nothing."""
+        try:
+            return AuditCarry(self.audit_passes(), inputs.Tree.load(self.repo), this_platform(),
+                              f"{self.repo} pid {os.getpid()}", scratch)
+        except (OSError, subprocess.SubprocessError, ValueError) as e:
+            say(f"build-local: the audits carry nothing in this run: the tree or the store cannot be read ({e})")
+            return None
 
     def audit_prerequisites(self) -> tuple[tuple[str, list[str]], ...]:
         """What the audits need in the tree: AUDIT_PREREQUISITES (the self-test's arms plant their own)."""
@@ -676,7 +766,10 @@ class Host:
         only REDs.
         `only`: THE NAMED AUDITS (gate.named_audits): exactly these of every audit (`audit_commands(True)`: a
         TOOLING_ONLY one runs when it is named), each to its own verdict: no red stops another, so each named audit
-        judges the tree alone."""
+        judges the tree alone.
+        ⛔ AN AUDIT WHOSE KEY CARRIES IS NOT RUN (`AuditCarry`; DESIGN-pipeline.md 5.2): its line `--- audit <NAME>:
+        REUSED …` names the PASS it carries; every other audit of the family runs traced and records its result at its
+        key; the first line of an audit that runs says why it runs."""
         if not_ready := self._prepared(spawn, say):
             return not_ready
         reds: dict[str, str] = {}
@@ -690,14 +783,39 @@ class Host:
         with tempfile.TemporaryDirectory(prefix="self-test-reds-", ignore_cleanup_errors=True) as scratch:
             red_file = Path(scratch) / "reds.jsonl"
             commands = [(name, self.gate_form(name, cmd, change, red_file)) for name, cmd in listed]
+            carry = self._audit_carry(Path(scratch), say)
+            traced: dict[str, tuple[dict[str, str], Path]] = {}
+            why: dict[str, str] = {}
+            running = []
+            for name, cmd in commands:
+                if carry is not None and carry.keyed(name, cmd):
+                    rec, why[name] = carry.lookup(name, cmd)
+                    if rec is not None:
+                        say(f"--- audit {name}: REUSED — the PASS of {rec.get('when', '?')} by {rec.get('by', '?')} "
+                            f"carries at its key (DESIGN-pipeline.md 5.2) ---")
+                        continue
+                    traced[name] = carry.env(name)
+                running.append((name, cmd))
+            commands = running
+            if carry is not None:
+                ran = sorted(n for n in why if n in traced)
+                say(f"build-local: audits: {len(listed) - len(running)} carried at their keys, {len(running)} run"
+                    + (f"; why: {'; '.join(f'{n}: {why[n]}' for n in ran[:4])}{' …' if len(ran) > 4 else ''}"
+                       if ran else ""))
             listener = (_RedListener(RedFile(red_file), tell) if any(name == "SELF-TESTS" for name, _ in commands)
                         else None)
             try:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=len(commands)) as pool:
-                    futures = {pool.submit(self._captured, cmd, spawn, live): name for name, cmd in commands}
+                with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(commands))) as pool:
+                    futures = {pool.submit(self._captured, cmd, spawn, live,
+                                           **({"env": traced[name][0]} if name in traced else {})): (name, cmd)
+                               for name, cmd in commands}
                     for f in concurrent.futures.as_completed(futures):
-                        name = futures[f]
+                        name, cmd = futures[f]
                         rc, text, secs = f.result()
+                        if name in traced and rc is not None and carry is not None:
+                            unrecorded = carry.record(name, cmd, rc, traced[name][1], secs)
+                            if unrecorded:
+                                text = f"{text.rstrip()}\n(audit carry: {unrecorded})"
                         # every red the runner said is said before its block: the last ones are read now it has ended
                         said = listener.stop() if name == "SELF-TESTS" and listener is not None else []
                         if rc is None and not said:
