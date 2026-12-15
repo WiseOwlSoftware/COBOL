@@ -316,7 +316,12 @@ def _runs_any_git(node: ast.AST) -> bool:
     return any(_is_git_argv(n) and any(isinstance(e, ast.Starred) for e in n.elts) for n in ast.walk(node))
 
 
-def _self_test_scopes(tree: ast.Module, standalone: bool) -> tuple[list[ast.AST], list[ast.AST]]:
+def standalone_test(rel: str) -> bool:
+    """A file that is self-test code whole: a `test_*.py`, or any file under a `<root>/selftests/` tree."""
+    return Path(rel).name.startswith("test_") or selftest_layout.in_tree(rel)
+
+
+def self_test_scopes(tree: ast.Module, standalone: bool) -> tuple[list[ast.AST], list[ast.AST]]:
     """(the SELF-TEST scopes, the scopes ONLY self-test code reaches). The first: the module itself for a standalone
     `test_*.py` or ANY file under a `<root>/selftests/` tree (a `fixtures.py` is called from other files and is no
     function whose name says it is a self-test, DESIGN-orchestrator-loop.md section 16.2), else every function whose name says it is a self-test (not one nested in another, whose walk already
@@ -381,13 +386,13 @@ def audit_source(rel: str, source: str) -> list[str]:
 
 def _audit_tree(rel: str, tree: ast.Module) -> tuple[list[str], int]:
     """(the findings, the number of self-test scopes read) for one parsed file."""
-    standalone = Path(rel).name.startswith("test_") or selftest_layout.in_tree(rel)
+    standalone = standalone_test(rel)
     runners = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
                and _runs_any_git(n)}
     # a name the module binds to a git argv (`git = ["git", "-c", …]`), so `subprocess.run(git + argv)` spawns git
     git_names = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(_is_git_argv(v)
                  for v in ast.walk(n.value)) for t in n.targets if isinstance(t, ast.Name)}
-    named, reached = _self_test_scopes(tree, standalone)
+    named, reached = self_test_scopes(tree, standalone)
     found: set[tuple[int, str]] = set()
     for scope in reached:
         for node in ast.walk(scope):

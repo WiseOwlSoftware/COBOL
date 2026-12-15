@@ -162,6 +162,10 @@ if IS_WINDOWS:
     _k32.GetProcessInformation.restype = wintypes.BOOL
     _k32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.c_void_p] * 4
     _k32.GetProcessTimes.restype = wintypes.BOOL
+    _k32.GetPriorityClass.argtypes = [wintypes.HANDLE]
+    _k32.GetPriorityClass.restype = wintypes.DWORD
+    _k32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    _k32.SetPriorityClass.restype = wintypes.BOOL
     _k32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
     _k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
     _k32.Process32FirstW.argtypes = [wintypes.HANDLE, wintypes.LPVOID]
@@ -418,6 +422,45 @@ def unthrottle_tree() -> None:
         raise
     _TREE_JOB = job
     _UNTHROTTLER.watch(job)
+
+
+#: Windows priority classes (GetPriorityClass); the two a child inherits from its creator are IDLE and BELOW_NORMAL.
+_IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS = 0x40, 0x4000
+#: POSIX: the niceness BelowNormal is read as. A child inherits its creator's niceness.
+BELOW_NORMAL_NICE = 10
+
+
+def below_normal() -> None:
+    """⛔ WHOLE-POPULATION WORK RUNS BELOW NORMAL, BY CONSTRUCTION (DESIGN-test-build-ci.md section 3.14.6, THE CHECK
+    POOL): lower THIS process, and so every process it starts from now on, to BelowNormal. Windows: the
+    BELOW_NORMAL priority class, which a child created with no class of its own inherits; POSIX: a niceness of at least
+    BELOW_NORMAL_NICE, which every child inherits. A process already lower (Idle, a higher niceness) stays where it is,
+    and one is never raised. Called first by every entry point of whole-population work (the gate, the audits-only run,
+    the preflight, the self-tests' runner, the probe), so a lane, an agent or a hand that starts one at Normal cannot run
+    its build, its hosts or its audits beside a BelowNormal gate at Normal. OSError when the system refuses."""
+    if IS_WINDOWS:
+        me = _k32.GetCurrentProcess()
+        if _k32.GetPriorityClass(me) in (_IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS):
+            return
+        _check(_k32.SetPriorityClass(me, _BELOW_NORMAL_PRIORITY_CLASS))
+        return
+    now = os.getpriority(os.PRIO_PROCESS, 0)
+    if now < BELOW_NORMAL_NICE:
+        os.setpriority(os.PRIO_PROCESS, 0, BELOW_NORMAL_NICE)
+
+
+def runs_below_normal(pid: int) -> bool:
+    """Whether process `pid` runs at BelowNormal or lower (`below_normal`'s reading). OSError when it cannot be read."""
+    if IS_WINDOWS:
+        handle = _k32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+        _check(handle)
+        try:
+            got = _k32.GetPriorityClass(handle)
+            _check(got)
+        finally:
+            _k32.CloseHandle(handle)
+        return got in (_IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS)
+    return os.getpriority(os.PRIO_PROCESS, pid) >= BELOW_NORMAL_NICE
 
 
 # ── THE TREE ON POSIX (the module docstring, THE MECHANISM) ────────────────────────────────────────────────────────

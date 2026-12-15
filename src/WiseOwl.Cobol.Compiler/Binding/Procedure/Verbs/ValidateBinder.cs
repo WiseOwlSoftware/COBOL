@@ -448,7 +448,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (declared is not null && _refusedClauses.Contains(item)) declared = null;   // a clause ScreenClauses refused, under the failed compile
         if (ContentChecksOf(place, declared, container, classes, operand) is not { } content) return false;
         BoundCondition? relation = null;
-        if (declared is { Invalid.Count: > 0 } && !TryRelationOf(item, declared, container, content, operand, out relation)) return false;
+        if (declared is { Invalid.Count: > 0 } && !TryRelationOf(item, declared, container, operand, out relation)) return false;
         bool distributes = declared is { Destination: not null };
         if (!distributes && content.IsEmpty && relation is null)
         {
@@ -631,10 +631,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// INVALID clauses joined by OR ("as though a single INVALID clause had been specified using a condition made by writing each of the original
     /// conditions in parentheses joined by the logical connector OR"), bound for this statement in the scope of the element that declares the entry.
     /// A function a condition references is activated when stage four evaluates it (§2023:8.4.3.2.4 GR1), once per check, ahead of the test.
+    /// The test takes effect only while the element's indicator is still valid (§2002:13.16.29.3 GR2), which the emitter reads from stage three's
+    /// answer, so a function the content check activates is activated once per check.
     /// False, reported, when a condition is refused: its binding failed, it reads a default value this stage cannot read (<see cref="BindWhen"/>),
-    /// the entry is a container's, or the element's content check activates a function, which the relation test, asking that check again to learn whether the
-    /// indicator is still valid (§2002:13.16.29.3 GR2), would activate a second time.</summary>
-    private bool TryRelationOf(DataItem item, ValidationClauses declared, ValidationClauseBindings? container, ContentChecks content, Operand operand,
+    /// or the entry is a container's.</summary>
+    private bool TryRelationOf(DataItem item, ValidationClauses declared, ValidationClauseBindings? container, Operand operand,
         out BoundCondition? relation)
     {
         relation = null;
@@ -642,12 +643,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             Unbuilt(operand.Written, $"the INVALID clause of '{item.DisplayName}' is written in a containing program, whose condition this stage does "
                 + "not carry into a contained program");
-            return false;
-        }
-        if (content.Activations.Count > 0)
-        {
-            Unbuilt(operand.Written, $"'{item.DisplayName}' has an INVALID clause and a content check whose WHEN phrase activates a function, which the "
-                + "relation stage would activate again to learn whether the element is still valid");
             return false;
         }
         var activations = new List<BoundStatement>();

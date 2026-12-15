@@ -175,7 +175,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     private readonly record struct RowAt1985(string Brace, string Rule);
 
     /// <summary>The clause that prints the SET formats in the governing edition.</summary>
-    private string FormatsClause => ctx.Edition.Edition.Cite("§1985:VI.6.23.2", "ISO §2023:14.9.39.2");
+    private string FormatsClause => ctx.Edition.Edition.Cite("§1985:VI.6.23.2", "ISO §2023:14.9.39.2", y2002: "ISO §2002:14.8.35.1", y2014: "ISO §2014:14.9.35.1");
 
     /// <summary>The row's format exists in the compiled edition: <see cref="Row.IntroducedIn"/> is the first edition
     /// whose general-format list prints it.</summary>

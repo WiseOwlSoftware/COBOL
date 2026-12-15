@@ -44,10 +44,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     public static EmitExpr? CarrierOfImage(EmitBuilder b, PlaceTree places, EmitExpr image, DataItem item)
     {
         if (item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric } pic } || !places.TryProfile(item, out var profile)) return null;
-        // a floating-point carrier's explicit cast, which rounds the decoded value to the carrier's precision (conv.r4 or conv.r8, as C# emits for the text's identity cast)
-        if (pic.IsFloat)
-            return b.Convert(b.Call(pic.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile),
-                CarrierTypes.Of(item.Carrier), ConversionKind.Identity);
+        if (pic.IsFloat) return places.FloatOfImage(image, item);
         if (NumericMove.NativeCarrier(item) is not { } carrier) return null;
         var store = carrier.Kind switch
         {
