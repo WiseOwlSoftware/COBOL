@@ -111,7 +111,7 @@ public sealed class EditionPinnedCitationTests
         Assert.DoesNotContain("§2023:", message);
     }
 
-    /// <summary>kb/Work PB7022: the PROGRAM-ID clause's syntax rules are numbered alike in every edition (§2002:11.9.2, §2014:11.10.2,
+    /// <summary>the PROGRAM-ID clause's syntax rules are numbered alike in every edition (§2002:11.9.2, §2014:11.10.2,
     /// §2023:11.10.3); each message cites the clause of the edition compiled at.</summary>
     [Theory]
     [InlineData(2002, "§2002:11.9.2")]
@@ -127,7 +127,7 @@ public sealed class EditionPinnedCitationTests
         Assert.Contains(errors, e => e.Contains("COBOL1795", StringComparison.Ordinal) && e.Contains($"(ISO {clause} SR2)", StringComparison.Ordinal));
     }
 
-    /// <summary>kb/Work PB7022: the end-marker rules are numbered alike in every edition (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3),
+    /// <summary>the end-marker rules are numbered alike in every edition (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3),
     /// the function-name rule included (SR7); each message cites its edition's clause.</summary>
     [Theory]
     [InlineData(2002, "§2002:10.6.2")]
@@ -140,7 +140,7 @@ public sealed class EditionPinnedCitationTests
         Assert.Contains($"(ISO {clause} SR7)", Rendered(source, edition, "COBOL2793"));
     }
 
-    /// <summary>kb/Work PB7022: OCCURS DYNAMIC is COBOL-2014's, so below it the edition gate (COBOL0900) refuses the phrase and the
+    /// <summary>OCCURS DYNAMIC is COBOL-2014's, so below it the edition gate (COBOL0900) refuses the phrase and the
     /// phrase's own rules (§2014:13.18.38.2 SR30) are not asked; at 2014 and 2023 COBOL1523 cites its edition's rule.</summary>
     [Theory]
     [InlineData(2002, null)]
