@@ -113,16 +113,17 @@ function Stop-OllamaRunner {
 
 # ---- start the run -------------------------------------------------------------------------------------------
 Set-Location $Repo
+$GitDoor = Join-Path $Repo 'scripts/pipeline/git.py'   # the one door to git (DESIGN-pipeline.md 5.7)
 if (-not $RunDir) { $RunDir = Join-Path $Repo ("conformance-suite/results/fuzz-{0:yyyyMMdd-HHmmss}" -f (Get-Date)) }
 New-Item -ItemType Directory -Force -Path $RunDir | Out-Null
 if (-not $Log) { $Log = Join-Path $RunDir 'wrapper.log' }
 if (-not $NoFastForward) {
-  $ff = git merge --ff-only -q origin/main 2>&1
+  $ff = & $PY $GitDoor merge --ff-only -q origin/main 2>&1
   if ($LASTEXITCODE -ne 0) { Log "could not fast-forward $Repo to origin/main (the run uses the checkout as it is): $($ff -join ' ')" }
 }
 $pausePath = Get-PausePath $RunDir
 $hargs = Get-HarnessArguments -Model $Model -Hours $Hours -Jobs $Jobs -Seed $Seed -Cobol $Cobol -RunDir $RunDir -ModelOption $ModelOption
-Log "starting: $PY $($hargs -join ' ') (checkout at $(git rev-parse --short HEAD))"
+Log "starting: $PY $($hargs -join ' ') (checkout at $(& $PY $GitDoor rev-parse --short HEAD))"
 # The harness is attached to this console (its per-program lines print here) and writes the morning's files itself,
 # report.md and results.jsonl, in the run directory. This wrapper adds only the GPU watch; its own lines go to $Log too.
 $proc = Start-Process -FilePath $PY -ArgumentList $hargs -WorkingDirectory $Repo -NoNewWindow -PassThru

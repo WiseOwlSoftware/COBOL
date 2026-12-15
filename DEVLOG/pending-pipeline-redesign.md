@@ -12,6 +12,21 @@ retired) and `duties.py` refuses an ownerless duty, a duty with two owners, two 
 names and an inventory id neither mapped nor retired. Building it found two duties with one effect: S15 (a stalled fleet)
 is retired as S06's job deadline, and L18 keeps only the dead job, its commits past a landed head being the survey's (L01).
 
+Step 2, the one door to git: `scripts/pipeline/git.py` runs every git command of the live tools. It provides
+`git.run`, `git.answer` and `git.popen`, a bound that kills git's whole tree, the typed `GitError`, and `lock_waits` for
+writers. A shell or PowerShell script reaches it as `python scripts/pipeline/git.py <args>`. The lock rule was measured on
+git 2.56.1: `--no-optional-locks` keeps `status` off the index, but not a work-tree `diff` or `describe --dirty`, so those
+run against a private copy of the index (kb/Work PB7183). The door hands a caller's directory to git as `-C`, so a
+worktree removed under a reader comes back as git's own exit 128. Every private runner and forwarder is gone, among
+them checkpoint, prune_worktrees, train, jobs, enqueue, adopt_main, settle, git_merge, session_probe,
+`docchecks/common.tracked`, `rendered_views._ls_files`, `inventory_schema.Tree.git` and others. A seam a self-test
+replaces is the door with bound arguments. flow_numbers' one seam, which carried both git's argv and the planner's, is now
+two. Moving callers fixed three latent bugs. inflight and landing_check passed `git=` to git_batch functions that take
+`runner=`. line_endings and land_lane caught `CalledProcessError` around calls that raise `GitError`.
+`scripts/selftests/pipeline/git/test_door.py` is GREEN at 0 sites outside the door. Its allow-list adds two entries:
+toolchain.py's `--version` census, and orchestrate.ps1's load-time HEAD read, which has no Python of its own. The C#
+test helpers' own runner is the remaining item of 5.7 (kb/Work PB7206).
+
 Step 3, the governor: `scripts/pipeline/capacity.py` replaces `scripts/gate_slot.py` and `process_job.below_normal` as one
 budget for the host. Its classes (gate, check, exclusive, probe, agent, run) each name a pool; `govern()` puts every entry
 point of governed work and its whole tree, grandchildren included, into a named Job object at BelowNormal (a member that

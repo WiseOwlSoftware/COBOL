@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import common
 from .common import Check
+from pipeline import git  # noqa: E402  (the one door to git; scripts/ is on the path through common)
 
 BOMS = (b"\xff\xfe", b"\xfe\xff", b"\x00\x00\xfe\xff")
 #: A listing that finds fewer Markdown files than this is a broken listing, never a clean tree.
@@ -41,7 +42,8 @@ def nul_findings(files: dict[str, bytes], exempt: dict[str, str] = EXEMPT) -> li
 
 
 def _markdown(root: Path) -> dict[str, bytes]:
-    return {p: (root / p).read_bytes() for p in common.tracked(root, "*.md")}
+    return {p: (root / p).read_bytes() for p in common.existing(root, git.run("ls-files", "-z", "--", "*.md", cwd=root,
+                                                                              text=False).stdout)}
 
 
 CHECKS = (Check("MARKDOWN FILES hold no NUL byte", lambda r: nul_findings(_markdown(r))),)

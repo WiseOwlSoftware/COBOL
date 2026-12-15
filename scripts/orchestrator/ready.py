@@ -84,6 +84,7 @@ import reports  # noqa: E402  (the one reader of a report: its header, HEAD, wor
 from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report: READY at its HEAD)
 import probe  # noqa: E402  (scripts/: THE one spelling of a check, the observation, a control's answers)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 #: A check's command, from the worktree: (the verdict line's prefix, argv after the interpreter).
 CHECKS = (("=== GATE AUDITS:", ("scripts/gate.py", "--audits-only")),
@@ -178,11 +179,6 @@ def run_check(worktree: pathlib.Path, argv: Sequence[str], **spawn: Any) -> str:
     return p.stdout + p.stderr
 
 
-def git(worktree: pathlib.Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(worktree), *args], capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", check=True).stdout.strip()
-
-
 def verdict(output: str, prefix: str) -> Verdict:
     """The LAST line of `output` that starts with `prefix`, its text after the prefix read by the gate's own reader
     (`gate_verdict.read_verdict`) as one of three readings: GREEN; UNJUDGED when the run printed no such line or the
@@ -211,9 +207,9 @@ def attribute(wt: pathlib.Path, head: str, audits: str) -> tuple[str, str, str]:
     there is none; why no path explains the red, '' when one does)."""
     import train  # noqa: PLC0415  (heavy: only a red stamp reads it)
     try:
-        base = git(wt, "merge-base", MAIN, head)
-        paths = git(wt, "diff", "--name-only", base, head).splitlines()
-    except subprocess.CalledProcessError as exc:
+        base = git.run("merge-base", MAIN, head, cwd=wt).stdout.strip()
+        paths = git.run("diff", "--name-only", base, head, cwd=wt).stdout.strip().splitlines()
+    except git.GitError as exc:
         return "", "", f"the paths it changes against {MAIN} cannot be read ({(exc.stderr or str(exc)).strip()})"
     if audits and (blame := train.audit_offenders(train.parse_audits(audits), {head: paths}).get(head)):
         return base, blame, ""
@@ -280,7 +276,8 @@ def complete(wt: pathlib.Path, audits: str, runner: Runner, say: Say) -> str:
 def dirt(wt: pathlib.Path) -> str:
     """The changes of `wt` that can be work, as `git status --porcelain` prints them: every change but the NEVER_WORK
     paths' (coord.NEVER_WORK_PATHSPECS: the harness's own settings file changes in every worktree it runs in)."""
-    return git(wt, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS)
+    return git.run("status", "--porcelain", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS,
+                   cwd=wt).stdout.strip()
 
 
 def write_stamp(report: pathlib.Path, line: str) -> None:
@@ -311,7 +308,7 @@ def proved_head(report: pathlib.Path, worktree: pathlib.Path | None = None) -> t
     wt = worktree or (pathlib.Path(r.worktree) if r.worktree else None)
     if wt is None or not wt.is_dir():
         raise Refused(f"{report.name}: no worktree to run in (its header names {r.worktree!r}; pass --worktree)")
-    head = git(wt, "rev-parse", "HEAD")
+    head = git.run("rev-parse", "HEAD", cwd=wt).stdout.strip()
     if not reports.same_commit(r.head, head):
         raise Unfit(f"{report.name}: its HEAD {r.head} is not the worktree's head {head[:12]}: stamp the head it reports")
     if dirty := dirt(wt):
@@ -362,7 +359,7 @@ def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Ru
 
 def unchanged(wt: pathlib.Path, head: str) -> None:
     """Raises Unfit unless `wt` stands clean at `head`: checks that ran in a tree that moved prove nothing."""
-    if git(wt, "rev-parse", "HEAD") != head or dirt(wt):
+    if git.run("rev-parse", "HEAD", cwd=wt).stdout.strip() != head or dirt(wt):
         raise Unfit(f"{wt}: the tree changed while the checks ran: nothing is stamped")
 
 
@@ -571,7 +568,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, control
                 return None
             try:
                 got = work(wt)
-            except (Unfit, subprocess.CalledProcessError) as exc:
+            except (Unfit, git.GitError) as exc:
                 fell.append({"worktree": str(wt), "why": str(exc)})
                 return None
             finally:

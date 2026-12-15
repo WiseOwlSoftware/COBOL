@@ -144,6 +144,7 @@ import construct_store  # noqa: E402  (the construct catalogue, one file per con
 from spec_headings import GENERAL_FORMAT_TITLE  # noqa: E402  — THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = citation_corpus.REPO
 import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
@@ -777,9 +778,7 @@ def _reason(r: Resolved, reasons: dict[tuple[str, int, str], str]) -> str:
 
 def devlog_recent(days: int = SWEEP_DEVLOG_DAYS) -> list[pathlib.Path]:
     """The DEVLOG entries committed within `days` (by their last commit's date): the sweep reads them, the gate does not."""
-    import subprocess  # noqa: PLC0415
-    out = subprocess.run(["git", "-C", str(REPO), "log", f"--since={days} days ago", "--name-only", "--format=",
-                          "--", "DEVLOG/"], capture_output=True, text=True, check=True).stdout
+    out = git.run("-C", REPO, "log", f"--since={days} days ago", "--name-only", "--format=", "--", "DEVLOG/").stdout
     return sorted({REPO / p for p in out.split() if p.endswith(".md") and (REPO / p).is_file()})
 
 

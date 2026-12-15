@@ -43,7 +43,6 @@ import io
 import json
 import pathlib
 import re
-import subprocess
 import sys
 from collections import Counter
 from typing import Any, Callable, NamedTuple
@@ -59,11 +58,7 @@ import rule_moves
 from record_verdicts import read_batch
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-
-def _git(*args: str, repo: pathlib.Path = REPO) -> str:
-    return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True,
-                          encoding="utf-8").stdout
-
+from pipeline import git  # noqa: E402  (the one door to git)
 
 def _sep(field: str, schema) -> str:
     return schema.code_location_sep if field == "code-location" else schema.test_ref_sep
@@ -117,8 +112,8 @@ def respelled_from_name_status(out: str, before: Schema, after: Schema) -> dict[
 def moves(before_rev: str, after_rev: str | None) -> dict[str, str]:
     """{old path: new path} for every file git records as RENAMED from `before_rev` to `after_rev` (None: the working
     tree), anywhere in the repository: a code-location may name any file (kb/Work PB3837)."""
-    return renamed_from_name_status(_git("-c", "diff.renameLimit=0", "diff", "-M", "--name-status", "-z", before_rev,
-                                         *([after_rev] if after_rev else [])))
+    return renamed_from_name_status(git.run("-c", "diff.renameLimit=0", "diff", "-M", "--name-status", "-z",
+                                            before_rev, *([after_rev] if after_rev else []), cwd=REPO).stdout)
 
 
 def respellings(before_rev: str, after_rev: str | None, before: Schema, after: Schema) -> dict[str, str]:
@@ -127,8 +122,8 @@ def respellings(before_rev: str, after_rev: str | None, before: Schema, after: S
     of a moved file, so a move (the suite's S2 move, a test re-filed under another clause folder) needs no
     hand-kept map, and the history walk reads the same record of every commit long after the move landed."""
     roots = sorted(set(before.ref_roots) | set(after.ref_roots) | set(before.test_dirs) | set(after.test_dirs))
-    out = _git("-c", "diff.renameLimit=0", "diff", "-M", "--name-status", "-z", before_rev,
-               *([after_rev] if after_rev else []), "--", *roots)
+    out = git.run("-c", "diff.renameLimit=0", "diff", "-M", "--name-status", "-z", before_rev,
+                  *([after_rev] if after_rev else []), "--", *roots, cwd=REPO).stdout
     return respelled_from_name_status(out, before, after)
 
 
@@ -209,8 +204,8 @@ def default_base(repo: pathlib.Path = REPO) -> str:
     """The merge base of `repo`'s HEAD with origin/main (main when there is no origin/main)."""
     for ref in ("origin/main", "main"):
         try:
-            return _git("merge-base", "HEAD", ref, repo=repo).strip()
-        except subprocess.CalledProcessError:
+            return git.run("merge-base", "HEAD", ref, cwd=repo).stdout.strip()
+        except git.GitError:
             continue
     raise SystemExit("⛔ no base: neither origin/main nor main is a ref here — pass --base REF")
 
@@ -219,7 +214,8 @@ def recorded_splits(base: str, year: int) -> dict[str, dict[str, Any]]:
     """{parent id: its split} for every split recorded in the edition's tracked moves and splits (`rule_moves.MOVES_DIR`) that
     changed between `base` and the working tree: a split is read as the writer reads it (`rule_moves.split_parents`), and a
     batch file this change did not touch excuses nothing."""
-    names = _git("diff", "--name-only", "-z", base, "--", rule_moves.MOVES_DIR.format(year=year)).split(chr(0))
+    names = git.run("diff", "--name-only", "-z", base, "--", rule_moves.MOVES_DIR.format(year=year),
+                    cwd=REPO).stdout.split(chr(0))
     found: dict[str, dict[str, Any]] = {}
     for name in filter(None, names):
         if (path := REPO / name).exists():
@@ -315,8 +311,8 @@ def history(since: str | None, schema) -> tuple[list[tuple[str, str, WitnessLoss
     `owed_statements` restores.
     """
     rng = [f"{since}..HEAD"] if since else []
-    shas = _git("log", "--reverse", "--first-parent", "--format=%H %ad %s", "--date=short", *rng, "--",
-                *history_pathspecs(NEWEST)).splitlines()
+    shas = git.run("log", "--reverse", "--first-parent", "--format=%H %ad %s", "--date=short", *rng, "--",
+                   *history_pathspecs(NEWEST), cwd=REPO).stdout.splitlines()
     found: list[tuple[str, str, WitnessLoss]] = []
     vanished: Counter[str] = Counter()
     erased: list[Erasure] = []

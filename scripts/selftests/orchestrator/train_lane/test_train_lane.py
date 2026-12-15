@@ -590,7 +590,7 @@ def case_0451_two_tips_share_an_unlanded_commit_when_a_merge_base_is_off_main(ex
     tip = {b: repo.git("rev-parse", b) for b in ("lone", "stacked", "beside")}
 
     def shares(base: str, a: str, b: str) -> bool:
-        return subject.shares_unlanded(base, a, b, lambda args: train.git(*args, cwd=repo.path))
+        return subject.shares_unlanded(base, a, b, repo.run)
     expect.equal("a branch built on the lone one shares its unlanded commit; one cut from main beside it shares none; a "
                  "commit git does not know answers nothing, so the row stays a possible partner",
                  (shares(main, tip["lone"], tip["stacked"]), shares(main, tip["lone"], tip["beside"]),

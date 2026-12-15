@@ -47,6 +47,7 @@ import tempfile
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 import git_batch  # noqa: E402  (scripts/: one git process for many objects)
 
 REPO = Path(__file__).resolve().parents[2]
@@ -203,7 +204,7 @@ def shard(sets, lines, max_lines=MAX_LINES, table=TABLE):
 # ── the tree ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def tree_blobs(commit: str, repo: Path = REPO):
     """-> {path: blob oid} for every blob in the commit's tree (submodules are commits, not blobs); reads no blob."""
-    ls =subprocess.run(["git", "-C", str(repo), "ls-tree", "-r", "-z", commit], capture_output=True, check=True).stdout
+    ls = git.run("ls-tree", "-r", "-z", commit, cwd=repo, text=False).stdout
     blobs = {}
     for rec in ls.decode("utf-8").split("\0"):
         if not rec:
@@ -227,7 +228,7 @@ def tree_lines(blobs, repo: Path = REPO):
 
 def census_god_classes(commit: str, repo: Path = REPO):
     """-> [{type, lines, members, files}] from the census findings of `commit` (empty when there is no record)."""
-    full = subprocess.run(["git", "-C", str(repo), "rev-parse", commit], capture_output=True, text=True, check=True).stdout.strip()
+    full = git.run("rev-parse", commit, cwd=repo).stdout.strip()
     fp = repo / CENSUS_DIR / (full + ".findings.json")
     if not fp.exists():
         return [], None
@@ -250,8 +251,7 @@ def measure(commit: str, max_lines=MAX_LINES, repo: Path = REPO):
         s["god_classes"] = [{"id": g["id"], "type": g["type"], "lines": g["lines"],
                              "files_here": sorted(set(g["files"]) & mine), "files_total": len(g["files"])}
                             for g in gods if set(g["files"]) & mine]
-    return {"commit": subprocess.run(["git", "-C", str(repo), "rev-parse", commit], capture_output=True, text=True,
-                                     check=True).stdout.strip(),
+    return {"commit": git.run("rev-parse", commit, cwd=repo).stdout.strip(),
             "census": census, "max_lines": max_lines, "domain_files": len(files), "excluded": len(skipped),
             "holes": holes, "overlaps": overlaps,
             "subsystems": {k: {"name": next(s["name"] for s in TABLE if s["key"] == k), "files": len(v),

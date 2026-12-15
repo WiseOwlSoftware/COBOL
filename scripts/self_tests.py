@@ -186,6 +186,7 @@ import self_test_inputs as inputs  # this directory's: what a self-test read, an
 import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against
 from pipeline import worktree_lease  # THE lease model: a self-test writes no worktree lock outside its scratch
 from pipeline import capacity  # scripts/pipeline/: the governor, which every self-test run is under
+from pipeline import git  # scripts/pipeline/: the one door to git
 from pipeline.capacity import ExclusiveLock, git_common_dir  # scripts/pipeline/: the OS file lock every gate place is
 # this directory's: the one scratch-repository fixture, whose identity, maintenance settings and scrubbed environment
 # the private global config and every self-test's environment share
@@ -335,8 +336,7 @@ def ensure_submodule(repo: Path, say) -> str | None:
     if (repo / SUBMODULE / "skills").is_dir():
         return None
     say(f"self-tests: fetching the {SUBMODULE} submodule (absent in this checkout)")
-    r = subprocess.run(["git", "submodule", "update", "--init", SUBMODULE], cwd=repo, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env=git_env())
+    r = git.run("submodule", "update", "--init", SUBMODULE, cwd=repo, check=False, env=git_env())
     if r.returncode != 0 or not (repo / SUBMODULE / "skills").is_dir():
         return f"`git submodule update --init {SUBMODULE}` failed (exit {r.returncode}): {r.stderr.strip()}"
     return None
@@ -1248,7 +1248,7 @@ def main(argv: list[str] | None = None) -> int:
         return rc
     try:
         refused = selftest_layout.check_repo(py_handles_flag, REPO, git_env())
-    except (OSError, subprocess.CalledProcessError) as e:
+    except (OSError, git.GitError) as e:
         return finish(2, f"{VERDICT}NOT RUN — the case layout cannot be read: {e} ===")
     if refused:  # no gate, CI job or hand run runs the self-tests of a tree that breaks the layout (DESIGN-orchestrator-loop.md section 16.2)
         for line in refused:
@@ -1256,7 +1256,7 @@ def main(argv: list[str] | None = None) -> int:
         return finish(1, f"{VERDICT}RED — layout: {len(refused)} refusal(s), the first: {refused[0]} ===")
     try:
         tests = discovered = discover(REPO)
-    except (OSError, subprocess.CalledProcessError) as e:
+    except (OSError, git.GitError) as e:
         return finish(2, f"{VERDICT}NOT RUN — discovery failed: {e} ===")
     if args.only:
         known = {t.path: t for t in tests}
@@ -1282,7 +1282,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         runner = Runner(REPO, platform, say, reuse=args.reuse, budget=Budget.for_repo(REPO, args.budget),
                         red_file=RedFile(args.red_file) if args.red_file else None)
-    except (OSError, ValueError, subprocess.CalledProcessError) as e:  # the tree or a declared read cannot be read
+    except (OSError, ValueError, git.GitError) as e:  # the tree or a declared read cannot be read
         return finish(2, f"{VERDICT}NOT RUN — the inputs of the self-tests cannot be read: {e} ===")
     try:
         results = runner.run(phase)

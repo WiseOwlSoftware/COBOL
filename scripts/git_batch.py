@@ -58,21 +58,11 @@ was split into) spawn no `merge-base --is-ancestor`, `rev-list --count` or `log 
 prune_worktrees.py's `drop_remote` (one question per branch an `--apply` deletes) is the one named exception. This
 self-test holds it (`per_object_questions`, over the real files and a planted one).
 
-⛔ A READ TAKES NO LOCK. `git status` refreshes the index and, when it can, writes the refreshed index back: it takes
-`index.lock` for that while it runs, even with nothing to write. The lanes read every worktree (the survey's
-`uncommitted`, the checkpoint, the readiness and settle reads, the landing's own state read), so a read of a worktree
-can hold the lock at the instant a writer there (the landing's merge, a commit, a checkout) asks for it, and git refuses
-the writer: `Unable to create '<worktree git dir>/index.lock': File exists`. git's own switch for this is the global
-`--no-optional-locks` (GIT_OPTIONAL_LOCKS=0): the refresh stays in memory and the answer is the same. So every `status`
-a live tool runs outside its self-tests passes it, before the subcommand; `locking_reads` holds every live Python, shell
-and PowerShell file to that (the self-test runs it over the real tree and over planted cases), and prune_worktrees.py's
-self-test replays the survey's read against an index whose stat information is stale (its REPLAY arm).
-Measured on git 2.56: `--no-optional-locks` keeps `status` off the index, but NOT a work-tree `git diff` (its refresh
-when an entry's stat information is stale) nor `describe --dirty`, which write the index with or without it.
+⛔ A READ TAKES NO LOCK, and every git process starts at the one door, scripts/pipeline/git.py, which holds both
+(DESIGN-pipeline.md 5.7). A raised error is the door's GitError.
 """
 from __future__ import annotations
 
-import ast
 import os
 import pathlib
 import re
@@ -80,6 +70,8 @@ import subprocess
 import sys
 import tempfile
 from typing import Callable, Iterable, Iterator, Sequence
+
+from pipeline import git
 from standard_streams import ensure_utf8
 
 BASE = "refs/remotes/origin/main"
@@ -95,39 +87,32 @@ _TOP_LEVEL_DEF = re.compile(r"^def (\w+)\(", re.MULTILINE)
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"   # git's empty tree: a root commit's diff is taken against it
 
 
-class GitError(RuntimeError):
-    pass
-
-
-def run(repo: pathlib.Path | str, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
-    """`git -C <repo> <args>`, text in and out as UTF-8 (errors replaced), output captured, unchecked."""
-    return subprocess.run(["git", "-C", str(repo), *args], input=stdin, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
-
-
-#: A caller's own git runner, `git(*args, cwd=<repo>, stdin=<text>)` (prune_worktrees.git's shape): a self-test's fake
-#: answers the readers' batched commands through it. None runs git here (`run`).
+#: A self-test's fake git, `runner(*args, cwd=<repo>, input=<text>)` returning an unchecked CompletedProcess: it answers
+#: the readers' batched commands. None runs git through the door (git.run).
 Runner = Callable[..., subprocess.CompletedProcess]
 
 
-def _checked(repo: pathlib.Path | str, *args: str, stdin: str | None = None, git: Runner | None = None) -> str:
-    r = git(*args, cwd=repo, stdin=stdin) if git else run(repo, *args, stdin=stdin)
+def _checked(repo: pathlib.Path | str, *args: str, stdin: str | None = None, runner: Runner | None = None) -> str:
+    if runner is None:
+        return git.run(*args, cwd=repo, input=stdin).stdout
+    r = runner(*args, cwd=repo, input=stdin)
     if r.returncode != 0:
-        raise GitError(f"git {' '.join(args[:3])} in {repo} failed ({r.returncode}): {r.stderr.strip()[:300]}")
+        raise git.GitError(f"git {' '.join(args[:3])} in {repo} failed ({r.returncode}): {r.stderr.strip()[:300]}")
     return r.stdout
 
 
-def _batch_check(repo: pathlib.Path | str, specs: Sequence[str], git: Runner | None = None) -> list[tuple[str, str] | None]:
+def _batch_check(repo: pathlib.Path | str, specs: Sequence[str],
+                 runner: Runner | None = None) -> list[tuple[str, str] | None]:
     """[(object id, type) | None] per spec, from ONE `git cat-file --batch-check` (`<spec> missing` -> None)."""
     if not specs:
         return []
     bad = [s for s in specs if not s or "\n" in s]
     if bad:
-        raise GitError(f"git cat-file --batch-check cannot ask about {bad[0]!r}")
+        raise git.GitError(f"git cat-file --batch-check cannot ask about {bad[0]!r}")
     lines = _checked(repo, "cat-file", "--batch-check=%(objectname) %(objecttype)",
-                     stdin="".join(f"{s}\n" for s in specs), git=git).splitlines()
+                     stdin="".join(f"{s}\n" for s in specs), runner=runner).splitlines()
     if len(lines) != len(specs):
-        raise GitError(f"git cat-file --batch-check answered {len(lines)} lines for {len(specs)} questions")
+        raise git.GitError(f"git cat-file --batch-check answered {len(lines)} lines for {len(specs)} questions")
     out: list[tuple[str, str] | None] = []
     for line in lines:
         oid, _, kind = line.rpartition(" ")
@@ -135,16 +120,16 @@ def _batch_check(repo: pathlib.Path | str, specs: Sequence[str], git: Runner | N
     return out
 
 
-def resolve(repo: pathlib.Path | str, names: Iterable[str], git: Runner | None = None) -> dict[str, str | None]:
+def resolve(repo: pathlib.Path | str, names: Iterable[str], runner: Runner | None = None) -> dict[str, str | None]:
     """{name: its full commit id, or None when it names no commit} for every name, from ONE process."""
     uniq = list(dict.fromkeys(n for n in names if n))
     return {n: (a[0] if a and a[1] == "commit" else None)
-            for n, a in zip(uniq, _batch_check(repo, [f"{n}^{{commit}}" for n in uniq], git))}
+            for n, a in zip(uniq, _batch_check(repo, [f"{n}^{{commit}}" for n in uniq], runner))}
 
 
-def object_ids(repo: pathlib.Path | str, specs: Sequence[str], git: Runner | None = None) -> list[str]:
+def object_ids(repo: pathlib.Path | str, specs: Sequence[str], runner: Runner | None = None) -> list[str]:
     """[the object id of each `<rev>:<path>`, '' when absent], from ONE process."""
-    return [a[0] if a else "" for a in _batch_check(repo, list(specs), git)]
+    return [a[0] if a else "" for a in _batch_check(repo, list(specs), runner)]
 
 
 def _object_stream(repo: pathlib.Path | str, specs: Sequence[str],
@@ -158,13 +143,11 @@ def _object_stream(repo: pathlib.Path | str, specs: Sequence[str],
         return
     bad = [s for s in specs if not s or "\n" in s]
     if bad:
-        raise GitError(f"git cat-file --batch cannot ask about {bad[0]!r}")
+        raise git.GitError(f"git cat-file --batch cannot ask about {bad[0]!r}")
     with tempfile.TemporaryFile() as out:
-        r = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], stdout=out, stderr=subprocess.PIPE,
-                           input="".join(f"{s}\n" for s in specs).encode("utf-8"),
-                           env=None if lazy else {**os.environ, "GIT_NO_LAZY_FETCH": "1"})
-        if r.returncode != 0:
-            raise GitError(f"git cat-file --batch in {repo} failed ({r.returncode}): {r.stderr.decode('utf-8', 'replace').strip()[:300]}")
+        git.run("cat-file", "--batch", cwd=repo, stdout=out, text=False,
+                input="".join(f"{s}\n" for s in specs).encode("utf-8"),
+                env=None if lazy else {**os.environ, "GIT_NO_LAZY_FETCH": "1"})
         out.seek(0)
         for answered in range(len(specs)):
             try:
@@ -177,7 +160,7 @@ def _object_stream(repo: pathlib.Path | str, specs: Sequence[str],
                 if len(data) != size or out.read(1) != b"\n":
                     raise ValueError("the output ends inside an object")
             except (ValueError, IndexError) as e:
-                raise GitError(f"git cat-file --batch answered {answered} objects for {len(specs)} questions: {e}") from e
+                raise git.GitError(f"git cat-file --batch answered {answered} objects for {len(specs)} questions: {e}") from e
             yield header[0].decode("ascii"), header[1].decode("ascii"), data
 
 
@@ -192,7 +175,7 @@ def tree_entries(repo: pathlib.Path | str, specs: Sequence[str]) -> list[dict[st
             continue
         oid, kind, data = found
         if kind != "tree":
-            raise GitError(f"{spec} is a {kind}, not a tree")
+            raise git.GitError(f"{spec} is a {kind}, not a tree")
         width, entries, at = len(oid) // 2, {}, 0   # the raw object id is half as long as its hex (20 bytes SHA-1, 32 SHA-256)
         while at < len(data):
             sp = data.index(b" ", at)
@@ -214,11 +197,11 @@ def path_ids(repo: pathlib.Path | str, rev: str, paths: Sequence[str]) -> dict[s
     argument against the process's own directory. No path asked is no file named: `{}` once `rev` verifies as a commit
     (`git ls-tree <rev> --` with no path would list the root tree)."""
     if not paths:
-        r = subprocess.run(["git", "rev-parse", "-q", "--verify", f"{rev}^{{commit}}"], cwd=repo, capture_output=True)
+        r = git.run("rev-parse", "-q", "--verify", f"{rev}^{{commit}}", cwd=repo, text=False, check=False)
         return {} if r.returncode == 0 else None
     out: dict[str, str] = {}
     for run_of in _argument_runs(list(paths)):
-        r = subprocess.run(["git", "ls-tree", "-z", f"{rev}^{{commit}}", "--", *run_of], cwd=repo, capture_output=True)
+        r = git.run("ls-tree", "-z", f"{rev}^{{commit}}", "--", *run_of, cwd=repo, text=False, check=False)
         if r.returncode != 0:
             return None
         for rec in r.stdout.decode("utf-8").split("\0"):
@@ -266,14 +249,14 @@ def blobs(repo: pathlib.Path | str, oids: Iterable[str]) -> Iterator[tuple[str, 
         if found is None:
             missing.append(oid)
         elif found[1] != "blob":
-            raise GitError(f"{oid} is not a blob in {repo}")
+            raise git.GitError(f"{oid} is not a blob in {repo}")
         else:
             yield oid, found[2]
     if missing:
         fetch_missing(repo, missing)
         for oid, found in zip(missing, _object_stream(repo, missing)):
             if found is None or found[1] != "blob":
-                raise GitError(f"{oid} is not a blob in {repo}")
+                raise git.GitError(f"{oid} is not a blob in {repo}")
             yield oid, found[2]
 
 
@@ -282,20 +265,17 @@ def fetch_missing(repo: pathlib.Path | str, oids: Sequence[str]) -> None:
     one lazily fetched object (promisor-remote.c), given every id at once. Nothing to do without a promisor remote: an
     object a full clone lacks is not there to fetch, and the reader that asked raises on it."""
     remotes = [key[len("remote."):-len(".promisor")] for key, _, value in
-               (line.partition(" ") for line in run(repo, "config", "--get-regexp", r"^remote\..*\.promisor$")
-                .stdout.splitlines()) if value.strip() == "true"]
+               (line.partition(" ") for line in git.run("config", "--get-regexp", r"^remote\..*\.promisor$", cwd=repo,
+                                                       check=False).stdout.splitlines()) if value.strip() == "true"]
     if not remotes:
         return
     # Bytes, not text: a text pipe on Windows writes CRLF, and `fetch --stdin` reads the CR as part of the id.
-    r = subprocess.run(["git", "-C", str(repo), "-c", "fetch.negotiationAlgorithm=noop", "fetch", remotes[0], "--no-tags",
-                        "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin"],
-                       input="".join(f"{o}\n" for o in oids).encode("ascii"), capture_output=True)
-    if r.returncode != 0:
-        raise GitError(f"git fetch of {len(oids)} missing object(s) in {repo} failed ({r.returncode}): "
-                       f"{r.stderr.decode('utf-8', 'replace').strip()[:300]}")
+    git.run("-c", "fetch.negotiationAlgorithm=noop", "fetch", remotes[0], "--no-tags", "--no-write-fetch-head",
+            "--recurse-submodules=no", "--filter=blob:none", "--stdin", cwd=repo, text=False,
+            input="".join(f"{o}\n" for o in oids).encode("ascii"))
 
 
-def patch_ids(repo: pathlib.Path | str, commits: Iterable[str], git: Runner | None = None) -> dict[str, str]:
+def patch_ids(repo: pathlib.Path | str, commits: Iterable[str], runner: Runner | None = None) -> dict[str, str]:
     """{commit: its stable patch id} for every commit that HAS one, from TWO processes whatever the count
     (`git diff-tree --stdin --root -p --no-renames | git patch-id --stable`). Two commits that make the same change
     (a cherry-pick, a replay onto another base) share an id: it is the key `git cherry` matches on, read for a whole
@@ -304,9 +284,9 @@ def patch_ids(repo: pathlib.Path | str, commits: Iterable[str], git: Runner | No
     if not uniq:
         return {}
     diffs = _checked(repo, "diff-tree", "--stdin", "--root", "-p", "--no-renames",
-                     stdin="".join(f"{c}\n" for c in uniq), git=git)
+                     stdin="".join(f"{c}\n" for c in uniq), runner=runner)
     out: dict[str, str] = {}
-    for line in _checked(repo, "patch-id", "--stable", stdin=diffs, git=git).splitlines():
+    for line in _checked(repo, "patch-id", "--stable", stdin=diffs, runner=runner).splitlines():
         pid, _, commit = line.partition(" ")
         if pid and commit:
             out[commit.strip()] = pid
@@ -367,7 +347,7 @@ class Ancestry:
         known = self.names(*tips, *([self.base] if self.base else []))
         missing = [t for t in tips if not known[t]]
         if missing:
-            raise GitError(f"not a commit in {self.repo}: {', '.join(missing[:5])}")
+            raise git.GitError(f"not a commit in {self.repo}: {', '.join(missing[:5])}")
         todo = [known[t] for t in tips if known[t] not in self._parents]
         if not todo or self.repo is None:
             return
@@ -423,7 +403,8 @@ class Ancestry:
             return False
         if a in self._parents:
             return a in self.beyond(c)
-        return self.repo is not None and run(self.repo, "merge-base", "--is-ancestor", a, c).returncode == 0
+        return self.repo is not None and git.run("merge-base", "--is-ancestor", a, c, cwd=self.repo,
+                                                 check=False).returncode == 0
 
     def beyond(self, commit: str) -> frozenset[str]:
         """Every commit `commit` reaches that the base does not (`git rev-list <commit> ^<base>`); empty when it is on
@@ -469,7 +450,7 @@ class Ancestry:
 
 
 def _diff_tree(repo: pathlib.Path | str, pairs: Sequence[tuple[str, str]], args: Sequence[str],
-               pathspec: Sequence[str], git: Runner | None) -> list[list[str]]:
+               pathspec: Sequence[str], runner: Runner | None) -> list[list[str]]:
     """The output lines of ONE `git diff-tree --stdin --always -r --no-renames <args>` per (commit, parent) pair, in
     input order: `--always` gives every pair its header line (the commit) even when its diff is empty. A pair whose
     parent is EMPTY_TREE (a root commit) is sent as the commit alone, which `--root` diffs against the empty tree
@@ -479,7 +460,7 @@ def _diff_tree(repo: pathlib.Path | str, pairs: Sequence[tuple[str, str]], args:
     lines = _checked(repo, "diff-tree", "--stdin", "--always", "--root", "-r", "--no-renames", *args,
                      *(["--", *pathspec] if pathspec else []),
                      stdin="".join(f"{c}\n" if p == EMPTY_TREE else f"{c} {p}\n" for c, p in pairs),
-                     git=git).splitlines()
+                     runner=runner).splitlines()
     blocks: list[list[str]] = []
     want = iter(c for c, _ in pairs)
     nxt = next(want)
@@ -490,23 +471,23 @@ def _diff_tree(repo: pathlib.Path | str, pairs: Sequence[tuple[str, str]], args:
         elif blocks:
             blocks[-1].append(line)
         else:
-            raise GitError(f"git diff-tree --stdin answered {line!r} before its first header")
+            raise git.GitError(f"git diff-tree --stdin answered {line!r} before its first header")
     if len(blocks) != len(pairs):
-        raise GitError(f"git diff-tree --stdin answered {len(blocks)} blocks for {len(pairs)} pairs")
+        raise git.GitError(f"git diff-tree --stdin answered {len(blocks)} blocks for {len(pairs)} pairs")
     return blocks
 
 
 def diff_names(repo: pathlib.Path | str, pairs: Sequence[tuple[str, str]], *pathspec: str,
-               git: Runner | None = None) -> list[set[str]]:
+               runner: Runner | None = None) -> list[set[str]]:
     """[the files each (commit, parent) pair changes], renames off (a moved file counts at both paths). Both sides of a
     pair are object ids (`git diff-tree --stdin` reads hex, never a ref name)."""
-    return [{s for s in b if s.strip()} for b in _diff_tree(repo, pairs, ["--name-only"], pathspec, git)]
+    return [{s for s in b if s.strip()} for b in _diff_tree(repo, pairs, ["--name-only"], pathspec, runner)]
 
 
 def diff_patches(repo: pathlib.Path | str, pairs: Sequence[tuple[str, str]], *pathspec: str,
-                 git: Runner | None = None) -> list[str]:
+                 runner: Runner | None = None) -> list[str]:
     """[the -U0 patch of each (commit, parent) pair], renames off; object ids on both sides, as diff_names."""
-    return ["\n".join(b) for b in _diff_tree(repo, pairs, ["-p", "-U0"], pathspec, git)]
+    return ["\n".join(b) for b in _diff_tree(repo, pairs, ["-p", "-U0"], pathspec, runner)]
 
 
 def per_object_questions(rel: str, source: str) -> list[str]:
@@ -521,97 +502,6 @@ def per_object_questions(rel: str, source: str) -> list[str]:
         if (rel, function) != PER_OBJECT_EXCEPTION:
             hits.append(f"line {code.count(chr(10), 0, m.start()) + 1} in {function or 'module level'}")
     return hits
-
-
-#: The git subcommands whose read takes the index lock unless the global NO_OPTIONAL_LOCKS precedes them.
-OPTIONAL_LOCK_READS = frozenset({"status"})
-NO_OPTIONAL_LOCKS = "--no-optional-locks"
-#: git's global options that take a value as the next argument.
-_GLOBAL_VALUED = frozenset({"-C", "-c"})
-#: A shell or PowerShell `git … <OPTIONAL_LOCK_READS>` whose global options (before the subcommand) are group 1.
-_SHELL_READ = re.compile(r"""(?<![\w.$-])git(?:\.exe)?((?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*)"""
-                         r"\s+(" + "|".join(sorted(OPTIONAL_LOCK_READS)) + r")\b")
-
-
-def _argv_tokens(call: ast.Call) -> list[str | None]:
-    """The call's positional arguments flattened through list and tuple literals, starred lists and `+`: each string
-    constant, and None for anything else (a path held in a name, an expression)."""
-    out: list[str | None] = []
-
-    def add(n: ast.AST) -> None:
-        if isinstance(n, (ast.List, ast.Tuple)):
-            for e in n.elts:
-                add(e)
-        elif isinstance(n, ast.Starred):
-            add(n.value)
-        elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
-            add(n.left)
-            add(n.right)
-        else:
-            out.append(n.value if isinstance(n, ast.Constant) and isinstance(n.value, str) else None)
-    for a in call.args:
-        add(a)
-    return out
-
-
-def _callee(call: ast.Call) -> str:
-    """The callee's dotted name (`git`, `RealClose._git`, `git_batch.run`); '' for any other callee."""
-    parts, f = [], call.func
-    while isinstance(f, ast.Attribute):
-        parts.append(f.attr)
-        f = f.value
-    if isinstance(f, ast.Name):
-        parts.append(f.id)
-    return ".".join(reversed(parts))
-
-
-def _locking_read(tokens: list[str | None], runs_git: bool) -> str | None:
-    """The subcommand of a git call that takes the index lock (OPTIONAL_LOCK_READS) with no NO_OPTIONAL_LOCKS before it;
-    None for any other call. `runs_git`: the callee is a git runner, so its argv may leave out the leading `git`."""
-    if tokens and tokens[0] in ("git", "git.exe"):
-        tokens = tokens[1:]
-    elif not runs_git:
-        return None
-    seen: list[str] = []
-    i = 0
-    while i < len(tokens):
-        t = tokens[i]
-        if t is None:
-            i += 1
-        elif t.startswith("-"):
-            seen.append(t)
-            i += 2 if t in _GLOBAL_VALUED else 1
-        else:
-            return t if t in OPTIONAL_LOCK_READS and NO_OPTIONAL_LOCKS not in seen else None
-    return None
-
-
-def locking_reads(rel: str, source: str) -> list[str]:
-    """`<rel>:<line>: git <subcommand> without --no-optional-locks` for each git read in `source` that takes the index
-    lock (module docstring, A READ TAKES NO LOCK). In a Python file: a call outside its self-test code
-    (scratch_repo.self_test_scopes) whose argv is a git argv (a literal list beginning with "git") or whose callee is a
-    git runner (a dotted name holding `git`). In a shell or PowerShell file: a `git … status` that is no comment."""
-    if rel.endswith(".py"):
-        import scratch_repo  # noqa: PLC0415  (scripts/: the one reading of what is self-test code)
-        tree = ast.parse(source, filename=rel)
-        named, reached = scratch_repo.self_test_scopes(tree, scratch_repo.standalone_test(rel))
-        tests = {id(n) for s in (*named, *reached) for n in ast.walk(s)}
-        found = {(node.lineno, sub) for node in ast.walk(tree)
-                 if isinstance(node, ast.Call) and id(node) not in tests
-                 and (sub := _locking_read(_argv_tokens(node), "git" in _callee(node).lower()))}
-        return [f"{rel}:{line}: git {sub} without {NO_OPTIONAL_LOCKS}" for line, sub in sorted(found)]
-    return [f"{rel}:{n}: git {m.group(2)} without {NO_OPTIONAL_LOCKS}"
-            for n, line in enumerate(source.splitlines(), 1)
-            for m in _SHELL_READ.finditer(line.split("#", 1)[0])
-            if NO_OPTIONAL_LOCKS not in m.group(1).split()]
-
-
-def locking_reads_in(root: pathlib.Path) -> list[str]:
-    """`locking_reads` over every live tool (live_tools.tracked) that is Python, shell or PowerShell."""
-    import live_tools  # noqa: PLC0415  (scripts/: the one listing of the live tools)
-    import scratch_repo  # noqa: PLC0415
-    return [h for rel in live_tools.tracked(root, (".py", ".sh", ".ps1", ".psm1"), scratch_repo.git_env())
-            for h in locking_reads(rel, (root / rel).read_text(encoding="utf-8"))]
 
 
 # ── self-test: each reader against the one-process-per-object form it replaces ──────────────────────────────────────
@@ -667,7 +557,7 @@ def self_test() -> int:
         try:
             Ancestry.read(r, ["main", "no-such-branch"])
             check("Ancestry: a tip that names no commit raises (never 'on the base')", False)
-        except GitError:
+        except git.GitError:
             check("Ancestry: a tip that names no commit raises (never 'on the base')", True)
         nobase = Ancestry.read(r, ["side"], base="refs/remotes/origin/nosuch")
         check("Ancestry: a missing base excludes nothing (every commit the tip reaches)",
@@ -727,7 +617,7 @@ def self_test() -> int:
         try:
             tree_entries(r, [f"{merge}:a.txt"])
             check("tree_entries: a spec that names a file raises", False)
-        except GitError:
+        except git.GitError:
             check("tree_entries: a spec that names a file raises", True)
         wanted = [oid for entries in listed if entries for oid in entries.values()]
         got_blobs = list(blobs(r, [*wanted, *wanted, ""]))
@@ -737,7 +627,7 @@ def self_test() -> int:
         try:
             list(blobs(r, ["0" * 40]))
             check("blobs: an id that names no blob raises", False)
-        except GitError:
+        except git.GitError:
             check("blobs: an id that names no blob raises", True)
         check("tree_entries and blobs: no questions, no process", tree_entries(r, []) == [] and list(blobs(r, [])) == [])
 
@@ -748,7 +638,7 @@ def self_test() -> int:
         repo.git("cherry-pick", orig)
         replayed = repo.git("rev-parse", "HEAD")
         pids = patch_ids(r, [orig, replayed, merge, empty, root, orig, ""])
-        each_pid = {c: run(r, "patch-id", "--stable", stdin=repo.run("show", c).stdout).stdout.split()[0]
+        each_pid = {c: repo.git("patch-id", "--stable", input=repo.run("show", c).stdout).split()[0]
                     for c in (orig, replayed, root)}
         check("patch_ids: each commit as `git show | git patch-id --stable` gives it, a root commit included, merges absent",
               pids == each_pid and merge not in pids and empty not in pids, (pids, each_pid))
@@ -770,38 +660,6 @@ def self_test() -> int:
     hits = {rel: h for rel in READERS if (h := per_object_questions(rel, (root / rel).read_text(encoding="utf-8")))}
     check("callers: the survey, the landing check and the planner's readers ask git no per-object ancestry or "
           "last-commit question: they read it from Ancestry, diff_names/diff_patches and object_ids", not hits, hits)
-    planted_reads = {
-        "scripts/a.py": ("import subprocess\n"
-                         "def dirty(wt):\n"
-                         "    return git(wt, 'status', '--porcelain')\n"
-                         "def flagged(wt):\n"
-                         "    return _git(wt, '--no-optional-locks', 'status')\n"
-                         "def argv(wt):\n"
-                         "    return subprocess.run(['git', '-C', str(wt), 'status', '-z'])\n"
-                         "def late(wt):\n"
-                         "    return subprocess.run(['git', 'status', '--no-optional-locks'])\n"
-                         "def other(wt):\n"
-                         "    return git(wt, '-c', 'status.short=true', 'log', '-1')\n"
-                         "def tool(p):\n"
-                         "    return p.add_parser('status')\n"
-                         "def self_test():\n"
-                         "    return git('.', 'status')\n"),
-        "scripts/b.sh": ("git status --porcelain\n"
-                         "git -C \"$wt\" --no-optional-locks status\n"
-                         "wgit status\n"
-                         "# git status in a comment\n"
-                         "git.exe -C x status -s\n"),
-    }
-    found = [h for rel, src in planted_reads.items() for h in locking_reads(rel, src)]
-    check("locking_reads: a status by a git runner, by a git argv and in a shell line is a hit (the flag after the "
-          "subcommand too); the flag before it, another subcommand, a parser and a self-test are not",
-          found == ["scripts/a.py:3: git status without --no-optional-locks",
-                    "scripts/a.py:7: git status without --no-optional-locks",
-                    "scripts/a.py:9: git status without --no-optional-locks",
-                    "scripts/b.sh:1: git status without --no-optional-locks",
-                    "scripts/b.sh:5: git status without --no-optional-locks"], found)
-    real = locking_reads_in(root)
-    check("locking_reads: no live tool runs a status that takes the index lock", not real, real)
     print(f"=== git_batch self-test: {'GREEN' if not fails else 'RED'} ({len(fails)} failure(s)) ===")
     return 1 if fails else 0
 

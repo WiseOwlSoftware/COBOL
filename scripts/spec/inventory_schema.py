@@ -37,13 +37,13 @@ import functools
 import json
 import pathlib
 import re
-import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any, NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import git_batch  # noqa: E402  (scripts/: one git process for many objects)
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA_REL = "tests/version-matrix/inventory-schema.json"
@@ -77,11 +77,6 @@ class Tree:
     rev: str | None = None
     files: Mapping[str, str | None] | None = None
 
-    def git(self, *args: str, stdin: bytes | None = None) -> bytes | None:
-        """`git <args>`'s stdout in `root`, or None when it fails (a revision or a path the commit lacks)."""
-        r = subprocess.run(["git", *args], cwd=self.root, input=stdin, capture_output=True)
-        return r.stdout if r.returncode == 0 else None
-
     def text(self, rel: str) -> str | None:
         """The file `rel` (repository-relative, `/`-separated) in this tree, or None when the tree has none."""
         if self.files is not None:
@@ -92,7 +87,7 @@ class Tree:
         if self.rev is None:
             p = self.root / rel
             return p.read_text(encoding="utf-8") if p.is_file() else None
-        data = self.git("show", f"{self.rev}:{rel}")
+        data = git.answer("show", f"{self.rev}:{rel}", cwd=self.root, text=False)
         return None if data is None else data.decode("utf-8")
 
     def json(self, rel: str) -> Any:

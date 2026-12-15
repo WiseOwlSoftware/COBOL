@@ -68,6 +68,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import rename_diagnostic_prefix as diagnostic_prefix
+from pipeline import git
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -236,15 +237,11 @@ class Result:
 def tracked(root: Path) -> list[str]:
     """The tracked paths of the repository at `root`; RAISES when git cannot list them (an empty list would read as a
     tree with nothing to rename)."""
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout
+    out = git.run("ls-files", "-z", cwd=root, text=False).stdout
     paths = [p for p in out.decode("utf-8").split("\0") if p]
     if not paths:
         raise SystemExit(f"⛔ `git ls-files` listed no tracked file in {root}")
     return paths
-
-
-def _git(root: Path, *args: str) -> None:
-    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
 
 
 def move(root: Path, *, write: bool) -> list[tuple[str, str]]:
@@ -265,11 +262,11 @@ def move(root: Path, *, write: bool) -> list[tuple[str, str]]:
                 moves.append((p, target))
                 if write:
                     (root / target).parent.mkdir(parents=True, exist_ok=True)
-                    _git(root, "mv", p, target)
+                    git.run("mv", p, target, cwd=root)
         else:
             moves.append((src, dst))
             if write:
-                _git(root, "mv", src, dst)
+                git.run("mv", src, dst, cwd=root)
         if write:
             pending = sorted(p for p in tracked(root) if not excluded(p) and renamed_path(p) != p)
         else:
@@ -335,7 +332,7 @@ def check(root: Path, min_tracked: int = MIN_TRACKED) -> int:
     paths: the landing check maps 1 to a refusal a finisher answers and 2 to NOT RUN (enqueue.py CHECKS)."""
     try:
         paths = tracked(root)
-    except (subprocess.CalledProcessError, OSError, SystemExit) as e:
+    except (git.GitError, OSError, SystemExit) as e:
         print(f"=== RETIRED NAMES: NOT RUN — the tracked tree of {root} could not be listed ({e}) ===")
         return 2
     if len(paths) < min_tracked:

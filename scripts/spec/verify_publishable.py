@@ -68,6 +68,7 @@ import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import git_batch  # noqa: E402  (scripts/: one git process for many objects)
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = spec_pdf.REPO
 
@@ -160,9 +161,8 @@ def stamp_hits(body: bytes) -> list[tuple[str, int]]:
 
 def check_tree(repo: pathlib.Path = REPO) -> list[str]:
     """Every tracked file, as the index holds it, carries none of the tree shapes."""
-    import subprocess
     print("\nper-copy licence data in ANY tracked file (the index) — must be ABSENT:")
-    listed = subprocess.run(["git", "-C", str(repo), "ls-files", "-s", "-z"], capture_output=True, check=True).stdout
+    listed = git.run("-C", repo, "ls-files", "-s", "-z", text=False).stdout
     entries = [e.split("\t", 1) for e in listed.decode("utf-8").split("\0") if e]
     sys.path.insert(0, str(repo / "scripts" / "orchestrator"))
     import coord  # noqa: E402  (the ONE list of the files no landing carries)

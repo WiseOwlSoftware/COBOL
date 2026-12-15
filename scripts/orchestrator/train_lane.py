@@ -136,6 +136,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import json
 import os
 import pathlib
@@ -155,6 +156,7 @@ import train_state as ts  # noqa: E402
 from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the old lanes' trains, folded)
 
@@ -1977,7 +1979,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                                 lane_dir(cdir, account) / CONTROLS)
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
-        _, base = train.git("rev-parse", "origin/main")
+        _, base = train.said(git.run("rev-parse", "origin/main", cwd=train.REPO, check=False))
         return train.select(chosen, n, base, train.merge_in_memory)
 
     def members_of(branches: list[list[str]]) -> list[train.Ready]:
@@ -2000,7 +2002,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 wave = max(m.report.wave for m in members)
                 k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
                 branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lease=held)
-            _, head = train.git("rev-parse", "HEAD", cwd=wt)
+            _, head = train.said(git.run("rev-parse", "HEAD", cwd=wt, check=False))
             built = {"branch": branch, "worktree": str(wt), "head": head, "base": base,
                      "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
         finally:
@@ -2028,10 +2030,11 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         built: dict[str, Any] | None = None
         try:
             if not (wt / ".git").exists():
-                rc, out = train.git("worktree", "add", "--detach", *worktree_lease.born(held, wt), str(wt), base)
+                rc, out = train.said(git.run("worktree", "add", "--detach", *worktree_lease.born(held, wt), str(wt),
+                                             base, cwd=train.REPO, check=False))
                 if rc:
                     raise train.TrainError(train.TrainError.GIT, f"git worktree add {wt} at {base[:12]} failed: {out}")
-            _, head = train.git("rev-parse", "HEAD", cwd=wt)
+            _, head = train.said(git.run("rev-parse", "HEAD", cwd=wt, check=False))
             if not same_commit(head, base):
                 raise train.TrainError(train.TrainError.GIT, f"{wt} holds {head[:12]}, not the base {base[:12]}")
             built = {"branch": None, "worktree": str(wt), "head": head, "base": base, "merged": [], "dropped": {},
@@ -2042,7 +2045,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         return built
 
     def main_head() -> str:
-        _, head = train.git("rev-parse", "origin/main")
+        _, head = train.said(git.run("rev-parse", "origin/main", cwd=train.REPO, check=False))
         return head
 
     def on_main(commit: str) -> bool:
@@ -2066,7 +2069,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         probe=lambda req, answer: probe_mod.launch(probe_wt, req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
         on_main=on_main, flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since,
-        survey=lambda: tick_survey(cdir), shares=lambda base, a, b: subject.shares_unlanded(base, a, b, lambda args: train.git(*args, cwd=repo)), lease=lease,
+        survey=lambda: tick_survey(cdir), shares=lambda base, a, b: subject.shares_unlanded(base, a, b, functools.partial(git.run, cwd=repo, check=False)), lease=lease,
         unlease=lambda wt, lease_id: worktree_lease.surrender(wt, lease_id), probe_worktree=str(probe_wt),
         unstamped=unstamped, stamp=stamp, stamp_answer=ready_mod.answer, account=account)
 

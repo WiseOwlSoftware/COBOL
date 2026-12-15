@@ -73,6 +73,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import os
 import pathlib
@@ -90,6 +91,7 @@ import ruleset  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
 from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = HERE.parents[1]
 FILE = "landing-measurements.jsonl"
@@ -150,7 +152,7 @@ EVIDENCE_QUOTES = ("567 lander minutes, of which 233 (41 %) inside Windows/WSL g
 
 Gh = Callable[[list[str]], tuple[int, str, str]]
 Say = Callable[[str], None]
-Git = Callable[[list[str]], tuple[int, str]]   # git argv -> (exit, stdout), in the landing worktree
+Git = Callable[..., subprocess.CompletedProcess]   # git's arguments -> the finished process, unchecked: the door's shape
 
 
 def iso_time(text: str) -> dt.datetime:
@@ -779,10 +781,8 @@ def _names_branch(header: str, branch: str) -> bool:
 
 
 def git_runner(cwd: pathlib.Path) -> Git:
-    def run(args: list[str]) -> tuple[int, str]:
-        p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        return p.returncode, p.stdout
-    return run
+    """The `git` seam's real value in `cwd`: the door bound to the landing worktree, unchecked (DESIGN-pipeline.md 5.7)."""
+    return functools.partial(git.run, cwd=cwd, check=False)
 
 
 def done_times(branch: str, reports_dir: pathlib.Path, not_after: str, git: Git,
@@ -814,16 +814,17 @@ def done_times(branch: str, reports_dir: pathlib.Path, not_after: str, git: Git,
     reps = [r for r in reports.load_reports(reports_dir) if lane_import.finished(r) and r.head]
     if not reps:
         return []
-    rc, log = git(["log", "--format=%B", f"{upstream}..HEAD"])
-    named = {pathlib.PureWindowsPath(m.group(1).strip()).name for m in TRAILER_REPORT.finditer(log if rc == 0 else "")}
+    log = git("log", "--format=%B", f"{upstream}..HEAD")
+    named = {pathlib.PureWindowsPath(m.group(1).strip()).name
+             for m in TRAILER_REPORT.finditer(log.stdout if log.returncode == 0 else "")}
     seeds = [r for r in reps if r.path.name in named or _names_branch(_report_header(r.path), branch)]
     limit = iso_time(not_after)
     times: dict[str, str | None] = {}
 
     def finished(sha: str) -> str | None:
         if sha not in times:
-            rc, out = git(["show", "-s", "--format=%cI", sha])
-            t = out.strip() if rc == 0 and out.strip() else None
+            shown = git("show", "-s", "--format=%cI", sha)
+            t = shown.stdout.strip() if shown.returncode == 0 and shown.stdout.strip() else None
             times[sha] = t if t and iso_time(t) <= limit else None
         return times[sha]
 
@@ -1193,14 +1194,16 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     on_main = frozenset({("1111111a", main), ("1111111a", "aaaaaaa1"), ("1111111a", "bbbbbbb2"), ("2222222b", main)})
 
     def fake_git(log: str = "", ancestry: frozenset = frozenset({("aaaaaaa1", "bbbbbbb2")}) | on_main) -> Git:
-        def run(args: list[str]) -> tuple[int, str]:
+        def run(*args: str) -> subprocess.CompletedProcess:
+            def done(rc: int, out: str = "") -> subprocess.CompletedProcess:
+                return subprocess.CompletedProcess(list(args), rc, out, "")
             if args[0] == "log":
-                return 0, log
-            if args[:2] == ["show", "-s"]:
-                return (0, commits[args[-1]] + chr(10)) if args[-1] in commits else (128, "")
-            if args[:2] == ["merge-base", "--is-ancestor"]:
-                return (0 if (args[2], args[3]) in ancestry else 1), ""
-            return 2, ""
+                return done(0, log)
+            if args[:2] == ("show", "-s"):
+                return done(0, commits[args[-1]] + chr(10)) if args[-1] in commits else done(128)
+            if args[:2] == ("merge-base", "--is-ancestor"):
+                return done(0 if (args[2], args[3]) in ancestry else 1)
+            return done(2)
         return run
     q = t("10:30")
     trailers = chr(10).join(["Cluster A brought in by the train applier", "Notes: PB2",

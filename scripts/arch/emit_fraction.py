@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import argparse
 import statistics
-import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,6 +41,7 @@ import capture_oracle  # noqa: E402  (the one capture mechanism)
 import compare_oracle  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 BUILD_IF_UNDER = 0.10
 DEFAULT_LANDINGS = 20
@@ -92,18 +92,14 @@ def verdict(landings: list[Landing]) -> tuple[str, int]:
     return f"{VERDICT_PREFIX}OVER {BUILD_IF_UNDER:.0%} -- {facts}: the differential would run most programs; do not build ===", 1
 
 
-def git(*args: str) -> str:
-    return subprocess.run(["git", "-C", str(capture_oracle.REPO), *args], check=True, capture_output=True,
-                          text=True, encoding="utf-8").stdout
-
-
 def select(rev: str, count: int) -> list[tuple[str, str]]:
     """The newest `count` non-runtime landings of `rev`: (commit, first parent), newest first."""
     chosen: list[tuple[str, str]] = []
-    for commit in git("log", "--first-parent", "--merges", "--format=%H", rev).split():
-        files = git("diff", "--name-only", f"{commit}^1", commit).splitlines()
+    landings = git.run("log", "--first-parent", "--merges", "--format=%H", rev, cwd=capture_oracle.REPO).stdout
+    for commit in landings.split():
+        files = git.run("diff", "--name-only", f"{commit}^1", commit, cwd=capture_oracle.REPO).stdout.splitlines()
         if non_runtime(files):
-            chosen.append((commit, git("rev-parse", f"{commit}^1").strip()))
+            chosen.append((commit, git.run("rev-parse", f"{commit}^1", cwd=capture_oracle.REPO).stdout.strip()))
             if len(chosen) == count:
                 break
     return chosen
@@ -183,7 +179,7 @@ def main() -> int:
         return self_test()
     try:
         landings = measure(select(args.rev, args.landings))
-    except (SystemExit, subprocess.CalledProcessError) as e:
+    except (SystemExit, git.GitError) as e:
         if isinstance(e, SystemExit) and e.code in (0, 2, None):
             raise
         print(f"emit_fraction: a capture could not be made ({e}); NOT MEASURED", file=sys.stderr)

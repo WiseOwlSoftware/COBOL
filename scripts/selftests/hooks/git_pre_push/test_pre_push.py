@@ -75,19 +75,19 @@ def case_da_git_that_does_not_answer(expect):
         P.GIT_LIMIT_S = limit
     # the read that could let a push through: git answers the scan's first reads and then stalls on the one that decides
     # whether a source names a commit (None there would drop the stamped source and the scan would return [])
-    run = P.subprocess.run
+    run = P.git.run
 
-    def stalls_on_verify(cmd, *args, **kwargs):
-        if "--verify" in cmd:
-            raise P.subprocess.TimeoutExpired(cmd, kwargs.get("timeout"))
-        return run(cmd, *args, **kwargs)
+    def stalls_on_verify(*args, **kwargs):
+        if "--verify" in args:
+            raise P.git.GitError("git does not answer", argv=list(args), timed_out=True)
+        return run(*args, **kwargs)
 
-    P.subprocess.run = stalls_on_verify
+    P.git.run = stalls_on_verify
     try:
         expect("a stamped source whose commit check does not answer is refused, never dropped as naming no commit",
                P.scan(REPO.path, [STAMPED]) is None)
     finally:
-        P.subprocess.run = run
+        P.git.run = run
 
 
 def case_e_already_on_remote(expect):

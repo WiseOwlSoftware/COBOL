@@ -33,12 +33,12 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import subprocess
 import sys
 from typing import Any
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 TOOL = "edges_landing.py"
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -54,15 +54,13 @@ class NotRun(Exception):
 
 def edges_at(root: pathlib.Path, rev: str) -> dict[str, Any] | None:
     """The edges file as committed at `rev`; None when that revision has no such file."""
-    probe = subprocess.run(["git", "cat-file", "-e", f"{rev}:{EDGES_FILE}"], cwd=root, capture_output=True)
+    probe = git.run("cat-file", "-e", f"{rev}:{EDGES_FILE}", cwd=root, check=False)
     if probe.returncode != 0:
-        verify = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"], cwd=root,
-                                capture_output=True)
+        verify = git.run("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}", cwd=root, check=False)
         if verify.returncode != 0:
             raise NotRun(f"{rev} is not a commit")
         return None
-    out = subprocess.run(["git", "show", f"{rev}:{EDGES_FILE}"], cwd=root, capture_output=True, text=True,
-                         encoding="utf-8")
+    out = git.run("show", f"{rev}:{EDGES_FILE}", cwd=root, check=False)
     if out.returncode != 0:
         raise NotRun(f"git show {rev}:{EDGES_FILE}: {out.stderr.strip()}")
     try:

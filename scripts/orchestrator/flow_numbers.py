@@ -70,6 +70,7 @@ for _p in (HERE, REPO / "scripts", REPO / "scripts" / "spec", REPO / "scripts" /
         sys.path.append(str(_p))
 import coord  # noqa: E402
 import landing_measure  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: when a head reached main)
 import reports  # noqa: E402
 import train_state as ts  # noqa: E402
@@ -86,7 +87,11 @@ PLAN_TIMEOUT_S = 900
 #: A lane cycle.json train older than this is a wedge, not a train in flight (a gate runs well inside it).
 IN_FLIGHT_MAX_H = 6.0
 TRAIN_OUTCOMES = ("green", "red")
+#: A command (the planner's argv) -> (exit code, its output and errors): `run_cmd`, or a self-test's fake.
 Run = Callable[[Sequence[str]], tuple[int, str]]
+#: A git question in the door's shape: git's arguments -> the finished process, unchecked (DESIGN-pipeline.md 5.7), in
+#: REPO: `ask_git`, or a self-test's fake.
+Git = Callable[..., subprocess.CompletedProcess]
 
 
 def unmeasured(reason: str) -> dict:
@@ -97,6 +102,9 @@ def run_cmd(argv: Sequence[str]) -> tuple[int, str]:
     p = subprocess.run(list(argv), cwd=str(REPO), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
                        errors="replace", timeout=PLAN_TIMEOUT_S)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
+
+
+ask_git: Git = functools.partial(git.run, cwd=REPO, check=False, timeout=PLAN_TIMEOUT_S)
 
 
 # ── 1 and 2: the notes landed ────────────────────────────────────────────────────────────────────────────────────
@@ -131,20 +139,21 @@ def parse_landings(log: str) -> list[tuple[str, str, str]]:
     return out
 
 
-def landed_notes(since: dt.datetime, run: Run) -> list[tuple[str, str, str]] | str:
-    rc, out = run(["git", "log", "--first-parent", "-p", "-U0", f"--since={since.isoformat()}", "--format=@@%H %cI",
-                   "-G^status: ", MAIN, "--", "kb/Work/PB*.md"])
-    return parse_landings(out) if rc == 0 else f"git log of {MAIN} failed ({out.strip()[:120]})"
+def landed_notes(since: dt.datetime, run: Git) -> list[tuple[str, str, str]] | str:
+    p = run("log", "--first-parent", "-p", "-U0", f"--since={since.isoformat()}", "--format=@@%H %cI",
+            "-G^status: ", MAIN, "--", "kb/Work/PB*.md")
+    return (parse_landings(p.stdout) if p.returncode == 0
+            else f"git log of {MAIN} failed ({(p.stdout + p.stderr).strip()[:120]})")
 
 
 ReadNote = Callable[[str, str], "dict | None"]
 
 
-def git_note_reader(run: Run) -> ReadNote:
+def git_note_reader(run: Git) -> ReadNote:
     """Reads a note's frontmatter as it stood in the commit that landed it, never in the running checkout."""
     def read(note_id: str, sha: str) -> dict | None:
-        rc, text = run(["git", "show", f"{sha}:kb/Work/{note_id}.md"])
-        return work.parse_frontmatter(text.replace("\r\n", "\n")) if rc == 0 else None
+        p = run("show", f"{sha}:kb/Work/{note_id}.md")
+        return work.parse_frontmatter(p.stdout.replace("\r\n", "\n")) if p.returncode == 0 else None
     return read
 
 
@@ -211,7 +220,7 @@ def read_cache(cdir: pathlib.Path) -> dict | None:
     return coord.read_json(cdir / CACHE_NAME, None)
 
 
-def waiting(cdir: pathlib.Path, run: Run, now: dt.datetime, brief: bool, no_plan: bool) -> dict:
+def waiting(cdir: pathlib.Path, plan: Run, now: dt.datetime, brief: bool, no_plan: bool) -> dict:
     if brief or no_plan:
         cached = read_cache(cdir)
         if not cached:
@@ -221,8 +230,8 @@ def waiting(cdir: pathlib.Path, run: Run, now: dt.datetime, brief: bool, no_plan
     with tempfile.TemporaryDirectory(prefix="flow-numbers-") as tmp:
         out_path = pathlib.Path(tmp) / "plan.json"
         try:
-            rc, out = run([sys.executable, str(HERE / "plan_wave.py"), "--dry-run", "--from-budget",
-                           "--json-out", str(out_path)])
+            rc, out = plan([sys.executable, str(HERE / "plan_wave.py"), "--dry-run", "--from-budget",
+                            "--json-out", str(out_path)])
         except (OSError, subprocess.SubprocessError) as e:
             return unmeasured(f"plan_wave.py did not run ({type(e).__name__}: {e})")
         plan = coord.read_json(out_path, None) if rc == 0 else None
@@ -297,13 +306,13 @@ def merge_times(cdir: pathlib.Path) -> dict[str, dt.datetime]:
     return out
 
 
-def landed_at_from(merged: dict[str, dt.datetime], run: Run) -> LandedAt:
+def landed_at_from(merged: dict[str, dt.datetime], run: Git) -> LandedAt:
     """When a branch merged: the recorded merge (merge_times) of the branch, else, for a head origin/main holds, the
     commit time of the first first-parent commit after it on the way to main (subject.landed_at); None when neither
     says."""
     @functools.cache
     def by_head(head: str) -> dt.datetime | None:
-        first = subject.landed_at(head, lambda args: run(["git", *args]), MAIN)
+        first = subject.landed_at(head, run, MAIN)
         try:
             return landing_measure.iso_time(first) if first else None
         except ValueError:
@@ -377,7 +386,7 @@ def duplicate_notes(by_note: dict[str, dict[str, Attempt]], landed_at: LandedAt)
 
 
 def duplicate_figures(reports_dir: pathlib.Path, cdir: pathlib.Path, since: dt.datetime, landed_ids: list[str] | None,
-                      run: Run, landed_at: LandedAt | None = None) -> dict:
+                      run: Git, landed_at: LandedAt | None = None) -> dict:
     """Number 5. `landed_ids`: every note landed in the window (None when git could not say)."""
     if not reports_dir.is_dir():
         return unmeasured(f"no reports directory at {reports_dir}")
@@ -411,7 +420,7 @@ def kept_duplicates(cdir: pathlib.Path, now: dt.datetime) -> dict:
                           "run `python scripts/orchestrator/flow_numbers.py`")
 
 
-def duplicate_reading(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime, landed_ids: list[str] | None, run: Run,
+def duplicate_reading(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime, landed_ids: list[str] | None, run: Git,
                       landed_at: LandedAt | None, kept_only: bool) -> dict:
     """Number 5 as the full reading (about half a minute of git) or, with `kept_only` (`--brief`, `--no-plan`), the last
     full reading's, with its age (`kept_duplicates`): the brief line must not run git per branch."""
@@ -512,7 +521,7 @@ def train_figures(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime) -> d
 # ── the whole reading ────────────────────────────────────────────────────────────────────────────────────────────
 
 def measure(days: float, now: dt.datetime, cdir: pathlib.Path, telemetry_dir: pathlib.Path,
-            run: Run = run_cmd, brief: bool = False, no_plan: bool = False,
+            run: Git = ask_git, brief: bool = False, no_plan: bool = False, plan: Run = run_cmd,
             landed_at: LandedAt | None = None) -> dict:
     since = now - dt.timedelta(days=days)
     landings = landed_notes(since, run)
@@ -530,7 +539,7 @@ def measure(days: float, now: dt.datetime, cdir: pathlib.Path, telemetry_dir: pa
         gate = unmeasured(f"landing-measurements.jsonl unreadable ({e})")
     cost = telemetry_cost(since, now, telemetry_dir)
     return {"window_days": days, "until": now.isoformat(timespec="seconds"), "landed_per_day": one,
-            "actionable_to_merged": two, "waiting": waiting(cdir, run, now, brief, no_plan),
+            "actionable_to_merged": two, "waiting": waiting(cdir, plan, now, brief, no_plan),
             "per_landed_note": per_note(cost, gate, len(ids)),
             "duplicate_work": duplicate_reading(cdir, since, now, all_landed, run, landed_at, brief or no_plan),
             "trains_no_outcome": train_figures(cdir, since, now)}

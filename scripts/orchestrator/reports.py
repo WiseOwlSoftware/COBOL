@@ -19,7 +19,6 @@ import dataclasses
 import functools
 import pathlib
 import re
-import subprocess
 import sys
 import time
 from typing import Any, Callable, Sequence, TypeVar
@@ -28,6 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402  (the coordination directory: REPORT_NAME, the dispatch ledger's reader)
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = coord.REPO
 
@@ -275,8 +275,7 @@ class Report:
             return "ENDED"
         committed = None
         for where in wheres:
-            p = subprocess.run(["git", "-C", where, "rev-parse", "--verify", "--quiet", f"{rec['head']}^{{tree}}"],
-                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            p = git.run("-C", where, "rev-parse", "--verify", "--quiet", f"{rec['head']}^{{tree}}", check=False)
             if p.returncode == 0 and p.stdout.strip():
                 committed = p.stdout.strip()
                 break

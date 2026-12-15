@@ -21,7 +21,6 @@ import argparse
 import datetime as dt
 import json
 import pathlib
-import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -29,24 +28,16 @@ sys.path.insert(0, str(HERE))
 import coord  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 CHECKPOINT = "checkpoint.json"
 MILESTONES = "milestones.jsonl"
 SUMMARY_CAP = 900     # handoff.schema.json: summary is at most 900 characters
 
 
-def git(cwd: pathlib.Path, *args: str) -> str | None:
-    """git's stdout, or None when git failed. The directory goes through `git -C`, never `subprocess.run(cwd=)`: a worktree
-    removed after it was listed (prune_worktrees.py --apply, a finished agent's cleanup) makes a subprocess `cwd` raise
-    NotADirectoryError (WinError 267) or FileNotFoundError and abort the whole checkpoint write, where
-    `git -C` on it merely fails (exit 128), which the caller reads as "gone"."""
-    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return r.stdout if r.returncode == 0 else None
-
-
 def listed_worktrees(repo: pathlib.Path) -> list[dict]:
     """`git worktree list --porcelain`, one dict per worktree: its `worktree`, `HEAD` and `branch` lines keyed by name."""
-    listing = git(repo, "worktree", "list", "--porcelain")
+    listing = git.answer("-C", repo, "worktree", "list", "--porcelain")
     if listing is None:
         # Not fatal: a unit that died still needs its handoff synthesized, and a checkpoint without the worktree view beats
         # none (the supervisor's self-tests run these commands against a directory that is no repository). Said, not hidden.
@@ -68,17 +59,20 @@ def worktrees(repo: pathlib.Path) -> list[dict]:
     """Every linked worktree except the main checkout: path, branch, head, commits ahead of origin/main, dirty files.
     A worktree that vanishes between the listing and its measurement (git cannot read its status and its directory is
     gone) is no worktree any more and is left out; the rest of the checkpoint is still written. One
-    whose directory exists but whose status git cannot read stays, its `uncommitted` None: unknown, never a clean 0."""
+    whose directory exists but whose status git cannot read stays, its `uncommitted` None: unknown, never a clean 0.
+    The directory goes to git as `-C`, never as the process's `cwd`: a worktree removed after it was listed
+    (prune_worktrees.py --apply, a finished agent's cleanup) makes a missing `cwd` fail to start the process and abort
+    the whole checkpoint write, where `git -C` on it merely fails (exit 128), which is read as "gone"."""
     main = str(repo.resolve()).replace("\\", "/").lower()
     result = []
     for w in listed_worktrees(repo):
         path = pathlib.Path(w.get("worktree", ""))
         if str(path.resolve()).replace("\\", "/").lower() == main or "branch" not in w:
             continue
-        status_out = git(path, "--no-optional-locks", "status", "--porcelain")
+        status_out = git.answer("-C", path, "status", "--porcelain")
         if status_out is None and not path.is_dir():
             continue
-        ahead = (git(path, "rev-list", "--count", "origin/main..HEAD") or "").strip()
+        ahead = (git.answer("-C", path, "rev-list", "--count", "origin/main..HEAD") or "").strip()
         headline = ""
         try:
             first = (path / "STATUS.md").read_text(encoding="utf-8", errors="replace").splitlines()[0:1]

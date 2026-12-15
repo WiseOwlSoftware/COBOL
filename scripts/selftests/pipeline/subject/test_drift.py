@@ -6,7 +6,7 @@ names it with the reason it may.
 THE DETECTION (`_derivations`), over the syntax tree of every tracked Python file under scripts/ that is no self-test (a
 file under a `selftests/` tree, a `test_*.py`, and every function whose name says it is a self-test plant fixtures):
 a function DERIVES a state when
-  (1) its own body (nested functions are their own) holds the git argument `--is-ancestor` or `cherry` (an ancestry or
+  (1) its own body (a nested function or class is its own; a lambda is an expression of the body, never its own) holds the git argument `--is-ancestor` or `cherry` (an ancestry or
       patch-equivalence test: is a tip on main, did main receive its work), or `rev-list` beside a name of main; or
   (2) its name says it decides one: a word of its name is one of STATE_WORDS (landed, carried, carrier, contained, ready,
       stamped, unstamped, finished, unfinished, lifecycle), or it is `nothing_to_land` or `on_main`;
@@ -169,12 +169,13 @@ def _is_fold_call(node: ast.AST) -> bool:
 
 
 def _own_nodes(fn: ast.AST) -> Iterator[ast.AST]:
-    """Every node of `fn`'s own body: a nested function or class is its own."""
+    """Every node of `fn`'s own body: a nested function or class is its own; a lambda is the body's own expression (it has
+    no name to declare, so a git question handed to a runner as `lambda: git.run(...)` is the enclosing function's)."""
     stack = list(ast.iter_child_nodes(fn))
     while stack:
         n = stack.pop()
         yield n
-        if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             stack.extend(ast.iter_child_nodes(n))
 
 
@@ -278,6 +279,9 @@ def landed(branch):
 def by_patch(branch):
     return git("cherry", "origin/main", branch)
 
+def asked(branch):
+    return said(lambda: git.run("merge-base", "--is-ancestor", branch, "origin/main", check=False))[0] == 0
+
 def ahead(path):
     return git(path, "rev-list", "--count", "origin/main..HEAD")
 
@@ -316,11 +320,11 @@ def _self_test_landed():
     return git("merge-base", "--is-ancestor", "a", "b")
 '''
     got = _derivations("scripts/x.py", src)
-    expect.equal("an ancestry test, a cherry, a rev-list against main, a state's name and a nested state's name are "
+    expect.equal("an ancestry test (in a lambda too), a cherry, a rev-list against main, a state's name and a nested state's name are "
                  "found, and one that calls a function of its own file that derives a state; a rev-list of no main, a "
                  "reader of the fold, one that calls a reader of its own file and a self-test are not",
                  {fn: how for (_, fn), how in got.items()},
-                 {"landed": ["--is-ancestor", "a state's name"], "by_patch": ["cherry"],
+                 {"landed": ["--is-ancestor", "a state's name"], "by_patch": ["cherry"], "asked": ["--is-ancestor"],
                   "ahead": ["rev-list against main"], "is_ready": ["a state's name"], "outer.carried": ["a state's name"],
                   "finished": ["a state's name"]})
     declared = {("scripts/x.py", "landed"): "moves at step 8: x", ("scripts/x.py", "gone"): "other question: y",

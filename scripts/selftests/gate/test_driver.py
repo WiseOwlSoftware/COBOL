@@ -45,7 +45,7 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
             return (SELF_TESTS_HANG_EXIT if cmd[0] == "scripts/self_tests.py" else 0), "", 0.0
     class PrerequisiteFails(HungSelfTests):  # a real prerequisite process that fails: no audit may start
         def audit_prerequisites(self):
-            return (("PLANTED PREREQUISITE", [sys.executable, "-c", "print('not ready'); raise SystemExit(3)"]),)
+            return (("PLANTED PREREQUISITE", ["-c", "alias.notready=!echo not ready; exit 3", "notready"]),)
     unready, heard_unready = PrerequisiteFails(), []
     reasons = unready.audits(_no_slot, heard_unready.append, True, None)
     expect("a failed audit prerequisite (CI's `git submodule update --init tools/claude-skills`) is its RED, with its "

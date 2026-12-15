@@ -34,6 +34,7 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 import csharp_lexer  # noqa: E402
 import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".js", ".sh", ".md"}
 PROSE_ROOTS = ("docs", "PROMPT.md", "CLAUDE.md", ".claude/skills", ".claude/agents")
@@ -278,8 +279,7 @@ STRIP_SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".md"}
 
 
 def same(ref: str, paths: list[str]) -> int:
-    changed = subprocess.run(["git", "diff", "--name-only", ref, "--", *(paths or DEFAULT_ROOTS)], cwd=REPO,
-                             capture_output=True, text=True, check=True).stdout.split()
+    changed = git.run("diff", "--name-only", ref, "--", *(paths or DEFAULT_ROOTS), cwd=REPO).stdout.split()
     bad = 0
     for name in changed:
         p = REPO / name
@@ -287,7 +287,7 @@ def same(ref: str, paths: list[str]) -> int:
             continue
         if not p.exists():
             print(f"DELETED {name}: a comment sweep deletes no file"); bad += 1; continue
-        old = subprocess.run(["git", "show", f"{ref}:{name}"], cwd=REPO, capture_output=True, text=True, encoding="utf-8")
+        old = git.run("show", f"{ref}:{name}", cwd=REPO, check=False)
         if old.returncode != 0:
             print(f"ADDED {name}: a comment sweep adds no file"); bad += 1; continue
         try:
@@ -391,18 +391,11 @@ HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
 SKIPPED_PARTS = ("bin", "obj", "node_modules", "__pycache__")
 
 
-def _git(*args: str) -> bytes:
-    done = subprocess.run(["git", *args], cwd=REPO, capture_output=True)
-    if done.returncode != 0:
-        raise SystemExit(f"comment_history: git {' '.join(args)} failed: {done.stderr.decode('utf-8', 'replace').strip()}")
-    return done.stdout
-
-
 def added_lines(base: str, rev: str, paths: list[str]) -> dict[str, set[int]]:
     """The line numbers, at REV, that REV adds or changes since its merge-base with BASE, per file (a deleted file has none)."""
-    fork = _git("merge-base", base, rev).decode().strip()
-    diff = _git("diff", "-U0", "--no-renames", "--diff-filter=AM", fork, rev, "--", *(paths or DEFAULT_ROOTS)).decode(
-        "utf-8", "replace")
+    fork = git.run("merge-base", base, rev, cwd=REPO, text=False).stdout.decode().strip()
+    diff = git.run("diff", "-U0", "--no-renames", "--diff-filter=AM", fork, rev, "--", *(paths or DEFAULT_ROOTS),
+                   cwd=REPO, text=False).stdout.decode("utf-8", "replace")
     out: dict[str, set[int]] = {}
     for block in re.split(r"^diff --git ", diff, flags=re.M)[1:]:
         head = re.search(r"^\+\+\+ b/(.+)$", block, re.M)
@@ -425,7 +418,7 @@ def added(base: str, rev: str, paths: list[str]) -> int:
         p = REPO / name
         if p.suffix not in SUFFIXES or any(part in SKIPPED_PARTS for part in p.parts) or record(p):
             continue
-        text = _git("show", f"{rev}:{name}").decode("utf-8", "replace")
+        text = git.run("show", f"{rev}:{name}", cwd=REPO, text=False).stdout.decode("utf-8", "replace")
         if GENERATED_MARK.search("\n".join(text.split("\n")[:5])) or p.name.endswith((".g.cs", ".Designer.cs")) \
                 or ".generated." in p.name:
             continue
@@ -453,7 +446,10 @@ def main(argv: list[str]) -> int:
                 print(__doc__); return 2
             else:
                 paths, rest = [*paths, rest[0]], rest[1:]
-        return added(opts["--base"], opts["--rev"], paths)
+        try:
+            return added(opts["--base"], opts["--rev"], paths)
+        except git.GitError as e:
+            raise SystemExit(f"comment_history: {e}") from e
     if cmd == "same":
         return same(rest[0], rest[1:])
     if cmd == "strip":

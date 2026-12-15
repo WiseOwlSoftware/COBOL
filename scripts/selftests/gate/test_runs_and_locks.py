@@ -187,7 +187,7 @@ def case_20_the_lock_per_worktree_the_bounce_fetch_and_the_measured_tree(expect)
     (repo / "untracked.txt").unlink()
     (repo / "ignored.txt").write_text("noise\n", encoding="utf-8", newline="\n")
     t_ignored = real.measured_tree()
-    committed = real.git("rev-parse", "HEAD^{tree}")
+    committed = scratch.git("rev-parse", "HEAD^{tree}")
     expect("the measured tree is the working tree's content: an edit or an untracked file changes it, an ignored file "
         "does not, a clean tree measures as its commit's tree, and the worktree's index is untouched",
         t0 == committed and t_edit not in (None, t0) and t_new not in (None, t0, t_edit) and t_ignored == t0
@@ -213,7 +213,7 @@ def case_20_the_lock_per_worktree_the_bounce_fetch_and_the_measured_tree(expect)
     settings.write_text("{}\n", encoding="utf-8", newline="\n")
     scratch.git("add", "-f", "--", ".claude/settings.local.json")
     scratch.git("commit", "-q", "-m", "harness settings")
-    committed = real.git("rev-parse", "HEAD^{tree}")
+    committed = scratch.git("rev-parse", "HEAD^{tree}")
     settings.write_text('{"permissions": {}}\n', encoding="utf-8", newline="\n")
     (repo / ".git" / "info").mkdir(exist_ok=True)
     (repo / ".git" / "info" / "exclude").write_text("STATUS.md\n", encoding="utf-8", newline="\n")

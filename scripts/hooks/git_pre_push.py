@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import pathlib
 import re
-import subprocess
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -39,27 +38,11 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 sys.path.append(str(REPO / "scripts"))  # scripts/, for standard_streams
 
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 ZERO = re.compile(r"^0+$")
 #: How long one git read may take before the scan refuses: a guard against a hung git, never a time expectation.
 GIT_LIMIT_S = 300
-
-
-class GitDidNotAnswer(Exception):
-    """git did not finish within GIT_LIMIT_S, or could not be started: no answer at all, which the scan never reads as a
-    "no". As a None it was read as one: a timed-out `rev-parse --verify` dropped a source as naming no
-    commit, and a timed-out `cat-file -t` read a stamped tag as no tag, so the push passed unscanned."""
-
-
-def _git(repo: pathlib.Path, *args: str) -> str | None:
-    """git's stdout for `git -C repo args` (paths unquoted, as UTF-8); None when git answers with a failure. Raises
-    GitDidNotAnswer when git cannot be started or does not finish within GIT_LIMIT_S."""
-    try:
-        r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args], capture_output=True,
-                           timeout=GIT_LIMIT_S)
-    except (OSError, subprocess.SubprocessError) as e:
-        raise GitDidNotAnswer(f"git {' '.join(args[:2])}: {type(e).__name__}") from e
-    return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
 
 
 #: The ref selectors a push's own flags publish (`--all`/`--branches` the branches, `--mirror` every ref, `--tags` the
@@ -73,11 +56,14 @@ def _tag_objects(repo: pathlib.Path, sources: list[str], published: set[str]) ->
     `--follow-tags` or `push.followTags` each annotated tag whose commit is in `published`. None when git cannot be read."""
     tags: list[str] = []
     for s in sources:
-        if s not in SELECTORS and (_git(repo, "cat-file", "-t", s) or "").strip() == "tag":
-            tags.append((_git(repo, "rev-parse", s) or "").strip())
-    follow = "--follow-tags" in sources or (_git(repo, "config", "--bool", "--get", "push.followTags") or "").strip() == "true"
+        if s not in SELECTORS and (git.answer("cat-file", "-t", s, timeout=GIT_LIMIT_S,
+                                              cwd=repo) or "").strip() == "tag":
+            tags.append((git.answer("rev-parse", s, timeout=GIT_LIMIT_S, cwd=repo) or "").strip())
+    follow = "--follow-tags" in sources or (git.answer("config", "--bool", "--get", "push.followTags",
+                                                       timeout=GIT_LIMIT_S, cwd=repo) or "").strip() == "true"
     if follow or "--tags" in sources or "--all" in sources:
-        refs = _git(repo, "for-each-ref", "--format=%(objecttype) %(objectname) %(*objectname)", "refs/tags")
+        refs = git.answer("for-each-ref", "--format=%(objecttype) %(objectname) %(*objectname)", "refs/tags",
+                          timeout=GIT_LIMIT_S, cwd=repo)
         if refs is None:
             return None
         for kind, sha, *peeled in (ln.split() for ln in refs.splitlines() if ln.strip()):
@@ -92,7 +78,7 @@ def _tag_message_hits(repo: pathlib.Path, tag: str, text_stamp_hits) -> list[tup
     seen: set[str] = set()
     while tag and tag not in seen:
         seen.add(tag)
-        raw = _git(repo, "cat-file", "tag", tag)
+        raw = git.answer("cat-file", "tag", tag, timeout=GIT_LIMIT_S, cwd=repo)
         if raw is None:
             return None
         header, _, body = raw.partition("\n\n")
@@ -108,31 +94,36 @@ def scan(repo: pathlib.Path, sources: list[str], remote: str | None = "origin") 
     in such a commit's message, and in the message of an annotated tag the push publishes (`_tag_objects`). A changed
     file is read WHOLE at that commit, as the gate reads it, so a shape that crosses a line break, or that an added line
     completes against an unchanged one, is found. One finding per shape, file and commit, naming them and never the
-    matched text. [] when none; None when git cannot be read or does not answer (GitDidNotAnswer). A
+    matched text. [] when none; None when git cannot be read or does not answer (git.GitError). A
     merge commit is read against its first parent, so what a merge adds is read too."""
     try:
         return _scan(repo, sources, remote)
-    except GitDidNotAnswer:
+    except git.GitError:
         return None
 
 
 def _scan(repo: pathlib.Path, sources: list[str], remote: str | None) -> list[str] | None:
-    """`scan`'s reading, which raises GitDidNotAnswer from any git read that did not answer."""
+    """`scan`'s reading, which raises git.GitError from any git read that did not answer (a timeout, no git): no
+    answer at all, which the scan never reads as a "no" (a timed-out `rev-parse --verify` read as naming no commit, or
+    a timed-out `cat-file -t` read as no tag, would pass a push unscanned)."""
     if any(s.startswith("-") and s not in SELECTORS for s in sources):
         return None   # a source git would read as an option: nothing this scan can judge
-    if _git(repo, "rev-parse", "--git-dir") is None:
+    if git.answer("rev-parse", "--git-dir", timeout=GIT_LIMIT_S, cwd=repo) is None:
         return None
     # a source that names no commit publishes nothing: git refuses the whole push (`src refspec … does not match any`)
-    sources = [s for s in sources if s in SELECTORS or _git(repo, "rev-parse", "--verify", "-q", s + "^{commit}")]
+    sources = [s for s in sources if s in SELECTORS or git.answer("rev-parse", "--verify", "-q", s + "^{commit}",
+                                                                  timeout=GIT_LIMIT_S, cwd=repo)]
     if not sources:
         return []
     import git_batch  # noqa: PLC0415  (scripts/: the one batched blob reader)
     import verify_publishable  # noqa: PLC0415  (THE stamp matcher; imported only when a push is judged)
     revs = [s for s in sources if s != "--follow-tags"]
     since = ["--not", f"--remotes={remote}" if remote else "--remotes"]
-    raw = _git(repo, "log", "--raw", "--no-abbrev", "--no-renames", "--diff-merges=first-parent", "--format=%x00%H",
-               *revs, *since, "--") if revs else ""
-    messages = _git(repo, "log", "--format=%H%x00%B%x01", *revs, *since, "--") if revs else ""
+    raw = git.answer("-c", "core.quotepath=off", "log", "--raw", "--no-abbrev", "--no-renames",
+                     "--diff-merges=first-parent", "--format=%x00%H", *revs, *since, "--", timeout=GIT_LIMIT_S,
+                     cwd=repo) if revs else ""
+    messages = git.answer("log", "--format=%H%x00%B%x01", *revs, *since, "--", timeout=GIT_LIMIT_S,
+                          cwd=repo) if revs else ""
     if raw is None or messages is None:
         return None
     changed: list[tuple[str, str, str]] = []   # (commit, path, blob of the path at that commit)
@@ -148,7 +139,7 @@ def _scan(repo: pathlib.Path, sources: list[str], remote: str | None) -> list[st
     found: dict[tuple[str, str, str], int] = {}
     try:
         hits = {sha: verify_publishable.stamp_hits(body) for sha, body in git_batch.blobs(repo, (b for _, _, b in changed))}
-    except git_batch.GitError:
+    except git.GitError:
         return None
     for commit, path, blob in changed:
         for what, line_no in hits.get(blob, []):
@@ -184,8 +175,8 @@ def pre_push(repo: pathlib.Path, argv: list[str], stdin: str) -> tuple[int, str]
     names a URL, not a remote)."""
     remote = argv[0] if argv else ""
     try:
-        names = _git(repo, "remote")
-    except GitDidNotAnswer:
+        names = git.answer("remote", timeout=GIT_LIMIT_S, cwd=repo)
+    except git.GitError:
         names = None
     if names is None:
         return 1, "pre-push (kb/Work PB6136): git cannot list this repository's remotes, so the push is refused unscanned."

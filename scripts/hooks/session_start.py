@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and session_probe
 sys.dont_write_bytecode = True   # no __pycache__ litter in the tree on every session start
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -45,10 +46,9 @@ def init_cloud_submodules() -> str:
             (["--depth", "1", "--recursive"], "the cloud GitHub proxy only serves repositories attached to the "
                                               "session — attach BrentRector/COBOL-private to this session (or the "
                                               "routine's sources)")):
-        cmd = ["git", "submodule", "update", "--init", *args]
+        cmd = ["submodule", "update", "--init", *args]
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               timeout=180, cwd=str(REPO))
+            r = git.run(*cmd, timeout=180, cwd=REPO, check=False)
             status = "ok" if r.returncode == 0 else (
                 f"FAILED (exit {r.returncode}): {(r.stderr or r.stdout).strip()}\nFIX: {fix}, then re-run "
                 f"`{' '.join(cmd)}`.")

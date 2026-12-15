@@ -25,12 +25,12 @@ the wrong directory or no git, and a missing observation is not a negative one.
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 
+from pipeline import git
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -68,7 +68,7 @@ def collisions(paths: Iterable[str]) -> list[list[str]]:
 
 
 def tracked(root: Path) -> list[str]:
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
+    out = git.run("ls-files", "-z", cwd=root, text=False).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
 
 
@@ -76,7 +76,7 @@ def check(root: Path = REPO, minimum: int = MIN_TRACKED) -> tuple[int, str]:
     """(exit code, report) of `--check` over the tracked paths at `root`."""
     try:
         paths = tracked(root)
-    except (subprocess.CalledProcessError, OSError) as e:
+    except git.GitError as e:
         return 1, f"{VERDICT}RED — `git ls-files` failed ({e}), so nothing was compared ==="
     if len(paths) < minimum:
         return 1, (f"{VERDICT}RED — `git ls-files` reported only {len(paths)} tracked path(s) under {root}: the enumeration "

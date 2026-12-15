@@ -121,6 +121,7 @@ import csharp_lexer  # noqa: E402  — THE one lexer of a C# source, shared with
 import csharp_modifiers  # noqa: E402  — THE C# modifier vocabulary by position
 import lane_classification  # noqa: E402  — THE classification: what is inert, what is tooling no compiler test reads
 import source_reads
+from pipeline import git  # noqa: E402  — THE one door to git
 from standard_streams import ensure_utf8  # noqa: E402
 from test_population import is_scrubbed  # noqa: E402  — THE scrub rule a test host's environment is made by
 
@@ -676,8 +677,7 @@ def preflight_findings(repo: Path, graph: Graph) -> list[str]:
 
 def tree_entries(repo: Path, tree: str) -> list[tuple[bytes, str]]:
     """Every `git ls-tree -r -z` entry of `tree` (a tree or commit id): (the raw entry, its path)."""
-    out = subprocess.run(["git", "ls-tree", "-r", "-z", "--full-tree", tree], cwd=repo, check=True,
-                         capture_output=True).stdout
+    out = git.run("ls-tree", "-r", "-z", "--full-tree", tree, cwd=repo, text=False).stdout
     entries = []
     for entry in out.split(b"\0"):
         _, tab, path = entry.partition(b"\t")
@@ -845,12 +845,6 @@ def _when(rec: dict) -> datetime | None:
         return None
 
 
-def _git(repo: Path, *args: str, input: bytes | None = None, env: dict[str, str] | None = None,
-         check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=repo, input=input, capture_output=True, check=check,
-                          env={**os.environ, **(env or {})})
-
-
 class StoreRefError(RuntimeError):
     """The store ref names something that is not a commit of records (a blob, a tree, a tag)."""
 
@@ -868,10 +862,11 @@ class Published:
     def read(cls, repo: Path, commit: str | None) -> "Published":
         if not commit:
             return cls({}, None)
-        kind = _git(repo, "cat-file", "-t", commit).stdout.decode().strip()
+        kind = git.run("cat-file", "-t", commit, text=False, cwd=repo).stdout.decode().strip()
         if kind != "commit":
             raise StoreRefError(f"{STORE_REF} names a {kind} ({commit[:12]}), not a commit of records")
-        listing = _git(repo, "ls-tree", "-r", "-z", "--full-tree", commit).stdout.decode("utf-8", "surrogateescape")
+        listing = git.run("ls-tree", "-r", "-z", "--full-tree", commit, text=False, cwd=repo).stdout.decode("utf-8",
+                                                                                                            "surrogateescape")
         wanted: list[tuple[str, str, str]] = []
         refused: list[str] = []
         for entry in listing.split("\0"):
@@ -883,7 +878,8 @@ class Published:
                 wanted.append((m.group(1), m.group(2), meta.split()[2]))
             else:
                 refused.append(f"{path}: not <target>/<64-hex key>.json")
-        out = _git(repo, "cat-file", "--batch", input="".join(f"{oid}\n" for *_, oid in wanted).encode()).stdout
+        out = git.run("cat-file", "--batch", input="".join(f"{oid}\n" for *_, oid in wanted).encode(), text=False,
+                      cwd=repo).stdout
         records: dict[tuple[str, str], dict] = {}
         at = 0
         for target, k, _ in wanted:
@@ -909,9 +905,9 @@ class Published:
 
 
 def remote_store_commit(repo: Path, remote: str) -> str | None:
-    """The commit the remote's store ref names, or None when it has none; raises CalledProcessError when the remote
+    """The commit the remote's store ref names, or None when it has none; raises git.GitError when the remote
     cannot be read (a caller must not read that as "no records" and publish over them)."""
-    out = _git(repo, "ls-remote", remote, STORE_REF).stdout.decode().split()
+    out = git.run("ls-remote", remote, STORE_REF, text=False, cwd=repo).stdout.decode().split()
     return out[0] if out else None
 
 
@@ -921,23 +917,24 @@ def fetch_published(repo: Path, remote: str) -> Published:
     commit = remote_store_commit(repo, remote)
     if commit is None:
         return Published({}, None)
-    _git(repo, "fetch", "--quiet", "--no-tags", "--no-filter", remote, f"+{STORE_REF}:{STORE_REF}")
+    git.run("fetch", "--quiet", "--no-tags", "--no-filter", remote, f"+{STORE_REF}:{STORE_REF}", text=False, cwd=repo)
     return Published.read(repo, commit)
 
 
 def write_records(repo: Path, records: dict[tuple[str, str], dict]) -> str:
     """A parentless commit whose tree is `<target>/<key>.json` for each record, written through a private index."""
     with tempfile.TemporaryDirectory(prefix="build-store-") as tmp:
-        index = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        index = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
         lines = []
         for (target, k), rec in sorted(records.items()):
             body = (json.dumps(rec, indent=1, sort_keys=True) + "\n").encode("utf-8")
-            oid = _git(repo, "hash-object", "-w", "--stdin", input=body).stdout.decode().strip()
+            oid = git.run("hash-object", "-w", "--stdin", input=body, text=False, cwd=repo).stdout.decode().strip()
             lines.append(f"100644 {oid}\t{target}/{k}.json\n")
-        _git(repo, "update-index", "--add", "--index-info", input="".join(lines).encode(), env=index)
-        tree = _git(repo, "write-tree", env=index).stdout.decode().strip()
-    return _git(repo, "commit-tree", tree, "-m", f"cobol-build-store: {len(records)} pass record(s) (kb/Work PB5235)",
-                env=_STORE_IDENTITY).stdout.decode().strip()
+        git.run("update-index", "--add", "--index-info", input="".join(lines).encode(), env=index, cwd=repo,
+                text=False)
+        tree = git.run("write-tree", env=index, cwd=repo, text=False).stdout.decode().strip()
+    return git.run("commit-tree", tree, "-m", f"cobol-build-store: {len(records)} pass record(s) (kb/Work PB5235)",
+                   env={**os.environ, **_STORE_IDENTITY}, cwd=repo, text=False).stdout.decode().strip()
 
 
 def publish(repo: Path, store: Store, remote: str = "origin", now: datetime | None = None, attempts: int = 3,
@@ -960,8 +957,8 @@ def publish(repo: Path, store: Store, remote: str = "origin", now: datetime | No
             say("build store: no pass to publish")
             return None
         commit = write_records(repo, merged)
-        pushed = _git(repo, "push", "--quiet", f"--force-with-lease={STORE_REF}:{theirs.commit or ''}", remote,
-                      f"{commit}:{STORE_REF}", check=False)
+        pushed = git.run("push", "--quiet", f"--force-with-lease={STORE_REF}:{theirs.commit or ''}", remote,
+                      f"{commit}:{STORE_REF}", check=False, text=False, cwd=repo)
         if pushed.returncode == 0:
             added = len(set(merged) - set(theirs.records))
             say(f"build store: published {len(merged)} record(s) to {remote} {STORE_REF} ({added} new, "
@@ -1360,8 +1357,7 @@ LISTING = re.compile(r"Directory\.(?:Enumerate|Get)(?:Files|Directories|FileSyst
 
 def _top_dirs(repo: Path) -> list[str]:
     """The top-level tracked directories: what a literal path is rooted at."""
-    names = subprocess.run(["git", "ls-tree", "--name-only", "HEAD"], cwd=repo, check=True, capture_output=True,
-                           text=True, encoding="utf-8").stdout.split()
+    names = git.run("ls-tree", "--name-only", "HEAD", cwd=repo).stdout.split()
     return [n for n in names if (repo / n).is_dir()]
 
 
@@ -1695,8 +1691,8 @@ def _ignored(repo: Path, reads: list[str]) -> set[str]:
     if not reads:
         return set()
     # NUL-separated bytes both ways: text mode would write CRLF on Windows and git would read a `\r` into each path.
-    out = subprocess.run(["git", "check-ignore", "--no-index", "--stdin", "-z"], cwd=repo,
-                         input="\0".join(reads).encode("utf-8") + b"\0", capture_output=True).stdout
+    out = git.run("check-ignore", "--no-index", "--stdin", "-z", cwd=repo,
+                  input="\0".join(reads).encode("utf-8") + b"\0", text=False, check=False).stdout
     return {p for p in out.decode("utf-8", "surrogateescape").split("\0") if p}
 
 
@@ -1778,8 +1774,7 @@ def scan(repo: Path, target: TestTarget, top_dirs: list[str], tracked: tuple[set
 
 def _tracked(repo: Path) -> tuple[set[str], set[str]]:
     """(every tracked path, every directory holding one, each ending in `/`)."""
-    names = subprocess.run(["git", "ls-files", "-z"], cwd=repo, check=True, capture_output=True).stdout.decode(
-        "utf-8", "surrogateescape").split("\0")
+    names = git.run("ls-files", "-z", cwd=repo, text=False).stdout.decode("utf-8", "surrogateescape").split("\0")
     files = {n for n in names if n}
     dirs = {"/".join(f.split("/")[:i]) + "/" for f in files for i in range(1, f.count("/") + 1)}
     return files, dirs
@@ -1920,8 +1915,8 @@ def transport_arms(root: Path, arm) -> None:
                               "tree": "b" * 40, "when": stamp, "counts": {"ran": 4}})
     second = publish(host.path, other, "origin", now, say=said.append)
     both = fetch_published(ci.path, "origin")
-    stale = _git(host.path, "push", "--quiet", f"--force-with-lease={STORE_REF}:{first}", "origin",
-                 f"{write_records(host.path, {})}:{STORE_REF}", check=False)
+    stale = git.run("push", "--quiet", f"--force-with-lease={STORE_REF}:{first}", "origin",
+                 f"{write_records(host.path, {})}:{STORE_REF}", check=False, text=False, cwd=host.path)
     again = publish(host.path, other, "origin", now, say=said.append)
     # a lost lease INSIDE publish: another publisher lands between this call's read and its push
     k3, k4 = "3" * 64, "4" * 64
@@ -1929,24 +1924,23 @@ def transport_arms(root: Path, arm) -> None:
     for st, kk in ((mine, k3), (racer, k4)):
         st.record("unit", kk, {"assembly": "Unit", "facets": facets, "run": "000003", "head": "d" * 40,
                                "tree": "c" * 40, "when": stamp, "counts": {"ran": 1}})
-    module = globals()
-    real_git, raced = module["_git"], []
+    real_run, raced = git.run, []
 
-    def racing_git(repo: Path, *args: str, **kw) -> subprocess.CompletedProcess:
+    def racing_run(*args, **kw) -> subprocess.CompletedProcess:
         if args[:1] == ("push",) and not raced:
             raced.append(True)
-            module["_git"] = real_git
+            git.run = real_run
             try:
                 publish(host.path, racer, "origin", now, say=said.append)
             finally:
-                module["_git"] = racing_git
-        return real_git(repo, *args, **kw)
+                git.run = racing_run
+        return real_run(*args, **kw)
 
-    module["_git"] = racing_git
+    git.run = racing_run
     try:
         recovered = publish(host.path, mine, "origin", now, say=said.append)
     finally:
-        module["_git"] = real_git
+        git.run = real_run
     after_race = fetch_published(ci.path, "origin")
     arm("a publisher that loses its lease to another mid-publish re-reads and re-sends: the ref ends holding both "
         "publishers' records and every earlier one",

@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE.parents[2] / 'scripts' / 'arch'))
 import inflight  # noqa: E402  (hold: the same-member rule of O2)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 from test_population import GATED_ASSEMBLIES  # noqa: E402  (the gate writes one `<assembly>.trx` per entry)
 T = HERE / 'templates'
 AGENTS = HERE.parents[1] / 'agents'   # .claude/agents: the implementer's standing rules (PB6357 item 4)
@@ -485,8 +486,7 @@ def fleet_tooling():
                   if f'"--{k.replace("_", "-")}"' not in sources]
     except (OSError, ValueError, ImportError) as e:
         found.append(f'.agent-fleet.json: {e}')
-    tracked = subprocess.run(['git', 'ls-files', '-z'], cwd=REPO, capture_output=True, text=True,
-                             encoding='utf-8').stdout.split('\0')
+    tracked = git.run('ls-files', '-z', cwd=REPO, check=False).stdout.split('\0')
     for rel in tracked:
         if not rel or rel.startswith(FROZEN) or rel.startswith('tools/claude-skills') or \
                 not rel.endswith(('.md', '.py', '.js', '.ps1', '.sh', '.yml', '.json', '.txt')):

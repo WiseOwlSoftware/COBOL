@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -50,13 +51,6 @@ def _cdir(tag: str) -> Path:
     return c
 
 
-def _through(repo: ScratchRepo):
-    """git in a job's worktree as the runner asks it (exit code, then stdout, or stderr of a failure), run through the
-    fixture."""
-    def git(*args: str) -> tuple[int, str]:
-        r = repo.run(*args)
-        return r.returncode, (r.stdout if r.returncode == 0 else r.stderr).strip()
-    return git
 
 
 def _gate_run(worktree: Path, n: int, began: float, ended: float | None) -> None:
@@ -116,7 +110,7 @@ def case_010_a_start_s_acts_are_read_from_its_worktree_and_each_fact_is_written_
     _gate_run(repo.path, 3, T0 + 2300, None)                     # cut off: a start and no end
     repo.git("push", "-q", "origin", "b1", when=T0 + 2500)
     since = float(T0 + 600)
-    acts = jobs.worktree_acts(str(repo.path), "b1", head, since, git=_through(repo))
+    acts = jobs.worktree_acts(str(repo.path), "b1", head, since, runner=repo.run)
     expect.equal("a start's acts, oldest first: the merge commit the branch gained over the job's head, each gate run "
                  "begun since the start (one with no verdict has only its start) and each push of the branch (a fetch "
                  "that moved the same ref is no push); nothing from before the start",
@@ -124,9 +118,9 @@ def case_010_a_start_s_acts_are_read_from_its_worktree_and_each_fact_is_written_
                         [jobs.GATE_START, T0 + 2300.0], [jobs.PUSH, T0 + 2500.0]])
     expect.equal("what cannot be read is no fact: a worktree git refuses gives its gate runs alone, a job with no "
                  "worktree nothing, and a start that began after the last act nothing",
-                 (jobs.worktree_acts(str(repo.path), "b1", head, since, git=lambda *a: (128, "fatal: not a repository")),
+                 (jobs.worktree_acts(str(repo.path), "b1", head, since, runner=lambda *a: subprocess.CompletedProcess(a, 128, "", "fatal: not a repository")),
                   jobs.worktree_acts(None, "b1", head, since),
-                  jobs.worktree_acts(str(repo.path), "b1", head, T0 + 2600.0, git=_through(repo))),
+                  jobs.worktree_acts(str(repo.path), "b1", head, T0 + 2600.0, runner=repo.run)),
                  ([[jobs.GATE_START, T0 + 1000.0], [jobs.GATE_END, T0 + 2200.0], [jobs.GATE_START, T0 + 2300.0]], [], []))
     c = _cdir("sources")
     job = jobs.register(c, subject="b1", role="conflict", now=T0 + 500, job_id="000001-conflict-b1",
