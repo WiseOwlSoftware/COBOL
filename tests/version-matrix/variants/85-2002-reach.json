@@ -455,7 +455,8 @@
   },
   "VCR-7.109": {
    "tokens": [
-    "(?:<[#A]:[^>]*>|(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)) (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<|>|>=|<=) (?:<[#A]:[^>]*>|(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?))"
+    "(?:<[#A]:[^>]*>|(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)) (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<(?: =)?|>(?: =)?) (?:[-+] )?(?:<[#A]:[^>]*>|(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?))",
+    "(?:IF|UNTIL|WHEN|AND|OR) (?:\\( )*(?:[-+] )?<#:[^>]*>(?: \\))*(?: (?:[-+*/]|\\*\\*) (?:\\( )*(?:[-+] )?<#:[^>]*>(?: \\))*)* (?:IS )?(?:NOT )?(?:POSITIVE|NEGATIVE|ZERO)"
    ],
    "judged": "Is the condition made of literals only (no variable)?",
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
@@ -503,9 +504,10 @@
    "judged": "Is a figurative constant compared with a literal of another size?",
    "why": "the comparison's operands are facts of the program",
    "tokens": [
-    "(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?) (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<|>|>=|<=) <[#A]:[^>]*>",
-    "<[#A]:[^>]*> (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<|>|>=|<=) (?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)",
-    "^(?=.*(?:^| )EVALUATE (?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)(?: |$))(?=.* WHEN <[#A]:)"
+    "(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?) (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<(?: =)?|>(?: =)?) (?:[-+] )?<[#A]:[^>]*>",
+    "<[#A]:[^>]*> (?:IS )?(?:NOT )?(?:EQUAL(?: TO)?|GREATER(?: THAN)?(?: OR EQUAL(?: TO)?)?|LESS(?: THAN)?(?: OR EQUAL(?: TO)?)?|=|<(?: =)?|>(?: =)?) (?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)",
+    "^(?=.*(?:^| )EVALUATE (?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)(?: |$))(?=.* WHEN <[#A]:)",
+    "^(?=.*(?:^| )EVALUATE (?:(?!WHEN(?![^ ]))[^ ]+ )*?<[#A]:[^>]*>)(?=.* WHEN (?:NOT )?(?:ALL <A:[^>]*>|ZEROS?|ZEROES|SPACES?|QUOTES?|HIGH-VALUES?|LOW-VALUES?)(?![^ ]))"
    ]
   },
   "VCR-7.28": {
@@ -1339,6 +1341,28 @@
    ],
    "judged": "Is data-name-1 of the sort file's RECORD clause larger than the record the RELEASE names, and does the program show the bytes beyond it?",
    "why": "data-name-1 of RECORD VARYING or RECORD CONTAINS ... DEPENDING ON sizes the record released, with or without FROM"
+  },
+  "R:GR-12.4.5.3-3": {
+   "tokens": [
+    "ASSIGN (?:TO )?(?:(?:SPACES?|ZEROS?|ZEROES|QUOTES?|HIGH-VALUES?|LOW-VALUES?|ALL <A:[^>]*>)(?![^ ])|<#:)"
+   ],
+   "why": "an ASSIGN clause whose literal is a figurative constant or a numeric literal",
+   "judged": "Does the ASSIGN clause name a figurative constant or a numeric literal rather than an alphanumeric literal?"
+  },
+  "R:1985-GR-IV.4.3.8.4.4-3": {
+   "tokens": [
+    "\\( (?:[^()]* )?ALL (?:[^()]* )?\\) \\("
+   ],
+   "why": "a reference modifier written after a subscript list that contains ALL",
+   "judged": "Is a reference modifier written after a subscript list containing ALL, in a function argument?"
+  },
+  "R:1985-GR-IV.4.3.8.4.4-5": {
+   "tokens": [
+    "INITIALIZE [^.]*\\( [^)]*: [^)]*\\) [^.]*REPLACING",
+    "\\( [^)]*: [^)]*\\) (?:IS )?(?:NOT )?(?:ALPHABETIC(?:-LOWER|-UPPER)?|NUMERIC)(?![^ ])"
+   ],
+   "judged": "Is a reference-modified item that is alphabetic (PIC A) used where the class alphanumeric or alphabetic changes the result (INITIALIZE REPLACING ALPHABETIC or NUMERIC, a class test, a MOVE to or from a numeric item)?",
+   "why": "the unique data item of a reference modifier is alphanumeric at 2002 for an alphabetic item"
   }
  }
 }
