@@ -5,7 +5,7 @@ owner's rule (each account runs its own branches start to finish): reports and s
 planted, and each account's train lane (its member selection), branch survey, landing lane and review lane take only that
 account's own, pass over the other's with a line, and never read an unknown owner as their own. The incident it pins:
 account 2's train lane built `train-20261205T001210Z` from account 1's branch `worktree-wf_37bfdf80-1fa-1`.
-Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/owner/test_owner.py"""
+Run: python scripts/self_tests.py --only scripts/selftests/pipeline/owner/test_owner.py"""
 from __future__ import annotations
 
 import copy
@@ -20,7 +20,7 @@ import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
-ow = selftest_cases.subject(__file__)   # scripts/orchestrator/owner.py
+ow = selftest_cases.subject(__file__)   # scripts/pipeline/owner.py
 import coord  # noqa: E402
 import land_lane  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
@@ -412,7 +412,7 @@ def _as_operator(cdir: Path):
 
 def case_090_replay_a_stalled_branch_of_account_1_is_mailed_to_account_1_whichever_account_the_driver_runs_under(expect):
     """The incident it pins: integration-pipeline-6 (account 1's, lane `mythos`) read BOUNCED for 61 minutes and the
-    review lane mailed `Branch stalled` to `operator`, account 2's inbox, which forwarded it by hand: notify_account
+    review lane mailed `Branch stalled` to `operator`, account 2's inbox, which forwarded it by hand: the lane's writer
     addressed every alert to "the account the loop runs under". One driver ticks both accounts' lanes, so the alert goes
     to the account that owns the branch (owner.alert_lane); the control is account 2's own branch."""
     import mailbox  # noqa: PLC0415
@@ -441,7 +441,7 @@ def case_100_an_alert_with_no_readable_owner_goes_to_the_running_account_and_say
     (cdir / "logs").mkdir()
     said: list[str] = []
     with _as_operator(cdir):
-        land_lane.notify_account(cdir, "Branch stalled: ownerless", "why", "ref", said.append, owner_lane=None)
+        ow.alert_lane(cdir, None, "Branch stalled: ownerless", "why", "ref", said.append)
         got = {lane: [m["subject"] for m in mailbox.listing(cdir, lane)] for lane in (MY, OP)}
     expect.equal("the running account (operator) is mailed", got, {MY: [], OP: ["Branch stalled: ownerless"]})
     expect.equal("and the line names the alert and the remedy", [s for s in said if "no owning account could be read" in s

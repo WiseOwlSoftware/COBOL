@@ -28,7 +28,7 @@ import coord  # noqa: E402
 import jobs  # noqa: E402
 import land_lane  # noqa: E402
 import next_unit  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
 import reports  # noqa: E402
 import review_findings  # noqa: E402

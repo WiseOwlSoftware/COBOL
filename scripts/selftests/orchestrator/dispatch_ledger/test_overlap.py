@@ -97,7 +97,7 @@ def case_050_the_hold_text_says_member(expect):
 def case_060_a_claim_holds_a_note_from_the_other_account_and_never_from_its_own(expect):
     # a dispatch of a note another account has MAILED a claim on is refused; a claim is a
     # ledger entry both accounts' planners and renderers read
-    import owner  # noqa: PLC0415
+    from pipeline import owner  # noqa: PLC0415
     d = _ledger([])
     status = {"PB1": "open", "PB2": "open", "PB3": "landed"}
     e = owner.claim(d, ["PB1", "PB2"], "it blocks my branch", status, "mythos", lambda: "77")
@@ -145,7 +145,7 @@ def _refusal(call) -> str:
 
 def case_065_a_dispatch_its_report_answered_refuses_no_claim(expect):
     # the planner holds nothing for an answered dispatch, so the claim check reads the reports too
-    import owner  # noqa: PLC0415
+    from pipeline import owner  # noqa: PLC0415
     d = _ledger([_entry("50", "a", ["PB1"], ["src/A.cs"], at=time.time() - 3600)])
     for e in coord.ledger_groups(d):
         e["lane"] = "operator"
@@ -162,7 +162,7 @@ def case_065_a_dispatch_its_report_answered_refuses_no_claim(expect):
 
 def case_070_a_claim_is_no_dispatch_to_the_progress_report(expect):
     # progress must not read a claim as NOT STARTED and mail "release it", which would undo the claim
-    import owner  # noqa: PLC0415
+    from pipeline import owner  # noqa: PLC0415
     import progress  # noqa: PLC0415
     d = _ledger([])
     owner.claim(d, ["PB1"], "x", {"PB1": "open"}, "mythos", lambda: "81")

@@ -21,7 +21,7 @@ third: a path of eight steps would pay its waits eight times (measured DONE -> c
 
 THE DRIVER keeps those state machines and is the ONLY thing that runs them for the loop: the supervisor ticks no lane
 (orchestrate.ps1 Step-Lane only runs `ensure`). Its CYCLE runs, for each ACCOUNT LANE in turn (mailbox.PARTIES:
-`operator`, `mythos`), that lane's steps, each a process of its own launched AS the lane's account (`lane_account`:
+`operator`, `mythos`), that lane's steps, each a process of its own launched AS the lane's account (`owner.lane_account`:
 CLAUDE_CONFIG_DIR set to the account's `child_config_dir`, or unset for the default account), so each lane's tick surveys
 and acts on its own branches (owner.mine) and every agent it starts spends that account's quota. Each step runs the code
 on disk now, and a step that fails is said and the cycle goes on:
@@ -124,7 +124,7 @@ import detached  # noqa: E402  (THE one bounded wait on a child, the driver's la
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402  (the step records' one writer and reader)
 import mailbox  # noqa: E402  (PARTIES: the account lanes)
-import owner  # noqa: E402  (mine: THE lane of an environment)
+from pipeline import owner  # noqa: E402  (mine: THE lane of an environment; the environment of an account)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import git  # noqa: E402  (the one door to git)
 
@@ -374,79 +374,6 @@ def settings_in_force(cdir: pathlib.Path) -> tuple[str, int, Settings] | None:
 
 
 # ── one lane's mode ──────────────────────────────────────────────────────────────────────────────────────────────────
-#: What a Claude Code session exports to the processes it starts, beside every CLAUDE_CODE_* name (SESSION_PREFIX): its
-#: identity, its messaging bridge and its settings for that one session. A step never runs with them (`step_env`).
-SESSION_VARS = ("CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "AI_AGENT")
-SESSION_PREFIX = "CLAUDE_CODE_"
-#: Where Windows keeps the persistent environment a process the host starts gets: the machine's, then the user's.
-HOST_ENV_KEYS = (("HKEY_LOCAL_MACHINE", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
-                 ("HKEY_CURRENT_USER", "Environment"))
-
-
-def host_env() -> dict[str, str]:
-    """The host's persistent environment for this user, as a process the host starts (the scheduled task) gets it: on
-    Windows the machine's variables, then the user's, from the registry (HOST_ENV_KEYS), their %NAME% expanded; {}
-    where there is none to read (POSIX, an unreadable key)."""
-    if os.name != "nt":
-        return {}
-    import winreg  # noqa: PLC0415  (Windows only)
-    out: dict[str, str] = {}
-    for root, key in HOST_ENV_KEYS:
-        try:
-            with winreg.OpenKey(getattr(winreg, root), key) as k:
-                for i in range(winreg.QueryInfoKey(k)[1]):
-                    name, value, kind = winreg.EnumValue(k, i)
-                    out[name.upper()] = (winreg.ExpandEnvironmentStrings(str(value)) if kind == winreg.REG_EXPAND_SZ
-                                         else str(value))
-        except OSError:
-            continue
-    return out
-
-
-def step_env(base: Mapping[str, str], host: Mapping[str, str]) -> dict[str, str]:
-    """A STEP'S ENVIRONMENT (module doc): `base` (the driver's own) without what a Claude Code session exports
-    (SESSION_VARS and every SESSION_PREFIX name), with the host's own SESSION_PREFIX settings (`host`, host_env) put
-    back. A driver that a session's `ensure` started inherits that session's identity and bridge; its steps, and every
-    agent they start, run in the environment the host's task would give them instead."""
-    env = {k: v for k, v in base.items() if k.upper() not in SESSION_VARS and not k.upper().startswith(SESSION_PREFIX)}
-    env.update({k: v for k, v in host.items() if k.upper().startswith(SESSION_PREFIX)})
-    return env
-
-
-def account_env(acct: account.Account, base: Mapping[str, str] | None = None,
-                host: Mapping[str, str] | None = None) -> dict[str, str]:
-    """The environment a step runs as `acct` in: `base` (this process's) as `step_env` leaves it beside `host` (None:
-    host_env), with CLAUDE_CONFIG_DIR set to the account's `child_config_dir`, or removed for the default account
-    (account.Account.child_config_dir)."""
-    env = step_env(os.environ if base is None else base, host_env() if host is None else host)
-    if acct.child_config_dir:
-        env[account.ENV] = acct.child_config_dir
-    else:
-        env.pop(account.ENV, None)
-    return env
-
-
-def lane_account(cdir: pathlib.Path) -> Callable[[str], tuple[account.Account | None, str]]:
-    """lane -> (the account of model_rules.json whose environment the lane rule (owner.mine) reads as that lane, "") or
-    (None, why) when no account or more than one does, or the table cannot be read."""
-    try:
-        rules = coord.rules()
-        accts = [account.by_name(row["name"], rules) for row in rules["accounts"]["list"]]
-    except (account.UnknownAccount, KeyError, TypeError, ValueError, OSError) as exc:
-        return lambda lane: (None, f"the account table cannot be read ({type(exc).__name__}: {exc})")
-    by_lane: dict[str, list[account.Account]] = {}
-    for a in accts:
-        by_lane.setdefault(owner.mine(cdir, account_env(a, {}, {})), []).append(a)
-
-    def of(lane: str) -> tuple[account.Account | None, str]:
-        found = by_lane.get(lane, [])
-        if len(found) == 1:
-            return found[0], ""
-        return None, (f"{'no account' if not found else 'more than one account (' + ', '.join(a.name for a in found) + ')'}"
-                      f" of model_rules.json runs as lane {lane} (operator-session.json names the operator's)")
-    return of
-
-
 @dataclasses.dataclass(frozen=True)
 class LanePlan:
     """One lane's part of a cycle (module doc, EACH LANE ACTS OR OBSERVES): its mode, why and the cause of an OBSERVE
@@ -493,7 +420,7 @@ def plan_lane(cdir: pathlib.Path, repo: pathlib.Path, lane: str, accounts: Calla
     the grant it acts by."""
     acct, missing = accounts(lane)
     s = in_force[2] if in_force and in_force[0] == lane else None
-    base = {"lane": lane, "account": acct.name if acct else "", "env": account_env(acct) if acct else None,
+    base = {"lane": lane, "account": acct.name if acct else "", "env": owner.account_env(acct) if acct else None,
             "args": tuple(s.review_args()) if s else (), "review": s.max_agents > 0 if s else True,
             "supervisor": in_force[1] if s else None}
     if why := land_lane.loop_stop(cdir, lane):
@@ -637,7 +564,7 @@ def cycle(cdir: pathlib.Path, repo: pathlib.Path, started: str, say: Say, world:
     ACT by the owner's grant said with the grant), then each lane's steps in its own environment; -> the seconds to
     wait before the next (FAST_S while a lane that acts has a path in flight, or a lane's records cannot be read, else
     IDLE_S). After the steps the run record names every lane's paths in flight."""
-    accounts, in_force = lane_account(cdir), settings_in_force(cdir)
+    accounts, in_force = owner.lane_account(cdir), settings_in_force(cdir)
     plans = [plan_lane(cdir, repo, lane, accounts, in_force, world.quota, world.check) for lane in LANES]
     lanes = {p.lane: p.record() for p in plans}
     for p in plans:
@@ -924,7 +851,7 @@ def status(cdir: pathlib.Path, say: Say = print, registered: Callable[[], bool |
     say(f"driver: {'no run record (not running)' if not run else json.dumps({k: v for k, v in run.items() if k != 'lanes'})}")
     if old := older_driver(running(cdir)):
         say(f"driver: ⛔ {old}")
-    accounts, now = lane_account(cdir), dt.datetime.now(dt.timezone.utc)
+    accounts, now = owner.lane_account(cdir), dt.datetime.now(dt.timezone.utc)
     for lane in LANES:
         rec = ((run or {}).get("lanes") or {}).get(lane) or {}
         flight = paths(cdir, lane)

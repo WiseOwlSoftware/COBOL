@@ -181,7 +181,7 @@ from pipeline import git  # noqa: E402  (the one door to git)
 import group_sizes  # noqa: E402  (a campaign's measured group size)
 import landing_states  # noqa: E402  (the question every starter asks of the survey: a held branch, a carried one)
 import measured_params  # noqa: E402  (the measured pack cap of the fix lane's groups, kb/Work PB6357)
-import owner as owner_mod  # noqa: E402  (the dispatching account, written into the groups file)
+from pipeline import owner as owner_mod  # noqa: E402  (the dispatching account, written into the groups file)
 import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocked_by:)
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
@@ -652,7 +652,7 @@ def examine_wait(s: PlanState, nid: str) -> str | None:
 def announce_release(cdir: pathlib.Path, gone: list[dict], selector: str) -> list[str]:
     """Tell EVERY lane that the released dispatch-ledger groups will never report and return the
     lanes told. A lane waiting on a group's report (one that waits on a released group) keeps no record the ledger could read, so every mailbox party is told, once per release."""
-    import mailbox  # noqa: PLC0415  (THE writer of a message)
+    import mailbox  # noqa: PLC0415  (PARTIES: the account lanes)
     if not gone:
         return []
     names = ", ".join(f"{ledger_slug(g)} ({', '.join(g.get('notes', []))})" for g in gone)
@@ -663,8 +663,8 @@ def announce_release(cdir: pathlib.Path, gone: list[dict], selector: str) -> lis
     ref = str(cdir / coord.DISPATCH_LEDGER)
     told = []
     for lane in mailbox.PARTIES:
-        if mailbox.send(cdir, to=lane, kind="info", subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref],
-                        sender="loop", session="plan_wave.py --release"):
+        if owner_mod.alert_lane(cdir, lane, subject, body, ref, lambda line: print(f"plan_wave: {line}", file=sys.stderr),
+                                session="plan_wave.py --release"):
             told.append(lane)
     return told
 

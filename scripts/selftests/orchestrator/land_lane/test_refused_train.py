@@ -21,7 +21,7 @@ from standard_streams import ensure_utf8
 import fixtures
 import coord
 import landing_driver
-import owner
+from pipeline import owner
 import review_lane as rl
 import train
 import verdict_line

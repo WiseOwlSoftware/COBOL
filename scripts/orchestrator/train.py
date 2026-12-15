@@ -108,7 +108,7 @@ import coord  # noqa: E402
 import devlog  # noqa: E402  (scripts/: a numbered entry's name, the mark of a DEVLOG stamp)
 import landing_states  # noqa: E402  (the one reader of carriage: `possible_partners`)
 import measured_params  # noqa: E402
-import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
+from pipeline import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import reports as reports_mod  # noqa: E402
 from reports import TRAIN_FIELD, Report, report_order, same_commit, train_members  # noqa: E402  (a train report's fields)
 from standard_streams import ensure_utf8  # noqa: E402

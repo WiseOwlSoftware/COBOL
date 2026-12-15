@@ -37,6 +37,7 @@ from standard_streams import ensure_utf8
 ld = selftest_cases.subject(__file__)   # scripts/orchestrator/landing_driver.py
 import account  # noqa: E402
 import coord  # noqa: E402
+from pipeline import owner  # noqa: E402  (the environment of an account, which account runs as a lane)
 import jobs  # noqa: E402
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402
@@ -411,7 +412,7 @@ def case_087_each_lane_s_quota_line_is_its_own(expect):
 
     def unreadable(*a):
         raise OSError("no telemetry")
-    plan = ld.plan_lane(c, Path("repo"), MYTHOS, ld.lane_account(c), None, unreadable, lambda *a: "")
+    plan = ld.plan_lane(c, Path("repo"), MYTHOS, owner.lane_account(c), None, unreadable, lambda *a: "")
     expect.equal("an unreadable quota observes: nothing that spends starts", (plan.mode, plan.cause), (ld.OBSERVE, ld.QUOTA))
 
 
@@ -783,13 +784,13 @@ def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_f
 
 
 def case_205_a_step_runs_in_the_host_s_environment_never_in_the_session_s_that_started_the_driver(expect):
-    """A step's environment (landing_driver.step_env): the driver's own, without what a Claude Code session exports (its
+    """A step's environment (owner.step_env): the driver's own, without what a Claude Code session exports (its
     identity, its messaging bridge, its settings for that one session: SESSION_VARS and every CLAUDE_CODE_* name), with
-    the host's own CLAUDE_CODE_* settings (host_env) put back, and the lane's account. A driver that a session's `ensure`
+    the host's own CLAUDE_CODE_* settings (owner.host_env) put back, and the lane's account. A driver that a session's `ensure`
     started inherits that session's environment; its steps never run in it."""
     planted = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "s-planted", "CLAUDE_CODE_ENTRYPOINT": "cli",
                "CLAUDE_PID": "4242", "CLAUDE_EFFORT": "max", "AI_AGENT": "planted", "PLANTED_KEEP": "kept"}
-    host = {k: v for k, v in ld.host_env().items() if k.startswith(ld.SESSION_PREFIX)}
+    host = {k: v for k, v in owner.host_env().items() if k.startswith(owner.SESSION_PREFIX)}
     saved = {k: os.environ.get(k) for k in planted}
     os.environ.update(planted)
     seen: list[dict[str, str]] = []
@@ -808,7 +809,7 @@ def case_205_a_step_runs_in_the_host_s_environment_never_in_the_session_s_that_s
     expect("... and with the host's own CLAUDE_CODE_* settings", all(e.get(k) == v for e in seen for k, v in host.items()),
            host)
     expect.equal("step_env: the session's names go whatever their case, the host's own CLAUDE_CODE_* settings come back, "
-                 "and nothing else of the host's", ld.step_env(
+                 "and nothing else of the host's", owner.step_env(
                      {"CLAUDECODE": "1", "claude_code_entrypoint": "cli", "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "1",
                       "CLAUDE_PID": "7", "AI_AGENT": "a", "PATH": "p"}, {"CLAUDE_CODE_MAX_OUTPUT_TOKENS": "32000", "TEMP": "t"}),
                  {"PATH": "p", "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "32000"})
@@ -994,7 +995,7 @@ def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_nex
                      (detached.pid_alive(driver), starts, any(f"(pid {driver})" in s for s in said)), (True, [], True))
         expect("one driver holds the lock: the one the first `ensure` started",
                f"(pid {driver})" in ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK), ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK))
-        plans = [ld.plan_lane(c, Path("repo"), lane, ld.lane_account(c), ld.settings_in_force(c),
+        plans = [ld.plan_lane(c, Path("repo"), lane, owner.lane_account(c), ld.settings_in_force(c),
                               lambda *a: ld.QuotaRead("go"), lambda *a: "") for lane in ld.LANES]
         expect.equal("with its caller gone, the driver's next cycle still ACTS for every lane, on the tick defaults",
                      [(p.lane, p.mode, p.args) for p in plans], [(lane, ld.ACT, ()) for lane in ld.LANES])
@@ -1335,7 +1336,7 @@ def case_300_replay_the_lane_above_its_line_acts_by_the_owner_s_grant_and_says_i
         bare = _cdir()
         tele = _incident(bare)
         at = lambda when: lambda cd, name, t: ld.quota_decision(cd, name, str(tele), now=when)  # noqa: E731
-        plan = ld.plan_lane(bare, Path("repo"), MYTHOS, ld.lane_account(bare), None, at(G_NOW), lambda *a: "")
+        plan = ld.plan_lane(bare, Path("repo"), MYTHOS, owner.lane_account(bare), None, at(G_NOW), lambda *a: "")
         expect.equal("REPLAY: with no grant the lane above its line observes, as recorded, and says no grant is in force",
                      (plan.mode, plan.cause, plan.why, plan.grant),
                      (ld.OBSERVE, ld.QUOTA, "account1's quota is above the line (hold-day; no owner's grant in force)", ""))
@@ -1346,7 +1347,7 @@ def case_300_replay_the_lane_above_its_line_acts_by_the_owner_s_grant_and_says_i
                       telemetry_dir=str(tele))
         words = f"borrowing 3 days by the owner's grant until {G_EXPIRES}, set by {G_BY}: \"{G_WORDS}\""
         expect.equal("the grant is recorded", rc, 0)
-        plan = ld.plan_lane(c, Path("repo"), MYTHOS, ld.lane_account(c), None, at(G_NOW), lambda *a: "")
+        plan = ld.plan_lane(c, Path("repo"), MYTHOS, owner.lane_account(c), None, at(G_NOW), lambda *a: "")
         expect.equal("THE CASE ASKED FOR: above its line with the owner's grant in force the lane ACTS, by the grant's words",
                      (plan.mode, plan.grant, plan.record().get("grant")), (ld.ACT, words, words))
         r, said = Runner(c), []
@@ -1357,7 +1358,7 @@ def case_300_replay_the_lane_above_its_line_acts_by_the_owner_s_grant_and_says_i
         expect("the cycle says the grant the lane acts by", f"driver: mythos: ACT ({words})" in said, said)
         expect.equal("the run record carries the grant's words for the mythos lane, and none for the operator lane's",
                      (run["lanes"][MYTHOS].get("grant"), run["lanes"][OPERATOR].get("grant")), (words, None))
-        plan = ld.plan_lane(c, Path("repo"), MYTHOS, ld.lane_account(c), None, at(G_AFTER), lambda *a: "")
+        plan = ld.plan_lane(c, Path("repo"), MYTHOS, owner.lane_account(c), None, at(G_AFTER), lambda *a: "")
         expect.equal("past the grant's expiry the lane observes for its quota, naming the grant that expired",
                      (plan.mode, plan.cause, plan.why, plan.grant),
                      (ld.OBSERVE, ld.QUOTA, "account1's quota is above the line (hold-day; the owner's grant of 3 days "

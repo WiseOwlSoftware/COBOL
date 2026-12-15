@@ -166,7 +166,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
-import owner  # noqa: E402  (the account a job belongs to: only its own lanes resume it)
+from pipeline import owner  # noqa: E402  (the account a job belongs to: only its own lanes resume it)
 from landing_states import STATES, TURNED_BACK, carried, held  # noqa: E402  (the state whose owner step is a job of this
 # module's; the questions every starter asks: a branch the rule of evidence holds gets no agent and no gate, section 7.5,
 # and a branch a carrier carries is the carrier's, section 7.4)
@@ -2060,9 +2060,8 @@ class RealRecover:
         return launch(self.cdir, job, preamble_text + brief)
 
     def park(self, job: Job, why: str) -> None:
-        import land_lane  # noqa: PLC0415  (the account's mailbox: notify_account)
-        land_lane.notify_account(self.cdir, f"Job parked: {job.subject}", why, str(_path(self.cdir, job.id)), self.say,
-                                owner_lane=job.account)
+        owner.alert_lane(self.cdir, job.account, f"Job parked: {job.subject}", why, str(_path(self.cdir, job.id)),
+                         self.say)
 
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]], say: Callable[[str], None],

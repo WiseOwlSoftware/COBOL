@@ -28,7 +28,7 @@ import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: the one detached launch, planted for the jobs step's resumes)
 import land_lane  # noqa: E402
 import landing_driver  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import review_findings  # noqa: E402
 import review_lane  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one writer of a landing's verdict line)

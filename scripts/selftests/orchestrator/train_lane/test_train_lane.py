@@ -48,7 +48,7 @@ tl = selftest_cases.subject(__file__)   # scripts/orchestrator/train_lane.py
 import jobs  # noqa: E402
 import land_lane  # noqa: E402
 import lane_health  # noqa: E402  (the writer of a hand verb's line in landing/hand.jsonl)
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import probe as probe_mod  # noqa: E402  (scripts/: a planted probe's answers; `probe` names the effect)
 import reports  # noqa: E402
 import train  # noqa: E402

@@ -29,7 +29,7 @@ import landing_driver  # noqa: E402
 import landing_states  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
 import reports  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import review_lane  # noqa: E402
 import train  # noqa: E402
 

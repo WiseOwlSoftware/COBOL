@@ -28,7 +28,7 @@ import coord  # noqa: E402
 import gate_runs  # noqa: E402  (scripts/: the run store's names)
 import lane_health  # noqa: E402
 import lane_measure  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import review_lane  # noqa: E402
 import train_lane  # noqa: E402  (the MAIN RED record's name)
 import train_state  # noqa: E402  (the account lane's journal)

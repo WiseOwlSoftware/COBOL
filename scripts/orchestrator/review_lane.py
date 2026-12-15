@@ -178,7 +178,7 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import jobs  # noqa: E402  (every agent of the lane is a job: its record, its runner, its recovery)
 import landing_states  # noqa: E402  (section 7.4's states: a TURNED BACK row's deadline; 7.5's held branches)
-import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
+from pipeline import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts, the tick lock's take)
 import reports as reports_mod  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
 import review_findings  # noqa: E402  (the one reader of the findings files)
@@ -827,8 +827,8 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
                                 "findings": str(findings or findings_path(cdir, row["name"])),
                                 "at": land_lane.now_utc().isoformat(timespec="seconds")})
     say(f"review lane: {row['name']} @{row['tip'][:12]}: HOLD — {why}")
-    land_lane.notify_account(cdir, f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
-                              str(path), say, owner_lane=row.get("owner"))
+    owner.alert_lane(cdir, row.get("owner"), f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
+                     str(path), say)
 
 
 def drop_stale_holds(cdir: pathlib.Path, named: dict[str, dict[str, Any]]) -> None:
@@ -976,8 +976,7 @@ def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], js: list[jobs.Job], 
                    f"no review-lane agent running and no hold: nothing is working on it; read `review_lane.py status` and "
                    f"`land_lane.py status`")
             say(f"review lane: STALLED — {why}")
-            land_lane.notify_account(cdir, f"Branch stalled: {row['name']}", why, str(path), say,
-                                    owner_lane=row.get("owner"))
+            owner.alert_lane(cdir, row.get("owner"), f"Branch stalled: {row['name']}", why, str(path), say)
             land_lane.update({**seen, "_path": str(path)}, {"alerted": True})
 
 

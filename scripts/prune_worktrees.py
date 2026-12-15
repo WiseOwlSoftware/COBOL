@@ -254,7 +254,7 @@ from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names 
 from pipeline.worktree_lease import HOLD_REASK_DAYS, LOCK_KINDS, Hold, Holder, HarnessLock, Lease, NotLinked, hold_of, layers, live_holder, lock_kind, read_lock, unlock_for_removal  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
 import settle  # noqa: E402  (scripts/: THE settlers, and the proof that a commit is their own shrink)
 from git_batch import Ancestry  # noqa: E402
-import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
+from pipeline import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 from queue_facts import PullRequest  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402

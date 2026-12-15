@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""owner.py — THE OWNING ACCOUNT OF A BRANCH (docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1).
+"""owner.py — THE OWNING ACCOUNT OF A SUBJECT (DESIGN-pipeline.md 5.9; DESIGN-orchestrator-loop.md section 2.1).
 
-    python scripts/orchestrator/owner.py                       # this process's account lane
-    python scripts/orchestrator/owner.py --lane                # ... alone, bare (orchestrate.ps1 records it in its lock)
-    python scripts/orchestrator/owner.py <report file> ...     # the owner of each report's branch, and how it was read
-    python scripts/orchestrator/owner.py --claim PB#### [...] --reason "<why>"   # claim open notes for this account
-    python scripts/orchestrator/owner.py --claims              # every live claim (`claim`)
+    python scripts/pipeline/owner.py                       # this process's account lane
+    python scripts/pipeline/owner.py --lane                # ... alone, bare (orchestrate.ps1 records it in its lock)
+    python scripts/pipeline/owner.py <report file> ...     # the owner of each report's branch, and how it was read
+    python scripts/pipeline/owner.py --claim PB#### [...] --reason "<why>"   # claim open notes for this account
+    python scripts/pipeline/owner.py --claims              # every live claim (`claim`)
+    python scripts/pipeline/owner.py --alert "<subject>" --body "<text>" --ref <path> [--kind info|question|publish]
+                                     [--to <lane>] [--session "<who>"]   # one alert (`alert_lane`), by default to this
+                                                                         # account's own lane; exit 1 when unwritten
 
 THE RULE (both sessions do their orthogonal work start to finish rather than handing it back
 and forth). Each account plans, implements, finishes, reviews and lands ITS OWN branches. Two accounts share one machine,
@@ -43,14 +46,17 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import os
 import pathlib
 import sys
 from typing import Any, Callable, Iterable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent / "spec"))   # work: the register `claim` reads
+REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
+sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "spec"))   # work: the register `claim` reads
+import account  # noqa: E402  (THE account table: the account a lane's environment names)
 import coord  # noqa: E402
 import reports  # noqa: E402  (ledger_slug: the slug a ledger group's report carries)
 import mailbox  # noqa: E402  (account_lane: THE lane of the account a process runs under; PARTIES: the lanes)
@@ -77,23 +83,107 @@ def mine(cdir: pathlib.Path, env: Mapping[str, str] | None = None) -> str:
     return mailbox.account_lane(cdir, dict(env) if env is not None else None)
 
 
-def alert_lane(cdir: pathlib.Path, lane: str | None, say: Callable[[str], None], what: str) -> str:
-    """THE ADDRESSEE OF A LANE'S ALERT: `lane`, the account lane that owns what the alert is about (a survey row's `owner`, a
-    job's `account`, a train's account, or `mine` for an alert about the running account's own lane), so a driver that
-    ticks both accounts' lanes in one process never mails one account about the other's branch. When `lane` is no account
-    lane (None: the owner cannot be read) the alert goes to the running account's lane and `say` names `what` and that no
-    owner could be read (land_lane.notify_account)."""
+def alert_lane(cdir: pathlib.Path, lane: str | None, subject: str, body: str, ref: str, say: Callable[[str], None], *,
+               kind: str = "info", session: str = "") -> bool:
+    """THE ONE WRITER OF EVERY ALERT (module doc, ALERTS): one open mailbox message per `subject` in the inbox of `lane`,
+    the account lane that owns what the alert is about (a subject's owner, a job's `account`, a train's account, or
+    `mine` for an alert about the running account's own lane), so a process that acts for both accounts never mails one
+    account about the other's subject. When `lane` is no account lane (None: the owner cannot be read) the alert goes to
+    the running account's lane and `say` names the subject and that no owner could be read. `kind`: `info` for what that
+    account should know, `question` for what it must decide. Never fatal: True when the message is in that inbox
+    (written now, or the same one still open there), False when it could not be written (said)."""
     if lane in mailbox.PARTIES:
-        return str(lane)
-    fallback = mine(cdir)
-    say(f"owner: {what}: no owning account could be read ({lane!r}), so its alert goes to the running account's lane "
-        f"`{fallback}`; {REMEDY}")
-    return fallback
+        to = str(lane)
+    else:
+        to = mine(cdir)
+        say(f"owner: {subject}: no owning account could be read ({lane!r}), so its alert goes to the running account's "
+            f"lane `{to}`; {REMEDY}")
+    try:
+        mailbox.send(cdir, to=to, kind=kind, subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref], sender="loop",
+                     session=session or f"{pathlib.Path(sys.argv[0]).name} pid {os.getpid()}", unless_pending=True)
+        return True
+    except Exception as exc:  # noqa: BLE001  (a mailbox that cannot be written must not stop the step; it is said)
+        say(f"owner: the `{to}` account's mailbox was not written ({type(exc).__name__}: {exc}); {subject}")
+        return False
 
 
 def field(lane: str) -> str:
     """The report header field naming `lane` as the owner (reports.ACCOUNT_FIELD reads it back)."""
     return f"**account:** `{lane}`"
+
+
+# ── the environment of an account ──────────────────────────────────────────────────────────────────────────────────
+#: What a Claude Code session exports to the processes it starts, beside every CLAUDE_CODE_* name (SESSION_PREFIX): its
+#: identity, its messaging bridge and its settings for that one session. A job or a lane's step never runs with them (`step_env`).
+SESSION_VARS = ("CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "AI_AGENT")
+SESSION_PREFIX = "CLAUDE_CODE_"
+#: Where Windows keeps the persistent environment a process the host starts gets: the machine's, then the user's.
+HOST_ENV_KEYS = (("HKEY_LOCAL_MACHINE", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+                 ("HKEY_CURRENT_USER", "Environment"))
+
+
+def host_env() -> dict[str, str]:
+    """The host's persistent environment for this user, as a process the host starts (the scheduled task) gets it: on
+    Windows the machine's variables, then the user's, from the registry (HOST_ENV_KEYS), their %NAME% expanded; {}
+    where there is none to read (POSIX, an unreadable key)."""
+    if os.name != "nt":
+        return {}
+    import winreg  # noqa: PLC0415  (Windows only)
+    out: dict[str, str] = {}
+    for root, key in HOST_ENV_KEYS:
+        try:
+            with winreg.OpenKey(getattr(winreg, root), key) as k:
+                for i in range(winreg.QueryInfoKey(k)[1]):
+                    name, value, kind = winreg.EnumValue(k, i)
+                    out[name.upper()] = (winreg.ExpandEnvironmentStrings(str(value)) if kind == winreg.REG_EXPAND_SZ
+                                         else str(value))
+        except OSError:
+            continue
+    return out
+
+
+def step_env(base: Mapping[str, str], host: Mapping[str, str]) -> dict[str, str]:
+    """THE ENVIRONMENT OF A PROCESS THE PIPELINE STARTS (module doc, THE ACCOUNT'S ENVIRONMENT): `base` (the starter's own) without what a Claude Code session exports
+    (SESSION_VARS and every SESSION_PREFIX name), with the host's own SESSION_PREFIX settings (`host`, host_env) put
+    back. A starter that a session started inherits that session's identity and bridge; what it starts, and every
+    agent that starts, runs in the environment the host's task would give it instead."""
+    env = {k: v for k, v in base.items() if k.upper() not in SESSION_VARS and not k.upper().startswith(SESSION_PREFIX)}
+    env.update({k: v for k, v in host.items() if k.upper().startswith(SESSION_PREFIX)})
+    return env
+
+
+def account_env(acct: account.Account, base: Mapping[str, str] | None = None,
+                host: Mapping[str, str] | None = None) -> dict[str, str]:
+    """THE ENVIRONMENT OF AN ACCOUNT: the environment a job or a lane's step runs as `acct` in: `base` (this process's) as `step_env` leaves it beside `host` (None:
+    host_env), with CLAUDE_CONFIG_DIR set to the account's `child_config_dir`, or removed for the default account
+    (account.Account.child_config_dir)."""
+    env = step_env(os.environ if base is None else base, host_env() if host is None else host)
+    if acct.child_config_dir:
+        env[account.ENV] = acct.child_config_dir
+    else:
+        env.pop(account.ENV, None)
+    return env
+
+
+def lane_account(cdir: pathlib.Path) -> Callable[[str], tuple[account.Account | None, str]]:
+    """lane -> (the account of model_rules.json whose environment the lane rule (owner.mine) reads as that lane, "") or
+    (None, why) when no account or more than one does, or the table cannot be read."""
+    try:
+        rules = coord.rules()
+        accts = [account.by_name(row["name"], rules) for row in rules["accounts"]["list"]]
+    except (account.UnknownAccount, KeyError, TypeError, ValueError, OSError) as exc:
+        return lambda lane: (None, f"the account table cannot be read ({type(exc).__name__}: {exc})")
+    by_lane: dict[str, list[account.Account]] = {}
+    for a in accts:
+        by_lane.setdefault(mine(cdir, account_env(a, {}, {})), []).append(a)
+
+    def of(lane: str) -> tuple[account.Account | None, str]:
+        found = by_lane.get(lane, [])
+        if len(found) == 1:
+            return found[0], ""
+        return None, (f"{'no account' if not found else 'more than one account (' + ', '.join(a.name for a in found) + ')'}"
+                      f" of model_rules.json runs as lane {lane} (operator-session.json names the operator's)")
+    return of
 
 
 class Accounts:
@@ -218,6 +308,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--claims", action="store_true", help="list every live claim")
     ap.add_argument("--lane", action="store_true", help="print this process's account lane alone, bare (the supervisor "
                     "records it in the loop's lock as it takes the loop: coord.LOOP_LOCK)")
+    ap.add_argument("--alert", metavar="SUBJECT", help="write one alert (alert_lane) with --body, --ref and --kind")
+    ap.add_argument("--body", default="", help="the alert's text (with --alert)")
+    ap.add_argument("--ref", default="", help="the path the alert points at (with --alert)")
+    ap.add_argument("--kind", default="info", help="the alert's kind: info, question or publish (with --alert)")
+    ap.add_argument("--to", help="the account lane the alert is about (with --alert; default: this process's lane)")
+    ap.add_argument("--session", default="", help="who writes the alert (with --alert)")
     ap.add_argument("reports", nargs="*", type=pathlib.Path, help="report files whose branch's owner to print")
     a = ap.parse_args(argv)
     import reports as reports_mod  # noqa: PLC0415
@@ -226,6 +322,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.lane:
         print(me)
         return 0
+    if a.alert:
+        if not a.ref:
+            print("⛔ an alert names the path it points at (--ref)")
+            return 2
+        return 0 if alert_lane(cdir, a.to or me, a.alert, a.body, a.ref, print, kind=a.kind, session=a.session) else 1
     print(f"this process runs as account lane `{me}`")
     if a.claim:
         import alloc  # noqa: PLC0415
@@ -233,7 +334,7 @@ def main(argv: list[str] | None = None) -> int:
         status = {i.get("id"): i.get("status") for i in work.load()}
         try:
             e = claim(cdir, a.claim, a.reason, status, me,
-                      lambda: str(alloc.allocate("wave", 1, HERE.parents[1], cdir)[0]),
+                      lambda: str(alloc.allocate("wave", 1, REPO, cdir)[0]),
                       reports_mod.load_reports(coord.reports_dir(str(cdir))))
         except ValueError as err:
             print(f"⛔ {err}")

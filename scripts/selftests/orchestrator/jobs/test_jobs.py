@@ -33,7 +33,7 @@ import land_lane  # noqa: E402
 import landing_driver  # noqa: E402
 import lane_health  # noqa: E402
 import next_unit  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import progress  # noqa: E402
 import queue_facts  # noqa: E402
 import reports  # noqa: E402
