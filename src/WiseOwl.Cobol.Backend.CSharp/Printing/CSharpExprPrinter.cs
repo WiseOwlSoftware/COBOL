@@ -206,6 +206,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
     }
 
+    /// <summary>A call of a local function (kb/Work PB6907): its name and every argument, each at its parameter's typed target.</summary>
+    string IEmitExprVisitor<string>.Visit(LocalFunctionCall n) => $"{n.Function.Name}({string.Join(", ", n.Args.Select(Target))})";
+
     /// <summary>The C# symbol of an equality operator method of <c>string</c>, or null.</summary>
     private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", _ => null };
 

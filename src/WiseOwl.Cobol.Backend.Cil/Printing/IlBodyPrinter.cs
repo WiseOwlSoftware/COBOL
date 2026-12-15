@@ -482,6 +482,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(DisplayClassDecl n) => throw Unprinted(n);
 
+    /// <summary>A local function (kb/Work PB6907) is not printed: Roslyn lowers a capturing one to a method of the containing type that takes a struct display class by
+    /// reference, which this printer does not reproduce, so the body that holds one is refused, as a closure environment is.</summary>
+    public bool Visit(LocalFunctionDecl n) => throw Unprinted(n);
+
     public bool Visit(UnconvertedStatements n) => throw new IlModelException(
         $"raw C# text recorded by {n.Site} reached the IL printer: Admission.Decide refuses every recording, so the module was printed without being admitted");
 
@@ -687,6 +691,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     }
 
     public Unit Visit(SpanInit n) => throw Unprinted(n);
+
+    /// <summary>A call of a local function, refused with its declaration (<see cref="Visit(LocalFunctionDecl)"/>).</summary>
+    public Unit Visit(LocalFunctionCall n) => throw Unprinted(n);
 
     public Unit Visit(ObjectInit n)
     {
