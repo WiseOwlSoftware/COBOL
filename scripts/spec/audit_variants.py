@@ -153,7 +153,9 @@ def problems(doc: Mapping[str, Any], rules: Mapping[str, Any], ctx: Context, edg
 
 
 def _quote_problems(iid: str, side: str, pairs: Any, ctx: Context, rows: Mapping[str, Mapping[str, Any]],
-                    named: Iterable[str], minimum: int) -> list[str]:
+                    named: Iterable[str], minimum: int, whole_unit: bool = False) -> list[str]:
+    """`whole_unit`: a quotation of fewer than `minimum` real words is left to the checker, which passes it exactly when the
+    designator names one unit (a list item or a table row whose whole text is that short, cite.py MIN_WORDS)."""
     out: list[str] = []
     if not isinstance(pairs, list):
         return [f"{iid}: {side} is not a list of [citation, quotation] pairs"]
@@ -168,7 +170,7 @@ def _quote_problems(iid: str, side: str, pairs: Any, ctx: Context, rows: Mapping
             if where not in diagrams:
                 out.append(f"{iid}: {side} {cite_text} has no quotation, and it names no printed format the item's rows hold")
             continue
-        if ctx.real_words(quote) < minimum:
+        if ctx.real_words(quote) < minimum and not whole_unit:
             out.append(f"{iid}: {side} {cite_text} quotes fewer than {minimum} real words")
         elif (why := ctx.check(cite_text, quote)) is not None:
             out.append(f"{iid}: {side} {cite_text}: {why}")
@@ -206,8 +208,8 @@ def _item_problems(iid: str, e: Mapping[str, Any], changes: Mapping[str, Any], c
             out.append(f"{iid}: a variant names the older edition's rows it changes (rows-older, or rows-latest for a rule no older rule carries into)")
         if not e.get("quotes-older") or not e.get("quotes-newer"):
             out.append(f"{iid}: a variant quotes both editions (quotes-older and quotes-newer)")
-        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older, minimum)
-        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer, minimum)
+        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older, minimum, _is_ruling(e))
+        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer, minimum, _is_ruling(e))
     elif verdict == "not-variant":
         if e.get("class") not in classes:
             out.append(f"{iid}: class {e.get('class')!r} is none of {', '.join(sorted(classes))}")
@@ -216,8 +218,8 @@ def _item_problems(iid: str, e: Mapping[str, Any], changes: Mapping[str, Any], c
             out.append(f"{iid}: a not-variant has no change and names no rows (only a RULE- item judges rules)")
         if not e.get("why"):
             out.append(f"{iid}: a not-variant says why")
-        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older if ruled else (), minimum)
-        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer if ruled else (), minimum)
+        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older if ruled else (), minimum, ruled)
+        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer if ruled else (), minimum, ruled)
     else:
         out.append(f"{iid}: verdict {verdict!r} is variant or not-variant")
     return out

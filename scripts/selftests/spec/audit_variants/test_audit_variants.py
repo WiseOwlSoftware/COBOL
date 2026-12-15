@@ -92,6 +92,10 @@ def case_02_every_quotation_checks_and_is_long_enough(expect):
     expect("a quotation the checker refuses is named", _has(_found(doc), "the quotation is not in the text"), str(_found(doc)))
     doc["items"][0] = _variant("A", **{"quotes-older": [["§1985:VI.1", "good a"]]})
     expect("a quotation under the minimum", _has(_found(doc), "fewer than 3 real words"), str(_found(doc)))
+    doc = _register()
+    doc["items"].append(_ruling("E", **{"quotes-older": [["§1985:VI.1", "good a"]]}))
+    refs = [{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "B", "C", "D", "E")]
+    expect.equal("an item that judges a rule leaves a short quotation to the checker", _found(doc, _context(refutations=refs)), [])
 
 
 def case_03_a_diagram_has_no_quotation_only_where_the_item_holds_the_format(expect):
