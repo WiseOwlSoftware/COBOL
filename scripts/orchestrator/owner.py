@@ -77,6 +77,20 @@ def mine(cdir: pathlib.Path, env: Mapping[str, str] | None = None) -> str:
     return mailbox.account_lane(cdir, dict(env) if env is not None else None)
 
 
+def alert_lane(cdir: pathlib.Path, lane: str | None, say: Callable[[str], None], what: str) -> str:
+    """THE ADDRESSEE OF A LANE'S ALERT: `lane`, the account lane that owns what the alert is about (a survey row's `owner`, a
+    job's `account`, a train's account, or `mine` for an alert about the running account's own lane), so a driver that
+    ticks both accounts' lanes in one process never mails one account about the other's branch. When `lane` is no account
+    lane (None: the owner cannot be read) the alert goes to the running account's lane and `say` names `what` and that no
+    owner could be read (land_lane.notify_account)."""
+    if lane in mailbox.PARTIES:
+        return str(lane)
+    fallback = mine(cdir)
+    say(f"owner: {what}: no owning account could be read ({lane!r}), so its alert goes to the running account's lane "
+        f"`{fallback}`; {REMEDY}")
+    return fallback
+
+
 def field(lane: str) -> str:
     """The report header field naming `lane` as the owner (reports.ACCOUNT_FIELD reads it back)."""
     return f"**account:** `{lane}`"
