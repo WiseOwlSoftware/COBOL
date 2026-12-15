@@ -1799,7 +1799,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    on); and the tests WiseOwl fails, `wiseowl failures N (unclassified M)`, from `measurements.py` (§5). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
    tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
    inputs. The line's figures at a tree are what `python conformance-suite/harness/suite_status.py --edition 85` prints there; this document keeps none.
-   THE LINE IS EDITION-GENERAL (kb/Work PB7208): `--edition 2002` measures every term at 2002 from the 2002 text and 2002 catalog.
+   THE LINE IS EDITION-GENERAL: `--edition 2002` measures every term at 2002 from the 2002 text and 2002 catalog.
    `obligations.py --edition` takes the edition as a parameter (the witness kinds and §6.1's cuts are one mechanism; a 2002 row's
    header names `2002-<kind>-<clause>` and its test accepts at 2002 alone). `points.py --edition 2002` reads the general formats
    of `specs/ISO_COBOL_2002.md`, which the text-layer backend draws in the one house style (`FIGURE-STYLE.md`) under the heading
