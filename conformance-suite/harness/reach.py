@@ -142,11 +142,9 @@ def newly_reserved(older: str = "85", newer: str = "2002") -> frozenset[str]:
 
 def load(edge: str = "85|2002") -> Reach:
     reach_path, judgment_path = paths(edge)
-    if not reach_path.is_file():
-        return EMPTY
-    judgments = json.loads(judgment_path.read_text(encoding="utf-8")) if judgment_path.is_file() else {"judgments": {}}
     older, _, newer = edge.partition("|")
-    return parse(json.loads(reach_path.read_text(encoding="utf-8")), judgments, newly_reserved(older, newer))
+    return parse(json.loads(reach_path.read_text(encoding="utf-8")), json.loads(judgment_path.read_text(encoding="utf-8")),
+                 newly_reserved(older, newer))
 
 
 def credited(edition: str = "85") -> dict[str, frozenset[str]]:

@@ -808,7 +808,7 @@ source has another effect) a per-edition expected output `<id>.2002.out`; `restr
 flagged twin; `relaxes` (legal at 2002 and not at 85) reaches only a test 85 refuses. One independent refuter attacks the whole register once; its verdicts are
 `<older>-<newer>-refutations.jsonl` beside it, one record per item.
 `placement.py` classes every test accepted at 85 across the edge from what its PROGRAM writes and observes, never from the rules it
-cites (kb/Work PB7215, `kb/Work/PB7215/2026-12-15-classification-policies.md`): `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a
+cites: `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a
 candidate no judgment has decided) and `unchanged`; a test the older edition refuses (a flag at 85) is `relaxation` when its violation is a
 form 2002 makes legal. Each variant item says what reaches it in a program, in `<older>-<newer>-reach.json` (`reach.py`): `points`, the
 format points a test credits (`coverage.py`); `tokens`, patterns over the program's words with COPY text expanded (`Case.stream`);
