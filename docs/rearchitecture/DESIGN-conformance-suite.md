@@ -1678,9 +1678,20 @@ is owed to the authoring lane, the implementation of the row is the obligation a
 apart on the verdict line and as the status line's own term `awaiting`, so the suite is not COMPLETE while one remains. A unit with any observable row still unmet stays `unsubsumed`. The exit of this section (no unit
 `open`, every `rows` unit subsumed) also needs `awaiting` to be zero: NIST's unit of a feature WiseOwl documents as unsupported fails on
 WiseOwl, so `tests/nist/` cannot be retired while one remains. A unit maps to a non-support row only when its test can observe what the
-row requires: a READ unit never maps to `1985-GR-VII.4.4.4-9` (the end of a reel/unit never arises, every file being one host path), and
-IF107A F-WHENCOMP-02 never maps to `1989-RV-A.2.11.3-1` (it reads no position of the offset). Measured: 1 unit is `awaiting`, IF107A
-F-WHENCOMP-01, whose CON-OFFSET test reads the offset range the owner's determination (kb/Work PB191) departs from at +14:00 and -14:00.
+row requires, and `crosswalk.py` `UNREACHABLE_ROWS` is the mechanism: a table of the non-support rows no unit can observe, each with its
+reason. It holds `1985-GR-VII.4.4.4-9` (READ) and `1985-GR-VII.4.7.4-15` (WRITE): each acts on the end of a reel/unit (§1985:VII.4.4.4 GR9,
+§1985:VII.4.7.4 GR15), which never arises because every file is one host path (`docs/conformance/9.1/`). `map_unit` drops a row of the table
+from a `rows` unit however wide a clause its reference cites (a unit whose cited rows are all in the table is `open`, not a `rows` unit of
+none), and `--check` refuses any `rows` unit or adjudicated site that names one, so a later adjudication cannot reintroduce it; the
+crosswalk self-test replays the defect (a unit citing the rules of WRITE maps without GR15). The other seven non-support rows are not in the
+table: the ENTER rows (`1985-SR-VI.6.12.3-1`, `-3`, `1985-GR-VI.6.12.4-1` to `-3`) are observable by a unit that uses ENTER, which fails on
+WiseOwl (the corpus holds none), `1985-GR-IV.4.3.7-p5` (special alignment) no unit's reference reaches, and IF107A F-WHENCOMP-02 never maps
+to `1989-RV-A.2.11.3-1` (it reads no position of the offset) while F-WHENCOMP-01 does: a row joins the table only by a reading of its text
+against the units that would name it. Measured: 1 unit is `awaiting`, IF107A F-WHENCOMP-01. The row's range for the offset hours is 00 through 13 ahead of
+GMT and 00 through 12 behind (§1989:A.2.11.3 RV1). The owner's determination (kb/Work PB191) reports the true offset
+beyond those bounds: +14:00 on a Line Islands host, and −13:00 or −14:00 only through the `WISEOWL_COBOL_CLOCK` pin, since
+no host zone is below −12:00. The unit's CON-OFFSET condition accepts 00 through 13 for either sign, so it fails only at
++14:00.
 
 **What remains after S17 is Stage 3 authoring work, not S17:** witnessing each owed `rows` unit's rows (a cleared 85 test per row, the
 authoring lane of section 6.1 and 6.2). The crosswalk's per-program adjudication is complete (every unit `rows` or `excluded`, 6 sites
