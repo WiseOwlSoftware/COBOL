@@ -305,6 +305,24 @@ def continued_by(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]
     return out
 
 
+def read_continued_by(older: Iterable[dict[str, Any]], pointers: dict[str, list[str]], schema: Schema) -> dict[str, list[str]]:
+    """THE READ CREDIT (kb/Work PB7218): each rule of an unlinked held edition to the rules of the older edition whose chained
+    (KEPT) record reaches a rule of the newer rule's read `pointers` (its SAME read the refuter upheld, with the rules it
+    points at). It serves the suite's test credit only: no record is written and no verdict closes. A rule absent from the
+    result has no upheld read, or none a KEPT rule of the older edition reaches."""
+    reaching: dict[str, list[str]] = {}
+    for r in older:
+        if chained(r, schema):
+            for t in r["next"].get("to") or []:
+                reaching.setdefault(t, []).append(r["rule-id"])
+    out: dict[str, list[str]] = {}
+    for rid, to in pointers.items():
+        sources = {x for t in to for x in reaching.get(t, [])}
+        if sources:
+            out[rid] = sorted(sources)
+    return out
+
+
 def band_drift(ed: Edition, rows: Iterable[dict[str, Any]], targets: dict[str, dict[str, Any]],
                schema: Schema) -> BandDrift:
     """The drift between the stored bands of `targets` (the next held edition's rows, which carry `editions`) and the
@@ -567,6 +585,10 @@ def self_test() -> int:
     ok(continued_by([row(), row(kind="CHANGED", to=["GR-14.9.21.4-2"], reason="x")], [newer_row, dict(newer_row, **{"rule-id": "x", "next": {}})],
                     schema) == {"2002-SR-13.18.38.3-1": ["1985-SR-VI.5.8.3-1"]},
        "the continuation rule: a newer rule continues the older rule whose KEPT record reaches the same rule; a CHANGED record or an unclassified rule continues nothing")
+    ok(read_continued_by([row(), row(kind="CHANGED", to=["GR-14.9.21.4-2"], reason="x")],
+                         {"2002-a": ["SR-13.18.38.3-1"], "2002-b": ["GR-14.9.21.4-2"], "2002-c": []}, schema)
+       == {"2002-a": ["1985-SR-VI.5.8.3-1"]},
+       "the read credit: a rule continues the older rule whose KEPT record reaches a rule its read points at; a CHANGED record, an unreached pointer and an empty pointer credit nothing")
     ok(chain_bands(ed, [row(), row(kind="CHANGED", to=["SR-13.18.38.3-2"], reason="x"), dict(row(), next={})], schema)
        == {"SR-13.18.38.3-1": ("85", "2002", "2014")},
        "the band rule: a KEPT chain places its rule at 85 and through the bridge; a CHANGED or unclassified record places "
