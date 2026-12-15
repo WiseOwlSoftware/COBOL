@@ -704,10 +704,20 @@ difference is cited from each edition's own text (`cite.py --edition`), so no ed
 identical across editions has one test, never one per edition. A WiseOwl failure is judged against the expectation at THAT
 edition (§5): a flagged twin fails only when WiseOwl accepts the source at an edition that must diagnose it.
 
+**A 2002 row is credited by the 1985 test of the rule it continues.** The rows term of an edition whose rules are unlinked reads
+the lineage (`lineage.continued_by`): a 2002 row continues the 1985 rules whose chained (KEPT) record carries into the same
+rule of the next linked edition that the 2002 row's own chained record names (the records bridge over 2002). A test of such a
+1985 rule that accepts at 2002 names the row too (`obligations.classify` `continues`), unless the 85|2002 register records a
+variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row
+with no chained record continues nothing; its witness is a 2002 test. A test is placed at 2002 (`placement.py --place`:
+`accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged`; the harness
+run at 2002 then judges it, and a test the 2002 text refuses (a removed clause its program uses, a restriction the 2002
+rules add) is withdrawn from the placement, never recorded as a compiler failure.
+
 **A rule of an older held edition is witnessed in its own text's clause**. The 1985 rules are a
 catalog of their own (DESIGN-spec-conformance-review.md §10.2), so a test of one names its catalog id in `rules`: its
-band is 1985 alone (the generator's `Inputs.band`: an older rule exists at its own edition; its successor at a later one
-is another rule, reached through the change record), and it is filed in the folder of the clause that holds its rule
+band is 1985 and, where its change record is chained (KEPT), every edition that record bridges (the generator's `Inputs.band`
+reads `lineage.spanned`, the band rule of DESIGN-spec-conformance-review.md section 10.2: 85 and 2002 and 2014), and it is filed in the folder of the clause that holds its rule
 block, qualified by the year, `cases/<clause>@1985-<Name>/` (`VI.6.18@1985-INSPECT-STATEMENT`), so the 1985 numbering
 is never read as 2023's. The completeness report counts the newest edition's rows; an older edition's rules and GAP are
 its own view's (`inventory_view.py --summary`). The 1985 audit's checked drafts are placed by one script,

@@ -285,6 +285,26 @@ def chain_bands(ed: Edition, rows: Iterable[dict[str, Any]], schema: Schema) -> 
     return {t: proved for r in rows if chained(r, schema) for t in (r["next"].get("to") or [])}
 
 
+def continued_by(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]], schema: Schema) -> dict[str, list[str]]:
+    """THE CONTINUATION RULE: each rule of an unlinked held edition (`newer`) to the rules of the older edition (`older`) it
+    continues. The change records bridge over the unlinked edition (section 10.2), so a chained (KEPT) record of each side names
+    the rule of the next linked edition it carries into, and a rule of `newer` continues the older rule whose chained record
+    reaches the same rule there: its one target is among the older rule's. A rule with no chained record continues nothing, and
+    a rule absent from the result is a rule only its own edition's tests witness."""
+    reaching: dict[str, list[str]] = {}
+    for r in older:
+        if chained(r, schema):
+            for t in r["next"].get("to") or []:
+                reaching.setdefault(t, []).append(r["rule-id"])
+    out: dict[str, list[str]] = {}
+    for r in newer:
+        if chained(r, schema):
+            sources = {x for t in r["next"].get("to") or [] for x in reaching.get(t, [])}
+            if sources:
+                out[r["rule-id"]] = sorted(sources)
+    return out
+
+
 def band_drift(ed: Edition, rows: Iterable[dict[str, Any]], targets: dict[str, dict[str, Any]],
                schema: Schema) -> BandDrift:
     """The drift between the stored bands of `targets` (the next held edition's rows, which carry `editions`) and the
@@ -543,6 +563,10 @@ def self_test() -> int:
     ok(new_rules(ed, [row()], targets) == ["SR-13.18.38.3-2", "GR-14.9.21.4-2"],
        "a rule of the next edition no record reaches is NEW")
     ok(spanned(ed, schema) == ["85", "2002", "2014"], "a bridged 1985 chain proves 85 and every edition the bridge spans")
+    newer_row = {"rule-id": "2002-SR-13.18.38.3-1", "next": {"kind": "KEPT", "edition": 2023, "to": ["SR-13.18.38.3-1"]}}
+    ok(continued_by([row(), row(kind="CHANGED", to=["GR-14.9.21.4-2"], reason="x")], [newer_row, dict(newer_row, **{"rule-id": "x", "next": {}})],
+                    schema) == {"2002-SR-13.18.38.3-1": ["1985-SR-VI.5.8.3-1"]},
+       "the continuation rule: a newer rule continues the older rule whose KEPT record reaches the same rule; a CHANGED record or an unclassified rule continues nothing")
     ok(chain_bands(ed, [row(), row(kind="CHANGED", to=["SR-13.18.38.3-2"], reason="x"), dict(row(), next={})], schema)
        == {"SR-13.18.38.3-1": ("85", "2002", "2014")},
        "the band rule: a KEPT chain places its rule at 85 and through the bridge; a CHANGED or unclassified record places "
