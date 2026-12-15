@@ -582,7 +582,7 @@ def case_34_an_owed_point_whose_witness_is_no_program_is_named_and_an_argued_row
     expect("an argued row carries the rule that argues it", all("§1985:" in why for why in R.ARGUED.values()), str(R.ARGUED))
 
 
-def case_29_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_stales_the_record(expect):
+def case_35_the_key_holds_every_module_the_measure_imports_and_a_change_to_one_stales_the_record(expect):
     """A record measured before a matcher or format change read CURRENT when the change lay outside a hand-picked list of
     functions (the formats module, the crosswalk, the parse-dump reading). The key now holds the source of every module
     the measure imports at module level, found from the import statements."""
