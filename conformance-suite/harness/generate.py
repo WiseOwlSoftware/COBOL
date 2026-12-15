@@ -123,8 +123,9 @@ UNASSIGNED = "_unassigned"
 CLAUSE_FOLDER = re.compile(r"^(?P<clause>(?:[0-9]+|[A-Z]+)(?:\.[0-9]+)*)(?:@(?P<year>[0-9]{4}))?"
                            r"-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 TEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
-#: A recorded withdrawal from the portable suites (§3.1): a comment line `*> kb/Work PB<n>: NOT PORTABLE.` naming the decision.
-WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*kb/Work (PB[0-9]+): NOT PORTABLE\.", re.M)
+#: A recorded withdrawal from the portable suites (§3.1): a comment line `*> NOT PORTABLE: <reason>`, or `*> kb/Work PB<n>:
+#: NOT PORTABLE.` when a decision note names it.
+WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*(?:kb/Work (PB[0-9]+): )?NOT PORTABLE[.:]", re.M)
 OPEN_MARK, CLOSE_MARK = "*>--- conformance-case", "*>---"
 #: A metadata line whose text after `*>` opens with this many spaces continues the field before it (§3).
 CONTINUATION = "    "
@@ -550,7 +551,8 @@ class Reader:
         withdrawn = WITHDRAWN.search(text)
         if withdrawn and portable_value is None:
             self.refuse(rel, text.count("\n", 0, withdrawn.start()) + 1,
-                        f"kb/Work {withdrawn.group(1)} withdrew this test from the portable suites (NOT PORTABLE), so it "
+                        f"{f'kb/Work {withdrawn.group(1)}' if withdrawn.group(1) else 'a NOT PORTABLE line'} withdrew this "
+                        f"test from the portable suites (NOT PORTABLE), so it "
                         f"stays `portable: unverified` until a decision lifts the withdrawal and deletes the note (§3.1)")
         items = []
         for v in self._shaped(rel, h, "implementor-defined", "list") or []:
@@ -837,7 +839,7 @@ class Reader:
                                                              f"form the implementor's)")
             for issue in (cobol.usage_issues(expanded, case.accept) + cobol.storage_issues(expanded)
                           + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
-                          + cobol.initialization_issues(expanded)):
+                          + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
     def _library_text(self, case: Case, name: str) -> tuple[Path, str] | None:
@@ -1630,6 +1632,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     measured = measurements.load_all(root)
     for rel, message in measurements.check_tree(measured, held_populations):
         reader.refuse(rel, 1, message)
+    for rel, message in measurements.cleared_non_portable(measured, reader.cases):
+        reader.refuse(rel, 1, message)
     for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
@@ -2016,6 +2020,23 @@ def self_test() -> int:
         check("arm: ... and the suites are written all the same",
               (root / "suites" / "85" / "manifest.json").is_file())
         shutil.rmtree(root / "measurements")
+        # A cleared test whose recorded GnuCOBOL failure is `non-portable-test` contradicts its clearing (§8 Stage 2); a
+        # failure of that cause for a test that is not cleared, and any other cause for a cleared one, stand.
+        _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": []}),
+                      "measurements/stub/85/accepted.json": json.dumps(
+                          {"verdict": "FAIL", "bucket": "compile: x", "cause": "non-portable-test"}),
+                      "measurements/stub/85/copying.json": json.dumps(
+                          {"verdict": "FAIL", "bucket": "compile: x", "cause": "gnucobol-nonconformance",
+                           "citation": "§1985:I.1.5.1"}),
+                      "measurements/stub/85/unverified.json": json.dumps(
+                          {"verdict": "FAIL", "bucket": "compile: x", "cause": "non-portable-test"})})
+        rc_np, np_reader = generate(root, inputs, [], None, echo=False)
+        np_paths = sorted(r.path for r in np_reader.refusals if "non-portable-test" in r.message)
+        check("arm: a cleared test recorded `non-portable-test` is refused against its record, and neither a cleared test "
+              "of another cause nor an uncleared test of that cause is",
+              rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
+              [str(r) for r in np_reader.refusals][:4])
+        shutil.rmtree(root / "measurements")
         # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
         # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
         # PB6903: no arm planted this, so deleting that loop in generate() left every other arm green).
@@ -2024,7 +2045,8 @@ def self_test() -> int:
             "profiles/stub.json": json.dumps({"compiler": "stub", "editions": ["85"], "implementor-defined": {"9": "one"}}),
             "adapters/stub.json": json.dumps({
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
-                "source-formats": {"fixed": "fixed", "free": "free"}, "compile": ["stub-compile", "{source}"],
+                "source-formats": {"fixed": "fixed", "free": "free"}, "computer-name": "SUITE-COMPUTER",
+                "compile": ["stub-compile", "{source}"],
                 "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
             "baselines/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)

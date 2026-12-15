@@ -13,9 +13,9 @@
       *> certain. The class tests here read only end characters.
       *> §1985:VI.4.5.4 GR1 - every clause of the container's
       *>   SPECIAL-NAMES paragraph applies to the contained program
-      *>   G85F0604I (which has no SPECIAL-NAMES of its own), and the
-      *>   container's switch condition-names SW1-ON and SW1-OFF are
-      *>   referenced from it.
+      *>   G85F0604I (which has no SPECIAL-NAMES of its own). No
+      *>   switch entry is among them: an external switch is "defined
+      *>   and named by the implementor" (§1985:C.2 item 5).
       *> Lines and the clause each pins (each fails if the contained
       *> program sees the default instead of the container's clause):
       *>   DP=    DECIMAL-POINT IS COMMA (the literal 12,5 and the
@@ -24,16 +24,13 @@
       *>   CLASS= CLASS HEXDIG
       *>   SYM=   SYMBOLIC CHARACTERS STAR IS 1 IN PUNCT (the first
       *>          character of the alphabet PUNCT, "*")
-      *>   SW=    SWITCH-1 IS SW1 with its ON/OFF condition-names, set
-      *>          by format 3 SET through the container's mnemonic-name
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F0604.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. XX.
-       OBJECT-COMPUTER. XX.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF
            ALPHABET PUNCT IS "*" "-"
            SYMBOLIC CHARACTERS STAR IS 1 IN PUNCT
            CLASS HEXDIG IS "0" THRU "9" "A" THRU "F"
@@ -66,16 +63,6 @@
                DISPLAY "CLASS 0A9F=NO".
            MOVE ALL STAR TO WS-S.
            DISPLAY "SYM=" WS-S.
-           SET SW1 TO ON.
-           IF SW1-ON
-               DISPLAY "SW AFTER ON=ON"
-           ELSE
-               DISPLAY "SW AFTER ON=OFF".
-           SET SW1 TO OFF.
-           IF SW1-OFF
-               DISPLAY "SW AFTER OFF=OFF"
-           ELSE
-               DISPLAY "SW AFTER OFF=ON".
            EXIT PROGRAM.
        END PROGRAM G85F0604I.
        END PROGRAM G85F0604.

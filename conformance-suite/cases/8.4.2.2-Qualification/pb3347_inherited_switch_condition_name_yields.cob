@@ -3,7 +3,14 @@
       *> rules: [SR-8.4.2.2.1-1]
       *> accept: {from: 85}
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-31, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the switch condition-name the test
+      *>   qualifies reaches a switch only through such a name, so no
+      *>   conforming implementation is bound to accept it.
       *> kb/Work PB3347. 8.4.6.1: "each source element may use identical user-defined words to name items independent
       *> of the use of these user-defined words by other source elements", and a reference to a name a CONTAINING
       *> element's configuration section declares is "to the item which that source element describes ... rather

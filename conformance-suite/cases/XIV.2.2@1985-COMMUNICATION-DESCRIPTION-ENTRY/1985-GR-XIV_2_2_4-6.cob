@@ -4,20 +4,28 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:XIV.2.2.4 GR6 (THE COMMUNICATION DESCRIPTION ENTRY). An
-      *> output test: the program must translate and run at 85 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * X3.23-1985 XIV 2.2.4 general rule 6: run without the MCS, the
-      * INITIAL input CD's four queue names are spaces before the
-      * first statement, whatever the record's VALUE clauses hold;
-      * the rest of the area keeps its initial value.
+      *> §1985:XIV.2.2.4 GR6: "Whenever a program is scheduled by the
+      *> message control system (MCS) to process a message, that
+      *> program establishes a run unit and the symbolic names of the
+      *> queue structure that demanded this activity will be placed in
+      *> the data items referenced by data-name-1 through data-name-4
+      *> of the CD associated with the INITIAL clause as applicable.
+      *> In all other cases, the contents of the data items referenced
+      *> by data-name-1 through data-name-4 of the CD associated with
+      *> the INITIAL clause are initialized to spaces." This program
+      *> is run as an ordinary run unit, not scheduled by the MCS, so
+      *> the "all other cases" arm holds: the four queue names are
+      *> spaces before the first Procedure Division statement, which
+      *> reads them ("The symbolic names are inserted or the
+      *> initialization to spaces is completed prior to the execution
+      *> of the first Procedure Division statement."), whatever the
+      *> VALUE clauses of the record hold. The message date is not
+      *> among the data items GR6 initializes, so it is neither set
+      *> nor shown.
+      *> The program executes no message statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDGR6.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  CD-DATE-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INITIAL INPUT.
        01  CDIN-REC.
@@ -34,6 +42,4 @@
                DISPLAY "QUEUE NAMES SPACES"
            ELSE
                DISPLAY "QUEUE NAMES NOT SPACES".
-           MOVE CD-DATE TO CD-DATE-E
-           DISPLAY "DATE " CD-DATE-E.
            STOP RUN.

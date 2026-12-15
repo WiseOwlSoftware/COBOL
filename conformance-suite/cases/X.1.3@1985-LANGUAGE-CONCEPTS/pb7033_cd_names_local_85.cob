@@ -14,8 +14,9 @@
       *> data-names FLAG, TL and DC and the condition-name FLAG-ON in
       *> its own Communication Section, and refers to each of them in
       *> its own statements: the condition-name in an IF, the
-      *> data-names in MOVE statements and the cd-name in a SEND
-      *> statement the run never reaches. Its contained program
+      *> data-names in MOVE statements. The program executes no
+      *> message statement, so it asks nothing of the message control
+      *> system. Its contained program
       *> PB7033-CI declares its own record CDREC, its own data-name FLAG
       *> and its own condition-name FLAG-ON in Working-Storage: the
       *> same user-defined words stand for the contained program's own
@@ -27,9 +28,6 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7033-CD.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  MSG PIC X(5) VALUE "HELLO".
-       01  NEVER PIC X VALUE "N".
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -53,8 +51,6 @@
            MOVE 1 TO DC.
            IF TL = 5 AND DC = 1
                DISPLAY "CD items ok".
-           IF NEVER = "Y"
-               SEND CDOUT FROM MSG.
            CALL "PB7033-CI".
            STOP RUN.
        IDENTIFICATION DIVISION.

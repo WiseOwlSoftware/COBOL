@@ -5,7 +5,11 @@
       *> accept: [85]
       *> source-format: fixed
       *> stdin: g85_z08.in
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines depend on the size of one transfer
+      *>   from the standard input, and "The implementor will define, for each
+      *>   hardware device, the size of a data transfer" (§1985:VI.6.5.4 GR2).
       *> §1985:VI.6.5.4 GR2 - the implementor defines the transfer
       *> size: one 80-character record, a shorter line padded with
       *> spaces, a longer line consecutive records, end of input

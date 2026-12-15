@@ -3,7 +3,13 @@
       *> rules: [DOC-A.1-198]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7151: NOT PORTABLE. Its subject is the spelling of a
+      *>   computer-name, whose formation is the implementor's
+      *>   (§1985:C.2 item 8; §1985:IV.4.2.2.1.2 p1): a conforming
+      *>   implementation may refuse 1-2 and 123ABC. It pins WiseOwl's
+      *>   own formation rule (DOC-A.1-198).
       *> ISO §2023:A.1 198) / §2023:8.3.2.3.1 — documented system-name formation (DOC-A.1-198)
       *>
       *> THE RULE. §2023:8.3.2.3.1: "A system-name is used to communicate with the operating

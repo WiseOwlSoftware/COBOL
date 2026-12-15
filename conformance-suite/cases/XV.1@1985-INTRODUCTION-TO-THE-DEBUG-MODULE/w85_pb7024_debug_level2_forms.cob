@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb7024_debug_level2_forms
-      *> rules: [1985-GR-XV.1.2-p2]
+      *> rules: [1985-GR-XV.1.2-p2, 1985-FMT-XV.3.2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -11,12 +11,14 @@
       *> file-name-1, XV.3.2.2) are accepted. The sections write
       *> only SEEN and HITS, which nothing displays, so the lines
       *> below are the same with the object time switch on or off
-      *> (XV.1.3.4 p1).
+      *> (XV.1.3.4 p1). It also writes the ALL REFERENCES OF phrase
+      *> and the identifier and file-name operands of the general
+      *> format (§1985:XV.3.2.2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85DBL2.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT DBGF ASSIGN TO "W85DBL2F".

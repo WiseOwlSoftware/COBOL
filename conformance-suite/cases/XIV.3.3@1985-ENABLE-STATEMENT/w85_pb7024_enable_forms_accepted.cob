@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: w85_pb7024_enable_forms_accepted
       *> rules: [1985-FMT-XIV.3.3.2, 1985-SR-XIV.3.3.3-1,
-      *>    1985-SR-XIV.3.3.3-2, 1985-SR-XIV.3.3.3-3]
+      *>    1985-SR-XIV.3.3.3-2, 1985-SR-XIV.3.3.3-3,
+      *>    1985-GR-XIV.3.3.1-p1, 1985-SR-XIV.3.3.3-4]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -14,7 +15,12 @@
       *> (SR2), "Cd-name-1 must reference an output CD when the
       *> OUTPUT phrase is specified." (SR3). WITH KEY is written with
       *> an identifier and with a literal, KEY without WITH, and the
-      *> phrase omitted.
+      *> phrase omitted: the WITH KEY phrase "is an obsolete element
+      *> in Standard COBOL" (§1985:XIV.3.3.1 p1) and is still accepted
+      *> at 85, and "Literal-1 or the content of the data item
+      *> referenced by identifier-1 must be defined as alphanumeric."
+      *> (§1985:XIV.3.3.3 SR4): the literal is nonnumeric and the
+      *> identifier GOOD-KEY is PIC X(4).
       *> The ENABLE statements sit in a paragraph no statement
       *> reaches, so none is executed: the queues, sources and
       *> destinations "must have been previously defined to the

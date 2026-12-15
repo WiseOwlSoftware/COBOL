@@ -4,7 +4,12 @@
       *>     1985-SR-XVI.2.2.3-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7151: NOT PORTABLE. Its subject is the spelling of a
+      *>   computer-name, whose formation is the implementor's
+      *>   (§1985:C.2 item 8; §1985:IV.4.2.2.1.2 p1): a conforming
+      *>   implementation may refuse every name it writes.
       *> kb/Work PB5804. "Computer-name is a system-name."
       *> (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1,
       *> §1985:XVI.2.2.3 SR1), and §1985:IV.4.2.2.1.2: "A system-name is a COBOL word which

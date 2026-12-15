@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb643_reserve_areas_all_organizations
       *> rules: [GR-12.4.5.14.3-1, 1985-GR-VII.2.9.3-1,
-      *>    1985-GR-IX.2.3.4-6]
+      *>    1985-GR-IX.2.3.4-6, 1985-SR-VIII.2.3.3-3,
+      *>    1985-SR-IX.2.3.3-3, 1985-SR-XIII.2.3.3-3]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -19,6 +20,13 @@
       *>   cite.py: OK  §2023:12.4.5.14.1  (General)
       *> The clause names a COUNT of areas and nothing else, so it
       *> changes no record a program writes or reads.
+      *>
+      *> The SELECT entries of the relative file REL-F, the indexed
+      *> file IDX-F and the report file RPT-F each assign to a
+      *> nonnumeric literal that is no figurative constant, the legal
+      *> form of "Literal-1 must be a nonnumeric literal and must not
+      *> be a figurative constant" (§1985:VIII.2.3.3 SR3,
+      *> §1985:IX.2.3.3 SR3 and §1985:XIII.2.3.3 SR3).
       *>
       *> DERIVATION. With an input-output area of 4,096 bytes
       *> (docs/CONFORMANCE.md DOC-A.1-164):

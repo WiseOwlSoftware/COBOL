@@ -3,7 +3,12 @@
       *> rules: [1985-SR-VII.2.12.3-3, 1985-SR-VII.2.12.3-5]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it writes the CLOCK-UNITS form of the RERUN clause,
+      *>   and "The implementor must provide at least one" of the forms of the
+      *>   clause (§1985:VII.2.12.4 GR2), so a conforming compiler may refuse
+      *>   this one.
       *> §1985:VII.2.12.3 SR3, SR5 (THE RERUN CLAUSE), the legal form
       *> of the CLOCK-UNITS phrase. SR3: when the integer-2 CLOCK-UNITS
       *> phrase is specified, implementor-name-1 is given in the RERUN

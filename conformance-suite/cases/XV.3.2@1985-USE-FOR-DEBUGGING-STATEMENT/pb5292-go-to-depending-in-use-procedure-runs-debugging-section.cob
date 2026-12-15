@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5292 (review R1-1). §1985:XV.3.2.4 GR1 exempts only a
       *> statement written IN a debugging section. D1 PERFORMs U-PARA THRU
       *> U-PARA3, in no debugging section: its GO TO ... DEPENDING to U-PARA2
@@ -13,7 +18,7 @@
        PROGRAM-ID. PB5292G.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANYCOMP WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "PB5292GF1".

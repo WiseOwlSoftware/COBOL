@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: w85_pb7024_debugging_all_procedures_switch_free
       *> rules: [1985-SR-XV.3.2.3-7, 1985-SR-XV.3.2.3-8,
-      *>    1985-SR-XV.3.2.3-12]
+      *>    1985-SR-XV.3.2.3-12, 1985-GR-XV.1.2-p1,
+      *>    1985-FMT-XV.3.2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -16,6 +17,11 @@
       *>     names the identifier EL (ALL REFERENCES OF EL).
       *>   SR12 "Identifier-1 must not be reference modified": EL is
       *>     named whole.
+      *> The ALL PROCEDURES operand of the general format
+      *> (§1985:XV.3.2.2) is written in DBG1, and "Debug level 1
+      *> provides a basic debugging capability including the ability
+      *> to specify selective procedure monitoring." (§1985:XV.1.2
+      *> p1).
       *> Whether the debugging sections run is the object time
       *> switch's, which "cannot be addressed in the program; it is
       *> controlled outside the COBOL environment" (§1985:XV.1.3.4).
@@ -27,7 +33,7 @@
        PROGRAM-ID. W85P7024F.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  SEEN  PIC X(30) VALUE SPACES.

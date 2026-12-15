@@ -4,7 +4,12 @@
       *>     1985-GR-XIV.3.5.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       * X3.23-1985 XIV 3.5.3 has one syntax rule, SR1 on cd-name-1,
       * and none on RECEIVE's identifier-1; XIV 3.6.3 restricts
       * SEND's identifier-1 only when it is a function-identifier

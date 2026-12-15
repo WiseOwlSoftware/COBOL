@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.2.1.3-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> §1985:XV.2.1.3 GR1 (THE WITH DEBUGGING MODE CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
@@ -13,8 +18,8 @@
        PROGRAM-ID. DBGMODE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. ANY-COMPUTER.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        DATA DIVISION.
        PROCEDURE DIVISION.
        DECLARATIVES.

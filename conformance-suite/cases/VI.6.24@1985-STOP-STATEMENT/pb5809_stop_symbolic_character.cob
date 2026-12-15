@@ -3,7 +3,12 @@
       *> rules: [1985-GR-VI.6.24.4-4, 1985-GR-IV.4.2.2.2.3-L2.3, 1985-GR-IV.4.2.2.2.3-L2.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected output assumes the literal of STOP
+      *>   literal-1 does not reach the standard output, but the standard says
+      *>   only that "literal-1 is communicated to the operator" and leaves the
+      *>   medium to the implementor (§1985:VI.6.24.4 GR4).
       *> kb/Work PB5809 - a symbolic-character is a figurative
       *> constant (§1985:IV.4.2.2.2.3 GR7). By the rule
       *> §1985:IV.4.2.2.2.3 GRL2.3, "A figurative constant may be

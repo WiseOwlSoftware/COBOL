@@ -27,7 +27,7 @@
           05 F2 PIC X(3) VALUE "PQR".
        01 G2.
           05 F1 PIC X(3).
-          05 F9 PIC X(3).
+          05 F9 PIC X(3) VALUE SPACES.
        01 G3.
           05 F2 PIC X(3).
        PROCEDURE DIVISION.

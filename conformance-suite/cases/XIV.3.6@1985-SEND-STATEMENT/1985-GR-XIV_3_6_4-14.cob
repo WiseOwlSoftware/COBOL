@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XIV.3.6.4-14]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> §1985:XIV.3.6.4 GR14 (THE SEND STATEMENT): "On a device where
       *> vertical positioning is applicable and the ADVANCING phrase
       *> is not specified, automatic advancing will be provided by the

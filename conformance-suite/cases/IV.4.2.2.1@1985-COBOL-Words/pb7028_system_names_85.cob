@@ -3,7 +3,14 @@
       *> rules: [1985-SR-IV.4.2.2.1.2-p3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7151: NOT PORTABLE. Its subject is the spelling of a
+      *>   computer-name, whose formation is the implementor's
+      *>   (§1985:C.2 item 8; §1985:IV.4.2.2.1.2 p1): a conforming
+      *>   implementation may refuse HOST-1. Its other system-name, the
+      *>   ASSIGN implementor-name SYSFILE, is the implementor's too
+      *>   (§1985:C.2 item 49).
       *> kb/Work PB7028: §1985:IV.4.2.2.1.2 (cite.py: OK): "There are
       *> three types of system-names: 1. computer-name 2.
       *> implementor-name 3. language-name" and p3 (cite.py: OK):

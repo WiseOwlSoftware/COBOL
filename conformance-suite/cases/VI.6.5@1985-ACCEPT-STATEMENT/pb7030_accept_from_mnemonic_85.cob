@@ -4,7 +4,12 @@
       *> accept: [85]
       *> source-format: fixed
       *> stdin: pb7030_accept_from_mnemonic_85.in
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It ACCEPTs FROM a mnemonic-name
+      *>   of SYSIN, an implementor-name (§1985:C.2 item 12), and that
+      *>   mnemonic-name "must be associated with a hardware device"
+      *>   (§1985:C.2 item 28).
       *> §1985:VI.6.5.3 SR1 - a mnemonic-name in format 1 is named in
       *> SPECIAL-NAMES and associated with a hardware device: SYSIN IS
       *> IN-DEV makes IN-DEV the standard input device (implementor-

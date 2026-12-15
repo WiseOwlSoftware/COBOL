@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XIV.1.1-p1, 1985-SR-XIV.2.1.1-p1, 1985-SR-XIV.2.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> §1985:XIV.1.1 p1; §1985:XIV.2.1.1 p1; §1985:XIV.2.1.2 p2
       *> (INTRODUCTION TO THE COMMUNICATION MODULE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

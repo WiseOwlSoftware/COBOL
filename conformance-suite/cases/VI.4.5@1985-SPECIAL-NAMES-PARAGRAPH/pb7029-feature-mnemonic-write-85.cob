@@ -3,7 +3,12 @@
       *> rules: [1985-SR-VI.4.5.3-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes C01, an
+      *>   implementor-name (§1985:C.2 item 12), and its WRITE
+      *>   ADVANCING mnemonic-name "is associated with a particular
+      *>   feature specified by the implementor" (§1985:C.2 item 62).
       *> §1985:VI.4.5.3 SR2, "If implementor-name-1 does not reference an external switch, the associated
       *> mnemonic-name may be specified only in the ACCEPT, DISPLAY, SEND, or WRITE statements. A
       *> condition-name cannot be associated with such an implementor-name." The program associates the

@@ -4,21 +4,26 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:XIV.2.2.4 GR28 (THE COMMUNICATION DESCRIPTION ENTRY). An
-      *> output test: the program must translate and run at 85 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * X3.23-1985 XIV 2.2.4 general rule 28: run without the MCS, the
-      * INITIAL input-output CD's terminal name is spaces before the
-      * first statement, whatever the record's VALUE clause holds;
-      * the rest of the area keeps its initial value.
+      *> §1985:XIV.2.2.4 GR28: "Whenever a program is scheduled by the
+      *> MCS to process a message, that program establishes a run unit
+      *> and the symbolic name of the communication terminal that is
+      *> the source of the message that invoked this program is placed
+      *> in the data item referenced by data-name-3 of the
+      *> input-output CD associated with the INITIAL clause as
+      *> applicable." and "In all other cases, the content of the data
+      *> item referenced by data-name-3 of the input-output CD
+      *> associated with the INITIAL clause is initialized to spaces.
+      *> The symbolic name is inserted, or the initialization to spaces
+      *> is completed, prior to the execution of the first Procedure
+      *> Division statement." This program is run as an ordinary run
+      *> unit, not scheduled by the MCS, so the terminal name is
+      *> spaces whatever the VALUE clause of the record holds. The
+      *> message date and time are not the data item GR28 initializes,
+      *> so they are neither set nor shown. The program executes no
+      *> message statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDGR28.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  IO-DATE-E PIC ZZZZZ9.
-       01  IO-TIME-E PIC ZZZZZZZ9.
        COMMUNICATION SECTION.
        CD  IOCD FOR INITIAL I-O.
        01  IOCD-REC.
@@ -32,7 +37,4 @@
                DISPLAY "TERMINAL SPACES"
            ELSE
                DISPLAY "TERMINAL NOT SPACES".
-           MOVE IO-DATE TO IO-DATE-E
-           MOVE IO-TIME TO IO-TIME-E
-           DISPLAY "DATE " IO-DATE-E " TIME " IO-TIME-E.
            STOP RUN.

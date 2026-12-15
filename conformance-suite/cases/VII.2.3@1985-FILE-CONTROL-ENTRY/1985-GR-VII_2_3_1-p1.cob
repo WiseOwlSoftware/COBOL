@@ -13,15 +13,18 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R01BSEQALL.
       * 1985 VII.2.3: a sequential file control entry with every
-      * clause of its general format, clauses after SELECT in a
-      * non-canonical order (SR1 "may appear in any order").
+      * clause of its general format but RECORD DELIMITER, clauses
+      * after SELECT in a non-canonical order (SR1 "may appear in any
+      * order"). RECORD DELIMITER names STANDARD-1, a tape element
+      * (§1985:VII.2.8.3 SR2) an implementation without tapes need not
+      * implement (§1985:I.1.5.2.5.1), or an implementor-name
+      * (§1985:C.2 item 53).
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT OPTIONAL SQF
                FILE STATUS IS WS-FS
                ACCESS MODE IS SEQUENTIAL
-               RECORD DELIMITER IS STANDARD-1
                PADDING CHARACTER IS "*"
                ORGANIZATION IS SEQUENTIAL
                RESERVE 2 AREAS

@@ -4,7 +4,12 @@
       *> accept: [85]
       *> source-format: fixed
       *> stdin: g85_z05.in
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It ACCEPTs FROM a mnemonic-name
+      *>   of SYSIN, an implementor-name (§1985:C.2 item 12), and that
+      *>   mnemonic-name "must be associated with a hardware device"
+      *>   (§1985:C.2 item 28).
       *> §1985:VI.6.5.4 GR1 - ACCEPT transfers data from the device
       *> and it REPLACES the receiver's content: every receiver starts
       *> full of another letter and none of it survives (lines A, B,

@@ -20,7 +20,7 @@
       * alphanumeric item of that size (shorter extended by spaces).
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. WISEOWL-PORTABLE
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
        SPECIAL-NAMES.
            ALPHABET ISO-SEQ IS STANDARD-1.

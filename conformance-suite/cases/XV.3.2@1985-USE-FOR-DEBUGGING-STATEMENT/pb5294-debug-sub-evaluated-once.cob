@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-14, 1985-GR-XV.3.2.4-24]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5294. §1985:XV.3.2.4 GR14: "the occurrence number of
       *> each level" of the reference enters DEBUG-SUB-n, and GR24 makes
       *> DEBUG-CONTENTS the content of "the data item referenced by
@@ -17,7 +22,7 @@
        PROGRAM-ID. PB5294.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANYCOMP WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T.

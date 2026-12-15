@@ -4,7 +4,12 @@
       *>     1985-GR-XIV.3.5.4-9]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> kb/Work PB5377. §1985:XIV.3.5.4 GR3 transfers the message "to
       *> the receiving character positions of the area referenced by
       *> identifier-1", and §1985:VI.5.8.4 GR3b makes a group that holds

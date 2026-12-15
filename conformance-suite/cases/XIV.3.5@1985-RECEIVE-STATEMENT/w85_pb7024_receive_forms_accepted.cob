@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_receive_forms_accepted
-      *> rules: [1985-FMT-XIV.3.5.2, 1985-GR-IV.4.4.4-T1.4]
+      *> rules: [1985-FMT-XIV.3.5.2, 1985-GR-IV.4.4.4-T1.4,
+      *>    1985-SR-XIV.3.5.3-1, 1985-GR-XIV.3.5.4-11]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -27,7 +28,9 @@
       *> ON SIZE ERROR phrase of an ADD, and the NOT ON SIZE ERROR
       *> phrase after END-RECEIVE belongs to the ADD; were END-RECEIVE
       *> not the end of the RECEIVE, that phrase would fall inside the
-      *> NO DATA phrase, where it is not a statement.
+      *> NO DATA phrase, where it is not a statement. That is the
+      *> rule "The END-RECEIVE phrase delimits the scope of the
+      *> RECEIVE statement." (§1985:XIV.3.5.4 GR11).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85P7024C.
        DATA DIVISION.

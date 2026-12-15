@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XIV.2.2.4-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> kb/Work PB5284. §1985:XIV.2.2.4 GR4: the queue and sub-queue
       *> names "must follow the rules for the formation of system-names",
       *> and in those rules "Each lowercase letter is considered to be

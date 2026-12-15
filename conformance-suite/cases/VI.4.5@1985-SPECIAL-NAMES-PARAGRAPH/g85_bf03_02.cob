@@ -4,32 +4,45 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:VI.4.5.4 GR5 - when more than one character has the
-      *> highest position in the program collating sequence, the LAST
-      *> one specified is HIGH-VALUE; GR6 - when more than one has the
-      *> lowest, the FIRST one specified is LOW-VALUE. AL names every
-      *> native character once (ordinals 1-65536); its first position
-      *> is "B" ALSO "A" and its last 65536 ALSO "Z" (GR4d 6: ALSO
-      *> shares one position). LOW-VALUE is therefore "B" (not "A")
-      *> and HIGH-VALUE "Z" (not the character of native ordinal
-      *> 65536); taking the other member of either tie fails a line.
+      *> §1985:VI.4.5.4 GR6 - "If more than one character has the
+      *> lowest position in the program collating sequence, the first
+      *> character specified is associated with the figurative
+      *> constant LOW-VALUE." The ALSO phrase assigns "the characters
+      *> of the native character set specified by the value of
+      *> literal-1 and literal-3 ... to the same ordinal position"
+      *> (GR4d.6), so ALPHABET AL IS "M" ALSO "N" "B" "A" gives "M"
+      *> and "N" the one lowest position. LOW-VALUE is therefore "M",
+      *> the first specified, and not "N".
+      *> §1985:VI.4.5.4 GR5 - "The character that has the highest
+      *> ordinal position in the program collating sequence is
+      *> associated with the figurative constant HIGH-VALUE". The
+      *> characters the literal phrase does not specify "assume a
+      *> position ... greater than any of the explicitly specified
+      *> characters" (GR4d.3), so HIGH-VALUE is none of "M", "N", "B"
+      *> and "A": it compares greater than each of them. The
+      *> comparisons read only the places the literals fix. Which
+      *> unspecified character HIGH-VALUE is, is the native collating
+      *> sequence's and the implementor's, so the program displays
+      *> only the comparisons.
+      *> Each leg fails if LOW-VALUE is "N", or if HIGH-VALUE
+      *> precedes a character of the sequence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0302.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. WISEOWL
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS AL.
        SPECIAL-NAMES.
-           ALPHABET AL IS "B" ALSO "A" 1 THRU 65 68 THRU 90
-               92 THRU 65535 65536 ALSO "Z".
+           ALPHABET AL IS "M" ALSO "N" "B" "A".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  X2 PIC X(2).
+       01  L PIC X.
        PROCEDURE DIVISION.
        P1.
-           MOVE LOW-VALUES TO X2.
-           DISPLAY "LV=" X2.
-           MOVE HIGH-VALUES TO X2.
-           DISPLAY "HV=" X2.
-           DISPLAY "LV1=" LOW-VALUE " HV1=" HIGH-VALUE.
+           MOVE LOW-VALUE TO L.
+           DISPLAY "LOW=" L.
+           IF HIGH-VALUE > "M" DISPLAY "HIGH>M".
+           IF HIGH-VALUE > "N" DISPLAY "HIGH>N".
+           IF HIGH-VALUE > "B" DISPLAY "HIGH>B".
+           IF HIGH-VALUE > "A" DISPLAY "HIGH>A".
            STOP RUN.
