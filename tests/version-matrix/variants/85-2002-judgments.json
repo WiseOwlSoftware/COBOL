@@ -1,1 +1,2263 @@
-{"edge": "85|2002", "judgments": {}}
+{
+ "edge": "85|2002",
+ "judgments": {
+  "1985-FMT-IX_4_8_2": {
+   "F.1-18": {
+    "reached": false,
+    "why": "USE AFTER STANDARD ERROR PROCEDURE ON IFILE names an indexed FD file, not a sort or merge (SD) file."
+   }
+  },
+  "1985-FMT-VIII_4_8_2": {
+   "F.1-18": {
+    "reached": false,
+    "why": "The only USE is USE AFTER STANDARD ERROR PROCEDURE ON RFILE, a relative FD file, not a sort or merge file."
+   }
+  },
+  "1985-FMT-VII_4_6_2": {
+   "F.1-18": {
+    "reached": false,
+    "why": "The one USE names F1, an FD; the program has no SD."
+   }
+  },
+  "1985-FMT-VI_5_3_2": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO is on R6 PIC 9(3) and R6-E PIC ZZ9, neither with S."
+   }
+  },
+  "1985-FMT-VI_6_11_2": {
+   "F.1-17": {
+    "reached": false,
+    "why": "Every DIVIDE ... REMAINDER (5 INTO 17, 19 BY 5, 19 BY Z) has positive or zero operands and unsigned PIC 99 receivers, so dividend and divisor never differ in sign and the remainder is the same whether or not the quotient is signed."
+   }
+  },
+  "1985-FMT-X_2_3_1": {
+   "R:1985-FMT-X.2.3.1": {
+    "reached": false,
+    "why": "OUTER has a PROCEDURE DIVISION (MAIN-PARA) before its contained INNER, the nesting 2002 also allows."
+   }
+  },
+  "1985-FMT-X_5_5_2": {
+   "F.1-18": {
+    "reached": false,
+    "why": "USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON F1 names a sequential FD file, not a sort or merge file."
+   }
+  },
+  "1985-GR-III_2-p5": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "Every IF X IS ALPHABETIC tests X PIC X(4), an alphanumeric item; no numeric-edited operand."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "Every IF X IS ALPHABETIC tests X PIC X(4), an alphanumeric item; no numeric-edited operand."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "Every IF X IS ALPHABETIC tests X PIC X(4), an alphanumeric item; no numeric-edited operand."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "Every IF X IS ALPHABETIC tests X PIC X(4), an alphanumeric item; no numeric-edited operand."
+   }
+  },
+  "1985-GR-IV_4_2_2_2_3-L2_1": {
+   "VCR-7.144": {
+    "reached": false,
+    "why": "ALL \"AB\" is compared with B, a PIC X(5) data item (IF B = ALL \"AB\"), and VALUE ALL \"XY\" fills a data item; no figurative constant faces a literal."
+   }
+  },
+  "1985-GR-IV_4_3_1_2-p6": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The only BLANK WHEN ZERO entry is R-NUM PIC 9(3) BLANK WHEN ZERO, an unsigned picture with no S."
+   }
+  },
+  "1985-GR-IX_1_1-p1": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The USE, AFTER-USE, IK-REWRITE, STILL-ABSENT, IK-DELETE, IK-START and DELETED lines DISPLAY FS expected 23, a status 2002 expands in meaning."
+   }
+  },
+  "1985-GR-IX_1_3_4-L2_1": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00, 02 and 05 only (W1..W3, R1..R3, O1, O2); none is 23, 42, 48 or a 5x/6x value."
+   },
+   "VCR-7.55": {
+    "reached": true,
+    "why": "READ IXF KEY IS IA (random read of alternate key IA WITH DUPLICATES; records 001 and 002 both hold AA) is followed by DISPLAY \"R1 \" FS1, expected 02 at 1985; 2002 does not set 02 on that random read, so R1 differs."
+   }
+  },
+  "1985-GR-IX_1_3_4-L2_2": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 10 (FIRST, AT END); none is 23, 42, 48 or 5x/6x."
+   }
+  },
+  "1985-GR-IX_1_3_4-L2_4": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 38 (OPEN of a file closed with lock) and 35 (absent file); none is 23, 42, 48 or 5x/6x."
+   }
+  },
+  "1985-GR-IX_1_3_4-L2_5": {
+   "F.1-2": {
+    "reached": true,
+    "why": "CLOSE A-FILE on a file never opened is shown by DISPLAY \"CLOSE NOT OPEN \" A-STAT with expected 42, a status 2002 expands in meaning."
+   }
+  },
+  "1985-GR-IX_1_3_4-L2_6": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 22 (WRITE, duplicate WRITE); none is 23, 42, 48 or 5x/6x."
+   }
+  },
+  "1985-GR-IX_4_6_4-5": {
+   "F.1-19": {
+    "reached": false,
+    "why": "Each FROM operand (WS-SHORT, WS-LONG PIC X, WS-GROUP group) is alphanumeric or group and the records IX-REC/IX-NUM-REC are groups, so each is a valid MOVE sender to the record."
+   }
+  },
+  "1985-GR-IX_4_8_4-2-nondeclarative-reference": {
+   "R:1985-GR-IX.4.8.4-2": {
+    "reached": false,
+    "why": "The violation is PERFORM P-1 inside the declarative (the << line); 2002 relaxes only a RESUME statement's reference, so the PERFORM stays a violation."
+   }
+  },
+  "1985-GR-IX_4_9_4-3": {
+   "F.1-19": {
+    "reached": false,
+    "why": "WRITE R FROM WS-SRC: WS-SRC is PIC X(10) and R a group record, a valid MOVE sender."
+   }
+  },
+  "1985-GR-VIII_1_3_1-p1": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The program shows status 23 (R5 IK 23, RW5 IK 23, DEL5 IK 23, START99 IK 23) for absent relative records; 23 is among the statuses 2002 expands."
+   }
+  },
+  "1985-GR-VIII_1_3_1-p1-use-85": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The program shows status 23 for READ, REWRITE, DELETE and START of absent relative record numbers (R5 IK 23, RW5 IK 23, DEL5 IK 23, START99 IK 23); 23 is among the statuses 2002 expands."
+   }
+  },
+  "1985-GR-VIII_1_3_4-L2_3": {
+   "F.1-2": {
+    "reached": true,
+    "why": "R1 and R2 show status 23 (READ of absent relative record 5; READ of an absent optional file); 23 is among the statuses 2002 expands."
+   }
+  },
+  "1985-GR-VIII_1_3_4-L2_4": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 35 and 38."
+   }
+  },
+  "1985-GR-VIII_1_3_4-L2_5": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The USE chain shows 42 (CLOSE FB of a closed file) and 48 (WRITE REC-G to a file open INPUT), both in the item's set."
+   }
+  },
+  "1985-GR-VIII_1_3_4-L2_6": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows only 35."
+   }
+  },
+  "1985-GR-VIII_4_6_4-5": {
+   "F.1-19": {
+    "reached": false,
+    "why": "Each REWRITE ... FROM has a valid MOVE sender for its record: WS-SHORT X(3) and WS-LONG X(10) to RL-REC X(6), WS-N3 9(3) to RL-NUM 9(6); no invalid sender is written."
+   }
+  },
+  "1985-GR-VIII_4_9_4-3": {
+   "F.1-19": {
+    "reached": false,
+    "why": "WRITE RREC FROM WSRC moves X(5) to X(10), a valid MOVE; no FROM operand is an invalid sender."
+   }
+  },
+  "1985-GR-VII_1_3_5-L2_1": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: the program shows only 00, 05 and 10."
+   }
+  },
+  "1985-GR-VII_1_3_5-L2_2": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: the program shows only 00 and 10."
+   }
+  },
+  "1985-GR-VII_1_3_5-L2_3": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 00 and 38 (OPEN after CLOSE WITH LOCK)."
+   },
+   "VCR-7.70": {
+    "reached": false,
+    "why": "CLOSE F1 WITH LOCK and the OPEN INPUT F1 use the same file connector, locked under both the 1985 (physical file) and 2002 (connector) rule: 38 either way."
+   }
+  },
+  "1985-GR-VII_1_3_5-L2_4": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The second 'CLOSE F' of a file not open shows 'USE 42' in the USE procedure; 42 is among the statuses 2002 expands."
+   }
+  },
+  "1985-GR-VII_1_3_5-p1-use-85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 10 and 35."
+   }
+  },
+  "1985-GR-VII_3_3_3-5": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "Both FDs of the external EXTFILE (BLKMAIN and BLKWRITE) carry 'BLOCK CONTAINS 1 TO 4 RECORDS', so no FD of the connector lacks the clause."
+   }
+  },
+  "1985-GR-VII_3_4_4-3": {
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "Both FDs of the external EXT-FILE carry a CODE-SET clause (STD1 and ASCII-CODE, both STANDARD-1), so none lacks it."
+   }
+  },
+  "1985-GR-VII_3_7_4-2": {
+   "VCR-7.84": {
+    "reached": false,
+    "why": "'LINAGE IS 2 LINES' is a valid literal; the OPEN OUTPUT meets no LINAGE value violation."
+   }
+  },
+  "1985-GR-VII_3_8_4-1": {
+   "R:1985-GR-VII.3.8.4-1": {
+    "reached": false,
+    "why": "F1 has one record description, R1 of 8 characters, so 2002's implied RECORD clause gives the same fixed size and ABCDE123 reads back the same."
+   }
+  },
+  "1985-GR-VII_3_8_4-14": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Under 'RECORD CONTAINS 5 TO 12 CHARACTERS' the program writes R-SHORT (5) and R-LONG (12), both inside the range."
+   }
+  },
+  "1985-GR-VII_4_5_4-4": {
+   "F.1-19": {
+    "reached": false,
+    "why": "Every REWRITE FROM operand is a valid MOVE sender: X(3), X(12) and the group into X(8); 9(3) into 9(8); X(3) into JUSTIFIED X(8)."
+   }
+  },
+  "1985-GR-VII_4_7_4-17": {
+   "F.1-30": {
+    "reached": false,
+    "why": "The WRITE has only AT END-OF-PAGE, no NOT AT END-OF-PAGE phrase, so the program cannot show both running."
+   }
+  },
+  "1985-GR-VII_4_7_4-3": {
+   "F.1-19": {
+    "reached": false,
+    "why": "WRITE REC1 FROM SRC1 / SRC2 moves 9(3) and 9(7) into 9(5), both valid MOVE senders."
+   }
+  },
+  "1985-GR-VII_4_7_4-9": {
+   "F.1-30": {
+    "reached": false,
+    "why": "The single WRITE AFTER ADVANCING 1 LINE on a 10-line page meets no end of page, so only NOT AT END-OF-PAGE runs ('NOT EOP 00')."
+   }
+  },
+  "1985-GR-VI_6_11_4-5": {
+   "F.1-17": {
+    "reached": false,
+    "why": "DIVIDE A BY B GIVING Q REMAINDER R divides 17 by 5, both positive, so dividend and divisor never differ in sign and the remainder is the same whether or not the quotient is signed."
+   }
+  },
+  "1985-GR-VI_6_11_4-6": {
+   "F.1-17": {
+    "reached": false,
+    "why": "DIVIDE WS-DIVISOR INTO WS-DIVIDEND GIVING WS-QUOT ROUNDED REMAINDER WS-REM divides 11 by 3, both positive, so dividend and divisor never differ in sign and the remainder is the same whether or not the quotient is signed."
+   }
+  },
+  "1985-GR-VI_6_13_4-1": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, ranges and N > 5 with no side effects, so when each is evaluated changes nothing shown (MID, BOTH)."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "The selection subjects are N and TRUE ALSO N, an identifier and TRUE; no literal subject is written."
+   }
+  },
+  "1985-GR-VI_6_19_4-4-all-literal": {
+   "VCR-7.138": {
+    "reached": true,
+    "why": "MOVE ALL \"5\" TO N3V2 (9(3)V99) shows 555.00 at 1985 (fill to 5 positions moved as an integer); at 2002 the fill has as many digits as the receiver, giving 555.55, so lines A..E differ."
+   }
+  },
+  "1985-GR-VI_6_21_4-10": {
+   "VCR-7.53": {
+    "reached": true,
+    "why": "PERFORM SHOW-IJ VARYING I FROM 1 BY 1 UNTIL I > 2 AFTER J FROM I (TEST BEFORE): 1985 augments I before setting J, showing I=2 J=2 and D5 END 3 3; 2002 GR9e sets J (to the old I) before augmenting I, giving I=2 J=1 and a different end."
+   }
+  },
+  "1985-GR-VI_6_22_4-10": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": true,
+    "why": "PERFORM NOTHING-PARA VARYING IX FROM 3 BY -1 UNTIL IX < 1 leaves IX at 0, then SEARCH ELT ... WHEN FLAG = \"Y\" shows S5 WHEN at 1985; 2002 GR4 makes a zero starting index an unsuccessful search (S5 AT END)."
+   }
+  },
+  "1985-GR-VI_6_22_4-2": {
+   "VCR-7.56": {
+    "reached": false,
+    "why": "Both SEARCHes start with SET IX TO 3, inside the 5-occurrence table; no index below the first occurrence."
+   }
+  },
+  "1985-GR-VI_6_2_2-T1_1": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only exponentiations are A ** B (7 ** 2) and - B ** 2, integer exponents; no negative base is raised to a non-integer power."
+   }
+  },
+  "1985-GR-VI_6_2_3-5": {
+   "F.1-14": {
+    "reached": false,
+    "why": "A ** 0.5 has base 4 (positive) and Z ** 0 base zero; no negative base is raised to a non-integer power."
+   }
+  },
+  "1985-GR-VI_6_3-p1": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   }
+  },
+  "1985-GR-VI_6_3_1_1_2-2": {
+   "VCR-7.114": {
+    "reached": true,
+    "why": "IF N = G and IF SN = H compare numeric items (SN signed SIGN LEADING SEPARATE) with groups G and H; 1985 compares the character image (SIGNED EQUAL for \"-05\"), the 2002 elementary-alphanumeric rule treats the numeric operand differently, so the lines can differ (doubtful leg over-included)."
+   }
+  },
+  "1985-GR-VI_6_3_1_2-2": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   }
+  },
+  "1985-GR-VI_6_3_1_2-3": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   }
+  },
+  "1985-GR-VI_6_3_1_2-4": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   }
+  },
+  "1985-GR-VI_6_3_1_2-5": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": true,
+    "why": "'IF NE IS ALPHABETIC' (lines 21, 22) tests the numeric-edited NE (PIC ZZZ): legal at 1985, refused at 2002."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "ALPHABETIC-LOWER is applied only to X5 (PIC X(5), lines 12 and 14); the numeric-edited NE gets only ALPHABETIC and VOWEL, which p6 and p9 cover."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "ALPHABETIC-UPPER is applied only to X5 (PIC X(5), lines 13 and 15); the numeric-edited NE gets only ALPHABETIC and VOWEL."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": true,
+    "why": "NE PIC ZZZ is tested by 'IF NE IS ALPHABETIC' (lines 21, 22) and by the class-name test 'IF NE IS NOT VOWEL' (23): legal at 1985, refused at 2002."
+   }
+  },
+  "1985-GR-VI_6_3_1_2-p1": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   }
+  },
+  "1985-GR-VI_6_3_3-L2_2": {
+   "VCR-7.74": {
+    "reached": false,
+    "why": "No NOT stands before an IS-led operator: the relations write 'AND NOT < C', 'NOT EQUAL B', 'NOT A = B', 'NOT > B AND C AND NOT D', where NOT is followed by the operator itself (part of the operator in both editions) or by an operand or parenthesis (logical in both)."
+   }
+  },
+  "1985-GR-VI_6_4_2-p2": {
+   "F.1-15": {
+    "reached": true,
+    "why": "L3 'ADD 5 TO A B NOT ON SIZE ERROR ...' has no SIZE ERROR phrase and A (98+5) overflows: 1985 continues to show 'L3 END B=20', while 2002 sets EC-SIZE-TRUNCATION and proceeds as a fatal exception condition (§2002:14.6.4)."
+   }
+  },
+  "1985-GR-XIII_3_11_4-2": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The only printable item is at COLUMN 5 PIC XXX, far inside any 999-column page width."
+   }
+  },
+  "1985-GR-XIII_3_13_4-1": {
+   "VCR-7.60": {
+    "reached": false,
+    "why": "No USE BEFORE REPORTING / SUPPRESS: every GENERATE DL is presented, so no suppressed GENERATE uses a GROUP INDICATE occasion."
+   }
+  },
+  "1985-GR-XIII_3_19_4-4": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The SUM W-AMT counter (PIC ZZ9.99) totals 42, no size error, so the printed total is the same under either rule."
+   }
+  },
+  "1985-GR-XIII_3_19_4-9": {
+   "VCR-7.87": {
+    "reached": false,
+    "why": "CROSS SUM SUB-A SUB-B is defined after its addends, so definition order and the 2002 dependency order agree; GRAND rolls forward CROSS in another group."
+   }
+  },
+  "1985-GR-XI_4_1_4-11": {
+   "F.1-31": {
+    "reached": false,
+    "why": "MERGE ... GIVING OUTF writes AAA, BBB, CCC to a fresh relative file in sequence; no implicit WRITE fails, so the 2002 termination rule never applies."
+   }
+  },
+  "1985-GR-XI_4_1_4-7": {
+   "F.1-31": {
+    "reached": false,
+    "why": "MERGE MWORK ... GIVING OUTF writes four records to a sequential file with no failure; no nonfatal GIVING WRITE status arises."
+   },
+   "F.1-39": {
+    "reached": false,
+    "why": "The USING files IN1 and IN2 are sequential files, not relative or indexed files in random access mode."
+   }
+  },
+  "1985-GR-XI_4_2_4-3": {
+   "F.1-19": {
+    "reached": false,
+    "why": "RELEASE SORT-REC FROM WS-SRC moves an X(7) item to the alphanumeric group SORT-REC, a valid MOVE sender."
+   }
+  },
+  "1985-GR-XI_4_4_4-12": {
+   "F.1-31": {
+    "reached": false,
+    "why": "SORT ... USING IN-FILE GIVING OUT-FILE writes three records to a sequential file without failure; no GIVING WRITE exception."
+   }
+  },
+  "1985-GR-XI_4_4_4-9": {
+   "F.1-31": {
+    "reached": false,
+    "why": "SORT ... GIVING OUT-FILE writes to a sequential file without any failed implicit WRITE."
+   },
+   "F.1-39": {
+    "reached": false,
+    "why": "The USING file IN-FILE is a sequential file, not a relative or indexed file in random access mode."
+   }
+  },
+  "1985-GR-X_5_3_4-5": {
+   "VCR-7.66": {
+    "reached": false,
+    "why": "SUBB's CANCEL \"SUBA\" runs after both calls of SUBA have returned by EXIT PROGRAM, so SUBA is not in the active state (and contains no active program)."
+   }
+  },
+  "1985-GR-X_5_4_4-4": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "The GLOBAL declarative D1 holds no EXIT PROGRAM; the EXIT PROGRAM is in the called XPSUB, a separate program, which 1985 GR4 excepts and 2002's rule (an EXIT in the same program as the GLOBAL USE) does not reach."
+   }
+  },
+  "1985-SR-IV_4_2_2_1-1": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL appears only as a data-name (02 NUMVAL PIC 9(2)); no FUNCTION NUMVAL or NUMVAL-C is called, so no CR/DB argument exists."
+   }
+  },
+  "1985-SR-IV_4_2_2_1_3_1-2": {
+   "F.1-14": {
+    "reached": false,
+    "why": "COMPUTE C = (A + B) * 2 - 4 / 2 ** 1: base 2 positive, exponent 1."
+   }
+  },
+  "1985-SR-IV_4_2_2_2_3-L3_3": {
+   "VCR-7.28": {
+    "reached": false,
+    "why": "MOVE ALL ZEROS TO A moves to a PIC X(3) item, a position not restricted to a numeric literal, and MOVE ZEROS TO B is plain ZERO; no ALL figurative where only a numeric literal is allowed."
+   }
+  },
+  "1985-SR-IV_4_3_8_1-p2": {
+   "R:1985-SR-IV.4.3.8.1-p2": {
+    "reached": false,
+    "why": "The single program UNIQREFC declares no EXTERNAL item (DUP-NAME is GLOBAL only) and has no separately compiled partner, so no external record name is reused."
+   }
+  },
+  "1985-SR-IV_4_3_8_4_3-3": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "The only class test of this kind is IF A1 (1:4) IS ALPHABETIC, on a reference-modified PIC X(8) item (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "The only class test of this kind is IF A1 (1:4) IS ALPHABETIC, on a reference-modified PIC X(8) item (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "The only class test of this kind is IF A1 (1:4) IS ALPHABETIC, on a reference-modified PIC X(8) item (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "The only class test of this kind is IF A1 (1:4) IS ALPHABETIC, on a reference-modified PIC X(8) item (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   }
+  },
+  "1985-SR-VI_5_9_3-7": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO is on B PIC Z9, no S."
+   }
+  },
+  "1985-SR-X_4_1_1-p3": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO is on W-Z / L-Z PIC 9(3) and L-Z-E PIC ZZ9; no picture with S carries it."
+   }
+  },
+  "1985-SR-X_4_3_3-1": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The only BLANK WHEN ZERO is G-AMT PIC ZZ9, no S in its picture."
+   }
+  },
+  "1989-AR-A_2_12_3-1": {
+   "VCR-7.61": {
+    "reached": false,
+    "why": "DATE-OF-INTEGER (1) and (366) are far below the 2002 limit 3067671 (year 9999)."
+   }
+  },
+  "1989-AR-A_2_13_3-1": {
+   "VCR-7.61": {
+    "reached": false,
+    "why": "DAY-OF-INTEGER (1) and (366) are far below the 2002 limit 3067671 (year 9999)."
+   }
+  },
+  "1989-AR-A_2_29_3-1": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL (\" 12.50 CR \") writes CR in uppercase, which 1985 matches; the other argument has no CR/DB."
+   }
+  },
+  "1989-AR-A_2_29_3-2": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL (W-ARG) with \"  123456789012345678\": no CR or DB."
+   }
+  },
+  "1989-AR-A_2_30_3-1": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C (\" $1,234.56 \" \"$\"): no CR or DB."
+   }
+  },
+  "1989-AR-A_2_30_3-3": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C (WS-ARG) with \"$123,456,789,012,345,678\": no CR or DB."
+   }
+  },
+  "1989-FMT-A_2_30_2": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C (\"$1,234.56\") and (\"#99.00\" \"#\"): no CR or DB."
+   }
+  },
+  "1989-GR-A_2_29_1-p1": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL arguments \"  -12.5  \", \" 42\", \"4\": no CR or DB."
+   }
+  },
+  "1989-GR-A_2_30_1-p1": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C arguments \" $1,234.56 \", \"EU1,000.5\", \"$4\": no CR or DB."
+   }
+  },
+  "1989-GR-A_2_4-p1": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL(\" 12.5 \") and NUMVAL-C(\"$1,234\", \"$\"): no CR or DB."
+   }
+  },
+  "1989-RV-A_2_29_4-2": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL(\"123456789012345678\"): no CR or DB."
+   }
+  },
+  "1989-RV-A_2_30_4-2": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C (\"$123,456,789,012,345,678\"): no CR or DB."
+   }
+  },
+  "func_expr_arg": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only power is 2 ** 3 ** 2, positive base."
+   }
+  },
+  "g85_bf04_03": {
+   "F.1-26": {
+    "reached": false,
+    "why": "The only NUMVAL call is FUNCTION NUMVAL (\"12.50\"), with no CR or DB in the argument."
+   }
+  },
+  "g85_bf14_01": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The exponentiations B ** 2, - A ** 2, - (A + B) ** 2 have integer exponent 2; no negative base is raised to a non-integer power."
+   }
+  },
+  "g85_bf14_02": {
+   "F.1-17": {
+    "reached": false,
+    "why": "The only REMAINDER statement, 'DIVIDE Z INTO 60 GIVING Q REMAINDER R', divides by zero: a size error, no remainder is computed and Q/R keep 11/22; all operands are unsigned and positive besides."
+   }
+  },
+  "g85_bf14_04": {
+   "F.1-17": {
+    "reached": false,
+    "why": "Every REMAINDER form (3 INTO 17, 3 INTO 10, 17 BY 3, 10 BY 3, 20 BY 6) has positive operands, so dividend and divisor never differ in sign and the remainder is the same whether or not the quotient is signed."
+   }
+  },
+  "g85_bf15_01": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only exponentiation A ** 2 has a positive base and integer exponent; no negative base is raised to a non-integer power."
+   }
+  },
+  "g85_bf18_04": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 05 and 10."
+   }
+  },
+  "g85_bf29_01": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 14, 10 and 05."
+   }
+  },
+  "g85_bf35_06": {
+   "VCR-7.140": {
+    "reached": false,
+    "why": "The only NEXT PAGE report footing (RN's LINE 2 ON NEXT PAGE) follows DN and PFN on page 1, so the page already holds groups and both editions put it on page 2 line 2."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "No report heading; each footing lands on the same line under 2002 13.16.33.3 GR5 (RB: LINE-COUNTER 8 + 2 = 10; RC: FOOTING 7 + 3 = 10; RA absolute 8; RN line 2 of a new page), all within the 2002 TYPE GR8 limits, so the shown lines do not change."
+   }
+  },
+  "g85_bf41_03": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL arguments \"  -12.5 \", \" 123 \", \".75\", \"8.5-\", \"+ 4\": signs by + and - only, no CR or DB."
+   }
+  },
+  "g85_bf41_04": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C arguments \"$1.234,56\", \"1.000.000,5-\", \" $ 12,75 \", \",5\": no CR or DB."
+   }
+  },
+  "g85_bf41_05": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C arguments \"#1,234.50\", \" - # 7.25\", \"#12.5-\", \"  #  99 \": no CR or DB."
+   }
+  },
+  "g85_bf41_06": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C (\"$5,000.01\") and (\"-$.99\"): no CR or DB."
+   }
+  },
+  "g85_f02_07": {
+   "VCR-7.66": {
+    "reached": false,
+    "why": "Every CANCEL in G85F0207 names G85F02NV (never called) or G85F02SK after its CALL has returned; no named program is active."
+   }
+  },
+  "g85_f04_03": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The one negative base, 'COMPUTE R = NEG4 ** HALF' (-4 ** 0.5), has no real result, so both editions raise the size error; the other legs use a zero base, which this item does not change."
+   }
+  },
+  "g85_f04_04": {
+   "F.1-17": {
+    "reached": false,
+    "why": "Every REMAINDER form (13 INTO 1, 2 INTO 500, ZR INTO 5, 50 INTO 99) has positive or zero operands, so dividend and divisor never differ in sign and the remainder is the same whether or not the quotient is signed."
+   }
+  },
+  "g85_f12_01": {
+   "F.1-17": {
+    "reached": false,
+    "why": "The REMAINDER statements ('DIVIDE WS-YY BY 4 ...', 'DIVIDE WS-TOTAL BY 7 ...') have unsigned positive dividend and divisor, so the remainder's sign never depends on the quotient's sign."
+   }
+  },
+  "g85_f13_05": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "The class tests are FUNCTION UPPER-CASE (W3) IS ALPHABETIC and FUNCTION REVERSE (W2) IS NUMERIC, both alphanumeric function values; no numeric-edited operand."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "The class tests are FUNCTION UPPER-CASE (W3) IS ALPHABETIC and FUNCTION REVERSE (W2) IS NUMERIC, both alphanumeric function values; no numeric-edited operand."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "The class tests are FUNCTION UPPER-CASE (W3) IS ALPHABETIC and FUNCTION REVERSE (W2) IS NUMERIC, both alphanumeric function values; no numeric-edited operand."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "The class tests are FUNCTION UPPER-CASE (W3) IS ALPHABETIC and FUNCTION REVERSE (W2) IS NUMERIC, both alphanumeric function values; no numeric-edited operand."
+   }
+  },
+  "g85_f16_04": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The D23R, O23R and O23S lines DISPLAY FS expected 23 (READ/START of an absent key, including on an OPTIONAL file not present), a status 2002 expands in meaning."
+   }
+  },
+  "g85_f18_01": {
+   "VCR-7.108": {
+    "reached": false,
+    "why": "Each range is ordered: 'BLOCK CONTAINS 10 TO 60 CHARACTERS' and '2 TO 5 RECORDS' have integer-1 < integer-2."
+   }
+  },
+  "g85_f18_03-use-85": {
+   "VCR-7.143": {
+    "reached": false,
+    "why": "FC is variable-length ('RECORD IS VARYING IN SIZE FROM 1 TO 10 ... DEPENDING ON LC'), not fixed, so no REWRITE meets a fixed record size."
+   }
+  },
+  "g85_f30_01": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "Items at COLUMN 3, 8 and 11 end by column 11, well within the 2002 default width of 999."
+   }
+  },
+  "g85_f30_02": {
+   "VCR-7.60": {
+    "reached": false,
+    "why": "No SUPPRESS statement; every GENERATE DE1 is presented, so the 1985 and 2002 GROUP INDICATE occasions coincide."
+   }
+  },
+  "g85_f38_04": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL (\"4.75 CR\") and NUMVAL (\" 9DB \") write CR and DB in uppercase, which 1985 matches; no lowercase or mixed-case CR/DB."
+   }
+  },
+  "g85_f38_05": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C (\"1,234.5CR\") and (\"$.75 DB\") write CR and DB in uppercase, which 1985 matches."
+   }
+  },
+  "g85_x42": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL (\"-2.5\") only: no CR or DB."
+   }
+  },
+  "g85_y92": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO is on WP PIC 9(3) and WP-E PIC ZZ9, neither with S."
+   }
+  },
+  "l1_divide_quotient_remainder_native": {
+   "F.1-17": {
+    "reached": false,
+    "why": "Every REMAINDER division (100/7, 10/3, 20/3) has positive dividend and divisor, so the signs never differ."
+   }
+  },
+  "l1_open_not_open_statements": {
+   "F.1-2": {
+    "reached": false,
+    "why": "It shows 42 (CLOSE of a file not open) and 48 (WRITE on a sequential file not open), both meanings 1985 VII.1.3.5 already gives. It never WRITEs to a sequential file open I-O (the new 48) and hits no 5x/6x."
+   }
+  },
+  "l1_open_optional_create": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows only 05, 00 and 10 from OPEN EXTEND/I-O of absent OPTIONAL files and the READ after; no 23, 42, 48, 5x or 6x."
+   }
+  },
+  "l1_open_optional_input_absent": {
+   "F.1-2": {
+    "reached": false,
+    "why": "R-START=23 and X-START=23 come from START on an absent OPTIONAL input file, already a 1985 cause of 23; the other statuses are 05/10/00, so nothing shown changes."
+   }
+  },
+  "l1_search_index_default": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "SEARCH WS-E starts with IX1 set to 1, inside 1..5, so it runs the WHEN tests in both editions and finds 4."
+   }
+  },
+  "l1_search_varying_index_data_item": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "Both SEARCHes start with IX1 at 1 and 3, inside the table, and find 4 before the end."
+   }
+  },
+  "l1_search_varying_integer_item": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "Both SEARCHes start with IX1 at 1 and 3, inside the table, so the starting index is never below 1 or past 5."
+   }
+  },
+  "l1_search_varying_other_table_index": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "SEARCH WS-E VARYING JX starts with IX1 = 1, inside the table, and finds 4."
+   }
+  },
+  "l1_search_varying_same_table_index": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "SEARCH WS-E VARYING IX2 starts with IX2 = 2, inside the table, and finds 4."
+   }
+  },
+  "l1_search_when_condition_forms": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "The only class test is WHEN WS-V(IX) IS NOT ALPHABETIC on WS-V PIC X(3) (alphanumeric), plus IS NEGATIVE on WS-K PIC S9; no numeric-edited operand."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "The only class test is WHEN WS-V(IX) IS NOT ALPHABETIC on WS-V PIC X(3) (alphanumeric), plus IS NEGATIVE on WS-K PIC S9; no numeric-edited operand."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "The only class test is WHEN WS-V(IX) IS NOT ALPHABETIC on WS-V PIC X(3) (alphanumeric), plus IS NEGATIVE on WS-K PIC S9; no numeric-edited operand."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "The only class test is WHEN WS-V(IX) IS NOT ALPHABETIC on WS-V PIC X(3) (alphanumeric), plus IS NEGATIVE on WS-K PIC S9; no numeric-edited operand."
+   }
+  },
+  "l1c04_corr_arith_numeric_pairs": {
+   "F.1-33": {
+    "reached": false,
+    "why": "'05 E PIC 9(3) BLANK WHEN ZERO' is unsigned; no BLANK WHEN ZERO picture has S."
+   }
+  },
+  "l1c04_numeric_category_bwz": {
+   "F.1-33": {
+    "reached": false,
+    "why": "B is PIC 9(3) BLANK WHEN ZERO; its picture has no S."
+   }
+  },
+  "l1c20_occurs_clauses_per_occurrence": {
+   "F.1-33": {
+    "reached": false,
+    "why": "'05 B PIC 9(3) BLANK WHEN ZERO OCCURS 3 TIMES' is unsigned; no S in a BLANK WHEN ZERO picture."
+   }
+  },
+  "l1c23_record_format3_variable": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The WRITEs are R3A (5 bytes) and R3B (10 bytes), both inside RECORD CONTAINS 5 TO 10; no WRITE or REWRITE is outside the range."
+   }
+  },
+  "l1c25_rewrite_length_differs": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Every REWRITE and READ shows 00; no 23/42/48/5x status is observed."
+   }
+  },
+  "l1c26_rewrite_indexed_prime_key": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 21, 00 and 23 for the REWRITE of absent prime key K009; that 23 ('record does not exist') is the same at 2002, so the output is unchanged."
+   }
+  },
+  "l1c26_rewrite_relative_invalid_key": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 23 for REWRITE of the absent slots 7 and 9 and 44 for the size violations; those meanings are the same at 2002, so the output is unchanged."
+   }
+  },
+  "l1c38_write_alt_key_dup_order": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 00, 02, 22 and the 23 of READ KEY P40 for a record never stored; each has the same meaning at 2002, so the output is unchanged."
+   }
+  },
+  "open_fixed_attribute_conflict": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Several connectors share opnfat85.dat/opnfat85b.dat/opnfat85c.dat but each is closed or its OPEN failed (39) before the next opens, so there is no sharing conflict (61); shown statuses are 00, 39, 04."
+   }
+  },
+  "pb1087_same_clauses_legal": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The report file R1 appears only in 'SAME AREA FOR R1 F4', a file-area SAME clause that 2002 still permits for a report file; no MULTIPLE FILE TAPE and no SAME SORT/SORT-MERGE AREA names R1."
+   }
+  },
+  "pb1168_rs_rewrite_size_gr16": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 00 and 44 from REWRITE on a sequential file; no 23, 42, 48, 5x or 6x."
+   },
+   "VCR-7.143": {
+    "reached": true,
+    "why": "REWRITE R1 FROM W10 (R1 PIC X(10)) on F whose fixed record size is 20, and REWRITE G1 (PIC X(8)) on G RECORD CONTAINS 12: shorter descriptions; R1-ON-20/G1-ON-12 show 00 at 85 (.85.out) and 44 from 2002, and REC2/GREC differ."
+   }
+  },
+  "pb1190_varying_advancing_bounds": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 44 and 00 from WRITE ADVANCING with VL out of bounds; VF/RA and VG/RB share files but are opened in sequence after CLOSE, so no 6x."
+   }
+  },
+  "pb1192_relative_write_boundary_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 00, 10 and the 24 of the tenth sequential WRITE; 24 is unchanged at 2002 and no 23/42/48/5x status arises."
+   }
+  },
+  "pb1192_relative_write_implementor_boundary_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 00, 24 and 10 (K3E9=24 is the boundary status); its WRITE in I-O mode is on a DYNAMIC-access relative file, legal in both editions, so no 48 or other listed status."
+   }
+  },
+  "pb1247_line_placement_unpaged_85": {
+   "VCR-7.99": {
+    "reached": false,
+    "why": "RD R-1 has no PAGE clause, so the report is not divided into pages. No heading or footing vertical limit (1985 per-type rule or TYPE GR8) applies; RH and RF are placed at LINE-COUNTER + integer-2."
+   }
+  },
+  "pb1270_report_page_region_boundaries": {
+   "VCR-7.99": {
+    "reached": false,
+    "why": "RH LINE 2 is within both the 1985 limit (FIRST DETAIL-1 = 3) and the 2002 GR8 limit (the line before PH's LINE 3), and PF 10 and RF 11 sit inside both editions' limits, so no line changes."
+   }
+  },
+  "pb1276_record_contains_sizes_file": {
+   "R:1985-GR-VII.3.8.4-1": {
+    "reached": false,
+    "why": "Every file without a RECORD clause (F2, FIN, FOUT) has exactly one record description, and F1/SRT have RECORD CONTAINS 20, so no file holds records of several sizes with no RECORD clause."
+   }
+  },
+  "pb1288_report_entry_placement": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The only BLANK WHEN ZERO item is 'COLUMN 3 PIC 99 BLANK WHEN ZERO SOURCE WZ', whose PICTURE has no S."
+   },
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Every entry fits a 1985 Table 1 row and the 2002 rules alike: UNP is PIC+SOURCE, the COLUMN entries carry SOURCE or VALUE (2002 SR10), and the BWZ/JUSTIFIED entries have COLUMN+SOURCE; no combination 2002 refuses."
+   }
+  },
+  "pb128_resultant_categories": {
+   "F.1-17": {
+    "reached": false,
+    "why": "'DIVIDE D BY 3 GIVING Q REMAINDER RE' with D = 10 has both operands positive, so the remainder does not depend on Q being unsigned."
+   }
+  },
+  "pb1296_sum_counter_digits_85": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The PIC 99 counter at COLUMN 30 does take a size error (60+60), but the program's display skips columns 29-32, so the item that differs (spaces at 2002, undefined at 1985) is not shown."
+   }
+  },
+  "pb1390_abbreviated_tail_and_or": {
+   "VCR-7.74": {
+    "reached": false,
+    "why": "Each abbreviated NOT is followed directly by an operator symbol (NOT < C, NOT = B) or by an object (NOT D), never by IS. Both editions read these the same way, and every disagreement count stays 0."
+   }
+  },
+  "pb140_close_status": {
+   "F.1-2": {
+    "reached": false,
+    "why": "CLOSE2=42 is a CLOSE of a file already closed, which 1985 also defines as 42; the other statuses are 00/07/05, so the output is unchanged."
+   }
+  },
+  "pb1415_all_zero_numeric_85": {
+   "VCR-7.28": {
+    "reached": true,
+    "why": "Writes ALL ZEROES/ALL ZEROS/ALL ZERO where a numeric literal is required (VALUE on PIC 9(3) and packed, the 88 VALUE, ADD ALL ZERO, IF ALL ZEROS IS POSITIVE, COMPUTE N = ALL ZERO). 1985 allows these; 2002 SR1a allows ZERO only without ALL."
+   }
+  },
+  "pb141_close_forms": {
+   "F.1-2": {
+    "reached": false,
+    "why": "CLOSED=42 is a CLOSE of a file already closed (by CLOSE WITH NO REWIND), the 42 1985 defines identically; the rest are 07/00, so the output is unchanged."
+   }
+  },
+  "pb1468_relation_defined_pairs": {
+   "VCR-7.114": {
+    "reached": false,
+    "why": "Every comparison is between elementary items, literals or index-names (XA is elementary PIC X(4)); no numeric operand is compared with a group."
+   }
+  },
+  "pb1470_relation_of_two_literals_runs": {
+   "VCR-7.114": {
+    "reached": false,
+    "why": "The program has no group item. Each relation compares literals or the elementary N."
+   }
+  },
+  "pb1515_io_status_07_keyed_organizations": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23s are random READ/START for a missing key (1985 cause 1 of 23); WRITEs are in OUTPUT mode with dynamic access, so no 48, and there is no UNLOCK, locking or shared connector; expected output is the same."
+   }
+  },
+  "pb1515_io_status_07_open_close_only": {
+   "F.1-2": {
+    "reached": false,
+    "why": "CLOSE-NR2/CLOSE-RL/CLOSE-UR=42 are CLOSEs of a file not open, as 1985 defines 42; no WRITE in I-O mode, UNLOCK, lock or sharing, so the output does not change."
+   }
+  },
+  "pb1542_code_set_unrepresentable_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 00, 91, 10 and 43; SQ and SQRAW share pb1542cs-s.dat but each is closed before the other opens, so no 6x; no 23, 42 or 48."
+   }
+  },
+  "pb158_arith_precedence_spine": {
+   "F.1-14": {
+    "reached": false,
+    "why": "R1 COMPUTE R = - 2 ** 2 raises the negative base -2 to the integer exponent 2, which gives 4 in both editions. No non-integer exponent is used."
+   }
+  },
+  "pb1655_all_literal_refmod_receiver": {
+   "VCR-7.144": {
+    "reached": false,
+    "why": "Each ALL literal goes to a data item (MOVE ALL '*' TO T(7:3) and others); no figurative constant is compared with a literal."
+   }
+  },
+  "pb1907_keyed_rewrite_past_record": {
+   "R:GR-14.9.35.4-15": {
+    "reached": true,
+    "why": "REWRITE RL-SHORT (5 bytes) of the 20-byte relative record, REWRITE XF-SHORT and REWRITE VF-SHORT with VF-LEN 12 write bytes past record-name-1, and the READ lines show them (klmnoXXX..., KEYWWW..., vwxyzQQQ...): 1985 writes the record area there, 2002 leaves those bytes undefined."
+   },
+   "R:GR-14.9.51.4-13": {
+    "reached": true,
+    "why": "WRITE RL-SHORT / WRITE RL-SHORT FROM WS-SRC / WRITE XF-SHORT / WRITE VF-SHORT (12 bytes) write past record-name-1, and the READ lines show the area bytes (ABCDEZZZ..., KEYabZZZ...), which 2002 leaves undefined."
+   }
+  },
+  "pb1907_write_past_record": {
+   "R:GR-14.9.51.4-13": {
+    "reached": true,
+    "why": "WRITE VF-SHORT with VF-LEN 12/9, WRITE FF-SHORT and WRITE IF-SHORT (20-byte records) write past the 5-byte record-name-1, and the READ lines show those bytes (ABCDEZZZZZZZ, QRSTU + spaces), which 2002 leaves undefined."
+   }
+  },
+  "pb1910_value_all_literal_redefined_record": {
+   "VCR-7.144": {
+    "reached": false,
+    "why": "ALL '.', ALL 'ab' and ALL SPACES appear only in VALUE clauses of data items; no figurative constant is compared with a literal."
+   }
+  },
+  "pb2144_divide_phrase_sending_operands": {
+   "F.1-17": {
+    "reached": false,
+    "why": "All four REMAINDER divisions use positive operands (23 and 7; X = 23, Y = 5), so the signs never differ."
+   }
+  },
+  "pb2632_power_of_zero_one_minus_one": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The negative bases (B-MINUS ** N-ODD/N-EVEN, B-M3 ** N-THREE) are raised to integer exponents only; no non-integer exponent of a negative base."
+   }
+  },
+  "pb2700_sort_merge_missing_using_covered": {
+   "F.1-31": {
+    "reached": false,
+    "why": "Every SORT/MERGE uses an OUTPUT PROCEDURE, so there is no GIVING file and no implicit GIVING WRITE. The failures are fatal 35s on the USING OPEN."
+   },
+   "F.1-39": {
+    "reached": false,
+    "why": "The USING files MISS-S and MISS-U are sequential organization (access sequential), not relative or indexed in random access mode."
+   }
+  },
+  "pb2722_evaluate_object_not_ownership": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Every selection object is a literal, identifier, expression or condition over A, B and X with no side effect, so the result does not depend on when or whether each object is evaluated."
+   }
+  },
+  "pb317_open_no_rewind_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows only status class 0 and 00 from OPEN/CLOSE with NO REWIND and a READ; no 23, 42, 48, 5x or 6x."
+   }
+  },
+  "pb3212-external-fd-key-invalid-key": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The shown 23 comes from a random READ of relative record 3 that does not exist, the 1985 meaning (VIII.1.3.4 status 23 item 1) unchanged at 2002; no 42, 48, 5x or 6x condition arises."
+   }
+  },
+  "pb322_release_short_record_fixed_sd": {
+   "R:1985-GR-VII.3.8.4-1": {
+    "reached": true,
+    "why": "SD SW has records A (4 bytes) and B (10) and no RECORD clause. RELEASE A sends A's own 4 bytes at 1985, so GIVING OU shows 'AAAA      ', but 2002's implied fixed-length format 1 sends 10, so the expected '1 [AAAAZZZZZZ]' and '3 [CCCCQQQQQQ]' differ."
+   }
+  },
+  "pb3233_inspect_figurative_pattern_size": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every REPLACING/CONVERTING pair has equal sizes (one-character figurative or literal patterns, and figurative replacements sized to the pattern), so no size mismatch arises at run time."
+   }
+  },
+  "pb3256_fd_record_size_redefiners_add_nothing_85": {
+   "R:1985-GR-VII.3.8.4-1": {
+    "reached": false,
+    "why": "FD F has no RECORD clause, but all three records (RA, RG, RC) are 4 characters, so 2002's implied clause gives the same 4-character fixed size."
+   }
+  },
+  "pb336_optional_absent_read_46": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23s it shows (REL/IDX-START, REL/IDX-RANDOM1/2) come from a START or random READ on an absent OPTIONAL input file, a cause 1985 already gives 23 (1985 relative/indexed I-O Status 23 b.2); the other statuses are 05/10/46/00, so the output is the same at 2002."
+   }
+  },
+  "pb336_optional_absent_read_46_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Same program as the 2023 twin: its 23s come from START/random READ on an absent OPTIONAL input file, already a 1985 cause of 23; others are 05/10/46/00, so nothing shown changes."
+   }
+  },
+  "pb339_into_current_record_2023": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "The only RELEASE (IN-P1) releases S-REC with WS-SLEN 8, inside the SD's VARYING 3 TO 20 range; no RELEASE falls outside the record range."
+   }
+  },
+  "pb344_use_mode_invalid_key_2023": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 22 and 05 plus C4/C5=23 from a random READ on an absent OPTIONAL input file, a 1985 cause of 23; no 42, 48, 5x or 6x, so the I-O status values shown are the same."
+   }
+  },
+  "pb344_use_mode_invalid_key_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23s it shows come from a random READ on an OPTIONAL file that is not present (C4, C5), the 1985 status 23 item 2 meaning unchanged at 2002. The rest are 22 and 05."
+   }
+  },
+  "pb348_from_into_move_rules_2023": {
+   "F.1-19": {
+    "reached": false,
+    "why": "WRITE/REWRITE/RELEASE FROM WS-SEND, WS-RW: PIC X(8) senders to PIC X(8) records, valid MOVE senders."
+   }
+  },
+  "pb348_from_into_move_rules_85": {
+   "F.1-19": {
+    "reached": false,
+    "why": "WRITE/REWRITE/RELEASE FROM WS-SEND, WS-RW: PIC X(8) senders to PIC X(8) records, valid MOVE senders."
+   }
+  },
+  "pb3512_signed_sender_refmod_receiver": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The only fill is 'MOVE ALL \"*\"' into alphanumeric X8/XJ. No figurative or ALL digit literal is moved to a numeric receiver."
+   }
+  },
+  "pb3538_runtime_precision_quotients": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only power is 10 ** -15, positive base."
+   },
+   "F.1-26": {
+    "reached": false,
+    "why": "The NUMVAL arguments '0.000000000000001' and '2' hold no CR or DB."
+   }
+  },
+  "pb3691_relation_function_operands": {
+   "VCR-7.114": {
+    "reached": false,
+    "why": "No group operand: N is compared with the elementary alphanumeric function UPPER-CASE(X) and the literal '0007'."
+   }
+  },
+  "pb369_global_report_use_selection": {
+   "F.1-18": {
+    "reached": false,
+    "why": "Every USE is USE [GLOBAL] BEFORE REPORTING on a report group; the program has no SD and no USE names a sort or merge file."
+   }
+  },
+  "pb370_read_relative_invalid_key": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The random READs of absent RRNs 3, 9, 0 and 7 show status 23 for 'randomly access a record that does not exist', a 1985 meaning 2002 keeps (9.1.12.4 3a); the expansions of 23 (START key length, START on sequential) are not executed, so the output is the same."
+   }
+  },
+  "pb3846_all_zero_in_expression_85": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only power is 2 ** ALL ZERO, a positive base."
+   },
+   "VCR-7.28": {
+    "reached": true,
+    "why": "Writes ALL ZERO as an arithmetic-expression operand (1 + ALL ZERO, 2 ** ALL ZERO, T(ALL ZERO + 2:2)) and in 88 C VALUE ALL ZERO -5. 1985 permits these; 2002 refuses ZERO with ALL where a numeric literal is required."
+   }
+  },
+  "pb394_sending_value_evaluated_once_85": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The only EVALUATEs have literal THRU objects. The FUNCTION RANDOM subject is evaluated once at both editions, so the GR3-COUNT and GR3-BRANCH lines do not depend on when objects are evaluated."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "The subjects are E-SUBJ (an identifier) and FUNCTION RANDOM, never a literal."
+   }
+  },
+  "pb3962_figurative_zero_before_a_signed_literal": {
+   "VCR-7.28": {
+    "reached": false,
+    "why": "Only bare ZERO/ZEROS (ADD ZERO -1, VALUE ZERO -5) are written, never ALL ZERO and never another figurative constant, so the form stays legal at 2002."
+   }
+  },
+  "pb3974_evaluate_expression_subject_width": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The objects are side-effect-free arithmetic expressions and literals over unchanging items, so evaluation order and short-circuiting change nothing shown."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "Every selection subject is an arithmetic expression (A * B * C, BIG * BIG, ...); no literal subject is written."
+   }
+  },
+  "pb400_evaluate_condition_subject_forms": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Every EVALUATE's selection objects are TRUE, FALSE, OTHER or condition-names (W-VALID, SW-ON) with no side effect, so when each object is evaluated changes nothing shown."
+   }
+  },
+  "pb400_evaluate_signed_literal_operand": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Objects are literals (-5, - 5, -5 THRU -1) with no side effects; the outcome does not depend on evaluation time."
+   }
+  },
+  "pb4359_numval_c_anycase_free_word_85": {
+   "F.1-26": {
+    "reached": false,
+    "why": "The NUMVAL-C arguments 'USD1,234.56' and 'EUR9.99' hold no CR or DB."
+   }
+  },
+  "pb440_perform_empty_range_85": {
+   "VCR-7.53": {
+    "reached": false,
+    "why": "The AFTER level is 'B FROM 1', a literal, so augment-then-reset and reset-then-augment give the same A and B (A=4 B=1). The empty range shows nothing else."
+   }
+  },
+  "pb4515_zero_suppress_stored_value_zero": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The only BLANK WHEN ZERO item is 'WS-BWZ PIC ZZ9.99', numeric-edited without S."
+   }
+  },
+  "pb489_linage_qualified_operands": {
+   "F.1-30": {
+    "reached": true,
+    "why": "The third WRITE to each file (L3 on PRTL LINAGE 2, Q3 on PRTQ page size 2) passes the page body: a page overflow on a WRITE with both AT END-OF-PAGE and NOT AT END-OF-PAGE, and the expected output shows only 'L3 EOP'/'Q3 EOP'; the 1985 text implied both imperatives run."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "Both OPEN OUTPUTs meet conforming LINAGE values (page 2, footing 2, top 3, bottom 2, literal and R-GRP alike); no value rule is violated."
+   }
+  },
+  "pb4999-token-cut-at-margin-r": {
+   "F.1-14": {
+    "reached": false,
+    "why": "COMPUTE X = Y ** 0 with Y = 4: a positive base (the .7 past margin R is not read)."
+   }
+  },
+  "pb5022_report_sum_crossfoot_same_group": {
+   "VCR-7.87": {
+    "reached": false,
+    "why": "TOT = SUM SA SB, with SA and SB defined before TOT, so the 1985 definition-order crossfoot and the 2002 chain rule both give 4+6 = 10; the order of additions is not visible."
+   }
+  },
+  "pb5076_keyed_statements_without_phrases_covered_by_use_io": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Every keyed statement succeeds and the only status shown is FS 00; no 23/42/48/5x status arises on the single file connector."
+   }
+  },
+  "pb5076_sequential_read_without_at_end_covered_by_use": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and the at-end 10, both unchanged at 2002."
+   }
+  },
+  "pb5077_from_into_outside_the_record_area": {
+   "F.1-19": {
+    "reached": false,
+    "why": "Every FROM operand (WS-OUT, WS-NEW, WS-A) is an alphanumeric Working-Storage item, a valid MOVE sender to the alphanumeric record, so no 2002-refused FROM is written."
+   }
+  },
+  "pb5079-reset-higher-control": {
+   "VCR-7.96": {
+    "reached": false,
+    "why": "RESET ON FINAL in the CF for WS-A names a strictly higher control, legal under the 1985 and 2002 rules alike."
+   }
+  },
+  "pb5079-reset-own-control-legal": {
+   "VCR-7.96": {
+    "reached": true,
+    "why": "'SUM WS-AMT RESET ON WS-A' in 'TYPE IS CONTROL FOOTING WS-A' resets on the footing's own control: 1985 SR4 allows it (refuses only a lower level) and 2002 requires a higher one."
+   }
+  },
+  "pb5101_varying_after_from_outer_1985": {
+   "VCR-7.53": {
+    "reached": true,
+    "why": "'AFTER B FROM A' under TEST BEFORE resets B from the post-augment A at 1985, giving 'BEFORE-N= 6 ... B=4' and T2 '111213222333'. The 2002 order resets B before A is augmented, giving 8 bodies."
+   }
+  },
+  "pb5103_inspect_identifier_sizes_match": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "The identifier pairs are equal in size (WS-F/WS-T2 2/2, WS-ONE 1 for CHARACTERS, WS-CF/WS-CT 2/2), so the sizes never differ."
+   }
+  },
+  "pb5106-numeric-with-group-1985": {
+   "VCR-7.114": {
+    "reached": true,
+    "why": "IF SN = H, IF H2 = SN, IF ST = T and EVALUATE SN WHEN LO THRU HI compare separate-sign numerics with groups. The sign character counts at 1985 (U3/U5/U6 EQUAL, U7 IN) but not at 2002 (NOT EQUAL, OUT), as the two .out files show."
+   }
+  },
+  "pb510_figurative_keyword_spellings": {
+   "F.1-33": {
+    "reached": false,
+    "why": "B1 and B2 are PIC 9(3) BLANK [WHEN] ZERO, unsigned; the signed item N1 has no BLANK WHEN ZERO."
+   }
+  },
+  "pb5117_random_read_dup_status_1985": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 02 and 00; none of 23, 42, 48 or 5x/6x is observed (the changed 02 of the random READ KEY IS R-AK is VCR-7.55, not this item)."
+   },
+   "VCR-7.55": {
+    "reached": true,
+    "why": "READ F KEY IS R-AK with AA duplicated displays 'READ ALT AA 0001AA 02': 1985 sets 02 for any READ, 2002 limits 02 to READ NEXT/PREVIOUS, so the 2002 line shows 00."
+   }
+  },
+  "pb5119_format3_odo_forms_1985": {
+   "VCR-7.57": {
+    "reached": true,
+    "why": "Each format 3 'INSPECT G (2:) TALLYING N ... REPLACING CHARACTERS BY \"Z\"' raises N, the ODO object, and the expected 1985 lines (L1 HAZZZAB, L2 HZZZZZB, L3 HZZZZAB) take the new length for REPLACING, where 2002 identifies it once."
+   }
+  },
+  "pb5119_format3_odo_length_1985": {
+   "VCR-7.57": {
+    "reached": true,
+    "why": "'INSPECT G TALLYING N FOR ALL \"A\" REPLACING CHARACTERS BY \"Z\"' raises N from 3 to 5. The expected 'LENGTH 5 ZZZZZ'/'FULL ZZZZZB' replace over 5 characters at 1985, against 3 at 2002."
+   }
+  },
+  "pb5119_odo_object_changed_by_statement": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "SEARCH TE VARYING N starts at IX = 1 within N = 2, neither zero/negative nor past the last occurrence."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "The only SEARCH (L5) starts with 'SET IX TO 1', the first occurrence, with N = 2, so the index is never below the first occurrence."
+   }
+  },
+  "pb5121_search_index_below_table_85": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": true,
+    "why": "The SEARCH starts at IX = 0 (left by the PERFORM). The 1985 flow sends it to the WHEN tests (FOUND AT 2); 2002 GR4 makes the search unsuccessful, so it shows AT END."
+   },
+   "VCR-7.56": {
+    "reached": true,
+    "why": "PERFORM VARYING IX FROM 2 BY -1 UNTIL IX < 1 leaves IX at 0. At 1985 the SEARCH runs the WHEN tests and displays FOUND AT 2, but 2002 GR4 makes a zero starting index unsuccessful, so it displays AT END."
+   }
+  },
+  "pb5123_logical_not_before_relop": {
+   "VCR-7.74": {
+    "reached": true,
+    "why": "T13 'IF A > B AND NOT IS > C OR D' (A=5,B=9,C=6,D=3): at 1985 NOT is logical, (F) OR (5>3) gives the expected 'T13 TRUE'; at 2002 NOT IS > is the operator 'not greater', giving FALSE."
+   }
+  },
+  "pb5124_release_outside_record_range_85": {
+   "VCR-7.111": {
+    "reached": true,
+    "why": "RELEASE SR with SLEN 2, 9 and 0, and RELEASE SR FROM WREC with SLEN 12, fall outside the SD's 3 TO 8; the expected RETURN lines show them unreleased (1985: unsuccessful), where 2002 sets EC-SORT-MERGE-RELEASE."
+   }
+  },
+  "pb5125_relative_write_key_range_declarative": {
+   "F.1-2": {
+    "reached": false,
+    "why": "At 85 the shown statuses are 24 (keys 0 and 2147483648), 00 and 22, all unchanged at 2002 (the 34 is 2014's); no 23/42/48/5x status at either edition."
+   }
+  },
+  "pb5125_relative_write_key_range_pre2014": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 00, 24, 10; the WRITE in OPEN I-O is to a DYNAMIC access file, which 2002 allows in I-O, so no 48 arises."
+   }
+  },
+  "pb5127_use_before_reporting_sees_crossfoot": {
+   "VCR-7.87": {
+    "reached": false,
+    "why": "CROSS SUM SUB-A SUB-B is defined after both addends and no counter is its own addend, so the definition order (1985) and the dependency order (2002) give the same additions and the same USE lines."
+   }
+  },
+  "pb5130_integer_date_year_10000_85": {
+   "VCR-7.61": {
+    "reached": true,
+    "why": "DATE-OF-INTEGER (3067672)/(3068037) and DAY-OF-INTEGER (3068037)/(3067672) pass integer dates above INTEGER-OF-DATE(99991231) = 3067671, legal at 1985 and refused by the 2002 argument rule; the displayed year-10000 dates rest on it."
+   }
+  },
+  "pb5132-numeric-embedded-sign-with-group-1985": {
+   "VCR-7.114": {
+    "reached": true,
+    "why": "IF SE = GS and IF GL = SL compare embedded-sign numerics with their redefining groups: EQUAL at 1985 (their own bytes), NOT EQUAL at 2002 (the elementary move drops the sign)."
+   }
+  },
+  "pb5161_numval_c_currency_content_85": {
+   "F.1-26": {
+    "reached": false,
+    "why": "Argument-1 \"C17.25CR\" ends in uppercase CR, which 1985 matches; \"CRC1,234.50\" and \" - DB 3.5\" hold CR/DB only as the argument-2 currency string, not as the sign."
+   },
+   "VCR-7.62": {
+    "reached": true,
+    "why": "Argument-2 values \"Fr.\" (a '.'), \"CRC\" (CR), \"C1\" (a digit) and \"DB\" are each refused by 2002 15.55.2 rule 2, while 1985 asks only that argument-2 be alphanumeric."
+   }
+  },
+  "pb5176_move_figurative_binary_receiver": {
+   "VCR-7.138": {
+    "reached": true,
+    "why": "MOVE LOW-VALUES/HIGH-VALUES/ALL \"AB\" TO C4 (S9(4) COMP, 2 bytes) and LOW-VALUES TO P3: 1985 extends the fill to the receiver's character positions, 2002 to its digit count (4, 5), and the shown values (e.g. AB +16706) rest on the fill length; doubtful since the fill holds no digits, included."
+   }
+  },
+  "pb5182-unsigned-quotient-remainder-1985": {
+   "F.1-17": {
+    "reached": true,
+    "why": "DIVIDE DVD (-11) BY 3 GIVING QU (PIC 9) REMAINDER RM tests RM = -20 (the 1985 unsigned intermediate quotient); 2002 gives -2 whatever the quotient's sign, so U, UR, E and D would show BAD."
+   }
+  },
+  "pb5183_every_object_evaluated_85": {
+   "F.1-25": {
+    "reached": true,
+    "why": "Unreached objects FUNCTION RANDOM (5) reseed the sequence and CHECK-PARA shows EVALUATED at 1985; under 2002 left-to-right evaluation that stops at a false pair or selected phrase they are not evaluated and each line shows SKIPPED."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "The selection subjects are N, N ALSO N, TRUE and C, identifiers and TRUE; no literal subject is written."
+   }
+  },
+  "pb5186_negative_base_real_root_85": {
+   "F.1-14": {
+    "reached": true,
+    "why": "COMPUTE R ROUNDED = NB (-32) ** 0.2 shows -02.00 (a real root exists at 1985); 2002 raises the size error for a negative base with a non-integer exponent, so SIZE ERROR lines replace legs 1-3, 5 and 7."
+   }
+  },
+  "pb518_clause_placement_legal": {
+   "F.1-33": {
+    "reached": false,
+    "why": "'01 N-BWZ PIC 9(3) BLANK WHEN ZERO' is unsigned; no BLANK WHEN ZERO item has S in its PICTURE."
+   }
+  },
+  "pb5191-signed-numeric-blank-when-zero-85": {
+   "F.1-33": {
+    "reached": true,
+    "why": "N2 PIC S9(4) BLANK WHEN ZERO is a numeric item whose picture contains S, the form 2002 refuses."
+   }
+  },
+  "pb5197_record_contains_range_documents_1985": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00 and 10 (a 2002 out-of-range WRITE would be 44, outside this item)."
+   }
+  },
+  "pb5208_power_integral_exponents": {
+   "F.1-14": {
+    "reached": false,
+    "why": "Every power has base N = 3 (positive); no negative base is raised."
+   }
+  },
+  "pb5210_close_lock_exception_paths_85": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The program shows 42 for 'CLOSE N1 WITH LOCK' of an unopened file and for 'CLOSE S2'; 42 is among the statuses 2002 expands."
+   },
+   "VCR-7.70": {
+    "reached": true,
+    "why": "After 'CLOSE S1 WITH LOCK', 'OPEN INPUT S2' (another connector of the same physical file) is expected 38 at 1985; at 2002 only S1's connector is locked, so the S2 OPEN would not be refused as locked."
+   }
+  },
+  "pb5210_close_lock_locks_physical_file_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00, 38 and 47 only; none is 23, 42, 48 or 5x/6x."
+   },
+   "VCR-7.70": {
+    "reached": true,
+    "why": "After CLOSE S1 WITH LOCK, OPEN INPUT S2 (a second file-name on the same physical file pb5210s.dat) shows 38 at 1985; at 2002 the lock is on S1's file connector only, so OPEN S2 (and R2, I2) would succeed and the output differs."
+   }
+  },
+  "pb5217_write_beside_odo_record": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 00, 22 and 23 for the absent KEY2/KEY9 on READ, START, DELETE and REWRITE; those meanings are unchanged at 2002. The WRITEs to the dynamic-access XF1 open I-O are allowed in both editions, so no 48."
+   },
+   "R:GR-14.9.51.4-13": {
+    "reached": true,
+    "why": "WRITE S-R3 (7 bytes) to the fixed 10-byte file, WRITE R-R3, and WRITE V-R3 with L = 9 send bytes past record-name-1, and the reads show them (ABCDEFGZZZ, ABCDEFGYY), which 2002 leaves undefined."
+   }
+  },
+  "pb5238_read_inside_record_clause_is_no_length_conflict": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Every READ shows 00; the two connectors on each physical file are never open at the same time, so no 5x lock status can arise."
+   }
+  },
+  "pb5239_contained_without_procedure_division": {
+   "R:1985-FMT-X.2.3.1": {
+    "reached": true,
+    "why": "PB5239O has Environment and Data Divisions but no Procedure Division and contains PB5239I, the form 2002 refuses (program-definition nests only inside a present procedure-division)."
+   }
+  },
+  "pb5241_cancel_main_program_85": {
+   "VCR-7.66": {
+    "reached": true,
+    "why": "CANCEL \"PB5241M\" is executed by PB5241M itself, the active main program: 1985 GR8 takes no action, 2002 forbids canceling a program in the active state (EC-PROGRAM-CANCEL-ACTIVE), and the program shows the run continuing (AFTER-SELF-CANCEL M=1, SUB 2)."
+   }
+  },
+  "pb5243_table1_permitted_rows": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO is on B4 and S2 PIC 99, unsigned pictures."
+   },
+   "VCR-7.102": {
+    "reached": true,
+    "why": "G2 PIC X(5) SOURCE WS-C JUSTIFIED RIGHT has no COLUMN clause (Table 1 row 3 permits it); 2002 13.13.2 SR15 requires a COLUMN clause with JUSTIFIED, so the entry is refused at 2002."
+   }
+  },
+  "pb5244_report_footing_after_page_footing_next_group": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The report footing's LINE 20 is absolute and lies below both the 1985 limit (NEXT GROUP 19 + 1) and the 2002 limit (line after PF line 17); it prints on line 20 in both and the program shows only DONE."
+   }
+  },
+  "pb5245_terminate_saved_next_group": {
+   "VCR-7.59": {
+    "reached": true,
+    "why": "GENERATE 2 saves NEXT GROUP 10 (LINE-COUNTER 11 not below 10), then TERMINATE prints CF FINAL; the displayed PAGE/LINE is 2/11 at 1985 (saved integer applied) against 1/12 at 2002 (discarded)."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The only group after the saved integer is TERMINATE's control footing, which is VCR-7.59's case. No GENERATE'd body group follows the save."
+   }
+  },
+  "pb5246_group_indicate_suppressed_generate_85": {
+   "VCR-7.60": {
+    "reached": true,
+    "why": "The USE BEFORE REPORTING DL procedure SUPPRESSes GENERATEs 1 and 4; at 2002 they consume the GROUP INDICATE occasion, so lines [AA A 2] and [AA B 5] show spaces in the indicated columns."
+   }
+  },
+  "pb5248_sum_size_error_presentation": {
+   "VCR-7.58": {
+    "reached": true,
+    "why": "S1 PIC 9 SUM WS-B takes 5+6 = 11, a size error, and the program shows whether column 1 of the footing is a digit or a space: a digit by the 1985 MOVE, a space from 2002."
+   }
+  },
+  "pb5249_generate_report_name_sum_upon": {
+   "VCR-7.87": {
+    "reached": false,
+    "why": "S-UP and S-ALL sum only WS-AMT (an elementary item, not a sum counter), so there is no addend chain between sum counters."
+   }
+  },
+  "pb5250_same_sort_area_report_file_85": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": true,
+    "why": "I-O-CONTROL writes SAME SORT AREA FOR SRT-FILE RPT-FILE, naming the report file RPT-FILE in a sort-area SAME clause, which 2002 refuses."
+   }
+  },
+  "pb526_linage_ec_condition_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The 48 (WRITE) and 42 (CLOSE) it shows are for a file not open, the meanings 1985 VII.1.3.5 already gives; the output difference at 2002 comes from VCR-7.84 (the file left open), not from a changed status meaning."
+   },
+   "VCR-7.145": {
+    "reached": true,
+    "why": "Doubtful, so included: after the bad OPEN the B-W1 WRITE meets the violating LINAGE values, and at 2002 GR6 makes that WRITE (and every later one until CLOSE) raise EC-I-O-LINAGE (90). At 1985 it gets 48. The violation is found at OPEN, not by a WRITE."
+   },
+   "VCR-7.84": {
+    "reached": true,
+    "why": "OPEN OUTPUT LPB with WS-FT = 0 (footing 0) violates the LINAGE value rules; the expected 'B-OPEN FS=90' then 'B-W1 FS=48' and 'B-CLOSE FS=42' rest on 1985 leaving the file not open, while 2002 leaves it open (WRITE 90, CLOSE 00)."
+   }
+  },
+  "pb5302_search_advance_below_table_85": {
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The starting IX = -1 ends in AT END at both editions: at 1985 after one false WHEN and an increment to 0, which is out of range; at 2002 at once. The WHEN has no side effect and the index is not displayed."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "The SEARCH starts at IX = -1 and shows AT END in both editions. At 1985 the single WHEN IX = 2 is false, then the increment to 0 leaves the range (GR2b). At 2002 a negative index is unsuccessful at the start. The output does not change."
+   }
+  },
+  "pb5344-numval-c-argument-2-edge-spaces-85": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL-C (A1, CS) with A1 \"$  123.45\": no CR or DB."
+   }
+  },
+  "pb5345_power_failopen_shapes": {
+   "F.1-14": {
+    "reached": false,
+    "why": "2 ** U and 1 ** M have positive bases; M = -2 is an integer exponent."
+   }
+  },
+  "pb5385-debug-receiver-identified-at-store": {
+   "F.1-17": {
+    "reached": false,
+    "why": "Every DIVIDE ... REMAINDER has positive operands (7 BY 2, 50 BY 2, 7 BY 0), so the remainder's sign never depends on whether the quotient is signed."
+   }
+  },
+  "pb5386_arith_receiver_identified_at_store": {
+   "F.1-17": {
+    "reached": false,
+    "why": "'DIVIDE 7 BY 2 GIVING I REMAINDER WQ (I)' has dividend and divisor of the same sign, so the remainder does not depend on the quotient's sign."
+   }
+  },
+  "pb5412_from_part_of_the_record_area": {
+   "F.1-19": {
+    "reached": false,
+    "why": "Every FROM operand (R1 slices, R1-E(1), the RENAMES items, W) is alphanumeric, a valid MOVE sender to the group R1."
+   }
+  },
+  "pb5413_use_extend_covers_sequential_access_file": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The WRITE out of key order shows the sequence-error status 21, unchanged at 2002; the file is sequential access open EXTEND, so 48 does not apply."
+   }
+  },
+  "pb5419-signed-literal-opposite-group": {
+   "VCR-7.114": {
+    "reached": true,
+    "why": "Every leg compares a signed numeric literal with a group (IF G1 = -5, IF G2 = -5, IF -5 = G2, IF G3 > -11 ...), and the EQ/NE lines rest on the group-move image of the literal at 1985 versus the elementary alphanumeric rule at 2002."
+   }
+  },
+  "pb5423_reset_on_qualified_control": {
+   "VCR-7.96": {
+    "reached": false,
+    "why": "RESET ON WS-A sits in the CF for WS-B, and WS-A is the higher control (CONTROLS FINAL WS-A WS-B), legal at both editions."
+   }
+  },
+  "pb5425_static_sizes_accepted_85": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Each INSPECT operand pair has equal static sizes (\"AB\" BY W3 (3:) is 2 and 2; CHARACTERS BY W3 (4:) is 1; \"ZA\" TO UPPER-CASE (W2) is 2 and 2), so the sizes never differ at run time."
+   }
+  },
+  "pb5480_rewrite_after_truncated_read_85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00, 04, 44 and 10; none is 23, 42, 48 or a 5x/6x value."
+   },
+   "VCR-7.143": {
+    "reached": false,
+    "why": "RDF is RECORD VARYING FROM 5 TO 10, not a fixed record size, so no record description shorter than a fixed record size is rewritten."
+   }
+  },
+  "pb5481_literal_subject_literal_object_85": {
+   "VCR-7.75": {
+    "reached": true,
+    "why": "EVALUATE ZERO / 5 / \"A\" WHEN 0 / 5 / \"A\" write a literal subject against a literal object, which 2002 table 16 refuses."
+   }
+  },
+  "pb5484_no_phrase_size_error_continues": {
+   "F.1-14": {
+    "reached": false,
+    "why": "'COMPUTE R1 = NEG4 ** HALF' (-4 ** 0.5) has no real result, a size error in both editions; the continue-versus-fatal difference is F.1-15, not this item."
+   },
+   "F.1-17": {
+    "reached": false,
+    "why": "'DIVIDE 7 BY VALUE-ZERO GIVING R1 REMAINDER R2' divides by zero, so no remainder is computed, and R2 is reset by MOVE 0 before it is shown."
+   }
+  },
+  "pb5501_size_error_in_condition_continues": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only exponentiation is 'Z ** 0' (zero base); no negative base is raised to any exponent."
+   }
+  },
+  "pb566_blank_when_zero_stored_value": {
+   "F.1-33": {
+    "reached": false,
+    "why": "All BLANK WHEN ZERO items (WS-E ZZZ9, WS-P/WS-VZ 9(3), WS-HI 99, WS-CS $$$9.99) are without S."
+   }
+  },
+  "pb571_class_condition_one_table": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is IF XA IS ALPHABETIC on XA PIC X(4) (alphanumeric); the other class tests are NUMERIC on N9 PIC 9(4) and the class-name DIGIT on XD PIC X(4); no numeric-edited operand is tested."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is IF XA IS ALPHABETIC on XA PIC X(4) (alphanumeric); the other class tests are NUMERIC on N9 PIC 9(4) and the class-name DIGIT on XD PIC X(4); no numeric-edited operand is tested."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is IF XA IS ALPHABETIC on XA PIC X(4) (alphanumeric); the other class tests are NUMERIC on N9 PIC 9(4) and the class-name DIGIT on XD PIC X(4); no numeric-edited operand is tested."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is IF XA IS ALPHABETIC on XA PIC X(4) (alphanumeric); the other class tests are NUMERIC on N9 PIC 9(4) and the class-name DIGIT on XD PIC X(4); no numeric-edited operand is tested."
+   }
+  },
+  "pb5771_blank_when_zero_relation_compares_characters_85": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO is on WP PIC 9(5) and WP-E PIC ZZZZ9, neither with S."
+   }
+  },
+  "pb5785_read_into_record_clause_larger": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The only status shown is FS=00 from a successful READ; no 23, 42, 48, 5x or 6x condition arises."
+   }
+  },
+  "pb5785_read_into_record_clause_short_final": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00, 04 (short final record) and 10 (end of file); none of 23, 42, 48, 5x or 6x."
+   }
+  },
+  "pb5785_read_into_varying_depending_larger": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The only status shown is FS=00; no changed status value is reached."
+   }
+  },
+  "pb5785_relative_read_return_into_larger": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The only status shown is FS=00 (READ), and the RETURN shows no status; none of 23, 42, 48, 5x or 6x."
+   }
+  },
+  "pb5789_generate_report_name_no_detail_85": {
+   "VCR-7.87": {
+    "reached": false,
+    "why": "SK sums WS-A (not a sum counter) and SF in CFF rolls SK forward from another group; no crossfoot chain inside one group whose order could differ."
+   }
+  },
+  "pb5789_generate_report_name_one_detail_85": {
+   "VCR-7.87": {
+    "reached": false,
+    "why": "Same groups as the no-detail sibling: SK SUM WS-A, SF SUM SK in a different footing; no in-group addend chain."
+   }
+  },
+  "pb578_advancing_page_overflow_85": {
+   "F.1-30": {
+    "reached": true,
+    "why": "W2 and W3 (WRITE ... ADVANCING PAGE NOT AT END-OF-PAGE) cause a page overflow, and whether their NOT END-OF-PAGE DISPLAY runs is shown. 2002 settles that only END-OF-PAGE statements run, but the 1985 text implied the NOT arm also runs. The .85.out already omits it, so this is doubtful and included for the twin writer to check."
+   }
+  },
+  "pb5790-report-sign-separate-blank-when-zero-85": {
+   "F.1-33": {
+    "reached": true,
+    "why": "Report items PIC S9(3) SIGN LEADING/TRAILING SEPARATE BLANK WHEN ZERO: BLANK WHEN ZERO on a picture containing S, refused at 2002."
+   },
+   "VCR-7.102": {
+    "reached": true,
+    "why": "The entries combine SIGN and BLANK WHEN ZERO with SOURCE as Table 1's SOURCE row permits, a combination 2002's rules refuse (BLANK WHEN ZERO with S)."
+   }
+  },
+  "pb5790-sign-separate-blank-when-zero-85": {
+   "F.1-33": {
+    "reached": true,
+    "why": "WL PIC S9(5), WT PIC S9(3)V99, WE PIC S9(3) and GA PIC S9(3) each carry BLANK WHEN ZERO with S in the picture, the form 2002 refuses."
+   }
+  },
+  "pb5811_read_odo_past_maximum_by_edition": {
+   "F.1-2": {
+    "reached": false,
+    "why": "OD/ODW and ODR/ODRW share a physical file but are opened one after the other (CLOSE ODW before OPEN INPUT OD), so no 6x; it shows only 00."
+   }
+  },
+  "pb5823_saved_next_group_fit_test": {
+   "VCR-7.59": {
+    "reached": true,
+    "why": "After the third GENERATE saves NEXT GROUP 8, TERMINATE prints CF-K (LINE PLUS 0). The final 'PC LC' line is 2 12 at 1985 (fit test from FOOTING) against 2 10 at 2002 (saved integer discarded, LINE-COUNTER restored)."
+   },
+   "VCR-7.82": {
+    "reached": true,
+    "why": "The saved 8 from GENERATE 2 meets the control break's CF-K. At 1985 a body group is already on the page, so CF-K fits on page 1, line 12. At 2002 the saved integer forces a page advance first, which changes the third 'PC LC' line."
+   }
+  },
+  "pb5826_condition_without_variable_runs": {
+   "VCR-7.114": {
+    "reached": false,
+    "why": "Every relation compares literals or arithmetic expressions of literals (1 + 1 = 2, 1 = 2); no numeric operand is compared with a group item."
+   }
+  },
+  "pb5845_linage_open_refused_85": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The program shows 48 (WRITE R1 / WRITE R2 on a file not open) and 42 (CLOSE of a file not open); both are in the item's set of statuses 2002 changes or expands."
+   }
+  },
+  "pb5850-report-element-blank-when-zero": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The report entry is COLUMN 1 PIC 9(3) BLANK WHEN ZERO SOURCE Z, no S."
+   }
+  },
+  "pb5866_controls_distinct_items_85": {
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROLS ARE RT WS-B WS-E writes three different names for three different items, so the clause meets both the 1985 item rule and the 2002 name-uniqueness rule."
+   }
+  },
+  "pb5882_io_status_1985_values": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 04, 99 and 10."
+   }
+  },
+  "pb5886-power-shapes": {
+   "F.1-14": {
+    "reached": false,
+    "why": "1024 ** K with K = 0.5 has a positive base."
+   }
+  },
+  "pb5886_integer_term_shapes": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only power is N ** 2 with N = 1, a positive base and an integer exponent."
+   }
+  },
+  "pb5891-degree-over-cap": {
+   "F.1-14": {
+    "reached": false,
+    "why": "N ** 13 with N = 2: a positive base and an integer exponent."
+   }
+  },
+  "pb5891_p_scaled_exponent_85": {
+   "F.1-14": {
+    "reached": false,
+    "why": "3 ** U and 2 ** Z have positive bases and integer exponents (40, 20)."
+   }
+  },
+  "pb5891_scaled_product_exponent": {
+   "F.1-14": {
+    "reached": false,
+    "why": "1 ** (K * PZ): the base is 1 and the exponent is 10."
+   }
+  },
+  "pb5894_crossfoot_in_definition_order_85": {
+   "VCR-7.87": {
+    "reached": true,
+    "why": "SA SUM SB SC and T3 SUM T2 name counters defined later in CFK; 1985 reads SB/T2 before their additions (SA=3, T3=0), 2002 completes them first (SA=6, T3=3), changing the CF and FINAL lines."
+   }
+  },
+  "pb5895_sum_counter_its_own_addend_85": {
+   "VCR-7.87": {
+    "reached": true,
+    "why": "S5 SUM WS-A S5, X SUM Y X, Z SUM Z Y Z and the P/Q pair are self or mutual addends, chains that never terminate, refused at 2002 (13.16.52.2 SR3); the shown sums rest on the 1985 definition order."
+   }
+  },
+  "pb5910_reset_plain_qualified_control_85": {
+   "VCR-7.96": {
+    "reached": false,
+    "why": "S1 in CF WS-SUB has RESET ON WS-KEY, the major control: higher than the footing's level, legal under both the 1985 and the 2002 rule."
+   }
+  },
+  "pb5915_line_delimited_rewrite_medium_85": {
+   "VCR-7.143": {
+    "reached": false,
+    "why": "F is variable-length ('RECORD IS VARYING IN SIZE FROM 1 TO 20 ... DEPENDING ON RL'), so no REWRITE meets a fixed record size."
+   }
+  },
+  "pb5915_line_delimited_rewrite_size_85": {
+   "VCR-7.143": {
+    "reached": false,
+    "why": "F and G are variable-length (RECORD IS VARYING ... DEPENDING ON RL/GL), so no REWRITE meets a fixed record size."
+   }
+  },
+  "pb5924-arith-op-spaced-85": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only exponentiation M ** 3 has a positive base and integer exponent; no negative base is raised to a non-integer power."
+   }
+  },
+  "pb5924-clause-sequence-legal-85": {
+   "F.1-17": {
+    "reached": false,
+    "why": "DIVIDE 7 INTO 20 GIVING Q REMAINDER R: dividend and divisor are positive, so the quotient 2 is not negative; Q's unsigned PICTURE decides nothing."
+   }
+  },
+  "pb5981_report_heading_lower_limit_first_detail_85": {
+   "VCR-7.99": {
+    "reached": false,
+    "why": "RH1 LINE 4 lies within the 1985 limit (FIRST DETAIL 8 - 1 = 7) and the 2002 limit (line before PH's LINE 5 = 4); the program generates nothing and shows nothing."
+   }
+  },
+  "pb6024_column_past_999_accepted_85": {
+   "VCR-7.90": {
+    "reached": true,
+    "why": "COLUMN 990 PIC X(20) ends at column 1009 and D2 has COLUMN 1000: past the 999-column width 2002 assumes, so the program and its expected output file differ at 2002."
+   }
+  },
+  "pb6025_relative_next_group_past_page_limit_85": {
+   "VCR-7.59": {
+    "reached": false,
+    "why": "D1's NEXT GROUP PLUS 50 is relative; 1985 sets saved next group integer only for an absolute NEXT GROUP (XIII.3.10.8 GR6), so no saved integer exists at TERMINATE (and the report has no control footings)."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "No absolute NEXT GROUP, so no saved next group integer forces the page advance; the advance before GENERATE 2 comes from the fit test on LINE-COUNTER 20 (the 2002 refusal of PLUS 50 under PAGE LIMIT 20 is a different item)."
+   }
+  },
+  "pb6161_second_select_opens_an_open_file_85": {
+   "F.1-2": {
+    "reached": true,
+    "why": "The second SELECT's OPEN of the already-open physical file shows 41 (B-IN, C-IO, C-EXT, C-OUT, A-IO); at 2002 41 is keyed to the connector and the sharing conflict answers 61, so the shown statuses change."
+   }
+  },
+  "pb617_integer_arg_literal_constant": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only exponentiation is 2 ** 6, a positive base; no negative base is raised to a non-integer exponent."
+   }
+  },
+  "pb653_nested_float_operand": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only exponentiations are C2 ** 2 and FUNCTION SQRT(10) ** 2: positive bases, integer exponent."
+   }
+  },
+  "pb664_string_operand_screen": {
+   "VCR-7.80": {
+    "reached": false,
+    "why": "The only UNSTRING sends A4 PIC X(4) VALUE 'AB C', a 4-character item, never a zero-length one."
+   }
+  },
+  "pb6755-merge-giving-failed-write-closes-85": {
+   "F.1-31": {
+    "reached": true,
+    "why": "MERGE SW ... GIVING F3 (and SORT ... GIVING F3) hits status 21 on the implicit WRITE of a repeated prime key with no USE procedure; 1985 continues and closes F3 (MERGE S3=00, CLOSE 42, AA01 BB02) while 2002 terminates the MERGE, changing the shown lines."
+   }
+  },
+  "pb6755-merge-giving-failed-write-use-85": {
+   "F.1-31": {
+    "reached": false,
+    "why": "The failed implicit WRITEs (status 21) have the applicable USE AFTER STANDARD ERROR PROCEDURE ON F3, which completes normally, so 2002 GR12 also continues the MERGE: the output is the same."
+   }
+  },
+  "pb6767-critical-using-open-terminates-85": {
+   "F.1-31": {
+    "reached": false,
+    "why": "What fails is the implicit OPEN of the missing USING file (status 35); the GIVING file is never written, so the GIVING-WRITE rule of the item is not exercised."
+   },
+   "F.1-39": {
+    "reached": false,
+    "why": "The USING files MISS-N, MISS-U and SRC-B are ORGANIZATION SEQUENTIAL, not relative or indexed with random access."
+   }
+  },
+  "pb6778_next_page_detail_after_suppressed_85": {
+   "VCR-7.140": {
+    "reached": true,
+    "why": "Body-group sibling of the item: D2 LINE 4 ON NEXT PAGE after the suppressed D1 presents on page 1 at 1985 (PC 1 LC 4), while 2002 13.16.33.3 GR4a declares the fit of a NEXT PAGE group (not the first body group since INITIATE) unsuccessful and advances the page; doubtful scope, included for the twin writer."
+   }
+  },
+  "pb6778_report_footing_next_page_empty_page": {
+   "VCR-7.140": {
+    "reached": true,
+    "why": "RA (summary report, nothing presented) and RC (RH NEXT GROUP NEXT PAGE leaves page 2 empty) both have an RF 'LINE 3 ON NEXT PAGE' on an empty page; the displayed PAGE-COUNTER is 1/2 at 1985 against 2/3 at 2002."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "Each RF is LINE 3 ON NEXT PAGE and RH is LINE 1 with HEADING 1, inside both editions' vertical limits; where each group lands is decided by VCR-7.140 (the NEXT PAGE advance), not by a limit rule."
+   }
+  },
+  "pb686_linage_gr26_boundary_85": {
+   "F.1-30": {
+    "reached": true,
+    "why": "N4 (NFT LINAGE 4, no footing) and F4/P4 overflow the page body on WRITEs that have both AT END-OF-PAGE and NOT AT END-OF-PAGE, and the expected output shows only the EOP line; the 1985 text implied both imperatives run."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "All three files have literal, conforming LINAGE values (4 lines, footing 3 or none); no OPEN meets a value-rule violation."
+   }
+  },
+  "pb7007_linage_violation_then_advancing_page_85": {
+   "VCR-7.145": {
+    "reached": true,
+    "why": "W2 'WRITE F1R AFTER ADVANCING PAGE' with W-N = 0 finds a LINAGE violation; W4 (W-N 5, ADVANCING PAGE) is expected '00 01' at 1985, where 2002 keeps EC-I-O-LINAGE on every later WRITE until CLOSE."
+   }
+  },
+  "pb7028_literal_types_85": {
+   "VCR-7.28": {
+    "reached": false,
+    "why": "The only figurative constants written where a numeric literal is required are ZERO, ZEROS, ZEROES (ADD ... TO N); ALL SC-B and ALL \"AB\" are MOVEd to alphanumeric FOUR, not a numeric-literal position."
+   }
+  },
+  "pb7028_reserved_words_in_formats_85": {
+   "F.1-17": {
+    "reached": false,
+    "why": "DIVIDE AMT BY 5 GIVING QUO REMAINDER REM-N divides 24 by 5: dividend and divisor are both positive, so the unsigned quotient gives the same remainder 4 at both editions."
+   },
+   "F.1-33": {
+    "reached": false,
+    "why": "BZ is PIC 9(3) BLANK WHEN ZERO, no S in the picture."
+   },
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is TXT IS ALPHABETIC with TXT PIC X(3) (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is TXT IS ALPHABETIC with TXT PIC X(3) (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is TXT IS ALPHABETIC with TXT PIC X(3) (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "The only ALPHABETIC test is TXT IS ALPHABETIC with TXT PIC X(3) (alphanumeric), not numeric-edited; no ALPHABETIC-LOWER/UPPER test is written."
+   }
+  },
+  "pb7028_user_defined_words_data_85": {
+   "R:1985-SR-IV.4.2.2.1.1-L2.4": {
+    "reached": false,
+    "why": "The condition-name COND-SEVEN and every data-name (FLD-1, REC-A, ENT-1, 2ND-ITEM ...) are distinct words; no word serves as both a condition-name and a data-name."
+   }
+  },
+  "pb7029-blank-when-zero-display-items-85": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO is on BZ-N PIC 9(3) and BZ-E PIC ZZ9.99, neither with S."
+   }
+  },
+  "pb7029-symbolic-characters-class-currency-85": {
+   "R:1985-SR-VI.4.5.3-11": {
+    "reached": false,
+    "why": "CLASS LOW-ORD IS 1 THRU 2 and CLASS ENDS IS \"A\" THRU \"C\" specify 2 and 3 characters, far below the size of the native alphanumeric set."
+   }
+  },
+  "pb7030_arith_order_and_pairs_85": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The only exponentiation 2 ** 2 has a positive base and integer exponent; no negative base is raised to a non-integer power."
+   }
+  },
+  "pb7030_class_tests_alnum_85": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:1985-SR-VI.6.3.1.2-p9": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "No item tested by ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class name is numeric-edited: every operand is PIC X/A or a group."
+   }
+  },
+  "pb7030_divide_operands_and_forms_85": {
+   "F.1-17": {
+    "reached": false,
+    "why": "Every REMAINDER form divides 9 by 2 or S (7) by D (2), or by zero (a size error), so dividend and divisor never differ in sign and the remainder is the same whether or not the quotient is signed."
+   }
+  },
+  "pb7031_linage_data_names_next_page_85": {
+   "VCR-7.145": {
+    "reached": false,
+    "why": "Every LINAGE value is valid (body 5/3/4, footing 4/2/3, top and bottom 0), so no WRITE finds a violation."
+   }
+  },
+  "pb7031_read_into_use_at_end_and_rewrite_from_85": {
+   "F.1-19": {
+    "reached": false,
+    "why": "Every FROM operand (WRITE S-REC FROM WS-A, REWRITE S-REC FROM WS-NEW) is PIC X(4) into PIC X(4), a valid MOVE sender."
+   }
+  },
+  "pb7031_statement_optional_words_omitted_85": {
+   "F.1-18": {
+    "reached": false,
+    "why": "The one USE names FA, a sequential FD; the program has no SD."
+   }
+  },
+  "pb7033_dd_forms_85": {
+   "F.1-33": {
+    "reached": false,
+    "why": "BLANK WHEN ZERO / BLANK ZERO are on DBL and DBW PIC 9(3), unsigned pictures."
+   }
+  },
+  "pb7034_report_group_entry_formats_85": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The BLANK WHEN ZERO item is COLUMN 11 PIC 99, no S in its picture."
+   }
+  },
+  "pb7034_report_group_line_sum_forms_85": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The BLANK WHEN ZERO item is PIC 99 COLUMN 5; the signed S99 item has no BLANK WHEN ZERO."
+   }
+  },
+  "pb810_read_46_takes_no_at_end": {
+   "F.1-2": {
+    "reached": false,
+    "why": "Shows 10, 46 and the START INVALID 23 for a key not in the empty relative file, a 23 meaning 1985 already has; the output does not change at 2002."
+   }
+  },
+  "pb823_refmod_class_numeric": {
+   "R:1985-GR-VI.6.3.1.2-p6": {
+    "reached": false,
+    "why": "The ALPHABETIC test is on S (1:3), a reference-modified numeric item (category alphanumeric), and the rest are NUMERIC tests; no numeric-edited item is tested."
+   },
+   "R:1985-GR-VI.6.3.1.2-p7": {
+    "reached": false,
+    "why": "The ALPHABETIC test is on S (1:3), a reference-modified numeric item (category alphanumeric), and the rest are NUMERIC tests; no numeric-edited item is tested."
+   },
+   "R:1985-GR-VI.6.3.1.2-p8": {
+    "reached": false,
+    "why": "The ALPHABETIC test is on S (1:3), a reference-modified numeric item (category alphanumeric), and the rest are NUMERIC tests; no numeric-edited item is tested."
+   },
+   "R:SR-8.8.4.4.3-4": {
+    "reached": false,
+    "why": "The ALPHABETIC test is on S (1:3), a reference-modified numeric item (category alphanumeric), and the rest are NUMERIC tests; no numeric-edited item is tested."
+   }
+  },
+  "pb842_evaluate_condition_subject": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Objects are TRUE/FALSE/ANY, the condition W-S < 0 and the literal -2, all side-effect-free, so evaluation order changes nothing shown."
+   }
+  },
+  "pb957_next_group_control_85": {
+   "VCR-7.140": {
+    "reached": false,
+    "why": "R-CT has no report footing group (RH, PH, DE, two CFs only)."
+   },
+   "VCR-7.59": {
+    "reached": true,
+    "why": "GENERATE 4 saves NEXT GROUP 10 and TERMINATE then produces CF-N/CF-J. The expected 1985 output (page 'PH 5', N11, J12) applies the saved integer, while 2002 discards it (N12, J13 on the same page)."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The only saved NEXT GROUP integer (GENERATE 4) is followed by TERMINATE's footings (VCR-7.59's case). The earlier NEXT GROUP 10 and PLUS n cases are never saved."
+   }
+  },
+  "pb994_sort_merge_keyed_using_giving": {
+   "F.1-31": {
+    "reached": false,
+    "why": "Every implicit GIVING WRITE succeeds (unique keys into IXF in ascending key order, consecutive relative records into RLG/RLH), so no nonfatal status arises."
+   }
+  },
+  "w85_pb7024_close_any_category": {
+   "F.1-2": {
+    "reached": false,
+    "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 10 and 38."
+   }
+  },
+  "w85_pb7024_code_set_round_trip": {
+   "F.1-33": {
+    "reached": false,
+    "why": "The only BLANK WHEN ZERO entry is R-NUM PIC 9(3) BLANK WHEN ZERO, an unsigned picture with no S."
+   }
+  },
+  "w85_pb7024_fn_table": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL (\" 12.5 \") and NUMVAL-C (\"$1,234\", \"$\"): no CR or DB."
+   }
+  },
+  "w85_pb7024_function_reference": {
+   "F.1-26": {
+    "reached": false,
+    "why": "The only NUMVAL call is FUNCTION NUMVAL (\"12.50\"), with no CR or DB in the argument."
+   }
+  },
+  "w85_pb7035_numval_decimal_point_comma": {
+   "F.1-26": {
+    "reached": false,
+    "why": "NUMVAL (\" 12,50 CR \") writes CR in uppercase, which 1985 matches."
+   }
+  }
+ }
+}

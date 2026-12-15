@@ -30,10 +30,6 @@
    "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
   },
   "F.1-1-memory-size": {
-   "points": [
-    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#1",
-    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#2"
-   ],
    "tokens": [
     "MEMORY SIZE"
    ],
@@ -777,10 +773,6 @@
    "why": "the LABEL RECORDS clause"
   },
   "R:1985-GR-VI.4.4.4-1": {
-   "points": [
-    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#1",
-    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#2"
-   ],
    "tokens": [
     "MEMORY SIZE"
    ],

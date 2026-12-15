@@ -804,13 +804,21 @@ The register has one ITEM for each entry of every change list the held 2002 text
 FLAG-85 options) and of Table 7's rows, each a variant or a not-variant with its class. A variant names the 1985 rule ids it
 changes, the 2002 ids it has, and a checked quotation of each edition (a printed format, which has no sentence, is cited with
 a null quotation and names the format row). Its `change` says what a test across the edge needs: `alters` (the same legal
-source has another effect) a per-edition expected output `<id>.2002.out`; `restricts` and `relaxes` (a facility or a form that
-is legal on one side only) a flagged twin. One independent refuter attacks the whole register once; its verdicts are
+source has another effect) a per-edition expected output `<id>.2002.out`; `restricts` (a facility or a form legal at 85 and not at 2002) a
+flagged twin; `relaxes` (legal at 2002 and not at 85) reaches only a test 85 refuses. One independent refuter attacks the whole register once; its verdicts are
 `<older>-<newer>-refutations.jsonl` beside it, one record per item.
-`placement.py` classes every test accepted at 85 across the edge from its rules (a 2023 rule through the `next.to` carry
-of the 1985 rows that map to it): `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a rule whose change record is CHANGED or
-REMOVED, or absent, and that no item of the register judges: nothing shows it unchanged) and `unchanged`. `generate.py` refuses a test
-accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, or across a removal. The tests that
+`placement.py` classes every test accepted at 85 across the edge from what its PROGRAM writes and observes, never from the rules it
+cites (kb/Work PB7215, `kb/Work/PB7215/2026-12-15-classification-policies.md`): `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a
+candidate no judgment has decided) and `unchanged`; a test the older edition refuses (a flag at 85) is `relaxation` when its violation is a
+form 2002 makes legal. Each variant item says what reaches it in a program, in `<older>-<newer>-reach.json` (`reach.py`): `points`, the
+format points a test credits (`coverage.py`); `tokens`, patterns over the program's words with COPY text expanded (`Case.stream`);
+`reserved`, the words 2002 reserves that 1985 does not; `judged`, a question a reading of the program answers, each answer one record of
+`<older>-<newer>-judgments.json` with its reason, attacked once, all together, by one refuter (`<older>-<newer>-judgment-refutations.jsonl`);
+`named`, a candidate must also cite the item's rules. A `relaxes` item is reached by no test 1985 accepts and has no entry. The class is
+the strongest expression of the items reached (`not-placed`, `flagged-twin`, `per-edition-out`). `audit_variants.py --check` holds every
+other variant to an entry, every point id to the catalog and every judgment to one refuter record. `generate.py` refuses a test
+accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, across a removal, or across a
+candidate no judgment decides. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`, a
 ratchet the 2002 writing wave empties: a test not on it is refused, one on it that stands across no variant is
 refused until it leaves it. `python conformance-suite/harness/placement.py --report` prints the counts by class and by clause
@@ -818,7 +826,7 @@ family and `--list <file>` writes every test with its hits.
 
 **Rules judged one by one (`RULE-` items).** A 1985 rule a change list does not name has its own item, `R:<rule id>`, whose one source
 is `RULE-<rule id>`; the register holds one for every rule a test accepted at 85 cites whose change record is CHANGED, REMOVED or
-absent, so no test stands `unresolved`. The item is a not-variant of class `same-rule` (the two texts require the same, only the
+absent, so no rule is left unjudged. The item is a not-variant of class `same-rule` (the two texts require the same, only the
 wording or the structure differs; or another class of the schema) that names the rule it clears (`Register.cleared`), or a variant
 of its change: `alters`, `restricts`, `relaxes`, or `removed` (the 2002 text does not describe the facility and requires no
 diagnostic of its use: expression `not-placed`, the test is accepted at 85 only; a 2002 text that requires the use diagnosed is a

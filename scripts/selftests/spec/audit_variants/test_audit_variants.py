@@ -11,7 +11,7 @@ T = selftest_cases.subject(__file__)   # scripts/spec/audit_variants.py
 
 RULES = {
     "changes": {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
-                "relaxes": {"expression": "flagged-twin"}, "removed": {"expression": "not-placed"}},
+                "relaxes": {"expression": "relaxation"}, "removed": {"expression": "not-placed"}},
     "not-variant-classes": ["new-facility", "same-rule", "undefined-in-85"],
     "evidence": {"min-words": 3},
     "refutation": {"outcomes": ["UPHELD", "AMENDED", "OVERTURNED"]},
@@ -202,6 +202,39 @@ def case_11_the_register_reads_back_the_rules_it_clears(expect):
     reg = T.variants.parse(doc)
     expect.equal("a not-variant clears the rules it judges", sorted(reg.cleared()), ["O-1"])
     expect.equal("a variant of a rule no older rule carries into is found by that rule", [i.id for i in reg.by_rule()["L-1"]], ["G"])
+
+
+def _reach(doc, reach, judgments=None, refutations=(), points=None):
+    return T.reach_problems(doc, {"edge": "85|2002", "reach": reach}, {"edge": "85|2002", "judgments": judgments or {}}, list(refutations), RULES,
+                            points)
+
+
+def case_12_each_variant_but_a_relaxation_has_one_reach_entry(expect):
+    doc = _register()
+    doc["items"].append(_variant("R", change="relaxes", sources=["F.2-4"]))
+    ok = {"A": {"tokens": ["LABEL RECORDS?"], "why": "the clause"}}
+    expect.equal("an entry for each non-relaxation variant is well formed", _reach(doc, ok), [])
+    expect("a variant with no entry is named", _has(_reach(doc, {}), "A: a alters variant has no reach entry"), str(_reach(doc, {})))
+    expect("a relaxation with an entry is refused", _has(_reach(doc, {**ok, "R": {"judged": "q?", "why": "w"}}), "R: a relaxation is reached by no test"), "")
+    expect("an entry for no item is refused", _has(_reach(doc, {**ok, "Z": {"tokens": ["X"], "why": "w"}}), "Z: not a variant item"), "")
+    expect("an entry with no why is refused", _has(_reach(doc, {"A": {"tokens": ["X"]}}), "no why"), "")
+    expect("an entry that names no trigger is refused", _has(_reach(doc, {"A": {"why": "w"}}), "names no trigger"), "")
+    expect("a token that does not compile is refused", _has(_reach(doc, {"A": {"tokens": ["("], "why": "w"}}), "does not compile"), "")
+    expect("a point the catalog lacks is refused", _has(_reach(doc, {"A": {"points": ["p-9"], "why": "w"}}, points=frozenset({"p-1"})), "p-9"), "")
+    expect.equal("a point the catalog holds passes", _reach(doc, {"A": {"points": ["p-1"], "why": "w"}}, points=frozenset({"p-1"})), [])
+
+
+def case_13_each_judgment_has_one_refuter_record(expect):
+    doc = _register()
+    reach = {"A": {"tokens": ["X"], "judged": "q?", "why": "w"}}
+    judged = {"t-1": {"A": {"reached": True, "why": "the line"}}}
+    rec = {"test": "t-1", "item": "A", "outcome": "UPHELD", "reason": "r"}
+    expect.equal("a judgment with one record is well formed", _reach(doc, reach, judged, [rec]), [])
+    expect("a judgment with no record is named", _has(_reach(doc, reach, judged, []), "0 refuter records"), "")
+    expect("a record with no judgment is named", _has(_reach(doc, reach, {}, [rec]), "no such judgment"), "")
+    expect("a judgment with no reason is refused", _has(_reach(doc, reach, {"t-1": {"A": {"reached": True, "why": ""}}}, [rec]), "a judgment is"), "")
+    expect("a judgment of an item whose reach asks no question is refused",
+           _has(_reach(doc, {"A": {"tokens": ["X"], "why": "w"}}, judged, [rec]), "names no `judged` question"), "")
 
 
 if __name__ == "__main__":

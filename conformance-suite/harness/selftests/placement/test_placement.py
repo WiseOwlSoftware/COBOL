@@ -51,8 +51,9 @@ def case_03_the_latest_introduction_of_the_declared_constructs(expect):
 
 
 V = T.variants
+R = T.reach
 CHANGES = {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
-           "relaxes": {"expression": "flagged-twin"}, "removed": {"expression": "not-placed"}}
+           "relaxes": {"expression": "relaxation"}, "removed": {"expression": "not-placed"}}
 
 
 def _item(item_id, change, rows, latest=()):
@@ -65,41 +66,58 @@ def _cleared(item_id, rows, latest=()):
 
 EDGE = V.Register("85|2002", "85", "2002", (_item("I-alters", "alters", ["R-a"]), _item("I-restricts", "restricts", ["R-r"]),
                                             _item("I-gone", "removed", ["R-gone"]), _item("I-latest", "alters", [], ["L-1"]),
-                                            _cleared("I-same", ["R-changed"], ["L-2"])), {})
-OLDER = {"R-a": {}, "R-r": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}, "R-other": {}}
-EDGE_ROWS = {"R-a": {"next": {"kind": "KEPT"}}, "R-r": {"next": {"kind": "KEPT"}}, "R-kept": {"next": {"kind": "KEPT"}},
-             "R-changed": {"next": {"kind": "CHANGED"}}, "R-gone": {"next": {"kind": "REMOVED"}},
-             "R-other": {"next": {"kind": "CHANGED"}}, "N-1": {}}
+                                            _item("I-relax", "relaxes", ["R-x"]), _item("I-pts", "restricts", ["R-p"]),
+                                            _item("I-new", "restricts", ["R-n"]), _cleared("I-same", ["R-changed"], ["L-2"])), {})
+OLDER = {"R-a": {}, "R-r": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}, "R-other": {}, "R-x": {}, "R-p": {}, "R-n": {}}
+SPEC = R.Spec
+REACH = R.Reach("85|2002", {
+    "I-alters": SPEC((), (R._word("ALTERS-X"),), False, "does the output differ?", False, "w"),
+    "I-restricts": SPEC((), (R._word("FORM-R"),), False, None, False, "w"),
+    "I-gone": SPEC((), (R._word("GONE"),), False, None, False, "w"),
+    "I-latest": SPEC((), (), False, "does it?", False, "w"),
+    "I-pts": SPEC(("pt-1",), (), False, None, False, "w"),
+    "I-new": SPEC((), (), True, None, False, "w"),
+}, {"t-2": {"I-alters": R.Judgment(True, "w"), "I-latest": R.Judgment(False, "w")},
+    "t-neg": {"I-relax": R.Judgment(True, "w")}}, frozenset({"NEWWORD"}))
 
 
-def _stand(rules, successors=None):
-    return T.standing(rules, EDGE_ROWS, OLDER, successors or {}, EDGE, CHANGES)
+def _stand(rules, stream="", successors=None, test="t-1", points=frozenset()):
+    return T.standing(test, stream, points, rules, OLDER, successors or {}, EDGE, CHANGES, REACH)
 
 
-def case_04_a_test_is_classed_by_the_strongest_change_its_rules_meet(expect):
-    expect.equal("a kept rule with no variant is unchanged", _stand(["R-kept"]).klass, "unchanged")
-    expect.equal("an altering variant needs a per-edition output", _stand(["R-kept", "R-a"]).klass, "per-edition-out")
-    expect.equal("a restricting variant needs a flagged twin, over an altering one", _stand(["R-a", "R-r"]).klass, "flagged-twin")
-    got = _stand(["R-a", "R-r"]).hits
-    expect.equal("each hit names the rule, the item and the change", got, (("R-a", "I-alters", "alters"), ("R-r", "I-restricts", "restricts")))
+def case_04_a_test_is_classed_by_what_its_program_reaches(expect):
+    expect.equal("a program reaching nothing is unchanged, whatever rules it names", _stand(["R-a", "R-r"]).klass, "unchanged")
+    expect.equal("a rule with no recorded variant is unchanged", _stand(["R-kept"]).klass, "unchanged")
+    expect.equal("a candidate no judgment decides is unresolved", _stand(["R-a"], "ALTERS-X").klass, "unresolved")
+    expect.equal("a judged candidate decided as reached needs a per-edition output", _stand(["R-a"], "ALTERS-X", test="t-2").klass, "per-edition-out")
+    expect.equal("a token that reaches a restriction is a flagged twin, over an altering one", _stand([], "ALTERS-X FORM-R", test="t-2").klass, "flagged-twin")
+    got = _stand([], "ALTERS-X FORM-R", test="t-2").hits
+    expect.equal("each hit names the item's first rule, the item and the change", got, (("R-a", "I-alters", "alters"), ("R-r", "I-restricts", "restricts")))
+    expect.equal("a token inside another word is not the word", _stand([], "XFORM-RY").klass, "unchanged")
+    expect.equal("a restricting token needs no rule named", _stand([], "A FORM-R B").klass, "flagged-twin")
 
 
-def case_05_a_rule_no_change_record_clears_leaves_the_test_unresolved(expect):
-    expect.equal("a changed rule with no variant", _stand(["R-other"]).klass, "unresolved")
-    expect.equal("a rule with no older source", _stand(["N-9"]).klass, "unresolved")
-    expect.equal("a newer rule stands for the older rule that carries into it", _stand(["N-1"], {"N-1": ["R-r"]}).klass, "flagged-twin")
-    expect.equal("a variant outranks an unresolved rule", _stand(["R-changed", "R-a"]).klass, "per-edition-out")
+def case_05_a_point_a_judgment_and_a_reserved_word_reach_an_item(expect):
+    expect.equal("a credited point reaches an item", _stand([], points=frozenset({"pt-1"})).klass, "flagged-twin")
+    expect.equal("another point does not", _stand([], points=frozenset({"pt-2"})).klass, "unchanged")
+    expect.equal("a word the newer edition reserves reaches an item", _stand([], "MOVE NEWWORD TO X").klass, "flagged-twin")
+    expect.equal("a candidate of a rule-named item needs the rule", _stand([], "", test="t-2").klass, "unchanged")
+    expect.equal("a judged candidate decided as not reached is unchanged", _stand(["L-1"], test="t-2").klass, "unchanged")
+    expect.equal("a rule-named candidate with no judgment is unresolved", _stand(["L-1"]).klass, "unresolved")
+    expect.equal("a newer rule stands for the older rule that carries into it", _stand(["N-1"], "FORM-R", {"N-1": ["R-r"]}).klass, "flagged-twin")
 
 
 def case_06_a_test_across_a_variant_is_refused_unless_it_holds_the_output(expect):
-    twin = _stand(["R-r"])
+    twin = _stand([], "FORM-R")
     got = T.variant_refusals(["85", "2002"], False, twin, CHANGES)
     expect("a restriction accepted on both sides is refused whatever its outputs", len(got) == 1 and "flagged twin" in got[0], str(got))
     expect.equal("even with a newer output", len(T.variant_refusals(["85", "2002"], True, twin, CHANGES)), 1)
-    alters = _stand(["R-a"])
+    alters = _stand([], "ALTERS-X", test="t-2")
     got = T.variant_refusals(["85", "2002"], False, alters, CHANGES)
     expect("an alteration with no newer output is refused", len(got) == 1 and "<id>.2002.out" in got[0], str(got))
     expect.equal("the newer output clears it", T.variant_refusals(["85", "2002"], True, alters, CHANGES), [])
+    got = T.variant_refusals(["85", "2002"], True, _stand([], "ALTERS-X"), CHANGES)
+    expect("a candidate no judgment decides is refused", len(got) == 1 and "no judgment decides" in got[0], str(got))
     expect.equal("one side only is never refused", T.variant_refusals(["85"], False, twin, CHANGES), [])
     expect.equal("newer side only is never refused", T.variant_refusals(["2002", "2023"], False, twin, CHANGES), [])
     expect.equal("an unchanged test is never refused", T.variant_refusals(["85", "2002"], False, _stand(["R-kept"]), CHANGES), [])
@@ -110,17 +128,27 @@ def case_07_the_older_rules_a_newer_rule_carries_from(expect):
     expect.equal("successors inverts next.to", T.successors(rows, ["A", "B", "C", "D"]), {"N-1": ["A", "B"], "N-2": ["A"]})
 
 
-def case_08_a_register_item_clears_or_removes_a_rule_its_change_record_leaves_open(expect):
-    expect.equal("a not-variant item clears a changed rule", _stand(["R-changed"]).klass, "unchanged")
-    expect.equal("a not-variant item clears a rule of the newest text with no older source", _stand(["L-2"]).klass, "unchanged")
-    expect.equal("a variant of a rule of the newest text with no older source is a hit", _stand(["L-1"]).hits, (("L-1", "I-latest", "alters"),))
-    expect.equal("a removed facility is not placed at the newer edition, over a twin", _stand(["R-r", "R-gone"]).klass, "not-placed")
-    got = T.variant_refusals(["85", "2002"], True, _stand(["R-gone"]), CHANGES)
+def case_08_a_register_item_clears_or_removes_what_its_rule_leaves_open(expect):
+    expect.equal("a rule a not-variant item clears is unchanged", _stand(["R-changed"]).klass, "unchanged")
+    expect.equal("a variant of a rule of the newest text with no older source is a candidate until judged", _stand(["L-1"], test="t-3").klass, "unresolved")
+    expect.equal("a removed facility the program writes is not placed at the newer edition, over a twin", _stand([], "FORM-R GONE").klass, "not-placed")
+    got = T.variant_refusals(["85", "2002"], True, _stand([], "GONE"), CHANGES)
     expect("a removal accepted on both sides is refused", len(got) == 1 and "no longer describes" in got[0], str(got))
-    expect.equal("accepted at the older edition only is not refused", T.variant_refusals(["85"], False, _stand(["R-gone"]), CHANGES), [])
+    expect.equal("accepted at the older edition only is not refused", T.variant_refusals(["85"], False, _stand([], "GONE"), CHANGES), [])
 
 
-def case_09_an_unchanged_test_is_placed_by_its_accept_field_alone(expect):
+def case_09_a_relaxation_reaches_only_a_test_the_older_edition_refuses(expect):
+    expect.equal("a relaxation is no hit of a program the older edition accepts", _stand(["R-x"], "X").klass, "unchanged")
+
+    def neg(test, rules=("R-x",)):
+        return T.standing_negative(test, rules, OLDER, {}, EDGE, CHANGES, REACH)
+
+    expect.equal("a refused test whose violation is judged the relaxed form", neg("t-neg").klass, "relaxation")
+    expect.equal("a refused test with no judgment is unresolved", neg("t-new").klass, "unresolved")
+    expect.equal("a refused test of another rule stays as it is", neg("t-neg", ("R-kept",)).klass, "unchanged")
+
+
+def case_10_an_unchanged_test_is_placed_by_its_accept_field_alone(expect):
     order = ["85", "2002", "2014", "2023"]
     expect.equal("the newer edition joins in the order of the editions", T.placed(["85", "2014"], "2002", order), ["85", "2002", "2014"])
     src = ("      *>--- conformance-case\n      *> id: t\n      *> accept: [85]\n      *> source-format: fixed\n"
