@@ -57,3 +57,16 @@ over. A taker knows its own harness lock by `CLAUDE_PID`, never by process ances
 landing's lease and is deleted; the gate run's lock stays as a run's. Worktrees born leased and the prune's unlock go
 through the lease, the self-tests' runner sets the scratch-only guard in every self-test, and a drift test refuses a
 worktree lock written anywhere else (kb/Work PB7203's leases addendum).
+
+Step 6, input keys and impact (first part): `scripts/pipeline/keys.py` is the key of a case, the store of every
+observation at a key and the carry rule: every key holds the key code and the host's environment, which no caller can
+leave out; a key narrows below its target's floor only by a declared family, and falls back to the floor while a key
+defect suspends that family; a key carries only with a PASS and every red or UNJUDGED observation named by a kb/Work
+defect; a seeded 2 % of the carried cases runs uncarried, and an uncarried red where the store carries the key is a key
+defect. `scripts/pipeline/impact.py` computes which keys a diff moves from the targets' declared inputs, the generated
+outputs and the program differential's classes. Replayed on the recorded gates (kb/Work PB7203's keys-measured addendum),
+the rule selects all five reds that ended impact selection in October (I14, I17, I25, I29, I31: each touched an input
+every case of its target reads); it carries everything in two train re-gates whose tree was the member's validated head
+(35 gate-minutes) and two branches' untouched targets from main (32 host-minutes), and replaces the 23.6 gate-hours of
+bisection subsets by about 4.2 hours of probes. It leaves the audits, which have no key yet (9,020 of 9,288
+audit-seconds in the sample), and the coarse floors of Unit and RepoDrift, which read the suite tree whole.

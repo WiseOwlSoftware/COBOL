@@ -196,6 +196,14 @@ whose key the fix does not change keeps its result. A re-validation after `main`
 movement changed. Attribution probes the failing cases at the base, then with each member (rule 3); no whole-population
 subset runs.
 
+**Every validation the store holds is a reference, not only the run before.** A key is content, so a case carries from
+any observation at its key: the red run's finished cases, the subject's own validation at its head (a train whose tree is
+its member's validated head carries every case), and `main`'s landing, whose passes the land step publishes at their keys.
+A run stopped before it ended (an audit's red stopping the hosts, a host that died) leaves each case that ended as an
+observation at its key, so only the cases running at the stop run again. Measured on the recorded gates (kb/Work PB7203's
+keys-measured addendum): two train re-gates whose tree was the member's validated head carry everything (35 gate-minutes),
+and two build-local re-gates whose branch read none of a target's inputs carry it from `main` (32 host-minutes).
+
 **Why this does not repeat what made whole-population gating the rule.** The impact map it replaced guessed a test's reads
 from recorded coverage, so a read the recording missed dropped a red; it missed five reds the population would have run, and
 12 changes in a 48-verdict sample went red outside their own tests. Here a case's reads are its target's declared inputs,
@@ -221,6 +229,22 @@ any red of `main` (rule 3). The narrowing resumes when the defect's fix lands.
 This overturns `DESIGN-test-build-ci.md` 3.13 ("the population is the selection") and 3.17's "one whole-population gate at
 the head" (owner decision R2, kb/Work PB7203); the floor, the nets and the key-defect rule keep the soundness those sections
 bought.
+
+**As built (step 6, first part).**
+
+| Part | Mechanism |
+|---|---|
+| the key | `scripts/pipeline/keys.py` `Key`: the case, its family, floor or narrowed, and its parts (`Part`); `Keyer` is its one maker and puts the KEY_CODE digest (`key_code_digest` over `KEY_CODE`) and the host's ENVIRONMENT (`environment`) in every key, so no caller can leave either out. `Keyer.floor` keys a case at its target's key; `Keyer.narrowed` only by a family of `DECLARATIONS` (the Conformance carried families, the self-tests), each naming the drift test that holds it, with exactly the parts it declares, and at the floor while the family is suspended |
+| the store | `keys.Store`: every observation at a key (`PASS`, `RED`, `UNJUDGED`, and `NAMED`, a kb/Work defect naming the red and UNJUDGED observations before it), one JSON line each, appended under `<git common dir>/cobol-pipeline-keys/` through the one opener of a shared file |
+| the carry rule | `keys.carry`: a PASS and every RED or UNJUDGED observation named; `keys.decide` runs a case with no key and every case whose key does not carry, carries the rest, and runs a seeded `SAMPLE_RATE` (2 %) of the carried uncarried (`sample`, seeded by the validation's head) |
+| a key defect | `keys.key_defects`: an uncarried RED where the store carries the key; `keys.Suspensions` journals a family's suspension by its defect and its resumption when that defect's fix lands |
+| impact | `scripts/pipeline/impact.py` `impact`: a key-code path moves every key; a path a target's inputs match moves its floor; a generated dependency moves its dependents when its output digest moves (the generation's record decides; with none, its changed inputs count as moved); a target with a differential runs `whole` on an `everything` path, through the `capture` on a `program` or `case` path, its `floor-family` on an `uncarried` path. `selftests` moves a self-test whose PASS read a changed path; `plan` is the rule after a red |
+
+**What the measurement leaves** (kb/Work PB7203's keys-measured addendum, ranked by measured cost): the audits have no key
+yet, so every audit runs whenever the tree changes (9,020 of the sample's 9,288 audit-seconds stay); their family is the
+next declaration, each audit's reads traced as a self-test's are (`DESIGN-test-build-ci.md` 3.14.10) plus its git inputs.
+Then the floors of Unit and RepoDrift, which declare `conformance-suite/` whole (RepoDrift every population input), so a
+points record or a suite case runs every Unit case.
 
 ### 5.3 One owner per duty (R3)
 
