@@ -339,6 +339,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
           sparse-checkout-cone-mode: false
       - id: checkout-retry
         if: steps.checkout.outcome != 'success'
@@ -357,6 +358,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
           sparse-checkout-cone-mode: false
       - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
         if: steps.checkout.outcome == 'success' || steps.checkout-retry.outcome == 'success'
@@ -1198,6 +1200,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py
@@ -1214,6 +1217,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py
@@ -1336,6 +1340,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py
@@ -1358,6 +1363,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py

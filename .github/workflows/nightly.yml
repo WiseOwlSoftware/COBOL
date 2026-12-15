@@ -501,6 +501,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py
@@ -517,6 +518,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py
@@ -551,6 +553,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py
@@ -567,6 +570,7 @@ jobs:
             toolchain.env
             scripts/install-tool.sh
             scripts/toolchain.py
+            scripts/pipeline/git.py
             scripts/standard_streams.py
             scripts/live_tools.py
             scripts/scratch_repo.py
