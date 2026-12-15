@@ -1637,6 +1637,11 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
+    wiseowl_refusals, wiseowl_stale = measurements.failure_records(measured, reader.cases)
+    for rel, message in wiseowl_refusals:
+        reader.refuse(rel, 1, message)
+    for rel, message in wiseowl_stale:
+        reader.stale.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
             print(f"  REFUSED {r}")

@@ -28,6 +28,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
 | `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket and cause; `measurements/<compiler>/record.json` holds the compiler's version line and the editions whose record is complete |
+| `measurements/wiseowl/<edition>/<test id>.json` | A test WiseOwl FAILs or has NO VERDICT on (a passing test has no file), with its bucket (`refused-legal:`, `output-differs:`, `accepted-must-reject:`, `abend:`, `hang:`) and cause (`unclassified`, `test-defect`, `wiseowl-defect` with its kb/Work `note`); written by `measurements.py record --compiler wiseowl --edition 85 results.json`, checked against a run by `measurements.py verify` (kb/Work PB7195) |
 | `wiseowl/status-reads/<edition>/<test id>.json` | Whether a portable test that declares a file goes on past a critical I-O status (design §3.3), as WiseOwl's run of it read it |
 | `suites/` | Build output, never committed: `suites/<edition>/manifest.json`, `suites/wiseowl/manifest.json`, `completeness.json` |
 | `results/` | Build output, never committed: `results/<compiler>/results.json` and `junit.xml` |

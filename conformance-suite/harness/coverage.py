@@ -608,6 +608,14 @@ def read_record(edition: str = "85", directory: Path = POINTS_DIR, ids: list[str
     return out
 
 
+def translation_failures(edition: str) -> set[str]:
+    """The ids of the tests accepted at `edition` that WiseOwl fails to translate, by its failure record (`measurements.py`,
+    kb/Work PB7195): a test WiseOwl cannot parse has no parse to credit, so it credits no points and needs no points record, and
+    that record is what says it. A test with no such record that does not parse is a failure of this module."""
+    import measurements
+    return measurements.failure_counts(SUITE, "wiseowl", edition)["unparsed"]
+
+
 def accepted(edition: str) -> list:
     import obligations
     _, cases, _inputs = obligations.facts_of_repository(edition)
@@ -646,8 +654,9 @@ def unmet(edition: str) -> int:
     data = points.load()
     tests = accepted(edition)
     entries = read_entries(edition)
-    if (missing := sorted({c.test_id for c in tests} - set(entries))):
+    if (missing := sorted({c.test_id for c in tests} - set(entries) - translation_failures(edition))):
         raise RuntimeError(f"{len(missing)} test(s) accepted at {edition} have no points record (coverage.py --record): {missing}")
+    tests = [c for c in tests if c.test_id in entries]     # a test WiseOwl fails to translate credits nothing
     want = inputs_of(Catalog(data), points.digest(data), tests)
     if (other := sorted(t for t, w in want.items()
                         if (entries[t]["catalog"], entries[t]["reading"]) != (w["catalog"], w["reading"]))):
@@ -712,9 +721,11 @@ def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, s
                 cache[key] = cat.credit(rule, toks)
             got |= cache[key]
         credited[c.test_id] = got
-    if refused:
-        raise RuntimeError(f"{len(refused)} test(s) accepted at {edition} did not parse: {refused}")
-    print(f"measured {len(credited)} test(s), {len(cache)} distinct node shapes")
+    if (unexplained := sorted(set(refused) - translation_failures(edition))):
+        raise RuntimeError(f"{len(unexplained)} test(s) accepted at {edition} did not parse and have no WiseOwl failure record "
+                           f"saying so (measurements.py record --compiler wiseowl): {unexplained}")
+    print(f"measured {len(credited)} test(s), {len(cache)} distinct node shapes"
+          + (f"; {len(refused)} that WiseOwl fails to translate credit nothing" if refused else ""))
     return credited
 
 
