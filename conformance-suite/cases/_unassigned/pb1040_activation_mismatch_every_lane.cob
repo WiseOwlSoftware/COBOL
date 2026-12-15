@@ -6,7 +6,7 @@
 *> portable: unverified
 *>---
       *> The parameter-count and returning-item conformance check of a CALL, by name and through a program-pointer
-      *> (kb/Work PB1040). §2002:14.8.4.3 GR3 d): the conformance rules of 14.7 apply when the program is called,
+      *> (kb/Work PB1040). §2002:14.8.4.3 GR3d: the conformance rules of 14.7 apply when the program is called,
       *> and a violation sets EC-PROGRAM-ARG-MISMATCH "if checking for it is enabled in both the called program and
       *> calling runtime element, the program is not called", after which GR3 g) 1. sends the condition to the ON
       *> EXCEPTION phrase. §2002:14.7.1: "The number of arguments in the activating element shall be equal to the

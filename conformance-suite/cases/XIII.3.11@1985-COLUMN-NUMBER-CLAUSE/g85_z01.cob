@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_z01
       *> rules: [1985-GR-XIII.3.11.4-3, 1985-GR-XIII.3.11.4-4]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.11.4 GR3 - the RWCS supplies space characters

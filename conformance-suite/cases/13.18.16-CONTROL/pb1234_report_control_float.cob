@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1234 - a floating-point CONTROL operand. The report
       *> engine saves each control item's prior value as a string key,
       *> and a floating-point item had no restore arm, so the program

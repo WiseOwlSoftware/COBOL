@@ -10,7 +10,7 @@
       *> kb/Work PB418 — the INITIALIZE VALUE phrase over a Format 2 (table) VALUE clause, at the introduction
       *> edition of the table VALUE clause and of the TO VALUE / THEN TO DEFAULT phrases (COBOL-2002).
       *>
-      *> §2002:14.8.19.3 GR5c1b: an item qualifies by the VALUE phrase when "A data-item format or table format
+      *> §2002:14.8.19.3 GR5c.1.b: an item qualifies by the VALUE phrase when "A data-item format or table format
       *> VALUE clause is specified in the data description entry of the elementary data item."
       *> GR6a3: "If the data item is a table element, the literal in the VALUE clause that corresponds to the
       *> occurrence being initialized determines the sending-operand."

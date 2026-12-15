@@ -32,7 +32,7 @@
       *> Format 2 SET succeeds only if the new occurrence number "is a valid subscript for the table"
       *> (§2002:14.8.35.3 GR3b, otherwise "the execution of the SET statement is unsuccessful, and the content of the
       *> receiving operand is unchanged"), and a Format 1 SET TO an expression only if the subscript evaluates
-      *> successfully (§2002:14.8.35.3 GR2a1), where a subscript outside 1..5 sets EC-BOUND-SUBSCRIPT
+      *> successfully (§2002:14.8.35.3 GR2a.1), where a subscript outside 1..5 sets EC-BOUND-SUBSCRIPT
       *> (§2002:8.4.1.2.3 GR2). So at 2002 UP BY 9223372036854775800 from 1, the later UP BY 100, and SET IX TO -3
       *> each leave IX at 1: OVERFLOW=+0000000000000000001, NEGOCC=+0000000000000000001; the other lines are as
       *> below (§2002:14.8.35.3 GR3a for a non-integer amount).

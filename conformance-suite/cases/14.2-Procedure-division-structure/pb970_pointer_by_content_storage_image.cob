@@ -13,7 +13,7 @@
       *> passed BY CONTENT to a same-length NON-POINTER formal of a
       *> program called with no program-specifier and no NESTED
       *> phrase arrives as the pointer's STORAGE IMAGE.
-      *> §2002:14.7.1.2.2 rule 1: "the formal parameter shall be of the
+      *> §2002:14.7.1.2.2 SRL2.1: "the formal parameter shall be of the
       *> same length as the corresponding argument" - the whole rule
       *> when the formal is not of class object or pointer, so a
       *> POINTER into PIC X(8) or BINARY-DOUBLE conforms.
