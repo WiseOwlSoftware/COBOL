@@ -18,6 +18,19 @@ normalised; for an output difference the test's clause folder; for a crash or a 
 adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the 1985 or 1989 citation that shows it), `non-portable-test`
 or `wiseowl-expectation-defect`; a bucket nobody has adjudicated is `unclassified`, and the status line counts it.
 
+WISEOWL'S OWN FAILURES are the same mechanism with one difference (DESIGN-conformance-suite.md §5, §8, kb/Work PB7194):
+`measurements/wiseowl/<edition>/<test id>.json` exists only for a test WiseOwl FAILs or has NO VERDICT on (a test it passes has
+no file), `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}`; there is no `record.json`; and the cause is one of
+`unclassified` (what `record` writes), `test-defect` (the test is wrong: it is corrected, then passes or is withdrawn) or
+`wiseowl-defect` (a compiler fault, with the kb/Work `note` that holds it). WiseOwl is judged against each test's OWN
+expectation: a positive test (accepted at the edition) fails when WiseOwl refuses legal source (bucket `refused-legal:`, the
+first diagnostic), cannot parse it, or prints other output (`output-differs:`); a negative test (flagged at the edition, judged
+against its control) fails only when WiseOwl ACCEPTS what it must reject (`accepted-must-reject:`), a compile failure being
+that test's correct result. The population is every test of `cases/` accepted or flagged at the edition, a catalog row or not. `record --compiler wiseowl` writes the file of a test the run shows failing, removes
+the file of one it shows passing, and leaves the files of the tests the run did not cover. `failure_records` refuses a file on a
+cleared test (WiseOwl passes every cleared test) and reports one on a test of no `cases/` accepting the edition as stale;
+`verify` compares a run with the files and names each test they disagree on.
+
 This is not `baselines/<compiler>/`: a baseline names only tests the edition's SUITE holds (a cleared test,
 `config.check_tree`), and the measurement covers the tests Stage 2 has yet to clear. `record` also writes the cleared
 tests' verdicts into the baseline, so the regression net starts from them. `check_tree` is the generator's refusal of a
@@ -48,6 +61,17 @@ FAILED = ("FAIL", "NO VERDICT")
 UNCLASSIFIED = "unclassified"
 NON_PORTABLE = "non-portable-test"
 CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", NON_PORTABLE, "wiseowl-expectation-defect")
+#: The compilers whose record holds only their failures (the module docstring), by the name `measurements/` holds them under.
+FAILURES_ONLY = frozenset({"wiseowl"})
+TEST_DEFECT = "test-defect"
+WISEOWL_DEFECT = "wiseowl-defect"
+WISEOWL_CAUSES = (UNCLASSIFIED, TEST_DEFECT, WISEOWL_DEFECT)
+#: A failures-only entry's fields after its verdict: a `wiseowl-defect` carries the kb/Work note that holds the fault.
+WISEOWL_FIELDS = ("bucket", "cause", "note")
+NOTE = re.compile(r"^PB\d+$")
+#: The buckets of a failure in WiseOwl's translation of the source (its front end refusing or failing to parse it, or the
+#: compiler crashing or hanging on it): such a test has no parse to credit, so it credits no coverage points (coverage.py, §3.4).
+UNPARSED_BUCKETS = ("refused-legal: ", "abend: ", "hang: ")
 #: The one file of a measurement that is no test's entry: the version line of the compiler measured, and the editions whose
 #: record is complete. `record` writes it only when either changes, so a slice that records a test leaves it as it is.
 HEADER = "record.json"
@@ -69,9 +93,21 @@ def path_of(root: Path, compiler: str) -> Path:
     return root / DIRECTORY / compiler
 
 
-def entry_of(verdict: str, failure: dict[str, str] | None) -> dict[str, str]:
-    """One test's file: its verdict and, for a failure, its bucket, cause and citation (FAILURE_FIELDS)."""
-    return {"verdict": verdict, **{k: (failure or {})[k] for k in FAILURE_FIELDS if k in (failure or {})}}
+def entry_of(verdict: str, failure: dict[str, str] | None, fields: tuple[str, ...] = FAILURE_FIELDS) -> dict[str, str]:
+    """One test's file: its verdict and, for a failure, its bucket, cause and citation (FAILURE_FIELDS; a failures-only
+    compiler's `WISEOWL_FIELDS`)."""
+    return {"verdict": verdict, **{k: (failure or {})[k] for k in fields if k in (failure or {})}}
+
+
+def failure_population(cases: Iterable[Any], edition: str) -> set[str]:
+    """The ids of the tests a failures-only compiler's record may name at `edition`: every test of `cases/` that accepts it
+    (a positive test) or is flagged at it (a negative test, judged by its control), a catalog row or not."""
+    return {c.test_id for c in cases if c.tree == "cases" and judged_at(c, edition)}
+
+
+def judged_at(case: Any, edition: str) -> bool:
+    """Is `case` judged at `edition`: accepted there (a positive test) or flagged there (a negative one)?"""
+    return edition in case.accept or (case.flag is not None and edition in case.flag.at)
 
 
 def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
@@ -101,8 +137,12 @@ _UNTAGGED = re.compile(r"^(?:\S+?:\d+: )?(?:(?:error|warning): )?")
 _NOISE = re.compile(r"_FORTIFY_SOURCE|<command-line>|In file included|in paragraph|note: ")
 
 
-def bucket_of(result: dict[str, Any]) -> str:
-    """The mechanical bucket of one failing result of `run.py` (the module docstring); raises on a verdict that has none."""
+def bucket_of(result: dict[str, Any], own: bool = False) -> str:
+    """The mechanical bucket of one failing result of `run.py` (the module docstring); raises on a verdict that has none.
+    `own` is the bucket of a failures-only compiler (WiseOwl's own), which judges each test against ITS expectation: a
+    positive test fails by `refused-legal: <first diagnostic>` (it did not translate), `output-differs: <clause>` or a crash,
+    a hang or a runaway; a negative (flagged) test fails by `accepted-must-reject: <clause>`, the compiler reporting no
+    diagnostic at the marked line that its control did not."""
     reason, verdict = result.get("reason", ""), result["verdict"]
     if verdict == "NO VERDICT":
         if "hang guard" in reason:
@@ -114,6 +154,10 @@ def bucket_of(result: dict[str, Any]) -> str:
         raise ValueError(f"{result['id']}: a NO VERDICT of no known kind: {reason!r}")
     if verdict != "FAIL":
         raise ValueError(f"{result['id']}: {verdict} has no bucket")
+    if own and result.get("expect") == "flag":
+        if reason.startswith("no diagnostic at the marked line"):
+            return f"accepted-must-reject: {result['clause']}"
+        raise ValueError(f"{result['id']}: a flagged FAIL of no known kind: {reason!r}")
     if reason.startswith("it did not translate"):
         diagnostics = [d.strip() for d in reason.split("): ", 1)[1].split(" | ") if d.strip()]
         # The first diagnostic of the compile: a driver's own note (a redefined macro, a source file name line) is not it.
@@ -121,13 +165,13 @@ def bucket_of(result: dict[str, Any]) -> str:
         tagged = _DIAGNOSTIC.search(first)
         message = first[tagged.end():] if tagged else _UNTAGGED.sub("", first, count=1)
         message = re.sub(r"'[^']*'|‘[^’]*’", "'N'", message)
-        return "compile: " + re.sub(r"\d+", "#", message)
+        return ("refused-legal: " if own else "compile: ") + re.sub(r"\d+", "#", message)
     if reason.startswith(("the output differs", "the output file")):
-        return f"output: {result['clause']}"
+        return f"{'output-differs' if own else 'output'}: {result['clause']}"
     raise ValueError(f"{result['id']}: a FAIL of no known kind: {reason!r}")
 
 
-def record_results(results: Iterable[dict[str, Any]], previous: dict[str, Any] | None) -> dict[str, Any]:
+def record_results(results: Iterable[dict[str, Any]], previous: dict[str, Any] | None, own: bool = False) -> dict[str, Any]:
     """The `{verdicts, failures}` of one edition from run.py's `tests` entries; an adjudicated cause of an earlier
     record is kept for a test whose bucket is the same."""
     verdicts: dict[str, str] = {}
@@ -136,7 +180,7 @@ def record_results(results: Iterable[dict[str, Any]], previous: dict[str, Any] |
     for r in results:
         verdicts[r["id"]] = r["verdict"]
         if r["verdict"] in FAILED:
-            bucket = bucket_of(r)
+            bucket = bucket_of(r, own)
             kept = old.get(r["id"])
             failures[r["id"]] = dict(kept) if kept and kept["bucket"] == bucket else {"bucket": bucket, "cause": UNCLASSIFIED}
     return {"verdicts": dict(sorted(verdicts.items())), "failures": dict(sorted(failures.items()))}
@@ -148,6 +192,8 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
     """`compiler`'s measurement under the suite `root` as `{"version": ..., "editions": {edition: {"verdicts": {test:
     verdict}, "failures": {test: {bucket, cause[, citation]}}[, "complete": True]}}}`, and its problems, each `(its path
     relative to root, what is wrong)`; a missing measurement is none (None) and no problem."""
+    if compiler in FAILURES_ONLY:
+        return load_failures(root, compiler)
     directory = path_of(root, compiler)
     record, problems = config.load_editions(directory, root, HEADER)
     if record is None:
@@ -202,11 +248,49 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
     return (None if problems else {"version": header["version"], "editions": editions}), problems
 
 
+def load_failures(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[str, str]]]:
+    """`load` of a failures-only compiler (the module docstring): the same shape, `version` empty, `verdicts` and `failures`
+    naming the same tests (every one a FAIL or NO VERDICT), a failure's `note` present exactly for the cause `wiseowl-defect`."""
+    directory = path_of(root, compiler)
+    record, problems = config.load_editions(directory, root)
+    if record is None:
+        return None, problems
+    editions: dict[str, Any] = {}
+    for edition, entries in record.items():
+        verdicts: dict[str, str] = {}
+        failures: dict[str, dict[str, str]] = {}
+        for t, entry in entries.items():
+            where = f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}"
+            if (not isinstance(entry, dict) or not {"verdict", "bucket", "cause"} <= set(entry)
+                    or set(entry) - {"verdict", *WISEOWL_FIELDS} or not all(isinstance(v, str) for v in entry.values())):
+                problems.append((where, "an entry holds its verdict, bucket and cause and, for a wiseowl-defect, its note"))
+            elif entry["verdict"] not in FAILED:
+                problems.append((where, f"{entry['verdict']!r} is not {' or '.join(FAILED)}: a test {compiler} passes has no "
+                                        f"file here"))
+            elif not entry["bucket"]:
+                problems.append((where, "a failure with an empty bucket"))
+            elif entry["cause"] not in WISEOWL_CAUSES:
+                problems.append((where, f"cause {entry['cause']!r} is not one of {', '.join(WISEOWL_CAUSES)}"))
+            elif (entry["cause"] == WISEOWL_DEFECT) != ("note" in entry):
+                problems.append((where, f"a note goes with the cause {WISEOWL_DEFECT}, and only with it"))
+            elif "note" in entry and not NOTE.match(entry["note"]):
+                problems.append((where, f"the note {entry['note']!r} is no kb/Work id (PB<number>)"))
+            else:
+                verdicts[t] = entry["verdict"]
+                failures[t] = {k: entry[k] for k in WISEOWL_FIELDS if k in entry}
+        editions[edition] = {"verdicts": verdicts, "failures": failures}
+    return (None if problems else {"version": "", "editions": editions}), problems
+
+
 def write(root: Path, compiler: str, version: str, editions: dict[str, Any]) -> None:
     """Make `compiler`'s measurement under the suite `root` hold `editions` (`load`'s shape), measured by `version`: one file
     per test and edition (`config.write_editions`), and its HEADER, each written only when it does not already hold
     what it is to hold."""
     directory = path_of(root, compiler)
+    if compiler in FAILURES_ONLY:
+        config.write_editions(directory, {e: {t: entry_of(v, body["failures"].get(t), WISEOWL_FIELDS)
+                                              for t, v in body["verdicts"].items()} for e, body in editions.items()})
+        return
     config.write_editions(directory, {e: {t: entry_of(v, body["failures"].get(t)) for t, v in body["verdicts"].items()}
                                       for e, body in editions.items()}, HEADER)
     directory.mkdir(parents=True, exist_ok=True)
@@ -246,7 +330,7 @@ def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) ->
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
         for edition, body in ((raw or {}).get("editions") or {}).items():
-            if edition in populations and body.get(COMPLETE):
+            if compiler not in FAILURES_ONLY and edition in populations and body.get(COMPLETE):
                 out += [(f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}",
                          f"{edition} {t}: no recorded verdict, and the {edition} record is complete: run the test with "
                          f"`run.py --compiler {compiler}` and `measurements.py record` (§5, kb/Work PB7025)")
@@ -261,7 +345,7 @@ def stale_records(measured: Measured, populations: dict[str, set[str]]) -> list[
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
         for edition, body in ((raw or {}).get("editions") or {}).items():
-            if edition in populations:
+            if compiler not in FAILURES_ONLY and edition in populations:
                 out += [(f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}",
                          f"{edition} {t}: no test of the {edition} population has this id")
                         for t in sorted(set(body["verdicts"]) - populations[edition])]
@@ -288,6 +372,45 @@ def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple
                      f"correct the recorded cause (§8 Stage 2)")
                     for t, f in sorted(body["failures"].items()) if f["cause"] == NON_PORTABLE and t in cleared.get(edition, ())]
     return out
+
+
+def failure_records(measured: Measured, cases: Iterable[Any]) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """The refusals and the stale records of every failures-only compiler's record (the module docstring), as `(relative
+    path, message)`: a file on a CLEARED test is refused (a clearing needs WiseOwl to pass the test, §8 Stage 2, so the file is
+    out of date or the test was cleared wrongly), and a file on a test no `cases/` test of its edition has is stale (`record`
+    drops it at the next measurement). That a `wiseowl-defect`'s note is a kb/Work item is the register's check, not this one's:
+    the conformance target reads no note."""
+    by_id = {c.test_id: c for c in cases if c.tree == "cases"}
+    refusals: list[tuple[str, str]] = []
+    stale: list[tuple[str, str]] = []
+    for compiler, (raw, _) in measured.items():
+        if compiler not in FAILURES_ONLY:
+            continue
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            for t, f in sorted(body["failures"].items()):
+                where = f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}"
+                case = by_id.get(t)
+                if case is None or not judged_at(case, edition):
+                    stale.append((where, f"{edition} {t}: no test of `cases/` accepted or flagged at {edition} has this id"))
+                elif case.in_suite:
+                    refusals.append((where, f"{edition} {t}: the test is cleared, so {compiler} passes it, and its file records "
+                                            f"a failure: run it (`run.py --compiler {compiler}`) and `measurements.py record "
+                                            f"--compiler {compiler}`, which removes the file of a passing test, or withdraw the "
+                                            f"test again (§8, kb/Work PB7195)"))
+    return refusals, stale
+
+
+def failure_counts(root: Path, compiler: str, edition: str) -> dict[str, Any]:
+    """A failures-only compiler's term of the status line for one edition: `failures`, the tests it fails (each has a file),
+    `unclassified` of them with no cause decided, and `unparsed`, the ids whose failure is in the compiler's translation of the
+    source (`UNPARSED_BUCKETS`), which credit no coverage points. A missing record has no failure."""
+    raw, problems = load(root, compiler)
+    if problems:
+        raise ValueError("; ".join(f"{where}: {why}" for where, why in problems))
+    failures = (((raw or {}).get("editions") or {}).get(edition) or {"failures": {}})["failures"]
+    return {"failures": len(failures),
+            "unclassified": sum(1 for f in failures.values() if f["cause"] == UNCLASSIFIED),
+            "unparsed": {t for t, f in failures.items() if f["bucket"].startswith(UNPARSED_BUCKETS)}}
 
 
 def unmet(root: Path, compiler: str, edition: str, population_ids: set[str]) -> dict[str, int]:
@@ -317,6 +440,53 @@ def select(results_files: list[Path], edition: str,
                 merged[r["id"]] = r
     chosen = {t: r for t, r in merged.items() if t in population_ids}
     return chosen, len(merged) - len(chosen)
+
+
+def record_failures(root: Path, compiler: str, edition: str, results_files: list[Path],
+                    population_ids: set[str]) -> tuple[dict[str, Any], int]:
+    """`record` of a failures-only compiler: the edition's failures after the run, and the number of results set aside. A test
+    the run shows failing has its file (the cause an earlier record adjudicated kept while its bucket is the same), one it shows
+    passing or NOT APPLICABLE has none, and a test the run did not cover keeps its file while it is in the population."""
+    merged, aside = select(results_files, edition, population_ids)
+    previous, problems = load(root, compiler)
+    if problems:
+        raise ValueError("; ".join(f"{where}: {why}" for where, why in problems))
+    editions = dict((previous or {}).get("editions", {}))
+    prior = editions.get(edition) or {"verdicts": {}, "failures": {}}
+    fresh = record_results(merged.values(), prior, own=True)
+    body = {key: dict(sorted({**{t: v for t, v in prior[key].items() if t not in merged and t in population_ids},
+                              **fresh[key]}.items())) for key in ("verdicts", "failures")}
+    body["verdicts"] = {t: v for t, v in body["verdicts"].items() if v in FAILED}
+    editions[edition] = body
+    write(root, compiler, "", editions)
+    return body, aside
+
+
+def verify(root: Path, compiler: str, edition: str, results_files: list[Path],
+           population_ids: set[str]) -> tuple[list[tuple[str, str]], int]:
+    """What a failures-only compiler's files and a run disagree on, as `(the test's file, message)`, and how many tests the run
+    covered: a failure with no file, a file on a test the run passes, a file whose bucket is not the run's. It is the one check
+    that sees a failure no file of the tree can show; `record` makes the files agree."""
+    merged, _ = select(results_files, edition, population_ids)
+    previous, problems = load(root, compiler)
+    if problems:
+        raise ValueError("; ".join(f"{where}: {why}" for where, why in problems))
+    held = ((previous or {}).get("editions") or {}).get(edition) or {"failures": {}}
+    out: list[tuple[str, str]] = []
+    for t, r in sorted(merged.items()):
+        where = f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}"
+        have = held["failures"].get(t)
+        if r["verdict"] in FAILED:
+            bucket = bucket_of(r, own=True)
+            if have is None:
+                out.append((where, f"{edition} {t}: the run's {r['verdict']} has no file "
+                                   f"(`measurements.py record --compiler {compiler}`)"))
+            elif have["bucket"] != bucket:
+                out.append((where, f"{edition} {t}: the file's bucket is {have['bucket']!r}, the run's is {bucket!r}"))
+        elif have is not None:
+            out.append((where, f"{edition} {t}: the run's {r['verdict']} keeps a file "
+                               f"(`measurements.py record --compiler {compiler}` removes it)"))
+    return out, len(merged)
 
 
 def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
@@ -358,13 +528,21 @@ def main(argv: list[str]) -> int:
     rec = sub.add_parser("record", help="record a run's results as the edition's measurement")
     rec.add_argument("--compiler", required=True)
     rec.add_argument("--edition", required=True)
-    rec.add_argument("--version", required=True, help="the compiler's version line, as `cobc --version` prints it")
+    rec.add_argument("--version", help="the compiler's version line, as `cobc --version` prints it (a failures-only compiler "
+                                       "records none)")
     rec.add_argument("results", nargs="+", type=Path,
                      help="run.py's results.json, a later file replacing an earlier one; a whole run is fine, the "
                           "edition's population is selected from it")
+    ver = sub.add_parser("verify", help="compare a run with a failures-only compiler's files; exit 1 naming each disagreement")
+    ver.add_argument("--compiler", required=True, choices=sorted(FAILURES_ONLY))
+    ver.add_argument("--edition", required=True)
+    ver.add_argument("results", nargs="+", type=Path, help="run.py's results.json")
     args = ap.parse_args(argv)
-    if args.command != "record":
-        ap.error("a command (record)")
+    if args.command not in ("record", "verify"):
+        ap.error("a command (record or verify)")
+    if args.command == "record" and (args.version is None) != (args.compiler in FAILURES_ONLY):
+        ap.error(f"--version is the compiler's version line, required for a compiler that records every verdict and refused "
+                 f"for {', '.join(sorted(FAILURES_ONLY))}, which records none")
     sys.path.insert(0, str(SUITE.parent / "scripts" / "spec"))
     import generate as g
     inputs, problems = g.repository_inputs()
@@ -376,6 +554,20 @@ def main(argv: list[str]) -> int:
     if args.edition not in held:
         print(f"{VERDICT}ERROR — {args.edition} is no held edition older than the newest ({', '.join(held)}) ===")
         return 2
+    if args.compiler in FAILURES_ONLY:
+        ids = failure_population(reader.cases, args.edition)
+        if args.command == "verify":
+            disagree, covered = verify(SUITE, args.compiler, args.edition, args.results, ids)
+            for where, message in disagree:
+                print(f"  {where}: {message}")
+            print(f"{VERDICT}{'RED' if disagree else 'CURRENT'} — {args.compiler} at {args.edition}: the run covered {covered} "
+                  f"of {len(ids)} tests, {len(disagree)} disagree with the files ===")
+            return 1 if disagree else 0
+        body, aside = record_failures(SUITE, args.compiler, args.edition, args.results, ids)
+        unclassified = sum(f["cause"] == UNCLASSIFIED for f in body["failures"].values())
+        print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['failures'])} failing test(s) of {len(ids)} "
+              f"({unclassified} unclassified); {aside} result(s) of tests outside the population set aside ===")
+        return 0
     ids = held[args.edition]
     cleared = {c.test_id for c in reader.cases if c.in_suite and args.edition in c.accept}
     body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)

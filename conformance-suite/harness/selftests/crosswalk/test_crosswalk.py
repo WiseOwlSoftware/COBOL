@@ -551,6 +551,37 @@ def case_28_an_adjudicated_site_is_a_unit_of_its_rows_kept_by_the_build_and_chec
            any("no row of the 1985 catalog" in q for q in T.site_problems(catalog, "A", {**decided, "rows": ["nope"]})))
 
 
+def _write_catalog():
+    return T.Catalog([_row("VII.4.7.4", "GR", n, "THE WRITE STATEMENT") for n in (1, 15, 16)]
+                     + [_row("VII.4.4.4", "GR", 9, "THE READ STATEMENT")])
+
+
+def case_29_a_unit_never_maps_to_a_row_no_unit_can_observe_and_the_audit_refuses_a_file_that_names_one(expect):
+    catalog = _write_catalog()
+    expect("the row of WRITE's end of reel/unit is in the table", "1985-GR-VII.4.7.4-15" in T.UNREACHABLE_ROWS)
+    expect("the row of READ's end of reel/unit is in the table", "1985-GR-VII.4.4.4-9" in T.UNREACHABLE_ROWS)
+    write = T.map_unit(catalog, "WRT-TEST-1", [3], "WRITE", "VII-52 4.7.4 GR1,15,16")
+    expect.equal("a unit citing the rules of WRITE maps to all but the end of reel/unit",
+                 (write["disposition"], write["rows"]), ("rows", ["1985-GR-VII.4.7.4-1", "1985-GR-VII.4.7.4-16"]))
+    read = T.map_unit(catalog, "RD-TEST-1", [3], "READ", "VII-46 4.4.4 GR9")
+    expect.equal("a unit whose every cited row is unobservable is open, never a rows unit with none",
+                 (read["disposition"], "rows" in read), ("open", False))
+    programs = {"A": _program('MOVE "WRITE" TO FEATURE.', 'MOVE "VII-52 4.7.4 GR1,15,16" TO ANSI-REFERENCE.',
+                              'MOVE "WRT-TEST-1" TO PAR-NAME.')}
+    directory = scratch_dir("crosswalk-")
+    for name, obj in T.build_all(catalog, programs).items():
+        T.write_file(directory / f"{name}.json", obj)
+    expect.equal("the file the tool writes is sound", T.audit(catalog, programs, directory), [])
+    _edit(directory, "A", lambda o: o["units"][0].update(
+        rows=["1985-GR-VII.4.7.4-1", "1985-GR-VII.4.7.4-15"], basis="adjudicated: planted (selftest)"))
+    got = "\n".join(T.audit(catalog, programs, directory))
+    expect("an adjudicated unit that names the row is refused", "row 1985-GR-VII.4.7.4-15 is unobservable by any unit" in got, got)
+    site = {"line": 9, "text": "MOVE T TO PAR-NAME", "reason": "x", "basis": "adjudicated: planted (selftest)",
+            "rows": ["1985-GR-VII.4.4.4-9"]}
+    expect("an adjudicated site that names the row is refused",
+           any("is unobservable by any unit" in q for q in T.site_problems(catalog, "A", site)))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
