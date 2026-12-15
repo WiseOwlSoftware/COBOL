@@ -32,11 +32,13 @@ public sealed class RepositoryRoundTripCorpusTests
     /// <c>HostEntryShapeDriftTests.EveryOutermostUnitOfTheCorpus_PublishesExactlyOneEntryAndRecord</c>). A multi-unit case
     /// whose build compiles a unit before its own source (DESIGN-external-repository §17.1) is not in it: its program resolves
     /// REPOSITORY specifiers against those separately compiled assemblies (ISO §2023:12.3.8.4 GR10c), which an in-process bind of
-    /// its source alone does not have, and its own run is the suite's (<c>ConformanceSuiteRunner</c>).</summary>
+    /// its source alone does not have, and its own run is the suite's (<c>ConformanceSuiteRunner</c>). A case WiseOwl wrongly refuses and
+    /// the suite records so (<c>measurements/wiseowl/&lt;edition&gt;/&lt;id&gt;.json</c>, bucket <c>refused-legal</c>) has no bound unit to
+    /// round-trip: it is not in it either, and leaves it when the compiler accepts the source and the record is removed.</summary>
     internal static IReadOnlyList<(int Edition, string Id, string Path, InitialReferenceFormat Format, bool ConformanceChecking)> Corpus()
     {
         var cases = SuiteManifest.Manifest.Editions
-            .SelectMany(e => e.Value.Values.Where(t => t.Expect == "accept" && !(t.Build?.TakeWhile(s => s.File is not null).Any() ?? false))
+            .SelectMany(e => e.Value.Values.Where(t => t.Expect == "accept" && !RecordedAsRefusedLegal(e.Key, t.Id) && !(t.Build?.TakeWhile(s => s.File is not null).Any() ?? false))
                 .Select(t => (Edition: int.Parse(e.Key, System.Globalization.CultureInfo.InvariantCulture), Test: t)))
             .Select(c => (c.Edition, c.Test.Id, Path.Combine(SuiteManifest.Root, c.Test.Source),
                 InitialReferenceFormatOption.TryParse(c.Test.SourceFormat, out var format) ? format
@@ -45,6 +47,14 @@ public sealed class RepositoryRoundTripCorpusTests
             .ToList();
         Assert.True(cases.Count > 2_500, $"the manifest names only {cases.Count} accepted cases — the enumeration measured nothing");
         return cases;
+    }
+
+    private static bool RecordedAsRefusedLegal(string edition, string id)
+    {
+        string record = Path.Combine(SuiteManifest.Root, "measurements", "wiseowl", edition, id + ".json");
+        if (!File.Exists(record)) return false;
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(record));
+        return doc.RootElement.GetProperty("bucket").GetString()!.StartsWith("refused-legal", StringComparison.Ordinal);
     }
 
     [Fact]
