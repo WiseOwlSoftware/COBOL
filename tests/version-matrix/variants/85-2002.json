@@ -604,7 +604,11 @@
     "1985-GR-XV.3.2.4-21",
     "1985-GR-XV.3.2.4-22",
     "1985-GR-XV.3.2.4-23",
-    "1985-GR-XV.3.2.4-24"
+    "1985-GR-XV.3.2.4-24",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.2.1.3-2"
    ],
    "rows-newer": [],
    "quotes-older": [
@@ -809,7 +813,8 @@
    "change": "alters",
    "title": "NUMVAL and NUMVAL-C: CR and DB matched without case sensitivity and read as a negative value",
    "rows-older": [
-    "1989-AR-A.2.29.3-1"
+    "1989-AR-A.2.29.3-1",
+    "1989-AR-A.2.30.3-1"
    ],
    "rows-newer": [],
    "quotes-older": [
@@ -885,7 +890,9 @@
    "change": "relaxes",
    "title": "READ: the AT END phrase need not be specified when no USE procedure applies",
    "rows-older": [
-    "1985-SR-VII.4.4.3-2"
+    "1985-SR-VII.4.4.3-2",
+    "1985-SR-VIII.4.5.3-5",
+    "1985-SR-IX.4.5.3-7"
    ],
    "rows-newer": [],
    "quotes-older": [
@@ -1714,7 +1721,24 @@
    "change": "relaxes",
    "title": "USE: the word PROCEDURE is optional",
    "rows-older": [
-    "1985-FMT-VII.4.6.2"
+    "1985-FMT-VII.4.6.2",
+    "1985-FMT-VIII.4.8.2",
+    "1985-FMT-IX.4.8.2",
+    "1985-FMT-X.5.5.2",
+    "1985-FMT-VI.6.23.2",
+    "1985-SR-VI.6.23.3-2",
+    "1985-SR-VI.6.23.3-3",
+    "1985-SR-VI.6.23.3-4",
+    "1985-FMT-VI.6.17.2",
+    "1985-SR-VI.6.17.3-4",
+    "1985-FMT-VI.4.5.2",
+    "1985-FMT-VII.4.5.2",
+    "1985-FMT-IX.4.6.2",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VII.3.2.3-3",
+    "1985-SR-VIII.3.2.3-3",
+    "1985-SR-IX.3.2.3-3",
+    "1985-SR-XI.2.3.3-2"
    ],
    "rows-newer": [],
    "quotes-older": [
@@ -1759,7 +1783,8 @@
   {
    "id": "VCR-7.31",
    "sources": [
-    "VCR-7.31"
+    "VCR-7.31",
+    "F.2-132"
    ],
    "verdict": "variant",
    "change": "relaxes",
@@ -1799,7 +1824,8 @@
    "title": "The SIGN clause's group subject and report entry widened",
    "rows-older": [
     "1985-SR-VI.5.12.3-1",
-    "1985-SR-VI.5.12.3-2"
+    "1985-SR-VI.5.12.3-2",
+    "1985-SR-XIII.3.17.3-3"
    ],
    "rows-newer": [
     "2002-SR-13.16.50.2-1",
@@ -2187,7 +2213,7 @@
     "VCR-7.63"
    ],
    "verdict": "variant",
-   "change": "restricts",
+   "change": "alters",
    "title": "A WRITE or REWRITE outside a RECORD CONTAINS integer-4 TO integer-5 range (Format 3): bounded from 2002, documentation in 1985",
    "rows-older": [
     "1985-GR-VII.3.8.4-14"
@@ -2217,27 +2243,14 @@
    "sources": [
     "VCR-7.65"
    ],
-   "verdict": "variant",
-   "change": "alters",
+   "verdict": "not-variant",
    "title": "INSPECT: where an operand's BEFORE delimiter is looked for when the operand also has an AFTER phrase",
-   "rows-older": [
-    "1985-GR-VI.6.18.4-8"
-   ],
-   "rows-newer": [
-    "2002-GR-14.8.21.3-8"
-   ],
-   "quotes-older": [
-    [
-     "§1985:VI.6.18.4 GR8",
-     "from its leftmost character position up to, but not including, the first occurrence of literal-2 within the content of the data item referenced by identifier-1"
-    ]
-   ],
-   "quotes-newer": [
-    [
-     "§2002:14.8.21.3 GR8",
-     "The comparison operation defined in general rule 7 is restricted by the BEFORE and AFTER phrase as follows: a) If neither the BEFORE nor AFTER phrase is specified or identifier-4"
-    ]
-   ]
+   "rows-older": [],
+   "rows-newer": [],
+   "quotes-older": [],
+   "quotes-newer": [],
+   "class": "later-edge",
+   "why": "No 85|2002 delta: 1985 GR8b and 2002 GR8b print the same words ('from its leftmost character position up to, but not including, the first occurrence of literal-2 within the content of the data item referenced by identifier-1', checked at both §1985:VI.6.18.4 GR8 and §2002:14.8.21.3 GR8); Table 7 row 7.65 itself puts the leftmost rule at 85, 2002 and 2014 and the change at 2023."
   },
   {
    "id": "VCR-7.66",
@@ -2810,7 +2823,8 @@
   {
    "id": "VCR-7.94",
    "sources": [
-    "VCR-7.94"
+    "VCR-7.94",
+    "F.2-20"
    ],
    "verdict": "variant",
    "change": "relaxes",
@@ -2977,7 +2991,8 @@
   {
    "id": "VCR-7.100",
    "sources": [
-    "VCR-7.100"
+    "VCR-7.100",
+    "F.2-88"
    ],
    "verdict": "variant",
    "change": "relaxes",
@@ -3004,7 +3019,8 @@
   {
    "id": "VCR-7.101",
    "sources": [
-    "VCR-7.101"
+    "VCR-7.101",
+    "F.2-134"
    ],
    "verdict": "variant",
    "change": "relaxes",
@@ -3459,7 +3475,10 @@
    "change": "alters",
    "title": "A MERGE whose implicit GIVING WRITE fails with a nonfatal status and no USE procedure completes normally: goes on and closes the file at 1985, is terminated from 2002",
    "rows-older": [
-    "1985-GR-XI.4.1.4-11"
+    "1985-GR-XI.4.1.4-11",
+    "1985-GR-XI.4.4.4-12",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.1.4-7"
    ],
    "rows-newer": [
     "2002-GR-14.8.23.3-12"
@@ -3703,32 +3722,71 @@
    "sources": [
     "F.1-18"
    ],
-   "verdict": "not-variant",
-   "class": "undefined-in-85",
+   "verdict": "variant",
    "title": "Annex F.1 item 18",
    "quotes-newer": [
     [
-     "§2002:F.1 item 18",
-     "USE statement. File-name-1 in a USE statement shall not reference a sort or merge file."
+     "§2002:14.8.45.2 SR2",
+     "File-name-1 or file-name-2 shall not be a sort or a merge file."
     ]
    ],
-   "why": "the previous standard allowed the reference and gave it no semantics"
+   "why": "1985 makes USE ... ON a sort or merge file legal (no 1985 USE syntax rule excludes it; F.1 item 18: 'This was allowed in the previous COBOL standard') and 2002 refuses it: a restricts variant, not undefined-in-85 (the effect was empty but the source was legal).",
+   "change": "restricts",
+   "rows-older": [
+    "1985-FMT-VII.4.6.2",
+    "1985-FMT-VIII.4.8.2",
+    "1985-FMT-IX.4.8.2",
+    "1985-FMT-X.5.5.2"
+   ],
+   "rows-newer": [
+    "2002-SR-14.8.45.2-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.4.6.2",
+     null
+    ],
+    [
+     "§1985:VII.4.6.3 SR5",
+     "The files implicitly or explicitly referenced in the USE statement need not all have the same organization or access."
+    ]
+   ]
   },
   {
    "id": "F.1-19",
    "sources": [
     "F.1-19"
    ],
-   "verdict": "not-variant",
-   "class": "undefined-in-85",
+   "verdict": "variant",
    "title": "Annex F.1 item 19",
    "quotes-newer": [
     [
-     "§2002:F.1 item 19",
-     "WRITE, RELEASE, and REWRITE statements. A new syntax rule requires that the identifier specified in the FROM phrase be valid as a sending operand for"
+     "§2002:14.8.47.2 SR6",
+     "If record-name-1 is specified, identifier-1 or literal-1 shall be valid as a sending operand in a MOVE statement specifying record-name-1 as the receiving operand."
     ]
    ],
-   "why": "the previous standard stated no syntax rule and the result was undefined"
+   "why": "1985 states no syntax rule against a FROM operand that is not a valid MOVE sender and gives the statement the MOVE equivalence (legal source, undefined result); 2002 refuses it by a new syntax rule: restricts under the schema's 'refuses, or no longer defines, what the older text made legal' (the register already maps F.1-22 and F.1-33, also 1985 ambiguities, as restricts).",
+   "change": "restricts",
+   "rows-older": [
+    "1985-GR-VII.4.7.4-3",
+    "1985-GR-VIII.4.9.4-3",
+    "1985-GR-IX.4.9.4-3",
+    "1985-GR-VII.4.5.4-4",
+    "1985-GR-VIII.4.6.4-5",
+    "1985-GR-IX.4.6.4-5",
+    "1985-GR-XI.4.2.4-3"
+   ],
+   "rows-newer": [
+    "2002-SR-14.8.47.2-6",
+    "2002-SR-14.8.33.2-6",
+    "2002-SR-14.8.30.2-3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.4.7.4 GR3",
+     "The result of the execution of a WRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified"
+    ]
+   ]
   },
   {
    "id": "F.1-20",
@@ -3927,16 +3985,30 @@
    "sources": [
     "F.1-39"
    ],
-   "verdict": "not-variant",
-   "class": "undefined-in-85",
+   "verdict": "variant",
    "title": "Annex F.1 item 39",
    "quotes-newer": [
     [
-     "§2002:F.1 item 39",
-     "MERGE and SORT statements. Files to be sorted or merged shall have the sequential or dynamic access mode."
+     "§2002:14.8.36.2 SR12",
+     "If file-name-2 references a relative or an indexed file, its access mode shall be sequential or dynamic."
     ]
    ],
-   "why": "the previous standard did not define the access mode for files to be sorted or merged"
+   "why": "1985 SORT/MERGE accept a USING file in random access mode (no 1985 syntax rule on its access mode; the GRs read it as if by READ NEXT) and 2002 refuses it by syntax rule: a restricts variant of 1985-legal source.",
+   "change": "restricts",
+   "rows-older": [
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.1.4-7"
+   ],
+   "rows-newer": [
+    "2002-SR-14.8.36.2-12",
+    "2002-SR-14.8.23.2-13"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XI.4.4.4 GR9",
+     "Each record is obtained as if a READ statement with the NEXT and the AT END phrases had been executed."
+    ]
+   ]
   },
   {
    "id": "F.1-40",
@@ -3963,29 +4035,22 @@
     "F.2-7",
     "F.2-8",
     "F.2-9",
-    "F.2-11",
     "F.2-12",
-    "F.2-13",
     "F.2-14",
     "F.2-16",
     "F.2-19",
-    "F.2-20",
     "F.2-21",
     "F.2-22",
     "F.2-23",
     "F.2-24",
     "F.2-25",
     "F.2-26",
-    "F.2-27",
     "F.2-28",
     "F.2-29",
     "F.2-31",
     "F.2-32",
     "F.2-34",
-    "F.2-35",
     "F.2-36",
-    "F.2-38",
-    "F.2-39",
     "F.2-40",
     "F.2-41",
     "F.2-42",
@@ -4007,26 +4072,19 @@
     "F.2-66",
     "F.2-68",
     "F.2-69",
-    "F.2-70",
     "F.2-71",
     "F.2-72",
     "F.2-73",
-    "F.2-74",
-    "F.2-76",
     "F.2-77",
     "F.2-78",
-    "F.2-79",
     "F.2-80",
     "F.2-81",
     "F.2-82",
     "F.2-83",
-    "F.2-84",
     "F.2-85",
     "F.2-86",
     "F.2-87",
-    "F.2-88",
     "F.2-89",
-    "F.2-97",
     "F.2-98",
     "F.2-99",
     "F.2-100",
@@ -4039,7 +4097,6 @@
     "F.2-109",
     "F.2-110",
     "F.2-111",
-    "F.2-113",
     "F.2-114",
     "F.2-115",
     "F.2-116",
@@ -4047,16 +4104,12 @@
     "F.2-118",
     "F.2-120",
     "F.2-122",
-    "F.2-123",
     "F.2-125",
-    "F.2-126",
     "F.2-127",
     "F.2-128",
     "F.2-129",
     "F.2-130",
     "F.2-131",
-    "F.2-132",
-    "F.2-134",
     "F.2-136",
     "F.2-137",
     "F.2-140",
@@ -4562,7 +4615,6 @@
     "VCR-7.23",
     "VCR-7.24",
     "VCR-7.27",
-    "VCR-7.28",
     "VCR-7.29",
     "VCR-7.30",
     "VCR-7.32",
@@ -4572,8 +4624,7 @@
     "VCR-7.37",
     "VCR-7.38",
     "VCR-7.39",
-    "VCR-7.44",
-    "VCR-7.45"
+    "VCR-7.44"
    ],
    "verdict": "not-variant",
    "class": "facility-window",
@@ -4644,6 +4695,459 @@
    "title": "Table 7 rows of class not-an-edition-delta",
    "why": "the row records a lexer correction or a rule every edition shares",
    "quotes-newer": []
+  },
+  {
+   "id": "F.2-11",
+   "sources": [
+    "F.2-11"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-11: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-GR-X.5.2.4-14"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:X.5.2.4 GR14",
+     "The data description of each parameter in the BY CONTENT phrase of the CALL statement must be the same"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 11",
+     "CALL BY CONTENT parameter difference. A parameter passed by content does not have to have the same description as the matching parameter in the called program."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-11 no longer requires"
+  },
+  {
+   "id": "F.2-13",
+   "sources": [
+    "F.2-13"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-13: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-GR-X.5.2.4-13",
+    "1985-GR-X.5.1-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:X.5.2.4 GR13",
+     "The description of the data item in the called program must describe the same number of character positions"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 13",
+     "Formerly, the sizes were required to be the same."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-13 no longer requires"
+  },
+  {
+   "id": "F.2-27",
+   "sources": [
+    "F.2-27"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-27: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-GR-IV.7.2.4-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.7.2.4 p1",
+     "A comment line can appear as any line in a source program after the Identification Division header"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 27",
+     "Comment lines may be written as any line in a compilation group, including before the identification division header."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-27 no longer requires"
+  },
+  {
+   "id": "F.2-38",
+   "sources": [
+    "F.2-38"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-38: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-XII.2.3-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XII.2.3 SR1",
+     "text-name-1 must be qualified by library-name-1 identifying the COBOL library in which the text associated with text-name-1 resides"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 38",
+     "When more than one COBOL library is referenced, text-name need not be qualified when the library text resides in the default library."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-38 no longer requires"
+  },
+  {
+   "id": "F.2-39",
+   "sources": [
+    "F.2-39"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-39: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-GR-XII.2.4-12"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XII.2.4 GR12",
+     "The text produced as a result of the complete processing of a COPY statement must not contain a COPY statement."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 39",
+     "Library text incorporated as a result of processing a COPY statement without a REPLACING phrase may contain a COPY statement without a REPLACING phrase."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-39 no longer requires"
+  },
+  {
+   "id": "F.2-70",
+   "sources": [
+    "F.2-70"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-70: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-VI.5.14.3-6"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.14.3 SR6",
+     "The BLANK WHEN ZERO, JUSTIFIED, PICTURE, SYNCHRONIZED, and VALUE clauses must not be specified for data items whose usage is INDEX."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 70",
+     "The definition of an index data item may include the SYNCHRONIZED clause."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-70 no longer requires"
+  },
+  {
+   "id": "F.2-74",
+   "sources": [
+    "F.2-74"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-74: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-VI.6.17.3-4"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.17.3 SR4",
+     "The description of the data item referenced by identifier-1 or any items subordinate to identifier-1 may not contain the DEPENDING phrase of the OCCURS clause."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 74",
+     "A variable-length table may be initialized with the INITIALIZE statement."
+    ]
+   ],
+   "why": "the same restriction as VCR-7.52 (e); may join the F.2-141/VCR-7.52 item"
+  },
+  {
+   "id": "F.2-76",
+   "sources": [
+    "F.2-76"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-76: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-VI.6.18.3-10"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.18.3 SR10",
+     "The same character must not appear more than once either in literal-4 or in the data item referenced by identifier-6."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 76",
+     "If a character is duplicated, the first occurrence is used in the substitution and any repetitions are ignored."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-76 no longer requires"
+  },
+  {
+   "id": "F.2-79",
+   "sources": [
+    "F.2-79"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-79: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-VIII.4.3.3-2",
+    "1985-SR-VIII.4.6.3-4",
+    "1985-SR-VIII.4.7.3-3",
+    "1985-SR-VIII.4.9.3-3",
+    "1985-SR-IX.4.3.3-2",
+    "1985-SR-IX.4.6.3-3",
+    "1985-SR-IX.4.7.3-3",
+    "1985-SR-IX.4.9.3-3",
+    "1985-SR-VIII.4.5.3-5",
+    "1985-SR-IX.4.5.3-7"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VIII.4.9.3 SR3",
+     "The INVALID KEY phrase must be specified if an applicable USE AFTER STANDARD EXCEPTION procedure is not specified for the associated file-name."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 79",
+     "The INVALID KEY phrase does not have to be specified if there is no applicable USE statement."
+    ]
+   ],
+   "why": "the INVALID KEY twin of F.2-6, which the register maps as relaxes"
+  },
+  {
+   "id": "F.2-84",
+   "sources": [
+    "F.2-84"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-84: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-VI.5.8.3-12"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.8.3 SR12",
+     "There must not be any entry that contains an OCCURS clause between the descriptions of the data items identified by the data-names in the KEY IS phrase and the subject of the entry."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 84",
+     "may itself contain an OCCURS clause, as long as it is not a group item in the hierarchy of the data item referenced in the KEY phrase"
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-84 no longer requires"
+  },
+  {
+   "id": "F.2-97",
+   "sources": [
+    "F.2-97"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-97: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-GR-VI.5.9.5-6"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.9.5 GR6",
+     "The currency symbol must be the leftmost character position to be counted in the size of the item except that it can be preceded by either a '+' or a '-' symbol."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 97",
+     "The currency symbol may be specified at the end of a PICTURE character-string"
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-97 no longer requires"
+  },
+  {
+   "id": "F.2-113",
+   "sources": [
+    "F.2-113"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-113: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-XII.3.3-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XII.3.3 SR1",
+     "It must be preceded by a separator period except when it is the first statement in a separately compiled program."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 113",
+     "Previously, a REPLACE statement was required to follow a separator period"
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-113 no longer requires"
+  },
+  {
+   "id": "F.2-123",
+   "sources": [
+    "F.2-123"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-123: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-XIII.3.17.3-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.17.3 SR3",
+     "When the SIGN clause is included in a report group description entry, the SEPARATE CHARACTER phrase must be specified."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 123",
+     "The SEPARATE phrase is no longer required in a report description entry"
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-123 no longer requires"
+  },
+  {
+   "id": "F.2-126",
+   "sources": [
+    "F.2-126"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-126: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-SR-XI.4.4.3-9"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XI.4.4.3 SR9",
+     "File-names associated with the GIVING phrase may not be specified in the same SAME clause."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.36.2 SR10",
+     "File-names associated with the GIVING phrase shall not be specified in the same SAME AREA clause."
+    ]
+   ],
+   "why": "judged by the refuter of F.2-new-facility: the 1985 rule stated what F.2-126 no longer requires"
+  },
+  {
+   "id": "F.2-35",
+   "sources": [
+    "F.2-35"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "F.2-35: a 1985 restriction 2002 lifts",
+   "rows-older": [
+    "1985-FMT-XIII.3.20.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.20.2",
+     null
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 35",
+     "Control data-name. This is allowed to be omitted on TYPE CH/CF if only one control is defined."
+    ]
+   ],
+   "why": "an omitted required operand, mapped like F.2-30; joins VCR-7.45 (e)"
+  },
+  {
+   "id": "VCR-7.28",
+   "sources": [
+    "VCR-7.28"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "VCR-7.28: a 1985 rule 2002 changes",
+   "rows-older": [
+    "1985-SR-IV.4.2.2.2.3-L3.1",
+    "1985-SR-IV.4.2.2.2.3-L3.3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.2.3 SRL3.1",
+     "If the literal is restricted to a numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES)."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.3.1.2.5.2 SR1a",
+     "the only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase"
+    ]
+   ],
+   "why": "judged by the refuter of VCR-facility-window: the 1985 rule stated what VCR-7.28 no longer requires"
+  },
+  {
+   "id": "VCR-7.45",
+   "sources": [
+    "VCR-7.45"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "VCR-7.45: a 1985 rule 2002 changes",
+   "rows-older": [
+    "1985-FMT-XIII.3.20.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.20.2",
+     null
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 35",
+     "Control data-name. This is allowed to be omitted on TYPE CH/CF if only one control is defined."
+    ]
+   ],
+   "why": "its part (e), with F.2-35; parts (a)-(d) and (f) are additions"
   }
  ],
  "flag-85": {
