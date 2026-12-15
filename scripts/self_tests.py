@@ -591,7 +591,7 @@ class Passes:
 
     def __init__(self, store: keys.Store, environment: str | None = None, family: str = FAMILY):
         self.store, self.family = store, family
-        self.environment = environment if environment is not None else _host_environment()
+        self.environment = environment if environment is not None else keys.host_environment()
         self._keyers: dict[int, tuple[inputs.Tree, keys.Keyer]] = {}
 
     @classmethod
@@ -748,16 +748,6 @@ class Passes:
             "schema": DETAIL_SCHEMA, "test": test, "platform": platform, "python": _python(),
             "when": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "by": by}), index=True)
         return at
-
-
-_ENVIRONMENT: list[str] = []
-
-
-def _host_environment() -> str:
-    """This host's keys.environment, read once per process (it starts `dotnet` twice)."""
-    if not _ENVIRONMENT:
-        _ENVIRONMENT.append(keys.environment(keys.host_dotnet()))
-    return _ENVIRONMENT[0]
 
 
 def _python() -> str:

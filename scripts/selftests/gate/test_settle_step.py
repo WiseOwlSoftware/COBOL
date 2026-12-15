@@ -58,7 +58,7 @@ def case_00_the_settle_commit_is_the_head_the_gate_measures(expect):
            "in no host)",
            "tree-settled" in o.keys["RepoDrift"] and all("tree-1" in o.keys[a] for a in ("Unit", "Conformance", "Characterization"))
            and set(o.recorded) == set(fixtures.RAN) and fixtures.hosted_once(h)
-           and h.store().lookup(h.targets()["RepoDrift"].name, o.keys["RepoDrift"]) is not None, f"{o.keys} {o.recorded}")
+           and h.store().target_record(h.targets()["RepoDrift"].name, o.keys["RepoDrift"]) is not None, f"{o.keys} {o.recorded}")
 
 
 def case_01_the_commit_waits_for_the_audits_of_the_head_the_gate_began_with(expect):

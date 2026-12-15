@@ -2,9 +2,10 @@
 """The program differential inside the gate (scripts/gate_differential.py; DESIGN-test-build-ci.md section
 3.14.13): over a planted suite, which Conformance cases a gate carries as byte-identical to a passed case and which it runs,
 each arm one input that changes (a program, an expected output, the harness, the runtime, the compiler alone, a path no
-carried case reads, the suite's adapter), one case that is new, one pass set that is missing and one capture that fails. Each
-arm can fail: its expectation names the cases that run."""
+carried case reads, the suite's adapter), one case that is new, a store that is empty, one capture that fails, and a red
+that keeps its case running at its key. Each arm can fail: its expectation names the cases that run."""
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -79,14 +80,13 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
         return next(x for x in NAMES if f'"t{i}"' in x) if i <= 4 else None
 
     first, h1, ran1 = gate()
-    store = gate_differential.CaseStore(d / "store" / gate_differential.CASE_DIR)
-    sets = sorted(store.dir.glob("*.txt"))
-    expect("with no pass set at the harness key the whole Conformance population runs after its capture, "
-           "and the pass the gate records leaves the five carried-family digests at that key",
+    expect("with no observation at any case's key the whole Conformance population runs after its capture, and each "
+           "of the five carried-family cases the host ran is recorded PASS at its key in the one store",
            first.verdict == "GREEN" and ran1 == sorted(h1.POPULATION["Conformance"]) and h1.captures == 1
            and first.differential.get("stands") is False and first.differential.get("carried") == 0
-           and "Conformance" in first.recorded and len(sets) == 1 and len(store.lookup(sets[0].stem) or ()) == 5,
-           f"{first.line} | {first.differential} | {sets}")
+           and "Conformance" in first.recorded and first.differential.get("recorded") == 5
+           and any("5 passed and 0 red case(s) recorded" in line for line in sink),
+           f"{first.line} | {first.differential}")
 
     second, h2, ran2 = gate()
     expect("at the same harness key, with every program, diagnostic, entry and file unchanged, the five are CARRIED: only "
@@ -207,12 +207,11 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
     expect("a RUNTIME change runs everything: the runtime is of the `everything` class, in the harness key",
            runtimed.verdict == "GREEN" and ran9 == sorted(hr.POPULATION["Conformance"]), f"{ran9}")
 
-    for f in store.dir.glob("*.txt"):
-        f.unlink()
+    shutil.rmtree(d / "store")
     missing, hm, ran10 = gate()
-    expect("a MISSING pass set runs everything (and the green gate records a new one)",
-           missing.verdict == "GREEN" and ran10 == sorted(hm.POPULATION["Conformance"])
-           and len(list(store.dir.glob("*.txt"))) == 1, f"{ran10}")
+    expect("an EMPTY store runs everything, compiling every case again, and the gate records each case it ran",
+           missing.verdict == "GREEN" and ran10 == sorted(hm.POPULATION["Conformance"]) and len(hm.compiled) == 5
+           and missing.differential.get("recorded") == 5, f"{ran10} {missing.differential}")
 
     def compiler_again(host):   # a compiler change: every compile must be made again, and the capture fails
         host.blobs["src/WiseOwl.Cobol.Compiler/Emit.cs"] = "6" * 40
@@ -223,9 +222,14 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
            and any("the capture failed" in line for line in sink), f"{ran11} {failed.differential}")
 
     red, hred, ran12 = gate(plant={"red"}, change=program)
-    expect("a carried selection hides no red: the changed case that runs and fails makes the gate RED, and a RED records "
-           "no pass set addition for its digests",
-           red.verdict == "RED" and t(1) in ran12 and "Conformance" not in red.recorded, red.line)
+    expect("a carried selection hides no red: the changed case that runs and fails makes the gate RED, records no pass "
+           "of its target, and records the red case RED at its key (its other cases PASS)",
+           red.verdict == "RED" and t(1) in ran12 and "Conformance" not in red.recorded
+           and any(" red case(s) recorded" in line and " 0 red " not in line for line in sink), red.line)
+    rerun, _, ran13 = gate(change=program)
+    expect("THE CARRY RULE: at the key where it was RED the case runs again though the same key once passed, until a "
+           "kb/Work defect names the red; the cases that passed there carry",
+           rerun.verdict == "GREEN" and t(1) in ran13 and rerun.differential.get("carried", 0) >= 1, f"{ran13}")
 
 
 def case_01_the_classification_refuses_an_unclassified_input(expect):
@@ -282,22 +286,6 @@ def case_02_a_case_the_rule_cannot_name_exactly_runs(expect):
                "a file its entry names is not tracked": 1, "no digest of its compile": 1, "listed more than once": 2,
                "its program reads the compile clock (WHEN-COMPILED)": 1,
                "not a carried family": 2}), f"{sorted(got.by_name)} {dict(got.uncarriable)}")
-
-
-def case_03_a_set_no_gate_wrote_for_three_weeks_is_pruned(expect):
-    """A pass set or capture whose harness or compiler key no tree has any more is deleted when another is written, its
-    age measured on the file system's clock (the one that stamped it)."""
-    import os
-    isolate()
-    store = gate_differential.CaseStore(scratch_dir("gate-differential-prune-"))
-    old, recent = "a" * 64, "b" * 64
-    store.record(old, ["c" * 64])
-    store.record(recent, ["d" * 64])
-    stamp = (store.dir / f"{recent}.txt").stat().st_mtime
-    os.utime(store.dir / f"{old}.txt", (stamp - (gate_differential.PRUNE_DAYS + 1) * 86400,) * 2)
-    store.record(recent, ["e" * 64])
-    expect("the set not written for PRUNE_DAYS before the one just written is pruned; the written one keeps every digest",
-           store.lookup(old) is None and store.lookup(recent) == frozenset({"d" * 64, "e" * 64}), str(store.lookup(recent)))
 
 
 def case_04_no_product_variable_of_the_shell_reaches_a_test_host(expect):

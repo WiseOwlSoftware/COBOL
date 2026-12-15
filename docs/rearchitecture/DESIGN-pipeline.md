@@ -88,7 +88,7 @@ A change has one life, and each stage is a step of ONE process, the pipeline (5.
 | **land** | TRAIN GREEN at T | merges `main` in, runs the settlers and the DEVLOG stamp, re-keys them (below), publishes the store, queues the pull request through the one enqueue module; watches the merge group | QUEUED, LANDED at T, or BOUNCED with its class | the merge group's bound; a bounce classified within one cycle |
 | **after-landing** | LANDED | files the leads (one examiner per landed train with leads, deduplicated against kb/Work), closes the notes the report closes, collects the attempt, records the measurement, renders the ledger, prunes (H1 rule below), reads every merge to `main` for bypasses | DONE | each its own deadline; the train is not done until all are |
 
-**The gate is the validate stage's, so it is a pipeline verb** (operator decision, 2026-12-15). `pipeline gate
+**The gate is the validate stage's, so it is a pipeline verb** (operator decision). `pipeline gate
 [--worktree <path>]` runs build-local's gate inside the governor's `gate` class at BelowNormal (5.6); the run rule keeps
 refusing `build-local.ps1` and `gate.py` at a tool call. Until the switch-over a builder of the pipeline's own branch
 calls `pipeline gate` to verify its step; at the switch-over only the validate stage calls it (step 8 adds that
@@ -242,17 +242,22 @@ bought.
 | Part | Mechanism |
 |---|---|
 | the key | `scripts/pipeline/keys.py` `Key`: the case, its family, floor or narrowed, and its parts (`Part`); `Keyer` is its one maker and puts the KEY_CODE digest (`key_code_digest` over `KEY_CODE`) and the host's ENVIRONMENT (`environment`) in every key, so no caller can leave either out. `Keyer.floor` keys a case at its target's key; `Keyer.narrowed` only by a family of `DECLARATIONS` (the Conformance carried families, the self-tests), each naming the drift test that holds it, with exactly the parts it declares, and at the floor while the family is suspended |
-| the store | `keys.Store`: every observation at a key (`PASS`, `RED`, `UNJUDGED`, and `NAMED`, a kb/Work defect naming the red and UNJUDGED observations before it), one JSON line each, appended under `<git common dir>/cobol-pipeline-keys/` through the one opener of a shared file |
+| the store | `keys.Store`, THE ONE STORE: every observation at a key (`PASS`, `RED`, `UNJUDGED`, and `NAMED`, a kb/Work defect naming the red and UNJUDGED observations before it), one JSON line each, appended under `<git common dir>/cobol-pipeline-keys/` through the one opener of a shared file; a file not written for `PRUNE_DAYS` (21) is pruned at most once a day on the file system's clock (`Store.prune`). It replaced buildgraph's target store and the program differential's case and capture stores (step 6 b4): their directories (`cobol-build-store/`, with `conformance-cases/` and `conformance-captures/`) are not migrated, since their records were filed under no key code or environment; `main`'s pipeline still writes them until the switch-over, whose import deletes them (section 9 step 6) |
+| target records | `keys.target_key(target, floor)`: a target's record (a test target's pass, a generated target's output digest) is a PASS observation at the target's floor alone, the key `buildgraph.key` makes, because the merge group computes that key on another host (the nets below: target-level floor keys only); `Store.record_target`, `Store.target_record` (the one rule a target is up to date by, `keys.is_pass`) and `Store.target_records`, indexed per target (`TARGET_KEEP`, 200 keys) |
+| the store ref | `scripts/pipeline/store_ref.py`: the target records travel to CI on `refs/cobol-build-store/passes` (`DESIGN-test-build-ci.md` 3.14.14), `publish` (the union with the ref's, pruned by age, leased) and `fetch_published`/`Published.target_record` (CI's plan, `scripts/ci_plan.py`); not key code, since it carries records and decides no key |
+| the program differential's families | `gate_differential.CaseKeys`: a carried Conformance case is the `conformance-carried` family (facets, harness key, own inputs, case digest), a compile the `conformance-capture` family (facets; the compiler key with the case's own inputs); the gate records every case it ran from its host's trx, PASS or RED, whatever the host's verdict, while Conformance's key did not move (`Differ.record`, also when an audit stopped the hosts), so a red run's passed cases carry and a red keeps its case running at its key |
 | the carry rule | `keys.carry`: a PASS and every RED or UNJUDGED observation named; `keys.decide` runs a case with no key and every case whose key does not carry, carries the rest, and runs a seeded `SAMPLE_RATE` (2 %) of the carried uncarried (`sample`, seeded by the validation's head) |
 | a key defect | `keys.key_defects`: an uncarried RED where the store carries the key; `keys.Suspensions` journals a family's suspension by its defect and its resumption when that defect's fix lands |
 | traced families | a family that knows its key only after a run: `Store.record(..., index=True)` indexes the key by case and `Store.history` lists a case's newest `HISTORY_KEEP` keys; `self_tests.Passes` reads them for the `selftest` family (each PASS, RED and HANG at the key of what its run read, the reads and clock proof its detail) and for the `audit` family (`gate_host.AuditCarry`: every gate audit that is a tracked Python script runs traced, its command in its case, and carries while its reads are unchanged; an audit that can read the clock carries only the day it ran; an UNKEYED read records nothing). The self-tests' old store (`cobol-self-test-passes`) is deleted and not migrated: its PASSes were observed under no key code or environment |
 | impact | `scripts/pipeline/impact.py` `impact`: a key-code path moves every key; a path a target's inputs match moves its floor; a generated dependency moves its dependents when its output digest moves (the generation's record decides; with none, its changed inputs count as moved); a target with a differential runs `whole` on an `everything` path, through the `capture` on a `program` or `case` path, its `floor-family` on an `uncarried` path. `selftests` moves a self-test whose PASS read a changed path; `plan` is the rule after a red |
 
 **What the measurement leaves** (kb/Work PB7203's keys-measured addendum, ranked by measured cost): the audits, the largest
-residue (9,020 of the sample's 9,288 audit-seconds), now carry by the `audit` family above. Still owed by step 6: the
-program differential's case and capture stores and buildgraph's target store and its transport (3.14.13, 3.14.14) into
-`keys.Store`, with the gate recording each test case it ran from its trx, so a stopped run's finished cases carry; the
-gate running `impact.plan` after a red; the sampling in the gate; and the nightly's uncarried run and its KEY DEFECT step.
+residue (9,020 of the sample's 9,288 audit-seconds), now carry by the `audit` family above, and the stores are one. Still
+owed by step 6: a host STOPPED before it wrote its trx leaves no per-case observation (vstest writes the trx at its end;
+the console's per-case lines would carry them, at the price of a red leg's full log printing every passed case), and the
+assemblies other than Conformance's carried families still carry their earlier runs' passes only within one worktree
+(`gate_reuse.PassCarry.carry` over its run directories), not from the one store; the gate running `impact.plan` after a
+red; the sampling in the gate; and the nightly's uncarried run and its KEY DEFECT step.
 Then the floors of Unit and RepoDrift, which declare `conformance-suite/` whole (RepoDrift every population input), so a
 points record or a suite case runs every Unit case.
 
@@ -670,7 +675,9 @@ It runs at least one full day and at least 10 trains and 20 submissions. **Go** 
 6. `pipeline ensure` starts the new process from the new `main`. Its first step is `pipeline import`: every branch with
    commits not on `main`, every READY report (a submission, validated anew by keys), every hold and abandon record, every
    live job and its lease, the grant record and the claims become journal entries. The import has a self-test over a copy of
-   the coordination directory.
+   the coordination directory. Once the import has run, it deletes the old stores the one store replaced
+   (`<git common dir>/cobol-build-store/`, with its `conformance-cases/` and `conformance-captures/`), which only the old
+   pipeline wrote; the store ref stays, written now from the one store (5.2).
 
 **Rollback.** The revert of the cutover merge is a pipeline-kind subject; the new pipeline lands it in safe mode. When it
 cannot, a recorded decision runs the old driver from an adopted copy at `pipeline-cutover-base`, which lands the revert as its

@@ -197,7 +197,7 @@ class PassCarry:
                          f"{str(out.keys_end.get(asm) or 'unresolved')[:12]} at the end)")
                 continue
             target = self.host.targets()[asm]
-            store.record(target.name, k, {
+            store.record_target(target.name, k, {
                 "assembly": asm, "facets": self.facets(str(out.toolchain)), "worktree": str(self.host.repo),
                 "run": run.name, "evidence": str(run), "head": out.head, "tree": out.tree, "when": f"{self.now():%Y-%m-%dT%H:%M:%SZ}",
                 "counts": {"discovered": pop.discovered, "ran": pop.ran, "skipped": pop.skipped, "carried": pop.carried},
@@ -366,7 +366,7 @@ class PassCarry:
         generated = {n: g for n, g in (rec.get("generated") or {}).items() if isinstance(g, dict) and g.get("outputs")}
         store = self.host.store()
         for name, g in sorted(generated.items()):
-            now = (store.lookup(name, str(g.get("key") or "")) or {}).get("outputs")
+            now = (store.target_record(name, str(g.get("key") or "")) or {}).get("outputs")
             if now is not None and now != g["outputs"]:
                 refusals.append(f"{name}: the run was handed output {g['outputs'][:12]} at key {str(g.get('key'))[:12]}, "
                                 f"and the store now records {now[:12]} there: its dependents' passes are not that run's")
@@ -406,7 +406,7 @@ class PassCarry:
         rec = rd.record
         store = self.host.store()
         for asm, counts in rd.stored.items():
-            store.record(self.host.targets()[asm].name, rec["keys"][asm], {
+            store.record_target(self.host.targets()[asm].name, rec["keys"][asm], {
                 "assembly": asm, "facets": self.facets(str(rec.get("toolchain") or "")), "worktree": str(self.host.repo),
                 "run": run.name, "evidence": str(run), "head": rec.get("head"), "tree": rec.get("tree"),
                 "when": f"{self.now():%Y-%m-%dT%H:%M:%SZ}", "counts": counts, "rederived": True})

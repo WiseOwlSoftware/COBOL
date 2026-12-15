@@ -174,6 +174,26 @@ def case_da_a_traced_case_is_indexed_by_case(expect):
                  (store.path(keys_[1].digest).exists(), store.path(keys_[-1].digest).exists()), (False, True))
 
 
+def case_db_the_store_prunes_what_no_writer_wrote_for_prune_days_once_a_day(expect):
+    import os
+    store = k.Store(scratch_dir("keys-prune-"))
+    ky = k.Keyer("k" * 64, "e" * 64)
+    old_key, new_key = ky.floor("t/old", "conformance", "f" * 64), ky.floor("t/new", "conformance", "f" * 64)
+    store.record(old_key, k.Observation(k.Outcome.PASS, "t/old"))
+    store.record(new_key, k.Observation(k.Outcome.PASS, "t/new"))
+    now = store.path(new_key.digest).stat().st_mtime
+    os.utime(store.path(old_key.digest), (now - (k.PRUNE_DAYS + 1) * 86400,) * 2)
+    first = store.prune(now)
+    old_gone, new_kept = not store.carry(old_key).carries, store.carry(new_key).carries
+    store.record(old_key, k.Observation(k.Outcome.PASS, "t/old"))
+    os.utime(store.path(old_key.digest), (now - (k.PRUNE_DAYS + 1) * 86400,) * 2)
+    again = store.prune(now + 3600)
+    expect.equal("a file not written for PRUNE_DAYS is removed and a recent one kept; a second prune within the day "
+                 "does nothing", (first, old_gone, new_kept, again, store.path(old_key.digest).is_file()),
+                 (1, True, True, None, True))
+    expect.equal("past the day it prunes again", store.prune(now + 86400 + 1), 1)
+
+
 def case_e_decisions_and_the_sampling(expect):
     store = _store()
     kr = _keyer()

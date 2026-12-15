@@ -7,8 +7,6 @@
     python scripts/buildgraph.py digest --target NAME DIR   # the output digest of a generated target's output directory
     python scripts/buildgraph.py check          # the BUILD TARGETS audit: every repository read a test source names
                                                 # lies in its assembly's declared inputs (or is its dependency's run)
-    python scripts/buildgraph.py publish [--remote R]   # send this host's passes to R's refs/cobol-build-store/passes
-                                                # (the landing's push; CI's plan, scripts/ci_plan.py, reads them)
     python scripts/buildgraph.py --self-test
 
 THE MODEL is the one the Unix make and Windows MSBuild utilities implement: rerun only what is required due to
@@ -25,11 +23,11 @@ that leaves its output byte-identical leaves every dependent's key unchanged (Ba
 The graph is checked when it is loaded (`load_targets`): every dependency names a generated target of the file, there is
 no cycle, and `Graph.order` is a topological order.
 
-A target is UP TO DATE exactly when the STORE holds its record at its key (`Store.up_to_date`), and for a generated
+A target is UP TO DATE exactly when THE ONE STORE (`keys.Store`, DESIGN-pipeline.md 5.2) holds its record at its key
+(`Store.target_record`), and for a generated
 target ALSO when its outputs on disk have the recorded digest (`generate`: otherwise it is generated again, and a
 generation at a key whose recorded digest it does not reproduce is NOT DETERMINISTIC and refused). The store is one
-directory in the git common directory, `cobol-build-store/<target>/<key>.json`, so every worktree of the repository
-shares it: a record made in worktree A is up to date in worktree B at the same content. It holds only what was proven: a
+directory in the git common directory (`keys.STORE_DIR`), so every worktree of the repository shares it: a record made in worktree A is up to date in worktree B at the same content. It holds only what was proven: a
 red, a partial or an unmeasured run records nothing; a generation that failed, read outside its inputs, wrote an output it
 does not declare or ran while the working tree changed records nothing.
 
@@ -112,7 +110,6 @@ import tempfile
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import ClassVar
 
@@ -122,13 +119,12 @@ import csharp_modifiers  # noqa: E402  — THE C# modifier vocabulary by positio
 import lane_classification  # noqa: E402  — THE classification: what is inert, what is tooling no compiler test reads
 import source_reads
 from pipeline import git  # noqa: E402  — THE one door to git
+from pipeline.keys import Observation, Outcome, Store, target_key  # noqa: E402  — THE one store (DESIGN-pipeline.md 5.2)
 from standard_streams import ensure_utf8  # noqa: E402
 from test_population import is_scrubbed  # noqa: E402  — THE scrub rule a test host's environment is made by
 
 REPO = Path(__file__).resolve().parents[1]
 TARGETS_FILE = REPO / "scripts" / "build_targets.json"
-#: The store's directory under the git common directory: one per repository, shared by every worktree.
-STORE_DIR = "cobol-build-store"
 #: The version of the key's digest: a change to what the key covers bumps it, so no record made under the old meaning is
 #: up to date under the new one. A target with no dependency and every facet hashes exactly as it did in stage 1, so stage
 #: 2 (kb/Work PB5231) left this at 1: the passes of `unit` and `characterization` recorded before it still stand.
@@ -736,236 +732,10 @@ def keys(graph: Graph, entries: list[tuple[bytes, str]], facets: Mapping[str, st
 def stored_outputs(store: "Store") -> Callable[[GeneratedTarget, str], str | None]:
     """A generated target's output digest as the STORE records it at its key (None when it holds no record: a dependent's
     key then raises Unresolved naming it). No command runs: what a re-derivation of an old run and the `keys` command read."""
-    return lambda t, k: (store.lookup(t.name, k) or {}).get("outputs")
+    return lambda t, k: (store.target_record(t.name, k) or {}).get("outputs")
 
 
 # ── the store ───────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-class Store:
-    """THE ONE STORE OF WHAT EACH TARGET PROVED: `<dir>/<target>/<key>.json`, one small record per target and key (a
-    test target's pass, a generated target's output digest). A record is written whole (a temporary file renamed over
-    it), so a reader never sees half of one."""
-
-    def __init__(self, directory: Path):
-        self.dir = directory
-
-    @classmethod
-    def for_repo(cls, repo: Path) -> "Store":
-        """The store in the git common dir of the repository `repo` is a checkout of, as `capacity.git_common_dir`
-        reads it (the one reader: the checkout's pointer files, so a Windows worktree resolves under WSL too)."""
-        from pipeline.capacity import git_common_dir  # noqa: PLC0415  (scripts/, beside this module)
-        return cls(git_common_dir(repo) / STORE_DIR)
-
-    def _path(self, target: str, k: str) -> Path:
-        """A key (`key`'s sha256 hex) names its file; any other string is hashed first, so no key can name a path."""
-        name = k if re.fullmatch(r"[0-9a-f]{64}", k) else hashlib.sha256(k.encode("utf-8")).hexdigest()
-        if not re.fullmatch(r"[\w.-]+", target):
-            raise ValueError(f"not a target name: {target!r}")
-        return self.dir / target / f"{name}.json"
-
-    def lookup(self, target: str, k: str) -> dict | None:
-        """The record of `target` at key `k`, or None."""
-        try:
-            rec = json.loads(self._path(target, k).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return None
-        return rec if is_pass(rec, target, k) else None
-
-    def records(self) -> dict[tuple[str, str], dict]:
-        """Every pass this store holds, by (target, key): what `publish` sends."""
-        out: dict[tuple[str, str], dict] = {}
-        if not self.dir.is_dir():
-            return out
-        for path in sorted(self.dir.glob("*/*.json")):
-            target, k = path.parent.name, path.stem
-            rec = self.lookup(target, k)
-            if rec is not None:
-                out[(target, k)] = rec
-        return out
-
-
-    def up_to_date(self, target: str, k: str) -> bool:
-        """THE ONE RULE: the store holds a record at this key (for a generated target `generate` also asks its disk)."""
-        return self.lookup(target, k) is not None
-
-    def record(self, target: str, k: str, rec: dict) -> Path:
-        """Record what `target` proved at key `k` (the caller has proven it: a green host and an EXACT population, or a
-        traced generation whose outputs are all declared)."""
-        path = self._path(target, k)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        body = {**rec, "target": target, "key": k, "result": "pass"}
-        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".rec-", suffix=".json")
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(json.dumps(body, indent=1, sort_keys=True) + "\n")
-        os.replace(tmp, path)
-        return path
-
-
-def is_pass(rec: object, target: str, k: str) -> bool:
-    """THE ONE ACCEPTANCE RULE of a record, wherever it was read (this host's store or the store ref): a pass of exactly
-    this target at exactly this key."""
-    return isinstance(rec, dict) and rec.get("result") == "pass" and rec.get("key") == k and rec.get("target") == target
-
-
-# ── the transport: the store's records travel to CI on one ref (kb/Work PB5235; DESIGN-test-build-ci.md §3.14.14) ────
-#
-# THE REF holds one commit, with no parent, whose tree is `<target>/<key>.json`: the store's own layout, so a record is
-# found by the key CI computes and by nothing else. A record there is the PUBLISHED projection of a host's record (the
-# fields below): the evidence (the run directory, the worktree) stays on the host that made it. `publish` (the landing,
-# when it pushes its branch) sends the union of the ref's records and this host's, less those older than PRUNE_DAYS, as a
-# new parentless commit pushed with a lease on the commit it read, so two publishers never lose each other's records
-# (the loser re-reads and re-sends) and the ref's history is one commit deep. `fetch_published` (CI's plan, scripts/ci_plan.py) reads it.
-
-#: The ref of the repository the records travel on.
-STORE_REF = "refs/cobol-build-store/passes"
-#: What a published record carries (PB5207: target, key, platform, configuration, toolchain, counts; a generated target's
-#: output digest and file count, which a dependent's key is computed from; and where it came from, by commit and run, so
-#: a CI log can name the record it accepted).
-PUBLISHED_FIELDS = ("target", "key", "result", "assembly", "facets", "counts", "outputs", "files", "head", "tree",
-                    "run", "when")
-#: A record older than this is pruned when the ref is next published: a branch gated earlier than that re-runs its
-#: targets in CI, which costs minutes and never a verdict.
-PRUNE_DAYS = 21
-#: The identity of the ref's commits (they are data, never a person's work).
-_STORE_IDENTITY = {"GIT_AUTHOR_NAME": "cobol-build-store", "GIT_AUTHOR_EMAIL": "cobol-build-store@localhost",
-                   "GIT_COMMITTER_NAME": "cobol-build-store", "GIT_COMMITTER_EMAIL": "cobol-build-store@localhost"}
-_RECORD_PATH = re.compile(r"([\w.-]+)/([0-9a-f]{64})\.json")
-
-
-def published(rec: dict) -> dict:
-    """A host record as the ref carries it: PUBLISHED_FIELDS only."""
-    return {f: rec[f] for f in PUBLISHED_FIELDS if f in rec}
-
-
-def _when(rec: dict) -> datetime | None:
-    try:
-        return datetime.strptime(str(rec.get("when")), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-    except ValueError:
-        return None
-
-
-class StoreRefError(RuntimeError):
-    """The store ref names something that is not a commit of records (a blob, a tree, a tag)."""
-
-
-class Published:
-    """The records one commit of the store ref holds, read once (`git ls-tree` and one `git cat-file --batch`). Its
-    `lookup` asks `is_pass`, the store's own rule. `refused`: each entry of the commit's tree that is no pass, as
-    `<path>: <why>` (a path that is not `<target>/<key>.json`, a body that is not JSON, a record that is not a pass of the
-    target and key its path names), so a reader can say what it ignored."""
-
-    def __init__(self, records: dict[tuple[str, str], dict], commit: str | None, refused: tuple[str, ...] = ()):
-        self.records, self.commit, self.refused = records, commit, refused
-
-    @classmethod
-    def read(cls, repo: Path, commit: str | None) -> "Published":
-        if not commit:
-            return cls({}, None)
-        kind = git.run("cat-file", "-t", commit, text=False, cwd=repo).stdout.decode().strip()
-        if kind != "commit":
-            raise StoreRefError(f"{STORE_REF} names a {kind} ({commit[:12]}), not a commit of records")
-        listing = git.run("ls-tree", "-r", "-z", "--full-tree", commit, text=False, cwd=repo).stdout.decode("utf-8",
-                                                                                                            "surrogateescape")
-        wanted: list[tuple[str, str, str]] = []
-        refused: list[str] = []
-        for entry in listing.split("\0"):
-            meta, tab, path = entry.partition("\t")
-            if not tab:
-                continue
-            m = _RECORD_PATH.fullmatch(path)
-            if m and meta.split()[1] == "blob":
-                wanted.append((m.group(1), m.group(2), meta.split()[2]))
-            else:
-                refused.append(f"{path}: not <target>/<64-hex key>.json")
-        out = git.run("cat-file", "--batch", input="".join(f"{oid}\n" for *_, oid in wanted).encode(), text=False,
-                      cwd=repo).stdout
-        records: dict[tuple[str, str], dict] = {}
-        at = 0
-        for target, k, _ in wanted:
-            nl = out.index(b"\n", at)
-            size = int(out[at:nl].split()[2])
-            body = out[nl + 1:nl + 1 + size]
-            at = nl + 1 + size + 1
-            path = f"{target}/{k}.json"
-            try:
-                rec = json.loads(body.decode("utf-8"))
-            except ValueError:
-                refused.append(f"{path}: not JSON")
-                continue
-            if is_pass(rec, target, k):
-                records[(target, k)] = rec
-            else:
-                refused.append(f"{path}: not a pass of {target} at the key its path names")
-        return cls(records, commit, tuple(refused))
-
-    def lookup(self, target: str, k: str) -> dict | None:
-        rec = self.records.get((target, k))
-        return rec if is_pass(rec, target, k) else None
-
-
-def remote_store_commit(repo: Path, remote: str) -> str | None:
-    """The commit the remote's store ref names, or None when it has none; raises git.GitError when the remote
-    cannot be read (a caller must not read that as "no records" and publish over them)."""
-    out = git.run("ls-remote", remote, STORE_REF, text=False, cwd=repo).stdout.decode().split()
-    return out[0] if out else None
-
-
-def fetch_published(repo: Path, remote: str) -> Published:
-    """The remote's store ref, fetched with its blobs (`--no-filter`: CI's checkout is a blob:none partial clone, which
-    would otherwise fetch each record on demand), and read."""
-    commit = remote_store_commit(repo, remote)
-    if commit is None:
-        return Published({}, None)
-    git.run("fetch", "--quiet", "--no-tags", "--no-filter", remote, f"+{STORE_REF}:{STORE_REF}", text=False, cwd=repo)
-    return Published.read(repo, commit)
-
-
-def write_records(repo: Path, records: dict[tuple[str, str], dict]) -> str:
-    """A parentless commit whose tree is `<target>/<key>.json` for each record, written through a private index."""
-    with tempfile.TemporaryDirectory(prefix="build-store-") as tmp:
-        index = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
-        lines = []
-        for (target, k), rec in sorted(records.items()):
-            body = (json.dumps(rec, indent=1, sort_keys=True) + "\n").encode("utf-8")
-            oid = git.run("hash-object", "-w", "--stdin", input=body, text=False, cwd=repo).stdout.decode().strip()
-            lines.append(f"100644 {oid}\t{target}/{k}.json\n")
-        git.run("update-index", "--add", "--index-info", input="".join(lines).encode(), env=index, cwd=repo,
-                text=False)
-        tree = git.run("write-tree", env=index, cwd=repo, text=False).stdout.decode().strip()
-    return git.run("commit-tree", tree, "-m", f"cobol-build-store: {len(records)} pass record(s) (kb/Work PB5235)",
-                   env={**os.environ, **_STORE_IDENTITY}, cwd=repo, text=False).stdout.decode().strip()
-
-
-def publish(repo: Path, store: Store, remote: str = "origin", now: datetime | None = None, attempts: int = 3,
-            say=print) -> str | None:
-    """PUBLISH THIS HOST'S PASSES: the union of the remote ref's records and `store`'s (projected), less those older
-    than PRUNE_DAYS, pushed as one parentless commit with a lease on the commit read, re-read and re-sent when another
-    publisher moved the ref first; every record pruned leaves the ref naming an empty tree. Returns the ref's commit;
-    None when the remote has no ref and this host no pass. Raises on a remote that cannot be read or a lease lost
-    `attempts` times."""
-    now = now or datetime.now(timezone.utc)
-    cutoff = now - timedelta(days=PRUNE_DAYS)
-    local = {tk: published(rec) for tk, rec in store.records().items()}
-    for _ in range(attempts):
-        theirs = fetch_published(repo, remote)
-        merged = {tk: rec for tk, rec in {**theirs.records, **local}.items() if (_when(rec) or cutoff) > cutoff}
-        if merged == theirs.records:
-            say(f"build store: {remote} {STORE_REF} already holds every pass ({len(merged)} record(s)); nothing pushed")
-            return theirs.commit
-        if not merged and theirs.commit is None:
-            say("build store: no pass to publish")
-            return None
-        commit = write_records(repo, merged)
-        pushed = git.run("push", "--quiet", f"--force-with-lease={STORE_REF}:{theirs.commit or ''}", remote,
-                      f"{commit}:{STORE_REF}", check=False, text=False, cwd=repo)
-        if pushed.returncode == 0:
-            added = len(set(merged) - set(theirs.records))
-            say(f"build store: published {len(merged)} record(s) to {remote} {STORE_REF} ({added} new, "
-                f"{len(theirs.records) + added - len(merged)} pruned) at {commit[:12]}")
-            return commit
-        say(f"build store: {remote} {STORE_REF} moved while publishing ({pushed.stderr.decode().strip()}); re-reading")
-    raise RuntimeError(f"could not publish {STORE_REF} to {remote}: the lease was lost {attempts} times")
 
 
 # ── generated targets ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -1253,7 +1023,7 @@ def generate(repo: Path, target: GeneratedTarget, k: str, store: Store, tracked:
     (Unresolved), reproduced not the digest recorded at `k` (Nondeterministic: its outputs are kept to compare), or ran
     while the working tree changed (`stable` false: TreeMoved). A first generation at `k` is recorded."""
     directory = repo / GENERATED_ROOT / target.name
-    rec = store.lookup(target.name, k)
+    rec = store.target_record(target.name, k)
     recorded = rec.get("outputs") if rec else None
     if recorded and directory.is_dir():
         try:
@@ -1290,7 +1060,7 @@ def generate(repo: Path, target: GeneratedTarget, k: str, store: Store, tracked:
         raise TreeMoved(f"{target.name}: the working tree changed while it ran, so its output is not the output of key "
                         f"{k[:12]}; nothing was recorded")
     if not recorded:
-        store.record(target.name, k, {"outputs": digest, "files": n, "seconds": seconds, "worktree": str(repo),
+        store.record_target(target.name, k, {"outputs": digest, "files": n, "seconds": seconds, "worktree": str(repo),
                                       "when": f"{now():%Y-%m-%dT%H:%M:%SZ}"})
     return Generation(target.name, k, digest, n, directory, True, seconds, why)
 
@@ -1873,92 +1643,6 @@ if (here / "READ_DOCS").exists():
 """
 
 
-def transport_arms(root: Path, arm) -> None:
-    """The store ref, end to end, on fixtures (a bare remote, a publishing clone, a second publisher and a blob:none
-    clone as CI checks out): never the live repository or its remote."""
-    from scratch_repo import ScratchRepo  # noqa: PLC0415
-    host = ScratchRepo.init(root / "t-host")
-    remote = host.origin(root / "t-remote.git")
-    remote.git("config", "uploadpack.allowFilter", "true")
-    host.commit("base", {"src/A.cs": "class A {}\n"})
-    host.git("push", "-q", "origin", "HEAD:refs/heads/main")
-    k1, k2 = "1" * 64, "2" * 64
-    now = datetime(2026, 11, 10, 12, 0, tzinfo=timezone.utc)
-    stamp = f"{now:%Y-%m-%dT%H:%M:%SZ}"
-    facets = {"platform": "windows", "configuration": "Debug", "toolchain": "t1"}
-    store = Store(root / "t-store")
-    store.record("conformance", k1, {
-        "assembly": "Conformance", "facets": facets, "worktree": "E:/secret/wt", "evidence": "E:/secret/wt/run",
-        "run": "000007", "head": "f" * 40, "tree": "a" * 40, "when": stamp,
-        "counts": {"discovered": 9, "ran": 9, "skipped": 0, "carried": 0}})
-    said: list[str] = []
-    first = publish(host.path, store, "origin", now, say=said.append)
-    ci = ScratchRepo.clone(f"file://{remote.path.as_posix()}", root / "t-ci")
-    ci.git("config", "remote.origin.partialclonefilter", "blob:none")  # the partial clone CI's `changes` checkout is
-    ci.git("config", "remote.origin.promisor", "true")
-    got = fetch_published(ci.path, "origin")
-    rec = got.lookup("conformance", k1) or {}
-    arm("the transport: a pass published from the host's store is read back from the remote ref by a partial clone, "
-        "carrying only the published fields (no worktree or evidence path), at its key and at no other",
-        first is not None and got.commit == first and sorted(rec) == sorted(
-            ("assembly", "counts", "facets", "head", "key", "result", "run", "target", "tree", "when"))
-        and got.lookup("conformance", k2) is None and got.lookup("unit", k1) is None,
-        f"{first} {got.commit} {sorted(rec)}")
-    forged = Published({("unit", k1): {"target": "unit", "key": k2, "result": "pass"},
-                        ("conformance", k1): {"target": "conformance", "key": k1, "result": "red"}}, "x")
-    arm("a record read from the ref is held to the store's one rule (`is_pass`): one filed under a key it does not "
-        "name, or one that is not a pass, is no pass",
-        forged.lookup("unit", k1) is None and forged.lookup("conformance", k1) is None
-        and Store(root / "t-store").lookup("conformance", k1) is not None)
-    other = Store(root / "t-store-2")
-    other.record("unit", k2, {"assembly": "Unit", "facets": facets, "run": "000002", "head": "e" * 40,
-                              "tree": "b" * 40, "when": stamp, "counts": {"ran": 4}})
-    second = publish(host.path, other, "origin", now, say=said.append)
-    both = fetch_published(ci.path, "origin")
-    stale = git.run("push", "--quiet", f"--force-with-lease={STORE_REF}:{first}", "origin",
-                 f"{write_records(host.path, {})}:{STORE_REF}", check=False, text=False, cwd=host.path)
-    again = publish(host.path, other, "origin", now, say=said.append)
-    # a lost lease INSIDE publish: another publisher lands between this call's read and its push
-    k3, k4 = "3" * 64, "4" * 64
-    mine, racer = Store(root / "t-store-mine"), Store(root / "t-store-racer")
-    for st, kk in ((mine, k3), (racer, k4)):
-        st.record("unit", kk, {"assembly": "Unit", "facets": facets, "run": "000003", "head": "d" * 40,
-                               "tree": "c" * 40, "when": stamp, "counts": {"ran": 1}})
-    real_run, raced = git.run, []
-
-    def racing_run(*args, **kw) -> subprocess.CompletedProcess:
-        if args[:1] == ("push",) and not raced:
-            raced.append(True)
-            git.run = real_run
-            try:
-                publish(host.path, racer, "origin", now, say=said.append)
-            finally:
-                git.run = racing_run
-        return real_run(*args, **kw)
-
-    git.run = racing_run
-    try:
-        recovered = publish(host.path, mine, "origin", now, say=said.append)
-    finally:
-        git.run = real_run
-    after_race = fetch_published(ci.path, "origin")
-    arm("a publisher that loses its lease to another mid-publish re-reads and re-sends: the ref ends holding both "
-        "publishers' records and every earlier one",
-        bool(raced) and recovered == after_race.commit and any("re-reading" in s for s in said)
-        and set(after_race.records) == {("conformance", k1), ("unit", k2), ("unit", k3), ("unit", k4)},
-        f"{raced} {recovered} {after_race.commit} {sorted(after_race.records)} {said}")
-    later = publish(host.path, Store(root / "t-store-empty"), "origin", now + timedelta(days=PRUNE_DAYS + 1),
-                    say=said.append)
-    pruned = fetch_published(ci.path, "origin")
-    arm("two publishers' records are a union on the ref (neither loses the other's); a push leased on a commit the ref "
-        "no longer names is refused; publishing nothing new pushes nothing; a record older than PRUNE_DAYS is pruned, "
-        "leaving the ref on an empty tree",
-        set(both.records) == {("conformance", k1), ("unit", k2)} and stale.returncode != 0
-        and again == second and any("nothing pushed" in s for s in said)
-        and later is not None and later != second and pruned.commit == later and pruned.records == {}
-        and remote_store_commit(ci.path, "origin") == later,
-        f"{sorted(both.records)} stale={stale.returncode} {again} {second} {later} {pruned.commit} {said}")
-
 #: The one-home rule's anchors as the self-test plants them (`root_anchors` reads the real list).
 ANCHORS = ("AppContext.BaseDirectory", "AppDomain.CurrentDomain.BaseDirectory", "Directory.GetCurrentDirectory(")
 
@@ -2011,25 +1695,28 @@ def self_test() -> int:
             "changes every key",
             doc == k0 and all(src[t] != k0[t] and tool[t] != k0[t] and plat[t] != k0[t] for t in targets), f"{doc} {src}")
         store_a, store_b = Store(root / "store"), Store(root / "store")
-        store_a.record("conformance", k0["conformance"], {"worktree": "A", "run": "000001", "counts": {"ran": 3}})
+        store_a.record_target("conformance", k0["conformance"], {"worktree": "A", "run": "000001", "counts": {"ran": 3}})
         arm("the store: a pass recorded at a key (worktree A) is up to date at that key for another reader (worktree B), "
             "and at no other key or target",
-            store_b.up_to_date("conformance", k0["conformance"]) and not store_b.up_to_date("conformance", src["conformance"])
-            and not store_b.up_to_date("unit", k0["conformance"])
-            and store_b.lookup("conformance", k0["conformance"])["worktree"] == "A", str(list((root / "store").rglob("*"))))
-        bad_path = Store(root / "store")._path("unit", k0["unit"])
-        bad_path.parent.mkdir(parents=True, exist_ok=True)
-        bad_path.write_text(json.dumps({"target": "unit", "key": k0["unit"], "result": "red"}), encoding="utf-8",
-                            newline="\n")
-        arm("a record that is not a pass is not up to date", not store_b.up_to_date("unit", k0["unit"]))
+            store_b.target_record("conformance", k0["conformance"]) is not None
+            and store_b.target_record("conformance", src["conformance"]) is None
+            and store_b.target_record("unit", k0["conformance"]) is None
+            and store_b.target_record("conformance", k0["conformance"])["worktree"] == "A",
+            str(list((root / "store").rglob("*"))))
+        store_a.record(target_key("unit", k0["unit"]), Observation(Outcome.PASS, "unit", detail={
+            "target": "unit", "key": k0["unit"], "result": "red"}))
+        store_a.record(target_key("unit", k0["conformance"]), Observation(Outcome.PASS, "unit", detail={
+            "target": "unit", "key": k0["unit"], "result": "pass"}))
+        arm("a record that is not a pass, or one filed under a key it does not name, is not up to date",
+            store_b.target_record("unit", k0["unit"]) is None and store_b.target_record("unit", k0["conformance"]) is None)
         real = Store.for_repo(repo.path)
         wt = repo.worktree(root / "linked", detach=True)
         arm("every worktree of a repository has the ONE store (its git common directory)",
-            Store.for_repo(wt.path).dir == real.dir and real.dir.name == STORE_DIR, f"{real.dir} {Store.for_repo(wt.path).dir}")
+            Store.for_repo(wt.path).dir == real.dir, f"{real.dir} {Store.for_repo(wt.path).dir}")
         from pipeline import capacity  # noqa: PLC0415
         arm("the store's directory is capacity's git common dir, the one reader of it (PB6845 review R1-5)",
-            real.dir == capacity.git_common_dir(repo.path) / STORE_DIR
-            and Store.for_repo(wt.path).dir == capacity.git_common_dir(wt.path) / STORE_DIR, str(real.dir))
+            real.dir.parent == capacity.git_common_dir(repo.path)
+            and Store.for_repo(wt.path).dir.parent == capacity.git_common_dir(wt.path), str(real.dir))
 
         # the declared-inputs audit, on planted sources
         conf = test("conformance", "tests/C/", ("src/", "conformance-suite/", "tests/nist/"), ("@inert",))
@@ -2073,7 +1760,6 @@ def self_test() -> int:
         arm("a listing pattern (scripts/guard*.sh) matches a differently cased file and not one below or beside it, and "
             "adding scripts/Guard-legacy.sh changes the key",
             cased == [True, True, True, False, False] and g0 != g1, f"{cased} {g0} {g1}")
-        transport_arms(root, arm)
         real_graph = load_targets()
         rt = real_graph.targets
         arm("the real targets file loads: unit, conformance, characterization, the exclusive build-graph (keyed to the build "
@@ -2129,7 +1815,7 @@ def self_test() -> int:
         arm("a generated target's first run is traced and recorded; a second at the same key, its outputs on disk "
             "unchanged, runs nothing",
             g0s["suite"].ran and not g1s["suite"].ran and gk0 == gk1
-            and gstore.lookup("suite", gk0["suite"])["outputs"] == g0s["suite"].outputs, f"{g0s} {g1s}")
+            and gstore.target_record("suite", gk0["suite"])["outputs"] == g0s["suite"].outputs, f"{g0s} {g1s}")
         g.commit("verdict", {"inv/r1.json": '{"id": "r1", "verdict": "PASS"}\n'})
         g2s, gk2 = at_head()
         arm("an inventory edit that leaves the generator's output unchanged re-runs the generator (its key changed) and "
@@ -2182,7 +1868,7 @@ def self_test() -> int:
         arm("a traced generation that opens a tracked path outside its inputs is refused, naming it; so is one that "
             "reads an input its key excludes as @inert",
             "UndeclaredRead" in undeclared_doc and "opened docs/n.md" in undeclared_doc
-            and "opened docs/n.md" in inert_doc and gstore.lookup("suite", "k-undeclared") is None,
+            and "opened docs/n.md" in inert_doc and gstore.target_record("suite", "k-undeclared") is None,
             f"{undeclared_doc} | {inert_doc}")
         g.commit("undeclared output", {"gen/READ_DOCS": None,
                                        "gen/make.py": PLANTED_GENERATOR + "(out / 'stray.txt').write_text('x')\n"})
@@ -2195,7 +1881,7 @@ def self_test() -> int:
         arm("an output the target does not declare is refused (Unresolved, naming it); a run while the tree changed "
             "records nothing (TreeMoved)",
             "Unresolved" in stray and "stray.txt" in stray and moved.startswith("TreeMoved")
-            and gstore.lookup("suite", "k-moved") is None and gstore.lookup("suite", "k-stray") is None,
+            and gstore.target_record("suite", "k-moved") is None and gstore.target_record("suite", "k-stray") is None,
             f"{stray} | {moved}")
 
         # ── review round 1 (kb/Work PB5231): imports from a warm cache, the static check, the one hand-off site ──
@@ -2236,7 +1922,7 @@ def self_test() -> int:
         arm("a module loaded by spec_from_file_location + exec_module (never in sys.modules), with a warm cache in the "
             "default location, is refused by the trace: the run opens its source",
             "UndeclaredRead" in hooked and "opened lib/helper.py" in hooked
-            and Store(root / "imp-store").lookup("imp", "k-hook") is None, hooked)
+            and Store(root / "imp-store").target_record("imp", "k-hook") is None, hooked)
         probing = ("from pathlib import Path\nhere = Path(__file__).resolve().parent\n"
                    "def probe(p):\n    return p.is_file()\n"
                    "def self_test():\n    return Path('anything').exists()\n"
@@ -2460,17 +2146,12 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--target", required=True)
     d.add_argument("directory")
     sub.add_parser("check", help="the BUILD TARGETS audit")
-    pub = sub.add_parser("publish", help=f"send this host's passes to the remote's {STORE_REF} (the landing's push)")
-    pub.add_argument("--remote", default="origin")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     if args.cmd == "check":
         return check()
-    if args.cmd == "publish":
-        publish(REPO, Store.for_repo(REPO), args.remote)
-        return 0
     if args.cmd == "digest":
         t = load_targets().generated().get(args.target)
         if t is None:

@@ -101,3 +101,13 @@ The run rule still refuses `build-local.ps1` and `gate.py` at a tool call; the s
 outside the validate stage. The merged tree's three inherited reds were fixed at their root first: twelve Python writers
 that wrote without `newline=`, and the git door (`scripts/pipeline/git.py`), which `live_tools.py` imports, missing from
 the suite generator's declared inputs and the inert lane's code reads.
+
+The stores are one (step 6 b4). Buildgraph's target store, the program differential's store of passed cases and its
+capture store are deleted; their records are observations of the one store (`keys.Store`): a target's record at its floor
+key (the key CI computes, so it still travels on the store ref, now `scripts/pipeline/store_ref.py`), a carried
+Conformance case and a compile each at its family's declared key. The gate records every Conformance case it ran from its
+host's trx, PASS or RED, whatever the host's verdict, also when an audit stopped the hosts, so a red run's passed cases
+carry and a red keeps its case running at its key until a defect names it. The old directories are not migrated (filed
+under no key code or environment): the first gate of each tree runs its population once. The store prunes what no gate
+wrote for three weeks, once a day, on the file system's clock (a self-test's planted clock had pruned a gate's records
+the moment they were written).

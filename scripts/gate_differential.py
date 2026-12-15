@@ -3,10 +3,10 @@
 3.14.13): which Conformance cases a local gate need not run because each is BYTE-IDENTICAL IN EVERY INPUT to a case that
 already passed on this host.
 
-    python scripts/gate_differential.py status [--tree <tree>]   # the harness key at a tree and whether passes stand there
+    python scripts/gate_differential.py status [--tree <tree>]   # the harness key at a tree
 
-A CASE IS CARRIED, never run, exactly when this gate computed for it a CASE DIGEST that the store of passed cases holds at
-this gate's HARNESS KEY. Both are digests of inputs, never of names or time:
+A CASE IS CARRIED, never run, exactly when this gate computed for it a CASE DIGEST and the one store carries the key
+its HARNESS KEY and case digest make (THE STORE below). Both are digests of inputs, never of names or time:
 
   * the HARNESS KEY (`harness_key`) covers every input of the Conformance target whose class is `everything`
     (scripts/build_targets.json `differential`: the runtime, the harness, the build, the suite's adapters and profiles),
@@ -26,30 +26,39 @@ when no pass stands at the harness key; and every case NOT of a carried family (
 digest rule cannot name exactly (a truncated display name, a multi-unit or server test, a flagged test, a compile that
 threw in the capture, a program that reads the compile clock, whose bytes differ every compile).
 
-THE STORE OF PASSED CASES is the pass store's own directory (`buildgraph.Store`, one store, kb/Work PB5218):
-`<store>/conformance-cases/<harness key>.txt`, one case digest per line, sorted. A gate whose Conformance population was
-EXACT and green, at a key that did not move while it ran, adds the digest of every case it listed (`CaseStore.record`).
-A digest is written only from such a pass, so a digest in the file is a pass of exactly those inputs.
+THE STORE is the one store (`keys.Store`, DESIGN-pipeline.md 5.2). Each carried case is a case of the
+`conformance-carried` family, keyed by its declaration (`CaseKeys.case`: the facets, the HARNESS KEY, its own inputs as
+EXPECTED and its CASE DIGEST as OWN, with the key code and the host's environment the Keyer adds); it is CARRIED when
+the carry rule holds at that key (a PASS and no unnamed red). Every case a gate RAN is recorded from its host's trx
+(`Differ.record`), PASS or RED, whatever the host's verdict, while the Conformance target's key did not move: so a red
+run's passed cases, and those of a run an audit stopped after the Conformance host had written its trx, carry into the
+next gate, and a red at a key keeps the case running there until a kb/Work defect names it. A family suspended by a KEY
+DEFECT (`keys.Suspensions`) keys every case at the target's floor instead.
+
+THE CAPTURES are the same store's `conformance-capture` family (`CaseKeys.capture`: the facets and, as OWN, the
+COMPILER KEY with the case's own inputs): one observation per compile, its detail the oracle's digests, recorded when
+the compile is made, so a gate compiles only what no earlier compile at the same key made.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
 import re
 import sys
-import tempfile
 import time
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Mapping
+from typing import Callable, Mapping
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-import buildgraph  # noqa: E402  - THE targets, their keys and the one store (kb/Work PB5218)
+import buildgraph  # noqa: E402  - THE targets and their keys (kb/Work PB5218)
 import lane_classification  # noqa: E402
+from gate_verdict import PREFLIGHT_PREFIX  # noqa: E402
+from pipeline import keys  # noqa: E402  - THE one store, its keys and its carry rule (DESIGN-pipeline.md 5.2)
+from test_population import UnreadableTrx, passed_cases, red_cases  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: The version of the harness key's and the case digest's composition: a change to either is a change of this.
@@ -60,12 +69,9 @@ ASSEMBLY = "Conformance"
 SUITE_MANIFEST = ("wiseowl", "manifest.json")
 #: Where a manifest entry's paths are relative to (SuiteManifest.Root).
 SUITE_ROOT = "conformance-suite/"
-#: The store of passed cases, under the store's directory: `<harness key>.txt`.
-CASE_DIR = "conformance-cases"
-#: The captures of earlier gates, under the store's directory: `<compiler key>.tsv` (`CaptureStore`).
-CAPTURE_DIR = "conformance-captures"
-#: A case set not written for this long is pruned when another is written (a harness key no tree has any more).
-PRUNE_DAYS = 21
+#: The family of a carried case and of a capture row in the one store (`keys.DECLARATIONS`).
+CARRIED_FAMILY = "conformance-carried"
+CAPTURE_FAMILY = "conformance-capture"
 #: The program "digest" the capture writes for a compilation that read the compile clock (ArchOracle.ClockProgram):
 #: its bytes differ every compile, so such a case is never carried.
 CLOCK = "clock"
@@ -174,10 +180,11 @@ class Inputs:
 
 @dataclass
 class Digests:
-    """The case digests of one listing: listed name -> its digest, for each case the rule can name exactly; and why each
-    other listed case cannot be carried (reason -> count)."""
+    """The case digests of one listing: listed name -> its digest, for each case the rule can name exactly, and its own
+    inputs' digest (`own`); and why each other listed case cannot be carried (reason -> count)."""
     by_name: dict[str, str] = field(default_factory=dict)
     uncarriable: Counter = field(default_factory=Counter)
+    own: dict[str, str] = field(default_factory=dict)
 
 
 def _family(name: str) -> tuple[str, str, str] | None:
@@ -259,6 +266,7 @@ def case_digests(inputs: Inputs, oracle: Mapping[str, tuple[str, str, str, str]]
             continue
         out.by_name[name] = hashlib.sha256(SCHEMA + b"\0case\0" + own.encode("ascii") + b"\0"
                                            + "\0".join(digests).encode("utf-8")).hexdigest()
+        out.own[name] = own
     return out
 
 
@@ -274,108 +282,48 @@ def compiler_key(target: buildgraph.TestTarget, entries: list[tuple[bytes, str]]
     return h.hexdigest()
 
 
-class CaptureStore:
-    """THE CAPTURES OF EARLIER GATES: `<dir>/<compiler key>.tsv`, one line per compile: oracle id, its
-    case's own-input digest, and the three digests. A gate compiles only the cases this store has no row of at its
-    compiler key with the same own-input digest: a landing that changes no compiler source compiles only its new and
-    changed cases."""
+@dataclass(frozen=True)
+class CaseKeys:
+    """THE KEYS OF ONE GATE'S CARRIED CASES AND CAPTURES in the one store (module doc): the tree's Keyer (its key code,
+    the host's environment, the suspended families), the Conformance target's floor, the facets, and the harness and
+    compiler keys."""
+    keyer: keys.Keyer
+    floor: str
+    facets: str
+    harness: str
+    compiler: str
 
-    def __init__(self, directory: Path):
-        self.dir = directory
+    def case(self, name: str, own: str, digest: str) -> keys.Key:
+        return self.keyer.narrowed(name, CARRIED_FAMILY, self.floor, {
+            keys.Part.FACETS: self.facets, keys.Part.HARNESS: self.harness, keys.Part.EXPECTED: own,
+            keys.Part.OWN: digest})
 
-    @classmethod
-    def of(cls, store: buildgraph.Store) -> "CaptureStore":
-        return cls(store.dir / CAPTURE_DIR)
-
-    def _path(self, key: str) -> Path:
-        if not re.fullmatch(r"[0-9a-f]{64}", key):
-            raise ValueError(f"not a compiler key: {key!r}")
-        return self.dir / f"{key}.tsv"
-
-    def lookup(self, key: str) -> dict[str, tuple[str, tuple[str, str, str, str]]]:
-        """oracle id -> (own-input digest, digests) at `key`; {} when none is stored (or it cannot be read)."""
-        try:
-            text = self._path(key).read_text(encoding="utf-8")
-        except (OSError, ValueError):
-            return {}
-        rows = {}
-        for line in text.splitlines():
-            parts = line.split("\t")
-            if len(parts) == 6 and "!" not in parts[2:5]:
-                rows[parts[0]] = (parts[1], (parts[2], parts[3], parts[4], parts[5]))
-        return rows
-
-    def record(self, key: str, rows: Mapping[str, tuple[str, tuple[str, str, str, str]]], now: float | None = None) -> None:
-        """Write `rows` over the store at `key` (a gate's whole capture of its listing), whole; prune as CaseStore."""
-        path = self._path(key)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".capture-", suffix=".tsv")
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("".join(f"{i}\t{own}\t{c}\t{d}\t{p}\t{a}\n" for i, (own, (c, d, p, a)) in sorted(rows.items())))
-        os.replace(tmp, path)
-        _prune(self.dir, "*.tsv", path, now)
+    def capture(self, oracle_id: str, own: str) -> keys.Key:
+        return self.keyer.narrowed(oracle_id, CAPTURE_FAMILY, self.floor, {
+            keys.Part.FACETS: self.facets, keys.Part.OWN: f"{self.compiler}:{own}"})
 
 
-def _prune(directory: Path, pattern: str, keep: Path, now: float | None) -> None:
-    """Delete the files of `directory` matching `pattern` not written for PRUNE_DAYS before `keep` was (the file system's
-    own clock, so the age is measured on one clock: `now` overrides it), never `keep`."""
-    cutoff = (keep.stat().st_mtime if now is None else now) - PRUNE_DAYS * 86400
-    for other in directory.glob(pattern):
-        try:
-            if other != keep and other.stat().st_mtime < cutoff:
-                other.unlink()
-        except OSError:
-            pass   # another gate pruned it first
-
-class CaseStore:
-    """THE STORE OF PASSED CASES (module doc): `<dir>/<harness key>.txt`, one case digest per line, sorted."""
-
-    def __init__(self, directory: Path):
-        self.dir = directory
-
-    @classmethod
-    def of(cls, store: buildgraph.Store) -> "CaseStore":
-        return cls(store.dir / CASE_DIR)
-
-    def _path(self, harness: str) -> Path:
-        if not re.fullmatch(r"[0-9a-f]{64}", harness):
-            raise ValueError(f"not a harness key: {harness!r}")
-        return self.dir / f"{harness}.txt"
-
-    def lookup(self, harness: str) -> frozenset[str] | None:
-        """The case digests that passed at `harness`; None when no pass stands there."""
-        try:
-            text = self._path(harness).read_text(encoding="ascii")
-        except (OSError, ValueError):
-            return None
-        return frozenset(line for line in text.splitlines() if re.fullmatch(r"[0-9a-f]{64}", line))
-
-    def record(self, harness: str, digests: Iterable[str], now: float | None = None) -> int:
-        """Add `digests` (each a case that passed at `harness`) to its set, written whole (a temporary file renamed over
-        it); two writers at once can lose each other's additions, never add a digest no pass made. Prunes the sets not
-        written for PRUNE_DAYS. Returns the set's size."""
-        path = self._path(harness)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        merged = sorted((self.lookup(harness) or frozenset()) | set(digests))
-        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".cases-", suffix=".txt")
-        with os.fdopen(fd, "w", encoding="ascii", newline="\n") as fh:
-            fh.write("".join(f"{d}\n" for d in merged))
-        os.replace(tmp, path)
-        _prune(self.dir, "*.txt", path, now)
-        return len(merged)
+def stored_capture(store: keys.Store, key: keys.Key) -> tuple[str, str, str, str] | None:
+    """The oracle's four digests the newest capture at `key` recorded, or None."""
+    for o in reversed(store.observations(key)):
+        d = o.detail.get("digests") if o.outcome is keys.Outcome.PASS else None
+        if isinstance(d, list) and len(d) == 4 and all(isinstance(x, str) for x in d) and "!" not in d[:3]:
+            return (d[0], d[1], d[2], d[3])
+    return None
 
 
 @dataclass
 class Selection:
-    """What the differential decided for one gate's Conformance listing: the harness key, every case digest, the cases
-    CARRIED (a pass stands at their digest: listed name -> 1), and how many ran by which rule."""
+    """What the differential decided for one gate's Conformance listing: the harness key, every case digest and key, the
+    cases CARRIED (the carry rule holds at their key: listed name -> 1), and how many ran by which rule."""
     harness: str
     digests: Digests
-    stands: bool                       # a pass set stands at the harness key
+    stands: bool                       # some case's key holds an observation
     carried: Counter = field(default_factory=Counter)
     runs: Counter = field(default_factory=Counter)   # reason -> count of the cases that run
-    captured: "Captured | None" = None   # the capture it selected on (its rows are kept at `compiler` once it passes)
+    captured: "Captured | None" = None   # the capture it selected on
     compiler: str = ""
+    keys: dict[str, keys.Key] = field(default_factory=dict)   # listed name -> its key in the one store
 
     def describe(self) -> str:
         why = ", ".join(f"{n:,} {r}" for r, n in self.runs.most_common())
@@ -389,29 +337,41 @@ class Selection:
                 "compiles": {"reused": self.captured.reused, "compiled": self.captured.compiled} if self.captured else {}}
 
 
-def select(harness: str, digests: Digests, passed: frozenset[str] | None) -> Selection:
-    """THE SELECTION: a case is carried when its digest is in `passed` (the set at the harness key); every other case
+def select(case_keys: CaseKeys, digests: Digests, store: keys.Store) -> Selection:
+    """THE SELECTION: a case is carried when the carry rule holds at its key (`keys.Store.carry`); every other case
     runs, by its reason."""
-    sel = Selection(harness, digests, passed is not None)
+    sel = Selection(case_keys.harness, digests, False, compiler=case_keys.compiler)
     sel.runs.update(digests.uncarriable)
     for name, digest in digests.by_name.items():
-        if passed is not None and digest in passed:
+        key = case_keys.case(name, digests.own[name], digest)
+        sel.keys[name] = key
+        observations = store.observations(key)
+        sel.stands = sel.stands or bool(observations)
+        c = keys.carry(observations)
+        if c.carries:
             sel.carried[name] = 1
         else:
-            sel.runs["no pass at its digest (its program, diagnostics, entry or files changed, or it is new)"
-                     if passed is not None else "no pass stands at this harness key"] += 1
+            sel.runs["its key does not carry (no PASS there, an unnamed red there, or its program, diagnostics, entry "
+                     "or files changed)" if observations else "no observation at its key (it is new, or what it "
+                     "reads changed)"] += 1
     return sel
 
 
 @dataclass
 class Prepared:
-    """The differential at one gate's measured tree before any host: its harness key, the pass set standing there (None:
-    none), the capture's compiler key, the suite manifest and the tree's blobs the case digests read."""
-    harness: str
-    passed: frozenset[str] | None
-    compiler: str
+    """The differential at one gate's measured tree before any host: the keys of its cases and captures, the suite
+    manifest and the tree's blobs the case digests read."""
+    keys: CaseKeys
     manifest: dict
     blobs: dict[str, str]
+
+    @property
+    def harness(self) -> str:
+        return self.keys.harness
+
+    @property
+    def compiler(self) -> str:
+        return self.keys.compiler
 
 
 @dataclass
@@ -432,27 +392,29 @@ class Differ:
         self.host, self.say = host, say
 
     def prepare(self, out, facets: Mapping[str, str], handed: Mapping[str, str]) -> Prepared | None:
-        """The harness and compiler keys at the measured tree with the suite the Conformance host is handed (`handed`),
-        and the pass set standing at the harness key; None (said) when either cannot be read."""
+        """The keys of the carried cases and captures at the measured tree with the suite the Conformance host is handed
+        (`handed`); None (said) when they cannot be made."""
         target = self.host.targets().get(ASSEMBLY)
         suite = next(iter(handed.values()), None) if handed else None
         try:
-            if target is None or suite is None or not out.tree:
-                raise DifferentialError("no Conformance target, no suite handed to its host, or no measured tree")
+            if target is None or suite is None or not out.tree or not out.keys.get(ASSEMBLY):
+                raise DifferentialError("no Conformance target or key, no suite handed to its host, or no measured tree")
             manifest = read_manifest(Path(suite))
             entries = self.host.tree_entries(out.tree)
             harness = harness_key(target, entries, facets, manifest, self.host.run_facts())
             compiler = compiler_key(target, entries, harness)
-        except (DifferentialError, buildgraph.GraphError, OSError, ValueError, KeyError) as e:
+            blobs = {p: _blob(raw) for raw, p in entries}
+            store = self.host.store()
+            keyer = keys.Keyer(keys.key_code_digest(blobs.get), keys.host_environment(),
+                               frozenset(keys.Suspensions(store).suspended()))
+            case_keys = CaseKeys(keyer, out.keys[ASSEMBLY], keys.canonical_digest({f: facets[f] for f in target.facets}),
+                                 harness, compiler)
+        except (DifferentialError, buildgraph.GraphError, keys.KeyRefused, OSError, ValueError, KeyError) as e:
             self.say(f"build-local: program differential not prepared ({e}); Conformance runs whole")
             return None
-        passed = CaseStore.of(self.host.store()).lookup(harness)
-        self.say(f"build-local: program differential: harness key {harness[:12]}, "
-                 + (f"{len(passed):,} passed case(s) stand there, so the capture decides what Conformance runs "
-                    "(the other hosts start now)"
-                    if passed is not None else "no pass stands there yet, so Conformance runs whole and its pass "
-                    "records one"))
-        return Prepared(harness, passed, compiler, manifest, {p: _blob(raw) for raw, p in entries})
+        self.say(f"build-local: program differential: harness key {harness[:12]}; the capture decides what "
+                 "Conformance runs, case by case at its key in the one store (the other hosts start now)")
+        return Prepared(case_keys, manifest, blobs)
 
     def capture(self, prepared: Prepared, inputs: Inputs, run: Path, spawn, handed: Mapping[str, str],
                 say) -> Captured | None:
@@ -461,8 +423,9 @@ class Differ:
         (said through `say`: the gate's console, or the lines of work beside the hosts) when the capture failed."""
         t = time.monotonic()
         wanted = inputs.oracle_ids()
-        stored = CaptureStore.of(self.host.store()).lookup(prepared.compiler)
-        rows = {i: stored[i] for i, own in wanted.items() if i in stored and stored[i][0] == own}
+        store = self.host.store()
+        rows = {i: (own, d) for i, own in wanted.items()
+                if (d := stored_capture(store, prepared.keys.capture(i, own))) is not None}
         missing = sorted(i for i in wanted if i not in rows)
         try:
             if missing:
@@ -470,6 +433,10 @@ class Differ:
                 ids.write_text("".join(f"{i}\n" for i in missing), encoding="utf-8", newline="\n")
                 made = read_digests(self.host.oracle_digests(run / DIGESTS_FILE, spawn, dict(handed), ids))
                 rows.update({i: (wanted[i], made[i]) for i in missing if i in made})
+                for i in missing:
+                    if i in made and "!" not in made[i][:3]:
+                        store.record(prepared.keys.capture(i, wanted[i]), keys.Observation(
+                            keys.Outcome.PASS, i, run=run.name, detail={"digests": list(made[i])}))
         except (DifferentialError, OSError) as e:
             say(f"build-local: program differential: the capture failed ({e}); nothing is carried")
             return None
@@ -483,32 +450,53 @@ class Differ:
         if captured is None:
             return None
         oracle = {i: d for i, (_, d) in captured.rows.items()}
-        sel = select(prepared.harness, case_digests(inputs, oracle, self.host.portable_exists), prepared.passed)
+        sel = select(prepared.keys, case_digests(inputs, oracle, self.host.portable_exists), self.host.store())
         sel.captured = captured
-        sel.compiler = prepared.compiler
         say(f"build-local: {sel.describe()}")
         return sel
 
-    def record(self, out, selection: Selection | None) -> None:
-        """After an EXACT green Conformance pass recorded at a key that did not move (`out.recorded`), every listed case
-        with a digest passed: add them to the set at the harness key, and keep the capture at the compiler key. Said when
-        not written; never changes the verdict."""
-        if selection is None or ASSEMBLY not in out.recorded:
+    def record(self, out, run: Path, selection: Selection | None) -> None:
+        """EVERY CASE THIS GATE RAN, AT ITS KEY (module doc): each case with a key that its host's trx (the population's
+        and the preflight's) shows PASSED or RED is recorded so, whatever the host's verdict, while the Conformance
+        target's key did not move (`out.keys_end`); a case carried, or that no trx observed (a host stopped before it
+        wrote one), records nothing. Said when not written; never changes the verdict."""
+        if selection is None or not selection.keys:
             return
+        k = out.keys.get(ASSEMBLY)
+        if not k or out.keys_end.get(ASSEMBLY) != k:
+            self.say(f"build-local: program differential: no case is recorded: Conformance's key moved while the gate ran "
+                     f"({str(k)[:12]} at the start, {str(out.keys_end.get(ASSEMBLY) or 'unresolved')[:12]} at the end)")
+            return
+        trxs = [f for f in (run / f"{ASSEMBLY}.trx", run / f"{PREFLIGHT_PREFIX}{ASSEMBLY}.trx") if f.is_file()]
         try:
-            n = CaseStore.of(self.host.store()).record(selection.harness, selection.digests.by_name.values())
-            if selection.captured is not None and selection.compiler:
-                CaptureStore.of(self.host.store()).record(selection.compiler, selection.captured.rows)
-        except OSError as e:
-            self.say(f"build-local: program differential: the passed cases were not recorded ({e}); the verdict stands")
+            passed, red = passed_cases(trxs), red_cases(trxs)
+        except UnreadableTrx as e:
+            self.say(f"build-local: program differential: no case is recorded ({e}); the verdict stands")
             return
-        out.differential["recorded"] = n
-        self.say(f"build-local: program differential: {len(selection.digests.by_name):,} passed case(s) recorded at "
-                 f"harness key {selection.harness[:12]} ({n:,} stand there)")
+        counts: Counter = Counter()
+        try:
+            store = self.host.store()
+            for name, key in selection.keys.items():
+                outcome = keys.Outcome.RED if name in red else keys.Outcome.PASS if name in passed else None
+                if outcome is None or (name in selection.carried and outcome is keys.Outcome.PASS):
+                    continue
+                store.record(key, keys.Observation(outcome, name, head=out.head or "", run=run.name))
+                counts[outcome.value] += 1
+        except OSError as e:
+            self.say(f"build-local: program differential: the cases were not all recorded ({e}); the verdict stands")
+            return
+        out.differential["recorded"] = sum(counts.values())
+        self.say(f"build-local: program differential: {counts['PASS']:,} passed and {counts['RED']:,} red case(s) "
+                 f"recorded at their keys (harness key {selection.harness[:12]})")
+        try:
+            if pruned := store.prune():
+                self.say(f"build-local: the one store pruned {pruned:,} key(s) no gate wrote for {keys.PRUNE_DAYS} days")
+        except OSError as e:
+            self.say(f"build-local: the one store was not pruned ({e}); the verdict stands")
+
 
 def status_main(tree: str | None) -> int:
-    """`status`: the harness key at a tree (HEAD's by default) with the suite the gate last generated in this worktree,
-    and whether a pass set stands there."""
+    """`status`: the harness key at a tree (HEAD's by default) with the suite the gate last generated in this worktree."""
     graph = buildgraph.load_targets()
     target = graph.by_assembly()[ASSEMBLY]
     suite = REPO / "TestResults" / "generated" / "conformance-suite"
@@ -518,16 +506,14 @@ def status_main(tree: str | None) -> int:
     facets = {"platform": host.platform(), "configuration": gate_host.GATE_CONFIGURATION, "toolchain": tools.tools}
     entries = buildgraph.tree_entries(REPO, tree or "HEAD")
     h = harness_key(target, entries, facets, read_manifest(suite), host.run_facts())
-    passed = CaseStore.of(buildgraph.Store.for_repo(REPO)).lookup(h)
-    print(f"=== PROGRAM DIFFERENTIAL: harness key {h} at {tree or 'HEAD'}; "
-          + (f"{len(passed):,} passed case(s) stand there ===" if passed is not None else "no pass stands there ==="))
+    print(f"=== PROGRAM DIFFERENTIAL: harness key {h} at {tree or 'HEAD'} ===")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("status", help="the harness key at a tree and whether passes stand there")
+    s = sub.add_parser("status", help="the harness key at a tree")
     s.add_argument("--tree", help="a tree or commit (default HEAD)")
     args = ap.parse_args(argv)
     return status_main(args.tree)

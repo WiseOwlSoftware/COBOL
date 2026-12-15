@@ -38,6 +38,14 @@ line), and `Store.history` lists the keys a case was observed at, newest first, 
 that are unchanged on this tree and asks the carry rule at that key. The index keeps a case's newest HISTORY_KEEP keys:
 recording past it removes the oldest key's file, which no later lookup reaches.
 
+A TARGET RECORD (`target_key`, `Store.record_target`, `Store.target_record`) is what a whole target proved: a test
+target's pass, a generated target's output digest (`buildgraph`'s targets). It is filed at the target's FLOOR alone, the
+key `buildgraph.key` makes (the target's declared inputs, its dependencies' output digests and its facets), because it
+is the one key the merge group computes on another host (DESIGN-pipeline.md 5.2 "The nets": target-level floor keys
+only): an environment or key-code part would match no CI host. It is a PASS observation whose `detail` is the record, the
+target's keys indexed as a traced case's are (TARGET_KEEP of them), so `target_records` lists them for the store ref
+(`pipeline/store_ref.py`). `is_pass` is the one rule a record is accepted by, here and on the ref.
+
 THE CARRY RULE (`carry`): a key carries only when it holds a PASS and every RED or UNJUDGED observation at it is named by a
 kb/Work defect (rule 2 applied to the store). A red at a key, a flake included, keeps the case running at that key until
 a defect names it.
@@ -85,6 +93,18 @@ STORE_DIR = "cobol-pipeline-keys"
 #: change finds the key it had before it.
 HISTORY_KEEP = 20
 
+#: THE TARGET RECORDS' FAMILY (`target_key`), and how many keys of one target the index keeps: a target's key moves with
+#: every change to its inputs, so it keeps more than a traced case; a key past it costs that target one run, never a
+#: wrong carry. The store ref prunes by age besides (`store_ref.PRUNE_DAYS`).
+TARGET_FAMILY = "target"
+TARGET_KEEP = 200
+
+#: AN OBSERVATION FILE NOT WRITTEN FOR THIS LONG is pruned (`Store.prune`): a key no tree has any more (a compiler change
+#: gives thousands of carried cases new keys at once). The prune runs at most once a day (PRUNE_MARK), from the writer
+#: that records the most (`gate_differential.Differ.record`); a key pruned costs its case one run, never a wrong carry.
+PRUNE_DAYS = 21
+PRUNE_MARK = "pruned"
+
 #: The environment variables a case's run reads, by prefix (DESIGN-test-build-ci.md 3.14.13 "What the run reads").
 ENV_PREFIXES = ("WISEOWL_COBOL_",)
 
@@ -130,6 +150,10 @@ DECLARATIONS: dict[str, Declaration] = {
         Declaration("conformance-carried", frozenset({Part.FACETS, Part.HARNESS, Part.EXPECTED, Part.OWN}),
                     "the BUILD TARGETS audit (buildgraph.load_targets, buildgraph._differential)",
                     "DESIGN-test-build-ci.md 3.14.13"),
+        Declaration("conformance-capture", frozenset({Part.FACETS, Part.OWN}),
+                    "the BUILD TARGETS audit (buildgraph._differential: a `program` input is never code the test host "
+                    "compiles in) and the capture arms of scripts/selftests/gate/test_differential.py",
+                    "DESIGN-test-build-ci.md 3.14.13"),
         Declaration("selftest", frozenset({Part.FACETS, Part.OWN}),
                     "self_tests.py's self-test (fleet_arms) and self_test_inputs.py's",
                     "DESIGN-test-build-ci.md 3.14.10"),
@@ -153,6 +177,11 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def canonical_digest(value: object) -> str:
+    """A part's digest from a value (the facets of a narrowed key, for one): the digest of its `canonical` form."""
+    return _digest(canonical(value))
+
+
 @dataclasses.dataclass(frozen=True)
 class Key:
     """ONE CASE'S KEY: the case, its family, whether it is at the floor, and its parts. `digest` is what the store files
@@ -171,6 +200,23 @@ class Key:
         return dict(self.parts).get(part.value)
 
 
+def target_key(target: str, floor: str) -> Key:
+    """THE KEY OF A TARGET RECORD (module docstring): the target at its floor alone, `floor` being `buildgraph.key`'s
+    digest (or a test fixture's name for one). The one maker of a `Key` beside the `Keyer`."""
+    if not re.fullmatch(r"[\w.-]+", target):
+        raise KeyRefused(f"not a target name: {target!r}")
+    if not floor:
+        raise KeyRefused(f"{target}: a target record's key is its floor, and it is empty")
+    return Key(target, TARGET_FAMILY, False, ((Part.FLOOR.value, floor),))
+
+
+def is_pass(rec: object, target: str, floor: str) -> bool:
+    """THE ONE ACCEPTANCE RULE of a target record, wherever it was read (this host's store or the store ref): a pass of
+    exactly this target at exactly this floor."""
+    return (isinstance(rec, Mapping) and rec.get("result") == "pass" and rec.get("key") == floor
+            and rec.get("target") == target)
+
+
 def key_code_digest(blob_of: Callable[[str], str | None]) -> str:
     """The KEY_CODE part: the blob id of each key-code file at the tree being validated (`-` for one it lacks)."""
     return _digest(*(f"{p}\t{blob_of(p) or '-'}".encode("utf-8") for p in KEY_CODE))
@@ -185,6 +231,17 @@ def environment(dotnet: str, env: Mapping[str, str] | None = None) -> str:
     values = {"os": platform.platform(), "dotnet": dotnet, "culture": locale.setlocale(locale.LC_CTYPE),
               "vars": {k: v for k, v in env.items() if k.startswith(ENV_PREFIXES)}}
     return _digest(canonical(values))
+
+
+_HOST_ENVIRONMENT: list[str] = []
+
+
+def host_environment() -> str:
+    """THIS HOST'S ENVIRONMENT part (`environment` over `host_dotnet`), read once per process: it starts `dotnet`
+    twice. Every validation of this process keys with it."""
+    if not _HOST_ENVIRONMENT:
+        _HOST_ENVIRONMENT.append(environment(host_dotnet()))
+    return _HOST_ENVIRONMENT[0]
 
 
 def host_dotnet() -> str:
@@ -333,9 +390,9 @@ class Store:
         h = _digest(family.encode("utf-8"), case.encode("utf-8"))
         return self.dir / "cases" / h[:2] / f"{h}.jsonl"
 
-    def history(self, family: str, case: str) -> list[str]:
+    def history(self, family: str, case: str, keep: int = HISTORY_KEEP) -> list[str]:
         """The key digests a TRACED case of `family` was recorded at (`record(..., index=True)`), newest first, at most
-        HISTORY_KEEP."""
+        `keep`."""
         try:
             text = self._index(family, case).read_text(encoding="utf-8")
         except FileNotFoundError:
@@ -345,12 +402,12 @@ class Store:
             digest = line.strip()
             if re.fullmatch(r"[0-9a-f]{64}", digest) and digest not in out:
                 out.append(digest)
-        return out[:HISTORY_KEEP]
+        return out[:keep]
 
-    def record(self, key: Key, observation: Observation, index: bool = False) -> None:
+    def record(self, key: Key, observation: Observation, index: bool = False, keep: int = HISTORY_KEEP) -> None:
         """Append one observation at the key (one write of one whole line). `index`: the case is of a traced family, so
-        its key is also appended to the case's index (`history`), and the keys past its newest HISTORY_KEEP are
-        removed with their observations."""
+        its key is also appended to the case's index (`history`), and the keys past its newest `keep` are removed with
+        their observations."""
         from detached import open_shared_text  # noqa: PLC0415  (scripts/: THE one opener of a shared file)
         if observation.case != key.case:
             raise ValueError(f"an observation of {observation.case} recorded at the key of {key.case}")
@@ -363,10 +420,10 @@ class Store:
         with open_shared_text(path) as fh:
             fh.write(observation.to_json() + "\n")
         if index:
-            self._indexed(key)
+            self._indexed(key, keep)
 
-    def _indexed(self, key: Key) -> None:
-        """Append the key to its case's index; past HISTORY_KEEP distinct keys, rewrite the index to its newest and
+    def _indexed(self, key: Key, keep: int) -> None:
+        """Append the key to its case's index; past `keep` distinct keys, rewrite the index to its newest and
         remove the dropped keys' files (another writer's append between the read and the rewrite can be lost from the
         index, which costs that case one run, never a wrong carry)."""
         import sharedfile  # noqa: PLC0415  (scripts/: a whole file replaced atomically)
@@ -376,11 +433,11 @@ class Store:
         with open_shared_text(index) as fh:
             fh.write(key.digest + "\n")
         lines = [d.strip() for d in (sharedfile.read_text(index) or "").splitlines() if d.strip()]
-        if len(lines) <= HISTORY_KEEP:
+        if len(lines) <= keep:
             return
-        keep = self.history(key.family, key.case)
-        sharedfile.replace_text(index, "".join(f"{d}\n" for d in reversed(keep)))
-        for d in set(lines) - set(keep):
+        kept = self.history(key.family, key.case, keep)
+        sharedfile.replace_text(index, "".join(f"{d}\n" for d in reversed(kept)))
+        for d in set(lines) - set(kept):
             if re.fullmatch(r"[0-9a-f]{64}", d):
                 sharedfile.remove(self.path(d), missing_ok=True)
 
@@ -390,6 +447,67 @@ class Store:
 
     def carry(self, key: Key) -> Carry:
         return carry(self.observations(key))
+
+    def prune(self, now: float | None = None, days: int = PRUNE_DAYS) -> int | None:
+        """Remove every observation file not written for `days` before `now`, at most once a day (the PRUNE_MARK
+        file's age); None when the last prune was within the day, else how many were removed. `now` is by default the
+        FILE SYSTEM's clock (a probe file's stamp), the one that stamped the files, never this process's (a test's planted
+        clock, a host whose clock differs from its share's). A file another writer appends to meanwhile is re-created by
+        its append."""
+        self.dir.mkdir(parents=True, exist_ok=True)
+        if now is None:
+            probe = self.dir / f".clock-{os.getpid()}"
+            probe.write_text("", encoding="utf-8", newline="\n")
+            try:
+                now = probe.stat().st_mtime
+            finally:
+                probe.unlink(missing_ok=True)
+        mark = self.dir / PRUNE_MARK
+        try:
+            if now - mark.stat().st_mtime < 86400:
+                return None
+        except FileNotFoundError:
+            pass
+        mark.write_text(_now() + "\n", encoding="utf-8", newline="\n")
+        os.utime(mark, (now, now))
+        cutoff, removed = now - days * 86400, 0
+        for path in self.dir.glob("??/*.jsonl"):
+            try:
+                if path.stat().st_mtime < cutoff:
+                    path.unlink()
+                    removed += 1
+            except OSError:
+                pass   # another writer's or another prune's
+        return removed
+
+    def record_target(self, target: str, floor: str, rec: Mapping[str, object]) -> None:
+        """Record what `target` proved at its floor (module docstring, A TARGET RECORD): the caller has proven it (a
+        green host and an EXACT population, or a traced generation whose outputs are all declared)."""
+        body = {**rec, "target": target, "key": floor, "result": "pass"}
+        self.record(target_key(target, floor), Observation(Outcome.PASS, target, head=str(rec.get("head") or ""),
+                                                           run=str(rec.get("run") or ""), detail=body),
+                    index=True, keep=TARGET_KEEP)
+
+    def target_record(self, target: str, floor: str) -> dict | None:
+        """The newest record of `target` at `floor` that `is_pass` accepts, or None: THE ONE RULE of a target being up to
+        date."""
+        for o in reversed(self.observations(target_key(target, floor))):
+            if o.outcome is Outcome.PASS and is_pass(o.detail, target, floor):
+                return dict(o.detail)
+        return None
+
+    def target_records(self, targets: Iterable[str]) -> dict[tuple[str, str], dict]:
+        """Every record the store holds of each of `targets`, by (target, floor): what the store ref publishes."""
+        out: dict[tuple[str, str], dict] = {}
+        for target in targets:
+            for digest in self.history(TARGET_FAMILY, target, TARGET_KEEP):
+                for o in reversed(self.at(digest, target)):
+                    floor = str(o.detail.get("key") or "")
+                    if (o.outcome is Outcome.PASS and is_pass(o.detail, target, floor)
+                            and target_key(target, floor).digest == digest):
+                        out.setdefault((target, floor), dict(o.detail))
+                        break
+        return out
 
 
 def _now() -> str:

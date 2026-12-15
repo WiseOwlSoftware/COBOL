@@ -16,7 +16,7 @@ in the graph's topological order, under the leg's facets: its platform, its conf
 toolchain.env names for its OS, exactly as the gate on that OS names it. A dependent's key takes its generated
 dependency's OUTPUT DIGEST (kb/Work PB5231): a leg that ACCEPTS RECORDS takes the digest the store ref records at that
 dependency's key, and a test target's pass the ref holds at its key whose facets are the leg's
-(`buildgraph.Published.lookup`, the store's one rule), and does not run that target; a key that cannot be resolved (a
+(`store_ref.Published.target_record`, the store's one rule), and does not run that target; a key that cannot be resolved (a
 leg that accepts no record, a generator with no record at its key) runs its target. Every other target runs.
 
 A leg's GENERATED targets are made ONCE, by its `<leg>-generate` job (`generate`: the same traced
@@ -30,7 +30,8 @@ The `changes` job of .github/workflows/build-and-test.yml runs `plan`, and its o
 JSON list of target assemblies to run and the generated targets to make) are the ONLY thing the generate and shard jobs
 decide on: `ci_wiring` holds the workflow to that, for every target the targets file declares and every leg here.
 
-The records travel on `buildgraph.STORE_REF` (buildgraph.py's transport: `publish`, `fetch_published`).
+The records travel on `store_ref.STORE_REF` (scripts/pipeline/store_ref.py, the one store's transport: `publish`,
+`fetch_published`).
 """
 from __future__ import annotations
 
@@ -44,8 +45,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import buildgraph  # noqa: E402  — the targets, their keys and the store's transport
+import buildgraph  # noqa: E402  — the targets and their keys
 from pipeline import git  # noqa: E402  — THE one door to git
+from pipeline import keys  # noqa: E402  — THE one store (DESIGN-pipeline.md 5.2)
+from pipeline import store_ref  # noqa: E402  — the one store's transport (the store ref)
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -145,7 +148,7 @@ class Planned:
                 f"{json.dumps(r.get('counts'), sort_keys=True)})")
 
 
-def plan(repo: Path, tree: str, records: buildgraph.Published, graph: buildgraph.Graph | None = None,
+def plan(repo: Path, tree: str, records: store_ref.Published, graph: buildgraph.Graph | None = None,
          manifest: dict[str, str] | None = None) -> list[Planned]:
     """THE MERGE GROUP'S PLAN: each target's key at `tree` on each leg, in topological order. A leg that accepts records
     keys a dependent on the output digest the ref records at its generated dependency's key, and takes a pass of a test
@@ -157,13 +160,13 @@ def plan(repo: Path, tree: str, records: buildgraph.Published, graph: buildgraph
     out: list[Planned] = []
     for leg in CI_LEGS.values():
         facets = leg_facets(leg, manifest)
-        held = records if leg.accepts_records else buildgraph.Published({}, None)
+        held = records if leg.accepts_records else store_ref.Published({}, None)
         refused: dict[str, str] = {}
         got = buildgraph.keys(graph, entries, facets, buildgraph.stored_outputs(held), refused)
         for name in graph.order:
             t = graph.targets[name]
             k = got.get(name)
-            rec = held.lookup(name, k) if k else None
+            rec = held.target_record(name, k) if k else None
             if isinstance(t, buildgraph.TestTarget):
                 if rec is not None and rec.get("facets") != facets:
                     rec = None
@@ -309,25 +312,25 @@ def ci_wiring(repo: Path) -> list[str]:
 
 # ── the plan step ────────────────────────────────────────────────────────────────────────────────────────────────
 
-def read_records(repo: Path, remote: str, say=print) -> tuple[buildgraph.Published, str]:
+def read_records(repo: Path, remote: str, say=print) -> tuple[store_ref.Published, str]:
     """THE STORE REF, READ LOUDLY: the records, and one line saying what was read. Every
     case in which the plan can accept nothing is a named `::warning::` in the job log, and every target then runs: the
     remote has no ref; the remote or the ref cannot be read; the ref names no commit (a blob, a tree); the commit holds no
     record. Each entry the commit holds that is no pass (`Published.refused`) is named too."""
-    ref = f"{remote} {buildgraph.STORE_REF}"
+    ref = f"{remote} {store_ref.STORE_REF}"
     try:
-        records = buildgraph.fetch_published(repo, remote)
+        records = store_ref.fetch_published(repo, remote)
     except git.GitError as e:
         why = (e.stderr or b"").decode(errors="replace").strip() or f"git exit {e.returncode}"
         say(f"::warning::build store: {ref} could not be read ({why}); every target runs")
-        return buildgraph.Published({}, None), f"{ref} could not be read"
-    except buildgraph.StoreRefError as e:
+        return store_ref.Published({}, None), f"{ref} could not be read"
+    except store_ref.StoreRefError as e:
         say(f"::warning::build store: {e}; every target runs")
-        return buildgraph.Published({}, None), f"{ref} names no commit of records"
+        return store_ref.Published({}, None), f"{ref} names no commit of records"
     if records.commit is None:
-        say(f"::warning::build store: {remote} has no {buildgraph.STORE_REF} (no landing has published a pass); every "
+        say(f"::warning::build store: {remote} has no {store_ref.STORE_REF} (no landing has published a pass); every "
             "target runs")
-        return records, f"{remote} has no {buildgraph.STORE_REF}"
+        return records, f"{remote} has no {store_ref.STORE_REF}"
     for r in records.refused:
         say(f"::warning::build store: {ref} at {records.commit[:12]} holds {r}: ignored")
     if not records.records:
@@ -349,7 +352,7 @@ def plan_main(repo: Path, tree: str, remote: str | None, github_output: Path | N
     costs minutes, never a verdict), print one line per leg and target, and write the outputs. `remote` None
     (`--no-records`: a dispatch run or a push to main, which run the whole matrix) reads no record."""
     if remote is None:
-        records, source = buildgraph.Published({}, None), "not read (--no-records: only a merge group accepts a recorded pass)"
+        records, source = store_ref.Published({}, None), "not read (--no-records: only a merge group accepts a recorded pass)"
     else:
         records, source = read_records(repo, remote, say)
     graph = _graph(repo)
@@ -396,13 +399,13 @@ def generate_main(repo: Path, leg_name: str, expect: str, github_output: Path | 
         return 1
     entries = buildgraph.tree_entries(repo, "HEAD^{tree}")
     with tempfile.TemporaryDirectory(prefix="ci-generate-") as tmp:
-        store = buildgraph.Store(Path(tmp) / "store")
+        store = keys.Store(Path(tmp) / "store")
         taken = {n: d for n, d in wanted.items() if d}
         refused: dict[str, str] = {}
         keyed = buildgraph.keys(graph, entries, facets, taken, refused)
         for n, d in taken.items():
             if n in keyed:
-                store.record(n, keyed[n], {"outputs": d, "when": "the plan (the store ref's record)"})
+                store.record_target(n, keyed[n], {"outputs": d, "when": "the plan (the store ref's record)"})
         try:
             done = buildgraph.bring_up_to_date(repo, graph, entries, facets, store, only=wanted)
         except buildgraph.BuildError as e:
@@ -512,10 +515,10 @@ def self_test() -> int:
         rec = {"target": "conformance", "key": ks["conformance"], "result": "pass", "assembly": "Conformance",
                "facets": facets, "run": "000007", "head": "f" * 40, "tree": tree, "when": "2026-11-10T12:00:00Z",
                "counts": {"discovered": 9, "ran": 9, "skipped": 0, "carried": 0}}
-        held = buildgraph.Published({("suite", ks["suite"]): gen_rec, ("conformance", ks["conformance"]): rec}, "c" * 40)
-        suite_only = buildgraph.Published({("suite", ks["suite"]): gen_rec}, "c" * 40)
+        held = store_ref.Published({("suite", ks["suite"]): gen_rec, ("conformance", ks["conformance"]): rec}, "c" * 40)
+        suite_only = store_ref.Published({("suite", ks["suite"]): gen_rec}, "c" * 40)
 
-        def rows(records: buildgraph.Published, at: str = tree, m: dict[str, str] = manifest) -> dict:
+        def rows(records: store_ref.Published, at: str = tree, m: dict[str, str] = manifest) -> dict:
             return {(r.leg, r.target): r for r in plan(repo.path, at, records, graph, m)}
 
         def outs(r: dict) -> dict[str, str]:
@@ -562,9 +565,9 @@ def self_test() -> int:
             and docs_tree != tree and docs[("windows", "conformance")].record is not None,
             f"{moved[('windows', 'conformance')].line()} {tools[('windows', 'conformance')].line()} "
             f"{docs[('windows', 'conformance')].line()}")
-        wrong = rows(buildgraph.Published({("suite", ks["suite"]): gen_rec, ("conformance", ks["conformance"]):
+        wrong = rows(store_ref.Published({("suite", ks["suite"]): gen_rec, ("conformance", ks["conformance"]):
                                            {**rec, "facets": {**facets, "configuration": "Release"}}}, "x"))
-        forged = rows(buildgraph.Published({("suite", ks["suite"]): gen_rec,
+        forged = rows(store_ref.Published({("suite", ks["suite"]): gen_rec,
                                             ("conformance", ks["conformance"]): {**rec, "key": ks["unit"]}}, "x"))
         arm("a pass whose facets are not the leg's, and a record filed under a key it does not name, are refused",
             wrong[("windows", "conformance")].record is None and forged[("windows", "conformance")].record is None)
@@ -642,7 +645,7 @@ def self_test() -> int:
         remote = host.origin(root / "ref-remote.git")
         url = str(remote.path)
 
-        def read(label: str) -> tuple[buildgraph.Published, list[str]]:
+        def read(label: str) -> tuple[store_ref.Published, list[str]]:
             heard: list[str] = []
             got, _ = read_records(host.path, url, heard.append)
             return got, heard
@@ -665,15 +668,15 @@ def self_test() -> int:
                         f"100644 blob {forged_blob}{chr(9)}{'9' * 64}.json", f"100644 blob {good_blob}{chr(9)}notes.txt"])
         tree_id = mktree([f"040000 tree {inner}{chr(9)}unit"])
         commit = host.git("commit-tree", tree_id, "-m", "a store with three bad entries")
-        host.git("push", "-q", "-f", url, f"{commit}:{buildgraph.STORE_REF}")
+        host.git("push", "-q", "-f", url, f"{commit}:{store_ref.STORE_REF}")
         mixed, h_mixed = read("mixed")
         empty_tree = mktree([])
         empty = host.git("commit-tree", empty_tree, "-m", "an empty store")
-        host.git("push", "-q", "-f", url, f"{empty}:{buildgraph.STORE_REF}")
+        host.git("push", "-q", "-f", url, f"{empty}:{store_ref.STORE_REF}")
         nothing, h_nothing = read("empty")
-        host.git("push", "-q", "-f", url, f"{tree_id}:{buildgraph.STORE_REF}")
+        host.git("push", "-q", "-f", url, f"{tree_id}:{store_ref.STORE_REF}")
         as_tree, h_tree = read("tree")
-        host.git("push", "-q", "-f", url, f"{bad_json}:{buildgraph.STORE_REF}")
+        host.git("push", "-q", "-f", url, f"{bad_json}:{store_ref.STORE_REF}")
         as_blob, h_blob = read("blob")
         unreachable, h_unreachable = (lambda h: (read_records(host.path, str(root / "no-such-remote.git"), h.append)[0],
                                                  h))([])
@@ -681,7 +684,7 @@ def self_test() -> int:
             "unreachable remote each print a named ::warning:: and accept nothing; a record that is not JSON, one "
             "filed under a key it does not name and a path that is no record are each named and ignored, while the "
             "good record beside them is accepted",
-            absent.records == {} and warned(h_absent, "has no", buildgraph.STORE_REF)
+            absent.records == {} and warned(h_absent, "has no", store_ref.STORE_REF)
             and nothing.records == {} and warned(h_nothing, "holds no pass")
             and as_tree.records == {} and warned(h_tree, "names a tree", "not a commit")
             and as_blob.records == {} and warned(h_blob, "names a blob", "not a commit")

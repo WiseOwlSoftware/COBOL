@@ -462,7 +462,7 @@ class Gate:
         store = self.host.store()
         for asm in GATED_ASSEMBLIES:
             k = out.keys.get(asm)
-            rec = store.lookup(self.host.targets()[asm].name, k) if k else None
+            rec = store.target_record(self.host.targets()[asm].name, k) if k else None
             if rec is not None:
                 out.up_to_date[asm] = {"key": k, "worktree": rec.get("worktree"), "run": rec.get("run"),
                                        "evidence": rec.get("evidence"), "counts": rec.get("counts") or {}}
@@ -737,9 +737,9 @@ class Gate:
         # ⭐ THE PROGRAM DIFFERENTIAL (scripts/gate_differential.py; DESIGN-test-build-ci.md §3.14.13). The Conformance
         # host's plan is DEFERRED: the other hosts start now, and in its own thread the capture (the compiles the capture
         # store does not hold, made through the compiled-program store its host then hits: one compile of each program)
-        # decides which of its cases are carried; when no pass set stands at this tree's harness key it
-        # carries none, and the pass this gate records leaves the set. Anything it cannot read leaves the whole population
-        # to run.
+        # decides which of its cases are carried, each by the carry rule at its key in the one store; every case the host
+        # runs is recorded there from its trx, PASS or RED (`Differ.record`). Anything it cannot read leaves the whole
+        # population to run.
         asm_d = gate_differential.ASSEMBLY
         selection: list[gate_differential.Selection] = []   # set by whichever thread made it
         prepared: gate_differential.Prepared | None = None
@@ -802,7 +802,11 @@ class Gate:
             # A RED audit stopped the hosts (`_audits`): what they wrote is a partial run, no population to measure. ⛔ A RED
             # audit that came after every host had exited (a script self-test that hung past the last host)
             # stopped none: their results are whole, so the populations are measured, each EXACT green one's pass
-            # is recorded in the store, and the verdict is RED for the audit alone.
+            # is recorded in the store, and the verdict is RED for the audit alone. The cases a stopped run's trx
+            # observed are still recorded at their keys (`Differ.record`), so they carry into the next gate.
+            out.tree_end = self.host.measured_tree()
+            out.keys_end = self.passes.end_keys(out)
+            self.differential.record(out, run, selection[0] if selection else None)
             return self._audit_red(out, run, "an audit that ran beside the test hosts was RED and STOPPED them: their "
                                    "results are partial and NOT measured")
         try:
@@ -824,7 +828,7 @@ class Gate:
         # ..but a TARGET whose declared inputs did not move keeps its pass: its key at the end tree
         out.keys_end = self.passes.end_keys(out)  # equals its key at the start
         self.passes.record_passes(out, run, [a for a in todo if a not in stale], self.generations.outputs())
-        self.differential.record(out, selection[0] if selection else None)
+        self.differential.record(out, run, selection[0] if selection else None)
         self._prune(run, out.composed_from)
         return self._verdict(out, run)
 

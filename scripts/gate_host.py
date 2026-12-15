@@ -573,9 +573,9 @@ class Host:
         except buildgraph.Unresolved:
             return None
 
-    def store(self) -> buildgraph.Store:
-        """THE ONE STORE of the targets' passes, in the git common directory: every worktree's."""
-        return buildgraph.Store.for_repo(self.repo)
+    def store(self) -> keys.Store:
+        """THE ONE STORE (DESIGN-pipeline.md 5.2), in the git common directory: every worktree's."""
+        return keys.Store.for_repo(self.repo)
 
     def head_reflog(self) -> list[tuple[str, int]] | None:
         """THIS WORKTREE'S HEAD REFLOG (`PassCarry.rederive`): (commit, Unix time HEAD moved to it), newest first;

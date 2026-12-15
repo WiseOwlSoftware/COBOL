@@ -130,7 +130,7 @@ Every outcome ends on ONE line `=== ENQUEUE: <OUTCOME> … ===` for a caller to 
      it in; exit 2 otherwise).
   3. `checks` (below) on origin/main..HEAD.
   4. Push HEAD to the branch of the same name on origin (forced: the branch is this landing's own and moves on a
-     rebase), then PUBLISH THIS HOST'S PASSES to origin's `refs/cobol-build-store/passes` (`buildgraph.publish`, kb/Work
+     rebase), then PUBLISH THIS HOST'S PASSES to origin's `refs/cobol-build-store/passes` (`store_ref.publish_repo`, kb/Work
      PB5235: the merge group's plan runs on Windows only the targets with no pass at the merged tree's key; a publish
      that fails is exit 16, STORE NOT PUBLISHED, with no pull request opened), then reuse the branch's open pull request
      or open one (`gh pr create`), and queue it (`gh pr merge --auto`; the merge method is the queue's own, MERGE, so the
@@ -232,13 +232,14 @@ from typing import Callable, NamedTuple
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
-import buildgraph  # noqa: E402  (scripts/: the build store and its transport to CI, kb/Work PB5235)
 import abi_pin  # noqa: E402  (scripts/: the ABI pin's Failure, the class a merge that could not be completed carries)
 import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 from pipeline import capacity  # noqa: E402  (the governor)
 from pipeline import git  # noqa: E402  (the one door to git)
+from pipeline import keys  # noqa: E402  (THE one store, DESIGN-pipeline.md 5.2)
+from pipeline import store_ref  # noqa: E402  (the one store's transport to CI, kb/Work PB5235)
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
 import landing_measure  # noqa: E402
 import linux_gate_record  # noqa: E402  (scripts/: the record of a Linux run, and the run a landing asks for)
@@ -332,7 +333,7 @@ def publish_passes(cwd: pathlib.Path, say: Say) -> None:
     """THE LANDING PUBLISHES ITS PASSES (kb/Work PB5235; DESIGN-test-build-ci.md section 3.14.14): every pass this host's
     store holds goes to origin's `refs/cobol-build-store/passes`, where the merge group's plan (scripts/ci_plan.py) reads
     the pass of each target at the merged tree's key. Raises when it cannot."""
-    buildgraph.publish(cwd, buildgraph.Store.for_repo(cwd), "origin", say=say)
+    store_ref.publish_repo(cwd, "origin", say=say)
 
 
 #: The line `run_checks` says before each landing check runs, then the check's name: the boundary of each check's own
@@ -558,7 +559,7 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
     # 4. Push, open (or reuse), queue.
     if dry_run:
         say(f"enqueue (dry run): would push {sha[:12]} to origin/{branch}, publish this host's passes to origin's "
-            f"{buildgraph.STORE_REF}, open or reuse its pull request into main titled {title!r}, and queue it with "
+            f"{store_ref.STORE_REF}, open or reuse its pull request into main titled {title!r}, and queue it with "
             + (f"`enqueuePullRequest(jump: true, expectedHeadOid: {sha[:12]})` (fix first: {fix_first.cause})."
                if fix_first else "`gh pr merge --auto`."))
         return 0
@@ -572,8 +573,8 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
         publish(cwd, say)
     except Exception as e:  # noqa: BLE001  — every cause is named, and the landing stops
         say(f"⛔ enqueue: STORE NOT PUBLISHED — {branch} is pushed, but this host's passes could not be published to "
-            f"origin's {buildgraph.STORE_REF} ({type(e).__name__}: {str(e).strip() or 'no message'}). No pull request "
-            "was opened or queued; re-run once `python scripts/buildgraph.py publish` succeeds.")
+            f"origin's {store_ref.STORE_REF} ({type(e).__name__}: {str(e).strip() or 'no message'}). No pull request "
+            "was opened or queued; re-run once `python scripts/pipeline/store_ref.py publish` succeeds.")
         return EXIT_STORE_UNPUBLISHED
     rc, out, err = gh(["pr", "list", "--head", branch, "--base", "main", "--state", "open",
                        "--json", "number,url", "--jq", ".[0] | select(.) | \"\\(.number) \\(.url)\""])
@@ -1452,7 +1453,7 @@ def self_test() -> int:
                f"rc={rc_unpublished} log={log} last={lines[-1:]}")
 
         planted_key = "5" * 64
-        buildgraph.Store.for_repo(wt).record("unit", planted_key, {
+        keys.Store.for_repo(wt).record_target("unit", planted_key, {
             "assembly": "Unit", "facets": {"platform": "windows"}, "run": "000001", "head": "a" * 40, "tree": "b" * 40,
             "when": f"{dt.datetime.now(dt.timezone.utc):%Y-%m-%dT%H:%M:%SZ}", "counts": {"ran": 1}})
         prs: list[str] = []
@@ -1462,12 +1463,12 @@ def self_test() -> int:
         head = scratch.git("rev-parse", "HEAD")
         pushed = scratch.git("ls-remote", "origin", "refs/heads/land-train").split()[:1]
         verbs = [a[:2] for a in log]
-        published_ref = buildgraph.fetch_published(wt, "origin")
+        published_ref = store_ref.fetch_published(wt, "origin")
         expect("an ACTIVE queue pushes the branch, opens one pull request and queues it with --auto, having published "
                "this host's passes to origin's store ref between the push and the pull request (kb/Work PB5235)",
                rc == 0 and pushed == [head] and verbs == [["pr", "list"], ["pr", "create"], ["pr", "merge"]]
                and log[2] == ["pr", "merge", "17", "--auto"] and lines[-1].startswith("ENQUEUED pr=17 sha=" + head)
-               and published_ref.lookup("unit", planted_key) is not None,
+               and published_ref.target_record("unit", planted_key) is not None,
                f"rc={rc} pushed={pushed} log={log} last={lines[-1:]} published={sorted(published_ref.records)}")
 
         (wt / "a.txt").write_text("three", encoding="utf-8", newline="\n")

@@ -6,6 +6,7 @@ planting one defect into them. An ordinary module, no case and no expectation: t
 from collections import Counter
 import json
 from pipeline.capacity import QueueAbandoned, Slot
+from pipeline.keys import Store as KeyStore  # noqa: E402  — THE one store (DESIGN-pipeline.md 5.2)
 from pathlib import Path
 from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing, synthetic_trx
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
@@ -317,8 +318,8 @@ class FakeHost(Host):
     def platform(self) -> str:
         return self.platform_name
 
-    def store(self) -> buildgraph.Store:
-        return buildgraph.Store(self.store_dir)
+    def store(self) -> KeyStore:
+        return KeyStore(self.store_dir)
 
     def graph(self) -> buildgraph.Graph:
         return self.planted_graph if self.planted_graph is not None else super().graph()
@@ -345,8 +346,8 @@ class FakeHost(Host):
         store = self.store()
         for asm in self.exclusive_passed():
             name, k = self.graph().by_assembly()[asm].name, keys.get(asm)
-            if k and store.lookup(name, k) is None:
-                store.record(name, k, {"assembly": asm, "run": "planted", "worktree": "planted",
+            if k and store.target_record(name, k) is None:
+                store.record_target(name, k, {"assembly": asm, "run": "planted", "worktree": "planted",
                                        "counts": {"ran": len(self.POPULATION[asm])}})
         return keys
 

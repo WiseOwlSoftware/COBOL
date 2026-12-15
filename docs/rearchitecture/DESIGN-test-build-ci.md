@@ -1935,8 +1935,9 @@ hand-off site, the source that names both the variable and the own-generation ma
 program reads every input of the generator, none in the dependent's key, and is a finding. The verdict line names each generated target (`conformance-suite generated in 13.1 s
 (output 1a2b3c4d5e6f, 5 file(s))` or `… up to date …`) and the record keeps `generated`.
 
-*The store* (`buildgraph.Store`) is `<git common dir>/cobol-build-store/<target>/<key>.json`: one small record per target and
-key (the counts, the facets, the worktree, run and head that proved it), written whole. A target is UP TO DATE exactly when
+*The store* is the one store (`keys.Store`, DESIGN-pipeline.md 5.2) in the git common directory: a target's record (the
+counts, the facets, the worktree, run and head that proved it) is a PASS observation filed at the target's key alone
+(`keys.target_key`, `Store.record_target`, `Store.target_record`), since that key is the one CI computes (§3.14.14). A target is UP TO DATE exactly when
 the store holds a pass at its key: that is the only rule, so a pass recorded in worktree A is up to date in worktree B at the
 same content (a branch re-cut from main, a second worktree). The store holds only what was proven: after its population check,
 `PassCarry.record_passes` records each assembly whose host was green (or that needed no host because its carried passes covered
@@ -2162,12 +2163,14 @@ capture with the store off would compile the carried families twice on every gat
 about 20,000 compiles twice. A program the store may not hold (it read the compile
 clock, or the repository) is compiled by whoever asks. The whole population is 21,574 compiles: 76 to 86 s on the 32-core
 box beside other gates, 180 to 210 s beside this gate's own hosts. Two rules make it pay:
-- *The capture store* (`CaptureStore`, `<store>/conformance-captures/<compiler key>.tsv`). The COMPILER KEY is the harness key
-  and every `program`-class entry. A compile reads only the compiler, the harness and the case's own inputs (its source and
+- *The captures* (the one store's `conformance-capture` family: `gate_differential.CaseKeys.capture`, one observation per
+  compile, its detail the oracle's digests, recorded when the compile is made). The COMPILER KEY is the harness key
+  and every `program`-class entry; a capture's key is its facets and, as its own part, the compiler key with the case's
+  own inputs, plus the key code and the host's environment every key holds. A compile reads only the compiler, the harness and the case's own inputs (its source and
   declared files are staged into a scratch directory that is its copy library), so a row stored at this compiler key for a
   case with the same own inputs is the compile this tree would make, and it is reused. Only the rest are compiled
   (`--only`): a landing that changes no compiler source compiles only its new and changed cases; one that changes the
-  compiler compiles every case once, and its pass stores them for the next gate at that compiler.
+  compiler compiles every case once, and records each compile for the next gate at that compiler.
 - *A deferred plan* (`Legs.run_hosts`), in every gate. Unit, RepoDrift and Characterization start at once, and the
   Conformance host's plan is a callable its own thread runs: the capture, the selection, and the ONLY file of the cases left
   (the retry channel of kb/Work PB5099: one `Carry`, one plan, one population check; `NO_HOST` when every case is carried).
@@ -2205,14 +2208,18 @@ carriable): 7,342 accept programs had a new program digest although 4 of their C
 MVID named its checkout. With the checkout's path mapped, a program is one byte string in every worktree (probed: the
 runtime and three suite programs built and compiled in two directories are byte-identical).
 
-*The store of passed cases* is the pass store's own directory: `<git common dir>/cobol-build-store/conformance-cases/<harness
-key>.txt`, one case digest per line. A gate whose Conformance pass it records (EXACT, green, at a key that did not move)
-adds the digest of every listed case (`CaseStore.record`, written whole; two writers at once can lose an addition, never add
-a digest no pass made); a set not written for 21 days is pruned. It never travels: CI selects nothing (below).
+*The carried cases* are the one store's `conformance-carried` family (DESIGN-pipeline.md 5.2): each case with a digest is
+keyed by its declaration (`gate_differential.CaseKeys.case`: the facets, the harness key, its own inputs, its case digest,
+the key code and the host's environment) and CARRIED when the carry rule holds there (a PASS and no red a kb/Work defect
+has not named). Every case a gate RAN is recorded at its key from its host's trx, PASS or RED, whatever the host's
+verdict, while the Conformance target's key did not move (`Differ.record`): a red run's passed cases carry into the next
+gate, so do those of a run an audit stopped after the Conformance host wrote its trx, and a red keeps its case running at
+its key. An observation file not written for 21 days is pruned, at most once a day (`keys.Store.prune`). It never
+travels: CI selects nothing (below).
 
 *What the verdict says.* The Conformance entry counts the cases it ran out of the listing, and the line adds `Conformance N
 carried as byte-identical to passed cases at harness key <12> (program differential)`; the record keeps
-`differential` (the harness key, whether a set stood, how many carried, how many ran by which rule, how many recorded). A
+`differential` (the harness key, whether any case's key held an observation, how many carried, how many ran by which rule, how many recorded). A
 carried selection hides no red: a case that runs and fails is RED, and the population check is the one of kb/Work PB5099.
 A differential gate writes no growth sample (it is not a whole-population measurement). Every gate whose differential
 made a selection, of any verdict, writes a DIFFERENTIAL sample instead (`Host.record_differential`,
@@ -2278,17 +2285,18 @@ The owner decision: CI may accept a test pass recorded on his machine. A target 
 holds a pass at its key (§3.14.12 item 5; `scripts/buildgraph.py`). This section is how a pass reaches CI and what CI does
 with it.
 
-**The ref.** `refs/cobol-build-store/passes` (`buildgraph.STORE_REF`), a ref of the repository outside `refs/heads/` and
+**The ref.** `refs/cobol-build-store/passes` (`store_ref.STORE_REF`, `scripts/pipeline/store_ref.py`), a ref of the repository outside `refs/heads/` and
 `refs/tags/`, so no branch rule, ruleset or checkout touches it. It names ONE commit with no parent, whose tree is the
-store's own layout, `<target>/<key>.json`. A record is found there by its key and by nothing else.
+layout `<target>/<key>.json` of each target record of the one store (`keys.Store.target_records`). A record is found
+there by its key and by nothing else.
 
 **What a record carries** (`PUBLISHED_FIELDS`): `target`, `key`, `result`, `assembly`, `facets` (platform, configuration,
 toolchain), `counts` (discovered, ran, skipped, carried), a generated target's `outputs` (its output digest) and `files`,
 and where it came from: `head`, `tree`, `run`, `when`. The host's
 record also names its worktree and its run directory. Those stay on the host, with the evidence they point at.
 
-**Who writes it: the landing, when it pushes the branch.** `enqueue.py`'s `queue` step 4 calls `buildgraph.publish`
-(`enqueue.publish_passes`; by hand, `python scripts/buildgraph.py publish`) right after
+**Who writes it: the landing, when it pushes the branch.** `enqueue.py`'s `queue` step 4 calls `store_ref.publish_repo`
+(`enqueue.publish_passes`; by hand, `python scripts/pipeline/store_ref.py publish`) right after
 `git push --force origin <sha>:refs/heads/<branch>` and before it lists, opens or queues the pull request. The merge
 group's plan reads the ref only after the pull request is queued, so the record is always there in time. A publish that
 fails stops the landing with exit 16, STORE NOT PUBLISHED, naming its cause, with the branch pushed and no pull request
@@ -2348,7 +2356,7 @@ skipped does not skip the shards, and one that failed does.
 
 **The trust model.** A record is accepted only when all four hold:
 - it sits at `<target>/<key>.json` for the key CI computed itself at the merged tree;
-- its body names that target and that key, with `result: pass` (`buildgraph.is_pass`, the one rule the host store also
+- its body names that target and that key, with `result: pass` (`keys.is_pass`, the one rule the host store also
   applies);
 - its facets equal the leg's;
 - the leg accepts records.
@@ -3129,7 +3137,7 @@ one-file-per-entry DEVLOG stand.
    ENVIRONMENT cause or a BRANCH cause main fails the same way at the same step, else exit 5. Main moving again while the pull
    request is queued costs no re-gate: the merge group integrates the branch on the current main and runs the whole population.
    Then the branch is pushed and this host's passes are published to origin's `refs/cobol-build-store/passes`
-   (`buildgraph.publish`, §3.14.14; a failure is exit 16, STORE NOT PUBLISHED, and nothing is opened). Finally
+   (`store_ref.publish_repo`, §3.14.14; a failure is exit 16, STORE NOT PUBLISHED, and nothing is opened). Finally
    `gh pr create` (title = the branch's one-line subject, body = the forensic message) and `gh pr merge --auto`, so
    the pull request joins the queue. No lease, no local whole population, no waiting for CI.
    **The body is within GitHub's limit.** GitHub refuses a pull request body past 65,536 characters, and `land` builds
