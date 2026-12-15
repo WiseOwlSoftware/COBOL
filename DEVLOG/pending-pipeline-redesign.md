@@ -11,3 +11,12 @@ Step 1, the duty registry: `scripts/pipeline/duties.json` holds every duty with 
 retired) and `duties.py` refuses an ownerless duty, a duty with two owners, two duties naming one effect, a step no duty
 names and an inventory id neither mapped nor retired. Building it found two duties with one effect: S15 (a stalled fleet)
 is retired as S06's job deadline, and L18 keeps only the dead job, its commits past a landed head being the survey's (L01).
+
+Step 3, the governor: `scripts/pipeline/capacity.py` replaces `scripts/gate_slot.py` and `process_job.below_normal` as one
+budget for the host. Its classes (gate, check, exclusive, probe, agent, run) each name a pool; `govern()` puts every entry
+point of governed work and its whole tree, grandchildren included, into a named Job object at BelowNormal (a member that
+asks for Normal stays BelowNormal) under a CPU hard cap of the host's budget, 24 of this host's 32 logical processors after
+the owner's reserve of 8, measured with two gates running (the host at 99.8 %, the owner's own programs about 1.2
+processors); the child budget's cap file and the self-tests' places follow the same budget. `pipeline run`
+(`scripts/pipeline/cli.py`) is the one way to build and test at a tool call, and the PreToolUse hook refuses `dotnet
+build|test`, MSBuild, the gate and the suite runners outside it (`scripts/pipeline/run_rule.py`).

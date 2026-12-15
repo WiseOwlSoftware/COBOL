@@ -295,7 +295,9 @@ at Normal about 2.2 (the owner's interactive programs about 1.2 of them). A gate
 processors at 100 %), so the reserve cannot come from what the pipeline leaves idle. The reserve is **8 logical
 processors** (`capacity.OWNER_RESERVE_PROCESSORS`): four times the owner's measured interactive use, a quarter of the
 host, which keeps the reserve's worth of processors out of every governed job (its hard cap is 24 of 32, 75 %) and of the
-child budget (24 slots). BelowNormal keeps the owner's Normal work ahead of the pipeline's within the budget besides. A
+child budget (24 slots), and sizes the self-tests' runner's places (`self_tests.BUDGET_CAP`). A CI runner keeps no
+reserve (`capacity.owner_reserve`: no owner works at a GitHub Actions runner, `GITHUB_ACTIONS=true`), so a 4-processor
+runner's budget is its 4. BelowNormal keeps the owner's Normal work ahead of the pipeline's within the budget besides. A
 CPU hard cap bounds each governed job, not their sum: two governed trees can together use the whole host, and the child
 budget and the class caps are what bound the sum.
 

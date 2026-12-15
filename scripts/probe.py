@@ -65,8 +65,6 @@ PASS, FAIL, UNOBSERVED, NOT_RUN, ABSENT = "PASS", "FAIL", "UNOBSERVED", "NOT RUN
 AUDIT, SELFTEST, STEP = "audit", "selftest", "step"
 HEADS = (AUDIT, SELFTEST, STEP)
 SEP = "::"
-#: The gate class a probe's slot is taken in (capacity.GATE_CLASSES): a probe serves a landing.
-PROBE_CLASS = "landing"
 #: Where a probe's test results go, inside the probe worktree.
 RESULTS = pathlib.Path("TestResults") / "probe"
 
@@ -294,13 +292,11 @@ def run(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: S
 
 def run_leased(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: Say = print) -> dict:
     """The probe's run under its lease (`run`): the checkout, then the observation (`observe`) inside a gate slot."""
-    from pipeline.capacity import GateSlots  # noqa: PLC0415
-    from pipeline import capacity  # noqa: PLC0415
     if why := checkout(wt, base, merge, say):
         return {"answers": {c: NOT_RUN for c in checks}, "detail": why, "head": None}
     _, head = git(wt, "rev-parse", "HEAD")
-    os.environ[capacity.CLASS_ENV] = PROBE_CLASS
-    slot = GateSlots.for_repo(wt).acquire(f"probe {head[:12]}", say=say, gate_class=PROBE_CLASS)
+    os.environ[capacity.CLASS_ENV] = capacity.CLASSES["probe"].service   # the checks it starts serve a landing too
+    slot = capacity.hold("probe", f"probe {head[:12]}", say=say, root=capacity.slot_dir(wt))
     try:
         answers, detail = observe(wt, checks, slot.spawn_kwargs, say)
     finally:

@@ -526,7 +526,6 @@ CLASSIFICATION = Classification(inert={
                                       "and scripts/arch/source_units.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
-       "scripts/pipeline/capacity.py": "imported by conformance-suite/harness/run.py (the host-wide child budget its every process draws from, kb/Work PB6807: the runner both runner-drift tests start) and run by Conformance's ChildSlotCrossLanguageTests (`child-run`, the cross-language proof)",
        "scripts/gen-cobol-words.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-constructs.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-diagnostics-doc.ps1": "a generator whose output a compiler drift test checks",
@@ -554,6 +553,7 @@ CLASSIFICATION = Classification(inert={
        "scripts/orchestrator/train_state.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, "
                                               "ArchReviewFleetDriftTests): `work.py check` reads the journal of "
                                               "unobserved cases through it",
+       "scripts/pipeline/capacity.py": "imported by conformance-suite/harness/run.py (the host-wide child budget its every process draws from, kb/Work PB6807: the runner both runner-drift tests start) and run by Conformance's ChildSlotCrossLanguageTests (`child-run`, the cross-language proof)",
        "scripts/process_job.py": "imported by scripts/pipeline/capacity.py, which conformance-suite/harness/run.py imports (kb/Work PB6807)",
        "scripts/rendered_views.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, ArchReviewFleetDriftTests)",
        "scripts/scratch_repo.py": "imported by conformance-suite/harness/generate.py (SuiteManifest) and "
