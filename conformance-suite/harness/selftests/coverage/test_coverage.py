@@ -418,6 +418,81 @@ def case_28_two_branches_recording_different_tests_merge_clean(expect):
         T.POINTS_DIR, T.accepted, T.measure, T.inputs_of = saved
 
 
+
+class _Cat:
+    """A catalog stand-in for `measure`: one parse reading, no text frames, nothing credited."""
+    parse_frames = ["statement"]
+    frames: list = []
+    keywords: set = set()
+
+    @staticmethod
+    def credit(rule, toks):
+        return set()
+
+
+def _measured(refused, translation_failures):
+    """`measure` over tests t0..t2 where `refused` do not parse and WiseOwl's record names `translation_failures`; the error
+    it raises, or the ids it credited."""
+    tests = [_Case(n) for n in range(3)]
+    saved = (T.read_parses, T.translation_failures)
+    T.read_parses = lambda dll, ts, frames, operands, flat, edition: ((c, c.test_id not in refused, []) for c in ts)
+    T.translation_failures = lambda edition: set(translation_failures)
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            return sorted(T.measure(_Cat, tests, None, "85"))
+    except RuntimeError as e:
+        return str(e)
+    finally:
+        T.read_parses, T.translation_failures = saved
+
+
+def case_29_a_test_wiseowl_cannot_parse_credits_nothing_only_with_a_failure_record_saying_so(expect):
+    """kb/Work PB7195: an accepted test that does not parse is the failure `measure` names, unless WiseOwl's failure record
+    holds that test's failure in translation; then it credits no points and the others are measured."""
+    got = _measured({"t1"}, set())
+    expect("an unparsed test with no failure record raises, naming it and the command",
+           isinstance(got, str) and "'t1'" in got and "measurements.py record --compiler wiseowl" in got, str(got))
+    expect.equal("an unparsed test with a failure record credits nothing and the rest are measured",
+                 _measured({"t1"}, {"t1"}), ["t0", "t2"])
+    got = _measured({"t1", "t2"}, {"t1"})
+    expect("a record for one of two unparsed tests leaves the other named, and only it",
+           isinstance(got, str) and "'t2'" in got and "'t1'" not in got, str(got))
+    expect.equal("a failure record on a test that parses is no reason to skip it", _measured(set(), {"t1"}), ["t0", "t1", "t2"])
+
+
+def case_30_a_missing_points_record_is_allowed_only_for_a_translation_failure(expect):
+    """kb/Work PB7195: `unmet` and `check` accept an accepted test with no points record exactly when WiseOwl's failure record
+    says the test fails in translation."""
+    tests = [_Case(n) for n in range(3)]
+    planted = {"t0": {"points": "", "text": "new", "catalog": "c", "reading": "r"},
+               "t2": {"points": "", "text": "new", "catalog": "c", "reading": "r"}}
+    want = {c.test_id: {"text": "new", "catalog": "c", "reading": "r"} for c in tests}
+    saved = (T.accepted, T.read_entries, T.inputs_of, T.translation_failures)
+    T.accepted = lambda edition: tests
+    T.read_entries = lambda edition: planted
+    T.inputs_of = lambda cat, digest, ts: {c.test_id: want[c.test_id] for c in ts}
+    try:
+        def checked(failures):
+            T.translation_failures = lambda edition: set(failures)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = T.check("85")
+            return rc, out.getvalue()
+
+        rc, said = checked(set())
+        expect("a test with no points record and no failure record is exit 1, named", rc == 1 and "'t1'" in said, said)
+        rc, said = checked({"t0"})
+        expect("a failure record on another test does not excuse it", rc == 1 and "'t1'" in said, said)
+        rc, said = checked({"t1"})
+        expect("a test WiseOwl fails to translate needs no points record", rc == 0 and "CURRENT" in said, said)
+        planted["t2"] = {**planted["t2"], "text": "old"}
+        rc, said = checked({"t1"})
+        expect("a record of a changed test is still stale beside it", rc == 1 and "'t2'" in said and "'t1'" not in said, said)
+    finally:
+        T.accepted, T.read_entries, T.inputs_of, T.translation_failures = saved
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

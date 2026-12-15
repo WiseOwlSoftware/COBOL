@@ -3,7 +3,7 @@
 
     python conformance-suite/harness/suite_status.py --edition 85
 
-Six terms, each read from its own tool and each a count of what is still owed:
+Seven terms, each read from its own tool and each a count of what is still owed:
 
     rows            observable catalog rows no cleared test witnesses              obligations.py (PB6048)
     points          coverage points no test credits                                coverage.py `unmet(edition)` (PB6050)
@@ -12,6 +12,9 @@ Six terms, each read from its own tool and each a count of what is still owed:
     awaiting        NIST units whose only unmet rows are documented non-support:   crosswalk.py `awaiting(edition)` (PB4696)
                     no test can be authored until WiseOwl implements the row
     second compiler tests with no recorded verdict + failures with no cause       measurements.py (PB6054)
+    wiseowl         the tests WiseOwl fails, each with its failure record, printed     measurements.py (PB7195)
+    failures        `wiseowl failures N (unclassified M)`: a test it fails does not clear, so all N are
+                    owed whatever their cause, and M of them have no cause decided (kb/Work PB7194's triage)
     transcription   the rows of the edition's text-layer diff left for a reader    TEXT-LAYER-DIFF-<edition>.json, read by
                     (kb/Work PB6135, PB6051's closing measure)                     text_layer_diff.py (PB6791)
 
@@ -43,7 +46,12 @@ UNMEASURED = "UNMEASURED"
 TRANSCRIPTIONS = {"85": 1985}
 #: the second-compiler measurement's compiler (adapters/<compiler>.json), read for every edition it records
 SECOND_COMPILER = "gnucobol"
-TERMS = ("rows", "points", "NIST", "awaiting", "second compiler", "transcription")
+#: the compiler whose own failures are recorded (measurements.py, kb/Work PB7195)
+OWN_COMPILER = "wiseowl"
+FAILURES = "wiseowl failures"
+#: the count the status line prints in brackets after the FAILURES term; a term of the dict beside the six, never one of TERMS
+UNCLASSIFIED = "wiseowl unclassified"
+TERMS = ("rows", "points", "NIST", "awaiting", "second compiler", FAILURES, "transcription")
 
 
 class StatusError(Exception):
@@ -95,16 +103,22 @@ def second_compiler_term(root: Path, edition: str, population: set[str]) -> int:
     return m["unrecorded"] + m["unclassified"]
 
 
+def own_failures(root: Path, edition: str) -> dict[str, Any]:
+    import measurements
+    return measurements.failure_counts(root, OWN_COMPILER, edition)
+
+
 def verdict_line(edition: str, terms: dict[str, int | str]) -> str:
     if all(isinstance(v, int) and v == 0 for v in terms.values()):
         return f"=== SUITE {edition}: COMPLETE ==="
-    parts = " · ".join(f"{name} {terms[name]}" for name in TERMS)
+    parts = " · ".join(f"{name} {terms[name]}" + (f" (unclassified {terms[UNCLASSIFIED]})" if name == FAILURES and UNCLASSIFIED in terms else "")
+                       for name in TERMS)
     return f"=== SUITE {edition}: INCOMPLETE — {parts} ==="
 
 
 def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Callable[[], set[str]],
            root: Path = SUITE, transcription: Any | None = None) -> tuple[dict[str, int | str], dict[str, str]]:
-    """The six terms of `edition` and a line of detail for each."""
+    """The seven terms of `edition` (and the unclassified count its FAILURES term prints beside it) and a line of detail for each."""
     counts = rows()
     terms: dict[str, int | str] = {"rows": counts["unmet"]}
     detail = {"rows": f"{counts['unmet']} of {counts['observable']} observable rows have no cleared test "
@@ -120,6 +134,10 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
     m = measurements.unmet(root, SECOND_COMPILER, edition, ids)
     detail["second compiler"] = (f"{m['unrecorded']} of {m['population']} tests have no {SECOND_COMPILER} verdict, "
                                  f"{m['unclassified']} recorded failures have no cause")
+    own = own_failures(root, edition)
+    terms[FAILURES], terms[UNCLASSIFIED] = own["failures"], own["unclassified"]
+    detail[FAILURES] = (f"{own['failures']} tests have a {OWN_COMPILER} failure record, {own['unclassified']} of them "
+                        f"unclassified ({len(own['unparsed'])} fail in translation and credit no points)")
     terms["transcription"] = transcription_term(transcription)
     why = {"points": "coverage.py (PB6050) does not exist yet", "NIST": "crosswalk.py (PB6049) does not exist yet",
            "awaiting": "crosswalk.py (PB6049) does not exist yet",

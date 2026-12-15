@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The suite status line on planted terms (DESIGN-conformance-suite.md section 8 Stage 0, kb/Work PB6047): each of the
-five terms planted red on its own, the term whose tool does not exist, a tool that cannot answer, and a text-layer result
+seven terms planted red on its own, the term whose tool does not exist, a tool that cannot answer, and a text-layer result
 (kb/Work PB6791) that is missing or STALE against its inputs."""
 import importlib
 import json
@@ -137,7 +137,7 @@ def case_06_a_term_whose_tool_does_not_exist_is_unmeasured_never_zero(expect):
         t = w.terms(transcription=False)
         expect("points, NIST and the transcription print UNMEASURED",
                (t["points"], t["NIST"], t["transcription"]) == (T.UNMEASURED,) * 3 and t["awaiting"] == T.UNMEASURED, str(t))
-        line = T.verdict_line("85", {"rows": 0, "points": T.UNMEASURED, "NIST": 0, "awaiting": 0, "second compiler": 0, "transcription": 0})
+        line = T.verdict_line("85", {"rows": 0, "points": T.UNMEASURED, "NIST": 0, "awaiting": 0, "second compiler": 0, T.FAILURES: 0, "transcription": 0})
         expect("an unmeasured term keeps the line INCOMPLETE even when every number is zero",
                line.startswith("=== SUITE 85: INCOMPLETE"), line)
     finally:
@@ -171,6 +171,37 @@ def case_07_a_stale_or_missing_text_layer_result_fails_loudly(expect):
         expect.equal("an edition the diff does not measure is UNMEASURED", T.transcription_term(T.transcription_run("74")),
                      T.UNMEASURED)
         expect("85 reads the 1985 diff", T.transcription_run("85") is text_layer_diff.RUNS[1985])
+    finally:
+        w.close()
+
+
+
+def _plant_failure(w, test, cause="unclassified", note=None):
+    d = w.root / "measurements" / T.OWN_COMPILER / "85"
+    d.mkdir(parents=True, exist_ok=True)
+    entry = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": cause, **({"note": note} if note else {})}
+    (d / f"{test}.json").write_text(json.dumps(entry) + "\n", encoding="utf-8", newline="\n")
+
+
+def case_08_the_wiseowl_failures_term_counts_each_failure_and_the_unclassified(expect):
+    w = _world(expect)
+    try:
+        expect.equal("no failure record is zero failures", (w.terms()[T.FAILURES], w.terms()[T.UNCLASSIFIED]), (0, 0))
+        _plant_failure(w, "a")
+        _plant_failure(w, "b", "wiseowl-defect", "PB7195")
+        t = w.terms()
+        expect.equal("each failure is owed, classified or not", (t[T.FAILURES], t[T.UNCLASSIFIED]), (2, 1))
+        line = T.verdict_line("85", t)
+        expect("the line prints the failures and the unclassified among them",
+               line.startswith("=== SUITE 85: INCOMPLETE") and f"{T.FAILURES} 2 (unclassified 1)" in line, line)
+        expect("a failure keeps the line INCOMPLETE though every other term is zero",
+               not T.verdict_line("85", {k: 0 for k in T.TERMS} | {T.FAILURES: 1, T.UNCLASSIFIED: 0}).endswith("COMPLETE ==="))
+        (w.root / "measurements" / T.OWN_COMPILER / "85" / "a.json").write_text("{}", encoding="utf-8", newline="\n")
+        try:
+            w.terms()
+            expect("a malformed failure file fails loudly", False, "no error")
+        except ValueError:
+            expect("a malformed failure file fails loudly", True)
     finally:
         w.close()
 

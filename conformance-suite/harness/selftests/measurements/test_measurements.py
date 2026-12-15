@@ -254,6 +254,153 @@ def case_09_a_cleared_test_recorded_non_portable_is_refused(expect):
            found[0][1])
 
 
+
+# ── WiseOwl's own failures (kb/Work PB7194, PB7195) ──────────────────────────────────────────────────────────────────────
+
+OWN = "wiseowl"
+FLAG_FAIL = "no diagnostic at the marked line 9 (no diagnostic reported)"
+DIFFERS = "the output differs from x at line 2"
+
+
+def _own(i, verdict, reason="", clause="c", expect="accept"):
+    return {**_res(i, verdict, reason, clause), "expect": expect}
+
+
+def _results(root, *tests):
+    path = root / "results.json"
+    path.write_text(json.dumps({"tests": list(tests)}), encoding="utf-8", newline="\n")
+    return path
+
+
+def _own_entry(root, test):
+    return json.loads((T.path_of(root, OWN) / "85" / f"{test}.json").read_text(encoding="utf-8"))
+
+
+def _plant_own(root, test, entry):
+    path = T.path_of(root, OWN) / "85" / f"{test}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entry) + "\n", encoding="utf-8", newline="\n")
+
+
+def case_10_wiseowl_is_judged_against_each_tests_own_expectation(expect):
+    expect.equal("a positive test WiseOwl refuses is refused-legal, by its first diagnostic",
+                 T.bucket_of(_own("a", "FAIL", COMPILE_FAIL), own=True),
+                 "refused-legal: COMMUNICATION SECTION is not implemented [-Wpending]")
+    expect.equal("a positive test whose output differs is output-differs, by clause",
+                 T.bucket_of(_own("a", "FAIL", DIFFERS, "IX.4.5@1985-READ"), own=True), "output-differs: IX.4.5@1985-READ")
+    expect.equal("a negative test fails only when WiseOwl accepts what it must reject",
+                 T.bucket_of(_own("a", "FAIL", FLAG_FAIL, "VI.6@1985-MOVE", expect="flag"), own=True),
+                 "accepted-must-reject: VI.6@1985-MOVE")
+    expect("a crash and a hang are the kinds they are, for either kind of test",
+           T.bucket_of(_own("a", "NO VERDICT", "the compiler crashed (exit -6)", expect="flag"), own=True).startswith("abend")
+           and T.bucket_of(_own("a", "NO VERDICT", "the program exceeded the hang guard (600 s)"), own=True).startswith("hang"))
+    expect("a flagged FAIL of no known kind is refused",
+           _raises(lambda: T.bucket_of(_own("a", "FAIL", "something new", expect="flag"), own=True)))
+    expect("the other compiler's buckets are unchanged", T.bucket_of(_own("a", "FAIL", COMPILE_FAIL)).startswith("compile: "))
+
+
+def case_11_only_a_failure_has_a_file_and_it_is_written_by_the_run(expect):
+    root = scratch_dir("measure-own-")
+    run = _results(root, _own("pass", "PASS"), _own("refused", "FAIL", COMPILE_FAIL),
+                   _own("neg", "FAIL", FLAG_FAIL, "VI.6@1985-MOVE", expect="flag"), _own("na", "NOT APPLICABLE"))
+    ids = {"pass", "refused", "neg", "na", "unrun"}
+    body, aside = T.record_failures(root, OWN, "85", [run], ids)
+    expect.equal("the failing tests only", sorted(body["failures"]), ["neg", "refused"])
+    expect("a test WiseOwl passes has no file", not (T.path_of(root, OWN) / "85" / "pass.json").exists()
+           and not (T.path_of(root, OWN) / "85" / "na.json").exists())
+    expect.equal("a file holds the verdict, bucket and the default cause", _own_entry(root, "neg"),
+                 {"verdict": "FAIL", "bucket": "accepted-must-reject: VI.6@1985-MOVE", "cause": "unclassified"})
+    expect("the record has no header file", not (T.path_of(root, OWN) / T.HEADER).exists())
+    counts = T.failure_counts(root, OWN, "85")
+    expect.equal("the count says how many fail and how many are unclassified", (counts["failures"], counts["unclassified"]), (2, 2))
+    expect.equal("a failure in translation is the unparsed one; a must-reject that was accepted is not", counts["unparsed"], {"refused"})
+    _plant_own(root, "refused", {"verdict": "FAIL", "bucket": _own_entry(root, "refused")["bucket"],
+                                 "cause": "wiseowl-defect", "note": "PB7195"})
+    again = _results(root, _own("refused", "FAIL", COMPILE_FAIL), _own("neg", "PASS"))
+    body, _ = T.record_failures(root, OWN, "85", [again], ids)
+    expect("a test that now passes loses its file and a failing test keeps its adjudication",
+           sorted(body["failures"]) == ["refused"] and body["failures"]["refused"]["cause"] == "wiseowl-defect"
+           and not (T.path_of(root, OWN) / "85" / "neg.json").exists(), str(body))
+    gone, _ = T.record_failures(root, OWN, "85", [again], {"refused"})
+    expect("a test that left the population goes", sorted(gone["failures"]) == ["refused"])
+    none, _ = T.record_failures(root, OWN, "85", [_results(root, _own("refused", "PASS"))], ids)
+    expect("the last file goes with its edition's directory", none["failures"] == {} and not T.path_of(root, OWN).exists())
+
+
+def case_12_a_malformed_failure_file_is_refused(expect):
+    good = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "unclassified"}
+    for what, entry in (("a PASS", {**good, "verdict": "PASS"}), ("no cause", {k: v for k, v in good.items() if k != "cause"}),
+                        ("a cause the other compiler uses", {**good, "cause": "non-portable-test"}),
+                        ("a citation", {**good, "citation": "§1985:IV.1 GR1"}),
+                        ("a defect with no note", {**good, "cause": "wiseowl-defect"}),
+                        ("a note on another cause", {**good, "note": "PB1"}),
+                        ("a note that is no id", {**good, "cause": "wiseowl-defect", "note": "x"}),
+                        ("an empty bucket", {**good, "bucket": ""})):
+        root = scratch_dir("measure-own-bad-")
+        _plant_own(root, "t", entry)
+        expect(f"{what} is refused", bool(T.load(root, OWN)[1]), str(T.load(root, OWN)))
+    root = scratch_dir("measure-own-good-")
+    _plant_own(root, "t", {**good, "cause": "wiseowl-defect", "note": "PB7195"})
+    _plant_own(root, "u", {**good, "cause": "test-defect"})
+    expect("a defect naming a note, and a test-defect, load clean", T.load(root, OWN)[1] == [], str(T.load(root, OWN)[1]))
+    (T.path_of(root, OWN) / T.HEADER).write_text("{}", encoding="utf-8", newline="\n")
+    expect("a header file is no part of this record", bool(T.load(root, OWN)[1]))
+
+
+def case_13_a_failure_file_on_a_cleared_test_or_a_missing_note_is_refused(expect):
+    class Flag:
+        at = ["85"]
+
+    class Case:
+        def __init__(self, test_id, accept, in_suite, flag=None):
+            self.test_id, self.accept, self.in_suite, self.tree, self.flag = test_id, accept, in_suite, "cases", flag
+
+    root = scratch_dir("measure-own-check-")
+    fail = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "unclassified"}
+    for t, entry in (("cleared", fail), ("withdrawn", fail), ("gone", fail),
+                     ("defect", {**fail, "cause": "wiseowl-defect", "note": "PB1"}),
+                     ("negative", {**fail, "bucket": "accepted-must-reject: c"})):
+        _plant_own(root, t, entry)
+    work = root / "Work"
+    work.mkdir()
+    (work / "PB1.md").write_text("x", encoding="utf-8")
+    cases = [Case("cleared", ["85"], True), Case("withdrawn", ["85"], False), Case("defect", ["85"], False),
+             Case("negative", [], False, Flag())]
+    measured = T.load_all(root)
+    expect.equal("the population is the tests accepted or flagged at the edition",
+                 sorted(T.failure_population(cases, "85")), ["cleared", "defect", "negative", "withdrawn"])
+    refusals, stale = T.failure_records(measured, cases, work)
+    expect.equal("a file on a cleared test is refused and no other", [r[0] for r in refusals],
+                 ["measurements/wiseowl/85/cleared.json"])
+    expect("the refusal names the test and the way out", "85 cleared:" in refusals[0][1] and "record" in refusals[0][1],
+           refusals[0][1])
+    expect.equal("a file on a test no test of the edition has is stale, not refused", [r[0] for r in stale],
+                 ["measurements/wiseowl/85/gone.json"])
+    (work / "PB1.md").unlink()
+    refusals, _ = T.failure_records(measured, cases, work)
+    expect("a wiseowl-defect naming a note that is no file is refused",
+           any(p.endswith("defect.json") and "PB1" in m for p, m in refusals), str(refusals))
+    expect("the other compiler's population checks pass the record by", T.stale_records(measured, {"85": set()}) == []
+           and T.unrecorded_verdicts(measured, {"85": {"x"}}) == [] and T.cleared_non_portable(measured, cases) == [])
+
+
+def case_14_verify_names_each_test_a_run_and_the_files_disagree_on(expect):
+    root = scratch_dir("measure-own-verify-")
+    ids = {"a", "b", "c", "d"}
+    first = _results(root, _own("a", "FAIL", COMPILE_FAIL), _own("b", "PASS"), _own("c", "PASS"), _own("d", "PASS"))
+    T.record_failures(root, OWN, "85", [first], ids)
+    disagree, covered = T.verify(root, OWN, "85", [first], ids)
+    expect("a run the files were recorded from agrees", disagree == [] and covered == 4, str(disagree))
+    later = _results(root, _own("a", "PASS"), _own("b", "FAIL", COMPILE_FAIL), _own("c", "FAIL", DIFFERS, "k"), _own("d", "PASS"))
+    disagree, _ = T.verify(root, OWN, "85", [later], ids)
+    expect.equal("a test that now passes but keeps a file, and a failing test with no file, are each named",
+                 [p for p, _ in disagree], [f"measurements/wiseowl/85/{t}.json" for t in "abc"])
+    expect("each message says which", "keeps a file" in disagree[0][1] and "has no file" in disagree[1][1], str(disagree))
+    shifted = _results(root, _own("a", "FAIL", DIFFERS, "k"))
+    disagree, _ = T.verify(root, OWN, "85", [shifted], ids)
+    expect("a file whose bucket is not the run's is named", len(disagree) == 1 and "bucket" in disagree[0][1], str(disagree))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
