@@ -132,6 +132,53 @@ public sealed class ConformanceSuiteRunnerDriftTests
             $"the output normalizations differ from the shared fixture {fixture} (each line: the normalization, the "
             + $"case, what it produced):\n{string.Join("\n", wrong)}");
     }
+
+    /// <summary>The computer-name placeholder (DESIGN-conformance-suite.md §3.3): <see cref="SuiteComputerName.Substitute"/>
+    /// and <c>cobol_source.substitute_computer_name</c>, the substitutions of the two runners' <c>Stage</c> and
+    /// <c>stage</c>, both map every case of the one shared fixture (<c>conformance-suite/harness/computer-name-fixture.json</c>)
+    /// to its stated output or refusal. The replay holds the other half, that <c>run.py</c> stages every test's source as
+    /// <see cref="SuiteComputerName"/> does (<see cref="RunnerReplay"/>).</summary>
+    [Fact]
+    public void BothComputerNameSubstitutions_MapTheSharedFixtureToItsStatedResults()
+    {
+        string fixture = TestRepo.At("conformance-suite", "harness", "computer-name-fixture.json");
+        using var doc = JsonDocument.Parse(File.ReadAllText(fixture));
+        var cases = doc.RootElement.GetProperty("cases").EnumerateArray()
+            .Select(c => (Name: c.GetProperty("name").GetString()!, Format: c.GetProperty("source-format").GetString()!,
+                Computer: c.GetProperty("computer-name").GetString()!, Input: c.GetProperty("input").GetString()!,
+                Output: c.TryGetProperty("refused", out JsonElement refused) && refused.GetBoolean()
+                    ? null : c.GetProperty("output").GetString()!))
+            .ToList();
+        Assert.Contains(cases, c => c.Output is null);
+        Assert.Contains(cases, c => c.Output is not null && c.Output != c.Input);
+
+        // Python: the harness's own substitute_computer_name over the same inputs, null where it refuses (ValueError).
+        const string Code = "import json, sys; sys.path.insert(0, sys.argv[2]); import cobol_source as C\n"
+            + "def one(c):\n"
+            + "    try:\n"
+            + "        return C.substitute_computer_name(c['input'], c['source-format'], c['computer-name'])\n"
+            + "    except ValueError:\n"
+            + "        return None\n"
+            + "print(json.dumps([one(c) for c in json.load(open(sys.argv[1], encoding='utf-8'))['cases']]))";
+        ProcessObservation python = PythonInstrument.Run(ObservationBudget.OneProcess, "-c", Code, fixture, Path.GetDirectoryName(ConformanceSuite.Harness)!);
+        Assert.True(python.ExitCode == 0, $"substitute_computer_name could not be run on the fixture:\n{python.Stdout}\n{python.Stderr}");
+        string?[] pythonResults = JsonSerializer.Deserialize<string?[]>(python.Stdout.Trim())!;
+        Assert.Equal(cases.Count, pythonResults.Length);
+
+        var wrong = new List<string>();
+        for (int i = 0; i < cases.Count; i++)
+        {
+            var (name, format, computer, input, output) = cases[i];
+            string? csharp;
+            try { csharp = SuiteComputerName.Substitute(input, format, computer); }
+            catch (ArgumentException) { csharp = null; }
+            if (csharp != output) wrong.Add($"  SuiteComputerName.Substitute, '{name}': {JsonSerializer.Serialize(csharp)}");
+            if (pythonResults[i] != output) wrong.Add($"  substitute_computer_name, '{name}': {JsonSerializer.Serialize(pythonResults[i])}");
+        }
+        Assert.True(wrong.Count == 0,
+            $"the computer-name substitutions differ from the shared fixture {fixture} (each line: the substitution, the "
+            + $"case, what it produced; null is a refusal):\n{string.Join("\n", wrong)}");
+    }
 }
 
 /// <summary>
