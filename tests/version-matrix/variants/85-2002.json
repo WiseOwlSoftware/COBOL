@@ -733,12 +733,9 @@
     "F.1-8",
     "FLAG-85-STANDARD-2"
    ],
-   "verdict": "variant",
-   "change": "alters",
+   "verdict": "not-variant",
    "title": "ALPHABET clause, STANDARD-2: an unspecified issue of ISO/IEC 646 becomes an implementor-specified version",
-   "rows-older": [
-    "1985-GR-VI.4.5.4-4"
-   ],
+   "rows-older": [],
    "rows-newer": [],
    "quotes-older": [
     [
@@ -751,7 +748,9 @@
      "§2002:F.1 item 8",
      "SPECIAL-NAMES paragraph, STANDARD-2. The coded character set referenced by the STANDARD-2 phrase in the ALPHABET clause is changed from an unspecified issue and version of ISO/IEC 646 to an implementor-specified"
     ]
-   ]
+   ],
+   "class": "implementor-defined",
+   "why": "1985 names ISO 646 with no issue (an unspecified issue, which the implementor chooses), so a 1985 test cannot rest on one issue's characters; 2002 requires the implementor to specify the version. (PB7215 P2: no 1985 effect to differ from.)"
   },
   {
    "id": "F.1-9",
@@ -6541,9 +6540,9 @@
      "or the currency string may be specified by argument-2"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 1985 format FUNCTION NUMVAL-C ( argument-1 [ argument-2 ] ) remains valid in the 2002 format; 2002 adds the LOCALE and ANYCASE alternatives, new facilities."
+   "verdict": "variant",
+   "why": "2002 adds the LOCALE and ANYCASE alternatives to FUNCTION NUMVAL-C; the 1989 format has neither. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1989-AR-A.2.30.3-3",
@@ -8514,9 +8513,9 @@
      "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall not be specified"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 1985 class tests (NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, class-name) keep their form in 2002; 2002 adds BOOLEAN and alphabet-name-1 as new facilities (the FLOAT and range tests are later)."
+   "verdict": "variant",
+   "why": "2002 adds the BOOLEAN and alphabet-name-1 class tests; the 1985 class-condition format allows neither. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:FMT-8.8.4.6.2",
@@ -8685,8 +8684,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "A REWRITE whose data-name-1 size exceeds record-name-1 writes the record-area bytes at 1985 (GR10a with implicit redefinition); at 2002 those bytes are undefined."
+   "change": "removed",
+   "why": "A REWRITE whose data-name-1 size exceeds record-name-1 writes the record-area bytes at 1985 (GR10a with implicit redefinition); at 2002 those bytes are undefined. (PB7215 P2: 2002 states no effect a test can expect, so the test is accepted at 1985 only.)"
   },
   {
    "id": "R:GR-14.9.51.4-13",
@@ -8713,8 +8712,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "A WRITE whose data-name-1 size exceeds record-name-1 writes the record-area bytes at 1985; at 2002 those bytes are undefined."
+   "change": "removed",
+   "why": "A WRITE whose data-name-1 size exceeds record-name-1 writes the record-area bytes at 1985; at 2002 those bytes are undefined. (PB7215 P2: 2002 states no effect a test can expect, so the test is accepted at 1985 only.)"
   },
   {
    "id": "R:GR-4.2.10-1",
@@ -14407,8 +14406,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "removed",
-   "why": "DEBUG-ITEM belongs to the 1985 Debug module, which 2002 removed (Annex F.1 item 1); DEBUG-ITEM is not a 2002 reserved word and the 2002 text neither defines it nor requires its use diagnosed."
+   "change": "restricts",
+   "why": "DEBUG-ITEM belongs to the 1985 Debug module, which 2002 removed (Annex F.1 item 1); DEBUG-ITEM is not a 2002 reserved word and the 2002 text neither defines it nor requires its use diagnosed. (PB7215 P3: the rule is reached through the removed clause the program writes, a general-format violation §2002:3.1.1 indicates, so a test that writes it is a flagged twin.)"
   },
   {
    "id": "R:1985-GR-IV.4.2.2.1.3.3.1-2",
@@ -15860,9 +15859,9 @@
      "otherwise the word FUNCTION is required"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "Every 1985 form (FUNCTION function-name [(arguments)] [reference-modifier]) is valid in 2002 with the same meaning; omitting FUNCTION, OMITTED and prototype names are tied to the REPOSITORY paragraph and user-defined functions, new facilities, and reference modification moved to the identifier format."
+   "verdict": "variant",
+   "why": "2002 lets FUNCTION be omitted and adds OMITTED and prototype names to the function-identifier; 1985's format requires the word FUNCTION. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-SR-IV.4.3.8.3.3-1",
@@ -18461,9 +18460,9 @@
      "The program-text area begins in character position 8"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "2002 merges areas A and B into one program-text area and drops area B as a concept; nothing is diagnosed, and the 1985 rules that placed text in area B no longer apply."
+   "verdict": "not-variant",
+   "why": "The program text of a fixed-form source stays in columns 8 to 72 at 2002; the rule's areas A and B change what the text is called, not which source is legal or what it does. (PB7215: a program written in either area is the same program.)",
+   "class": "same-rule"
   },
   {
    "id": "R:1985-SR-IV.7.2-p6",
@@ -23341,9 +23340,9 @@
      "EVALUATE selection-subject [ ALSO selection-subject ]"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "Every 1985 EVALUATE form (identifier, literal, arithmetic expression, condition, TRUE/FALSE subjects; ANY, [NOT] value or THROUGH range objects; WHEN OTHER; END-EVALUATE) is in the 2002 format with the same meaning; 2002 only adds boolean-expression subjects/objects, partial-expression objects and IN alphabet-name on ranges, all parts of new 2002 facilities."
+   "verdict": "variant",
+   "why": "2002 adds boolean-expression subjects and objects to EVALUATE; 1985's format allows none. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-GR-VI.6.13.4-2",
@@ -26299,9 +26298,9 @@
      "ACCEPT identifier-1 [ FROM mnemonic-name-1 ] [ END-ACCEPT ]"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "Both 1985 formats (ACCEPT FROM mnemonic-name; ACCEPT FROM DATE/DAY/DAY-OF-WEEK/TIME) are in 2002 unchanged; YYYYMMDD, YYYYDDD, END-ACCEPT and the screen format are new 2002 facilities."
+   "verdict": "variant",
+   "why": "2002 adds YYYYMMDD, YYYYDDD, END-ACCEPT and the screen format to ACCEPT; 1985's formats allow none. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-SR-VI.6.5.3-1",
@@ -27095,9 +27094,9 @@
      "The clauses that follow the SELECT clause may appear in any order."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 Format 3 (sequential) keeps every 1985 clause (OPTIONAL, ASSIGN, RESERVE, ORGANIZATION SEQUENTIAL, PADDING CHARACTER, RECORD DELIMITER, ACCESS MODE SEQUENTIAL, FILE STATUS) in any order after SELECT; USING, LOCK MODE and SHARING are new facilities."
+   "verdict": "variant",
+   "why": "2002 Format 3 adds the USING, LOCK MODE and SHARING phrases to the sequential SELECT entry and frees the order of its clauses; 1985's format lists neither, so a source with one is illegal at 1985 and legal at 2002. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-GR-VII.2.3.4-1",
@@ -27765,9 +27764,9 @@
      "Alphabet-name-1 shall reference an alphabet that defines an alphanumeric coded character set."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 keeps CODE-SET IS alphabet-name-1; alphabet-name-2 and the FOR ALPHANUMERIC / FOR NATIONAL phrases are new facilities for national data."
+   "verdict": "variant",
+   "why": "2002 adds alphabet-name-2 and the FOR ALPHANUMERIC and FOR NATIONAL phrases to CODE-SET; 1985's format has none. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-SR-VII.3.4.3-1",
@@ -28957,9 +28956,9 @@
      "The clauses that follow the SELECT clause may appear in any order."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 Format 2 (relative) accepts every 1985 relative entry: RELATIVE KEY becomes its own clause in any order, still required with RANDOM or DYNAMIC access; LOCK MODE, SHARING and USING are new facilities."
+   "verdict": "variant",
+   "why": "2002 Format 2 adds LOCK MODE, SHARING and USING to the relative SELECT entry and frees the order of its clauses; 1985 names neither, so a source with one is illegal at 1985 and legal at 2002. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-GR-VIII.2.3.4-1",
@@ -29043,9 +29042,9 @@
      "The RELATIVE clause shall be specified if the DYNAMIC or RANDOM phrase of the ACCESS clause is specified."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "1985 nests RELATIVE KEY in the ACCESS MODE clause; 2002 makes it a separate clause in any order, so every 1985 form still parses and RANDOM or DYNAMIC still requires the key."
+   "verdict": "variant",
+   "why": "1985 nests RELATIVE KEY in the ACCESS MODE clause; 2002 writes it as a clause of its own in any order, so the 2002 order of the clauses is illegal at 1985. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-GR-VIII.2.6.1-p1",
@@ -29448,9 +29447,9 @@
      "The EXTEND phrase shall be specified only if the access mode of the file connector referenced by file-name-1 is sequential"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "The 2002 OPEN format keeps {INPUT | OUTPUT | I-O | EXTEND} file-name ... repeated, with EXTEND still limited to sequential access as in 1985; the sharing and retry phrases are new facilities."
+   "verdict": "variant",
+   "why": "2002 adds the sharing and retry phrases to OPEN; 1985's format has none, so an OPEN with one is illegal at 1985 and legal at 2002. (PB7215 P1: an optional phrase or order 2002 adds is a relaxation.)",
+   "change": "relaxes"
   },
   {
    "id": "R:1985-GR-VIII.4.4.4-1",
@@ -33801,8 +33800,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "removed",
-   "why": "1985 forbids two files of one MERGE on the same multiple file reel. 2002 removed the MULTIPLE FILE TAPE concept (F.1) and states no such restriction; the restriction is on physical placement, which a program need not express in syntax, so its removal is not diagnosable: removed-absent."
+   "change": "restricts",
+   "why": "1985 forbids two files of one MERGE on the same multiple file reel. 2002 removed the MULTIPLE FILE TAPE concept (F.1) and states no such restriction; the restriction is on physical placement, which a program need not express in syntax, so its removal is not diagnosable: removed-absent. (PB7215 P3: the rule is reached through the removed clause the program writes, a general-format violation §2002:3.1.1 indicates, so a test that writes it is a flagged twin.)"
   },
   {
    "id": "R:1985-GR-XI.4.1.4-13",
@@ -34278,8 +34277,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "removed",
-   "why": "1985 permits the USING and GIVING files to share a multiple file reel. 2002 removed the multiple-file-tape concept (F.1) and says nothing about reel placement, which no syntax expresses; the permission is simply gone: removed-absent."
+   "change": "restricts",
+   "why": "1985 permits the USING and GIVING files to share a multiple file reel. 2002 removed the multiple-file-tape concept (F.1) and says nothing about reel placement, which no syntax expresses; the permission is simply gone: removed-absent. (PB7215 P3: the rule is reached through the removed clause the program writes, a general-format violation §2002:3.1.1 indicates, so a test that writes it is a flagged twin.)"
   },
   {
    "id": "R:1985-GR-XI.4.4.4-10",
@@ -37733,8 +37732,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "removed",
-   "why": "The multiple file tape environment rests on the MULTIPLE FILE TAPE clause, removed by 2002; this general rule has no syntax of its own and no 2002 counterpart."
+   "change": "restricts",
+   "why": "The multiple file tape environment rests on the MULTIPLE FILE TAPE clause, removed by 2002; this general rule has no syntax of its own and no 2002 counterpart. (PB7215 P3: the rule is reached through the removed clause the program writes, a general-format violation §2002:3.1.1 indicates, so a test that writes it is a flagged twin.)"
   },
   {
    "id": "R:1985-GR-XIII.4.5.4-13",
@@ -37759,8 +37758,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "removed",
-   "why": "The rules depend on the removed MULTIPLE FILE TAPE clause; they have no syntax of their own and no 2002 counterpart."
+   "change": "restricts",
+   "why": "The rules depend on the removed MULTIPLE FILE TAPE clause; they have no syntax of their own and no 2002 counterpart. (PB7215 P3: the rule is reached through the removed clause the program writes, a general-format violation §2002:3.1.1 indicates, so a test that writes it is a flagged twin.)"
   },
   {
    "id": "R:1985-GR-XIII.4.5.4-2",
@@ -37813,8 +37812,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "removed",
-   "why": "Label processing rests on the removed LABEL RECORDS clause; the 2002 OPEN rules describe none."
+   "change": "restricts",
+   "why": "Label processing rests on the removed LABEL RECORDS clause; the 2002 OPEN rules describe none. (PB7215 P3: the rule is reached through the removed clause the program writes, a general-format violation §2002:3.1.1 indicates, so a test that writes it is a flagged twin.)"
   },
   {
    "id": "R:1985-GR-XIII.4.5.4-7",
@@ -39555,8 +39554,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "removed",
-   "why": "Table A.1 keeps every 1985 communication status value except 40, which is reachable only through the removed KEY phrase of ENABLE/DISABLE; that removed table entry has no syntax of its own, and the KEY syntax is diagnosed on its own format rows."
+   "change": "restricts",
+   "why": "Table A.1 keeps every 1985 communication status value except 40, which is reachable only through the removed KEY phrase of ENABLE/DISABLE; that removed table entry has no syntax of its own, and the KEY syntax is diagnosed on its own format rows. (PB7215 P3: the rule is reached through the removed clause the program writes, a general-format violation §2002:3.1.1 indicates, so a test that writes it is a flagged twin.)"
   },
   {
    "id": "R:1985-GR-XIV.2.2.5-p1",

@@ -282,7 +282,7 @@ def _refutation_problems(ids: set[str], rules: Mapping[str, Any], ctx: Context) 
 
 # ── what reaches each variant in a program ────────────────────────────────────────────────────────────────────────────
 
-REACH_KEYS = frozenset({"points", "tokens", "reserved", "judged", "why"})
+REACH_KEYS = frozenset({"points", "tokens", "reserved", "judged", "named", "why"})
 
 
 def reach_problems(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any],

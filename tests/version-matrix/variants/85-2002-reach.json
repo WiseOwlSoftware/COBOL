@@ -1,0 +1,1389 @@
+{
+ "edge": "85|2002",
+ "reach": {
+  "F.1-1-double-character": {
+   "judged": "Does the program substitute a doubled character for a single one (the character set lacks the lowercase letters)?",
+   "named": true,
+   "why": "a double character substitution is a spelling in the program, not a word the stream holds"
+  },
+  "F.1-1-all-literal-numeric": {
+   "tokens": [
+    "ALL <A:(?:[2-9]|[1-9][0-9]+):"
+   ],
+   "judged": "Is the ALL literal of more than one character associated with a numeric or numeric-edited item (the operand of a MOVE, a VALUE, a comparison)?",
+   "why": "an ALL literal of more than one character"
+  },
+  "F.1-1-id-comment-paragraphs": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "F.1-1-memory-size": {
+   "points": [
+    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#1",
+    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#2"
+   ],
+   "tokens": [
+    "MEMORY SIZE"
+   ],
+   "why": "the MEMORY SIZE clause"
+  },
+  "F.1-1-rerun": {
+   "points": [
+    "1985-FMT-IX.2.8.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VIII.2.6.2/f1/written:RERUN+ON+EVERY"
+   ],
+   "tokens": [
+    "RERUN"
+   ],
+   "why": "the RERUN clause"
+  },
+  "F.1-1-multiple-file-tape": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "F.1-1-label-records": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause"
+  },
+  "F.1-1-value-of": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f2/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f3/written:VALUE+OF+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:VALUE+OF+IS"
+   ],
+   "tokens": [
+    "VALUE OF"
+   ],
+   "why": "the VALUE OF clause of a file description"
+  },
+  "F.1-1-data-records": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:DATA+RECORD+IS",
+    "1985-FMT-XI.3.2.2/f1/written:DATA+RECORD+IS"
+   ],
+   "tokens": [
+    "DATA RECORDS?"
+   ],
+   "why": "the DATA RECORDS clause"
+  },
+  "F.1-1-alter": {
+   "tokens": [
+    "ALTER"
+   ],
+   "why": "the ALTER statement"
+  },
+  "F.1-1-disable-key": {
+   "tokens": [
+    "(?:DISABLE|ENABLE)(?: [^ .]+)*? KEY"
+   ],
+   "why": "the KEY phrase of ENABLE or DISABLE"
+  },
+  "F.1-1-enable-key": {
+   "tokens": [
+    "(?:DISABLE|ENABLE)(?: [^ .]+)*? KEY"
+   ],
+   "why": "the KEY phrase of ENABLE or DISABLE"
+  },
+  "F.1-1-go-to-optional": {
+   "tokens": [
+    "GO(?: TO)? \\."
+   ],
+   "why": "GO TO with no procedure-name"
+  },
+  "F.1-1-enter": {
+   "tokens": [
+    "ENTER"
+   ],
+   "why": "the ENTER statement"
+  },
+  "F.1-1-reversed": {
+   "points": [
+    "1985-FMT-VII.4.3.2/f1/written:REVERSED"
+   ],
+   "tokens": [
+    "REVERSED"
+   ],
+   "why": "the REVERSED phrase of OPEN"
+  },
+  "F.1-1-stop-literal": {
+   "tokens": [
+    "STOP <A:[^>]*>",
+    "STOP <#:[^>]*>"
+   ],
+   "why": "STOP literal"
+  },
+  "F.1-1-segmentation": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "F.1-1-debug-module": {
+   "tokens": [
+    "FOR DEBUGGING",
+    "DEBUGGING MODE",
+    "DEBUG-(?:ITEM|LINE|NAME|CONTENTS|SUB-[123])"
+   ],
+   "why": "USE FOR DEBUGGING, WITH DEBUGGING MODE or a debug special register"
+  },
+  "F.1-6": {
+   "reserved": true,
+   "why": "a word 2002 reserves that 1985 does not appears in the program as a user-defined word (§2002:F.1 item 6)"
+  },
+  "F.1-9": {
+   "tokens": [
+    "CURRENCY SIGN (?:IS )?<A:1:[Nn]>"
+   ],
+   "why": "the currency sign is the letter N"
+  },
+  "F.1-10": {
+   "tokens": [
+    "CURRENCY SIGN (?:IS )?<A:1:[Ee]>"
+   ],
+   "why": "the currency sign is the letter E"
+  },
+  "F.1-22": {
+   "tokens": [
+    "(?:AND|OR) NOT (?:IS )?(?:NOT )?(?:GREATER|LESS|EQUAL|<|>|=)"
+   ],
+   "why": "a logical NOT before the relational operator of an abbreviated relation"
+  },
+  "F.1-33": {
+   "tokens": [
+    "BLANK WHEN ZERO"
+   ],
+   "judged": "Is the item with BLANK WHEN ZERO a numeric item whose PICTURE contains S?",
+   "why": "a BLANK WHEN ZERO clause is the only way to write the refused combination"
+  },
+  "F.1-18": {
+   "judged": "Does a USE procedure name a sort or merge (SD) file?",
+   "named": true,
+   "why": "the file a USE names is a fact of the program's file descriptions"
+  },
+  "F.1-19": {
+   "judged": "Is the FROM operand of a WRITE, REWRITE or RELEASE not a valid sender of a MOVE to the record?",
+   "named": true,
+   "why": "the validity of a MOVE is a fact of two descriptions"
+  },
+  "F.1-39": {
+   "judged": "Does the USING file of a SORT or MERGE have random access mode?",
+   "named": true,
+   "why": "a file's access mode is a fact of its SELECT"
+  },
+  "F.1-2": {
+   "judged": "Does the program observe an I-O status among 23, 42, 48 or the 5x and 6x values, or does its expected output depend on one?",
+   "named": true,
+   "why": "an I-O status value is observed through the program's output"
+  },
+  "F.1-7": {
+   "tokens": [
+    "STANDARD-1"
+   ],
+   "judged": "Does the program use a character at one of ISO/IEC 646's national-variation positions under STANDARD-1?",
+   "named": true,
+   "why": "the alphabet is named STANDARD-1"
+  },
+  "F.1-14": {
+   "tokens": [
+    "\\*\\*"
+   ],
+   "judged": "Does the program raise a negative base to a non-integer exponent?",
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "F.1-15": {
+   "judged": "Does an arithmetic statement without ON SIZE ERROR meet a size error condition and the program go on?",
+   "named": true,
+   "why": "the size error is an effect of the data, not a clause"
+  },
+  "F.1-17": {
+   "tokens": [
+    "REMAINDER"
+   ],
+   "judged": "Is the DIVIDE REMAINDER quotient negative with an unsigned identifier-3?",
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "F.1-25": {
+   "tokens": [
+    "EVALUATE"
+   ],
+   "judged": "Does an EVALUATE's expected result depend on when each selection object is evaluated?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "F.1-26": {
+   "tokens": [
+    "NUMVAL(?:-C)?"
+   ],
+   "judged": "Does an argument of NUMVAL or NUMVAL-C hold CR or DB in a letter case 1985 does not match?",
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "F.1-30": {
+   "tokens": [
+    "(?:NOT )?(?:AT )?(?:END-OF-PAGE|EOP)"
+   ],
+   "judged": "Does a page overflow run the END-OF-PAGE and also the NOT END-OF-PAGE imperative statements of one WRITE?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "F.1-31": {
+   "judged": "Does an implicit GIVING WRITE of a MERGE or SORT fail with a nonfatal status and no USE procedure?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.53": {
+   "tokens": [
+    "VARYING [^.]*AFTER"
+   ],
+   "judged": "Does the order of the two operations of an AFTER step (TEST BEFORE) change a value the program shows?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.54": {
+   "tokens": [
+    "NEXT PAGE",
+    "NEXT GROUP"
+   ],
+   "judged": "Does a control footing's page advance reach a page heading or footing that shows a control value?",
+   "named": true,
+   "why": "a control footing's page advance is a NEXT PAGE or NEXT GROUP of its LINE clause"
+  },
+  "VCR-7.58": {
+   "tokens": [
+    "SUM"
+   ],
+   "judged": "Does a SUM counter take a size error and the program print it?",
+   "named": true,
+   "why": "a SUM counter is written with the SUM clause"
+  },
+  "VCR-7.59": {
+   "tokens": [
+    "NEXT GROUP"
+   ],
+   "judged": "Does TERMINATE produce control footings after a saved NEXT GROUP integer?",
+   "named": true,
+   "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause"
+  },
+  "VCR-7.60": {
+   "tokens": [
+    "GROUP (?:IS )?INDICATE|INDICATE"
+   ],
+   "judged": "Does a suppressed GENERATE use up a GROUP INDICATE occasion?",
+   "named": true,
+   "why": "a GROUP INDICATE occasion is written with the GROUP INDICATE clause"
+  },
+  "VCR-7.82": {
+   "tokens": [
+    "NEXT GROUP"
+   ],
+   "judged": "Does a saved NEXT GROUP integer force a page advance before the next body group?",
+   "named": true,
+   "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause"
+  },
+  "VCR-7.87": {
+   "tokens": [
+    "SUM"
+   ],
+   "judged": "Does a counter's addend chain make the order of additions between sum counters visible?",
+   "named": true,
+   "why": "sum counters are written with the SUM clause"
+  },
+  "VCR-7.140": {
+   "tokens": [
+    "NEXT PAGE"
+   ],
+   "judged": "Does a report footing whose first LINE clause is NEXT PAGE fall on a page that holds no report group?",
+   "named": true,
+   "why": "the report footing's first LINE clause is written NEXT PAGE"
+  },
+  "VCR-7.90": {
+   "tokens": [
+    "COLUMNS?"
+   ],
+   "judged": "Does the report's page width change what the program prints?",
+   "named": true,
+   "why": "a page width is written with COLUMNS in the PAGE LIMIT clause"
+  },
+  "VCR-7.92": {
+   "tokens": [
+    "CONTROLS? (?:IS|ARE)"
+   ],
+   "judged": "Is a name written twice in a CONTROL clause, by reference or by item?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.96": {
+   "tokens": [
+    "RESET"
+   ],
+   "judged": "Is the RESET phrase's level the footing's level or lower?",
+   "named": true,
+   "why": "the RESET phrase is written"
+  },
+  "VCR-7.99": {
+   "tokens": [
+    "TYPE (?:IS )?(?:PH|PAGE HEADING|PF|PAGE FOOTING|RH|REPORT HEADING|RF|REPORT FOOTING)"
+   ],
+   "judged": "Does a heading or footing group's vertical limit follow the 1985 rule of its type and not TYPE GR8?",
+   "named": true,
+   "why": "a heading or footing group is written with its TYPE clause"
+  },
+  "VCR-7.102": {
+   "judged": "Does a report group description entry combine clauses 1985's Table 1 allows and 2002's syntax rules do not?",
+   "named": true,
+   "why": "the entry's clauses are facts of the report group descriptions"
+  },
+  "VCR-7.55": {
+   "tokens": [
+    "ALTERNATE RECORD"
+   ],
+   "judged": "Is a random READ of an alternate key with duplicates observed through its I-O status?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.56": {
+   "tokens": [
+    "SEARCH(?! ALL)"
+   ],
+   "judged": "Does a SEARCH start with an index below the first occurrence of the table?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.57": {
+   "tokens": [
+    "^(?=.*(?:^| )INSPECT )(?=.* DEPENDING )"
+   ],
+   "judged": "Does an INSPECT format 3 handle a group with OCCURS DEPENDING whose length changes between its halves?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.61": {
+   "tokens": [
+    "INTEGER-OF-DATE|DATE-OF-INTEGER|DAY-OF-INTEGER|INTEGER-OF-DAY"
+   ],
+   "judged": "Is the integer date argument above the 2002 limit (the year 9999)?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.62": {
+   "tokens": [
+    "NUMVAL-C"
+   ],
+   "judged": "Does argument-2 of NUMVAL-C hold a content 2002's rules refuse?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.63": {
+   "tokens": [
+    "RECORD (?:IS )?VARYING|RECORD CONTAINS <#:[^>]*> TO <#:[^>]*>"
+   ],
+   "judged": "Does a WRITE or REWRITE fall outside the RECORD CONTAINS range?",
+   "named": true,
+   "why": "the clause bounds are written"
+  },
+  "VCR-7.66": {
+   "tokens": [
+    "CANCEL"
+   ],
+   "judged": "Does a CANCEL name a program that is in the active state?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.70": {
+   "tokens": [
+    "LOCK"
+   ],
+   "judged": "Does the program observe what a CLOSE WITH LOCK locks (another connector of the same file)?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.74": {
+   "tokens": [
+    "(?:AND|OR) NOT (?:IS )?(?:GREATER|LESS|EQUAL|<|>|=)"
+   ],
+   "judged": "Does an abbreviated relation's NOT before an IS-led operator change the condition's value?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.75": {
+   "tokens": [
+    "^(?=.*(?:^| )EVALUATE )(?=.* WHEN <(?:#|A))"
+   ],
+   "judged": "Is a literal selection subject written against a literal selection object?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.80": {
+   "tokens": [
+    "UNSTRING"
+   ],
+   "judged": "Is the sending item of an UNSTRING of zero length?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.84": {
+   "tokens": [
+    "LINAGE"
+   ],
+   "judged": "Does an OPEN OUTPUT meet LINAGE values that violate the value rules?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.145": {
+   "tokens": [
+    "LINAGE"
+   ],
+   "judged": "Does a WRITE find LINAGE values that violate the value rules, and a later WRITE follow?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "F.2-108": {
+   "tokens": [
+    "INDEXED BY"
+   ],
+   "judged": "Is an index-name written twice (declared in one table and referenced elsewhere)?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.108": {
+   "tokens": [
+    "BLOCK CONTAINS <#:[^>]*> TO"
+   ],
+   "judged": "Is integer-1 of BLOCK CONTAINS greater than integer-2?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.109": {
+   "tokens": [
+    "IF <",
+    "WHEN <"
+   ],
+   "judged": "Is the condition made of literals only (no variable)?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.111": {
+   "tokens": [
+    "RELEASE"
+   ],
+   "judged": "Does a RELEASE write outside the record range?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.113": {
+   "tokens": [
+    "INSPECT"
+   ],
+   "judged": "Do the sizes of INSPECT's operands differ at run time?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.114": {
+   "judged": "Is a numeric operand compared with a group item?",
+   "named": true,
+   "why": "the comparison's operands are facts of the data descriptions"
+  },
+  "VCR-7.115": {
+   "tokens": [
+    "COMP-[12]|COMPUTATIONAL-[12]|FLOAT"
+   ],
+   "judged": "Is a floating-point operand compared?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.138": {
+   "tokens": [
+    "MOVE ALL"
+   ],
+   "judged": "Does a digit fill send a number to a numeric MOVE receiver?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.143": {
+   "tokens": [
+    "REWRITE"
+   ],
+   "judged": "Is the description of a REWRITE record shorter than the file's fixed record size?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "VCR-7.144": {
+   "judged": "Is a figurative constant compared with a literal of another size?",
+   "named": true,
+   "why": "the comparison's operands are facts of the program"
+  },
+  "VCR-7.28": {
+   "judged": "Is a figurative constant other than ZERO written where a numeric literal's restriction allows only ZERO?",
+   "named": true,
+   "why": "the operand's restriction is a fact of the program"
+  },
+  "R:1985-SR-III.2-p213": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "R:1985-SR-III.2-p279": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "R:1985-GR-IV.4.2.2.1.1-17": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "R:1985-GR-IV.4.2.2.1.3.3.1-1": {
+   "tokens": [
+    "FOR DEBUGGING",
+    "DEBUGGING MODE",
+    "DEBUG-(?:ITEM|LINE|NAME|CONTENTS|SUB-[123])"
+   ],
+   "why": "USE FOR DEBUGGING, WITH DEBUGGING MODE or a debug special register"
+  },
+  "R:1985-SR-IV.4.2.2.4-p1": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "R:1985-GR-IV.4.4.2-p4": {
+   "tokens": [
+    "ALTER"
+   ],
+   "why": "the ALTER statement"
+  },
+  "R:1985-GR-IV.6.1.1-p1": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "R:1985-SR-IV.6.1.2-p1": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "R:1985-FMT-IV.6.1.3.1": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "R:1985-SR-IV.6.4.1.4.2-p1": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "R:1985-GR-IV.6.4.2.2.1-p1": {
+   "tokens": [
+    "ENTER"
+   ],
+   "why": "the ENTER statement"
+  },
+  "R:1985-FMT-IX.2.8.2": {
+   "points": [
+    "1985-FMT-IX.2.8.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VIII.2.6.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "RERUN",
+    "MULTIPLE FILE"
+   ],
+   "why": "the RERUN clause; the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-IX.2.8.3-1": {
+   "points": [
+    "1985-FMT-IX.2.8.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VIII.2.6.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "RERUN",
+    "MULTIPLE FILE"
+   ],
+   "why": "the RERUN clause; the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-FMT-IX.3.2.2": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-IX.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f2/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f3/written:VALUE+OF+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-IX.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:DATA+RECORD+IS",
+    "1985-FMT-XI.3.2.2/f1/written:DATA+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?",
+    "VALUE OF",
+    "DATA RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause; the VALUE OF clause of a file description; the DATA RECORDS clause"
+  },
+  "R:1985-GR-IX.4.2.4-2": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause"
+  },
+  "R:1985-GR-IX.4.4.4-7": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause"
+  },
+  "R:1985-GR-VI.4.4.4-1": {
+   "points": [
+    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#1",
+    "1985-FMT-VI.4.4.2/f1/written:MEMORY+SIZE+WORDS#2"
+   ],
+   "tokens": [
+    "MEMORY SIZE"
+   ],
+   "why": "the MEMORY SIZE clause"
+  },
+  "R:1985-GR-VI.6.21.4-15": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "R:1985-GR-VI.6.21.4-16": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "R:1985-SR-VII.3.1.1-p1": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-IX.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f2/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f3/written:VALUE+OF+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-IX.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:DATA+RECORD+IS",
+    "1985-FMT-XI.3.2.2/f1/written:DATA+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?",
+    "VALUE OF",
+    "DATA RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause; the VALUE OF clause of a file description; the DATA RECORDS clause"
+  },
+  "R:1985-FMT-VII.3.2.2": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-IX.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f2/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f3/written:VALUE+OF+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-IX.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:DATA+RECORD+IS",
+    "1985-FMT-XI.3.2.2/f1/written:DATA+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?",
+    "VALUE OF",
+    "DATA RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause; the VALUE OF clause of a file description; the DATA RECORDS clause"
+  },
+  "R:1985-GR-VII.4.3.4-19": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-VII.4.3.4-20": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-VII.4.3.4-7": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause"
+  },
+  "R:1985-GR-VIII.2.6.1-p1": {
+   "points": [
+    "1985-FMT-IX.2.8.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VIII.2.6.2/f1/written:RERUN+ON+EVERY"
+   ],
+   "tokens": [
+    "RERUN"
+   ],
+   "why": "the RERUN clause"
+  },
+  "R:1985-FMT-VIII.2.6.2": {
+   "points": [
+    "1985-FMT-IX.2.8.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VIII.2.6.2/f1/written:RERUN+ON+EVERY"
+   ],
+   "tokens": [
+    "RERUN"
+   ],
+   "why": "the RERUN clause"
+  },
+  "R:1985-GR-VIII.2.6.3-1": {
+   "points": [
+    "1985-FMT-IX.2.8.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VII.2.10.2/f1/written:RERUN+ON+EVERY",
+    "1985-FMT-VIII.2.6.2/f1/written:RERUN+ON+EVERY"
+   ],
+   "tokens": [
+    "RERUN"
+   ],
+   "why": "the RERUN clause"
+  },
+  "R:1985-FMT-VIII.3.2.2": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-IX.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f2/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f3/written:VALUE+OF+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-IX.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:DATA+RECORD+IS",
+    "1985-FMT-XI.3.2.2/f1/written:DATA+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?",
+    "VALUE OF",
+    "DATA RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause; the VALUE OF clause of a file description; the DATA RECORDS clause"
+  },
+  "R:1985-GR-VIII.4.4.4-7": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause"
+  },
+  "R:1985-GR-X.2.4.1-4": {
+   "tokens": [
+    "ALTER"
+   ],
+   "why": "the ALTER statement"
+  },
+  "R:1985-FMT-X.4.2.2": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-IX.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f2/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f3/written:VALUE+OF+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-IX.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:DATA+RECORD+IS",
+    "1985-FMT-XI.3.2.2/f1/written:DATA+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?",
+    "VALUE OF",
+    "DATA RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause; the VALUE OF clause of a file description; the DATA RECORDS clause"
+  },
+  "R:1985-FMT-XI.3.2.2": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:DATA+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:DATA+RECORD+IS",
+    "1985-FMT-XI.3.2.2/f1/written:DATA+RECORD+IS"
+   ],
+   "tokens": [
+    "DATA RECORDS?"
+   ],
+   "why": "the DATA RECORDS clause"
+  },
+  "R:1985-SR-XI.4.1.3-6": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-XI.4.1.4-13": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "R:1985-SR-XI.4.4.3-7": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-XI.4.4.4-14": {
+   "points": [
+    "1985-FMT-XVI.2.2.2/f1/written:SEGMENT-LIMIT+IS"
+   ],
+   "tokens": [
+    "SEGMENT-LIMIT",
+    "SECTION <#:[^>]*>"
+   ],
+   "why": "a segment-number after SECTION or the SEGMENT-LIMIT clause"
+  },
+  "R:1985-SR-XII.2.3-10": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "R:1985-SR-XII.3.3-8": {
+   "points": [
+    "1985-FMT-IV.6.1.3.1/f1/written:AUTHOR",
+    "1985-FMT-IV.6.1.3.1/f1/written:INSTALLATION",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-IV.6.1.3.1/f1/written:DATE-COMPILED",
+    "1985-FMT-VI.3.2.1.1/f1/written:AUTHOR",
+    "1985-FMT-VI.3.2.1.1/f1/written:INSTALLATION",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-WRITTEN",
+    "1985-FMT-VI.3.2.1.1/f1/written:DATE-COMPILED"
+   ],
+   "tokens": [
+    "(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY) \\."
+   ],
+   "why": "the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph header"
+  },
+  "R:1985-GR-XIII.2.4.1-p1": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-FMT-XIII.2.4.2": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-XIII.2.4.4-1": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-FMT-XIII.3.2.2": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-IX.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f1/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f2/written:VALUE+OF+IS",
+    "1985-FMT-X.4.2.2/f3/written:VALUE+OF+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:VALUE+OF+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?",
+    "VALUE OF"
+   ],
+   "why": "the LABEL RECORDS clause; the VALUE OF clause of a file description"
+  },
+  "R:1985-GR-XIII.4.5.4-12": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-XIII.4.5.4-13": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE"
+   ],
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-XIII.4.5.4-5": {
+   "points": [
+    "1985-FMT-IX.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-VIII.3.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f1/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f2/written:LABEL+RECORD+IS",
+    "1985-FMT-X.4.2.2/f3/written:LABEL+RECORD+IS",
+    "1985-FMT-XIII.3.2.2/f1/written:LABEL+RECORD+IS"
+   ],
+   "tokens": [
+    "LABEL RECORDS?"
+   ],
+   "why": "the LABEL RECORDS clause"
+  },
+  "R:1985-GR-XIV.2.2.5-T1": {
+   "tokens": [
+    "(?:DISABLE|ENABLE)(?: [^ .]+)*? KEY"
+   ],
+   "why": "the KEY phrase of ENABLE or DISABLE"
+  },
+  "R:1985-FMT-XIV.3.2.2": {
+   "tokens": [
+    "(?:DISABLE|ENABLE)(?: [^ .]+)*? KEY"
+   ],
+   "why": "the KEY phrase of ENABLE or DISABLE"
+  },
+  "R:1985-SR-XIV.3.2.3-4": {
+   "tokens": [
+    "(?:DISABLE|ENABLE)(?: [^ .]+)*? KEY"
+   ],
+   "why": "the KEY phrase of ENABLE or DISABLE"
+  },
+  "R:1985-FMT-XIV.3.3.2": {
+   "tokens": [
+    "(?:DISABLE|ENABLE)(?: [^ .]+)*? KEY"
+   ],
+   "why": "the KEY phrase of ENABLE or DISABLE"
+  },
+  "R:1985-SR-XIV.3.3.3-4": {
+   "tokens": [
+    "(?:DISABLE|ENABLE)(?: [^ .]+)*? KEY"
+   ],
+   "why": "the KEY phrase of ENABLE or DISABLE"
+  },
+  "R:SR-8.3.3.6.3-3": {
+   "tokens": [
+    "ALL <A:(?:[2-9]|[1-9][0-9]+):"
+   ],
+   "judged": "Is the ALL literal of more than one character associated with a numeric or numeric-edited item?",
+   "why": "an ALL literal of more than one character"
+  },
+  "R:SR-8.3.3.2.3-1": {
+   "tokens": [
+    "<A:(?:16[1-9]|1[7-9][0-9]|[2-9][0-9][0-9]|[0-9]{4,}):"
+   ],
+   "why": "an alphanumeric literal of more than 160 characters"
+  },
+  "R:SR-8.8.4.4.3-4": {
+   "tokens": [
+    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+   ],
+   "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
+   "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
+  },
+  "R:1985-GR-VI.6.3.1.2-p6": {
+   "tokens": [
+    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+   ],
+   "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
+   "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
+  },
+  "R:1985-GR-VI.6.3.1.2-p7": {
+   "tokens": [
+    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+   ],
+   "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
+   "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
+  },
+  "R:1985-GR-VI.6.3.1.2-p8": {
+   "tokens": [
+    "IS (?:NOT )?ALPHABETIC(?:-LOWER|-UPPER)?"
+   ],
+   "judged": "Is the item tested ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER numeric-edited?",
+   "why": "the class test is written with the word; the class of its operand is a fact of its PICTURE"
+  },
+  "R:1985-SR-VI.6.3.1.2-p9": {
+   "judged": "Is a class-name test written on a numeric-edited item?",
+   "named": true,
+   "why": "a class-name is a user-defined word; its operand's class is a fact of its PICTURE"
+  },
+  "R:1985-SR-VI.6.3.3-2": {
+   "tokens": [
+    "NOT (?:IS )?NOT"
+   ],
+   "why": "a logical NOT followed immediately by NOT or IS NOT in an abbreviated combined relation"
+  },
+  "R:1985-SR-IV.4.2.2.1.1-L2.4": {
+   "judged": "Is a word used as both a condition-name and a data-name, each reference made unique by qualification?",
+   "named": true,
+   "why": "a word's two uses are facts of the program's definitions"
+  },
+  "R:1985-SR-IV.4.3.8.1-p2": {
+   "judged": "Does a program reuse the name of an external record for another external item in a separately compiled program?",
+   "named": true,
+   "why": "the reuse is a fact of the run unit's definitions"
+  },
+  "R:1985-SR-VI.4.5.3-11": {
+   "tokens": [
+    "CLASS"
+   ],
+   "judged": "Does a CLASS clause specify more characters in total than 2002 allows?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-GR-VII.3.3.3-5": {
+   "tokens": [
+    "EXTERNAL"
+   ],
+   "judged": "Does an FD of an external file connector carry BLOCK CONTAINS beside one that does not?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-GR-VII.3.4.4-3": {
+   "tokens": [
+    "EXTERNAL"
+   ],
+   "judged": "Does an FD of an external file connector carry CODE-SET beside one that does not?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-FMT-X.2.3.1": {
+   "judged": "Does a program without a procedure division contain programs?",
+   "named": true,
+   "why": "the absence of a division is a fact of the program's structure"
+  },
+  "R:1985-GR-X.5.4.4-4": {
+   "tokens": [
+    "^(?=.*(?: |^)GLOBAL )(?=.*(?: |^)EXIT PROGRAM )"
+   ],
+   "judged": "Is EXIT PROGRAM written in a GLOBAL declarative?",
+   "named": true,
+   "why": "the program holds a GLOBAL and an EXIT PROGRAM"
+  },
+  "R:1985-SR-XIII.2.4.3-2": {
+   "points": [
+    "1985-FMT-VII.2.10.2/f1/written:MULTIPLE+FILE+TAPE",
+    "1985-FMT-XIII.2.4.2/f1/written:MULTIPLE+FILE+TAPE"
+   ],
+   "tokens": [
+    "MULTIPLE FILE",
+    "SAME"
+   ],
+   "judged": "Does a SAME clause of the program name a report file?",
+   "named": true,
+   "why": "the MULTIPLE FILE TAPE clause"
+  },
+  "R:1985-GR-VI.6.22.4-10": {
+   "tokens": [
+    "SEARCH"
+   ],
+   "judged": "Does a SEARCH start with an index below 1 or past the last occurrence and show the result?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-GR-VII.3.8.4-1": {
+   "judged": "Does the file hold records of several sizes with no RECORD clause, and its expected output show the record size?",
+   "named": true,
+   "why": "the record sizes are facts of the record descriptions"
+  },
+  "R:1985-GR-XII.3.4-3": {
+   "tokens": [
+    "REPLACE"
+   ],
+   "judged": "Does a REPLACE statement stay active across the end of a separately compiled program?",
+   "named": true,
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-GR-XIII.3.10.10-1": {
+   "tokens": [
+    "NEXT GROUP",
+    "NEXT PAGE"
+   ],
+   "judged": "Does a report footing's upper limit depend on a page footing's NEXT GROUP?",
+   "named": true,
+   "why": "the limit is set by a NEXT GROUP or NEXT PAGE of the page footing"
+  },
+  "R:1985-GR-XIII.4.3.4-6": {
+   "tokens": [
+    "PAGE HEADING|PAGE FOOTING|TYPE (?:IS )?(?:PH|PF)"
+   ],
+   "judged": "Does a page heading or footing show prior control values?",
+   "named": true,
+   "why": "a page heading or footing is written with its TYPE clause"
+  },
+  "R:GR-14.9.35.4-15": {
+   "tokens": [
+    "REWRITE [^ ]+ FROM"
+   ],
+   "judged": "Does the REWRITE FROM operand exceed record-name-1 and the program show the record area?",
+   "named": true,
+   "why": "data-name-1 is the FROM operand of a REWRITE"
+  },
+  "R:GR-14.9.51.4-13": {
+   "tokens": [
+    "WRITE [^ ]+ FROM"
+   ],
+   "judged": "Does the WRITE FROM operand exceed record-name-1 and the program show the record area?",
+   "named": true,
+   "why": "data-name-1 is the FROM operand of a WRITE"
+  }
+ }
+}
