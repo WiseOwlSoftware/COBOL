@@ -101,6 +101,11 @@ def case_06_a_test_across_a_variant_is_refused_unless_it_holds_the_output(expect
     expect.equal("an unchanged test is never refused", T.variant_refusals(["85", "2002"], False, _stand(["R-kept"]), CHANGES), [])
 
 
+def case_07_the_older_rules_a_newer_rule_carries_from(expect):
+    rows = {"A": {"next": {"to": ["N-1", "N-2"]}}, "B": {"next": {"to": ["N-1"]}}, "C": {}, "D": {"next": None}}
+    expect.equal("successors inverts next.to", T.successors(rows, ["A", "B", "C", "D"]), {"N-1": ["A", "B"], "N-2": ["A"]})
+
+
 def case_08_a_relaxation_leaves_a_test_of_the_older_form_standing_on_both_sides(expect):
     # A test accepted at 85 obeys the restriction 2002 lifts, so its source is legal at 2002 too (pb1129_rd_code_literal on
     # VCR-7.94); only a test of the newly legal form is a twin, and placement never sees it at 85.
@@ -121,11 +126,6 @@ def case_09_an_expression_placement_does_not_know_is_refused_loudly(expect):
         expect("the error names the change and the expression", "widens" in str(e) and "something-new" in str(e), str(e))
     else:
         expect("an unknown expression raises", False, "no error")
-
-
-def case_07_the_older_rules_a_newer_rule_carries_from(expect):
-    rows = {"A": {"next": {"to": ["N-1", "N-2"]}}, "B": {"next": {"to": ["N-1"]}}, "C": {}, "D": {"next": None}}
-    expect.equal("successors inverts next.to", T.successors(rows, ["A", "B", "C", "D"]), {"N-1": ["A", "B"], "N-2": ["A"]})
 
 
 if __name__ == "__main__":
