@@ -565,10 +565,10 @@ def lane_grants(cdir: pathlib.Path, now: float) -> Callable[[str], tuple[str, st
     """lane -> (the owner's grant in force at `now` for the account that runs as the lane, in its words, or ""; what is
     wrong with the grants file, in its words, or ""), read from the record (budget.grant_in_force), never from the
     driver's run record, so the answer is right with no driver running (THE OWNER'S GRANT). A lane that no one account
-    runs as (landing_driver.lane_account) has no grant to read."""
+    runs as (owner.lane_account) has no grant to read."""
     import budget  # noqa: PLC0415  (the record's one reader)
-    import landing_driver as ld  # noqa: PLC0415  (which account runs as a lane: the driver's rule)
-    accounts, at = ld.lane_account(cdir), dt.datetime.fromtimestamp(now, dt.timezone.utc)
+    from pipeline import owner  # noqa: PLC0415  (which account runs as a lane)
+    accounts, at = owner.lane_account(cdir), dt.datetime.fromtimestamp(now, dt.timezone.utc)
 
     def of(lane: str) -> tuple[str, str]:
         acct, _missing = accounts(lane)

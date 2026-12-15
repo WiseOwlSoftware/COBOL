@@ -4,6 +4,7 @@ carries the verbs built so far.
 
     python scripts/pipeline/cli.py run --cases <case> [<case> …] [--repeat N]   # test cases, under the governor
     python scripts/pipeline/cli.py run --build [--repeat N] -- <command> [args…] # a reproduction or a stress run
+    python scripts/pipeline/cli.py claim <subject> --account <lane> --why "<why>"  # claim a subject for an account
 
 `pipeline run` (section 5.6, the `run` class) is the one way an agent or a person at a tool call builds and tests: the
 PreToolUse hook refuses every command `run_rule.refused` names outside it. It governs this process (`capacity.govern`:
@@ -19,6 +20,10 @@ A CASE is `<target>[:<filter>]`, a test target of scripts/build_targets.json (`k
 `--build` builds the solution first. After `--`, one COMMAND, run as given in the repository root; a command the run
 rule refuses is refused here too (use `--cases` or `--build`), so `pipeline run` is no second way around it. `--repeat N`
 runs the whole list N times and stops at the first red round (a stress run).
+
+`pipeline claim` (section 5.9, the duty L33) claims a subject of the journal for one account lane (`owner.claim_subject`):
+its account from then on, which releases its OWNER UNKNOWN hold. It refuses a lane that is no account's and 1985 work
+for account 1, with nothing written (exit 2).
 """
 from __future__ import annotations
 
@@ -33,6 +38,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.append(str(REPO / "scripts"))
+sys.path.append(str(REPO / "scripts" / "orchestrator"))
 import capacity  # noqa: E402  (this directory's: the governor)
 import run_rule  # noqa: E402  (this directory's: what only `pipeline run` may start)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -111,6 +117,18 @@ def _cmd_run(args: argparse.Namespace) -> int:
         return run(steps, args.repeat, slot)
 
 
+def _cmd_claim(args: argparse.Namespace) -> int:
+    import coord  # noqa: PLC0415  (scripts/orchestrator/: the coordination directory)
+    from pipeline import owner, subject  # noqa: PLC0415  (the claim and the journal it writes)
+    cdir = coord.coord_dir(args.coord)
+    journal = subject.Journal(cdir, args.subject)
+    if not journal.events():
+        raise ValueError(f"no subject {args.subject!r} in {cdir / subject.SUBJECTS_DIR}")
+    s = owner.claim_subject(journal, args.account, args.why, owner.register_editions(), owner.mine(cdir))
+    print(f"CLAIMED {args.subject} for `{s.account}`: {s.state.value}")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="verb", required=True)
@@ -121,9 +139,14 @@ def main(argv: list[str]) -> int:
     r.add_argument("--label", help="who holds the run slot, as `capacity.py status` shows it")
     r.add_argument("--slot-dir", type=Path, help=argparse.SUPPRESS)   # a test's own slot directory
     r.add_argument("command", nargs=argparse.REMAINDER, help="after `--`: one command, run as given")
+    c = sub.add_parser("claim", help="claim a subject for one account lane (DESIGN-pipeline.md section 5.9)")
+    c.add_argument("subject", help="the subject's id (a submission's `<branch>@<head>`, a train's id)")
+    c.add_argument("--account", required=True, help="the account lane: operator (account 2) or mythos (account 1)")
+    c.add_argument("--why", required=True, help="why this account runs it")
+    c.add_argument("--coord", help="the coordination directory (default: the environment's, else the default)")
     args = ap.parse_args(argv)
     try:
-        return _cmd_run(args)
+        return _cmd_claim(args) if args.verb == "claim" else _cmd_run(args)
     except ValueError as e:
         print(f"pipeline {args.verb}: {e}", file=sys.stderr)
         return 2

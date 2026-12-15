@@ -182,7 +182,7 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      QUEUE_GRACE_MIN after its checks' work ended (the newest check-run's end; a stuck one's JOB time) is a STALLED read:
      read 1 re-runs the stuck check's workflow run, read 2 (one grace after) closes, reopens and re-queues the pull
      request, refused while a run on its head is in progress (both enqueue.py's: the only file that queues), read 3
-     sends the running account's lane a mailbox question (notify_account) and the watch acts no more; each read is recorded on the
+     sends the running account's lane a mailbox question (owner.alert_lane) and the watch acts no more; each read is recorded on the
      attempt (`watch`) and in landing_measure.py's record (`stalls`). A pull request the queue REMOVED (a merge-group
      red) is CLASSIFIED before anyone is blamed (the class section above `watch_step`): INFRA
      and RUNNER are re-queued once by the lane, no agent woken; GENUINE, MERGE, UNCLASSIFIED and a second red of the
@@ -232,7 +232,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import landing_states  # noqa: E402  (the held loser and the rule of evidence: DESIGN-landing-pipeline.md section 7.5)
-import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own)
+from pipeline import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own)
 import sharedfile  # noqa: E402  (scripts/: a text file written whole or not at all)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
@@ -879,24 +879,6 @@ def wait_free(rc: int | None, worktree: str, *,
     if rc == EXIT_LINUX_WAIT:
         return linux_ready(worktree)
     raise ValueError(f"exit {rc} is no retry-when-free exit (WAITS)")
-
-
-def notify_account(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info", *,
-                   owner_lane: str | None) -> bool:
-    """One open mailbox message per subject (the supervisor's own pattern for an owed publish), to the account lane that
-    OWNS what it is about (`owner_lane`, resolved by owner.alert_lane: a branch's owner, never "the account the loop runs
-    under", since the landing driver ticks both accounts' lanes in one process); never fatal: True when the message is in
-    that inbox (written now, or the same one still open there), False when it could not be written (said).
-    `kind`: `info` for what that session should know, `question` for what it must decide (the queue watch's alert)."""
-    try:
-        import mailbox  # noqa: PLC0415
-        mailbox.send(cdir, to=owner.alert_lane(cdir, owner_lane, say, subject), kind=kind, subject=subject,
-                     body=body[:mailbox.BODY_MAX], refs=[ref],
-                     sender="loop", session=f"land_lane.py pid {os.getpid()}", unless_pending=True)
-        return True
-    except Exception as exc:  # noqa: BLE001  (a mailbox that cannot be written must not stop the lane; it is said)
-        say(f"land lane: the account's mailbox was not written ({exc}); {subject}")
-        return False
 
 
 # ── the enqueue unit's re-arm ──────────────────────────────────────────────────────────────────────────────────────
@@ -1807,8 +1789,8 @@ def real_effects(cdir: pathlib.Path, say: Say, repo: pathlib.Path = coord.REPO) 
     return WatchEffects(
         rerun=lambda repo, run: enqueue.rerun_check(repo, run, gh=ruleset.real_gh),
         requeue=lambda repo, pr, head: enqueue.requeue(repo, pr, head, gh=ruleset.real_gh, state=enqueue.queue_state),
-        alert=lambda subject, body, ref: notify_account(cdir, subject, body, ref, say, kind="question",
-                                                       owner_lane=owner.mine(cdir)),
+        alert=lambda subject, body, ref: owner.alert_lane(cdir, owner.mine(cdir), subject, body, ref, say,
+                                                          kind="question"),
         measure=measure, red_facts=red_facts, measure_red=measure_red,
         open_causes=lambda: open_causes_now(cdir, lambda note: note_landed(repo, note), say,
                                             lambda cases: cause_note(repo, cases)),
@@ -2139,11 +2121,11 @@ def reap(cdir: pathlib.Path, atts: list[dict[str, Any]], alive: Callable[[dict[s
                                 f"{a.get('verdict')}\n", encoding="utf-8", newline="\n")
                 say(f"land lane: HALTED — {a['branch']} ended QUEUE NOT ACTIVE; no landing starts until the operator "
                     f"runs `land_lane.py clear-halt` once `ruleset.py check` reports ACTIVE")
-                notify_account(cdir, "Landing lane halted: the merge queue is not ACTIVE",
+                owner.alert_lane(cdir, owner.mine(cdir), "Landing lane halted: the merge queue is not ACTIVE",
                                 f"enqueue.py land {a['branch']} ended QUEUE NOT ACTIVE (exit 8): "
                                 f"{a.get('verdict')}. The landing lane starts no landing until the queue is ACTIVE "
                                 "(`python scripts/orchestrator/ruleset.py check`) and the operator runs "
-                                "`python scripts/orchestrator/land_lane.py clear-halt`.", a["log"], say, owner_lane=owner.mine(cdir))
+                                "`python scripts/orchestrator/land_lane.py clear-halt`.", a["log"], say)
             update(a, {"halted": True})
 
 
@@ -2275,12 +2257,12 @@ def step_linux_wait(cdir: pathlib.Path, question: LinuxQuestion, now: dt.datetim
     if rec["told"]:
         return
     told = linux_gate_record.words(cause)
-    if notify_account(cdir, "Landing lane: landings wait for the Linux host",
+    if owner.alert_lane(cdir, owner.mine(cdir), "Landing lane: landings wait for the Linux host",
                       f"{len(rec['waiting'])} landing(s) wait for the Linux host ({', '.join(rec['waiting'])}): the "
                       f"tool's question (`{linux_gate_record.QUESTION}`, asked in {question.asked}'s worktree) answers: "
                       f"{told}. Nothing landed and nothing is red. The landing lane asks again at most once a tick and "
                       "lands each one again by itself once it answers READY: no re-arm is needed. The host's tools: "
-                      "`python scripts/toolchain.py linux-host`.", str(path), say, owner_lane=owner.mine(cdir)):
+                      "`python scripts/toolchain.py linux-host`.", str(path), say):
         coord.write_json(path, {**rec, "told": at})
         say(f"land lane: {len(rec['waiting'])} landing(s) wait for the Linux host ({told}); the account is told once")
 

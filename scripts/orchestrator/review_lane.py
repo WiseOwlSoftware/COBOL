@@ -41,7 +41,7 @@ and no second survey is taken. In order:
      whose agent DIED is no step of this lane: the landing lane's jobs step resumes it (jobs.recover), then parks it.
   2. Stops and the budget: under a stop addressed to the tick's lane (land_lane.loop_stop: the owner's global stop, or the
      loop's STOP or its fleet stop for the loop's lane), or when
-     budget.py's decision is not `go`, no agent starts (a running one is stopped by its own runner on a stop file, or
+     the quota decision is not `go` (quota.check: budget.py at borrow 0 and the owner's grant), no agent starts (a running one is stopped by its own runner on a stop file, or
      finishes). The landing lane spends no tokens and ticks through a budget hold; this lane spends the loop's.
   3. LAUNCH, at most MAX_AGENTS jobs with no result at once (reviewers and finishers share the cap), the CONFLICT,
      REFUSAL and BOUNCE finishers first (a stopped or bounced landing, already past its gate and review, costs most to
@@ -169,7 +169,6 @@ import re
 import subprocess
 import sys
 import time
-import uuid
 from typing import Any, Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -178,7 +177,9 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import jobs  # noqa: E402  (every agent of the lane is a job: its record, its runner, its recovery)
 import landing_states  # noqa: E402  (section 7.4's states: a TURNED BACK row's deadline; 7.5's held branches)
-import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
+from pipeline import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
+from pipeline import job_step  # noqa: E402  (the one command of an agent)
+from pipeline import quota  # noqa: E402  (the quota decision before the lane's starts)
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts, the tick lock's take)
 import reports as reports_mod  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
 import review_findings  # noqa: E402  (the one reader of the findings files)
@@ -787,15 +788,6 @@ def conflict_model(files: list[str] | None) -> str | None:
     return LIGHT_MODEL if len(by_hand) <= LIGHT_CONFLICT_MAX else None
 
 
-def claude_argv(claude: list[str], agent: str, mode: str, model: str | None = None) -> list[str]:
-    """The headless session of one agent (`.claude/agents/<agent>.md`, a kind's agent is ROLE[kind]): the role's own
-    definition (`--agent`: model, effort, hooks, turn cap), the loop's permission mode and no prompts, stream-json in the
-    run's log, a fresh session id; the prompt arrives on stdin. `model` overrides the role's model (`--model` outranks the
-    definition's `model:`), as conflict_model decides. The one command of an agent a lane or a job starts (jobs.py)."""
-    return [*claude, "-p", "--agent", agent, *(["--model", model] if model else []), "--permission-mode", mode,
-            "--permission-prompts", "none", "--output-format", "stream-json", "--verbose", "--session-id", str(uuid.uuid4())]
-
-
 def conflict_files(row: dict[str, Any]) -> list[str] | None:
     """The files the CONFLICT `row` leaves in conflict, measured against what the conflict brief is computed against
     (land_lane.conflict_target: the queued entry ahead for a foreseen conflict, else origin/main) by the same dry merge
@@ -827,8 +819,8 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
                                 "findings": str(findings or findings_path(cdir, row["name"])),
                                 "at": land_lane.now_utc().isoformat(timespec="seconds")})
     say(f"review lane: {row['name']} @{row['tip'][:12]}: HOLD — {why}")
-    land_lane.notify_account(cdir, f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
-                              str(path), say, owner_lane=row.get("owner"))
+    owner.alert_lane(cdir, row.get("owner"), f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
+                     str(path), say)
 
 
 def drop_stale_holds(cdir: pathlib.Path, named: dict[str, dict[str, Any]]) -> None:
@@ -976,8 +968,7 @@ def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], js: list[jobs.Job], 
                    f"no review-lane agent running and no hold: nothing is working on it; read `review_lane.py status` and "
                    f"`land_lane.py status`")
             say(f"review lane: STALLED — {why}")
-            land_lane.notify_account(cdir, f"Branch stalled: {row['name']}", why, str(path), say,
-                                    owner_lane=row.get("owner"))
+            owner.alert_lane(cdir, row.get("owner"), f"Branch stalled: {row['name']}", why, str(path), say)
             land_lane.update({**seen, "_path": str(path)}, {"alerted": True})
 
 
@@ -1070,13 +1061,6 @@ def read_survey(cdir: pathlib.Path, now: dt.datetime) -> tuple[list[dict[str, An
     """(the landing lane's last survey rows, its age in minutes or None when it never surveyed)."""
     lane = land_lane.view(cdir)
     return lane.rows, lane.survey_age_min(now)
-
-
-def budget_decision(cdir: pathlib.Path, telemetry_dir: str | None) -> str:
-    """budget.py's decision for the account this tick runs as, at the owner's grant in force for it in `cdir`
-    (budget.grant_in_force: the one statement of borrowed days)."""
-    import budget  # noqa: PLC0415  (it reads the telemetry sink: only a tick that would spend asks)
-    return str(budget.current(coord_dir=str(cdir), **({"telemetry_dir": telemetry_dir} if telemetry_dir else {}))["decision"])
 
 
 def launch(cdir: pathlib.Path, repo: pathlib.Path, kind: str, row: dict[str, Any], plan: Plan, prompt: Callable[[dict], str],
@@ -1392,7 +1376,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             if kind == MAIN:   # the lane's own branch, made at the record's base: no survey row has it yet
                 try:
                     job = start_main(cdir, repo, row["record"], cause,
-                                     (argv_for or (lambda k: claude_argv(list(claude), ROLE[k], mode)))(kind), start, now,
+                                     (argv_for or (lambda k: job_step.claude_argv(list(claude), ROLE[k], mode)))(kind), start, now,
                                      say)
                 except (OSError, ValueError, train.TrainError) as exc:
                     failed += 1
@@ -1408,7 +1392,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             briefs = brief_for or (lambda b: conflict_brief_text(cdir, b))
             merge = kind == CONFLICT or (kind == TURN_BACK and row["turned_back"] == reports_mod.MERGE_CONFLICT)
             model = conflict_model((files_for or conflict_files)(row)) if merge else None
-            argv = (argv_for or (lambda k: claude_argv(list(claude), ROLE[k], mode, model)))(kind)
+            argv = (argv_for or (lambda k: job_step.claude_argv(list(claude), ROLE[k], mode, model)))(kind)
             if kind == TURN_BACK:
                 try:
                     job = start_turn_back(cdir, repo, row, cause, argv, briefs, start, now, say)
@@ -1772,11 +1756,11 @@ def self_test() -> int:
         expect("a reviewer job with no result (alive, or dead and resumed by the jobs step) has the branch: no second "
                "reviewer starts and nothing is mended", f6.tick() == [] and any("its reviewer is running" in s for s in f6.said)
                and review_findings.last_verdict(own)["verdict"] == "TORN", str(f6.said))
-        end(c6, k, 1, outcome=jobs.STALLED)   # its runner ended it past its deadline: the job ENDED with no verdict
+        end(c6, k, 1, outcome=job_step.STALLED)   # its runner ended it past its deadline: the job ENDED with no verdict
         again = f6.tick()
         k2 = jobs_of(c6, "K1")
         expect("the next tick mends the cut-off append and starts the SAME round again, with no hand repair",
-               again == [(REVIEW, "K1")] and (k2[0].outcome, k2[0].end) == (jobs.ENDED, jobs.STALLED) and k2[1].round == 1
+               again == [(REVIEW, "K1")] and (k2[0].outcome, k2[0].end) == (jobs.ENDED, job_step.STALLED) and k2[1].round == 1
                and review_findings.last_verdict(own) is None and any("mended" in s for s in f6.said), f"{again} {f6.said}")
         expect("the restart's prompt lists what the ended reviewer recorded and does not record it again",
                "STARTED BEFORE" in prompt_of(k2[1]) and "do not record those findings again" in prompt_of(k2[1]), prompt_of(k2[1])[-400:])
@@ -1824,7 +1808,7 @@ def self_test() -> int:
         f9 = Fake(c9, [row("A1", "WAITING FOR REVIEW", "a1a1a1a")])
         for i in range(ATTEMPT_LIMIT):
             expect(f"review attempt {i + 1} starts", f9.tick() == [(REVIEW, "A1")], str(f9.said))
-            end(c9, jobs_of(c9, "A1")[-1], 1, outcome=jobs.STALLED)
+            end(c9, jobs_of(c9, "A1")[-1], 1, outcome=job_step.STALLED)
         expect("after ATTEMPT_LIMIT reviewers with no verdict at one head the lane HOLDS, starts none, and asks for the unit",
                f9.tick() == [] and any(h["branch"] == "A1" for h in coord.review_lane_holds(c9))
                and any(w.startswith("review lane holds: A1") for w in agent_work(c9, t0)), f"{f9.said} {agent_work(c9, t0)}")
@@ -2027,8 +2011,8 @@ def self_test() -> int:
                and land_lane.conflict_target({"foreseen": []})[:2] == (land_lane.MAIN, "origin/main")
                and land_lane.conflict_target(None)[:2] == (land_lane.MAIN, "origin/main"))
         expect("a model rides the argv as --model after the agent; none leaves the role's definition alone",
-               claude_argv(["claude"], ROLE[CONFLICT], "m", "sonnet")[:6] == ["claude", "-p", "--agent", "cobol-finisher", "--model", "sonnet"]
-               and "--model" not in claude_argv(["claude"], ROLE[CONFLICT], "m"))
+               job_step.claude_argv(["claude"], ROLE[CONFLICT], "m", "sonnet")[:6] == ["claude", "-p", "--agent", "cobol-finisher", "--model", "sonnet"]
+               and "--model" not in job_step.claude_argv(["claude"], ROLE[CONFLICT], "m"))
         for files, model in ((["src/a.cs"], LIGHT_MODEL), (["src/a.cs", "src/b.cs", "src/c.cs", "src/d.cs"], None)):
             c10m = fresh()
             att_m = land_lane.lane_dir(c10m) / land_lane.ATTEMPTS
@@ -2321,7 +2305,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         return tick(cdir, a.repo, claude=a.claude or ["claude"], mode=a.permission_mode, max_agents=a.max_agents,
-                    budget=lambda: budget_decision(cdir, a.telemetry_dir))
+                    budget=lambda: quota.check(cdir, None, a.telemetry_dir).decision)
     except (land_lane.LaneError, OSError, subprocess.SubprocessError) as exc:
         print(f"review lane: nothing launched: {exc}")
         return 1

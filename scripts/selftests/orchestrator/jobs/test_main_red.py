@@ -27,7 +27,7 @@ jobs = selftest_cases.subject(__file__)   # scripts/orchestrator/jobs.py
 import coord  # noqa: E402
 import land_lane  # noqa: E402
 import landing_driver  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import reports  # noqa: E402
 import review_lane  # noqa: E402
 import train  # noqa: E402

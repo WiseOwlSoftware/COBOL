@@ -33,6 +33,7 @@ from standard_streams import ensure_utf8
 lh = selftest_cases.subject(__file__)   # scripts/orchestrator/lane_health.py
 import flow_numbers as fn  # noqa: E402
 import jobs  # noqa: E402
+from pipeline import quota  # noqa: E402  (the words of an OBSERVE for the quota)
 import train_lane as tl  # noqa: E402
 import train_state as ts  # noqa: E402
 
@@ -472,9 +473,9 @@ def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobod
                  "subjects (the subject list is compared whole: the line also names the scratch directory, whose random "
                  "name can hold any branch's letters)",
                  _line(cdir, "operator").split("are not terminal: ", 1)[-1], "o1 WAITING FOR REVIEW")
-    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA,
-             "why": f"account2's quota is above the line (hold-day; {ld.NO_GRANT})"}
-    _run(cdir, lanes={"operator": quota, "mythos": {"mode": ld.ACT}})
+    held = {"mode": ld.OBSERVE, "cause": ld.QUOTA,
+             "why": f"account2's quota is above the line (hold-day; {quota.NO_GRANT})"}
+    _run(cdir, lanes={"operator": held, "mythos": {"mode": ld.ACT}})
     expect("a lane that observes on its quota stops on its waiting row, naming the cause and why",
            _line(cdir, "operator").startswith("⛔ ") and "driver OBSERVE (quota: account2's quota is above the line "
            "(hold-day; no owner's grant in force)) while 1 subject(s)" in _line(cdir, "operator"), _line(cdir, "operator"))
@@ -531,8 +532,8 @@ def case_051_a_branch_being_stamped_is_one_subject_of_the_drivers_stop(expect):
                  "names 2 subjects", lh.lines(cdir, NOW, RULES),
                  [f"⛔ {figures}NOT RUNNING (no run record) — driver NOT RUNNING (no run record) while 2 subject(s) of this "
                   "lane are not terminal: stamp b (try 1, 2 min), o1 WAITING FOR REVIEW"])
-    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA, "why": "the quota is above the line"}
-    _run(cdir, lanes={"mythos": quota})
+    held = {"mode": ld.OBSERVE, "cause": ld.QUOTA, "why": "the quota is above the line"}
+    _run(cdir, lanes={"mythos": held})
     expect.equal("a driver that observes on its quota reads the stamp back: the stamp is no subject, and b is named by its "
                  "survey row", lh.lines(cdir, NOW, RULES),
                  [f"⛔ {figures}OBSERVE (quota: the quota is above the line) — driver OBSERVE (quota: the quota is above the "

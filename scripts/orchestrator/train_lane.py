@@ -153,7 +153,7 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import jobs  # noqa: E402  (who has MAIN RED: jobs.main_red, the one rule the planner, the review lane and lane_health read)
 import mailbox  # noqa: E402  (PARTIES: the account lanes)
-import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
+from pipeline import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
 from pipeline import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
@@ -2015,9 +2015,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         train.mark_red(rep, why, heading)
 
     def notify(subject: str, body: str) -> None:
-        import land_lane  # noqa: PLC0415  (the account's mailbox, one message per subject)
-        land_lane.notify_account(cdir, subject, body, str(lane_dir(cdir, account) / ts.JOURNALS), say,
-                                owner_lane=account)
+        owner.alert_lane(cdir, account, subject, body, str(lane_dir(cdir, account) / ts.JOURNALS), say)
 
     def main_head() -> str:
         _, head = train.said(git.run("rev-parse", "origin/main", cwd=train.REPO, check=False))

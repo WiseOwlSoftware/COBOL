@@ -22,7 +22,10 @@ THE FACTS (`Fact`), each an `Event` with the head it is about:
     BOUNCED      the merge group refused H (`class`)
     LANDED       H is on main through the pipeline's landing
     NOTHING      the one rule (`nothing_to_land`) read H as having nothing to land (`evidence`)
-    HELD / RELEASED   a hold (`why`) over whatever state the subject is in, and its release
+    HELD / RELEASED   a hold (`why`) of one cause (`cause`, HOLD_CAUSES: HAND by default) over whatever state the
+                      subject is in, and the release of that cause's hold
+    CLAIMED      a person claimed the subject for one account (`account`, `why`): its account from now on, and the
+                 release of its OWNER UNKNOWN hold
     ABANDONED    an abandon record names H
     BYPASS       H reached main by a merge that was no journaled train (`pr`)
 
@@ -34,6 +37,11 @@ THE RULES OF THE FOLD:
     cannot ride two trains, and two landings of one member cannot both be journaled.
   * A carrier that ends without landing (RED, ABANDONED, BOUNCED) returns the subject to the state it had before it was
     carried; UNCARRIED does the same for one member.
+  * A subject has one owning account: its SUBMIT's `account`, replaced by each CLAIMED (`Subject.account`).
+  * Holds are by cause (`Subject.holds`: {cause: why}): HAND, the operator's (`pipeline hold`); OWNER_UNKNOWN, a subject
+    no account owns (owner.py); QUOTA, an account above its quota line (quota.py). A hold of a cause replaces that
+    cause's hold, a release of a cause ends it, and the subject is HELD while any hold stands. A QUOTA hold holds what
+    spends the account's quota and no validation (`holds_validation`).
   * "Nothing to land" is one rule (`nothing_to_land`): the merge of H into main leaves main's tree as it is, or changes
     it only by DEVLOG entries main already carries or by deleting a stamped entry no landing may delete. An ancestor of
     main is one such head (its merge is main itself). A subject the rule reads so is NOTHING TO LAND, never validated,
@@ -58,7 +66,7 @@ import pathlib
 import re
 import subprocess
 import sys
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Protocol
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -99,6 +107,11 @@ TERMINAL = frozenset({State.LANDED, State.NOTHING_TO_LAND, State.ABANDONED, Stat
 ON_MAIN = frozenset({State.LANDED, State.NOTHING_TO_LAND, State.BYPASS})
 
 
+#: THE CAUSES OF A HOLD (module doc, THE RULES OF THE FOLD).
+HAND, OWNER_UNKNOWN, QUOTA = "hand", "OWNER UNKNOWN", "QUOTA"
+HOLD_CAUSES = (HAND, OWNER_UNKNOWN, QUOTA)
+
+
 class Kind(str, enum.Enum):
     SUBMISSION = "submission"
     TRAIN = "train"
@@ -121,6 +134,7 @@ class Fact(str, enum.Enum):
     NOTHING = "nothing"
     HELD = "held"
     RELEASED = "released"
+    CLAIMED = "claimed"
     ABANDONED = "abandoned"
     BYPASS = "bypass"
 
@@ -151,7 +165,7 @@ class Refused(ValueError):
 class Event:
     """One fact of a subject's journal: the fact, the head it is about, when it was recorded, and its fields (`by`: the
     carrier; `why`: a hold's or an abandon's reason; `evidence`: the nothing-to-land rule's words; `members`: a train's
-    {branch: head}; `branch`, `account`, `kind`: a submission's; `pr`, `class`)."""
+    {branch: head}; `branch`, `account`, `kind`, `notes`: a submission's; `cause`: a hold's; `pr`, `class`)."""
     fact: Fact
     head: str | None = None
     at: str = ""
@@ -171,7 +185,9 @@ class Event:
 class Subject:
     """The fold's answer about one subject. `state`: what it is now (HELD while a hold stands; `progress` is the state
     under the hold). `head`: the head `state` is about. `carrier`: the subject that carries it (a train when IN TRAIN).
-    `landed_head`: the head that reached main (LANDED, NOTHING TO LAND, BYPASS), else None. `held`: the hold's reason.
+    `landed_head`: the head that reached main (LANDED, NOTHING TO LAND, BYPASS), else None. `holds`: each standing hold
+    by its cause, `held` their reasons in one line (None with none). `account`: the account lane that owns it (None:
+    none could be read). `notes`: the kb/Work notes it answers or closes, as its submission names them.
     `evidence`: the words of the fact that set the state (the nothing-to-land rule's, an abandon's, a bounce's class).
     `lane`: the kind of submission an old lane's report made (its SUBMIT's `lane`: lane_import's READY_LANE, OWN_LANE,
     STOPPED_LANE), '' for any other subject."""
@@ -187,6 +203,14 @@ class Subject:
     evidence: str = ""
     members: Mapping[str, str] = dataclasses.field(default_factory=dict)
     lane: str = ""
+    account: str | None = None
+    holds: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    notes: tuple[str, ...] = ()
+
+    @property
+    def holds_validation(self) -> Mapping[str, str]:
+        """The holds that stop validation: every hold but QUOTA (validation spends no quota)."""
+        return {c: w for c, w in self.holds.items() if c != QUOTA}
 
     @property
     def terminal(self) -> bool:
@@ -232,10 +256,12 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
     branch: str | None = None
     carrier: str | None = None
     landed: str | None = None
-    held: str | None = None
+    holds: dict[str, str] = {}
     evidence = ""
     members: dict[str, str] = {}
     lane = ""
+    account: str | None = None
+    notes: tuple[str, ...] = ()
     before_carried: tuple[State, str | None] | None = None
 
     def refuse(why: str) -> None:
@@ -267,7 +293,7 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
             refuse(f"{f.value} before the subject was submitted")
             if strict or f not in (Fact.LANDED, Fact.NOTHING, Fact.BYPASS, Fact.ABANDONED):
                 continue
-        if progress in TERMINAL and f not in (Fact.HELD, Fact.RELEASED):
+        if progress in TERMINAL and f not in (Fact.HELD, Fact.RELEASED, Fact.CLAIMED):
             refuse(f"{f.value} after {progress.value}")
             continue
         if f == Fact.SUBMIT:
@@ -278,11 +304,16 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
             branch = e.data.get("branch")
             members = dict(e.data.get("members") or {})
             lane = str(e.data.get("lane") or "")
+            account = str(e.data["account"]) if e.data.get("account") else None
+            notes = tuple(str(n) for n in e.data.get("notes") or ())
             progress, head = State.SUBMITTED, e.head
         elif f == Fact.HELD:
-            held = str(e.data.get("why") or "held")
+            holds[str(e.data.get("cause") or HAND)] = str(e.data.get("why") or "held")
         elif f == Fact.RELEASED:
-            held = None
+            holds.pop(str(e.data.get("cause") or HAND), None)
+        elif f == Fact.CLAIMED:
+            account = str(e.data.get("account") or "") or None
+            holds.pop(OWNER_UNKNOWN, None)
         elif f == Fact.CARRIED:
             if carrier is not None:
                 refuse(f"carried by {e.data.get('by')} while {carrier} carries it")
@@ -312,8 +343,10 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
     settle()
     if progress is None:
         progress = State.SUBMITTED
+    held = "; ".join(holds.values()) if holds else None
     state = State.HELD if held is not None and progress not in TERMINAL else progress
-    return Subject(subject_id, kind, state, progress, head, branch, carrier, landed, held, evidence, members, lane)
+    return Subject(subject_id, kind, state, progress, head, branch, carrier, landed, held, evidence, members, lane,
+                   account, dict(holds), notes)
 
 
 def fold_all(journals: Mapping[str, Sequence[Event]]) -> dict[str, Subject]:
@@ -378,6 +411,20 @@ class Journal:
         with open_shared_text(self.path) as fh:
             fh.write(event.to_json() + "\n")
         return new
+
+
+_ENCODED = re.compile(r"(?:~[0-9a-f]{2})+")
+
+
+def subject_id_of(path: pathlib.Path) -> str:
+    """The subject id a journal's file name encodes (`journal_path`, read back)."""
+    return _ENCODED.sub(lambda m: bytes.fromhex(m.group(0).replace("~", "")).decode("utf-8"), path.stem)
+
+
+def journals(coord_dir: pathlib.Path) -> list[Journal]:
+    """Every subject's journal under `coord_dir`, in id order."""
+    d = coord_dir / SUBJECTS_DIR
+    return sorted((Journal(coord_dir, subject_id_of(p)) for p in d.glob("*.jsonl")), key=lambda j: j.subject_id)
 
 
 def submission_id(branch: str, head: str) -> str:

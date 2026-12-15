@@ -33,7 +33,8 @@ import land_lane  # noqa: E402
 import landing_driver  # noqa: E402
 import lane_health  # noqa: E402
 import next_unit  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
+from pipeline import job_step, quota  # noqa: E402  (the job step: who ended a start; the quota reading)
 import progress  # noqa: E402
 import queue_facts  # noqa: E402
 import reports  # noqa: E402
@@ -583,8 +584,8 @@ def case_100_observe_reaches_no_effect_that_starts_a_process(expect):
     c = _cdir("observe")
     acct = lambda lane: (landing_driver.account.by_name("account1"), "")  # noqa: E731  (the planted lane's account)
     over = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None,
-                                    lambda *a: landing_driver.QuotaRead("hold-day"), lambda *a: "")
-    unchecked = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None, lambda *a: landing_driver.QuotaRead("go"),
+                                    lambda *a: quota.QuotaRead("hold-day"), lambda *a: "")
+    unchecked = landing_driver.plan_lane(c, Path("repo"), "mythos", acct, None, lambda *a: quota.QuotaRead("go"),
                                          lambda *a: "gh is not signed in")
     expect.equal("a lane above its quota line, and one the driver cannot act as, both observe, each saying why",
                  [(p.mode, p.cause) for p in (over, unchecked)],
@@ -886,12 +887,12 @@ def case_125_the_runner_ends_a_job_whose_exit_is_its_result_and_stops_its_agent_
         jobs.run_job(c, "U3", planted(c, "U3", "hang", deadline=0.0001))
         u3 = jobs.get(c, "U3")
         expect("an agent past its deadline is KILLED (its exit code is the kill's) and its job ENDED STALLED",
-               (u3.outcome, u3.end) == (jobs.ENDED, jobs.STALLED) and u3.rc not in (3, None), str(u3))
+               (u3.outcome, u3.end) == (jobs.ENDED, job_step.STALLED) and u3.rc not in (3, None), str(u3))
         jobs.run_job(c, "U4", planted(c, "U4", "hang", role="conflict", ends=False, deadline=0.0001))
         u4 = jobs.get(c, "U4")
         expect("a job that returns through `finish`, its agent past its deadline: KILLED, the job left with no result "
                "for its recovery, its `why` saying so",
-               (u4.outcome, u4.end) == (None, jobs.STALLED) and u4.rc not in (3, None)
+               (u4.outcome, u4.end) == (None, job_step.STALLED) and u4.rc not in (3, None)
                and "past its deadline" in u4.why, str(u4))
         cs = _cdir("runner-stop")
         (cs / "STOP").write_text("", encoding="utf-8", newline="\n")

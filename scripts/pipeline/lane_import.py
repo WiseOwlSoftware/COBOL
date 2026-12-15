@@ -140,7 +140,8 @@ def report_events(rep) -> list[Event]:
     head = rep.head
 
     def submit(lane: str) -> Event:
-        return Event(Fact.SUBMIT, head, data={"branch": rep.branch, "account": rep.account, "lane": lane})
+        return Event(Fact.SUBMIT, head, data={"branch": rep.branch, "account": rep.account, "lane": lane,
+                                              "notes": sorted({*rep.notes, *rep.closed})})
 
     if rep.status == "READY":
         stamp = [Event(Fact.VALIDATED, head, data={"evidence": f"the READY stamp at {(head or '')[:12]}"})]

@@ -358,10 +358,10 @@ function Send-Held($choice) {
     Say "DECISION row(s) a decide unit answered that are still DECISION, held for the operator: $(@($choice.held) -join ', ')"
     if ($DryRun) { return }
     foreach ($key in @($choice.held)) {
-        try { [void](Invoke-Py @((Join-Path $Here 'mailbox.py'), '--coord', $CoordDir, 'send', '--to', 'account', '--from', 'loop',
-            '--kind', 'question', '--subject', "DECISION row still undecided after a decide unit: $key",
+        try { [void](Invoke-Py @((Join-Path (Split-Path $Here) 'pipeline/owner.py'), '--coord', $CoordDir,
+            '--kind', 'question', '--alert', "DECISION row still undecided after a decide unit: $key",
             '--body', "A decide unit answered $key (units.jsonl decision_rows) and the branch survey still reads it DECISION at that tip: its answer changed nothing. Decide it (land it with enqueue.py land, start its finisher job with jobs.py decide <branch> --brief <file>, or record it ABANDONED in its kb/Work note); the loop asks no unit about it again at this tip.",
-            '--ref', $UnitsLog, '--session', "orchestrate.ps1 pid $PID", '--unless-pending')) }
+            '--ref', $UnitsLog, '--session', "orchestrate.ps1 pid $PID")) }
         catch { Say "held row $key not posted to the mailbox (the loop continues): $_" }
     }
 }
@@ -689,7 +689,7 @@ Say "account: $($Account.name) (config dir $($Account.config_dir); week resets w
 # The loop's account lane (owner.py --lane, THE lane rule, under the account just exported): recorded in the loop's lock
 # as this supervisor takes it (Take-Lock), so the loop's STOP and its fleet stop address this lane, read from the lock
 # (coord.loop_lane), whatever lane last passed settings to the driver.
-$LoopLane = try { (Invoke-Py @((Join-Path $Here 'owner.py'), '--coord', $CoordDir, '--lane')).Trim() } catch { Say "$_; refusing to start"; exit 2 }
+$LoopLane = try { (Invoke-Py @((Join-Path (Split-Path $Here) 'pipeline/owner.py'), '--coord', $CoordDir, '--lane')).Trim() } catch { Say "$_; refusing to start"; exit 2 }
 
 # The campaign lane needs a cluster the register knows: a misspelled one would quietly run the fix lane alone.
 $Clusters = [Collections.Generic.List[string]]@($Cluster -split '[,\s]+' | Where-Object { $_ })
@@ -938,13 +938,13 @@ try {
                 # $ls is read on origin/main, fetched; when it says the checkout is behind, the
                 # publisher fast-forwards it before rendering, and mark-published refuses until then.
                 Say "LEDGER PUBLISH OWED ($ls): render with gen_ledger.py (it writes $CoordDir\ledger.html and prints this account's artifact URL), publish it there, then ledger_state.py mark-published (--url the first time an account publishes)"
-                # The attended session of the account running the loop is woken by its mailbox (send --to account), not by this log: one open
-                # `publish` message per stamp (--unless-pending), pointing at this unit's log.
+                # The attended session of the account running the loop is woken by its mailbox (owner.py --alert, the one writer of
+                # every alert, to this account's lane), not by this log: one open `publish` message per stamp, pointing at this unit's log.
                 $stampOwed = ($ls -split ' ')[1]
-                try { [void](Invoke-Py @((Join-Path $Here 'mailbox.py'), '--coord', $CoordDir, 'send', '--to', 'account', '--from', 'loop',
-                    '--kind', 'publish', '--subject', "Ledger publish owed at $stampOwed ($($Account.name))",
+                try { [void](Invoke-Py @((Join-Path (Split-Path $Here) 'pipeline/owner.py'), '--coord', $CoordDir,
+                    '--kind', 'publish', '--alert', "Ledger publish owed at $stampOwed ($($Account.name))",
                     '--body', "The supervisor found the ledger publish owed after unit '$($choice.unit)': $ls. Render with gen_ledger.py, publish to this account's artifact, then ledger_state.py mark-published.",
-                    '--ref', "$logBase.jsonl", '--session', "orchestrate.ps1 pid $PID", '--unless-pending')) }
+                    '--ref', "$logBase.jsonl", '--session', "orchestrate.ps1 pid $PID")) }
                 catch { Say "publish message not posted to this account's mailbox (the loop continues): $_" }
             }
         } catch { Say "ledger state not read (the loop continues): $_" }

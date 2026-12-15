@@ -18,7 +18,7 @@ tr = selftest_cases.subject(__file__)   # scripts/orchestrator/train.py
 import landing_measure as lm  # noqa: E402
 import landing_states  # noqa: E402
 import measured_params as mp  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import reports  # noqa: E402
 from pipeline import subject  # noqa: E402
 from pipeline import lane_import  # noqa: E402

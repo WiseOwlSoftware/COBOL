@@ -20,7 +20,7 @@ from standard_streams import ensure_utf8
 
 li = selftest_cases.subject(__file__)   # scripts/pipeline/lane_import.py
 import reports  # noqa: E402  (scripts/orchestrator/, on the path lane_import set)
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import train  # noqa: E402
 from pipeline import subject as sj  # noqa: E402
 

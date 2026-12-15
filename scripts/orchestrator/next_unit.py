@@ -535,19 +535,15 @@ def raise_stall(cdir: pathlib.Path, history: list[dict]) -> None:
     what = stall(history)
     if not what:
         return
-    import mailbox  # noqa: PLC0415  (only a stall writes a message)
+    import mailbox  # noqa: PLC0415  (account_lane: the running account's lane)
+    from pipeline import owner  # noqa: PLC0415  (THE writer of every alert)
     tail = " — read their handoffs (logs/*.handoff.json) and act on what holds the work."
     body = (what if len(what) + len(tail) <= mailbox.BODY_MAX else what[:mailbox.BODY_MAX - len(tail) - 1] + "…") + tail
-    try:
-        to = mailbox.account_lane(cdir)
-        path = mailbox.send(cdir, to=to, sender="loop", kind="question", unless_pending=True,
-                            subject="loop stall: the same units, none of them launching work", body=body,
-                            refs=["scripts/orchestrator/next_unit.py"])
-    except (mailbox.Malformed, OSError) as e:
-        print(f"next_unit: ⛔ a loop stall could not be written to the inbox ({e}): {what}", file=sys.stderr)
-        return
-    if path:
-        print(f"next_unit: loop stall named in the {to} inbox ({path.name})", file=sys.stderr)
+    to = mailbox.account_lane(cdir)
+    if owner.alert_lane(cdir, to, "loop stall: the same units, none of them launching work", body,
+                        "scripts/orchestrator/next_unit.py", lambda line: print(f"next_unit: ⛔ {line}", file=sys.stderr),
+                        kind="question", session="next_unit.py"):
+        print(f"next_unit: loop stall named in the {to} inbox", file=sys.stderr)
 
 
 #: THE STALL BACK-OFF: a named stall alone did not stop the loop choosing the same no-op unit again (six campaign units

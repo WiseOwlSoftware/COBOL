@@ -383,15 +383,19 @@ STALLS_POSTED = "progress-stalls.json"   # {subject: when it was last posted}, i
 REPOST_MIN = 60                          # a stall still open an hour after its message is posted again
 
 
+def _say(line: str) -> None:
+    print(f"progress: {line}", file=sys.stderr)
+
+
 def post_stalls(cdir: pathlib.Path, p: dict, unit_line: str, ref: str, now: float | None = None) -> list[str]:
-    """Post each stall to the inbox of the lane that dispatched its group (`stall_lane`; mailbox.send, kind `info`,
+    """Post each stall to the inbox of the lane that dispatched its group (`stall_lane`; owner.alert_lane, kind `info`,
     from the loop: the operator can neither act on the Mythos lane's agents nor speed them, and six
     messages about one Mythos wave woke it to close each) and return the subjects posted. One message per stalled
     ITEM: the subject is the stall line's stable head (`STALL <slug> (<notes>)`), sent
     with --unless-pending while one is open, and again only `REPOST_MIN` after the last post (the attended session is
     woken by every message, so a message per tick would cost it a turn every ten minutes for news it
     has). `ref` is an existing path the message points at (the unit's log)."""
-    import mailbox  # noqa: PLC0415  (THE writer of a message)
+    from pipeline import owner  # noqa: PLC0415  (THE writer of every alert)
     now = time.time() if now is None else now
     posted = coord.read_json(cdir / STALLS_POSTED, {})
     sent = []
@@ -400,8 +404,8 @@ def post_stalls(cdir: pathlib.Path, p: dict, unit_line: str, ref: str, now: floa
         subject = line.split(":", 1)[0]
         if now - float(posted.get(subject, 0)) < REPOST_MIN * 60:
             continue
-        if mailbox.send(cdir, to=w["lane"], kind="info", subject=subject, body=f"{line}. {unit_line}"[:mailbox.BODY_MAX],
-                        refs=[ref], sender="loop", session="orchestrate.ps1 progress", unless_pending=True):
+        if owner.alert_lane(cdir, w["lane"], subject, f"{line}. {unit_line}", ref, _say,
+                            session="orchestrate.ps1 progress"):
             sent.append(subject)
         posted[subject] = now
     stalled = {line.split(":", 1)[0] for line in stall_lines(p)}
@@ -441,7 +445,7 @@ def post_unstarted(cdir: pathlib.Path, p: dict, ref: str, now: float | None = No
     """Post each NOT STARTED or ENDED group ONCE to the inbox of the lane that dispatched it (`stall_lane`)
     with its release command, and return the subjects posted. Unlike a stall, the item never moves again, so it is
     never posted twice while it stays; its record goes when the group does (released, answered or started)."""
-    import mailbox  # noqa: PLC0415  (THE writer of a message)
+    from pipeline import owner  # noqa: PLC0415  (THE writer of every alert)
     now = time.time() if now is None else now
     posted = coord.read_json(cdir / UNSTARTED_POSTED, {})
     sent, live = [], set()
@@ -451,8 +455,7 @@ def post_unstarted(cdir: pathlib.Path, p: dict, ref: str, now: float | None = No
         live.add(subject)
         if subject in posted:
             continue
-        if mailbox.send(cdir, to=item["lane"], kind="info", subject=subject, body=line[:mailbox.BODY_MAX], refs=[ref],
-                        sender="loop", session="orchestrate.ps1 progress", unless_pending=True):
+        if owner.alert_lane(cdir, item["lane"], subject, line, ref, _say, session="orchestrate.ps1 progress"):
             sent.append(subject)
         posted[subject] = now
     coord.write_json(cdir / UNSTARTED_POSTED, {s: t for s, t in posted.items() if s in live})

@@ -20,7 +20,7 @@ from scratch_repo import ScratchRepo, scratch_dir
 
 ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py: puts scripts/orchestrator/ on sys.path
 import coord  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
 import reports  # noqa: E402
 import jobs  # noqa: E402
 import review_lane as rl  # noqa: E402

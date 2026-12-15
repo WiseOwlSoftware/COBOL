@@ -28,7 +28,8 @@ import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: the one detached launch, planted for the jobs step's resumes)
 import land_lane  # noqa: E402
 import landing_driver  # noqa: E402
-import owner  # noqa: E402
+from pipeline import owner  # noqa: E402
+from pipeline import job_step  # noqa: E402  (a resume is a fresh agent)
 import review_findings  # noqa: E402
 import review_lane  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one writer of a landing's verdict line)
@@ -135,12 +136,13 @@ class Runners:
         return pid in self.running or self.real[1](pid)
 
 
-def _resumed_session(job) -> bool:
-    """The resumed agent's command resumes the session its first start opened (`--session-id <id>` read back as
-    `--resume <id>`), never a new one."""
-    argv, again = list(job.argv or []), jobs.agent_argv(job)
+def _fresh_session(job) -> bool:
+    """The resumed agent is a fresh agent (job_step.resume_argv): its command opens a new session, never the session its
+    first start opened, and resumes none."""
+    argv, again = list(job.argv or []), job_step.resume_argv(job.argv or [], job.resumes)
     sid = argv[argv.index("--session-id") + 1] if "--session-id" in argv else None
-    return sid is not None and "--session-id" not in again and again[again.index("--resume") + 1] == sid
+    return (sid is not None and "--resume" not in again and "--session-id" in again
+            and again[again.index("--session-id") + 1] != sid)
 
 
 def case_010_replay_a_conflict_finisher_dead_after_its_merge_of_main_is_resumed_at_it_within_one_tick(expect):
@@ -183,7 +185,8 @@ def case_010_replay_a_conflict_finisher_dead_after_its_merge_of_main_is_resumed_
            prompt.startswith(f"RESUMED BY THE LANE (resume 1 of {jobs.RESUME_MAX})") and f"- {merged} "
            f"{inc['merge_subject']}" in prompt and "The tree is clean. Continue from here" in prompt
            and "End as the brief below says" in prompt and inc["brief"] in prompt, prompt[:900])
-    expect("its agent resumes its own session", _resumed_session(job), str(jobs.agent_argv(job)))
+    expect("its agent is a fresh agent at the job's last commit", _fresh_session(job),
+           str(job_step.resume_argv(job.argv or [], job.resumes)))
     again: list = []
     _tick(c, rows, again, said, t0)
     expect.equal("the lane starts no conflict finisher beside it: the job has the head",
@@ -215,8 +218,8 @@ def case_020_replay_a_reviewer_dead_with_no_verdict_is_resumed_never_restarted_t
         spawned = _jobs_step(c, rows, said)   # its runner died with no verdict: the jobs step resumes it
         job = jobs.get(c, jid)
         mine = spawned.of(jid)
-        expect.equal(f"dead with no verdict: resumed ({k} of RESUME_MAX), its own session", (job.resumes, job.outcome,
-                     len(mine), _resumed_session(job)), (k, None, 1, True))
+        expect.equal(f"dead with no verdict: resumed ({k} of RESUME_MAX), a fresh agent", (job.resumes, job.outcome,
+                     len(mine), _fresh_session(job)), (k, None, 1, True))
         expect(f"resume {k}'s prompt is the lane's preamble above the reviewer's own brief",
                bool(mine) and _prompt(mine[0]).startswith(f"RESUMED BY THE LANE (resume {k} of {jobs.RESUME_MAX})")
                and "End as the brief below says" in _prompt(mine[0]) and "BRANCH REVIEWER" in _prompt(mine[0]))
@@ -372,8 +375,8 @@ def case_040_replay_the_live_run_records_are_adopted_once_as_jobs_their_runners_
         spawned = _jobs_step(c, rows, said)
     job = jobs.get(c, c1)
     mine = spawned.of(c1)
-    expect.equal("a runner gone with no end: its job is resumed (1 of RESUME_MAX) under the jobs runner, in its own "
-                 "session", (job.resumes, job.outcome, len(mine), _resumed_session(job)), (1, None, 1, True))
+    expect.equal("a runner gone with no end: its job is resumed (1 of RESUME_MAX) under the jobs runner, a fresh "
+                 "agent", (job.resumes, job.outcome, len(mine), _fresh_session(job)), (1, None, 1, True))
     expect("the resumed agent's prompt is the lane's preamble above the run's own prompt",
            bool(mine) and _prompt(mine[0]).startswith("RESUMED BY THE LANE")
            and _prompt(mine[0]).endswith(f"THE PROMPT of {c1}\n"), _prompt(mine[0])[-300:] if mine else "")
