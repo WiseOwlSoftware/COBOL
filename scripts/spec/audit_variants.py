@@ -29,7 +29,7 @@ import inventory_schema  # noqa: E402
 import variants  # noqa: E402  (the register's reader)
 
 VERDICT = "=== VARIANTS: "
-SOURCE = re.compile(r"^(?:F\.[12]-\d+(?:-[a-z]+(?:-[a-z]+)*)?|VCR-7\.\d+|FLAG-85-[A-Z0-9]+(?:-[A-Z0-9]+)*)$")
+SOURCE = re.compile(r"^(?:F\.[12]-\d+(?:-[a-z]+(?:-[a-z]+)*)?|VCR-7\.\d+|FLAG-85-[A-Z0-9]+(?:-[A-Z0-9]+)*|RULE-\S+)$")
 
 
 # ── what the register is checked against ─────────────────────────────────────────────────────────────────────────────
@@ -40,6 +40,7 @@ class Context:
 
     rules_older: Mapping[str, Mapping[str, Any]]   # the older edition's catalog rules by id (kind, locator)
     rules_newer: Mapping[str, Mapping[str, Any]]
+    rules_latest: Mapping[str, Mapping[str, Any]]  # the newest held edition's catalog: a rule no older rule carries into
     check: Callable[[str, str], str | None]        # (citation, quotation) -> None when the citation checks, else why not
     real_words: Callable[[str], int]               # the real words of a quotation
     f1: int                                        # the items of Annex F.1 and of F.2 the held text prints
@@ -98,7 +99,8 @@ def repository_context(schema: inventory_schema.Schema, edge: str) -> Context:
     counts = seed_counts(text, schema.variants["seeds"])
     refutations = [json.loads(line) for line in (REPO / spec["refutations"]).read_text(encoding="utf-8").splitlines() if line.strip()]
     return Context(
-        rules_older=_catalog(by_spelling[older].catalog), rules_newer=_catalog(by_spelling[newer].catalog), check=check,
+        rules_older=_catalog(by_spelling[older].catalog), rules_newer=_catalog(by_spelling[newer].catalog),
+        rules_latest=_catalog(schema.newest.catalog), check=check,
         real_words=lambda q: len(cite.real_words(cite.norm(q))),
         f1=counts["F.1"], f2=counts["F.2"], flag_options=flag_options(text, spec["flag-heading"]),
         vcr_rows=vcr_rows((REPO / spec["vcr"]).read_text(encoding="utf-8"), spec["vcr-heading"]), refutations=refutations)
@@ -190,13 +192,18 @@ def _item_problems(iid: str, e: Mapping[str, Any], changes: Mapping[str, Any], c
     for r in rows_newer if isinstance(rows_newer, list) else []:
         if r not in ctx.rules_newer:
             out.append(f"{iid}: rows-newer names {r}, which the newer edition's rule catalog does not hold")
+    rows_latest = e.get("rows-latest", [])
+    for r in rows_latest if isinstance(rows_latest, list) else []:
+        if r not in ctx.rules_latest:
+            out.append(f"{iid}: rows-latest names {r}, which the newest edition's rule catalog does not hold")
+    out += _ruling_problems(iid, e, rows_older, rows_latest)
     if verdict == "variant":
         if e.get("change") not in changes:
             out.append(f"{iid}: change {e.get('change')!r} is none of {', '.join(changes)}")
         if "class" in e:
             out.append(f"{iid}: a variant has no class")
-        if not rows_older:
-            out.append(f"{iid}: a variant names the older edition's rows it changes (rows-older)")
+        if not rows_older and not rows_latest:
+            out.append(f"{iid}: a variant names the older edition's rows it changes (rows-older, or rows-latest for a rule no older rule carries into)")
         if not e.get("quotes-older") or not e.get("quotes-newer"):
             out.append(f"{iid}: a variant quotes both editions (quotes-older and quotes-newer)")
         out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older, minimum)
@@ -204,15 +211,31 @@ def _item_problems(iid: str, e: Mapping[str, Any], changes: Mapping[str, Any], c
     elif verdict == "not-variant":
         if e.get("class") not in classes:
             out.append(f"{iid}: class {e.get('class')!r} is none of {', '.join(sorted(classes))}")
-        if "change" in e or rows_older or rows_newer:
-            out.append(f"{iid}: a not-variant has no change and names no rows")
+        ruled = _is_ruling(e)
+        if "change" in e or (not ruled and (rows_older or rows_newer or rows_latest)):
+            out.append(f"{iid}: a not-variant has no change and names no rows (only a RULE- item judges rules)")
         if not e.get("why"):
             out.append(f"{iid}: a not-variant says why")
-        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, (), minimum)
-        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, (), minimum)
+        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older if ruled else (), minimum)
+        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer if ruled else (), minimum)
     else:
         out.append(f"{iid}: verdict {verdict!r} is variant or not-variant")
     return out
+
+
+def _is_ruling(e: Mapping[str, Any]) -> bool:
+    """Is the item the judgment of rules (`RULE-<rule id>` sources) rather than of a change list's entry?"""
+    sources = e.get("sources")
+    return isinstance(sources, list) and bool(sources) and all(isinstance(s, str) and s.startswith("RULE-") for s in sources)
+
+
+def _ruling_problems(iid: str, e: Mapping[str, Any], rows_older: Any, rows_latest: Any) -> list[str]:
+    """A `RULE-<rule>` item judges exactly the rules it names: each `RULE-` source is a rule of its rows."""
+    if not _is_ruling(e):
+        return [f"{iid}: rows-latest belongs to an item that judges rules (RULE- sources)"] if e.get("rows-latest") else []
+    named = {*(rows_older if isinstance(rows_older, list) else []), *(rows_latest if isinstance(rows_latest, list) else [])}
+    return [f"{iid}: source {s} names a rule the item's rows-older and rows-latest do not hold"
+            for s in e["sources"] if s[len("RULE-"):] not in named]
 
 
 def _accounting_problems(owner: Mapping[str, str], ctx: Context) -> list[str]:
