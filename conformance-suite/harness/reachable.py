@@ -320,7 +320,7 @@ CLAUSE_FRAMES: dict[str, str] = {
                      "sameAsClause", "selectWhenClause", "validateStatusClause", "validateDestinationClause",
                      "validateInvalidClause", "validateClassClause", "validateDefaultClause", "validatePresentWhenClause"), "data"),
     **dict.fromkeys(("blockContainsClause", "recordClause", "linageClause", "codeSetClause", "formatClause", "reportClause"), "file"),
-    "reportPageClause": "report-description",
+    "reportPageClause": "report-description", "reportTypeClause": "report-group",
     **dict.fromkeys(("reportColumnClause", "reportLineClause", "reportSumClause", "reportControlClause", "reportNextGroupClause",
                      "reportSourceClause", "reportVaryingClause", "reportCodeClause", "reportGroupIndicateClause",
                      "reportPresentWhenClause"), "report-group"),
@@ -376,6 +376,11 @@ STRUCTURE_SHELLS: dict[str, str] = {
     "arithmeticClause": _PROG + "{HEAD}{W}\n.\n",
     "entryConventionClause": _PROG + "{HEAD}{W}\n.\n",
     "identificationDivisionText": _PROG + "{W}\n",
+    "compilationGroup": "{W}\n.\n",
+    "programUnit": "{W}\n.\n",
+    "classDefinition": "{W}\n.\n",
+    "interfaceDefinition": "{W}\n.\n",
+    "methodDefinition": _CLASS + "FACTORY.\nPROCEDURE DIVISION.\n{W}\n.\nEND FACTORY.\nEND CLASS Q1.\n",
     "selfAndSuper": EXPRESSION_SHELL,
     "concatenationExpression": EXPRESSION_SHELL,
 }
@@ -418,6 +423,9 @@ ENTRY_SOURCE = {"dataDescriptionEntry": "01 Q3 PIC X.", "fileControlClauseGroup"
                 "procedureDivision": "PROCEDURE DIVISION.",
                 "timesPhrase": "1 TIMES", "untilPhrase": "UNTIL Q3 = 1", "varyingPhrase": "VARYING Q3 FROM 1 BY 1 UNTIL Q3 > 1",
                 "tallyingPhrase": "Q3 FOR CHARACTERS", "replacingPhrase": "CHARACTERS BY Q3",
+                "programUnit": "PROGRAM-ID. Q3. END PROGRAM Q3.", "classDefinition": "CLASS-ID. Q3. END CLASS Q3.",
+                "interfaceDefinition": "INTERFACE-ID. Q3. END INTERFACE Q3.", "factoryParagraph": "FACTORY. END FACTORY.",
+                "objectParagraph": "OBJECT. END OBJECT.", "methodDefinition": "METHOD-ID. Q3. END METHOD Q3.",
                 "retryPhrase": "RETRY FOREVER", "afterBeforePhrase": "BEFORE INITIAL Q3", "localePhrase": "LOCALE Q3"}
 
 
@@ -427,6 +435,8 @@ def render(tokens: list[Token], structure: bool = False) -> str:
     separator period a header and an entry end with (`SEPARATED_WORDS`, `HEADER_WORDS`, `ENTRY_SOURCE`)."""
     out = []
     for at, (text, kind) in enumerate(tokens):
+        if structure and out and out[-1] != "." and ((kind == "kw" and text == "END" and at) or (kind == "ph" and text in ENTRY_SOURCE and not text.endswith("Phrase"))):
+            out.append(".")                              # the paragraph or entry before an end marker or a unit ends with its period
         if kind == "kw":
             out.append(text)
             if structure and (text in SEPARATED_WORDS or (at == 0 and text in HEADER_WORDS)):
@@ -527,10 +537,14 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str], retry: bool =
                 if row not in frames_of_row:
                     problems.append(f"{p['id']}: the row has no frame yet (coverage.UNFRAMED)")
                     continue
-                tries = [(p["id"], w)]
+                frames = sorted(frames_of_row[row])
+                tries = [(p["id"], w, frames)]
                 if retry:
-                    tries = [(f"{p['id']}{ALT}{n}", Witness(tree, fill)) for n, fill in enumerate(alternatives(w, w.nodes[p["node"]]))]
-                for name, wit in tries:
+                    # each frame that has a shell alone, with the shortest text and with each set of other portions written
+                    sets = [frozenset(), *alternatives(w, w.nodes[p["node"]])]
+                    tries = [(f"{p['id']}{ALT}{n}", Witness(tree, fill), [frame]) for n, (fill, frame) in
+                             enumerate((fill, frame) for fill in sets for frame in frames)]
+                for name, wit, order in tries:
                     text = wit.carrying(wit.nodes[p["node"]], p["event"])
                     if text is None:
                         problems.append(f"{p['id']}: the format's tree has no text on which the event happens")
@@ -541,7 +555,7 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str], retry: bool =
                     lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(section) == 1 else ("", "")
                     lead, tail = coverage.SUBFORMATS.get(section, {}).get(f["format"], (lead, tail))
                     try:
-                        made.append((name, text, program(sorted(frames_of_row[row]), legalize(text), lead, tail)))
+                        made.append((name, text, program(order, legalize(text), lead, tail)))
                     except NoShell as e:
                         problems.append(f"{p['id']}: {e}")
                         break

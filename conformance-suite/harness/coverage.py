@@ -122,7 +122,7 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.33.1": ["reportLineClause", "screenLineClause"], "13.16.34.1": ["screenLowlightClause"],
     "13.16.35.1": ["reportNextGroupClause"], "13.16.37.1": ["reportPageClause"], "13.16.45.1": ["screenRequiredClause"],
     "13.16.46.1": ["screenReverseVideoClause"], "13.16.48.1": ["screenSecureClause"], "13.16.51.1": ["reportSourceClause"],
-    "13.16.52.1": ["reportSumClause"], "13.16.53.1": ["syncClause"], "13.16.54.1": ["screenToClause"],
+    "13.16.52.1": ["reportSumClause"], "13.16.55.1": ["typeClause", "reportTypeClause"], "13.16.53.1": ["syncClause"], "13.16.54.1": ["screenToClause"],
     "13.16.57.1": ["screenUnderlineClause"], "13.16.62.1": ["reportVaryingClause"], "13.16.31.1": ["levelNumber"],
     "13.4.1": ["workingStorageSection"], "13.5.1": ["localStorageSection"], "13.6.1": ["linkageSection"],
     "12.2.1": ["configurationSection"], "12.3.1": ["inputOutputSection"], "12.1.1": ["environmentDivision"],
@@ -142,6 +142,9 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.11.1": ["validateClassClause"],
     "13.16.16.1": ["validateDefaultClause"],
     "13.16.39.1": ["reportPresentWhenClause", "validatePresentWhenClause"],
+    "10.5.1": ["compilationGroup", "programUnit", "classDefinition", "interfaceDefinition", "factoryParagraph", "objectParagraph",
+               "methodDefinition"],
+    "11.5.1": ["interfaceDefinition"], "11.6.1": ["methodDefinition"],
     "14.6.8.1": ["retryPhrase"], "14.8.34.1": ["searchStatement", "searchAllStatement"],
     "7.2.7.3.1": ["definedConditionText"],
     "7.2.1": ["compilerDirective"],
@@ -170,7 +173,7 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
 #: the owed points. A row listed here that `frames_of` resolves otherwise is refused (the entry is to be deleted), and the 1985
 #: catalog lists none: a 1985 row no frame carries is an error.
 UNFRAMED = frozenset({
-    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "13.16.18.1", "8.4.1.1.1", "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1", "8.4.2.11.1",
+    "10.6.1", "13.16.18.1", "8.4.1.1.1", "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1", "8.4.2.11.1",
     "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1", "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1", "8.4.2.9.1",
     "8.4.3.1"
 })
@@ -202,6 +205,7 @@ SUBFORMATS: dict[str, dict[int, tuple[str, str]]] = {
     "12.2.7.1": dict.fromkeys(range(2, 8), ("", "")),
     "13.14.1": {2: ("1 Q1 PIC X", "")},
     "13.15.1": {3: ("1 Q1", ""), 4: ("1 Q1", "")},
+    "11.5.1": {1: ("", ". END INTERFACE Q2")}, "11.6.1": {1: ("", ". END METHOD Q2")},
 }
 #: Frames no grammar rule names: what the compiler reads from the text before the parse, the COPY and REPLACE statements a test
 #: writes and its Identification Divisions with their comment-entries (`text_frames.py`).
@@ -265,6 +269,8 @@ OPERAND_RULES = (
     "programUnit", "nestedProgram", "dataDescriptionEntry", "reportGroupEntry", "fileControlClauseGroup",
     # the paragraphs and sentences a section holds: one token each in its node
     "paragraphDefinition", "sentence",
+    # the units a compilation group, a class and an interface hold, and the paragraphs of a class
+    "classDefinition", "interfaceDefinition", "methodDefinition", "factoryParagraph", "objectParagraph", "optionsParagraph",
 )
 #: What a division's node holds as one token each, beside `OPERAND_RULES`: the clauses of a file, sort-merge file, report and
 #: communication description entry, so each entry stands as its header, its clauses and the entries that follow its period, which the
@@ -281,7 +287,11 @@ CONDITION_OPERANDS = SEARCH_ALL_OPERANDS + ("primaryCondition",)
 OWN_OPERANDS: dict[str, tuple[str, ...]] = {"environmentDivision": DIVISION_OPERANDS, "dataDivision": DIVISION_OPERANDS,
                                            "searchAllStatement": SEARCH_ALL_OPERANDS,
                                            "logicalOrExpression": CONDITION_OPERANDS, "unaryLogicalExpression": CONDITION_OPERANDS}
-DIVISIONS = {"identification-division": "identificationDivision", "environment-division": "environmentDivision",
+DIVISIONS = {"program-prototype": "programUnit", "function-prototype": "programUnit", "program-definition": "programUnit",
+             "function-definition": "programUnit", "class-definition": "classDefinition",
+             "interface-definition": "interfaceDefinition", "method-definition": "methodDefinition",
+             "factory-definition": "factoryParagraph", "instance-definition": "objectParagraph", "options-paragraph": "optionsParagraph",
+             "identification-division": "identificationDivision", "environment-division": "environmentDivision",
              "data-division": "dataDivision", "procedure-division": "procedureDivision",
              "end-program-header": "endProgramHeader", "source-program": "nestedProgram",
              "record-description-entry": "dataDescriptionEntry", "77-level-description-entry": "dataDescriptionEntry",
@@ -326,6 +336,8 @@ def operand_ok(stem: str, tok: Token) -> bool:
     text, kind = tok
     if kind == "ph" and text == STATEMENT:
         return False
+    if stem == "program-definition":                   # a unit of a compilation group, or one nested in a program
+        return tok in (("programUnit", "ph"), ("nestedProgram", "ph"))
     if stem in DIVISIONS:
         return tok == (DIVISIONS[stem], "ph")
     if stem in ("identifier", "data-name", "condition-name", "index-name", "cd-name", "record-name", "report-name",
