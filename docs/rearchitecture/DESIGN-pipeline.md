@@ -1,173 +1,420 @@
 # DESIGN — The pipeline: every change from commit to `main`, one path, proportional validation
 
-Status: DESIGN, built on branch `pipeline-redesign` and switched over in ONE integration to `main` (owner decision:
-"make all the changes in one branch, test, then integrate once to main to switch over"). Until that
-integration, `main` runs the pipeline of `DESIGN-landing-pipeline.md` and `DESIGN-orchestrator-loop.md` unchanged, and its
-lane code takes no change. At the switch-over this document replaces `DESIGN-landing-pipeline.md`,
-`DESIGN-orchestrator-loop.md` and `DESIGN-test-build-ci.md` sections 3.13, 3.14 and 3.17, which are deleted in the same
-change, and `docs/DOC_INDEX.md` names this document. The decision and its measurement are kb/Work PB7203.
+Status: DESIGN, built on branch `pipeline-redesign` and switched over in ONE integration to `main` (owner decision: "make all
+the changes in one branch, test, then integrate once to main to switch over"; section 9). Until that integration `main` runs
+the pipeline of `DESIGN-landing-pipeline.md` and `DESIGN-orchestrator-loop.md` under the interim rule of section 8.1. At the
+switch-over the sections of those documents and of `DESIGN-test-build-ci.md` that this design replaces are deleted or moved
+here, section by section (section 10); every section that stays keeps its document. The decision, its measurement and the
+owner's answers are kb/Work PB7203.
 
 ## 1. Why this document exists
 
-The pipeline it replaces was designed from one measurement, the gate-hours its trains wasted, and grew by one section per
-incident. It never listed its duties, never ruled out a second path to `main`, and ran the whole population on every change.
-This document starts from what the pipeline must do, gives every duty one owner, and makes every bypass impossible by
-construction. A failure of the pipeline is answered here, in the design, never by a patch beside it (owner decision, kb/Work
-PB7203, which carries the measurement and the incidents behind every section).
+The pipeline it replaces grew by one section per incident, never listed its duties, never ruled out a second path to `main`,
+and ran the whole population on every change. This document starts from what the pipeline must do, gives every duty one
+owner (section 6), states which doors remain and how each is seen (5.1), and answers a failure of the pipeline in the design,
+never by a patch beside it.
 
 ## 2. The requirements
 
-The owner's words are the requirements; every mechanism below is derived from them, and each names the requirement it serves.
+The owner's words are the requirements; every mechanism below names the requirement it serves.
 
 - **R1. One path.** "I don't see why/how code should ever bypass anything. We have a pipeline process for integrating and
   validating changes. We should be it." Every change, a compiler fix, lane code, a note or a document, enters the pipeline
-  the same way and reaches `main` only through it. No agent, script or session gates, stamps, trains or lands anything by
-  another door.
+  the same way and reaches `main` only through it.
 - **R2. Proportional validation.** "The pipeline should be designed to be so efficient, no extraneous and repeated work is
   done after finding a problem and fixing it, and submitting the fix. Not all, in fact, likely very few, fixes found during a
-  build require a full end to end suite run." What runs is derived from what the change can affect. After a red, the fix is
-  validated by what failed plus what the fix touches, never by the whole population again.
-- **R3. Top down, one owner per duty.** Every duty the pipeline owes has exactly one owner, a trigger, a deadline and a check
-  that reports it overdue. A duty with no owner or two owners cannot be declared (the registry refuses it).
-- **R4. Correctness of the verdict.** The rules that made the gate's verdict trustworthy stand (section 4): a verdict needs an
-  observation, a red names a member only against a control, and a carried result hides no red.
+  build require a full end to end suite run." What runs is derived from what the change can affect; after a red, the fix is
+  validated by what failed plus what the fix touches.
+- **R3. Top down, one owner per duty.** Every duty has exactly one owner, a trigger, a deadline and a check that reports it
+  overdue. A duty with no owner or two owners cannot be declared.
+- **R4. Correctness of the verdict.** A verdict needs an observation, a red names a member only against a control, and a
+  carried result hides no red (section 4).
 - **R5. The host is shared.** The owner works on the machine the pipeline runs on. Every process the pipeline or its agents
-  start draws from one budget at a lowered priority; nothing saturates the host.
-- **R6. Decade-supportable.** One mechanism per job, typed state, no shims, and a drift test for each structural rule
-  (CLAUDE.md rules 4 and 5).
+  start draws from one budget at a lowered priority.
+- **R6. Decade-supportable.** One mechanism per job, typed state, no shims, a drift test for each structural rule (CLAUDE.md
+  rules 4 and 5).
+
+**The owner's reserved territory binds every step** (CLAUDE.md Ownership; section 5.9): account 2 owns 1985 work and each
+account runs its own branches start to finish; an account above the borrow-0 line of `budget.py` starts no worker, fleet or
+landing unless the owner's grant record allows it; a Mythos or Fable dispatch needs the owner's explicit approval for that
+dispatch; credentials and anything sent outside are the owner's.
 
 ## 3. The measured basis
 
-The measurement is kb/Work PB7203's (its addenda carry the inventory, the entry paths and the repeated work). What it found,
-and what each finding asks of this design:
+The measurement is kb/Work PB7203's addenda under `kb/Work/PB7203/` (the duties, the entry paths, the repeated work) and the
+inventory `scripts/pipeline/duties-before.json`.
 
 | Finding | Asks |
 |---|---|
-| 72 duties: 28 owned and checked, 7 owned with no check, 20 owned by nobody once the loop was retired, 17 done by hand, 13 with two owners | 5.3: a registry of duties that refuses one with no owner or two |
-| 11 distinct paths to `main`; most merges by hand; most hand merges with no branch review | 5.1: one path |
+| 72 duties: 28 owned and checked, 7 owned with no check, 20 owned by nobody, 17 done by hand, 13 with two owners | 5.3 and section 6: every duty mapped to one owner |
+| 11 distinct paths to `main`; most merges by hand; most hand merges with no branch review | 5.1: one path, review as a stage, every other merge detected |
 | the state of a branch decided by 13 functions ("landed"), 13 ("carried"), 10 (READY), 9 ("finished") | 5.4: one fold |
 | a worktree held by a lease, 13 other lock files, the agent harness's lock and the operator's hold | 5.5: one lease model |
 | the host bounded for gates and checks only; agents' own commands and fleets unbounded | 5.6: one budget |
 | about 42 private git runners; 80 files call git | 5.7: one door to git |
 | a report's leads with no owner; a report's state with two writers | 5.1 after-landing, 5.8 |
-| tens of gate-hours a fortnight re-running work a fix could not affect: bisection by whole-population subsets, whole Conformance runs after reds outside it, passed audits run again | 5.2: input keys and re-runs by impact |
+| about 34 gate-hours in a fortnight re-running work a fix could not affect: whole-population attribution subsets, whole Conformance runs after reds outside it, passed audits run again | 5.2: input keys, re-runs by impact |
 
 ## 4. What stands
 
-These rules of the design in force are kept as written; they are about the verdict, not the path: a verdict needs an
-observation (a non-observation is UNJUDGED, never red); the unit of re-observation is the case; a red names a member only
-against a control at the base; the journal is the state and every effect is an `ensure`; the lane writes what the lane reads.
-The gate's observers (the process-tree owner, the tracked-file list, the hang watchdog), the settlers, the preflight's cheap
-reds first, the inert lane and the merge queue as the first run of the merged tree stand as mechanisms the stages below call.
+These rules are about the verdict, not the path, and are kept with their text in the document named:
+
+| Rule or mechanism | Where it is written |
+|---|---|
+| A verdict needs an observation; a non-observation is UNJUDGED; twice unjudged is a red; a case judged only the second time holds its subject until a kb/Work defect names it | `DESIGN-landing-pipeline.md` 2 (rules 1, 2), 3.1 |
+| A red names a member only against a control at the base; MAIN RED stops the line | `DESIGN-landing-pipeline.md` 2 (rule 3), 4, 4.1 |
+| The journal is the state; every effect is an `ensure`; every state has an owner; the lane writes what it reads; one lease per worktree; the pipeline measures itself | `DESIGN-landing-pipeline.md` 2 (rules 4 to 9), restated in 5.3 to 5.5 here |
+| Build-spawning tests run in the exclusive stage | `DESIGN-landing-pipeline.md` 3.2; a governor class (5.6) |
+| The observer owns the tree; the tracked-file list is handed down; the hang watchdog | `DESIGN-landing-pipeline.md` 3.3; `DESIGN-test-build-ci.md` 3.14.16 |
+| The drift stage first; settlers; no scalar summary in a pin | `DESIGN-landing-pipeline.md` 5.1, 5.3, 5.4 |
+| Two branches that carry one note: the rule of evidence | `DESIGN-landing-pipeline.md` 7.5 |
+| The preflight's cheap reds first; the inert lane's audits; the self-test phase's reuse; the population check by name | `DESIGN-test-build-ci.md` 3.14.15, 3.18, 3.14.10, 3.14.4 |
+| The compiled-program cache; the program differential; the store's transport and the merge group's plan | `DESIGN-test-build-ci.md` 3.12, 3.14.13, 3.14.14 |
+| The merge queue as the first run of the merged tree; the ruleset (no direct push, no admin merge) | `DESIGN-test-build-ci.md` 3.17.6 |
+| The replay harness | moved here, 5.11 |
 
 ## 5. The architecture
 
-### 5.1 One path (R1)
+### 5.1 One path (R1, R4)
 
-A change has one life: **submit → validate → integrate → land → after-landing**. Each stage is a step of ONE process, the
-pipeline, which owns every duty of section 6.
+A change has one life, and each stage is a step of ONE process, the pipeline (5.10):
 
-- **Submit** is the only door: `pipeline submit <branch> --report <file>` (an agent or a person). It records a submission
-  (branch, head, author account, kind, the report) in the pipeline's journal. Nothing else starts work on a branch: no
-  `enqueue.py land` by hand or by an agent, no `--lane registrar|clerk|golden`, no `--solo`, no hand `train.py`, no hand
-  gate whose record a landing reads. An agent's job ends at a commit and a report; it never gates, stamps, trains, reviews
-  its own work or lands.
-- **Kind decides scope, never path.** A notes-only change (kb/, DEVLOG/, *.md no test reads) is the inert kind: its
-  validation is the audits its paths reach, and it travels the same stages (it may share a train; it needs no review when
-  the design's review rule says so, recorded, not by a flag). A tooling change and a compiler change differ only in the
-  impact their diff computes (section 5.2).
-- **Integrate** batches submissions into a train of the members that are ready, validates the train by its impact, and
-  queues it in GitHub's merge queue. A train that is red is attributed by probe against the base control (rule kept); the
-  members it does not name ride the next train without re-validating what they already passed at the same keys.
-- **After-landing** is a stage, not a courtesy: file the landed report's leads, close the note it closes, collect the
-  attempt, prune the branch and its worktree, render the ledger, record the measurement. Each is a duty with an owner and a
-  deadline (section 6); the train is not "done" until they are.
-- **The hand verbs are the pipeline's own commands**, journaled: `pipeline hold|release|abandon|re-arm <subject> --why`. A
-  person steers the pipeline; a person never performs a stage beside it. `enqueue.py`, `train.py` and `land_lane.py` keep
-  no command a person can call that performs a stage.
+| Stage | Trigger | What it does | Output the fold reads | Deadline and overdue check |
+|---|---|---|---|---|
+| **submit** | `pipeline submit <branch> --report <file>` by an agent or a person; or the survey (below) | records branch, head, account (5.9), kind, priority, the report | SUBMITTED at H | the survey's: a branch with commits not on `main` and no subject is overdue at once |
+| **validate** | SUBMITTED, or a commit past the validated head | computes impact (5.2), runs the impacted cases under the governor, reads the verdict | VALIDATED or RED at H, the per-case results at their keys | a validation with no verdict within its bound is UNJUDGED and re-observed once (rule 2) |
+| **review** | VALIDATED at H | dispatches one reviewer per subject head (5.8), the review class by kind (below) | REVIEWED at H, findings, or TURNED BACK | the review job's deadline (5.8) |
+| **integrate** | REVIEWED at H, same account (5.9) | plans a train of the ready subjects by priority, builds it, validates the train by its impact against the base | TRAIN GREEN at T, or RED attributed by probe | the lone wait bound; a red attributed within one probe round |
+| **land** | TRAIN GREEN at T | merges `main` in, runs the settlers and the DEVLOG stamp, re-keys them (below), publishes the store, queues the pull request through the one enqueue module; watches the merge group | QUEUED, LANDED at T, or BOUNCED with its class | the merge group's bound; a bounce classified within one cycle |
+| **after-landing** | LANDED | files the leads (one examiner per landed train with leads, deduplicated against kb/Work), closes the notes the report closes, collects the attempt, records the measurement, renders the ledger, prunes (H1 rule below), reads every merge to `main` for bypasses | DONE | each its own deadline; the train is not done until all are |
 
-The bypass is impossible by construction: the merge-queue enqueue is called by one module, which takes a train's journal
-id; `scripts/hooks/forbidden_commands.py` refuses `gh pr merge`, `gh pr create` for a pipeline branch and any call of the
-landing module outside the pipeline process; a drift test refuses a second caller of the enqueue function.
+**Review is a stage and its class follows the kind, never a flag.** A code kind (any path a test target, an audit's code or
+a script reads) gets the full branch review of the `review` skill's branch form. A notes kind (only `kb/`, `DEVLOG/` and `*.md`
+no test reads, the inert lane's own rule) gets the mechanical check: `work.py check`, the comment-history scan, the DEVLOG
+rule, and the citation check of every `§2023:` it adds. A finding opens a finisher job (5.8) on the subject's account.
+Commits past the reviewed head re-enter validate and review for that head's diff. Whether a notes kind needs a reviewer at
+all is measured (section 11); until then the mechanical check is its review.
 
-### 5.2 Validation proportional to the change (R2)
+**Priority is an input of integrate, set only two ways.** MAIN RED sets `main-fix` on the subject the probe names; the verb
+`pipeline priority <subject> main-fix|urgent --why` sets it by hand, journaled. A `main-fix` subject trains alone and before
+every other; MAIN RED holds every other train until it lands (`DESIGN-landing-pipeline.md` 4.1). There is no `--solo` and no
+`--fix-first`.
 
-The unit of validation is the **case** (a test case, an audit, a self-test, a pin), and every case has an **input key**: the
-digest of everything it reads. A case's result is stored at its key; a case whose key has a pass is carried, never run.
-This is the program differential of `DESIGN-test-build-ci.md` 3.14.13 made the rule for every family instead of one theory
-of the suite:
+**A red at validate goes back to the author while the author is live.** `pipeline submit --wait` returns the verdict to the
+submitting session; the author fixes and resubmits, and its `pipeline run --cases` results are stored at their keys and carry
+into validate. A finisher job is dispatched only when the author's job has ended or its deadline passed (5.8).
 
-- **The key is what the case reads, not where the tree is.** A Conformance case reads its source, the compiler's emitted
-  program for that source and the runtime it runs on: its key is the digest of the emitted program (IL and the runtime's
-  identity), so a compiler change that emits the same program for a case carries it. A self-test reads its script's import
-  closure and the files it opens (the self-test phase's reuse, 3.14.10, already keys this way). An audit reads its declared
-  inputs. A unit test reads the assemblies of its project's closure; where that is too coarse, the test class declares
-  the narrower inputs and a drift test holds the declaration to the code.
-- **Impact is computed, never chosen.** From a diff the pipeline computes the changed keys and runs exactly the cases whose
-  key changed or has no pass. Nobody picks a lane, a filter or a subset by hand.
-- **After a red, the fix runs what failed plus what it touches.** The failed cases are re-run at the fix's keys; every case
-  the fix's diff does not reach keeps its result. A re-gate is never a new whole run, and a train re-formed on a newer `main`
-  re-runs only the cases whose keys `main`'s movement changed.
-- **Attribution never re-runs the population.** A red is located by probing its failing cases at the base, then with each
-  member (rule kept). Bisection by whole-population subsets is removed.
-- **The whole population runs where a key could be wrong.** The keys are only as good as what they declare, so the nightly
-  runs every case with no carry and compares: a case whose result differs from its carried result is a defect of the key
-  (an input the key misses), filed and fixed in the key. The merge queue runs the impacted cases on Linux and Release, the
-  configurations no local run covers, by the same keys.
+**Finishers have triggers.** A conflict at integrate or land, a landing check's refusal, review findings, a merge-group red
+classified as the change's, and a turned-back review each open one finisher job on the subject's account; a bounce classified
+as infrastructure is re-queued once, then held with a deadline and alerted (5.9).
 
-This overturns `DESIGN-test-build-ci.md` 3.13 ("the population is the selection — the gate runs every case") and 3.17's
-"one whole-population gate at the head" (owner decision, R2, kb/Work PB7203). The soundness those sections bought is kept by
-the nightly's uncarried run and the key-defect rule, not by running everything on every change.
+**A merge-group red is classified before anything changes** (CLAUDE.md): the land step reads the failed job's log; a red that
+names a case is attributed by probe against the base (rule 3); a case red at the base is MAIN RED; a runner or network
+failure is INFRA (re-queue once); anything else holds the subject and alerts its account.
+
+**Commits after validation are re-keyed (H4).** The land step's merge of `main`, the settlers' commits and the DEVLOG stamp
+change the head from T to T'. The land step computes the impact of `T..T'` and runs the impacted cases at T' before it
+queues; a train queues only a head every impacted case of which has a result. The DEVLOG rule for a train: its members'
+`pending-*.md` entries fold into ONE stamped entry per landing (one landing, one entry), numbered by the land step (`devlog.py
+stamp`). A notes subject rides a train like any member.
+
+**A subject lands at the head the train carried (H1).** A commit pushed to a member's branch after its train was built is
+not in the landing: the fold records LANDED at that head and opens a new submission for the commits past it. Prune removes a
+branch or worktree only when its tip is contained in `main`, or an abandon record names that tip.
+
+**Every branch is a subject, in work, or abandoned (H5).** The survey step reads every branch and worktree with commits not
+on `main`: each is a subject, held by a live job under its lease, or named by an abandon record. Anything else is overdue on
+the health line at once, and the survey submits it on its owning account with its report if one exists.
+
+**The hand verbs are the pipeline's own commands**, journaled: `pipeline hold|release|abandon|re-arm|priority|claim
+<subject> --why`. A person steers the pipeline; a person never performs a stage beside it. `enqueue.py`, `train.py` and
+`land_lane.py` are deleted with their CLIs (section 10); the land step's queue function is the one enqueue module.
+
+**Enforcement and its scope.** The ruleset already refuses a direct push and an admin merge; every merge to `main` passes
+the merge queue and its CI. Which client may enqueue is enforced as follows:
+
+| Layer | What it closes | Scope |
+|---|---|---|
+| One enqueue module, called only by the land step with a train's journal id; a drift test refuses a second caller | a script or agent of this repository queuing directly | tracked code |
+| `scripts/hooks/forbidden_commands.py` refuses `gh pr merge`, `gh pr create` for a pipeline branch, the GraphQL `enqueuePullRequest`, and any call of the land module outside the pipeline process | a Claude tool call of this repository's sessions and agents | sessions that load this repository's hooks |
+| **Detection**: the after-landing stage reads every merge to `main` (the merge queue's merged pull requests and the first-parent commits of `main`) and records each one whose head is not a journaled train as a BYPASS event, with the pull request, head, author and account; the health line shows every BYPASS, and the merge is imported as a subject so its after-landing duties still run | every door the layers above do not close | every merge, from anywhere |
+
+**The doors that remain, by the owner's decision.** The GitHub web UI, a cloud session that does not load this repository's
+hooks, the other account's `gh` outside this repository's sessions, and a person's shell can still enqueue. The owner's
+current answer is "No server check"; the client-side layers bind this repository's sessions and agents, and detection makes
+every other merge seen, never silent.
+
+**OPEN, the owner's decision: a server-side required check.** The ruleset could require a status `pipeline/admitted` on the
+queued head, posted only by the pipeline with its own credential (a GitHub App's, or a token), naming the train's journal id.
+What each answer changes:
+
+| Answer | Changes | Stays the same |
+|---|---|---|
+| No server check | nothing beyond the table above; a BYPASS is a seen event that the owner reads on the health line | the stages, the enqueue module, the hook, the detection |
+| Server check | the enqueue module posts `pipeline/admitted` on T' before it queues; the ruleset names the check (`DESIGN-test-build-ci.md` 3.17.6); a BYPASS then means the credential was misused or the ruleset changed, and it stops the line (5.10) | the same, with the hook and the drift test kept as early warnings |
+
+The credential is the owner's (CLAUDE.md Ownership); a token of the owner's own account posts as the owner and is weaker than
+an App's, since anything holding that token can post the status.
+
+### 5.2 Validation proportional to the change (R2, R4)
+
+The unit of validation is the **case** (a test case, an audit, a self-test, a pin). Every case has an **input key**: a digest
+of everything it reads. A case's result is stored at its key; a carryable result is not run again.
+
+**The key.** Every key is built from these parts, and a case with no declared key RUNS, never carries:
+
+| Part | What it is | Source |
+|---|---|---|
+| the floor | the case's target key as declared today: the target's declared inputs (`@build`, `@population-inputs`, every path pattern), the output digests of its dependencies, less its stated exclusions | `scripts/build_targets.json`, `buildgraph.keys` |
+| facets | platform, configuration, toolchain (`toolchain.env`) | `build_targets.json` `facets` |
+| environment | OS build, .NET runtime and SDK build, culture, working directory, every `WISEOWL_COBOL_*` variable | `CompiledProgramCache.ToolFiles` (`DESIGN-test-build-ci.md` 3.12) |
+| harness and runner | the test host project, `tests/_shared/`, the runner and adapter versions | the `everything` class of 3.14.13 |
+| expected outputs | the case's expected-output, data and manifest-entry files | the case digest of 3.14.13 |
+| git inputs | for an audit that reads git state (the comment-history diff, the DEVLOG numbering): the base commit and the refs it reads | the audit's declaration |
+| the key code | `scripts/pipeline/keys.py`, `impact.py`, `scripts/buildgraph.py`, `scripts/gate_differential.py`, the classification in `build_targets.json` | always, in every key |
+
+**A key narrows below its floor only by a declaration a drift test holds.** The program differential (3.14.13) is the shape:
+a target classes its inputs (`program`, `case`, `uncarried`, `everything`), a carried family's case digest replaces the
+`program` and `case` classes with the emitted program's bytes and the case's own files, and `buildgraph._differential`
+refuses a class for code the test host compiles in. The same shape extends family by family: a unit-test class, a self-test
+(its import closure and the files it opens, 3.14.10), an audit (its declared inputs plus its git inputs). Until a family has
+its declaration and drift test, its cases are keyed at the floor, so any change to the target's inputs runs the whole family.
+
+**Carry.** The store keeps every observation at a key, not only the last. A key carries only when it holds a pass and no red
+or UNJUDGED observation; a key with a red or UNJUDGED observation is not carryable until a kb/Work defect names it (rule 2
+applied to the store). A change to the key code changes every key, so it runs uncarried and its validation compares its
+decisions with its parent's on the same subjects (5.11).
+
+**Impact is computed, never chosen.** From the subject's diff the pipeline recomputes the keys and runs exactly the cases
+whose key has no carryable result. Computing a Conformance case's key needs its emitted program: the impact step compiles
+every case of a carried family once (the capture of 3.14.13, served by the compiled-program cache and the warm compile
+worker), and that capture is the cost of impact for a compiler change. A change that touches no `program` or `case` input
+needs no capture.
+
+**After a red, the fix runs what failed plus what it touches.** The failed cases have no carryable key and run; every case
+whose key the fix does not change keeps its result. A re-validation after `main` moved runs only the cases whose keys the
+movement changed. Attribution probes the failing cases at the base, then with each member (rule 3); no whole-population
+subset runs.
+
+**Why this does not repeat what made whole-population gating the rule.** The impact map it replaced guessed a test's reads
+from recorded coverage, so a read the recording missed dropped a red; it missed five reds the population would have run, and
+12 changes in a 48-verdict sample went red outside their own tests. Here a case's reads are its target's declared inputs,
+which the BUILD TARGETS audit already holds (a test source naming a path outside its target's inputs fails; a generated
+target that reads outside its inputs is refused), and only a declaration narrower than that floor can carry a case wrongly,
+which the drift test, the sampling and the nightly below catch. The replay of section 9 must select every one of those
+five reds and every red of the 48-verdict sample by its keys, or the key is fixed before the switch-over.
+
+**The nets that check the keys.**
+
+| Net | Who runs it, where | What it compares | On a disagreement |
+|---|---|---|---|
+| Sampling | every validation, on the host, under the governor | a seeded random 2 % of the carried cases (the rate measured, section 11) run uncarried | KEY DEFECT at once (below) |
+| The nightly's uncarried run | the nightly workflow on GitHub's runners (`DESIGN-test-build-ci.md` 1.4a), never the shared host: Windows Debug (the local configuration), Linux Release, Windows Release | every case at `main`'s head, no carry, against the per-case results the store publishes to `refs/cobol-build-store/passes` (3.14.14) at the same keys | KEY DEFECT |
+| The merge group | GitHub's merge queue (3.14.14), Linux and Release | target-level floor keys only; per-case carry is local until section 11's measurement of the capture cost on a runner and the Linux carry rate | a red is a merge-group red (5.1) |
+
+**KEY DEFECT.** The pipeline's nightly-read step reads the nightly run each morning. A case whose uncarried result differs
+from its carried result, at the same key, is a key defect: the step journals it, suspends the narrowing of that family (its
+cases fall back to the floor key, so nothing more carries by the wrong declaration), files the kb/Work defect through
+`alloc.py` and submits it as a notes subject on the pipeline's account (5.9). A case red uncarried on `main` is MAIN RED as
+any red of `main` (rule 3). The narrowing resumes when the defect's fix lands.
+
+This overturns `DESIGN-test-build-ci.md` 3.13 ("the population is the selection") and 3.17's "one whole-population gate at
+the head" (owner decision R2, kb/Work PB7203); the floor, the nets and the key-defect rule keep the soundness those sections
+bought.
 
 ### 5.3 One owner per duty (R3)
 
-The pipeline's duties are a registry in code (`scripts/pipeline/duties.py`): each duty has an id, its trigger, the one step
-that performs it, a deadline and the check that reports it overdue. The process runs the steps; the health line prints every
-overdue duty with its owner. The registry's drift test refuses a duty with no step, a step no duty names, and two duties
-naming one effect. Retiring or replacing a component is a change to the registry first: a duty that loses its owner fails
-the test in the same change.
+The duties are a registry in code (`scripts/pipeline/duties.py`, seeded from section 6's table). Each duty has an id, its
+trigger, its owner, a deadline and the check that reports it overdue. An owner is one of four kinds:
+
+| Kind | Meaning | What the drift test requires |
+|---|---|---|
+| step | a step of the pipeline process performs it | the step exists and names the duty; no other step names its effect |
+| person | a person performs it through a `pipeline` verb or a named tool | the verb or tool exists; the duty's overdue check is on the health line |
+| outside | a component outside the pipeline owns it, with its own check | the owning document's section exists and names the duty |
+| retired | no one performs it | the reason is stated |
+
+The health line prints every overdue duty with its owner. Retiring or replacing a component is a change to the registry
+first: a duty that loses its owner fails the test in the same change.
 
 ### 5.4 One state of a subject
 
 A subject (a submission, a train) has one journal and one fold that answers every question about it: submitted, validating,
-validated at head H, in a train, queued, landed, nothing to land, held, abandoned, carried by another subject. Every reader
-calls the fold; a drift test refuses any other function that derives these states from git, reports or files. "Nothing to
-land" is one rule there (its diff against `main` is empty, or holds only entries `main` already carries), and a subject in a
-landed train is landed whatever later merges did to its branch.
+validated at H, in review, reviewed at H, in a train, queued, landed at H, nothing to land, held, abandoned, carried by
+another subject, bypass. Every reader calls the fold; a drift test refuses any other function that derives these states from
+git, reports or files. "Nothing to land" is one rule there (its diff against `main` is empty, or holds only entries `main`
+already carries). A subject is landed at the head its train carried (5.1).
 
 ### 5.5 One owner of a worktree
 
-A worktree has one lock, the pipeline's lease, and the lease model names every holder kind: the pipeline's own stages, an
-agent working there (its harness's lock is read as that agent's, by worktree identity and process ancestry), and the
-operator's hold. A self-test writes locks only under its scratch directory. A read takes no lock (section 5.7).
+A worktree has one lock, the pipeline's lease (`DESIGN-landing-pipeline.md` 9.1, moved here at the switch-over), and the lease
+model names every holder kind: the pipeline's own stages, an agent working there, and the operator's hold. An agent harness's
+lock is read as that agent's by the lock's own record (its session id and the holder process's start time): a process id whose
+start time differs from the record's is a dead holder, never a live one, since Windows reuses process ids. A self-test writes
+locks only under its scratch directory. A read takes no lock (5.7).
 
 ### 5.6 One budget for the host (R5)
 
-Every process the pipeline starts, and every command an agent runs through the pipeline's tools, takes capacity from one
-governor (`scripts/pipeline/capacity.py`) and starts at BelowNormal priority: gates, checks, probes, the agents' own
-targeted tests and any reproduction or stress run (an agent runs those only through `pipeline run --cases ...`, which the
-governor bounds). The governor's cap is the host's cores less the owner's reserve, measured, and the health line prints its
-use. The gate slots and the check pool become classes of the one governor.
+Every process the pipeline starts, and every agent it dispatches with all of that agent's children, runs at BelowNormal
+priority inside a Windows Job Object with a CPU cap; children inherit both. The governor (`scripts/pipeline/capacity.py`)
+grants capacity by class:
+
+| Class | Holds |
+|---|---|
+| gate | a validation's population run (the gate slots of `DESIGN-test-build-ci.md` 3.14.6, moved here) |
+| check | audits and self-tests (the check pool) |
+| exclusive | build-spawning tests: they run alone, holding every gate slot (`DESIGN-landing-pipeline.md` 3.2) |
+| probe | attribution probes and sampling |
+| agent | each dispatched agent's job object |
+| run | `pipeline run --cases`, the one way an agent runs tests, a reproduction or a stress run |
+
+A PreToolUse rule refuses `dotnet build`, `dotnet test`, `build-local.ps1` and the suite runners outside `pipeline run`, in
+both accounts' sessions. The cap is the host's cores less the owner's reserve, measured (section 11); the health line prints
+its use.
 
 ### 5.7 One door to git
 
-Every git command of the scripts goes through `scripts/pipeline/git.py` (one runner: its flags, its timeout, its error type,
-its lock rules: a read never takes the index lock, including a work-tree diff, which reads through a temporary index or
-`--no-index` comparisons, whichever the measurement shows writes nothing). A drift test refuses `subprocess` git anywhere else under `scripts/`.
+Every git command of the live tools goes through `scripts/pipeline/git.py`: one runner, its flags, its timeout, its typed
+error. A read runs with `--no-optional-locks` (`GIT_OPTIONAL_LOCKS=0`), so `status` and a work-tree `diff` never take
+`index.lock`; a self-test runs every read verb against a worktree whose `index.lock` is held and requires each to succeed and
+leave no lock. The drift test covers every live-tool language: Python under `scripts/`, the shell scripts (`linux-gate.sh`'s
+runner), PowerShell (`build-local.ps1`, `autostart.ps1`) and the C# test helpers (`tests/_shared/`), each of which calls git
+only through its language's one named runner.
 
 ### 5.8 Agents
 
-An agent (implementer, finisher, reviewer, examiner) is dispatched by the pipeline for a subject, works in that subject's
-worktree under its lease, and returns a commit and a report. The report is prose and a result file; every field the pipeline
-decides by (head, gate line, review stamp, READY) the pipeline derives itself (rule kept). A report's leads are filed by the
-after-landing stage (5.1), by one examiner agent per landed train with leads, deduplicated against kb/Work.
+An agent (implementer, finisher, reviewer, examiner) is dispatched for a subject as a job: it runs as the subject's account
+(5.9), in that subject's worktree under its lease, inside its job object (5.6), with the model tier of `model_rules.json`, and
+returns a commit and a report. The report is prose and a result file; every field the pipeline decides by (head, verdict,
+review stamp) the pipeline derives itself (rule 7). The job step supervises jobs as `DESIGN-landing-pipeline.md` 8 has it
+(moved here): a job has a deadline and a context cap; a job past its deadline is ended; a dead job's worktree keeps its commits
+and its subject re-enters the stage that dispatched it, which resumes from the job's last commit with a fresh agent. A job
+started by a session outside the pipeline is not supervised by it; its branch reaches the survey (5.1).
 
-## 6. The duty registry at the switch-over
+### 5.9 Accounts, quota and models
 
-Every duty of the inventory (`scripts/pipeline/duties-before.json`, kb/Work PB7203's measurement, read only by step 1 and deleted when the registry replaces it) is mapped in `scripts/pipeline/duties.json` to its
-owner in this design, or retired with the reason (a duty that existed only for a side door, such as the finishers of the exits
-only a hand `enqueue.py land` produced, retires with the door). The mapping is built in step 1 of section 8 and is the
-registry's seed; the registry's test holds the code to it.
+| Rule | Mechanism |
+|---|---|
+| A subject has one owning account | `owner.py` reads it (the report's `**account:**`, or the claim record); a subject it cannot read is OWNER UNKNOWN and held |
+| Account 2 owns 1985 work | a subject whose branch is `suite85-*` or whose closed note carries `editions: [1985]` is account 2's; the `claim` verb refuses to move it to account 1 |
+| Each account runs its own subjects start to finish | every job of a subject runs with the owning account's environment (`account_env`, `CLAUDE_CONFIG_DIR`); a train holds one account's members, so its attribution, finishers and reviews spend that account's quota |
+| An account above the borrow-0 line starts no worker, fleet or landing | before every dispatch and every land step, the quota decision of `budget.py` at borrow 0, with the owner's grant record (`budget.GRANTS`; `DESIGN-landing-pipeline.md` 9.5, moved here); above the line the account's subjects are held as QUOTA, journaled, shown on the health line; validation, which spends no quota, continues |
+| A Mythos or Fable dispatch needs the owner's approval for that dispatch | the dispatch step refuses a Mythos or Fable tier unless `<coord>/model-approvals.jsonl` holds an approval naming that job, quoting the owner's words; an approval is consumed by the one dispatch it names |
+| An alert goes to the account that owns the subject | `owner.alert_lane` is the one writer of every alert |
+
+The pipeline's own subjects (a key-defect note, a bypass import) are owned by the account whose process runs the pipeline.
+
+### 5.10 The process
+
+| Duty | Mechanism |
+|---|---|
+| one process per coordination directory | the process lock in the coordination directory; a second process refuses to start and names the holder; a process on another host or a cloud session has no coordination directory and runs none |
+| start and restart | ONE starter, `pipeline ensure`, called by the session-start hook, the logon task and the host's scheduled task (`DESIGN-orchestrator-loop.md` 10a, moved here); it starts the process when none holds the lock |
+| stop | `pipeline stop [--account A] --why` writes the stop record; the process then observes and acts on nothing in that scope, and the health line shows it |
+| a lane failure stops the line | the breaker: a step that raises the same typed error on three cycles, or any BYPASS under a server check, stops the step, journals FAULT and alerts the operator's account; compiler subjects wait, pipeline-kind subjects continue in safe mode (5.11) |
+| the journal | every step's start, end and effect is a journal event; the health line prints faults, holds, overdue duties, BYPASS events, the governor's use and the per-validation record (cases run, carried and sampled, minutes), kept in the coordination directory without a retention limit |
+
+### 5.11 Changes to the pipeline itself
+
+The pipeline lands its own changes by the one path; nothing lands beside it.
+
+- **The process runs from an adopted copy**, never from a working tree: a checkout of a `main` commit under
+  `<coord>/pipeline/run/<sha>` (the adoption of `DESIGN-orchestrator-loop.md` 4.10, moved here). Adoption is a journaled step:
+  after a landing that changes pipeline code, the process checks out the new copy, runs its health check (fold every journal,
+  plan one cycle without acting, its self-tests) and switches only when it passes; it keeps the previous copy as last-good.
+- **A pipeline-kind subject** (a diff under `scripts/pipeline/`, the hooks, the key code) is validated uncarried: its
+  self-tests, the replay harness (`DESIGN-landing-pipeline.md` 11, moved here) and a comparison of its decisions with the
+  running copy's on the journals of the last day.
+- **Safe mode** is the one path with its optimizations off: no train (the subject lands alone), no carry (the floor keys run
+  whole), review as usual, the same enqueue module. The breaker puts the process in safe mode; in safe mode only pipeline-kind
+  and `main-fix` subjects move. A fault that began at an adoption falls back to the last-good copy first.
+- **The wedge procedure.** When safe mode itself cannot land, the line is stopped and the operator's account receives one
+  alert naming the fault. The fix is a pipeline-kind subject; the operator runs `pipeline ensure --copy <sha>` to start the
+  process from the last copy whose safe mode works, and that copy lands the fix. A merge made any other way is a BYPASS and is
+  shown as one.
+
+## 6. The duty registry
+
+Each duty of `scripts/pipeline/duties-before.json` and its owner in this design. Step names are the stages and steps of 5.1,
+5.8 and 5.10; "retired" gives the reason.
+
+| Id | Duty | Owner kind | Owner |
+|---|---|---|---|
+| S01 | one supervisor per coordination directory | step | process lock (5.10) |
+| S02 | honour the stop files | step | stop record (5.10) |
+| S03 | circuit breaker | step | breaker (5.10) |
+| S04 | quota hold | step | quota decision before every dispatch and land (5.9) |
+| S05 | checkpoint the running unit | retired | no units; a job's state is its commits and journal (5.8) |
+| S06 | context and time caps | step | job step: deadline and context cap (5.8) |
+| S07 | the unit handoff | retired | no units; the report is the job's output (5.8) |
+| S08 | record each step | step | journal (5.10) |
+| S09 | follow `main`, adopt the merged scripts | step | adoption (5.11) |
+| S10 | keep the process running | step | `pipeline ensure`, one starter (5.10) |
+| S11 | apply the operator steer | retired | the hand verbs replace the steer file (5.1) |
+| S12 | publish an owner question | outside | the mailbox (`DESIGN-orchestrator-loop.md` 15); the alert step writes it |
+| S13 | ask about held branches | step | the hold verb's deadline: an overdue hold alerts its account (5.1, 5.9) |
+| S14 | progress line and group sizes | step | health line and the per-validation record (5.10) |
+| S15 | detect a stalled fleet | step | job step for pipeline jobs (5.8); a session's fleet reaches the survey (5.1) |
+| S16 | remove landed and shelved worktrees and branches | step | after-landing prune, by containment (5.1) |
+| S17 | announce LEDGER PUBLISH OWED | step | health line overdue check of S19 |
+| S18 | render the ledger | step | after-landing |
+| S19 | publish the ledger artifact | person | the operator, `pipeline ledger publish`; overdue on the health line |
+| S20 | reap a dry run, synthesize a leftover checkpoint | retired | no units |
+| S21 | campaign alternation | outside | the wave planner (`DESIGN-orchestrator-loop.md` 9.1) |
+| W01 | plan the next wave | outside | the wave planner (`DESIGN-orchestrator-loop.md` 9), run by the session |
+| W02 | dispatch the wave and its stall watch | outside | the session's workflow; its branches reach the survey (5.1) |
+| W03 | record each non-DONE reason | outside | the session (`DESIGN-orchestrator-loop.md` 9); a pipeline job's end is journaled by the job step |
+| W04 | hand finished work on | step | submit; the survey (5.1) |
+| W05 | decide PARKED and DECISION rows | person | the operator through `hold`, `release`, `abandon`; the hold's deadline is overdue on the health line |
+| W06 | inventory ratchet | step | validate: `inventory_ratchet.py` is an audit case keyed on the inventory |
+| L01 | survey every branch | step | survey (5.1) |
+| L02 | stamp READY at the head | step | validate: the verdict at H is the record (5.4) |
+| L03 | plan and build trains | step | integrate |
+| L04 | gate a train and read its verdict | step | integrate |
+| L05 | attribute a red train | step | integrate: probe against the base (rule 3) |
+| L06 | re-observe a gate with no verdict | step | validate (rule 2) |
+| L07 | release a train hold | person | `pipeline release`; overdue at the hold's deadline |
+| L08 | MAIN RED | step | integrate: `main-fix` priority, every other train held (5.1) |
+| L09 | launch a landing | step | land |
+| L10 | watch the queue, re-queue INFRA once | step | land: merge-group watch (5.1) |
+| L11 | journal bounces, close shelved trains | step | land |
+| L12 | reap dead attempts | step | land: an attempt is a journal event, never a process to reap |
+| L13 | review a branch | step | review (5.1) |
+| L14 | conflict and refusal finishers | step | finisher triggers (5.1) |
+| L15 | findings finisher | step | review: findings open a finisher (5.1) |
+| L16 | bounce finisher | step | land: a merge-group red classified as the change's (5.1) |
+| L17 | turned-back finisher | step | review (5.1) |
+| L18 | commits past the head; a dead job | step | fold: landed at the carried head, a new submission (5.1); job step (5.8) |
+| L19 | hold, release, abandon | person | the hand verbs (5.1) |
+| L20 | finishers for STOPPED exits 3, 5, 11, 14 | retired | those exits exist only for a hand `enqueue.py land`; each land failure is a typed error with its finisher or hold (5.1) |
+| L21 | hand-dispatch a reviewer | retired | review is a stage (5.1) |
+| L22 | collect review-lane holds | retired | review is a stage; a hold is a fold state (5.4) |
+| L23 | collect attempts | step | after-landing |
+| L24 | file the leads of landed reports | step | after-landing: one examiner per landed train with leads |
+| L25 | re-arm a branch | person | `pipeline re-arm` |
+| L26 | clear a halt | person | `pipeline release` on the fault record; the breaker's fault is overdue on the health line |
+| L27 | abandon with a record | person | `pipeline abandon` |
+| L28 | BOUNCED with no red | step | land: classify, re-queue once, then hold and alert (5.1) |
+| L29 | complete the landing measurement | step | after-landing |
+| L30 | record every hand command | step | every verb is a journal event (5.1) |
+| L31 | the lone wait | step | integrate: the lone wait bound (`DESIGN-orchestrator-loop.md` 17, moved here) |
+| L32 | read a subject's account | step | `owner.py` (5.9) |
+| L33 | claim for an account | person | `pipeline claim` (5.9) |
+| L34 | alert the owning account | step | `owner.alert_lane` (5.9) |
+| L35 | grant quota | person | the owner's words, recorded by `budget.record_grant` (5.9) |
+| L36 | one lease per worktree | step | the lease (5.5) |
+| E01 | run the session probe at start | outside | the SessionStart hook and `session-start` skill |
+| E02 | read `work.py next` and pick the work | outside | the session (CLAUDE.md, Start here) |
+| E03 | before a session ends, update notes, plan section 0, DEVLOG | outside | the session (CLAUDE.md, Start here) |
+| E04 | read each unit's handoff | retired | no units |
+| E05 | the comprehensive battery per landing batch | step | the nightly (5.2) runs the battery's jobs every day; the pipeline's nightly-read step reads it |
+| E06 | act on the probe's remedies | outside | the session |
+| E07 | arm the mailbox watcher, read the inbox | outside | the session (`DESIGN-orchestrator-loop.md` 15) |
+| E08 | allocate ids from `alloc.py` | outside | `alloc.py` (`DESIGN-orchestrator-loop.md` 6), its drift test |
+| E09 | number the DEVLOG entry at landing | step | land: one stamped entry per landing (5.1) |
+
+Counts: 44 step, 9 person, 11 outside, 8 retired. `scripts/pipeline/duties.json` is this table in data; the registry's test
+holds the code to it, and `duties-before.json` is deleted when the registry lands.
 
 ## 7. The failure classes this design excludes
 
@@ -175,35 +422,164 @@ registry's seed; the registry's test holds the code to it.
 |---|---|
 | a read of a worktree takes `index.lock` beside a writer | 5.7 |
 | one member landed by two trains; a landed branch gated again; a branch with nothing to land gated | 5.4 one fold; 5.1 only the pipeline builds trains |
-| an agent refused by its own harness lock; a test fixture leaving a lease on a real worktree | 5.5 |
-| work at Normal priority outside every bound; a repro saturating the host | 5.6 |
-| a duty dropped when a component is replaced | 5.3 |
-| a change landed by a side door with no review or no validation | 5.1 |
+| an agent refused by its own harness lock; a fixture leaving a lease on a real worktree; a dead holder read as alive | 5.5 |
+| work at Normal priority outside every bound; a repro saturating the host; a build beside the exclusive stage | 5.6 |
+| a duty dropped when a component is replaced | 5.3, section 6 |
+| a change landed with no review or no validation | 5.1 stages; a merge by another door is a seen BYPASS |
 | validation re-run on work a fix could not affect | 5.2 |
+| a wrong key carrying a red | 5.2 floor, carry rule, sampling, nightly, KEY DEFECT |
+| commits lost by a prune after a landing | 5.1 landed at the carried head; prune by containment |
+| committed work never submitted | 5.1 survey |
+| a wedged pipeline that cannot land its own fix | 5.11 |
+| an account's quota spent on another account's work; a Mythos dispatch without approval | 5.9 |
 
 ## 8. The build on the branch, in order
 
-Each step lands on `pipeline-redesign` with its tests; nothing reaches `main` before step 9.
+Each step lands on `pipeline-redesign` with its tests; nothing reaches `main` before section 9.
 
-1. The registry: `duties.json` mapping all 72 duties (owner, retired with reason), `scripts/pipeline/duties.py`, its test.
-2. The git door (5.7) and its drift test; every caller moved.
-3. The governor (5.6); gate slots and the check pool as its classes; `pipeline run`.
+1. The registry: `duties.json` from section 6, `scripts/pipeline/duties.py`, its test.
+2. The git door (5.7): the runner, `--no-optional-locks` reads and their self-test, the drift test over every language; every
+   caller moved.
+3. The governor (5.6): the classes, job objects, `pipeline run`, the PreToolUse rule.
 4. The subject journal and its one fold (5.4); every reader moved; the drift test.
-5. The lease model (5.5).
-6. Input keys and impact (5.2): the key of each family, the result store, impact from a diff, re-run after red by keys,
-   attribution by probe only; the nightly's uncarried run and the key-defect rule. Measured on the recorded gates of
-   `pipeline/repeated_work.md` before it is trusted.
-7. The one path (5.1): `pipeline submit`, the stages, the after-landing stage, the hand verbs; the removal of every side
-   door with its guard; the agents' instructions and templates rewritten to end at a commit and a report.
-8. The process: one pipeline process per host running the registry's steps (the driver's successor), its health line.
-9. **Validation, then the switch-over:** the replay harness runs the incidents of kb/Work PB7203 and the lane-replay history through
-   the new pipeline; then the pipeline runs in observe mode beside the live lanes on real submissions for at least one full
-   day, its decisions compared with theirs; then ONE integration to `main`, the owner told before it is queued. The old
-   documents and every retired script are deleted in that integration.
+5. The lease model (5.5), the holder record.
+6. Input keys and impact (5.2): the key parts, the per-observation store and its carry rule, impact from a diff, the
+   Conformance capture, attribution by probe, sampling, the nightly's uncarried job and the nightly-read step, KEY DEFECT.
+   Measured on the recorded gates of kb/Work PB7203's repeated-work addendum and the replay of section 9 before it is
+   trusted.
+7. Accounts, quota and models (5.9); the job step (5.8).
+8. The one path (5.1): `pipeline submit`, the stages, review classes, priority, finisher triggers, the land step's re-keying,
+   the after-landing stage, the survey, detection, the hand verbs; the guard hook's new refusals; the agents' instructions and
+   templates rewritten to end at a commit and a report.
+9. The process (5.10) and self-landing (5.11): one process per coordination directory, `pipeline ensure`, stop, breaker,
+   adoption, safe mode.
+10. The import of in-flight state and the cutover (section 9).
 
-## 9. What is measured before it is decided
+### 8.1 Until the switch-over
+
+`main` keeps its pipeline. A lane fault on `main` that blocks landing is fixed on `main` through that pipeline (its land lane,
+never a hand `enqueue.py land`) and the same fix is mirrored on the branch; any other lane fault is filed naming the section
+here that excludes it and fixed only on the branch. The duties the old pipeline leaves unowned are held by hand by the
+operator once a day until the switch-over: L23 collect attempts, L24 file leads, S16 prune, S18 and S19 the ledger. The
+observe mode of section 9 runs no gate of its own.
+
+## 9. The switch-over
+
+**Observe mode.** The new process runs beside the live lanes in its `observe` class: it imports their state every cycle,
+computes keys, impact and every decision, and reads the old gates' per-case results; it runs no gate and dispatches no agent.
+It runs at least one full day and at least 10 trains and 20 submissions. **Go** needs all of:
+
+| Figure | Go |
+|---|---|
+| reds of the old gates the new impact would not have run | 0 |
+| carried cases whose old observed result at that head differs from the carried result | 0 |
+| replay harness over kb/Work PB7203's incidents, the lane-replay history, the five reds 3.13 cites and the 48-verdict sample | GREEN, every red selected |
+| subjects whose fold state disagrees with the old lanes' state, less the disagreements the incidents explain | 0 |
+| overdue duties on the new health line not also overdue in the old | 0 |
+| MAIN RED standing, a train in the merge queue, a held fault | none |
+
+**The cutover, in order.**
+1. The cutover branch is submitted to the old pipeline like any branch. It carries the deletions and moves of section 10, the
+   updated citers, and the retargeted entry points (the session-start hook, `autostart.ps1`, the scheduled task call
+   `pipeline ensure`).
+2. Drain: the old pipeline plans no new train; trains in flight finish (land or go red); jobs in flight finish or reach
+   their deadline; their worktrees and commits stay.
+3. The owner is told, and `main` is tagged `pipeline-cutover-base`.
+4. The old land lane queues the cutover pull request. Once it is in the merge queue, the operator writes the old pipeline's
+   STOP and stops `landing_driver.py`, so it never adopts the new `main`.
+5. The merge group lands it. A bounce leaves `main` unchanged: the operator restarts the old driver, which handles it as any
+   bounce, and the cutover resumes at step 4.
+6. `pipeline ensure` starts the new process from the new `main`. Its first step is `pipeline import`: every branch with
+   commits not on `main`, every READY report (a submission, validated anew by keys), every hold and abandon record, every
+   live job and its lease, the grant record and the claims become journal entries. The import has a self-test over a copy of
+   the coordination directory.
+
+**Rollback.** The revert of the cutover merge is a pipeline-kind subject; the new pipeline lands it in safe mode. When it
+cannot, a recorded decision runs the old driver from an adopted copy at `pipeline-cutover-base`, which lands the revert as its
+first act; the merges in between stay on `main`, and the old survey reads them from git.
+
+## 10. The documents at the switch-over
+
+Each section of the three documents the pipeline touches: **stays** in its document, **moves** here (its standing text is
+written into the section named, and the old section is deleted), or is **deleted** (superseded here, or history). Neither
+document is renamed: each gets a scope line naming what it covers.
+
+**`DESIGN-landing-pipeline.md`** (the verdict mechanisms):
+
+| Section | Disposition |
+|---|---|
+| 0, 0.1 what is built, what is left | deleted (status; the work register is kb/Work) |
+| 1 measured basis | deleted (kb/Work PB7203 and the DEVLOG carry it) |
+| 2 rules | stays |
+| 3, 3.1, 3.2, 3.3 the gate's observation and verdict | stays |
+| 4, 4.1 attribution, MAIN RED | stays |
+| 5, 5.1 to 5.4 drift stage, READY, settlers, no scalar in a pin | stays, except 5.2 READY: deleted (the verdict at H, 5.4) |
+| 6, 6.1 train shape, lone wait | moves to 5.1 integrate |
+| 6.2 hand integration | deleted (no hand door) |
+| 7.1 to 7.4 the train lane's state machine | deleted (the fold, 5.4) |
+| 7.5 the rule of evidence | stays |
+| 8, 8.1 to 8.4 jobs | moves to 5.8; 8.4 retired store deleted |
+| 9.1 lease | moves to 5.5 |
+| 9.2 observe while unable to act; 9.3 tick lock | deleted (5.9 holds, 5.10 stop) |
+| 9.4 one driver every account | moves to 5.9, 5.10 |
+| 9.5 quota grant | moves to 5.9 |
+| 9.6 a read takes no lock | moves to 5.7 |
+| 10, 10.1 observability | moves to 5.10 |
+| 11 replay harness | moves to 5.11 |
+| 12 workstreams | deleted (history) |
+
+**`DESIGN-orchestrator-loop.md`** (the planner, allocator, accounts, mailbox, the scripts' structure):
+
+| Section | Disposition |
+|---|---|
+| 1 why this shape; 3, 3.1, 3.2 units; 4, 4.1 to 4.3, 4.5, 4.8 supervisor | deleted (the loop is retired) |
+| 2 components | stays, trimmed to the components that remain |
+| 2.1 two accounts | stays (this design's 5.9 cites it) |
+| 4.4 waiting out a quota hold | moves to 5.9 |
+| 4.6 scoped stop files | moves to 5.10 |
+| 4.7 the merge queue orders `main` | moves to 5.1 land |
+| 4.9, 4.9.1, 4.9.2 the lanes and the driver | deleted (5.1, 5.10) |
+| 4.10 adoption | moves to 5.11 |
+| 5, 5.1 handoff | deleted (no units) |
+| 6 allocator; 7 ratchet; 8 budget estimator; 9, 9.1, 9.2 wave planner | stays |
+| 10 built and not built | deleted (status) |
+| 10a starting at logon | moves to 5.10 |
+| 10b starting an attended session | stays |
+| 11 open decisions | each pipeline question moves to section 11 here or is deleted; the rest stay |
+| 12 tests and CI; 13, 13.1, 13.2 watching agents; 15 mailbox; 18 flow numbers | stays |
+| 14 publishing the ledger | moves to 5.1 after-landing |
+| 16, 16.1 to 16.5, 16.8 to 16.11, 16.13 scripts' structure | stays |
+| 16.6 `enqueue.py`, 16.7 `land_lane.py`, 16.12 `inert_lane.py` modules | deleted (the modules are replaced by `scripts/pipeline/`) |
+| 17 trains, grouping by cost | moves to 5.1 integrate |
+
+**`DESIGN-test-build-ci.md`**:
+
+| Section | Disposition |
+|---|---|
+| 1.4a the nightly | stays, with the uncarried job of 5.2 added |
+| 3.12 compiled-program cache | stays |
+| 3.13 the population is the selection | deleted (overturned by 5.2) |
+| 3.14.1 the whole-population contract | deleted (5.2) |
+| 3.14.2 to 3.14.5, 3.14.10 to 3.14.12, 3.14.15 to 3.14.17 | stays |
+| 3.14.6 the gate cap | moves to 5.6 |
+| 3.14.13 the growth trigger | the trigger is deleted; the program differential stays as the Conformance family's key |
+| 3.14.14 the store's transport and the merge group's plan | stays (the floor net of 5.2), with the per-case records added |
+| 3.17.1 to 3.17.3, 3.17.5 the landing contract, the gate driver's one mode, the loop's units | deleted (5.1) |
+| 3.17.4 conflict-free landing files; 3.17.6 CI and repository settings | stays (3.17.6 records the server-check answer) |
+| 3.17.8 drift tests that pin the design | moves here with the drift tests of 5.1 to 5.7 |
+| 3.18 inert lane | stays (the notes kind's validation and review class) |
+
+**The citers.** `git grep -l` counts the files outside `kb/` and `DEVLOG/` that cite the documents: 121 cite
+`DESIGN-landing-pipeline`, 109 `DESIGN-orchestrator-loop`, 150 `DESIGN-test-build-ci` (77 of them 3.13, 3.14 or 3.17). The
+switch-over change updates every citation of a deleted or moved section in those files (scripts, self-tests, drift tests,
+`tests/_shared`, skills, agents, the docs) to its new home, and `docs/DOC_INDEX.md` names this document. Open kb/Work notes
+that cite a moved section as a current mechanism are updated; closed notes and the DEVLOG are history and keep their text.
+
+## 11. What is measured before it is decided
 
 - The governor's cap and the owner's reserve: the host's cores against the gates' and agents' measured use.
-- The carry rate the Conformance key reaches against the program differential's, and the keys the nightly's comparison
-  finds wrong.
-- Whether a notes-only change needs a review at all: from the review lane's record of findings on such changes.
+- The carry rate each family's key reaches, the sampling rate that finds a seeded key defect within one day, and the keys the
+  nightly finds wrong.
+- The per-case capture's cost on a GitHub runner and the Linux carry rate, before the merge group carries per case.
+- Whether a notes kind needs a reviewer beyond the mechanical check: from the review record of findings on notes changes.
+- The owner's answer on the server-side required check (5.1).
