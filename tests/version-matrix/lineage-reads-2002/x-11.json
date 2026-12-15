@@ -1,0 +1,1215 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-11 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-11",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.3.2-4",
+   "2002-SR-8.3.2-8",
+   "2002-GR-8.4-p1",
+   "2002-GR-8.4.1-p2",
+   "2002-SR-8.4.1-p1",
+   "2002-SR-8.4.1.1-1",
+   "2002-SR-8.4.1.1-2",
+   "2002-SR-8.4.1.1-3",
+   "2002-SR-8.4.1.1-4",
+   "2002-SR-8.4.1.1-5",
+   "2002-SR-8.4.1.1-6",
+   "2002-SR-8.4.1.1-7",
+   "2002-SR-8.4.1.1-p3",
+   "2002-GR-8.4.2.1-p1",
+   "2002-GR-8.4.2.6-p1",
+   "2002-GR-8.4.2.10-p1",
+   "2002-GR-8.4.3-p2",
+   "2002-GR-8.4.4-p1",
+   "2002-GR-8.4.5-p1",
+   "2002-GR-8.4.5-p6",
+   "2002-SR-8.4.5-p2",
+   "2002-SR-8.4.5-p3",
+   "2002-SR-8.4.5-p4",
+   "2002-SR-8.4.5-p5",
+   "2002-SR-8.4.5-p7"
+  ]
+ },
+ "read": {
+  "slice": "x-11",
+  "seed": null,
+  "compiler": "the brief's pinned E:/COBOL-wt/coderead85-tree-d is gone; every probe and case run used E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (WiseOwl COBOL 45.0.0, built 2026-12-15 07:48) at --std 2002 through scripts/orchestrator/run_probe.py --exe; case runs compare with the case's .out by the suite rule (--expect) or are compile-only refusals",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.3.2-4",
+    "to": [
+     "SR-8.3.5-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-4"
+    ],
+    "clause-2002": "8.3.2",
+    "clause-2023": "8.3.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "parentheses as separators everywhere outside pseudo-text: balanced pairs delimiting subscripts, function or method argument lists, reference modifiers, arithmetic or boolean expressions, conditions"
+    ],
+    "evidence-2002": {
+     "subscripts, function arguments, reference modifiers, arithmetic expressions, conditions": "covered: 8.3.5-Separators/l1c17_parentheses_balanced matches its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/l1c17_parentheses_balanced-001); l1c17-paren-unclosed and l1c17-paren-not-delimiting refused at 2002",
+     "boolean expressions (added in 2002)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pa_paren_boolean-001 (COMPUTE B3 = (B1 B-AND B2) B-OR B2 and IF (B1 B-OR B2) = B\"1\" accepted and run: B3=0, PAREN-BOOL-COND)",
+     "method argument lists (added in 2002)": "not shown"
+    },
+    "compiler-at-2002": "correct (pa_paren_boolean-001, l1c17 cases at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR4",
+      "quote": "parentheses may appear only in balanced pairs of left and right parentheses delimiting subscripts, a list of function or method arguments, a reference modifier, arithmetic or boolean expressions, or conditions",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR4",
+      "quote": "delimiting subscripts, a list of function arguments, reference modifiers, arithmetic expressions, or conditions",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 list adds 'or method' (argument lists of inline method invocations) and 'or boolean' (boolean expressions), two cases the 1985 list does not admit. Same change the 1985 record of 1985-SR-IV.4.2.1-4 already reads as CHANGED toward SR-8.3.5-4, whose list is the 2002 list word for word.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pa_paren_boolean.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the added cases: probe pa_paren_boolean for boolean expressions; a method-argument-list case (inline invocation) still to be shown"
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-8",
+    "to": [
+     "SR-8.3.5-8"
+    ],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-8"
+    ],
+    "clause-2002": "8.3.2",
+    "clause-2023": "8.3.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "where an optional space may precede a separator: everywhere except reference-format positions, the closing delimiter of any literal (alphanumeric, national, boolean, hexadecimal), the opening pseudo-text delimiter"
+    ],
+    "evidence-2002": {
+     "a space before a closing literal delimiter is part of the literal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb_space_before_close-001 ([AB ]3 for \"AB \", length 3 for N\"AB \")",
+     "a space before the separator period after a PICTURE string ending in ',' or '.'": "not settled: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/ps_pic_comma_space_period-001 refuses 'PIC ZZ9. .' at --std 2002 (COBOL0001 unexpected '.'), and ps2_pic_comma_space_period-001 reads 'PIC 999, .' as picture 999 (comma plus space is a separator), output [012]"
+    },
+    "compiler-at-2002": "not settled (see evidence)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR8",
+      "quote": "The separator space may optionally immediately precede all separators except",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR8",
+      "quote": "The separator closing quotation mark. In this case, a preceding space is considered as part of the nonnumeric literal and not as a separator.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:F.2 item 101",
+      "quote": "When the last symbol of a PICTURE character-string is a period or a comma, one or more spaces may precede the following separator period",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.38.2 SR8",
+      "quote": "shall be followed immediately by the separator period",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.3.5 SR8",
+      "quote": "The terminating period of a data description entry that ends with a PICTURE clause that contains a comma or period as the last character of the picture character-string",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exceptions a) to c) restate 1985 ('closing delimiter of a literal' also covers 2002's new national, boolean and hexadecimal literals). The doubt is the PICTURE case. The 1985 KEPT record reads the 1985 list (no exception d) together with VI.5.9.5 'must be immediately followed by the separator period' as refusing a space there. 2002 has the same list and the same 'followed immediately' in 13.16.38.2 SR8, but its own Annex F.2 item 101 says the 2002 change is that spaces MAY precede that separator period ('It was unclear in the previous standard'). 2023 adds exception d), which refuses it. So 2002 may permit what 1985 and 2023 refuse, and the compiler refuses 'PIC ZZ9. .' at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/ps_pic_comma_space_period.cob",
+    "widening": null,
+    "needs": "a decision on whether 2002 permits spaces before the separator period after a PICTURE string ending in '.' or ',' (F.2 item 101, informative, against 13.16.38.2 SR8 'followed immediately'); read the rendered 2002 PDF pages of 8.3.2 and 13.16.38.2. If it permits, this is DIFFERENT changed and the --std 2002 refusal of 'PIC ZZ9. .' is a defect; if not, SAME through the 1985 KEPT record to SR-8.3.5-8"
+   },
+   {
+    "rule-id": "2002-GR-8.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.4",
+    "clause-2023": "8.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "introductory description of references (reserved words, names, identifiers, condition-names)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no testable requirement"
+    },
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:8.4 p1",
+      "quote": "References identify elements referred to during compilation of source unit or execution of a run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The clause's opening description: it lists the forms of reference that the subclauses define. It requires nothing of a program or an implementation. The 2023 sentence (8.4.1) is unnumbered prose with no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only describes the forms of reference"
+   },
+   {
+    "rule-id": "2002-GR-8.4.1-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.8-p2"
+    ],
+    "clause-2002": "8.4.1",
+    "clause-2023": "8.4.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "references to identically named resources in separate source elements: the scope-of-names conventions of 8.4.5 apply"
+    ],
+    "evidence-2002": {
+     "the reference resolves to the item the referencing source element describes": "covered by 8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1047_nearest_declaring_element-001)"
+    },
+    "compiler-at-2002": "correct (pb1047_nearest_declaring_element-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1 p2",
+      "quote": "then certain conventions that limit the scope of names apply",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8 p2",
+      "quote": "then certain conventions which limit the scope of names apply",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated, 'programs' becoming 'source elements' (a widening to 2002's class, method and function definitions; no 1985 program changes). It only announces 8.4.5. No 2023 rule to point at: the 2023 sentence (8.4.2.1 p2) is unnumbered prose with no catalog row; the 1985 twin's record is its own CONFORMS, not KEPT, so by the brief this is not SAME.",
+    "probe": null,
+    "widening": "'program' became 'source element'",
+    "needs": "settled by crediting pb1047_nearest_declaring_element (passes at --std 2002) as the row's own 2002 witness, or by a decision that the paragraph is not-a-rule (it only points at 8.4.5); the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.8-p1"
+    ],
+    "clause-2002": "8.4.1",
+    "clause-2023": "8.4.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "every statement's reference to a user-defined name identifies exactly one resource; qualification, subscripting and reference modification make it so"
+    ],
+    "evidence-2002": {
+     "a reference identifying no resource is refused": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pn_local_not_inner-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pk_contained_name-001 (COBOL1639 citing §2002:8.4.1)",
+     "a reference identifying more than one resource is refused": "covered by 8.4.2.2-Qualification/pb919-index-name-ambiguous refused at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb919-index-name-ambiguous-001)"
+    },
+    "compiler-at-2002": "correct (pn_local_not_inner-001, pk_contained_name-001, pb919-index-name-ambiguous-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1 p1",
+      "quote": "In order to use a resource, a statement shall contain a reference that uniquely identifies that resource.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8 p1",
+      "quote": "In order to use a resource, a statement in a COBOL program must contain a reference which uniquely identifies that resource.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('COBOL program' becomes 'source element'). No 2023 rule to point at: the 2023 sentence (8.4.2.1 p1, which also says 'specificity of reference') is unnumbered prose with no catalog row; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pn_local_not_inner.cob",
+    "widening": null,
+    "needs": "settled by crediting probes pn_local_not_inner and pk_contained_name with pb919-index-name-ambiguous (all at --std 2002) as the row's own 2002 witness; the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-1",
+    "to": [
+     "SR-8.4.2.2.1-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.8.1-1"
+    ],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a name with no other name of identical spelling needs no qualification (every explicitly referenced user-defined name)"
+    ],
+    "evidence-2002": {
+     "unique spelling referenced bare; non-unique bare reference refused": "covered by the pointer's tests at --std 2002: pb919_index_name_qualified matches its .out (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb919_index_name_qualified-001), pb919-index-name-ambiguous refused (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb919-index-name-ambiguous-001)"
+    },
+    "compiler-at-2002": "correct (pb919 cases at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR1",
+      "quote": "No other name has the identical spelling.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 SR1",
+      "quote": "No other name has the identical spelling and hyphenation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.2.2.1 SR1",
+      "quote": "No other name has the identical spelling.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same words as the pointer; the 1985 rule restated ('and hyphenation' is part of spelling). The list lead differs ('shall be uniquely referenced because either' in 2002, 'Qualification ... is required unless one of the following is true' in 2023) but item 1 has the same effect under both. The 1985 record is KEPT to SR-8.4.2.2.1-1.",
+    "probe": null,
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-2",
+    "to": [
+     "SR-8.4.2.2.1-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.8.1-2"
+    ],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a name unique within the context of a REDEFINES clause needs no qualification there"
+    ],
+    "evidence-2002": {
+     "REDEFINES object named bare where unique in its context": "covered by the pointer's test 8.4.2.2-Qualification/pb1280_redefines_entry_rules_legal (accept [2002]) matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1280_redefines_entry_rules_legal-002)"
+    },
+    "compiler-at-2002": "correct (pb1280_redefines_entry_rules_legal-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR2",
+      "quote": "It is unique within the context of a REDEFINES clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 SR2",
+      "quote": "It is unique within the context of a REDEFINES clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.2.2.1 SR2",
+      "quote": "It is unique within the context of a REDEFINES clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same sentence in all three editions; the 1985 record is KEPT to SR-8.4.2.2.1-2.",
+    "probe": null,
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-3",
+    "to": [
+     "SR-8.4.2.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a name unique within the context of a report-writer VARYING clause (13.16.62) needs no qualification there"
+    ],
+    "evidence-2002": {
+     "VARYING data-name referenced bare in its clause context": "covered by the pointer's test 8.4.2.2-Qualification/pb1306_varying_scope (accept [2002]) matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1306_varying_scope-002)"
+    },
+    "compiler-at-2002": "correct (pb1306_varying_scope-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR3",
+      "quote": "It is unique within the context of a VARYING clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.2.2.1 SR3",
+      "quote": "It is unique within the context of a VARYING clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The VARYING clause of a report group description (§2002 13.16.62) is new in 2002. 1985 has only RECORD IS VARYING and the PERFORM VARYING phrase; its uniqueness list (IV.4.3.8.1) has no VARYING item.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb1306_varying_scope (accept [2002]) passes at --std 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-4",
+    "to": [
+     "SR-8.4.2.2.1-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a name associated with an entry subordinate to a TYPEDEF whose type-name no TYPE clause references needs no qualification"
+    ],
+    "evidence-2002": {
+     "member of an unreferenced TYPEDEF does not make a name ambiguous": "covered by 8.4.2.2-Qualification/pb1476_type_member_qualification (accept [2002]) matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1476_type_member_qualification-002); pb1476-type-member-lapse refused at 2002 citing §2002:8.4.1.1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1476-type-member-lapse-002)"
+    },
+    "compiler-at-2002": "correct (pb1476 cases at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR4",
+      "quote": "The name is associated with a data description entry that is subordinate to a TYPEDEF clause and the type-name defined by that TYPEDEF clause is not referenced in a TYPE clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.2.2.1 SR4",
+      "quote": "Any other definition of the name is subordinate to a type declaration entry for which the type-name is not referenced in any TYPE clause in the source unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "TYPEDEF and the TYPE clause are new in 2002 (1985's only TYPE clause is the report group TYPE). The pointer's words differ: 2002 says the name itself is associated with an entry under an unreferenced TYPEDEF, 2023 that any OTHER definition of the name is; the pb1476 cases at 2002 exercise the case where the typedef's member is the other definition.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb1476_type_member_qualification passes at --std 2002; a reading of 2002's wording ('The name is associated with ... a TYPEDEF') against the case a reference names the typedef member itself"
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-5",
+    "to": [
+     "SR-8.4.2.2.1-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a data-name referenced in a data description entry clause (OCCURS DEPENDING, SAME AS and the like) whose subject shares a group with it: the common superordinate names are implicit qualifiers"
+    ],
+    "evidence-2002": {
+     "implicit qualification in entry clauses": "covered by 8.4.2.2-Qualification/pb5165_implicit_qualifier_entry_clauses_2002 matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb5165_implicit_qualifier_entry_clauses_2002-001); l1m7-implicit-qualifier-ambiguous refused at 2002"
+    },
+    "compiler-at-2002": "correct (pb5165_implicit_qualifier_entry_clauses_2002-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR5",
+      "quote": "the names of any group items superordinate to both the data-name and the subject of the data description entry clause are used as implicit qualifiers for the reference",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.2.2.1 SR5",
+      "quote": "the names of any group items superordinate to both the data-name and the subject of the data description entry clause are used as implicit qualifiers for the reference",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no implicit qualification: its uniqueness list (IV.4.3.8.1) has items for spelling, REDEFINES, hierarchy and containment only, and an OCCURS DEPENDING data-name follows the ordinary qualification rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb5165_implicit_qualifier_entry_clauses_2002 passes at --std 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-6",
+    "to": [
+     "SR-8.4.2.2.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.8.1-3"
+    ],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "qualification by hierarchy for names in, or associated with, a data definition hierarchy; exceptions rules 2 to 5; LINAGE-COUNTER and report counters qualified when not unique"
+    ],
+    "evidence-2002": {
+     "qualification establishes uniqueness": "covered by pb919_index_name_qualified at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb919_index_name_qualified-001)",
+     "LINAGE-COUNTER qualification": "covered by 8.4.1.1@2002-Qualification/g2-qual-linage-counter-two-fds matching at 2002 and g2-qual-linage-counter-two-fds-unqualified refused (COBOL5997 citing §2002:8.4.1.1.2 SR6) (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/g2-qual-linage-counter-two-fds-001)",
+     "exceptions 3 to 5": "covered by the SR3 to SR5 cases above (pb1306, pb1476, pb5165 at 2002)"
+    },
+    "compiler-at-2002": "correct (as listed)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR6",
+      "quote": "except as specified in rules 2 through",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 SR3",
+      "quote": "except in the case of redefinition",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 SR3",
+      "quote": "A paragraph-name or section-name appearing in a program may not be referenced from any other program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule changed: its one exception ('the case of redefinition') becomes rules 2 to 5 (adding the VARYING, TYPEDEF and implicit-qualifier exceptions); 'Reserved words naming the special registers' becomes 'The LINAGE-COUNTER and report counter identifiers'; 'or is associated with a data definition entry within' is added; the 1985 sentence on paragraph- and section-names leaves this rule (it is 2002's 8.4.5 p4). The 1985 record is itself CHANGED toward the 2023 rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own 2002 verdict from the cases listed (all pass or refuse correctly at --std 2002)"
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-7",
+    "to": [
+     "GR-8.4.6.2.1-1"
+    ],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.8.1-4"
+    ],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.6.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a name made unique by containment of source elements (the scope-of-names rules of 8.4.5)"
+    ],
+    "evidence-2002": {
+     "containment resolves an identically named item": "covered by pb1047_nearest_declaring_element at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1047_nearest_declaring_element-001) and the 1985 scope test 1985-GR-X_1_3_8_3-p1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/1985-GR-X_1_3_8_3-p1-001)"
+    },
+    "compiler-at-2002": "correct (pb1047_nearest_declaring_element-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR7",
+      "quote": "A source element is contained within a source element or contains another source element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 SR4",
+      "quote": "A program is contained within a program or contains another program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 item restated, 'program' becoming 'source element' (a widening to class, factory, object and method definitions). 2023's uniqueness list has no such item (its item 6 is the paragraph-name case), so there is no word twin; GR-8.4.6.2.1-1 is a lead to where the containment rule is implemented. the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": "'program' became 'source element'",
+    "needs": "settled by crediting pb1047_nearest_declaring_element (passes at --std 2002) as the row's own 2002 witness, or by a decision that the item is a pointer to 8.4.5; the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.8.1-p2"
+    ],
+    "clause-2002": "8.4.1.1",
+    "clause-2023": "8.4.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an external record's name shall not name any other external data item anywhere in the run unit; a global item's name shall not name another data item of its source element"
+    ],
+    "evidence-2002": {
+     "external-name clash between two separate programs of one compilation group": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pf_external_name_conflict-001 (01 XR EXTERNAL in PFA, 05 XR under 01 G EXTERNAL in PFB: refused COBOL7282)",
+     "global-name clash within a source element": "not shown"
+    },
+    "compiler-at-2002": "correct (pf_external_name_conflict-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 p3",
+      "quote": "the same data-name shall not be used as the name of an external record and as the name of any other external data item described in the run unit",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 p2",
+      "quote": "described in any program contained within or containing the program which describes that external data record",
+      "check": "OK"
+     }
+    ],
+    "reason": "Changed reach: 1985 forbids the clash only among programs contained within or containing the describing program; 2002 forbids it across the run unit, so two separately compiled programs that 1985 lets clash are a violation in 2002. The 2023 sentence (8.4.2.1 p3, 'described in the run unit') is unnumbered prose with no catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pf_external_name_conflict.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler's behaviour at --std 2002 for two separate programs clashing is a refusal (probe pf_external_name_conflict); the global arm still needs a witness"
+   },
+   {
+    "rule-id": "2002-GR-8.4.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.2.1",
+    "clause-2023": "8.4.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of the term identifier"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.1 p1",
+      "quote": "An identifier is a sequence of character-strings and separators used to reference a data item uniquely.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines a term. The 1985 definition (1985-GR-IV.4.3.8.5.1-p1, 'syntactically correct sequence ... used to reference data uniquely') is recorded CONFORMS by its own record, but the sentence itself requires nothing a program can show; the identifier formats and their rules carry the requirements.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines a term"
+   },
+   {
+    "rule-id": "2002-GR-8.4.2.6-p1",
+    "to": [
+     "GR-8.4.3.6.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.2.6",
+    "clause-2023": "8.4.3.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "EXCEPTION-OBJECT: predefined object reference to the current exception object, used in a declarative procedure"
+    ],
+    "evidence-2002": {
+     "EXCEPTION-OBJECT in a declarative after a raised exception": "covered by 8.4.2.6@2002-EXCEPTION-OBJECT/g2exo01_exception_object_after_exit_method_and_function_raising matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/g2exo01_exception_object_after_exit_method_and_function_raising-001)"
+    },
+    "compiler-at-2002": "correct (g2exo01 at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.6 p1",
+      "quote": "EXCEPTION-OBJECT is a predefined object reference that is used in a declarative procedure to reference the current exception object.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception objects, object references and RAISING are new in 2002: 1985 has no object orientation and no exception objects (grep 'EXCEPTION-OBJECT' and 'object reference' in specs/ANSI_COBOL_1985.md: no hit).",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: g2exo01 passes at --std 2002"
+   },
+   {
+    "rule-id": "2002-GR-8.4.2.10-p1",
+    "to": [
+     "GR-8.4.3.10.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.2.10",
+    "clause-2023": "8.4.3.10",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "NULL as a predefined address of class pointer (data-pointer and program-pointer contexts)"
+    ],
+    "evidence-2002": {
+     "NULL as an address, compared and moved": "covered by 8.4.3.1-Identifier/pb1427_null_operand_model matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1427_null_operand_model-001); probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pe3_program_address_outermost-001 compares a program-pointer with NULL"
+    },
+    "compiler-at-2002": "correct (pb1427_null_operand_model-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.10 p1",
+      "quote": "NULL is a predefined address of class pointer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Pointers and the predefined address are new in 2002: 1985 has no USAGE POINTER and no NULL.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb1427_null_operand_model passes at --std 2002"
+   },
+   {
+    "rule-id": "2002-GR-8.4.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.1.1.1-p3"
+    ],
+    "clause-2002": "8.4.3",
+    "clause-2023": "8.4.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "level-88 condition-name: abbreviation for the condition on its conditional variable; usable in SET to make it true or false"
+    ],
+    "evidence-2002": {
+     "condition-name condition and SET TO TRUE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pc_set_false-001 (T 1, C IS TRUE)",
+     "SET TO FALSE (added in 2002)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pc_set_false-001 (F 7 after SET C TO FALSE with FALSE 7) and 13.18.63-VALUE/pb560_condition_value_float_and_false_2002 matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb560_condition_value_float_and_false_2002-001)"
+    },
+    "compiler-at-2002": "correct (pc_set_false-001, pb560 at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.3 p2",
+      "quote": "This kind of condition-name can be used in a SET statement to move a value to the associated conditional variable to make the condition-name either 'true' or 'false'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1.1 p3",
+      "quote": "A condition-name is also used in a SET statement, indicating that the associated value is to be moved to the conditional variable.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Changed: 1985 lets SET make a condition-name true only (SET ... TO TRUE; 'TO FALSE' has no hit in specs/ANSI_COBOL_1985.md); 2002 adds 'false' (SET ... TO FALSE with the FALSE phrase of the VALUE clause). The 2023 paragraph (8.4.4) is unnumbered prose with no catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pc_set_false.cob",
+    "widening": null,
+    "needs": "its own verdict: probe pc_set_false shows SET TO TRUE and SET TO FALSE at --std 2002"
+   },
+   {
+    "rule-id": "2002-GR-8.4.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.4",
+    "clause-2023": "8.4.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definitions of explicit and implicit references in procedure division statements"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: definitions used by other rules"
+    },
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:8.4.4 p1",
+      "quote": "An explicit reference occurs when the name of the referenced item is written in a procedure division statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.1 p1",
+      "quote": "or when the name of the referenced item is copied into the Procedure Division by the processing of a COPY statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines two terms. It restates 1985-GR-IV.4.4.1-p1 (recorded CONFORMS by its own record) without 1985's COPY clause, which changes nothing a program shows: COPY text is source text before the statement is read in both editions. The 2023 paragraph (8.4.5) is unnumbered and reworded. No requirement on a program or an implementation of its own.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines the terms explicit and implicit reference"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5-p1",
+    "to": [
+     "GR-8.4.6.2.1-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.8-p1"
+    ],
+    "clause-2002": "8.4.5",
+    "clause-2023": "8.4.6.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "contained source elements may reuse user-defined words; a reference to a duplicated name, even of a different kind of word, is to the item the referencing source element describes"
+    ],
+    "evidence-2002": {
+     "own item wins over the container's": "covered by the pointer's tests at --std 2002: pb1047_nearest_declaring_element and pb1047_global_constant_nearer_data_name match (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1047_nearest_declaring_element-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1047_global_constant_nearer_data_name-001)",
+     "a different kind of word still hides": "covered by pb5786_own_file_name_hides_container_global_data_item and pb4219_own_condition_name_hides_container_global_data_item refused at 2002 citing §2002:8.4.1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb5786_own_file_name_hides_container_global_data_item-001), pb5786_own_data_item_beside_container_global_file_record matches"
+    },
+    "compiler-at-2002": "correct (as listed)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5 p1",
+      "quote": "a source element's reference to such a name, even when it is a different type of user-defined word, is to the item which that source element describes",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8 p1",
+      "quote": "a program's reference to such a name, even when it is a different type of user-defined word, is to the object which that program describes",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.6.2.1 GR3",
+      "quote": "If the name is declared in source element B, the item in source element B is the referenced item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('program' to 'source element', 'object' to 'item'). Its 2023 word twin (8.4.6.1 p1) is unnumbered prose with no catalog row; the pointer is GR-8.4.6.2.1-3, whose rule a) is the operational form and whose tests include the different-kind-of-word cases (pb5786, pb4219), which hold at --std 2002. Note for the credit step: the 1985 record of 1985-GR-X.1.3.8-p1 is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": "'program' became 'source element'"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5",
+    "clause-2023": "8.4.6.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "lead of the list of word kinds whose conventions 8.4.5.1 to 8.4.5.10 specify"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: the requirements are in 8.4.5.1 to 8.4.5.10"
+    },
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5 p6",
+      "quote": "Specific conventions for declarations and references to the following types of user-defined words are specified in 8.4.5.1, Local and global names, through 8.4.5.10, Scope of property-names",
+      "check": "OK"
+     }
+    ],
+    "reason": "A cross-reference list: it names the subclauses that carry the conventions and adds none. The 1985 lead (1985-GR-X.1.3.8-p6, recorded CONFORMS) is the same kind of pointer with a shorter list.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only points at 8.4.5.1 to 8.4.5.10"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8.2-p3"
+    ],
+    "clause-2002": "8.4.5",
+    "clause-2023": "8.4.6.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a source element shall not reference any name (other than program-names and method-names) declared in a source element it contains"
+    ],
+    "evidence-2002": {
+     "container referencing a contained element's data, even GLOBAL": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pk_contained_name-001 (INNERX GLOBAL in INN, DISPLAY INNERX in OUTER refused) and the 1985 case 1985-SR-X_1_3_8_2-p3 refused at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/1985-SR-X_1_3_8_2-p3-001)"
+    },
+    "compiler-at-2002": "correct (pk_contained_name-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5 p2",
+      "quote": "Except for program-names and method-names, a source element shall not reference any name declared in any source element it contains.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.2 p3",
+      "quote": "A program cannot reference any condition-name, data-name, file-name, record-name, or report-name declared in any program it contains.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated for every kind of name (1985 lists five kinds; its other kinds were already confined to their program by X.1.3.8 p2 and p5), plus source elements. 2023's 8.4.6.1 has no such sentence, so there is no pointer; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pk_contained_name.cob",
+    "widening": "every kind of name and every source element, not five kinds of name in programs",
+    "needs": "settled by crediting probe pk_contained_name with 1985-SR-X_1_3_8_2-p3 (refused at --std 2002) as the row's own 2002 witness; the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5-p3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8-p3",
+     "1985-SR-X.1.3.8-L2.1",
+     "1985-SR-X.1.3.8-L2.2"
+    ],
+    "clause-2002": "8.4.5",
+    "clause-2023": "8.4.6.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "library-name and text-name may be referenced throughout a compilation group"
+    ],
+    "evidence-2002": {
+     "text-name referenced in a containing and a contained program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pw_copy_nested-001 (COPY PWTXT in OUTER and in contained INN: OUTER TEXT, INNER TEXT)",
+     "library-name": "not shown"
+    },
+    "compiler-at-2002": "correct (pw_copy_nested-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5 p3",
+      "quote": "The following types of user-defined words may be referenced throughout a compilation group:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8 p3",
+      "quote": "The following types of user-defined words may be referenced by any COBOL program, provided that the compiling system supports the associated library or other system and the entities referenced are known to that system:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated (1985's proviso about the library being supported is the implementor's library mechanism in both). The 2023 sentence (8.4.6.1 p2) is unnumbered prose with no catalog row; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pw_copy_nested.cob",
+    "widening": null,
+    "needs": "settled by crediting probe pw_copy_nested as the row's own 2002 witness (and a library-name case); the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5-p4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8-p2",
+     "1985-SR-X.1.3.8-2",
+     "1985-SR-X.1.3.8-3"
+    ],
+    "clause-2002": "8.4.5",
+    "clause-2023": "8.4.6.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "paragraph-names and section-names referenced only by statements of their own source element"
+    ],
+    "evidence-2002": {
+     "PERFORM of a containing program's paragraph from a contained program refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/ph_paragraph_across-001 (COBOL1639 citing §2002:8.4.5)"
+    },
+    "compiler-at-2002": "correct (ph_paragraph_across-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5 p4",
+      "quote": "The following types of user-defined words may be referenced only by statements in the source element in which the user-defined word is declared:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8 p2",
+      "quote": "The following types of user-defined words may be referenced only by statements and entries in that program in which the user-defined word is declared:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated for paragraph- and section-names (1985's list also holds cd-name, which 2002 states separately in p7). The 2023 sentence (8.4.6.1 p3) is unnumbered prose with no catalog row; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/ph_paragraph_across.cob",
+    "widening": null,
+    "needs": "settled by crediting probe ph_paragraph_across as the row's own 2002 witness; the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5-p5",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8-p5",
+     "1985-SR-X.1.3.8-L4.1",
+     "1985-SR-X.1.3.8-L4.2",
+     "1985-SR-X.1.3.8-L4.3",
+     "1985-SR-X.1.3.8-L4.4",
+     "1985-SR-X.1.3.8-L4.5"
+    ],
+    "clause-2002": "8.4.5",
+    "clause-2023": "8.4.6.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "alphabet-, class- (truth value), condition- (configuration section), locale-, mnemonic-, ordering-names and symbolic-characters declared in a configuration section: referenced only in that source element and those it contains"
+    ],
+    "evidence-2002": {
+     "symbolic-character and class-name of a containing program used in a contained program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pi_config_names_inner-001 (SYM=A, HEXD OK)",
+     "locale-name, ordering-name (added in 2002)": "not shown"
+    },
+    "compiler-at-2002": "correct (pi_config_names_inner-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5 p5",
+      "quote": "may be referenced only by statements and entries either in that source element that contains a configuration section or in any source element contained within that source element",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8 p5",
+      "quote": "may be referenced only by statements and entries either in that program which contains a Configuration Section or in any program contained within that program",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated, its list widened by locale-name and ordering-name (2002 facilities). The 2023 sentence (8.4.6.1 p4) is unnumbered prose with no catalog row; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pi_config_names_inner.cob",
+    "widening": "locale-name and ordering-name added",
+    "needs": "settled by crediting probe pi_config_names_inner as the row's own 2002 witness (plus a locale-name or ordering-name case for the added kinds); the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5-p7",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8-p2",
+     "1985-SR-X.1.3.8-1"
+    ],
+    "clause-2002": "8.4.5",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a cd-name (obsolete) referenced only by statements and entries of the source element whose communication section declares it"
+    ],
+    "evidence-2002": {
+     "cd-name of a containing program used in a contained program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pj_cd_name_inner-001 (SEND CDOUT in contained INN refused, COBOL6170)",
+     "cd-name used in its own program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pj3_cd_name_own_send-001 (accepted, COBOL0903 obsolete warning only)"
+    },
+    "compiler-at-2002": "correct (pj_cd_name_inner-001, pj3_cd_name_own_send-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5 p7",
+      "quote": "A cd-name (obsolete element) may be referenced only by statements and entries in the source element that contains the communication section in which it is declared",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8 p2",
+      "quote": "The following types of user-defined words may be referenced only by statements and entries in that program in which the user-defined word is declared:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule (cd-name is item 1 of X.1.3.8 p2) restated; 2002 marks it obsolete. 2023 has no communication facility, so there is no pointer; the 1985 twin's record is its own CONFORMS, not KEPT (1985-SR-X.1.3.8-1).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pj_cd_name_inner.cob",
+    "widening": null,
+    "needs": "settled by crediting probes pj_cd_name_inner and pj3_cd_name_own_send as the row's own 2002 witness; the 1985 twin's record is its own CONFORMS, not KEPT"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-11",
+  "note": "probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned compiler is gone); new-in-2002 DIFFERENT rows checked briefly against the 1985 text: none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.4.1.1-1",
+    "verdict": "UPHELD",
+    "reason": "Item 1 is the same in all three ('and hyphenation' is part of spelling). The 2002 list adds items 3-5 (VARYING, TYPEDEF, implicit qualifiers: their own rows) and changes the closing exception to 'rules 2 through 5', but none of that alters when item 1 holds.",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR1",
+      "quote": "No other name has the identical spelling.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 SR1",
+      "quote": "No other name has the identical spelling and hyphenation.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.1.1-2",
+    "verdict": "UPHELD",
+    "reason": "Identical sentence in all three editions; nothing in 2002 changes what 'the context of a REDEFINES clause' is.",
+    "citations": [
+     {
+      "cite": "§2002:8.4.1.1 SR2",
+      "quote": "It is unique within the context of a REDEFINES clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.1 SR2",
+      "quote": "It is unique within the context of a REDEFINES clause.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.4.5-p1",
+    "verdict": "DOUBTFUL",
+    "reason": "For programs the outcome is 1985's. But 'source element' brings in class, factory, object and method definitions, and 8.4.5.1.1 makes an object definition's data global without a GLOBAL clause, so 2002 p1 decides a method-versus-object-data duplicate that 1985 has no counterpart for (the outcome, the referencing element's own item, agrees with 2023). Settled by the campaign deciding whether a rule widened to new 2002 source-element kinds is SAME for the 1985 credit; if not, this is DIFFERENT/changed.",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5",
+      "quote": "a source element's reference to such a name, even when it is a different type of user-defined word, is to the item which that source element describes",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8",
+      "quote": "When programs are directly or indirectly contained within other programs, each program may use identical user-defined words to name objects",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1.1",
+      "quote": "A constant-name, data-name or file-name declared in a source element for an object definition, whether factory or instance, is a global name.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "92843fef84c4dc73d044628ff3aeda62d2009bec8e10f6cd2da1f07fdfa81073",
+  "read": "2495b572e2d0e50b1699d0d310f1c67fc1c42e3a6c1551ce844725a262c42e52",
+  "refute": "6bedba7998e79823af7eb764728ebe049c273a70c46232838560cc8e814893d1"
+ }
+}
