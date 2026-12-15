@@ -811,10 +811,15 @@ flagged twin; `relaxes` (legal at 2002 and not at 85) reaches only a test 85 ref
 cites: `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a
 candidate no judgment has decided) and `unchanged`; a test the older edition refuses (a flag at 85) is `relaxation` when its violation is a
 form 2002 makes legal. Each variant item says what reaches it in a program, in `<older>-<newer>-reach.json` (`reach.py`): `points`, the
-format points a test credits (`coverage.py`); `tokens`, patterns over the program's words with COPY text expanded (`Case.stream`);
+format points a test credits (`coverage.py`); `tokens`, patterns over the program's words after its REPLACE statements act, with COPY text
+expanded (`Case.stream`); `written`, patterns over the same words before them (`Case.written`, where the REPLACE statement is still a word);
 `reserved`, the words 2002 reserves that 1985 does not; `judged`, a question a reading of the program answers, each answer one record of
-`<older>-<newer>-judgments.json` with its reason, attacked once, all together, by one refuter (`<older>-<newer>-judgment-refutations.jsonl`);
-`named`, a candidate must also cite the item's rules. A `relaxes` item is reached by no test 1985 accepts and has no entry. The class is
+`<older>-<newer>-judgments.json` with its reason, attacked once, all together, by one refuter (`<older>-<newer>-judgment-refutations.jsonl`).
+Every candidate a trigger finds is judged: no rule narrows a trigger, because a program that cites a neighbouring rule can still write the
+changed form; an item with `judged` and no trigger has as candidates the tests whose rules name it. A token is matched a whole word at a time
+and a literal is one word (`<A:n:text>`), so a token that reads into one closes it (`<A:3:[^>]*>`); `audit_variants.py` refuses a token no
+program of the suite matches. `generate.py` refuses a test classed `unchanged` whose own twin (`<id>_2002`, `<id>-2002`, the id without
+its `-85`) is flagged at 2002 or expects another output, a variant its class missed. A `relaxes` item is reached by no test 1985 accepts and has no entry. The class is
 the strongest expression of the items reached (`not-placed`, `flagged-twin`, `per-edition-out`). `audit_variants.py --check` holds every
 other variant to an entry, every point id to the catalog and every judgment to one refuter record. `generate.py` refuses a test
 accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, across a removal, or across a

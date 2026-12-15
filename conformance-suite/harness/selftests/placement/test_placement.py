@@ -164,6 +164,36 @@ def case_10_an_unchanged_test_is_placed_by_its_accept_field_alone(expect):
     expect.equal("a header with no accept line is refused", T.with_accept(src.replace("      *> accept: [85]\n", ""), "[85, 2002]"), None)
     expect.equal("a wrapped accept is refused", T.with_accept(src.replace("[85]\n", "[85,\n      *>     2002]\n"), "[85]"), None)
 
+def case_11_an_unchanged_test_whose_twin_differs_is_a_miss(expect):
+    import tempfile
+    from pathlib import Path
+    from types import SimpleNamespace as NS
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "a.out").write_bytes(b"X\n")
+        (root / "b.out").write_bytes(b"Y\n")
+
+        def case(test_id, accept, outputs=None, flag_at=None):
+            return NS(test_id=test_id, accept=accept, outputs=outputs or {}, flag=NS(at=flag_at) if flag_at else None)
+
+        mine = case("t-a_85", ["85"], {(None, ()): Path("a.out")})
+        same = case("t-a_2002", ["2002"], {(None, ()): Path("a.out")})
+        other = case("t-a-2002", ["2002"], {(None, ()): Path("b.out")})
+        flagged = case("t-a_2002", [], flag_at=["2002"])
+        unchanged = T.Standing("unchanged", (), ())
+        expect.equal("twin ids drop the edition mark and add the newer one", T.twin_ids("t-a_85"), ("t-a_2002", "t-a-2002"))
+        expect.equal("a twin with the same output is no miss", T.twin_misses(mine, unchanged, {"t-a_2002": same}, root), [])
+        got = T.twin_misses(mine, unchanged, {"t-a-2002": other}, root)
+        expect("a twin that expects another output is named", len(got) == 1 and "expects another output" in got[0], str(got))
+        got = T.twin_misses(mine, unchanged, {"t-a_2002": flagged}, root)
+        expect("a twin flagged at the newer edition is named", len(got) == 1 and "is flagged at 2002" in got[0], str(got))
+        own = case("t-b", ["85", "2002"], {(None, ()): Path("a.out"), ("2002", ()): Path("b.out")})
+        got = T.twin_misses(own, unchanged, {}, root)
+        expect("its own newer output that differs is named", len(got) == 1 and "its own 2002 expected output differs" in got[0], str(got))
+        expect.equal("a class other than unchanged is never a miss",
+                     T.twin_misses(mine, T.Standing("flagged-twin", (), ()), {"t-a-2002": other}, root), [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
