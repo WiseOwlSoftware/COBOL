@@ -26,7 +26,7 @@ internal enum FailureKind
 }
 
 /// <summary>
-/// ⛔ ONE TEST'S RECORDED WISEOWL FAILURE, AS THE WISEOWL MANIFEST CARRIES IT (DESIGN-conformance-suite.md §5, kb/Work PB7194, PB7195, PB7228):
+/// ⛔ ONE TEST'S RECORDED WISEOWL FAILURE, AS THE WISEOWL MANIFEST CARRIES IT (DESIGN-conformance-suite.md §5):
 /// the file <c>conformance-suite/measurements/wiseowl/&lt;edition&gt;/&lt;test id&gt;.json</c>, which <c>generate.py</c> reads (through
 /// <c>measurements.py</c>, the one reader of the files) and folds into the manifest entry as <c>recorded-failure</c>. A runner holds the
 /// test to this FAILURE, never to a pass: the recorded kind must still happen, and a test that now passes is a stale record.

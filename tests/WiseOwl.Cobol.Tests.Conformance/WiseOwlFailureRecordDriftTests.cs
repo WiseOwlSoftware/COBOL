@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE C# READING OF WISEOWL'S RECORDED FAILURES AND THE PYTHON READING AGREE (DESIGN-conformance-suite.md §5, kb/Work PB7195, PB7228).
+/// ⛔ THE C# READING OF WISEOWL'S RECORDED FAILURES AND THE PYTHON READING AGREE (DESIGN-conformance-suite.md §5).
 /// <c>measurements.py</c> is the one reader of <c>conformance-suite/measurements/wiseowl/&lt;edition&gt;/&lt;test id&gt;.json</c>: the generator folds each
 /// record into the wiseowl manifest and <see cref="RecordedFailure"/> reads it from there. Three witnesses hold the two sides to one schema and
 /// one set of records, each failing when either side reads a record the other does not: the files read raw here against the manifest's and

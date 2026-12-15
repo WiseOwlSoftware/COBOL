@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A TEST WITH A RECORDED WISEOWL FAILURE IS AN EXPECTED FAILURE (DESIGN-conformance-suite.md §5, kb/Work PB7194, PB7228). Each arm of
+/// ⛔ A TEST WITH A RECORDED WISEOWL FAILURE IS AN EXPECTED FAILURE (DESIGN-conformance-suite.md §5). Each arm of
 /// <see cref="RecordedFailureJudgement"/> is exercised by a REAL judgement of a planted manifest test: the kind of failure the record names
 /// must still happen, a test that now passes is a stale record, and a failure of another kind is named. Every assertion fails when the arm
 /// it names is missing: no arm is a skip, and none is a pass that hides a failure.
@@ -56,7 +56,7 @@ public sealed class RecordedFailureTests
         string? violation = RecordedFailureJudgement.Violation(Edition, test, ConformanceSuiteRunner.Judge(Edition, test));
         Assert.NotNull(violation);
         Assert.Contains("the record is stale", violation);
-        Assert.Contains($"conformance-suite/measurements/wiseowl/{Edition}/{test.Id}.json", violation);
+        Assert.Contains($"measurements/wiseowl/{Edition}/{test.Id}.json", violation);
         Assert.Contains("refused-legal: unexpected 'N'", violation);
     }
 

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ HOW A RUNNER JUDGES A TEST THAT WISEOWL HAS A RECORDED FAILURE ON (DESIGN-conformance-suite.md §5, kb/Work PB7194, PB7228). A spec-correct test
+/// ⛔ HOW A RUNNER JUDGES A TEST THAT WISEOWL HAS A RECORDED FAILURE ON (DESIGN-conformance-suite.md §5). A spec-correct test
 /// lands before the compiler satisfies it, and its failure is recorded (<c>measurements/wiseowl/&lt;edition&gt;/&lt;id&gt;.json</c>, carried in the
 /// manifest as <see cref="SuiteTest.Failure"/>). The test is then an EXPECTED failure of its kind: refused-legal still refuses, output-differs
 /// still differs, accepted-must-reject still accepts, abend and hang still do. It never passes silently and it is never skipped: when it passes,
@@ -22,10 +22,10 @@ internal static class RecordedFailureJudgement
         string where = $"[{edition}/{test.Clause}/{test.Id}]";
         if (test.Failure is not { } recorded)
             return passes ? null : $"{where} {result.Verdict}: {result.Reason}";
-        string file = $"conformance-suite/measurements/wiseowl/{edition}/{test.Id}.json";
+        string file = $"measurements/wiseowl/{edition}/{test.Id}.json";
         if (passes)
             return $"{where} the record is stale: WiseOwl now {(result.Verdict == ConformanceSuiteRunner.Pass ? "passes" : "has no verdict on (NOT APPLICABLE)")} this test, "
-                + $"which {file} records as {recorded.Bucket}. Delete the file (`measurements.py record --compiler wiseowl` removes it from a run)";
+                + $"which {file} records as {recorded.Bucket}. Delete the file, under the suite root (`measurements.py record --compiler wiseowl` removes it from a run)";
         return Matches(recorded.Kind, result.Kind) ? null
             : $"{where} WiseOwl fails this test otherwise than recorded: {file} records {recorded.Bucket}, and it now ends {result.Verdict} "
               + $"as {(result.Kind == FailureKind.None ? "none of the recorded kinds" : result.Kind.ToString())}: {result.Reason}. Re-record it (`measurements.py record --compiler wiseowl`)";

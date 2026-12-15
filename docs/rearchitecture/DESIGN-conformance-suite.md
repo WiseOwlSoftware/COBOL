@@ -1160,7 +1160,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   is INCOMPLETE while any exists. A run of every test of `cases/` accepted or flagged at 85 (2,894 of them) is how the record starts;
   refusal-only tests (`wiseowl/diagnostics/`, no `accept`) are judged by the gate's WiseOwlRefusal test, not by `run.py`, and have no
   file here.
-  **The C# runner holds a recorded test to its recorded failure** (kb/Work PB7228). `measurements.py` is the ONE reader of the files: `generate.py`
+  **The C# runner holds a recorded test to its recorded failure.** `measurements.py` is the ONE reader of the files: `generate.py`
   folds each record into the wiseowl manifest as `recorded-failure` (`{verdict, bucket, cause[, note]}`) on the entry of the test it names at
   that edition, and no other entry carries the key, so the Conformance target's key (the digest of the manifest entry) moves when a record is
   written or removed. The tests read it from there, `SuiteTest.Failure` (`RecordedFailure`, `tests/_shared`), and nowhere else. A test with

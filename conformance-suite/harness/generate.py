@@ -2146,7 +2146,7 @@ def self_test() -> int:
               [str(r) for r in np_reader.refusals][:4])
         shutil.rmtree(root / "measurements")
         # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
-        # on no other entry: the one place a runner reads it (§5, kb/Work PB7228).
+        # on no other entry: the one place a runner reads it (§5).
         recorded = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "wiseowl-defect", "note": "PB7228"}
         _plant(root, {"measurements/wiseowl/85/unverified.json": json.dumps(recorded)})
         rc_rec, _ = generate(root, inputs, [], root / "suites", echo=False)
