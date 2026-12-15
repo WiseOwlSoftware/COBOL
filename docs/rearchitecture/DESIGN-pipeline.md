@@ -325,7 +325,7 @@ in those states.
 **The door is held.** `scripts/selftests/pipeline/git/test_door.py` reads every live tool (`live_tools.tracked`) and refuses
 a git process started outside the door in Python (a git argv or command string handed to a spawn call, `which("git")`, a
 function forwarding its arguments to the door as a private runner), shell (git at a command position) and PowerShell,
-outside its allow-list, each entry with its reason; an entry whose file no longer starts git is refused too. The C# test
+outside its allow-list, each entry with its reason; an entry whose file starts no git process is refused too. The C# test
 helpers (`tests/_shared/`) call git only through their language's one named runner, held the same way.
 
 ### 5.8 Agents
