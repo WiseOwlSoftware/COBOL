@@ -125,6 +125,15 @@ public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArra
     public override EmitType Type => EmitTypeText.Substitute(Target.Definition.ReturnType, EmitTypeText.ArgumentsOf(Target.Definition.DeclaringType), Target.TypeArguments);
 }
 
+/// <summary>A call of a local function (kb/Work PB6907) a <see cref="LocalFunctionDecl"/> of an enclosing block declares: every argument written, positional against its
+/// parameters (a default the declaration states is for the text that still calls it, never filled in here). Every local its body reads, directly or through the local
+/// functions it calls, is definitely assigned at the call (C# CS0165; rule B15).</summary>
+public sealed record LocalFunctionCall(LocalFunction Function, ImmutableArray<EmitExpr> Args) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Function.Return;
+}
+
 /// <summary>A constructor call.</summary>
 public sealed record New(CtorRef Ctor, ImmutableArray<EmitExpr> Args) : EmitExpr
 {

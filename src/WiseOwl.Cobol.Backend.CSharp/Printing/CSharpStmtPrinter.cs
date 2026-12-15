@@ -221,6 +221,13 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         return true;
     }
 
+    /// <summary>A local function (kb/Work PB6907): <c>T Name(parameters)</c>, then its body as a block, where it stands among the enclosing block's statements.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(LocalFunctionDecl n)
+    {
+        Braced($"{CSharpTypeText.Of(n.Function.Return)} {n.Function.Name}({string.Join(", ", n.Parameters.Select(p => CSharpDeclPrinter.Parameter(p, expressions)))})", n.Body);
+        return true;
+    }
+
     bool IEmitStmtVisitor<bool>.Visit(UnconvertedStatements n)
     {
         CSharpPrinter.Replay(n.Recording, writer, expressions);
