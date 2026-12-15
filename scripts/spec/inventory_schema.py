@@ -1195,6 +1195,8 @@ class Schema:
         #: Per-KIND evidence rules (`kinds` in the schema) — the `$comment` key is documentation, never a kind.
         self.kinds: dict[str, dict[str, Any]] = {
             k: v for k, v in raw.get("kinds", {}).items() if not k.startswith("$")}
+        #: The content variants of an edition edge (`variants`, scripts/spec/variants.py): its vocabulary, the one home of what a change asks of a test.
+        self.variants: dict[str, Any] = {k: v for k, v in raw.get("variants", {}).items() if not k.startswith("$")}
         #: The row fields (`row-fields`): each field's rule, the `$comment` key documentation only.
         self.row_fields: dict[str, dict[str, Any]] = {
             k: v for k, v in raw.get("row-fields", {}).items() if not k.startswith("$")}

@@ -80,8 +80,8 @@ GRAMMAR = REPO / "src" / "WiseOwl.Cobol.Frontend" / "Grammar"
 #: (the part of its id after the module's numeral): the grammar rules whose nodes carry the row's formats.
 FRAME_OVERRIDES: dict[str, list[str]] = {
     "IV.4.3.8.2.2": ["dataReference"], "IV.4.3.8.3.2": ["functionCall"],
-    "IV.4.3.8.4.2": ["dataReference"], "IV.4.3.8.5.2": ["dataReference"],
-    "IV.5.3.1": ["programUnit"], "VI.2.3.1": ["programUnit"], "VI.2.4.2": ["endProgramHeader"], "VI.5.5.2": ["dataName"], "VI.5.7.2": ["levelNumber"],
+    "IV.4.3.8.4.2": ["dataReference", "functionCall"], "IV.4.3.8.5.2": ["dataReference"],
+    "IV.5.3.1": ["programUnit"], "VI.2.3.1": ["programUnit"], "VI.2.4.2": ["endProgramHeader"], "VI.5.5.2": ["dataDescriptionEntry"], "VI.5.7.2": ["levelNumber"],
     "VI.5.13.2": ["syncClause"], "VII.2.2.2": ["fileControlParagraph"], "VII.2.3.2": ["fileControlClauseGroup"],
     "VII.2.6.2": ["organizationClause"], "VII.2.7.2": ["paddingCharacterClause"], "VII.2.8.2": ["recordDelimiterClause"],
     "VII.2.9.2": ["fileReserveClause"], "VII.2.10.2": ["ioControlParagraph"], "VII.2.11.2": ["multipleFileClause"],
@@ -108,12 +108,18 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "IV.6.2.3.1": ["environmentDivision"], "IV.6.3.2.2.1": ["dataDivision"], "XVI.3.2.2": ["sectionDefinition"],
     # text the lexer or the preprocessor reads before the parse (`TEXT_FRAMES`, `LITERAL_FRAMES`)
     "IV.4.2.2.2.1.1": ["nonNumericLiteral"], "XII.2.2": ["copyStatement"], "XII.3.2": ["replaceStatement"],
-    "VIII.2.4.2": ["fileControlClauseGroup"],
+    "VIII.2.4.2": ["fileControlClauseGroup"], "VI.5.10.2": ["dataDescriptionEntry"],
 }
 #: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
 #: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
 #: entry's tokens, from the format's first word on, as far as it derives (`Catalog.credit`).
 WITHIN_ENTRY = {"VIII.2.4.2"}
+#: Rows whose format prints the first words of a data description entry before a clause (`level-number {data-name-1 | FILLER}
+#: REDEFINES data-name-2`, `{data-name-1 | FILLER}`): the grammar holds the name and the level number in the entry and not in the
+#: clause, and a name left out leaves no node of its own, so the format is matched against the entry's tokens from the format's
+#: first item on, as far as it derives (`Catalog.prefix`). Each row's value is the tokens the format leaves to the entry's level
+#: number before it begins: the `FILLER` clause's format begins after the level number, the REDEFINES clause's with it.
+ENTRY_PREFIX = {"VI.5.5.2": 1, "VI.5.10.2": 0}
 #: Frames no grammar rule names: what the compiler reads from the text before the parse, the COPY and REPLACE statements a test
 #: writes and its Identification Divisions with their comment-entries (`text_frames.py`).
 TEXT_FRAMES = text_frames.FRAMES
@@ -166,7 +172,7 @@ OPERAND_RULES = (
     "mergeFileName", "sortFileName", "dataName", "recordName", "reportName", "cdName", "className", "programName",
     "sectionName", "computerName", "conditionName", "integerOperand", "integerLiteral", "signedIntegerLiteral",
     "functionCall", "identificationDivision", "environmentDivision", "dataDivision", "procedureDivision", "endProgramHeader",
-    "programUnit", "dataDescriptionEntry", "reportGroupEntry", "fileControlClauseGroup",
+    "programUnit", "nestedProgram", "dataDescriptionEntry", "reportGroupEntry", "fileControlClauseGroup",
     # the paragraphs and sentences a section holds: one token each in its node
     "paragraphDefinition", "sentence",
 )
@@ -182,7 +188,7 @@ OWN_OPERANDS: dict[str, tuple[str, ...]] = {"environmentDivision": DIVISION_OPER
                                            "searchAllStatement": SEARCH_ALL_OPERANDS}
 DIVISIONS = {"identification-division": "identificationDivision", "environment-division": "environmentDivision",
              "data-division": "dataDivision", "procedure-division": "procedureDivision",
-             "end-program-header": "endProgramHeader", "source-program": "programUnit",
+             "end-program-header": "endProgramHeader", "source-program": "nestedProgram",
              "record-description-entry": "dataDescriptionEntry", "77-level-description-entry": "dataDescriptionEntry",
              "report-group-description-entry": "reportGroupEntry", "file-control-entry": "fileControlClauseGroup"}
 NAMES = {"dataReference", "dataName", "fileName", "mergeFileName", "sortFileName", "recordName", "reportName", "cdName",
@@ -198,6 +204,7 @@ FIGURATIVES = {"ZERO", "ZEROS", "ZEROES", "SPACE", "SPACES", "HIGH-VALUE", "HIGH
 #: description entry's period, a section header's format ends before its sentences and paragraphs): the rules whose placeholders
 #: are dropped from the end.
 TRAILING_ENTRIES = {"fileDescriptionEntry": ("dataDescriptionEntry",), "sortMergeDescriptionEntry": ("dataDescriptionEntry",),
+                    "communicationDescriptionEntry": ("dataDescriptionEntry",),
                     "reportDescriptionEntry": ("reportGroupEntry",), "sectionDefinition": ("sentence", "paragraphDefinition")}
 #: Frames whose nodes keep every token of their operands (`cobol points-batch --flat`): a reference shows its subscripts.
 FLAT_FRAMES = ("dataReference",)
@@ -312,7 +319,27 @@ class Matcher:
             while end < self.n and not (self.t[end][1] == "kw" and self.t[end][0] in self.stop):
                 end += 1
             return frozenset(range(i, end + 1))
+        if stem == "reference-modifier":
+            return self._reference_modifier(i)
         return frozenset({i + 1}) if i < self.n and operand_ok(stem, self.t[i]) else frozenset()
+
+    def _reference_modifier(self, i: int) -> frozenset[int]:
+        """A reference modifier (§1985:IV.4.3.8.4.2: `(leftmost-character-position:[length])`) is the parenthesized run that holds a
+        colon at its own depth: one operand of a format, whatever the length of the expressions it holds."""
+        depth, colon = 0, False
+        for j in range(i, self.n):
+            tok = self.t[j]
+            if j == i and tok != ("(", "kw"):
+                break
+            if tok == ("(", "kw"):
+                depth += 1
+            elif tok == (")", "kw"):
+                depth -= 1
+                if depth == 0:
+                    return frozenset({j + 1}) if colon else frozenset()
+            elif tok == (":", "kw") and depth == 1:
+                colon = True
+        return frozenset()
 
     def _bar_chains(self, node: formats.Node, i: int) -> list[tuple[tuple[int, ...], tuple[int, ...]]]:
         """Every way a pair of choice indicators is written from `i`: the alternatives used, in order, each at most once, and the
@@ -472,12 +499,16 @@ class Catalog:
         self.by_rule: dict[str, list[int]] = collections.defaultdict(list)
         #: the formats matched against a window of their frame's tokens (`WITHIN_ENTRY`)
         self.within_entry: set[int] = set()
+        #: the formats matched against the entry's leading tokens (`ENTRY_PREFIX`), by the tokens each leaves out first
+        self.entry_prefix: dict[int, int] = {}
         for row, fmts in data["rows"].items():
             frames = frames_of(row, subjects[row], rules)
             for f in fmts:
                 self.formats.append((row, f["format"], formats.from_json(f["tree"]), f["points"]))
                 if row.split("-FMT-", 1)[1] in WITHIN_ENTRY:
                     self.within_entry.add(len(self.formats) - 1)
+                if row.split("-FMT-", 1)[1] in ENTRY_PREFIX:
+                    self.entry_prefix[len(self.formats) - 1] = ENTRY_PREFIX[row.split("-FMT-", 1)[1]]
                 for r in frames:
                     self.by_rule[r].append(len(self.formats) - 1)
         self.nodes_of = [points.number(t) for _, _, t, _ in self.formats]
@@ -514,7 +545,8 @@ class Catalog:
             row, number, tree, pts = self.formats[k]
             ids = {id(n): idx for idx, n in enumerate(self.nodes_of[k])}
             for toks in variants:
-                for text in (self.windows(tree, toks) if k in self.within_entry else [toks]):
+                for text in (self.windows(tree, toks) if k in self.within_entry
+                             else self.prefix(tree, toks, self.entry_prefix[k]) if k in self.entry_prefix else [toks]):
                     for root in (tree, self.without_context(tree)):
                         if root is None:
                             continue
@@ -527,6 +559,15 @@ class Catalog:
                         out |= {p["id"] for p in pts if (p["node"], p["event"]) in got}
                         break
         return out
+
+    @staticmethod
+    def prefix(tree: formats.Node, tokens: list[Token], skip: int) -> list[list[Token]]:
+        """The run of `tokens` after the first `skip` that the format derives, the longest (`ENTRY_PREFIX`): a clause or name the
+        entry leaves out is the empty run, which a format whose items are all optional derives."""
+        for b in range(len(tokens), skip - 1, -1):
+            if Matcher(tree, tokens[skip:b]).credit():
+                return [tokens[skip:b]]
+        return []
 
     @staticmethod
     def windows(tree: formats.Node, tokens: list[Token]) -> list[list[Token]]:
@@ -690,7 +731,7 @@ def reading_of(cat: "Catalog") -> list:
 
 
 def unmet(edition: str) -> int:
-    """The points no recorded test credits: the `points` term of `suite_status.py`. Raises when a record is not a measure of
+    """The points no recorded test credits and no upheld refuter ruling excludes: the `points` term of `suite_status.py`. Raises when a record is not a measure of
     its test, the catalog and the reading as they stand (`inputs_of`): a test accepted at `edition` with no record, a record
     of an older catalog or reading, of a test that changed, or naming a point number the catalog lacks; each refusal names
     every test it holds."""
@@ -708,7 +749,18 @@ def unmet(edition: str) -> int:
     if (changed := sorted(t for t, w in want.items() if entries[t]["text"] != w["text"])):
         raise RuntimeError(f"{len(changed)} test(s) changed since their points were recorded (coverage.py --record): {changed}")
     record = read_record(edition, ids=numbered(data), entries=entries)
-    return len(points.point_ids(data) - {p for c in tests for p in record[c.test_id]})
+    import reachable
+    return len(points.point_ids(data) - {p for c in tests for p in record[c.test_id]} - reachable.upheld(data))
+
+
+def argued_upheld(edition: str) -> int:
+    """The points that no test credits and that leave the owed count because a refuter upheld the argument that no portable program
+    earns them (`reachable.upheld`): the status line prints them beside the owed ones, so the exclusion is never silent."""
+    import reachable
+    data = points.load()
+    record = read_record(edition)
+    credited = {p for c in accepted(edition) for p in record.get(c.test_id, ())}
+    return len(reachable.upheld(data) - credited)
 
 
 def cobol_dll(given: str | None) -> Path:
@@ -738,8 +790,9 @@ def read_parses(dll: Path, tests: list, frames: list[str], operands: tuple[str, 
         yield c, entry["parsed"], entry["nodes"]
 
 
-def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, set[str]]:
-    """test id -> the points its parse by `dll` credits at `edition`; raises naming every test that did not parse."""
+def parse_credit(cat: "Catalog", tests: list, dll: Path, edition: str) -> tuple[dict[str, set[str]], list[str], int]:
+    """test id -> the points its parse by `dll` credits at `edition`, the ids of the tests that did not parse, and how many distinct
+    node shapes were credited. `tests` are objects with `test_id`, `path` (relative to the suite, or absolute) and `source_format`."""
     credited: dict[str, set[str]] = {}
     cache: dict[tuple, set[str]] = {}
     refused = []
@@ -764,10 +817,16 @@ def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, s
                 cache[key] = cat.credit(rule, toks)
             got |= cache[key]
         credited[c.test_id] = got
+    return credited, refused, len(cache)
+
+
+def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, set[str]]:
+    """test id -> the points its parse by `dll` credits at `edition`; raises naming every test that did not parse."""
+    credited, refused, shapes = parse_credit(cat, tests, dll, edition)
     if (unexplained := sorted(set(refused) - translation_failures(edition))):
         raise RuntimeError(f"{len(unexplained)} test(s) accepted at {edition} did not parse and have no WiseOwl failure record "
                            f"saying so (measurements.py record --compiler wiseowl): {unexplained}")
-    print(f"measured {len(credited)} test(s), {len(cache)} distinct node shapes"
+    print(f"measured {len(credited)} test(s), {shapes} distinct node shapes"
           + (f"; {len(refused)} that WiseOwl fails to translate credit nothing" if refused else ""))
     return credited
 
@@ -793,6 +852,18 @@ def record(edition: str, dll: Path) -> int:
         if old.stem not in credited:
             old.unlink()                                   # a test that no longer accepts the edition keeps no record
     print(f"recorded {len(credited)} test(s)")
+    return unproven(cat, data, credited, dll, edition)
+
+
+def unproven(cat: "Catalog", data: dict, credited: dict[str, set[str]], dll: Path, edition: str) -> int:
+    """Exit 1 naming each point that no accepted test credits and no witness program earns (`reachable.prove`): a point of the
+    catalog no legal program can credit is a catalog error, and the owed points are exactly the ones a test has not yet shown."""
+    import reachable
+    owed = points.point_ids(data) - set().union(*credited.values(), set())
+    if (bad := reachable.prove(cat, data, owed, dll, edition)):
+        print(*bad[:40], sep=chr(10))
+        print(f"=== POINTS {edition}: CATALOG ERROR — {len(bad)} owed point(s) no legal program earns (reachable.prove) ===")
+        return 1
     return 0
 
 
@@ -810,6 +881,8 @@ def verify(edition: str, dll: Path) -> int:
         print(f"=== POINTS {edition}: STALE — {len(differ)} test(s) credit other points under this build's parse than the "
               f"record says (coverage.py --record): {differ} ===")
         return 1
+    if (rc := unproven(cat, points.load(), got, dll, edition)) != 0:
+        return rc
     print(f"=== POINTS {edition}: CURRENT — the record is this build's parse of {len(got)} test(s) ===")
     return 0
 
@@ -817,16 +890,17 @@ def verify(edition: str, dll: Path) -> int:
 def check(edition: str) -> int:
     """The landing check and gate audit (kb/Work PB6563): a record that `unmet` refuses is exit 1, so a test accepted at
     `edition` cannot land without its points (the `points` term of `suite_status.py` reads ERROR otherwise, unseen); so is a
-    catalog with a point no text of its format can earn (`reachable.unreachable`)."""
+    catalog with a point the matcher cannot credit on any text of its format (`reachable.unearnable`; that a legal program
+    earns each owed point is `record`'s and `verify`'s, which have the build)."""
     try:
         unmet(edition)
     except RuntimeError as e:
         print(f"=== POINTS {edition}: STALE — {e} ===")
         return 1
     import reachable
-    if (unreachable := reachable.unreachable(points.load())):
-        print(*unreachable[:20], sep=chr(10))
-        print(f"=== POINTS {edition}: CATALOG ERROR — {len(unreachable)} point(s) no text of their format can earn (reachable.py) ===")
+    if (unearnable := reachable.unearnable(points.load())):
+        print(*unearnable[:20], sep=chr(10))
+        print(f"=== POINTS {edition}: CATALOG ERROR — {len(unearnable)} point(s) the matcher credits on no text of their format (reachable.py) ===")
         return 1
     print(f"=== POINTS {edition}: CURRENT ===")
     return 0

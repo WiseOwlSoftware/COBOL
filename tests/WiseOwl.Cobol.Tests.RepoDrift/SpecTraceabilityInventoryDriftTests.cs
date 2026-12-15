@@ -1924,6 +1924,12 @@ public sealed class SpecTraceabilityInventoryDriftTests
             "1985-GR-XIV.2.2.4-18",
         ];
 
+        var listedTwice = population.GroupBy(id => id, StringComparer.Ordinal).Where(g => g.Count() > 1)
+            .Select(g => g.Key).Order(StringComparer.Ordinal).ToList();
+        Assert.True(listedTwice.Count == 0,
+            $"the population lists a row more than once: [{string.Join(", ", listedTwice)}]. Each row closed on a "
+            + "derivation is enumerated exactly once; keep the entry that cites its note and delete the other.");
+
         var s = LoadSchema();
         // EVERY held edition's rows, each in its state AT its edition (kb/Work PB5822: a chained row closed
         // on a derivation of its own is OK only through its chain, which DerivedState alone never reads).
