@@ -137,6 +137,7 @@ def substitute_computer_name(text: str, source_format: str, name: str) -> str:
             out.append(raw if replaced == body else replaced + ending)
     return "\n".join(out)
 
+
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
 
 #: The words whose next word is a name the program defines: a file (FD, SD, RD, CD, SELECT [OPTIONAL]) or a source
