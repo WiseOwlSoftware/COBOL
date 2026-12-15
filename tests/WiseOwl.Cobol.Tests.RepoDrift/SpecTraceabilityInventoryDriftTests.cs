@@ -1917,6 +1917,11 @@ public sealed class SpecTraceabilityInventoryDriftTests
             // written by `audit_batch.py derivation-batch` on the UPHELD record of
             // tests/version-matrix/derivation-refutations/lineage-reads-1985-e-01.jsonl.
             "1985-GR-VI.6.18.5-p1",
+            // ⚙ One row (kb/Work PB7188): §1985:XIV.2.2.4 GR18 puts the destination count's validity on the user and asks
+            // nothing of the implementation beyond GR17, on the argued arm `indistinguishable-consequent` naming
+            // 1985-GR-XIV.2.2.4-17 (§8 DRV-1985-GR-XIV.2.2.4-18), standing on the UPHELD record of
+            // tests/version-matrix/derivation-refutations/pb7185-1985-xiv-2-2-4-18.jsonl.
+            "1985-GR-XIV.2.2.4-18",
         ];
 
         var s = LoadSchema();
