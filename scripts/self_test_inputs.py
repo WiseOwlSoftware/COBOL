@@ -78,7 +78,7 @@ CODE AND DATA. A file a run read only as PYTHON CODE — a module's source or ca
 with no Python frame, and zipimport's probe of it), the script a traced process hands a Python child to run (`S`, the
 first argument after the interpreter's options) — is keyed by its CODE ID (`Tree.code`): the digest of its syntax tree
 without positions and without docstrings, so a comment, docstring, blank-line or formatting change keeps every key that
-read it and a change of one token moves them (owner decision, kb/Work/PB7203/2026-12-15-comment-only-runs-nothing.md: "a
+read it and a change of one token moves them (owner decision, kb/Work PB7203, its comment-only addendum: "a
 comment-only change need not run any tests"; a docstring counts as a comment, and a test that reads one through `__doc__`
 is not provided for). A file the run ALSO read as data (an `open` of it by any other caller, a path handed to a
 non-Python child, a SELF-TEST-READS declaration, the runner) is keyed by its bytes, as is a module that does not parse.
@@ -416,7 +416,7 @@ def git_blob_id(data: bytes, width: int = 40) -> str:
 
 def _without_docstrings(tree: ast.Module) -> ast.Module:
     """`tree` with the docstring of the module and of every class and function removed (an empty body keeps a `pass`):
-    for a key a docstring is a comment (owner decision, kb/Work/PB7203/2026-12-15-comment-only-runs-nothing.md)."""
+    for a key a docstring is a comment (owner decision, kb/Work PB7203, its comment-only addendum)."""
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             body = node.body
@@ -581,7 +581,7 @@ class Tree:
         attributes, so comments, docstrings, blank lines and layout are not in it and every other token is. The source is
         the working tree's file, read once and checked against the tree's blob id (`git_blob_id`), so the id is of the
         content the tree was loaded with. A path that is no tracked `.py` file (a submodule's, an untracked or deleted
-        one) keys by `blob`, and so does a source that cannot be read, no longer has the tree's blob id, or does not PARSE
+        one) keys by `blob`, and so does a source that cannot be read, holds other bytes than the tree's blob id, or does not PARSE
         on this interpreter: its bytes are all a key can hold of it, and a file that fails to import keys like any data."""
         blob = self.blob(path)
         if not path.endswith(".py") or blob in (UNTRACKED, "DELETED") or path in self.gitlinks:
@@ -2000,7 +2000,7 @@ def self_test() -> int:
         docstring = code_deps.changed(edited(mod, code_src.replace("A module.", "A module, reworded.")))
         one_token = code_deps.changed(edited(mod, code_src.replace("a + X", "a - X")))
         broken = edited(mod, "def f(:\n").code(mod)
-        stale = planted_tree(**{r: bid(t) for r, t in code_files.items()}).code(mod)   # the file no longer has that id
+        stale = planted_tree(**{r: bid(t) for r, t in code_files.items()}).code(mod)   # the file holds other bytes than that id
         write(mod, code_src)
         data_comment = code_deps.changed(edited(data, "Y = 2  # a comment\n"))
         write(data, "Y = 2\n")

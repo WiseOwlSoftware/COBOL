@@ -189,7 +189,7 @@ refuses a class for code the test host compiles in. The same shape extends famil
 what it read by HOW it read it: a Python module it read only as code (imported, or run as a script) by its syntax tree
 without positions or docstrings (`self_test_inputs.Tree.code`), so a comment, docstring or layout change to an imported
 module moves no key; a file it opened as data, a declared read, and a module that does not parse by its bytes. This is the
-owner's rule "a comment-only change need not run any tests" (kb/Work/PB7203/2026-12-15-comment-only-runs-nothing.md) as ONE
+owner's rule "a comment-only change need not run any tests" (kb/Work PB7203, its comment-only addendum) as ONE
 rule of the key, never a special case for a comment-only diff: a code input's key is its comment- and whitespace-free form,
 and a file a case reads as DATA (every COBOL source a test compiles is data: its comments are listing text) keys by its
 bytes. Its C# half is not built: every test target reads all of `src/` as data by the BUILD TARGETS audit's own scan (each
