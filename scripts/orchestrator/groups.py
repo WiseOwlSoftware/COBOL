@@ -24,6 +24,7 @@ sys.path.insert(0, str(HERE.parent / "spec"))
 import coord  # noqa: E402  (agent_model: the implementer's default model, from its agent definition)
 import work  # noqa: E402  (tier_rank: the one tier order)
 from reports import NEVER_STARTED, Report  # noqa: E402
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report)
 from inflight import Claim  # noqa: E402
 from clusters import Note, cluster_claim  # noqa: E402
 from once_rule import without_repeats  # noqa: E402  (a pred states each sentence once: Group.absorb, join_preds)
@@ -291,7 +292,7 @@ def finisher_pred(rep: Report | None, branch: str | None, cls: str, nid_list: li
                   carried_by: str | None = None, replay: "Replay | None" = None) -> str:
     if rep is None:
         return FINISH_FIRST + branch_resume(branch or "?", nid_list, replay)
-    if rep.finished and rep.review and rep.review.verdict == "FINDINGS":
+    if lane_import.findings(rep) and rep.review:
         return (f"{FINISH_FIRST}the branch review of {rep.slug} ({rep.lead}) found {rep.review.findings} finding(s) at "
                 f"head {rep.review.sha}: the records of kind `finding` in {rep.review.file} "
                 f"(`python scripts/orchestrator/review_findings.py show {rep.review.file}`). Its branch {rep.branch} "

@@ -37,8 +37,8 @@ cannot name as a check (`Named.unnamed`: a preflight red no case accounts for, a
 a self-test audit red with no red test named) or a check that did not judge beside the red (`Named.unjudged`) leaves
 the answer REFUSED, which the lane starts again, unless a check is the branch's. The hand form (`stamp`) runs no
 control: a red no path explains is REFUSED there (`Uncontrolled`), naming that the lane's stamp controls it. Any of
-these, a dirty tree or a head that is not the report's writes nothing, prints why and exits 1. `Report.stamped` is true
-when the stamp's head is the report's HEAD, and `Report.ready` (READY for a train) requires it.
+these, a dirty tree or a head that is not the report's writes nothing, prints why and exits 1. The fold reads a READY report
+whose stamp's head is its HEAD as VALIDATED there (`lane_import.ready`: READY for a train).
 
 THE CONTROLS' STORE (`--controls`, the train lane's `controls/` beside its base gates' `<base>.json`): a control's
 answer is kept per (base, check), one file each (`control_file`), and read before any control runs, so READY branches
@@ -81,6 +81,7 @@ sys.path.insert(1, str(HERE.parent))
 import coord  # noqa: E402  (coord.runs_python: the one rule that tells the lane's own detached process)
 import gate_verdict  # noqa: E402  (scripts/: the gate's one reader of a verdict line and its words)
 import reports  # noqa: E402  (the one reader of a report: its header, HEAD, worktree and stamp)
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report: READY at its HEAD)
 import probe  # noqa: E402  (scripts/: THE one spelling of a check, the observation, a control's answers)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -493,7 +494,7 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, control
         if r is None or r.status != "READY" or not reports.same_commit(r.head, head):
             return {"verdict": REFUSED, "head": head,
                     "why": f"{report.name} does not say READY at {head}: {(r.status or 'no status') if r else 'gone'}"}
-        if r.stamped:
+        if lane_import.ready(r):
             return {"verdict": WRITTEN, "head": head, "line": "", "already": True,
                     "why": f"{report.name} is stamped at {head}: nothing ran"}
         return None

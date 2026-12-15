@@ -34,6 +34,7 @@ import review_lane  # noqa: E402
 import train  # noqa: E402
 
 from fixtures import TURN_BACKS  # noqa: E402
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's readiness of the reports)
 
 #: The survey of 2026-12-13T09:30:43Z, the reading both replays start from.
 T0 = dt.datetime(2026, 12, 13, 9, 30, 43, tzinfo=dt.timezone.utc)
@@ -217,13 +218,12 @@ def _replay(name: str):
            ("CLOSED", [(branch, FIXED, "READY")], [], [], "READY", FIXED, None, []))
     reps = reports.load_reports(c / "scratch" / "reports")
     accounts = owner.Accounts.of("mythos", reps)
-    ready, refused = train.ready_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
-    to_stamp = train.unstamped_branches(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
-    yield (f"{name}: ... and the train lane takes it at the new tip to stamp it (train.unstamped_branches): READY "
-           "with no stamp at that head, so no train carries it until the lane's stamp is GREEN (train.ready_branches, "
+    got = lane_import.readiness(reps, {branch: FIXED}.get, lambda b: False, accounts=accounts)
+    yield (f"{name}: ... and the train lane takes it at the new tip to stamp it (lane_import.readiness' unstamped): "
+           "READY with no stamp at that head, so no train carries it until the lane's stamp is GREEN (its ready, "
            "the train's input, refuses it UNSTAMPED)",
-           ([(r.branch, r.tip) for r in to_stamp], [(r.branch, r.tip) for r in ready], refused),
-           ([(branch, FIXED)], [], {branch: train.UNSTAMPED}))
+           ([(r.branch, r.tip) for r in got.unstamped], [(r.branch, r.tip) for r in got.ready], got.refused),
+           ([(branch, FIXED)], [], {branch: lane_import.UNSTAMPED}))
 
 
 # ── the replays ─────────────────────────────────────────────────────────────────────────────────────────────────────

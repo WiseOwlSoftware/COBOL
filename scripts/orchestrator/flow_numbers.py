@@ -70,6 +70,7 @@ for _p in (HERE, REPO / "scripts", REPO / "scripts" / "spec", REPO / "scripts" /
         sys.path.append(str(_p))
 import coord  # noqa: E402
 import landing_measure  # noqa: E402
+from pipeline import subject  # noqa: E402  (scripts/pipeline/: when a head reached main)
 import reports  # noqa: E402
 import train_state as ts  # noqa: E402
 import usage_report  # noqa: E402
@@ -297,15 +298,12 @@ def merge_times(cdir: pathlib.Path) -> dict[str, dt.datetime]:
 
 
 def landed_at_from(merged: dict[str, dt.datetime], run: Run) -> LandedAt:
-    """When a branch merged: the recorded merge (merge_times) of the branch, else, for a head that is an ancestor of
-    origin/main, the commit time of the first first-parent commit after it on the way to main; None when neither says."""
+    """When a branch merged: the recorded merge (merge_times) of the branch, else, for a head origin/main holds, the
+    commit time of the first first-parent commit after it on the way to main (subject.landed_at); None when neither
+    says."""
     @functools.cache
     def by_head(head: str) -> dt.datetime | None:
-        rc, _ = run(["git", "merge-base", "--is-ancestor", head, MAIN])
-        if rc != 0:
-            return None
-        rc, out = run(["git", "log", "--first-parent", "--ancestry-path", "--reverse", "--format=%cI", f"{head}..{MAIN}"])
-        first = out.strip().splitlines()[0] if rc == 0 and out.strip() else ""
+        first = subject.landed_at(head, lambda args: run(["git", *args]), MAIN)
         try:
             return landing_measure.iso_time(first) if first else None
         except ValueError:

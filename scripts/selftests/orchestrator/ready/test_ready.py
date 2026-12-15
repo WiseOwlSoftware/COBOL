@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of ready.py stamp (DESIGN-landing-pipeline.md sections 5.1 and 5.2): two GREEN verdicts at the report's clean HEAD write one `ready-check` line
-that Report.stamped reads, a later stamp replaces it; a red check, a run that printed no verdict, a dirty tree, a head
+that the fold reads (lane_import.ready), a later stamp replaces it; a red check, a run that printed no verdict, a dirty tree, a head
 that is not the report's, or a report that is not READY writes nothing; a commit after the stamp leaves the report
 unstamped; a worktree whose only change is the harness's own settings file is clean. The train lane's form
 (`lane_stamp`) runs under the worktree's lease and a gate slot, in the report's own worktree or else in the lane's
@@ -31,6 +31,7 @@ import selftest_cases
 import worktree_lease
 from scratch_repo import ScratchRepo, isolate, scratch_dir
 from standard_streams import ensure_utf8
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's reading of a report)
 
 rd = selftest_cases.subject(__file__)   # scripts/orchestrator/ready.py
 
@@ -113,7 +114,7 @@ def case_a_two_greens_stamp_the_head(expect):
            [a for _, a in ran] == [("scripts/gate.py", "--audits-only"), ("scripts/preflight.py",)]
            and all(w == repo.path for w, _ in ran), ran)
     r = rd.reports.parse_report(report)
-    expect("Report.stamped reads it, and the status is still READY", r.stamped and r.status == "READY", r)
+    expect("the fold reads it READY at its HEAD (lane_import.ready), and the status is still READY", lane_import.ready(r) and r.status == "READY", r)
     lines = report.read_text(encoding="utf-8").splitlines()
     expect("it sits right under the status line", lines[3].startswith("**ready-check:**"), lines)
     rd.stamp(report, runner=_runner(preflight=PREFLIGHT_GREEN.replace("812", "813")), say=lambda s: None)
@@ -169,7 +170,8 @@ def case_d_a_commit_after_the_stamp_unstamps_the_report(expect):
         rd.reports.parse_report(report).head, repo.git("rev-parse", "HEAD")[:12], 1)
     report.write_text(text, encoding="utf-8", newline="\n")
     r = rd.reports.parse_report(report)
-    expect("the report's new HEAD is not the stamp's: unstamped", not r.stamped and r.ready_check is not None, r)
+    expect("the report's new HEAD is not the stamp's: unstamped",
+           not lane_import.ready(r) and r.ready_check is not None, r)
 
 
 def case_e_the_tree_moving_during_the_checks_writes_nothing(expect):
@@ -331,7 +333,7 @@ def case_f_the_lane_form_stamps_the_own_worktree_under_its_lease_and_a_slot(expe
     expect.equal("the lease first, then the slot, both checks inside the slot, the slot given back before the lease; "
                  "the lane's stamp worktree is never made", h.log,
                  [("take", own, "ok"), *_checks_in(own), ("release", own)])
-    expect("the report is READY for a train: stamped at its HEAD", rd.reports.parse_report(report).ready)
+    expect("the report is READY for a train: stamped at its HEAD", lane_import.ready(rd.reports.parse_report(report)))
     again = _Host(repo)
     got = _lane_stamp(report, fallback, again)
     expect.equal("a stamped report answers WRITTEN with nothing taken or run",
@@ -377,7 +379,7 @@ def case_g_an_own_worktree_that_cannot_prove_the_head_falls_back_to_the_lanes_st
         expect(f"{name}: the lane's stamp worktree is made, leased, checked out at the HEAD, then checked in a slot"
                + ("; the own one's checks ran first" if checks_own else "; no slot was taken for the own one"),
                h.log[-len(tail):] == tail and (any(e[0] == "slot" and e[1] == own for e in h.log) == checks_own), h.log)
-        expect(f"{name}: the report is stamped", rd.reports.parse_report(report).ready)
+        expect(f"{name}: the report is stamped", lane_import.ready(rd.reports.parse_report(report)))
 
 
 def case_h_a_lease_another_holder_keeps_is_waited_for_and_the_report_is_read_again(expect):
@@ -511,7 +513,7 @@ def case_i_a_red_no_path_explains_is_decided_at_the_branch_s_merge_base(expect):
                  "MAIN RED): WRITTEN by the base's stamp, which names the base and the check, its control in the answer",
                  (got["verdict"], got["line"], got["control"], got["merge_base"]), (rd.WRITTEN, line, {pin: "FAIL"}, main))
     expect.equal("the report is stamped at its HEAD, READY for a train, and the case was observed alone at the base",
-                 (rd.reports.parse_report(report).ready, [e for e in h.log if e[0] == "control"]),
+                 (lane_import.ready(rd.reports.parse_report(report)), [e for e in h.log if e[0] == "control"]),
                  (True, [("control", str(fallback), (pin,))]))
 
     test = "scripts/selftests/x/test_new.py"
@@ -713,7 +715,7 @@ class _StampLane:
     def unstamped(self) -> list:
         import train  # noqa: PLC0415
         return [train.Ready(rep.branch, rep, tip, "operator") for report, tip in self.reports.items()
-                if (rep := rd.reports.parse_report(report)).unstamped]
+                if lane_import.unstamped(rep := rd.reports.parse_report(report))]
 
     def stamp(self, req, answer) -> int:
         answer.parent.mkdir(parents=True, exist_ok=True)
@@ -750,7 +752,7 @@ class _StampLane:
         for report in self.reports:
             rep = rd.reports.parse_report(report)
             out[rep.branch] = {"journal": [e["event"] for e in ts.read(ts.stamp_path(self.lane, rep.branch))],
-                               "status": rep.status, "stamped": rep.stamped,
+                               "status": rep.status, "stamped": lane_import.ready(rep),
                                "turn_backs": rd.reports.turn_backs(report.read_text(encoding="utf-8"))}
         return out
 

@@ -182,7 +182,7 @@ class TrainStop:
         ready = []
         for k, (member, tip) in enumerate(members.items(), start=1):
             p = self.rdir / f"w1{'abcd'[k - 1]}-PB{k}-report.md"
-            # stamped at its HEAD: a train carries no other READY report (reports.Report.ready)
+            # stamped at its HEAD: a train carries no other READY report (lane_import.ready)
             text = (f"READY\n# PB{k}\n**Status:** READY · **branch:** `{member}` · **HEAD:** `{tip}` · **account:** "
                     f"`operator`\n**ready-check:** `{tip}` · audits GREEN · preflight GREEN (9 classes)\n\n## Rule\nx\n")
             p.write_text(text, encoding="utf-8", newline="\n")
@@ -241,6 +241,6 @@ class TrainStop:
         """What the planner offers the next train, the train's branch at `head`: (the members it offers, the members a
         live train carries)."""
         tips = {**self.member_tips, self.branch: head}
-        ready, refused = train.ready_branches(reports.load_reports(self.rdir), tips.get, lambda b: False,
-                                              lane_import.carried_by_trains(self.rdir, tips.get, lambda b: False), accounts=ACCOUNTS)
-        return sorted(r.branch for r in ready), sorted(refused)
+        got = lane_import.readiness(reports.load_reports(self.rdir), tips.get, lambda b: False,
+                                    lane_import.carried_by_trains(self.rdir, tips.get, lambda b: False), accounts=ACCOUNTS)
+        return sorted(r.branch for r in got.ready), sorted(got.refused)

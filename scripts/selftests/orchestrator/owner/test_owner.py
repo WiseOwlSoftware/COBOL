@@ -29,6 +29,7 @@ from pipeline import subject  # noqa: E402
 import review_lane  # noqa: E402
 import train  # noqa: E402
 import train_lane  # noqa: E402
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the fold's readiness of the reports)
 
 OP, MY = "operator", "mythos"
 #: The branch of account 1 (lane `mythos`) that account 2's train lane must never take.
@@ -140,7 +141,8 @@ def case_020_each_accounts_train_lane_takes_only_its_own_members(expect):
     reps = reports.load_reports(d)
     for me, want in ((OP, ["b-op-1", "b-op-2"]), (MY, [INCIDENT, "b-my-ledger"])):
         acc = ow.Accounts.of(me, reps, LEDGER)
-        ready, refused = train.ready_branches(reps, tips.get, lambda b: False, accounts=acc)
+        got = lane_import.readiness(reps, tips.get, lambda b: False, accounts=acc)
+        ready, refused = got.ready, got.refused
         expect.equal(f"{me}: the READY branches are its own only, each carrying its owner",
                      ([r.branch for r in ready], {r.owner for r in ready}), (want, {me}))
         others = sorted(b for b in tips if b not in want and b != "b-nobody")

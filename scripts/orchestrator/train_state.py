@@ -81,7 +81,7 @@ HOLD_ENDED = "hold-ended"
 #: THE STAMP JOURNALS (DESIGN-landing-pipeline.md section 5.2): one per branch whose READY report the train lane stamps,
 #: `<coord>/train-lane/<account>/stamps/<branch, quoted>.jsonl`, written and read as a train's journal is (`append`,
 #: `read`), the stamps' answer files beside it. Every event names the branch tip's whole sha (train_lane writes the tip
-#: train._readiness proved the report's HEAD names, never the report's spelling of it); an event naming another sha
+#: lane_import.readiness proved the report's HEAD names, never the report's spelling of it); an event naming another sha
 #: starts a new ROUND, and the branch's stamp state is the fold of its newest round (`fold_stamp`). `marked`,
 #: `notified`, `parked` and `fault` mean there what they mean in a train's journal.
 STAMPS = "stamps"

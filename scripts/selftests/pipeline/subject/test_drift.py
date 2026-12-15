@@ -10,8 +10,10 @@ a function DERIVES a state when
       patch-equivalence test: is a tip on main, did main receive its work), or `rev-list` beside a name of main; or
   (2) its name says it decides one: a word of its name is one of STATE_WORDS (landed, carried, carrier, contained, ready,
       stamped, unstamped, finished, unfinished, lifecycle), or it is `nothing_to_land` or `on_main`;
-and it does not ask the fold: a function that calls `subject.<x>` or `lane_import.<x>` reads the one state, so it is a
-reader, never a derivation.
+and it does not ask the fold: a function that calls `subject.<x>` or `lane_import.<x>` reads the one state, and so does
+one that calls by name a function of its own file that reads it, or defines one (`_readers`: the train lane's `ready`
+effect asks its `readiness`, which asks `lane_import.readiness`; flow_numbers' `landed_at_from` makes the reader of when
+a head reached main), so it is a reader, never a derivation.
 
 THE DECLARATIONS (`DERIVED`): (file, function) -> the reason, which begins with one of
   "other question: "     the function answers a question that is no subject's state (a tip against its own remote, an
@@ -50,30 +52,18 @@ _REPLAY = "moves at step 9: "
 _IMPORT = "moves at step 10: "
 DERIVED: dict[tuple[str, str], str] = {
     # ── landed / nothing to land ──
-    ("scripts/orchestrator/flow_numbers.py", "landed_at_from"):
-        _REST + "when a branch landed, read from the merge record or ancestry; the LANDED event carries its time",
-    ("scripts/orchestrator/flow_numbers.py", "landed_at_from.by_head"):
-        _REST + "a head's landing time by ancestry; the LANDED event carries it",
-    ("scripts/orchestrator/flow_numbers.py", "landed_at_from.landed"):
-        _REST + "a branch's landing time; the LANDED event carries it",
     ("scripts/orchestrator/flow_numbers.py", "landed_notes"):
         "other question: the notes whose status turned landed on main, read from the work register's history",
     ("scripts/orchestrator/flow_numbers.py", "landed_figures"):
         "other question: the flow numbers computed from the landed notes",
-    ("scripts/orchestrator/landing_measure.py", "done_times.is_ancestor"):
-        _REST + "a report's head on main by ancestry (the measurement's own git runner); the LANDED event answers it",
     ("scripts/orchestrator/landing_measure.py", "done_times.finished"):
         "other question: the commit time of a report's head, a measurement",
     ("scripts/orchestrator/land_lane.py", "note_landed"):
         "other question: a kb/Work note's status on main, the work register's state, not a subject's",
     ("scripts/orchestrator/land_lane.py", "finished"):
         "other question: whether a landing attempt's process has ended (its exit code or DIED)",
-    ("scripts/orchestrator/train.py", "contained_in"):
-        _REST + "a member inside the branch being landed, by ancestry; the CARRIED fact answers it",
     ("scripts/orchestrator/train_lane.py", "fix_landed"):
         "other question: whether MAIN RED's fix went to main, asked of the injected effect, which reads subject",
-    ("scripts/orchestrator/train_lane.py", "shares_unlanded"):
-        _REST + "two READY tips that share a commit main lacks, for the lone wait; integrate's partner rule",
     ("scripts/orchestrator/enqueue.py", "land"):
         "other question: whether main moved past the branch's base (merge main in again); its nothing-to-land test "
         "reads subject.nothing_to_land",
@@ -98,7 +88,8 @@ DERIVED: dict[tuple[str, str], str] = {
     ("scripts/prune_worktrees.py", "lifecycle"):
         _REST + "the survey's lifecycle rule over its measured row; the survey step folds it",
     ("scripts/orchestrator/checkpoint.py", "worktrees"):
-        _REST + "a worktree's commits not on main (rev-list); the survey's",
+        "other question: the count of a worktree's commits past main the operator's checkpoint shows; it decides no "
+        "state (the survey's own reading of a branch is prune_worktrees.lifecycle)",
     ("scripts/spec/gen_ledger.py", "measure_landings"):
         "other question: the ledger's count of landings on main, a measurement of history",
     ("scripts/spec/work.py", "unobserved_since_fix"):
@@ -117,14 +108,8 @@ DERIVED: dict[tuple[str, str], str] = {
         _REST + "a carried branch's findings answered by its carrier's review; the review stage's",
     ("scripts/prune_worktrees.py", "notes_carried"):
         "other question: the notes a branch carries, for the rule of evidence",
-    ("scripts/orchestrator/inflight.py", "branch_carrier"):
-        _REST + "the finished branch that contains another (the planner's carrier); the CARRIED fact answers it",
     ("scripts/orchestrator/inflight.py", "branch_carrier.carried"):
         _REST + "the planner's carrier of one branch; the CARRIED fact answers it",
-    ("scripts/orchestrator/landing_states.py", "carried"):
-        _REST + "carriage read from the survey's rows; the fold's CARRIED state answers it",
-    ("scripts/orchestrator/landing_states.py", "integration_carried"):
-        _LATER + "a hand integration's parts; no hand integration exists after section 5.1",
     ("scripts/orchestrator/landing_states.py", "carried_why"):
         _LATER + "the planner's words for a hand integration's part",
     ("scripts/orchestrator/landing_check.py", "check.contained"):
@@ -144,28 +129,12 @@ DERIVED: dict[tuple[str, str], str] = {
     ("scripts/orchestrator/lane_replay.py", "World._carried"):
         _REPLAY + "the replay harness's planted carriage, replaced with the train lane it replays",
     # ── READY ──
-    ("scripts/orchestrator/reports.py", "Report.ready"):
-        _REST + "READY read from a report's status and stamp; VALIDATED at H is the record",
-    ("scripts/orchestrator/reports.py", "Report.stamped"):
-        _REST + "the READY stamp at the report's head; VALIDATED at H is the record",
-    ("scripts/orchestrator/reports.py", "Report.unstamped"):
-        _REST + "a READY report with no stamp at its head; SUBMITTED awaiting validation",
-    ("scripts/orchestrator/train.py", "ready_branches"):
-        _REST + "the READY branches of the reports; integrate reads the VALIDATED and REVIEWED subjects",
-    ("scripts/orchestrator/train.py", "unstamped_branches"):
-        _REST + "the READY branches awaiting their stamp; validate's SUBMITTED subjects",
-    ("scripts/orchestrator/train.py", "waiting_ready"):
-        _LATER + "the READY branches the solo refusal counts; no solo landing after section 5.1",
-    ("scripts/orchestrator/train_lane.py", "real_effects.ready"):
-        _REST + "the train lane's READY members; integrate's",
     ("scripts/orchestrator/lane_replay.py", "World._ready"):
         _REPLAY + "the replay harness's planted READY members",
     ("scripts/orchestrator/lane_replay.py", "World._unstamped"):
         _REPLAY + "the replay harness's planted unstamped members",
     ("scripts/orchestrator/lane_replay.py", "stamped_as_expected"):
         _REPLAY + "the replay harness's check of the stamps it planted",
-    ("scripts/orchestrator/plan_wave.py", "PlanState.stamped"):
-        _REST + "a finished report whose review stamped FINDINGS; the review stage's outcome",
     ("scripts/linux_gate_record.py", "ready"):
         "other question: whether a Linux run would start now (another meaning of the word)",
     ("scripts/linux_gate_record.py", "is_ready"):
@@ -177,12 +146,6 @@ DERIVED: dict[tuple[str, str], str] = {
     ("scripts/rendered_views.py", "View.stamped"):
         "other question: a rendered view's stamp of its generator",
     # ── finished ──
-    ("scripts/orchestrator/reports.py", "Report.finished"):
-        _REST + "a finished report (DONE, DISCHARGED with work, GATE-PENDING GREEN); the job's end and REVIEWED",
-    ("scripts/orchestrator/reports.py", "unfinished"):
-        _REST + "a report whose work stopped short; the job step's dead job re-enters its stage (5.8)",
-    ("scripts/orchestrator/plan_wave.py", "finished_main"):
-        _REST + "the rolling wave's finished-report exit code",
     ("scripts/orchestrator/jobs.py", "finish.finished"):
         "other question: a job record's end, written by the job step",
     ("scripts/orchestrator/cancel_superseded.py", "unfinished_runs"):
@@ -224,8 +187,17 @@ def _own_nodes(fn: ast.AST) -> Iterator[ast.AST]:
             stack.extend(ast.iter_child_nodes(n))
 
 
-def _mechanisms(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
-    """How `fn` derives a state (module doc), [] when it does not or when it asks the fold."""
+def _calls_fold(own: list[ast.AST]) -> bool:
+    return any(_is_fold_call(n) for n in own)
+
+
+def _local_calls(own: list[ast.AST]) -> set[str]:
+    """The bare names `fn`'s own body calls (`f(...)`): a function of its own file it may call."""
+    return {n.func.id for n in own if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+
+
+def _mechanisms(fn: ast.FunctionDef | ast.AsyncFunctionDef, reads: bool = False) -> list[str]:
+    """How `fn` derives a state (module doc), [] when it does not or when it reads the fold (`reads`, `_readers`)."""
     own = list(_own_nodes(fn))
     strings = {n.value for n in own if isinstance(n, ast.Constant) and isinstance(n.value, str)}
     names = {n.id for n in own if isinstance(n, ast.Name)} | {n.attr for n in own if isinstance(n, ast.Attribute)}
@@ -233,14 +205,33 @@ def _mechanisms(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
     if "rev-list" in strings and ("MAIN" in names or any("main" in s for s in strings)):
         found.append("rev-list against main")
     words = set(fn.name.lower().strip("_").split("_"))
-    if (words & STATE_WORDS or fn.name.strip("_") in STATE_NAMES) and not any(_is_fold_call(n) for n in own):
+    if (words & STATE_WORDS or fn.name.strip("_") in STATE_NAMES) and not (reads or _calls_fold(own)):
         found.append("a state's name")
     return found
+
+
+def _readers(tree: ast.AST) -> set[int]:
+    """The functions of one file (by node id) that read the fold: each calls `subject.<x>` or `lane_import.<x>`, calls
+    by name a function of the same file that does, or defines one (a factory whose function reads the fold), to a fixed
+    point."""
+    fns = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    own = {id(f): list(_own_nodes(f)) for f in fns}
+    inner = {id(f): [n for n in own[id(f)] if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))] for f in fns}
+    readers = {id(f) for f in fns if _calls_fold(own[id(f)])}
+    while True:
+        names = {f.name for f in fns if id(f) in readers}
+        grown = {id(f) for f in fns if id(f) not in readers
+                 and (_local_calls(own[id(f)]) & names or any(id(n) in readers for n in inner[id(f)]))}
+        if not grown:
+            return readers
+        readers |= grown
 
 
 def _derivations(rel: str, source: str) -> dict[tuple[str, str], list[str]]:
     """{(rel, function): its mechanisms} of every function of `source` that derives a subject state (module doc)."""
     out: dict[tuple[str, str], list[str]] = {}
+    tree = ast.parse(source)
+    readers = _readers(tree)
 
     def walk(node: ast.AST, stack: list[str]) -> None:
         for ch in ast.iter_child_nodes(node):
@@ -248,13 +239,13 @@ def _derivations(rel: str, source: str) -> dict[tuple[str, str], list[str]]:
                 if _self_test_name(ch.name):
                     continue
                 q = [*stack, ch.name]
-                if not isinstance(ch, ast.ClassDef) and (how := _mechanisms(ch)):
+                if not isinstance(ch, ast.ClassDef) and (how := _mechanisms(ch, id(ch) in readers)):
                     out[(rel, ".".join(q))] = how
                 walk(ch, q)
             else:
                 walk(ch, stack)
 
-    walk(ast.parse(source), [])
+    walk(tree, [])
     return out
 
 
@@ -311,6 +302,20 @@ def reads_the_fold(branch):
 def ready_reader(rows):
     return lane_import.carried_by_trains(rows)
 
+def readiness(rows):
+    return lane_import.readiness(rows)
+
+def ready(rows):
+    return readiness(rows).ready
+
+def finished(rows):
+    return is_ready(rows)
+
+def landed_at_from(merged):
+    def landed(branch):
+        return merged.get(branch) or subject.landed_at(branch)
+    return landed
+
 def outer():
     def carried():
         return 1
@@ -321,10 +326,12 @@ def _self_test_landed():
 '''
     got = _derivations("scripts/x.py", src)
     expect.equal("an ancestry test, a cherry, a rev-list against main, a state's name and a nested state's name are "
-                 "found; a rev-list of no main, a reader of the fold and a self-test are not",
+                 "found, and one that calls a function of its own file that derives a state; a rev-list of no main, a "
+                 "reader of the fold, one that calls a reader of its own file and a self-test are not",
                  {fn: how for (_, fn), how in got.items()},
                  {"landed": ["--is-ancestor", "a state's name"], "by_patch": ["cherry"],
-                  "ahead": ["rev-list against main"], "is_ready": ["a state's name"], "outer.carried": ["a state's name"]})
+                  "ahead": ["rev-list against main"], "is_ready": ["a state's name"], "outer.carried": ["a state's name"],
+                  "finished": ["a state's name"]})
     declared = {("scripts/x.py", "landed"): "moves at step 8: x", ("scripts/x.py", "gone"): "other question: y",
                 ("scripts/x.py", "by_patch"): "because"}
     bad = _findings(got, declared)
@@ -340,7 +347,11 @@ def case_c_the_deleted_deciders_stay_deleted(expect):
     """The duplicates this step deleted (CLAUDE.md rule 4) are not defined again in the modules they left, and the train
     lane's effect that read ancestry asks the fold."""
     for rel, name in (("scripts/prune_worktrees.py", "nothing_to_land"), ("scripts/orchestrator/train.py", "landed"),
-                      ("scripts/orchestrator/train.py", "live_trains")):
+                      ("scripts/orchestrator/train.py", "live_trains"), ("scripts/orchestrator/train.py", "ready_branches"),
+                      ("scripts/orchestrator/train.py", "unstamped_branches"), ("scripts/orchestrator/train.py", "_readiness"),
+                      ("scripts/orchestrator/reports.py", "ready"), ("scripts/orchestrator/reports.py", "stamped"),
+                      ("scripts/orchestrator/reports.py", "unstamped"), ("scripts/orchestrator/reports.py", "finished"),
+                      ("scripts/orchestrator/reports.py", "unfinished")):
         tree = ast.parse((REPO / rel).read_text(encoding="utf-8"))
         expect(f"{rel} defines no `{name}`", not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
                                                     and n.name == name for n in ast.walk(tree)))

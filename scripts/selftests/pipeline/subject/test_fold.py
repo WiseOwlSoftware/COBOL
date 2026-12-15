@@ -5,7 +5,8 @@ submission (H1); a carrier that ends without landing gives the subject back; one
 carriers (a train and its bisected subset); a terminal state takes no fact; a hold overlays a state and its
 release restores it; the journal writes only what the fold admits. The one rule of nothing to land is replayed on the
 recorded shapes against the ancestry test the landing, the train readiness and the MAIN RED fix check read before it
-(a branch whose merge leaves main's tree as it is; a branch that only deletes a stamped DEVLOG entry). Each replayed
+(a branch whose merge leaves main's tree as it is; a branch that only deletes a stamped DEVLOG entry), and the ancestry of
+the old lanes' carriage (contains, landed_at, shares_unlanded) beside it. Each replayed
 record and its source are listed in the fold inventory of the pipeline redesign's work note.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/subject/test_fold.py"""
 from __future__ import annotations
@@ -200,6 +201,50 @@ def case_h_the_one_rule_of_nothing_to_land_against_the_ancestry_test(expect):
                  (None, None))
     expect.equal("subject.landed reads a local branch by the one rule",
                  (sj.landed("carried", repo.path), sj.landed("real-work", repo.path)), (True, False))
+
+
+def case_i_the_ancestry_of_the_old_lanes_carriage(expect):
+    """subject.contains, landed_at and shares_unlanded: the ancestry the train's solo refusal, the train lane's lone wait
+    and the measurements read, through the reader's own git runner. A head whose work main received as other commits is
+    NOTHING TO LAND by the one rule and has no landing time of its own (the measurements' disagreement with the survey:
+    kb/Work PB7203's readers addendum)."""
+    repo = _scratch("subject-carriage-")
+    repo.git("switch", "-q", "-c", "lone", "main")
+    repo.commit("lone", {"src/L.cs": "class L {}\n"})
+    repo.git("switch", "-q", "-c", "stacked", "lone")
+    repo.commit("stacked", {"src/S.cs": "class S {}\n"})
+    repo.git("switch", "-q", "-c", "beside", "main")
+    repo.commit("beside", {"src/B.cs": "class B {}\n"})
+    repo.git("switch", "-q", "-c", "picked", "main")
+    repo.commit("the fix", {"src/P.cs": "class P {}\n"})
+    repo.git("switch", "-q", "main")
+    repo.commit("a successor lands the same fix", {"src/P.cs": "class P {}\n"})
+    repo.git("merge", "-q", "--no-ff", "-m", "Merge pull request #2 from beside", "beside")
+    repo.git("push", "-q", "origin", "main")
+    repo.git("fetch", "-q", "origin")
+
+    def git(args):
+        p = repo.run(*args)
+        return p.returncode, p.stdout
+
+    tip = {b: repo.git("rev-parse", b) for b in ("lone", "stacked", "beside", "picked", "main")}
+    expect.equal("contains: a carrier holds the commit itself; a branch cut beside it, an unknown commit and a successor "
+                 "that replays the work as other commits are not held",
+                 (sj.contains(tip["stacked"], tip["lone"], git), sj.contains(tip["lone"], tip["stacked"], git),
+                  sj.contains(tip["stacked"], "0" * 40, git), sj.contains("origin/main", tip["picked"], git),
+                  sj.contains(tip["lone"], tip["lone"], git)),
+                 (True, False, False, False, True))
+    expect.equal("landed_at: the merge that took a head is its time; a head main does not hold has none, though the one "
+                 "rule reads it NOTHING TO LAND",
+                 (bool(sj.landed_at(tip["beside"], git)), sj.landed_at(tip["lone"], git),
+                  sj.landed_at(tip["picked"], git), sj.nothing_to_land("picked", repo.path)),
+                 (True, None, None, ""))
+    expect.equal("shares_unlanded: a branch built on another shares its commit main lacks; one cut from main shares none; "
+                 "a commit git does not know answers nothing",
+                 (sj.shares_unlanded(tip["main"], tip["lone"], tip["stacked"], git),
+                  sj.shares_unlanded(tip["main"], tip["lone"], tip["beside"], git),
+                  sj.shares_unlanded(tip["main"], tip["lone"], "0" * 40, git)),
+                 (True, False, False))
 
 
 if __name__ == "__main__":

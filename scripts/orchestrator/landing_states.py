@@ -265,14 +265,16 @@ def integration(name: str) -> bool:
 def carried(rows: Iterable) -> dict[str, str]:
     """{branch: its carrier} of every survey row the survey reads carried (section 7.4): IN FLIGHT with a `carrier`
     (prune_worktrees.contained: a train's member, a branch a reported carrier contains or replays, a hand integration's
-    part; prune_worktrees.carrying_landing_branch: a branch an enqueued pull request contains). The carrier lands it, so
+    part; prune_worktrees.carrying_landing_branch: a branch an enqueued pull request contains), each read into the
+    fold as its branch CARRIED by that carrier (lane_import.carried_by_survey). The carrier lands it, so
     it is the carrier's, whoever the carrier is, and no lane step makes a subject of it: no train and no stamp (its row
     is not READY, train_lane.offered), no agent (review_lane.tick, beside the HELD rows), no close and no resume
     (jobs.subjects, jobs.real_step), and the jobs step says so with the row's own why. The planner keeps a part a hand
     integration carries off every arm (`integration_carried`, plan_wave.plan_held: section 6.2). THE one reader of
     carriage. A row is read by `_field`."""
-    return {str(_field(r, "name")): carrier for r in rows
-            if _field(r, "state") == "IN FLIGHT" and (carrier := str(_field(r, "carrier") or ""))}
+    from pipeline import lane_import  # noqa: PLC0415  (scripts/pipeline/: the fold of the survey's carriage)
+    return lane_import.carried_by_survey((str(_field(r, "name")), str(_field(r, "state")), str(_field(r, "carrier") or ""),
+                                          _field(r, "tip")) for r in rows)
 
 
 def integration_carried(rows: Iterable) -> dict[str, str]:

@@ -35,7 +35,7 @@ WHAT THE READERS DO WITH IT. The branch survey (prune_worktrees.live_survey) car
 another account reads OTHER ACCOUNT, and one whose owner cannot be read reads OWNER UNKNOWN, in place of every state
 someone of this account would act on (READY, WAITING FOR REVIEW, WAITING TO LAND, STOPPED, BOUNCED, DECISION: the state
 it reads for its owner stays on the row). The planner treats both as in flight (no finisher over them);
-the review lane, the train lane (train.ready_branches) and the landing lane (land_lane.candidates) take no such branch and
+the review lane, the train lane (lane_import.readiness) and the landing lane (land_lane.candidates) take no such branch and
 say each one they pass over once per tick. enqueue.py reads no owner: the owner's own hand landing is
 never blocked, and the solo refusal counts only this account's READY branches.
 """

@@ -258,26 +258,42 @@ subject is landed at the head its train carried (5.1).
 | the journal | `Journal`: one JSON line per fact under `<coord>/pipeline/subjects/`, appended through `detached.open_shared_text`; `record` folds strictly and writes nothing the fold refuses |
 | the one rule | `nothing_to_land(rev, repo, main_tree, main)`, git's own merge (`git_merge.merged_tree`) and the DEVLOG rule (`devlog.carrier_of`); `landed(branch)` asks it of a local branch |
 
-**The old lanes' state, through one adapter.** Until section 9 the old lanes keep a train's state in its train report.
-`scripts/pipeline/lane_import.py` is the one module that reads those files into facts for the fold (`trains`,
-`carried_by_trains`); section 9's `pipeline import` writes the same facts into the journals once and the adapter is deleted
-with the lanes. It names a member two live train reports carry (`Import.refusals`) instead of answering with one of them.
+| the old lanes' carriage | `contains(carrier, rev, git)`, the one ancestry test (a carrier holds the commit itself); `landed_at(head, git)`, when main took a head; `shares_unlanded(base, a, b, git)`, two tips on one line main lacks; each reads through the reader's own git runner |
+
+**The old lanes' state, through one adapter.** Until section 9 the old lanes keep a subject's state in their own files.
+`scripts/pipeline/lane_import.py` is the one module that reads those files into facts for the fold; section 9's `pipeline
+import` writes the same facts into the journals once and the adapter is deleted with the lanes:
+
+| File | Facts, and the readings |
+|---|---|
+| a train report | the train SUBMIT with its members, VALIDATED once released, LANDED or ABANDONED by its branch; each member CARRIED by it (`trains`, `carried_by_trains`). A member two live train reports carry is named (`Import.refusals`), never answered with one of them |
+| a fix-lane report | its branch's submission at its HEAD (`report_events`), of one of three lanes (`Subject.lane`): READY (SUBMIT; VALIDATED when its READY stamp is at its HEAD), its own gate (DONE, DISCHARGED with work, GATE-PENDING: VALIDATING, RED or VALIDATED by its handed gate, then REVIEWED or TURNED BACK by its review stamp), stopped short (SPLIT, NOT STARTED; TURNED BACK when a lane turned it back). `ready`, `unstamped`, `finished`, `findings` and `unfinished` are readings of that state |
+| the reports with the branches | `readiness`: each branch's newest READY report folded with its train (CARRIED), its branch (ABANDONED when gone, NOTHING TO LAND by the one rule) and its tip; VALIDATED at the tip is READY, SUBMITTED is UNSTAMPED, every other READY report is refused with its reason. The train lane, `train.py plan` and the solo refusal's count read it |
+| a survey row | `carried_by_survey`: an IN FLIGHT row naming a carrier is its branch CARRIED by that carrier (`landing_states.carried`) |
 
 **The drift test** (`scripts/selftests/pipeline/subject/test_drift.py`) reads every tracked Python file under `scripts/`
 that is no self-test. A function derives a state when its own body holds the git argument `--is-ancestor` or `cherry`, or
 `rev-list` beside a name of `main`, or when its name says it decides one (a word of landed, carried, carrier, contained,
-ready, stamped, unstamped, finished, unfinished, lifecycle; `nothing_to_land`, `on_main`) and it asks neither `subject` nor
-`lane_import`. Every such function outside the fold and its adapter is a finding unless the test's `DERIVED` table names
+ready, stamped, unstamped, finished, unfinished, lifecycle; `nothing_to_land`, `on_main`) and it reads no fold: it calls
+neither `subject` nor `lane_import`, no function of its own file that does, and defines none (a factory of a reader reads
+the fold). Every such function outside the fold and its adapter is a finding unless the test's `DERIVED` table names
 it, with a reason of one of two forms: "other question" (a tip against its own pushed branch, an adoption, a gate's carried
 result, a note's status in the work register; it stays) or "moves at step N" (a subject state still derived beside the
 fold, which build step N moves to the fold and deletes). An entry that names no derivation is a finding too, so the table
-shrinks as each step lands. Step 4 moved the landed family: `prune_worktrees.nothing_to_land`, `train.landed` and
-`train.live_trains` are deleted, and the survey, the train readiness, the close, the MAIN RED fix check and the landing
-read the fold. The rest of step 4 (the table's "moves at step 4" entries) moves the READY and finished families and the
-survey's carriage to the fold, reading the fix-lane reports through the same adapter; the solo refusal's count and the hand
-integration's carriage leave with step 8's one path, the replay harness's planted states with step 9, and the retired
-applier's carriage (`prune_worktrees.carried`) with section 9's import. The inventory, the rules of every decider and where
-they disagreed are kb/Work PB7203's fold inventory.
+shrinks as each step lands. Step 4 moved the landed family (`prune_worktrees.nothing_to_land`, `train.landed` and
+`train.live_trains` are deleted; the survey, the close, the MAIN RED fix check and the landing read the fold), the READY
+family (`Report.ready`, `stamped`, `unstamped`, `train.ready_branches`, `unstamped_branches` and `_readiness` are deleted;
+the train lane, `plan`, the stamp and the solo refusal read `lane_import`), the finished family (`Report.finished` and
+`reports.unfinished` are deleted; the planner, its `--finished` exit code, the review stamp, the in-flight claims and the
+measurements read `lane_import`), the survey's carriage reader (`landing_states.carried`) and the ancestry readers
+(`train.contained_in` and `train_lane.shares_unlanded` are deleted; they and the measurements' ancestry read
+`subject.contains`, `landed_at`, `shares_unlanded`). What step 4 still owes is the survey's own state machine: its
+lifecycle rule (`prune_worktrees.lifecycle`) and its carriage by the ancestry graph (`prune_worktrees.contained`,
+`answered_by_carrier`, the planner's `inflight.branch_carrier`), which read the batched ancestry graph
+(`git_batch.Ancestry`) rather than one git process per pair. The hand integration's words (`landing_states.carried_why`)
+leave with step 8's one path, the replay harness's planted states with step 9, and the retired applier's carriage
+(`prune_worktrees.carried`) with section 9's import. The inventory, the rules of every decider and where they disagreed
+are kb/Work PB7203's fold inventory and its readers addendum.
 
 ### 5.5 One owner of a worktree
 
