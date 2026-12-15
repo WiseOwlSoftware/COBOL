@@ -84,6 +84,9 @@ def case_d_a_carrier_that_ends_without_landing_gives_the_subject_back(expect):
                      (s.state, s.head, s.carrier), (S.VALIDATED, H, None))
     s = sj.fold("m", _member(_carried(), E(F.UNCARRIED)))
     expect.equal("UNCARRIED gives one member back", (s.state, s.carrier), (S.VALIDATED, None))
+    s = sj.fold("m", _member(_carried("T1"), _carried("T2")), {"T1": _train(E(F.RED, T))}, strict=True)
+    expect.equal("a member whose train went RED may ride the next train: the red carrier no longer holds it",
+                 (s.state, s.carrier), (S.IN_TRAIN, "T2"))
 
 
 def case_e_one_subject_is_never_carried_by_two_live_carriers(expect):

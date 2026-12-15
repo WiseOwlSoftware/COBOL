@@ -3,7 +3,7 @@
 its one adapter, scripts/pipeline/lane_import.py) derives a subject's state from git, reports or files, unless `DERIVED`
 names it with the reason it may.
 
-THE DETECTION (`derivations`), over the syntax tree of every tracked Python file under scripts/ that is no self-test (a
+THE DETECTION (`_derivations`), over the syntax tree of every tracked Python file under scripts/ that is no self-test (a
 file under a `selftests/` tree, a `test_*.py`, and every function whose name says it is a self-test plant fixtures):
 a function DERIVES a state when
   (1) its own body (nested functions are their own) holds the git argument `--is-ancestor` or `cherry` (an ancestry or
@@ -238,7 +238,7 @@ def _mechanisms(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
     return found
 
 
-def derivations(rel: str, source: str) -> dict[tuple[str, str], list[str]]:
+def _derivations(rel: str, source: str) -> dict[tuple[str, str], list[str]]:
     """{(rel, function): its mechanisms} of every function of `source` that derives a subject state (module doc)."""
     out: dict[tuple[str, str], list[str]] = {}
 
@@ -264,16 +264,16 @@ def _in_scope(rel: str) -> bool:
             and not name.startswith("test_") and rel not in OWNERS)
 
 
-def tree_derivations() -> dict[tuple[str, str], list[str]]:
+def _tree_derivations() -> dict[tuple[str, str], list[str]]:
     files = live_tools.tracked(REPO, (".py",), scratch_repo.git_env())
     out: dict[tuple[str, str], list[str]] = {}
     for rel in files:
         if rel and _in_scope(rel):
-            out.update(derivations(rel, (REPO / rel).read_text(encoding="utf-8")))
+            out.update(_derivations(rel, (REPO / rel).read_text(encoding="utf-8")))
     return out
 
 
-def findings(found: dict[tuple[str, str], list[str]], declared: dict[tuple[str, str], str]) -> list[str]:
+def _findings(found: dict[tuple[str, str], list[str]], declared: dict[tuple[str, str], str]) -> list[str]:
     bad = [f"{f}#{fn} derives a subject state ({', '.join(how)}) outside scripts/pipeline/subject.py: read the fold, or "
            f"declare it in DERIVED with its reason" for (f, fn), how in sorted(found.items()) if (f, fn) not in declared]
     bad += [f"DERIVED names {f}#{fn}, which derives no subject state: delete the entry"
@@ -285,7 +285,7 @@ def findings(found: dict[tuple[str, str], list[str]], declared: dict[tuple[str, 
 
 def case_a_the_tree_derives_no_state_outside_the_fold(expect):
     expect.equal("every derivation outside the fold is declared, and every declaration names one",
-                 findings(tree_derivations(), DERIVED), [])
+                 _findings(_tree_derivations(), DERIVED), [])
 
 
 def case_b_the_detection(expect):
@@ -319,7 +319,7 @@ def outer():
 def _self_test_landed():
     return git("merge-base", "--is-ancestor", "a", "b")
 '''
-    got = derivations("scripts/x.py", src)
+    got = _derivations("scripts/x.py", src)
     expect.equal("an ancestry test, a cherry, a rev-list against main, a state's name and a nested state's name are "
                  "found; a rev-list of no main, a reader of the fold and a self-test are not",
                  {fn: how for (_, fn), how in got.items()},
@@ -327,7 +327,7 @@ def _self_test_landed():
                   "ahead": ["rev-list against main"], "is_ready": ["a state's name"], "outer.carried": ["a state's name"]})
     declared = {("scripts/x.py", "landed"): "moves at step 8: x", ("scripts/x.py", "gone"): "other question: y",
                 ("scripts/x.py", "by_patch"): "because"}
-    bad = findings(got, declared)
+    bad = _findings(got, declared)
     expect("an undeclared derivation, a stale entry and a reason of neither form are each a finding",
            any("x.py#ahead derives" in b for b in bad) and any("names scripts/x.py#gone" in b for b in bad)
            and any("reason for scripts/x.py#by_patch" in b for b in bad), str(bad))
@@ -345,7 +345,7 @@ def case_c_the_deleted_deciders_stay_deleted(expect):
         expect(f"{rel} defines no `{name}`", not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
                                                     and n.name == name for n in ast.walk(tree)))
     expect("train_lane's on_main effect asks the fold",
-           ("scripts/orchestrator/train_lane.py", "real_effects.on_main") not in tree_derivations())
+           ("scripts/orchestrator/train_lane.py", "real_effects.on_main") not in _tree_derivations())
 
 
 if __name__ == "__main__":

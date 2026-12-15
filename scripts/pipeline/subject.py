@@ -236,7 +236,26 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
         if strict:
             raise Refused(f"{subject_id}: {why}")
 
+    def settle() -> None:
+        """Apply the carrier's own end (`carriers`): it landed, so this subject landed at the head it carried; it ended
+        without landing, so this subject is back in the state it had before it was carried."""
+        nonlocal progress, head, carrier, landed, evidence, before_carried
+        if carrier is None:
+            return
+        c = carriers.get(carrier)
+        if (follows := _carrier_end(c)) is not None:
+            progress = follows
+            if follows in ON_MAIN:
+                landed = head
+                evidence = f"carried by {carrier} at {(head or '')[:12]}, which reached main"
+                carrier, before_carried = None, None
+        elif _released(c):
+            progress, head = before_carried or (State.SUBMITTED, head)
+            evidence = f"{carrier} ended {c.progress.value} without landing it"
+            carrier, before_carried = None, None
+
     for e in events:
+        settle()
         f = e.fact
         if progress is None and f != Fact.SUBMIT:
             refuse(f"{f.value} before the subject was submitted")
@@ -283,19 +302,9 @@ def fold(subject_id: str, events: Sequence[Event], carriers: Mapping[str, Subjec
             evidence = str(e.data.get("evidence") or e.data.get("why") or e.data.get("class") or "")
             if f in (Fact.LANDED, Fact.NOTHING, Fact.BYPASS, Fact.ABANDONED):
                 carrier, before_carried = None, None
+    settle()
     if progress is None:
         progress = State.SUBMITTED
-    if carrier is not None:
-        c = carriers.get(carrier)
-        if (follows := _carrier_end(c)) is not None:
-            progress = follows
-            if follows in ON_MAIN:
-                landed = head
-                evidence = f"carried by {carrier} at {(head or '')[:12]}, which reached main"
-        elif _released(c):
-            progress, head = before_carried or (State.SUBMITTED, head)
-            evidence = f"{carrier} ended {c.progress.value} without landing it"
-            carrier = None
     state = State.HELD if held is not None and progress not in TERMINAL else progress
     return Subject(subject_id, kind, state, progress, head, branch, carrier, landed, held, evidence, members)
 
