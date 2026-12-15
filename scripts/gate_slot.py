@@ -7,7 +7,8 @@ and THE SHARED GATE SETTING, the cap, that every gate reads from the same place.
     python scripts/gate_slot.py status                                   # the setting, every slot, the queue
     python scripts/gate_slot.py child-run [--label TEXT] -- <command>    # one slot of the host-wide child budget (below)
     python scripts/gate_slot.py set-cap N [--until ISO] [--why TEXT]     # the cap, for every gate at once
-    python scripts/gate_slot.py clear [cap]                              # back to the coded default
+    python scripts/gate_slot.py set-check-cap N [--until ISO] [--why T]  # the check pool's cap (below)
+    python scripts/gate_slot.py clear [cap|check-cap]                    # back to the coded default
     python scripts/gate_slot.py --self-test                              # the arms of DESIGN §3.14.6
 
 ⛔ WHY. Concurrent gates starve each other: train 48's lander leg took 30.6 min against 9.6 quiet. Every gate therefore
@@ -71,6 +72,11 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            for its life, whatever gate, test host or partition starts it. The gate pool counts WHOLE GATES and orders them;
            this one counts compiler and program processes and orders nothing (a plain counting semaphore: no ticket, no
            commit admission, no job binding). `gate_slot.py child-run -- <command>` holds one around a command.
+  check    THE CHECK POOL (`CHECK_POOL`, `hold_check`): its own slots, tickets and settings under `check-slots/`, held
+           for its life by every standalone run of the gate's checks (`gate.py --audits-only`, `preflight.py`), which
+           runs BelowNormal by the same call. Those runs start outside any gate (the READY stamp, the train's pre-check,
+           an agent's own proof), so without it N of them ran N audit fan-outs and builds at once. Its admission is its
+           cap alone. A check started inside a holder's tree (CHECK_HELD_ENV) takes none.
 
 N is the settings' cap while it is live, else DEFAULT_SLOTS. ⛔ The cap does not span operating systems: a Windows
 lock and a WSL lock on a drvfs mount do not see each other. The repository's gates run on Windows, so a Linux run
@@ -120,6 +126,8 @@ _SLOT_FILE = re.compile(r"(\d+)\.lock")
 # (evidence impact-map-pb1708/m13: a whole-Conformance leg at 1.24x and 1.30x of quiet with one other gate, 1.58x with
 # two, 1.56x with three).
 DEFAULT_SLOTS = 2
+#: THE CHECK POOL'S CAP (CHECK_POOL): MEASURE-PENDING
+DEFAULT_CHECK_SLOTS = 2
 DEFAULT_POLL_S = 1.0
 #: THE GATE'S HEARTBEAT: while a gate waits for a slot or runs its tests, its console log gets a line at
 #: least this often, so a gate with nothing else to say is not silent. The loop's progress report reads that log (the
@@ -152,10 +160,16 @@ class Pool:
     cap_name: str
     default_cap: int
     keys: tuple[str, ...]  # the settings keys its settings.json may carry (a subset of GateSettings.KEYS)
+    commit_admission: bool = True  # a waiter takes a free slot only once the host's commit can hold one more gate
 
 
 GATE_POOL = Pool("gate", "", "cap", DEFAULT_SLOTS, ("cap",))
-POOLS = (GATE_POOL,)
+#: ⛔ THE CHECK POOL (DESIGN-test-build-ci.md section 3.14.6; `hold_check`): the slots every standalone run of the gate's
+#: whole-population checks holds for its life, whoever starts it: `gate.py --audits-only` (the named audits included) and
+#: `preflight.py`. The READY stamp, the train's pre-check, the probe's controls and every agent's own READY proof run
+#: them outside any gate, so nothing else bounds how many run at once. DEFAULT_CHECK_SLOTS is its coded default.
+CHECK_POOL = Pool("check", "check-slots", "check-cap", DEFAULT_CHECK_SLOTS, ("cap",), commit_admission=False)
+POOLS = (GATE_POOL, CHECK_POOL)
 #: What a slot holder's children run without (Slot.spawn_kwargs): the persistent build servers that would outlive them.
 BUILD_SERVERS_OFF = {"MSBUILDDISABLENODEREUSE": "1", "UseSharedCompilation": "false"}
 
@@ -677,6 +691,12 @@ class Heartbeat:
         return True
 
 
+def _by_cap_alone(_held: dict[int, str]) -> host_resources.Admission:
+    """The admission of a pool with no commit admission (`Pool.commit_admission`): its cap alone. The commit admission's
+    threshold is a whole gate's measured peak, which no check reaches."""
+    return host_resources.Admission(True, "admitted by the pool's cap alone")
+
+
 class GateSlots:
     """One POOL of the repository's gate cap: N slots, served in SERVICE order (every ticket of an earlier
     class first, ticket order within each class). N is read from the pool's settings on every poll, never fixed
@@ -685,12 +705,12 @@ class GateSlots:
 
     def __init__(self, root: Path, poll_s: float = DEFAULT_POLL_S, pool: Pool = GATE_POOL,
                  heartbeat: Callable[[], Heartbeat] = Heartbeat,
-                 admission: Callable[[dict[int, str]], host_resources.Admission] = host_resources.admit_now):
+                 admission: Callable[[dict[int, str]], host_resources.Admission] | None = None):
         """`heartbeat` makes the clock of one wait's heartbeat (`acquire`); a test passes one with a stepped clock.
         `admission` answers whether one more gate may take a slot, given the held slots' labels (the module docstring's
-        commit admission); a test injects the host's reading."""
+        commit admission, when the pool has one; else its cap alone); a test injects the host's reading."""
         self.root, self.poll_s, self.pool, self.heartbeat = root, poll_s, pool, heartbeat
-        self.admission = admission
+        self.admission = admission or (host_resources.admit_now if pool.commit_admission else _by_cap_alone)
         self.directory = root / pool.subdir if pool.subdir else root
 
     @classmethod
@@ -943,7 +963,35 @@ class GateSlots:
         except ValueError as e:  # a corrupt history must not hide the holders: status says it instead
             holds, problem = {}, str(e)
         return SlotState(self.directory, settings, settings.effective_cap(self.pool), held, waiting, held_s, holds,
-                         problem, self.pool, self.admission(held))
+                         problem, self.pool, self.admission(held) if self.pool.commit_admission else None)
+
+
+# ── the check pool ──────────────────────────────────────────────────────────────────────────────────────────────
+
+#: Names the check slot this process's tree already holds (`hold_check`), so a check a holder's tree starts takes none of
+#: its own and never waits on its own holder. No product prefix (gate_host.PRODUCT_PREFIXES), so no scrub drops it.
+CHECK_HELD_ENV = "WISEOWL_CHECK_SLOT"
+
+
+def check_slots(root: Path | None = None) -> GateSlots:
+    """The CHECK_POOL under the slot directory `root` (default: this repository's, `slot_dir`)."""
+    return GateSlots(root if root is not None else slot_dir(), pool=CHECK_POOL)
+
+
+def hold_check(label: str, say: Callable[[str], None] = print, root: Path | None = None) -> Slot | None:
+    """⛔ THE ENTRY OF A STANDALONE WHOLE-POPULATION CHECK (CHECK_POOL; DESIGN-test-build-ci.md section 3.14.6): this
+    process and every process it starts run BelowNormal (`process_job.below_normal`), and it waits in service order for a
+    slot of the check pool, which it holds, its tree bound to it, until it exits. The class is the environment's
+    (`gate_class_from_env`: a stamp that serves a landing names `landing`). None, with no wait, when this process's tree
+    already holds a check slot (CHECK_HELD_ENV). The caller holds the returned slot for its life; the OS drops it when the
+    process dies."""
+    process_job.below_normal()
+    if held := os.environ.get(CHECK_HELD_ENV, "").strip():
+        say(f"gate-slot: inside a check that holds {held}: no check slot of its own")
+        return None
+    slot = check_slots(root).acquire(f"{label} (pid {os.getpid()}, since {time.strftime('%Y-%m-%d %H:%M:%S')})", say=say)
+    os.environ[CHECK_HELD_ENV] = f"{slot.describe()} (pid {os.getpid()})"
+    return slot
 
 
 # ── the host-wide child budget ──────────────────────────────────────────────────────────────────
@@ -1176,7 +1224,7 @@ def _cmd_child_run(args: argparse.Namespace) -> int:
 def _print_pool(st: SlotState) -> None:
     """One pool's section of `status`: the gate pool's first; each pool's own settings follow its heading."""
     print(f"gate-slot: {st.directory} — {len(st.held)} slot(s) held, cap {st.cap}, {len(st.waiting)} waiting"
-          + ("" if st.pool is GATE_POOL else f" ({st.pool.name} pool, kb/Work PB3724)"))
+          + ("" if st.pool is GATE_POOL else f" ({st.pool.name} pool)"))
     for line in st.settings.report(st.pool):
         print(line)
     if st.holds_problem:
@@ -1937,7 +1985,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--self-test", action="store_true", help="run every arm of DESIGN-test-build-ci.md §3.14.6")
     sub = ap.add_subparsers(dest="action")
-    for name in ("run", "child-run", "status", "set-cap", "clear"):
+    for name in ("run", "child-run", "status", *(f"set-{n}" for n in SETTING_NAMES), "clear"):
         p = sub.add_parser(name)
         p.add_argument("--repo", type=Path, default=REPO, help="a checkout of the repository (default: this one)")
         if name in ("run", "child-run"):
@@ -1949,8 +1997,10 @@ def main(argv: list[str]) -> int:
                            help=f"any of {', '.join(SETTING_NAMES)}; none named: all. Its coded default "
                                 f"(cap {DEFAULT_SLOTS}) is in force at once")
         elif name.startswith("set-"):
+            pool = SETTING_NAMES[name.removeprefix("set-")][0]
             p.add_argument("value", type=int, metavar="N",
-                           help=f"at most N gates build or test at once (the default is {DEFAULT_SLOTS})")
+                           help=f"at most N {'gates build or test' if pool is GATE_POOL else 'checks run'} at once "
+                                f"(the default is {pool.default_cap})")
             p.add_argument("--until", help="an ISO time with its UTC offset, after which the coded default is in "
                                            "force again")
             p.add_argument("--why", help="the reason, as `status` shows it")
