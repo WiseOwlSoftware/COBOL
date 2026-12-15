@@ -50,7 +50,7 @@ internal static class BackendContract
             "Model.BoundUnit.WrittenName", "Model.CommunicationDescription.DisplayName", "Model.Condition88.DisplayName",
             "Model.IndexDeclaration.DisplayName", "Model.OccursSpec.CapacityNameWritten", "Model.OoClassSymbol.WrittenName",
             "Model.OoClassSymbol.DisplayName", "Model.OoInterfaceSymbol.WrittenName", "Model.OoInterfaceSymbol.DisplayName",
-            "Model.OoMethodSymbol.WrittenName", "Model.OoMethodSymbol.DisplayName",
+            "Model.OoMethodSymbol.WrittenName", "Model.OoMethodSymbol.DisplayName", "Model.ObjectRefDescriptor.DisplayName", "Model.ObjectRefDescriptor.Written",
             "Model.BoundUnit.ExternalizedName", "Model.BoundUnit.Name",
             "Model.Condition88.Name",
             "Model.RangeCollationId.Name",   // alphabet-name-1 as written, for the carrier's comment (kb/Work PB5932)
