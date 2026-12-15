@@ -14,7 +14,9 @@ its PROGRAM writes the changed form or observes the changed effect, so each vari
             candidate test is a record of `<older>-<newer>-judgments.json`, with its reason, and ONE refuter attacks them together.
 
 `points`, `tokens` and `reserved` find the candidates, any one of them reaching the item; `judged` says each candidate is decided by a
-judgment, and an item with `judged` and none of the three has as candidates the tests whose rules name it. A candidate without a judgment is
+judgment, and an item with `judged` and none of the three has as candidates the tests whose rules name it; `named` narrows the candidates
+of any item to the tests whose rules also name it (a condition the program's words cannot show, such as an edge of the data, is a condition
+the test was written to witness). A candidate without a judgment is
 pending (the class `unresolved`). An item whose change `relaxes` is reached by no test accepted at the older edition: that test is legal
 there, and a relaxation is the newer edition accepting what the older refused (`reached_by_negative`).
 """
@@ -34,19 +36,40 @@ import cobol_text  # noqa: E402
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
 #: The literal and picture tokens of a program stand in the stream as one word each, so a trigger never reads a character inside one.
-_STAND_IN = {cobol_text.ALPHANUMERIC: "<A>", cobol_text.NATIONAL: "<N>", cobol_text.BOOLEAN: "<B>", cobol_text.NUMBER: "<#>",
-             cobol_text.PICTURE: "<P>", cobol_text.PERIOD: ".", cobol_text.DIRECTIVE: "<D>"}
+_STAND_IN = {cobol_text.NATIONAL: "<N>", cobol_text.BOOLEAN: "<B>",
+             cobol_text.PERIOD: ".", cobol_text.DIRECTIVE: "<D>"}
+
+
+_QUOTED = re.compile(r"""^[A-Za-z]*(["'])(.*)\1$""", re.S)
+
+
+#: A space and an angle bracket inside a literal's text stand as visible look-alikes, so the literal stays one stream word.
+_SAFE = str.maketrans({" ": "␣", "<": "‹", ">": "›"})
+
+
+def _alphanumeric(text: str) -> str:
+    """`<A:n:text>`: an alphanumeric literal of n characters, so a trigger reads its length or a character of it (a currency sign)."""
+    m = _QUOTED.match(text)
+    body = m.group(2) if m else text
+    return f"<A:{len(body)}:{body.translate(_SAFE)}>"
 
 
 def stream(tokens: Iterable[cobol_text.Token]) -> str:
     """The program as one line of words, upper case, a space between tokens: a word is itself, a literal or a picture is its stand-in
-    (`<A>` alphanumeric, `<N>` national, `<B>` boolean, `<#>` numeric, `<P>` picture), a period is `.`, a punctuation mark is itself."""
+    (`<A:n:text>` alphanumeric of n characters, `<N>` national, `<B>` boolean, `<#:v>` numeric literal v,
+    `<P:s>` picture string s), a period is `.`, a punctuation mark is itself."""
     out = []
     for t in tokens:
         if t.kind == cobol_text.WORD:
             out.append(t.text.upper())
         elif t.kind == cobol_text.PUNCT:
             out.append(t.text)
+        elif t.kind == cobol_text.ALPHANUMERIC:
+            out.append(_alphanumeric(t.text))
+        elif t.kind == cobol_text.NUMBER:
+            out.append(f"<#:{t.text}>")
+        elif t.kind == cobol_text.PICTURE:
+            out.append(f"<P:{t.text.upper()}>")
         else:
             out.append(_STAND_IN.get(t.kind, "<?>"))
     return " ".join(out)
@@ -60,6 +83,7 @@ class Spec:
     tokens: tuple[re.Pattern[str], ...]
     reserved: bool
     judged: str | None
+    named: bool
     why: str
 
     @property
@@ -86,13 +110,17 @@ EMPTY = Reach("", {}, {})
 
 
 def _word(token: str) -> re.Pattern[str]:
-    """A token trigger: the regular expression, matched where a stream word can begin and where one ends."""
+    """A token trigger: the regular expression, matched where a stream word can begin and where one ends; one that opens with `^` is
+    matched against the whole stream as written, for words that need not be adjacent (a lookahead for each)."""
+    if token.startswith("^"):
+        return re.compile(token)
     return re.compile(rf"(?<![^ ])(?:{token})(?![^ ])")
 
 
 def parse(reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any], new_words: frozenset[str] = frozenset()) -> Reach:
     specs = {item: Spec(points=tuple(e.get("points", ())), tokens=tuple(_word(t) for t in e.get("tokens", ())),
-                        reserved=bool(e.get("reserved", False)), judged=e.get("judged"), why=e.get("why", ""))
+                        reserved=bool(e.get("reserved", False)), judged=e.get("judged"), named=bool(e.get("named", False)),
+                        why=e.get("why", ""))
              for item, e in reach_doc["reach"].items()}
     judgments = {test: {item: Judgment(bool(j["reached"]), str(j["why"])) for item, j in by_item.items()}
                  for test, by_item in judgment_doc["judgments"].items()}
@@ -143,6 +171,8 @@ def verdict(item_id: str, test_id: str, spec: Spec, stream_text: str, points: fr
         if not reached(spec, stream_text, points, new_words):
             return False
     elif not rule_hit:
+        return False
+    if spec.named and not rule_hit:
         return False
     if spec.judged is None:
         return True
