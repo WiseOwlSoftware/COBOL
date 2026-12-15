@@ -214,7 +214,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`: how separate units find each other is implementor-defined |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
 | `environment` | WiseOwl tests only: a map from a runtime variable to its value, `{WISEOWL_COBOL_MCS_SCHEDULED: T1}`, set in the program's process before its run, in that test's process alone (a compile, another test and the harness never see it). A name is `WISEOWL_COBOL_` then upper-case letters, digits and `_`, so no test sets a variable that is not the runtime's; the variables the runner sets for every program (`WISEOWL_COBOL_MCS`, the two default locales) are refused, so each test keeps the pinned locales and its own MCS directory; a value is not empty (the empty string removes a variable on Windows and keeps it on Linux); a name is not blank or repeated. Both runners apply it to the run: the in-process runner through `CutRunner.ProgramPins` (the pins first, then the test's), `run.py` in its operation for a run. A test of `wiseowl/` reaches only the in-process runner (§4), so `ConformanceSuiteRunnerDriftTests` holds `generate.py`'s `RUNNER_ENVIRONMENT` equal to `ProgramPins`' names, the replay compares the whole environment of every replayed run with its test's, and `run.py --self-test` holds `run.py`'s side. Refused in `cases/`: which variable configures a run unit is the implementor's. Only an accepted test declares it |
-| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> kb/Work PB<n>: NOT PORTABLE.` with the reason, and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands |
+| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands |
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
 
@@ -406,6 +406,37 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   words once (`_Entry.usage_words`; a name-slot word and the word a GROUP-USAGE clause names excluded). The sweeps restored
   `portable: unverified` on 3 tests and none for the later editions' usages (no accepted test wrote one
   below its edition).
+- **A system-name is the implementor's, so a portable test writes none but the suite's computer-name placeholder**
+  (`cobol_source.system_name_issues`; the placeholder `SUITE-COMPUTER`). "Computer-name is a system-name; thus the
+  formation of a computer-name is defined by the implementor" (§1985:C.2 item 8; item 9 for OBJECT-COMPUTER), and "Rules
+  for the formation of a system-name are defined by the implementor" (§1985:IV.4.2.2.1.2 p1); the later editions keep it
+  ("The implementor may define rules for the formation of a system-name that add restrictions", §2023:8.3.2.3.1 p1;
+  §2002:8.3.1.1.2 p1, §2014:8.3.1.1.2). So a conforming compiler may refuse any computer-name it does not define, and no
+  word is one every compiler defines. A portable test writes its computer-name as `SUITE-COMPUTER`, a word no edition
+  reserves and no WiseOwl registry names, and each adapter declares the computer-name its compiler accepts
+  (`computer-name`, §5). Before a compile, both runners stage the test's source with every whole word `SUITE-COMPUTER` of
+  its program text (case ignored; never part of a longer word, a literal, a comment line or a floating comment) replaced by
+  the adapter's name: `run.py`'s `stage` through `cobol_source.substitute_computer_name`, on the bytes read as Latin-1 so
+  no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteComputerName.Substitute`. The fixed form's
+  sequence number area, indicator area and the columns past 72 are kept, and a name that would carry program text past
+  column 72 is the harness's refusal (NO VERDICT), never a moved margin; a declared name that is the placeholder stages the
+  bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do. The rule exists in the two languages by nature, and
+  `ConformanceSuiteRunnerDriftTests` holds both to one fixture (`harness/computer-name-fixture.json`, which the
+  `cobol_source` self-test reads too) while the runner-drift replay holds that `run.py` stages every test's source as
+  `SuiteComputerName` does (`RunnerReplay.CompileDifferences`). A library text is copied as it is, so the placeholder is
+  refused there and anywhere outside a SOURCE-COMPUTER or OBJECT-COMPUTER computer-name slot. The same lint refuses the
+  other system-names a test can write: a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
+  ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
+  defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
+  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14); and `RECORD DELIMITER IS` an implementor-name
+  (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
+  GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). **The lint applies
+  at every edition the test is accepted at**, judged at the oldest one and citing its clauses (Annex C at 85, the
+  system-name formation rule of each later edition): every edition leaves the formation of a system-name to the
+  implementor, and from 2002 a portable test can omit the computer-name altogether. A test that writes another
+  computer-name is rewritten to the placeholder; a test whose subject needs an implementor-name (an external switch, a
+  device mnemonic, a RERUN implementor-name, a spelling of a computer-name) is withdrawn (`portable: unverified` and its
+  `NOT PORTABLE` line, §3.1); one whose implementor-name is incidental is repaired by removing it.
 - **An implementor's file boundary is no portable expectation**. I-O status 24 for "an attempt ... to write
   beyond the externally defined boundaries of a relative file" comes with "The implementor specifies the manner in which these
   boundaries are defined" (§1985:VIII.1.3.4; §2002:9.1.12.4 GR4), so which record number, key size, file size or record count lies
@@ -946,8 +977,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **`harness/run.py`, Python 3 standard library only**, runs on Windows, Linux and z/OS, and executes manifests.
 - **An adapter is configuration**: command templates for compile, run, flag-mode and `conformance` (absent, the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
-  crash exit codes; the edition map; how its compile command makes a group's driver the entry (§3; S3 verifies it on
-  both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
+  crash exit codes; the edition map; the computer-name its compiler accepts (`computer-name`, required: the word the
+  harness writes over a test's `SUITE-COMPUTER`, §3.3; WiseOwl and GnuCOBOL both declare `SUITE-COMPUTER` itself); how
+  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014}`, base names of at most 31 characters. Its flag command enables every mechanism
   the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
   on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
@@ -1040,7 +1072,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   in-process by the same three steps, one xUnit result per test; it checks `wiseowl/diagnostics/`; `wiseowl/points/` is a measurement
   `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). A drift test runs
   `run.py` with the WiseOwl adapter on the same suites and requires equal verdicts, in every gate and on both CI
-  operating systems, with both output normalizations pinned to `harness/normalization-fixture.json`. The GnuCOBOL
+  operating systems, with both output normalizations pinned to `harness/normalization-fixture.json` and both computer-name
+  substitutions to `harness/computer-name-fixture.json` (§3.3). The GnuCOBOL
   adapter does not replace `scripts/gnucobol_differential.py`, which runs the other direction.
 
 ## 6. Migration
@@ -1117,6 +1150,11 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   (under every collating sequence `FUNCTION ORD (FUNCTION CHAR (n))` is n) is not implementor-only: it owes the portable
   test of that consequence. The ruling is a suite datum, not an inventory field: the row's verdict and its WiseOwl witness
   are unchanged, only the portable suite's obligation is (decision: kb/Work PB7141).
+- a row whose portable witnesses the system-name lint withdrew (§3.3: they write an external switch, a device mnemonic-name
+  or a computer-name of their own) still owes its portable test. Where every program that shows the row's effect has to
+  write an implementor-name (an external switch is "defined and named by the implementor", §1985:C.2 item 5), the row is
+  a candidate for the implementor-only ruling above, made per row with its refuter like any other; until then it is an
+  unmet obligation, never met by the withdrawn test.
 
 **Three row fields are decided once, with a refuter, and the validator requires each**, since a row holds a
 `rule-digest`, not its text:
@@ -1697,7 +1735,10 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    output derived from the rule). 11 of the 74 NIST INSPECT units of NC115A, NC216A and NC221A were adjudicated to rows.
 2. **Clear the existing tests.** A test clears when the portability lint passes, WiseOwl passes it at 85, its expected
    output is the one the 1985 reads recorded for its row, and its GnuCOBOL verdict is recorded; two compilers agreeing
-   clear it with no agent. The residue is bucketed by cause, one fix train per bucket; within a bucket each row is ruled
+   clear it with no agent. A test the recorded GnuCOBOL failure of which has the cause `non-portable-test` does not clear:
+   `generate.py --check` refuses a cleared test with that cause at an edition it is cleared at (`measurements.cleared_non_portable`),
+   so the test is withdrawn (`portable: unverified` and a `*> NOT PORTABLE: <reason>` line citing the clause that leaves the
+   dependence to the implementor) or its cause is corrected to what the run shows, never both left standing. The residue is bucketed by cause, one fix train per bucket; within a bucket each row is ruled
    on its own: a portable test of a consequence no implementor choice changes, or implementor-only (§6.1), whose ruling an
    independent refuter attacks before it is written. Two harness tools do the
    mechanical part: `harness/rewrite.py` routes each DISPLAY of an unsigned numeric item (plain,
