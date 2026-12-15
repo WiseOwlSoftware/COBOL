@@ -347,7 +347,7 @@ def case_12_a_malformed_failure_file_is_refused(expect):
     expect("a header file is no part of this record", bool(T.load(root, OWN)[1]))
 
 
-def case_13_a_failure_file_on_a_cleared_test_or_a_missing_note_is_refused(expect):
+def case_13_a_failure_file_on_a_cleared_test_is_refused_and_one_on_no_test_is_stale(expect):
     class Flag:
         at = ["85"]
 
@@ -361,25 +361,18 @@ def case_13_a_failure_file_on_a_cleared_test_or_a_missing_note_is_refused(expect
                      ("defect", {**fail, "cause": "wiseowl-defect", "note": "PB1"}),
                      ("negative", {**fail, "bucket": "accepted-must-reject: c"})):
         _plant_own(root, t, entry)
-    work = root / "Work"
-    work.mkdir()
-    (work / "PB1.md").write_text("x", encoding="utf-8")
     cases = [Case("cleared", ["85"], True), Case("withdrawn", ["85"], False), Case("defect", ["85"], False),
              Case("negative", [], False, Flag())]
     measured = T.load_all(root)
     expect.equal("the population is the tests accepted or flagged at the edition",
                  sorted(T.failure_population(cases, "85")), ["cleared", "defect", "negative", "withdrawn"])
-    refusals, stale = T.failure_records(measured, cases, work)
+    refusals, stale = T.failure_records(measured, cases)
     expect.equal("a file on a cleared test is refused and no other", [r[0] for r in refusals],
                  ["measurements/wiseowl/85/cleared.json"])
     expect("the refusal names the test and the way out", "85 cleared:" in refusals[0][1] and "record" in refusals[0][1],
            refusals[0][1])
     expect.equal("a file on a test no test of the edition has is stale, not refused", [r[0] for r in stale],
                  ["measurements/wiseowl/85/gone.json"])
-    (work / "PB1.md").unlink()
-    refusals, _ = T.failure_records(measured, cases, work)
-    expect("a wiseowl-defect naming a note that is no file is refused",
-           any(p.endswith("defect.json") and "PB1" in m for p, m in refusals), str(refusals))
     expect("the other compiler's population checks pass the record by", T.stale_records(measured, {"85": set()}) == []
            and T.unrecorded_verdicts(measured, {"85": {"x"}}) == [] and T.cleared_non_portable(measured, cases) == [])
 

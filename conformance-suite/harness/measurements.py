@@ -18,7 +18,7 @@ normalised; for an output difference the test's clause folder; for a crash or a 
 adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the 1985 or 1989 citation that shows it), `non-portable-test`
 or `wiseowl-expectation-defect`; a bucket nobody has adjudicated is `unclassified`, and the status line counts it.
 
-WISEOWL'S OWN FAILURES are the same mechanism with one difference (DESIGN-conformance-suite.md §5, §8, kb/Work PB7194, PB7195):
+WISEOWL'S OWN FAILURES are the same mechanism with one difference (DESIGN-conformance-suite.md §5, §8, kb/Work PB7194):
 `measurements/wiseowl/<edition>/<test id>.json` exists only for a test WiseOwl FAILs or has NO VERDICT on (a test it passes has
 no file), `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}`; there is no `record.json`; and the cause is one of
 `unclassified` (what `record` writes), `test-defect` (the test is wrong: it is corrected, then passes or is withdrawn) or
@@ -374,13 +374,12 @@ def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple
     return out
 
 
-def failure_records(measured: Measured, cases: Iterable[Any],
-                    work: Path | None) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+def failure_records(measured: Measured, cases: Iterable[Any]) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """The refusals and the stale records of every failures-only compiler's record (the module docstring), as `(relative
     path, message)`: a file on a CLEARED test is refused (a clearing needs WiseOwl to pass the test, §8 Stage 2, so the file is
-    out of date or the test was cleared wrongly), a `wiseowl-defect` naming no kb/Work note under `work` is refused, and a
-    file on a test no `cases/` test of its edition has is stale (`record` drops it at the next measurement). `work` None skips
-    the note's existence."""
+    out of date or the test was cleared wrongly), and a file on a test no `cases/` test of its edition has is stale (`record`
+    drops it at the next measurement). That a `wiseowl-defect`'s note is a kb/Work item is the register's check, not this one's:
+    the conformance target reads no note."""
     by_id = {c.test_id: c for c in cases if c.tree == "cases"}
     refusals: list[tuple[str, str]] = []
     stale: list[tuple[str, str]] = []
@@ -398,8 +397,6 @@ def failure_records(measured: Measured, cases: Iterable[Any],
                                             f"a failure: run it (`run.py --compiler {compiler}`) and `measurements.py record "
                                             f"--compiler {compiler}`, which removes the file of a passing test, or withdraw the "
                                             f"test again (§8, kb/Work PB7195)"))
-                if f["cause"] == WISEOWL_DEFECT and work is not None and not (work / f"{f['note']}.md").is_file():
-                    refusals.append((where, f"{edition} {t}: the note {f['note']} is no file of kb/Work"))
     return refusals, stale
 
 
