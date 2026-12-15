@@ -15,7 +15,7 @@
       *> rules of native arithmetic"; 8.8.1.2 3) evaluates left to
       *> right; 14.7.4.3 2) truncates into R (6 fraction digits).
       *>   NUMVAL 1E-15 has 15 fraction digits, w = 29: 5E-16 > 0;
-      *>   POW    10 ** -15 is the same value: GREATER;
+      *>   POW    TEN ** -15 (TEN = 10) is the same value: GREATER;
       *>   DEEP   / 2 / 2 / 2 keeps w = 29 at every depth: 1.25E-16;
       *>   MUL    1E-15 * 2 carries 15 + 0 digits, / 4 = 5E-16 > 0;
       *>   TINY   NUMVAL 1E-15 / 3 / 3 equals L (PIC V9(15)) / 3 / 3,
@@ -39,6 +39,7 @@
        WORKING-STORAGE SECTION.
        01 X    PIC 9 VALUE 2.
        01 T    PIC 9 VALUE 3.
+       01 TEN  PIC 99 VALUE 10.
        01 Z    PIC 9 VALUE 0.
        01 L    PIC V9(15) VALUE 0.000000000000001.
        01 R    PIC S9(9)V9(6) VALUE 0.
@@ -51,7 +52,7 @@
            ELSE
               DISPLAY "NUMVAL NOT GREATER"
            END-IF.
-           IF 10 ** -15 / 2 > 0
+           IF TEN ** -15 / 2 > 0
               DISPLAY "POW GREATER"
            ELSE
               DISPLAY "POW NOT GREATER"

@@ -3749,11 +3749,40 @@ def _is_arithmetic_sign(t: Token) -> bool:
     return t.kind == PUNCT and bool(t.text) and all(c in "+-*/" for c in t.text)
 
 
-def _literal_run_left(tokens: list[Token], e: int) -> tuple[str, bool]:
+def _symbolic_names(environment: list[Token]) -> frozenset[str]:
+    """Every symbolic-character the SPECIAL-NAMES paragraph defines (§1985:VI.4.5.2 format: the names before each IS or ARE,
+    the integers after it and an optional IN phrase): "a user-defined figurative constant" (§2023:8.3.2.2.29), a literal
+    to a relation condition whatever character it stands for."""
+    names: set[str] = set()
+    n = len(environment)
+    for start in range(n - 1):
+        if not (environment[start].upper == "SYMBOLIC" and environment[start + 1].upper in ("CHARACTERS", "CHARACTER")):
+            continue
+        i, group = start + 2, True
+        while i < n and environment[i].kind != PERIOD:
+            t = environment[i]
+            if t.kind == WORD and t.upper in ("IS", "ARE"):
+                group = False
+            elif t.kind == WORD and t.upper == "IN":
+                i += 1   # the alphabet-name that follows is no symbolic-character
+                group = False
+            elif t.kind == WORD and t.upper in _SPECIAL_NAMES_CLAUSES:
+                break
+            elif t.kind == WORD:
+                if i > 0 and environment[i - 1].kind == NUMBER:
+                    group = True
+                if group:
+                    names.add(t.upper)
+            i += 1
+    return frozenset(names)
+
+
+def _literal_run_left(tokens: list[Token], e: int, figuratives: frozenset[str]) -> tuple[str, bool]:
     """The run of operand tokens ending at `tokens[e]`, read back to the keyword or connective that opens the operand:
-    ("literal", arithmetic) when every token is a literal, a figurative constant, an arithmetic sign or a parenthesis,
-    ("variable", _) when a word that is none of these is in it, ("empty", _) when there is no operand (the omitted subject
-    of an abbreviated condition). `arithmetic` says whether a sign or a parenthesis is in it."""
+    ("literal", arithmetic) when every token is a literal, a figurative constant (`figuratives` the program's symbolic-characters
+    too), an arithmetic sign or a parenthesis, ("variable", _) when a word that is none of these is in it, ("empty", _) when
+    there is no operand (the omitted subject of an abbreviated condition). `arithmetic` says whether a sign or a parenthesis
+    is in it."""
     depth, count, arithmetic, j = 0, 0, False, e
     while j >= 0:
         t = tokens[j]
@@ -3774,7 +3803,7 @@ def _literal_run_left(tokens: list[Token], e: int) -> tuple[str, bool]:
         elif t.kind == WORD:
             if t.upper in _LEFT_BOUNDARY:
                 break
-            if t.upper not in _FIGURATIVE_OPERANDS and t.upper != "ALL":
+            if t.upper not in _FIGURATIVE_OPERANDS and t.upper not in figuratives and t.upper != "ALL":
                 return "variable", arithmetic
         elif t.kind not in _LITERAL_KINDS:
             break
@@ -3783,11 +3812,26 @@ def _literal_run_left(tokens: list[Token], e: int) -> tuple[str, bool]:
     return ("literal", arithmetic) if count else ("empty", False)
 
 
-def _literal_run_right(tokens: list[Token], start: int) -> tuple[str, bool, int]:
+def _skip_parenthesized(tokens: list[Token], j: int) -> int:
+    """The index past the balanced parentheses that start at `tokens[j]`, or `j` when none start there."""
+    if not (j < len(tokens) and tokens[j].kind == PUNCT and tokens[j].text == "("):
+        return j
+    depth = 0
+    while j < len(tokens):
+        if tokens[j].kind == PUNCT and tokens[j].text in "()":
+            depth += 1 if tokens[j].text == "(" else -1
+            if depth == 0:
+                return j + 1
+        j += 1
+    return j
+
+
+def _operand_run_right(tokens: list[Token], start: int, figuratives: frozenset[str]) -> tuple[str, bool, int]:
     """The arithmetic expression or operand that starts at `tokens[start]`: ("literal", arithmetic, the index past it) when it
-    is literals, figurative constants and signs only, ("variable", _, start) when a word that is none of these is in it,
+    is literals, figurative constants and signs only, ("variable", arithmetic, the index past it) when a data item or a
+    function is in it (a qualification, a subscript, a reference modifier and a function's arguments are part of it),
     ("empty", _, start) when no operand starts there."""
-    depth, consumed, arithmetic, expecting, j = 0, 0, False, True, start
+    depth, consumed, arithmetic, expecting, variable, j = 0, 0, False, True, False, start
     while j < len(tokens):
         t = tokens[j]
         if expecting:
@@ -3796,13 +3840,20 @@ def _literal_run_right(tokens: list[Token], start: int) -> tuple[str, bool, int]
             elif t.kind == PUNCT and t.text == "(":
                 depth += 1
                 arithmetic = True
-            elif t.kind in _LITERAL_KINDS or (t.kind == WORD and t.upper in _FIGURATIVE_OPERANDS):
+            elif t.kind in _LITERAL_KINDS or (t.kind == WORD and (t.upper in _FIGURATIVE_OPERANDS or t.upper in figuratives)):
                 consumed += 1
                 expecting = False
             elif t.kind == WORD and t.upper == "ALL":
                 pass
             elif t.kind == WORD and t.upper not in _LEFT_BOUNDARY:
-                return "variable", arithmetic, start
+                consumed += 1
+                expecting, variable = False, True
+                if t.upper == "FUNCTION" and j + 1 < len(tokens):
+                    j += 1
+                while j + 2 < len(tokens) and tokens[j + 1].kind == WORD and tokens[j + 1].upper in ("OF", "IN"):
+                    j += 2
+                j = _skip_parenthesized(tokens, j + 1) - 1
+                j = _skip_parenthesized(tokens, j + 1) - 1   # a subscript or function arguments, then a reference modifier
             else:
                 return "empty", arithmetic, start
         elif t.kind == PUNCT and t.text == ")" and depth:
@@ -3813,7 +3864,7 @@ def _literal_run_right(tokens: list[Token], start: int) -> tuple[str, bool, int]
             break
         j += 1
     if consumed and not expecting and not depth:
-        return "literal", arithmetic, j
+        return ("variable" if variable else "literal"), arithmetic, j
     return "empty", arithmetic, start
 
 
@@ -3842,16 +3893,18 @@ def _relation_operator_end(tokens: list[Token], j: int) -> int | None:
 
 def relation_of_literals_issues(tokens: list[Token], editions: Iterable[str]) -> list[PortabilityIssue]:
     """Every relation condition of the compilation group `tokens` (COPY already expanded) whose operands are all literals or
-    figurative constants (at 1985 also arithmetic of them): no program of an edition that bars it. "The relation condition
-    must contain at least one reference to a variable" (§1985:VI.6.3.1.1), "A relation condition shall contain at least one
-    reference to an operand that is not a literal" (§2002:8.8.4.1.1, §2014:8.8.4.1.1, §2023:8.8.4.2.1;
-    `RELATION_OF_LITERALS`), and a sign condition's "Arithmetic-expression-1 must contain at least one reference to a
-    variable" (§1985:VI.6.3.1.5; the later editions have no such sentence). The omitted subject of an abbreviated
-    condition stands for the subject written before it, and an abbreviated object (`AND|OR [NOT] operand`) is a relation of
-    that subject. The oldest edition `editions` holds gives the sentence cited; an arithmetic expression of literals is no
-    variable at 1985 but is an operand that is not a literal at 2002 and later, so it is judged only when 1985 is held.
-    WiseOwl accepts such a relation as its own extension (docs/conformance/3/D-RELLITERAL.md); a portable test does not
-    write it. Every statement is read, the ones a run does not execute too: the source is illegal wherever it is."""
+    figurative constants (a symbolic-character is one, §2023:8.3.2.2.29; at 1985 an arithmetic expression of them too): no
+    program of an edition that bars it. "The relation condition must contain at least one reference to a variable"
+    (§1985:VI.6.3.1.1), "A relation condition shall contain at least one reference to an operand that is not a literal"
+    (§2002:8.8.4.1.1, §2014:8.8.4.1.1, §2023:8.8.4.2.1; `RELATION_OF_LITERALS`), and a sign condition's
+    "Arithmetic-expression-1 must contain at least one reference to a variable" (§1985:VI.6.3.1.5; the later editions have
+    no such sentence). The omitted subject of an abbreviated condition stands for the subject written before it, and an
+    abbreviated object (`AND|OR [NOT] operand`) is a relation of that subject. The oldest edition `editions` holds gives the
+    sentence cited; an arithmetic expression of literals is no variable at 1985 but is an operand that is not a literal at
+    2002 and later, so it is judged only when 1985 is held. A function-identifier is the data item its function
+    represents (§1985:III.2, Function-Identifier), so it is an operand that references more than a literal. WiseOwl accepts
+    such a relation as its own extension (docs/conformance/3/D-RELLITERAL.md); a portable test does not write it. Every
+    statement is read, the ones a run does not execute too: the source is illegal wherever it is."""
     held = [e for e in RELATION_OF_LITERALS if e in set(editions)]
     if not held:
         return []
@@ -3864,6 +3917,7 @@ def relation_of_literals_issues(tokens: list[Token], editions: Iterable[str]) ->
 
     for unit in source_units(tokens):
         proc = unit.procedure
+        symbolic = _symbolic_names(unit.environment)
         subject: bool | None = None  # whether the subject of the condition being read is literals only
         for j, t in enumerate(proc):
             if t.kind == PERIOD or (t.kind == WORD and t.upper in ("IF", "UNTIL", "WHEN")):
@@ -3876,7 +3930,7 @@ def relation_of_literals_issues(tokens: list[Token], editions: Iterable[str]) ->
                     k += 1
                 if k < len(proc) and proc[k].kind == WORD and proc[k].upper in (
                         "POSITIVE", "NEGATIVE", "ZERO", "ZEROS", "ZEROES"):
-                    if _literal_run_left(proc, j - 1)[0] == "literal":
+                    if _literal_run_left(proc, j - 1, symbolic)[0] == "literal":
                         issues.append(PortabilityIssue(
                             t.line, t.source, "sign condition",
                             f"its operand is a literal: \"{_SIGN_OF_LITERAL[1]}\" ({_SIGN_OF_LITERAL[0]}), so it is "
@@ -3885,8 +3939,8 @@ def relation_of_literals_issues(tokens: list[Token], editions: Iterable[str]) ->
             end = _relation_operator_end(proc, j)
             if end is None or (j > 0 and proc[j - 1].kind == WORD and proc[j - 1].upper == "KEY"):
                 continue   # a KEY phrase is no relation condition
-            left_kind, left_arithmetic = _literal_run_left(proc, j - 1)
-            right_kind, right_arithmetic, after = _literal_run_right(proc, end)
+            left_kind, left_arithmetic = _literal_run_left(proc, j - 1, symbolic)
+            right_kind, right_arithmetic, after = _operand_run_right(proc, end, symbolic)
             if left_kind != "empty":
                 subject = literal(left_kind, left_arithmetic)
             if subject and literal(right_kind, right_arithmetic):
@@ -3894,13 +3948,13 @@ def relation_of_literals_issues(tokens: list[Token], editions: Iterable[str]) ->
                     t.line, t.source, "relation condition",
                     f"every operand is a literal: \"{text}\" ({cite}), so it is no program of the edition the test is "
                     f"accepted at; a data item holds the value"))
-            k = after if right_kind == "literal" else len(proc)
+            k = after if right_kind in ("literal", "variable") else len(proc)
             while k < len(proc) and proc[k].kind == WORD and proc[k].upper in ("AND", "OR"):
                 k += 1
                 if k < len(proc) and proc[k].kind == WORD and proc[k].upper == "NOT":
                     k += 1
-                kind, arithmetic, past = _literal_run_right(proc, k)
-                if kind != "literal" or (past < len(proc) and _relation_operator_end(proc, past) is not None):
+                kind, arithmetic, past = _operand_run_right(proc, k, symbolic)
+                if kind == "empty" or (past < len(proc) and _relation_operator_end(proc, past) is not None):
                     break   # a relation of its own, read at its operator
                 if subject and literal(kind, arithmetic):
                     issues.append(PortabilityIssue(

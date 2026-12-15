@@ -49,6 +49,9 @@
            ALPHABET AL2 STANDARD-1
            ALPHABET AL3 IS STANDARD-2.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 LA PIC X VALUE "A".
+       01 LB PIC X VALUE "B".
        PROCEDURE DIVISION.
        P1.
            SET SW1 TO ON.
@@ -70,5 +73,5 @@
                DISPLAY "SWITCH-8 ONE".
            IF (C9-ON AND NOT C9-OFF) OR (C9-OFF AND NOT C9-ON)
                DISPLAY "SWITCH-9 ONE".
-           IF "A" < "B" DISPLAY "A BEFORE B".
+           IF LA < LB DISPLAY "A BEFORE B".
            STOP RUN.
