@@ -144,6 +144,33 @@ def scrubbed_env(base: dict[str, str] | None = None) -> dict[str, str]:
     return {k: v for k, v in (os.environ if base is None else base).items() if not is_scrubbed(k)}
 
 
+#: THE PRODUCT'S OWN ENVIRONMENT VARIABLES: what the compiler, the runtime and the CLI read
+#: (WISEOWL_COBOL_SORT_MEMORY, _KEYCHECK, _CLOCK, WISEOWL_COBOL_COLLATION_DIR, WISEOWL_COBOL_CLDR_DIR, …, and the
+#: compiled-program cache's switch). A test that needs one sets it itself; the operator's shell never reaches a test host
+#: or the capture.
+PRODUCT_PREFIXES = ("COBOL", "WISEOWL_COBOL_")
+
+
+def product_clear_env() -> dict[str, str]:
+    """THE ONE ENVIRONMENT every test host and the program differential's capture start from: the scrubbed environment
+    (`scrubbed_env`) less every product variable (PRODUCT_PREFIXES), so a pass, whole or per case, never stands for a
+    run under an environment its key does not name."""
+    return {k: v for k, v in scrubbed_env().items() if not k.upper().startswith(PRODUCT_PREFIXES)}
+
+
+def test_host_env() -> dict[str, str]:
+    """THE ENVIRONMENT EVERY `dotnet test` STARTS IN: the gate's hosts, its settlers and `pipeline run`'s cases
+    alike, `product_clear_env` in English (vstest's markers are read). A caller adds its own channels over it."""
+    return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en"}
+
+
+#: The calls that hand a `dotnet test` the scrubbed environment: `scrubbed_env` and the two built on it above.
+SCRUBBERS = frozenset({"scrubbed_env", "product_clear_env", "test_host_env"})
+#: THE COMMAND JUDGES: code that receives commands as DATA and decides whether one may run (the PreToolUse hooks, the
+#: run rule they read and the run rule's cases), so a `dotnet test` it quotes is never a run of one.
+COMMAND_JUDGES = ("scripts/hooks/", "scripts/pipeline/run_rule.py", "scripts/selftests/pipeline/run_rule/")
+
+
 # ── the one spelling ─────────────────────────────────────────────────────────────────────────
 
 
@@ -724,7 +751,7 @@ def _code_lines(text: str) -> list[tuple[int, str]]:
 
 def _python_findings(text: str, rel: str) -> tuple[bool, list[str]]:
     """A python file runs `dotnet test` through a `["dotnet", "test", …]` literal (must then call
-    `scrubbed_env`) or prints one as an instruction (must then print the scrubbed form). Docstrings are prose."""
+    one of SCRUBBERS) or prints one as an instruction (must then print the scrubbed form). Docstrings are prose."""
     tree = ast.parse(text, filename=rel)
     docstrings = set()
     for node in ast.walk(tree):
@@ -740,8 +767,8 @@ def _python_findings(text: str, rel: str) -> tuple[bool, list[str]]:
             subprocess_run = True
         elif isinstance(node, ast.Call):
             f = node.func
-            scrubs |= (isinstance(f, ast.Name) and f.id == "scrubbed_env") or (
-                isinstance(f, ast.Attribute) and f.attr == "scrubbed_env")
+            scrubs |= (isinstance(f, ast.Name) and f.id in SCRUBBERS) or (
+                isinstance(f, ast.Attribute) and f.attr in SCRUBBERS)
         elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
             for line in node.value.splitlines():
                 printed |= bool(_SCRUBBED_RUN.search(line))
@@ -755,15 +782,15 @@ def _python_findings(text: str, rel: str) -> tuple[bool, list[str]]:
 
 
 def audit_callers(root: Path = REPO, handoffs: frozenset[str] | None = None) -> tuple[list[str], list[str]]:
-    """(the sites that run `dotnet test`, the offenders). Scope: every script under `scripts/` except the hooks
-    (they receive commands as data and run no test) and this mechanism; every workflow under `.github/workflows/`. A
+    """(the sites that run `dotnet test`, the offenders). Scope: every script under `scripts/` except the command
+    judges (COMMAND_JUDGES: they receive commands as data and run no test) and this mechanism; every workflow under `.github/workflows/`. A
     workflow may set SHARD where it checks the shards' union, and a generated target's hand-off variable (`handoffs`,
     by default `handoff_variables()`) where it checks the hand-off; every other scrubbed variable it sets narrows."""
     handoffs = handoff_variables() if handoffs is None else handoffs
     sites, offenders = [], []
     for path in sorted((root / "scripts").rglob("*")):
         rel = path.relative_to(root).as_posix()
-        if not path.is_file() or "__pycache__" in rel or rel.startswith("scripts/hooks/") or rel == MECHANISM \
+        if not path.is_file() or "__pycache__" in rel or rel.startswith(COMMAND_JUDGES) or rel == MECHANISM \
                 or path.suffix in _PROSE_SUFFIXES:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -843,15 +870,16 @@ def _by_shard_union(code: str) -> bool:
 
 def audit_filtered_runs(root: Path = REPO) -> tuple[list[str], list[str], list[str]]:
     """(the scripts that run a filtered `dotnet test`, the CI jobs that do, the offenders: each that asserts no
-    population). Scope: every file under `scripts/` but the guard, the hooks (a hook receives a command as data and
-    decides whether to allow it: forbidden_commands.py quotes filtered shapes to recognise them) and `__pycache__`; every
+    population). Scope: every file under `scripts/` but the guard, the command judges (COMMAND_JUDGES: each receives
+    a command as data and decides whether to allow it; forbidden_commands.py quotes filtered shapes to recognise them)
+    and `__pycache__`; every
     job of every workflow under `.github/workflows/`. Only whole-line `#` comments are stripped: a trailing `#` cannot be
     told from one inside a string without parsing each language, and hiding real code is the failure this prevents."""
     from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
     sites, job_sites, offenders = [], [], []
     for path in sorted((root / "scripts").rglob("*")):
         rel = path.relative_to(root).as_posix()
-        if not path.is_file() or "__pycache__" in rel or rel.endswith(FILTER_GUARD) or rel.startswith("scripts/hooks/"):
+        if not path.is_file() or "__pycache__" in rel or rel.endswith(FILTER_GUARD) or rel.startswith(COMMAND_JUDGES):
             continue
         code = "\n".join(line for _, line in _code_lines(path.read_text(encoding="utf-8", errors="replace")))
         if _filtered(code):
@@ -1174,6 +1202,10 @@ def self_test() -> int:
             "scripts/instruction.py": "GATE = f'    dotnet test {1} --no-build'\n",
             "scripts/good_instruction.py": "GATE = f'    python scripts/test_population.py scrubbed dotnet test {1}'\n",
             "scripts/hooks/hook.sh": "dotnet test tests/X\n",
+            "scripts/pipeline/run_rule.py": "REFUSED = [('dotnet', 'test', 'x')]\nSAY = 'dotnet test x'\n",
+            "scripts/selftests/pipeline/run_rule/test_rule.py": "CASES = [('dotnet', 'test', 'x')]\n",
+            "scripts/host.py": "import subprocess\nimport test_population\n"
+                               "subprocess.run([\"dotnet\", \"test\", \"x\"], env=test_population.test_host_env())\n",
             "scripts/runner.cmd": "dotnet test tests/X\n",
             "scripts/NOTES.md": "run dotnet test tests/X by hand\n",
             ".github/workflows/bad.yml": "jobs:\n  a:\n    env:\n      VSTestTestCaseFilter: x\n    steps:\n"
@@ -1209,8 +1241,11 @@ def self_test() -> int:
             "fails closed, a Markdown note is prose; a generated target's hand-off variable is set only beside "
             "`ci_plan.py handed`)", flagged == want and "WISEOWL_COBOL_GATE_SUITE" in handoff_variables(),
             f"flagged {sorted(flagged)}")
-        arm("audit-callers: a docstring or a help string is prose, a hook is out of scope, a comment is not a run",
+        arm("audit-callers: a docstring or a help string is prose, a command judge (a hook, the run rule and its "
+            "cases) is out of scope, a comment is not a run, and each scrubber of SCRUBBERS scrubs",
             "scripts/prose.py" not in sites and "scripts/hooks/hook.sh" not in sites and "scripts/good.sh" in sites
+            and not any(s.startswith(("scripts/pipeline/", "scripts/selftests/")) for s in sites)
+            and "scripts/host.py" in sites
             and "scripts/good_instruction.py" in sites and "scripts/good.py" in sites
             and sum(1 for o in offenders if o.startswith(".github/workflows/bad.yml")) == 2, f"sites {sites}")
         remove_tree(r)

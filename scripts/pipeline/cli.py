@@ -15,8 +15,10 @@ BelowNormal, the CPU hard cap of the host's budget, inherited by every process i
     === PIPELINE RUN: RED (<the first failing step and its exit code>)
 
 A CASE is `<target>[:<filter>]`, a test target of scripts/build_targets.json (`kind: test`) run as `dotnet test
-<its project>` with `--filter <filter>` when one is given (a filter term with no property matches nothing and is refused,
-`run_rule.bare_filter_terms`), or `selftest:<path>`, one self-test run by the self-tests' runner (`--only <path>`).
+<its project>` in the environment every test host starts in (`test_population.test_host_env`, the gate's own), with
+`--filter <filter>` when one is given, held first to the population guard every filtered run is held to
+(scripts/filter_population.py `refusal`: a term that names no test is refused, never a green run of nothing), or
+`selftest:<path>`, one self-test run by the self-tests' runner (`--only <path>`).
 `--build` builds the solution first. After `--`, one COMMAND, run as given in the repository root; a command the run
 rule refuses is refused here too (use `--cases` or `--build`), so `pipeline run` is no second way around it. `--repeat N`
 runs the whole list N times and stops at the first red round (a stress run).
@@ -44,6 +46,8 @@ sys.path.append(str(REPO / "scripts"))
 import capacity  # noqa: E402  (this directory's: the governor)
 import run_rule  # noqa: E402  (this directory's: what only `pipeline run` may start)
 from standard_streams import ensure_utf8  # noqa: E402
+import filter_population  # noqa: E402  (scripts/: the population guard of a filtered run)
+import test_population  # noqa: E402  (scripts/: THE environment every `dotnet test` starts in)
 
 TARGETS = REPO / "scripts" / "build_targets.json"
 SOLUTION = "WiseOwl.Cobol.sln"
@@ -51,11 +55,18 @@ SELFTEST = "selftest"
 VERDICT = "=== PIPELINE RUN: "
 
 
+#: The command a test case runs (`case_step`).
+DOTNET_TEST = ("dotnet", "test")
+
+
 @dataclass(frozen=True)
 class Step:
-    """One command `pipeline run` runs, and how its verdict line names it."""
+    """One command `pipeline run` runs, and how its verdict line names it. A test case's step (`test`) runs in the test
+    host environment, and its `guard` (project, filter) is the filter the population guard holds it to first."""
     name: str
     argv: tuple[str, ...]
+    test: bool = False
+    guard: tuple[str, str] | None = None
 
 
 def test_projects(targets: Path = TARGETS) -> dict[str, str]:
@@ -74,10 +85,8 @@ def case_step(case: str, projects: dict[str, str]) -> Step:
     if target not in projects:
         raise ValueError(f"case {case!r}: {target!r} is no test target of {TARGETS.relative_to(REPO).as_posix()} "
                          f"({', '.join(sorted(projects))}) and not `{SELFTEST}:<path>`")
-    if bare := run_rule.bare_filter_terms(rest):
-        raise ValueError(f"case {case!r}: filter term(s) {bare} name no property, so they match nothing and the run "
-                         "passes having run no test; write `FullyQualifiedName~X` for every term")
-    return Step(case, ("dotnet", "test", projects[target], *(("--filter", rest) if rest else ())))
+    return Step(case, (*DOTNET_TEST, projects[target], *(("--filter", rest) if rest else ())), test=True,
+                guard=(projects[target], rest) if rest else None)
 
 
 def plan(cases: list[str], build: bool, command: list[str], projects: dict[str, str]) -> list[Step]:
@@ -94,13 +103,33 @@ def plan(cases: list[str], build: bool, command: list[str], projects: dict[str, 
     return steps
 
 
-def run(steps: list[Step], repeat: int, slot: capacity.Slot, say=lambda s: print(s, flush=True)) -> int:
-    """Run every step `repeat` times inside `slot`, in the repository root; stop at the first red. The verdict line."""
+def discovery(slot: capacity.Slot) -> filter_population.Runner:
+    """The guard's discovery, started as a test case is: in the repository root, in the test host environment, in the
+    slot."""
+    def run(cmd: list[str]) -> tuple[int, str]:
+        r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           **slot.spawn_kwargs(env=test_population.test_host_env()))
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
+    return run
+
+
+def run(steps: list[Step], repeat: int, slot: capacity.Slot, say=lambda s: print(s, flush=True),
+        vstest: filter_population.Runner | None = None) -> int:
+    """Run every step `repeat` times inside `slot`, in the repository root; stop at the first red. A filtered test case
+    is held to the population guard before its first round (`vstest`: the discovery, by default `discovery(slot)`).
+    The verdict line."""
+    vstest = vstest or discovery(slot)
+    for step in steps:
+        if step.guard is not None and (why := filter_population.refusal(step.guard[1], step.guard[0], vstest,
+                                                                         allow_build=True)) is not None:
+            say(f"{VERDICT}RED ({step.name} refused by the population guard: {why})")
+            return 1
     for round_ in range(1, repeat + 1):
         for step in steps:
             say(f"pipeline run: round {round_} of {repeat}: {step.name}")
             started = time.monotonic()
-            rc = subprocess.run(list(step.argv), cwd=REPO, **slot.spawn_kwargs()).returncode
+            env = test_population.test_host_env() if step.test else None
+            rc = subprocess.run(list(step.argv), cwd=REPO, **slot.spawn_kwargs(env=env)).returncode
             if rc != 0:
                 say(f"{VERDICT}RED ({step.name} exited {rc} in round {round_} of {repeat}, "
                     f"{time.monotonic() - started:.0f} s)")

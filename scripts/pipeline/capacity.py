@@ -1038,7 +1038,7 @@ class GateSlots:
 # ── the check pool ──────────────────────────────────────────────────────────────────────────────────────────────
 
 #: Names the check slot this process's tree already holds (`hold_check`), so a check a holder's tree starts takes none of
-#: its own and never waits on its own holder. No product prefix (gate_host.PRODUCT_PREFIXES), so no scrub drops it.
+#: its own and never waits on its own holder. No product prefix (test_population.PRODUCT_PREFIXES), so no scrub drops it.
 CHECK_HELD_ENV = "WISEOWL_CHECK_SLOT"
 
 

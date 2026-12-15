@@ -559,8 +559,8 @@ if data.get("tool_name") != "PowerShell" and any(_HALVED_RUN.search(body) for st
 # 4. a build, a test run or a suite runner outside `pipeline run` (DESIGN-pipeline.md section 5.6, the one budget): only
 # the governor's `run` class bounds them on the shared host, so a tool call starts none directly. `run_rule.refused` is the
 # one statement of what is refused; a command `pipeline run` runs after `--` is its argument, never a step, and the
-# pipeline command holds it to the same rule. A `dotnet test` with a property-less filter term is refused here as any
-# `dotnet test` is; `pipeline run --cases` refuses such a term itself (`run_rule.bare_filter_terms`).
+# pipeline command holds it to the same rule. A `pipeline run` case's filter is held to the population guard
+# (`filter_population.refusal`), as a settler's is.
 for st in STEPS:
     if (_started := run_rule.refused(st.words)) is not None:
         block(f"`{_started}` builds, tests or runs a suite, and on this shared host every such run goes through the "

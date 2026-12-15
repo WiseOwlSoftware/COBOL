@@ -40,6 +40,7 @@ import process_job  # noqa: E402  — THE one held process tree: an audit's or a
 import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG
 from pipeline import git  # noqa: E402  — THE one door to git
 import settle  # noqa: E402  — THE settlers: the built ones run over the gate's build (DESIGN-landing-pipeline.md section 5.3)
+from test_population import product_clear_env, test_host_env  # noqa: E402  (THE test host environment)
 from test_population import (GATED_ASSEMBLIES, PopulationError, UnreadableTrx, list_population,  # noqa: E402
                              passed_cases, red_cases, scrubbed_env)
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
@@ -506,7 +507,7 @@ class Host:
         a hit for the host, and the reverse); `only`: a file of the oracle ids to digest (one a line), else
         every one. Returns `out`; raises OSError naming the failure."""
         host = self.built_assembly(self.repo / ORACLE_HOST, "WiseOwl.Cobol.ArchOracle")
-        env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed}
+        env = {**test_host_env(), **handed}
         # ⛔ IN THE TEST HOST'S WORKING DIRECTORY: the default library searches the working directory
         # first (CopyProcessor), and VSTest starts the Conformance test host in its assembly's output directory, so the
         # capture compiles from there too, and its absent probes there are checked again at every reuse.
@@ -894,7 +895,7 @@ class Host:
         one commit. SettleError when the worktree is none a settler may commit in, when a path outside a settler's files
         changes while it runs, or when a put-back fails (`settle.run`)."""
         return settle.run(self.repo, settlers=settlers, say=say, spawn=spawn, may_commit=may_commit,
-                          env={**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en"}, timeout_s=SETTLE_TIMEOUT_S)
+                          env={**test_host_env()}, timeout_s=SETTLE_TIMEOUT_S)
 
     def suite_cases(self, base: str | None, tree: str | None, run: Path, handed: dict[str, str], spawn: Spawn,
                     say: Callable[[str], None]) -> tuple[bool, str]:
@@ -1101,19 +1102,7 @@ def host_env(first: Path | None, observations: Path, only: Path | None = None,
     order = {FIRST_CLASSES: str(first)} if first is not None else {}
     retry = {ONLY_CASES: str(only)} if only is not None else {}
     listed = {TRACKED_FILES: str(tracked)} if tracked is not None else {}
-    return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}), **listed,
+    return {**test_host_env(), **order, **retry, **(handed or {}), **listed,
             "WISEOWL_COBOL_HARNESS_LOG": str(observations)}
 
-
-#: THE PRODUCT'S OWN ENVIRONMENT VARIABLES: what the compiler, the runtime and the CLI read
-#: (WISEOWL_COBOL_SORT_MEMORY, _KEYCHECK, _CLOCK, WISEOWL_COBOL_COLLATION_DIR, WISEOWL_COBOL_CLDR_DIR, …, and the compiled-program cache's
-#: switch). A test that needs one sets it itself; the operator's shell never reaches a test host or the capture.
-PRODUCT_PREFIXES = ("COBOL", "WISEOWL_COBOL_")
-
-
-def product_clear_env() -> dict[str, str]:
-    """THE ONE ENVIRONMENT every test host and the program differential's capture start from: the
-    scrubbed environment (`scrubbed_env`) less every product variable (PRODUCT_PREFIXES), so a pass, whole or per case,
-    never stands for a run under an environment its key does not name. The gate adds its own channels after it."""
-    return {k: v for k, v in scrubbed_env().items() if not k.upper().startswith(PRODUCT_PREFIXES)}
 

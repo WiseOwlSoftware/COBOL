@@ -17,9 +17,6 @@ WHAT IS REFUSED (`refused`, over one simple command's words, as `shell_location.
   A word is judged only where it is the command: past `NAME=value` assignments and the leaders that run the rest of the
   line (LEADERS), and, after a runner that takes a command (RUNNERS: `nice`, `timeout`, `xargs` …), wherever it stands.
   So `git diff scripts/self_tests.py` and a commit message that says "dotnet test" are not refused.
-
-THE FILTER RULE (`bare_filter_terms`): a `--filter` term with no property (`~X`) matches nothing and exits 0, a silent
-green; `pipeline run --cases` refuses one in a case.
 """
 from __future__ import annotations
 
@@ -111,7 +108,3 @@ def refused(words: Sequence[str]) -> str | None:
         return next((f for j in range(k + 1, len(words)) if (f := _at(words, j)) is not None), None)
     return None
 
-
-def bare_filter_terms(value: str) -> list[str]:
-    """The terms of a test `--filter` value that name no property (`~X`, `!~X`, `=X`): each matches nothing."""
-    return [t for t in re.split(r"[|&]", value) if t.strip().startswith(("~", "!~", "="))]

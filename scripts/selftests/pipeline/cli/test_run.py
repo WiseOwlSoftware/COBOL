@@ -3,7 +3,8 @@
 DESIGN-pipeline.md section 5.6): a run plans only what it may start and refuses the rest; the class table is the
 design's and each class holds its own pool; a run's whole tree is governed, a grandchild that asks for Normal included;
 at a cap of one a second run waits, and takes the slot once the holder dies; the exclusive class holds every gate slot;
-`pipeline gate` runs the worktree's own gate, whose slot is the `gate` class.
+`pipeline gate` runs the worktree's own gate, whose slot is the `gate` class; a test case runs in the environment every
+test host starts in, and a filtered one is held to the population guard (scripts/filter_population.py) before it runs.
 Every case uses its own slot directory and child budget, never the repository's.
 Run: python scripts/self_tests.py --only scripts/selftests/pipeline/cli/test_run.py"""
 from __future__ import annotations
@@ -87,11 +88,11 @@ def case_a_a_run_plans_its_steps_and_refuses_what_it_may_not_start(expect):
     steps = cli.plan(["unit:FullyQualifiedName~X", "selftest:scripts/selftests/a/test_b.py"], True, ["cobol", "x.cbl"],
                      projects)
     expect.equal("the build, each case, then the command", [s.argv for s in steps],
-                 [("dotnet", "build", cli.SOLUTION), ("dotnet", "test", "tests/U/", "--filter", "FullyQualifiedName~X"),
+                 [("dotnet", "build", cli.SOLUTION), (*cli.DOTNET_TEST, "tests/U/", "--filter", "FullyQualifiedName~X"),
                   (sys.executable, "scripts/self_tests.py", "--only", "scripts/selftests/a/test_b.py"), ("cobol", "x.cbl")])
     for cases, build, command, why in (
-            (["nope"], False, [], "no test target"), (["unit:~X"], False, [], "no property"),
-            (["selftest:"], False, [], "name the self-test"), ([], False, ["dotnet", "test", "x"], "starts `dotnet test`"),
+            (["nope"], False, [], "no test target"),
+            (["selftest:"], False, [], "name the self-test"), ([], False, [*cli.DOTNET_TEST, "x"], "starts `dotnet test`"),
             ([], False, ["pwsh", "scripts/build-local.ps1"], "starts `scripts/build-local.ps1`"),
             ([], False, [], "nothing to run")):
         try:
@@ -100,6 +101,9 @@ def case_a_a_run_plans_its_steps_and_refuses_what_it_may_not_start(expect):
         except ValueError as e:
             got = str(e)
         expect(f"refused: {cases or command or 'nothing'}", why in got, got)
+    expect.equal("a test case is a test step guarded by its project and filter; an unfiltered one has no guard",
+                 [(s.test, s.guard) for s in cli.plan(["unit:FullyQualifiedName~X", "unit"], False, [], projects)],
+                 [(True, ("tests/U/", "FullyQualifiedName~X")), (True, None)])
     expect.equal("the build targets' test targets are the cases a run knows",
                  sorted(cli.test_projects()), sorted(n for n, t in __import__("json").loads(
                      cli.TARGETS.read_text(encoding="utf-8"))["targets"].items() if t.get("kind") == "test"))
@@ -210,6 +214,51 @@ def case_f_the_gate_verb_runs_the_worktrees_own_gate_and_its_slot_is_the_gate_cl
     body = host[host.index("    def take_slot("):host.index("    def widen_slot(")]
     expect("the gate's build and hosts hold the governor's `gate` class (capacity.hold), never a pool of their own",
            'capacity.hold("gate", ' in body and ".acquire(" not in body, body)
+
+
+def case_g_a_test_case_runs_in_the_test_host_environment_and_a_filter_naming_no_test_is_refused(expect):
+    import filter_population as fp
+    slots = scratch_dir("governor-population-")
+    seen = slots / "env.txt"
+    probe = ("import os, pathlib\npathlib.Path(" + repr(str(seen)) + ").write_text(' '.join(str(os.environ.get(k)) for k in "
+             "('WISEOWL_COBOL_PROBE', 'VSTEST_PROBE', 'DOTNET_CLI_UI_LANGUAGE')), encoding='utf-8')\n")
+    asked: list[list[str]] = []
+
+    def vstest(live: bool):
+        def run(cmd: list[str]) -> tuple[int, str]:
+            asked.append(cmd)
+            return fp.listing("U.Tests.X") if live else fp.listing(extra=fp.NO_MATCH)
+        return run
+
+    said: list[str] = []
+    saved = {k: os.environ.get(k) for k in ("WISEOWL_COBOL_PROBE", "VSTEST_PROBE")}
+    os.environ.update({"WISEOWL_COBOL_PROBE": "1", "VSTEST_PROBE": "1"})
+    try:
+        with capacity.hold("run", "case g", say=lambda _s: None, root=slots) as slot:
+            test_step = cli.Step("unit:FullyQualifiedName~X", (sys.executable, "-c", probe), test=True,
+                                 guard=("tests/U/", "FullyQualifiedName~X"))
+            rc = cli.run([test_step], 1, slot, say=said.append, vstest=vstest(True))
+            expect.equal("a guarded case whose filter names a test runs, GREEN",
+                         (rc, said[-1].startswith(cli.VERDICT + "GREEN")), (0, True))
+            expect.equal("the case ran in the test host environment: no product or vstest variable, in English",
+                         seen.read_text(encoding="utf-8").split(), ["None", "None", "en"])
+            expect.equal("the guard asked about the case's own project and filter",
+                         [(c[2], c[c.index("--filter") + 1]) for c in asked], [("tests/U/", "FullyQualifiedName~X")])
+            said.clear()
+            seen.unlink()
+            rc = cli.run([test_step], 1, slot, say=said.append, vstest=vstest(False))
+            expect.equal("a filter that names no test is RED before any step runs",
+                         (rc, len(said), "population guard" in said[-1], seen.exists()), (1, 1, True, False))
+            asked.clear()
+            plain = cli.Step("selftest:x", (sys.executable, "-c", "pass"))
+            expect.equal("an unguarded step asks the guard nothing",
+                         (cli.run([plain], 1, slot, say=lambda _s: None, vstest=vstest(False)), asked), (0, []))
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
 
 
 if __name__ == "__main__":

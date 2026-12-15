@@ -181,10 +181,7 @@ def filter_refusal(s: Settler, wt: pathlib.Path, vstest: filter_population.Runne
     project = next((a for a in s.argv[2:] if not a.startswith("-")), None)
     if project is None or s.argv.index(FILTER) + 1 >= len(s.argv):
         return "its filtered command names no project or no filter"
-    verdict = filter_population.check(s.argv[s.argv.index(FILTER) + 1], [str(wt / project)], [], run=vstest)
-    if verdict.rc == filter_population.RC_OK:
-        return None
-    return "its filter names no test it can run: " + " ".join(line.strip() for line in verdict.lines if line.strip())[:600]
+    return filter_population.refusal(s.argv[s.argv.index(FILTER) + 1], str(wt / project), vstest)
 
 
 def _discovery(wt: pathlib.Path, env: Mapping[str, str], spawn: Callable[..., dict],

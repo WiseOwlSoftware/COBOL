@@ -33,6 +33,7 @@ if str(REPO / "scripts") not in sys.path:
     sys.path.append(str(REPO / "scripts"))
 from pipeline import git  # noqa: E402  — THE one door to git
 from pipeline import keys  # noqa: E402  — THE one store and its acceptance rule
+from standard_streams import ensure_utf8  # noqa: E402
 
 #: The ref of the repository the records travel on.
 STORE_REF = "refs/cobol-build-store/passes"
@@ -202,6 +203,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    from standard_streams import ensure_utf8  # noqa: E402,PLC0415
     ensure_utf8()
     sys.exit(main())

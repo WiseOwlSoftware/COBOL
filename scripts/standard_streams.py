@@ -106,20 +106,31 @@ def _is_call_to(node, name: str) -> bool:
             and isinstance(node.value.func, ast.Name) and node.value.func.id == name)
 
 
+def _is_path_setup(node) -> bool:
+    """Whether a statement only sets up `sys.path`: a `sys.path.<method>(...)` call, or an `if` or `for` whose every
+    statement is one (`if p not in sys.path: sys.path.append(p)`, a loop of them over the directories)."""
+    import ast
+    if isinstance(node, ast.Expr):
+        func = node.value.func if isinstance(node.value, ast.Call) else None
+        return isinstance(func, ast.Attribute) and ast.unparse(func.value) == "sys.path"
+    if isinstance(node, (ast.If, ast.For)):
+        return not node.orelse and all(_is_path_setup(n) for n in node.body)
+    return False
+
+
 def _runs_at_import(node) -> bool:
     """Whether a module-level statement runs code when the file is imported or run, beyond binding names: a call, a
     loop, a with, an assert, a try that does more than import (a hook's `try: data = json.load(sys.stdin)`). Imports,
-    definitions, assignments, sys.path set-up, a docstring, an import fallback (`try: import yaml`) and a TYPE_CHECKING
-    or __main__ guard do not."""
+    definitions, assignments, sys.path set-up (`_is_path_setup`), a docstring, an import fallback (`try: import yaml`)
+    and a TYPE_CHECKING or __main__ guard do not."""
     import ast
+    if _is_path_setup(node):
+        return False
     if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
                          ast.Assign, ast.AnnAssign, ast.AugAssign, ast.TypeAlias, ast.Pass)):
         return False
     if isinstance(node, ast.Expr):
-        if isinstance(node.value, ast.Constant):
-            return False
-        func = node.value.func if isinstance(node.value, ast.Call) else None
-        return not (isinstance(func, ast.Attribute) and ast.unparse(func.value) == "sys.path")
+        return not isinstance(node.value, ast.Constant)
     if isinstance(node, ast.If):
         return not (_is_main_guard(node) or "TYPE_CHECKING" in ast.unparse(node.test))
     if isinstance(node, ast.Try):
@@ -304,6 +315,11 @@ def self_test(repo) -> int:
         ("a hook running code at import without the call", "import json, sys\nprint(json.load(sys.stdin))\n",
          ["ENTRY"]),
         ("a hook calling it after its first code", head + "print(1)\nensure_utf8()\n", ["ENTRY"]),
+        ("a module that only sets up sys.path, guarded or in a loop, runs nothing at import",
+         "import sys\nif 'x' not in sys.path:\n    sys.path.append('x')\nfor _p in ('a', 'b'):\n"
+         "    if _p not in sys.path:\n        sys.path.append(_p)\nX = 1\n", []),
+        ("a loop that does more than set up sys.path runs code at import",
+         "import sys\nfor _p in ('a',):\n    sys.path.append(_p)\n    print(_p)\n", ["ENTRY"]),
         ("a hook calling it before its first code",
          "import sys\nsys.path.insert(0, 'x')\n" + IMPORT + "\n\nensure_utf8()\nprint(1)\n", []),
         ("a module of definitions needs no call",

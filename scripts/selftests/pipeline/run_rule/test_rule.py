@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cases of scripts/pipeline/run_rule.py (DESIGN-pipeline.md section 5.6): every build, test run and suite runner is
 refused at the command position, however it is spelled; the same words as an argument, a path a reader names or quoted
-text are not; and a filter term with no property is found.
-Run: python scripts/self_tests.py --only scripts/selftests/pipeline/run_rule/test_rule.py"""
+text are not.
+Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/run_rule/test_rule.py"""
 from __future__ import annotations
 
 import sys
@@ -65,11 +65,6 @@ def case_c_a_script_is_matched_on_whole_path_components(expect):
                  ["scripts/gate.py"] * 3)
     expect.equal("a path that ends in another file's name is no script",
                  [rr.script_of(w) for w in ("scripts/my_gate.py", "xscripts/gate.py", "gate.py")], [None, None, None])
-
-
-def case_d_a_filter_term_with_no_property_is_found(expect):
-    expect.equal("bare terms", rr.bare_filter_terms("~Drift|FullyQualifiedName~X|!~Y&=Z"), ["~Drift", "!~Y", "=Z"])
-    expect.equal("every term has a property", rr.bare_filter_terms("FullyQualifiedName~X|Name=Y"), [])
 
 
 if __name__ == "__main__":

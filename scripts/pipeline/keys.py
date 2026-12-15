@@ -17,8 +17,9 @@ THE PARTS OF A KEY (`Part`), each a digest the caller computes from its source, 
     GIT          for a case that reads git state: the base commit and the refs it reads
     OWN          what a narrowing declaration puts in place of the floor (the program bytes of a carried Conformance case,
                  the contents of a self-test's traced reads)
-    KEY_CODE     this module, impact.py, buildgraph.py, gate_differential.py and build_targets.json (`KEY_CODE`): in
-                 EVERY key, put there by the `Keyer`, never by a caller, so a change to the key code changes every key
+    KEY_CODE     every file whose code decides a key (`KEY_CODE`: this module, the graph and its reads, the program
+                 differential, the traced reads of a self-test, the door to git they read through): in EVERY key, put
+                 there by the `Keyer`, never by a caller, so a change to the key code changes every key
 
 THE FLOOR AND A NARROWING. A key is either AT THE FLOOR (`Keyer.floor`: FLOOR, ENVIRONMENT, KEY_CODE) or NARROWED by a
 family's DECLARATION (`Keyer.narrowed`: the parts the declaration requires, ENVIRONMENT, KEY_CODE). Only a family in
@@ -78,9 +79,35 @@ KEY_SCHEMA = "pipeline-key 1"
 OBSERVATION_SCHEMA = 1
 
 #: THE KEY CODE: every file whose content decides what a key is. A change to one changes every key, so a subject that
-#: changes the key code runs uncarried (DESIGN-pipeline.md 5.2 "Carry", 5.11).
+#: changes the key code runs uncarried (DESIGN-pipeline.md 5.2 "Carry", 5.11). It is closed under import: every module a
+#: key-code module imports is key code or is in NOT_KEY_CODE with the reason it decides no key (the drift test,
+#: scripts/selftests/pipeline/keys/test_keys.py, case_h).
 KEY_CODE = ("scripts/pipeline/keys.py", "scripts/pipeline/impact.py", "scripts/buildgraph.py",
-            "scripts/gate_differential.py", "scripts/build_targets.json")
+            "scripts/gate_differential.py", "scripts/build_targets.json",
+            # what a target reads: the classification's matcher, the static reads of a script and of C# source
+            "scripts/lane_classification.py", "scripts/source_reads.py", "scripts/csharp_lexer.py",
+            "scripts/csharp_modifiers.py", "scripts/selftest_layout.py", "scripts/live_tools.py",
+            # what a self-test reads: the trace, the clock shim every traced process starts with
+            "scripts/self_test_inputs.py", "scripts/self_test_clock.py",
+            # the door every git read of a key passes through
+            "scripts/pipeline/git.py")
+
+#: The modules a key-code module imports that decide no key, each with why. Every other import of a key-code module is
+#: key code (`KEY_CODE`).
+NOT_KEY_CODE = {
+    "scripts/standard_streams.py": "the standard streams' encoding of an entry point",
+    "scripts/scratch_repo.py": "the scratch repositories of a module's own self-test",
+    "scripts/detached.py": "the opener the store appends an observation through: where a result is kept, not its key",
+    "scripts/sharedfile.py": "the atomic rewrite of the store's case index: where a result is kept, not its key",
+    "scripts/pipeline/capacity.py": "the git common directory the store lives in: where a result is kept, not its key",
+    "scripts/test_population.py": "the verdicts read from a trx and the scrub rule a declaration is checked against: "
+                                  "what is recorded at a key and what is refused, never a part of one",
+    "scripts/gate_verdict.py": "the name of the preflight's trx, whose verdicts are recorded at a key",
+    "scripts/gate_host.py": "the host's facets for the `status` report; the gate hands a key its facets as values, so "
+                            "a change to what a facet reads changes the key through the value",
+    "scripts/self_tests.py": "the runner, in every self-test's key itself (self_test_inputs.RUNNER); elsewhere read by "
+                             "the inert lane's audit of code readers and by the trace's own command line",
+}
 
 #: The share of the carried cases a validation runs uncarried (DESIGN-pipeline.md 5.2 "The nets"; section 11 measures
 #: the rate that finds a seeded key defect within one day).

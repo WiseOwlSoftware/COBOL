@@ -133,3 +133,13 @@ is `keys.decide`: a seeded 2 % of the carried cases runs uncarried. One that com
 is a KEY DEFECT, said at once and journaled for the key-defect step. The nightly's uncarried run and the filing of a key
 defect wait on two facts (DESIGN-pipeline.md 5.2): every key holds the host's environment, so a runner's result is at
 another key, and the filer a notes subject needs belongs to the train lane today.
+
+Step 6 closes the soundness gaps the proof gate found. The key code is closed under import: `keys.KEY_CODE` gains
+the modules that decide what a target or a self-test reads (the classification's matcher, the static reads of a script
+and of C# source, the case layout, the live-tool roots, the trace and its clock shim, the door to git), and every other
+module they import is named in `keys.NOT_KEY_CODE` with why it decides no key; a drift test reads every import and fails
+on one in neither. Every `dotnet test` starts in one environment, `test_population.test_host_env`: the gate's hosts, its
+settlers and a `pipeline run` test case alike, and a filtered case is held first to the guard a settler's filter is held
+to (`filter_population.refusal`), so `run_rule` keeps no second filter rule. The caller audits treat the run rule and its
+cases as command judges, as they treat the hooks: they quote commands as data. The grammar keys `cat-file blob :<path>`
+by the path's index entry and `diff -M` by the two sides it compares. The train lane's flake note cites no note id.

@@ -325,6 +325,17 @@ def check(filter_text: str, filtered: list[str], unfiltered: list[str],
     return Verdict(RC_OK, lines, [])
 
 
+def refusal(filter_text: str, project: str, run: Runner, allow_build: bool = False) -> str | None:
+    """THE GUARD OF ONE FILTERED RUN: why `dotnet test <project> --filter <filter_text>` may not run (a term that names
+    no test of the project, or a discovery that observed nothing), or None. The one call a settler's filtered command
+    (scripts/settle.py) and a `pipeline run` case (scripts/pipeline/cli.py) are held to; `run` is the caller's discovery,
+    started as the run itself will be."""
+    verdict = check(filter_text, [project], [], allow_build=allow_build, run=run)
+    if verdict.rc == RC_OK:
+        return None
+    return "its filter names no test it can run: " + " ".join(line.strip() for line in verdict.lines if line.strip())[:600]
+
+
 def classes_of(project: str, allow_build: bool = False, run: Runner = run_vstest) -> list[str]:
     """The distinct test-class simple names `project` discovers, in discovery order. Raises DiscoveryFailed."""
     seen: list[str] = []

@@ -60,6 +60,10 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import IO
 
+if str(Path(__file__).resolve().parents[1]) not in sys.path:   # scripts/, when this file runs as a script
+    sys.path.append(str(Path(__file__).resolve().parents[1]))
+from standard_streams import ensure_utf8  # noqa: E402  (scripts/: the one UTF-8 setup of an entry point)
+
 #: The bound on one command, in seconds, when the caller names none: longer than any fetch, push or clone the tools run,
 #: short enough that a wedged git (a credential prompt with no terminal, a hung remote) ends as a GitError.
 TIMEOUT_S = 900.0
@@ -299,7 +303,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from standard_streams import ensure_utf8  # noqa: E402
     ensure_utf8()
     sys.exit(main(sys.argv[1:]))

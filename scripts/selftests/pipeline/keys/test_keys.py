@@ -3,7 +3,8 @@
 caller can leave out; a change to the key code changes every key; a key narrows below its floor only by a family's
 declaration, with exactly its parts, and a suspended family is keyed at its floor; the store keeps every observation at a
 key; the carry rule carries a key only with a PASS and every red or UNJUDGED observation named by a kb/Work defect; a case
-with no key runs; the sampling is seeded and per case; an uncarried red where the store carries the key is a key defect.
+with no key runs; the sampling is seeded and per case; an uncarried red where the store carries the key is a key defect; the key code is
+closed under import.
 Run: python scripts/pipeline/cli.py run --cases selftest:scripts/selftests/pipeline/keys/test_keys.py"""
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from standard_streams import ensure_utf8
 
 k = selftest_cases.subject(__file__)   # scripts/pipeline/keys.py
 P, O = k.Part, k.Outcome
+REPO = selftest_cases.REPO
 
 KC = k.key_code_digest(lambda p: "1" * 40)
 ENV = k.environment("dotnet 11.0.100", env={"WISEOWL_COBOL_X": "1", "PATH": "a"})
@@ -53,9 +55,11 @@ def case_a_every_key_holds_the_key_code_and_the_environment(expect):
                   _keyer(key_code=other).narrowed("c1", "conformance-carried", "floor1", CONF).digest
                   != _keyer().narrowed("c1", "conformance-carried", "floor1", CONF).digest),
                  (True, True))
-    expect.equal("the key code names this module, impact.py, buildgraph.py, gate_differential.py, build_targets.json",
-                 set(k.KEY_CODE), {"scripts/pipeline/keys.py", "scripts/pipeline/impact.py", "scripts/buildgraph.py",
-                                   "scripts/gate_differential.py", "scripts/build_targets.json"})
+    expect("the key code names this module, impact.py, buildgraph.py, gate_differential.py, build_targets.json and "
+           "the traced reads of a self-test", {"scripts/pipeline/keys.py", "scripts/pipeline/impact.py",
+                                               "scripts/buildgraph.py", "scripts/gate_differential.py",
+                                               "scripts/build_targets.json", "scripts/self_test_inputs.py"}
+           <= set(k.KEY_CODE), repr(k.KEY_CODE))
     expect.equal("the environment reads WISEOWL_COBOL_* variables and the .NET builds, not PATH",
                  (k.environment("dotnet 11.0.100", env={"WISEOWL_COBOL_X": "2", "PATH": "a"}) != ENV,
                   k.environment("d", env={"WISEOWL_COBOL_X": "1", "PATH": "b"})
@@ -248,6 +252,49 @@ def case_g_a_suspended_family(expect):
     s.resume("conformance-carried", "PB9002", "its fix landed")
     expect.equal("resumed when every defect's fix landed", s.suspended(), {})
     expect("a suspension names a kb/Work defect", _raised(ValueError, lambda: s.suspend("x", "soon", "why")))
+
+
+def _local_imports(rel: str) -> set[str]:
+    """Every module of the repository the file `rel` imports, anywhere in it, as a repository path."""
+    import ast  # noqa: PLC0415
+    path = REPO / rel
+    found: set[str] = set()
+
+    def resolve(name: str) -> str | None:
+        for base in (path.parent, REPO / "scripts"):
+            target = base.joinpath(*name.split("."))
+            for cand in (target.with_suffix(".py"), target / "__init__.py"):
+                if cand.is_file():
+                    return cand.relative_to(REPO).as_posix()
+        return None
+
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        names = []
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names = [f"{node.module}.{a.name}" for a in node.names] + [node.module]
+        for name in names:
+            if (hit := resolve(name)) is not None and hit != rel:
+                found.add(hit)
+                if isinstance(node, ast.ImportFrom):
+                    break
+    return found
+
+
+def case_h_the_key_code_is_closed_under_import(expect):
+    code = [p for p in k.KEY_CODE if p.endswith(".py")]
+    expect.equal("every key-code file is tracked", [p for p in k.KEY_CODE if not (REPO / p).is_file()], [])
+    expect.equal("no module is both key code and not", sorted(set(k.KEY_CODE) & set(k.NOT_KEY_CODE)), [])
+    missing = sorted(f"{rel} imports {m}" for rel in code for m in _local_imports(rel)
+                     if m not in k.KEY_CODE and m not in k.NOT_KEY_CODE)
+    expect.equal("every module a key-code module imports is key code or says why it decides no key", missing, [])
+    imported = {m for rel in code for m in _local_imports(rel)}
+    expect.equal("every NOT_KEY_CODE entry is imported by key code (a stale entry exempts nothing)",
+                 sorted(set(k.NOT_KEY_CODE) - imported), [])
+    expect("the drift test sees an import: buildgraph imports lane_classification and test_population",
+           {"scripts/lane_classification.py", "scripts/test_population.py"} <= _local_imports("scripts/buildgraph.py"),
+           repr(sorted(_local_imports("scripts/buildgraph.py"))))
 
 
 if __name__ == "__main__":

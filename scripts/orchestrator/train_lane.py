@@ -1810,7 +1810,7 @@ def flake_note(note: str, check: str, train_id: str, base: str, why: str, today:
             'filed by the train lane"\n'
             f"blocked_by: []\ncluster: []\ntier: []\nspec_refs: []\ninventory_rows: []\ncloses_rows: []\n"
             'closes_rows_reason: "Process only, so it closes no inventory row."\n'
-            f'flaky_cases: ["{case}"]\nrelated: [PB7203]\nfiled: {today}\n'
+            f'flaky_cases: ["{case}"]\nfiled: {today}\n'
             f'source: "the train lane\'s attribution of train {train_id} (DESIGN-landing-pipeline.md section 4)"\n'
             f"---\n\n# {note} — FLAKE: `{check}`\n\n"
             f"Train `{train_id}` (base `{base}`) failed `{check}` in its gate. The attribution probed it and found: "

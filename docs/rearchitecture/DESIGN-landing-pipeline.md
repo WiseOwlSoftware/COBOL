@@ -808,7 +808,7 @@ into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate i
   when RepoDrift is not up to date at its key). Its own run is the one host not handed the list: the edges ratchet reads
   the build and the census, not the list.
 - **The gate settles before it fixes the head it measures.** The settler runs in the gate's slot, from the environment a
-  test host starts from (`gate_host.product_clear_env`); `settle.run` drops every variable that narrows a `dotnet test`
+  test host starts from (`test_population.test_host_env`); `settle.run` drops every variable that narrows a `dotnet test`
   run from whatever environment it is handed (`test_population.scrubbed_env`). When it changed something, the commit
   waits for the audits begun at the head the gate began with; a RED one puts the writes back and the gate ends RED on
   it, at the tree as merged. The audits outlast the build in most gates (58 of 80 recorded runs), so they are waited for

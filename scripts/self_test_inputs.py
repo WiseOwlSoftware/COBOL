@@ -881,16 +881,16 @@ GIT_GRAMMAR = {
                          "--name-only", "--includes", "--no-includes"})),
     "remote": GitGrammar(   # `remote get-url <name>`: the remote's URL, a read of git's configuration as `config` is
         "nothing", "key", verb="get-url", flags=frozenset({"--push", "--all"})),
-    "cat-file": GitGrammar(   # one object: its existence, type, size or content; `--batch*` read stdin, undeclared
-        "history", "object", flags=frozenset({"-e", "-t", "-s", "-p"})),
+    "cat-file": GitGrammar(   # one object: its existence, type, size or content; `--batch*` read stdin, undeclared;
+        "history", "object", flags=frozenset({"-e", "-t", "-s", "-p"})),   # `:[<stage>:]<path>`, the index's entry
     "diff": GitGrammar(
         "worktree", "revisions",
         flags=frozenset({"--cached", "--staged", "--name-only", "--name-status", "--no-renames", "-z", "--stat",
                          "--numstat", "--shortstat", "--no-color", "--quiet", "--exit-code", "-p", "--patch",
                          "--no-patch", "--no-ext-diff", "--no-textconv", "--ignore-submodules", "--full-index",
-                         "--binary", "-R"}),
+                         "--binary", "-R", "-M", "--find-renames"}),   # rename detection reads only the two sides
         valued=frozenset({"--diff-filter", "--unified", "--src-prefix", "--dst-prefix"}),
-        optional=frozenset({"--ignore-submodules"}), count_flags=True),
+        optional=frozenset({"--ignore-submodules", "--find-renames"}), count_flags=True),
     "status": GitGrammar(
         "worktree", "pathspecs", required=frozenset({"--porcelain", "-s", "--short"}),
         flags=frozenset({"--porcelain", "-s", "--short", "-z", "--no-renames", "--ignore-submodules", "-uno",
@@ -924,6 +924,9 @@ COUNT_RE = re.compile(r"-[0-9]+")
 DIFF_COUNT_RE = re.compile(r"-U[0-9]*")
 #: The object types `cat-file <type> <object>` names.
 OBJECT_TYPES = frozenset({"blob", "tree", "commit", "tag"})
+#: An index object (gitrevisions `:[<n>:]<path>`): the entry of `path` at stage n (0 when none is given). The path is
+#: from the top of the tree unless it begins `./` or `../`, which are from the directory git runs in.
+INDEX_OBJECT_RE = re.compile(r":(?:[0-3]:)?(?P<path>.+)")
 #: Every form of `--ignore-submodules` that leaves a submodule's checkout unread (`all`, its default).
 IGNORE_SUBMODULES_ALL = frozenset({"--ignore-submodules", "--ignore-submodules=all"})
 
@@ -1154,6 +1157,12 @@ def git_reads(args: list[str], where: str, root: Path) -> list[tuple[str, str]] 
             positional = positional[1:]
         if len(positional) != 1 or after is not None:
             return unkeyed(f"`git {sub}` is modelled only as one object, or an object type and one object")
+        if (m := INDEX_OBJECT_RE.fullmatch(positional[0])) is not None:
+            path = m.group("path")
+            p = repo_path(path, where if path.startswith(("./", "../")) else "", root)
+            if not p:
+                return unkeyed(f"the index object {positional[0]!r} names no path inside the repository")
+            return [("index", p)]
     if grammar.reads == "ignore":
         if not positional and not after:
             return unkeyed(f"`git {sub}` with no path is not modelled")
@@ -1572,7 +1581,8 @@ def self_test() -> int:
               "tree, the index and HEAD under its pathspecs; diff with two revisions or a range reads them, with one the "
               "revision and the working tree, with none the index and the working tree, with --cached the index and "
               "HEAD; check-ignore reads the .gitignore of each directory to the path and, without --no-index, its index "
-              "entry; cat-file one object, typed or not; global `-c` options read nothing",
+              "entry; cat-file one object, typed or not, an index object (`:<path>`, `:<n>:./<path>`) its index "
+              "entry; rename detection (`-M`, `--find-renames`) reads nothing more; global `-c` options read nothing",
               [outcome(c, w) for c, w in (
                   (["status", "--porcelain", "--", "src", ":(exclude)src/x"], ""),
                   (["-c", "core.quotepath=false", "diff", "--name-only", "-z", "a...b"], ""),
@@ -1581,13 +1591,17 @@ def self_test() -> int:
                   (["diff", "--name-only", "--diff-filter=U", "--", "docs"], ""),
                   (["diff", "--cached", "--name-only"], ""),
                   (["check-ignore", "-q", "x/y.txt"], "docs"), (["check-ignore", "--no-index", "-q", "a.txt"], ""),
-                  (["cat-file", "-e", "HEAD:docs/x"], ""), (["cat-file", "blob", "abc"], ""))],
+                  (["cat-file", "-e", "HEAD:docs/x"], ""), (["cat-file", "blob", "abc"], ""),
+                  (["cat-file", "blob", ":conformance/a b.cpy"], "docs"), (["cat-file", "-e", ":2:./y"], "docs"),
+                  (["-c", "diff.autoRefreshIndex=false", "-c", "diff.renameLimit=0", "diff", "-M", "--name-status",
+                    "-z", "a", "HEAD"], ""), (["diff", "--find-renames=50%", "--name-only", "HEAD"], ""))],
               [[("content", "src"), ("index", "src"), ("rev", "HEAD")], [("rev", "a"), ("rev", "b")],
                [("rev", "a"), ("rev", "b")], [("content", "docs"), ("rev", "HEAD")],
                [("content", "docs"), ("index", "docs")], [("index", ""), ("rev", "HEAD")],
                [("file", ".gitignore"), ("file", "docs/.gitignore"), ("file", "docs/x/.gitignore"),
                 ("index", "docs/x/y.txt")], [("file", ".gitignore")],
-               [("rev", "HEAD:docs/x")], [("rev", "abc")]])
+               [("rev", "HEAD:docs/x")], [("rev", "abc")], [("index", "conformance/a b.cpy")], [("index", "docs/y")],
+               [("rev", "HEAD"), ("rev", "a")], [("content", ""), ("rev", "HEAD")]])
         check("arm: THREE OUTCOMES, NOTHING OR THE WHOLE TREE BY MEANING — a location query reads nothing; no pathspec, "
               "a wildcard at the root and only exclusions read the whole tree: that is the read set, not a fallback",
               [outcome(c, w) for c, w in (
@@ -1609,7 +1623,8 @@ def self_test() -> int:
             (["ls-files", "--", ":(glob,literal)docs"], ""), (["ls-files", "--", ""], ""),
             (["fetch", "origin", "main"], ""), (["diff", "--no-index", "a", "b"], ""), (["--git-dir=x", "status"], ""),
             (["status"], ""), (["status", "--porcelain", "-b"], ""), (["cat-file", "--batch-check"], ""),
-            (["cat-file", "-p", "a", "b"], ""), (["check-ignore", "--stdin"], ""), (["check-ignore", "-q"], ""),
+            (["cat-file", "-p", "a", "b"], ""), (["cat-file", "blob", ":../../x"], "docs"), (["cat-file", "-e", ":"], ""),
+            (["check-ignore", "--stdin"], ""), (["check-ignore", "-q"], ""),
             (["check-ignore", "--", "../../x"], "docs"), (["diff", "a", "b", "c"], ""),
             (["diff", "--cached", "a", "b"], ""), (["diff", "-c", "HEAD"], ""), (["diff", "--", ":(icase)x"], ""),
             (["-c", "a=b", "-C", "x", "status"], ""),

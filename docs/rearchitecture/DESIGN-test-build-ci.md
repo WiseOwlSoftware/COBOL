@@ -1509,7 +1509,8 @@ names it.
   `scripts/selftests`, which only guard-fast.sh runs;
 - **git** — a `git` command a traced process runs inside the repository reads what `git_reads` says, by the DECLARED
   GRAMMAR of its subcommand (`GIT_GRAMMAR`: its options, which of them take a value, what its arguments are; declared:
-  `ls-files`, `rev-parse`, `ls-tree`, `log`, `grep`, `merge-base`, `show`, `cat-file` (one object, typed or not),
+  `ls-files`, `rev-parse`, `ls-tree`, `log`, `grep`, `merge-base`, `show`, `cat-file` (one object, typed or not; an
+  index object `:[<stage>:]<path>` is the path's index entry, `index:<path>`),
   `diff`, `status`, `check-ignore`, `config`'s READ modes and `remote get-url <name>`): nothing for git's
   configuration (`config <name>`, `--get`, `--get-all`, `--get-regexp`, `--list`/`-l`, each with the arguments its
   mode takes; every writing form is undeclared, and so is `symbolic-ref`, whose answer, the checked-out branch, no key
@@ -1524,7 +1525,8 @@ names it.
   the INDEX's entries (`index:<directory>`, every stage, so a `git add` or a conflict moves it; `Tree.index`) and its
   revisions. `status` reads all three, HEAD for the commit, and only in a format that prints no branch (`--porcelain`,
   `--short`); `diff` with two revisions or a range reads only them, with one the revision and the working tree, with none
-  the index and the working tree, with `--cached` the index and a revision (HEAD by default). A submodule's checkout is
+  the index and the working tree, with `--cached` the index and a revision (HEAD by default); rename detection (`-M`,
+  `--find-renames`) compares the same two sides and reads nothing more. A submodule's checkout is
   in no key, so a working-tree read whose pathspecs cover a gitlink without `--ignore-submodules` is unkeyed.
   `check-ignore <path>` reads the `.gitignore` of each directory from the root to the path's own (`file:` reads, present
   or absent) and, without `--no-index`, the path's index entry; `.git/info/exclude` and `core.excludesFile` are git's
@@ -2251,7 +2253,9 @@ recurring is seen in every session's probe instead of in a hand count of gate lo
   directory VSTest starts the Conformance test host in (its assembly's output directory), and each compile's absent probes
   outside its scratch directory are part of its row: a case one of whose absent probes now exists is not carried, as the
   cache's replay refuses it.
-- *What the run reads.* Every test host and the capture start from ONE environment, `gate_host.product_clear_env`: the
+- *What the run reads.* Every test host and the capture start from ONE environment, `test_population.product_clear_env`
+  (`test_population.test_host_env` adds English, and is the environment every `dotnet test` starts in: the gate's
+  hosts, its settlers, and a `pipeline run` test case): the
   scrubbed environment less every product variable (`COBOL*`, `WISEOWL_COBOL_*`: the sort budget, the fixed clock, key
   checks, collation and CLDR directories, the cache switch). That closes the hole for the whole-target store too: a shell
   variable cannot make a pass stand for a run its key does not name. The installed .NET runtimes (a compiled
