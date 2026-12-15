@@ -225,7 +225,7 @@ def changed_paths(wt: pathlib.Path) -> list[str]:
     """Every path the working tree changes against HEAD, untracked included (repository paths), less the paths that are
     never work (`coord.NEVER_WORK`: the harness edits its tracked settings file in every agent's worktree), so that file
     neither refuses a settle nor is put back or committed by one."""
-    out = _git(wt, "status", "--porcelain", "-z", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS).stdout
+    out = _git(wt, "--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS).stdout
     return [rec[3:] for rec in out.split("\0") if rec]
 
 
