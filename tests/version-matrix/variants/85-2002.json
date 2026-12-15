@@ -5491,12 +5491,12 @@
    "quotes-newer": [
     [
      "§2002:15.37.2 AR1",
-     "It shall be an integer greater than 1600 and less than 10000."
+     "Argument-1 shall be an integer of the form YYYYDDD"
     ]
    ],
-   "verdict": "variant",
-   "change": "restricts",
-   "why": "1985 bounds the INTEGER-OF-DAY year only below (greater than 1600); 2002 adds the upper bound less than 10000, so a year of 10000 or more, valid in 1985, is out of range in 2002."
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "why": "The YYYYDDD form fixes a four-digit year in both editions; 2002 states the implied upper bound explicitly."
   },
   {
    "id": "R:1989-GR-A.2.18.1-p1",
@@ -5972,8 +5972,8 @@
     ]
    ],
    "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 keeps the same length whenever case mapping is one-to-one, which holds for every 1985 character set without the new locale facility; a different length arises only from a locale, a 2002 facility."
+   "class": "implementor-defined",
+   "why": "Same length whenever the implementor's case mapping is one-to-one, which every 1985 single-byte native set has; a non-one-to-one mapping is the implementor's character set and locale."
   },
   {
    "id": "R:1989-GR-A.2.23.1-T1.1",
@@ -7497,8 +7497,8 @@
     ]
    ],
    "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 keeps the same length whenever case mapping is one-to-one, which holds for every 1985 character set without the new locale facility; a different length arises only from a locale, a 2002 facility."
+   "class": "implementor-defined",
+   "why": "Same length whenever the implementor's case mapping is one-to-one; a non-one-to-one mapping belongs to the implementor's character set and locale."
   },
   {
    "id": "R:1989-RV-A.2.45.1-p1",
@@ -7748,13 +7748,13 @@
    ],
    "quotes-newer": [
     [
-     "§2002:15.13.3 RV2",
-     "If the order of multiple characters having the same position is undefined, the implementor shall define which of those multiple characters is returned"
+     "§2002:15.13.3 RV1",
+     "The returned value shall be the character in the alphanumeric program collating sequence having the ordinal position specified by argument-1."
     ]
    ],
    "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "Both leave to the implementor the character returned when the collating sequence is not one the program defined by literals (the native sequence); 2002 restates it as the implementor choosing among characters of equal position, the same latitude."
+   "class": "implementor-defined",
+   "why": "1985 makes the native-sequence CHAR value implementor-determined; 2002 requires the character at that ordinal of the (implementor's) native sequence, a value within the 1985 latitude, so no conforming 1985 program changes."
   },
   {
    "id": "R:AR-15.3-6",
@@ -8657,8 +8657,8 @@
     ]
    ],
    "verdict": "not-variant",
-   "class": "undefined-in-85",
-   "why": "1985 defines the size error only for final results, exponentiation and zero divide and says nothing about intermediate range checks; 2002 lets the implementor choose to check intermediate range under native arithmetic. Nothing 1985 defines changes."
+   "class": "implementor-defined",
+   "why": "Intermediate-result handling is the implementor's at 1985 (techniques indicated by the implementor); 2002 lets the implementor check the intermediate range under native arithmetic, a choice inside that latitude."
   },
   {
    "id": "R:GR-14.9.35.4-15",
@@ -8668,7 +8668,12 @@
    "rows-latest": [
     "GR-14.9.35.4-15"
    ],
-   "quotes-older": [],
+   "quotes-older": [
+    [
+     "§1985:VII.3.8.4 GR10a",
+     "If data-name-1 is specified, by the content of the data item referenced by data-name-1."
+    ]
+   ],
    "title": "GR-14.9.35.4-15 (REWRITE statement): a 2023 rule no 1985 rule carries into",
    "rows-newer": [
     "2002-GR-14.8.33.3-15"
@@ -8679,9 +8684,9 @@
      "the content of the bytes that extend beyond the end of record-name-1 are undefined"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "undefined-in-85",
-   "why": "1985 has no case where REWRITE writes more bytes than record-name-1 holds and says nothing of such bytes; 2002 makes their content undefined."
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "A REWRITE whose data-name-1 size exceeds record-name-1 writes the record-area bytes at 1985 (GR10a with implicit redefinition); at 2002 those bytes are undefined."
   },
   {
    "id": "R:GR-14.9.51.4-13",
@@ -8691,7 +8696,12 @@
    "rows-latest": [
     "GR-14.9.51.4-13"
    ],
-   "quotes-older": [],
+   "quotes-older": [
+    [
+     "§1985:VII.3.8.4 GR10a",
+     "If data-name-1 is specified, by the content of the data item referenced by data-name-1."
+    ]
+   ],
    "title": "GR-14.9.51.4-13 (WRITE statement): a 2023 rule no 1985 rule carries into",
    "rows-newer": [
     "2002-GR-14.8.47.3-12"
@@ -8702,9 +8712,9 @@
      "the content of the bytes that extend beyond the end of record-name-1 are undefined"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "undefined-in-85",
-   "why": "1985 has no case where WRITE writes more bytes than record-name-1 holds and says nothing of such bytes; 2002 makes their content undefined."
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "A WRITE whose data-name-1 size exceeds record-name-1 writes the record-area bytes at 1985; at 2002 those bytes are undefined."
   },
   {
    "id": "R:GR-4.2.10-1",
@@ -9837,11 +9847,18 @@
     ]
    ],
    "title": "§1985:III.2 p11 ((section preamble))",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-8.8.1.2-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.1.2 p1",
+     "Native arithmetic is an implementor-defined method of evaluating an arithmetic expression, an arithmetic statement, the SUM clause, and all integer and numeric functions."
+    ]
+   ],
    "verdict": "not-variant",
-   "class": "not-an-edition-delta",
-   "why": "A glossary definition with no 2002 counterpart; the precision and evaluation of arithmetic are governed by the arithmetic rules of each edition, and 2002 native arithmetic stays implementor-specified as 1985 intermediate precision was."
+   "class": "implementor-defined",
+   "why": "1985 defines an arithmetic operation by its correct result and leaves expression techniques to the implementor; 2002's default native arithmetic is the implementor's method; no 1985 program changes."
   },
   {
    "id": "R:1985-GR-III.2-p110",
@@ -10354,11 +10371,18 @@
     ]
    ],
    "title": "§1985:III.2 p168 ((section preamble))",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-12.3.4.13.3-2"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:12.3.4.13.3 GR2",
+     "data-name-1 is used to communicate a relative record number between the user and the mass storage control system"
+    ]
+   ],
    "verdict": "not-variant",
-   "class": "not-an-edition-delta",
-   "why": "A glossary term for the implementation's mass storage input-output control; 2002 drops the term but states no different requirement."
+   "class": "same-rule",
+   "why": "2002 keeps the MSCS as the control system for mass storage files with the same role in the relative key and I-O statement rules."
   },
   {
    "id": "R:1985-GR-III.2-p17",
@@ -15946,12 +15970,16 @@
    "quotes-newer": [
     [
      "§2002:8.4.2.3.2 SR1",
+     "a group item that is not strongly-typed"
+    ],
+    [
+     "§2002:8.4.2.3.2 SR1",
      "a numeric data item of usage display or national that is not subordinate to a strongly-typed group item"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "Every usage DISPLAY item 1985 allows (alphanumeric, alphabetic, edited, numeric display, groups) is in the 2002 list; the strongly-typed exclusions and boolean/national additions concern 2002-only facilities."
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "1985 SR1 limits reference modification to data items of usage DISPLAY. A group described with a group-level USAGE BINARY/COMPUTATIONAL/PACKED-DECIMAL (§1985:VI.5.14.4 GR1 applies it to each elementary item) is not usage DISPLAY, and 1985 does not list group items separately here as it does in INSPECT. 2002 accepts any group item that is not strongly typed, so 1985-illegal reference modification of such a group is accepted at 2002. For every elementary item 1985 allows, the 2002 list keeps the permission."
   },
   {
    "id": "R:1985-SR-IV.4.3.8.4.3-3",
@@ -19603,12 +19631,12 @@
     ],
     [
      "§2002:14.8.26.3 GR22",
-     "the implementor shall define the sharing mode that is established for each file connector"
+     "If neither a SHARING phrase on the OPEN statement nor a SHARING clause in the file control entry is specified, the implementor shall define the sharing mode that is established for each file connector"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "1985 Table 1 gives a normal open for every available file; 2002 confines that table to files not open through another connector and makes a second connector's open depend on sharing (Table 20), with an implementor-defined default, so the same program can get an unsuccessful open."
+   "verdict": "not-variant",
+   "class": "implementor-defined",
+   "why": "For a file not open elsewhere 2002 Table 19 gives the 1985 results; for a second connector the default sharing mode is implementor-defined (GR22), so a 2002 implementation may keep the 1985 normal open. No required edition delta."
   },
   {
    "id": "R:1985-GR-IX.4.4.4-19",
@@ -19829,17 +19857,27 @@
    ],
    "title": "§1985:IX.4.5.4 GR11 (THE READ STATEMENT)",
    "rows-newer": [
-    "2002-GR-14.8.29.3-12"
+    "2002-GR-14.8.29.3-12",
+    "2002-GR-14.8.29.3-8",
+    "2002-GR-12.3.4.8.3-1"
    ],
    "quotes-newer": [
     [
      "§2002:14.8.29.3 GR12",
      "if the record operation conflict condition did not occur, the file position indicator is set"
+    ],
+    [
+     "§2002:14.8.29.3 GR8",
+     "If record locking is enabled for the file connector referenced by file-name-1 and the record identified for access is locked by another file connector"
+    ],
+    [
+     "§2002:12.3.4.8.3 GR1",
+     "The implementor may define the default in terms of standard LOCK MODE clause syntax, specify another type of record locking as the default, or specify that the default is no record locking"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "1985 always sets the file position indicator; 2002 leaves it unchanged on a record operation conflict, which can occur on a shared file under the implementor's default record locking."
+   "verdict": "not-variant",
+   "class": "implementor-defined",
+   "why": "Without LOCK MODE or SHARING, whether any record lock exists is the implementor's default (possibly none), so the conflict branch need never arise for 1985 source; otherwise the 1985 rule is carried unchanged."
   },
   {
    "id": "R:1985-GR-IX.4.5.4-12",
@@ -19857,22 +19895,27 @@
    ],
    "title": "§1985:IX.4.5.4 GR12 (THE READ STATEMENT)",
    "rows-newer": [
-    "2002-GR-14.8.29.3-15",
-    "2002-GR-14.8.29.3-9"
+    "2002-GR-14.8.29.3-9",
+    "2002-GR-14.8.29.3-8",
+    "2002-GR-12.3.4.8.3-1"
    ],
    "quotes-newer": [
     [
-     "§2002:14.8.29.3 GR15",
-     "Unless otherwise specified, at the completion of any unsuccessful execution of a READ statement"
-    ],
-    [
      "§2002:14.8.29.3 GR9",
      "The file position indicator is unchanged"
+    ],
+    [
+     "§2002:14.8.29.3 GR8",
+     "If record locking is enabled for the file connector referenced by file-name-1 and the record identified for access is locked by another file connector"
+    ],
+    [
+     "§2002:12.3.4.8.3 GR1",
+     "The implementor may define the default in terms of standard LOCK MODE clause syntax, specify another type of record locking as the default, or specify that the default is no record locking"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "1985 makes the record area undefined and the position indicator invalid after any unsuccessful READ; 2002 excepts the record operation conflict, where the indicator is unchanged."
+   "verdict": "not-variant",
+   "class": "implementor-defined",
+   "why": "Without LOCK MODE or SHARING, whether any record lock exists is the implementor's default (possibly none), so the conflict branch need never arise for 1985 source; otherwise the 1985 rule is carried unchanged."
   },
   {
    "id": "R:1985-GR-IX.4.5.4-18",
@@ -20088,17 +20131,26 @@
    ],
    "title": "§1985:IX.4.8.4 GR7 (THE USE STATEMENT)",
    "rows-newer": [
-    "2002-GR-14.8.45.3-2"
+    "2002-GR-14.8.45.3-2",
+    "2002-GR-14.5.12.1.2-5"
    ],
    "quotes-newer": [
     [
      "§2002:14.8.45.3 GR2",
      "the EC-FLOW-USE exception condition is set to exist"
+    ],
+    [
+     "§2002:14.5.12.1 p8",
+     "By default, checking is not enabled for any exception condition"
+    ],
+    [
+     "§2002:14.5.12.1.2 GR5",
+     "If checking for the exception condition is not enabled, the implementor defines whether or not execution will continue"
     ]
    ],
-   "verdict": "variant",
-   "change": "relaxes",
-   "why": "1985 forbids re-invoking an active USE procedure; 2002 permits the attempt and defines it as raising EC-FLOW-USE."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "1985 leaves recursive USE invocation undefined (a runtime 'must not'); 2002 names an exception that a 1985 program cannot enable, leaving the outcome implementor-defined. Any 1985 behavior is a valid 2002 behavior."
   },
   {
    "id": "R:1985-FMT-IX.4.9.2",
@@ -20204,17 +20256,22 @@
    ],
    "title": "SR-13.18.27.3-3 (GLOBAL clause): a 2023 rule no 1985 rule carries into",
    "rows-newer": [
-    "2002-SR-13.16.25.2-3"
+    "2002-SR-13.16.25.2-3",
+    "2002-GR-9.1.5-1"
    ],
    "quotes-newer": [
     [
      "§2002:13.16.25.2 SR3",
-     "the file shall not be referenced directly or indirectly by any input-output statements in any contained program"
+     "If the GLOBAL clause is not specified in the file description entry of a containing program, the file shall not be referenced directly or indirectly by any input-output statements in any contained program."
+    ],
+    [
+     "§2002:9.1.5 GR1",
+     "An external file connector may be referenced from any runtime element that describes that file connector."
     ]
    ],
-   "verdict": "variant",
-   "change": "restricts",
-   "why": "1985 lets any program that describes an external file connector reference it, contained programs included; 2002 forbids I-O on a containing program's non-global file from any contained program with no exception for external files (2023 adds that exception), so a 1985 contained program using its own EXTERNAL description of that file is refused."
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "why": "Both editions let any program that describes an external file connector reference it (1985 X.1.3.7 GR1, 2002 9.1.5 GR1); the 2002 GLOBAL rule bars I-O on the containing program's own non-global FD only, so 1985 source with an EXTERNAL description in the contained program is treated the same."
   },
   {
    "id": "R:SR-13.7.3-4",
@@ -20528,12 +20585,16 @@
    "quotes-newer": [
     [
      "§2002:8.3.1.2.1.2 SR1",
-     "shall be greater than zero and less than or equal to 160 alphanumeric character positions"
+     "The length of an alphanumeric literal, excluding the separators that delimit the literal, shall be greater than zero and less than or equal to 160 alphanumeric character positions."
+    ],
+    [
+     "§2002:3.1.1",
+     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "Both 1985 and 2002 set the alphanumeric (nonnumeric) literal length at 1 through 160 characters; the 8,191 limit is the 2023 text's."
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "1985 sets 160 as the minimum length an implementor must support (implementor latitude above it); 2002 sets 160 as the maximum by syntax rule. Literals over 160 characters move from implementor-permitted to a flagged violation."
   },
   {
    "id": "R:SR-8.3.3.6.3-3",
@@ -20944,12 +21005,26 @@
    ],
    "title": "§1985:VI.1.1 p1 (INTRODUCTION TO THE NUCLEUS MODULE)",
    "rows-newer": [
-    "2002-GR-12-p1"
+    "2002-GR-6.2.7-p1",
+    "2002-GR-6.2.7-p3"
    ],
-   "quotes-newer": [],
+   "quotes-newer": [
+    [
+     "§2002:3.1",
+     "To conform to this International Standard, an implementation of standard COBOL shall provide the normative elements specified in 6, Reference format through 16, Standard classes"
+    ],
+    [
+     "§2002:6.2.7 p1",
+     "A debugging line is identified by either a fixed debugging indicator or a floating debugging indicator."
+    ],
+    [
+     "§2002:6.2.7 p3",
+     "a debugging line has the characteristics of a comment line if the WITH DEBUGGING MODE clause is not specified in the SOURCE-COMPUTER paragraph"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "A module-structure description with no requirement on a program; 2002 has no modules but keeps every capability named (data processing, tables, debugging lines). The 1985 levels are processor subsets, not an edition change; 2002 has no subsets and states the full (level 2) language."
+   "why": "The 1985 Nucleus paragraph is a module summary; 2002 has no modules, requires all normative elements (3.1), and keeps internal processing, tables and debugging lines with the compile-time switch (6.2.7). No requirement on a program changes."
   },
   {
    "id": "R:1985-GR-VI.1.2-p1",
@@ -20967,10 +21042,19 @@
    ],
    "title": "§1985:VI.1.2 p1 (INTRODUCTION TO THE NUCLEUS MODULE)",
    "rows-newer": [],
-   "quotes-newer": [],
+   "quotes-newer": [
+    [
+     "§2002:3.1",
+     "To conform to this International Standard, an implementation of standard COBOL shall provide the normative elements specified in 6, Reference format through 16, Standard classes"
+    ],
+    [
+     "§2002:3.1.1",
+     "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Describes the level-1 subset of the Nucleus. The 1985 levels are processor subsets, not an edition change; 2002 has no subsets and states the full (level 2) language."
+   "why": "1985 levels are processor subsets; 2002 defines one full language that a conforming implementation provides entirely, so the level statement carries no edition delta of its own."
   },
   {
    "id": "R:1985-GR-VI.1.2-p2",
@@ -20988,10 +21072,19 @@
    ],
    "title": "§1985:VI.1.2 p2 (INTRODUCTION TO THE NUCLEUS MODULE)",
    "rows-newer": [],
-   "quotes-newer": [],
+   "quotes-newer": [
+    [
+     "§2002:3.1",
+     "To conform to this International Standard, an implementation of standard COBOL shall provide the normative elements specified in 6, Reference format through 16, Standard classes"
+    ],
+    [
+     "§2002:3.1.1",
+     "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Describes the full (level-2) Nucleus. The 1985 levels are processor subsets, not an edition change; 2002 has no subsets and states the full (level 2) language."
+   "why": "1985 levels are processor subsets; 2002 defines one full language that a conforming implementation provides entirely, so the level statement carries no edition delta of its own."
   },
   {
    "id": "R:1985-SR-VI.1.3.1-p1",
@@ -21122,10 +21215,19 @@
    ],
    "title": "§1985:VI.1.3.5 p1 (RESTRICTIONS ON OVERALL LANGUAGE)",
    "rows-newer": [],
-   "quotes-newer": [],
+   "quotes-newer": [
+    [
+     "§2002:3.1",
+     "To conform to this International Standard, an implementation of standard COBOL shall provide the normative elements specified in 6, Reference format through 16, Standard classes"
+    ],
+    [
+     "§2002:15",
+     "Each intrinsic function definition specifies"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Module availability is a processor-subset matter: 2002 has no optional Intrinsic Function module, and a program that uses function-identifiers means the same in both editions."
+   "why": "1985 makes function availability depend on an optional module; 2002 makes intrinsic functions (clause 15) mandatory. A program using function-identifiers means the same; only processor availability differs."
   },
   {
    "id": "R:1985-SR-VI.1.3.6-p1",
@@ -22888,13 +22990,21 @@
    ],
    "quotes-newer": [
     [
+     "§2002:13.16.38.3 GR13",
+     "Each symbol 'A' represents a character position that shall contain any character from the computer's alphanumeric character set."
+    ],
+    [
+     "§2002:F.2 item 95",
+     "The content of a character position described with the picture symbol ‘A’ is not required to be a letter except in the format stage of a VALIDATE statement."
+    ],
+    [
      "§2002:13.16.38.2 SR6",
      "the number of digit positions described by character-string-1 shall range from 1 through 31"
     ]
    ],
    "verdict": "variant",
    "change": "relaxes",
-   "why": "The symbol meanings are restated in 2002, but the maximum digit positions counted with P rise from 18 to 31; the sharpest difference is that relaxed limit."
+   "why": "The symbol meanings carry two relaxations: an 'A' position may hold any alphanumeric character instead of only alphabetic ones, and P-counted digit positions may reach 31 instead of 18. Other symbol meanings for 1985 symbols are unchanged."
   },
   {
    "id": "R:1985-GR-VI.5.9.5-2",
@@ -23113,10 +23223,15 @@
    ],
    "title": "§1985:VI.6.1 p2 (PROCEDURE DIVISION IN THE NUCLEUS MODULE)",
    "rows-newer": [],
-   "quotes-newer": [],
+   "quotes-newer": [
+    [
+     "§2002:14.1.1",
+     "procedure-division-header [ sentence ] … [ { paragraph-name-1. [ sentence ] … } … ]"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "A presentation sentence introducing formats; it states no requirement, and the module split it refers to is a 1985 subset structure."
+   "why": "The 1985 sentence only introduces the Nucleus formats; 2002 states the procedure division formats in 14.1.1 without a module split. The format contents are judged by their own rules."
   },
   {
    "id": "R:1985-FMT-VI.6.10.2",
@@ -23339,12 +23454,12 @@
    "quotes-newer": [
     [
      "§2002:14.8.18.1",
-     "NEXT SENTENCE is an archaic feature and its use should be avoided"
+     "IF condition-1 THEN statement-1 [ ELSE statement-2 ] END-IF"
     ]
    ],
    "verdict": "not-variant",
    "class": "same-rule",
-   "why": "2002 states the restriction through its formats: Format 1 (delimited) ends in END-IF and admits only statements, and NEXT SENTENCE appears only in Format 2 (historic), which has no END-IF; so IF ... NEXT SENTENCE ... END-IF stays illegal."
+   "why": "2002 Format 1 (delimited) is the only IF form with END-IF and admits only statements; NEXT SENTENCE appears only in Format 2 (historic), which has no END-IF, so IF ... NEXT SENTENCE ... END-IF stays illegal."
   },
   {
    "id": "R:1985-GR-VI.6.17.4-3",
@@ -23735,12 +23850,12 @@
    "quotes-newer": [
     [
      "§2002:14.8.24.3 GR6",
-     "the subscript value used is that resulting from the evaluation of the subscript at the start of the execution of the statement"
+     "except that if subscripting is specified for identifier-3 or identifier-4, the subscript value used is that resulting from the evaluation of the subscript at the start of the execution of the statement"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "1985 makes MOVE CORRESPONDING equivalent to separate MOVEs, each evaluating its own subscripts; 2002 evaluates subscripts of identifier-3/identifier-4 once at the start, so a MOVE CORR whose moved items change a subscript of identifier-3 or identifier-4 gives a different result."
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "why": "Both editions move each corresponding pair as a separate MOVE with the group subscripts evaluated once at statement start: 1985 by its general once-only evaluation rule (IV.4.3.8, Amendment 1), 2002 by the explicit exception in GR6."
   },
   {
    "id": "R:1985-GR-VI.6.19.4-3",
@@ -25776,17 +25891,21 @@
    "title": "§1985:VI.6.3.3 SR2 (CONDITIONAL EXPRESSIONS)",
    "rows-newer": [
     "2002-SR-8.8.4.2.4-2",
-    "2002-FMT-8.8.4.2.4.1"
+    "2002-SR-8.8.4.2.4.2-3"
    ],
    "quotes-newer": [
     [
      "§2002:8.8.4.2.4 SR2",
      "The omission of the subject and relational operator of the relation condition."
+    ],
+    [
+     "§2002:8.8.4.2.4.2 SR3",
+     "The word NOT shall not be followed immediately by the word NOT or the words IS NOT."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "The same second form of abbreviation with the same relation-condition {AND|OR} [NOT] [relational-operator] object format; 2002's ban on a boolean relation-condition-1 concerns a new facility."
+   "verdict": "variant",
+   "change": "restricts",
+   "why": "The abbreviation itself is kept, but 2002 SR3 forbids a logical NOT followed immediately by NOT or IS NOT in an abbreviated combined relation condition, forms the 1985 format and NOT rule accept."
   },
   {
    "id": "R:1985-SR-VI.6.3.3-p1",
@@ -26359,12 +26478,16 @@
    "quotes-newer": [
     [
      "§2002:14.8.7.1",
-     "ON SIZE ERROR imperative-statement-1"
+     "NOT ON SIZE ERROR imperative-statement-2"
+    ],
+    [
+     "§2002:5.1.5.3",
+     "The alternatives may be specified in any order."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 Format 1 (arithmetic-compute) is the 1985 format: identifier-1 [ROUNDED] ..., = arithmetic-expression-1, ON SIZE ERROR / NOT ON SIZE ERROR, END-COMPUTE; Format 2 (boolean) is a new facility."
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "Every 1985 COMPUTE form stays legal, and 2002's choice indicators also accept NOT ON SIZE ERROR before ON SIZE ERROR, which 1985 refuses."
   },
   {
    "id": "R:1985-GR-VI.6.8.4-3",
@@ -26627,9 +26750,9 @@
      "shall provide the normative elements specified in 6, Reference format through 16, Standard classes"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "1985 grades the Sequential I-O module into levels; 2002 has no modules or levels and requires every normative element of a conforming implementation, so this level description has no 2002 counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "The Sequential I-O level-1 description defines a 1985 processor subset; the language it limits is unchanged, and 2002 requires the full set of normative elements."
   },
   {
    "id": "R:1985-GR-VII.1.2-p2",
@@ -26653,9 +26776,9 @@
      "shall provide the normative elements specified in 6, Reference format through 16, Standard classes"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "1985 grades the Sequential I-O module into levels; 2002 has no modules or levels and requires every normative element of a conforming implementation, so this level description has no 2002 counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "Sequential I-O level 2 is the full module; 2002 has no subsets and requires all normative elements, the same language."
   },
   {
    "id": "R:1985-GR-VII.1.3.1-p1",
@@ -28176,18 +28299,21 @@
    ],
    "title": "§1985:VII.4.4.2 (THE READ STATEMENT)",
    "rows-newer": [
-    "2002-FMT-14.8.29.1",
-    "2002-SR-14.8.29.2-7"
+    "2002-FMT-14.8.29.1"
    ],
    "quotes-newer": [
     [
-     "§2002:14.8.29.2 SR7",
-     "If neither the NEXT phrase nor the PREVIOUS phrase is specified"
+     "§2002:14.8.29.1",
+     "NOT AT END imperative-statement-2"
+    ],
+    [
+     "§2002:5.1.5.3",
+     "The alternatives may be specified in any order."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 Format 1 (sequential) accepts every 1985 READ [NEXT] RECORD [INTO] [AT END] [NOT AT END] [END-READ] with the same meaning; PREVIOUS and the lock phrases are new facilities."
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "Every 1985 READ form stays legal, and 2002's choice indicators also accept NOT AT END before AT END, which the 1985 format refuses."
   },
   {
    "id": "R:1985-SR-VII.4.4.3-1",
@@ -28492,18 +28618,21 @@
    ],
    "title": "§1985:VII.4.7.2 (THE WRITE STATEMENT)",
    "rows-newer": [
-    "2002-FMT-14.8.47.1",
-    "2002-SR-14.8.47.2-19"
+    "2002-FMT-14.8.47.1"
    ],
    "quotes-newer": [
     [
-     "§2002:14.8.47.2 SR19",
-     "The words END-OF-PAGE and EOP are equivalent."
+     "§2002:14.8.47.1",
+     "NOT AT ┤             ├ imperative-statement-2"
+    ],
+    [
+     "§2002:5.1.5.3",
+     "The alternatives may be specified in any order."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "2002 Format 1 (sequential) accepts every 1985 WRITE record-name-1 [FROM identifier-1] [ADVANCING] [AT END-OF-PAGE] [NOT AT END-OF-PAGE] [END-WRITE]; FROM literal and FILE are new facilities."
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "Every 1985 WRITE form stays legal, and 2002's choice indicators also accept NOT AT END-OF-PAGE before AT END-OF-PAGE, which 1985 refuses."
   },
   {
    "id": "R:1985-SR-VII.4.7.3-1",
@@ -29250,18 +29379,21 @@
    ],
    "title": "§1985:VIII.4.3.2 (THE DELETE STATEMENT)",
    "rows-newer": [
-    "2002-FMT-14.8.9.1",
-    "2002-SR-14.8.9.2-2"
+    "2002-FMT-14.8.9.1"
    ],
    "quotes-newer": [
     [
-     "§2002:14.8.9.3 GR11",
-     "depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases"
+     "§2002:14.8.9.1",
+     "NOT INVALID KEY imperative-statement-2"
+    ],
+    [
+     "§2002:5.1.5.3",
+     "The alternatives may be specified in any order."
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "The 2002 DELETE format accepts every 1985 DELETE file-name-1 RECORD [INVALID KEY] [NOT INVALID KEY] [END-DELETE]; the retry-phrase is a new facility."
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "Every 1985 DELETE form stays legal, and 2002's choice indicators also accept NOT INVALID KEY before INVALID KEY, which 1985 refuses."
   },
   {
    "id": "R:1985-GR-VIII.4.4.1-p1",
@@ -29559,11 +29691,15 @@
     [
      "§2002:14.8.29.3 GR12",
      "The I-O status associated with file-name-1 is updated and, if the record operation conflict condition did not occur, the file position indicator is set."
+    ],
+    [
+     "§2002:14.8.29.3 GR12",
+     "If there is no USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-1, control is transferred according to the rules for the specific exception condition. If the exception condition is not a fatal exception condition, control is transferred to the end of the READ statement."
     ]
    ],
    "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "2002 GR12 restates the successful-READ rule; its one exception (the file position indicator is not set on a record operation conflict) arises only from record locking and file sharing, facilities new in 2002 that no 1985 program can request. Item b's added rule for no USE procedure covers a case 1985 left to the USE rules."
+   "class": "undefined-in-85",
+   "why": "Successful-READ actions are the same. 2002 adds (a) the record operation conflict exception, reachable only through 2002 locking, and (b) a defined transfer of control for a non-at-end exception with no USE procedure, which 1985 GR11 b does not state (it covers only transfer following a USE procedure). A 1985 program reaching (b) had no defined behavior; 2002 defines it."
   },
   {
    "id": "R:1985-GR-VIII.4.5.4-12",
@@ -30054,10 +30190,23 @@
    ],
    "title": "§1985:X.1.1 p1 (INTRODUCTION TO THE INTER-PROGRAM COMMUNICATION MODULE)",
    "rows-newer": [],
-   "quotes-newer": [],
+   "quotes-newer": [
+    [
+     "§2002:14.8.4",
+     "The CALL statement causes control to be transferred to a specific program within the run unit."
+    ],
+    [
+     "§2002:13.16.20",
+     "The EXTERNAL clause specifies that a data item or a file connector is external."
+    ],
+    [
+     "§2002:3.1.1",
+     "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "A descriptive introduction to the 1985 Inter-Program Communication module; it states no requirement. 2002 keeps every facility it names (CALL, parameters, external and global data and files) as ordinary language elements, with no module."
+   "why": "A descriptive module introduction with no requirement. 2002 keeps the transfer of control (CALL) and data/file sharing (EXTERNAL) it names as standard language elements every conforming implementation provides."
   },
   {
    "id": "R:1985-GR-X.1.2-p1",
@@ -30079,11 +30228,15 @@
     [
      "§2002:3.1.1",
      "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ],
+    [
+     "§2002:14.8.4",
+     "The CALL statement causes control to be transferred to a specific program within the run unit."
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "The rule defines what level 1 of the IPC module contains. 2002 has no modules or levels: a conforming implementation provides every standard element, so the level division has no 2002 counterpart (no program's meaning depends on it)."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "IPC level 1 names static CALL and data sharing; 2002 has no levels but requires all standard elements, these included. No program's meaning changes."
   },
   {
    "id": "R:1985-GR-X.1.2-p2",
@@ -30105,11 +30258,15 @@
     [
      "§2002:3.1.1",
      "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ],
+    [
+     "§2002:13.16.20",
+     "The EXTERNAL clause specifies that a data item or a file connector is external."
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "The rule defines what level 2 of the IPC module contains. 2002 has no modules or levels: every standard element is required of a conforming implementation, so the level division has no 2002 counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "IPC level 2 names dynamic CALL, memory-availability checking, external attributes, global names and nesting; 2002 requires all of them of every implementation. A processor-subset statement, not an edition delta."
   },
   {
    "id": "R:1985-GR-X.1.3.1-p1",
@@ -30555,12 +30712,16 @@
    "quotes-newer": [
     [
      "§2002:8.6.5",
-     "A program can be described with attributes that affect its initial state or that define the manner in which it can be called."
+     "The common attribute is attained by specifying the COMMON clause in a program's identification division."
+    ],
+    [
+     "§2002:8.6.5",
+     "The initial attribute is attained by specifying the INITIAL clause in the program's identification division."
     ]
    ],
    "verdict": "not-variant",
    "class": "same-rule",
-   "why": "Same common and initial attributes; 2002 adds the recursive attribute, a new facility."
+   "why": "2002 8.6.5 keeps the common and initial attributes 1985 names, attained by the same clauses; the recursive attribute is new and unreachable from 1985 source."
   },
   {
    "id": "R:1985-GR-X.1.3.8-p1",
@@ -31642,11 +31803,18 @@
     ]
    ],
    "title": "§1985:X.2.3 p1 (NESTED SOURCE PROGRAMS)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-FMT-10.5.1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:10.5.1",
+     "[ environment-division ] [ data-division ] [ procedure-division [ program-definition ] … ]"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "An introduction naming the generic terms of the source-program format; it states no requirement of its own (the format itself is judged in its own row)."
+   "why": "An introduction naming the generic terms of the source-program format; it requires nothing. 2002 10.5.1 uses the same generic division terms; the format's differences are judged in the format's own row (R:1985-FMT-X.2.3.1)."
   },
   {
    "id": "R:1985-FMT-X.2.3.1",
@@ -32213,11 +32381,22 @@
     ]
    ],
    "title": "§1985:X.4.1.1 p3 (LINKAGE SECTION)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-SR-13.14.2-4"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.11",
+     "Each of these items is defined in a separate data description entry that begins with the special level-number 77."
+    ],
+    [
+     "§2002:13.14.2 SR4",
+     "If no entry-name clause is specified, it is as though the filler format of the entry-name clause were specified."
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "States only that clauses beyond the required ones are optional; 2002 has the same structure (13.11 and the data description entry), so nothing changes by this rule."
+   "why": "A statement that clauses beyond the required ones are optional. 2002 13.11 keeps the 77-level linkage entry as a data description entry whose clause set is the 13.14 format; any change in which clauses are required is judged in that format's and PICTURE's own rows."
   },
   {
    "id": "R:1985-SR-X.4.1.2-p1",
@@ -32398,9 +32577,9 @@
      "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "1985 ties clause availability to the Nucleus level an implementation supports. 2002 has no modules or levels and requires every standard element, so the dependency has no 2002 counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "1985 makes clause availability depend on the Nucleus level implemented; 2002 has no levels and requires every standard element of a conforming implementation. No program's meaning changes."
   },
   {
    "id": "R:1985-GR-X.4.4.1-p1",
@@ -32508,10 +32687,15 @@
    "rows-newer": [
     "2002-FMT-13.16.20.1"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 2002 format keeps IS EXTERNAL unchanged and only adds the optional AS literal-1 phrase, a new facility absent from 1985 source; every 1985 EXTERNAL clause is accepted with the same meaning."
+   "quotes-newer": [
+    [
+     "§2002:13.16.20.1",
+     "IS EXTERNAL [ AS literal-1 ]"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 keeps IS EXTERNAL with the same meaning and adds the optional AS literal-1 phrase, so an EXTERNAL clause 1985 refuses is accepted; every 1985 EXTERNAL clause keeps its meaning."
   },
   {
    "id": "R:1985-GR-X.4.5.4-2",
@@ -32691,10 +32875,15 @@
    ],
    "title": "§1985:X.5.1 p6 (PROCEDURE DIVISION IN THE INTER-PROGRAM COMMUNICATION MODULE)",
    "rows-newer": [],
-   "quotes-newer": [],
+   "quotes-newer": [
+    [
+     "§2002:3.1.1",
+     "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "A minimum (five USING operands) stated only for the 1985 level-1 subset; full 1985 and 2002 (which has no levels or subsets) impose no such limit on a program, so no program means anything different."
+   "why": "A minimum number of USING operands stated only for the 1985 level-1 subset. 2002 has no levels and requires every standard element of a conforming implementation; no program's meaning changes."
   },
   {
    "id": "R:1985-FMT-X.5.2.2",
@@ -32714,10 +32903,15 @@
    "rows-newer": [
     "2002-FMT-14.8.4.1"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "2002 keeps both 1985 CALL formats (format 1 with ON OVERFLOW, format 2 with ON EXCEPTION/NOT ON EXCEPTION, USING BY REFERENCE/BY CONTENT, END-CALL) and only adds RETURNING and the program-prototype format; every 1985 CALL is accepted with the same meaning."
+   "quotes-newer": [
+    [
+     "§2002:14.8.4.1",
+     "[ RETURNING identifier-3 ] [ ON OVERFLOW imperative-statement-1 ] [ END-CALL ]"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 keeps both 1985 CALL formats with the same meaning and adds RETURNING, a prototype format and either-order exception phrases; more source is accepted and every 1985 CALL keeps its meaning."
   },
   {
    "id": "R:1985-SR-X.5.2.3-1",
@@ -32857,16 +33051,16 @@
    "quotes-newer": [
     [
      "§2002:11.9.3 GR4",
-     "The program may be called while it is active and may call itself"
+     "If the RECURSIVE clause is not specified in a program or implied for a program, the program shall not be called while it is active."
     ],
     [
      "§2002:14.8.4.3 GR3",
-     "the EC-PROGRAM-RECURSIVE-CALL exception condition is set to exist, the program is not called"
+     "If the program being called is in the active state and that program does not have the recursive attribute, the EC-PROGRAM-RECURSIVE-CALL exception condition is set to exist, the program is not called"
     ]
    ],
-   "verdict": "variant",
-   "change": "relaxes",
-   "why": "1985 forbids any CALL of an active program (undefined if done); 2002 permits it for a program with the RECURSIVE attribute and, for any other program, defines the result: EC-PROGRAM-RECURSIVE-CALL, the program not called, ON EXCEPTION taken if specified. The sharpest difference is the lifted prohibition."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "1985 forbids a called program from calling an active program (undefined if done). 2002 keeps the prohibition for every non-recursive program, which is every program 1985 source can write, and defines the violation: EC-PROGRAM-RECURSIVE-CALL, program not called. Recursion itself needs the 2002 RECURSIVE clause."
   },
   {
    "id": "R:1985-GR-X.5.2.4-2",
@@ -32978,10 +33172,15 @@
    "rows-newer": [
     "2002-FMT-14.8.5.1"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 2002 CANCEL format keeps identifier-1 and literal-1 (repeated) and adds program-prototype-name-1, a new facility; every 1985 CANCEL is accepted with the same meaning."
+   "quotes-newer": [
+    [
+     "§2002:14.8.5.3 GR1",
+     "the content of the data item referenced by identifier-1, b) the value of literal-1, c) program-prototype-name-1"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 CANCEL keeps identifier-1 and literal-1 (repeated) with the same meaning and adds program-prototype-name-1, so more source is accepted."
   },
   {
    "id": "R:1985-SR-X.5.3.3-1",
@@ -33122,10 +33321,15 @@
    "rows-newer": [
     "2002-FMT-14.8.13.1"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "2002 format 2 keeps EXIT PROGRAM and adds only the optional RAISING phrase, a new facility."
+   "quotes-newer": [
+    [
+     "§2002:14.8.13.1",
+     "EXIT PROGRAM │ RAISING ┤ identifier-1 ├ │"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 keeps EXIT PROGRAM with the same meaning and adds the optional RAISING phrase, so more source is accepted."
   },
   {
    "id": "R:1985-GR-X.5.4.4-2",
@@ -33295,12 +33499,18 @@
    ],
    "title": "§1985:XI.2.3.2 (THE FILE CONTROL ENTRY)",
    "rows-newer": [
-    "2002-FMT-12.3.4.1"
+    "2002-FMT-12.3.4.1",
+    "2002-GR-12.3.4.3-3"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 2002 sort-merge file control entry (format 4) keeps SELECT file-name-1 ASSIGN TO device-name/literal and only adds the USING data-name form and ORGANIZATION SEQUENTIAL; every 1985 entry is accepted with the same meaning."
+   "quotes-newer": [
+    [
+     "§2002:12.3.4.3 GR3",
+     "or the content of the data item referenced by data-name-1"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 keeps SELECT file-name ASSIGN TO device-name/literal for a sort-merge file with the same meaning and adds the USING data-name-1 form and an ORGANIZATION SEQUENTIAL clause, so more source is accepted."
   },
   {
    "id": "R:1985-GR-XI.2.3.4-1",
@@ -33502,10 +33712,15 @@
    "rows-newer": [
     "2002-FMT-14.8.23.1"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 2002 MERGE format keeps every 1985 element and only adds alphabet-name-2 and the FOR ALPHANUMERIC/FOR NATIONAL forms of COLLATING SEQUENCE, new national facilities."
+   "quotes-newer": [
+    [
+     "§2002:14.8.23.1",
+     "COLLATING SEQUENCE ┤ ╭ │ FOR ALPHANUMERIC IS alphabet-name-1 │ ╮ ├ │"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 keeps every 1985 MERGE element with the same meaning and adds COLLATING SEQUENCE forms, so more source is accepted."
   },
   {
    "id": "R:1985-SR-XI.4.1.3-1",
@@ -33583,19 +33798,11 @@
     [
      "§2002:F.1 item 1",
      "RERUN clause — MULTIPLE FILE TAPE clause"
-    ],
-    [
-     "§2002:12.3.5",
-     "specifies that memory areas associated with different files are to be shared"
-    ],
-    [
-     "§2002:3.1.1",
-     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "Decided as removed-diagnosed: the syntax is no longer in a 2002 general format, so its use is a violation of the general formats that the warning mechanism of 2002 3.1.1 indicates (any statement below that no 2002 rule requires a diagnosis means no rule of the removed facility itself does). The multiple-file-reel restriction belongs to the MULTIPLE FILE TAPE concept that 2002 removed (Annex F.1); no 2002 rule states or replaces the restriction, and nothing in a 2002 program can express reel placement. The syntax is no longer in a 2002 general format, so §2002:3.1.1 requires its use indicated by the warning mechanism."
+   "change": "removed",
+   "why": "1985 forbids two files of one MERGE on the same multiple file reel. 2002 removed the MULTIPLE FILE TAPE concept (F.1) and states no such restriction; the restriction is on physical placement, which a program need not express in syntax, so its removal is not diagnosable: removed-absent."
   },
   {
    "id": "R:1985-GR-XI.4.1.4-13",
@@ -33688,8 +33895,8 @@
     ]
    ],
    "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "Out-of-order input leaves the merge results undefined in both; 2002 names an exception condition that a 1985 program cannot enable checking for, within results that remain undefined."
+   "class": "undefined-in-85",
+   "why": "Out-of-order MERGE input is undefined in 1985; 2002 keeps the results undefined but adds EC-SORT-MERGE-SEQUENCE and closing of the associated files. No 1985-defined effect changes."
   },
   {
    "id": "R:1985-GR-XI.4.1.4-8",
@@ -33737,10 +33944,15 @@
    "rows-newer": [
     "2002-FMT-14.8.30.1"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "2002 keeps RELEASE record-name-1 [FROM identifier-1] and adds FROM literal-1, a new form; every 1985 RELEASE is accepted with the same meaning."
+   "quotes-newer": [
+    [
+     "§2002:14.8.30.1",
+     "RELEASE record-name-1 │ FROM ┤ ├ │"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 keeps RELEASE record-name-1 [FROM identifier-1] with the same meaning and adds FROM literal-1, so more source is accepted."
   },
   {
    "id": "R:1985-SR-XI.4.2.3-2",
@@ -34005,10 +34217,15 @@
    "rows-newer": [
     "2002-FMT-14.8.36.1"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 2002 file SORT format keeps every 1985 element and only adds alphabet-name-2 and the FOR ALPHANUMERIC/FOR NATIONAL forms of COLLATING SEQUENCE (and a separate table SORT format), new facilities."
+   "quotes-newer": [
+    [
+     "§2002:14.8.36.1",
+     "COLLATING SEQUENCE ┤ ╭ │ FOR ALPHANUMERIC IS alphabet-name-1 │ ╮ ├ │"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 format 1 keeps every 1985 SORT element with the same meaning and adds COLLATING SEQUENCE forms, so more source is accepted."
   },
   {
    "id": "R:1985-SR-XI.4.4.3-1",
@@ -34058,15 +34275,11 @@
     [
      "§2002:F.1 item 1",
      "RERUN clause — MULTIPLE FILE TAPE clause"
-    ],
-    [
-     "§2002:3.1.1",
-     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "Decided as removed-diagnosed: the syntax is no longer in a 2002 general format, so its use is a violation of the general formats that the warning mechanism of 2002 3.1.1 indicates (any statement below that no 2002 rule requires a diagnosis means no rule of the removed facility itself does). The permission concerns multiple file reels, a concept tied to the MULTIPLE FILE TAPE clause that 2002 removed (Annex F.1); no 2002 rule states it, and reel placement is no longer expressible. The syntax is no longer in a 2002 general format, so §2002:3.1.1 requires its use indicated by the warning mechanism."
+   "change": "removed",
+   "why": "1985 permits the USING and GIVING files to share a multiple file reel. 2002 removed the multiple-file-tape concept (F.1) and says nothing about reel placement, which no syntax expresses; the permission is simply gone: removed-absent."
   },
   {
    "id": "R:1985-GR-XI.4.4.4-10",
@@ -34233,11 +34446,22 @@
     ]
    ],
    "title": "§1985:XII.1.2 p1 (INTRODUCTION TO THE SOURCE TEXT MANIPULATION MODULE)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-7.1.2.3-7"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:3.1.1",
+     "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ],
+    [
+     "§2002:7.1.2.3 GR7",
+     "If the REPLACING phrase is not specified, the library text is included in the resultant text unchanged."
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Describes the 1985 Source Text Manipulation level-1 subset; 2002 has no levels and provides the full facility, as full 1985 does."
+   "why": "STM level 1 (copy from one library without change) is a subset statement; 2002 has no levels, requires all standard elements, and keeps unchanged copying."
   },
   {
    "id": "R:1985-GR-XII.1.2-p2",
@@ -34254,11 +34478,22 @@
     ]
    ],
    "title": "§1985:XII.1.2 p2 (INTRODUCTION TO THE SOURCE TEXT MANIPULATION MODULE)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-7.1.1.1-p1"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:3.1.1",
+     "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard"
+    ],
+    [
+     "§2002:7.1.1.1 p1",
+     "The compiler directing statements are the COPY statement and the REPLACE statement."
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Describes what 1985 level 2 adds over level 1; 2002 has no levels and provides all of it (REPLACING, several libraries, REPLACE), as full 1985 does."
+   "why": "STM level 2 adds REPLACING, several libraries and REPLACE; 2002 has no levels and requires COPY (with REPLACING) and REPLACE of every implementation."
   },
   {
    "id": "R:1985-SR-XII.2.3-10",
@@ -34675,12 +34910,18 @@
    ],
    "title": "§1985:XII.3.2 (THE REPLACE STATEMENT)",
    "rows-newer": [
-    "2002-FMT-7.1.3.1"
+    "2002-FMT-7.1.3.1",
+    "2002-GR-7.1.3.3-7"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 2002 formats keep REPLACE ==pseudo-text-1== BY ==pseudo-text-2== and REPLACE OFF and only add ALSO, LEADING/TRAILING partial words and LAST, new facilities."
+   "quotes-newer": [
+    [
+     "§2002:7.1.3.3 GR7",
+     "A format 1 REPLACE statement with the ALSO phrase results in the following"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002 keeps REPLACE ==pseudo-text-1== BY ==pseudo-text-2== and REPLACE OFF with the same meaning and adds ALSO, LEADING/TRAILING partial-word and LAST forms, so more source is accepted."
   },
   {
    "id": "R:1985-SR-XII.3.3-6",
@@ -35081,6 +35322,7 @@
    "title": "§1985:XIII.1.2.2 p1 (LANGUAGE CONCEPTS)",
    "rows-newer": [
     "2002-GR-8.4.2.14.3-1",
+    "2002-GR-8.4.2.14.3-2",
     "2002-SR-8.4.2.14.2-1"
    ],
    "quotes-newer": [
@@ -35089,13 +35331,17 @@
      "PAGE-COUNTER and LINE-COUNTER reference temporary unsigned integer data items of class and category numeric"
     ],
     [
+     "§2002:8.4.2.14.3 GR2",
+     "The initial value of PAGE-COUNTER is set to 1 by the execution of an INITIATE statement for the corresponding report and its value is updated by 1 during each page advance."
+    ],
+    [
      "§2002:8.4.2.14.2 SR1",
      "In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause."
     ]
    ],
-   "verdict": "variant",
-   "change": "restricts",
-   "why": "The reference rules and RWCS maintenance are the same, but 1985 guarantees PAGE-COUNTER can hold 1 through 999999, while 2002 states no capacity for the temporary unsigned integer, so values 1985 defines are no longer guaranteed."
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "why": "Both define a per-report unsigned integer page counter maintained by the report writer, referenced only in SOURCE clauses and procedure statements. 2002 states its values by rule (1 at INITIATE, +1 per page) with no upper bound, so the 1985 range is covered."
   },
   {
    "id": "R:1985-GR-XIII.1.2.3-p1",
@@ -35114,6 +35360,7 @@
    "title": "§1985:XIII.1.2.3 p1 (LANGUAGE CONCEPTS)",
    "rows-newer": [
     "2002-GR-8.4.2.14.3-1",
+    "2002-GR-8.4.2.14.3-4",
     "2002-SR-8.4.2.14.2-3"
    ],
    "quotes-newer": [
@@ -35122,13 +35369,17 @@
      "PAGE-COUNTER and LINE-COUNTER reference temporary unsigned integer data items of class and category numeric"
     ],
     [
+     "§2002:8.4.2.14.3 GR4",
+     "At the time each report line is printed, the value of LINE-COUNTER specifies the line number of the page on which the line is printed."
+    ],
+    [
      "§2002:8.4.2.14.2 SR3",
      "LINE-COUNTER shall not be referenced as a receiving operand."
     ]
    ],
-   "verdict": "variant",
-   "change": "restricts",
-   "why": "The reference rules and the ban on program changes are the same, but 1985 guarantees LINE-COUNTER can hold 0 through 999999, while 2002 states no capacity, so values 1985 defines are no longer guaranteed."
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "why": "Both define a per-report unsigned integer line counter maintained only by the report writer. 2002 defines its values by rule with no maximum, so the 1985 range is covered and the program-may-not-change rule is the same."
   },
   {
    "id": "R:1985-SR-XIII.1.2.4-p1",
@@ -35202,12 +35453,18 @@
    ],
    "title": "§1985:XIII.2.3.2 (THE FILE CONTROL ENTRY)",
    "rows-newer": [
-    "2002-FMT-12.3.4.1"
+    "2002-FMT-12.3.4.1",
+    "2002-GR-12.3.4.3-3"
    ],
-   "quotes-newer": [],
-   "verdict": "not-variant",
-   "class": "new-facility",
-   "why": "The 2002 sequential file control entry (format 3, used for report files) keeps SELECT OPTIONAL, ASSIGN, RESERVE, ORGANIZATION SEQUENTIAL, PADDING CHARACTER, RECORD DELIMITER, ACCESS MODE SEQUENTIAL and FILE STATUS, and only adds ASSIGN USING, LOCK MODE and SHARING."
+   "quotes-newer": [
+    [
+     "§2002:12.3.4.3 GR3",
+     "or the content of the data item referenced by data-name-1"
+    ]
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "why": "2002's sequential file control entry keeps every 1985 report-file clause with the same meaning and adds the USING data-name form and locking/sharing clauses, so more source is accepted."
   },
   {
    "id": "R:1985-GR-XIII.2.3.4-1",
@@ -35543,11 +35800,18 @@
     ]
    ],
    "title": "§1985:XIII.3.10.2 p2 (PRESENTATION RULES TABLES)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-13.16.55.3-7"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.55.3 GR7",
+     "The upper limit for a report footing that appears on a page by itself is the line given by the HEADING integer."
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Explains how to read 1985's presentation-rules tables, a feature of the document's layout; it imposes nothing on a program, and 2002 states the same rules without such tables."
+   "why": "Guidance for reading 1985's presentation-rules tables, imposing nothing on a program; 2002 states the corresponding rules as general rules of the LINE and NEXT GROUP clauses (e.g. 13.16.55.3 GR7), so there is no edition delta in this paragraph."
   },
   {
    "id": "R:1985-GR-XIII.3.10.2-p5",
@@ -35788,11 +36052,23 @@
     ]
    ],
    "title": "§1985:XIII.3.10.4 p2 (PRESENTATION RULES TABLES)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-SR-13.16.33.2-7",
+    "2002-GR-13.16.33.3-5"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.33.2 SR7",
+     "a NEXT PAGE phrase, if present, shall be specified only in the first LINE clause"
+    ],
+    [
+     "§2002:13.16.33.3 GR5",
+     "If the first LINE clause of the report group is absolute, the report group's first line number is given by integer-1"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Table-reading convention: 2002 states the LINE rules without tables and imposes nothing different on an NP-only group."
+   "why": "The 1985 sentence only says a table row 'NP R' also covers 'NP'; 2002 has no tables and its LINE rules permit and position a group whose LINE clauses are all absolute with NEXT PAGE in the first."
   },
   {
    "id": "R:1985-GR-XIII.3.10.5-p1",
@@ -35837,11 +36113,18 @@
     ]
    ],
    "title": "§1985:XIII.3.10.6 p1 (PRESENTATION RULES TABLES)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-13.16.55.3-7"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.55.3 GR7",
+     "The upper limit for a report heading or a page heading where no report heading appears on the same page is the line given by the HEADING integer"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "An index sentence for the 1985 report heading table; 2002 states the report heading rules in the LINE, NEXT GROUP and TYPE clauses without a table."
+   "why": "The 1985 sentence is a pointer to a presentation table, not a rule; 2002 states the report heading positioning limits in the TYPE clause general rules."
   },
   {
    "id": "R:1985-GR-XIII.3.10.7-1",
@@ -35886,11 +36169,23 @@
     ]
    ],
    "title": "§1985:XIII.3.10.7 p1 (PRESENTATION RULES TABLES)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-13.16.55.3-7",
+    "2002-GR-13.16.55.3-8"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.55.3 GR7",
+     "The upper limit for a page heading where a report heading appears on the same page is the line following the last line of the report heading"
+    ],
+    [
+     "§2002:13.16.55.3 GR8",
+     "The lower limit for a page heading is the line number obtained by subtracting 1 from the FIRST DETAIL integer"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Index sentence for the 1985 page heading table; no requirement."
+   "why": "A pointer to a presentation table, not a rule; 2002 has no tables and states the page heading limits in the TYPE clause."
   },
   {
    "id": "R:1985-GR-XIII.3.10.7-p3",
@@ -36014,11 +36309,23 @@
     ]
    ],
    "title": "§1985:XIII.3.10.8 p1 (PRESENTATION RULES TABLES)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-13.16.55.3-7",
+    "2002-GR-13.16.55.3-8"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.55.3 GR7",
+     "The upper limit for a body group, if there is no control heading defined in the report with the OR PAGE phrase, is the line given by the FIRST DETAIL integer"
+    ],
+    [
+     "§2002:13.16.55.3 GR8",
+     "The lower limit for a detail is the line given by the LAST DETAIL integer"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Index sentence for the 1985 body group table; no requirement."
+   "why": "A pointer to a presentation table; 2002 states body group limits in the TYPE clause."
   },
   {
    "id": "R:1985-GR-XIII.3.10.9-p1",
@@ -36035,11 +36342,23 @@
     ]
    ],
    "title": "§1985:XIII.3.10.9 p1 (PRESENTATION RULES TABLES)",
-   "rows-newer": [],
-   "quotes-newer": [],
+   "rows-newer": [
+    "2002-GR-13.16.55.3-7",
+    "2002-GR-13.16.55.3-8"
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.55.3 GR7",
+     "The upper limit for a page footing is the line number obtained by adding 1 to the FOOTING integer"
+    ],
+    [
+     "§2002:13.16.55.3 GR8",
+     "The lower limit for a page footing or report footing is the page limit"
+    ]
+   ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",
-   "why": "Index sentence for the 1985 page footing table; no requirement."
+   "why": "A pointer to a presentation table; 2002 states page footing limits in the TYPE clause."
   },
   {
    "id": "R:1985-GR-XIII.3.10.9-p3",
@@ -36276,16 +36595,16 @@
    "quotes-newer": [
     [
      "§2002:13.16.52.3 GR3",
-     "Each addition is tested for size error; if a size error occurs, the associated size error indicator is set"
+     "The adding is consistent with the general rules of the ADD statement with the ON SIZE ERROR phrase"
     ],
     [
      "§2002:13.16.52.3 GR4",
      "an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item is filled with spaces"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "Normal addition is the same; on overflow 1985 applies arithmetic without a SIZE ERROR phrase (sum counter undefined, processing continues) while 2002 keeps the counter as ADD ON SIZE ERROR does, prints spaces and raises the fatal EC-REPORT-SUM-SIZE."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "Addition into sum counters is the same in both; on overflow 1985 leaves the counter undefined (arithmetic statement without SIZE ERROR) and 2002 defines the outcome (counter kept, printable item spaces, EC-REPORT-SUM-SIZE)."
   },
   {
    "id": "R:1985-GR-XIII.3.19.4-7",
@@ -36363,18 +36682,21 @@
    ],
    "title": "§1985:XIII.3.2.2 (THE FILE DESCRIPTION ENTRY)",
    "rows-newer": [
-    "2002-FMT-13.3.4.1",
-    "2002-SR-13.3.4.2-7"
+    "2002-FMT-13.3.4.1"
    ],
    "quotes-newer": [
     [
      "§2002:F.1 item 1",
      "LABEL RECORDS clause — VALUE OF clause"
+    ],
+    [
+     "§2002:3.1.1",
+     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
     ]
    ],
    "verdict": "variant",
    "change": "restricts",
-   "why": "The 1985 report FD format includes LABEL RECORDS and VALUE OF, which 2002 removed (Annex F.1); a report FD using them is no longer valid. 2002 also adds clauses (EXTERNAL, GLOBAL), but the removal is the sharper difference."
+   "why": "LABEL RECORDS and VALUE OF are removed in 2002 and absent from the report FD general format; their use is a general-format violation the 3.1.1 warning mechanism indicates. Every other 1985 report-FD clause remains in 2002 format 3."
   },
   {
    "id": "R:1985-SR-XIII.3.2.3-5",
@@ -36426,9 +36748,9 @@
      "shall provide the normative elements specified in 6, Reference format through 16"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "2002 has no modules or levels; every clause is required of an implementation, so the level-dependence statement has no counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "1985 module levels define processor subsets; a full 1985 implementation provides every clause, as every 2002 implementation must. No source program changes legality or effect."
   },
   {
    "id": "R:1985-GR-XIII.3.2.4-3",
@@ -36676,9 +36998,9 @@
      "If any report is in the active state, the CLOSE statement for that file is completed and the EC-REPORT-NOT-TERMINATED exception condition is set to exist"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "The ban is the same, but 1985 leaves a CLOSE of the file during an active report undefined while 2002 completes the CLOSE and raises EC-REPORT-NOT-TERMINATED."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "The prohibition is the same; 2002 gives the violating CLOSE a defined outcome where 1985 gave none."
   },
   {
    "id": "R:1985-GR-XIII.3.4.1-p1",
@@ -36842,13 +37164,12 @@
    "title": "§1985:XIII.3.8.3 SR8 (THE PAGE CLAUSE)",
    "rows-newer": [
     "2002-SR-13.16.33.2-6",
-    "2002-GR-13.16.33.3-2",
-    "2002-GR-13.16.37.3-1"
+    "2002-GR-13.16.33.3-2"
    ],
    "quotes-newer": [
     [
      "§2002:13.16.33.2 SR6",
-     "Any absolute report lines shall be defined in such a way that no line appears above the upper limit or below the lower limit"
+     "Any absolute report lines shall be defined in such a way that no line appears above the upper limit or below the lower limit allowed for the report group"
     ],
     [
      "§2002:13.16.33.3 GR2",
@@ -36856,8 +37177,8 @@
     ]
    ],
    "verdict": "variant",
-   "change": "alters",
-   "why": "1985 makes region fit a syntax rule for every group; 2002 keeps the compile-time check only for absolute lines and turns an oversize relative group into a run-time EC-REPORT-PAGE-LIMIT with undefined results."
+   "change": "relaxes",
+   "why": "1985 requires a compile-time diagnosis for any report group that cannot fit its page region; 2002 requires it only for absolute lines, leaving relative-only overflow to a run-time exception."
   },
   {
    "id": "R:1985-GR-XIII.3.8.4-1",
@@ -37091,9 +37412,9 @@
      "shall provide the normative elements specified in 6, Reference format through 16"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "2002 has no module levels; the level-dependence statement has no counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "1985 module levels define processor subsets; a full 1985 implementation provides every CLOSE phrase, as every 2002 implementation must."
   },
   {
    "id": "R:1985-GR-XIII.4.2.4-3",
@@ -37147,9 +37468,9 @@
      "If any report is in the active state, the CLOSE statement for that file is completed and the EC-REPORT-NOT-TERMINATED exception condition is set to exist"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "Both forbid closing a file with an active report; 1985 leaves the result undefined, 2002 completes the CLOSE and raises EC-REPORT-NOT-TERMINATED."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "The requirement on the program is the same; 2002 defines the outcome of violating it where 1985 left it undefined."
   },
   {
    "id": "R:1985-GR-XIII.4.2.4-p1",
@@ -37263,12 +37584,16 @@
    "quotes-newer": [
     [
      "§2002:14.8.20.3 GR3",
+     "the INITIATE statement may be executed only if the corresponding file connector is open in the extend mode or the output mode"
+    ],
+    [
+     "§2002:14.8.20.3 GR3",
      "the EC-REPORT-FILE-MODE exception condition is set to exist and no action is taken on the report"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "Same requirement; 1985 leaves an INITIATE on an unopened file undefined, 2002 raises EC-REPORT-FILE-MODE and takes no action."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "The requirement is the same; 2002 defines the result of violating it where 1985 left it undefined."
   },
   {
    "id": "R:1985-GR-XIII.4.4.4-3",
@@ -37294,9 +37619,9 @@
      "the EC-REPORT-ACTIVE exception condition is set to exist and the execution of the INITIATE statement has no other effect"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "Same prohibition; 1985 leaves a second INITIATE undefined, 2002 defines it as EC-REPORT-ACTIVE with no other effect."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "The prohibition is the same; 2002 gives the violating INITIATE a defined outcome where 1985 gave none."
   },
   {
    "id": "R:1985-FMT-XIII.4.5.2",
@@ -37353,9 +37678,9 @@
      "shall provide the normative elements specified in 6, Reference format through 16"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "2002 has no module levels; the level-dependence statement has no counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "A full 1985 implementation provides every OPEN phrase, as every 2002 implementation must."
   },
   {
    "id": "R:1985-GR-XIII.4.5.4-1",
@@ -37405,15 +37730,11 @@
     [
      "§2002:F.1 item 1",
      "MULTIPLE FILE TAPE clause — LABEL RECORDS clause"
-    ],
-    [
-     "§2002:3.1.1",
-     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "Decided as removed-diagnosed: the syntax is no longer in a 2002 general format, so its use is a violation of the general formats that the warning mechanism of 2002 3.1.1 indicates (any statement below that no 2002 rule requires a diagnosis means no rule of the removed facility itself does). The multiple file tape environment rests on the MULTIPLE FILE TAPE clause, removed by 2002 (Annex F.1); 2002 neither describes it nor requires its use diagnosed. The syntax is no longer in a 2002 general format, so §2002:3.1.1 requires its use indicated by the warning mechanism."
+   "change": "removed",
+   "why": "The multiple file tape environment rests on the MULTIPLE FILE TAPE clause, removed by 2002; this general rule has no syntax of its own and no 2002 counterpart."
   },
   {
    "id": "R:1985-GR-XIII.4.5.4-13",
@@ -37435,15 +37756,11 @@
     [
      "§2002:F.1 item 1",
      "MULTIPLE FILE TAPE clause — LABEL RECORDS clause"
-    ],
-    [
-     "§2002:3.1.1",
-     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "Decided as removed-diagnosed: the syntax is no longer in a 2002 general format, so its use is a violation of the general formats that the warning mechanism of 2002 3.1.1 indicates (any statement below that no 2002 rule requires a diagnosis means no rule of the removed facility itself does). Multiple file reel rules belong to the MULTIPLE FILE TAPE clause, removed by 2002 (Annex F.1); 2002 states nothing about them. The syntax is no longer in a 2002 general format, so §2002:3.1.1 requires its use indicated by the warning mechanism."
+   "change": "removed",
+   "why": "The rules depend on the removed MULTIPLE FILE TAPE clause; they have no syntax of their own and no 2002 counterpart."
   },
   {
    "id": "R:1985-GR-XIII.4.5.4-2",
@@ -37493,15 +37810,11 @@
     [
      "§2002:F.1 item 1",
      "LABEL RECORDS clause — VALUE OF clause"
-    ],
-    [
-     "§2002:3.1.1",
-     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "Decided as removed-diagnosed: the syntax is no longer in a 2002 general format, so its use is a violation of the general formats that the warning mechanism of 2002 3.1.1 indicates (any statement below that no 2002 rule requires a diagnosis means no rule of the removed facility itself does). Label processing depends on the LABEL RECORDS clause, removed by 2002 (Annex F.1); the 2002 OPEN rules describe no label processing. The syntax is no longer in a 2002 general format, so §2002:3.1.1 requires its use indicated by the warning mechanism."
+   "change": "removed",
+   "why": "Label processing rests on the removed LABEL RECORDS clause; the 2002 OPEN rules describe none."
   },
   {
    "id": "R:1985-GR-XIII.4.5.4-7",
@@ -37556,9 +37869,9 @@
      "the EC-REPORT-INACTIVE exception condition is set to exist and the execution of the statement has no other effect"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "Same requirement; 1985 leaves a TERMINATE of an inactive report undefined, 2002 raises EC-REPORT-INACTIVE with no other effect."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "The requirement is the same; 2002 defines the outcome of the violation."
   },
   {
    "id": "R:1985-GR-XIII.4.7.4-6",
@@ -37589,9 +37902,9 @@
      "If any report is in the active state, the CLOSE statement for that file is completed and the EC-REPORT-NOT-TERMINATED exception condition is set to exist"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "TERMINATE still does not close the file; a CLOSE with an active report is undefined in 1985 but completes with EC-REPORT-NOT-TERMINATED in 2002."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "Same requirements; 2002 defines the violation's outcome."
   },
   {
    "id": "R:1985-FMT-XIII.4.8.2",
@@ -37673,9 +37986,9 @@
      "the EC-FLOW-USE exception condition is set to exist"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "Same prohibition; 1985 leaves the result undefined, 2002 raises the fatal EC-FLOW-USE."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "The prohibition is the same; 2002 defines the result of violating it."
   },
   {
    "id": "R:1985-GR-XIII.4.9.4-2",
@@ -37721,8 +38034,7 @@
    ],
    "title": "§1985:XIII.4.9.4 GR5 (THE USE BEFORE REPORTING STATEMENT)",
    "rows-newer": [
-    "2002-GR-14.8.45.3-2",
-    "2002-GR-14.8.45.3-10"
+    "2002-GR-14.8.45.3-2"
    ],
    "quotes-newer": [
     [
@@ -37730,9 +38042,9 @@
      "the EC-FLOW-USE exception condition is set to exist"
     ]
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "why": "Same prohibition; 1985 leaves the result undefined, 2002 raises the fatal EC-FLOW-USE."
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "why": "Same prohibition; 2002 defines the outcome of the violation."
   },
   {
    "id": "R:1985-GR-XIV.1.1-p1",
@@ -37784,9 +38096,9 @@
      "An implementation may optionally provide the elements specified in Annex A, Communications facility"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "2002 has no levels: Annex A is provided whole or not at all, so the level 1 subset has no counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "1985 level 1 names a subset of the optional Communication module; 2002 provides the facility whole as an option. Any 1985 program is judged on the content rules, which have their own rows."
   },
   {
    "id": "R:1985-GR-XIV.1.2-p2",
@@ -37810,9 +38122,9 @@
      "An implementation may optionally provide the elements specified in Annex A, Communications facility"
     ]
    ],
-   "verdict": "variant",
-   "change": "removed",
-   "why": "2002 has no module levels; Annex A as a whole corresponds to the 1985 level 2 content, and the level statement itself has no counterpart."
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "why": "Level 2 is the full 1985 module, which 2002 Annex A provides as an optional whole."
   },
   {
    "id": "R:1985-SR-XIV.2.1.1-p1",
@@ -39238,13 +39550,13 @@
      "KEY phrase of the ENABLE statement"
     ],
     [
-     "§2002:3.1.1",
-     "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules of standard COBOL."
+     "§2002:F.1",
+     "KEY phrase of the DISABLE statement"
     ]
    ],
    "verdict": "variant",
-   "change": "restricts",
-   "why": "The 2002 status key table (Table A.1) carries every 1985 status value except 40 'Password invalid', which only the removed KEY phrase of ENABLE/DISABLE could produce (F.1); otherwise identical, so the sharpest difference is the removed KEY facility. The syntax is no longer in a 2002 general format, so §2002:3.1.1 requires its use indicated by the warning mechanism."
+   "change": "removed",
+   "why": "Table A.1 keeps every 1985 communication status value except 40, which is reachable only through the removed KEY phrase of ENABLE/DISABLE; that removed table entry has no syntax of its own, and the KEY syntax is diagnosed on its own format rows."
   },
   {
    "id": "R:1985-GR-XIV.2.2.5-p1",
