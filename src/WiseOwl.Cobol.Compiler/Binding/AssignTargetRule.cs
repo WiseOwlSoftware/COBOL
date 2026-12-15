@@ -200,7 +200,9 @@ internal static class AssignTargetRule
         _ => "§1985:VII.2.3.3 SR3",
     };
 
-    private static string Rule1985Of(FileModel file) => Rule1985Of(file.Organization);
+    /// <summary>The 1985 rule of a file's ASSIGN clause: a report file's module rule (§1985:XIII.2.3.3 SR3, "Literal-1 must be a
+    /// nonnumeric literal and must not be a figurative constant") or its organization's.</summary>
+    internal static string Rule1985Of(FileModel file) => file.IsReportFile ? "§1985:XIII.2.3.3 SR3" : Rule1985Of(file.Organization);
 
     /// <summary>The ONE report of an ASSIGN operand's literal-1 shape (COBOL2645), anchored at the operand.</summary>
     private static void Report(EditionContext edition, Antlr4.Runtime.ParserRuleContext at, string message)
