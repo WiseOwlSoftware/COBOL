@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -45,7 +46,7 @@ internal sealed class DynamicResolvePass : IBindPass
             if (item.OccursSpec is not { IsDynamic: true } spec) continue;
             // The dynamic-capacity OCCURS phrase is COBOL-2014's: below it the edition gate (COBOL0900) refuses the phrase and its
             // rules (§2014:13.18.38.2 SR28, SR30; §2014:8.5.1.6.3 item 3) are the later edition's, so the refusal alone speaks.
-            bool rulesApply = binder.Edition.Edition.Year >= 2014;
+            bool rulesApply = ConstructRegistry.IsAvailable(binder.Edition.Edition, Constructs.OccursDynamic2014);
             using var _ = binder.Edition.At(item);
             string subject = item.DisplayNameOrMember;
 
