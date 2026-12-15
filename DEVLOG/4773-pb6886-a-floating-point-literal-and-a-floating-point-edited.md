@@ -1,4 +1,4 @@
-## PB6886: a floating-point literal and a floating-point edited sender of a MOVE as emit-tree nodes
+## Entry 4773 — 2026-12-14 18:50 PST — PB6886: a floating-point literal and a floating-point edited sender of a MOVE as emit-tree nodes
 
 Wave 20262487 B took the decimal-lane shapes of kb/Work PB6886, the numeric MOVE shapes the fixed-point conversion (PB6872) left on `ElementaryMoveConverter.ConvertSource`'s text.
 
@@ -22,3 +22,4 @@ image-decode, float-lift and extract drift tests) printed `Passed!  - Failed: 0,
 
 **Rows.** None: a behaviour-neutral conversion (the note's `closes_rows_reason`). PB6886 stays open for PICTURE EDITING senders and receivers, a floating-point edited
 receiver, the window-held floating-point item (PB6878) and every computed sender.
+
