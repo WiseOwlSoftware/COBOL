@@ -1,0 +1,1145 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-14 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-14",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.5.1.5.4-2",
+   "2002-GR-8.5.1.5.4-p1",
+   "2002-GR-8.5.1.5.4-p2",
+   "2002-GR-8.5.1.5.4-p3",
+   "2002-GR-8.5.1.5.4-p5",
+   "2002-GR-8.5.1.5.5-p1",
+   "2002-GR-8.5.1.5.5-p2",
+   "2002-GR-8.5.2-T3.1",
+   "2002-GR-8.5.2-T3.2",
+   "2002-GR-8.5.2-T3.3",
+   "2002-GR-8.5.2-T3.5",
+   "2002-GR-8.5.2-T3.6",
+   "2002-GR-8.5.2-T3.8",
+   "2002-GR-8.5.2-p1",
+   "2002-GR-8.5.2-p2",
+   "2002-GR-8.5.2-p3",
+   "2002-GR-8.5.2-p4",
+   "2002-GR-8.5.2-p6",
+   "2002-GR-8.5.2.1-p2",
+   "2002-SR-8.5.2.1-p3",
+   "2002-GR-8.5.2.2-4",
+   "2002-GR-8.5.2.2-p2",
+   "2002-GR-8.5.2.3-p2",
+   "2002-GR-8.5.2.4-4",
+   "2002-GR-8.5.2.4-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-14",
+  "seed": null,
+  "probe-compiler": "E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned coderead85-tree-d build is gone; probes ran on this build, by the dispatcher's instruction)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-2",
+    "to": [
+     "GR-8.5.1.6.4-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.7-2"
+    ],
+    "clause-2002": "8.5.1.5.4 GR2",
+    "clause-2023": "8.5.1.6.4 GR2",
+    "scope-2002": [
+     "synchronization obtained by organizing data on natural boundaries without the SYNCHRONIZED clause"
+    ],
+    "evidence-2002": {
+     "data organized without SYNCHRONIZED": "covered by the 1985 KEPT twin's test g85_bf04_01 at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/g85_bf04_01-001 (the 1985 KEPT twin's test; EXPECT: MATCH at --std 2002)) and the 2023 row's l1_sync_occurs_and_no_auto_align at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_sync_occurs_and_no_auto_align-2002-1 (2023 row's l1_sync_occurs_and_no_auto_align, output equals its .out at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/g85_bf04_01-001 (the 1985 KEPT twin's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_sync_occurs_and_no_auto_align-2002-1 (2023 row's l1_sync_occurs_and_no_auto_align, output equals its .out at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 GR2",
+      "quote": "By recognizing the appropriate natural boundaries and organizing the data suitably without the use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 GR2",
+      "quote": "By recognizing the appropriate natural boundaries and organizing the data suitably without the use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.1.6.4 GR2",
+      "quote": "By recognizing the appropriate natural boundaries and organizing the data suitably without the use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions. The 1985 twin is KEPT to GR-8.5.1.6.4-2; the 2023 row's text also carries the implementor paragraph that 2002 numbers separately (2002-GR-8.5.1.5.4-p5), so the 2002 rule is a subset of it. Both tests match at --std 2002. The enumeration ('two ways') is the same in 2002 and 1985 ('can be' in both; 2023 'is').",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/g85_bf04_01-001 (the 1985 KEPT twin's test; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.7-p1"
+    ],
+    "clause-2002": "8.5.1.5.4",
+    "clause-2023": "8.5.1.6.4 (no catalog row)",
+    "scope-2002": [
+     "natural addressing boundaries exist; the runtime module decides how data is stored and need not respect them"
+    ],
+    "evidence-2002": {
+     "storage need not respect natural boundaries": "the 1985 twin's own test l1c40_no_automatic_alignment matches at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c40_no_automatic_alignment-001 (EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c40_no_automatic_alignment-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 p1",
+      "quote": "The way in which data is stored is determined by the runtime module, and need not respect these natural boundaries.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 p1",
+      "quote": "The way in which data is stored is determined by the object program, and need not respect these natural boundaries.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('object program' becomes 'runtime module'; 'e.g.' becomes 'such as'). No 2023 rule to point at (the paragraph is uncatalogued). The 1985 twin is its own CONFORMS (l1c40_no_automatic_alignment), not KEPT, so by the brief this is not SAME although the test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c40_no_automatic_alignment-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "settled by a 2023 catalog row for §2023:8.5.1.6.4 p1, or a decision that l1c40_no_automatic_alignment (matches at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.7-p2"
+    ],
+    "clause-2002": "8.5.1.5.4",
+    "clause-2023": "8.5.1.6.4 (no catalog row)",
+    "scope-2002": [
+     "description: alignment may make arithmetic and subscripting cheaper"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 p2",
+      "quote": "However, certain uses of data in such constructs as arithmetic operations or subscripting may be facilitated if the data is stored so as to be aligned on these natural boundaries.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 p2",
+      "quote": "However, certain uses of data (e.g., in arithmetic operations or in subscripting) may be facilitated if the data is stored so as to be aligned on these natural boundaries.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated: a rationale with no requirement. Its 1985 twin is CONFORMS with no test (a derivation); no 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a rationale",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.7-p3"
+    ],
+    "clause-2002": "8.5.1.5.4",
+    "clause-2023": "8.5.1.6.4 (no catalog row)",
+    "scope-2002": [
+     "definition of synchronized"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 p3",
+      "quote": "Data items that are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 p3",
+      "quote": "Data items which are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 definition word for word ('which' / 'that'). Its 1985 twin is CONFORMS by derivation; no 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-p5",
+    "to": [
+     "GR-8.5.1.6.4-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.7-p5"
+    ],
+    "clause-2002": "8.5.1.5.4",
+    "clause-2023": "8.5.1.6.4 GR2 (its text carries this paragraph)",
+    "scope-2002": [
+     "an implementor providing special alignment specifies its interpretation, the effect of implicit FILLER, and the semantics of statements on such groups"
+    ],
+    "evidence-2002": {
+     "implementor documentation of alignment": "the 2023 row GR-8.5.1.6.4-2 (CONFORMS) rests on the documented determination (no automatic alignment, no generated FILLER: Annex A.1 item 195) and its test l1_sync_occurs_and_no_auto_align matches at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_sync_occurs_and_no_auto_align-2002-1 (2023 row's l1_sync_occurs_and_no_auto_align, output equals its .out at --std 2002)); the SYNC leg of E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) measures the no-FILLER determination at 2002"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_sync_occurs_and_no_auto_align-2002-1 (2023 row's l1_sync_occurs_and_no_auto_align, output equals its .out at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 p5",
+      "quote": "Each implementor who provides for these special types of alignment shall describe the effect of the implicit FILLER and the semantics of any statement referencing these groups.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 p5",
+      "quote": "Each implementor who provides for these special types of alignment will describe the effect of the implicit FILLER and the semantics of any statement referencing these groups.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.1.6.4 GR2",
+      "quote": "Each implementor who provides for these special types of alignment shall describe the effect of the implicit FILLER and the semantics of any statement referencing these groups.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph with 'will' made 'shall', and the 2023 paragraph word for word (2023 joins it to list item 2 in one row). Note for the credit step: the 1985 record of 1985-GR-IV.4.3.7-p5 is DOCUMENTED-NON-SUPPORT (no special alignment provided) while the 2023 row is CONFORMS on the same documented determination; the requirement is conditional and the compiler's documented position is one and the same, so the two records do not disagree on behaviour.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_sync_occurs_and_no_auto_align-2002-1 (2023 row's l1_sync_occurs_and_no_auto_align, output equals its .out at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.5",
+    "clause-2023": "8.5.1.6.5 (no catalog row)",
+    "scope-2002": [
+     "strongly-typed group items align on an alphanumeric character (byte) boundary"
+    ],
+    "evidence-2002": {
+     "strongly-typed groups exist and behave at 2002": "probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/stg2-001 (TYPEDEF STRONG groups, same-type MOVE and compare; printed SAME TYPE EQ AB)",
+     "byte alignment": "not shown: no program-visible measure without an address comparison"
+    },
+    "compiler-at-2002": "not probed for alignment (the typed-group facility itself works at 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/stg2-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.5 p1",
+      "quote": "Alignment of strongly-typed group items is at a natural alphanumeric character boundary and is coincident with a byte boundary in the architecture of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Type declarations and strongly-typed groups are new in 2002 ('TYPEDEF' and 'strongly' occur 0 times in the 1985 text). The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/stg2.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the byte alignment of a strongly-typed group (an address or BYTE-LENGTH comparison)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.5-p2",
+    "to": [
+     "DOC-A.1-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.5",
+    "clause-2023": "8.5.1.6.5 (Annex A.1 item 6)",
+    "scope-2002": [
+     "the start of a strongly-typed group relative to its first item is implementor-defined",
+     "except: coincident when the first item is a national group or a boolean, object or pointer item",
+     "elementary items aligned so the type's essential characteristics are preserved"
+    ],
+    "evidence-2002": {
+     "implementor-defined alignment": "documented: DOC-A.1-6 names 8.5.1.6.5 (the 2023 number of this clause)",
+     "type preserved": "probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/stg-001 (a compare across two strong types refused, COBOL1533) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/stg2-001 (same type accepted)",
+     "coincident start for national / boolean / object / pointer first items": "not shown"
+    },
+    "compiler-at-2002": "correct for the type leg (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/stg-001, stg2-001); alignment exceptions not probed",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.5 p2",
+      "quote": "The alignment of the group shall be coincident with the first item when that item is a national group item or a data item of class boolean, object, or pointer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (no strongly-typed groups in 1985). 2023 adds message-tag (a 2023 class); the 2002 classes are kept. The documentation pointer is DOC-A.1-6.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/stg.cob",
+    "widening": null,
+    "needs": "the DOC-A.1-6 documentation plus a 2002 witness for the coincident-start exceptions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-T3.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p1"
+    ],
+    "clause-2002": "8.5.2 Table 3 row 1",
+    "clause-2023": "8.5.2.1 Table 2 (no catalog row)",
+    "scope-2002": [
+     "the class of an alphabetic item is alphabetic"
+    ],
+    "evidence-2002": {
+     "alphabetic items": "probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/alphaop-001 (PIC A(5) item used as an operand) and the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_3-p1-001 (the 1985 twin's own test; EXPECT: MATCH at --std 2002: NED=[  12] AED=[AB C] AN=[  12]))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/alphaop-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 Table 3 row 1",
+      "quote": "Alphabetic | Alphabetic",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p1",
+      "quote": "For alphabetic and numeric, the classes and categories are synonymous.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row restated. No 2023 rule to point at (2023 Table 2 is not catalogued). The 1985 twin is its own CONFORMS (1985-GR-IV_4_3_3-p1), not KEPT, so by the brief this is not SAME.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by a 2023 catalog row for Table 2 row 1, or a decision that 1985-GR-IV_4_3_3-p1 (matches at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-T3.2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p1"
+    ],
+    "clause-2002": "8.5.2 Table 3 row 2",
+    "clause-2023": "8.5.2.1 Table 2 (no catalog row)",
+    "scope-2002": [
+     "class alphanumeric = categories alphanumeric, alphanumeric-edited, and numeric-edited ONLY IF usage display"
+    ],
+    "evidence-2002": {
+     "alphanumeric / alphanumeric-edited / numeric-edited display are class alphanumeric": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_3-p1-001 (the 1985 twin's own test; EXPECT: MATCH at --std 2002: NED=[  12] AED=[AB C] AN=[  12])) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/nedisp-001 (PIC ZZ9, usage display, refused as a DISPLAY-OF argument: COBOL1546 'argument-1 shall be of class national')",
+     "numeric-edited usage national is not class alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/nenat-001 (PIC ZZ9 USAGE NATIONAL accepted as the class-national argument of FUNCTION DISPLAY-OF; printed AX=[  5])"
+    },
+    "compiler-at-2002": "correct (probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/nenat-001, nedisp-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 Table 3 row 2",
+      "quote": "Alphanumeric | Alphanumeric<br>Alphanumeric-edited<br>Numeric-edited (if usage is display)",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p1",
+      "quote": "The alphanumeric class includes the categories of alphanumeric edited, numeric edited, and alphanumeric (without editing).",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 puts every numeric edited item in class alphanumeric; 2002 only a numeric-edited item of usage display, because 2002 adds usage national numeric-edited items, which are class national (row 5). The probes show both sides at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/nenat.cob",
+    "widening": null,
+    "needs": "its own verdict: probes nenat.cob / nedisp.cob and 1985-GR-IV_4_3_3-p1 (matches at 2002) as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-T3.3",
+    "to": [
+     "GR-8.5.2.5-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2 Table 3 row 3",
+    "clause-2023": "8.5.2.5 (Table 2 uncatalogued)",
+    "scope-2002": [
+     "class boolean = category boolean"
+    ],
+    "evidence-2002": {
+     "boolean items and bit groups are class boolean": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb522_group_usage_travels_with_the_description-2002-1 (MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb1400_group_usage_operand_class-2002-1 (MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb1400_group_usage_operand_class-2002-1 (MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 Table 3 row 3",
+      "quote": "Boolean | Boolean",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean data is new in 2002 (1985 lists a boolean facility only among future changes, its Appendix). The pointer GR-8.5.2.5-1's own evidence is a unit test; the conformance tests named run at --std 2002 and match.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb1400_group_usage_operand_class or pb522 credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-T3.5",
+    "to": [
+     "GR-8.5.2.10-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2 Table 3 row 5",
+    "clause-2023": "8.5.2.10 (Table 2 uncatalogued)",
+    "scope-2002": [
+     "class national = categories national, national-edited, and numeric-edited if usage national"
+    ],
+    "evidence-2002": {
+     "national and national numeric-edited are class national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/nenat-001 (PIC ZZ9 USAGE NATIONAL accepted as the class-national argument of FUNCTION DISPLAY-OF; printed AX=[  5]) (MOVE NE TO a PIC N item accepted)",
+     "national-edited": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/nenat-001 (PIC ZZ9 USAGE NATIONAL accepted as the class-national argument of FUNCTION DISPLAY-OF; printed AX=[  5]))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 Table 3 row 5",
+      "quote": "National | National<br>National-edited<br>Numeric-edited (if usage is national)",
+      "check": "OK"
+     }
+    ],
+    "reason": "National data is new in 2002 (1985's 'national' hits are the national standards body, not a data class). The pointer's own evidence is a unit test; the probe shows the class at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/nenat.cob",
+    "widening": null,
+    "needs": "its own verdict: probe nenat.cob, plus a national-edited leg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-T3.6",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p1"
+    ],
+    "clause-2002": "8.5.2 Table 3 row 6",
+    "clause-2023": "8.5.2.1 Table 2 (no catalog row)",
+    "scope-2002": [
+     "class numeric = category numeric"
+    ],
+    "evidence-2002": {
+     "numeric items": "the 1985 numeric tests run at --std 2002, e.g. E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3-p1-001 (MATCH) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_3-p1-001 (the 1985 twin's own test; EXPECT: MATCH at --std 2002: NED=[  12] AED=[AB C] AN=[  12])"
+    },
+    "compiler-at-2002": "correct (runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 Table 3 row 6",
+      "quote": "Numeric | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p1",
+      "quote": "For alphabetic and numeric, the classes and categories are synonymous.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row restated (2002's numeric category is wider: binary-char ... float usages, 8.5.2.9, but the class/category identity is the same). No 2023 catalog row for Table 2; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by a 2023 catalog row for Table 2 row 6, or a decision that 1985-GR-IV_4_3_3-p1 (matches at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-T3.8",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2 Table 3 row 8",
+    "clause-2023": "8.5.2.1 Table 2 (no catalog row)",
+    "scope-2002": [
+     "class pointer = categories data-pointer and program-pointer"
+    ],
+    "evidence-2002": {
+     "data-pointer and program-pointer items": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/ptr-001 (USAGE POINTER and PROGRAM-POINTER: SET to NULL, compare with NULL, SET TO ADDRESS OF; printed NULL OK, ADDR OK)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/ptr-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 Table 3 row 8",
+      "quote": "Pointer | Data-pointer<br>Program-pointer",
+      "check": "OK"
+     }
+    ],
+    "reason": "Pointers are new in 2002 (1985's 'pointer' hits are the STRING/UNSTRING POINTER phrase and the volume pointer). 2023 adds function-pointer; the 2002 categories are kept. Table 2 is uncatalogued in 2023.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/ptr.cob",
+    "widening": null,
+    "needs": "its own verdict: probe ptr.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p1"
+    ],
+    "clause-2002": "8.5.2",
+    "clause-2023": "8.5.2.1 (no catalog row)",
+    "scope-2002": [
+     "every data item and literal has a class and a category (the classification itself)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 p1",
+      "quote": "Each data item and each literal has a class and a category.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p1",
+      "quote": "Every elementary item belongs to one of the classes and further to one of the categories.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A statement of the classification scheme; what it means for a program lives in the category rules (8.5.2.1 to 8.5.2.12) and Table 3. 1985 classifies elementary items only (group items are alphanumeric at object time; literals are classified where they are defined). No 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-p2",
+    "to": [
+     "GR-8.5.2.3-3",
+     "GR-8.5.2.5-3",
+     "GR-8.5.2.10-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p1"
+    ],
+    "clause-2002": "8.5.2",
+    "clause-2023": "8.5.2.1 (uncatalogued); 8.5.2.3 GR3, 8.5.2.5 GR3, 8.5.2.10 GR3",
+    "scope-2002": [
+     "a strongly-typed group's class and category are its type-name",
+     "alphanumeric group: alphanumeric",
+     "bit group: boolean",
+     "national group: national"
+    ],
+    "evidence-2002": {
+     "alphanumeric group is not national": "covered by the 2023 row's pb59-display-of-group at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb59-display-of-group-2002-1, refused COBOL1546 as its diagnostics file expects at 2002)",
+     "bit group boolean, national group national": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb522_group_usage_travels_with_the_description-2002-1 (MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb1400_group_usage_operand_class-2002-1 (MATCH at --std 2002)",
+     "strongly-typed group class is its type": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/stg-001 (cross-type compare refused, COBOL1533) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/stg2-001 (same type accepted)"
+    },
+    "compiler-at-2002": "correct (runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 p2",
+      "quote": "Both the class and the category of a strongly-typed group item are the type-name specified in the TYPE clause in the data description of the group item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p1",
+      "quote": "The class of a group item is treated at object time as alphanumeric regardless of the class of elementary items subordinate to that group item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 makes every group class alphanumeric; 2002 adds bit groups (boolean), national groups (national) and strongly-typed groups (the type-name), none of which a 1985 program can write. The 2023 rows for the three group kinds run at --std 2002, and the strongly-typed leg is probed.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/stg.cob",
+    "widening": null,
+    "needs": "its own verdict: pb59-display-of-group, pb522, pb1400 (all as expected at 2002) and probe stg.cob for the strongly-typed leg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p1"
+    ],
+    "clause-2002": "8.5.2",
+    "clause-2023": "8.5.2.1 (no catalog row)",
+    "scope-2002": [
+     "an alphanumeric group item (not a national, bit or strongly-typed group) is treated as usage display"
+    ],
+    "evidence-2002": {
+     "alphanumeric group with a binary item treated as display": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/grpdisp-001 (group of BINARY 9(4) and X(2): LENGTH=4 equals BYTE-LENGTH=4; MOVE \"WXYZ\" TO G then X=YZ; MOVE G TO AX gives WXYZ)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/grpdisp-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 p3",
+      "quote": "An alphanumeric group item is treated as though it had a usage of display.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p1",
+      "quote": "The class of a group item is treated at object time as alphanumeric regardless of the class of elementary items subordinate to that group item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states that every group is class alphanumeric at object time and says nothing of its usage; 2002 gives the alphanumeric group a usage (display) and confines the rule to alphanumeric groups, separating them from 2002's national and bit groups. The 2023 sentence is uncatalogued; the probe shows the display treatment at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/grpdisp.cob",
+    "widening": null,
+    "needs": "its own verdict: probe grpdisp.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p1"
+    ],
+    "clause-2002": "8.5.2",
+    "clause-2023": "8.5.2.1 (no catalog row)",
+    "scope-2002": [
+     "the category of an elementary item follows from its description; its class follows from Table 3"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: the requirement is Table 3's rows, decided separately"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 p4",
+      "quote": "The category of an elementary data item depends upon its description.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p1",
+      "quote": "Every elementary item belongs to one of the classes and further to one of the categories.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A pointer to Table 3; the testable content is the table's rows (2002-GR-8.5.2-T3.*). No 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only refers to Table 3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2",
+    "clause-2023": "8.5.2.1 (no catalog row)",
+    "scope-2002": [
+     "how the standard's own rules use a class or category name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a rule about the standard's wording"
+    },
+    "compiler-at-2002": "not probed: a rule about the standard's notation",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2 p6",
+      "quote": "Use of the name of a data class or data category in the rules of COBOL refers to the category unless class is specifically indicated.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A convention for reading the standard's rules, not a requirement on a program or implementation. 1985 has no such sentence (its classes and categories coincide except for the alphanumeric class). No 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a rule about the standard's notation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.1",
+    "clause-2023": "8.5.2.2 (no catalog row)",
+    "scope-2002": [
+     "definition of the term alphabetic data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.1 p2",
+      "quote": "Such an item is referred to as an alphabetic data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence. No 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.5.2.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.1",
+    "clause-2023": "none (2023 8.5.2.2 has no such sentence)",
+    "scope-2002": [
+     "an alphabetic item may be used wherever an elementary alphanumeric item is permitted as an operand",
+     "where alphabetic is not expressly permitted it is treated as alphanumeric"
+    ],
+    "evidence-2002": {
+     "alphabetic operands of functions, STRING, INSPECT, reference modification": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/alphaop-001 (UPPER-CASE, REVERSE, LENGTH of PIC A(5); STRING ... WITH POINTER; INSPECT TALLYING; AL(2:3); printed UP=ABCDE REV=edcba LEN=5, AN=abcde- P=07 CT=01 RM=bcd)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/alphaop-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.1 p3",
+      "quote": "An alphabetic data item may be specified wherever an elementary alphanumeric data item is permitted as an operand. Where an alphabetic data item is not expressly permitted, the alphabetic data item is treated as though it were an alphanumeric data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no general substitution rule: each 1985 statement names the categories it admits (searched IV.4.3.3 and the glossary; 'treated as though it were' occurs only in the comparison rules of VI.6.3). 2023 dropped the sentence from 8.5.2.2, so there is no pointer. The probe shows alphabetic operands handled as alphanumeric at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/alphaop.cob",
+    "widening": null,
+    "needs": "its own verdict: probe alphaop.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.2-4",
+    "to": [
+     "GR-8.5.2.3-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p2"
+    ],
+    "clause-2002": "8.5.2.2 GR4",
+    "clause-2023": "8.5.2.3 GR4",
+    "scope-2002": [
+     "an alphanumeric function is a data item of category alphanumeric"
+    ],
+    "evidence-2002": {
+     "alphanumeric function result is category alphanumeric": "covered by the 2023 row's pb1398_length_of_function_result at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb1398_length_of_function_result-001 (EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb1398_length_of_function_result-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.2 GR4",
+      "quote": "An alphanumeric function.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.3 GR4",
+      "quote": "An alphanumeric function. Such an item is referred to as an alphanumeric data item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p2",
+      "quote": "Every data item which is a function is an elementary item, and belongs to one of the categories alphanumeric or numeric, and to the corresponding class",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 puts each function in category alphanumeric or numeric by its definition; 2002 lists the alphanumeric function as one of the four alphanumeric-category kinds, the same enumeration as 2023's 8.5.2.3. The 2023 row's test passes at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb1398_length_of_function_result-001 (EXPECT: MATCH at --std 2002)",
+    "widening": "2002 functions added since 1985 (e.g. DISPLAY-OF) fall under the same rule",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.2",
+    "clause-2023": "8.5.2.3 (carried in GR4's row text)",
+    "scope-2002": [
+     "definition of the term alphanumeric data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.2 p2",
+      "quote": "Such an item is referred to as an alphanumeric data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence. 2023 folds it into GR-8.5.2.3-4's text, whose evidence is the function leg, not the name; 1985 has no catalogued twin.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.3",
+    "clause-2023": "8.5.2.4 (no catalog row)",
+    "scope-2002": [
+     "definition of the term alphanumeric-edited data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.3 p2",
+      "quote": "Such an item is referred to as an alphanumeric-edited data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence. No 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.4-4",
+    "to": [
+     "GR-8.5.2.5-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.4 GR4",
+    "clause-2023": "8.5.2.5 GR4",
+    "scope-2002": [
+     "a boolean function is a data item of category boolean"
+    ],
+    "evidence-2002": {
+     "boolean function result is category boolean": "covered by the 2023 row's pb1398_length_of_function_result at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb1398_length_of_function_result-001 (EXPECT: MATCH at --std 2002): BOOLEAN-OF-INTEGER legs)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb1398_length_of_function_result-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.4 GR4",
+      "quote": "A boolean function.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.5 GR4",
+      "quote": "A boolean function. Such an item is referred to as a boolean data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean functions are new in 2002 (1985 has no boolean data; its functions are alphanumeric or numeric). The 2023 row's test passes at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb1398_length_of_function_result-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2002 witness: pb1398_length_of_function_result credited to this row (it matches at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.4",
+    "clause-2023": "8.5.2.5 (carried in GR4's row text)",
+    "scope-2002": [
+     "definition of the term boolean data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.4 p2",
+      "quote": "Such an item is referred to as a boolean data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence; 2023 folds it into GR-8.5.2.5-4's text.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-14",
+  "note": "probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned compiler is gone); new-in-2002 DIFFERENT rows checked briefly against the 1985 text: none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-2",
+    "verdict": "UPHELD",
+    "reason": "Word for word in all three; 2002's new alignment clauses (bit 8.5.1.5.3, strongly-typed groups 8.5.1.5.5) are separate rules and do not change this item.",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 GR2",
+      "quote": "By recognizing the appropriate natural boundaries and organizing the data suitably without the use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 GR2",
+      "quote": "By recognizing the appropriate natural boundaries and organizing the data suitably without the use of the SYNCHRONIZED clause.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.4-p5",
+    "verdict": "UPHELD",
+    "reason": "1985's paragraph with 'will' made 'shall'; 2023 identical. 'These special types of alignment' are the implementor's; the standard-defined bit filler of 8.5.1.5.3 is not among them. The reader's credit-step note on the 1985 DOCUMENTED-NON-SUPPORT record stands.",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.4 p5",
+      "quote": "Each implementor who provides for these special types of alignment shall describe the effect of the implicit FILLER and the semantics of any statement referencing these groups.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.7 p5",
+      "quote": "Each implementor who provides for these special types of alignment will describe the effect of the implicit FILLER and the semantics of any statement referencing these groups.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.2-4",
+    "verdict": "UPHELD",
+    "reason": "1985 places a function in category alphanumeric or numeric by its definition; every 1985 alphanumeric function is an alphanumeric function in 2002 (a national argument making e.g. UPPER-CASE national is a 2002-only case outside this item). 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.2 GR4",
+      "quote": "An alphanumeric function.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3",
+      "quote": "Every data item which is a function is an elementary item, and belongs to one of the categories alphanumeric or numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "60335c2a2e299f86d999cb053df58fa6e71b75211ef0bdcce68c595f995984ac",
+  "read": "3981f99fbfa292feac34cf35aac7ef6b0e853391cab55e9a189a86c86d67e5b2",
+  "refute": "a53a496ffcbec0cb670a53bca026baf0b0db47f0320ad5a25336def003f993cd"
+ }
+}
