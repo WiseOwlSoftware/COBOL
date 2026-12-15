@@ -2093,7 +2093,7 @@ insert: `inert_lane.import_closure` (the seed of `filter_population.py`'s build-
 **The fixtures are self-test code to every audit that reads self-test code.** `scratch_repo.py`'s audit (THE AUDIT:
 SPAWN, INIT, HELPER) reads a function as self-test scope only when its name says so, a whole
 `test_*.py`, or a top-level function only self-test code refers to; a `fixtures.py` is none of these, and its functions
-are called from other files. `_self_test_scopes` treats EVERY file under a `<root>/selftests/` tree
+are called from other files. `scratch_repo.self_test_scopes` treats EVERY file under a `<root>/selftests/` tree
 as whole self-test scope (the `standalone` reading, by the path, through `selftest_layout`), so a fixture that spawns
 `git init` around the scratch-repository helper is refused exactly as it is in a self-test today. A planted case covers
 each of the three readings: a `fixtures.py` that runs `git init` directly (the audit RED), a case
