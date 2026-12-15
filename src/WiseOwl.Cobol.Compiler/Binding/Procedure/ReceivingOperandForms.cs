@@ -92,12 +92,12 @@ internal static class ReceivingOperandForms
             + "receiving operand (ISO §2023:8.4.3.13.3 SR4)"),
         [NonReceivableForm.LinageCounter] = new(DiagnosticCatalog.LinageCounterReceiving, (_, edition) =>
             "LINAGE-COUNTER shall not be referenced as a receiving operand ("
-            + edition.CiteRule("§1985:VII.1.3.7", "§2023:8.4.3.14.3 SR2") + "); only the "
+            + edition.CiteRule("§1985:VII.1.3.7", "§2023:8.4.3.14.3 SR2", y2002: "§2002:8.4.2.13.2 SR2", y2014: "§2014:8.4.2.14.2 SR2") + "); only the "
             + "input-output control system may change its value ("
-            + edition.CiteRule("§1985:VII.1.3.7", "§2023:13.18.34.4 GR7b") + ")"),
+            + edition.CiteRule("§1985:VII.1.3.7", "§2023:13.18.34.4 GR7b", y2002: "§2002:13.16.32.3 GR7b", y2014: "§2014:13.18.34.3 GR7b") + ")"),
         [NonReceivableForm.LineCounter] = new(DiagnosticCatalog.ReportLineCounterReceiving, (_, edition) =>
             "LINE-COUNTER shall not be referenced as a receiving operand ("
-            + edition.CiteRuleByChain("§2023:8.4.3.15.3 SR3") + ")"),
+            + edition.CiteRuleByChain("§2023:8.4.3.15.3 SR3", y2002: "§2002:8.4.2.14.2 SR3", y2014: "§2014:8.4.2.15.2 SR3") + ")"),
     }.ToFrozenDictionary();
 
     /// <summary>The form of a <c>nonReceivableIdentifier</c> — the grammar's superset of the formats above that a
