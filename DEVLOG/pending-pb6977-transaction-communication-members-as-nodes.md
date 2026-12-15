@@ -15,7 +15,7 @@ Two mechanisms were missing.
 - **A method group bound to an object.** `CobolFile.ActivateApplyCommit(this, …, __CommitSave, __CommitRestore, __CommitStatus)` passes
   three instance methods as delegates, and `MethodGroup` could bind only a static method (B5 refused an instance one). It now takes an
   optional receiver. B5 holds an instance group to a non-virtual method of a module type with a receiver of that type, and a static
-  one to no receiver. The C# printer prints a `this` receiver as the bare name, as the text did. The IL printer emits the receiver,
+  one to no receiver. It also refuses an instance group whose method belongs to an object class the module writes as text (`EmitModule.OoTypes`): such a method may be virtual, which needs `ldvirtftn`. The C# printer prints a `this` receiver as the bare name, as the text did. The IL printer emits the receiver,
   then `ldftn` and the delegate's constructor (ECMA-335 II.14.6), which is what Roslyn emits for the text.
 - **The sending record-area image as an operand.** `__CommitSave` and the INITIAL CD's `MessageControl.InitialArea` call take the item's
   storage image. `RecordAreaImage.TryNode` builds it where `PlaceTree` builds the place. A REDEFINES view's window, a level-66 alias,
@@ -30,12 +30,19 @@ comment), `this` is passed as `(object)(this)` (the reference conversion the tre
 `MethodGroup` the registrar builds now dumps its null receiver. No case changed IL or a diagnostic. With `--families MessagingAndTransactions`
 alone, those 9520 are `NOFAMILY`. That is why the families named are `MessagingAndTransactions,ProgramShell`.
 
-**Tests.** New B5 planted defects: `B5d` (a static group bound to a receiver) and `B5e` (an instance group of a runtime type). The clean
+**Tests.** New B5 planted defects: `B5d` (a static group bound to a receiver), `B5e` (an instance group of a runtime type) and `EmitTreeCheckerTests.AnInstanceMethodGroupOfAnObjectType_IsRefused`. The clean
 module now holds an instance group bound to `this`. `CSharpExprPrinterTests.AMethodGroup_PrintsItsReceiver_UnlessItIsThis` is new, and
 `IlPrinterTests.PrintedModule_Verifies_AndComputesWhatTheTreeSays` now also builds a `Counter` class whose `Bind()` returns its own
 `Seven` as a `Func<int>`. ILVerify passes and the delegate returns 7 under both writers.
 
 Targeted verdicts:
-- Unit: `Passed! - Failed: 0, Passed: 329`.
+- Unit: `Passed! - Failed: 0, Passed: 335`.
 - RepoDrift ratchet and families: `Passed! - Failed: 0, Passed: 3`.
 - Conformance (ApplyCommit, Communication, and the commit, rollback and CD suite cases): `Passed! - Failed: 0, Passed: 305`.
+
+**PB6979, measured and not started.** `ActivatedFormalEmitter.EmitCallMethod` still writes runs of text. Its structure has every node it
+needs. Its place-dependent reads and stores do not: a formal may be a REDEFINES view's window or a variable-length group in a cell,
+and `PlaceTree` builds neither, so each read and store needs a text fallback that no converted member may hold. The addendum
+`kb/Work/PB6979/2026-12-14-w20262488c-boundary-primitives.md` states the prerequisite. The call boundary needs node primitives on
+the record-area pattern, with one expression door and one statement door. PB6979 and PB6978 both convert onto them, so they should
+be built in a group of their own.
