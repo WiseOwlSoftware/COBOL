@@ -72,6 +72,9 @@ NOTE = re.compile(r"^PB\d+$")
 #: The buckets of a failure in WiseOwl's translation of the source (its front end refusing or failing to parse it, or the
 #: compiler crashing or hanging on it): such a test has no parse to credit, so it credits no coverage points (coverage.py, §3.4).
 UNPARSED_BUCKETS = ("refused-legal: ", "abend: ", "hang: ")
+#: The kinds of a failures-only entry's bucket, each the prefix `bucket_of(own=True)` writes: the kinds the C# runner holds a recorded test to
+#: (`tests/_shared/RecordedFailure.cs`, whose table `WiseOwlFailureRecordDriftTests` holds equal to this one).
+FAILURE_KINDS = ("refused-legal: ", "output-differs: ", "accepted-must-reject: ", "abend: ", "hang: ", "runaway: ")
 #: The one file of a measurement that is no test's entry: the version line of the compiler measured, and the editions whose
 #: record is complete. `record` writes it only when either changes, so a slice that records a test leaves it as it is.
 HEADER = "record.json"
@@ -267,8 +270,8 @@ def load_failures(root: Path, compiler: str) -> tuple[dict[str, Any] | None, lis
             elif entry["verdict"] not in FAILED:
                 problems.append((where, f"{entry['verdict']!r} is not {' or '.join(FAILED)}: a test {compiler} passes has no "
                                         f"file here"))
-            elif not entry["bucket"]:
-                problems.append((where, "a failure with an empty bucket"))
+            elif not entry["bucket"].startswith(FAILURE_KINDS):
+                problems.append((where, f"the bucket {entry['bucket']!r} opens with none of {' '.join(k.strip() for k in FAILURE_KINDS)}"))
             elif entry["cause"] not in WISEOWL_CAUSES:
                 problems.append((where, f"cause {entry['cause']!r} is not one of {', '.join(WISEOWL_CAUSES)}"))
             elif (entry["cause"] == WISEOWL_DEFECT) != ("note" in entry):
@@ -398,6 +401,16 @@ def failure_records(measured: Measured, cases: Iterable[Any]) -> tuple[list[tupl
                                             f"--compiler {compiler}`, which removes the file of a passing test, or withdraw the "
                                             f"test again (§8, kb/Work PB7195)"))
     return refusals, stale
+
+
+def recorded_failures(measured: Measured, compiler: str = "wiseowl") -> dict[str, dict[str, dict[str, str]]]:
+    """A failures-only compiler's record as `{edition: {test id: its entry (verdict, bucket, cause[, note])}}`, the form the wiseowl
+    manifest carries it in (`generate.py#manifests`, each test's `recorded-failure`) and the C# runner reads it from
+    (`WiseOwlFailures`, DESIGN-conformance-suite.md §5): the one reading of the files. A missing or unreadable record holds none
+    (`check_tree` reports its problems)."""
+    raw, _ = measured.get(compiler, (None, []))
+    return {edition: {t: {"verdict": body["verdicts"][t], **f} for t, f in sorted(body["failures"].items())}
+            for edition, body in ((raw or {}).get("editions") or {}).items()}
 
 
 def failure_counts(root: Path, compiler: str, edition: str) -> dict[str, Any]:
@@ -537,9 +550,19 @@ def main(argv: list[str]) -> int:
     ver.add_argument("--compiler", required=True, choices=sorted(FAILURES_ONLY))
     ver.add_argument("--edition", required=True)
     ver.add_argument("results", nargs="+", type=Path, help="run.py's results.json")
+    rd = sub.add_parser("read", help="print a failures-only compiler's record under ROOT as JSON, `{failures, problems}`: the reader "
+                                     "the manifest's `recorded-failure` comes from, which the C# runner's reading is held to")
+    rd.add_argument("--root", required=True, type=Path, help="a suite root: its measurements/ directory is read")
+    rd.add_argument("--compiler", default="wiseowl", choices=sorted(FAILURES_ONLY))
     args = ap.parse_args(argv)
+    if args.command == "read":
+        measured = {args.compiler: load(args.root, args.compiler)}
+        problems = [list(p) for p in measured[args.compiler][1]]
+        print(json.dumps({"failures": recorded_failures(measured, args.compiler), "problems": problems, "kinds": list(FAILURE_KINDS)},
+                         sort_keys=True))
+        return 0
     if args.command not in ("record", "verify"):
-        ap.error("a command (record or verify)")
+        ap.error("a command (record, verify or read)")
     if args.command == "record" and (args.version is None) != (args.compiler in FAILURES_ONLY):
         ap.error(f"--version is the compiler's version line, required for a compiler that records every verdict and refused "
                  f"for {', '.join(sorted(FAILURES_ONLY))}, which records none")
