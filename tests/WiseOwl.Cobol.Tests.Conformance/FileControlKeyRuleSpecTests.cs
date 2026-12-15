@@ -707,8 +707,15 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in SourceEditions)
         {
             var d = Diagnostics(source, edition);
+            // Each edition cites its own READ rule: §2014:14.9.29.2 SR9 and §2002:14.8.29.2 SR10 are §2023:14.9.30.3 SR11.
+            string cited = (citation, edition) switch
+            {
+                ("ISO §2023:14.9.30.3 SR11", 2002) => "ISO §2002:14.8.29.2 SR10",
+                ("ISO §2023:14.9.30.3 SR11", 2014) => "ISO §2014:14.9.29.2 SR9",
+                _ => citation,
+            };
             if (refused)
-                Assert.Contains(d, e => e.Contains(citation, StringComparison.Ordinal)
+                Assert.Contains(d, e => e.Contains(cited, StringComparison.Ordinal)
                     && e.Contains("record-key-name of another file", StringComparison.Ordinal));
             else
                 Assert.True(d.Count == 0, $"[{statement}] @ {edition}: {string.Join(" | ", d)}");

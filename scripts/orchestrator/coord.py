@@ -612,6 +612,16 @@ def process_table() -> list[dict[str, Any]]:
     return table
 
 
+
+def ancestors(table: list[dict[str, Any]], pid: int | None) -> list[int]:
+    """`pid` and each process above it in `table` (`process_table`), nearest first: the chain a process runs under."""
+    parent = {p["pid"]: p["ppid"] for p in table}
+    chain: list[int] = []
+    while pid and pid not in chain:
+        chain.append(pid)
+        pid = parent.get(pid)
+    return chain
+
 # THE LOOP'S LOCK (orchestrate.ps1 Take-Lock): {"pid", "started_at", "host", "lane"}, held while the supervisor runs;
 # `lane` is the supervisor's account lane (owner.py --lane), recorded as it takes the loop. A lock whose PID is gone or
 # reused (`lock_held`) is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is

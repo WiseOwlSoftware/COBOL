@@ -57,14 +57,15 @@ public sealed class AlphanumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The seven MOVEs of the class, the two group MOVEs (<c>MOVE A TO G</c>, <c>MOVE G TO B</c>: kb/Work PB6873's <c>GroupMove</c>) and the store into a slice
-    /// (<c>MOVE A TO B(2:3)</c>, kb/Work PB6878) are statement nodes of the MOVE family, none of them holding a hole or text; the three others stay lines of text.</summary>
+    /// <summary>The seven MOVEs of the class, the two group MOVEs (<c>MOVE A TO G</c>, <c>MOVE G TO B</c>: kb/Work PB6873's <c>GroupMove</c>), the store into a slice
+    /// (<c>MOVE A TO B(2:3)</c>, kb/Work PB6878) and a slice sender (<c>MOVE A(2:3) TO B</c>, §2023:8.4.3.3.4 GR6) are statement nodes of the MOVE family, none of them holding a
+    /// hole or text; the two others stay lines of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(10, nodes.Count);
+        Assert.Equal(11, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -88,6 +89,7 @@ public sealed class AlphanumericMoveTests
             "CobolTable.At(T.TE, (Occurrence)((long)(2))) = CobolString.Store(A, 3);",
             "string __sending = CobolString.Store(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
             "B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), A);",
+            "B = CobolString.Store(CobolString.RefMod(A, (Occurrence)((long)(2)), (Occurrence)((long)(3))), 8);",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -109,8 +111,7 @@ public sealed class AlphanumericMoveTests
     }
 
     /// <summary>A numeric sender (§2023:14.9.25.4 GR6: its operational sign is not moved), a group sender or receiver (GR4: <c>GroupMove</c>'s nodes, kb/Work PB6873, which
-    /// print the same text), an edited receiver (GR6 editing) and a reference-modified sender (§2023:8.4.3.3.4 GR6) are not the class: each prints the text its emitter
-    /// writes.</summary>
+    /// print the same text) and an edited receiver (GR6 editing) are not the class: each prints the text its emitter writes.</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
@@ -211,6 +212,64 @@ public sealed class AlphanumericMoveTests
             "N1 = \"ZZZZ\";",
             "NG.FromNat(CobolString.Store(\"PQRSTU\", 4));",
             "NG.FromNat(new string('\\uffff', 4));",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
+    private const string FillSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. AFILL.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 DA PIC X DYNAMIC LENGTH.
+               01 DN PIC N DYNAMIC LENGTH.
+               01 ZD PIC 9(6) VALUE 123456.
+               01 ZW PIC 9(6) VALUE 654321.
+               01 X4 PIC X(4).
+               01 XA PIC X(4).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE ALL "AB" TO DA.
+                   MOVE SPACE TO DA.
+                   MOVE ALL N"Q" TO DN.
+                   MOVE ZD(2:3) TO X4.
+                   MOVE "99" TO ZW(3:2).
+                   CALL "AFILLSUB" USING XA.
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. AFILLSUB.
+               DATA DIVISION.
+               LINKAGE SECTION.
+               01 AL PIC X ANY LENGTH.
+               PROCEDURE DIVISION USING AL.
+                   MOVE ALL "AB" TO AL.
+                   GOBACK.
+               END PROGRAM AFILLSUB.
+               END PROGRAM AFILL.
+        """;
+
+    /// <summary>⛔ A figurative constant or an <c>ALL literal</c> into a receiver of a run-time width, and a slice over a numeric item's bytes, are Move statement nodes (kb/Work PB6894,
+    /// PB6878): into a dynamic-length item a figurative other than ALL literal is one character and an ALL literal its literal (§2023:8.3.3.6.4 GR3b, GR3c), stored as the whole
+    /// new content (§2023:8.5.1.10.4); into an ANY LENGTH item the literal is repeated to the carrier's current length and fitted to it (§2023:8.3.3.6.4 GR2; §2023:13.18.2.4
+    /// GR1b); a slice of a numeric item is over the bytes it occupies (§2023:8.4.3.3.4 GR6), read through its profile's image and stored back through it.</summary>
+    [Fact]
+    public void AFillIntoARunTimeWidth_AndANumericSlice_AreMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(FillSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(6, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "DA = CobolDynString.Store(\"AB\", ",
+            "DA = CobolDynString.Store(new string(' ', 1), ",
+            "DN = CobolDynString.Store(\"Q\", ",
+            "X4 = CobolString.Store(CobolString.RefMod(CobolNum.FormatImage((Int128)(ZD), _P_",
+            "ZW = CobolNum.StoreImage(CobolString.SpliceInto(CobolNum.FormatImage(ZW, _P_",
+            ".Value = CobolString.Store(CobolString.Repeat(\"AB\", __lnk",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

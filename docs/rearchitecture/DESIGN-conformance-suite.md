@@ -356,7 +356,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   SEPARATE: "Neither the representation nor the position of that operational sign is specified" (§2023:13.18.52.4 GR 4).
 - **The lint reads the text the compiler reads.** Text manipulation comes first: a `COPY ... REPLACING` phrase is applied to the
   library text it copies and each `REPLACE` statement to the text after it, by the comparison cycle of §1985:XII.2.4 GR5 (a REPLACE statement's: §1985:XII.3.4 GR6)
-  (`cobol_source.replace_text`, `apply_replace_statements`), so pseudo-text holding the word DISPLAY is no DISPLAY statement
+  (`cobol_text.replace_text`, `apply_replace_statements`), so pseudo-text holding the word DISPLAY is no DISPLAY statement
   and an operand a replacement introduces is judged (nine REPLACE tests and two COPY tests were refused
   for text no compiler reads).
   A parenthesis is always a text word (§1985:III.2 GRL4.1), so a REPLACING operand matches a word inside the parentheses of a
@@ -618,8 +618,12 @@ denominator is fixed first.
   holds a point no legal program can credit.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
   the catalog's point numbers as ranges (a test credits hundreds of points; ids would weigh megabytes) and what they were
-  measured from, each a digest: the test's text, the catalog, and the reading (the rules the parse is read through, the
-  row-to-frame mapping and the matcher, `coverage.reading_of`). One file per test, as `wiseowl/diagnostics/` is, holding its
+  measured from, each a digest: the test's text, the catalog, and the reading (the catalog's frames and the source of every
+  harness module the measure is built from: `coverage.measure_sources` follows the module-level imports from `coverage.py`
+  within the harness, so the row-to-frame mapping, the matcher, the formats, the text frames and the source reader
+  `cobol_text.py` are all in it, and a harness helper added later is in it once imported; the lint in `cobol_source.py`,
+  the transcription readers in `scripts/spec` that build the catalog (its digest is keyed beside this one) and the
+  console helper decide no credit and are not, and a harness module shadowed on the import path is refused). One file per test, as `wiseowl/diagnostics/` is, holding its
   own inputs: two changes that record different tests write different files, and a test recorded under an older catalog
   or reading is stale by its own record however the two branches merged. `coverage.unmet` raises, never counts, when a
   test accepted at the edition has no record, changed since, or names another catalog or reading, naming every such test.
@@ -813,9 +817,9 @@ section and paragraph headers, paragraph-names, FD/SD/CD/RD, level-numbers 01 an
 area A (columns 8-11); every sentence, entry and continued line in area B (column 12 on); any other data description
 entry where it was, right of margin A; a comment line `      *> text` (the asterisk in column 7), an inline floating
 comment moved to a comment line of its own before its line; a free-form mark `*> <<` becomes `<<` in the sequence
-number area (§3.2); margin R at column 72 (cobol_source.FIXED_TEXT_END), a longer line re-wrapped between separators.
+number area (§3.2); margin R at column 72 (cobol_text.FIXED_TEXT_END), a longer line re-wrapped between separators.
 The header's `source-format:` becomes `fixed` and its lines move to column 7; nothing else in it changes; line endings
-stay LF. It decides each line from the harness's own reader (`cobol_source`: the tokens, `floating_comment`), never a
+stay LF. It decides each line from the harness's own reader (`cobol_text`: the tokens, `floating_comment`), never a
 second tokenizer, and a refusal test's expected position (`(line,col)`, `at line N`) moves with its text. It does not
 guess: a `>>` directive, a tab, a literal that would need the continuation rule, a line whose kind it cannot decide (a
 one-word sentence whose word is reserved at only some of the editions the free-form text is written for), a
@@ -882,7 +886,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   entries of two tests. A branch that still writes a record's single file meets its directory at its merge of main; §8
   states what it does.
 - **The generator and its siblings.** `harness/generate.py` (with `harness/cobol_source.py` for facts read from program
-  text) is the ONE reader of blocks and `.flagged.jsonl` lines, the one writer of manifests and the one place
+  text, on the lines and tokens of `harness/cobol_text.py`) is the ONE reader of blocks and `.flagged.jsonl` lines, the one writer of manifests and the one place
   refusals are raised. At 1,936 lines it is already large, so revision 3's derivations go to sibling modules that take
   the parsed tests and return facts or refusals, each with a `--self-test` and one owning slice: `casefile.py` (S5b),
   `derive.py` (S6), `completeness.py` (landed at S9, §4.1), `obligations.py` (landed at Stage 0, cut to the held editions' catalogs: §6.1),

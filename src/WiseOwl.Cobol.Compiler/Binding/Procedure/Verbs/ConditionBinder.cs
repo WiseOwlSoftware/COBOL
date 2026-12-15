@@ -281,7 +281,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             + ctx.Edition.Edition.Cite(
                 "a relation, class, condition-name, switch-status or sign condition, or a combination of them (§1985:VI.6.3.1)",
                 "a relation, boolean, class, condition-name, switch-status, sign or omitted-argument condition, or a combination of them "
-                + "(ISO §2023:8.8.4.2.1; §2023:8.8.4.1)"));
+                + "(ISO §2023:8.8.4.2.1; §2023:8.8.4.1)",
+                        y2002: "(ISO §2002:8.8.4.1; §2002:8.8.4)",
+                        y2014: "(ISO §2014:8.8.4.1; §2014:8.8.4)"));
 
     /// <summary>The condition node for a reference the resolver built no place for, chosen FROM its closed answer:
     /// a DEFERRED shape is already on the unbuilt ledger and is announced by the statement funnel
@@ -544,9 +546,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 $"the condition-name '{WrittenSource.Of(dref)}' is written with a reference modifier; a "
                 + "condition-name reference is condition-name-1, qualified and subscripted, with no reference "
                 + "modifier ("
-                + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.6", "§2023:8.4.4.2; §2023:8.8.4.5.2")
+                + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.6", "§2023:8.4.4.2; §2023:8.8.4.5.2", y2002: "§2002:8.4.3.1; §2002:8.8.4.1.4.1", y2014: "§2014:8.4.3.1; §2014:8.8.4.1.4.1")
                 + "), and "
-                + ctx.Edition.Edition.CiteByChain("§2023:8.4.3.3.3 SR5")
+                + ctx.Edition.Edition.CiteByChain("§2023:8.4.3.3.3 SR5", y2002: "§2002:8.4.2.3.2 SR5", y2014: "§2014:8.4.2.3.2 SR5")
                 + " allows reference modification only on an identifier referencing a data item");
         }
         // ONE report per SOURCE reference (the ReferenceReports ledger): a
@@ -573,14 +575,14 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             if (ctx.Edition.Permissive)
                 ctx.Edition.Warning(DiagnosticCatalog.UndefinedReference,
                     $"the condition-name '{WrittenSource.Of(dref)}' matches {matches.Count} level-88 declarations{others} "
-                    + $"({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2")} — qualification shall establish uniqueness); --permissive resolves to "
+                    + $"({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")} — qualification shall establish uniqueness); --permissive resolves to "
                     + "the first declaration");
             else
                 ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
                     $"the condition-name '{WrittenSource.Of(dref)}' does not uniquely identify a level-88 — "
                     + $"{candidates} declarations match{(switchCompetes ? " (the level-88 and a SPECIAL-NAMES switch condition-name, which takes no qualifier, ISO §2023:8.8.4.6.2)" : "")}"
                     + (dataRivals == 0 ? "" : $" ({matches.Count} level-88 and {dataRivals} data item{(dataRivals == 1 ? "" : "s")}: condition-names, data-names and record-names are one disjoint set, §1985:IV.4.2.2.1.1)")
-                    + $" ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2 Format 2")} — qualification shall establish uniqueness). Qualify by the conditional "
+                    + $" ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2 Format 2", y2002: "§2002:8.4.1.1 Format 2", y2014: "§2014:8.4.1.1 Format 2")} — qualification shall establish uniqueness). Qualify by the conditional "
                     + "variable or its containing groups");
         }
         // §2023:13.7.3 SR4e: a condition-name of a linkage item is referenceable exactly when its conditional variable

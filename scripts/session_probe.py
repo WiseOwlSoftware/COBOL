@@ -121,7 +121,7 @@ def gh_time(stamp: str | None) -> str:
 def tree_state() -> list[str]:
     branch = git("rev-parse", "--abbrev-ref", "HEAD").text
     head = git("rev-parse", "--short", "HEAD").text
-    dirty = git("status", "--porcelain").lines
+    dirty = git("--no-optional-locks", "status", "--porcelain").lines
     unexpected = "⚠ UNEXPECTED BRANCH" if branch not in ("phase-14", "main") else ""
     out = [f"branch : {branch} @ {head} {unexpected}"]
     out.append(f"⚠ DIRTY TREE ({len(dirty)} paths) — commit or explain before proceeding" if dirty else "tree   : clean")
