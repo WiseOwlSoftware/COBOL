@@ -52,7 +52,7 @@ def case_a_real_registry_holds_every_rule(expect):
     expect.equal("the inventory the registry replaced holds 72 duties", len(before), 72)
     expect.equal("the registry breaks no rule and maps every inventory id", du.findings(duties, before), [])
     expect.equal("every person's tool exists and every built step names its duties", du.code_findings(duties), [])
-    expect.equal("the registry's duties by owner kind", du.counts(duties), "43 step, 9 person, 11 outside, 9 retired")
+    expect.equal("the registry's duties by owner kind", du.counts(duties), "44 step, 9 person, 11 outside, 9 retired")
     expect("every step of STEPS names a build step of section 8 (1 to 10)",
            all(1 <= s.build <= 10 for s in du.STEPS.values()))
 
