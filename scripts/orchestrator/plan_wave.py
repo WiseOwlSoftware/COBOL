@@ -1407,7 +1407,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         import prune_worktrees  # noqa: PLC0415  (its git runner, reused)
         local, graph = local_branches()
         classify, unlanded = git_branch_classifier(local, graph), unlanded_branch_notes(local, graph)
-        carrier = branch_carrier(reports, classify, graph.is_ancestor)
+        carrier = branch_carrier(reports, classify, graph)
         newest_review = {r.branch: r.review for r in reports if r.branch}   # oldest first: the newest report of a branch wins
 
         def answered(rep: Report) -> str | None:

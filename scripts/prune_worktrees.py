@@ -243,7 +243,7 @@ import coord  # noqa: E402  (the coordination directory, the live-process probe)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 from pipeline import capacity  # noqa: E402  (scripts/: THE reader of the git common dir)
 from pipeline import subject  # noqa: E402  (scripts/pipeline/: THE rule of a subject with nothing to land)
-from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the old lanes' trains, folded)
+from pipeline import lane_import  # noqa: E402  (scripts/pipeline/: the old lanes' trains and carriage, folded)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
@@ -1101,6 +1101,39 @@ def foresee_queued(prs: dict[str, PullRequest] | None, repo=REPO) -> dict[str, g
     return git_merge.foresee_queue(repo, 'origin/main', [(b, head) for _, b, head in entries]) if entries else {}
 
 
+def pr_bounce(row: Row, pr: PullRequest | None,
+              foreseen: dict[str, git_merge.Foreseen] | None) -> tuple[str, str] | None:
+    """(its class, the survey's words) of a bounce the survey measured on the pull request AT THE BRANCH'S TIP (a pull
+    request observed at an older head is the old landing's), or None: in the merge queue, a head that CONFLICTS with the
+    entries ahead of it or main (foresee_queued); out of it, a required check that failed on the head, a conflict with
+    main, or the queue's removal. lane_import.survey_subject folds the class as BOUNCED."""
+    if not pr or (row.tip and row.tip != pr.head):
+        return None
+    if pr.in_queue:
+        if not (fs := (foreseen or {}).get(row.name)):
+            return None
+        where = f'the entries ahead of it ({", ".join(fs.ahead)})' if fs.ahead else 'main'
+        return 'foreseen', (f'pull request #{pr.number} is in the merge queue, but its head CONFLICTS with {where} '
+                            f'({", ".join(fs.files[:4])}): the queue will remove it for merge_conflict with no failed '
+                            f'run (a FORESEEN CONFLICT, kb/Work PB3723), so ONE finisher brings '
+                            f'{"those heads" if fs.ahead else "main"} in now, while they are still queued, from '
+                            f'`land_lane.py conflict-brief {row.name}` ({pr.url})')
+    finisher = ('ONE finisher fixes the branch and returns DONE; its new tip is reviewed before enqueue.py land '
+                'takes it (kb/Work PB3023)')
+    if red := pr.red:
+        return 'red', (f'pull request #{pr.number}\'s required check {red.name} FAILED on its head before the '
+                       f'merge queue took it ({red.conclusion.lower()}, workflow run {red.run}; {pr.url}), so it '
+                       f'cannot enter the queue at this head (kb/Work PB3096, PB3527): {finisher}')
+    if pr.conflicts:
+        return 'dirty', (f'pull request #{pr.number} conflicts with main (merge state DIRTY; {pr.url}): GitHub '
+                         f'cannot queue it until the branch brings main in, which no re-run or reopen does '
+                         f'(kb/Work PB3527 review R1-5; MANDATORY-PRACTICES L12): {finisher}')
+    if pr.bounced:
+        return 'removed', (f'pull request #{pr.number} was removed from the merge queue ({pr.bounced}; {pr.url}): '
+                           f'{finisher}')
+    return None
+
+
 def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours: float = 24,
               live: Callable[[str | None], Holder] = live_holder,
               prs: dict[str, PullRequest] | None = None, lane: Lane | None = None,
@@ -1117,29 +1150,18 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     if (held := live(row.lock)).kind is not None:
         return 'IN FLIGHT', f'worktree locked by {lock_owner(held.reason or "")}'
     pr = (prs or {}).get(row.name)
-    if pr and row.content not in LANDED_CONTENT:
-        if pr.in_queue and (fs := (foreseen or {}).get(row.name)) and (not row.tip or row.tip == pr.head):
-            where = f'the entries ahead of it ({", ".join(fs.ahead)})' if fs.ahead else 'main'
-            return 'BOUNCED', (f'pull request #{pr.number} is in the merge queue, but its head CONFLICTS with {where} '
-                               f'({", ".join(fs.files[:4])}): the queue will remove it for merge_conflict with no failed run '
-                               f'(a FORESEEN CONFLICT, kb/Work PB3723), so ONE finisher brings {"those heads" if fs.ahead else "main"} '
-                               f'in now, while they are still queued, from `land_lane.py conflict-brief {row.name}` ({pr.url})')
-        if pr.in_queue:
+    bounce = pr_bounce(row, pr, foreseen)
+    # THE FOLD decides what the measured facts make of the branch's subject: on main outlasts any pull request state,
+    # and a bounce at the queued head outranks the queue (lane_import.survey_subject); the words are the survey's
+    subj = lane_import.survey_subject(row.name, row.tip, on_main=row.content if row.content in LANDED_CONTENT else '',
+                                      pr_head=pr.head if pr else None, queued=bool(pr and pr.in_queue),
+                                      bounced=bounce[0] if bounce else '')
+    if pr and not subj.on_main:
+        if subj.progress == subject.State.BOUNCED:
+            return 'BOUNCED', bounce[1]
+        if subj.progress == subject.State.QUEUED:
             return 'ENQUEUED', f'pull request #{pr.number} is in the merge queue ({pr.url}): it lands when the queue merges it'
         at_head = not row.tip or row.tip == pr.head
-        finisher = ('ONE finisher fixes the branch and returns DONE; its new tip is reviewed before enqueue.py land '
-                    'takes it (kb/Work PB3023)')
-        if at_head and (red := pr.red):
-            return 'BOUNCED', (f'pull request #{pr.number}\'s required check {red.name} FAILED on its head before the '
-                               f'merge queue took it ({red.conclusion.lower()}, workflow run {red.run}; {pr.url}), so it '
-                               f'cannot enter the queue at this head (kb/Work PB3096, PB3527): {finisher}')
-        if at_head and pr.conflicts:
-            return 'BOUNCED', (f'pull request #{pr.number} conflicts with main (merge state DIRTY; {pr.url}): GitHub '
-                               f'cannot queue it until the branch brings main in, which no re-run or reopen does '
-                               f'(kb/Work PB3527 review R1-5; MANDATORY-PRACTICES L12): {finisher}')
-        if pr.bounced and at_head:
-            return 'BOUNCED', (f'pull request #{pr.number} was removed from the merge queue ({pr.bounced}; {pr.url}): '
-                               f'{finisher}')
         import land_lane  # noqa: PLC0415  (scripts/orchestrator: it imports this module back, lazily)
         latest = lane_latest(row, lane)
         # A pull request is handed to the queue AT ONE HEAD: auto-merge on is GitHub's promise to queue THAT head, and
@@ -1174,7 +1196,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     # that line (a branch cut from main a moment ago, or fast-forwarded to it) carries nothing, so the age alone keeps it
     # IN FLIGHT while it is fresh. The age guards DELETION, never the classification: a merged branch touched a minute ago
     # reads LANDED and `apply` keeps it until --min-age.
-    if row.content in LANDED_CONTENT and not row.dirty and (not fresh or not row.on_main_line):
+    if subj.on_main and not row.dirty and (not fresh or not row.on_main_line):
         return 'LANDED', (f'{row.content}{f" ({row.how})" if row.how else ""}: its work is on main; --apply deletes it'
                           + (f' once it is idle {min_age} min; it {touched}' if fresh else ''))
     if row.shelved:
@@ -1191,7 +1213,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                                         'members ride later trains on their own branches; --apply deletes it'
                                         + (f' once it is idle {min_age} min; it {touched}' if fresh else ''))
     rep = row.report
-    if row.content not in LANDED_CONTENT and rep and rep.finished:
+    if not subj.on_main and rep and rep.finished:
         # A FINISHED report (lane_import.finished) decides the branch only where it COVERS the tip: its HEAD is the
         # tip, or every commit after it is mechanical (unreviewed_since, the coverage rule of the review stamp and of
         # `enqueue.py land`). Never the report's age (enqueue.py's merge and DEVLOG stamp postdate it).
@@ -1229,7 +1251,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                       f'Review {rv.verdict} at {rv.sha[:12]}, but the branch is at {row.tip[:12] or "?"}')
         return 'WAITING FOR REVIEW', (f'{rep.name}: Status {rep.status}, {unreviewed}: one cobol-reviewer reviews it (the '
                                       'review skill\'s branch form, kb/Work PB3027)')
-    if (row.content not in LANDED_CONTENT and rep and (rep.ready or rep.unstamped) and same_commit(rep.head, row.tip)
+    if (not subj.on_main and rep and (rep.ready or rep.unstamped) and same_commit(rep.head, row.tip)
             and not rep.lead_terminal):
         # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report whose HEAD is the tip, the one head
         # the train lane takes it at (lane_import.readiness: ready, or unstamped to stamp it, by the same
@@ -1251,7 +1273,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
             return 'READY', (f'{rep.name}: READY with no ready-check at its HEAD: the train lane stamps it (ready.py stamp, '
                              'started detached by train_lane.ensure_stamps), then a train carries it')
         return 'READY', f'{rep.name}: READY, waits for a train (train.py plan; kb/Work PB6357)'
-    if row.content not in LANDED_CONTENT and rep and rep.turned_back and rep.head and not rep.lead_terminal:
+    if not subj.on_main and rep and rep.turned_back and rep.head and not rep.lead_terminal:
         # TURNED BACK (DESIGN-landing-pipeline.md section 7.4): a lane turned the READY report SPLIT, so the implementer's
         # work is done and the lane's own finisher job owns the branch (jobs.turn_back, the one rule), whatever the
         # worktree's age, until the lane parks it: then it is a DECISION, the `decide` unit's. A branch with no
@@ -1267,7 +1289,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
         return 'TURNED BACK', f'{said}: {tb.why}'
     if fresh:
         return 'IN FLIGHT', touched
-    if row.content not in LANDED_CONTENT and rep and (rep.ready or rep.unstamped) and not rep.lead_terminal:
+    if not subj.on_main and rep and (rep.ready or rep.unstamped) and not rep.lead_terminal:
         # A READY report the tip moved past, by any commit (a mechanical one too): no train takes it. Its owner step in
         # the design is the landing lane's close_tip (DESIGN-landing-pipeline.md sections 7.4 and 8.3), which takes a
         # finished report alone (jobs.subjects), so it reads as a finished report's uncovered tip does: IN FLIGHT while
@@ -1653,30 +1675,33 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
             replayable.add(r.name)
     if not candidates:
         return
-    # NO git process per carrier or pair: the survey's graph (git_batch.Ancestry; the pairwise
-    # `merge-base --is-ancestor` was 1,746 of the 4,636 git processes of this script's self-test). A
-    # candidate is not MERGED (LANDED_CONTENT, above: classify() reads the graph's `on_base`), so its tip is no ancestor
-    # of origin/main, and it is an ancestor of a carrier's tip exactly when it is one of the commits that tip has beyond
-    # origin/main (graph.beyond). With no origin/main (a repository that never fetched one) the graph excludes nothing:
-    # every commit of the carrier's tip.
+    # NO git process per carrier or pair: the fold's batched carriage (lane_import.carried_by_ancestry over
+    # subject.held: the survey's one graph, git_batch.Ancestry; the pairwise `merge-base --is-ancestor` was 1,746 of
+    # the 4,636 git processes of this script's self-test). A candidate is not MERGED (LANDED_CONTENT, above: classify()
+    # reads the graph's `on_base`), so its tip is beyond origin/main.
     replay = survey_replays(rows, reports, graph, work_dir, cdir) if replayable else {}
     # an abandoned integration carries nothing (its record names the branch, which an origin row measures)
     branch_of = {i.name: i.origin.removeprefix(ORIGIN_REFS) or i.name for i in integrations}
     gone = abandon_records(sorted(set(branch_of.values())), work_dir, cdir) if integrations else {}
     integrations = [i for i in integrations if branch_of[i.name] not in gone]
     by_name = {r.name: r for r in rows}
+    # THE ORDER, first match wins (docstring): the arm decides the carrier's kind, so a reported carrier is a submission
+    # whatever its name, and a candidate is an integration by its name alone
+    reported = [(c.name, c.tip, subject.Kind.SUBMISSION) for c in carriers]
+    hands = [(i.name, i.tip, subject.Kind.INTEGRATION) for i in integrations]
+    carrier = lane_import.carried_by_ancestry(
+        ((r.name, r.tip, subject.Kind.INTEGRATION if landing_states.integration(r.name) else subject.Kind.SUBMISSION,
+          [*reported,
+           *((t.name, t.tip, subject.Kind.TRAIN) for t in trains if r.state == 'READY' and r.name in t.report.members),
+           *(h for h in hands if h[0] != r.name)])
+         for r in candidates), graph)
     for r in candidates:
-        c = next((c for c in carriers if c.tip != r.tip and r.tip in graph.beyond(c.tip)), None)
-        if c is None and r.state == 'READY':
-            c = next((t for t in trains if r.name in t.report.members and r.tip in graph.beyond(t.tip)), None)
-        hand = c is None
-        if hand:
-            c = next((i for i in integrations if i is not r and r.tip in graph.beyond(i.tip)
-                      and not (i.tip == r.tip and landing_states.integration(r.name))), None)
-        if c:
+        if r.name in carrier:
+            name, kind = carrier[r.name]
+            c = by_name[name]
             r.state, r.carrier = 'IN FLIGHT', c.name
-            kind = 'a hand integration, ' if hand else ''
-            r.why = f'contained in {c.name} ({kind}{c.state}), which lands it; ' + evidence(r)
+            hand = 'a hand integration, ' if kind == subject.Kind.INTEGRATION else ''
+            r.why = f'contained in {c.name} ({hand}{c.state}), which lands it; ' + evidence(r)
         elif r.name in replayable and (rp := replay.get(r.name)) and rp.carrier:
             r.state, r.carrier = 'IN FLIGHT', rp.carrier
             r.why = (f'replayed by {rp.carrier} ({by_name[rp.carrier].state}): every commit is also on that branch, '
@@ -1741,10 +1766,11 @@ def findings_answered_by(v: dict, rv, graph: Ancestry) -> bool:
     next-wave finisher, which no review of a successor answers; an UNCAPPED one had a review finisher dispatched that
     came back without answering, and the successor that merged the branch is reviewed over the whole branch, the
     predecessor's commits as its own (the whole origin/main...HEAD, the review skill's branch form), so a CLEAN review of
-    a head that contains the verdict's head answers them. A torn reading answers nothing."""
+    a head that holds the verdict's head (subject.held, the fold's batched carriage over the survey's one graph) answers
+    them. A torn reading answers nothing."""
     if v['torn'] or v['capped'] or not rv or rv.verdict != 'CLEAN' or not v['head']:
         return False
-    return any(c.startswith(v['head']) for c in graph.beyond(graph.sha(rv.sha) or rv.sha))
+    return subject.held(graph.sha(rv.sha) or rv.sha, v['head'], graph)
 
 
 def carrying_findings(rows: list[Row], graph: Ancestry, findings: list[dict] = (), reports: list[IndexedReport] = ()) -> None:
