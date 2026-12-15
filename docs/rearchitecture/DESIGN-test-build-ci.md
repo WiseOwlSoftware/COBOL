@@ -1827,7 +1827,7 @@ generator imports, found by reading it and by a traced run (kb/Work PB5218); its
 `conformance` DEPENDS on `conformance-suite` and declares its own project, the suite (its tests, expected outputs, adapters,
 profiles, `harness/run.py` and `config.py`), `tests/nist`, `tests/differential`, the construct catalogue
 (`tests/version-matrix/constructs/`, which its tests read directly), `tests/doc-facts`, the modules `run.py` imports and
-`scripts/guard*.sh`, and EXCLUDES the generator's own sources (`harness/generate.py`, `cobol_source.py`): the inventory, the
+`scripts/guard*.sh`, and EXCLUDES the generator's own sources (`harness/generate.py`, `cobol_source.py`, `cobol_text.py`): the inventory, the
 rule catalogs, the ISO text and `scripts/spec/` are not its inputs, because none of its sources reads them. `characterization`
 declares its corpus and its snapshots. `unit` (the compiler's unit tests) DEPENDS on `conformance-suite` as `conformance`
 does (SuiteManifest's readers read the generated suite) and declares, besides `@build` and its project, exactly the files its
