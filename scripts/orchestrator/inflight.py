@@ -32,6 +32,7 @@ sys.path.insert(0, str(HERE.parent / "spec"))
 sys.path.insert(0, str(HERE.parent / "arch"))
 import coord  # noqa: E402
 import git_batch  # noqa: E402  (scripts/: the batched git reads, one process for many objects)
+from pipeline.git import GitError  # noqa: E402  (the door's typed error: `git` here is the seam a caller hands in)
 import source_units  # noqa: E402  (scripts/arch/: the units of a file, the units a diff touches, the name match)
 import work  # noqa: E402  (scripts/spec/: note_text, THE reader of a note's whole body, its addenda included, kb/Work PB5110)
 from reports import Report, answers, ledger_slug  # noqa: E402  (the report reader: "a dispatch returned")
@@ -51,7 +52,7 @@ def local_branches() -> tuple[set[str], "git_batch.Ancestry"]:
     add_closed_notes and unlanded_branch_notes all read, from one listing and one graph read, never a
     `rev-parse`, a `merge-base` or a `git log` per branch or per pair of branches."""
     import prune_worktrees  # noqa: PLC0415
-    local = set(prune_worktrees.git("for-each-ref", "refs/heads", "--format=%(refname:short)").stdout.split())
+    local = set(prune_worktrees.REPO_GIT("for-each-ref", "refs/heads", "--format=%(refname:short)").stdout.split())
     return local, prune_worktrees.branch_graph(sorted(local))
 
 
@@ -165,7 +166,7 @@ def _still_differs(git: Callable[..., Any], repo: Any, revs: Sequence[str]) -> l
     with ThreadPoolExecutor(max_workers=8) as pool:   # subprocess-bound: the merge bases run side by side
         bases = list(pool.map(lambda rev: git("merge-base", main, rev, cwd=repo).stdout.strip(), revs))
     pairs = [(rev, x) for rev, b in zip(revs, bases) if b for x in (b, main)]
-    names = iter(git_batch.diff_names(repo, pairs, git=git))
+    names = iter(git_batch.diff_names(repo, pairs, runner=git))
     out = []
     for b in bases:
         if not b:
@@ -195,7 +196,7 @@ def inflight_file_sets(*, git: Callable[..., Any] | None = None, repo: pathlib.P
          group's exact file set and member claims; a group recorded with none is an owner with an EMPTY set, which
          meets nothing (hold), never dropped. An attended dispatch made without a rendered group (a direct Agent call) is in flight
          from its worktree's first edit (sources 1-2), and the landing check is the guarantee behind it.
-    `git` has prune_worktrees.git's shape (*args, cwd=); `terminal(note_id)` says whether a note is landed or retired.
+    `git` has prune_worktrees.REPO_GIT's shape (*args, cwd=); `terminal(note_id)` says whether a note is landed or retired.
     `meta`, when given, receives per owner what the planner (classify_inflight) and the landing check
     (landing_check.py) need: a worktree's or branch's `rev`, `path` and `branch` (and a worktree's `uncommitted`
     files), its tip `sha`, its merge `base` with origin/main and its `committed` files (inflight_units' inputs), a
@@ -205,7 +206,7 @@ def inflight_file_sets(*, git: Callable[..., Any] | None = None, repo: pathlib.P
     if with_git:
         if git is None:
             import prune_worktrees  # noqa: PLC0415
-            git = prune_worktrees.git
+            git = prune_worktrees.REPO_GIT
         here = str(repo).replace(chr(92), "/").rstrip("/").lower()
         with_tree, trees = set(), []
         blocks = git("worktree", "list", "--porcelain", cwd=repo).stdout.split(chr(10) * 2)
@@ -577,21 +578,21 @@ def inflight_units(busy: Mapping[str, InFlight], meta: Mapping[str, dict], claim
     try:
         committed = [(o, x, m) for o, x, m in rows if m.get("base") and set(m.get("committed", ())) & shared]
         spec = bounded_pathspec(f for _, _, m in committed for f in set(m["committed"]) & shared)
-        patches = git_batch.diff_patches(repo, [(m["sha"], m["base"]) for _, _, m in committed], *spec, git=git)
+        patches = git_batch.diff_patches(repo, [(m["sha"], m["base"]) for _, _, m in committed], *spec, runner=git)
         hunks_of = {o: shared_hunks(p, shared) for (o, _, _), p in zip(committed, patches)}
         loose_of: dict[str, dict[str, list[tuple[int, int, int, int]]]] = {}
         for o, x, m in rows:
             if (lf := set(m.get("uncommitted", ())) & shared) and m.get("path"):
                 r = git("diff", "-U0", "--no-renames", "HEAD", "--", *bounded_pathspec(lf), cwd=m["path"])
                 if r.returncode != 0:
-                    raise git_batch.GitError(f"git diff HEAD in {m['path']} failed: {r.stderr.strip()[:200]}")
+                    raise GitError(f"git diff HEAD in {m['path']} failed: {r.stderr.strip()[:200]}")
                 loose_of[o] = shared_hunks(r.stdout, lf)
         specs = sorted({f"{m['base']}:{f}" for o, _, m in committed for f in hunks_of[o]}
                        | {f"{m['sha']}:{f}" for o, _, m in committed for f in hunks_of[o]}
                        | {f"{m['sha']}:{f}" for o, _, m in rows for f in loose_of.get(o, {})})
-        oids = dict(zip(specs, git_batch.object_ids(repo, specs, git=git)))
+        oids = dict(zip(specs, git_batch.object_ids(repo, specs, runner=git)))
         texts = {oid: data.decode("utf-8", "replace") for oid, data in git_batch.blobs(repo, oids.values())}
-    except git_batch.GitError as e:
+    except GitError as e:
         print(f"inflight_units: units not measured, every shared file is read whole and holds nothing ({e})",
               file=sys.stderr)
         return

@@ -2404,7 +2404,7 @@ def case_121_a_dispatched_worktree_with_no_commit_is(expect):
     #     a dispatched worktree with no commit (classifies MERGED) whose agent has edited a file, an
     #     unlanded branch that only edits existing files (classifies LANDED), and a dispatched group with no worktree yet
     #     are all in flight; a branch landed by content and a dispatched group whose notes are all landed are not.
-    #     A fake git (prune_worktrees.git's shape) stands in for the repository, so no git runs.
+    #     A fake git (prune_worktrees.REPO_GIT's shape) stands in for the repository, so no git runs.
     NL = chr(10)
 
 

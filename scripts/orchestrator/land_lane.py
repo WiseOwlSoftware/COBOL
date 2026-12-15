@@ -454,7 +454,7 @@ NOTE_ID = re.compile(r"\bPB\d+\b")
 MAIN = "refs/remotes/origin/main"
 #: At most this many notes are read for one brief (each one is a `git show`): a brief naming more is truncated, said.
 BRIEF_NOTES = 24
-Git = Callable[..., Any]   # prune_worktrees.git's shape: (*args, cwd=) -> CompletedProcess
+Git = Callable[..., Any]   # prune_worktrees.REPO_GIT's shape: (*args, cwd=) -> CompletedProcess
 
 
 def _note_line(nid: str, worktree: str, git: Git, reports: list[Any], ref: str = MAIN) -> str:
@@ -566,7 +566,7 @@ def write_conflict_brief(cdir: pathlib.Path, a: dict[str, Any], git: Git | None 
     import git_merge  # noqa: PLC0415  (scripts/: the one dry-run merge)
     from reports import load_reports  # noqa: PLC0415  (the one report order, with the dispatch ledger's notes)
     import prune_worktrees  # noqa: PLC0415
-    git = git or prune_worktrees.git
+    git = git or prune_worktrees.REPO_GIT
     reports = load_reports(coord.reports_dir(str(cdir)), cdir)
     main_sha = main_of(a["worktree"], git)
     files = verdict_line.outcome_files(a.get("verdict")) or git_merge.merge_conflicts(a["worktree"], MAIN) or []
@@ -596,7 +596,7 @@ def show_conflict_brief(cdir: pathlib.Path, branch: str, git: Git | None = None,
     import git_merge  # noqa: PLC0415  (scripts/: the one dry-run merge)
     from reports import load_reports  # noqa: PLC0415  (the one report order, with the dispatch ledger's notes)
     import prune_worktrees  # noqa: PLC0415
-    git = git or prune_worktrees.git
+    git = git or prune_worktrees.REPO_GIT
     lane = view(cdir)
     last = next((at for at, _ in lane.latest if at["branch"] == branch), None)
     row = next((r for r in lane.rows if r.get("name") == branch), None)

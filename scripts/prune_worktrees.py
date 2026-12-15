@@ -227,6 +227,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime as dt
+import functools
 import json
 import os
 import pathlib
@@ -242,6 +243,7 @@ sys.path.insert(0, str(REPO / 'scripts' / 'orchestrator'))
 import coord  # noqa: E402  (the coordination directory, the live-process probe)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 from pipeline import capacity  # noqa: E402  (scripts/: THE reader of the git common dir)
+from pipeline import git  # noqa: E402  (the one door to git)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
@@ -299,9 +301,9 @@ HOLD_REASK_DAYS = 7
 UNREAD = object()
 
 
-def git(*args, cwd=REPO, stdin: str | None = None):
-    return subprocess.run(['git', '-C', str(cwd), *args], input=stdin, capture_output=True, text=True, encoding='utf-8',
-                          errors='replace')
+#: The `git` seam's real value where a reader of the survey takes one (land_lane, plan_wave, inflight, compact_notes):
+#: the door in this repository, unchecked, `(*args, cwd=) -> CompletedProcess`.
+REPO_GIT = functools.partial(git.run, cwd=REPO, check=False)
 
 
 def absent_from(ref: str, paths: list[str], repo=REPO) -> list[str]:
@@ -310,14 +312,16 @@ def absent_from(ref: str, paths: list[str], repo=REPO) -> list[str]:
     DEVLOG into 1,984 entry files (kb/Work PB3025) held the whole survey past five minutes (kb/Work PB3027, found there)."""
     if not paths:
         return []
-    out = git('cat-file', '--batch-check', cwd=repo, stdin=''.join(f'{ref}:{p}\n' for p in paths)).stdout.splitlines()
+    out = git.run('cat-file', '--batch-check', cwd=repo, check=False,
+                  input=''.join(f'{ref}:{p}\n' for p in paths)).stdout.splitlines()
     if len(out) != len(paths):
         raise RuntimeError(f'git cat-file --batch-check answered {len(out)} lines for {len(paths)} paths')
     return [p for p, line in zip(paths, out) if line.endswith(' missing')]
 
 
 def main_names(repo=REPO):
-    out = git('grep', '-h', '-I', '-E', '-o', r'[A-Za-z_][A-Za-z0-9_]{3,}', 'origin/main', '--', 'src', 'tests', 'scripts', cwd=repo).stdout
+    out = git.run('grep', '-h', '-I', '-E', '-o', r'[A-Za-z_][A-Za-z0-9_]{3,}', 'origin/main', '--', 'src', 'tests',
+                  'scripts', cwd=repo, check=False).stdout
     return set(out.split())
 
 
@@ -337,12 +341,13 @@ def nothing_to_land(branch: str, repo=REPO, main_tree: str | None = None, main: 
     `main_tree`: main's tree id when the caller has read it (the survey's graph, once a pass)."""
     import devlog  # noqa: PLC0415  (scripts/: THE rule of an entry already carried)
     tree = git_merge.merged_tree(repo, [main, branch])
-    base = main_tree or git('rev-parse', '--verify', '--quiet', f'{main}^{{tree}}', cwd=repo).stdout.strip()
+    base = main_tree or git.run('rev-parse', '--verify', '--quiet', f'{main}^{{tree}}', cwd=repo,
+                                check=False).stdout.strip()
     if not tree or not base:
         return None
     if tree == base:
         return ''
-    diff = git('diff', '--name-status', '--no-renames', base, tree, cwd=repo)
+    diff = git.run('diff', '--name-status', '--no-renames', base, tree, cwd=repo, check=False)
     changes = [line.split('\t', 1) for line in diff.stdout.splitlines() if line.strip()]
     if diff.returncode or not changes or any(len(c) != 2 or not c[1].startswith(f'{devlog.DIR}/') for c in changes):
         return None
@@ -358,7 +363,7 @@ def nothing_to_land(branch: str, repo=REPO, main_tree: str | None = None, main: 
             continue
         if status != 'A' or not (devlog.key_of(name) or devlog.PENDING_NAME.match(name)):
             return None
-        shown = git('show', f'{tree}:{path}', cwd=repo)
+        shown = git.run('show', f'{tree}:{path}', cwd=repo, check=False)
         if shown.returncode or (old := devlog.carrier_of(shown.stdout, log)) is None:
             return None
         said.append(f'it adds {path}, whose work main carries as {devlog.DIR}/{old}')
@@ -369,7 +374,8 @@ def uncommitted(path) -> int:
     """The worktree's uncommitted paths that are work (coord.NEVER_WORK aside). A status git cannot
     produce (a corrupt index, a dubious-ownership refusal) counts as ONE dirty path: an unmeasured worktree is never
     removed (train 1039b review)."""
-    r = git('--no-optional-locks', 'status', '--porcelain', '--', '.', *coord.NEVER_WORK_PATHSPECS, cwd=path)
+    r = git.run('status', '--porcelain', '--', '.', *coord.NEVER_WORK_PATHSPECS, cwd=path,
+                check=False)
     if r.returncode != 0:
         return 1
     return len([l for l in r.stdout.splitlines() if l.strip()])
@@ -398,7 +404,7 @@ def train_heads(repo=REPO, coord_dir: pathlib.Path | None = None) -> dict[str, l
     if key in _trains:
         return _trains[key]
     final: dict[str, str] = {}             # train label -> its newest `Train <label>:` commit on origin/main
-    for line in git('log', 'origin/main', '--format=%H %s', cwd=repo).stdout.splitlines():
+    for line in git.run('log', 'origin/main', '--format=%H %s', cwd=repo, check=False).stdout.splitlines():
         sha, _, subject = line.partition(' ')
         if (m := re.match(r'Train (\S+?):', subject)) and m.group(1) not in final:
             final[m.group(1)] = sha
@@ -431,8 +437,8 @@ def train_clusters(base: str, last: str, label: str, repo=REPO) -> dict[str, str
     A member's base can predate an earlier train (the wave-1055 branches were cut before train 1056 landed) and every
     train reuses the letters A, B, C, so the whole base..last range credited one train's members with another train's B to F:
     a member its lander ejected would read LANDED by another train's commit, and --apply delete it."""
-    out = git('log', '--first-parent', f'{base}..{last}',
-              '--format=%h%x00%s%x00%(trailers:key=Train-Cluster,valueonly)%x01', cwd=repo).stdout
+    out = git.run('log', '--first-parent', f'{base}..{last}',
+                  '--format=%h%x00%s%x00%(trailers:key=Train-Cluster,valueonly)%x01', cwd=repo, check=False).stdout
     found: dict[str, str] = {}
     for rec in out.split('\x01'):
         sha, _, rest = rec.strip().partition('\x00')
@@ -468,7 +474,7 @@ def carried(branch, lost, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path | 
             return evidence
     if head and clean_merges_of_main_work(head, graph, repo):
         return 'every commit beyond main is a merge of work already on main, with no hand resolution (git_merge.is_clean_merge)'
-    marks = git('cherry', 'origin/main', branch, cwd=repo)
+    marks = git.run('cherry', 'origin/main', branch, cwd=repo, check=False)
     signs = [line[:1] for line in marks.stdout.splitlines() if line.strip()]
     if marks.returncode == 0 and signs and set(signs) == {'-'} and not lost:
         return (f'its one commit is patch-equivalent to a commit on main (git cherry)' if len(signs) == 1 else f'every one of its {len(signs)} commits is patch-equivalent to a commit on main (git cherry)')
@@ -553,16 +559,15 @@ def fetch_origin(repo=REPO):
     equal to what origin holds, which the survey now reads as branches: GitHub deletes a merged pull
     request's head branch itself, and an unpruned tracking ref would stand as a branch no one can
     delete."""
-    return git('fetch', '-q', '--prune', 'origin', cwd=repo)
+    return git.run('fetch', '-q', '--prune', 'origin', cwd=repo, check=False)
 
 
 def origin_branches(repo=REPO) -> dict[str, tuple[str, str, int]]:
     """{branch: (tip sha, `<short sha> <date> <subject>`, committer time)} of every branch of origin (its remote-tracking
     ref) but main and the merge queue's, from ONE `git for-each-ref`."""
     out: dict[str, tuple[str, str, int]] = {}
-    for line in git('for-each-ref', ORIGIN_REFS,
-                    '--format=%(refname)%00%(objectname)%00%(objectname:short) %(committerdate:short) %(subject)%00%(committerdate:unix)',
-                    cwd=repo).stdout.splitlines():
+    for line in git.run('for-each-ref', ORIGIN_REFS,
+                        '--format=%(refname)%00%(objectname)%00%(objectname:short) %(committerdate:short) %(subject)%00%(committerdate:unix)', cwd=repo, check=False).stdout.splitlines():
         ref, tip, last, when = line.split('\0')
         b = ref.removeprefix(ORIGIN_REFS)
         if b not in ORIGIN_SKIP and not b.startswith(ORIGIN_SKIP_PREFIX):
@@ -589,7 +594,7 @@ def merge_bases(branch, graph: Ancestry, repo=REPO) -> list[str]:
     edge = sorted({p for c in beyond for p in graph.parents(c) if p not in beyond})
     if len(edge) <= 1:
         return edge
-    return git('merge-base', '--all', 'origin/main', branch, cwd=repo).stdout.split()
+    return git.run('merge-base', '--all', 'origin/main', branch, cwd=repo, check=False).stdout.split()
 
 
 def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path | None = None):
@@ -606,13 +611,14 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
     bases = merge_bases(branch, graph, repo)
     absent = absent_from('origin/main', sorted({
         f for base in bases
-        for f in git('diff', '--name-only', '--diff-filter=A', base, branch, cwd=repo).stdout.splitlines()
+        for f in git.run('diff', '--name-only', '--diff-filter=A', base, branch, cwd=repo,
+                         check=False).stdout.splitlines()
         if f and coord.is_work(f)}), repo)
     # The names the branch's NET change declares (merge base to tip), never each commit's: a name one WIP commit added
     # and a later commit deleted is not lost (908-1's RunsOfEqual, added in fb4c17001, gone at its head).
     declared = set()
     for base in bases:
-        for line in git('diff', '-U0', base, branch, '--', '*.cs', cwd=repo).stdout.split('\n'):
+        for line in git.run('diff', '-U0', base, branch, '--', '*.cs', cwd=repo, check=False).stdout.split('\n'):
             for rx in (DECL, METH, TEST):
                 m = rx.match(line)
                 if m and len(m.group(1)) > 3:
@@ -644,7 +650,8 @@ class Tree:
 def worktrees(repo=REPO) -> list[Tree]:
     """Every linked worktree but the main checkout, with its branch (None when detached) and its lock reason."""
     found = []
-    for blk in [b for b in git('worktree', 'list', '--porcelain', cwd=repo).stdout.split('\n\n') if b.strip()][1:]:
+    for blk in [b for b in git.run('worktree', 'list', '--porcelain', cwd=repo,
+                                   check=False).stdout.split('\n\n') if b.strip()][1:]:
         path = re.search(r'^worktree (.+)$', blk, re.M).group(1)
         br = re.search(r'^branch refs/heads/(.+)$', blk, re.M)
         lk = re.search(r'^locked(?: (.*))?$', blk, re.M)
@@ -868,7 +875,7 @@ def unreviewed_since(reviewed: str, tip: str, *, repo=REPO, base: str = git_batc
     if graph is None:
         try:
             graph = Ancestry.read(repo, [tip], base)
-        except git_batch.GitError:   # a tip git cannot read: no review covers it
+        except git.GitError:   # a tip git cannot read: no review covers it
             return None
     elif graph.base != base:
         raise ValueError(f'unreviewed_since: the graph excludes {graph.base}, not {base}')
@@ -1435,9 +1442,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     # `log -1`, `rev-list --count` or `merge-base` per branch (they were most of the 3,048 git processes
     # of this script's self-test).
     refs = {}
-    for line in git('for-each-ref', 'refs/heads',
-                    '--format=%(refname:short)%00%(objectname)%00%(objectname:short) %(committerdate:short) %(subject)',
-                    cwd=repo).stdout.splitlines():
+    for line in git.run('for-each-ref', 'refs/heads',
+                        '--format=%(refname:short)%00%(objectname)%00%(objectname:short) %(committerdate:short) %(subject)', cwd=repo, check=False).stdout.splitlines():
         b, tip, last = line.split('\0', 2)
         if b != 'main':
             refs[b] = (tip, last[:90])
@@ -1480,7 +1486,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     shown = {}
     valid = sorted({sha for t in detached if t.head and (sha := graph.sha(t.head))})
     if valid:   # every detached worktree's last-commit line from ONE `git log --no-walk`; an unreadable head reads ''
-        for line in git('log', '--no-walk=unsorted', '--format=%H %h %cs', *valid, cwd=repo).stdout.splitlines():
+        for line in git.run('log', '--no-walk=unsorted', '--format=%H %h %cs', *valid, cwd=repo,
+                            check=False).stdout.splitlines():
             sha, _, rest = line.partition(' ')
             shown[sha] = rest
 
@@ -2193,9 +2200,10 @@ def prune_stale_remote_refs(*, repo=REPO, say: Callable[[str], None] = print) ->
     --apply reported as an error beside a real one. Returns how many were dropped. A prune that fails (no network, a
     refused credential) is said and drops nothing: the deletes that follow then report their own real failures."""
     def tracking() -> set[str]:
-        return set(git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin/', cwd=repo).stdout.split())
+        return set(git.run('for-each-ref', '--format=%(refname)', 'refs/remotes/origin/', cwd=repo,
+                           check=False).stdout.split())
     before = tracking()
-    res = git('remote', 'prune', 'origin', cwd=repo)
+    res = git.run('remote', 'prune', 'origin', cwd=repo, check=False)
     if res.returncode != 0:
         say(f'could not prune the stale origin refs: {res.stderr.strip()[:120]}')
         return 0
@@ -2211,10 +2219,11 @@ def drop_remote(branch: str, tip: str, *, repo=REPO, say: Callable[[str], None] 
     ever deleted one (`note-budget-borrow`, `r1-pb2118`). A remote that moved on is kept, said so. It
     reads `refs/remotes/origin/<branch>` as origin's state, which apply() made true with prune_stale_remote_refs: a
     branch origin already deleted has no ref here, so a failing push is a real failure."""
-    remote = git('rev-parse', '--verify', '--quiet', f'refs/remotes/origin/{branch}', cwd=repo).stdout.strip()
+    remote = git.run('rev-parse', '--verify', '--quiet', f'refs/remotes/origin/{branch}', cwd=repo,
+                     check=False).stdout.strip()
     if not remote:
         return
-    if not tip or git('merge-base', '--is-ancestor', remote, tip, cwd=repo).returncode != 0:
+    if not tip or git.run('merge-base', '--is-ancestor', remote, tip, cwd=repo, check=False).returncode != 0:
         say(f'kept origin/{branch}: it holds commits the local branch did not ({remote[:12]})')
         return
     delete_origin(branch, repo=repo, say=say)
@@ -2225,7 +2234,7 @@ def delete_origin(branch: str, *, expect: str = '', repo=REPO, say: Callable[[st
     (a LANDED origin row): the delete is refused if origin's branch has moved since, so a push that
     landed after the survey is never deleted on a verdict about the tip before it."""
     lease = [f'--force-with-lease={branch}:{expect}'] if expect else []
-    res = git('push', '-q', 'origin', *lease, '--delete', branch, cwd=repo)
+    res = git.run('push', '-q', 'origin', *lease, '--delete', branch, cwd=repo, check=False)
     say(f'deleted origin/{branch}' if res.returncode == 0 else
         f'could not delete origin/{branch}: {res.stderr.strip()[:120]}')
     return res.returncode == 0
@@ -2294,19 +2303,19 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
                 say(f'skipped (dirty worktree): {r.name}')
                 continue
             if r.lock is not None:
-                git('worktree', 'unlock', r.worktree, cwd=repo)
-            res = git('worktree', 'remove', '--force', r.worktree, cwd=repo)
+                git.run('worktree', 'unlock', r.worktree, cwd=repo, check=False)
+            res = git.run('worktree', 'remove', '--force', r.worktree, cwd=repo, check=False)
             if res.returncode != 0:
                 say(f'could not remove the worktree of {r.name}: {res.stderr.strip()[:120]} (stop csharp-ls and re-run)')
                 continue
-        tip = git('rev-parse', '--verify', '--quiet', f'refs/heads/{r.name}', cwd=repo).stdout.strip()
-        res = git('branch', '-D', r.name, cwd=repo)
+        tip = git.run('rev-parse', '--verify', '--quiet', f'refs/heads/{r.name}', cwd=repo, check=False).stdout.strip()
+        res = git.run('branch', '-D', r.name, cwd=repo, check=False)
         if res.returncode != 0:
             say(f'could not delete the branch {r.name}: {res.stderr.strip()[:120]}')
             continue
         removed += 1
         drop_remote(r.name, tip, repo=repo, say=say)
-    git('worktree', 'prune', cwd=repo)
+    git.run('worktree', 'prune', cwd=repo, check=False)
     say(f'removed {removed} branches and their worktrees')
     return removed
 
@@ -3603,7 +3612,8 @@ def self_test() -> int:
         scratch.git('push', '-q', 'origin', 'picked')
         scratch.git('fetch', '-q', 'origin')
         scratch.git('update-ref', '-d', 'refs/heads/picked', cwd=origin_git)
-        check(bool(git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked', cwd=repo).stdout.strip()),
+        check(bool(git.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked', cwd=repo,
+                           check=False).stdout.strip()),
               'the stale tracking ref of a branch origin deleted is the fixture of the apply below')
         out = []
         n = apply(list(rows.values()), repo=repo, abandon=['orphan', 'split-branch', 'fresh', 'dirty-merged'],
@@ -3612,14 +3622,16 @@ def self_test() -> int:
         check(n == 13, f'--apply removed {n}, want 13 (11 LANDED + orphan + the origin-only ro-landed): {out}')
         # a branch of origin whose work is on main is deleted on origin, with no local branch to remove;
         # an unlanded one and one origin moved on past stay, and the merge queue's are no rows at all
-        on_origin = set(git('ls-remote', '--heads', 'origin', cwd=repo).stdout.replace('refs/heads/', '').split()[1::2])
+        on_origin = set(git.run('ls-remote', '--heads', 'origin', cwd=repo,
+                                check=False).stdout.replace('refs/heads/', '').split()[1::2])
         check('ro-landed' not in on_origin and {'ro-unlanded', 'ro-moved'} <= on_origin
               and any(l == 'deleted origin/ro-landed' for l in out),
               f'--apply deletes the LANDED branch of origin and keeps the others: {sorted(on_origin)} {out}')
         lease_out: list[str] = []
         refused = delete_origin('ro-unlanded', expect='0' * 40, repo=repo, say=lease_out.append)
         check(not refused and lease_out and lease_out[0].startswith('could not delete origin/ro-unlanded')
-              and 'ro-unlanded' in set(git('ls-remote', '--heads', 'origin', cwd=repo).stdout.replace('refs/heads/', '').split()[1::2]),
+              and 'ro-unlanded' in set(git.run('ls-remote', '--heads', 'origin', cwd=repo,
+                                               check=False).stdout.replace('refs/heads/', '').split()[1::2]),
               f'a delete is refused when origin\'s branch is no longer the tip the survey judged: {lease_out}')
         queued = queue_facts.PullRequest(77, 'https://github.com/o/r/pull/77', rows['ro-unlanded'].tip, True)
         check(lifecycle(rows['ro-unlanded'], in_flight_slugs=set(), min_age=180, live=live, prs={'ro-unlanded': queued})[0]
@@ -3694,7 +3706,8 @@ def self_test() -> int:
         # a branch origin already deleted is no failure: apply pruned its tracking ref first, so no
         # `could not delete` line stands beside the real ones, and origin/* says what origin holds
         check(not any('could not delete' in l for l in out)
-              and not git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked', cwd=repo).stdout.strip()
+              and not git.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/picked', cwd=repo,
+                              check=False).stdout.strip()
               and any('pruned 1 remote-tracking ref' in l for l in out),
               f'a branch origin already deleted reports no error and loses its tracking ref: {out}')
         # ... and a delete origin REFUSES still reports (the real failure the old noise buried), its ref kept
@@ -3705,7 +3718,8 @@ def self_test() -> int:
         denied = []
         drop_remote('denied', scratch.git('rev-parse', 'denied'), repo=repo, say=denied.append)
         check(len(denied) == 1 and denied[0].startswith('could not delete origin/denied:')
-              and bool(git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/denied', cwd=repo).stdout.strip()),
+              and bool(git.run('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/denied', cwd=repo,
+                               check=False).stdout.strip()),
               f'a delete origin refuses is reported as the failure it is, the tracking ref kept: {denied}')
         # THE TRAIN'S INPUT, READ AS THE TRAIN LANE READS IT: a replay of the `mythos` survey its coordination directory
         # is named for, where no row of 96 read READY and the four READY members of the train on

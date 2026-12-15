@@ -72,7 +72,6 @@ import tempfile
 from typing import Callable, Iterable, Iterator, Sequence
 
 from pipeline import git
-from pipeline.git import GitError
 from standard_streams import ensure_utf8
 
 BASE = "refs/remotes/origin/main"
@@ -98,7 +97,7 @@ def _checked(repo: pathlib.Path | str, *args: str, stdin: str | None = None, run
         return git.run(*args, cwd=repo, input=stdin).stdout
     r = runner(*args, cwd=repo, input=stdin)
     if r.returncode != 0:
-        raise GitError(f"git {' '.join(args[:3])} in {repo} failed ({r.returncode}): {r.stderr.strip()[:300]}")
+        raise git.GitError(f"git {' '.join(args[:3])} in {repo} failed ({r.returncode}): {r.stderr.strip()[:300]}")
     return r.stdout
 
 
@@ -109,11 +108,11 @@ def _batch_check(repo: pathlib.Path | str, specs: Sequence[str],
         return []
     bad = [s for s in specs if not s or "\n" in s]
     if bad:
-        raise GitError(f"git cat-file --batch-check cannot ask about {bad[0]!r}")
+        raise git.GitError(f"git cat-file --batch-check cannot ask about {bad[0]!r}")
     lines = _checked(repo, "cat-file", "--batch-check=%(objectname) %(objecttype)",
                      stdin="".join(f"{s}\n" for s in specs), runner=runner).splitlines()
     if len(lines) != len(specs):
-        raise GitError(f"git cat-file --batch-check answered {len(lines)} lines for {len(specs)} questions")
+        raise git.GitError(f"git cat-file --batch-check answered {len(lines)} lines for {len(specs)} questions")
     out: list[tuple[str, str] | None] = []
     for line in lines:
         oid, _, kind = line.rpartition(" ")
@@ -144,7 +143,7 @@ def _object_stream(repo: pathlib.Path | str, specs: Sequence[str],
         return
     bad = [s for s in specs if not s or "\n" in s]
     if bad:
-        raise GitError(f"git cat-file --batch cannot ask about {bad[0]!r}")
+        raise git.GitError(f"git cat-file --batch cannot ask about {bad[0]!r}")
     with tempfile.TemporaryFile() as out:
         git.run("cat-file", "--batch", cwd=repo, stdout=out, text=False,
                 input="".join(f"{s}\n" for s in specs).encode("utf-8"),
@@ -161,7 +160,7 @@ def _object_stream(repo: pathlib.Path | str, specs: Sequence[str],
                 if len(data) != size or out.read(1) != b"\n":
                     raise ValueError("the output ends inside an object")
             except (ValueError, IndexError) as e:
-                raise GitError(f"git cat-file --batch answered {answered} objects for {len(specs)} questions: {e}") from e
+                raise git.GitError(f"git cat-file --batch answered {answered} objects for {len(specs)} questions: {e}") from e
             yield header[0].decode("ascii"), header[1].decode("ascii"), data
 
 
@@ -176,7 +175,7 @@ def tree_entries(repo: pathlib.Path | str, specs: Sequence[str]) -> list[dict[st
             continue
         oid, kind, data = found
         if kind != "tree":
-            raise GitError(f"{spec} is a {kind}, not a tree")
+            raise git.GitError(f"{spec} is a {kind}, not a tree")
         width, entries, at = len(oid) // 2, {}, 0   # the raw object id is half as long as its hex (20 bytes SHA-1, 32 SHA-256)
         while at < len(data):
             sp = data.index(b" ", at)
@@ -250,14 +249,14 @@ def blobs(repo: pathlib.Path | str, oids: Iterable[str]) -> Iterator[tuple[str, 
         if found is None:
             missing.append(oid)
         elif found[1] != "blob":
-            raise GitError(f"{oid} is not a blob in {repo}")
+            raise git.GitError(f"{oid} is not a blob in {repo}")
         else:
             yield oid, found[2]
     if missing:
         fetch_missing(repo, missing)
         for oid, found in zip(missing, _object_stream(repo, missing)):
             if found is None or found[1] != "blob":
-                raise GitError(f"{oid} is not a blob in {repo}")
+                raise git.GitError(f"{oid} is not a blob in {repo}")
             yield oid, found[2]
 
 
@@ -348,7 +347,7 @@ class Ancestry:
         known = self.names(*tips, *([self.base] if self.base else []))
         missing = [t for t in tips if not known[t]]
         if missing:
-            raise GitError(f"not a commit in {self.repo}: {', '.join(missing[:5])}")
+            raise git.GitError(f"not a commit in {self.repo}: {', '.join(missing[:5])}")
         todo = [known[t] for t in tips if known[t] not in self._parents]
         if not todo or self.repo is None:
             return
@@ -472,9 +471,9 @@ def _diff_tree(repo: pathlib.Path | str, pairs: Sequence[tuple[str, str]], args:
         elif blocks:
             blocks[-1].append(line)
         else:
-            raise GitError(f"git diff-tree --stdin answered {line!r} before its first header")
+            raise git.GitError(f"git diff-tree --stdin answered {line!r} before its first header")
     if len(blocks) != len(pairs):
-        raise GitError(f"git diff-tree --stdin answered {len(blocks)} blocks for {len(pairs)} pairs")
+        raise git.GitError(f"git diff-tree --stdin answered {len(blocks)} blocks for {len(pairs)} pairs")
     return blocks
 
 
@@ -558,7 +557,7 @@ def self_test() -> int:
         try:
             Ancestry.read(r, ["main", "no-such-branch"])
             check("Ancestry: a tip that names no commit raises (never 'on the base')", False)
-        except GitError:
+        except git.GitError:
             check("Ancestry: a tip that names no commit raises (never 'on the base')", True)
         nobase = Ancestry.read(r, ["side"], base="refs/remotes/origin/nosuch")
         check("Ancestry: a missing base excludes nothing (every commit the tip reaches)",
@@ -618,7 +617,7 @@ def self_test() -> int:
         try:
             tree_entries(r, [f"{merge}:a.txt"])
             check("tree_entries: a spec that names a file raises", False)
-        except GitError:
+        except git.GitError:
             check("tree_entries: a spec that names a file raises", True)
         wanted = [oid for entries in listed if entries for oid in entries.values()]
         got_blobs = list(blobs(r, [*wanted, *wanted, ""]))
@@ -628,7 +627,7 @@ def self_test() -> int:
         try:
             list(blobs(r, ["0" * 40]))
             check("blobs: an id that names no blob raises", False)
-        except GitError:
+        except git.GitError:
             check("blobs: an id that names no blob raises", True)
         check("tree_entries and blobs: no questions, no process", tree_entries(r, []) == [] and list(blobs(r, [])) == [])
 

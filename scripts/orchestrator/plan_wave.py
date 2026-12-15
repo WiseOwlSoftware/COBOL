@@ -1416,8 +1416,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
             sorted({r.branch for r in reports if r.branch and classify(r.branch) not in LANDED_CLASSES} | set(unlanded)),
             REPO / "kb" / "Work", cdir))
         replay = branch_replays(reports, classify, unlanded, graph, abandoned)
-        notes.update(branch_lead_notes(reports, notes, harm_weights(), prune_worktrees.git))
-        add_closed_notes(reports, classify, prune_worktrees.git, graph.is_ancestor)
+        notes.update(branch_lead_notes(reports, notes, harm_weights(), prune_worktrees.REPO_GIT))
+        add_closed_notes(reports, classify, prune_worktrees.REPO_GIT, graph.is_ancestor)
     items = work.load()
     status_of = {i.get("id"): i.get("status") for i in items}
 
@@ -1458,7 +1458,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
             return coverage.report(rep.head, rep.branch)
     busy = classify_inflight(raw, meta, reports, states, unlanded)
     if not a.no_branches:   # the units each worktree's and branch's actual diff touches in a shared file
-        inflight_units(busy, meta, [cluster_claim(c) for c in clusters + half_clusters], prune_worktrees.git, REPO)
+        inflight_units(busy, meta, [cluster_claim(c) for c in clusters + half_clusters], prune_worktrees.REPO_GIT, REPO)
     # WHAT WAITS IS DECIDED PER NOTE, BEFORE ANY GROUPING (the owner's rule: a shared FILE never holds work, only a shared
     # MEMBER): a note whose own claim shares a member with
     # active running work leaves the population here, so no group below can carry it, or park a note beside it

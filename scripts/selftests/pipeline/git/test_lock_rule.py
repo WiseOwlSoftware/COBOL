@@ -133,7 +133,11 @@ def case_03_the_classifier_names_the_reads_that_write_the_index(expect):
 def case_04_the_runner_s_contract(expect):
     repo, _ = _repo()
     r = g.run("rev-parse", "HEAD", cwd=repo.path, env=_env())
-    expect.equal("argv is git --no-optional-locks <args>", r.args[:3], ["git", g.NO_OPTIONAL_LOCKS, "rev-parse"])
+    expect.equal("argv is git -C <cwd> --no-optional-locks <args>", r.args,
+                 ["git", "-C", str(repo.path), g.NO_OPTIONAL_LOCKS, "rev-parse", "HEAD"])
+    gone = g.run("rev-parse", "HEAD", cwd=repo.path / "no-such-directory", env=_env(), check=False)
+    expect("a cwd that is gone is git's own failure (exit 128), never a process that could not start",
+           gone.returncode == 128 and "no-such-directory" in gone.stderr, f"{gone.returncode}: {gone.stderr}")
     expect("text output", isinstance(r.stdout, str) and len(r.stdout.strip()) in (40, 64), repr(r.stdout))
     b = g.run("cat-file", "--batch-check", cwd=repo.path, env=_env(), input=b"HEAD\n", text=False)
     expect("bytes in, bytes out", isinstance(b.stdout, bytes) and b" commit " in b.stdout, repr(b.stdout))

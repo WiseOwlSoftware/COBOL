@@ -12,7 +12,9 @@
                                                               # streams and exit code, under the same rules
 
 THE RUNNER. Every command runs as `git --no-optional-locks <args>` (the flag after the caller's leading `-C` pairs),
-its standard input closed unless the caller gives one, its output captured, with TIMEOUT_S unless the caller names
+the caller's `cwd` handed to git as its first `-C` (so a directory that is gone, a worktree removed after it was
+listed, is git's own failure, exit 128, never a process that could not start), its standard input closed unless the
+caller gives one, its output captured, with TIMEOUT_S unless the caller names
 another bound (no command runs unbounded; past it, git and every process it started are killed). Text is UTF-8 both
 ways: an `input` string is encoded to bytes here, never through a text-mode pipe (which on Windows writes CRLF, and git
 then reads the CR as part of an object id or a path), and the output is decoded with errors replaced and its line ends
@@ -147,9 +149,10 @@ _DRAIN_S = 10.0
 
 def _spawn(argv: list[str], cwd: str | None, env: Mapping[str, str] | None, stdin: bytes | None, timeout: float,
            stdout: IO | None, capture: bool) -> subprocess.CompletedProcess:
+    """`argv` (whose `-C` names `cwd`, the directory the messages say) from this process's directory."""
     where = cwd or os.getcwd()
     try:
-        p = subprocess.Popen(argv, cwd=cwd, env=None if env is None else dict(env),
+        p = subprocess.Popen(argv, env=None if env is None else dict(env),
                              stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
                              stdout=stdout if stdout is not None else (subprocess.PIPE if capture else None),
                              stderr=subprocess.PIPE if capture or stdout is not None else None,
@@ -187,8 +190,8 @@ def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Map
         input: str | bytes | None = None, text: bool = True, check: bool = True, timeout: float = TIMEOUT_S,
         capture: bool = True, stdout: IO | None = None,
         lock_waits: Sequence[float] = ()) -> subprocess.CompletedProcess:
-    """`git --no-optional-locks <args>` in `cwd` (default this process's directory) under `env` (default this
-    process's environment): THE way a live tool runs git (module docstring). `input` is the standard input (closed when
+    """`git --no-optional-locks <args>` in `cwd` (git's first `-C`; default this process's directory) under `env`
+    (default this process's environment): THE way a live tool runs git (module docstring). `input` is the standard input (closed when
     None); `text` decodes the output as UTF-8 (False: bytes); `check` raises GitError on a non-zero exit; `timeout`
     bounds the command; `capture` False leaves both streams on this process's (a hand-run tool showing git's progress);
     `stdout`, a binary file, receives the output instead of memory (a batch read of many objects). `lock_waits` is for
@@ -220,6 +223,7 @@ def _attempt(user: list[str], cwd: str | os.PathLike | None, env: Mapping[str, s
              stdout: IO | None) -> subprocess.CompletedProcess:
     """One attempt of `run`, unchecked."""
     where = None if cwd is None else os.fspath(cwd)
+    user = user if where is None else ["-C", where, *user]
     data = input.encode("utf-8") if isinstance(input, str) else input
     work_tree = reads_work_tree_index(user)
     argv = _argv(user, *(["-c", "diff.autoRefreshIndex=false"] if work_tree is False else []))
@@ -271,13 +275,14 @@ def popen(*args: str | os.PathLike, cwd: str | os.PathLike | None = None,
     closes, whose own message says why it ended early (a partial clone's failed fetch of an absent blob). The caller
     bounds each read; no work-tree diff runs this way (`run` owns the private index)."""
     user = [os.fspath(a) for a in args]
+    user = user if cwd is None else ["-C", os.fspath(cwd), *user]
     argv = _argv(user)
     if reads_work_tree_index(user):
         raise GitError(f"git {' '.join(user)}: a work-tree read runs through git.run, which keeps it off the index",
                        argv=argv)
     try:
-        return subprocess.Popen(argv, cwd=None if cwd is None else os.fspath(cwd),
-                                env=None if env is None else dict(env), stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        return subprocess.Popen(argv, env=None if env is None else dict(env), stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE)
     except OSError as e:
         raise GitError(f"{' '.join(argv)} could not start: {e}", argv=argv) from e
 

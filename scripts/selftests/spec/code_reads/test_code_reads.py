@@ -1038,7 +1038,7 @@ def case_35_a_partial_clone_reads_the_pins_in_one_fetch_and_a_dead_reader_raises
         repo.git("remote", "set-url", "origin", (repo.path.parent / "gone").as_uri(), cwd=dead)
         try:
             answer, raised = at_pin.text("kb/Work/PB1.md"), ""
-        except C.code_location.git_batch.GitError as e:
+        except C.code_location.git.GitError as e:
             answer, raised = None, str(e)
         expect("a read after its git has ended raises GitError naming the read: an unanswered read is never 'no such file'",
                "ended (exit 128) before answering" in raised and f"{pin}:kb/Work/PB1.md" in raised,
