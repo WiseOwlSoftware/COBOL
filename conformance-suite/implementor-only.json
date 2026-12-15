@@ -27,6 +27,30 @@
       "argument": "A file attribute conflict condition occurs only for an attribute the implementor validates: 'The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement. The validation of fixed file attributes may vary depending on the organization and/or storage medium of the file' (the same text: §1985:VIII.4.4.4 GR8, IX.4.4.4 GR8, XIII.4.5.4 GR6). An implementor that validates no attribute conforms and never raises the condition, so for EVERY program that opens a file through mismatched attributes the outcome (39 or a successful OPEN) is the implementor's, and a program whose descriptions match never shows the condition. The only implementor-free line such a program could print is a tautology (status is 00 or 39), which observes nothing of the rule. Beyond that, going on past the critical status is the implementor's (§1985:C.2 item 43, as the old test's header says).",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-III.2-p172": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: a message exists only as data passed through a queue with its EMI/EGI. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. (1) A declared CD shows nothing of the term 'message' (data with an EMI or EGI). (2) Status 30 shows GR17's count check: 'no action is taken for any destination', so no message exists. (3) The spaces show the INITIAL rule, not a message. A message becomes visible only in traffic through a queue or destination whose name is defined to the MCS outside the program, by means the 1985 text does not give.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p173": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: the MCS itself. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. The term defines the MCS itself. (1) shows nothing. (2) shows only GR17's count check, which decides 30 before any MCS-defined name is consulted. (3) shows the INITIAL rule. Any further behavior of the MCS needs a queue, terminal or destination that the user defines to it outside the program.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p175": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: EGI/EMI/ESI are seen only by the MCS and the receiver of the queue. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. The indicators are conceptual notices to the MCS. On a count-0 SEND, 'no action is taken for any destination', so no indicator reaches anything. The END KEY values come only from a RECEIVE against a queue the user defined to the MCS outside the program. No expected line is fixed.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p176": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: a segment is seen only when RECEIVE SEGMENT returns it from a queue. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. A segment is returned only by RECEIVE SEGMENT from a queue, whose name must be defined to the MCS outside the program. A count-0 SEND ends with 30 before any destination receives a segment.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
     "1985-GR-III.2-p179": {
       "citation": "§1985:III.2 p179",
       "quote": "The implementor-defined character set associated with the computer specified in the OBJECT-COMPUTER paragraph.",
@@ -38,6 +62,42 @@
       "quote": "The implementor-defined collating sequence associated with the computer specified in the OBJECT-COMPUTER paragraph.",
       "argument": "Each line is true because GR6, GR4b and GR7 all name 'the native collating sequence', and each of those rows owns its line: GR6 is quoted 'the program collating sequence is the native collating sequence'. p180's own content is only that the sequence is the implementor's and belongs to the object computer, and every order, position or highest/lowest character in it is that choice. The cross-program form of (a) is weaker still, because separately compiled programs may name different OBJECT-COMPUTER computers. (c) is the GR6 + A.2.31 consequence the earlier refuter credited elsewhere. No line shows p180's own content without pinning the implementor's sequence.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-GR-III.2-p235": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: a queue. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. A spaces name or one the MCS does not know violates GR4/GR5, so under §1985:I.1.6 the result is undefined (refuter-Q134). A well-formed name works only if the user defined it to the MCS outside the program. A compile-only CD shows nothing of a queue.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p291": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: a source transmits to a queue. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. A source is the originator of a transmission to a queue. It shows only in the SYMBOLIC SOURCE of a message received from a queue the user defined to the MCS outside the program. A run the MCS did not schedule receives no message.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p303": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: a sub-queue. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. Sub-queue names, like queue names, 'must have been previously defined to the message control system (MCS)'. That is configuration outside the program, and anything else violates GR4 (undefined under §1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p314": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: a terminal originates or receives a transmission through a queue. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. A terminal originates or receives a transmission through a queue. A terminal name the MCS knows is configuration outside the program, and with an unknown name 20 can co-occur with other codes, with no rule ordering them (refuter-Q134). The GR28 spaces show the INITIAL rule, not a terminal.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p38": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "A definition whose only effect is runtime message traffic: a communication device sends to or receives from a queue. Every program that shows it runs RECEIVE or SEND against a queue the MCS must already know by means the standard does not give; a CD declared and never used shows nothing of the defined term. A communication device sends to or receives from a queue that must be defined to the MCS outside the program. The count-0 SEND acts on no device ('no action is taken for any destination').",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-III.2-p78": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "Destination: the receiver of a transmission from a queue. Shown only by a SEND that reaches a destination 'previously known to the MCS'. A destination is the receiver of a transmission from a queue. GR20 requires the name to be previously known to the MCS. Spaces or an unknown name violates it (undefined under §1985:I.1.6), and name formation is the implementor's (XVII-93 item 74). The count-0 SEND names no destination at all, so its 30 shows nothing of this term.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
     },
     "1985-GR-IV.4.2.2.1.1-10": {
       "citation": "§1985:IV.4.2.2.1.1.2 p1",
@@ -129,6 +189,12 @@
       "argument": "STOP RUN makes the MCS eliminate a message partially received by the run unit and purge a portion SENT without EMI or EGI (§1985:VI.6.24.4 GR3). Showing it needs a queue or destination the program names in its CD, and those symbolic names 'must follow the rules for the formation of system-names, and must have been previously defined to the message control system (MCS)' (§1985:XIV.2.2.4 GR4): defined outside the program, in the implementor's MCS. The effect is visible only after this run unit has ended, to another run unit reading that queue through the same MCS. No program text fixes either.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-VI.6.24.4-4": {
+      "citation": "§1985:C.1 item 16",
+      "quote": "The function of the STOP literal statement is substantially defined by the implementor and thus programs using it are not portable",
+      "argument": "STOP literal-1 suspends the run unit; it continues only through the implementor-defined reinitiation procedure, and where literal-1 goes ('communicated to the operator') is not fixed. A program past the STOP depends on both. (1) The after-line appears only 'when the implementor-defined procedure governing run unit reinitiation is instituted' (§1985:VI.6.24.4 GR4). An unattended run never prints it, so no expected output is fixed. (2) A STOP that never runs shows none of GR4's effects (suspension, communication, continuation); pb7024 rejected compile-only for SR-IV.7.2-p6 on the same ground. (3) Where 'communicated to the operator' goes is not fixed. Appendix C says the element itself is not portable.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
     "1985-GR-VI.6.3.1.4-p2": {
       "citation": "§1985:C.2 item 5",
       "quote": "An external switch is a hardware or software device, defined and named by the implementor",
@@ -171,11 +237,101 @@
       "argument": "'If during the execution of an OPEN statement a file attribute conflict condition occurs, the execution of the OPEN statement is unsuccessful. The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement.' The rule's effect needs a conflict, and whether any program-created mismatch (another organization, record size or key) is a conflict depends on which attributes the implementor validates; the text sets no minimum, so an implementation that validates none conforms and every OPEN of a would-be witness succeeds there. No program forces the condition on every conforming implementation.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-VII.4.4.4-13": {
+      "citation": "§1985:VII.4.3.4 GR8",
+      "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement",
+      "argument": "A record shorter than the minimum or longer than the maximum exists on the file only if another description wrote it; WRITE refuses such a record, so a second file connector over the same physical file is needed, whose OPEN may fail the attribute check (GR8) and whose identity with the first is the ASSIGN content's (C.2 item 49). The same-FD form fixes no 04. Status 04 means the record's length 'does not conform to the fixed file attributes', and a 5-character record conforms to a FROM 5 file. pb7024 ruled the relative twin (VIII.4.5.4-16) on exactly this, and the sequential text is the same. So a nonconforming record exists only when another description wrote it. A second FD reaches the same physical file only through the ASSIGN content (C.2 item 49), and its OPEN may fail with 39, depending on which attributes the implementor validates (GR8). No expected line is fixed.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-VII.4.7.4-14": {
+      "citation": "§1985:VII.1.3.5 GRL2.3b",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "The boundaries are external to the program (a medium's or file system's limit); no portable program can reach them. No 1985 clause sets the size of a sequential file. Its boundaries are external and defined in the implementor's way (the status 34 text), so no program fixes which WRITE reaches one. A LINAGE page overflow is end-of-page, not 34. This matches pb7024's ruling and citation for this row.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
     "1985-GR-VIII.4.5.4-16": {
       "citation": "§1985:VIII.4.4.4 GR8",
       "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement",
       "argument": "GR16 acts only when a record read has fewer or more character positions than the reading file description's minimum or maximum. Within one description no such record can exist: every record written has the size of one of that FD's record descriptions (with RECORD VARYING an out-of-range size is refused, I-O status 44, §1985:VIII.1.3.4), and an external file connector must carry the same record sizes in every program (§1985:VII.3.8.4 GR2, which the Relative RECORD clause takes over). So the record must come from a file created under a different description: its minimum or maximum record size, fixed file attributes (§1985:III.2), conflicts with the program's. 'The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement' (§1985:VIII.4.4.4 GR8): an implementor that validates record size fails the OPEN with 39 (§1985:VIII.1.3.4), a critical status after which 'the implementor determines what action is taken', and the READ is never reached; one that does not reaches GR16. Every program that shows GR16 shows it only under the second choice. In the short case the record area's tail is also 'undefined'.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-GR-XIII.3.2.4-2": {
+      "citation": "§1985:XIII.3.2.4 GR2",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule's whole content is the implementor's definition. (1) The records read back carry the implementor's structure (record length, carriage-control or line-spacing bytes, how blank lines are encoded), and the second FD names the same physical file only through the ASSIGN content (C.2 item 49), so no expected record content is fixed. (2) is illegal: XIII.3.2.3 SR5 allows only USE, CLOSE and OPEN OUTPUT/EXTEND on a report file. (3) shows nothing of the record structure. The rule says nothing beyond the implementor's definition, and C.2 item 73 lists it as implementor-defined.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.1.1-p1": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The module's purpose (accessing and creating messages through the MCS) is shown only by message traffic through queues the MCS defines. The module's purpose, accessing and creating messages through the MCS, shows only in message traffic through queues, terminals or destinations the user defines to the MCS outside the program. Status 30 is GR17's count check, decided with 'no action ... taken for any destination', and is owed under GR17's rows, not under this purpose statement.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-1": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Input CD information is set by the MCS when it handles a message; seen only after a RECEIVE from a defined queue. Input CD information is set by the MCS about a message it handles. A spaces or undefined name violates GR4/GR5, so under §1985:I.1.6 the result is undefined (refuter-Q134). A well-formed name works only if the user defined it to the MCS outside the program. A run with no communication statement never has the MCS set the information.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-10": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "SYMBOLIC SOURCE is the terminal of a received message, or spaces when the MCS does not know it; both arms need a received message. Both arms are set 'during the execution of a RECEIVE statement' that transfers a message. That needs a queue defined to the MCS outside the program and a message in it. Neither arm is reachable from program text alone.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-11": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "TEXT LENGTH is the count the MCS fills on RECEIVE; needs a message. TEXT LENGTH is the count the MCS fills on a RECEIVE from a defined queue. A spaces queue is a GR5 violation, undefined under §1985:I.1.6, so no count, and not even whether NO DATA is taken, is fixed.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-12": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "END KEY is set by the MCS from the indicators of a received message. END KEY values 0 to 3 come from the indicators of a message received from a queue the user defined to the MCS. In the compare test the field stays unchanged only because the SEND never references the input CD. Ordinary data semantics already guarantee that, so it is not this rule's effect. Every statement that references the input CD needs a queue the MCS knows.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-13": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. But every input-CD statement needs a queue: GR4 says the names 'must follow the rules for the formation of system-names, and must have been previously defined to the message control system (MCS)', GR5 says 'the input CD area must contain, in the content of data-name-1, the name of a symbolic queue', and §1985:I.1.6 says 'The results of violating the formats or rules of Standard COBOL are undefined unless otherwise specified in this standard'. A spaces queue is such a violation, and which well-formed names are unknown is fixed outside the program ('defined by the user to the message control system'), so the program text alone fixes no input-CD status value. Scheduled initiation is standard (§1985:II.7.3.1.1), but every input-CD statement needs a queue name 'previously defined to the message control system'. A spaces queue violates GR4/GR5, which §1985:I.1.6 leaves undefined, and which well-formed names are unknown is fixed outside the program. So the program text fixes no input-CD status value.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-14": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "MESSAGE COUNT counts messages in a defined queue. MESSAGE COUNT is updated 'only as part of the execution of an ACCEPT MESSAGE COUNT statement', which needs a queue defined to the MCS. Any other queue name violates GR4/GR5, undefined under §1985:I.1.6. A run without ACCEPT MESSAGE COUNT never sets the count.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-15": {
+      "citation": "§1985:XIV.2.2.4 GR15",
+      "quote": "constitutes the communication between the program and the MCS about the message being handled",
+      "argument": "Output CD information is between the program and the MCS about a message sent to destinations the MCS knows. The row says output CD information passes between the program and the MCS and is not sent to the terminal. That shows only in what reaches a destination, which must be 'previously known to the MCS' (GR20), a name defined outside the program. The count-0 status 30 belongs to GR17's rows, and 'no action is taken for any destination'.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-19": {
+      "citation": "§1985:XIV.2.2.4 GR19",
+      "quote": "the MCS will interpret the content of the data item referenced by data-name-2 to be the user's indication",
+      "argument": "The text length's meaning is seen only in what reaches a destination the MCS knows. The count-0 SEND ends with 30 before TEXT LENGTH is consulted. At count 1, 50 can co-occur with 20 and no rule orders them (refuter-Q134: 50 is not portable). The leftmost-N transfer shows only at a destination previously known to the MCS (GR20).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-20": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "The rule itself requires destination names previously known to the MCS. The rule itself requires the name to be known to the MCS. Spaces or an unknown name violates it (undefined under §1985:I.1.6), and name formation is the implementor's (XVII-93 item 74; refuter-Q134). The count-0 form never reads a destination.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-22": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. The adjudicator's form (SYMBOLIC DESTINATION spaces, STATUS 20, ERROR KEY 1) rests on a rule violation: GR20 says each occurrence 'contains a symbolic destination name previously known to the MCS', §1985:I.1.6 leaves the result of violating it undefined, and 'the formation of a symbolic name is defined by the implementor' (XVII-93 item 74). The one outcome fixed before any destination, count invalid, updates error keys only 'up to and including the occurrence specified by the content of data-name-1' (zero, or occurrences that do not exist) and has no Table 2 value, so every error key value needs a destination the user defined to the MCS. The 20/1 form rests on a GR20 violation, which is undefined under §1985:I.1.6. The count-0 form updates error keys only up to occurrence 0 and has no Table 2 value. refuter-Q134 weighed this form and ruled it insufficient, and the brief forbids reversing that ruling without new text. Every error key value that is set needs a destination the user defined to the MCS.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-23": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Input-output CD information is set by the MCS about a message handled through it. Input-output CD information is set by the MCS about a message it handles. It needs a terminal and queue the MCS knows through configuration outside the program. With an unknown terminal, 20 can co-occur with other codes and no rule orders them (refuter-Q134 on -34).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
     },
     "1985-GR-XIV.2.2.4-25": {
       "citation": "§1985:II.7.3.1.2",
@@ -183,17 +339,449 @@
       "argument": "The rule's condition is 'When a program is scheduled by the MCS to process a message' (§1985:XIV.2.2.4 GR25), and scheduling is the message control system's act: it occurs 'if the message control system (MCS) determines what COBOL object program is required to process the available message' (§1985:II.7.3.1.2). No COBOL statement schedules a program, and how an implementation's MCS determines the program, and so the message that caused it, is the implementor's. A program a portable test starts is started by the test's runner and never meets the condition, so for every such program the RECEIVE returns what the queue holds by the RECEIVE's own rules and the rule shows no effect.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-XIV.2.2.4-26": {
+      "citation": "§1985:XIV.2.2.4 GR26",
+      "quote": "is updated only by the MCS as part of the execution of a RECEIVE statement",
+      "argument": "The I-O CD MESSAGE DATE is set only by the MCS during RECEIVE of a message. (1) needs a terminal named by the program (GR31) and known to the MCS through configuration outside it, plus a message. (2) The SEND never references the input-output CD, so ordinary data semantics already keep the field unchanged; that is not this rule's effect. Every statement that references the input-output CD needs a terminal name, and with an unknown one 20 can co-occur with other codes and no rule orders them (refuter-Q134 on -34). (3) A MOVE into a field the rule reserves to the MCS is at best a rule violation, which §1985:I.1.6 leaves undefined.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-27": {
+      "citation": "§1985:XIV.2.2.4 GR27",
+      "quote": "is updated only by the MCS as part of the execution of the RECEIVE statement",
+      "argument": "The I-O CD MESSAGE TIME is set only by the MCS during RECEIVE of a message. (1) needs a terminal named by the program (GR31) and known to the MCS through configuration outside it, plus a message. (2) The SEND never references the input-output CD, so ordinary data semantics already keep the field unchanged; that is not this rule's effect. Every statement that references the input-output CD needs a terminal name, and with an unknown one 20 can co-occur with other codes and no rule orders them (refuter-Q134 on -34). (3) A MOVE into a field the rule reserves to the MCS is at best a rule violation, which §1985:I.1.6 leaves undefined.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-3": {
+      "citation": "§1985:XIV.2.2.4 GR3",
+      "quote": "when not being used must contain spaces",
+      "argument": "A requirement on the program's CD content at RECEIVE time; its only effect is how the MCS resolves the queue structure. GR3 is a requirement on the program, consulted only when a RECEIVE or ACCEPT resolves the queue structure. That needs a queue 'previously defined to the message control system (MCS)' (GR4). Breaking GR3 has no specified result (§1985:I.1.6), and obeying it shows only in which message comes back from a queue defined outside the program.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
     "1985-GR-XIV.2.2.4-30": {
       "citation": "§1985:II.7.3.1.2",
       "quote": "Such scheduling occurs if the message control system (MCS) determines what COBOL object program is required to process the available message",
       "argument": "The rule applies only 'when the INITIAL clause is specified for an input-output CD and the program is scheduled by the MCS' (§1985:XIV.2.2.4 GR30); the scheduling is the MCS's act (§1985:II.7.3.1.2, 'Such scheduling occurs if the message control system (MCS) determines what COBOL object program is required to process the available message'), which no COBOL statement performs and whose mechanism the implementor defines. A program a portable test starts is not scheduled, so changing data-name-3 shows no effect of the rule: the content of data-name-3 is then the program's own data and the statements referencing the CD behave by their own rules.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-XIV.2.2.4-32": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The I-O CD TEXT LENGTH is filled on RECEIVE and read on SEND by the MCS for a defined terminal. TEXT LENGTH is filled on RECEIVE and read on SEND for a terminal named by the program (GR31). The terminal must be known to the MCS through configuration outside the program, and with an unknown name 20 can co-occur with 50 and no rule orders them (refuter-Q134 on -34).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-33": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The I-O CD END KEY is set by the MCS from a received message. END KEY values come from the indicators of a message received from a terminal and queue known to the MCS. The compare test stays unchanged only because the SEND never references the input-output CD, so it shows nothing of this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-34": {
+      "citation": "§1985:XIV.2.2.4 GR31",
+      "quote": "the program must specify the symbolic name of the source or destination in data-name-3 prior to the execution of the first statement referencing cd-name-1",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. For an input-output CD the 30 line does not apply (Table 1's SEND input-output-cd column has no X on it), and GR31 says 'the program must specify the symbolic name of the source or destination in data-name-3 prior to the execution of the first statement referencing cd-name-1'. A terminal name the MCS knows is configuration outside the program; without one, the 50 of §1985:XIV.3.6.4 GR3 can co-occur with 20 and no rule orders them, so the program text fixes no data-name-6 value. A terminal name the MCS knows is configuration outside the program. Without one, 50 can co-occur with 20 and no rule orders them, so the program text fixes no data-name-6 value.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-4": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The rule itself leaves the queue names to the MCS. pb5284-mcs-names-case-insensitive is the second WiseOwl pin. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). (1) prints 00 or 20 depending on the MCS configuration, (2) violates GR4 and is undefined (refuter-Q134), (3) is the CD format's row, not GR4's.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-5": {
+      "citation": "§1985:XIV.2.2.4 GR5",
+      "quote": "A RECEIVE statement causes the serial return of the next message",
+      "argument": "Serial return of the next message and the names stored after RECEIVE need a message in a defined queue. (1) and (2) need messages in an MCS-defined queue. (3) needs a well-formed name known to be undefined, which the implementor's name formation and MCS configuration prevent; Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-8": {
+      "citation": "§1985:XIV.2.2.4 GR8",
+      "quote": "The content of the data item referenced by data-name-5 is not updated by the MCS other than as part of the execution of a RECEIVE statement.",
+      "argument": "MESSAGE DATE is provided by the MCS during RECEIVE of a message from a defined queue. (1) and (2) need a queue name, whose formation is the implementor's (§1985:IV.4.2.2.1.2) and whose definition is the MCS's, so the statement may be undefined (§1985:I.1.6) or its status unknown. (3) does not discriminate: the SEND never references the input CD, so every implementation, whether or not its MCS honours GR8, prints 30 and the moved value by ordinary data semantics; as in pb7024, a check every implementation passes regardless of the rule pins nothing. The user's MOVE is not itself a violation (GR8 restricts the MCS, unlike GR12/GR26/GR27/GR33's 'set/updated only by the MCS'), but that does not rescue (3). Consistent with shard 1's rulings on GR12, GR26, GR27, GR33.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.4-9": {
+      "citation": "§1985:XIV.2.2.4 GR9",
+      "quote": "The content of the data item referenced by data-name-6 is not updated by the MCS other than as part of the execution of a RECEIVE statement.",
+      "argument": "MESSAGE TIME is provided by the MCS during RECEIVE of a message from a defined queue. (1) and (2) need a queue name, whose formation is the implementor's (§1985:IV.4.2.2.1.2) and whose definition is the MCS's, so the statement may be undefined (§1985:I.1.6) or its status unknown. (3) does not discriminate: the SEND never references the input CD, so every implementation, whether or not its MCS honours GR9, prints 30 and the moved value by ordinary data semantics; as in pb7024, a check every implementation passes regardless of the rule pins nothing. The user's MOVE is not itself a violation (GR9 restricts the MCS, unlike GR12/GR26/GR27/GR33's 'set/updated only by the MCS'), but that does not rescue (3). Consistent with shard 1's rulings on GR12, GR26, GR27, GR33.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.6-T2": {
+      "citation": "§1985:XIV.2.2.6 p1",
+      "quote": "indicates the possible content of the data item referenced by data-name-4 for format 2",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. §1985:XIV.2.2.6 p1: Table 2 'indicates the possible content of the data item referenced by data-name-4 for format 2', and every value (unknown, disabled, no partial message, already enabled/disabled, queue capacity) is a property of a symbolic destination. The only outcome fixed before any destination, count invalid, updates error keys only 'up to and including the occurrence specified by the content of data-name-1' (§1985:XIV.2.2.4 GR22) and has no Table 2 value; 'unknown' for a spaces name rests on a GR20 violation, undefined under §1985:I.1.6, with name formation implementor-defined (XVII-93 item 74). Per refuter-Q134 (not reversed: no new text): (1) has no Table 2 value of its own, GR22 states what is updated, not that other keys are preserved, and 'Z' is itself a Table 2 value (A-Z implementor-defined), so preservation witnesses nothing of the table; (2) violates GR20, undefined under §1985:I.1.6; (3) depends on the MCS configuration. Every Table 2 value 0-6 is a property of a symbolic destination.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.2.2.6-p1": {
+      "citation": "§1985:XIV.2.2.6 p1",
+      "quote": "indicates the possible content of the data item referenced by data-name-4 for format 2",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. §1985:XIV.2.2.6 p1: Table 2 'indicates the possible content of the data item referenced by data-name-4 for format 2', and every value (unknown, disabled, no partial message, already enabled/disabled, queue capacity) is a property of a symbolic destination. The only outcome fixed before any destination, count invalid, updates error keys only 'up to and including the occurrence specified by the content of data-name-1' (§1985:XIV.2.2.4 GR22) and has no Table 2 value; 'unknown' for a spaces name rests on a GR20 violation, undefined under §1985:I.1.6, with name formation implementor-defined (XVII-93 item 74). Per refuter-Q134 (not reversed: no new text): (1) has no Table 2 value of its own, GR22 states what is updated, not that other keys are preserved, and 'Z' is itself a Table 2 value (A-Z implementor-defined), so preservation witnesses nothing of the table; (2) violates GR20, undefined under §1985:I.1.6; (3) depends on the MCS configuration. Every Table 2 value 0-6 is a property of a symbolic destination.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.1.4-1": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The count of complete messages in a defined queue structure. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). The count is a property of a defined queue's content; an unknown queue's count is not specified.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.1.4-2": {
+      "citation": "§1985:XIV.3.1.4 GR2",
+      "quote": "must contain at least the name of the symbolic queue to be tested",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. GR2: 'Upon execution of the ACCEPT MESSAGE COUNT statement, the content of the area specified by a communication description entry must contain at least the name of the symbolic queue to be tested'. A spaces queue violates it and §1985:I.1.6 leaves the result undefined; whether a well-formed name is known depends on what is 'defined by the user to the message control system', so nothing in the program fixes the status key value. Per refuter-Q134 (no new text): spaces violate GR2, undefined under §1985:I.1.6; whether a well-formed name is known is the MCS configuration's, and its formation is the implementor's.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.2.4-1": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Connecting, disconnecting and the status of an already disconnected source need sources and destinations the MCS knows. (1) needs a source/queue/destination known to the MCS. The one portable communication outcome, status 30 for a DESTINATION COUNT outside 1 through integer-1 (GR17, refuter-Q134), takes no action for any destination and so shows the effect of GR17 (row 1985-GR-XIV.2.2.4-17), not of this rule. GR1's 'logical path ... not affected' has no visible effect in a run that has no defined destination.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.2.4-2": {
+      "citation": "§1985:XIV.3.2.4 GR2",
+      "quote": "will cause the logical disconnection at the earliest time the source or destination is inactive",
+      "argument": "When the disconnection happens is the MCS's handling of an active terminal. When a terminal is inactive and when the disconnection happens are the MCS's; the scenario needs a defined destination and terminal. The one portable communication outcome, status 30 for a DESTINATION COUNT outside 1 through integer-1 (GR17, refuter-Q134), takes no action for any destination and so shows the effect of GR17 (row 1985-GR-XIV.2.2.4-17), not of this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.2.4-3": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Deactivating the paths of a defined queue structure. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). Activation or deactivation of a path shows only through messages flowing between defined terminals and queues.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.2.4-4": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Deactivating a defined source's paths. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). Activation or deactivation of a path shows only through messages flowing between defined terminals and queues.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.2.4-5": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Deactivating the path to a defined terminal. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). Activation or deactivation of a path shows only through messages flowing between defined terminals and queues.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.2.4-6": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "Deactivating defined destinations. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). The one portable communication outcome, status 30 for a DESTINATION COUNT outside 1 through integer-1 (GR17, refuter-Q134), takes no action for any destination and so shows the effect of GR17 (row 1985-GR-XIV.2.2.4-17), not of this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.2.4-7": {
+      "citation": "§1985:XIV.3.2.4 GR7",
+      "quote": "will be matched with a password built into the system",
+      "argument": "Whether a key matches depends on the system password, which no portable program knows; any literal might match it. The system password is the implementor's/installation's: any literal may match it, and the 1-10 minimum forbids neither longer passwords nor truncation, so no key is known not to match. (4) leaves 30 and 40 both possible (Table 1 fixes no order and GR17 does not say the key is not checked first); (1)-(3) also reach destination or queue names whose status (20/21) Table 1 does not order against 40.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.3.4-1": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Connecting and the status of an already connected source need entities the MCS knows. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). The 'already connected' condition presupposes a destination the MCS knows. The one portable communication outcome, status 30 for a DESTINATION COUNT outside 1 through integer-1 (GR17, refuter-Q134), takes no action for any destination and so shows the effect of GR17 (row 1985-GR-XIV.2.2.4-17), not of this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.3.4-2": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Activating a defined queue structure's paths. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). Activation or deactivation of a path shows only through messages flowing between defined terminals and queues.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.3.4-3": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Activating a defined source's paths. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). Activation or deactivation of a path shows only through messages flowing between defined terminals and queues.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.3.4-4": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Activating the path to a defined terminal. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). Activation or deactivation of a path shows only through messages flowing between defined terminals and queues.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.3.4-5": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "Activating defined destinations. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). The one portable communication outcome, status 30 for a DESTINATION COUNT outside 1 through integer-1 (GR17, refuter-Q134), takes no action for any destination and so shows the effect of GR17 (row 1985-GR-XIV.2.2.4-17), not of this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.3.4-6": {
+      "citation": "§1985:XIV.3.3.4 GR6",
+      "quote": "will be matched with a password built into the system",
+      "argument": "As DISABLE GR7: the system password is unknown to a portable program. The system password is the implementor's/installation's: any literal may match it, and the 1-10 minimum forbids neither longer passwords nor truncation, so no key is known not to match. (4) leaves 30 and 40 both possible (Table 1 fixes no order and GR17 does not say the key is not checked first); (1)-(3) also reach destination or queue names whose status (20/21) Table 1 does not order against 40.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.4.4-1": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "Eliminating a partial message awaiting transmission to destinations the MCS knows. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6). Elimination of a partial message is visible only at a destination the MCS knows. The one portable communication outcome, status 30 for a DESTINATION COUNT outside 1 through integer-1 (GR17, refuter-Q134), takes no action for any destination and so shows the effect of GR17 (row 1985-GR-XIV.2.2.4-17), not of this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.4.4-2": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "A message with EMI/EGI is shown unaffected only at a defined destination. Needs a destination known to the MCS for the message to exist and be delivered; at DESTINATION COUNT 0 the SEND takes no action, so no message exists to be unaffected. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-1": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The queue structure designating the message must be defined. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-10": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Return of the remainder of a partly received message. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-2": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The source terminal must be defined. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-3": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "The transfer of a message needs a message in a defined queue. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-4": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "Data made available requires a message in a defined queue. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-5": {
+      "citation": "§1985:XIV.3.5.4 GR5",
+      "quote": "The conditions under which data is not made available are defined by the implementor",
+      "argument": "The NO DATA path is taken under implementor-defined conditions; pb5363-mcs-seeded-message-disabled-terminal-85 is a second WiseOwl pin. (1): when data is not available is the implementor's. (2): an invented name may be ill-formed (implementor's formation, §1985:IV.4.2.2.1.2) or defined in the MCS; only a name known to be well-formed and unknown would fix 5c, and no portable program has one.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-6": {
+      "citation": "§1985:XIV.3.5.4 GR6",
+      "quote": "are appropriately updated by the message control system (MCS) at each execution of a RECEIVE statement",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. GR6: the CD items 'are appropriately updated by the message control system (MCS) at each execution of a RECEIVE statement'. RECEIVE needs a queue ('the input CD area must contain, in the content of data-name-1, the name of a symbolic queue', XIV.2.2.4 GR5), a spaces queue is a violation left undefined by §1985:I.1.6, and 'The conditions under which data is not made available are defined by the implementor' (XIV.3.5.4 GR5), so the program text fixes no updated CD content. Per refuter-Q134 (no new text): spaces violate XIV.2.2.4 GR5, undefined under §1985:I.1.6; NO DATA conditions are the implementor's; an invented name depends on the MCS configuration.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-7": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "One message or segment per RECEIVE, and the MCS's holding of incomplete messages, need queued messages. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-8": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "MESSAGE-phrase transfer of a queued message into identifier-1. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.5.4-9": {
+      "citation": "§1985:XIV.2.2.4 GR4",
+      "quote": "must have been previously defined to the message control system (MCS)",
+      "argument": "SEGMENT-phrase transfer of a queued segment. Every data-transfer effect needs a message in an MCS-defined queue, put there outside the program. Every queue, source, terminal and destination name is a system-name whose formation is the implementor's (§1985:IV.4.2.2.1.2 'Rules for the formation of a system-name are defined by the implementor') and must be defined to the MCS outside the program, so no name in a portable program is known to be well-formed, defined or undefined; a violation of GR4/GR20 is undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-10": {
+      "citation": "§1985:XIV.2.2.4 GR20",
+      "quote": "contains a symbolic destination name previously known to the MCS",
+      "argument": "EGI/EMI/ESI maintain group, message and segment control inside the MCS. Segment, message and group control is maintained inside the MCS and seen only at a destination the MCS knows. The one portable communication outcome, status 30 for a DESTINATION COUNT outside 1 through integer-1 (GR17, refuter-Q134), takes no action for any destination and so shows the effect of GR17 (row 1985-GR-XIV.2.2.4-17), not of this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-11": {
+      "citation": "§1985:XIV.3.6.4 GR11",
+      "quote": "The hierarchy of ending indicators is EGI, EMI, and ESI.",
+      "argument": "The indicator hierarchy is visible only in what a receiver of the destination sees. No status code is tied to the hierarchy; (1) gives a destination-dependent value (XIV.2.2.4 GR20) or GR17's 30; (2) needs a queue fed by the destination, which is MCS configuration.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-12": {
+      "citation": "§1985:XIV.3.6.4 GR12",
+      "quote": "If vertical positioning is not applicable on the device, the MCS will ignore the vertical positioning specified or implied",
+      "argument": "Vertical positioning on a communication device, whose applicability is the device's. Vertical positioning and its applicability are properties of the device and appear in no program-visible item; (1) status is destination-dependent (XIV.2.2.4 GR20) or GR17's 30; (2) witnesses the general format, not GR12.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-13": {
+      "citation": "§1985:XIV.3.6.4 GR13",
+      "quote": "the ADVANCING phrase and the REPLACING phrase, if specified, are ignored by the MCS",
+      "argument": "Ignoring ADVANCING and REPLACING for a zero indicator is seen only at a device. Ignoring ADVANCING and REPLACING shows only in a device's layout; (1) status is destination-dependent (XIV.2.2.4 GR20) or GR17's 30; (2) a queue carries text, not device positioning, and its feed is MCS configuration.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-14": {
+      "citation": "§1985:XIV.3.6.4 GR14",
+      "quote": "automatic advancing will be provided by the implementor to act as if the user had specified AFTER ADVANCING 1 LINE",
+      "argument": "Automatic advancing on a communication device; no LINAGE-COUNTER exposes it (unlike WRITE). Automatic advancing acts on a communication device whose applicability of vertical positioning is the device's; unlike WRITE, no LINAGE-COUNTER or file exposes it, and (2) carries no positioning and depends on MCS routing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-15": {
+      "citation": "§1985:XIV.3.6.4 GR15",
+      "quote": "positioned according to the rules specified by the implementor for that communication device",
+      "argument": "Repositioning characters on a communication device; seen only at the device. Repositioning acts on the device only; 15b is undefined and 15c implementor-specified by their own words; (1) status is destination-dependent (XIV.2.2.4 GR20) or GR17's 30; (2) the mnemonic-name names an implementor feature, so no such program is portable.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-2": {
+      "citation": "§1985:XIV.3.6.4 GR2",
+      "quote": "each message or message segment will begin on the next available character position of the communication device",
+      "argument": "Where a message begins on a receiving device is seen only at a destination. Where a message begins on a variable-length device is a property of the device's received stream, never of program-visible data. (1) prints 30 but XIV.2.2.4 GR17 ends the statement with 'no action ... for any destination', so it shows GR17, not GR2 (precedent refuter-Q134); (2) 00 vs 20 depends on the name being 'previously known to the MCS' (XIV.2.2.4 GR20), formed and defined outside the program (p.XVII-93 item 74); (3) which queue a destination feeds is MCS configuration; (4) witnesses the format, not this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-3": {
+      "citation": "§1985:XIV.3.6.4 GR3",
+      "quote": "an error is indicated by the value of the status key data item of the area referenced by cd-name-1, and no data is transferred",
+      "argument": "The run-unit half of Q1 fails: §1985:II.7.3.1.1 makes it standard that a communication program 'may be scheduled for execution through the normal means available in the program's operating environment', and §1985:II.7.3.1 says 'the only operating difference between the two methods is that MCS invocation causes certain areas in the referenced communication description entry (CD entry) to be filled'. GR3 says only that for a text length outside zero through the size of identifier-1 'an error is indicated by the value of the status key data item of the area referenced by cd-name-1, and no data is transferred'. Unlike GR17 it does not end the statement before the destinations and Table 1 sets no precedence, so with an unknown destination 20 ('One or more destinations unknown. Action completed for known destinations.') is equally possible, and at count 0 GR17's 30 governs; isolating 50 needs a destination the user defined to the MCS. Precedent refuter-Q134, no new text: GR3 does not end the statement before destinations are consulted and Table 1 (p.XIV-15) sets no precedence, so (1) may equally give 20 for an unknown destination, and isolating 50 needs a destination the user defined to the MCS; (2) gives GR17's 30; (3) the zero-length half is seen only at a destination, whose routing back to a queue is MCS configuration.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-6": {
+      "citation": "§1985:XIV.3.6.4 GR6",
+      "quote": "However, the MCS will not transmit any portion of a message to a communication device until the entire message has been released to the MCS.",
+      "argument": "What one SEND releases, and when the MCS transmits, is seen only at a destination. What one SEND releases and when the MCS transmits change no program-visible data: (1) every status value depends on a destination known to the MCS (XIV.2.2.4 GR20); (2) destination-to-queue routing is outside the program; (3) shows GR17's 30 only.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-7": {
+      "citation": "§1985:XIV.3.6.4 GR7",
+      "quote": "the disposition of a portion of a message which is not terminated by an EMI or EGI or which has not been eliminated by the execution of a PURGE statement is undefined",
+      "argument": "An unterminated portion's disposition is undefined and shown only by what a destination never receives. The disposition is undefined by the rule itself; its one fixed consequence (the portion 'cannot be sent to a destination') shows only as a destination never receiving it, and (1) needs a queue fed by the destination (MCS configuration); (2) the status of PURGE/SEND depends on a destination known to the MCS (XIV.2.2.4 GR20) except GR17's 30, which shows GR17.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-8": {
+      "citation": "§1985:XIV.3.6.4 GR8",
+      "quote": "only subsequent execution of SEND statements in the same run unit can cause the remaining portion of the message to be released",
+      "argument": "Release of the remainder of a message to the MCS. Release of the remainder to the MCS changes no program-visible data; every status value except GR17's 30 depends on a destination known to the MCS (XIV.2.2.4 GR20), and (2) depends on MCS routing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XIV.3.6.4-9": {
+      "citation": "§1985:XIV.3.6.4 GR9",
+      "quote": "Any character other than 1, 2, or 3 will be interpreted as 0.",
+      "argument": "The indicator identifier-2 chooses is seen only in the message structure at a destination. The indicator shapes only the message structure kept by the MCS. (1) is the error precedent refuter-Q134 ruled non-portable: GR9 does not end the statement before destinations are consulted, so 20 is equally possible for an unknown destination; (2) gives GR17's 30; (3) depends on MCS routing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
     "1985-GR-XV.1.3.4-p1": {
       "citation": "§1985:XV.1.3.4 p1",
       "quote": "This switch cannot be addressed in the program; it is controlled outside the COBOL environment",
       "argument": "The paragraph's effects are that an external switch, \"controlled outside the COBOL environment\", permits (on) or inhibits (off) every effect of USE FOR DEBUGGING, without recompilation. A program whose output differs between on and off depends on the switch's setting, which no program text fixes; a program whose output is the same under both observes nothing of the paragraph. The candidate invariant 'the debugging section ran for every monitored event or for none' fails too: the switch \"dynamically activates\" the debugging code and the standard nowhere fixes it for the duration of a run, so a mid-run change is conforming. 'Recompilation ... is not required' needs two runs under two external settings, made by the implementor's mechanism (WiseOwl's WISEOWL_COBOL_DEBUG, GnuCOBOL's COB_SET_DEBUG). This agrees with the earlier decision in kb/Work/PB6842/2026-12-10-remaining-tests-decided.md.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "1985-GR-XV.2.1.3-1": {
+      "citation": "§1985:XV.2.1.3 GR1",
+      "quote": "all USE FOR DEBUGGING statements are compiled",
+      "argument": "GR1 'all USE FOR DEBUGGING statements are compiled' differs from GR2 'are compiled as if they were comment lines' only in what the compiled sections do, and nothing outside a debugging section can invoke one, so a switch-independent accepted run cannot tell GR1 from GR2. §1985:I.1.6: 'The results of violating the formats or rules of Standard COBOL are undefined unless otherwise specified in this standard', so the 1985 text does not require a refusal and a conforming implementation may fail the proposed refusal test. The run-time effect is gated by the object time switch: 'it is controlled outside the COBOL environment', and 'If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited' (p.XV-2). The proposed pair is not a witness; the row needs a switch-on run under the implementor's switch procedure (a wiseowl/ pin). Precedent refuter-Q134, no new text: (1) the section runs only with the object time switch on, which 'cannot be addressed in the program' (XV.1.3.4 p1); with it off GR1 and GR2 print the same; (2) needs a refusal, which §1985:I.1.6 does not require; (3) debugging lines are governed by the Nucleus module (WITH DEBUGGING MODE for debugging lines is 1 NUC), not this row. The row needs a switch-on run (a wiseowl/ pin).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-1": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) with the switch off, which a program cannot set or read ('controlled outside the COBOL environment'), the section never runs and the count is 0; (2) a disjunctive line passes an implementation that never runs the section and pins nothing (pb7024 precedent, design section 3.3); (3) is barred by XV.3.2.3 SR3 ('Statements appearing outside of the set of debugging sections must not reference procedure-names defined within the set of debugging sections'), so every entry is automatic and switch-gated.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-10": {
+      "citation": "§1985:XV.3.2.3 SR11",
+      "quote": "References to the special register DEBUG-ITEM are restricted to references from within a debugging section",
+      "argument": "GR10 'DEBUG-ITEM has the following implicit description' shows only through content set for an execution ('Prior to each execution of a debugging section, the content of the data item referenced by DEBUG-ITEM is space filled', GR11), and SR11 says 'References to the special register DEBUG-ITEM are restricted to references from within a debugging section', so no switch-free statement observes it; accepting MOVE DEBUG-NAME TO an X(30) item is consistent with any description. §1985:I.1.6: 'The results of violating the formats or rules of Standard COBOL are undefined unless otherwise specified in this standard', so the 1985 text does not require a refusal and a conforming implementation may fail the proposed refusal test. The run-time effect is gated by the object time switch: 'it is controlled outside the COBOL environment', and 'If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited' (p.XV-2). The proposed refusal (ADD 1 TO DEBUG-NAME) is not owed; the row needs a switch-on run (a wiseowl/ pin). Precedent refuter-Q134, no new text: (1) runs only with the switch on (XV.1.3.4 p1); (2) is consistent with any description; (3) a refusal is not owed in 1985 (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-11": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) DEBUG-ITEM is set only before an execution of a debugging section and is referenced only within one (SR11), and execution is switch-gated; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-12": {
+      "citation": "§1985:XV.3.2.4 GR12",
+      "quote": "The content of DEBUG-LINE is the implementor-defined means of identifying a particular source statement",
+      "argument": "The content is the implementor's by the rule itself, and is seen only inside a debugging section (the switch). The content is the implementor's by the rule's own words; even (2) runs only inside a switch-gated debugging section (XV.1.3.4 p1).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-13": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) runs only with the switch on, which the program cannot set; (2) pins nothing (pb7024 precedent).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-16": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints spaces under a conforming switch-off run; (2) passes an implementation that never runs the section and pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-17": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints the saved item's initial value with the switch off; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-18": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) shows nothing of the rule with the switch off; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-19": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) shows nothing with the switch off; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-20": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) shows nothing with the switch off; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-21": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) shows nothing with the switch off, and which I-O conditions are errors is partly the implementor's; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-22": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) shows nothing with the switch off; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-23": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) shows nothing with the switch off; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-24": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) shows nothing with the switch off; (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-3": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints 0 under a conforming switch-off run; (2) is satisfied by never running and pins one implementor choice (pb7024 precedent); (3) violates XV.3.2.3 SR3, and §1985:I.1.6 makes its result undefined. The effect needs a switch-on run (a wiseowl/ pin).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-4": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints 0 under a conforming switch-off run, and the switch cannot be addressed in the program; (2) passes an implementation that never runs the section and pins nothing (pb7024 precedent).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-5": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints 0 with the switch off, which the program cannot set or read; (2) witnesses nothing an implementation that never runs the section would fail.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-6": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints 0 with the switch off; (2) pins nothing (pb7024 precedent). DEBUG-ITEM and the section are reachable only by switch-gated automatic execution (XV.3.2.3 SR3, SR11).",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-7": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints 0 with the switch off; (2) passes a never-running implementation and pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
+    },
+    "1985-GR-XV.3.2.4-8": {
+      "citation": "§1985:XV.1.3.4 p1",
+      "quote": "If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited",
+      "argument": "A rule of when a debugging section executes or what DEBUG-ITEM holds when it does; with the switch off 'all the effects described in the USE FOR DEBUGGING statement ... are inhibited' (XV.1.3.4 p1), and a program cannot set or read the switch. A switch-free test can only guard against a violation, never show the effect. (1) prints 0 with the switch off, and ENABLE/RECEIVE also need MCS-known names (XIV.2.2.4 GR20); (2) pins nothing.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
     },
     "1985-SR-IV.4.2.2.1.1-L2.7": {
       "citation": "§1985:X.1.3.8 p3",
@@ -260,6 +848,12 @@
       "quote": "Mnemonic-name in the ACCEPT statement must be associated with a hardware device",
       "argument": "The legal form is ACCEPT FROM a mnemonic-name of a hardware device, declared by an implementor-name (§1985:C.2 item 12); no portable program writes one, and a flagged test is not portable at 1985.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7151.jsonl"
+    },
+    "1985-SR-VII.2.12.3-5": {
+      "citation": "§1985:VII.2.12.4 GR2",
+      "quote": "The implementor must provide at least one of the specified forms of the RERUN clause",
+      "argument": "The rule concerns the CLOCK-UNITS form, which the implementor may omit (GR2), and which needs implementor-name-1 in the ON phrase (GR2e). No program writing it is portable. (1) and (2) need implementor-name-1 in the ON phrase (VII.2.12.3 SR3, VII.2.12.4 GR2e), whose formation is the implementor's (C.2 item 12, pb7024 precedent), and GR2 lets an implementation provide only another of the seven forms, so no CLOCK-UNITS program is accepted by every conforming implementation; the refusal is not owed in 1985 (§1985:I.1.6); (3) rerun information goes to an implementor device on an internal-clock interval and nothing returns to the program.",
+      "refuted": "conformance-suite/implementor-only-refutations/pb7178.jsonl"
     },
     "1985-SR-VII.2.8.3-1": {
       "citation": "§1985:VII.2.8.4 GR3",

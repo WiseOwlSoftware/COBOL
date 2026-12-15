@@ -85,6 +85,17 @@ MET = frozenset({"suite", "determination", "derivation", "implementor-only"})
 #: implements it, so no test can be authored and it is in no way MET. A unit whose every unmet row is of this kind is
 #: `awaiting` the implementation (design 6.3, "Units on documented-non-support rows"): never subsumed, never owed an authored test
 NON_SUPPORT = "non-support"
+#: the documented-non-support rows no CCVS85 unit can observe, each with the reason (design 6.3, "Units on documented-non-support
+#: rows"). Every one acts on a condition WiseOwl's environment never produces, so no unit's test can reach what it requires: a
+#: unit never maps to one, however wide the clause its reference cites. A non-support row a unit can observe (a program that
+#: uses the unsupported construct, a value the determination departs from) is not here: its unit stays `awaiting`. A row is
+#: added only after its text is read against every unit that would name it
+UNREACHABLE_ROWS = {
+    "1985-GR-VII.4.4.4-9": "§1985:VII.4.4.4 GR9 acts on the end of a reel/unit during READ; no reel or unit device is supported "
+                           "(docs/conformance/9.1/1985-GR-VII.4.4.4-9.md), every file being one host path, so no test reaches it",
+    "1985-GR-VII.4.7.4-15": "§1985:VII.4.7.4 GR15 acts on the end of a reel/unit during WRITE; no reel or unit device is supported "
+                            "(docs/conformance/9.1/1985-GR-VII.4.7.4-15.md), every file being one host path, so no test reaches it",
+}
 DISPOSITIONS = ("rows", "open", "excluded")
 RESOLUTIONS = ("ambiguous", "unmapped")
 
@@ -496,9 +507,12 @@ def map_unit(catalog: Catalog, name: str, lines: list[int], feature: str, refere
                 head = cite.section.rpartition(".")[0] if cite.section else ""
                 rows += [r["rule-id"] for r in catalog.by_locator.get(f"{cite.roman}.{head}.2", [])
                          if r["kind"] == "FMT" and r["rule-id"] not in rows]
-            unit["format"] = int(fmt.group("format"))
-        unit.update(disposition="rows", rows=rows, basis=BASIS)
-        return unit
+        rows = [r for r in rows if r not in UNREACHABLE_ROWS]
+        if rows:
+            if fmt:
+                unit["format"] = int(fmt.group("format"))
+            unit.update(disposition="rows", rows=rows, basis=BASIS)
+            return unit
     candidates = by_name(catalog, got["cites"], uw)
     unit["disposition"] = "open"
     unit["resolution"] = "ambiguous" if got["ids"] or candidates else "unmapped"
@@ -596,7 +610,13 @@ def site_problems(catalog: "Catalog", program: str, site: dict[str, Any]) -> lis
     rows = site.get("rows")
     if not isinstance(rows, list) or not rows:
         return problems + [f"{where}: an adjudicated site names no row"]
-    return problems + [f"{where}: row {r} is no row of the 1985 catalog" for r in rows if r not in catalog.rows]
+    return (problems + [f"{where}: row {r} is no row of the 1985 catalog" for r in rows if r not in catalog.rows]
+            + unobservable_problems(where, rows))
+
+
+def unobservable_problems(where: str, rows: list[str]) -> list[str]:
+    """A unit never names a row in `UNREACHABLE_ROWS`: its test cannot observe what the row requires."""
+    return [f"{where}: row {r} is unobservable by any unit ({UNREACHABLE_ROWS[r]})" for r in rows if r in UNREACHABLE_ROWS]
 
 
 def basis_problems(where: str, entry: dict[str, Any]) -> list[str]:
@@ -766,6 +786,8 @@ def audit_unit(catalog: Catalog, program: str, want: dict[str, Any], have: dict[
     if disposition == "rows" and not named:
         problems.append(f"{where}: a rows unit names no row")
     problems += [f"{where}: row {r} is no row of the 1985 catalog" for r in named if r not in catalog.rows]
+    if disposition == "rows":
+        problems += unobservable_problems(where, named)
     return problems
 
 
