@@ -143,3 +143,5 @@ settlers and a `pipeline run` test case alike, and a filtered case is held first
 to (`filter_population.refusal`), so `run_rule` keeps no second filter rule. The caller audits treat the run rule and its
 cases as command judges, as they treat the hooks: they quote commands as data. The grammar keys `cat-file blob :<path>`
 by the path's index entry and `diff -M` by the two sides it compares. The train lane's flake note cites no note id.
+
+The duty registry gains S22, keeping the test shard weights current: the nightly of 2026-12-15 went red on a weights file 30 classes stale (1.73x spread), a duty nobody owned. The lane-health self-test compares the not-terminal subject list whole, since a substring check against the line also matched the random scratch directory name (x1llo19q).
